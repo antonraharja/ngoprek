@@ -175,7 +175,7 @@ counter is 10 the question's answer is yes and we stop, having done
 exactly ten.
 
 This is the exact pattern of a `for i = 1, 10 do ... end` loop you
-will write in Chapter 16. The flowchart is the picture; the code is
+will write in Chapter 17. The flowchart is the picture; the code is
 the picture written down in Lua.
 
 **Common mistakes.**

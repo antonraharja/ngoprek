@@ -5,6 +5,22 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.5.0] - 2026-05-30
+
+### Added
+- Part 3 (The basics) expanded to five chapters: new 14 Working with
+  text (string.sub, string.find, string.gsub), with solutions and
+  verified exercises.
+- Part 5 (Data and reusable code) expanded to five chapters: new 21 The
+  table library (concat, sort with comparators, unpack), with solutions
+  and verified exercises.
+
+### Changed
+- Renumbered chapters 14-23 up to make room for the two new chapters
+  (now 01-25, contiguous). Updated all cross-references, exercise
+  folders, headings, links, and SUMMARY. Verified: 57 pages build
+  clean, no broken links, Lua 178 pass / 4 intentional fails.
+
 ## [1.4.0] - 2026-05-30
 
 ### Changed

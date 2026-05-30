@@ -75,5 +75,5 @@ Run with:
 
 If the sheet shows every value with a label and the Power line is
 the correct sum, you have finished. Move on to
-[Chapter 15 — if / elseif / else](15-if-elseif-else.html), which is
+[Chapter 16 — if / elseif / else](16-if-elseif-else.html), which is
 where input validation becomes possible.

@@ -97,7 +97,7 @@ Real programs use decisions for every kind of "if". *If the player's
 score is more than 100, give them a bonus. If the file does not
 exist, create it. If the touch came from a Player, give them a coin.*
 
-**You will write this in code in Chapter 15.** A decision in Lua
+**You will write this in code in Chapter 16.** A decision in Lua
 looks like this:
 
     if door_is_locked then
@@ -156,7 +156,7 @@ programs use loops for *go through every item in a list, draw every
 frame of an animation, ask the user again until they type a valid
 answer*.
 
-**You will write this in code in Chapter 16.** A loop in Lua looks
+**You will write this in code in Chapter 17.** A loop in Lua looks
 like this:
 
     for i = 1, 10 do

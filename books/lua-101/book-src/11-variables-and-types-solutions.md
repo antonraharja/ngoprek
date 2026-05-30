@@ -156,7 +156,7 @@ print("After assignment: ", type(treasure))   -- string
   `=` is already `nil`.
 - Thinking `nil` is the same as `false`. They are different types.
   You will meet a related but separate idea — "truthy and falsy" — in
-  Chapter 15 on `if`.
+  Chapter 16 on `if`.
 
 ## Done?
 

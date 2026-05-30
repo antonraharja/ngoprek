@@ -124,6 +124,7 @@ For `a = 3`, `b = 4` the output is:
 
 ## Done?
 
-One chapter to go before the mini-project: **Getting input** turns the
-keyboard into a source of values. After that, the character sheet
-project pulls everything in Part 3 together.
+Two chapters to go before the mini-project: **Working with text** lets
+you slice, search, and replace inside strings, and **Getting input**
+turns the keyboard into a source of values. After that, the character
+sheet project pulls everything in Part 3 together.
