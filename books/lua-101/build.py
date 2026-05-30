@@ -318,6 +318,16 @@ def preprocess_flowcharts(md_text):
     return _FC_BLOCK.sub(lambda m: render_flowchart(m.group(1)), md_text)
 
 
+_TABLE_BLOCK = re.compile(r"<table[ >].*?</table>", re.DOTALL)
+
+
+def wrap_tables(html_text):
+    """Wrap each table in a horizontally scrollable container so wide
+    tables scroll instead of cramping or overflowing on narrow screens."""
+    return _TABLE_BLOCK.sub(
+        lambda m: f'<div class="table-wrap">{m.group(0)}</div>', html_text)
+
+
 def pandoc_body(md_path):
     """Convert a single markdown file to an HTML body fragment."""
     text = preprocess_flowcharts(Path(md_path).read_text(encoding="utf-8"))
@@ -332,7 +342,7 @@ def pandoc_body(md_path):
         print(f"pandoc failed for {md_path}:", file=sys.stderr)
         print(result.stderr, file=sys.stderr)
         sys.exit(1)
-    return result.stdout
+    return wrap_tables(result.stdout)
 
 
 def render_pager(flat, idx):
