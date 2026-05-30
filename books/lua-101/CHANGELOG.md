@@ -5,6 +5,17 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.0] - 2026-05-30
+
+### Changed
+- Sidebar Parts are now collapsible; only the Part containing the
+  current page is expanded, keeping the list short so the current
+  chapter stays in view without scrolling.
+- Homework solution pages are no longer listed in the sidebar. They
+  remain reachable through the in-page link at the end of each chapter
+  and through the prev/next pager. Viewing a solution highlights its
+  parent chapter and keeps that Part open.
+
 ## [1.1.0] - 2026-05-30
 
 ### Changed

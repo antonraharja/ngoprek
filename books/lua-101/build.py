@@ -87,26 +87,66 @@ def md_to_html_name(href):
     return href[:-3] + ".html" if href.endswith(".md") else href
 
 
+def is_solution(href):
+    """Homework solution pages are kept out of the sidebar. They stay
+    reachable through the in-page link at the end of each chapter and
+    through the prev/next pager."""
+    return "-solutions." in href
+
+
+def highlight_href_for(href):
+    """When viewing a solution page, highlight (and keep open) its parent
+    chapter in the sidebar, since the solution itself is not listed."""
+    if href.endswith("-solutions.md"):
+        return href.replace("-solutions.md", ".md")
+    return href
+
+
 def render_items(items, current_href):
-    out = ["<ul>"]
+    rendered = []
     for item in items:
+        if is_solution(item["href"]):
+            continue
         href_html = md_to_html_name(item["href"])
         cls = ' class="current"' if item["href"] == current_href else ""
-        out.append(f'<li><a href="{href_html}"{cls}>{escape_text(item["title"])}</a>')
-        if item["children"]:
-            out.append(render_items(item["children"], current_href))
-        out.append("</li>")
-    out.append("</ul>")
-    return "\n".join(out)
+        line = f'<li><a href="{href_html}"{cls}>{escape_text(item["title"])}</a>'
+        kids = [c for c in item["children"] if not is_solution(c["href"])]
+        if kids:
+            line += render_items(kids, current_href)
+        line += "</li>"
+        rendered.append(line)
+    if not rendered:
+        return ""
+    return "<ul>\n" + "\n".join(rendered) + "\n</ul>"
+
+
+def section_contains(section, current_href):
+    """True if the current page lives under this section (chapter or its
+    solution), so the section starts expanded."""
+    def walk(items):
+        for it in items:
+            if it["href"] == current_href:
+                return True
+            if walk(it["children"]):
+                return True
+        return False
+    return walk(section["items"])
 
 
 def render_sidebar(sections, current_href):
     parts = []
     for section in sections:
-        if section["title"]:
-            parts.append(f"<h2>{escape_text(section['title'])}</h2>")
-        if section["items"]:
-            parts.append(render_items(section["items"], current_href))
+        items_html = render_items(section["items"], current_href)
+        if not section["title"]:
+            if items_html:
+                parts.append(items_html)
+            continue
+        open_attr = " open" if section_contains(section, current_href) else ""
+        parts.append(
+            f'<details class="nav-section"{open_attr}>'
+            f'<summary>{escape_text(section["title"])}</summary>'
+            f'{items_html}</details>'
+        )
     return "\n".join(parts)
 
 
@@ -206,7 +246,7 @@ def main():
         md_text = md_path.read_text(encoding="utf-8")
         page_title = extract_title(md_text) or title
         body_html = pandoc_body(md_path)
-        sidebar_html = render_sidebar(sections, href)
+        sidebar_html = render_sidebar(sections, highlight_href_for(href))
         prev_html, next_html = render_pager(flat, idx)
         page = render_page(template, page_title, sidebar_html, body_html, prev_html, next_html)
         out_path = OUT / md_to_html_name(href)
