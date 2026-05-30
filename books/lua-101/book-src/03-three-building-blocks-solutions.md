@@ -86,8 +86,9 @@ E light sleep
 
 ## Challenge — All three patterns
 
-**Sample answer.** The labels in `< >` brackets mark which pattern
-each region is.
+**Sample answer.** This flowchart has all three patterns at once: a
+**sequence** of setup steps at the top, a **loop** in the middle that
+keeps calling the pet, and a **decision** at the end about the treat.
 
 ```flowchart
 N s oval 0 1 Start

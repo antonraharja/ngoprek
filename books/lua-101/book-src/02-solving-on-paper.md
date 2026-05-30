@@ -37,12 +37,12 @@ tool.
 This book uses a tiny set of shapes. There are more in textbooks;
 you do not need them.
 
-| Shape          | Meaning                                  |
-|----------------|------------------------------------------|
-| `( Word )`     | Start or end of the program. Rounded.    |
-| `[ Word ]`     | An action. Something happens.            |
-| `{ Word? }`    | A question with a yes/no answer.         |
-| Arrow `|` `v`  | What comes next. Follow the arrow.       |
+| Shape             | Meaning                                |
+|-------------------|----------------------------------------|
+| Rounded oval      | The start or end of the program.       |
+| Rectangle         | An action — something happens.         |
+| Diamond           | A question with a yes/no answer.       |
+| Arrow             | What comes next. Follow the arrow.     |
 
 On screen, those four shapes look like this — a rounded **start/end**,
 a rectangular **action**, a diamond **question**, and the **arrows**

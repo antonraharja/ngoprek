@@ -1,8 +1,8 @@
 # 02. Solving problems on paper first — Homework solutions
 
-The flowcharts below are sample answers. Yours can be drawn with
-real shapes on real paper; the printed version here uses brackets so
-it can be shown in the browser.
+The flowcharts below are sample answers. Yours can be drawn by hand on
+paper using the same shapes — ovals, rectangles, diamonds, and the
+arrows that join them.
 
 ## Problem 1 — Brush your teeth
 

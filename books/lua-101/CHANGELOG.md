@@ -5,6 +5,15 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.9.1] - 2026-05-31
+
+### Changed
+- Updated the "four flowchart shapes" table to name the real shapes
+  (rounded oval, rectangle, diamond, arrow) instead of the old ASCII
+  bracket notation, and fixed the broken arrow row. Removed the other
+  now-stale "drawn with brackets" / "labels in < >" references in the
+  flowchart solution pages, since flowcharts are SVG now.
+
 ## [1.9.0] - 2026-05-31
 
 ### Added
