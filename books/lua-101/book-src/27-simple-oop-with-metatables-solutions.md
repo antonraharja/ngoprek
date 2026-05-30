@@ -219,8 +219,8 @@ is now `instance` -> `Dog` -> `Animal` (or `instance` -> `Cat` ->
 ## Done?
 
 Both metatable-based classes (Point, Character, Rectangle) and a
-small inheritance chain (Animal -> Dog/Cat) are in your toolkit.
-The Part 6 mini-project — an
-[Inventory System](project-05-inventory.html) — uses two classes
-working together (`Item` and `Inventory`) to manage a small bag of
-loot.
+small inheritance chain (Animal -> Dog/Cat) are in your toolkit. The
+next three chapters build on this: **Many objects together** manages
+whole collections of instances, **Inheritance in depth** specialises one
+class from another, and **Designing a small class** is about making a
+class pleasant to use.

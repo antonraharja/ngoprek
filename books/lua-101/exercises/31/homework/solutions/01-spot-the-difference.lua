@@ -1,4 +1,4 @@
--- Homework 28, problem 1 -- sample answers.
+-- Homework 31, problem 1 -- sample answers.
 --
 -- (The two snippets are unchanged. The answers are inside the
 -- multi-line comment at the bottom.)

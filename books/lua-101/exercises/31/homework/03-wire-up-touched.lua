@@ -1,4 +1,4 @@
--- Homework 28, problem 3: Wire up Touched.
+-- Homework 31, problem 3: Wire up Touched.
 --
 -- Assume a variable `part` already refers to a Part. Write the
 -- snippet that connects a function to part's Touched event. The

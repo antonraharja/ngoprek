@@ -1,4 +1,4 @@
--- Homework 28, challenge -- solution.
+-- Homework 31, challenge -- solution.
 --
 -- Place inside a Script. Assumes a Part named "BlinkPart" exists in
 -- workspace.

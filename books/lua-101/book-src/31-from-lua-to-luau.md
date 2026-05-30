@@ -1,4 +1,4 @@
-# 28. From Lua to Luau
+# 31. From Lua to Luau
 
 Everything up to this chapter ran in the terminal with the `lua`
 interpreter. From here on, the code runs inside **Roblox Studio**,
@@ -182,7 +182,7 @@ page.
 ::: homework
 ### Problem 1 — Spot the difference
 
-Open `exercises/28/homework/01-spot-the-difference.lua`. Two
+Open `exercises/31/homework/01-spot-the-difference.lua`. Two
 snippets are inside, separated by a comment. List at least three
 differences between the two scripts (one is plain Lua, one is
 Roblox-style Luau). Write your answers in a multi-line comment at
@@ -190,7 +190,7 @@ the bottom of the file.
 
 ### Problem 2 — Make a Part appear
 
-Open `exercises/28/homework/02-make-a-part.lua`. Write a script (no
+Open `exercises/31/homework/02-make-a-part.lua`. Write a script (no
 function needed) that creates a red Part of size `4 x 1 x 4` at
 position `0, 10, 0`, anchored, and parented to `workspace`. This
 script would go inside a `Script` in `ServerScriptService` in
@@ -198,7 +198,7 @@ Studio.
 
 ### Problem 3 — Wire up Touched
 
-Open `exercises/28/homework/03-wire-up-touched.lua`. Given a
+Open `exercises/31/homework/03-wire-up-touched.lua`. Given a
 variable `part` that already refers to a Part, write the snippet
 that connects a function to the Part's `Touched` event. The
 function should print `<otherName> touched the part` where
@@ -206,11 +206,11 @@ function should print `<otherName> touched the part` where
 
 ### Challenge — Blinking part
 
-Open `exercises/28/homework/04-blink.lua`. Inside a `while true do
+Open `exercises/31/homework/04-blink.lua`. Inside a `while true do
 ... end` loop, alternate a Part's `BrickColor` between two colours
 every second using `task.wait(1)`. Print a line each time the
 colour changes so the Output panel shows progress.
 :::
 
 Stuck or finished? Open the
-[homework solutions page](28-from-lua-to-luau-solutions.html).
+[homework solutions page](31-from-lua-to-luau-solutions.html).

@@ -1,4 +1,4 @@
--- Homework 28, problem 2 -- solution.
+-- Homework 31, problem 2 -- solution.
 --
 -- This script is for a `Script` instance in ServerScriptService.
 -- It will not run under standalone `lua`.

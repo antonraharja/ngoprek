@@ -1,4 +1,4 @@
--- Homework 28, problem 1: Spot the difference.
+-- Homework 31, problem 1: Spot the difference.
 --
 -- The two snippets below do "the same thing" at a high level. Read
 -- them carefully and list AT LEAST THREE differences in a multi-line

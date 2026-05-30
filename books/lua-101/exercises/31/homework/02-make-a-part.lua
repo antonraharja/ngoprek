@@ -1,4 +1,4 @@
--- Homework 28, problem 2: Make a Part appear.
+-- Homework 31, problem 2: Make a Part appear.
 --
 -- Write the Roblox Luau code that creates a red Part of size 4 x 1 x 4
 -- at position (0, 10, 0), anchored, and parented to workspace. This

@@ -1,4 +1,4 @@
--- Homework 28, challenge: Blinking part.
+-- Homework 31, challenge: Blinking part.
 --
 -- Write a Roblox Luau script that alternates a Part's BrickColor
 -- between two colours every second using task.wait(1). Print a line

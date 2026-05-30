@@ -1,4 +1,4 @@
--- Homework 28, problem 3 -- solution.
+-- Homework 31, problem 3 -- solution.
 --
 -- Assume `part` is already defined elsewhere.
 

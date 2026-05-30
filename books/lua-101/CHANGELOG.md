@@ -5,6 +5,23 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.7.0] - 2026-05-30
+
+### Added
+- Part 6 (A taste of objects) expanded to five chapters plus a second
+  mini-project:
+  - 28 Many objects together (lists of instances, looping methods).
+  - 29 Inheritance in depth (override, call/extend the parent).
+  - 30 Designing a small class (encapsulation, a clean public surface).
+  - Mini-project: Monster Battle.
+  Every OOP example and exercise verified against Lua 5.4.
+
+### Changed
+- Renumbered the Luau chapter (28 -> 31) to make room. Now 01-31,
+  contiguous. Updated cross-references, headings, links, and SUMMARY.
+  Verified: 71 pages build clean, no broken links, Lua 178 pass / 4
+  intentional fails.
+
 ## [1.6.0] - 2026-05-30
 
 ### Added

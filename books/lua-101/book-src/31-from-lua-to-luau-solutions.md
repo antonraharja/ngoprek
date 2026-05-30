@@ -1,4 +1,4 @@
-# 28. From Lua to Luau — Homework solutions
+# 31. From Lua to Luau — Homework solutions
 
 These problems do not run in a terminal — they are Roblox snippets.
 To actually try them, paste each into a `Script` inside Roblox

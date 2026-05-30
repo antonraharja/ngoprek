@@ -72,9 +72,16 @@
     - [26 Homework solutions](26-methods-and-self-solutions.md)
 - [27 Simple OOP with metatables](27-simple-oop-with-metatables.md)
     - [27 Homework solutions](27-simple-oop-with-metatables-solutions.md)
+- [28 Many objects together](28-many-objects.md)
+    - [28 Homework solutions](28-many-objects-solutions.md)
+- [29 Inheritance in depth](29-inheritance.md)
+    - [29 Homework solutions](29-inheritance-solutions.md)
+- [30 Designing a small class](30-designing-a-class.md)
+    - [30 Homework solutions](30-designing-a-class-solutions.md)
 - [Mini-project: Inventory](project-05-inventory.md)
+- [Mini-project: Monster Battle](project-monster-battle.md)
 
 ## Part 7 — Bridge to Roblox
-- [28 From Lua to Luau](28-from-lua-to-luau.md)
-    - [28 Homework solutions](28-from-lua-to-luau-solutions.md)
+- [31 From Lua to Luau](31-from-lua-to-luau.md)
+    - [31 Homework solutions](31-from-lua-to-luau-solutions.md)
 - [Mini-project: Touch Coin](project-06-touch-coin.md)

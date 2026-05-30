@@ -92,5 +92,5 @@ modules, tables, methods, metatables. Nothing more is needed.
 
 When the scenario above runs cleanly from `main.lua`, the project
 is complete. Move on to
-[Chapter 28 — From Lua to Luau](28-from-lua-to-luau.html). That
+[Chapter 31 — From Lua to Luau](31-from-lua-to-luau.html). That
 chapter is the bridge to Roblox Studio.
