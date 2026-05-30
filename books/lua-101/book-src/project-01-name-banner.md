@@ -1,4 +1,4 @@
-# Part 1 mini-project: ASCII Name Banner
+# Part 2 mini-project: ASCII Name Banner
 
 This is the first proper project. It uses only the two things you have
 seen so far: `print` and comments. The goal is to print an ASCII art
@@ -60,11 +60,11 @@ Run your version with:
 - Loops. There is no `for` to repeat the dashes.
 - Functions of your own. Only the built-in `print` is allowed.
 
-These all arrive in Part 2 and Part 3 and will make this exact program
+These all arrive in Part 3 and Part 4 and will make this exact program
 shorter and easier to change. For now, the long way is the right way.
 
 ## Done?
 
 When the banner looks right and the multi-line comment at the top
 explains who it is for, you have finished the project. Move on to
-[Chapter 02 — Variables and types](02-variables-and-types.html).
+[Chapter 11 — Variables and types](11-variables-and-types.html).

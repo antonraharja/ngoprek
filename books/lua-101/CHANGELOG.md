@@ -5,6 +5,25 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.4.0] - 2026-05-30
+
+### Changed
+- Restructured the book to start at Part 1. The old Part 0 became
+  Part 1 and every part shifted up by one (now Parts 1-7).
+- Renumbered all chapters into one clean sequence 01-23. The former
+  paper chapters (0A-0E) are now 01-05; all numbered chapters moved up
+  accordingly. Project files keep their names and links.
+- Updated every cross-reference, exercise path, heading, and SUMMARY
+  entry to the new numbers (verified: build clean, no broken links,
+  Lua 178/4-intentional, all sampled cross-refs correct).
+
+### Added
+- Part 2 (Getting started) expanded to five chapters with three new
+  ones, each with homework + a solutions page and verified exercises:
+  - 08 Comments and notes to yourself.
+  - 09 The print toolkit.
+  - 10 Reading error messages.
+
 ## [1.3.1] - 2026-05-30
 
 ### Changed

@@ -1,4 +1,4 @@
--- Part 1 mini-project: ASCII Name Banner -- finished version.
+-- Part 2 mini-project: ASCII Name Banner -- finished version.
 --
 -- Run with: lua projects/01-name-banner/finished.lua
 

@@ -1,4 +1,4 @@
--- Part 3 mini-project: Number Guessing Game -- finished version.
+-- Part 4 mini-project: Number Guessing Game -- finished version.
 --
 -- Run with: lua projects/03-number-guess/finished.lua
 

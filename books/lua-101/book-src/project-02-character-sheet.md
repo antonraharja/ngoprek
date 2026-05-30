@@ -1,6 +1,6 @@
-# Part 2 mini-project: Character Sheet
+# Part 3 mini-project: Character Sheet
 
-The second project pulls together everything from Part 2: variables,
+The second project pulls together everything from Part 3: variables,
 strings, numbers, and input from the keyboard.
 
 The program asks the user a series of questions about their game
@@ -75,5 +75,5 @@ Run with:
 
 If the sheet shows every value with a label and the Power line is
 the correct sum, you have finished. Move on to
-[Chapter 06 — if / elseif / else](06-if-elseif-else.html), which is
+[Chapter 15 — if / elseif / else](15-if-elseif-else.html), which is
 where input validation becomes possible.

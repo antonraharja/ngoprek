@@ -1,4 +1,4 @@
--- Part 2 mini-project: Character Sheet -- finished version.
+-- Part 3 mini-project: Character Sheet -- finished version.
 --
 -- Run with: lua projects/02-character-sheet/finished.lua
 

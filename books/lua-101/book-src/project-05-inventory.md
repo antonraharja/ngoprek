@@ -1,6 +1,6 @@
-# Part 5 mini-project: Inventory System
+# Part 6 mini-project: Inventory System
 
-The fifth project applies everything from chapters 12 and 13:
+The fifth project applies everything from chapters 21 and 22:
 methods, the colon syntax, the `.new` constructor pattern, and one
 metatable per class. Two small classes — `Item` and `Inventory` —
 work together to manage a bag of loot.
@@ -54,7 +54,7 @@ A sample run:
 
 ## File layout
 
-The project uses two files. As with Part 4, `cd` into the project
+The project uses two files. As with Part 5, `cd` into the project
 folder before running:
 
     cd projects/05-inventory/starter
@@ -75,7 +75,7 @@ Files (in both `starter/` and `finished/`):
 
 ## Hints
 
-- Both classes follow the same `__index` pattern from chapter 13.
+- Both classes follow the same `__index` pattern from chapter 22.
   Two class tables, two metatables, two `.new` constructors.
 - `Inventory:remove(name)` walks `self.items` with `ipairs` looking
   for an item whose `name` matches. Use `table.remove(self.items, i)`
@@ -85,12 +85,12 @@ Files (in both `starter/` and `finished/`):
 
 ## What is fair game
 
-Anything from Parts 1-5: variables, control flow, functions,
+Anything from Parts 2-6: variables, control flow, functions,
 modules, tables, methods, metatables. Nothing more is needed.
 
 ## Done?
 
 When the scenario above runs cleanly from `main.lua`, the project
 is complete. Move on to
-[Chapter 14 — From Lua to Luau](14-from-lua-to-luau.html). That
+[Chapter 23 — From Lua to Luau](23-from-lua-to-luau.html). That
 chapter is the bridge to Roblox Studio.

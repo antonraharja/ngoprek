@@ -2,62 +2,68 @@
 
 [Introduction](index.md)
 
-## Part 0 — Before you write code
-- [0A What is programming?](00a-what-is-programming.md)
-    - [0A Homework solutions](00a-what-is-programming-solutions.md)
-- [0B Solving problems on paper](00b-solving-on-paper.md)
-    - [0B Homework solutions](00b-solving-on-paper-solutions.md)
-- [0C The three building blocks](00c-three-building-blocks.md)
-    - [0C Homework solutions](00c-three-building-blocks-solutions.md)
-- [0D Tracing a program by hand](00d-tracing-by-hand.md)
-    - [0D Homework solutions](00d-tracing-by-hand-solutions.md)
-- [0E Naming and decomposition](00e-naming-and-decomposition.md)
-    - [0E Homework solutions](00e-naming-and-decomposition-solutions.md)
+## Part 1 — Before you write code
+- [01 What is programming?](01-what-is-programming.md)
+    - [01 Homework solutions](01-what-is-programming-solutions.md)
+- [02 Solving problems on paper](02-solving-on-paper.md)
+    - [02 Homework solutions](02-solving-on-paper-solutions.md)
+- [03 The three building blocks](03-three-building-blocks.md)
+    - [03 Homework solutions](03-three-building-blocks-solutions.md)
+- [04 Tracing a program by hand](04-tracing-by-hand.md)
+    - [04 Homework solutions](04-tracing-by-hand-solutions.md)
+- [05 Naming and decomposition](05-naming-and-decomposition.md)
+    - [05 Homework solutions](05-naming-and-decomposition-solutions.md)
 - [Mini-project: Flowchart](project-00-flowchart.md)
 
-## Part 1 — Getting started
-- [00 Setup](00-setup.md)
-- [01 Hello, World](01-hello-world.md)
-    - [01 Homework solutions](01-hello-world-solutions.md)
+## Part 2 — Getting started
+- [06 Setup](06-setup.md)
+- [07 Hello, World](07-hello-world.md)
+    - [07 Homework solutions](07-hello-world-solutions.md)
+- [08 Comments and notes](08-comments.md)
+    - [08 Homework solutions](08-comments-solutions.md)
+- [09 The print toolkit](09-print-toolkit.md)
+    - [09 Homework solutions](09-print-toolkit-solutions.md)
+- [10 Reading error messages](10-reading-errors.md)
+    - [10 Homework solutions](10-reading-errors-solutions.md)
 - [Mini-project: Name Banner](project-01-name-banner.md)
 
-## Part 2 — The basics
-- [02 Variables and types](02-variables-and-types.md)
-    - [02 Homework solutions](02-variables-and-types-solutions.md)
-- [03 Strings](03-strings.md)
-    - [03 Homework solutions](03-strings-solutions.md)
-- [04 Numbers and math](04-numbers-and-math.md)
-    - [04 Homework solutions](04-numbers-and-math-solutions.md)
-- [05 Getting input](05-getting-input.md)
-    - [05 Homework solutions](05-getting-input-solutions.md)
+## Part 3 — The basics
+- [11 Variables and types](11-variables-and-types.md)
+    - [11 Homework solutions](11-variables-and-types-solutions.md)
+- [12 Strings](12-strings.md)
+    - [12 Homework solutions](12-strings-solutions.md)
+- [13 Numbers and math](13-numbers-and-math.md)
+    - [13 Homework solutions](13-numbers-and-math-solutions.md)
+- [14 Getting input](14-getting-input.md)
+    - [14 Homework solutions](14-getting-input-solutions.md)
 - [Mini-project: Character Sheet](project-02-character-sheet.md)
 
-## Part 3 — Decisions and repeating
-- [06 if / elseif / else](06-if-elseif-else.md)
-    - [06 Homework solutions](06-if-elseif-else-solutions.md)
-- [07 Loops](07-loops.md)
-    - [07 Homework solutions](07-loops-solutions.md)
+## Part 4 — Decisions and repeating
+- [15 if / elseif / else](15-if-elseif-else.md)
+    - [15 Homework solutions](15-if-elseif-else-solutions.md)
+- [16 Loops](16-loops.md)
+    - [16 Homework solutions](16-loops-solutions.md)
 - [Mini-project: Number Guess](project-03-number-guess.md)
 
-## Part 4 — Data and reusable code
-- [08 Functions](08-functions.md)
-    - [08 Homework solutions](08-functions-solutions.md)
-- [09 Tables as lists](09-tables-as-lists.md)
-    - [09 Homework solutions](09-tables-as-lists-solutions.md)
-- [10 Tables as dictionaries](10-tables-as-dictionaries.md)
-    - [10 Homework solutions](10-tables-as-dictionaries-solutions.md)
-- [11 Modules and require](11-modules-and-require.md)
-    - [11 Homework solutions](11-modules-and-require-solutions.md)
+## Part 5 — Data and reusable code
+- [17 Functions](17-functions.md)
+    - [17 Homework solutions](17-functions-solutions.md)
+- [18 Tables as lists](18-tables-as-lists.md)
+    - [18 Homework solutions](18-tables-as-lists-solutions.md)
+- [19 Tables as dictionaries](19-tables-as-dictionaries.md)
+    - [19 Homework solutions](19-tables-as-dictionaries-solutions.md)
+- [20 Modules and require](20-modules-and-require.md)
+    - [20 Homework solutions](20-modules-and-require-solutions.md)
 - [Mini-project: Text Adventure](project-04-text-adventure.md)
 
-## Part 5 — A taste of objects
-- [12 Methods and self](12-methods-and-self.md)
-    - [12 Homework solutions](12-methods-and-self-solutions.md)
-- [13 Simple OOP with metatables](13-simple-oop-with-metatables.md)
-    - [13 Homework solutions](13-simple-oop-with-metatables-solutions.md)
+## Part 6 — A taste of objects
+- [21 Methods and self](21-methods-and-self.md)
+    - [21 Homework solutions](21-methods-and-self-solutions.md)
+- [22 Simple OOP with metatables](22-simple-oop-with-metatables.md)
+    - [22 Homework solutions](22-simple-oop-with-metatables-solutions.md)
 - [Mini-project: Inventory](project-05-inventory.md)
 
-## Part 6 — Bridge to Roblox
-- [14 From Lua to Luau](14-from-lua-to-luau.md)
-    - [14 Homework solutions](14-from-lua-to-luau-solutions.md)
+## Part 7 — Bridge to Roblox
+- [23 From Lua to Luau](23-from-lua-to-luau.md)
+    - [23 Homework solutions](23-from-lua-to-luau-solutions.md)
 - [Mini-project: Touch Coin](project-06-touch-coin.md)

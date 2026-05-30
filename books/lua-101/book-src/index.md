@@ -12,21 +12,21 @@ The book is split into seven parts. Each part ends with a small
 project that only uses the things taught up to that point, so the
 reader is never asked to use a feature they have not seen yet.
 
-- **Part 0.** Before you write code: what programming actually is,
+- **Part 1.** Before you write code: what programming actually is,
   how to plan a program on paper with flowcharts, the three patterns
   every program is made of. No computer needed. **Skip this part if
   you have written code before.**
-- **Part 1.** Getting started: installing Lua, running your first
+- **Part 2.** Getting started: installing Lua, running your first
   script, fixing your first error.
-- **Part 2.** The basics: variables, strings, numbers, getting input
+- **Part 3.** The basics: variables, strings, numbers, getting input
   from the keyboard.
-- **Part 3.** Making decisions and repeating: `if`, loops, the first
+- **Part 4.** Making decisions and repeating: `if`, loops, the first
   real game.
-- **Part 4.** Data and reusable code: functions, tables, splitting code
+- **Part 5.** Data and reusable code: functions, tables, splitting code
   across files.
-- **Part 5.** A taste of objects: methods, `self`, simple object oriented
+- **Part 6.** A taste of objects: methods, `self`, simple object oriented
   programming with metatables.
-- **Part 6.** Bridge to Roblox: how the Lua you just learned shows up
+- **Part 7.** Bridge to Roblox: how the Lua you just learned shows up
   inside Roblox Studio, plus a small Studio project.
 
 ## How each chapter is laid out
@@ -46,11 +46,11 @@ Each chapter has the same shape:
 
 ## What you need
 
-- For Part 0: just a sheet of paper and a pencil.
-- For Parts 1 onwards: a computer running Windows 10 or 11, an
+- For Part 1: just a sheet of paper and a pencil.
+- For Parts 2 onwards: a computer running Windows 10 or 11, an
   internet connection long enough to install Lua and a text editor,
   and a keyboard.
 
-The next chapter starts Part 0 by asking what a program actually
+The next chapter starts Part 1 by asking what a program actually
 is. If you have written code before and want to skip ahead, the
-[Setup chapter](00-setup.html) installs Lua and your editor.
+[Setup chapter](06-setup.html) installs Lua and your editor.

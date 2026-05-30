@@ -1,9 +1,9 @@
-# Part 0 mini-project: A flowchart for a real program
+# Part 1 mini-project: A flowchart for a real program
 
 The first mini-project of the book has no code in it. It is a
 flowchart, drawn on paper, for a real program. The point is to
 prove to yourself that you can plan a whole program — even one you
-have not written yet — using the three patterns from Chapter 0C.
+have not written yet — using the three patterns from Chapter 03.
 
 ## What to build
 
@@ -29,8 +29,8 @@ no file. Use paper, a pencil, and an eraser.
 
 ## Worked example: Number Guessing Game
 
-The Number Guessing Game from Part 3 (which you will write in code
-in Chapter 7) has all three patterns. Its flowchart looks like
+The Number Guessing Game from Part 4 (which you will write in code
+in Chapter 16) has all three patterns. Its flowchart looks like
 this:
 
 ```
@@ -85,7 +85,7 @@ Find the three patterns:
   a guess*, is a loop. The exit from the loop is the *correct!*
   case.
 
-When you read the Chapter 7 code for the Number Guessing Game, you
+When you read the Chapter 16 code for the Number Guessing Game, you
 will recognise this exact shape:
 
     repeat
@@ -130,6 +130,6 @@ loud* test and contains all three patterns, the project is
 complete. Show it to someone if you want — explaining your own
 flowchart is a great test of whether you actually understood it.
 
-The next chapter — [Chapter 00 — Setup](00-setup.html) — installs
+The next chapter — [Chapter 06 — Setup](06-setup.html) — installs
 Lua and a code editor on your Windows machine. From the chapter
 after that, you start turning flowcharts into real code.

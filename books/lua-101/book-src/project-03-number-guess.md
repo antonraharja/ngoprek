@@ -1,6 +1,6 @@
-# Part 3 mini-project: Number Guessing Game
+# Part 4 mini-project: Number Guessing Game
 
-The third project combines every idea from Parts 2 and 3: variables,
+The third project combines every idea from Parts 3 and 4: variables,
 input, comparisons, branching, looping. The result is a small but
 genuinely interactive game.
 
@@ -75,6 +75,6 @@ Neither of these is required to consider the project finished.
 ## Done?
 
 When the game runs cleanly start to finish — chooses a target, takes
-guesses, gives feedback, ends with the attempts count — Part 3 is
+guesses, gives feedback, ends with the attempts count — Part 4 is
 complete. Move on to
-[Chapter 08 — Functions](08-functions.html).
+[Chapter 17 — Functions](17-functions.html).

@@ -1,4 +1,4 @@
--- Part 2 mini-project: Character Sheet -- starter.
+-- Part 3 mini-project: Character Sheet -- starter.
 --
 -- Finish this file so it prints a formatted character sheet at the
 -- end. See the chapter page for the full spec.

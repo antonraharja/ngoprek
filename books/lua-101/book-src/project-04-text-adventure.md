@@ -1,7 +1,7 @@
-# Part 4 mini-project: Text Adventure
+# Part 5 mini-project: Text Adventure
 
 The fourth project is the biggest one so far. It uses every idea from
-Part 4 — functions, lists, dictionaries, modules — to build a small
+Part 5 — functions, lists, dictionaries, modules — to build a small
 text adventure: a player walks through rooms typing commands like
 `go north` and `take torch`.
 
@@ -97,10 +97,10 @@ To work on the starter:
 
 ## What you cannot use yet
 
-- Methods and `self` (chapter 12). Functions take the table they
+- Methods and `self` (chapter 21). Functions take the table they
   operate on as a regular argument — `take(item, room, inventory)`,
   not `room:take(item)`.
-- Metatables (chapter 13). Plain tables and functions are enough.
+- Metatables (chapter 22). Plain tables and functions are enough.
 - Roblox APIs. Still pure terminal Lua.
 
 ## A stretch (optional)
@@ -118,5 +118,5 @@ None of these are required to consider the project finished.
 When you can walk through every room, pick up the items in order,
 and trigger the win when the gold coin is taken, the project is
 complete. Move on to
-[Chapter 12 — Methods and self](12-methods-and-self.html), which is
+[Chapter 21 — Methods and self](21-methods-and-self.html), which is
 the first chapter that uses Roblox-style syntax directly.

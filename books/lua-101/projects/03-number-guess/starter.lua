@@ -1,4 +1,4 @@
--- Part 3 mini-project: Number Guessing Game -- starter.
+-- Part 4 mini-project: Number Guessing Game -- starter.
 --
 -- Finish this file so it plays a game of "guess the number".
 -- See the chapter page for the full spec.
