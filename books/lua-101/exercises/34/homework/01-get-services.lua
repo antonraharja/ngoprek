@@ -1,0 +1,2 @@
+-- Homework 34, problem 1 (Roblox): get Players and ReplicatedStorage.
+-- TODO

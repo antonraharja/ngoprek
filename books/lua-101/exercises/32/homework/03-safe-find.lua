@@ -1,0 +1,1 @@
+-- Homework 32: 03-safe-find (Roblox). Write the code, then paste into a Script in Studio. See the chapter.

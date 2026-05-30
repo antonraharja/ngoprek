@@ -169,8 +169,9 @@ A workspace with a flat grey plate opens. The left panel shows the
 **Properties** of whatever is selected. The bottom is the **Output**
 panel — that is where `print` ends up.
 
-The next page is the mini-project, which walks through inserting a
-Part, attaching a Script, and putting Luau code into it.
+The next four chapters go deeper into Studio — Instances, events,
+services, and leaderstats — and then the Part 7 mini-projects put them
+together into real, playable scenes.
 
 ## Homework
 

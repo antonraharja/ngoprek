@@ -104,14 +104,6 @@ None of these are required to consider the project finished.
 ## Done?
 
 When the Play test shows the coin disappearing and the leaderboard
-going up by 1, the project is complete — and so is this book.
-
-You have written Lua programs that run from the terminal, organised
-code into modules, built classes with inheritance, and crossed over
-to Roblox Studio. From here, every Roblox tutorial you find online
-will read like the next chapter of this one. The vocabulary is the
-same. The new things are mostly more services, more events, and
-more Instance types.
-
-Good luck with the games. The terminal is still here when you need
-it.
+going up by 1, the project is complete. The very last project —
+[Collect-All-Coins](project-collect-all-coins.html) — grows this one
+into a small game with several coins and a win condition.

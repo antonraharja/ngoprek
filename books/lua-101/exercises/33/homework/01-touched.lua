@@ -1,0 +1,3 @@
+-- Homework 33, problem 1 (Roblox): connect Touched to print the
+-- touching part's Name. `part` already refers to a Part.
+-- TODO

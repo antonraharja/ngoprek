@@ -1,0 +1,2 @@
+-- Homework 35, problem 3 (Roblox): safely add 1 to player's Wins.Value.
+-- TODO: FindFirstChild leaderstats, then Wins, guard with if.

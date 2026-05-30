@@ -1,0 +1,116 @@
+# 34. Services and the data model
+
+Everything in a Roblox experience hangs off one root object called
+`game` — the **data model**. Directly under `game` sit a fixed set of
+big containers called **services**: `Workspace` holds the 3D world,
+`Players` holds the people, `ServerScriptService` holds server code, and
+so on. This chapter is the map of that top level, so you always know
+where to reach for something.
+
+## `game` and the services
+
+`game` is the top of the tree from Chapter 32. Its children are
+services. You do not create services — they always exist. The ones you
+will meet first:
+
+| Service               | Holds                                          |
+|-----------------------|------------------------------------------------|
+| `Workspace`           | The 3D world: parts, models, the baseplate.    |
+| `Players`             | One `Player` object per connected person.      |
+| `ServerScriptService` | Server `Script`s. Players cannot see inside.   |
+| `ReplicatedStorage`   | Things shared between server and players.       |
+| `StarterGui`          | The on-screen interface each player starts with.|
+| `Lighting`            | Time of day, fog, and lighting effects.        |
+
+## Getting a service: `game:GetService`
+
+The reliable way to reach a service is `game:GetService("Name")`:
+
+```lua
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+```
+
+`game.Players` also works, but `:GetService` is the form Roblox
+documentation uses, and it is safer — it always finds the service even
+in situations where the plain dot form might not. Get into the habit of
+`GetService` at the top of every script.
+
+`workspace` is special: it has its own lowercase global, so you can
+write `workspace` instead of `game:GetService("Workspace")`. Both mean
+the same thing.
+
+## Where code lives: server and client
+
+Roblox runs your experience in two places at once, and *where* a script
+sits decides *where* it runs:
+
+- A **`Script`** in **`ServerScriptService`** runs on the **server** —
+  the one shared computer that hosts the game for everyone. Use it for
+  anything that affects the whole world: spawning coins, keeping score.
+- A **`LocalScript`** runs on a **single player's** device. Use it for
+  things only that player sees: their screen, their camera, their
+  buttons.
+- A **`ModuleScript`** is the shared module from Chapter 25. It runs
+  nowhere by itself; other scripts `require` it.
+
+The projects in this book use a server `Script`, because they change the
+world for everybody.
+
+## Reaching across the tree
+
+From any script you can walk from `game` to anywhere. A few patterns you
+will reuse:
+
+```lua
+local Players = game:GetService("Players")
+
+-- every player currently connected, as a list
+for _, player in ipairs(Players:GetPlayers()) do
+    print(player.Name)
+end
+```
+
+```lua
+-- a shared value other scripts can read, kept in ReplicatedStorage
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local roundTime = ReplicatedStorage:FindFirstChild("RoundTime")
+```
+
+`Players:GetPlayers()` returns a list you can loop with `ipairs`, just
+like any list from Chapter 22. The tree is, underneath, the same nested
+tables you learned in Chapter 23 — services are just the top branches.
+
+## Homework
+
+Written exercises. Paste into a `Script` in `ServerScriptService` to try
+them.
+
+::: homework
+### Problem 1 — Get the services
+
+Open `exercises/34/homework/01-get-services.lua`. At the top of a script,
+get the `Players` service and the `ReplicatedStorage` service into two
+local variables with `GetService`.
+
+### Problem 2 — List the players
+
+Open `exercises/34/homework/02-list-players.lua`. Using
+`Players:GetPlayers()` and an `ipairs` loop, print the `Name` of every
+connected player.
+
+### Problem 3 — Server or client?
+
+Open `exercises/34/homework/03-where.lua`. In a comment, answer: where
+would you put code that spawns a coin for everyone — a `Script` in
+`ServerScriptService`, or a `LocalScript`? Why?
+
+### Challenge — Count the players
+
+Open `exercises/34/homework/04-count-players.lua`. Using
+`Players:GetPlayers()` and the count pattern from Chapter 20, print how
+many players are currently connected.
+:::
+
+Stuck or finished? Open the
+[homework solutions page](34-services-and-data-model-solutions.html).

@@ -116,7 +116,8 @@ arrange a clean exit yourself.
 
 ## Done?
 
-Part 7 has one item left — the
-[Touch-to-Collect Coin](project-06-touch-coin.html). It puts the
-event handler from problem 3 into a real Studio project, and it is
-the last thing in this book.
+The next four chapters go deeper into Roblox — **Instances and the
+Explorer**, **Events and connections**, **Services and the data model**,
+and **leaderstats and value objects** — and then Part 7's two
+mini-projects, the Touch-to-Collect Coin and Collect-All-Coins, put it
+all into real Studio scenes.

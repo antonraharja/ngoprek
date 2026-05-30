@@ -5,6 +5,25 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.8.0] - 2026-05-30
+
+### Added
+- Part 7 (Bridge to Roblox) expanded to five chapters plus a second
+  mini-project, completing the curriculum (every part now has five
+  chapters):
+  - 32 Instances and the Explorer.
+  - 33 Events and connections.
+  - 34 Services and the data model.
+  - 35 leaderstats and value objects.
+  - Mini-project: Collect-All-Coins.
+  These are Roblox/Luau chapters (they run in Studio, not the terminal);
+  all snippets are valid Lua 5.4 syntax and follow the verified patterns
+  from the existing Roblox project.
+
+### Changed
+- Updated the Lua-to-Luau chapter and the Touch-to-Collect Coin project
+  forward pointers to lead into the new Part 7 chapters and project.
+
 ## [1.7.0] - 2026-05-30
 
 ### Added

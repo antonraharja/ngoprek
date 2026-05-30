@@ -84,4 +84,13 @@
 ## Part 7 — Bridge to Roblox
 - [31 From Lua to Luau](31-from-lua-to-luau.md)
     - [31 Homework solutions](31-from-lua-to-luau-solutions.md)
+- [32 Instances and the Explorer](32-instances-and-explorer.md)
+    - [32 Homework solutions](32-instances-and-explorer-solutions.md)
+- [33 Events and connections](33-events-and-connections.md)
+    - [33 Homework solutions](33-events-and-connections-solutions.md)
+- [34 Services and the data model](34-services-and-data-model.md)
+    - [34 Homework solutions](34-services-and-data-model-solutions.md)
+- [35 leaderstats and value objects](35-leaderstats-and-values.md)
+    - [35 Homework solutions](35-leaderstats-and-values-solutions.md)
 - [Mini-project: Touch Coin](project-06-touch-coin.md)
+- [Mini-project: Collect-All-Coins](project-collect-all-coins.md)

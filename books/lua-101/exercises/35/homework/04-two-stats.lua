@@ -1,0 +1,3 @@
+-- Homework 35, challenge (Roblox): give each player Coins (IntValue, 0)
+-- and Rank (StringValue, "Novice") in their leaderstats folder.
+-- TODO
