@@ -2,6 +2,15 @@
 
 [Introduction](index.md)
 
+## Part 0 — Before you write code
+- [0A What is programming?](00a-what-is-programming.md)
+    - [0A Homework solutions](00a-what-is-programming-solutions.md)
+- [0B Solving problems on paper](00b-solving-on-paper.md)
+    - [0B Homework solutions](00b-solving-on-paper-solutions.md)
+- [0C The three building blocks](00c-three-building-blocks.md)
+    - [0C Homework solutions](00c-three-building-blocks-solutions.md)
+- [Part 0 mini-project: A flowchart for a real program](project-00-flowchart.md)
+
 ## Part 1 — Getting started
 - [00 Setup](00-setup.md)
 - [01 Hello, World](01-hello-world.md)

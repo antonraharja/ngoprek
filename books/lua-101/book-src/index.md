@@ -8,10 +8,14 @@ Roblox Studio and Luau, the version of Lua that Roblox uses.
 
 ## How the book is organised
 
-The book is split into six parts. Each part ends with a small project
-that only uses the things taught up to that point, so the reader is
-never asked to use a feature they have not seen yet.
+The book is split into seven parts. Each part ends with a small
+project that only uses the things taught up to that point, so the
+reader is never asked to use a feature they have not seen yet.
 
+- **Part 0.** Before you write code: what programming actually is,
+  how to plan a program on paper with flowcharts, the three patterns
+  every program is made of. No computer needed. **Skip this part if
+  you have written code before.**
 - **Part 1.** Getting started: installing Lua, running your first
   script, fixing your first error.
 - **Part 2.** The basics: variables, strings, numbers, getting input
@@ -42,9 +46,11 @@ Each chapter has the same shape:
 
 ## What you need
 
-- A computer running Windows 10 or 11.
-- An internet connection long enough to install Lua and a text editor.
-- A keyboard. Programming is a typing job.
+- For Part 0: just a sheet of paper and a pencil.
+- For Parts 1 onwards: a computer running Windows 10 or 11, an
+  internet connection long enough to install Lua and a text editor,
+  and a keyboard.
 
-The next chapter walks through installing Lua on Windows and picking an
-editor. After that you write your first program.
+The next chapter starts Part 0 by asking what a program actually
+is. If you have written code before and want to skip ahead, the
+[Setup chapter](00-setup.html) installs Lua and your editor.
