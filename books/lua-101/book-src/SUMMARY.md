@@ -9,6 +9,10 @@
     - [0B Homework solutions](00b-solving-on-paper-solutions.md)
 - [0C The three building blocks](00c-three-building-blocks.md)
     - [0C Homework solutions](00c-three-building-blocks-solutions.md)
+- [0D Tracing a program by hand](00d-tracing-by-hand.md)
+    - [0D Homework solutions](00d-tracing-by-hand-solutions.md)
+- [0E Naming and decomposition](00e-naming-and-decomposition.md)
+    - [0E Homework solutions](00e-naming-and-decomposition-solutions.md)
 - [Part 0 mini-project: A flowchart for a real program](project-00-flowchart.md)
 
 ## Part 1 — Getting started

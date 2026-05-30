@@ -182,7 +182,9 @@ same way regardless of how the loop ended.
 
 ## Done?
 
-All three Part 0 chapters are done. The mini-project asks you to
-pick any activity from your life and turn it into a flowchart that
-uses every pattern. After that, Chapter 00 — Setup — installs Lua
-on your computer, and you start writing real code.
+You can now spot the three building blocks in any plan. The next two
+chapters sharpen the reading side of the same skill: **Tracing a
+program by hand** teaches you to work out what code does on paper, and
+**Naming and decomposition** teaches you to keep a program clear enough
+to trace in the first place. Then the Part 0 mini-project ties the
+planning skills together.

@@ -5,6 +5,18 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.3.0] - 2026-05-30
+
+### Added
+- Part 0 expanded to five chapters (curriculum expansion, phase 1 of 7):
+  - 0D Tracing a program by hand (desk-checking with trace tables).
+  - 0E Naming and decomposition.
+  Each ships with its homework solutions page. All code snippets shown
+  were verified against Lua 5.4.
+
+### Changed
+- Updated the Part 0C solutions forward pointer to lead into 0D/0E.
+
 ## [1.2.1] - 2026-05-30
 
 ### Changed
