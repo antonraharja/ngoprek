@@ -28,25 +28,29 @@ A short sample session:
     -- Forest Path --
     You are on a moss covered forest path. Birdsong drifts on the air.
     Exits: north
-    >  go north
-    -- Clearing --
-    A small clearing of wildflowers. A torch lies in the grass.
-    Items here: torch
-    Exits: south, east
-    >  take torch
-    You pick up the torch.
+    > go north
     -- Clearing --
     A small clearing of wildflowers.
-    Exits: south, east
-    >  go east
-    ...
+    Items here: torch
+    Exits: east, south
+    > take torch
+    You pick up the torch.
+    > go east
+    -- Cave Entrance --
+    A cool, damp cave mouth opens to the east. A rope lies coiled on the floor.
+    Items here: rope
+    Exits: down, west
+    > quit
+    Goodbye.
 
 ## File layout
 
-The project has **two** Lua files. Open a terminal, `cd` into the
-project folder, and run `main.lua`:
+The project has **two** Lua files that sit next to each other.
+Because `main.lua` loads `world.lua` with `require`, you must `cd`
+into the folder that holds them before running. To play the finished
+version:
 
-    cd projects/04-text-adventure
+    cd projects/04-text-adventure/finished
     lua main.lua
 
 Files:

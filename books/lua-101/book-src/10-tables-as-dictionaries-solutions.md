@@ -13,7 +13,7 @@ The `.lua` solution files are in `exercises/10/homework/solutions/`.
 
 ```lua
 local player = {
-    name = "Anton",
+    name = "Keiko",
     class = "Mage",
     level = 7,
     alive = true,
@@ -29,9 +29,9 @@ will not always match the order you wrote.
 
 **Common mistakes.**
 
-- Wrapping the keys in quotes inside the literal: `{"name" = "Anton"}`.
+- Wrapping the keys in quotes inside the literal: `{"name" = "Keiko"}`.
   Inside `{}`, named keys are written *without* quotes. With brackets
-  the form is different: `{["name"] = "Anton"}`. The bracketless form
+  the form is different: `{["name"] = "Keiko"}`. The bracketless form
   is the usual one.
 
 ## Problem 2 — Inventory weights
@@ -86,9 +86,9 @@ local function lookup(dict, key)
     return value
 end
 
-local player = { name = "Anton", level = 7 }
+local player = { name = "Keiko", level = 7 }
 
-print(lookup(player, "name"))     -- Anton
+print(lookup(player, "name"))     -- Keiko
 print(lookup(player, "email"))    -- (not found)
 
 local key = "level"

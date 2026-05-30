@@ -8,7 +8,7 @@ local function lookup(dict, key)
     return value
 end
 
-local player = { name = "Anton", level = 7 }
+local player = { name = "Keiko", level = 7 }
 
 print(lookup(player, "name"))
 print(lookup(player, "email"))

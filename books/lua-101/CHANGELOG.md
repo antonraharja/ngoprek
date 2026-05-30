@@ -5,6 +5,30 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.1] - 2026-05-30
+
+### Changed
+- Renamed the example character from Anton to Keiko across the book,
+  exercises, and projects.
+- Setup chapter prerequisites and section headers renumbered to start
+  at 1 instead of 0; updated the internal step cross-reference.
+- Text Adventure project page sample session now matches actual
+  program output (description, exit order, prompt, completed session).
+- Worded the chapter 9 accumulator note as `total = total + value`
+  instead of "`+=` style" (Lua 5.4 has no `+=`).
+
+### Fixed
+- exercises/01/03-comments.lua failed to parse: a literal `]]` inside
+  the multi-line comment body closed the comment early. Reworded so it
+  parses and runs.
+- Chapter 10 used a wrong Roblox path (`game.Workspace.Players...`);
+  corrected to `game.Players.Keiko.Character`.
+- Chapter 11 "Where Lua looks" referenced a non-existent
+  `projects/04-text-adventure/main.lua`; repointed to the real
+  `exercises/11/examples` folder.
+- Text Adventure project page pointed `cd projects/04-text-adventure`
+  at a folder with no `main.lua`; corrected to the `finished` subfolder.
+
 ## [1.0.0] - 2026-05-30
 
 ### Added

@@ -14,7 +14,7 @@ original variable, so all three print calls reference the same
 **Worked solution.**
 
 ```lua
-local name = "Anton"
+local name = "Keiko"
 
 print(name)
 print(string.upper(name))
@@ -25,14 +25,14 @@ print(string.lower(name))
 
 - Writing `name = string.upper(name)` between prints. That replaces
   the original value, so the third print also produces upper case
-  (because `string.lower("ANTON")` is `"anton"`, which is fine, but
+  (because `string.lower("KEIKO")` is `"keiko"`, which is fine, but
   the second of the three would be wrong if you also did
   `name = string.lower(name)` between prints). Keep the original
   untouched.
 
 ## Problem 2 — Stat line
 
-**Problem.** Use `string.format` to produce `Anton  Lv 7   HP 95`.
+**Problem.** Use `string.format` to produce `Keiko  Lv 7   HP 95`.
 
 **How to think about it.** Three values, three placeholders: `%s`
 for the name, `%d` for the level, `%d` for HP. The literal labels
@@ -42,7 +42,7 @@ string itself.
 **Worked solution.**
 
 ```lua
-local name = "Anton"
+local name = "Keiko"
 local level = 7
 local hp = 95
 

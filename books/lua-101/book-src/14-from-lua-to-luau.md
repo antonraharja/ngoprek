@@ -125,7 +125,7 @@ local function greet(name)
     print("Hello, " .. name)
 end
 
-greet("Anton")
+greet("Keiko")
 greet("Roblox")
 ```
 

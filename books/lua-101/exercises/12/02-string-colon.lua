@@ -1,8 +1,8 @@
 -- Chapter 12 example: built-in methods work with the colon too.
 
-local name = "anton"
+local name = "keiko"
 
-print(string.upper(name))   -- ANTON  (dot form)
-print(name:upper())         -- ANTON  (colon form, same thing)
+print(string.upper(name))   -- KEIKO  (dot form)
+print(name:upper())         -- KEIKO  (colon form, same thing)
 
 print(("hello"):rep(3))     -- hellohellohello

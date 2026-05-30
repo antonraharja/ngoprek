@@ -7,7 +7,7 @@
 --
 -- Run with: lua exercises/03/homework/01-loud-and-quiet.lua
 
-local name = "Anton"
+local name = "Keiko"
 
 -- Your code goes here:
 

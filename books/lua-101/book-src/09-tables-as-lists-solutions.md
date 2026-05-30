@@ -39,9 +39,9 @@ Output:
 
 **Problem.** Add every number in a list; print the total.
 
-**How to think about it.** A running total variable, `+=` style
-update inside the loop. With `ipairs`, you do not even need the
-index.
+**How to think about it.** A running total variable, updated with
+`total = total + value` inside the loop. With `ipairs`, you do not
+even need the index.
 
 **Worked solution.**
 

@@ -84,10 +84,10 @@ Many built-in functions can be called with either dot or colon
 syntax. The two forms are interchangeable:
 
 ```lua
-local name = "anton"
+local name = "keiko"
 
-print(string.upper(name))   -- ANTON
-print(name:upper())         -- ANTON     -- same
+print(string.upper(name))   -- KEIKO
+print(name:upper())         -- KEIKO     -- same
 ```
 
 `name:upper()` passes `name` as the first argument to `string.upper`.

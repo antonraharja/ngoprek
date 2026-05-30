@@ -46,8 +46,8 @@ Another file loads it with `require`:
 -- file: main.lua
 local greet = require("greet")
 
-greet.hello("Anton")
-greet.bye("Anton")
+greet.hello("Keiko")
+greet.bye("Keiko")
 ```
 
 `require("greet")` does three things:
@@ -74,13 +74,13 @@ few system paths. The simplest layout — and the only one you need
 right now — is to put `main.lua` and `greet.lua` in the **same**
 folder, then `cd` into that folder before running `main.lua`:
 
-    cd projects/04-text-adventure
+    cd exercises/11/examples
     lua main.lua
 
 If you stay at the repo root and try
-`lua projects/04-text-adventure/main.lua`, `require("greet")` may
+`lua exercises/11/examples/main.lua`, `require("greet")` may
 fail to find `greet.lua` because the current directory is the repo
-root, not the project folder.
+root, not the example folder.
 
 In Roblox, `require` works differently — it loads a `ModuleScript`
 out of the game's data tree instead of a file from disk. The

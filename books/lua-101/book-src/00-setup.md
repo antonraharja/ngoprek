@@ -2,14 +2,14 @@
 
 Before writing any Lua, four things need to be on the computer:
 
-0. The book's files (so you can open the chapters and the example code).
-1. The Lua interpreter (the program that runs `.lua` files).
-2. A code editor.
-3. A terminal where you type commands.
+1. The book's files (so you can open the chapters and the example code).
+2. The Lua interpreter (the program that runs `.lua` files).
+3. A code editor.
+4. A terminal where you type commands.
 
 This chapter walks through all four on Windows 10 or 11.
 
-## 0. Get the book files
+## 1. Get the book files
 
 Every chapter has matching code in the `exercises/` folder, and the
 mini-projects live in `projects/`. To run any of it, the whole folder
@@ -50,7 +50,7 @@ If your parent has put the book on GitHub and given you the URL:
 Either way, when this chapter says "open the book's folder", it means
 the folder you just placed in Documents.
 
-## 1. Install the Lua interpreter
+## 2. Install the Lua interpreter
 
 There is more than one way to install Lua on Windows. Pick **one** of the
 two methods below. If the first one fails for any reason, try the second.
@@ -83,7 +83,7 @@ from the command line. To use it:
         lua -v
 
     You should see a line that starts with `Lua 5.` followed by a version
-    number. If you see that, Lua is installed. Skip to step 2.
+    number. If you see that, Lua is installed. Skip to step 3.
 
 ::: warn
 If `lua -v` prints `'lua' is not recognised as the name of a cmdlet,
@@ -111,7 +111,7 @@ If `winget` did not work, install Lua manually:
 6. Open a new PowerShell window and run `lua -v`. You should see the
    Lua version.
 
-## 2. Install a code editor
+## 3. Install a code editor
 
 Use **Visual Studio Code** (often just called *VS Code*). It is free,
 runs on Windows, and is the same editor most professionals use.
@@ -132,7 +132,7 @@ runs on Windows, and is the same editor most professionals use.
 This extension adds syntax colouring, autocomplete, and inline error
 hints for `.lua` files.
 
-## 3. The terminal
+## 4. The terminal
 
 VS Code has a built in terminal. Open it with **Ctrl + `** (the backtick
 key, usually under the `Esc` key).
@@ -140,7 +140,7 @@ key, usually under the `Esc` key).
 The terminal is where you type `lua some-file.lua` to run a script. The
 output of the script appears in the same terminal.
 
-## 4. Verify everything works
+## 5. Verify everything works
 
 Open VS Code. From the menu, choose **File → Open Folder...** and pick
 the folder where you cloned this book. The folder tree appears on the

@@ -42,14 +42,14 @@ print("Hello, " .. name)
 The visible difference is small, but it makes the program look more
 polished:
 
-    What is your name? Anton
-    Hello, Anton
+    What is your name? Keiko
+    Hello, Keiko
 
 versus the `print` form:
 
     What is your name?
-    Anton
-    Hello, Anton
+    Keiko
+    Hello, Keiko
 
 Use either. The book uses `io.write` for prompts from here on.
 

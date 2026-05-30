@@ -4,11 +4,11 @@
 -- after the name is two spaces; the gap after the level value is
 -- three spaces):
 --
---   Anton  Lv 7   HP 95
+--   Keiko  Lv 7   HP 95
 --
 -- Run with: lua exercises/03/homework/02-stat-line.lua
 
-local name = "Anton"
+local name = "Keiko"
 local level = 7
 local hp = 95
 

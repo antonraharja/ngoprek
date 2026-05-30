@@ -12,7 +12,7 @@ A program that, when run, prints a rectangular banner like this:
     |                                  |
     |          WELCOME, PLAYER         |
     |                                  |
-    |             ANTON                |
+    |             KEIKO                |
     |                                  |
     |      Press ENTER to begin        |
     |                                  |

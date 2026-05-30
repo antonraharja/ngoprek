@@ -1,7 +1,7 @@
 -- Chapter 10 example: a dictionary table.
 
 local player = {
-    name = "Anton",
+    name = "Keiko",
     level = 7,
     hp = 95,
     alive = true,

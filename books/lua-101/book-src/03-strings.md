@@ -55,10 +55,10 @@ calls are `string.upper(s)` and `string.lower(s)`. Both return a
 **new** string, leaving the original alone:
 
 ```lua
-local name = "Anton"
-print(string.upper(name))   -- ANTON
-print(string.lower(name))   -- anton
-print(name)                  -- Anton  (still the original)
+local name = "Keiko"
+print(string.upper(name))   -- KEIKO
+print(string.lower(name))   -- keiko
+print(name)                  -- Keiko  (still the original)
 ```
 
 ## Repeating a string
@@ -82,18 +82,18 @@ argument is a **template** with placeholders that start with `%`. The
 remaining arguments fill the placeholders in order:
 
 ```lua
-local name = "Anton"
+local name = "Keiko"
 local level = 7
 local hp = 95
 print(string.format("%s (Lv %d) HP %d", name, level, hp))
--- Anton (Lv 7) HP 95
+-- Keiko (Lv 7) HP 95
 ```
 
 The placeholders you need today:
 
 | Placeholder | What it expects | Example output |
 |-------------|-----------------|----------------|
-| `%s`        | a string        | `Anton`        |
+| `%s`        | a string        | `Keiko`        |
 | `%d`        | a whole number  | `7`            |
 | `%.2f`      | a decimal with two digits after the point | `3.14` |
 
@@ -102,7 +102,7 @@ full list is in the Lua reference manual under `string.format`.
 
 ::: try-this
 Open `exercises/03/02-format.lua`. Change the format string so the
-output reads `Anton has 95 HP at level 7` instead of the current
+output reads `Keiko has 95 HP at level 7` instead of the current
 output.
 :::
 
@@ -179,7 +179,7 @@ Open `exercises/03/homework/02-stat-line.lua`. Three variables are
 declared at the top: a string name, a number level, a number hp.
 Print one line, using `string.format`, in this exact shape:
 
-    Anton  Lv 7   HP 95
+    Keiko  Lv 7   HP 95
 
 The labels (`Lv`, `HP`) and the spacing between fields can be done
 with literal spaces inside the format string.

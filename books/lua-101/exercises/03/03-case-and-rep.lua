@@ -1,6 +1,6 @@
 -- Chapter 03 example: upper, lower, rep.
 
-local name = "Anton"
+local name = "Keiko"
 print(string.upper(name))
 print(string.lower(name))
 print(name)   -- still the original

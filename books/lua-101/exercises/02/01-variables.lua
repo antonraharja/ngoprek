@@ -6,6 +6,6 @@ print(score)
 score = 50
 print(score)
 
-local name = "Anton"
+local name = "Keiko"
 print("Name:", name)
 print("Name: " .. name)

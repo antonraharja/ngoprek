@@ -60,7 +60,7 @@ food*, close the door, press start.)
 Code is just text in a file. Here is a tiny program written in Lua,
 the language you will learn in this book:
 
-    local name = "Anton"
+    local name = "Keiko"
     print("Hello, " .. name)
 
 You are not expected to understand any of that yet. By the end of

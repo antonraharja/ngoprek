@@ -11,7 +11,7 @@ many times.
 This is the most common shape of a variable declaration in Lua:
 
 ```lua
-local name = "Anton"
+local name = "Keiko"
 print(name)
 ```
 
@@ -23,10 +23,10 @@ There are four things going on in that first line:
 - `=` is the **assignment** operator. It puts the value on the right
   into the variable on the left. It does **not** mean "equal to" the
   way it does in maths.
-- `"Anton"` is the value being stored.
+- `"Keiko"` is the value being stored.
 
 After that line runs, the word `name` is a stand-in for the string
-`"Anton"`. So `print(name)` prints `Anton`.
+`"Keiko"`. So `print(name)` prints `Keiko`.
 
 ::: warn
 If you forget `local`, the variable still works, but it becomes a
@@ -129,8 +129,8 @@ than one value at a time. Names on the left are paired with values on
 the right by position:
 
 ```lua
-local name, level = "Anton", 7
-print(name, level)   -- Anton    7
+local name, level = "Keiko", 7
+print(name, level)   -- Keiko    7
 ```
 
 This is useful for grouping related declarations. It is also the basis
@@ -157,7 +157,7 @@ Open `exercises/02/homework/01-player-vitals.lua`. Declare four `local`
 variables called `name`, `level`, `hit_points`, and `alive`, with
 values of your choice. The first must be a string, the second and
 third must be numbers, and the fourth must be a boolean. Print each
-one on its own line with a label, like `Name: Anton`.
+one on its own line with a label, like `Name: Keiko`.
 
 ### Problem 2 — Type checker
 

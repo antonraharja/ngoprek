@@ -10,7 +10,7 @@ The literal syntax uses `key = value` inside the braces:
 
 ```lua
 local player = {
-    name = "Anton",
+    name = "Keiko",
     level = 7,
     hp = 95,
     alive = true,
@@ -23,7 +23,7 @@ because it makes adding a new field a one-line diff later.
 Access the values with **dot notation** or **bracket notation**:
 
 ```lua
-print(player.name)        -- Anton
+print(player.name)        -- Keiko
 print(player["level"])    -- 7
 ```
 
@@ -92,7 +92,7 @@ to build structured data:
 
 ```lua
 local player = {
-    name = "Anton",
+    name = "Keiko",
     position = { x = 0, y = 5, z = -3 },
     inventory = {"sword", "potion", "map"},
 }
@@ -102,7 +102,7 @@ print(player.inventory[1])        -- sword
 ```
 
 In Roblox, the in-game world is one big nested table of this shape.
-`game.Workspace.Players.Anton.Character` is a chain of dot lookups
+`game.Players.Keiko.Character` is a chain of dot lookups
 that walks the tree. The skills from this chapter apply directly.
 
 ## Lists and dictionaries together

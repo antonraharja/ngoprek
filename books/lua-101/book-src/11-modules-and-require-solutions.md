@@ -36,8 +36,8 @@ return M
 ```lua
 local greet = require("greet")
 
-greet.hello("Anton")
-greet.bye("Anton")
+greet.hello("Keiko")
+greet.bye("Keiko")
 ```
 
 **Common mistakes.**

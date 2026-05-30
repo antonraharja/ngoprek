@@ -4,7 +4,9 @@
 print("This line runs.")  -- This bit of the line is a comment.
 
 --[[
-  A multi-line comment starts with --[[ and ends with ]].
+  This is a multi-line comment.
+  It opens with two dashes and two square brackets, and closes
+  with two square brackets.
   Lua ignores everything between the two markers.
   Useful for long notes or for temporarily disabling code.
 ]]

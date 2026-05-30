@@ -1,7 +1,7 @@
 -- Chapter 10 example: nested tables.
 
 local player = {
-    name = "Anton",
+    name = "Keiko",
     position = { x = 0, y = 5, z = -3 },
     inventory = {"sword", "potion", "map"},
 }

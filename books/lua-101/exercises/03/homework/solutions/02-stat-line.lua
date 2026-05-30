@@ -1,6 +1,6 @@
 -- Homework 03, problem 2 -- solution.
 
-local name = "Anton"
+local name = "Keiko"
 local level = 7
 local hp = 95
 

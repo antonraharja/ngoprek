@@ -19,7 +19,7 @@ argument.
 **Worked solution.**
 
 ```lua
-local name = "Anton"
+local name = "Keiko"
 local level = 7
 local hit_points = 95
 local alive = true

@@ -7,7 +7,7 @@
 --   alive       -- a boolean (true or false)
 --
 -- Then print each one on its own line with a label, for example:
---   Name: Anton
+--   Name: Keiko
 --   Level: 7
 --   Hit points: 95
 --   Alive: true

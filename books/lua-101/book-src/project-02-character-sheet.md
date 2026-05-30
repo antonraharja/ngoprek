@@ -26,7 +26,7 @@ A program that, when run:
         +--------------------------------------+
         | CHARACTER SHEET                      |
         +--------------------------------------+
-        | Name : Anton
+        | Name : Keiko
         | Class: Mage
         | Level: 7
         | HP   : 95

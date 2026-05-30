@@ -22,14 +22,14 @@ is the order of the lines on screen.
 
 ```lua
 print("Hello there!")
-print("Anton")
+print("Keiko")
 print("Roblox")
 ```
 
 When run, the terminal prints:
 
     Hello there!
-    Anton
+    Keiko
     Roblox
 
 **Common mistakes.**

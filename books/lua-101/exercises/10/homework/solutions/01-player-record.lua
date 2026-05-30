@@ -1,7 +1,7 @@
 -- Homework 10, problem 1 -- solution.
 
 local player = {
-    name = "Anton",
+    name = "Keiko",
     class = "Mage",
     level = 7,
     alive = true,

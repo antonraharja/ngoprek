@@ -118,7 +118,7 @@ function Character:isAlive()
     return self.hp > 0
 end
 
-local c = Character.new("Anton", 100)
+local c = Character.new("Keiko", 100)
 c:takeDamage(30)
 print(c.hp)            -- 70
 c:heal(50)

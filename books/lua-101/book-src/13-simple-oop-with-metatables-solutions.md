@@ -84,7 +84,7 @@ function Character:report()
         self.name, self.hp, self.max_hp, tostring(self:isAlive())))
 end
 
-local c = Character.new("Anton", 100)
+local c = Character.new("Keiko", 100)
 c:report()
 c:takeDamage(30)
 c:report()
@@ -96,10 +96,10 @@ c:report()
 
 A sample run:
 
-    Anton: 100 / 100 HP (alive: true)
-    Anton: 70 / 100 HP (alive: true)
-    Anton: 0 / 100 HP (alive: false)
-    Anton: 20 / 100 HP (alive: true)
+    Keiko: 100 / 100 HP (alive: true)
+    Keiko: 70 / 100 HP (alive: true)
+    Keiko: 0 / 100 HP (alive: false)
+    Keiko: 20 / 100 HP (alive: true)
 
 `Character:report` is a good place to use `string.format` — three
 values plugged into a fixed template line.

@@ -3,7 +3,7 @@
 -- Run with: lua projects/01-name-banner/finished.lua
 
 --[[
-  Banner for: Anton
+  Banner for: Keiko
   Written on: 2026-05-30
 ]]
 
@@ -11,7 +11,7 @@ print("+----------------------------------+")
 print("|                                  |")
 print("|          WELCOME, PLAYER         |")
 print("|                                  |")
-print("|             ANTON                |")
+print("|             KEIKO                |")
 print("|                                  |")
 print("|      Press ENTER to begin        |")
 print("|                                  |")

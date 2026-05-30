@@ -1,6 +1,6 @@
 -- Homework 03, problem 1 -- solution.
 
-local name = "Anton"
+local name = "Keiko"
 
 print(name)
 print(string.upper(name))

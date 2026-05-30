@@ -30,7 +30,7 @@ function Character:report()
         self.name, self.hp, self.max_hp, tostring(self:isAlive())))
 end
 
-local c = Character.new("Anton", 100)
+local c = Character.new("Keiko", 100)
 c:report()
 c:takeDamage(30)
 c:report()
