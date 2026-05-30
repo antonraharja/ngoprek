@@ -33,43 +33,30 @@ The Number Guessing Game from Part 4 (which you will write in code
 in Chapter 18) has all three patterns. Its flowchart looks like
 this:
 
-```
-                    ( Start )
-                        |
-                        v
-        [ Pick a random number 1 to 100 ]
-                        |
-                        v
-        [ Set attempts to 0 ]
-                        |
-                        v
-        +---> [ Ask the player for a guess ]
-        |             |
-        |             v
-        |     [ Add 1 to attempts ]
-        |             |
-        |             v
-        |     { Is the guess too low? }
-        |             |
-        |             +---yes---> [ Say "too low" ]
-        |             |                     |
-        |             no                    |
-        |             |                     |
-        |             v                     |
-        |     { Is the guess too high? }    |
-        |             |                     |
-        |             +---yes---> [ Say "too high" ]
-        |             |                     |
-        |             no                    |
-        |             |                     |
-        |             v                     |
-        |     [ Say "correct!" and          |
-        |       show attempts count ]      |
-        |             |                     |
-        |             v                     |
-        |          ( Done )                  |
-        |                                    |
-        +------------------------------------+
+```flowchart
+N start oval 0 1 Start
+N pick action 1 1 Pick a random number|1 to 100
+N seta action 2 1 Set attempts to 0
+N ask action 3 1 Ask the player for a guess
+N addr action 4 1 Add 1 to attempts
+N qlow decision 5 1 Is the guess too low?
+N low action 5 2 Say "too low"
+N qhigh decision 6 1 Is the guess too high?
+N high action 6 2 Say "too high"
+N correct action 7 1 Say "correct!" and|show attempts
+N done oval 8 1 Done
+E start pick
+E pick seta
+E seta ask
+E ask addr
+E addr qlow
+E qlow low label=yes
+E qlow qhigh label=no
+E qhigh high label=yes
+E qhigh correct label=no
+E correct done
+E low ask route=back
+E high ask route=back
 ```
 
 Find the three patterns:

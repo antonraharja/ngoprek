@@ -11,6 +11,7 @@ Run from the repo root:
     python3 build.py
 """
 
+import html as _html
 import re
 import shutil
 import subprocess
@@ -165,16 +166,168 @@ def extract_title(md_text):
     return ""
 
 
+# ---------------------------------------------------------------------------
+# Flowchart generator: turns a ```flowchart DSL block into inline SVG.
+#
+# DSL (one statement per line):
+#   N <id> <shape> <row> <col> <text>   shape = oval | action | decision
+#   E <from> <to> [label=word] [route=back]
+# Nodes are placed on a grid (row, col); use '|' in text for a line break.
+# Edges route automatically: straight down (same column), out-to-the-side
+# then down (different column), or via the left lane when route=back / the
+# target sits above the source (loops). No external libraries.
+# ---------------------------------------------------------------------------
+FC_PAD = 42
+FC_COLW = 210
+FC_ROWH = 96
+FC_CHARW = 7.2
+FC_LINEH = 17
+FC_PADX = 15
+FC_PADY = 11
+FC_MINW = 64
+FC_MINH = 40
+FC_LANE = 16
+
+
+def _fc_parse(dsl):
+    nodes, edges, order = {}, [], []
+    for raw in dsl.splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#"):
+            continue
+        p = line.split()
+        if p[0] == "N" and len(p) >= 6:
+            nodes[p[1]] = dict(shape=p[2], row=int(p[3]), col=int(p[4]),
+                               text=" ".join(p[5:]))
+            order.append(p[1])
+        elif p[0] == "E" and len(p) >= 3:
+            label, route = None, None
+            for opt in p[3:]:
+                if opt.startswith("label="):
+                    label = opt[6:].replace("_", " ")
+                elif opt.startswith("route="):
+                    route = opt[6:]
+            edges.append(dict(frm=p[1], to=p[2], label=label, route=route))
+    return nodes, edges, order
+
+
+def _fc_geo(nodes):
+    geo = {}
+    for nid, n in nodes.items():
+        lines = n["text"].split("|")
+        w = max((len(s) for s in lines), default=1) * FC_CHARW + 2 * FC_PADX
+        h = len(lines) * FC_LINEH + 2 * FC_PADY
+        if n["shape"] == "decision":
+            w += 34
+            h += 16
+        geo[nid] = dict(cx=FC_PAD + n["col"] * FC_COLW,
+                        cy=FC_PAD + n["row"] * FC_ROWH,
+                        w=max(w, FC_MINW), h=max(h, FC_MINH),
+                        lines=lines, shape=n["shape"])
+    return geo
+
+
+def _fc_edge_svg(a, b, e):
+    is_back = e["route"] == "back" or (e["route"] is None and b["cy"] < a["cy"])
+    if e["route"] == "down":
+        # exit the bottom, drop straight down in the source column to the
+        # target's row, then turn into the target's nearest side.
+        nearx = b["cx"] + b["w"] / 2 if a["cx"] > b["cx"] else b["cx"] - b["w"] / 2
+        pts = [(a["cx"], a["cy"] + a["h"] / 2), (a["cx"], b["cy"]),
+               (nearx, b["cy"])]
+    elif is_back:
+        pts = [(a["cx"] - a["w"] / 2, a["cy"]), (FC_LANE, a["cy"]),
+               (FC_LANE, b["cy"]), (b["cx"] - b["w"] / 2, b["cy"])]
+    elif abs(a["cx"] - b["cx"]) < 1:
+        pts = [(a["cx"], a["cy"] + a["h"] / 2), (b["cx"], b["cy"] - b["h"] / 2)]
+    else:
+        ex = a["cx"] - a["w"] / 2 if b["cx"] < a["cx"] else a["cx"] + a["w"] / 2
+        pts = [(ex, a["cy"]), (b["cx"], a["cy"]), (b["cx"], b["cy"] - b["h"] / 2)]
+    d = "M " + " L ".join(f"{x:.1f},{y:.1f}" for x, y in pts)
+    out = f'<path class="fc-edge" d="{d}" fill="none" marker-end="url(#fc-arrow)"/>'
+    if e["label"]:
+        mx, my = (pts[0][0] + pts[1][0]) / 2, (pts[0][1] + pts[1][1]) / 2
+        out += (f'<text class="fc-label" x="{mx:.0f}" y="{my - 4:.0f}" '
+                f'text-anchor="middle">{_html.escape(e["label"])}</text>')
+    return out
+
+
+def _fc_node_svg(g):
+    cx, cy, w, h = g["cx"], g["cy"], g["w"], g["h"]
+    if g["shape"] == "oval":
+        shape = (f'<ellipse class="fc-term" cx="{cx:.0f}" cy="{cy:.0f}" '
+                 f'rx="{w / 2:.0f}" ry="{h / 2:.0f}"/>')
+    elif g["shape"] == "decision":
+        shape = (f'<polygon class="fc-decision" points="'
+                 f'{cx:.0f},{cy - h / 2:.0f} {cx + w / 2:.0f},{cy:.0f} '
+                 f'{cx:.0f},{cy + h / 2:.0f} {cx - w / 2:.0f},{cy:.0f}"/>')
+    else:
+        shape = (f'<rect class="fc-action" x="{cx - w / 2:.0f}" '
+                 f'y="{cy - h / 2:.0f}" width="{w:.0f}" height="{h:.0f}" rx="6"/>')
+    n = len(g["lines"])
+    top = cy - (n - 1) * FC_LINEH / 2
+    spans = "".join(
+        f'<tspan x="{cx:.0f}" y="{top + i * FC_LINEH:.1f}">{_html.escape(s)}</tspan>'
+        for i, s in enumerate(g["lines"]))
+    text = (f'<text class="fc-text" text-anchor="middle" '
+            f'dominant-baseline="central">{spans}</text>')
+    return shape + text
+
+
+def render_flowchart(dsl):
+    nodes, edges, order = _fc_parse(dsl)
+    if not nodes:
+        return ""
+    geo = _fc_geo(nodes)
+    valid = [e for e in edges if e["frm"] in geo and e["to"] in geo]
+    has_back = any(e["route"] == "back"
+                   or (e["route"] is None and geo[e["to"]]["cy"] < geo[e["frm"]]["cy"])
+                   for e in valid)
+    margin = 14
+    min_x = min(g["cx"] - g["w"] / 2 for g in geo.values())
+    if has_back:
+        min_x = min(min_x, FC_LANE)
+    min_y = min(g["cy"] - g["h"] / 2 for g in geo.values())
+    max_x = max(g["cx"] + g["w"] / 2 for g in geo.values())
+    max_y = max(g["cy"] + g["h"] / 2 for g in geo.values())
+    min_x -= margin
+    min_y -= margin
+    vw = (max_x + margin) - min_x
+    vh = (max_y + margin) - min_y
+    parts = [f'<div class="flowchart"><svg class="fc" width="{vw:.0f}" '
+             f'height="{vh:.0f}" viewBox="{min_x:.0f} {min_y:.0f} '
+             f'{vw:.0f} {vh:.0f}" role="img" '
+             f'xmlns="http://www.w3.org/2000/svg">',
+             '<defs><marker id="fc-arrow" markerWidth="10" markerHeight="10" '
+             'refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" '
+             'class="fc-arrowhead"/></marker></defs>']
+    for e in edges:
+        if e["frm"] in geo and e["to"] in geo:
+            parts.append(_fc_edge_svg(geo[e["frm"]], geo[e["to"]], e))
+    for nid in order:
+        parts.append(_fc_node_svg(geo[nid]))
+    parts.append('</svg></div>')
+    return "\n".join(parts)
+
+
+_FC_BLOCK = re.compile(r"^```flowchart[ \t]*\n(.*?)\n```[ \t]*$",
+                       re.MULTILINE | re.DOTALL)
+
+
+def preprocess_flowcharts(md_text):
+    return _FC_BLOCK.sub(lambda m: render_flowchart(m.group(1)), md_text)
+
+
 def pandoc_body(md_path):
     """Convert a single markdown file to an HTML body fragment."""
+    text = preprocess_flowcharts(Path(md_path).read_text(encoding="utf-8"))
     cmd = [
         "pandoc",
-        "--from", "gfm+definition_lists+fenced_divs",
+        "--from", "gfm+definition_lists+fenced_divs+raw_html",
         "--to", "html5",
         "--highlight-style", "tango",
-        str(md_path),
     ]
-    result = subprocess.run(cmd, capture_output=True, text=True)
+    result = subprocess.run(cmd, input=text, capture_output=True, text=True)
     if result.returncode != 0:
         print(f"pandoc failed for {md_path}:", file=sys.stderr)
         print(result.stderr, file=sys.stderr)

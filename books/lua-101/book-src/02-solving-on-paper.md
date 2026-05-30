@@ -44,34 +44,39 @@ you do not need them.
 | `{ Word? }`    | A question with a yes/no answer.         |
 | Arrow `|` `v`  | What comes next. Follow the arrow.       |
 
-In the printed book, those shapes are drawn with brackets in plain
-text. On a real piece of paper you would draw real ovals, rectangles
-and diamonds. Either is fine.
+On screen, those four shapes look like this — a rounded **start/end**,
+a rectangular **action**, a diamond **question**, and the **arrows**
+that join them:
+
+```flowchart
+N a oval 0 0 Start or end
+N b action 1 0 An action
+N c decision 2 0 A question?
+E a b
+E b c
+```
+
+On a real piece of paper you would draw the same ovals, rectangles, and
+diamonds by hand. Either is fine.
 
 ## A worked example: making a sandwich
 
 A flowchart for "make a peanut butter and jam sandwich":
 
-```
-                  ( Start )
-                      |
-                      v
-        [ Take two slices of bread ]
-                      |
-                      v
-        [ Lay them flat on a plate ]
-                      |
-                      v
-        [ Spread peanut butter on slice 1 ]
-                      |
-                      v
-        [ Spread jam on slice 2 ]
-                      |
-                      v
-        [ Put slice 2 on top of slice 1 ]
-                      |
-                      v
-                   ( Done )
+```flowchart
+N s oval 0 0 Start
+N a action 1 0 Take two slices of bread
+N b action 2 0 Lay them flat on a plate
+N c action 3 0 Spread peanut butter|on slice 1
+N d action 4 0 Spread jam on slice 2
+N e action 5 0 Put slice 2 on top|of slice 1
+N f oval 6 0 Done
+E s a
+E a b
+E b c
+E c d
+E d e
+E e f
 ```
 
 Read it from top to bottom. Each arrow means *now do this*. There
@@ -99,21 +104,17 @@ different actions, and afterwards the two paths usually join back up.
 
 A flowchart for "should I bring an umbrella?":
 
-```
-                    ( Start )
-                        |
-                        v
-              { Is it raining? }
-                /          \
-              yes           no
-              /              \
-             v                v
-   [ Pick up umbrella ]    [ Leave umbrella ]
-              \              /
-               \            /
-                \          /
-                 v        v
-              ( Walk to school )
+```flowchart
+N s oval 0 1 Start
+N q decision 1 1 Is it raining?
+N up action 2 0 Pick up umbrella
+N lv action 2 2 Leave umbrella
+N w oval 3 1 Walk to school
+E s q
+E q up label=yes
+E q lv label=no
+E up w
+E lv w
 ```
 
 Now there are two possible paths through the program. One day the
@@ -135,20 +136,15 @@ something changes. In a flowchart, that is an arrow that points
 
 A flowchart for "wash the dirty dishes":
 
-```
-                ( Start )
-                    |
-                    v
-        +----> { Are there dirty dishes? }
-        |              |
-        |              +---no---> ( Done )
-        |              |
-        |             yes
-        |              |
-        |              v
-        |     [ Wash one dish ]
-        |              |
-        +--------------+
+```flowchart
+N s oval 0 1 Start
+N q decision 1 1 Are there dirty dishes?
+N d oval 1 2 Done
+N w action 2 1 Wash one dish
+E s q
+E q d label=no
+E q w label=yes
+E w q route=back
 ```
 
 Read it out loud:

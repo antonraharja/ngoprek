@@ -26,23 +26,18 @@ shows what each one looks like and gives an everyday example.
 A sequence is a list of actions in order. The flowchart is a
 straight line down the page. Each box happens once.
 
-```
-        ( Start )
-            |
-            v
-    [ Put bread in toaster ]
-            |
-            v
-    [ Push the lever down ]
-            |
-            v
-    [ Wait two minutes ]
-            |
-            v
-    [ Take the bread out ]
-            |
-            v
-        ( Done )
+```flowchart
+N start oval 0 0 Start
+N a action 1 0 Put bread in toaster
+N b action 2 0 Push the lever down
+N c action 3 0 Wait two minutes
+N d action 4 0 Take the bread out
+N done oval 5 0 Done
+E start a
+E a b
+E b c
+E c d
+E d done
 ```
 
 You used sequence in the brush-your-teeth flowchart in Chapter 02.
@@ -67,24 +62,19 @@ A decision asks a yes/no question and runs different actions
 depending on the answer. The flowchart uses a diamond with two
 arrows leaving it.
 
-```
-                ( Start )
-                    |
-                    v
-          { Is the door locked? }
-            /            \
-           yes            no
-           /              \
-          v                v
-   [ Find the key ]    [ Open it ]
-          |                |
-          v                |
-   [ Unlock it ]           |
-          |                |
-          +-------+--------+
-                  |
-                  v
-              ( Walk in )
+```flowchart
+N start oval 0 1 Start
+N q decision 1 1 Is the door locked?
+N key action 2 0 Find the key
+N open action 2 2 Open it
+N unlock action 3 0 Unlock it
+N walk oval 4 1 Walk in
+E start q
+E q key label=yes
+E q open label=no
+E key unlock
+E unlock walk
+E open walk
 ```
 
 A decision is what makes a program react. Without decisions, a
@@ -116,26 +106,19 @@ Repetition is doing the same kind of thing over and over until a
 condition says stop. The flowchart uses an arrow that points *back*
 to a step you have already passed.
 
-```
-              ( Start )
-                  |
-                  v
-    [ Set count to 0 ]
-                  |
-                  v
-       +---> { Is count 10? }
-       |          |
-       |          +---yes---> ( Done )
-       |          |
-       |          no
-       |          |
-       |          v
-       |  [ Do one push-up ]
-       |          |
-       |          v
-       |  [ Add 1 to count ]
-       |          |
-       +----------+
+```flowchart
+N start oval 0 1 Start
+N setc action 1 1 Set count to 0
+N q decision 2 1 Is count 10?
+N done oval 2 2 Done
+N push action 3 1 Do one push-up
+N addc action 4 1 Add 1 to count
+E start setc
+E setc q
+E q done label=yes
+E q push label=no
+E push addc
+E addc q route=back
 ```
 
 Every loop has the same parts:

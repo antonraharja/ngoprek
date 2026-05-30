@@ -31,29 +31,22 @@
 
 **Sample answer.**
 
-```
-              ( Start )
-                  |
-                  v
-      [ Take a slice of bread from the loaf ]
-                  |
-                  v
-      [ Put the slice in the toaster ]
-                  |
-                  v
-      [ Push the toaster lever down ]
-                  |
-                  v
-      [ Wait until the toast pops up ]
-                  |
-                  v
-      [ Take the toast out ]
-                  |
-                  v
-      [ Spread butter on the toast ]
-                  |
-                  v
-              ( Done )
+```flowchart
+N s oval 0 0 Start
+N a action 1 0 Take a slice of bread|from the loaf
+N b action 2 0 Put the slice in the toaster
+N c action 3 0 Push the toaster lever down
+N d action 4 0 Wait until the toast pops up
+N e action 5 0 Take the toast out
+N f action 6 0 Spread butter on the toast
+N g oval 7 0 Done
+E s a
+E a b
+E b c
+E c d
+E d e
+E e f
+E f g
 ```
 
 **Common mistakes.**
@@ -66,33 +59,23 @@
 
 **Sample answer.**
 
-```
-              ( Start )
-                  |
-                  v
-      [ Brush teeth ]
-                  |
-                  v
-      [ Put on pyjamas ]
-                  |
-                  v
-      [ Climb into bed ]
-                  |
-                  v
-        { Is it a school night? }
-          /                  \
-         yes                  no
-         /                    \
-        v                      |
-   [ Set the alarm ]            |
-        |                      |
-        +-----------+----------+
-                    |
-                    v
-            [ Turn out the light ]
-                    |
-                    v
-                ( Sleep )
+```flowchart
+N s oval 0 1 Start
+N a action 1 1 Brush teeth
+N b action 2 1 Put on pyjamas
+N c action 3 1 Climb into bed
+N q decision 4 1 Is it a school night?
+N alarm action 5 0 Set the alarm
+N light action 6 1 Turn out the light
+N sleep oval 7 1 Sleep
+E s a
+E a b
+E b c
+E c q
+E q alarm label=yes
+E alarm light
+E q light label=no
+E light sleep
 ```
 
 **Common mistakes.**
@@ -106,54 +89,37 @@
 **Sample answer.** The labels in `< >` brackets mark which pattern
 each region is.
 
-```
-                    ( Start )
-                        |
-                        v
-   < Sequence >  [ Fill the food bowl ]
-                        |
-                        v
-                [ Fill the water bowl ]
-                        |
-                        v
-                [ Set call count to 0 ]
-                        |
-                        v
-   < Loop >      +---> { Has the pet arrived? }
-                 |          |
-                 |          +---yes---> [ Pet showed up ]
-                 |          |                  |
-                 |          no                 |
-                 |          |                  |
-                 |          v                  |
-                 |   { Is call count 5? }      |
-                 |          |                  |
-                 |          +---yes--> [ Gave up ]
-                 |          |                  |
-                 |          no                 |
-                 |          |                  |
-                 |          v                  |
-                 |   [ Call the pet ]          |
-                 |          |                  |
-                 |          v                  |
-                 |   [ Add 1 to call count ]   |
-                 |          |                  |
-                 +----------+                  |
-                                               |
-                        +----------------------+
-                        |
-                        v
-   < Decision >  { Did the pet show up? }
-                  /                \
-                yes                 no
-                /                    \
-               v                      v
-        [ Give the pet a treat ]   [ Put the food away ]
-                \                    /
-                 \                  /
-                  \                /
-                   v              v
-                       ( Done )
+```flowchart
+N s oval 0 1 Start
+N f1 action 1 1 Fill the food bowl
+N f2 action 2 1 Fill the water bowl
+N setc action 3 1 Set call count to 0
+N q1 decision 4 1 Has the pet arrived?
+N showed action 4 2 Pet showed up
+N q2 decision 5 1 Is call count 5?
+N gaveup action 5 3 Gave up
+N call action 6 1 Call the pet
+N addc action 7 1 Add 1 to call count
+N q3 decision 8 1 Did the pet show up?
+N treat action 9 0 Give the pet a treat
+N away action 9 2 Put the food away
+N done oval 10 1 Done
+E s f1
+E f1 f2
+E f2 setc
+E setc q1
+E q1 showed label=yes
+E q1 q2 label=no
+E q2 gaveup label=yes
+E q2 call label=no
+E call addc
+E addc q1 route=back
+E showed q3 route=down
+E gaveup q3 route=down
+E q3 treat label=yes
+E q3 away label=no
+E treat done
+E away done
 ```
 
 This flowchart has every pattern:

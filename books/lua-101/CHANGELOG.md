@@ -5,6 +5,21 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.9.0] - 2026-05-31
+
+### Added
+- Flowcharts now render as clean inline SVG, generated at build time
+  from a small ```flowchart DSL (nodes on a grid + edges). No external
+  libraries or runtime JavaScript. build.py gained the renderer; the CSS
+  gained flowchart styles in the teal/green palette.
+- A shapes legend (oval / action / diamond / arrows) under "The four
+  flowchart shapes".
+
+### Changed
+- Replaced all 14 ASCII-art flowcharts across Part 1 (chapters 2 and 3,
+  their solutions, and the Part 1 mini-project) with SVG; the plain-text
+  versions were removed.
+
 ## [1.8.0] - 2026-05-30
 
 ### Added

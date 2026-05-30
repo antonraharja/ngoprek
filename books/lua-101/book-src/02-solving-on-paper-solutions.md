@@ -11,32 +11,24 @@ loops.
 
 **Sample answer.**
 
-```
-              ( Start )
-                  |
-                  v
-      [ Pick up the toothbrush ]
-                  |
-                  v
-      [ Run water over the bristles ]
-                  |
-                  v
-      [ Squeeze toothpaste onto the brush ]
-                  |
-                  v
-      [ Brush teeth for two minutes ]
-                  |
-                  v
-      [ Spit out the toothpaste ]
-                  |
-                  v
-      [ Rinse the brush under water ]
-                  |
-                  v
-      [ Put the toothbrush back ]
-                  |
-                  v
-              ( Done )
+```flowchart
+N s oval 0 0 Start
+N a action 1 0 Pick up the toothbrush
+N b action 2 0 Run water over the bristles
+N c action 3 0 Squeeze toothpaste|onto the brush
+N d action 4 0 Brush teeth for two minutes
+N e action 5 0 Spit out the toothpaste
+N f action 6 0 Rinse the brush under water
+N g action 7 0 Put the toothbrush back
+N h oval 8 0 Done
+E s a
+E a b
+E b c
+E c d
+E d e
+E e f
+E f g
+E g h
 ```
 
 **Common mistakes.**
@@ -54,23 +46,19 @@ ends with *press play*.
 
 **Sample answer.**
 
-```
-                  ( Start )
-                      |
-                      v
-        +----> [ Open the streaming app ]
-        |             |
-        |             v
-        |     [ Pick a show that looks good ]
-        |             |
-        |             v
-        |     { Have I seen this episode? }
-        |             |
-        |             +---no---> [ Press play ]
-        |             |                |
-        |            yes               v
-        |             |             ( Done )
-        +-------------+
+```flowchart
+N s oval 0 1 Start
+N open action 1 1 Open the streaming app
+N pick action 2 1 Pick a show that looks good
+N q decision 3 1 Have I seen this episode?
+N play action 4 2 Press play
+N done oval 5 2 Done
+E s open
+E open pick
+E pick q
+E q play label=no
+E play done
+E q open label=yes route=back
 ```
 
 The loop arrow goes from the `yes` branch back to *pick a show that
@@ -89,34 +77,26 @@ looks good*, so the program tries again.
 
 **Sample answer.**
 
-```
-                  ( Start )
-                      |
-                      v
-            { Is it cold? }
-              /        \
-            yes         no
-            /            \
-           v              v
-   [ Pick warm clothes ]  [ Pick light clothes ]
-            \              /
-             \            /
-              \          /
-               v        v
-            { Is it raining? }
-              /        \
-            yes         no
-            /            \
-           v              v
-   [ Add a raincoat ]   [ No raincoat needed ]
-            \              /
-             \            /
-              \          /
-               v        v
-        [ Put it on and leave ]
-                  |
-                  v
-              ( Done )
+```flowchart
+N s oval 0 1 Start
+N q1 decision 1 1 Is it cold?
+N warm action 2 0 Pick warm clothes
+N light action 2 2 Pick light clothes
+N q2 decision 3 1 Is it raining?
+N coat action 4 0 Add a raincoat
+N nocoat action 4 2 No raincoat needed
+N put action 5 1 Put it on and leave
+N done oval 6 1 Done
+E s q1
+E q1 warm label=yes
+E q1 light label=no
+E warm q2
+E light q2
+E q2 coat label=yes
+E q2 nocoat label=no
+E coat put
+E nocoat put
+E put done
 ```
 
 There are four possible paths through this flowchart: cold + rainy,
@@ -146,26 +126,19 @@ shape every time:
 
 **Sample answer.**
 
-```
-                  ( Start )
-                      |
-                      v
-        [ Set counter to 0 ]
-                      |
-                      v
-        +----> { Is counter equal to 10? }
-        |              |
-        |              +---yes---> ( Done )
-        |              |
-        |              no
-        |              |
-        |              v
-        |     [ Do one press-up ]
-        |              |
-        |              v
-        |     [ Add 1 to the counter ]
-        |              |
-        +--------------+
+```flowchart
+N s oval 0 1 Start
+N set action 1 1 Set counter to 0
+N q decision 2 1 Is counter equal to 10?
+N done oval 2 2 Done
+N do action 3 1 Do one press-up
+N add action 4 1 Add 1 to the counter
+E s set
+E set q
+E q done label=yes
+E q do label=no
+E do add
+E add q route=back
 ```
 
 Trace it: counter starts at 0. Question: is it 10? No. Do a press-up
