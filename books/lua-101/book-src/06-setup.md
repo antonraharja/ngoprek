@@ -166,6 +166,33 @@ terminal should be opened *inside* the book's folder. If it is not,
 close the terminal and re-open the folder with **File → Open Folder...**.
 :::
 
+## How the example code is organised
+
+From here on, chapters will tell you to "open `exercises/...`" files. It
+is worth knowing how that folder is laid out so you always know where to
+look.
+
+Every chapter that has code gets a matching folder under `exercises/`,
+**numbered to match the chapter**: Chapter 7's code is in
+`exercises/07/`, Chapter 20's is in `exercises/20/`, and so on. (Part 1
+is all on paper, so the code begins at Chapter 7.) The mini-projects are
+separate, in the `projects/` folder.
+
+Inside each chapter's folder there are three kinds of file:
+
+- **Example files** at the top level, like
+  `exercises/08/01-comment-styles.lua`. These are the small programs the
+  chapter's **Try this** boxes ask you to open and run.
+- **A `homework/` folder** holding the starter file for each homework
+  problem, like `exercises/08/homework/01-annotate.lua`.
+- **A `homework/solutions/` folder** with a worked answer for every
+  homework problem. Try the homework yourself first — the answers are
+  there for when you get stuck or want to check your work.
+
+So when Chapter 8 says "Open `exercises/08/homework/01-annotate.lua`",
+that is the file at exactly that path inside the book folder you opened
+in VS Code.
+
 ## What this chapter did not cover
 
 - **Roblox Studio.** Roblox uses its own version of Lua called Luau, and

@@ -5,6 +5,18 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.9.2] - 2026-05-31
+
+### Added
+- Setup chapter now has a "How the example code is organised" section:
+  exercise folders are numbered to match the chapter, and each holds
+  example files, a homework/ folder, and a homework/solutions/ folder.
+
+### Fixed
+- README had stale paths from before the renumber (`exercises/01/...`,
+  `book-src/00-setup.md`); updated to the current layout and added a note
+  on the folder-per-chapter structure.
+
 ## [1.9.1] - 2026-05-31
 
 ### Changed

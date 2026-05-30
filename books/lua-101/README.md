@@ -32,9 +32,12 @@ Requirements on the build machine:
 
 ## Running the exercises
 
-The exercises are plain Lua 5.4 scripts. The reader runs them from a
-terminal:
+The exercises are plain Lua 5.4 scripts. Each chapter's code lives in a
+folder numbered to match the chapter (`exercises/07/` is Chapter 7, and
+so on); inside are the example files, a `homework/` folder, and a
+`homework/solutions/` folder. The reader runs a script from a terminal:
 
-    lua exercises/01/01-hello.lua
+    lua exercises/07/01-hello.lua
 
-See `book-src/00-setup.md` for how to install Lua on Windows.
+See `book-src/06-setup.md` for how to install Lua on Windows and how the
+example code is organised.
