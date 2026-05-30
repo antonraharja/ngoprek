@@ -19,7 +19,7 @@ print(string.sub("hello", -2))     -- lo    (last 2 characters)
 
 Three things to notice:
 
-- Positions start at **1**, like list indexes (Chapter 18).
+- Positions start at **1**, like list indexes (Chapter 22).
 - Leaving out `j` means "to the end of the string".
 - A **negative** position counts from the end: `-1` is the last
   character, `-2` the second-to-last, and so on.

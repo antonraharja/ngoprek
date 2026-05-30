@@ -154,6 +154,6 @@ For `a = 12`, `b = 12`, `c = 5`:
 
 ## Done?
 
-The next chapter introduces **loops**, the other way to make programs
-do something other than the same thing every time. After that, the
-Part 4 mini-project — a number guessing game.
+The next chapter, **Boolean logic in depth**, digs into what `and`,
+`or`, and `not` really do. After that come **loops** — the other way to
+make a program do something other than the same thing every time.

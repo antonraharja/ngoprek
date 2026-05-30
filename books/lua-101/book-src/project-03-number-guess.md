@@ -77,4 +77,4 @@ Neither of these is required to consider the project finished.
 When the game runs cleanly start to finish — chooses a target, takes
 guesses, gives feedback, ends with the attempts count — Part 4 is
 complete. Move on to
-[Chapter 18 — Functions](18-functions.html).
+[Chapter 21 — Functions](21-functions.html).

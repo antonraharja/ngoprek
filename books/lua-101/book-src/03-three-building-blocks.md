@@ -156,7 +156,7 @@ programs use loops for *go through every item in a list, draw every
 frame of an animation, ask the user again until they type a valid
 answer*.
 
-**You will write this in code in Chapter 17.** A loop in Lua looks
+**You will write this in code in Chapter 18.** A loop in Lua looks
 like this:
 
     for i = 1, 10 do

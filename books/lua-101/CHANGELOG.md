@@ -5,6 +5,25 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.6.0] - 2026-05-30
+
+### Added
+- Part 4 (Decisions and repeating) expanded to five chapters plus a
+  second mini-project:
+  - 17 Boolean logic in depth (truthy/falsy, and/or returning values,
+    short-circuit, the `x or default` trick).
+  - 19 Nested loops (loops inside loops, grids and triangles).
+  - 20 Loop patterns (accumulate, count, search, flag).
+  - Mini-project: Rock-Paper-Scissors.
+  All examples and exercises use only Part 1-4 concepts (no functions,
+  tables, or ipairs, which come later); every snippet verified.
+
+### Changed
+- Renumbered chapters 17-25 up to make room (now 01-28, contiguous).
+  Updated all cross-references, exercise folders, headings, links, and
+  SUMMARY. Verified: 64 pages build clean, no broken links, Lua 178
+  pass / 4 intentional fails.
+
 ## [1.5.0] - 2026-05-30
 
 ### Added

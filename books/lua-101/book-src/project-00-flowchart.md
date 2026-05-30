@@ -30,7 +30,7 @@ no file. Use paper, a pencil, and an eraser.
 ## Worked example: Number Guessing Game
 
 The Number Guessing Game from Part 4 (which you will write in code
-in Chapter 17) has all three patterns. Its flowchart looks like
+in Chapter 18) has all three patterns. Its flowchart looks like
 this:
 
 ```
@@ -85,7 +85,7 @@ Find the three patterns:
   a guess*, is a loop. The exit from the loop is the *correct!*
   case.
 
-When you read the Chapter 17 code for the Number Guessing Game, you
+When you read the Chapter 18 code for the Number Guessing Game, you
 will recognise this exact shape:
 
     repeat

@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>25. Modules and require — Learning Lua 101</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <h1><a href="index.html">Learning Lua 101</a></h1>
+    <ul>
+<li><a href="index.html">Introduction</a></li>
+</ul>
+<details class="nav-section"><summary>Part 1 — Before you write code</summary><ul>
+<li><a href="01-what-is-programming.html">01 What is programming?</a></li>
+<li><a href="02-solving-on-paper.html">02 Solving problems on paper</a></li>
+<li><a href="03-three-building-blocks.html">03 The three building blocks</a></li>
+<li><a href="04-tracing-by-hand.html">04 Tracing a program by hand</a></li>
+<li><a href="05-naming-and-decomposition.html">05 Naming and decomposition</a></li>
+<li><a href="project-00-flowchart.html">Mini-project: Flowchart</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 2 — Getting started</summary><ul>
+<li><a href="06-setup.html">06 Setup</a></li>
+<li><a href="07-hello-world.html">07 Hello, World</a></li>
+<li><a href="08-comments.html">08 Comments and notes</a></li>
+<li><a href="09-print-toolkit.html">09 The print toolkit</a></li>
+<li><a href="10-reading-errors.html">10 Reading error messages</a></li>
+<li><a href="project-01-name-banner.html">Mini-project: Name Banner</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 3 — The basics</summary><ul>
+<li><a href="11-variables-and-types.html">11 Variables and types</a></li>
+<li><a href="12-strings.html">12 Strings</a></li>
+<li><a href="13-numbers-and-math.html">13 Numbers and math</a></li>
+<li><a href="14-working-with-text.html">14 Working with text</a></li>
+<li><a href="15-getting-input.html">15 Getting input</a></li>
+<li><a href="project-02-character-sheet.html">Mini-project: Character Sheet</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 4 — Decisions and repeating</summary><ul>
+<li><a href="16-if-elseif-else.html">16 if / elseif / else</a></li>
+<li><a href="17-boolean-logic.html">17 Boolean logic in depth</a></li>
+<li><a href="18-loops.html">18 Loops</a></li>
+<li><a href="19-nested-loops.html">19 Nested loops</a></li>
+<li><a href="20-loop-patterns.html">20 Loop patterns</a></li>
+<li><a href="project-03-number-guess.html">Mini-project: Number Guess</a></li>
+<li><a href="project-rock-paper-scissors.html">Mini-project: Rock-Paper-Scissors</a></li>
+</ul></details>
+<details class="nav-section" open><summary>Part 5 — Data and reusable code</summary><ul>
+<li><a href="21-functions.html">21 Functions</a></li>
+<li><a href="22-tables-as-lists.html">22 Tables as lists</a></li>
+<li><a href="23-tables-as-dictionaries.html">23 Tables as dictionaries</a></li>
+<li><a href="24-table-library.html">24 The table library</a></li>
+<li><a href="25-modules-and-require.html" class="current">25 Modules and require</a></li>
+<li><a href="project-04-text-adventure.html">Mini-project: Text Adventure</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 6 — A taste of objects</summary><ul>
+<li><a href="26-methods-and-self.html">26 Methods and self</a></li>
+<li><a href="27-simple-oop-with-metatables.html">27 Simple OOP with metatables</a></li>
+<li><a href="project-05-inventory.html">Mini-project: Inventory</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 7 — Bridge to Roblox</summary><ul>
+<li><a href="28-from-lua-to-luau.html">28 From Lua to Luau</a></li>
+<li><a href="project-06-touch-coin.html">Mini-project: Touch Coin</a></li>
+</ul></details>
+  </aside>
+  <main>
+    <article>
+      <h1 id="25-modules-and-require">25. Modules and require</h1>
+<p>Every script you have written so far has lived in one file. Real
+programs grow past that. Lua splits programs across files using
+<strong>modules</strong>: each module is a Lua file that exposes a small
+set of related functions for other files to use.</p>
+<h2 id="a-module-is-just-a-file-that-returns-a-table">A module is just a
+file that returns a table</h2>
+<p>The convention is short:</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode lua"><code class="sourceCode lua"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">-- file: greet.lua</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="kw">local</span> <span class="cn">M</span> <span class="op">=</span> <span class="op">{}</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> <span class="cn">M</span><span class="op">.</span>hello<span class="op">(</span><span class="va">name</span><span class="op">)</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    <span class="fu">print</span><span class="op">(</span><span class="st">&quot;Hello, &quot;</span> <span class="op">..</span> <span class="va">name</span> <span class="op">..</span> <span class="st">&quot;!&quot;</span><span class="op">)</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> <span class="cn">M</span><span class="op">.</span>bye<span class="op">(</span><span class="va">name</span><span class="op">)</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    <span class="fu">print</span><span class="op">(</span><span class="st">&quot;Goodbye, &quot;</span> <span class="op">..</span> <span class="va">name</span> <span class="op">..</span> <span class="st">&quot;.&quot;</span><span class="op">)</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="cf">return</span> <span class="cn">M</span></span></code></pre></div>
+<p>Three things to notice:</p>
+<ul>
+<li><code>local M = {}</code> creates an empty table called
+<code>M</code> (any name works, but <code>M</code> is the
+convention).</li>
+<li><code>function M.hello(name) ... end</code> adds a function to the
+table under the key <code>hello</code>. Defining functions on a table is
+the dictionary syntax from chapter 23 in another shape.</li>
+<li><code>return M</code> at the end of the file is how the module
+<em>exposes</em> its table to whoever loads it.</li>
+</ul>
+<p>The file does no other work when loaded. Nothing prints, nothing
+runs. It just defines functions and hands a table back to the
+caller.</p>
+<h2 id="using-a-module-with-require">Using a module with
+<code>require</code></h2>
+<p>Another file loads it with <code>require</code>:</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode lua"><code class="sourceCode lua"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co">-- file: main.lua</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="kw">local</span> <span class="va">greet</span> <span class="op">=</span> <span class="fu">require</span><span class="op">(</span><span class="st">&quot;greet&quot;</span><span class="op">)</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="va">greet</span><span class="op">.</span>hello<span class="op">(</span><span class="st">&quot;Keiko&quot;</span><span class="op">)</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="va">greet</span><span class="op">.</span>bye<span class="op">(</span><span class="st">&quot;Keiko&quot;</span><span class="op">)</span></span></code></pre></div>
+<p><code>require("greet")</code> does three things:</p>
+<ol type="1">
+<li>Looks for a file called <code>greet.lua</code> on the Lua search
+path.</li>
+<li>Runs it (only the first time — see the box below).</li>
+<li>Returns whatever the file returned.</li>
+</ol>
+<p>So <code>local greet = require("greet")</code> gives you the table
+from the module. From that table you call <code>greet.hello</code>,
+<code>greet.bye</code>, etc.</p>
+<div class="note">
+<p><code>require</code> <strong>caches</strong> its result. If two files
+both <code>require("greet")</code>, Lua loads <code>greet.lua</code>
+once and gives both files the same table. Calling
+<code>require("greet")</code> ten times in one program still loads it
+once. This is good — it means modules are cheap to require from
+anywhere.</p>
+</div>
+<h2 id="where-lua-looks">Where Lua looks</h2>
+<p>Out of the box, Lua looks in the current working directory and a few
+system paths. The simplest layout — and the only one you need right now
+— is to put <code>main.lua</code> and <code>greet.lua</code> in the
+<strong>same</strong> folder, then <code>cd</code> into that folder
+before running <code>main.lua</code>:</p>
+<pre><code>cd exercises/25/examples
+lua main.lua</code></pre>
+<p>If you stay at the repo root and try
+<code>lua exercises/25/examples/main.lua</code>,
+<code>require("greet")</code> may fail to find <code>greet.lua</code>
+because the current directory is the repo root, not the example
+folder.</p>
+<p>In Roblox, <code>require</code> works differently — it loads a
+<code>ModuleScript</code> out of the game's data tree instead of a file
+from disk. The <strong>shape</strong> of the module
+(<code>local M = {} ... return M</code>) is identical.</p>
+<h2 id="local-vs-global-inside-a-module">Local vs global inside a
+module</h2>
+<p>Variables and functions declared with <code>local</code> inside a
+module file are <strong>private</strong> to that file. They are useful
+for helper functions the module does not want to expose:</p>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode lua"><code class="sourceCode lua"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co">-- file: math_helpers.lua</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="kw">local</span> <span class="cn">M</span> <span class="op">=</span> <span class="op">{}</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="kw">local</span> <span class="kw">function</span> clamp<span class="op">(</span><span class="va">x</span><span class="op">,</span> <span class="va">lo</span><span class="op">,</span> <span class="va">hi</span><span class="op">)</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="va">x</span> <span class="op">&lt;</span> <span class="va">lo</span> <span class="cf">then</span> <span class="cf">return</span> <span class="va">lo</span> <span class="cf">end</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="va">x</span> <span class="op">&gt;</span> <span class="va">hi</span> <span class="cf">then</span> <span class="cf">return</span> <span class="va">hi</span> <span class="cf">end</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="va">x</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> <span class="cn">M</span><span class="op">.</span>double<span class="op">(</span><span class="va">x</span><span class="op">)</span></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> clamp<span class="op">(</span><span class="va">x</span> <span class="op">*</span> <span class="dv">2</span><span class="op">,</span> <span class="op">-</span><span class="dv">100</span><span class="op">,</span> <span class="dv">100</span><span class="op">)</span></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a><span class="cf">return</span> <span class="cn">M</span></span></code></pre></div>
+<p><code>clamp</code> is <code>local</code> and is not on
+<code>M</code>, so other files cannot call
+<code>math_helpers.clamp</code> — only the module's own functions can.
+This is how you build a clean, small public surface.</p>
+<h2 id="homework">Homework</h2>
+<p>The Part 5 homework uses <strong>two</strong> files per problem: a
+module file and a <code>main.lua</code> that uses it. Each problem lives
+in its own sub-folder so the two files sit next to each other. Open a
+terminal, <code>cd</code> into that folder, then run
+<code>lua main.lua</code>.</p>
+<div class="homework">
+<h3 id="problem-1--greet-module">Problem 1 — Greet module</h3>
+<p>Folder: <code>exercises/25/homework/01-greet-module/</code>.</p>
+<p>Finish <code>greet.lua</code> so it exposes
+<code>M.hello(name)</code> and <code>M.bye(name)</code>. The
+<code>main.lua</code> file is provided and already calls both
+functions.</p>
+<h3 id="problem-2--math-helpers">Problem 2 — Math helpers</h3>
+<p>Folder: <code>exercises/25/homework/02-math-helpers/</code>.</p>
+<p>Build a <code>math_helpers.lua</code> module with at least two
+functions:</p>
+<ul>
+<li><code>M.double(x)</code> returns <code>x * 2</code>.</li>
+<li><code>M.triple(x)</code> returns <code>x * 3</code>.</li>
+</ul>
+<p><code>main.lua</code> calls both and prints the results.</p>
+<h3 id="problem-3--counter">Problem 3 — Counter</h3>
+<p>Folder: <code>exercises/25/homework/03-counter/</code>.</p>
+<p>Build a <code>counter.lua</code> module that exposes three
+functions:</p>
+<ul>
+<li><code>M.increment()</code> — increases the counter by 1.</li>
+<li><code>M.get()</code> — returns the current value.</li>
+<li><code>M.reset()</code> — sets the counter back to 0.</li>
+</ul>
+<p>The counter itself is a <code>local</code> variable inside the module
+file. It must persist across calls (think back to the scope discussion
+at the end of chapter 21).</p>
+<h3 id="challenge--string-utilities">Challenge — String utilities</h3>
+<p>Folder: <code>exercises/25/homework/04-string-utils/</code>.</p>
+<p>Build a <code>string_utils.lua</code> module with at least three
+functions of your own design. Suggestions:</p>
+<ul>
+<li><code>M.shout(s)</code> returns <code>s</code> in upper case with
+<code>!</code> appended.</li>
+<li><code>M.echo(s, n)</code> returns <code>s</code> repeated
+<code>n</code> times with spaces between.</li>
+<li><code>M.reverse_words(s)</code> returns the words of <code>s</code>
+in reverse order.</li>
+</ul>
+<p>The last one is a stretch — you will need to walk the string and
+collect words. If that is too much, replace it with anything else of
+your own.</p>
+</div>
+<p>Stuck or finished? Open the <a
+href="25-modules-and-require-solutions.html">homework solutions
+page</a>.</p>
+
+    </article>
+    <nav class="pager">
+      <a class="prev" href="24-table-library-solutions.html">24 Homework solutions</a>
+      <a class="next" href="25-modules-and-require-solutions.html">25 Homework solutions</a>
+    </nav>
+  </main>
+</div>
+</body>
+</html>

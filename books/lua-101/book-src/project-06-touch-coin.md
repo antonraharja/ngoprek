@@ -3,11 +3,11 @@
 The last project of the book is a real Roblox Studio scene: a coin
 sitting in the world that gives the player a point when they touch
 it, then disappears. It uses tables, methods, events, and one of the
-Roblox-specific globals from chapter 25.
+Roblox-specific globals from chapter 28.
 
 This is the first thing in the book that runs **inside Roblox
 Studio**, not in the terminal. If you have not installed Studio yet,
-go back to the end of chapter 25 and do that first.
+go back to the end of chapter 28 and do that first.
 
 ## What to build
 
@@ -70,10 +70,10 @@ short reminder of the Studio steps below.
 ## How the code maps to chapters
 
 - **`coin-touched.lua`** uses an event handler — `:Connect` on
-  `Touched` — exactly like chapter 25. The lookup of a Player from
+  `Touched` — exactly like chapter 28. The lookup of a Player from
   a touching Part is two lines of standard Lua: a function call and
   an `if`.
-- **`player-setup.lua`** uses `Instance.new` (chapter 25), property
+- **`player-setup.lua`** uses `Instance.new` (chapter 28), property
   assignment (`folder.Name = "leaderstats"`), and another event
   handler (`PlayerAdded`). It builds a small object tree inside each
   player.
