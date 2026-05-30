@@ -5,6 +5,20 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.1] - 2026-05-30
+
+### Changed
+- Widened the sidebar (288px to 350px) and set Part titles and page
+  links to not wrap, so long labels stay on one line.
+- Enlarged the content column (text/code measure 44rem to 50rem) to
+  use more of the page.
+
+### Fixed
+- Sidebar page items now indent under their Part with a guide line.
+  A CSS specificity clash (`aside.sidebar ul` overriding
+  `.nav-section > ul`) had been cancelling the indent, leaving the
+  page links flush against the caret.
+
 ## [1.2.0] - 2026-05-30
 
 ### Changed
