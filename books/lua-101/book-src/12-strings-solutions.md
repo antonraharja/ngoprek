@@ -6,10 +6,9 @@ The `.lua` solution files are in `exercises/12/homework/solutions/`.
 
 **Problem.** Print a name three times: original, upper, lower.
 
-**How to think about it.** Two new functions are needed:
-`string.upper(s)` and `string.lower(s)`. Neither one changes the
-original variable, so all three print calls reference the same
-`name`.
+**How to think about it.** You need two new functions:
+`string.upper(s)` and `string.lower(s)`. Neither changes the
+original variable, so all three prints reference the same `name`.
 
 **Worked solution.**
 
@@ -23,21 +22,18 @@ print(string.lower(name))
 
 **Common mistakes.**
 
-- Writing `name = string.upper(name)` between prints. That replaces
-  the original value, so the third print also produces upper case
-  (because `string.lower("KEIKO")` is `"keiko"`, which is fine, but
-  the second of the three would be wrong if you also did
-  `name = string.lower(name)` between prints). Keep the original
-  untouched.
+- Writing `name = string.upper(name)` between prints. That overwrites
+  the original value, so a later print uses the changed text instead of
+  `"Keiko"`. Keep the original untouched and only transform it inside
+  each print call.
 
 ## Problem 2 — Stat line
 
 **Problem.** Use `string.format` to produce `Keiko  Lv 7   HP 95`.
 
 **How to think about it.** Three values, three placeholders: `%s`
-for the name, `%d` for the level, `%d` for HP. The literal labels
-(`Lv`, `HP`) and the spaces between fields are part of the format
-string itself.
+for the name, `%d` for the level, `%d` for HP. The labels (`Lv`, `HP`)
+and the spaces between fields live inside the format string itself.
 
 **Worked solution.**
 
@@ -49,14 +45,14 @@ local hp = 95
 print(string.format("%s  Lv %d   HP %d", name, level, hp))
 ```
 
-The double-space after `%s` and the triple-space after the level value
-match the requested output exactly. Adjust the spaces to taste.
+The double-space after `%s` and the triple-space after the level
+match the requested output. Adjust the spaces to taste.
 
 **Common mistakes.**
 
 - Using `%d` for a string or `%s` for a number. The wrong placeholder
-  for the wrong type produces an error like *bad argument to format*.
-  Pair `%s` with strings and `%d` with whole numbers.
+  produces an error like *bad argument to format*. Pair `%s` with
+  strings and `%d` with whole numbers.
 - Forgetting to pass enough arguments. Three placeholders need three
   values.
 
@@ -66,10 +62,9 @@ match the requested output exactly. Adjust the spaces to taste.
 `\n`.
 
 **How to think about it.** Inside a regular string, `\n` is the
-newline character. So one string with two `\n`s in it becomes three
-lines once printed. The comment at the end has to say *why*: because
-`print` writes whatever it is handed, and what it is handed already
-contains newline characters.
+newline character, so one string with two `\n`s prints as three lines.
+The comment has to say *why*: `print` writes whatever it is handed, and
+this string already contains newline characters.
 
 **Worked solution.**
 
@@ -83,7 +78,7 @@ print("Code is poetry,\nbugs are typos,\nfix them and ship.")
 **Common mistakes.**
 
 - Writing `\\n` instead of `\n`. The double backslash means a literal
-  backslash followed by an `n`. Lua does not treat it as a newline.
+  backslash followed by an `n`, which Lua does not treat as a newline.
 
 ## Challenge — Title block
 
@@ -91,8 +86,8 @@ print("Code is poetry,\nbugs are typos,\nfix them and ship.")
 border length is computed from the title length, not typed out.
 
 **How to think about it.** The border has to be `#title + 4`
-characters long (two dashes on each side of `" TITLE "`). To build a
-row of dashes that length, use `string.rep("-", n)`. Build the middle
+characters long (two dashes on each side of `" TITLE "`). Build a row
+of dashes that length with `string.rep("-", n)`, and build the middle
 row by gluing dashes, spaces, the title, more spaces, and dashes.
 
 **Worked solution.**
@@ -118,16 +113,16 @@ The output for `title = "INVENTORY"`:
     -- INVENTORY --
     -------------
 
-Change `title` to `"SHOP"` and the border shrinks. That is the point
-of using `#title` rather than counting dashes by hand.
+Change `title` to `"SHOP"` and the border shrinks. That is why you use
+`#title` instead of counting dashes by hand.
 
 **Common mistakes.**
 
-- Hard-coding the number of dashes. The whole point of the challenge
-  is to compute the length from `#title`.
-- Confusing `#title + 4` (length of the border in characters) with the
-  string content itself. The first is a number used as an argument to
-  `string.rep`; the second is the actual text.
+- Hard-coding the number of dashes. The challenge is to compute the
+  length from `#title`.
+- Confusing `#title + 4` (the border length in characters) with the
+  string content. The first is a number passed to `string.rep`; the
+  second is the actual text.
 
 ## Done?
 

@@ -1,9 +1,9 @@
 # Part 5 mini-project: Text Adventure
 
-The fourth project is the biggest one so far. It uses every idea from
-Part 5 — functions, lists, dictionaries, modules — to build a small
-text adventure: a player walks through rooms typing commands like
-`go north` and `take torch`.
+The biggest project yet. It uses every Part 5 idea — functions,
+lists, dictionaries, modules — to build a small text adventure: a
+player walks through rooms typing commands like `go north` and
+`take torch`.
 
 ## What to build
 
@@ -20,10 +20,10 @@ A program that, when run:
         - `take <item>` — pick an item up off the floor.
         - `inv` — show what the player is carrying.
         - `quit` — stop the game.
-3. Wins when the player picks up the `gold coin`. Prints a victory
-   message and exits.
+3. Wins when the player picks up the `gold coin`: print a victory
+   message and exit.
 
-A short sample session:
+Sample session:
 
     -- Forest Path --
     You are on a moss covered forest path. Birdsong drifts on the air.
@@ -45,10 +45,9 @@ A short sample session:
 
 ## File layout
 
-The project has **two** Lua files that sit next to each other.
-Because `main.lua` loads `world.lua` with `require`, you must `cd`
-into the folder that holds them before running. To play the finished
-version:
+**Two** Lua files sit side by side. Since `main.lua` loads
+`world.lua` with `require`, `cd` into their folder before running.
+To play the finished version:
 
     cd projects/04-text-adventure/finished
     lua main.lua
@@ -57,10 +56,9 @@ Files:
 
 - `world.lua` — exports the **rooms** table. Each room is a
   dictionary with `name`, `description`, `exits`, and `items`.
-- `main.lua` — the game loop and the command functions.
+- `main.lua` — the game loop and command functions.
 
-The starter and finished versions live side by side under
-`projects/04-text-adventure/`:
+Both versions live under `projects/04-text-adventure/`:
 
     starter/
         world.lua
@@ -76,13 +74,12 @@ To work on the starter:
 
 ## Hints
 
-- The rooms table maps room id (a number) to a room. Exits are a
-  dictionary mapping a direction name to the id of the room you end
-  up in. Items inside a room are a list of strings.
+- The rooms table maps room id (a number) to a room. Exits map a
+  direction to the id of the room it leads to. A room's items are a
+  string list.
 - The player has two pieces of state: `current_room_id` (a number)
   and `inventory` (a list of strings).
-- To parse a command like `go north`, split it into a verb and an
-  argument. The shape of that loop is:
+- To parse `go north`, split it into a verb and argument:
 
       local words = {}
       for w in string.gmatch(input, "%S+") do
@@ -91,32 +88,31 @@ To work on the starter:
       local verb = words[1]
       local arg = words[2]
 
-- The win check after a successful `take` is one `if`: was the item
-  you just picked up the `gold coin`? If so, print the win message
-  and `break` out of the main loop.
+- The win check after a successful `take` is one `if`: was it the
+  `gold coin`? If so, print the win message and `break` out of the
+  main loop.
 
 ## What you cannot use yet
 
 - Methods and `self` (chapter 26). Functions take the table they
-  operate on as a regular argument — `take(item, room, inventory)`,
-  not `room:take(item)`.
+  work on as a plain argument — `take(item, room, inventory)`, not
+  `room:take(item)`.
 - Metatables (chapter 27). Plain tables and functions are enough.
 - Roblox APIs. Still pure terminal Lua.
 
 ## A stretch (optional)
 
-- Add a `read` command for items that are signs or letters.
-- Lock one exit until a specific item is in the inventory (e.g. the
-  `gold coin` is only reachable if the player carries the `torch`).
-- Add an enemy in one room that blocks an exit until the player
-  uses a `sword`.
+- Add a `read` command for signs or letters.
+- Lock one exit until a specific item is carried (e.g. the
+  `gold coin` is only reachable if the player has the `torch`).
+- Add an enemy that blocks an exit until the player uses a `sword`.
 
-None of these are required to consider the project finished.
+None of these are required to finish the project.
 
 ## Done?
 
 When you can walk through every room, pick up the items in order,
-and trigger the win when the gold coin is taken, the project is
-complete. Move on to
-[Chapter 26 — Methods and self](26-methods-and-self.html), which is
-the first chapter that uses Roblox-style syntax directly.
+and trigger the win on the gold coin, the project is complete.
+Move on to
+[Chapter 26 — Methods and self](26-methods-and-self.html), the
+first chapter that uses Roblox-style syntax directly.

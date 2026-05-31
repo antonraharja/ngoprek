@@ -12,8 +12,8 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 ```
 
-Getting services into locals at the top of a script is the standard
-opening of nearly every Roblox script.
+Grabbing services into locals at the top opens nearly every Roblox
+script.
 
 ## Problem 2 — List the players
 
@@ -27,15 +27,15 @@ for _, player in ipairs(Players:GetPlayers()) do
 end
 ```
 
-`GetPlayers` hands back a normal list, so the `ipairs` loop from
-Chapter 22 walks it.
+`GetPlayers` returns a normal list, so the Chapter 22 `ipairs` loop
+walks it.
 
 ## Problem 3 — Server or client?
 
 **Sample answer.** A `Script` in `ServerScriptService`. A coin that
-appears for *everyone* is part of the shared world, and only the server
-owns the shared world. A `LocalScript` would create the coin on a single
-player's screen, so nobody else would see it.
+appears for *everyone* belongs to the shared world, which only the server
+owns. A `LocalScript` would make the coin on one player's screen, so
+nobody else would see it.
 
 ## Challenge — Count the players
 
@@ -51,11 +51,11 @@ end
 print(count .. " players connected")
 ```
 
-This is the count pattern from Chapter 20, applied to the list of
-players. (`#Players:GetPlayers()` would also give the number directly.)
+The Chapter 20 count pattern, on the player list.
+(`#Players:GetPlayers()` gives the number directly too.)
 
 ## Done?
 
-You can find any service and know where your code should live. The last
-chapter of the book — **leaderstats and value objects** — uses these
-services to build the score display every Roblox game has.
+You can find any service and know where your code should live. The
+book's last chapter — **leaderstats and value objects** — uses them
+to build the score display every Roblox game has.

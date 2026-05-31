@@ -1,22 +1,20 @@
 # Part 6 mini-project: Monster Battle
 
-The second Part 6 project is a tiny turn-based fight between two
-monsters. It is the clearest possible use of objects working together:
-two instances of the same class, each with its own health, taking turns
-to act on each other until one falls. It pulls in classes, methods, a
-`while` loop, and a little randomness.
+The second Part 6 project is a tiny turn-based fight: two instances of
+the same class, each with its own health, taking turns until one falls.
+It pulls in classes, methods, a `while` loop, and a little randomness.
 
 ## What to build
 
 A program that, when run:
 
-1. Defines a `Monster` class with a name, hit points, and an attack
+1. Defines a `Monster` class with a name, hit points, and attack
    strength.
 2. Creates two monsters — say a Hero and a Goblin — each with their own
    numbers.
 3. Loops: while both are alive, the first hits the second, then (if it
-   is still standing) the second hits back. Each hit does a random
-   amount of damage up to the attacker's attack strength.
+   still stands) the second hits back. Each hit does random damage up to
+   the attacker's strength.
 4. Stops when one monster's HP reaches `0`, and prints the winner.
 
 A sample round:
@@ -32,19 +30,17 @@ The `Monster` class needs:
 - `Monster.new(name, hp, attack)` — the constructor.
 - `:isAlive()` — returns `true` while `hp > 0`.
 - `:hit(other)` — deals `math.random(1, self.attack)` damage to the
-  *other* monster, never dropping it below `0`, and prints what
-  happened.
+  *other* monster, never below `0`, and prints the result.
 
-The battle loop is a `while both are alive` loop. The win check at the
-end is one `if`.
+The battle is a `while both are alive` loop; the win check is one `if`.
 
 ## Files
 
-The starter and finished versions are in `projects/monster-battle/`:
+Both versions are in `projects/monster-battle/`:
 
 - `starter.lua` — TODO comments for the class, the two monsters, the
   loop, and the result.
-- `finished.lua` — a working version to compare against afterwards.
+- `finished.lua` — a working version to compare against afterward.
 
 Run with:
 
@@ -52,13 +48,12 @@ Run with:
 
 ## Hints
 
-- Because damage is random, the fight plays out differently every run —
-  but it always ends, because each hit lowers someone's HP and HP never
-  goes back up.
-- Have the second monster hit back only `if other:isAlive()`, so a
-  monster that has just fainted does not get a free swing.
-- Clamp HP with `if other.hp < 0 then other.hp = 0 end` so the printed
-  HP never shows a negative number.
+- Random damage means each run plays out differently — but it always
+  ends, because each hit lowers HP and HP never goes back up.
+- Have the second monster hit back only `if other:isAlive()`, so one that
+  just fainted gets no free swing.
+- Clamp HP with `if other.hp < 0 then other.hp = 0 end` so the printed HP
+  never goes negative.
 
 ## A bigger challenge (optional)
 
@@ -67,11 +62,11 @@ Run with:
 - **Critical hits.** One time in five (`math.random(1, 5) == 1`), double
   the damage and print `Critical!`.
 
-Neither is required to consider the project finished.
+Neither is required to finish the project.
 
 ## Done?
 
-When two monsters can fight to a finish and the right winner is
-announced, Part 6 is complete. Move on to
+When two monsters fight to a finish and the right winner is announced,
+Part 6 is complete. Move on to
 [Chapter 31 — From Lua to Luau](31-from-lua-to-luau.html), the bridge to
 Roblox.

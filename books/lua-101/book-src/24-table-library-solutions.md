@@ -20,14 +20,14 @@ Output:
 **Common mistakes.**
 
 - Building the line by hand with a loop and `..`. It works, but
-  `table.concat` is the one-line tool made for exactly this.
+  `table.concat` is the one-line tool for this.
 
 ## Problem 2 — High to low
 
 **Problem.** Sort numbers from highest to lowest, then print them.
 
-**How to think about it.** Pass `table.sort` a comparator that returns
-`true` when the first number is the bigger one.
+**How to think about it.** Give `table.sort` a comparator that returns
+`true` when the first number is bigger.
 
 **Worked solution.**
 
@@ -45,17 +45,16 @@ Output:
 
 **Common mistakes.**
 
-- Writing `return a < b` and getting ascending order instead. The
-  comparator answers "should `a` come first?" — for highest-first, `a`
-  comes first when it is bigger.
+- Writing `return a < b`, which gives ascending order. The comparator
+  answers "should `a` come first?" — for highest-first, `a` wins when
+  bigger.
 
 ## Problem 3 — Leaderboard
 
 **Problem.** Sort names alphabetically and print a numbered list.
 
 **How to think about it.** `table.sort` with no comparator sorts text
-alphabetically. Then walk the sorted list with `ipairs` to print the
-position and the name.
+alphabetically. Then walk it with `ipairs`, printing position and name.
 
 **Worked solution.**
 
@@ -77,10 +76,10 @@ Output:
 
 ## Challenge — Top three
 
-**Problem.** Sort highest-first and print only the top three.
+**Problem.** Sort highest-first and print the top three.
 
-**How to think about it.** Sort the whole list descending, then take
-positions 1, 2, and 3 into a small list and `concat` that.
+**How to think about it.** Sort descending, then copy positions 1, 2,
+and 3 into a small list and `concat` that.
 
 **Worked solution.**
 
@@ -100,13 +99,11 @@ Output:
 
 **Common mistakes.**
 
-- Trying to print `scores[1] .. scores[2] .. scores[3]` with no spaces,
-  giving `504530`. Building a small list and using `concat` with `" "`
-  keeps the gaps.
+- Printing `scores[1] .. scores[2] .. scores[3]` with no spaces, giving
+  `504530`. A small list plus `concat` with `" "` keeps the gaps.
 
 ## Done?
 
 You now have the table library's most useful tools: `insert`, `remove`,
 `concat`, `sort`, and `unpack`. The last chapter of Part 5 — **Modules
-and require** — shows how to split your growing programs across several
-files.
+and require** — shows how to split a program across files.

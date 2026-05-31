@@ -1,7 +1,7 @@
 # 32. Instances and the Explorer — Homework solutions
 
-These are Roblox snippets. To try them, paste each into a `Script` in
-`ServerScriptService` and press **Play**. The `.lua` files are in
+Roblox snippets. Paste one into a `Script` in `ServerScriptService` and
+press **Play**. The `.lua` files are in
 `exercises/32/homework/solutions/`.
 
 ## Problem 1 — Build a platform
@@ -20,8 +20,7 @@ part.Parent = workspace
 
 **Common mistakes.**
 
-- Forgetting `Anchored = true`, so the platform falls the moment Play
-  starts.
+- Forgetting `Anchored = true`, so the platform falls on Play.
 
 ## Problem 2 — Set the properties in order
 
@@ -37,8 +36,7 @@ part.Parent = workspace    -- Parent goes LAST: the Part only becomes
                            -- set every property before this line.
 ```
 
-Putting `Parent` last means the Part appears already the right size and
-colour, with no flicker.
+With `Parent` last, the Part appears the right size and colour, no flicker.
 
 ## Problem 3 — Safe find
 
@@ -54,8 +52,8 @@ end
 ```
 
 `FindFirstChild` returns `nil` when nothing matches, and `nil` is falsy,
-so the `if` handles both cases. Using `workspace.OldWall` directly would
-error when the wall is missing.
+so the `if` handles both cases. `workspace.OldWall` would error when the
+wall is missing.
 
 ## Challenge — A row of pillars
 
@@ -73,12 +71,11 @@ for i = 1, 5 do
 end
 ```
 
-The loop counter `i` does two jobs: it numbers each pillar's name, and
-`i * 6` spreads the pillars out along the `x` axis. This is the same
-loop you have used for printing — here it builds five Instances instead.
+The counter `i` does two jobs: it numbers each pillar's name, and `i * 6`
+spreads them along the `x` axis. Same loop you used for printing — here
+it builds five Instances.
 
 ## Done?
 
-You can build, change, find, and remove Instances from code. Next is
-**Events and connections** — how your code reacts to things happening in
-the world.
+You can build, change, find, and remove Instances from code. Next:
+**Events and connections** — how your code reacts to things in the world.

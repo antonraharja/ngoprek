@@ -1,13 +1,12 @@
 # 21. Functions
 
-You have been calling functions since Chapter 7 — `print`, `io.read`,
-`tonumber`, `math.random`, `string.format`. This chapter shows how to
-write your own. Defining a function lets you give a name to a piece of
-work and use it from many places without copying code.
+You have called functions since Chapter 7 — `print`, `io.read`,
+`tonumber`, `math.random`, `string.format`. Now you write your own: a
+function names a chunk of work you can reuse.
 
 ## Defining and calling
 
-The simplest function definition:
+The simplest definition:
 
 ```lua
 local function greet()
@@ -18,19 +17,17 @@ greet()   -- prints Hello!
 greet()   -- prints Hello! again
 ```
 
-Read it as: *define a local function named `greet` that takes no
-arguments and runs the body when called*. The `end` keyword marks the
-end of the body. To call the function, write its name with `()` after.
+Read it as: *define a local function `greet` that takes no arguments
+and runs the body when called*. `end` closes the body; call it by
+writing its name with `()`.
 
-`local` in front of `function` is the same `local` you have been using
-for variables. It keeps the function private to the file. Skip
-`local` and the function becomes global — same advice as before,
-always use `local`.
+`local` is the same keyword you use for variables: it keeps the
+function private to the file. Skip it and it goes global — as always,
+use `local`.
 
 ## Parameters
 
-A function can take inputs by listing **parameters** inside the
-parentheses:
+A function takes inputs as **parameters** in parentheses:
 
 ```lua
 local function greet(name)
@@ -41,9 +38,8 @@ greet("Keiko")    -- Hello, Keiko!
 greet("Roblox")   -- Hello, Roblox!
 ```
 
-`name` is just a variable that exists for the duration of one call.
-The caller supplies the value (the **argument**) in the corresponding
-position. More than one parameter:
+`name` lives for one call; the caller supplies its value (the
+**argument**) by position. With more than one:
 
 ```lua
 local function add(a, b)
@@ -53,7 +49,7 @@ end
 add(3, 4)   -- 3 + 4 = 7
 ```
 
-Missing arguments become `nil`. Extra arguments are silently ignored.
+Missing arguments become `nil`; extra ones are silently ignored.
 
 ```lua
 greet()           -- name is nil; tries to concatenate nil and errors
@@ -62,8 +58,7 @@ add(1, 2, 3, 4)   -- works, 3 and 4 are ignored
 
 ## `return` — handing a value back
 
-A function that produces a *value* (instead of printing) uses
-`return`:
+To produce a *value* instead of printing, use `return`:
 
 ```lua
 local function square(n)
@@ -76,18 +71,17 @@ print(square(7))           -- 49
 print(square(3) + 1)       -- 10
 ```
 
-After `return`, the function ends immediately. The value goes back to
-whoever called the function. A function with no `return` returns
-`nil` by default.
+`return` ends the function at once and hands the value back. A function
+with no `return` returns `nil`.
 
 ::: try-this
 Open `exercises/21/01-square.lua`. Add a function `cube(n)` that
-returns `n * n * n` and call it with `cube(3)`.
+returns `n * n * n`, then call `cube(3)`.
 :::
 
 ## Multiple return values
 
-Lua functions can return more than one value at once:
+A Lua function can return several values at once:
 
 ```lua
 local function divmod(a, b)
@@ -98,20 +92,17 @@ local q, r = divmod(17, 5)
 print(q, r)   -- 3  2
 ```
 
-This is one of Lua's nicest features. You meet it again in chapter 22
-with `table.unpack`, and you have already met it as `a, b = b, a` in
-chapter 11 — the swap trick is multi-assignment receiving multiple
-values, the same idea from the receiving side.
+This is one of Lua's nicest features. It returns in chapter 22 with
+`table.unpack`, and you saw it in chapter 11 as `a, b = b, a` — the
+swap trick from the other side.
 
-If a multi-return function is used in a context where only one value
-is expected (like inside a `..` or as an argument to another
-function), only the first value is used. The rest are quietly
-discarded.
+Where only one value is expected (inside a `..`, or as an argument),
+only the first is kept; the rest are discarded.
 
 ## Early `return` for guard checks
 
-`return` ends the function immediately, which is useful for handling
-the easy cases first:
+Since `return` ends the function at once, it is handy for the easy
+cases first:
 
 ```lua
 local function absolute(n)
@@ -125,15 +116,14 @@ print(absolute(5))    -- 5
 print(absolute(-7))   -- 7
 ```
 
-The `if` does not need an `else`. If the first branch matches, the
-function exits there and the line after the `if` never runs. This is
-called a **guard** or **early return**.
+No `else` is needed: if the first branch matches, the function exits
+there and the line after the `if` never runs. This is a **guard**, or
+**early return**.
 
 ## Scope: where variables live
 
-A `local` variable lives inside the block where it was declared. For a
-function, that means the function body. Once the function returns,
-the variables defined inside it are gone:
+A `local` lives inside the block where it was declared — for a
+function, the body. Once it returns, those locals are gone:
 
 ```lua
 local function counter_step()
@@ -147,8 +137,8 @@ print(counter_step())   -- 1   (not 2)
 print(counter_step())   -- 1
 ```
 
-Every call gets a fresh `count`. To keep a value across calls, you
-need a variable defined *outside* the function, in the enclosing scope:
+Every call gets a fresh `count`. To keep a value across calls, declare
+it *outside* the function:
 
 ```lua
 local count = 0
@@ -163,8 +153,8 @@ print(step())   -- 2
 print(step())   -- 3
 ```
 
-This works because the inner function can see (and change) the
-`count` declared above it. You will use this pattern a lot.
+It works because the inner function can see and change the `count`
+above it. You will use this pattern often.
 
 ## Homework
 
@@ -172,30 +162,28 @@ This works because the inner function can see (and change) the
 ### Problem 1 — Greet
 
 Open `exercises/21/homework/01-greet.lua`. Write a `local function`
-called `greet(name)` that prints `Hello, <name>!`. Call it three times
-with three different names.
+`greet(name)` that prints `Hello, <name>!`. Call it with three
+different names.
 
 ### Problem 2 — is_even
 
 Open `exercises/21/homework/02-is-even.lua`. Write `is_even(n)` that
-**returns** (not prints) `true` or `false` depending on whether `n`
-is even. Call it with a few values inside `print` so the booleans
-appear in the terminal.
+**returns** (not prints) `true` or `false` for whether `n` is even.
+Call it on a few values inside `print` so the booleans show.
 
 ### Problem 3 — Clamp
 
 Open `exercises/21/homework/03-clamp.lua`. Write `clamp(x, lo, hi)`
-that returns `lo` if `x` is below `lo`, `hi` if `x` is above `hi`,
-and `x` otherwise. Test it with at least three calls covering all
-three cases.
+that returns `lo` if `x` is below `lo`, `hi` if above `hi`, and `x`
+otherwise. Test it with three calls covering each case.
 
 ### Challenge — Swap
 
 Open `exercises/21/homework/04-swap.lua`. Write `swap(a, b)` that
-returns the same two values with their positions exchanged. Then
-declare two variables, call `swap` on them, capture the two returned
-values into the *same* variable names, and print before and after.
-This uses both multi-return and multi-assignment from chapter 11.
+returns the two values with positions exchanged. Then declare two
+variables, call `swap` on them, capture the results back into the
+*same* names, and print before and after — using both multi-return and
+multi-assignment from chapter 11.
 :::
 
 Stuck or finished? Open the

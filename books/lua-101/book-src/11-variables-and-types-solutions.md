@@ -1,20 +1,18 @@
 # 11. Variables and types — Homework solutions
 
-The actual `.lua` solution files are in
-`exercises/11/homework/solutions/`. The walkthroughs below explain how
-to think about each problem.
+The `.lua` solution files are in
+`exercises/11/homework/solutions/`. The walkthroughs below explain the
+thinking.
 
 ## Problem 1 — Player vitals
 
 **Problem.** Declare four local variables of the right types and print
 each with a label.
 
-**How to think about it.** Four declarations, four print lines.
-Decide on values first, then translate. Pick a string for `name`,
-whole numbers for `level` and `hit_points`, and `true` or `false` for
-`alive`. The labels are written as plain strings inside `print` and
-the variable is joined to the label with `..` or passed as a second
-argument.
+**How to think about it.** Four declarations, four print lines. Match
+types to values: a string for `name`, whole numbers for `level` and
+`hit_points`, a boolean for `alive`. Each label is a plain string,
+joined with `..` or passed as a second argument.
 
 **Worked solution.**
 
@@ -30,10 +28,9 @@ print("Hit points: " .. hit_points)
 print("Alive: " .. tostring(alive))
 ```
 
-Note the last line uses `tostring(alive)`. Lua refuses to glue a
-boolean directly onto a string with `..`. `tostring` turns the boolean
-into the string `"true"` or `"false"`. The alternative is to use the
-comma form, which prints booleans without complaint:
+The last line uses `tostring(alive)` because Lua won't glue a boolean
+onto a string with `..`; `tostring` makes it `"true"` or `"false"`.
+The comma form prints booleans directly instead:
 
 ```lua
 print("Alive:", alive)
@@ -41,20 +38,17 @@ print("Alive:", alive)
 
 **Common mistakes.**
 
-- Writing `print("Level: " .. level)` *without* `local` on the
-  declaration line. The print still works; the bug is silent. The
-  `level` becomes a global. Stick to `local`.
-- Putting quotes around `true` or `false`. That turns them into
-  strings, and the `type()` test in the next problem then reports
-  `string`.
+- Leaving `local` off the declaration. The print still works (silent
+  bug), but `level` leaks into a global. Keep `local`.
+- Quoting `true` or `false`. That makes them strings, so the next
+  problem's `type()` test reports `string`.
 
 ## Problem 2 — Type checker
 
 **Problem.** Print `type()` of five values.
 
-**How to think about it.** Five `print` calls, each wrapping the call
-to `type()`. The argument to `type()` can be a literal value (no
-variable needed).
+**How to think about it.** Five `print` calls, each wrapping `type()`
+around a literal; no variable needed.
 
 **Worked solution.**
 
@@ -77,21 +71,20 @@ The output is:
 **Common mistakes.**
 
 - Wrapping the call in quotes: `print("type(42)")`. That prints the
-  literal text `type(42)`. Without quotes, Lua actually runs the
-  function and prints its result.
+  literal text `type(42)`. Without quotes, Lua runs it and prints the
+  type.
 
 ## Problem 3 — Rename and reassign
 
 **Problem.** Rename three poorly named variables, print, reassign,
 print again.
 
-**How to think about it.** This problem is about reading code. The
-values in the starter file hint at what each variable represents. If
-`a = "Sword of Light"`, then `a` is really an item name. Rename it to
-`item_name`. Then change its value mid-program with another assignment
-(no `local`) and print.
+**How to think about it.** This is about reading code. The starter
+values hint at each variable's meaning: `a = "Sword of Light"` is an
+item name, so rename it `item_name`. Then reassign (no `local`) and
+print.
 
-**Worked solution.** Given a starter like:
+**Worked solution.** Given a starter:
 
 ```lua
 local a = "Sword of Light"
@@ -117,20 +110,19 @@ print("After: ", item_name, item_level, is_equipped)
 
 **Common mistakes.**
 
-- Adding `local` to the reassignment lines. That creates new variables
-  that shadow the originals inside the same scope, which is almost
-  never what is meant.
+- Adding `local` to the reassignment lines. That makes new variables
+  shadowing the originals, rarely what you meant.
 - Naming a variable after a reserved word like `end` or `function`.
-  Lua refuses to let you. The error message points right at the name.
+  Lua refuses, with the error pointing at the name.
 
 ## Challenge — The nil mystery
 
-**Problem.** Declare a variable with no value, observe it is `nil`,
-then give it a value and observe it is no longer `nil`.
+**Problem.** Declare a variable with no value, confirm it is `nil`,
+then assign a value and confirm it no longer is.
 
-**How to think about it.** `local x` (no `=`) is a valid declaration.
-The variable exists, but its value is `nil`. Print `type(x)`. Then
-`x = "something"` and print `type(x)` again.
+**How to think about it.** `local x` (no `=`) is a valid declaration:
+the variable exists, its value `nil`. Print `type(x)`, set
+`x = "something"`, then print `type(x)` again.
 
 **Worked solution.**
 
@@ -151,15 +143,13 @@ print("After assignment: ", type(treasure))   -- string
 
 **Common mistakes.**
 
-- Assigning `nil` explicitly with `local treasure = nil`. That also
-  works, but it is more typing than necessary. A declaration without
-  `=` is already `nil`.
+- Assigning `nil` explicitly with `local treasure = nil`. That works,
+  but it is extra typing; a bare declaration is already `nil`.
 - Thinking `nil` is the same as `false`. They are different types.
-  You will meet a related but separate idea — "truthy and falsy" — in
+  The related but separate idea of "truthy and falsy" comes in
   Chapter 16 on `if`.
 
 ## Done?
 
-The next chapter — **Strings** — goes deeper into the type you have
-been using most. After that come numbers, then input from the keyboard,
-and then the Part 3 mini-project.
+Next — **Strings** — digs into the type you have used most. Then
+numbers, keyboard input, and the Part 3 mini-project.

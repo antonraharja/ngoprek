@@ -83,18 +83,17 @@
       <h1 id="27-simple-oop-with-metatables">27. Simple OOP with
 metatables</h1>
 <p>Chapter 26 put a few methods directly on a table. That works for one
-object, but it wastes effort when you want <strong>many</strong> objects
-of the same shape. Imagine 100 dogs — copying the <code>bark</code>
-function onto each one is silly. This chapter introduces a Lua feature
-called the <strong>metatable</strong>, and uses it to write a single
-method table that every instance shares.</p>
-<p>This is also the chapter where Roblox-style code starts to look
-familiar. A Roblox <code>Part</code> and a <code>Player</code> and a
-<code>Tool</code> all follow the same pattern shown here.</p>
+object, but wastes effort for <strong>many</strong> objects of the same
+shape. Imagine 100 dogs — copying <code>bark</code> onto each one is
+silly. This chapter introduces the <strong>metatable</strong>, then uses
+it to write one method table that every instance shares.</p>
+<p>This is also where Roblox-style code starts to look familiar. A
+Roblox <code>Part</code>, <code>Player</code>, and <code>Tool</code> all
+follow this pattern.</p>
 <h2 id="a-class-with-new-and-method">A class with <code>.new</code> and
 <code>:method</code></h2>
-<p>The standard Lua "class" pattern looks like this. Read it twice, then
-look at the explanation:</p>
+<p>Here is the standard Lua "class" pattern. Read it twice, then check
+the explanation:</p>
 <div class="sourceCode" id="cb1"><pre
 class="sourceCode lua"><code class="sourceCode lua"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">local</span> <span class="cn">P</span><span class="va">oint</span> <span class="op">=</span> <span class="op">{}</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="cn">P</span><span class="va">oint</span><span class="op">.</span><span class="cn">__</span><span class="va">index</span> <span class="op">=</span> <span class="cn">P</span><span class="va">oint</span></span>
@@ -117,31 +116,29 @@ class="sourceCode lua"><code class="sourceCode lua"><span id="cb1-1"><a href="#c
 <span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span><span class="op">(</span><span class="va">a</span><span class="op">:</span>distance<span class="op">(</span><span class="va">b</span><span class="op">))</span>   <span class="co">-- 5.0</span></span></code></pre></div>
 <p>What is going on:</p>
 <ol type="1">
-<li><code>Point = {}</code> creates the <strong>class table</strong>.
-Every method lives in here, defined once.</li>
+<li><code>Point = {}</code> creates the <strong>class table</strong> —
+every method lives here, defined once.</li>
 <li><code>Point.__index = Point</code> is the magic line. It tells Lua:
-<em>if you ever look up a key on an instance and do not find it, also
-check here</em>. The metatable is <code>Point</code> itself, and its
-<code>__index</code> points back to itself.</li>
+<em>if a key lookup on an instance fails, also check here</em>. The
+metatable is <code>Point</code> itself, its <code>__index</code>
+pointing back to itself.</li>
 <li><code>Point.new(x, y)</code> is a regular function (note the dot,
-not colon). It creates an <strong>instance</strong> — an empty table —
-and sets its metatable to <code>Point</code>. Then it sets the fields
-and returns the instance.</li>
-<li><code>setmetatable({}, Point)</code> is the call that attaches the
-metatable. After this line, the empty table knows: <em>for missing keys,
-look inside <code>Point</code></em>.</li>
-<li><code>function Point:distance(other)</code> defines the method using
-the colon. The colon means <code>self</code> is the first parameter —
-same as chapter 26.</li>
+not the colon). It creates an <strong>instance</strong> — an empty table
+— sets its metatable to <code>Point</code>, fills the fields, and
+returns it.</li>
+<li><code>setmetatable({}, Point)</code> attaches the metatable, so the
+empty table now knows: <em>for missing keys, look inside
+<code>Point</code></em>.</li>
+<li><code>function Point:distance(other)</code> defines the method with
+the colon, making <code>self</code> the first parameter — same as
+chapter 26.</li>
 <li><code>a:distance(b)</code> is the call site. <code>a</code> is an
-instance, so Lua first checks <code>a</code> itself for a
-<code>distance</code> key. It is not there. The metatable's
-<code>__index</code> redirects the lookup to <code>Point</code>, which
-does have <code>distance</code>. The method runs with
+instance, so Lua checks <code>a</code> for <code>distance</code>. Not
+found, so <code>__index</code> redirects the lookup to
+<code>Point</code>, which has it. The method runs with
 <code>self = a</code> and <code>other = b</code>.</li>
 </ol>
-<p>The end result: one method table, many small instances, no
-copying.</p>
+<p>The result: one method table, many small instances, no copying.</p>
 <div class="try-this">
 <p>Open <code>exercises/27/01-point.lua</code>. Add a
 <code>Point:move(dx, dy)</code> method that adds <code>dx</code> to
@@ -150,19 +147,18 @@ point, move it twice, then print its position.</p>
 </div>
 <h2 id="why-the-metatable-indirection">Why the metatable
 indirection?</h2>
-<p>The reason a class needs a metatable (and not just a plain table) is
-that <strong>assignment</strong> to an instance must not affect the
+<p>A class needs a metatable, not a plain table, because
+<strong>assignment</strong> to an instance must not affect the
 class.</p>
-<p>If you skipped the metatable and just wrote
-<code>local self = Point</code>, then <code>self.x = 0</code> would
-write <code>x = 0</code> onto the <code>Point</code> class itself. Every
-"instance" would share the same <code>x</code>. That is not what
-"instance" means.</p>
-<p>Using <code>setmetatable({}, Point)</code> gives you a fresh empty
-table per instance. Writes go into the instance. Reads fall through to
-the class only when the instance does not have the key.</p>
+<p>Skip the metatable and write <code>local self = Point</code>, and
+<code>self.x = 0</code> writes <code>x = 0</code> onto the
+<code>Point</code> class itself. Every "instance" would share the same
+<code>x</code> — not what "instance" means.</p>
+<p><code>setmetatable({}, Point)</code> gives a fresh empty table per
+instance. Writes go into the instance; reads fall through to the class
+only when the instance lacks the key.</p>
 <h2 id="a-second-class-character">A second class: Character</h2>
-<p>A small character class with takeable damage:</p>
+<p>A small character class that can take damage:</p>
 <div class="sourceCode" id="cb2"><pre
 class="sourceCode lua"><code class="sourceCode lua"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">local</span> <span class="cn">C</span><span class="va">haracter</span> <span class="op">=</span> <span class="op">{}</span></span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="cn">C</span><span class="va">haracter</span><span class="op">.</span><span class="cn">__</span><span class="va">index</span> <span class="op">=</span> <span class="cn">C</span><span class="va">haracter</span></span>
@@ -199,15 +195,14 @@ class="sourceCode lua"><code class="sourceCode lua"><span id="cb2-1"><a href="#c
 <span id="cb2-33"><a href="#cb2-33" aria-hidden="true" tabindex="-1"></a><span class="va">c</span><span class="op">:</span>heal<span class="op">(</span><span class="dv">50</span><span class="op">)</span></span>
 <span id="cb2-34"><a href="#cb2-34" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span><span class="op">(</span><span class="va">c</span><span class="op">.</span><span class="va">hp</span><span class="op">)</span>            <span class="co">-- 100   (capped at max_hp)</span></span>
 <span id="cb2-35"><a href="#cb2-35" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span><span class="op">(</span><span class="va">c</span><span class="op">:</span>isAlive<span class="op">())</span>     <span class="co">-- true</span></span></code></pre></div>
-<p>Each <code>Character.new(...)</code> call produces a fresh instance
-with its own <code>name</code>, <code>hp</code>, and
-<code>max_hp</code>. The four methods live on the <code>Character</code>
-class table; every instance reaches them through
-<code>__index</code>.</p>
+<p>Each <code>Character.new(...)</code> produces a fresh instance with
+its own <code>name</code>, <code>hp</code>, and <code>max_hp</code>. The
+four methods live on <code>Character</code>; every instance reaches them
+through <code>__index</code>.</p>
 <h2 id="inheritance-with-two-__index-hops">Inheritance with two
 <code>__index</code> hops</h2>
-<p>A child class can inherit from a parent by giving the child class's
-metatable its own <code>__index</code> chain. The two short tables:</p>
+<p>A child class inherits from a parent by giving the child's metatable
+its own <code>__index</code> chain. The two short tables:</p>
 <div class="sourceCode" id="cb3"><pre
 class="sourceCode lua"><code class="sourceCode lua"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">local</span> <span class="cn">A</span><span class="va">nimal</span> <span class="op">=</span> <span class="op">{}</span></span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="cn">A</span><span class="va">nimal</span><span class="op">.</span><span class="cn">__</span><span class="va">index</span> <span class="op">=</span> <span class="cn">A</span><span class="va">nimal</span></span>
@@ -239,15 +234,15 @@ class="sourceCode lua"><code class="sourceCode lua"><span id="cb3-1"><a href="#c
 <span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1"></a><span class="va">rex</span><span class="op">:</span>describe<span class="op">()</span>    <span class="co">-- I am Rex.   (inherited from Animal)</span></span>
 <span id="cb3-29"><a href="#cb3-29" aria-hidden="true" tabindex="-1"></a><span class="va">rex</span><span class="op">:</span>bark<span class="op">()</span>        <span class="co">-- Rex: Woof!  (defined on Dog)</span></span></code></pre></div>
 <p>The key line is
-<code>local Dog = setmetatable({}, { __index = Animal })</code>. This
-says: <em>when a lookup falls through <code>Dog</code> without finding
-the key, fall through again into <code>Animal</code></em>. So
-<code>rex:describe()</code> looks in <code>rex</code>, misses; looks in
-<code>Dog</code>, misses; looks in <code>Animal</code>, finds it.</p>
-<p>This is enough inheritance for most purposes. Lua's metatables can do
-more (operator overloading, custom comparison, callable tables), but the
-patterns above cover everything needed for Part 6's mini-project and the
-bridge to Roblox.</p>
+<code>local Dog = setmetatable({}, { __index = Animal })</code>. It
+says: <em>when a lookup falls through <code>Dog</code>, fall through
+again into <code>Animal</code></em>. So <code>rex:describe()</code>
+checks <code>rex</code>, misses; checks <code>Dog</code>, misses; checks
+<code>Animal</code>, finds it.</p>
+<p>That is enough inheritance for most purposes. Metatables can do more
+(operator overloading, custom comparison, callable tables), but these
+patterns cover everything Part 6's mini-project and the Roblox bridge
+need.</p>
 <h2 id="homework">Homework</h2>
 <div class="homework">
 <h3 id="problem-1--point-class-with-move">Problem 1 — Point class with
@@ -263,7 +258,7 @@ distance between them.</p>
 <code>:takeDamage(amount)</code>, <code>:heal(amount)</code>, and
 <code>:isAlive()</code>. Add a <code>:report()</code> method that prints
 the name and current HP. Walk through a small fight: damage twice, heal
-once, print the report after each action.</p>
+once, and print the report after each action.</p>
 <h3 id="problem-3--rectangle-class">Problem 3 — Rectangle class</h3>
 <p>Open <code>exercises/27/homework/03-rectangle.lua</code>. Build a
 <code>Rectangle</code> class with <code>.new(width, height)</code>,

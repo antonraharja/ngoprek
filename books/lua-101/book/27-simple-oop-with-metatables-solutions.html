@@ -88,10 +88,9 @@ OOP with metatables — Homework solutions</h1>
 move</h2>
 <p><strong>Problem.</strong> A Point class with <code>.new</code>,
 <code>:distance</code>, and <code>:move</code>.</p>
-<p><strong>How to think about it.</strong> Copy the chapter's Point
-class as the starting point. Add one new method,
-<code>:move(dx, dy)</code>. It mutates <code>self.x</code> and
-<code>self.y</code>. Distance is the chapter's version.</p>
+<p><strong>How to think about it.</strong> Start from the chapter's
+Point class. Add one method, <code>:move(dx, dy)</code>, that mutates
+<code>self.x</code> and <code>self.y</code>.</p>
 <p><strong>Worked solution.</strong></p>
 <div class="sourceCode" id="cb1"><pre
 class="sourceCode lua"><code class="sourceCode lua"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">local</span> <span class="cn">P</span><span class="va">oint</span> <span class="op">=</span> <span class="op">{}</span></span>
@@ -124,8 +123,8 @@ class="sourceCode lua"><code class="sourceCode lua"><span id="cb1-1"><a href="#c
 <span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span><span class="op">(</span><span class="va">a</span><span class="op">:</span>distance<span class="op">(</span><span class="va">b</span><span class="op">))</span>   <span class="co">-- sqrt(2^2 + 3^2) ~ 3.6055...</span></span></code></pre></div>
 <p><strong>Common mistakes.</strong></p>
 <ul>
-<li>Forgetting <code>Point.__index = Point</code>. Without it, calls
-like <code>a:distance(b)</code> cannot find the method. Lua reports
+<li>Forgetting <code>Point.__index = Point</code>. Without it,
+<code>a:distance(b)</code> can't find the method, and Lua reports
 <em>attempt to call a nil value</em>.</li>
 </ul>
 <h2 id="problem-2--character-class">Problem 2 — Character class</h2>
@@ -174,15 +173,14 @@ class="sourceCode lua"><code class="sourceCode lua"><span id="cb2-1"><a href="#c
 Keiko: 70 / 100 HP (alive: true)
 Keiko: 0 / 100 HP (alive: false)
 Keiko: 20 / 100 HP (alive: true)</code></pre>
-<p><code>Character:report</code> is a good place to use
-<code>string.format</code> — three values plugged into a fixed template
-line.</p>
+<p><code>Character:report</code> is a good place for
+<code>string.format</code> — three values in a fixed template line.</p>
 <p><strong>Common mistakes.</strong></p>
 <ul>
 <li>Letting <code>hp</code> go negative or above <code>max_hp</code>.
-The two <code>if</code> checks inside <code>takeDamage</code> and
-<code>heal</code> clamp the values. This is a method application of the
-<code>clamp</code> function from chapter 21's homework.</li>
+The two <code>if</code> checks in <code>takeDamage</code> and
+<code>heal</code> clamp the values — the <code>clamp</code> function
+from chapter 21's homework, applied as a method.</li>
 </ul>
 <h2 id="problem-3--rectangle-class">Problem 3 — Rectangle class</h2>
 <p><strong>Worked solution.</strong></p>
@@ -215,9 +213,8 @@ class="sourceCode lua"><code class="sourceCode lua"><span id="cb4-1"><a href="#c
 <p><strong>Common mistakes.</strong></p>
 <ul>
 <li>Storing <code>width</code> and <code>height</code> as method-level
-locals instead of as <code>self.w</code> and <code>self.h</code>. The
-whole point of an object is that the fields stay with the instance
-across calls.</li>
+locals instead of <code>self.w</code> and <code>self.h</code>. An object
+exists so its fields stay with the instance.</li>
 </ul>
 <h2 id="challenge--animal-dog-cat">Challenge — Animal, Dog, Cat</h2>
 <p><strong>Worked solution.</strong></p>
@@ -271,28 +268,27 @@ class="sourceCode lua"><code class="sourceCode lua"><span id="cb5-1"><a href="#c
 <span id="cb5-47"><a href="#cb5-47" aria-hidden="true" tabindex="-1"></a><span class="va">rex</span><span class="op">:</span>bark<span class="op">()</span>           <span class="co">-- Rex: Woof!</span></span>
 <span id="cb5-48"><a href="#cb5-48" aria-hidden="true" tabindex="-1"></a><span class="va">whiskers</span><span class="op">:</span>meow<span class="op">()</span>      <span class="co">-- Whiskers: Meow.</span></span></code></pre></div>
 <p><code>Dog.new</code> and <code>Cat.new</code> build an
-<code>Animal</code> instance first, then <em>re-set</em> its metatable
-to the more specific class. The lookup chain is now
-<code>instance</code> -&gt; <code>Dog</code> -&gt; <code>Animal</code>
-(or <code>instance</code> -&gt; <code>Cat</code> -&gt;
-<code>Animal</code>).</p>
+<code>Animal</code> instance, then <em>re-set</em> its metatable to the
+more specific class. The lookup chain is now <code>instance</code> -&gt;
+<code>Dog</code> -&gt; <code>Animal</code> (or <code>instance</code>
+-&gt; <code>Cat</code> -&gt; <code>Animal</code>).</p>
 <p><strong>Common mistakes.</strong></p>
 <ul>
-<li>Forgetting <code>Dog.__index = Dog</code>. Then methods defined on
-<code>Dog</code> are not reachable from instances. Lookups go straight
-from instance to <code>Animal</code> because that is what the
-<em>metatable of <code>Dog</code></em> (not <code>Dog</code> itself)
-points at. Two <code>__index</code> lines, on two different objects,
-doing two different jobs.</li>
+<li>Forgetting <code>Dog.__index = Dog</code>. Then methods on
+<code>Dog</code> aren't reachable from instances; lookups skip straight
+to <code>Animal</code>, because that is what the <em>metatable of
+<code>Dog</code></em> (not <code>Dog</code> itself) points at. Two
+<code>__index</code> lines, on two different objects, doing two
+different jobs.</li>
 </ul>
 <h2 id="done">Done?</h2>
-<p>Both metatable-based classes (Point, Character, Rectangle) and a
-small inheritance chain (Animal -&gt; Dog/Cat) are in your toolkit. The
+<p>Metatable-based classes (Point, Character, Rectangle) and a small
+inheritance chain (Animal -&gt; Dog/Cat) are now in your toolkit. The
 next three chapters build on this: <strong>Many objects
-together</strong> manages whole collections of instances,
-<strong>Inheritance in depth</strong> specialises one class from
-another, and <strong>Designing a small class</strong> is about making a
-class pleasant to use.</p>
+together</strong> manages collections of instances, <strong>Inheritance
+in depth</strong> specialises one class from another, and
+<strong>Designing a small class</strong> makes a class pleasant to
+use.</p>
 
     </article>
     <nav class="pager">

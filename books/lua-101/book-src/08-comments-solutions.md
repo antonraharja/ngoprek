@@ -7,9 +7,9 @@ The `.lua` solution files are in `exercises/08/homework/solutions/`.
 **Problem.** Add a header and two *why* comments without changing the
 output.
 
-**How to think about it.** Comments never affect output, so this is
-purely about communication. The header says what the whole file does;
-the inline comments explain choices a reader might wonder about.
+**How to think about it.** Comments never affect output, so this is pure
+communication. The header says what the file does; inline comments
+explain choices a reader might wonder about.
 
 **Worked solution.**
 
@@ -26,8 +26,8 @@ print("Score: " .. (base + bonus))
 
 **Common mistakes.**
 
-- Writing `-- add base and bonus` over the print line. That repeats the
-  code. Explain *why* 25 is the bonus, not *that* it is added.
+- `-- add base and bonus` over the print line just repeats it. Explain
+  *why* 25 is the bonus, not *that* it is added.
 
 ## Problem 2 — Find the bug by commenting out
 
@@ -43,9 +43,8 @@ print("end")
 
 **Common mistakes.**
 
-- Deleting the line instead of commenting it. Commenting keeps the line
-  around in case you want it back, which is the whole point of the
-  technique.
+- Deleting the line instead of commenting it. Commenting keeps it in case
+  you want it back.
 
 ## Problem 3 — Switch off a block
 
@@ -71,16 +70,16 @@ Output:
 
 **Common mistakes.**
 
-- Forgetting the closing `]]`, which switches off the rest of the file
-  including `print("last")`.
+- Forgetting the closing `]]`, which switches off the rest of the file,
+  `print("last")` included.
 
 ## Challenge — Why, not what
 
 **Problem.** Replace repeat-the-code comments with useful ones.
 
 **How to think about it.** For each line, ask "would a reader already
-know this from the code?" If yes, the comment is noise — cut it or
-replace it with the reason behind the line.
+know this from the code?" If yes, the comment is noise — cut it or give
+the reason instead.
 
 **Worked solution.** Before:
 
@@ -98,11 +97,11 @@ lives = lives - 1    -- player walked into the lava
 
 **Common mistakes.**
 
-- Keeping every comment but only rewording it. Sometimes the best comment
-  is no comment — if the code is already clear, silence is fine.
+- Rewording every comment instead of cutting. Sometimes the best comment
+  is none — if the code is clear, silence is fine.
 
 ## Done?
 
-You can now leave notes that help instead of clutter, and switch code
-on and off without deleting it. Next is **The print toolkit**, which
-goes deeper into showing things on screen.
+You can now leave notes that help instead of clutter, and switch code on
+and off without deleting it. Next is **The print toolkit**, deeper into
+showing things on screen.

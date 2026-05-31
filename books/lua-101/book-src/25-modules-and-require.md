@@ -2,8 +2,8 @@
 
 Every script you have written so far has lived in one file. Real
 programs grow past that. Lua splits programs across files using
-**modules**: each module is a Lua file that exposes a small set of
-related functions for other files to use.
+**modules**: a module is a Lua file that exposes a few related
+functions for other files to use.
 
 ## A module is just a file that returns a table
 
@@ -28,15 +28,13 @@ Three things to notice:
 
 - `local M = {}` creates an empty table called `M` (any name works,
   but `M` is the convention).
-- `function M.hello(name) ... end` adds a function to the table under
-  the key `hello`. Defining functions on a table is the dictionary
-  syntax from chapter 23 in another shape.
-- `return M` at the end of the file is how the module *exposes* its
-  table to whoever loads it.
+- `function M.hello(name) ... end` adds a function under the key
+  `hello` — the dictionary syntax from chapter 23 in another shape.
+- `return M` at the end is how the module *exposes* its table to
+  whoever loads it.
 
 The file does no other work when loaded. Nothing prints, nothing
-runs. It just defines functions and hands a table back to the
-caller.
+runs. It just defines functions and hands a table back to the caller.
 
 ## Using a module with `require`
 
@@ -52,45 +50,44 @@ greet.bye("Keiko")
 
 `require("greet")` does three things:
 
-1. Looks for a file called `greet.lua` on the Lua search path.
+1. Finds a file called `greet.lua` on the Lua search path.
 2. Runs it (only the first time — see the box below).
 3. Returns whatever the file returned.
 
-So `local greet = require("greet")` gives you the table from the
-module. From that table you call `greet.hello`, `greet.bye`, etc.
+So `local greet = require("greet")` gives you the module's table.
+From it you call `greet.hello`, `greet.bye`, etc.
 
 ::: note
 `require` **caches** its result. If two files both `require("greet")`,
-Lua loads `greet.lua` once and gives both files the same table.
-Calling `require("greet")` ten times in one program still loads it
-once. This is good — it means modules are cheap to require from
-anywhere.
+Lua loads `greet.lua` once and hands both the same table. Calling
+`require("greet")` ten times still loads it once. This is good — it
+means modules are cheap to require from anywhere.
 :::
 
 ## Where Lua looks
 
-Out of the box, Lua looks in the current working directory and a
-few system paths. The simplest layout — and the only one you need
-right now — is to put `main.lua` and `greet.lua` in the **same**
-folder, then `cd` into that folder before running `main.lua`:
+Out of the box, Lua looks in the current working directory and a few
+system paths. The simplest layout — and the only one you need right
+now — is to put `main.lua` and `greet.lua` in the **same** folder,
+then `cd` into it before running `main.lua`:
 
     cd exercises/25/examples
     lua main.lua
 
 If you stay at the repo root and try
-`lua exercises/25/examples/main.lua`, `require("greet")` may
-fail to find `greet.lua` because the current directory is the repo
-root, not the example folder.
+`lua exercises/25/examples/main.lua`, `require("greet")` may fail to
+find `greet.lua`, because the current directory is the repo root, not
+the example folder.
 
-In Roblox, `require` works differently — it loads a `ModuleScript`
-out of the game's data tree instead of a file from disk. The
-**shape** of the module (`local M = {} ... return M`) is identical.
+In Roblox, `require` works differently — it loads a `ModuleScript` from
+the game's data tree instead of a file on disk. The **shape** of the
+module (`local M = {} ... return M`) is identical.
 
 ## Local vs global inside a module
 
 Variables and functions declared with `local` inside a module file
-are **private** to that file. They are useful for helper functions
-the module does not want to expose:
+are **private** to that file — handy for helper functions the module
+does not want to expose:
 
 ```lua
 -- file: math_helpers.lua
@@ -109,16 +106,16 @@ end
 return M
 ```
 
-`clamp` is `local` and is not on `M`, so other files cannot call
-`math_helpers.clamp` — only the module's own functions can. This is
+`clamp` is `local` and not on `M`, so other files cannot call
+`math_helpers.clamp` — only the module's own functions can. That is
 how you build a clean, small public surface.
 
 ## Homework
 
-The Part 5 homework uses **two** files per problem: a module file
-and a `main.lua` that uses it. Each problem lives in its own
-sub-folder so the two files sit next to each other. Open a terminal,
-`cd` into that folder, then run `lua main.lua`.
+The Part 5 homework uses **two** files per problem: a module file and
+a `main.lua` that uses it. Each problem lives in its own sub-folder so
+the two files sit together. Open a terminal, `cd` into that folder,
+then run `lua main.lua`.
 
 ::: homework
 ### Problem 1 — Greet module
@@ -149,24 +146,24 @@ Build a `counter.lua` module that exposes three functions:
 - `M.get()` — returns the current value.
 - `M.reset()` — sets the counter back to 0.
 
-The counter itself is a `local` variable inside the module file. It
-must persist across calls (think back to the scope discussion at the
-end of chapter 21).
+The counter itself is a `local` variable inside the module. It must
+persist across calls (think back to the scope discussion at the end of
+chapter 21).
 
 ### Challenge — String utilities
 
 Folder: `exercises/25/homework/04-string-utils/`.
 
 Build a `string_utils.lua` module with at least three functions of
-your own design. Suggestions:
+your own. Suggestions:
 
 - `M.shout(s)` returns `s` in upper case with `!` appended.
 - `M.echo(s, n)` returns `s` repeated `n` times with spaces between.
 - `M.reverse_words(s)` returns the words of `s` in reverse order.
 
 The last one is a stretch — you will need to walk the string and
-collect words. If that is too much, replace it with anything else of
-your own.
+collect words. If that is too much, swap it for anything else of your
+own.
 :::
 
 Stuck or finished? Open the

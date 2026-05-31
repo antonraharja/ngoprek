@@ -1,15 +1,15 @@
 # Part 4 mini-project: Number Guessing Game
 
-The third project combines every idea from Parts 3 and 4: variables,
+This project combines every idea from Parts 3 and 4: variables,
 input, comparisons, branching, looping. The result is a small but
-genuinely interactive game.
+truly interactive game.
 
 ## What to build
 
 A program that, when run:
 
-1. Picks a random whole number from 1 to 100 (the *target*). The user
-   does not see this number.
+1. Picks a random whole number from 1 to 100 (the *target*), hidden
+   from the user.
 2. Repeatedly:
     - Prompts the user for a guess.
     - Reads the guess.
@@ -35,9 +35,9 @@ A typical session:
 
 ## Files
 
-The starter and finished versions are in `projects/03-number-guess/`:
+Starter and finished versions are in `projects/03-number-guess/`:
 
-- `starter.lua` — has the scaffolding laid out with TODO comments.
+- `starter.lua` — scaffolding with TODO comments.
 - `finished.lua` — a working version. Compare yours afterwards.
 
 Run with:
@@ -47,34 +47,34 @@ Run with:
 ## Hints
 
 - `math.random(1, 100)` picks the target. Call it **once**, before
-  the loop starts. Inside the loop, the target stays the same.
-- A `repeat ... until` loop is a natural fit: the body asks once,
-  then the `until` line checks if the guess equalled the target.
-- An attempts counter is just a variable set to `0` before the loop
-  and increased by `1` inside the loop body.
-- The user types their guess as text. Run it through `tonumber`
-  before comparing.
+  the loop. Inside the loop, the target stays the same.
+- A `repeat ... until` loop fits well: the body asks once, then the
+  `until` line checks if the guess equalled the target.
+- An attempts counter is a variable set to `0` before the loop and
+  bumped by `1` inside the body.
+- The guess arrives as text. Run it through `tonumber` before
+  comparing.
 
 ## What you cannot use yet
 
-- Tables. No need to store a history of guesses.
-- Functions of your own. The whole game fits in one straight script.
+- Tables. No need to store a guess history.
+- Functions of your own. The game fits in one straight script.
 - Roblox-specific calls. This is still a terminal program.
 
 ## A bigger challenge (optional)
 
-If the basic version is working, try one of these:
+If the basic version works, try one of these:
 
-- After three wrong guesses, print a hint that says whether the
-  target is even or odd.
-- Track the highest guess and the lowest guess so far, and print the
-  current bracket on each round, like `(known range: 32 to 49)`.
+- After three wrong guesses, print a hint saying whether the target
+  is even or odd.
+- Track the highest and lowest guess so far, and print the bracket
+  each round, like `(known range: 32 to 49)`.
 
-Neither of these is required to consider the project finished.
+Neither is required to consider the project finished.
 
 ## Done?
 
 When the game runs cleanly start to finish — chooses a target, takes
 guesses, gives feedback, ends with the attempts count — Part 4 is
-complete. Move on to
+done. Move on to
 [Chapter 21 — Functions](21-functions.html).

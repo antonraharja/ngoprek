@@ -6,9 +6,9 @@ The `.lua` solution files are in `exercises/26/homework/solutions/`.
 
 **Problem.** A counter table with `inc`, `get`, and `reset` methods.
 
-**How to think about it.** The table holds the state in `count`.
-Each method reads or changes `self.count`. The colon definition and
-colon call do the wiring for you.
+**How to think about it.** The table holds the state in `count`; each
+method reads or changes `self.count`. The colon definition and call
+do the wiring.
 
 **Worked solution.**
 
@@ -38,21 +38,19 @@ print(counter:get())   -- 0
 
 **Common mistakes.**
 
-- Writing `function counter.inc(self)` — that works (it is the
-  expanded form) but reads as if you forgot to use the colon. Pick
-  one style.
+- Writing `function counter.inc(self)` — the expanded form works, but
+  reads as if you forgot the colon. Pick one style.
 - Calling `counter.inc()` instead of `counter:inc()`. Without the
   colon, `self` is `nil` and the assignment fails.
 
 ## Problem 2 — Dog with bark
 
-**Problem.** Two dog tables with their own names, each calling its
-own `:bark()` method.
+**Problem.** Two dog tables with their own names, each calling its own
+`:bark()`.
 
-**How to think about it.** Two tables, each with a `name` field, both
-sharing the *same* method definition. Or — if you want to be
-explicit — each table defines its own `bark` method. Both work; the
-second wastes memory and is rarely worth it.
+**How to think about it.** Two tables, each with a `name` field, can
+share the *same* method, or each can define its own `bark`. Both
+work; the second wastes memory and is rarely worth it.
 
 **Worked solution.**
 
@@ -89,20 +87,20 @@ rex:bark()
 lassie:bark()
 ```
 
-Both produce the same output. The first is the pattern chapter 27
-generalises into a proper class.
+Both give the same output. Chapter 27 generalises the first into a
+proper class.
 
 **Common mistakes.**
 
 - Sharing one `bark` method by writing `lassie.bark = rex.bark`.
-  That *does* work (and prints `Lassie: Woof!` because `self.name`
-  reads from whichever table the call started on). It is a perfectly
-  valid optimisation. Just be sure you know what you are doing.
+  That works — it prints `Lassie: Woof!` because `self.name` reads
+  from whichever table the call started on — and is a valid
+  optimisation. Just know what you are doing.
 
 ## Problem 3 — Calculator object
 
-**Problem.** A calc table with several arithmetic methods that
-update an internal value.
+**Problem.** A calc table with arithmetic methods that update an
+internal value.
 
 **Worked solution.**
 
@@ -136,8 +134,8 @@ calc:show()    -- Value: 25
 **Common mistakes.**
 
 - Returning the new value from each method instead of updating
-  `self.value`. Both designs are reasonable; the spec asks for
-  in-place updates, so the methods modify `self.value`.
+  `self.value`. Both are fine, but the spec asks for in-place updates,
+  so the methods modify `self.value`.
 
 ## Challenge — Stack
 
@@ -174,19 +172,19 @@ print(stack:pop())     -- b
 print(stack:size())    -- 1
 ```
 
-`table.insert` and `table.remove` without a position both work at
-the end of the list, which is the right place for stack operations.
+Without a position, `table.insert` and `table.remove` work at the end
+of the list — the right place for stack operations.
 
 **Common mistakes.**
 
 - Using `table.insert(self.items, 1, v)` and `table.remove(self.items, 1)`.
-  That inserts at the *front* and is a queue, not a stack. It also
-  costs more because every other item has to shift.
-- Forgetting to return from `pop` and `peek`. The default return
-  value is `nil`, which silently breaks the test.
+  That inserts at the *front* — a queue, not a stack — and costs more
+  because every other item shifts.
+- Forgetting to return from `pop` and `peek`. The default return is
+  `nil`, which silently breaks the test.
 
 ## Done?
 
-The next chapter takes this object pattern one step further. With
-**metatables**, you can stop writing the same boilerplate for every
-"class" and start sharing method tables across many instances.
+The next chapter takes this pattern further. With **metatables**, you
+stop writing the same boilerplate for every "class" and share method
+tables across many instances.

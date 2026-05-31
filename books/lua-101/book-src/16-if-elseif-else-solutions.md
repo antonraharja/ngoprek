@@ -6,9 +6,8 @@ The `.lua` solution files are in `exercises/16/homework/solutions/`.
 
 **Problem.** Read a number; print `even` or `odd`.
 
-**How to think about it.** `n % 2` is `0` for even numbers and `1`
-for positive odd numbers (or `-1` and `1` for negative odd numbers,
-but the check `== 0` works in every case). Use one `if/else`.
+**How to think about it.** `n % 2` is `0` for even and `1` for odd
+(negatives give `-1` or `1`, but `== 0` still works). One `if/else`.
 
 **Worked solution.**
 
@@ -25,26 +24,24 @@ end
 
 **Common mistakes.**
 
-- Writing `if n % 2 = 0`. Single `=` is assignment. The check needs
+- Writing `if n % 2 = 0`. Single `=` is assignment; the check needs
   `==`.
 - Forgetting `tonumber`. `n % 2` on a string is an error.
 
 ## Problem 2 — Roblox level gate
 
-**Problem.** Different messages depending on which of two requirements
-the player fails.
+**Problem.** Different messages depending on which of two
+requirements the player fails.
 
-**How to think about it.** There are four combinations of two
-booleans, but only three of them are bad. Spell each case out with
-`elseif`:
+**How to think about it.** Two booleans give four combinations, but
+only three are bad. Spell each out with `elseif`:
 
 - both ok → enter
 - level low, key ok → "Level too low."
 - level ok, key missing → "Missing the key."
 - both wrong → "Level too low and missing the key."
 
-The order of the `elseif` branches matters: handle the *most specific*
-failures first (or just be careful with the logic).
+Branch order matters: handle the *most specific* failures first.
 
 **Worked solution.**
 
@@ -63,23 +60,22 @@ else
 end
 ```
 
-The combined failure case is checked *before* the single-failure
-cases. If you wrote `elseif level < 10` first, it would catch the
-combined case too and you would never see the combined message.
+The combined failure is checked *before* the single ones. If
+`elseif level < 10` came first, it would swallow the combined case,
+so that message never shows.
 
 **Common mistakes.**
 
 - Using `&&` or `||`. Lua uses `and` and `or`.
-- Forgetting that `not has_key` means *the key is missing*, not
-  *check if the key has not yet*. Read it out loud: "not has key".
+- Forgetting that `not has_key` means *the key is missing*. Say it
+  out loud: "not has key".
 
 ## Problem 3 — Grade letter
 
 **Problem.** Standard A/B/C/D/F based on cutoffs.
 
-**How to think about it.** Each branch checks the highest cutoff
-that has not been caught yet. Because of `elseif`, once a branch
-matches, the rest are skipped.
+**How to think about it.** Each branch checks the highest cutoff not
+yet caught. With `elseif`, once a branch matches, the rest are skipped.
 
 **Worked solution.**
 
@@ -103,7 +99,7 @@ end
 **Common mistakes.**
 
 - Listing the conditions from low to high. Putting `score >= 60`
-  first will catch every passing score, including 95, and award them
+  first catches every passing score, including 95, and gives them
   all a D.
 - Using `>` instead of `>=`. A score of exactly 90 should be an A,
   not a B.
@@ -114,9 +110,8 @@ end
 largest.
 
 **How to think about it.** Compare them pair by pair. `a >= b` and
-`a >= c` means `a` is the largest (or tied for largest). The `>=`
-(not `>`) handles ties gracefully — if `a == b`, the first branch
-still wins and prints `a`.
+`a >= c` means `a` is the largest, or tied for it. `>=` (not `>`)
+handles ties: if `a == b`, the first branch wins and prints `a`.
 
 **Worked solution.**
 
@@ -137,23 +132,22 @@ end
 Trace through `a = 7`, `b = 12`, `c = 12`:
 
 - `a >= b`? `7 >= 12` is false. First branch skipped.
-- `b >= c`? `12 >= 12` is true. Print `12`.
+- `b >= c`? `12 >= 12` is true. Prints `12`.
 
 For `a = 12`, `b = 12`, `c = 5`:
 
 - `a >= b`? `12 >= 12` is true.
 - `a >= c`? `12 >= 5` is true.
-- Both true, print `a` which is `12`. Done.
+- Both true, so print `a`, `12`. Done.
 
 **Common mistakes.**
 
-- Using `>` instead of `>=`. With three-way ties, `>` makes no branch
-  match and the program falls through to `print(c)` even when `a`
-  also held the max. The result is still correct *in value* but the
-  logic is muddled.
+- Using `>` instead of `>=`. With three-way ties, no branch matches
+  and the program falls through to `print(c)` even when `a` held the
+  max. The value is right, the logic muddled.
 
 ## Done?
 
 The next chapter, **Boolean logic in depth**, digs into what `and`,
-`or`, and `not` really do. After that come **loops** — the other way to
-make a program do something other than the same thing every time.
+`or`, and `not` actually do. After that come **loops** — the other way
+to make a program do something different each run.

@@ -1,11 +1,10 @@
 # 10. Reading error messages
 
 When a program is wrong, Lua does not stay silent — it prints an
-**error message** and stops. Beginners often see that red text as
-scary noise and start randomly changing things. It is the opposite of
-noise: it is Lua telling you exactly which line to look at and giving
-you a strong hint about what is wrong. This chapter teaches you to read
-it.
+**error message** and stops. Beginners see that red text as scary noise
+and start changing things at random. But it is not noise: Lua is
+telling you exactly which line to look at and hinting at what is wrong.
+This chapter teaches you to read it.
 
 ## The shape of an error
 
@@ -18,13 +17,12 @@ Three parts, and you read them in this order:
 1. **The line number** (`file.lua:3` means line 3). Look there first.
    Always.
 2. **The message** — a short description of what went wrong.
-3. Sometimes a **stack traceback** below it. As a beginner you can
-   ignore the traceback; the first line has what you need.
+3. Sometimes a **stack traceback** below it. As a beginner, ignore the
+   traceback; the first line has what you need.
 
 ## Four errors you will actually hit
 
-These four cover most of your early mistakes. Learn to recognise them
-by sight.
+These four cover most early mistakes. Learn to recognise them by sight.
 
 ### Unfinished string
 
@@ -36,7 +34,7 @@ print("hi)
 
     lua: hello.lua:1: unfinished string near '"hi)'
 
-*"Unfinished string"* means Lua found an opening quote and read to the
+*"Unfinished string"* means Lua found an opening quote and reached the
 end of the line without finding the closing one. Fix: add the missing
 `"`.
 
@@ -52,7 +50,7 @@ prnt("hi")
 
 Lua is saying: *you tried to call `prnt`, but there is no such thing,
 so it is `nil`, and you cannot call nil.* The name in quotes (`'prnt'`)
-is the misspelled word. Fix: spell it `print`.
+is the misspelled word. Fix: spell `print`.
 
 ### Attempt to concatenate a nil value
 
@@ -64,9 +62,9 @@ print("score: " .. nil)
 
     lua: hello.lua:2: attempt to concatenate a nil value
 
-Something on one side of `..` is `nil`. Often it is a variable you
-never gave a value, or whose name is misspelled. Fix: make sure both
-sides of `..` actually hold a string or number.
+Something on one side of `..` is `nil` — often a variable you never
+gave a value, or whose name is misspelled. Fix: make sure both sides
+hold a string or number.
 
 ### 'end' expected
 
@@ -79,30 +77,30 @@ if x > 3 then
 
     lua: hello.lua:3: 'end' expected (to close 'if' at line 1) near <eof>
 
-This one is helpful: it even tells you *which* block was left open and
-on *what line* it started (`to close 'if' at line 1`). `<eof>` means
-"end of file" — Lua reached the bottom still waiting for an `end`. Fix:
-add the missing `end`.
+This one is helpful: it tells you *which* block was left open and on
+*what line* it started (`to close 'if' at line 1`). `<eof>` means "end
+of file" — Lua reached the bottom still waiting for an `end`. Fix: add
+the `end`.
 
 ## The edit–run–fix loop
 
-The right way to deal with errors is not to spot them all by eye. It is
-a tight loop:
+The right way to deal with errors is not to spot them all by eye, but
+to run a tight loop:
 
 1. Run the file.
 2. Read the **first** error: line number, then message.
 3. Fix that one thing.
 4. Run again.
 
-Repeat until it runs clean. Do not try to fix three things at once —
-one of your "fixes" might be wrong, and then you cannot tell which
-change helped. One error, one fix, run again.
+Repeat until it runs clean. Do not fix three things at once — one
+"fix" might be wrong, and then you cannot tell which change helped. One
+error, one fix, run again.
 
 ::: warn
-A single mistake sometimes produces a confusing message, or a message
-that points at the line *after* the real problem (a missing `end` is
-often reported at the end of the file). If the named line looks fine,
-check the lines just above it.
+A single mistake sometimes produces a confusing message, or one that
+points at the line *after* the real problem (a missing `end` is often
+reported at the end of the file). If the named line looks fine, check
+just above it.
 :::
 
 ::: try-this
@@ -113,10 +111,10 @@ again. Keep going until it prints `All fixed!`.
 
 ## Errors are not failure
 
-Every programmer, every day, reads error messages. They are not a sign
+Every programmer reads error messages every day. They are not a sign
 you are bad at this — they are the normal back-and-forth of writing
-code. A programmer who reads errors calmly is just someone who has read
-a few thousand of them. You are on your way.
+code. Reading errors calmly just means you have read a few thousand of
+them. You are on your way.
 
 ## Homework
 
@@ -127,8 +125,7 @@ Homework files are in `exercises/10/homework/`.
 
 Open `exercises/10/homework/01-name-the-error.lua`. It contains one
 broken line. Run it, read the message, and (in a comment at the bottom)
-write which of the four error types from this chapter it is. Then fix
-it so it runs.
+write which of the four error types from this chapter it is. Then fix it.
 
 ### Problem 2 — Fix the quote
 

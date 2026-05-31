@@ -1,15 +1,14 @@
 # 32. Instances and the Explorer
 
-Chapter 31 introduced Roblox Studio and the idea that a Roblox
-experience is a tree of **Instances**. This chapter slows down on that
-tree: what an Instance is, how to see it in the **Explorer**, and how to
-make and change Instances from code. Everything here runs inside a
-`Script` in Studio, not in the terminal.
+Chapter 31 showed that a Roblox experience is a tree of **Instances**.
+This chapter zooms in: what an Instance is, how to see it in the
+**Explorer**, and how to make and change one from code -- all in a Studio
+`Script`.
 
 ## The Explorer is the tree
 
-Open Studio with the **Baseplate** template. The **Explorer** panel
-(top right) shows the whole experience as a tree you can expand:
+Open Studio with the **Baseplate** template. The **Explorer** panel (top
+right) shows the experience as an expandable tree:
 
     game
      ├─ Workspace
@@ -19,15 +18,14 @@ Open Studio with the **Baseplate** template. The **Explorer** panel
      ├─ ServerScriptService
      └─ ... more services
 
-Every line in that tree is an **Instance**: a Part, a Folder, a Script,
-a service. Each Instance has a **ClassName** (what kind it is, like
-`Part`), a **Name** you can see in the Explorer, properties, and a
-**Parent** — the Instance it sits inside.
+Every line is an **Instance**: a Part, Folder, Script, or service. Each
+has a **ClassName** (its kind, like `Part`), a **Name** shown in the
+Explorer, properties, and a **Parent** -- the Instance it lives inside.
 
 ## Making an Instance from code
 
-`Instance.new("ClassName")` creates a new Instance. It is not in the
-world yet — it exists on its own until you give it a parent:
+`Instance.new("ClassName")` creates an Instance. It is not in the world
+yet -- it sits alone until you give it a parent:
 
 ```lua
 local part = Instance.new("Part")
@@ -38,23 +36,21 @@ part.Anchored = true
 part.Parent = workspace
 ```
 
-Read it top to bottom: make a Part, set its name, its size, its
-position, anchor it so gravity does not pull it down, and finally place
-it inside `workspace`. The moment `Parent` is set, the Part appears in
-the world and in the Explorer.
+Make a Part, set its name, size, and position, anchor it against gravity,
+then place it in `workspace`. Setting `Parent` makes it appear in the
+world and the Explorer.
 
-`Vector3.new(x, y, z)` builds a 3D value for sizes and positions — `x`
-is left/right, `y` is up/down, `z` is forward/back.
+`Vector3.new(x, y, z)` is a 3D value for sizes and positions: `x` is
+left/right, `y` up/down, `z` forward/back.
 
 ::: warn
-Set the properties **before** setting `Parent`. Once a Part is parented
-to `workspace` it is live in the world; setting size and colour first
-avoids a flicker where the Part appears wrong for an instant.
+Set the properties **before** `Parent`. Once parented a Part is live;
+setting size and colour first avoids a flicker where it looks wrong.
 :::
 
 ## Properties worth knowing
 
-A `Part` has many properties. The ones you will use early:
+A `Part` has many properties. The ones you reach for first:
 
 | Property      | What it controls                                   |
 |---------------|----------------------------------------------------|
@@ -74,16 +70,16 @@ part.CanCollide = true
 
 ## Walking the tree from code
 
-You can find Instances the same way you read the Explorer — by walking
-down from `game` or `workspace`:
+Find Instances the way you read the Explorer -- walk down from `game` or
+`workspace`:
 
-- `workspace.Platform` — the child named `Platform` (errors if missing).
-- `workspace:FindFirstChild("Platform")` — the same, but returns `nil`
-  instead of erroring when it is not there. Safer to test with `if`.
-- `instance:GetChildren()` — a list of an Instance's direct children,
-  which you can loop over with `ipairs`.
-- `instance:Destroy()` — removes an Instance from the tree for good.
-- `instance:Clone()` — makes a copy you can re-parent.
+- `workspace.Platform` -- the child named `Platform` (errors if missing).
+- `workspace:FindFirstChild("Platform")` -- the same, but returns `nil`
+  when missing instead of erroring -- safer to test with `if`.
+- `instance:GetChildren()` -- a list of direct children, to loop over
+  with `ipairs`.
+- `instance:Destroy()` -- removes an Instance for good.
+- `instance:Clone()` -- makes a copy you can re-parent.
 
 ```lua
 local coin = workspace:FindFirstChild("Coin")
@@ -92,41 +88,39 @@ if coin then
 end
 ```
 
-These methods use the colon, because they are methods on the Instance —
-exactly the `obj:method()` form from Chapter 26.
+These use the colon because they are methods on the Instance -- the
+`obj:method()` form from Chapter 26.
 
 ## Homework
 
 These do not run in a terminal. Treat them as written exercises: write
-the code, then check the solutions page. To really try them, paste each
-into a `Script` under `ServerScriptService` in Studio and press
-**Play**.
+the code, then check the solutions page. To test for real, paste each into
+a `Script` under `ServerScriptService` and **Play**.
 
 ::: homework
 ### Problem 1 — Build a platform
 
-Open `exercises/32/homework/01-platform.lua`. Write code that creates an
-anchored Part named `Platform`, size `10, 1, 10`, at position `0, 8, 0`,
-coloured `Bright green`, parented to `workspace`.
+Open `exercises/32/homework/01-platform.lua`. Create an anchored Part
+named `Platform`, size `10, 1, 10`, at `0, 8, 0`, coloured `Bright
+green`, parented to `workspace`.
 
 ### Problem 2 — Set the properties in order
 
 Open `exercises/32/homework/02-order.lua`. The snippet sets `Parent`
-first and the size and colour afterwards. Reorder the lines so every
-property is set *before* `Parent`, and add a one-line comment saying why.
+first, size and colour after. Reorder so every property is set *before*
+`Parent`, and add a one-line comment explaining why.
 
 ### Problem 3 — Safe find
 
-Open `exercises/32/homework/03-safe-find.lua`. Using
-`FindFirstChild` and an `if`, write code that destroys a Part named
-`OldWall` in `workspace` only if it exists, and otherwise prints
-`nothing to remove`.
+Open `exercises/32/homework/03-safe-find.lua`. Using `FindFirstChild`
+and an `if`, destroy a Part named `OldWall` in `workspace` only if it
+exists; otherwise print `nothing to remove`.
 
 ### Challenge — A row of pillars
 
 Open `exercises/32/homework/04-pillars.lua`. Using a `for` loop, create
-five anchored pillars (tall thin Parts) in a row, each a few studs apart
-along the `x` axis. Set each pillar's `Position` from the loop counter.
+five anchored pillars (tall thin Parts) in a row, a few studs apart along
+the `x` axis. Set each pillar's `Position` from the loop counter.
 :::
 
 Stuck or finished? Open the

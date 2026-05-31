@@ -1,11 +1,11 @@
 # Part 3 mini-project: Character Sheet
 
-The second project pulls together everything from Part 3: variables,
-strings, numbers, and input from the keyboard.
+This project pulls together all of Part 3: variables, strings,
+numbers, and keyboard input.
 
-The program asks the user a series of questions about their game
-character, then prints a formatted character sheet showing every
-answer plus one value the program has computed.
+It asks the user a few questions about their game character, then
+prints a formatted character sheet with every answer plus one value
+the program works out itself.
 
 ## What to build
 
@@ -34,8 +34,8 @@ A program that, when run:
         | Power: 285
         +--------------------------------------+
 
-The exact widths of the box do not have to match. What matters is
-that every value appears with a label, and the Power line shows the
+The box widths do not have to match exactly. What matters is that
+every value appears with a label, and the Power line shows the
 computed value.
 
 ## Files
@@ -43,10 +43,9 @@ computed value.
 The starter and finished versions are in
 `projects/02-character-sheet/`:
 
-- `starter.lua` — has the prompts laid out with TODO comments. Finish
-  it so the sheet prints at the end.
-- `finished.lua` — a working version. Look at it after you have tried
-  yours.
+- `starter.lua` — the prompts laid out with TODO comments. Finish it
+  so the sheet prints at the end.
+- `finished.lua` — a working version. Look at it after trying yours.
 
 Run with:
 
@@ -54,26 +53,24 @@ Run with:
 
 ## Hints
 
-- The prompts each need an `io.write` followed by an `io.read`. Wrap
-  any value you will do maths on with `tonumber`.
-- Use `string.format` with `%s` and `%d` for the labelled lines. It
-  is cleaner than building each line with five separate `..`
-  operators.
-- For the top and bottom borders, `string.rep("-", 38)` or similar
-  saves you from typing dashes by hand.
+- Each prompt needs an `io.write` followed by an `io.read`. Wrap any
+  value you will do maths on with `tonumber`.
+- Use `string.format` with `%s` and `%d` for the labelled lines —
+  cleaner than gluing each line together with five `..` operators.
+- For the borders, `string.rep("-", 38)` or similar saves you typing
+  dashes by hand.
 
 ## What you cannot use yet
 
 - `if` to validate input. If the user types `"abc"` for HP, the
-  program will error. That is acceptable for now.
-- Loops. Every prompt is written out explicitly.
-- Functions of your own. Built-in functions (`io.read`, `io.write`,
-  `print`, `tonumber`, `string.format`, `string.rep`) are all fair
-  game.
+  program errors. That is fine for now.
+- Loops. Write every prompt out explicitly.
+- Your own functions. Built-ins (`io.read`, `io.write`, `print`,
+  `tonumber`, `string.format`, `string.rep`) are all fair game.
 
 ## Done?
 
 If the sheet shows every value with a label and the Power line is
-the correct sum, you have finished. Move on to
-[Chapter 16 — if / elseif / else](16-if-elseif-else.html), which is
-where input validation becomes possible.
+the correct sum, you are done. Move on to
+[Chapter 16 — if / elseif / else](16-if-elseif-else.html), where
+input validation becomes possible.

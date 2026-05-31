@@ -83,8 +83,8 @@
       <h1 id="25-modules-and-require">25. Modules and require</h1>
 <p>Every script you have written so far has lived in one file. Real
 programs grow past that. Lua splits programs across files using
-<strong>modules</strong>: each module is a Lua file that exposes a small
-set of related functions for other files to use.</p>
+<strong>modules</strong>: a module is a Lua file that exposes a few
+related functions for other files to use.</p>
 <h2 id="a-module-is-just-a-file-that-returns-a-table">A module is just a
 file that returns a table</h2>
 <p>The convention is short:</p>
@@ -106,11 +106,11 @@ class="sourceCode lua"><code class="sourceCode lua"><span id="cb1-1"><a href="#c
 <li><code>local M = {}</code> creates an empty table called
 <code>M</code> (any name works, but <code>M</code> is the
 convention).</li>
-<li><code>function M.hello(name) ... end</code> adds a function to the
-table under the key <code>hello</code>. Defining functions on a table is
-the dictionary syntax from chapter 23 in another shape.</li>
-<li><code>return M</code> at the end of the file is how the module
-<em>exposes</em> its table to whoever loads it.</li>
+<li><code>function M.hello(name) ... end</code> adds a function under
+the key <code>hello</code> — the dictionary syntax from chapter 23 in
+another shape.</li>
+<li><code>return M</code> at the end is how the module <em>exposes</em>
+its table to whoever loads it.</li>
 </ul>
 <p>The file does no other work when loaded. Nothing prints, nothing
 runs. It just defines functions and hands a table back to the
@@ -126,44 +126,43 @@ class="sourceCode lua"><code class="sourceCode lua"><span id="cb2-1"><a href="#c
 <span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="va">greet</span><span class="op">.</span>bye<span class="op">(</span><span class="st">&quot;Keiko&quot;</span><span class="op">)</span></span></code></pre></div>
 <p><code>require("greet")</code> does three things:</p>
 <ol type="1">
-<li>Looks for a file called <code>greet.lua</code> on the Lua search
+<li>Finds a file called <code>greet.lua</code> on the Lua search
 path.</li>
 <li>Runs it (only the first time — see the box below).</li>
 <li>Returns whatever the file returned.</li>
 </ol>
-<p>So <code>local greet = require("greet")</code> gives you the table
-from the module. From that table you call <code>greet.hello</code>,
+<p>So <code>local greet = require("greet")</code> gives you the module's
+table. From it you call <code>greet.hello</code>,
 <code>greet.bye</code>, etc.</p>
 <div class="note">
 <p><code>require</code> <strong>caches</strong> its result. If two files
 both <code>require("greet")</code>, Lua loads <code>greet.lua</code>
-once and gives both files the same table. Calling
-<code>require("greet")</code> ten times in one program still loads it
-once. This is good — it means modules are cheap to require from
-anywhere.</p>
+once and hands both the same table. Calling
+<code>require("greet")</code> ten times still loads it once. This is
+good — it means modules are cheap to require from anywhere.</p>
 </div>
 <h2 id="where-lua-looks">Where Lua looks</h2>
 <p>Out of the box, Lua looks in the current working directory and a few
 system paths. The simplest layout — and the only one you need right now
 — is to put <code>main.lua</code> and <code>greet.lua</code> in the
-<strong>same</strong> folder, then <code>cd</code> into that folder
-before running <code>main.lua</code>:</p>
+<strong>same</strong> folder, then <code>cd</code> into it before
+running <code>main.lua</code>:</p>
 <pre><code>cd exercises/25/examples
 lua main.lua</code></pre>
 <p>If you stay at the repo root and try
 <code>lua exercises/25/examples/main.lua</code>,
-<code>require("greet")</code> may fail to find <code>greet.lua</code>
+<code>require("greet")</code> may fail to find <code>greet.lua</code>,
 because the current directory is the repo root, not the example
 folder.</p>
 <p>In Roblox, <code>require</code> works differently — it loads a
-<code>ModuleScript</code> out of the game's data tree instead of a file
-from disk. The <strong>shape</strong> of the module
+<code>ModuleScript</code> from the game's data tree instead of a file on
+disk. The <strong>shape</strong> of the module
 (<code>local M = {} ... return M</code>) is identical.</p>
 <h2 id="local-vs-global-inside-a-module">Local vs global inside a
 module</h2>
 <p>Variables and functions declared with <code>local</code> inside a
-module file are <strong>private</strong> to that file. They are useful
-for helper functions the module does not want to expose:</p>
+module file are <strong>private</strong> to that file — handy for helper
+functions the module does not want to expose:</p>
 <div class="sourceCode" id="cb4"><pre
 class="sourceCode lua"><code class="sourceCode lua"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co">-- file: math_helpers.lua</span></span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="kw">local</span> <span class="cn">M</span> <span class="op">=</span> <span class="op">{}</span></span>
@@ -179,15 +178,15 @@ class="sourceCode lua"><code class="sourceCode lua"><span id="cb4-1"><a href="#c
 <span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span>
 <span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a><span class="cf">return</span> <span class="cn">M</span></span></code></pre></div>
-<p><code>clamp</code> is <code>local</code> and is not on
-<code>M</code>, so other files cannot call
-<code>math_helpers.clamp</code> — only the module's own functions can.
-This is how you build a clean, small public surface.</p>
+<p><code>clamp</code> is <code>local</code> and not on <code>M</code>,
+so other files cannot call <code>math_helpers.clamp</code> — only the
+module's own functions can. That is how you build a clean, small public
+surface.</p>
 <h2 id="homework">Homework</h2>
 <p>The Part 5 homework uses <strong>two</strong> files per problem: a
 module file and a <code>main.lua</code> that uses it. Each problem lives
-in its own sub-folder so the two files sit next to each other. Open a
-terminal, <code>cd</code> into that folder, then run
+in its own sub-folder so the two files sit together. Open a terminal,
+<code>cd</code> into that folder, then run
 <code>lua main.lua</code>.</p>
 <div class="homework">
 <h3 id="problem-1--greet-module">Problem 1 — Greet module</h3>
@@ -214,13 +213,13 @@ functions:</p>
 <li><code>M.get()</code> — returns the current value.</li>
 <li><code>M.reset()</code> — sets the counter back to 0.</li>
 </ul>
-<p>The counter itself is a <code>local</code> variable inside the module
-file. It must persist across calls (think back to the scope discussion
+<p>The counter itself is a <code>local</code> variable inside the
+module. It must persist across calls (think back to the scope discussion
 at the end of chapter 21).</p>
 <h3 id="challenge--string-utilities">Challenge — String utilities</h3>
 <p>Folder: <code>exercises/25/homework/04-string-utils/</code>.</p>
 <p>Build a <code>string_utils.lua</code> module with at least three
-functions of your own design. Suggestions:</p>
+functions of your own. Suggestions:</p>
 <ul>
 <li><code>M.shout(s)</code> returns <code>s</code> in upper case with
 <code>!</code> appended.</li>
@@ -230,8 +229,8 @@ functions of your own design. Suggestions:</p>
 in reverse order.</li>
 </ul>
 <p>The last one is a stretch — you will need to walk the string and
-collect words. If that is too much, replace it with anything else of
-your own.</p>
+collect words. If that is too much, swap it for anything else of your
+own.</p>
 </div>
 <p>Stuck or finished? Open the <a
 href="25-modules-and-require-solutions.html">homework solutions

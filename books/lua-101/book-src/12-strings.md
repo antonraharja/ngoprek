@@ -1,15 +1,14 @@
 # 12. Strings
 
-Strings are the values you print most. Lua has a small but useful set
-of tools for working with them: gluing them together, measuring them,
-changing their case, repeating them, and formatting numbers into them.
-This chapter covers the ones that show up daily.
+Strings are the values you print most. Lua has a small, handy toolkit
+for them: gluing, measuring, changing case, repeating, and formatting
+numbers into them. This chapter covers the ones you use daily.
 
 ## Joining strings with `..`
 
-You have seen `..` (two dots) once already. It is the **concatenation**
-operator. It takes two strings and produces a single new string with
-the second stuck onto the end of the first:
+You have seen `..` (two dots) already. It is the **concatenation**
+operator: it returns one new string with the second stuck onto the end
+of the first:
 
 ```lua
 local first = "Hello, "
@@ -17,21 +16,20 @@ local second = "world!"
 print(first .. second)   -- Hello, world!
 ```
 
-The original variables are not changed. `..` builds a new string and
-returns it. If neither side is a variable, you can still glue text:
+The original variables are untouched — `..` builds a new string. You
+can glue text without variables too:
 
 ```lua
 print("Level " .. 7 .. " complete")   -- Level 7 complete
 ```
 
-A number on either side of `..` is automatically converted to its text
-form. Booleans and `nil` are not — you have to wrap them with
-`tostring()` first.
+A number on either side of `..` becomes text automatically. Booleans
+and `nil` do not — wrap them in `tostring()` first.
 
 ## Length with `#`
 
-The `#` operator returns the length of a string in bytes (which is the
-same as characters as long as the string is plain English):
+The `#` operator returns a string's length in bytes (the same as its
+character count for plain English text):
 
 ```lua
 print(#"hello")        -- 5
@@ -40,8 +38,8 @@ local greeting = "Welcome"
 print(#greeting)       -- 7
 ```
 
-Use `#` when you need to know how long a string is — for centring
-text, validating input length, or building borders.
+Use `#` whenever you need a string's length — for centring text,
+checking input length, or building borders.
 
 ::: try-this
 Open `exercises/12/01-length.lua`. Add a line that prints the length of
@@ -50,9 +48,9 @@ your own name.
 
 ## Changing case
 
-Lua's string library lives in the table `string`. Two of the simplest
-calls are `string.upper(s)` and `string.lower(s)`. Both return a
-**new** string, leaving the original alone:
+Lua's string library lives in the table `string`. Two simple calls are
+`string.upper(s)` and `string.lower(s)`. Both return a **new** string
+and leave the original alone:
 
 ```lua
 local name = "Keiko"
@@ -72,14 +70,14 @@ print(string.rep("=", 4) .. " TITLE " .. string.rep("=", 4))
 -- ==== TITLE ====
 ```
 
-This is the right tool for drawing borders or padding text.
+It is the right tool for drawing borders or padding text.
 
 ## Formatting with `string.format`
 
-When you need a string with numbers or text plugged into specific
-spots, `string.format` is cleaner than a long chain of `..`. The first
-argument is a **template** with placeholders that start with `%`. The
-remaining arguments fill the placeholders in order:
+When you need numbers or text plugged into specific spots,
+`string.format` beats a long chain of `..`. The first argument is a
+**template** with placeholders starting with `%`; the rest fill them in
+order:
 
 ```lua
 local name = "Keiko"
@@ -97,21 +95,19 @@ The placeholders you need today:
 | `%d`        | a whole number  | `7`            |
 | `%.2f`      | a decimal with two digits after the point | `3.14` |
 
-There are many more, but those three cover most everyday uses. The
-full list is in the Lua reference manual under `string.format`.
+There are many more, but those three cover most everyday uses. The full
+list is in the Lua reference manual under `string.format`.
 
 ::: try-this
 Open `exercises/12/02-format.lua`. Change the format string so the
-output reads `Keiko has 95 HP at level 7` instead of the current
-output.
+output reads `Keiko has 95 HP at level 7`.
 :::
 
 ## Escape sequences
 
-Some characters are awkward to put in a string because they collide
-with Lua's own punctuation. The fix is an **escape sequence** — a
-backslash `\` followed by a letter. Lua replaces it with the special
-character:
+Some characters are awkward in a string because they collide with
+Lua's punctuation. The fix is an **escape sequence** — a backslash `\`
+followed by a letter, which Lua replaces with the special character:
 
 | Sequence | What it becomes               |
 |----------|-------------------------------|
@@ -138,10 +134,9 @@ print("She said \"hi\" and waved.")
 
 ## Multi-line strings
 
-When a string spans many lines and contains lots of quotes, escape
-sequences get noisy. Lua has another way to write strings: `[[` to
-open and `]]` to close. Anything between them is the string, including
-new lines and quotes:
+When a string spans many lines with lots of quotes, escape sequences
+get noisy. Lua offers another way: `[[` to open and `]]` to close.
+Anything between them is the string, including newlines and quotes:
 
 ```lua
 local poem = [[
@@ -154,14 +149,13 @@ said the program to you.
 print(poem)
 ```
 
-Multi-line strings are the same as regular strings once they are
-created. They just give you a friendlier way to write them.
+Once created, multi-line strings are just regular strings — a friendlier
+way to write them.
 
 ::: note
-You met `[[ ]]` once before, as part of `--[[ ]]` for multi-line
-**comments**. The brackets are the same idea — Lua reads everything
-between them as one block. The `--` in front is what turns a multi-line
-string into a multi-line comment.
+You met `[[ ]]` before, in `--[[ ]]` for multi-line **comments**. Same
+idea — Lua reads everything between the brackets as one block. The `--`
+in front is what turns a multi-line string into a multi-line comment.
 :::
 
 ## Homework
@@ -170,41 +164,38 @@ string into a multi-line comment.
 ### Problem 1 — Loud and quiet
 
 Open `exercises/12/homework/01-loud-and-quiet.lua`. A starter variable
-holds your name. Print it three times: once as-is, once in upper case,
-once in lower case.
+holds your name. Print it three times: as-is, in upper case, then in lower case.
 
 ### Problem 2 — Stat line
 
 Open `exercises/12/homework/02-stat-line.lua`. Three variables are
-declared at the top: a string name, a number level, a number hp.
-Print one line, using `string.format`, in this exact shape:
+declared at the top: a string name, a number level, a number hp. Using
+`string.format`, print one line in this exact shape:
 
     Keiko  Lv 7   HP 95
 
-The labels (`Lv`, `HP`) and the spacing between fields can be done
-with literal spaces inside the format string.
+The labels (`Lv`, `HP`) and the spacing between fields can be literal
+spaces inside the format string.
 
 ### Problem 3 — One-line three-line poem
 
 Open `exercises/12/homework/03-three-line-poem.lua`. Print a three line
-poem using **exactly one** call to `print`. The line breaks must come
-from `\n` inside the string. Add a `--` comment after the print call
-explaining why a single `print` call can produce three lines.
+poem using **exactly one** `print` call. The line breaks must come from
+`\n` inside the string. Add a `--` comment after the print call
+explaining why one `print` can produce three lines.
 
 ### Challenge — Title block
 
 Open `exercises/12/homework/04-title-block.lua`. A variable holds a
-title (any string of your choice). Print a block like this, where the
-top and bottom rows of dashes are exactly the same length as the title
-with two extra dashes on each side:
+title (any string you like). Print a block like this, where the top and
+bottom dash rows match the title's length plus two dashes on each side:
 
     ----- INVENTORY -----
     Inside text goes here
     ----- INVENTORY -----
 
-Use `string.rep` and `#` to make the borders the right length without
-counting by hand. Changing the title should change the border length
-automatically.
+Use `string.rep` and `#` to size the borders without counting by hand.
+Changing the title should change the border length automatically.
 :::
 
 Stuck or finished? Open the

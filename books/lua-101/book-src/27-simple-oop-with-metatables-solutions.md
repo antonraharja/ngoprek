@@ -6,9 +6,8 @@ The `.lua` solution files are in `exercises/27/homework/solutions/`.
 
 **Problem.** A Point class with `.new`, `:distance`, and `:move`.
 
-**How to think about it.** Copy the chapter's Point class as the
-starting point. Add one new method, `:move(dx, dy)`. It mutates
-`self.x` and `self.y`. Distance is the chapter's version.
+**How to think about it.** Start from the chapter's Point class. Add
+one method, `:move(dx, dy)`, that mutates `self.x` and `self.y`.
 
 **Worked solution.**
 
@@ -45,9 +44,9 @@ print(a:distance(b))   -- sqrt(2^2 + 3^2) ~ 3.6055...
 
 **Common mistakes.**
 
-- Forgetting `Point.__index = Point`. Without it, calls like
-  `a:distance(b)` cannot find the method. Lua reports *attempt to
-  call a nil value*.
+- Forgetting `Point.__index = Point`. Without it, `a:distance(b)`
+  can't find the method, and Lua reports *attempt to call a nil
+  value*.
 
 ## Problem 2 — Character class
 
@@ -101,14 +100,14 @@ A sample run:
     Keiko: 0 / 100 HP (alive: false)
     Keiko: 20 / 100 HP (alive: true)
 
-`Character:report` is a good place to use `string.format` — three
-values plugged into a fixed template line.
+`Character:report` is a good place for `string.format` — three values
+in a fixed template line.
 
 **Common mistakes.**
 
-- Letting `hp` go negative or above `max_hp`. The two `if` checks
-  inside `takeDamage` and `heal` clamp the values. This is a method
-  application of the `clamp` function from chapter 21's homework.
+- Letting `hp` go negative or above `max_hp`. The two `if` checks in
+  `takeDamage` and `heal` clamp the values — the `clamp` function from
+  chapter 21's homework, applied as a method.
 
 ## Problem 3 — Rectangle class
 
@@ -144,9 +143,9 @@ print(r2:perimeter())   -- 24
 
 **Common mistakes.**
 
-- Storing `width` and `height` as method-level locals instead of as
-  `self.w` and `self.h`. The whole point of an object is that the
-  fields stay with the instance across calls.
+- Storing `width` and `height` as method-level locals instead of
+  `self.w` and `self.h`. An object exists so its fields stay with the
+  instance.
 
 ## Challenge — Animal, Dog, Cat
 
@@ -203,24 +202,23 @@ rex:bark()           -- Rex: Woof!
 whiskers:meow()      -- Whiskers: Meow.
 ```
 
-`Dog.new` and `Cat.new` build an `Animal` instance first, then
-*re-set* its metatable to the more specific class. The lookup chain
-is now `instance` -> `Dog` -> `Animal` (or `instance` -> `Cat` ->
-`Animal`).
+`Dog.new` and `Cat.new` build an `Animal` instance, then *re-set* its
+metatable to the more specific class. The lookup chain is now
+`instance` -> `Dog` -> `Animal` (or `instance` -> `Cat` -> `Animal`).
 
 **Common mistakes.**
 
-- Forgetting `Dog.__index = Dog`. Then methods defined on `Dog` are
-  not reachable from instances. Lookups go straight from instance to
-  `Animal` because that is what the *metatable of `Dog`* (not
-  `Dog` itself) points at. Two `__index` lines, on two different
-  objects, doing two different jobs.
+- Forgetting `Dog.__index = Dog`. Then methods on `Dog` aren't
+  reachable from instances; lookups skip straight to `Animal`, because
+  that is what the *metatable of `Dog`* (not `Dog` itself) points at.
+  Two `__index` lines, on two different objects, doing two different
+  jobs.
 
 ## Done?
 
-Both metatable-based classes (Point, Character, Rectangle) and a
-small inheritance chain (Animal -> Dog/Cat) are in your toolkit. The
+Metatable-based classes (Point, Character, Rectangle) and a small
+inheritance chain (Animal -> Dog/Cat) are now in your toolkit. The
 next three chapters build on this: **Many objects together** manages
-whole collections of instances, **Inheritance in depth** specialises one
-class from another, and **Designing a small class** is about making a
-class pleasant to use.
+collections of instances, **Inheritance in depth** specialises one
+class from another, and **Designing a small class** makes a class
+pleasant to use.

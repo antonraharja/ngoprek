@@ -82,28 +82,26 @@
     <article>
       <h1 id="17-boolean-logic-in-depth">17. Boolean logic in depth</h1>
 <p>Chapter 16 used <code>and</code>, <code>or</code>, and
-<code>not</code> to join simple conditions. They do more than that, and
-understanding what they <em>really</em> return unlocks a couple of
-tricks that real Lua and Roblox code lean on constantly. This chapter
-goes one level deeper into truth.</p>
+<code>not</code> to join conditions. They do more than that: knowing
+what they <em>really</em> return unlocks tricks that Lua and Roblox code
+lean on constantly. This chapter goes deeper into truth.</p>
 <h2 id="truthy-and-falsy-again">Truthy and falsy, again</h2>
 <p>Recall the rule from Chapter 16: in a condition, only
 <strong><code>false</code></strong> and
 <strong><code>nil</code></strong> count as false. <em>Everything
 else</em> is true — including <code>0</code>, the empty string
-<code>""</code>, and <code>0.0</code>. Lua calls the two false-ish
-values <strong>falsy</strong> and all the rest
-<strong>truthy</strong>.</p>
+<code>""</code>, and <code>0.0</code>. Lua calls those two
+<strong>falsy</strong> and the rest <strong>truthy</strong>.</p>
 <div class="sourceCode" id="cb1"><pre
 class="sourceCode lua"><code class="sourceCode lua"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="dv">0</span> <span class="cf">then</span> <span class="fu">print</span><span class="op">(</span><span class="st">&quot;zero is truthy&quot;</span><span class="op">)</span> <span class="cf">end</span>       <span class="co">-- prints</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="st">&quot;&quot;</span> <span class="cf">then</span> <span class="fu">print</span><span class="op">(</span><span class="st">&quot;empty is truthy&quot;</span><span class="op">)</span> <span class="cf">end</span>     <span class="co">-- prints</span></span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="kw">nil</span> <span class="cf">then</span> <span class="fu">print</span><span class="op">(</span><span class="st">&quot;never&quot;</span><span class="op">)</span> <span class="cf">end</span>              <span class="co">-- does not print</span></span></code></pre></div>
 <p>This surprises people from other languages, where <code>0</code> is
-often false. In Lua it is not. Keep it in mind whenever you test a value
+often false. Not in Lua. Keep it in mind whenever you test a value
 directly.</p>
 <h2 id="and-and-or-hand-back-a-value"><code>and</code> and
 <code>or</code> hand back a <em>value</em></h2>
-<p>Here is the part most beginners never get told: <code>and</code> and
+<p>Here is what beginners rarely get told: <code>and</code> and
 <code>or</code> do not return <code>true</code> or <code>false</code>.
 They return <strong>one of their two sides</strong>, unchanged.</p>
 <ul>
@@ -117,27 +115,26 @@ class="sourceCode lua"><code class="sourceCode lua"><span id="cb2-1"><a href="#c
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span><span class="op">(</span><span class="kw">nil</span> <span class="kw">and</span> <span class="dv">10</span><span class="op">)</span>        <span class="co">-- nil  (first is falsy, returned as-is)</span></span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span><span class="op">(</span><span class="kw">false</span> <span class="kw">or</span> <span class="st">&quot;hi&quot;</span><span class="op">)</span>     <span class="co">-- hi   (first falsy, so the second)</span></span>
 <span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span><span class="op">(</span><span class="st">&quot;yes&quot;</span> <span class="kw">or</span> <span class="st">&quot;no&quot;</span><span class="op">)</span>     <span class="co">-- yes  (first truthy, returned at once)</span></span></code></pre></div>
-<p>When the result is used in an <code>if</code>, this still behaves
-exactly like plain true/false logic — but the <em>returned value</em> is
-what makes the tricks below possible.</p>
+<p>Used in an <code>if</code>, this behaves like plain true/false logic
+— but the <em>returned value</em> is what makes the tricks below
+possible.</p>
 <h2 id="the-default-value-trick-x-or-default">The default-value trick:
 <code>x or default</code></h2>
 <p>Because <code>or</code> returns its first truthy side, you can supply
 a fallback for a value that might be <code>nil</code>. Picture a name
-that may or may not have been filled in:</p>
+that may be empty:</p>
 <div class="sourceCode" id="cb3"><pre
 class="sourceCode lua"><code class="sourceCode lua"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">local</span> <span class="va">typed_name</span> <span class="op">=</span> <span class="kw">nil</span>                 <span class="co">-- nothing was entered</span></span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="kw">local</span> <span class="va">name</span> <span class="op">=</span> <span class="va">typed_name</span> <span class="kw">or</span> <span class="st">&quot;stranger&quot;</span></span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span><span class="op">(</span><span class="st">&quot;Hello, &quot;</span> <span class="op">..</span> <span class="va">name</span><span class="op">)</span>               <span class="co">-- Hello, stranger</span></span></code></pre></div>
 <p>If <code>typed_name</code> had held a real value, <code>name</code>
-would keep that value instead. This <code>x or default</code> line is
-the standard Lua way to fall back to a default, and you will see it
-everywhere — any time a value might be missing.</p>
+would keep it instead. This <code>x or default</code> line is the
+standard Lua way to fall back to a default — you will see it everywhere
+a value might be missing.</p>
 <div class="try-this">
-<p>Open <code>exercises/17/01-default.lua</code>. A variable
-<code>chosen</code> is set to <code>nil</code>. Use
-<code>chosen or "rock"</code> to make a blank choice fall back to
-<code>"rock"</code>, then print it. Change <code>chosen</code> to a real
+<p>Open <code>exercises/17/01-default.lua</code>. <code>chosen</code> is
+set to <code>nil</code>. Use <code>chosen or "rock"</code> to fall back
+to <code>"rock"</code>, then print it. Set <code>chosen</code> to a real
 word and run again.</p>
 </div>
 <h2 id="short-circuit-the-second-side-is-skipped">Short-circuit: the
@@ -150,8 +147,8 @@ never even looked at.</li>
 <li><code>a or b</code> — if <code>a</code> is truthy, <code>b</code> is
 never looked at.</li>
 </ul>
-<p>This lets the first test <em>guard</em> the second — the second only
-runs when the first has already passed:</p>
+<p>This lets the first test <em>guard</em> the second, which runs only
+after the first has passed:</p>
 <div class="sourceCode" id="cb4"><pre
 class="sourceCode lua"><code class="sourceCode lua"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">local</span> <span class="va">total</span> <span class="op">=</span> <span class="dv">90</span></span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="kw">local</span> <span class="va">count</span> <span class="op">=</span> <span class="dv">0</span></span>
@@ -164,17 +161,17 @@ class="sourceCode lua"><code class="sourceCode lua"><span id="cb4-1"><a href="#c
 <span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a><span class="cf">end</span></span></code></pre></div>
 <p>Because <code>count &gt; 0</code> is false, Lua never evaluates
 <code>total / count</code> — it short-circuits straight to the
-<code>else</code>. The guard pattern
+<code>else</code>. The pattern
 <code>if x &gt; 0 and something-using-x</code> shows up constantly.</p>
 <h2 id="not-flips-truthiness"><code>not</code> flips truthiness</h2>
 <p><code>not</code> turns any value into a real boolean —
-<code>true</code> if the value was falsy, <code>false</code> if it was
+<code>true</code> if it was falsy, <code>false</code> if it was
 truthy:</p>
 <div class="sourceCode" id="cb5"><pre
 class="sourceCode lua"><code class="sourceCode lua"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span><span class="op">(</span><span class="kw">not</span> <span class="kw">nil</span><span class="op">)</span>      <span class="co">-- true</span></span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span><span class="op">(</span><span class="kw">not</span> <span class="dv">0</span><span class="op">)</span>        <span class="co">-- false   (0 is truthy, so &quot;not 0&quot; is false)</span></span>
 <span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span><span class="op">(</span><span class="kw">not</span> <span class="kw">false</span><span class="op">)</span>    <span class="co">-- true</span></span></code></pre></div>
-<p>A handy use is asking "is this <em>missing</em>?":</p>
+<p>It is handy for asking "is this <em>missing</em>?":</p>
 <div class="sourceCode" id="cb6"><pre
 class="sourceCode lua"><code class="sourceCode lua"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="kw">local</span> <span class="va">key</span> <span class="op">=</span> <span class="kw">nil</span></span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="kw">not</span> <span class="va">key</span> <span class="cf">then</span></span>
@@ -184,12 +181,12 @@ class="sourceCode lua"><code class="sourceCode lua"><span id="cb6-1"><a href="#c
 <p>Homework files are in <code>exercises/17/homework/</code>.</p>
 <div class="homework">
 <h3 id="problem-1--default-colour">Problem 1 — Default colour</h3>
-<p>Open <code>exercises/17/homework/01-default-colour.lua</code>. A
-variable <code>fav</code> may hold a colour or may be <code>nil</code>.
-Using <code>or</code>, set a variable <code>colour</code> to
-<code>fav</code>, or to <code>"blue"</code> when <code>fav</code> is
-<code>nil</code>, then print <code>Your colour is &lt;colour&gt;</code>.
-Run it once with <code>fav = nil</code> and once with a real colour.</p>
+<p>Open <code>exercises/17/homework/01-default-colour.lua</code>.
+<code>fav</code> holds a colour or <code>nil</code>. Using
+<code>or</code>, set <code>colour</code> to <code>fav</code>, or to
+<code>"blue"</code> when <code>fav</code> is <code>nil</code>, then
+print <code>Your colour is &lt;colour&gt;</code>. Run it once with
+<code>fav = nil</code> and once with a real colour.</p>
 <h3 id="problem-2--truthy-table">Problem 2 — Truthy table</h3>
 <p>Open <code>exercises/17/homework/02-truthy.lua</code>. For each of
 these values, print the value and whether it is truthy, using
@@ -198,21 +195,20 @@ these values, print the value and whether it is truthy, using
 <code>"hi"</code>. (Two <code>not</code>s flip falsy→false→true and
 truthy→true→... try it and see.)</p>
 <h3 id="problem-3--guarded-division">Problem 3 — Guarded division</h3>
-<p>Open <code>exercises/17/homework/03-guarded.lua</code>. Two
-variables: <code>total</code> (a number) and <code>count</code> (a
-number that might be <code>0</code>). Using <code>and</code>, print the
-average <code>total / count</code> only when <code>count</code> is
-greater than <code>0</code>; otherwise print <code>no data</code>. Test
-it with <code>count</code> set to <code>0</code> and to a real
-number.</p>
+<p>Open <code>exercises/17/homework/03-guarded.lua</code>. Two numbers:
+<code>total</code> and <code>count</code> (which might be
+<code>0</code>). Using <code>and</code>, print the average
+<code>total / count</code> only when <code>count</code> is greater than
+<code>0</code>; otherwise print <code>no data</code>. Test it with
+<code>count</code> set to <code>0</code> and to a real number.</p>
 <h3 id="challenge--first-value-that-exists">Challenge — First value that
 exists</h3>
 <p>Open <code>exercises/17/homework/04-first-value.lua</code>. Three
-variables <code>a</code>, <code>b</code>, <code>c</code> each hold
-either a string or <code>nil</code>. In <strong>one line</strong> using
-<code>or</code>, print the first one that has a value, or
-<code>none</code> if all three are <code>nil</code>. Try different
-combinations of values and <code>nil</code>.</p>
+variables <code>a</code>, <code>b</code>, <code>c</code> each hold a
+string or <code>nil</code>. In <strong>one line</strong> using
+<code>or</code>, print the first one with a value, or <code>none</code>
+if all three are <code>nil</code>. Try different combinations of values
+and <code>nil</code>.</p>
 </div>
 <p>Stuck or finished? Open the <a
 href="17-boolean-logic-solutions.html">homework solutions page</a>.</p>

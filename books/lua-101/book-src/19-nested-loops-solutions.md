@@ -7,7 +7,7 @@ The `.lua` solution files are in `exercises/19/homework/solutions/`.
 **Problem.** A 5-wide, 3-tall block of `#`.
 
 **How to think about it.** Outer loop = rows (3). Inner loop = columns
-(5), building one row of five `#`, then printing it.
+(5): build a row of five `#`, then print it.
 
 **Worked solution.**
 
@@ -35,11 +35,11 @@ for x = 1, 3 do
 end
 ```
 
-Output starts `(1, 1)`, `(1, 2)`, `(1, 3)`, `(2, 1)`, ... — nine lines.
+Output: `(1, 1)`, `(1, 2)`, `(1, 3)`, `(2, 1)`, ... — nine lines.
 
 **Common mistakes.**
 
-- Reusing `x` for both loops. Each loop needs its own variable.
+- Reusing `x` for both loops. Each loop needs its own.
 
 ## Problem 3 — Times table
 
@@ -92,17 +92,17 @@ for row = 6, 1, -1 do
 end
 ```
 
-The only difference between the two is the outer loop's direction: `1,
-6` counts up, `6, 1, -1` counts down. The inner loop is identical.
+The two differ only in the outer loop's direction: `1, 6` up,
+`6, 1, -1` down. The inner loop is identical.
 
 **Common mistakes.**
 
 - Looping the inner range `1, 6` (fixed) instead of `1, row`. A fixed
-  inner range gives a rectangle, not a triangle. The triangle comes from
-  tying the inner count to the current row.
+  inner range gives a rectangle; the triangle comes from tying the inner
+  count to the current row.
 
 ## Done?
 
 You can build grids and shapes from loops inside loops. The last chapter
-of Part 4 — **Loop patterns** — names the handful of jobs loops do most:
-adding things up, counting, searching, and flagging.
+of Part 4 — **Loop patterns** — names the jobs loops do most: adding up,
+counting, searching, and flagging.

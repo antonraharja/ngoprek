@@ -1,14 +1,13 @@
 # 16. if / elseif / else
 
-Programs so far have done the same thing every time they ran. This
-chapter adds the idea of a **condition**: a question whose answer is
-`true` or `false`. Based on that answer, the program runs one block
-of code instead of another.
+So far, programs ran the same way every time. This chapter adds a
+**condition**: a question answered `true` or `false`. That answer
+decides which block of code runs.
 
 ## Comparing values
 
-A condition is built out of comparison operators. They each compare
-two values and return a boolean:
+Conditions are built from comparison operators. Each compares two
+values and returns a boolean.
 
 | Operator | Meaning                                    |
 |----------|--------------------------------------------|
@@ -30,8 +29,8 @@ print(3 >= 3)     -- true
 
 ::: warn
 The equality operator is `==` (two equals signs). A single `=` is
-**assignment** — it changes a variable. Writing `if x = 7` is a
-syntax error. Lua will refuse to run it.
+**assignment** — it changes a variable. So `if x = 7` is a syntax
+error; Lua refuses to run it.
 :::
 
 ## The `if` statement
@@ -46,14 +45,14 @@ end
 ```
 
 Read it left to right: *if the age is at least 18, then print the
-message, end of the if*. The indentation (four spaces is the usual
-amount) is for the human reader; Lua does not require it. But always
-write code indented. It makes mistakes easier to spot.
+message, end of the if*. The indentation (usually four spaces) is for
+the reader; Lua does not require it, but always indent anyway — it
+makes mistakes easier to spot.
 
 ## `else` for the other case
 
-`else` runs when the condition is false. Together with `if` it covers
-both possibilities exactly once:
+`else` runs when the condition is false. With `if`, it covers both
+possibilities exactly once:
 
 ```lua
 local age = 16
@@ -64,13 +63,12 @@ else
 end
 ```
 
-Only one of the two `print` lines runs, never both.
+Exactly one `print` line runs, never both.
 
 ## `elseif` for chains
 
-When there are more than two cases, chain them with `elseif`. Lua
-tries each condition in order and stops at the first one that is
-true:
+For more than two cases, chain them with `elseif`. Lua tries each in
+order and stops at the first true one:
 
 ```lua
 local score = 73
@@ -87,19 +85,18 @@ else
 end
 ```
 
-Order matters in an `elseif` chain. Lua takes the *first* match. If
-the top condition was `score >= 60`, every passing grade would get
-a `D` and nobody would ever see A, B, or C.
+Order matters: Lua takes the *first* match. With `score >= 60` on top,
+every passing grade would get a `D` — nobody would see A, B, or C.
 
 ::: try-this
-Open `exercises/16/01-grade.lua`. Change the `score` value and run
-the file. Try values right at the boundaries (60, 70, 80, 90) to be
-sure `>=` includes them.
+Open `exercises/16/01-grade.lua`. Change the `score` and run it. Try
+values right at the boundaries (60, 70, 80, 90) to confirm `>=`
+includes them.
 :::
 
 ## Combining conditions with `and`, `or`, `not`
 
-Sometimes a single comparison is not enough. Lua has three logical
+Sometimes one comparison is not enough. Lua has three logical
 operators that combine booleans:
 
 | Operator | Meaning                                       |
@@ -121,19 +118,18 @@ if level < 10 or not has_key then
 end
 ```
 
-Note: spell them out as words. Lua does not use `&&`, `||`, or `!`.
+Spell them out as words. Lua does not use `&&`, `||`, or `!`.
 
 ## Truthy and falsy
 
-The conditions above all produce real booleans (`true` or `false`).
-But `if` accepts any value at all. Lua's rule is:
+The conditions above all produce real booleans, but `if` accepts any
+value. Lua's rule:
 
-- **`nil` and `false`** are *falsy* — they cause `if` to skip its block.
+- **`nil` and `false`** are *falsy* — `if` skips the block.
 - **Everything else** is *truthy* — including `0`, `""`, and `0.0`.
 
-This is surprising at first, especially the bit about `0` being
-truthy. The practical use is checking whether a variable has been
-assigned to something:
+This surprises people, especially `0` being truthy. It is handy for
+checking whether a variable has a value:
 
 ```lua
 local name = io.read()    -- could be nil if input is empty in some cases
@@ -145,8 +141,8 @@ end
 ```
 
 ::: try-this
-Open `exercises/16/02-truthy.lua`. Run it. Compare the output to your
-expectation. The result for `0` and `""` often surprises people.
+Open `exercises/16/02-truthy.lua` and run it. Compare the output to
+what you expected. The result for `0` and `""` often surprises.
 :::
 
 ## Homework
@@ -159,10 +155,10 @@ Print `even` or `odd` based on whether `n % 2` is `0`.
 
 ### Problem 2 — Roblox level gate
 
-Open `exercises/16/homework/02-level-gate.lua`. Two variables are at
+Open `exercises/16/homework/02-level-gate.lua`. Two variables sit at
 the top: `level` (a number) and `has_key` (a boolean). Print
-`You can enter the dungeon.` only when the player is at least level
-10 **and** has the key. Otherwise print one of:
+`You can enter the dungeon.` only when the player is at least level 10
+**and** has the key. Otherwise print one of:
 
 - `Level too low.` (if the level alone is the problem),
 - `Missing the key.` (if the level is fine but the key is missing),
@@ -171,16 +167,15 @@ the top: `level` (a number) and `has_key` (a boolean). Print
 ### Problem 3 — Grade letter
 
 Open `exercises/16/homework/03-grade-letter.lua`. Prompt for a score
-(0 to 100). Print the corresponding grade letter A, B, C, D, or F
-using the same cutoffs as the example in this chapter.
+(0 to 100). Print the grade letter A, B, C, D, or F using the same
+cutoffs as the example in this chapter.
 
 ### Challenge — Largest of three
 
 Open `exercises/16/homework/04-largest-of-three.lua`. Three variables
-hold three numbers. Print the largest. Solve it with `if` and the
-comparison operators — no loops, no tables, no `math.max`. The
-twist: handle ties cleanly (if two numbers are equal and both are the
-largest, print one of them).
+hold three numbers. Print the largest, using `if` and the comparison
+operators — no loops, no tables, no `math.max`. The twist: handle
+ties cleanly (if two numbers tie for largest, print one of them).
 :::
 
 Stuck or finished? Open the

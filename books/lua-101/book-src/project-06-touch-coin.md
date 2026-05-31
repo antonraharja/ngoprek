@@ -1,13 +1,13 @@
 # Part 7 mini-project: Touch-to-Collect Coin
 
 The last project of the book is a real Roblox Studio scene: a coin
-sitting in the world that gives the player a point when they touch
-it, then disappears. It uses tables, methods, events, and one of the
-Roblox-specific globals from chapter 31.
+that gives the player a point when touched, then disappears. It uses
+tables, methods, events, and one of the Roblox-specific globals from
+chapter 31.
 
 This is the first thing in the book that runs **inside Roblox
-Studio**, not in the terminal. If you have not installed Studio yet,
-go back to the end of chapter 31 and do that first.
+Studio**, not the terminal. If you have not installed Studio, go
+back to the end of chapter 31 and do that first.
 
 ## What to build
 
@@ -15,8 +15,8 @@ When the experience starts:
 
 1. Each player gets a small **leaderstats** folder with a value
    called **Coins**, starting at `0`. The leaderboard at the top of
-   the screen will show this automatically.
-2. There is a yellow coin (a small Part) in the world.
+   the screen shows this automatically.
+2. A yellow coin (a small Part) sits in the world.
 3. When the player walks into the coin:
     - Their `Coins` value goes up by `1`.
     - The coin disappears.
@@ -25,14 +25,14 @@ When the experience starts:
 
 Two short script files are in `projects/06-touch-coin/`:
 
-- `player-setup.lua` — the code that goes inside a `Script` placed
-  in **ServerScriptService**. It creates `leaderstats` and `Coins`
+- `player-setup.lua` — goes inside a `Script` in
+  **ServerScriptService**. It creates `leaderstats` and `Coins`
   for each joining player.
-- `coin-touched.lua` — the code that goes inside a `Script` placed
-  as a child of the Coin Part. It handles the touch.
+- `coin-touched.lua` — goes inside a `Script` under the Coin Part.
+  It handles the touch.
 
-The book repo also contains a `README.md` in that folder with a
-short reminder of the Studio steps below.
+That folder also has a `README.md` reminding you of the Studio steps
+below.
 
 ## Studio setup, step by step
 
@@ -70,40 +70,38 @@ short reminder of the Studio steps below.
 ## How the code maps to chapters
 
 - **`coin-touched.lua`** uses an event handler — `:Connect` on
-  `Touched` — exactly like chapter 31. The lookup of a Player from
-  a touching Part is two lines of standard Lua: a function call and
-  an `if`.
+  `Touched` — just like chapter 31. Finding a Player from a touching
+  Part is two lines: a function call and an `if`.
 - **`player-setup.lua`** uses `Instance.new` (chapter 31), property
-  assignment (`folder.Name = "leaderstats"`), and another event
-  handler (`PlayerAdded`). It builds a small object tree inside each
-  player.
+  assignment (`folder.Name = "leaderstats"`), and the `PlayerAdded`
+  event. It builds a small object tree inside each player.
 
-You will see standard Lua underneath: `if`, function calls, dot
-lookups, the colon syntax for methods. The Roblox-specific bits are
-the names (`game`, `Players`, `Instance`) and the wiring (events).
-Everything else is identical to the rest of the book.
+Underneath it is standard Lua: `if`, function calls, dot lookups,
+colon-syntax methods. The Roblox-specific bits are the names
+(`game`, `Players`, `Instance`) and the wiring (events). Everything
+else is like the rest of the book.
 
 ## A bigger challenge (optional)
 
 If the basic version works, try one of these:
 
-- **Multiple coins.** Right-click the Coin in Explorer and choose
-  **Duplicate**. Position the duplicate somewhere else. Each
-  Coin has its own Script, so it just works.
+- **Multiple coins.** Right-click the Coin in Explorer, choose
+  **Duplicate**, and move the copy elsewhere. Each Coin has its own
+  Script, so it just works.
 - **Respawn.** Instead of destroying the Coin, hide it
   (`coin.Transparency = 1`, `coin.CanTouch = false`) for five
   seconds, then bring it back (`coin.Transparency = 0`,
   `coin.CanTouch = true`). Use `task.wait(5)` inside the touch
   handler.
 - **A goal.** When a player reaches 5 coins, show a chat message
-  like `<name> reached 5 coins!`. The message can use
+  like `<name> reached 5 coins!` with
   `game.StarterGui:SetCore("ChatMakeSystemMessage", { Text = ... })`.
 
-None of these are required to consider the project finished.
+None of these are required to finish the project.
 
 ## Done?
 
 When the Play test shows the coin disappearing and the leaderboard
 going up by 1, the project is complete. The very last project —
-[Collect-All-Coins](project-collect-all-coins.html) — grows this one
-into a small game with several coins and a win condition.
+[Collect-All-Coins](project-collect-all-coins.html) — grows this into
+a small game with several coins and a win condition.

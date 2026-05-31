@@ -6,9 +6,8 @@ The `.lua` solution files are in `exercises/13/homework/solutions/`.
 
 **Problem.** Multiply width and height; print the result with a label.
 
-**How to think about it.** Multiplication is `*`. The product can be
-stored in a third variable for clarity, or used directly inside
-`print` with `..`.
+**How to think about it.** Multiplication is `*`. Store the product in
+a third variable, or use it directly inside `print` with `..`.
 
 **Worked solution.**
 
@@ -22,18 +21,17 @@ print("Area: " .. area)
 
 **Common mistakes.**
 
-- Writing `width x height` or `width times height`. Neither is Lua
-  syntax. The multiplication operator is `*`.
+- Writing `width x height` or `width times height`. Neither is Lua;
+  the multiplication operator is `*`.
 
 ## Problem 2 — Floor and ceil
 
 **Problem.** Show `3.7`, `math.floor(3.7)`, and `math.ceil(3.7)` on
 three lines, plus a comment explaining the difference.
 
-**How to think about it.** `floor` rounds *down* (toward negative
-infinity); `ceil` rounds *up*. Both return integers. For positive
-numbers, `floor` drops the decimal part and `ceil` increases by one
-unless the number is already whole.
+**How to think about it.** `floor` rounds *down*; `ceil` rounds *up*.
+Both return integers. For positive numbers, `floor` drops the decimals;
+`ceil` adds one unless the number is already whole.
 
 **Worked solution.**
 
@@ -51,17 +49,15 @@ print(math.ceil(x))   -- 4
 **Common mistakes.**
 
 - Expecting `math.floor` to *modify* `x`. It does not. Like
-  `string.upper`, it returns a new value and leaves the original
-  alone.
+  `string.upper`, it returns a new value and leaves the original alone.
 
 ## Problem 3 — Roll two dice
 
 **Problem.** Roll two six-sided dice independently. Print each plus
 the total.
 
-**How to think about it.** `math.random(6)` gives a number from 1 to
-6. Call it twice — once per die — and store the results in two
-variables. The sum is just `die1 + die2`.
+**How to think about it.** `math.random(6)` gives a number from 1 to 6.
+Call it twice — once per die — then add the two variables.
 
 **Worked solution.**
 
@@ -77,11 +73,10 @@ print("Total: " .. total)
 
 **Common mistakes.**
 
-- Calling `math.random(6)` once and re-using the same number for both
-  dice. The two rolls have to be independent calls.
-- Using `math.random(1, 6)` and `math.random(6)` and being surprised
-  they do the same thing. They do, exactly. Both forms include both
-  ends. Pick one and stay consistent.
+- Calling `math.random(6)` once and re-using the number for both dice.
+  The two rolls must be separate calls.
+- Being surprised that `math.random(1, 6)` and `math.random(6)` match.
+  They do — both include both ends. Pick one and stay consistent.
 
 ## Challenge — Hypotenuse
 
@@ -89,11 +84,10 @@ print("Total: " .. total)
 hypotenuse with `math.sqrt`, and print all three values with the
 hypotenuse rounded to two decimals.
 
-**How to think about it.** The maths is `c = sqrt(a*a + b*b)`. In
-Lua, `a*a` and `a^2` both work, though `a*a` keeps the result as an
-integer if `a` is one. The `^` operator always produces a float.
-`math.sqrt` always produces a float. Rounded display is `string.format`
-with `%.2f`.
+**How to think about it.** The maths is `c = sqrt(a*a + b*b)`. Both
+`a*a` and `a^2` work, but `a*a` stays an integer if `a` is one, while
+`^` always gives a float — and `math.sqrt` does too. For rounded
+display, use `string.format` with `%.2f`.
 
 **Worked solution.**
 
@@ -117,14 +111,14 @@ For `a = 3`, `b = 4` the output is:
 **Common mistakes.**
 
 - Writing `math.sqrt(a^2 + b^2)` and getting `5.0` instead of `5.00`.
-  That is correct maths; the formatting is what controls the number
-  of decimals shown. `%.2f` always shows two.
-- Forgetting that `^` makes everything a float. `2 ^ 2` is `4.0`, not
-  `4`. Use `a * a` if you need integer behaviour.
+  The maths is correct; formatting controls the decimals. `%.2f` always
+  shows two.
+- Forgetting that `^` makes everything a float: `2 ^ 2` is `4.0`, not
+  `4`. Use `a * a` if you need an integer.
 
 ## Done?
 
 Two chapters to go before the mini-project: **Working with text** lets
 you slice, search, and replace inside strings, and **Getting input**
-turns the keyboard into a source of values. After that, the character
-sheet project pulls everything in Part 3 together.
+turns the keyboard into values. Then the character sheet project ties
+Part 3 together.

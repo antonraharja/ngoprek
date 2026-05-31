@@ -1,6 +1,6 @@
 # 29. Inheritance in depth — Homework solutions
 
-The `.lua` solution files are in `exercises/29/homework/solutions/`.
+Solution `.lua` files: `exercises/29/homework/solutions/`.
 
 ## Problem 1 — Vehicle and Car
 
@@ -42,7 +42,7 @@ Vehicle.new("Cart"):describe()   -- Cart is a vehicle.
 Car.new("Beetle"):describe()     -- Beetle is a car.
 ```
 
-A `Vehicle` still finds the original method; a `Car` finds its own first.
+A `Vehicle` finds the original; a `Car` finds its own first.
 
 ## Problem 3 — Extend the parent
 
@@ -63,9 +63,9 @@ Car.new("Beetle"):describe()
 
 **Common mistakes.**
 
-- Writing `self:describe()` inside `describe` to call the parent — that
-  calls *this same method* again and loops forever. Use the dot form on
-  the parent class: `Vehicle.describe(self)`.
+- Calling the parent with `self:describe()` inside `describe` calls *this
+  same method* again and loops forever. Use the dot form on the parent
+  class: `Vehicle.describe(self)`.
 
 ## Challenge — Two children
 
@@ -105,12 +105,11 @@ end
 -- Nemo swims.
 ```
 
-Writing the inherit-from-Animal setup once as a small helper keeps the
-two children short. Each still overrides `move` in its own way.
+Putting the inherit-from-Animal setup in one helper keeps both children
+short, and each still overrides `move` its own way.
 
 ## Done?
 
-You can share behaviour with a base class and specialise it in children
-— inheriting, overriding, and extending. The last chapter of Part 6 —
-**Designing a small class** — steps back to ask how to make a class that
-is pleasant to use.
+You can share behaviour with a base class and specialise it in children —
+inheriting, overriding, and extending. The last chapter of Part 6 —
+**Designing a small class** — asks how to make a class pleasant to use.

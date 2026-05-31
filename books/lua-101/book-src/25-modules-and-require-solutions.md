@@ -1,19 +1,17 @@
 # 25. Modules and require — Homework solutions
 
-Every problem has its own folder under
-`exercises/25/homework/solutions/`. To run a solution:
+Each problem has its own folder under
+`exercises/25/homework/solutions/`. To run one:
 
     cd exercises/25/homework/solutions/01-greet-module
     lua main.lua
 
 ## Problem 1 — Greet module
 
-**Problem.** Finish a `greet.lua` module that exposes `hello` and
-`bye`.
+**Problem.** Finish a `greet.lua` module exposing `hello` and `bye`.
 
-**How to think about it.** Follow the standard pattern: create `M`,
-add functions, return `M`. The two functions are tiny — one
-`print` each.
+**How to think about it.** Standard pattern: create `M`, add
+functions, return `M`. Both are tiny — one `print` each.
 
 **Worked solution.** `greet.lua`:
 
@@ -42,18 +40,18 @@ greet.bye("Keiko")
 
 **Common mistakes.**
 
-- Forgetting `return M` at the end of the module. `require` then
-  returns `true` instead of the table, and `greet.hello` fails with
-  *attempt to index a boolean value*.
+- Forgetting `return M` at the end. `require` then returns `true`,
+  not the table, and `greet.hello` fails with *attempt to index a
+  boolean value*.
 - Running from the wrong directory. `cd` into the folder first.
 
 ## Problem 2 — Math helpers
 
 **Problem.** A module with `double` and `triple`.
 
-**How to think about it.** Same shape as problem 1 but with simple
-maths instead of prints. Note that the module's `M.double` takes
-*the value* and returns *a new value* — the caller does the printing.
+**How to think about it.** Same shape as problem 1, but with maths
+instead of prints. `M.double` takes *a value* and returns *a new
+value* — the caller does the printing.
 
 **Worked solution.** `math_helpers.lua`:
 
@@ -83,19 +81,18 @@ print(mh.double(mh.triple(5)))   -- 30
 
 **Common mistakes.**
 
-- `print` inside the module. The point of returning values is that
-  the caller decides what to do with them.
+- `print` inside the module. Returning values lets the caller decide
+  what to do with them.
 
 ## Problem 3 — Counter
 
 **Problem.** A module with `increment`, `get`, and `reset`. The
 internal counter must persist across calls.
 
-**How to think about it.** A `local` declared at the top of the
-module file (outside any function) lives for the lifetime of the
-module — which, thanks to `require`'s caching, is for the lifetime
-of the whole program. The three exposed functions all read and
-modify that same variable.
+**How to think about it.** A `local` at the top of the file (outside
+any function) lives for the module's lifetime — which, thanks to
+`require`'s caching, is the whole program's lifetime. All three
+exposed functions read and modify that same variable.
 
 **Worked solution.** `counter.lua`:
 
@@ -135,21 +132,20 @@ print(counter.get())     -- 0
 
 **Common mistakes.**
 
-- Declaring `count` *inside* `M.increment`. Then every call resets it
-  to `0` and the first line bumps it to `1` again. Outside the
-  function is where the persistent state has to live.
-- Putting `count` *on* `M` (i.e. `M.count`). That works, but it also
-  lets every other file read and overwrite `count` directly. The
-  whole point of the module is to expose only a controlled surface.
+- Declaring `count` *inside* `M.increment`. Every call resets it to
+  `0`, then bumps it to `1`. Persistent state must live outside the
+  function.
+- Putting `count` *on* `M` (i.e. `M.count`). That works, but lets
+  every other file overwrite `count` directly. A module should expose
+  only a controlled surface.
 
 ## Challenge — String utilities
 
 **Problem.** A module with three string functions of your own design.
 
-**How to think about it.** Pick three. The example below shows a
-working `shout`, `echo`, and `reverse_words`. The third one walks
-the string character by character to split on spaces; if that feels
-too much, replace it with something simpler like
+**How to think about it.** Pick three. The example shows `shout`,
+`echo`, and `reverse_words`. The third splits on spaces by walking
+the string; if that feels too much, swap in something simpler, like
 `M.exclaim(s) -> s .. "!"`.
 
 **Worked solution.** `string_utils.lua`:
@@ -191,16 +187,15 @@ print(su.reverse_words("one two three four"))  -- four three two one
 ```
 
 `string.gmatch` is a built-in that walks every match of a pattern in
-a string. The pattern `%S+` means *one or more non-whitespace
-characters* — exactly a word. The `table.insert(..., 1, word)` form
-puts each new word at position 1, pushing the previous ones along,
-which is how the list ends up reversed.
+a string. `%S+` means *one or more non-whitespace characters* — a
+word. `table.insert(..., 1, word)` puts each new word at position 1,
+pushing earlier ones along, so the list ends up reversed.
 
 **Common mistakes.**
 
-- Forgetting that `string.gmatch` is part of the standard library
-  and is fine to use even though it has not had its own section.
-  All built-in functions are available the moment Lua starts.
+- Forgetting that `string.gmatch` is fine to use even though it has
+  not had its own section. Every built-in function is available the
+  moment Lua starts.
 
 ## Done?
 

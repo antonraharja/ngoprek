@@ -1,9 +1,9 @@
 # 01. What is programming?
 
-This is the first chapter of the book and it has no code in it. Before
-you write anything for a computer to run, it helps to understand what
-you are actually doing when you write a program. The next few chapters
-build that understanding using only words, paper, and a pencil.
+No code in this chapter. Before you write anything for a computer to
+run, it helps to know what you are actually doing when you write a
+program. The next few chapters build that understanding with only
+words, paper, and a pencil.
 
 ## A program is a list of steps
 
@@ -24,27 +24,24 @@ not a person.
 
 ## The computer is exactly literal
 
-There is one giant difference between writing instructions for a
-person and writing instructions for a computer. A person fills in
-the gaps. If a recipe says *put the bread in the toaster*, you know
-which way up to put it, how far in to push it, and that you are not
-supposed to put the wrapper in too.
+There is one giant difference between instructions for a person and
+instructions for a computer. A person fills in the gaps. If a recipe
+says *put the bread in the toaster*, you know which way up, how far
+in, and that the wrapper does not go in too.
 
-A computer does not fill in any gaps. It does **exactly** what you
-say, no more, no less. If you forget to say *take the wrapper off
-first*, the computer will toast the wrapper.
+A computer fills in nothing. It does **exactly** what you say, no
+more, no less. Forget to say *take the wrapper off first* and it will
+toast the wrapper.
 
-This sounds annoying, and at first it is. It is also the reason
-computers can do things no person can do. They never get tired,
-never get bored, never skim, never assume. They do the steps you
-wrote, the same way, every time.
+That sounds annoying, and at first it is. It is also why computers can
+do things no person can: they never get tired, bored, or careless.
+They do the steps you wrote, the same way, every time.
 
-Most of the time when something goes wrong in a program, it is
-because the human writing it forgot a step or wrote a step in a way
-the computer took the wrong way. This is called a **bug**. Bugs are
-not a sign you are bad at programming. Every programmer, every day,
-spends part of their time fixing bugs. It is part of the job, not a
-failure.
+When something goes wrong in a program, it is usually because the
+person writing it forgot a step or wrote one the computer took the
+wrong way. That is a **bug**. Bugs are not a sign you are bad at
+programming. Every programmer fixes bugs every day. It is part of the
+job, not a failure.
 
 ::: try-this
 Look around the room you are in right now. Pick one device — a
@@ -63,16 +60,15 @@ the language you will learn in this book:
     local name = "Keiko"
     print("Hello, " .. name)
 
-You are not expected to understand any of that yet. By the end of
-Chapter 11 you will be able to read every word. The point of showing
-it now is that *code is not a wall of symbols*. It is plain text,
-written in short lines, that follows the rules of one specific
-language. Once you know the rules, the lines read like sentences.
+You are not expected to understand that yet — by the end of Chapter 11
+you will read every word. The point now is that *code is not a wall of
+symbols*. It is plain text in short lines that follow one language's
+rules. Once you know the rules, the lines read like sentences.
 
 ## What can you do with it?
 
-Anything that involves following steps can be a program. Some
-examples that match the kind of work you might find interesting:
+Anything that involves following steps can be a program. A few
+examples you might find interesting:
 
 - A game where the computer picks a secret number and you try to
   guess it.
@@ -80,9 +76,8 @@ examples that match the kind of work you might find interesting:
 - A small Roblox experience where coins appear in the world and
   disappear when you walk into them.
 
-You will build all three of those in this book. The first two run in
-a normal terminal window on your computer. The third runs inside
-Roblox Studio.
+You will build all three in this book. The first two run in a normal
+terminal window; the third runs inside Roblox Studio.
 
 ## What this chapter wanted you to take away
 
@@ -93,9 +88,9 @@ Roblox Studio.
 
 ## Homework
 
-The homework for Part 1 is on **paper**. You do not need a computer
-yet. Take a sheet of paper and a pencil. The point is to practice
-writing instructions, not to write any code.
+The homework for Part 1 is on **paper** — no computer yet. Grab a
+sheet and a pencil. The point is to practice writing instructions, not
+to write code.
 
 ::: homework
 ### Problem 1 — Spot the vague step

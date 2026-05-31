@@ -1,40 +1,38 @@
 # 01. What is programming? — Homework solutions
 
-Part 1 homework has no `.lua` files. The walkthroughs below describe
-example answers; yours will look different in the details. What
-matters is that you noticed the same kinds of things.
+Part 1 homework has no `.lua` files. The walkthroughs below show
+example answers; yours will differ. What matters is spotting the
+same kinds of things.
 
 ## Problem 1 — Spot the vague step
 
 **Problem.** Find three vague steps in the tea recipe.
 
-**How to think about it.** Ask, at each step, *what would the
-computer not know?* A computer cannot guess amounts, durations, or
+**How to think about it.** At each step, ask *what would the
+computer not know?* It can't guess amounts, durations, or
 preferences.
 
 **Sample answer.**
 
-- **Step 1: "Boil some water."** *Some* is vague. The computer does
-  not know how much water. A cup? A litre?
-- **Step 4: "Make it the right strength."** *Right* is vague. The
-  computer does not know how long to leave the tea bag in. Thirty
-  seconds? Three minutes?
+- **Step 1: "Boil some water."** *Some* is vague. How much? A cup? A
+  litre?
+- **Step 4: "Make it the right strength."** *Right* is vague. How
+  long does the tea bag stay in? Thirty seconds? Three minutes?
 - **Step 5: "Add milk if you want."** *If you want* is vague. The
-  computer has no wants. It needs a yes/no question it can answer,
-  like *is milk on the request list?*
+  computer has no wants. It needs a yes/no question, like *is milk on
+  the request list?*
 
-Any three vague steps are fine. Step 2 ("Get a tea bag") and step 3
-("Put it in a mug") are tighter, but you could argue they are vague
-too — *which* tea bag, *which* mug — and you would be right.
+Any three are fine. Steps 2 ("Get a tea bag") and 3 ("Put it in a
+mug") are tighter, but you could call them vague too — *which* tea
+bag, *which* mug — and you'd be right.
 
 ## Problem 2 — Be the computer
 
 **Problem.** Turn "Tidy your room" into 5-10 specific steps.
 
-**How to think about it.** You are translating one large fuzzy goal
-into many small clear ones. The trick is to ask, after every step,
-*could the computer do that without asking a question?* If the
-answer is no, the step is still too big.
+**How to think about it.** You're turning one fuzzy goal into many
+small clear ones. After each step, ask *could the computer do it
+without asking a question?* If no, the step is still too big.
 
 **Sample answer.**
 
@@ -49,9 +47,9 @@ answer is no, the step is still too big.
     9. Run the vacuum over the floor once.
     10. Open the curtains.
 
-Notice that each step starts with a verb (pick up, sort, put, fold,
-wipe, run, open). That is a good habit. Vague nouns like
-*organisation* and *tidiness* are not steps.
+Each step starts with a verb (pick up, sort, put, fold, wipe, run,
+open) — a good habit. Vague nouns like *organisation* and *tidiness*
+aren't steps at all.
 
 ## Problem 3 — Where would it break?
 
@@ -59,33 +57,31 @@ wipe, run, open). That is a good habit. Vague nouns like
 doubled?
 
 **How to think about it.** *Half of the bowl* is not a fixed amount.
-It depends on how full the bowl is. If the bowl is twice as full,
-*half* is twice as much.
+It depends on how full the bowl is. Twice as full means *half* is
+twice as much.
 
 **Sample answer.**
 
-The step would still pour half the bowl, but that half is now twice
-as much batter as before. The pan would be over-filled and the
-pancakes would be too big or spill over.
+The step still pours half the bowl, but that half is now twice the
+batter. The pan over-fills, and the pancakes spill over or come out
+too big.
 
-A step that does not depend on how full the bowl is would say
-something like *pour 200 ml of batter into the pan*. Now the doubled
-recipe just means more pancakes from one bowl — the per-pancake
-amount stays right.
+A step that ignores fullness would say *pour 200 ml of batter into
+the pan*. Doubling the recipe then just means more pancakes from one
+bowl — the per-pancake amount stays right.
 
-This is the same idea as a variable in a program. *Half the bowl*
-depends on a value that can change. *200 ml* does not. The first
-shape is more flexible; the second shape is more predictable.
+Same idea as a variable. *Half the bowl* depends on a value that can
+change; *200 ml* does not. The first is more flexible, the second
+more predictable.
 
 ## Challenge — The sandwich sheet
 
 **Problem.** Write six steps for a sandwich that survive an adult
 trying to take every shortcut.
 
-**How to think about it.** Every English word that could be
-interpreted two ways is a bug. *Bread* could be any bread. *Spread*
-could be any thickness. *Sandwich* assumes a final shape. Be
-ridiculously specific. Then test it.
+**How to think about it.** Every word that could be read two ways is
+a bug. *Bread* could be any bread, *spread* any thickness,
+*sandwich* any shape. Be ridiculously specific, then test it.
 
 **Sample answer.**
 
@@ -99,12 +95,11 @@ ridiculously specific. Then test it.
        on top of the left slice, so the two coated faces meet.
     6. Place the finished sandwich on a clean napkin and hand it to me.
 
-When you hand a list like this to a person, they will still find a
-way to break it ("you didn't say which counter"). Smile and add the
-missing step. That is what writing code is like. The first version
-is almost never strict enough.
+Hand this to a person and they'll still break it ("you didn't say
+which counter"). Smile and add the missing step. Code is like that:
+the first version is almost never strict enough.
 
 ## Done?
 
-The next chapter introduces **flowcharts**, which give you a
-picture-based way to plan a list of steps before you write it down.
+The next chapter introduces **flowcharts**, a picture-based way to
+plan your steps before writing them down.

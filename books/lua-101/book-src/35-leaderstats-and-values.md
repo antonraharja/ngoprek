@@ -1,16 +1,14 @@
 # 35. leaderstats and value objects
 
-Almost every Roblox game shows a little scoreboard in the top-right
-corner: coins, points, wins. Roblox builds that board for you
-automatically — *if* you set up the data in one specific way. This last
-chapter of the book shows the trick, which uses **value objects** and a
-specially named folder called **leaderstats**.
+Almost every Roblox game shows a scoreboard in the top-right corner:
+coins, points, wins. Roblox builds it automatically — *if* you set up the
+data right. The trick: **value objects** in a folder named **leaderstats**.
 
 ## Value objects hold a single value
 
 You have stored numbers and text in variables. Roblox also has Instances
-whose whole job is to hold one value, so it can live in the tree and be
-seen by the whole game:
+whose only job is to hold one value, living in the tree for the game to
+see:
 
 | Value object  | Holds                  |
 |---------------|------------------------|
@@ -19,8 +17,7 @@ seen by the whole game:
 | `StringValue` | text                   |
 | `BoolValue`   | `true` / `false`       |
 
-You make one like any Instance, and read or change its contents through
-its `.Value` property:
+Make one like any Instance, and read or change it through `.Value`:
 
 ```lua
 local coins = Instance.new("IntValue")
@@ -32,11 +29,11 @@ coins.Value = coins.Value + 1
 
 ## The leaderstats rule
 
-Here is the magic rule: **if a `Player` has a child folder named exactly
+The magic rule: **if a `Player` has a child folder named exactly
 `leaderstats`, Roblox shows every value object inside it on the
-leaderboard** — using each value object's `Name` as the column heading.
+leaderboard**, each object's `Name` becoming a column heading.
 
-So to give every player a "Coins" score, you build, for each player:
+So a "Coins" score per player means:
 
     Player
      └─ leaderstats   (a Folder)
@@ -44,9 +41,8 @@ So to give every player a "Coins" score, you build, for each player:
 
 ## Building it when a player joins
 
-Players appear over time, so you build their leaderstats in a
-`PlayerAdded` handler (Chapter 33). This is a complete, working setup
-script — a `Script` in `ServerScriptService`:
+Players appear over time, so build their leaderstats in a `PlayerAdded`
+handler (Chapter 33), a `Script` in `ServerScriptService`:
 
 ```lua
 local Players = game:GetService("Players")
@@ -63,15 +59,14 @@ Players.PlayerAdded:Connect(function(player)
 end)
 ```
 
-Two names do all the work: the folder must be named `leaderstats`, and
-the value object's name becomes the leaderboard column. Get those right
-and the board appears on its own.
+Two names do all the work: the folder must be `leaderstats`, and the
+value object's name becomes the column. Get them right and the board
+appears.
 
 ## Changing a score
 
-Once the value object exists, scoring is one line — set its `.Value`.
-From a coin's touch handler, you would find the player's `Coins` value
-and bump it:
+Once the value object exists, scoring is one line. From a coin's touch
+handler, find the player's `Coins` and add:
 
 ```lua
 local leaderstats = player:FindFirstChild("leaderstats")
@@ -79,46 +74,43 @@ local coins = leaderstats:FindFirstChild("Coins")
 coins.Value = coins.Value + 1
 ```
 
-`FindFirstChild` (Chapter 32) is the safe way to reach into the tree —
-it returns `nil` rather than erroring if something is missing, so a
-careful script checks before using what it finds.
+`FindFirstChild` (Chapter 32) is the safe way into the tree: it returns
+`nil` instead of erroring when something is missing, so check it first.
 
 ::: note
-This is exactly the machinery behind the final mini-projects. The
-Touch-to-Collect Coin sets up `leaderstats` here and adds a coin to it
-on touch; Collect-All-Coins does the same across several coins.
+This is the machinery behind the final mini-projects: Touch-to-Collect
+Coin sets up `leaderstats` and adds a coin on touch; Collect-All-Coins
+does the same across many coins.
 :::
 
 ## Homework
 
-The last homework of the book. Roblox snippets — write them, check the
-solutions, and try them in Studio.
+The last homework of the book. Roblox snippets — write them, check
+solutions, try them in Studio.
 
 ::: homework
 ### Problem 1 — A points value
 
 Open `exercises/35/homework/01-points-value.lua`. Create an `IntValue`
-named `Points`, starting at `0`. (Just the value object — no folder
-yet.)
+named `Points`, starting at `0`. Just the value object — no folder.
 
 ### Problem 2 — leaderstats on join
 
 Open `exercises/35/homework/02-leaderstats.lua`. In a `PlayerAdded`
-handler, give each joining player a `leaderstats` folder containing an
-`IntValue` named `Wins` that starts at `0`.
+handler, give each player a `leaderstats` folder holding an `IntValue`
+named `Wins`, starting at `0`.
 
 ### Problem 3 — Add a win
 
-Open `exercises/35/homework/03-add-win.lua`. Given a `player`, safely
-find their `leaderstats` then their `Wins`, and add `1` to its `Value`.
-Use `FindFirstChild` and guard with `if`.
+Open `exercises/35/homework/03-add-win.lua`. Given a `player`, find their
+`leaderstats` then `Wins`, and add `1` to its `Value` — `FindFirstChild`,
+guarded by `if`.
 
 ### Challenge — Two stats
 
 Open `exercises/35/homework/04-two-stats.lua`. Extend the `PlayerAdded`
-setup so each player gets *two* stats in their `leaderstats` folder:
-`Coins` (an `IntValue` at `0`) and `Rank` (a `StringValue` set to
-`"Novice"`).
+setup so each `leaderstats` holds *two* stats: `Coins` (`IntValue` at
+`0`) and `Rank` (`StringValue` of `"Novice"`).
 :::
 
 Stuck or finished? Open the

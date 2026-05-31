@@ -6,9 +6,8 @@ The `.lua` solution files are in `exercises/22/homework/solutions/`.
 
 **Problem.** Print a numbered list using `ipairs`.
 
-**How to think about it.** `ipairs` gives you both the index and the
-value. Build each line with the index, a dot, a space, and the
-value.
+**How to think about it.** `ipairs` gives you the index and the value.
+Build each line from the index, a dot, a space, and the value.
 
 **Worked solution.**
 
@@ -31,17 +30,17 @@ Output:
 **Common mistakes.**
 
 - Indexing from 0: `for i = 0, #games do print(games[i]) end`. The
-  first iteration prints `nil` because position 0 has no value.
+  first pass prints `nil`; position 0 has no value.
 - Using `pairs` instead of `ipairs`. Both work on a list, but
-  `pairs` does not guarantee order. For lists, prefer `ipairs`.
+  `pairs` does not guarantee order, so prefer `ipairs`.
 
 ## Problem 2 — Sum the list
 
 **Problem.** Add every number in a list; print the total.
 
-**How to think about it.** A running total variable, updated with
-`total = total + value` inside the loop. With `ipairs`, you do not
-even need the index.
+**How to think about it.** Keep a running total, updated with
+`total = total + value` inside the loop. With `ipairs` you do not
+need the index.
 
 **Worked solution.**
 
@@ -57,21 +56,20 @@ print("Total: " .. total)
 ```
 
 The `_` is a conventional name for *I do not care about this value*.
-It is a normal variable name with no special meaning to Lua, just a
-hint to the reader.
+It is an ordinary variable with no special meaning to Lua, just a
+reader hint.
 
 **Common mistakes.**
 
-- Forgetting to declare `total = 0` before the loop. `nil + 12` is
-  an error.
+- Forgetting `total = 0` before the loop. `nil + 12` is an error.
 
 ## Problem 3 — Insert and remove
 
 **Problem.** Do four list operations, printing the list after each.
 
-**How to think about it.** Helper: write a tiny printing routine once
-and call it after each step. (Yes — a function, like chapter 21
-introduced.) Then the operations are one-liners.
+**How to think about it.** Write a tiny printing routine once and call
+it after each step (a function, like chapter 21 introduced). Then the
+operations are one-liners.
 
 **Worked solution.**
 
@@ -108,17 +106,16 @@ A trimmed sample of the output:
 
 **Common mistakes.**
 
-- Setting `list[2] = nil` instead of using `table.remove(list, 2)`.
-  That leaves a hole at position 2 and breaks `ipairs`.
+- Setting `list[2] = nil` instead of `table.remove(list, 2)`. That
+  leaves a hole at position 2 and breaks `ipairs`.
 
 ## Challenge — Reverse a list
 
 **Problem.** `reverse(list)` returns a new list, original unchanged.
 
-**How to think about it.** Build a new table inside the function.
-Walk the original from last to first (or use a `for` counting
-backwards) and append each value to the new table. Return the new
-table.
+**How to think about it.** Build a new table inside the function. Walk
+the original from last to first (a `for` counting backwards), append
+each value to the new table, and return it.
 
 **Worked solution.**
 
@@ -139,20 +136,19 @@ print(table.concat(reversed, ", "))          -- cherry, banana, apple
 print(table.concat(fruits, ", "))            -- apple, banana, cherry (unchanged)
 ```
 
-`table.concat(list, sep)` is a handy helper that joins a list of
-strings with a separator. You have not seen it in a chapter, but it
-is the natural tool when you want to *display* a list as one line.
+`table.concat(list, sep)` joins a list of strings with a separator.
+No chapter covered it, but it is the natural tool for *displaying* a
+list as one line.
 
 **Common mistakes.**
 
 - Modifying `list` in place instead of building a new table. The
-  problem says the original must not be changed.
+  problem says the original must stay unchanged.
 - Looping with `for i = 1, #list do` and assigning to `result[i]`.
-  That builds `result` in the same order as the original, not
-  reversed. The trick is the step `-1`.
+  That builds `result` in the original order, not reversed. The step
+  `-1` is the trick.
 
 ## Done?
 
 The next chapter teaches the *other* way to use tables — as
-**dictionaries** with named keys. The two shapes can even live in
-the same table at once.
+**dictionaries** with named keys. The two shapes can share one table.

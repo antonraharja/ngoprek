@@ -14,7 +14,7 @@ end)
 ```
 
 `:Connect` registers the function; it runs each time something touches
-the Part, with the touching Part handed in as `otherPart`.
+the Part, passing the touching Part as `otherPart`.
 
 ## Problem 2 — Greet on join
 
@@ -28,7 +28,7 @@ Players.PlayerAdded:Connect(function(player)
 end)
 ```
 
-`PlayerAdded` fires once per joining player, handing you the `player`.
+`PlayerAdded` fires once per joining player, giving you the `player`.
 
 ## Problem 3 — Add a debounce
 
@@ -44,14 +44,14 @@ part.Touched:Connect(function(otherPart)
 end)
 ```
 
-The early `return` swallows every touch after the first, so `bang!`
-prints exactly once.
+The early `return` skips every touch after the first, so `bang!` prints
+once.
 
 **Common mistakes.**
 
 - Declaring `collected` *inside* the connected function. It would reset
-  to `false` on every touch and never actually block anything. The flag
-  must live outside, so it persists between touches.
+  to `false` on every touch and block nothing. The flag must live
+  outside, so it persists between touches.
 
 ## Challenge — Player-only touch
 
@@ -69,13 +69,13 @@ part.Touched:Connect(function(otherPart)
 end)
 ```
 
-`GetPlayerFromCharacter` returns `nil` for anything that is not part of
-a player's character, so the `if player` guard ignores stray bricks and
-only reacts to real players.
+`GetPlayerFromCharacter` returns `nil` for anything not part of a
+player's character, so the `if player` guard ignores stray bricks and
+reacts only to players.
 
 ## Done?
 
-You can make code react to the world: touches, joins, and more, with
-debounces to keep them sane. Next, **Services and the data model** maps
-out the big containers — `Workspace`, `Players`, and the rest — that
-your scripts reach into.
+Your code can react to the world — touches, joins, and more — with
+debounces to keep it sane. Next, **Services and the data model** maps
+the big containers your scripts reach into: `Workspace`, `Players`, the
+rest.

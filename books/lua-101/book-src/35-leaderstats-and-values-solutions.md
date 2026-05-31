@@ -13,7 +13,7 @@ points.Name = "Points"
 points.Value = 0
 ```
 
-An `IntValue` holds one whole number in its `.Value`.
+An `IntValue` holds one whole number in `.Value`.
 
 ## Problem 2 — leaderstats on join
 
@@ -34,8 +34,7 @@ Players.PlayerAdded:Connect(function(player)
 end)
 ```
 
-The folder must be named exactly `leaderstats`; `Wins` becomes the
-leaderboard column.
+The folder must be named exactly `leaderstats`; `Wins` becomes the column.
 
 ## Problem 3 — Add a win
 
@@ -51,8 +50,7 @@ if leaderstats then
 end
 ```
 
-Each `FindFirstChild` is guarded with `if`, so a missing folder or value
-never crashes the script.
+Each `FindFirstChild` is guarded with `if`, so a missing folder or value never crashes.
 
 ## Challenge — Two stats
 
@@ -79,14 +77,14 @@ end)
 ```
 
 Both value objects sit in the same `leaderstats` folder, so the
-leaderboard shows two columns: `Coins` and `Rank`.
+leaderboard shows two columns, `Coins` and `Rank`.
 
 ## Done?
 
 That is the whole book. You can install Lua, write and run programs,
 make decisions and loops, build data with tables, organise code with
-functions, modules, and classes, and carry all of it into Roblox Studio
+functions, modules, and classes, and carry it all into Roblox Studio
 through Instances, events, services, and leaderstats. The final two
-mini-projects — Touch-to-Collect Coin and Collect-All-Coins — put the
-Roblox half together into real, playable scenes. Good luck with the
-games; the terminal is still here whenever you need it.
+mini-projects — Touch-to-Collect Coin and Collect-All-Coins — pull the
+Roblox half into playable scenes. Good luck with the games; the
+terminal is here whenever you need it.

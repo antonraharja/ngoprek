@@ -1,8 +1,7 @@
 # 02. Solving problems on paper first — Homework solutions
 
-The flowcharts below are sample answers. Yours can be drawn by hand on
-paper using the same shapes — ovals, rectangles, diamonds, and the
-arrows that join them.
+The flowcharts below are sample answers. Yours can be drawn by hand
+with the same shapes — ovals, rectangles, diamonds, arrows.
 
 ## Problem 1 — Brush your teeth
 
@@ -33,11 +32,10 @@ E g h
 
 **Common mistakes.**
 
-- Skipping the boring step (squeezing toothpaste, rinsing). The
-  computer would skip it too.
+- Skipping a boring step (squeezing toothpaste, rinsing). The
+  computer skips it too.
 - Combining two actions into one box (*Brush teeth and spit out*).
-  A box is one action. If your sentence has *and* in it, it is
-  usually two boxes.
+  A box is one action. An *and* usually means two boxes.
 
 ## Problem 2 — What to watch
 
@@ -61,15 +59,15 @@ E play done
 E q open label=yes route=back
 ```
 
-The loop arrow goes from the `yes` branch back to *pick a show that
-looks good*, so the program tries again.
+The `yes` branch loops back to *pick a show*, so the program tries
+again.
+
 
 **Common mistakes.**
 
-- Putting the loop arrow back to *open the app*. The app is already
-  open after the first try. The loop should go back to the first
-  step that *changes* — which is picking a show, not opening the
-  app.
+- Looping back to *open the app*. It is already open. The loop should
+  return to the first step that *changes* — picking a show, not
+  opening the app.
 
 ## Problem 3 — What to wear
 
@@ -99,27 +97,26 @@ E nocoat put
 E put done
 ```
 
-There are four possible paths through this flowchart: cold + rainy,
-cold + dry, warm + rainy, warm + dry. Each path makes a different
-combination of choices, then all four meet at *put it on and
-leave*.
+Four paths run through it: cold + rainy, cold + dry, warm + rainy,
+warm + dry. Each makes different choices, then all four meet at *put
+it on and leave*.
 
 **Common mistakes.**
 
 - Forgetting the second diamond's paths join back up. If they do
-  not, half the time the program never reaches *put it on and
-  leave*. Always check that every arrow eventually reaches an end.
+  not, half the time the program never reaches *put it on and leave*.
+  Check that every arrow eventually reaches an end.
+
 
 ## Challenge — A loop with a counter
 
 **Problem.** Stop exactly after ten press-ups. Needs a counter and a
 question.
 
-**How to think about it.** A loop that runs *N* times has the same
-shape every time:
+**How to think about it.** A loop that runs *N* times has this shape:
 
-1. Set a counter to 0 at the start.
-2. Ask: has the counter reached N yet? If yes, stop.
+1. Set a counter to 0.
+2. Has the counter reached N? If yes, stop.
 3. Do one round of work.
 4. Add 1 to the counter.
 5. Go back to step 2.
@@ -141,29 +138,25 @@ E do add
 E add q route=back
 ```
 
-Trace it: counter starts at 0. Question: is it 10? No. Do a press-up
-(that is press-up number 1). Counter becomes 1. Back to the
-question. Is it 10? No. Press-up 2. Counter becomes 2. ... When
-counter is 10 the question's answer is yes and we stop, having done
-exactly ten.
+Trace it: counter starts at 0. Is it 10? No. Press-up 1, counter
+becomes 1. Is it 10? No. Press-up 2, counter becomes 2. ... When it
+hits 10 the answer is yes and we stop at exactly ten.
 
-This is the exact pattern of a `for i = 1, 10 do ... end` loop you
-will write in Chapter 18. The flowchart is the picture; the code is
-the picture written down in Lua.
+This is the pattern of a `for i = 1, 10 do ... end` loop you will
+write in Chapter 18. The flowchart is the picture; the Lua code is
+that picture written down.
 
 **Common mistakes.**
 
-- Forgetting the *add 1 to the counter* box. The counter then stays
-  at 0 forever and you do press-ups for the rest of your life. This
-  is an **infinite loop** — a real bug in real code too.
-- Checking *is the counter greater than 10* and stopping when it
-  is. With careful counting you can make that work, but it is
-  easier to be off by one. Sticking with *equal to 10* and adding
-  the 1 *after* the press-up is the cleanest version.
+- Forgetting the *add 1 to the counter* box. The counter stays at 0
+  forever and you do press-ups for the rest of your life — an
+  **infinite loop**, a real bug in real code.
+- Checking *is the counter greater than 10* and stopping there. It
+  can work, but it is easy to be off by one. *Equal to 10*, with the
+  add 1 *after* the press-up, is cleanest.
 
 ## Done?
 
-The next chapter zooms out to the **three building blocks** you
-have already met in these homework problems: doing things in
-sequence, asking yes/no questions to choose between paths, and
-looping back to repeat work.
+The next chapter zooms out to the **three building blocks** you have
+already met here: doing things in sequence, asking yes/no questions to
+pick a path, and looping back to repeat work.

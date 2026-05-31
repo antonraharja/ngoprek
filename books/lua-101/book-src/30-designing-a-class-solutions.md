@@ -26,8 +26,8 @@ print(c:get())   -- 0
 
 ## Problem 2 — Clamped health
 
-**How to think about it.** The rule "stay between 0 and max" is enforced
-inside `heal` and `damage`, so no caller can push health out of range.
+**How to think about it.** Enforce "stay between 0 and max" inside `heal`
+and `damage`, so no caller can push health out of range.
 
 **Worked solution.**
 
@@ -75,7 +75,7 @@ s:toggle(); print(s:isOn())   -- false
 ```
 
 `self.on = not self.on` flips the boolean each call — the whole switch in
-one neat line.
+one line.
 
 ## Challenge — Stack with a guard
 
@@ -104,12 +104,12 @@ print(s:pop())    -- nil   (empty, but no crash)
 print(s:size())   -- 0
 ```
 
-`table.remove` on an empty list returns `nil` rather than erroring, so
-the guard is built in — but it is worth knowing *why* it is safe.
+`table.remove` on an empty list returns `nil` instead of erroring, so the
+guard is built in — but know *why* it is safe.
 
 ## Done?
 
-That is the end of Part 6. You can build classes, make many of them,
-inherit, override, and design a clean, safe public surface. Part 6 has
-**two** mini-projects: the Inventory System and a Monster Battle, both
-built from cooperating objects.
+That is the end of Part 6. You can build classes, make many, inherit,
+override, and design a clean, safe public surface. Part 6 has **two**
+mini-projects: the Inventory System and a Monster Battle, both built from
+cooperating objects.

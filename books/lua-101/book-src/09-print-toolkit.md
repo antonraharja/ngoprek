@@ -1,35 +1,33 @@
 # 09. The print toolkit
 
-`print` has been your one window onto what a program is doing since
-Chapter 07. It can do more than show a single string. This chapter
-collects the handful of `print` tricks you will use in every program
-from here on: showing several values at once, gluing pieces into one
-line, printing numbers, and making blank lines.
+Since Chapter 07, `print` has been your window into a running program. It
+does more than show one string. This chapter collects the tricks you use
+from here on: several values at once, gluing pieces into a line, and blank
+lines.
 
 ## Several values, separated by tabs
 
-Give `print` more than one value by separating them with commas. It
-prints them on one line with a **tab** between each:
+Separate values with commas to pass `print` more than one. It prints them
+on one line with a **tab** between each:
 
 ```lua
 print("Name", "Level", "HP")
 print("Keiko", 7, 95)
 ```
 
-Output (the gaps are tab characters, so the columns roughly line up):
+Output (the gaps are tabs, so the columns roughly align):
 
     Name    Level   HP
     Keiko   7       95
 
-Notice two things. The values can be of different types — strings and
-numbers mixed freely. And numbers need no quotes; `7` is a number,
-`"7"` would be a string.
+Two things to notice. Values can be different types — strings and numbers
+mixed freely. And numbers need no quotes; `7` is a number, `"7"` a
+string.
 
 ## One value, glued with `..`
 
-The comma form always puts a tab between values. When you want full
-control of the spacing, build a single string yourself with `..`, the
-join operator you first met back in Chapter 07:
+The comma form always tabs between values. For full control of spacing,
+build the string with `..`, the join operator from Chapter 07:
 
 ```lua
 print("Level " .. 7 .. " reached!")
@@ -39,24 +37,22 @@ Output:
 
     Level 7 reached!
 
-With `..` there is no automatic tab — you decide exactly what goes
-between the pieces, including spaces. A number next to `..` is turned
-into its text form automatically.
+With `..` there is no automatic tab — you decide what goes between the
+pieces, spaces included. A number next to `..` turns into text by itself.
 
 ::: try-this
-Open `exercises/09/01-comma-vs-glue.lua`. It prints the same three
-values twice: once with commas, once glued with `..`. Run it and look
-at the difference in spacing.
+Open `exercises/09/01-comma-vs-glue.lua`. It prints three values twice:
+once with commas, once glued with `..`. Run it and compare.
 :::
 
 ## Commas or `..`: which to use?
 
 Both are fine. A rough guide:
 
-- **Commas** are quickest for a row of separate values, especially when
-  the tab spacing is good enough (debugging, quick tables).
-- **`..`** is the choice when you want a polished sentence with exact
-  spacing and punctuation, like `"Keiko has 95 HP"`.
+- **Commas**: quickest for a row of values when tab spacing is good
+  enough (debugging, quick tables).
+- **`..`**: for a polished sentence with exact spacing and punctuation,
+  like `"Keiko has 95 HP"`.
 
 ```lua
 local name = "Keiko"
@@ -65,13 +61,12 @@ print(name, "has", hp, "HP")        -- Keiko   has     95      HP
 print(name .. " has " .. hp .. " HP")  -- Keiko has 95 HP
 ```
 
-The second reads like a real sentence; the first has tab gaps. Pick the
-one that fits.
+The second reads like a sentence; the first has tab gaps.
 
 ## Blank lines
 
 `print()` with nothing inside prints an empty line. Use it to space out
-your output so it is easier to read:
+output so it reads more easily:
 
 ```lua
 print("Chapter 1")
@@ -87,21 +82,18 @@ Output:
 
 ## A number is not its text
 
-One last thing worth seeing clearly. These two look the same on screen
-but are different types:
+One last thing. These two look the same but are different types:
 
 ```lua
 print(7)        -- the number seven
 print("7")      -- a string containing the character 7
 ```
 
-Both display `7`, but one is a number and the other is text — they are
-different *types*. Lua can sometimes bridge the gap on its own, but you
-should not count on it. You will meet types properly in the next part.
-For now, just know that a number and the text version of that number
-are not the same thing, even when they look identical on screen. This
-matters in the input chapter, where everything the user types arrives
-as text.
+Both display `7`, but one is a number and the other text — different
+*types*. Lua can sometimes bridge the gap, but do not count on it. You
+meet types in the next part. For now, just know a number and its text
+version differ even when they look identical. It matters in the input
+chapter, where what the user types arrives as text.
 
 ## Homework
 
@@ -111,31 +103,30 @@ Homework files are in `exercises/09/homework/`.
 ### Problem 1 — A stat row
 
 Open `exercises/09/homework/01-stat-row.lua`. Using a **single** `print`
-with commas, print these three values on one line: the string `Keiko`,
-the number `7`, and the number `95`. Run it and notice the tab gaps.
+with commas, print these on one line: the string `Keiko`, the number `7`,
+and the number `95`. Run it and notice the tab gaps.
 
 ### Problem 2 — A polished line
 
-Open `exercises/09/homework/02-polished-line.lua`. Print the exact line:
+Open `exercises/09/homework/02-polished-line.lua`. Print this exact line:
 
     Keiko has 95 HP at level 7
 
-using `..` to glue the pieces, with the values `name`, `hp`, and
-`level` taken from the variables at the top of the file. The spacing
-must match exactly — one space between words.
+using `..` to glue the pieces, with `name`, `hp`, and `level` from the
+variables at the top. The spacing must match exactly.
 
 ### Problem 3 — Spaced out
 
-Open `exercises/09/homework/03-spaced-out.lua`. Print three lines of
-text with a single blank line between each, using `print()` for the
-blanks. Five `print` calls in total.
+Open `exercises/09/homework/03-spaced-out.lua`. Print three lines of text
+with one blank line between each, using `print()` for the blanks. Five
+calls total.
 
 ### Challenge — Receipt
 
-Open `exercises/09/homework/04-receipt.lua`. Three items with prices
-are in variables. Print a little receipt: each item on its own line as
-`name .. ": " .. price`, then a blank line, then a total line built
-with `..`. You worked out the total earlier in the file.
+Open `exercises/09/homework/04-receipt.lua`. Three items with prices sit
+in variables. Print a receipt: each item on its own line as
+`name .. ": " .. price`, a blank line, then a total line built with `..`.
+You worked the total out earlier.
 :::
 
 Stuck or finished? Open the

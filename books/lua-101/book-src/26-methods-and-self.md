@@ -1,12 +1,11 @@
 # 26. Methods and self
 
-You have called functions stored on tables many times now —
-`string.format`, `table.insert`, `math.floor`. The values inside
-those tables behave like functions because that is what they are.
-This chapter shows how to define your own functions that *belong to*
-a particular table and what the colon syntax (`obj:method()`) does
-under the hood. The colon is everywhere in Roblox; understanding it
-once explains a great deal of Roblox code.
+You have called functions stored on tables many times —
+`string.format`, `table.insert`, `math.floor`. This chapter shows how
+to define your own functions that *belong to* a particular table, and
+what the colon syntax (`obj:method()`) does under the hood. The colon
+is everywhere in Roblox; understanding it once explains a lot of Roblox
+code.
 
 ## Functions on tables, the long way
 
@@ -26,17 +25,17 @@ print(counter.count)   -- 3
 ```
 
 The function `counter.step` takes the table itself as its first
-argument. The body uses that argument to read and update the
-counter. The call has to pass `counter` explicitly:
-`counter.step(counter)`. This works but reads awkwardly.
+argument, then uses it to update the counter. Every call has to pass
+`counter` explicitly: `counter.step(counter)`. This works but reads
+awkwardly.
 
 ## The colon shortcut
 
-Lua's colon does two things at once. It is a small piece of syntax
-sugar that makes the table-bound calling style cleaner.
+Lua's colon does two things at once — a bit of syntax sugar that makes
+the table-bound calling style cleaner.
 
-**Calling with `:`** automatically passes the table itself as the
-first argument:
+**Calling with `:`** automatically passes the table as the first
+argument:
 
 ```lua
 counter:step()   -- exactly the same as counter.step(counter)
@@ -51,8 +50,8 @@ function counter:step()
 end
 ```
 
-This is the same definition as before, written more compactly.
-Combine both shortcuts:
+Same definition as before, written more compactly. Combine both
+shortcuts:
 
 ```lua
 local counter = { count = 0 }
@@ -67,21 +66,21 @@ counter:step()
 print(counter.count)   -- 3
 ```
 
-Inside the body, `self` is just a normal parameter name. You can
-write `self.x` to read a field or `self.x = ...` to change one. The
-name `self` is a convention. Lua does not enforce it (it is just the
-implicit parameter created by the colon definition).
+Inside the body, `self` is just a normal parameter name. Write
+`self.x` to read a field, `self.x = ...` to change one. The name
+`self` is a convention, not a rule — it is just the implicit parameter
+the colon definition creates.
 
 ::: try-this
-Open `exercises/26/01-counter.lua`. The file has a `counter:step`
-defined. Add a `counter:reset` that sets `self.count` back to `0`.
-Call it from the bottom of the file.
+Open `exercises/26/01-counter.lua`. It already has `counter:step`. Add
+a `counter:reset` that sets `self.count` back to `0`, and call it from
+the bottom of the file.
 :::
 
 ## Built-in colon calls
 
-Many built-in functions can be called with either dot or colon
-syntax. The two forms are interchangeable:
+Many built-in functions accept either dot or colon syntax. The two
+forms are interchangeable:
 
 ```lua
 local name = "keiko"
@@ -91,15 +90,14 @@ print(name:upper())         -- KEIKO     -- same
 ```
 
 `name:upper()` passes `name` as the first argument to `string.upper`.
-This works because strings carry an implicit pointer to the `string`
-table — Lua wires it up so that any string method can be called as
-`s:method()`. You will see this everywhere in real Lua code; it is
-the dominant style.
+This works because strings carry an implicit link to the `string`
+table, so any string method can be called as `s:method()`. You will
+see this everywhere in real Lua code.
 
 ## A small game object
 
-Method syntax is most useful when you have several pieces of state
-that go together. A dog with a name and a number of barks left:
+Method syntax shines when several pieces of state go together. Here is
+a dog with a name and a number of barks left:
 
 ```lua
 local dog = {
@@ -122,18 +120,17 @@ dog:bark()       -- Rex: Woof!
 dog:bark()       -- Rex is hoarse.
 ```
 
-The `dog` table holds the state; the method changes the state every
-time it is called. This is the small piece of object orientation you
-need for the next chapter, and the same pattern you will see in
-Roblox: an `Instance` (a table) with methods like `:Destroy()`,
-`:GetChildren()`, `:Clone()`.
+The `dog` table holds the state; the method changes it on every call.
+This is the bit of object orientation you need for the next chapter,
+and the same pattern you see in Roblox: an `Instance` (a table) with
+methods like `:Destroy()`, `:GetChildren()`, `:Clone()`.
 
 ## Common mistake: mixing the two forms
 
-`obj.method()` and `obj:method()` are **not** the same call. The
-first does *not* pass `obj` automatically. If the method was defined
-with `:`, calling with `.` and forgetting to pass `obj` leaves
-`self` as `nil`:
+`obj.method()` and `obj:method()` are **not** the same call. The dot
+does *not* pass `obj` automatically. If the method was defined with
+`:`, calling with `.` and forgetting to pass `obj` leaves `self` as
+`nil`:
 
 ```lua
 dog.bark()        -- error: attempt to index a nil value (local 'self')
@@ -142,9 +139,8 @@ dog.bark()        -- error: attempt to index a nil value (local 'self')
 The fix is one character: use `:`.
 
 The reverse mistake — `obj:method(obj)` — passes `obj` twice. The
-first goes into `self`, and the second becomes an extra argument.
-Most of the time the second is just ignored, but it can confuse
-debugging.
+first goes into `self`, the second becomes an extra argument. Usually
+it is just ignored, but it can confuse debugging.
 
 ## Homework
 
@@ -164,14 +160,14 @@ Call them in sequence and print the value at each step.
 ### Problem 2 — Dog with bark
 
 Open `exercises/26/homework/02-dog.lua`. Build a `dog` table with a
-`name` field and a `:bark()` method that prints `<name>: Woof!`.
-Make a second dog with a different name. Call both `:bark()` and
-confirm each one prints its own name.
+`name` field and a `:bark()` method that prints `<name>: Woof!`. Make
+a second dog with a different name. Call both `:bark()` and confirm
+each prints its own name.
 
 ### Problem 3 — Calculator object
 
-Open `exercises/26/homework/03-calculator.lua`. Build a calculator
-table with:
+Open `exercises/26/homework/03-calculator.lua`. Build a `calc` table
+with:
 
 - `calc.value` — starts at `0`.
 - `calc:add(n)` — adds `n` to `calc.value`.
@@ -184,7 +180,7 @@ Chain a few calls and confirm the value updates as expected.
 ### Challenge — Stack
 
 Open `exercises/26/homework/04-stack.lua`. Build a `stack` table that
-behaves like a stack of values:
+behaves like a stack:
 
 - `stack.items` — a list.
 - `stack:push(v)` — adds `v` to the top.
@@ -194,8 +190,8 @@ behaves like a stack of values:
 - `stack:size()` — returns how many items are stored.
 
 Use `table.insert` and `table.remove` without the second argument —
-that gives push/pop at the end of the list, which is the standard
-stack behaviour.
+that pushes and pops at the end of the list, the standard stack
+behaviour.
 :::
 
 Stuck or finished? Open the

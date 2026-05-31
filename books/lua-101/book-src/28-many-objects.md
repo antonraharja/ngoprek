@@ -1,16 +1,15 @@
 # 28. Many objects together
 
-Chapters 26 and 27 built one object at a time. The real power of classes
-shows up when you have *many* objects of the same kind and treat them as
-a group: a party of characters, a shelf of items, a swarm of enemies.
-This chapter combines two things you already know — a class (Chapter 27)
+Chapters 26 and 27 built one object at a time. Classes shine with *many*
+objects of one kind treated as a group: a party of characters, a swarm of
+enemies. This chapter combines two things you know — a class (Chapter 27)
 and a list (Chapter 22) — into the everyday pattern of *a list of
 objects*.
 
 ## A class to make many of
 
-Here is a small `Critter` class. Nothing new — a constructor and a
-couple of methods, exactly the pattern from Chapter 27.
+A small `Critter` class — a constructor and two methods, the Chapter 27
+pattern.
 
 ```lua
 local Critter = {}
@@ -35,8 +34,8 @@ end
 
 ## Put the objects in a list
 
-Each `Critter.new(...)` returns a fresh instance. Store several of them
-in a list, just like any other values:
+Each `Critter.new(...)` returns a fresh instance. Store several in a
+list, like any value:
 
 ```lua
 local critters = {
@@ -46,13 +45,13 @@ local critters = {
 }
 ```
 
-`critters` is a normal list (Chapter 22). What is new is that each item
-is an *object* with its own state and methods.
+`critters` is a normal list (Chapter 22). What's new is that each item is
+an *object* with its own state and methods.
 
 ## Loop and call a method on each
 
-Walk the list with `ipairs` and call a method on every object. Each one
-acts on its *own* data:
+Walk the list with `ipairs` and call a method on each object. Each acts on
+its *own* data:
 
 ```lua
 for _, c in ipairs(critters) do
@@ -66,20 +65,20 @@ Output:
     Bolt plays. Energy: 1
     Nova plays. Energy: 0
 
-One loop, three objects, three separate energies. This is the core move
-of object-oriented code: keep a collection of objects and act on them as
-a group, while each keeps track of itself.
+One loop, three objects, three separate energies. This is the core move of
+object-oriented code: keep a collection, act on it as a group, and let
+each object track itself.
 
 ::: try-this
 Open `exercises/28/01-critters.lua`. It builds a list of critters and
-makes each play once. Add a second loop afterwards that makes each one
-play *again*, and watch the energies drop further.
+makes each play once. Add a second loop so each plays *again*, and watch
+the energies drop.
 :::
 
 ## Filtering and counting objects
 
-Because it is just a list, every loop pattern from Chapter 20 works on
-objects too. Count how many critters are tired:
+Because it's just a list, every Chapter 20 loop pattern works on objects
+too. Count how many critters are tired:
 
 ```lua
 local tired = 0
@@ -92,20 +91,19 @@ print(tired .. " critters need a rest.")   -- 1 critters need a rest.
 ```
 
 The `if` calls a *method* (`c:isTired()`) instead of testing a plain
-field, but the count pattern is identical to the one you already know.
+field, but the count pattern is unchanged.
 
 ## Adding and removing objects
 
 `table.insert` and `table.remove` (Chapter 24) work on a list of objects
-exactly as they do on a list of numbers:
+just like a list of numbers:
 
 ```lua
 table.insert(critters, Critter.new("Zip", 5))   -- a new critter joins
 table.remove(critters, 1)                        -- the first one leaves
 ```
 
-The objects are values like any other — they can be added, removed,
-sorted, and counted.
+Objects are values like any other — added, removed, sorted, and counted.
 
 ## Homework
 
@@ -121,22 +119,20 @@ own line.
 
 ### Problem 2 — Total HP
 
-Open `exercises/28/homework/02-total-hp.lua`. Using the list of heroes,
-use the accumulate pattern to add up everyone's HP and print the team's
-total.
+Open `exercises/28/homework/02-total-hp.lua`. Use the accumulate pattern
+to add up everyone's HP and print the team total.
 
 ### Problem 3 — Who is hurt?
 
 Open `exercises/28/homework/03-who-is-hurt.lua`. Each hero has an `hp`
-and a `max_hp`. Loop over the party and print the name of every hero
-whose `hp` is below their `max_hp`.
+and a `max_hp`. Loop over the party and print every hero whose `hp` is
+below `max_hp`.
 
 ### Challenge — Strongest hero
 
 Open `exercises/28/homework/04-strongest.lua`. Loop over the party and
-find the hero with the most HP, then print their name. Use the
-accumulate-a-maximum idea: remember the best one seen so far and replace
-it whenever you find a stronger one.
+print the name of the hero with the most HP. Use the accumulate-a-maximum
+idea: remember the best so far, replacing it when you find a stronger one.
 :::
 
 Stuck or finished? Open the

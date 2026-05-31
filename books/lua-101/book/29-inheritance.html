@@ -81,16 +81,14 @@
   <main>
     <article>
       <h1 id="29-inheritance-in-depth">29. Inheritance in depth</h1>
-<p>Chapter 27 ended with a short look at <strong>inheritance</strong>:
-one class building on another. That idea deserves its own chapter,
-because it is how you avoid writing the same code twice. A
+<p>Chapter 27 touched on <strong>inheritance</strong>: one class
+building on another. It is how you avoid writing the same code twice. A
 <code>Dog</code> and a <code>Cat</code> are both <code>Animal</code>s —
-they share a name and the ability to be described, and only
-<em>differ</em> in the sound they make. Inheritance lets you write the
-shared part once.</p>
+same name, same way of being described, only <em>differing</em> in the
+sound they make. Inheritance writes the shared part once.</p>
 <h2 id="the-base-class">The base class</h2>
-<p>Start with a general class. Everything common to the whole family
-lives here:</p>
+<p>Start with a general class. Everything common to the family lives
+here:</p>
 <div class="sourceCode" id="cb1"><pre
 class="sourceCode lua"><code class="sourceCode lua"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">local</span> <span class="cn">A</span><span class="va">nimal</span> <span class="op">=</span> <span class="op">{}</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="cn">A</span><span class="va">nimal</span><span class="op">.</span><span class="cn">__</span><span class="va">index</span> <span class="op">=</span> <span class="cn">A</span><span class="va">nimal</span></span>
@@ -105,8 +103,8 @@ class="sourceCode lua"><code class="sourceCode lua"><span id="cb1-1"><a href="#c
 <span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>    <span class="fu">print</span><span class="op">(</span><span class="va">self</span><span class="op">.</span><span class="va">name</span> <span class="op">..</span> <span class="st">&quot; is an animal.&quot;</span><span class="op">)</span></span>
 <span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span></code></pre></div>
 <h2 id="a-child-class-that-inherits">A child class that inherits</h2>
-<p>A child class points its lookups at the base class. The two-line
-setup from Chapter 27:</p>
+<p>A child class aims its lookups at the base — the two-line setup from
+Chapter 27:</p>
 <div class="sourceCode" id="cb2"><pre
 class="sourceCode lua"><code class="sourceCode lua"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">local</span> <span class="cn">D</span><span class="va">og</span> <span class="op">=</span> <span class="fu">setmetatable</span><span class="op">({},</span> <span class="op">{</span> <span class="bu">__index</span> <span class="op">=</span> <span class="cn">A</span><span class="va">nimal</span> <span class="op">})</span></span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="cn">D</span><span class="va">og</span><span class="op">.</span><span class="cn">__</span><span class="va">index</span> <span class="op">=</span> <span class="cn">D</span><span class="va">og</span></span>
@@ -115,20 +113,19 @@ class="sourceCode lua"><code class="sourceCode lua"><span id="cb2-1"><a href="#c
 <span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>    <span class="kw">local</span> <span class="va">self</span> <span class="op">=</span> <span class="cn">A</span><span class="va">nimal</span><span class="op">.</span>new<span class="op">(</span><span class="va">name</span><span class="op">)</span>     <span class="co">-- build with Animal&#39;s fields</span></span>
 <span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="fu">setmetatable</span><span class="op">(</span><span class="va">self</span><span class="op">,</span> <span class="cn">D</span><span class="va">og</span><span class="op">)</span>    <span class="co">-- but tagged as a Dog</span></span>
 <span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span></code></pre></div>
-<p><code>Dog</code> has no <code>describe</code> method of its own, but
-because its metatable's <code>__index</code> points at
-<code>Animal</code>, a <code>Dog</code> instance finds
-<code>describe</code> there:</p>
+<p><code>Dog</code> has no <code>describe</code> of its own, but its
+metatable's <code>__index</code> points at <code>Animal</code>, so a
+<code>Dog</code> instance finds it there:</p>
 <div class="sourceCode" id="cb3"><pre
 class="sourceCode lua"><code class="sourceCode lua"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">local</span> <span class="va">rex</span> <span class="op">=</span> <span class="cn">D</span><span class="va">og</span><span class="op">.</span>new<span class="op">(</span><span class="st">&quot;Rex&quot;</span><span class="op">)</span></span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="va">rex</span><span class="op">:</span>describe<span class="op">()</span>    <span class="co">-- Rex is an animal.   (inherited from Animal)</span></span></code></pre></div>
 <p>The lookup walks <code>rex</code> → <code>Dog</code> →
-<code>Animal</code>, and stops at the first place it finds
+<code>Animal</code>, stopping at the first place it finds
 <code>describe</code>.</p>
 <h2 id="adding-behaviour-the-child-alone-has">Adding behaviour the child
 alone has</h2>
-<p>Give the child methods the parent does not have. They live on the
-child class and are invisible to the parent and to siblings:</p>
+<p>Give the child methods the parent lacks. They live on the child
+class, invisible to parent and siblings:</p>
 <div class="sourceCode" id="cb4"><pre
 class="sourceCode lua"><code class="sourceCode lua"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> <span class="cn">D</span><span class="va">og</span><span class="op">:</span><span class="fu">fetch</span><span class="op">()</span></span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>    <span class="fu">print</span><span class="op">(</span><span class="va">self</span><span class="op">.</span><span class="va">name</span> <span class="op">..</span> <span class="st">&quot; fetches the ball.&quot;</span><span class="op">)</span></span>
@@ -138,8 +135,8 @@ class="sourceCode lua"><code class="sourceCode lua"><span id="cb4-1"><a href="#c
 <h2 id="overriding-replacing-a-parent-method">Overriding: replacing a
 parent method</h2>
 <p>If the child defines a method with the <strong>same name</strong> as
-the parent's, the child's version is found first and wins. This is
-called <strong>overriding</strong>:</p>
+the parent's, the child's version is found first and wins — this is
+<strong>overriding</strong>:</p>
 <div class="sourceCode" id="cb5"><pre
 class="sourceCode lua"><code class="sourceCode lua"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> <span class="cn">D</span><span class="va">og</span><span class="op">:</span>describe<span class="op">()</span></span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>    <span class="fu">print</span><span class="op">(</span><span class="va">self</span><span class="op">.</span><span class="va">name</span> <span class="op">..</span> <span class="st">&quot; is a dog.&quot;</span><span class="op">)</span></span>
@@ -150,9 +147,9 @@ class="sourceCode lua"><code class="sourceCode lua"><span id="cb5-1"><a href="#c
 never reaches <code>Animal</code>.</p>
 <h2 id="calling-the-parents-version-too">Calling the parent's version
 too</h2>
-<p>Sometimes you want to <em>extend</em> the parent's method, not throw
-it away — do what the parent does, then add to it. Call the parent
-method directly by name, passing <code>self</code>:</p>
+<p>Sometimes you want to <em>extend</em> the parent's method, not
+replace it: do what it does, then add to it. Call the parent method
+directly by name, passing <code>self</code>:</p>
 <div class="sourceCode" id="cb6"><pre
 class="sourceCode lua"><code class="sourceCode lua"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> <span class="cn">D</span><span class="va">og</span><span class="op">:</span>describe<span class="op">()</span></span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>    <span class="cn">A</span><span class="va">nimal</span><span class="op">.</span>describe<span class="op">(</span><span class="va">self</span><span class="op">)</span>                 <span class="co">-- do the Animal part first</span></span>
@@ -162,16 +159,16 @@ class="sourceCode lua"><code class="sourceCode lua"><span id="cb6-1"><a href="#c
 <span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a><span class="va">rex</span><span class="op">:</span>describe<span class="op">()</span></span>
 <span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a><span class="co">-- Rex is an animal.</span></span>
 <span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a><span class="co">--   ...specifically, a dog.</span></span></code></pre></div>
-<p><code>Animal.describe(self)</code> uses the dot form and hands in
-<code>self</code> by hand, which runs the parent's method on this
-instance. This "call up to the parent" move is one of the most useful
-tools in object-oriented code.</p>
+<p>The dot form <code>Animal.describe(self)</code> hands in
+<code>self</code> directly, running the parent's method on this
+instance. This "call up to the parent" is one of the handiest tools in
+object-oriented code.</p>
 <div class="try-this">
 <p>Open <code>exercises/29/01-animals.lua</code>. It has
-<code>Animal</code> and <code>Dog</code>. Add a <code>Cat</code> class
-that also inherits from <code>Animal</code>, overrides
-<code>describe</code> to say it is a cat, and adds a <code>meow</code>
-method. Make one cat and call both.</p>
+<code>Animal</code> and <code>Dog</code>. Add a <code>Cat</code> that
+inherits from <code>Animal</code>, overrides <code>describe</code> to
+say it is a cat, and adds a <code>meow</code> method. Make one cat and
+call both.</p>
 </div>
 <h2 id="homework">Homework</h2>
 <p>Homework files are in <code>exercises/29/homework/</code>.</p>
@@ -182,26 +179,25 @@ method. Make one cat and call both.</p>
 <code>:describe()</code> that prints
 <code>&lt;name&gt; is a vehicle.</code>. Then build a <code>Car</code>
 that inherits from it. Make a car and call <code>:describe()</code> — it
-should print using the inherited method.</p>
+should use the inherited method.</p>
 <h3 id="problem-2--override">Problem 2 — Override</h3>
 <p>Open <code>exercises/29/homework/02-override.lua</code>. Starting
 from the <code>Vehicle</code>/<code>Car</code> classes, override
-<code>:describe()</code> on <code>Car</code> so it prints
+<code>:describe()</code> on <code>Car</code> to print
 <code>&lt;name&gt; is a car.</code> instead. Confirm a
 <code>Vehicle</code> still says "vehicle" and a <code>Car</code> says
 "car".</p>
 <h3 id="problem-3--extend-the-parent">Problem 3 — Extend the parent</h3>
 <p>Open <code>exercises/29/homework/03-extend.lua</code>. Override
 <code>Car:describe()</code> so it first calls
-<code>Vehicle.describe(self)</code> and then prints an extra line,
+<code>Vehicle.describe(self)</code>, then prints an extra line,
 <code>  It has four wheels.</code>. Both lines should appear.</p>
 <h3 id="challenge--two-children">Challenge — Two children</h3>
 <p>Open <code>exercises/29/homework/04-two-children.lua</code>. Build
 <code>Animal</code> plus two children, <code>Bird</code> and
 <code>Fish</code>. Each overrides <code>:move()</code> to print how it
 gets around (<code>flies</code>, <code>swims</code>). Make one of each,
-put them in a list, and loop over the list calling <code>:move()</code>
-on each.</p>
+put them in a list, and loop over it calling <code>:move()</code>.</p>
 </div>
 <p>Stuck or finished? Open the <a
 href="29-inheritance-solutions.html">homework solutions page</a>.</p>

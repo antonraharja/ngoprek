@@ -1,20 +1,18 @@
 # Part 7 mini-project: Collect-All-Coins
 
-The very last project of the book builds on the Touch-to-Collect Coin.
-Instead of one coin, you scatter several, count how many a player has
-picked up, and announce a win when the last one is gone. It uses
-everything from Part 7 at once: Instances, events, services, and
-leaderstats — plus a loop over many objects from Part 6.
+The book's last project builds on the Touch-to-Collect Coin. You scatter
+several coins, count how many a player picks up, and announce a win on
+the last one. It uses all of Part 7 — Instances, events, services,
+leaderstats — plus a Part 6 loop over many objects.
 
 ## What to build
 
 When the experience runs:
 
-1. Each player gets a `leaderstats` folder with a `Coins` value starting
-   at `0` (the same setup as the previous project).
-2. Several coins sit in the world, gathered inside one Folder.
-3. Walking into a coin adds `1` to that player's `Coins` and removes the
-   coin.
+1. Each player gets a `leaderstats` folder with `Coins` at `0` (as
+   before).
+2. Several coins sit in the world inside one Folder.
+3. Walking into a coin adds `1` to that player's `Coins` and removes it.
 4. When the **last** coin is collected, the game prints a win message.
 
 ## Files
@@ -23,9 +21,8 @@ Two scripts are in `projects/collect-all-coins/`:
 
 - `player-setup.lua` — a `Script` in **ServerScriptService**. Builds
   `leaderstats` and `Coins` for each joining player.
-- `coins-manager.lua` — a `Script` in **ServerScriptService**. Finds
-  every coin in the `Coins` folder, wires up each one's `Touched` event,
-  counts collections, and announces the win.
+- `coins-manager.lua` — a `Script` in **ServerScriptService**. Finds every
+  coin, wires up each `Touched` event, counts pickups, fires the win.
 
 ## Studio setup, step by step
 
@@ -54,33 +51,31 @@ Two scripts are in `projects/collect-all-coins/`:
 
 ## How the code works
 
-- `coins-manager.lua` starts by counting the coins with
-  `#coinsFolder:GetChildren()` — the list length from Chapter 22.
-- It then loops over the coins (Chapter 28's "many objects" idea) and
-  connects each coin's `Touched` event (Chapter 33).
-- Each handler finds the player (Chapter 33), bumps their `Coins` value
+- `coins-manager.lua` counts the coins with `#coinsFolder:GetChildren()`
+  — the list length from Chapter 22.
+- It loops over them (Chapter 28) and connects each `Touched` event
+  (Chapter 33).
+- Each handler finds the player (Chapter 33), bumps their `Coins`
   (Chapter 35), removes the coin, and adds one to a shared `collected`
-  counter (the count pattern from Chapter 20).
+  counter (Chapter 20).
 - When `collected` reaches `total`, the win message prints.
 
-The `if coin.Parent == nil then return end` line is a debounce: once a
-coin is destroyed its `Parent` becomes `nil`, so any leftover touches are
-ignored.
+The `if coin.Parent == nil then return end` line is a debounce: a
+destroyed coin's `Parent` is `nil`, so leftover touches are skipped.
 
 ## A bigger challenge (optional)
 
-- **Per-player wins.** Give each player their own count so two players
-  can race, and announce the first to collect a set number.
-- **Respawn the coins.** After the win, wait a few seconds with
-  `task.wait`, then `Clone` the coins back into the folder for another
-  round.
+- **Per-player wins.** Give each player their own count so two can race;
+  announce the first to a set number.
+- **Respawn the coins.** After the win, `task.wait`, then `Clone` the
+  coins back for a new round.
 
 ## Done?
 
-When several coins can be collected, the leaderboard counts them, and
-the win fires on the last one — the project, and the book, are finished.
+When the coins can be collected, the leaderboard counts them, and the win
+fires on the last one — the project, and the book, are done.
 
-You started with words on paper and ended building a playable Roblox
-scene. Every Roblox tutorial you find from here will read like the next
-chapter of this one: same language, same patterns, just more services,
-more events, and more kinds of Instance. Go make something.
+You started with words on paper and ended with a playable Roblox scene.
+Every Roblox tutorial from here reads like the next chapter: same
+language, same patterns, just more services, events, Instances. Go make
+something.

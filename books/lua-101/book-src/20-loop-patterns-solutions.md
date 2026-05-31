@@ -6,9 +6,9 @@ The `.lua` solution files are in `exercises/20/homework/solutions/`.
 
 **Problem.** Multiply 1 through 5 together.
 
-**How to think about it.** Accumulate, but with `*` instead of `+`. A
-product must start at `1` — starting at `0` would make the answer `0`,
-because anything times zero is zero.
+**How to think about it.** Accumulate, but with `*` instead of `+`. Start
+the product at `1` — start at `0` and the answer is `0`, since anything
+times zero is zero.
 
 **Worked solution.**
 
@@ -55,8 +55,8 @@ print(first)       -- 15   (14×14 = 196, 15×15 = 225)
 
 **Common mistakes.**
 
-- Forgetting `break`, so the loop keeps going and `first` ends up as the
-  last checked number, not the first match.
+- Forgetting `break`, so the loop runs on and `first` lands on the last
+  match, not the first.
 
 ## Challenge — Range stats in one pass
 
@@ -83,12 +83,11 @@ print("divisible by 9", has_nine)  -- true   (9 and 18)
 **Common mistakes.**
 
 - Writing three separate loops over the same range. One pass does all
-  three jobs — that is the whole point of recognising the patterns.
+  three jobs — that is why you learn to spot the patterns.
 
 ## Done?
 
-That is the end of Part 4. You can branch with `if`, reason about truth
-with `and`/`or`/`not`, repeat with every kind of loop, nest loops for
-grids, and reach for the right loop pattern on sight. Part 4 has **two**
-mini-projects to put it all together: the Number Guessing Game and
-Rock-Paper-Scissors.
+That ends Part 4. You can branch with `if`, reason about truth with
+`and`/`or`/`not`, repeat with every kind of loop, nest loops for grids,
+and pick the right loop pattern on sight. Part 4 has **two** mini-projects
+to tie it together: the Number Guessing Game and Rock-Paper-Scissors.
