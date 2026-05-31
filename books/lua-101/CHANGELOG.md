@@ -5,6 +5,21 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.11.0] - 2026-05-31
+
+### Added
+- `python3 build.py --pdf` now produces a single-file PDF of the whole book
+  at `book/learning-lua-101.pdf`. It concatenates every chapter (in
+  SUMMARY.md order) into `book/print.html` behind a cover page and a table
+  of contents, then renders it with headless Chrome's `--print-to-pdf`.
+  Pandoc still does all Markdown-to-HTML; Chrome only paginates the finished
+  page, so the PDF keeps the inline-SVG flowcharts, Lua syntax highlighting
+  and callout boxes that a pandoc-to-LaTeX route would drop on a machine
+  without an SVG converter. A new print-only stylesheet
+  `book-src/assets/print.css` sets A4 page size, per-chapter page breaks,
+  background preservation and code-line wrapping. Plain `python3 build.py`
+  is unchanged and still builds only the HTML site.
+
 ## [1.10.0] - 2026-05-31
 
 ### Changed

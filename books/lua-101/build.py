@@ -11,6 +11,7 @@ Run from the repo root:
     python3 build.py
 """
 
+import datetime
 import html as _html
 import re
 import shutil
@@ -23,8 +24,11 @@ SRC = ROOT / "book-src"
 OUT = ROOT / "book"
 SUMMARY = SRC / "SUMMARY.md"
 TEMPLATE = SRC / "template.html"
+VERSION_FILE = ROOT / "VERSION"
 ASSETS_SRC = SRC / "assets"
 ASSETS_OUT = OUT / "assets"
+PRINT_HTML = OUT / "print.html"
+PDF_OUT = OUT / "learning-lua-101.pdf"
 
 
 def parse_summary(text):
@@ -387,7 +391,116 @@ def copy_assets():
     shutil.copytree(ASSETS_SRC, ASSETS_OUT)
 
 
-def main():
+# ---------------------------------------------------------------------------
+# PDF build: concatenate every chapter into one print.html (styled by
+# style.css + print.css) and let headless Chrome paginate it. This reuses
+# the exact same pandoc-generated HTML as the web book, so the PDF keeps the
+# inline-SVG flowcharts, syntax highlighting and callout boxes that a
+# pandoc->LaTeX route would drop on a machine without an SVG converter.
+# ---------------------------------------------------------------------------
+CHROME_CANDIDATES = ["google-chrome", "google-chrome-stable", "chromium",
+                     "chromium-browser", "chrome"]
+
+
+def find_chrome():
+    for name in CHROME_CANDIDATES:
+        path = shutil.which(name)
+        if path:
+            return path
+    return None
+
+
+def anchor_for(href):
+    """Stable in-document anchor id for a chapter's combined-page section."""
+    return "ch-" + re.sub(r"[^a-z0-9]+", "-", md_to_html_name(href)[:-5].lower()).strip("-")
+
+
+def render_print_toc(sections):
+    lines = ['<nav class="print-toc"><h2>Contents</h2><ul>']
+    for section in sections:
+        if section["title"]:
+            lines.append(f'<li class="toc-part">{escape_text(section["title"])}</li>')
+        for item in section["items"]:
+            if is_solution(item["href"]):
+                continue
+            lines.append(
+                f'<li class="toc-chapter"><a href="#{anchor_for(item["href"])}">'
+                f'{escape_text(item["title"])}</a></li>')
+    lines.append("</ul></nav>")
+    return "\n".join(lines)
+
+
+def build_print_html(sections, flat, version):
+    """Write book/print.html: a cover page, a table of contents and every
+    page in SUMMARY (prev/next) order, each chapter on its own section."""
+    today = datetime.date.today().isoformat()
+    chapters = []
+    skipped = []
+    for title, href in flat:
+        md_path = SRC / href
+        if not md_path.exists():
+            skipped.append(href)
+            continue
+        body_html = pandoc_body(md_path)
+        chapters.append(
+            f'<section class="chapter" id="{anchor_for(href)}">\n{body_html}\n</section>')
+
+    cover = (
+        '<header class="cover">'
+        '<h1>Learning Lua 101</h1>'
+        '<p class="subtitle">A Lua 5.4 programming book for new programmers, '
+        'building toward scripting in Roblox.</p>'
+        f'<p class="meta">Version {escape_text(version)} &middot; {today}</p>'
+        '</header>')
+
+    doc = (
+        '<!DOCTYPE html>\n<html lang="en">\n<head>\n'
+        '<meta charset="utf-8">\n'
+        '<title>Learning Lua 101</title>\n'
+        '<link rel="stylesheet" href="assets/style.css">\n'
+        '<link rel="stylesheet" href="assets/print.css">\n'
+        '</head>\n<body>\n<div class="print-doc">\n'
+        + cover + "\n"
+        + render_print_toc(sections) + "\n"
+        + "\n".join(chapters)
+        + "\n</div>\n</body>\n</html>\n")
+
+    PRINT_HTML.write_text(doc, encoding="utf-8")
+    return len(chapters), skipped
+
+
+def build_pdf(sections, flat, version):
+    chrome = find_chrome()
+    if not chrome:
+        print("error: no Chrome/Chromium binary found on PATH; cannot build PDF",
+              file=sys.stderr)
+        print(f"  looked for: {', '.join(CHROME_CANDIDATES)}", file=sys.stderr)
+        sys.exit(1)
+
+    n_chapters, skipped = build_print_html(sections, flat, version)
+    print(f"wrote {PRINT_HTML} ({n_chapters} chapters)")
+
+    cmd = [
+        chrome,
+        "--headless",
+        "--no-sandbox",
+        "--disable-gpu",
+        "--no-pdf-header-footer",
+        f"--print-to-pdf={PDF_OUT}",
+        PRINT_HTML.resolve().as_uri(),
+    ]
+    result = subprocess.run(cmd, capture_output=True, text=True)
+    if result.returncode != 0 or not PDF_OUT.exists():
+        print("error: Chrome failed to produce the PDF", file=sys.stderr)
+        print(result.stderr, file=sys.stderr)
+        sys.exit(1)
+
+    print(f"built {PDF_OUT}")
+    if skipped:
+        print(f"skipped {len(skipped)} placeholder pages listed in SUMMARY")
+
+
+def main(make_pdf=False):
     if not shutil.which("pandoc"):
         print("error: pandoc not found on PATH", file=sys.stderr)
         sys.exit(1)
@@ -422,6 +535,10 @@ def main():
         for s in skipped:
             print(f"  - {s}")
 
+    if make_pdf:
+        version = VERSION_FILE.read_text(encoding="utf-8").strip()
+        build_pdf(sections, flat, version)
+
 
 if __name__ == "__main__":
-    main()
+    main("--pdf" in sys.argv)
