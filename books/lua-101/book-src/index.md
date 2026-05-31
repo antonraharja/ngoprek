@@ -1,10 +1,12 @@
 # Learning Lua 101
 
-This is a Lua book aimed at teen readers who eventually want to write
-scripts for Roblox. It teaches the Lua programming language first using
-the standard Lua interpreter on a regular computer. Once the language
-makes sense, the final chapter shows how that same knowledge maps to
-Roblox Studio and Luau, the version of Lua that Roblox uses.
+This book teaches Lua as a first programming language for beginner readers.
+Lua is small, readable, and forgiving — a good fit for someone who has
+never written code before. The lessons build from nothing, so there is
+no assumed background. If you enjoy games, especially Roblox, the
+language is also directly useful: the final part of the book shows how
+everything you learned maps to Roblox Studio and Luau, the version of
+Lua that Roblox uses.
 
 ## How the book is organised
 
