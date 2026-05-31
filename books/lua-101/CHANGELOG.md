@@ -5,6 +5,16 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.11.1] - 2026-05-31
+
+### Added
+- The PDF (`python3 build.py --pdf`) now has a centred page number at the
+  bottom of every page. Chrome's `--print-to-pdf` cannot run a custom footer
+  template and Blink ignores CSS `@page` margin-box counters, so the numbers
+  are stamped in a second pass with Ghostscript (`gs`) via an `EndPage` hook.
+  Numbers match the physical page index (cover = 1). If `gs` is unavailable
+  the build still produces the PDF, just without numbers.
+
 ## [1.11.0] - 2026-05-31
 
 ### Added

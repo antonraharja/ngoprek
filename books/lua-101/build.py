@@ -410,6 +410,55 @@ def find_chrome():
     return None
 
 
+# Ghostscript EndPage hook that stamps a centred page number near the bottom
+# of every page. Chrome's --print-to-pdf cannot run a custom footer template
+# (that needs the DevTools protocol) and Blink ignores CSS @page margin-box
+# counters, so the numbers are added in a second pass with gs. The x centre
+# (297.6 pt) is half of A4 width, matching the `size: A4` in print.css.
+PAGENUM_PS = """\
+<<
+  /EndPage {
+    0 eq {
+      gsave
+      /Helvetica findfont 9 scalefont setfont
+      0.45 setgray
+      1 add 4 string cvs
+      dup stringwidth pop 2 div 297.6 exch sub
+      24 moveto show
+      grestore
+      true
+    } { pop false } ifelse
+  } bind
+>> setpagedevice
+"""
+
+
+def stamp_page_numbers(pdf_path):
+    """Add centred page numbers to an existing PDF in place using Ghostscript.
+    Returns True on success; if gs is missing or fails, leaves the PDF
+    untouched and returns False so the caller can warn."""
+    gs = shutil.which("gs")
+    if not gs:
+        return False
+    ps_path = pdf_path.with_suffix(".pagenum.ps")
+    tmp_pdf = pdf_path.with_suffix(".numbered.pdf")
+    ps_path.write_text(PAGENUM_PS, encoding="utf-8")
+    try:
+        result = subprocess.run(
+            [gs, "-q", "-dBATCH", "-dNOPAUSE", "-dSAFER", "-sDEVICE=pdfwrite",
+             f"-sOutputFile={tmp_pdf}", str(ps_path), str(pdf_path)],
+            capture_output=True, text=True)
+        if result.returncode != 0 or not tmp_pdf.exists():
+            print("warning: gs failed to stamp page numbers:", file=sys.stderr)
+            print(result.stderr, file=sys.stderr)
+            tmp_pdf.unlink(missing_ok=True)
+            return False
+        tmp_pdf.replace(pdf_path)
+        return True
+    finally:
+        ps_path.unlink(missing_ok=True)
+
+
 def anchor_for(href):
     """Stable in-document anchor id for a chapter's combined-page section."""
     return "ch-" + re.sub(r"[^a-z0-9]+", "-", md_to_html_name(href)[:-5].lower()).strip("-")
@@ -495,7 +544,10 @@ def build_pdf(sections, flat, version):
         print(result.stderr, file=sys.stderr)
         sys.exit(1)
 
-    print(f"built {PDF_OUT}")
+    if stamp_page_numbers(PDF_OUT):
+        print(f"built {PDF_OUT} (with page numbers)")
+    else:
+        print(f"built {PDF_OUT} (no page numbers: gs unavailable or failed)")
     if skipped:
         print(f"skipped {len(skipped)} placeholder pages listed in SUMMARY")
 
