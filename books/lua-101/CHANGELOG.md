@@ -5,6 +5,18 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.11.2] - 2026-05-31
+
+### Fixed
+- On mobile the page no longer renders slightly wider than the screen
+  (forcing a zoom-out to read). The single-column layout used
+  `grid-template-columns: 1fr`, which is `minmax(auto, 1fr)`; the `auto`
+  minimum is the column's min-content, so a wide descendant (a code line or
+  a long file path like `exercises/07/01-hello.lua`) stretched the column
+  past the viewport. The track is now `minmax(0, 1fr)` with `min-width: 0`
+  on `main`, and inline `code` gets `overflow-wrap: anywhere` so long path
+  tokens wrap instead of forcing width. Code blocks (`pre`) still scroll.
+
 ## [1.11.1] - 2026-05-31
 
 ### Added
