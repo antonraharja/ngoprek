@@ -5,6 +5,17 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.10.0] - 2026-05-31
+
+### Changed
+- On mobile (≤940px) the sidebar is now an off-canvas overlay opened by a
+  fixed burger button in the top-left corner, instead of sitting stacked
+  above the content. It slides in from the left over a dimmed backdrop;
+  tapping the backdrop or the burger (now an X) closes it. Navigating to a
+  page reloads and resets the toggle, so it closes on link tap too. The
+  toggle is pure CSS (a hidden checkbox), keeping the no-JS build. This
+  frees the full screen width for reading content.
+
 ## [1.9.4] - 2026-05-31
 
 ### Fixed
