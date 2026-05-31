@@ -5,6 +5,18 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.11.4] - 2026-05-31
+
+### Added
+- Copy button on all code blocks: appears on hover, copies code to clipboard,
+  shows brief "Copied" confirmation. Falls back to text selection if the
+  Clipboard API is unavailable.
+
+### Changed
+- Rephrased the book introduction to frame Lua as a first programming language
+  for beginners rather than positioning the book as Roblox-oriented. The Roblox
+  connection is still described accurately in the intro and in Part 7.
+
 ## [1.11.3] - 2026-05-31
 
 ### Changed
