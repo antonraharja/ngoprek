@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>25 Modul dan require — Learning Lua 101</title>
+  <title>25. Modul dan require — Learning Lua 101</title>
   <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
@@ -81,8 +81,164 @@
   </aside>
   <main>
     <article>
-      <h1>25 Modul dan require</h1>
-<p>Halaman ini belum tersedia dalam Bahasa Indonesia. Baca versi <a href="../en/25-modules-and-require.html">English</a>.</p>
+      <h1 id="25-modul-dan-require">25. Modul dan require</h1>
+<p>Semua script yang sudah kamu tulis sejauh ini berada dalam satu file.
+Program sungguhan akan berkembang melampaui itu. Lua membagi program ke
+beberapa file menggunakan <strong>modul</strong>: sebuah modul adalah
+file Lua yang mengekspos beberapa fungsi terkait untuk digunakan oleh
+file lain.</p>
+<h2 id="modul-hanyalah-file-yang-mengembalikan-tabel">Modul hanyalah
+file yang mengembalikan tabel</h2>
+<p>Konvensinya sederhana:</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode lua"><code class="sourceCode lua"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">-- file: greet.lua</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="kw">local</span> <span class="cn">M</span> <span class="op">=</span> <span class="op">{}</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> <span class="cn">M</span><span class="op">.</span>hello<span class="op">(</span><span class="va">name</span><span class="op">)</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    <span class="fu">print</span><span class="op">(</span><span class="st">&quot;Hello, &quot;</span> <span class="op">..</span> <span class="va">name</span> <span class="op">..</span> <span class="st">&quot;!&quot;</span><span class="op">)</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> <span class="cn">M</span><span class="op">.</span>bye<span class="op">(</span><span class="va">name</span><span class="op">)</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    <span class="fu">print</span><span class="op">(</span><span class="st">&quot;Goodbye, &quot;</span> <span class="op">..</span> <span class="va">name</span> <span class="op">..</span> <span class="st">&quot;.&quot;</span><span class="op">)</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="cf">return</span> <span class="cn">M</span></span></code></pre></div>
+<p>Tiga hal yang perlu diperhatikan:</p>
+<ul>
+<li><code>local M = {}</code> membuat tabel kosong bernama
+<code>M</code> (nama apa pun bisa dipakai, tapi <code>M</code> adalah
+konvensinya).</li>
+<li><code>function M.hello(name) ... end</code> menambahkan sebuah
+fungsi di bawah kunci <code>hello</code> — sintaks dictionary dari bab
+23 dalam bentuk lain.</li>
+<li><code>return M</code> di bagian akhir adalah cara modul
+<em>mengekspos</em> tabelnya kepada siapa pun yang memuatnya.</li>
+</ul>
+<p>File ini tidak melakukan pekerjaan lain saat dimuat. Tidak ada yang
+dicetak, tidak ada yang dijalankan. File ini hanya mendefinisikan
+fungsi-fungsi dan mengembalikan sebuah tabel ke pemanggil.</p>
+<h2 id="menggunakan-modul-dengan-require">Menggunakan modul dengan
+<code>require</code></h2>
+<p>File lain memuatnya dengan <code>require</code>:</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode lua"><code class="sourceCode lua"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co">-- file: main.lua</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="kw">local</span> <span class="va">greet</span> <span class="op">=</span> <span class="fu">require</span><span class="op">(</span><span class="st">&quot;greet&quot;</span><span class="op">)</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="va">greet</span><span class="op">.</span>hello<span class="op">(</span><span class="st">&quot;Keiko&quot;</span><span class="op">)</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="va">greet</span><span class="op">.</span>bye<span class="op">(</span><span class="st">&quot;Keiko&quot;</span><span class="op">)</span></span></code></pre></div>
+<p><code>require("greet")</code> melakukan tiga hal:</p>
+<ol type="1">
+<li>Mencari file bernama <code>greet.lua</code> di Lua search path.</li>
+<li>Menjalankannya (hanya pada pertama kali — lihat kotak di
+bawah).</li>
+<li>Mengembalikan apa pun yang dikembalikan oleh file tersebut.</li>
+</ol>
+<p>Jadi <code>local greet = require("greet")</code> memberikan kamu
+tabel milik modul. Dari sana kamu bisa memanggil
+<code>greet.hello</code>, <code>greet.bye</code>, dan seterusnya.</p>
+<div class="note">
+<p><code>require</code> <strong>menyimpan cache</strong> hasilnya. Jika
+dua file sama-sama melakukan <code>require("greet")</code>, Lua memuat
+<code>greet.lua</code> sekali saja dan memberikan tabel yang sama ke
+keduanya. Memanggil <code>require("greet")</code> sepuluh kali pun tetap
+memuatnya sekali. Ini bagus — artinya modul murah untuk di-require dari
+mana saja.</p>
+</div>
+<h2 id="di-mana-lua-mencarinya">Di mana Lua mencarinya</h2>
+<p>Secara bawaan, Lua mencari di direktori kerja saat ini dan beberapa
+path sistem. Layout paling sederhana — dan satu-satunya yang kamu
+butuhkan sekarang — adalah meletakkan <code>main.lua</code> dan
+<code>greet.lua</code> di folder yang <strong>sama</strong>, lalu
+<code>cd</code> ke folder itu sebelum menjalankan
+<code>main.lua</code>:</p>
+<pre><code>cd exercises/25/examples
+lua main.lua</code></pre>
+<p>Jika kamu tetap di root repo dan mencoba
+<code>lua exercises/25/examples/main.lua</code>,
+<code>require("greet")</code> mungkin gagal menemukan
+<code>greet.lua</code>, karena direktori saat ini adalah root repo,
+bukan folder contoh.</p>
+<p>Di Roblox, <code>require</code> bekerja berbeda — ia memuat
+<code>ModuleScript</code> dari data tree game, bukan file di disk.
+<strong>Bentuk</strong> modul (<code>local M = {} ... return M</code>)
+tetap identik.</p>
+<h2 id="lokal-vs-global-di-dalam-modul">Lokal vs global di dalam
+modul</h2>
+<p>Variabel dan fungsi yang dideklarasikan dengan <code>local</code> di
+dalam file modul bersifat <strong>privat</strong> untuk file itu —
+berguna untuk fungsi-fungsi pembantu yang tidak ingin diekspos oleh
+modul:</p>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode lua"><code class="sourceCode lua"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co">-- file: math_helpers.lua</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="kw">local</span> <span class="cn">M</span> <span class="op">=</span> <span class="op">{}</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="kw">local</span> <span class="kw">function</span> clamp<span class="op">(</span><span class="va">x</span><span class="op">,</span> <span class="va">lo</span><span class="op">,</span> <span class="va">hi</span><span class="op">)</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="va">x</span> <span class="op">&lt;</span> <span class="va">lo</span> <span class="cf">then</span> <span class="cf">return</span> <span class="va">lo</span> <span class="cf">end</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="va">x</span> <span class="op">&gt;</span> <span class="va">hi</span> <span class="cf">then</span> <span class="cf">return</span> <span class="va">hi</span> <span class="cf">end</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="va">x</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> <span class="cn">M</span><span class="op">.</span>double<span class="op">(</span><span class="va">x</span><span class="op">)</span></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> clamp<span class="op">(</span><span class="va">x</span> <span class="op">*</span> <span class="dv">2</span><span class="op">,</span> <span class="op">-</span><span class="dv">100</span><span class="op">,</span> <span class="dv">100</span><span class="op">)</span></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a><span class="cf">return</span> <span class="cn">M</span></span></code></pre></div>
+<p><code>clamp</code> bersifat <code>local</code> dan tidak ada di
+<code>M</code>, sehingga file lain tidak bisa memanggil
+<code>math_helpers.clamp</code> — hanya fungsi-fungsi milik modul
+sendiri yang bisa. Itulah cara membangun permukaan publik yang bersih
+dan kecil.</p>
+<h2 id="pr">PR</h2>
+<p>PR Bagian 5 menggunakan <strong>dua</strong> file per soal: sebuah
+file modul dan <code>main.lua</code> yang menggunakannya. Setiap soal
+berada di sub-foldernya sendiri agar kedua file berada bersama. Buka
+terminal, <code>cd</code> ke folder itu, lalu jalankan
+<code>lua main.lua</code>.</p>
+<div class="homework">
+<h3 id="soal-1--modul-greet">Soal 1 — Modul greet</h3>
+<p>Folder: <code>exercises/25/homework/01-greet-module/</code>.</p>
+<p>Lengkapi <code>greet.lua</code> agar mengekspos
+<code>M.hello(name)</code> dan <code>M.bye(name)</code>. File
+<code>main.lua</code> sudah disediakan dan sudah memanggil kedua fungsi
+tersebut.</p>
+<h3 id="soal-2--math-helpers">Soal 2 — Math helpers</h3>
+<p>Folder: <code>exercises/25/homework/02-math-helpers/</code>.</p>
+<p>Buat modul <code>math_helpers.lua</code> dengan setidaknya dua
+fungsi:</p>
+<ul>
+<li><code>M.double(x)</code> mengembalikan <code>x * 2</code>.</li>
+<li><code>M.triple(x)</code> mengembalikan <code>x * 3</code>.</li>
+</ul>
+<p><code>main.lua</code> memanggil keduanya dan mencetak hasilnya.</p>
+<h3 id="soal-3--counter">Soal 3 — Counter</h3>
+<p>Folder: <code>exercises/25/homework/03-counter/</code>.</p>
+<p>Buat modul <code>counter.lua</code> yang mengekspos tiga fungsi:</p>
+<ul>
+<li><code>M.increment()</code> — menambah counter sebesar 1.</li>
+<li><code>M.get()</code> — mengembalikan nilai saat ini.</li>
+<li><code>M.reset()</code> — mengatur counter kembali ke 0.</li>
+</ul>
+<p>Counter itu sendiri adalah variabel <code>local</code> di dalam
+modul. Nilainya harus bertahan antar pemanggilan (ingat kembali diskusi
+scope di akhir bab 21).</p>
+<h3 id="tantangan--string-utilities">Tantangan — String utilities</h3>
+<p>Folder: <code>exercises/25/homework/04-string-utils/</code>.</p>
+<p>Buat modul <code>string_utils.lua</code> dengan setidaknya tiga
+fungsi buatanmu sendiri. Saran:</p>
+<ul>
+<li><code>M.shout(s)</code> mengembalikan <code>s</code> dalam huruf
+kapital semua dengan <code>!</code> di akhir.</li>
+<li><code>M.echo(s, n)</code> mengembalikan <code>s</code> yang diulang
+<code>n</code> kali dengan spasi di antara.</li>
+<li><code>M.reverse_words(s)</code> mengembalikan kata-kata dalam
+<code>s</code> dalam urutan terbalik.</li>
+</ul>
+<p>Yang terakhir cukup menantang — kamu perlu menelusuri string dan
+mengumpulkan kata-kata. Jika itu terlalu sulit, ganti dengan fungsi lain
+apa pun buatanmu.</p>
+</div>
+<p>Mentok atau sudah selesai? Buka halaman <a
+href="25-modules-and-require-solutions.html">solusi PR</a>.</p>
 
     </article>
     <nav class="pager">

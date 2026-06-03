@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>23 Tabel sebagai kamus — Learning Lua 101</title>
+  <title>23. Tabel sebagai Kamus — Learning Lua 101</title>
   <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
@@ -81,8 +81,137 @@
   </aside>
   <main>
     <article>
-      <h1>23 Tabel sebagai kamus</h1>
-<p>Halaman ini belum tersedia dalam Bahasa Indonesia. Baca versi <a href="../en/23-tables-as-dictionaries.html">English</a>.</p>
+      <h1 id="23-tabel-sebagai-kamus">23. Tabel sebagai Kamus</h1>
+<p>Tipe tabel yang dipakai untuk list juga mendukung kunci
+<strong>bernama</strong>. Dengan nama (string) sebagai pengganti posisi
+(angka), tabel bekerja seperti kamus — kumpulan fakta tentang satu
+hal.</p>
+<h2 id="membuat-kamus">Membuat kamus</h2>
+<p>Sintaks literalnya menggunakan <code>key = value</code> di dalam
+kurung kurawal:</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode lua"><code class="sourceCode lua"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">local</span> <span class="va">player</span> <span class="op">=</span> <span class="op">{</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    <span class="va">name</span> <span class="op">=</span> <span class="st">&quot;Keiko&quot;</span><span class="op">,</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    <span class="va">level</span> <span class="op">=</span> <span class="dv">7</span><span class="op">,</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>    <span class="va">hp</span> <span class="op">=</span> <span class="dv">95</span><span class="op">,</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    <span class="va">alive</span> <span class="op">=</span> <span class="kw">true</span><span class="op">,</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Koma di akhir itu opsional, tapi merupakan gaya yang baik: membuat
+penambahan field jadi satu baris saja kalau nanti perlu ditambah.</p>
+<p>Baca nilai dengan <strong>dot notation</strong> atau <strong>bracket
+notation</strong>:</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode lua"><code class="sourceCode lua"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span><span class="op">(</span><span class="va">player</span><span class="op">.</span><span class="va">name</span><span class="op">)</span>        <span class="co">-- Keiko</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span><span class="op">(</span><span class="va">player</span><span class="op">[</span><span class="st">&quot;level&quot;</span><span class="op">])</span>    <span class="co">-- 7</span></span></code></pre></div>
+<p><code>player.name</code> dan <code>player["name"]</code> itu sama
+persis. Pakai dot notation untuk kata biasa; pakai bracket kalau
+kuncinya ada di dalam variabel atau mengandung spasi:</p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode lua"><code class="sourceCode lua"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">local</span> <span class="va">field</span> <span class="op">=</span> <span class="st">&quot;hp&quot;</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span><span class="op">(</span><span class="va">player</span><span class="op">[</span><span class="va">field</span><span class="op">])</span>   <span class="co">-- 95   -- dot tidak akan bekerja di sini</span></span></code></pre></div>
+<h2 id="menambah-dan-mengubah-field">Menambah dan mengubah field</h2>
+<p>Assign ke kunci yang belum ada akan membuatnya; assign ke kunci yang
+sudah ada akan menggantinya; assign <code>nil</code> akan
+menghapusnya:</p>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode lua"><code class="sourceCode lua"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="va">player</span><span class="op">.</span><span class="va">mana</span> <span class="op">=</span> <span class="dv">30</span>         <span class="co">-- field baru</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="va">player</span><span class="op">.</span><span class="va">hp</span> <span class="op">=</span> <span class="dv">100</span>          <span class="co">-- ganti</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="va">player</span><span class="op">.</span><span class="va">alive</span> <span class="op">=</span> <span class="kw">nil</span>       <span class="co">-- hapus</span></span></code></pre></div>
+<p>Setelah tiga baris itu, <code>player</code> menyimpan
+<code>name</code>, <code>level</code>, <code>hp</code>,
+<code>mana</code>.</p>
+<h2 id="perulangan-dengan-pairs">Perulangan dengan
+<code>pairs</code></h2>
+<p><code>pairs</code> adalah iterator untuk kamus. Ia menghasilkan
+setiap kunci dan nilai, dalam <strong>urutan yang tidak
+tentu</strong>:</p>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode lua"><code class="sourceCode lua"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="va">key</span><span class="op">,</span> <span class="va">value</span> <span class="kw">in</span> <span class="fu">pairs</span><span class="op">(</span><span class="va">player</span><span class="op">)</span> <span class="cf">do</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>    <span class="fu">print</span><span class="op">(</span><span class="va">key</span><span class="op">,</span> <span class="va">value</span><span class="op">)</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="cf">end</span></span></code></pre></div>
+<p>Setiap field akan tercetak, tapi tidak harus sesuai urutan yang kamu
+tulis. Kalau kamu butuh urutan tertentu, simpan kunci-kuncinya di list
+dan loop itu — atau pakai <code>ipairs</code> dengan bentuk list
+saja.</p>
+<div class="warn">
+<p>Pada list, <code>pairs</code> memang menyertakan kunci numerik, tapi
+tanpa urutan yang dijamin. Untuk list, selalu gunakan
+<code>ipairs</code>; untuk kamus, gunakan <code>pairs</code>.</p>
+</div>
+<h2 id="memeriksa-apakah-kunci-ada">Memeriksa apakah kunci ada</h2>
+<p>Kunci yang tidak ada akan dibaca sebagai <code>nil</code>, yang
+memberi kamu cara mudah untuk mengecek:</p>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode lua"><code class="sourceCode lua"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="va">player</span><span class="op">.</span><span class="va">email</span> <span class="cf">then</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>    <span class="fu">print</span><span class="op">(</span><span class="va">player</span><span class="op">.</span><span class="va">email</span><span class="op">)</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="cf">else</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">print</span><span class="op">(</span><span class="st">&quot;No email on file.&quot;</span><span class="op">)</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="cf">end</span></span></code></pre></div>
+<p>Ini berhasil karena <code>nil</code> bernilai falsy dan nilai apa pun
+selain nil bernilai truthy.</p>
+<h2 id="tabel-bersarang">Tabel bersarang</h2>
+<p>Nilai sebuah tabel bisa berupa tabel lain — cara standar untuk
+membangun data terstruktur:</p>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode lua"><code class="sourceCode lua"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="kw">local</span> <span class="va">player</span> <span class="op">=</span> <span class="op">{</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>    <span class="va">name</span> <span class="op">=</span> <span class="st">&quot;Keiko&quot;</span><span class="op">,</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    <span class="va">position</span> <span class="op">=</span> <span class="op">{</span> <span class="va">x</span> <span class="op">=</span> <span class="dv">0</span><span class="op">,</span> <span class="va">y</span> <span class="op">=</span> <span class="dv">5</span><span class="op">,</span> <span class="va">z</span> <span class="op">=</span> <span class="op">-</span><span class="dv">3</span> <span class="op">},</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>    <span class="va">inventory</span> <span class="op">=</span> <span class="op">{</span><span class="st">&quot;sword&quot;</span><span class="op">,</span> <span class="st">&quot;potion&quot;</span><span class="op">,</span> <span class="st">&quot;map&quot;</span><span class="op">},</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span><span class="op">(</span><span class="va">player</span><span class="op">.</span><span class="va">position</span><span class="op">.</span><span class="va">x</span><span class="op">)</span>          <span class="co">-- 0</span></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span><span class="op">(</span><span class="va">player</span><span class="op">.</span><span class="va">inventory</span><span class="op">[</span><span class="dv">1</span><span class="op">])</span>        <span class="co">-- sword</span></span></code></pre></div>
+<p>Di Roblox, dunia dalam game adalah satu tabel bersarang besar dengan
+bentuk seperti ini. <code>game.Players.Keiko.Character</code> hanyalah
+rangkaian dot lookup yang menelusuri pohon itu, jadi kemampuan dari bab
+ini langsung bisa dipakai.</p>
+<h2 id="list-dan-kamus-sekaligus">List dan kamus sekaligus</h2>
+<p>Satu tabel bisa menyimpan kunci numerik maupun kunci bernama
+sekaligus:</p>
+<div class="sourceCode" id="cb8"><pre
+class="sourceCode lua"><code class="sourceCode lua"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="kw">local</span> <span class="va">quest</span> <span class="op">=</span> <span class="op">{</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;Speak to the elder&quot;</span><span class="op">,</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;Collect 5 herbs&quot;</span><span class="op">,</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;Return to camp&quot;</span><span class="op">,</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>    <span class="va">name</span> <span class="op">=</span> <span class="st">&quot;Healer&#39;s Errand&quot;</span><span class="op">,</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>    <span class="va">reward</span> <span class="op">=</span> <span class="dv">50</span><span class="op">,</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span><span class="op">(</span><span class="va">quest</span><span class="op">.</span><span class="va">name</span><span class="op">)</span>        <span class="co">-- Healer&#39;s Errand</span></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span><span class="op">(</span><span class="va">quest</span><span class="op">[</span><span class="dv">1</span><span class="op">])</span>          <span class="co">-- Speak to the elder</span></span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span><span class="op">(#</span><span class="va">quest</span><span class="op">)</span>            <span class="co">-- 3   (hanya bagian list yang dihitung)</span></span></code></pre></div>
+<p><code>#</code> dan <code>ipairs</code> hanya melihat bagian list;
+<code>pairs</code> menelusuri semuanya. Kedengarannya rumit tapi
+berguna: satu tabel bisa menyimpan sekaligus list item yang berurutan
+dan beberapa fakta tambahan tentangnya.</p>
+<h2 id="pr">PR</h2>
+<div class="homework">
+<h3 id="soal-1--data-pemain">Soal 1 — Data pemain</h3>
+<p>Buka <code>exercises/23/homework/01-player-record.lua</code>. Buat
+sebuah tabel pemain dengan setidaknya empat kunci ini: <code>name</code>
+(string), <code>class</code> (string), <code>level</code> (angka),
+<code>alive</code> (boolean). Lalu loop dengan
+<code>for ... in pairs(...)</code> untuk mencetak setiap kunci dan
+nilai, satu per baris.</p>
+<h3 id="soal-2--berat-inventaris">Soal 2 — Berat inventaris</h3>
+<p>Buka <code>exercises/23/homework/02-inventory-weights.lua</code>.
+Sebuah tabel memetakan nama item ke beratnya (angka). Hitung dan cetak
+total beratnya.</p>
+<h3 id="soal-3--pencarian-aman">Soal 3 — Pencarian aman</h3>
+<p>Buka <code>exercises/23/homework/03-safe-lookup.lua</code>. Tulis
+<code>local function lookup(dict, key)</code> yang mengembalikan
+nilainya jika kunci ada, atau string <code>"(not found)"</code> jika
+tidak. Uji dengan tiga pemanggilan: satu yang berhasil menemukan, satu
+yang tidak, dan satu di mana kuncinya disimpan dalam variabel.</p>
+<h3 id="tantangan--frekuensi-kata">Tantangan — Frekuensi kata</h3>
+<p>Buka <code>exercises/23/homework/04-word-frequency.lua</code>.
+Diberikan sebuah list kata-kata (beberapa berulang), buat kamus yang
+memetakan setiap kata unik ke jumlah kemunculannya. Cetak kamus tersebut
+satu pasang per baris.</p>
+</div>
+<p>Mentok atau sudah selesai? Buka <a
+href="23-tables-as-dictionaries-solutions.html">halaman solusi
+PR</a>.</p>
 
     </article>
     <nav class="pager">

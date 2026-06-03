@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>30 Merancang class kecil — Learning Lua 101</title>
+  <title>30. Merancang class yang baik — Learning Lua 101</title>
   <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
@@ -81,8 +81,137 @@
   </aside>
   <main>
     <article>
-      <h1>30 Merancang class kecil</h1>
-<p>Halaman ini belum tersedia dalam Bahasa Indonesia. Baca versi <a href="../en/30-designing-a-class.html">English</a>.</p>
+      <h1 id="30-merancang-class-yang-baik">30. Merancang class yang baik</h1>
+<p>Kamu sudah bisa membuat class, membuat instance, dan menggunakan
+pewarisan. Bab terakhir dari Bagian 6 ini bukan tentang sintaks baru —
+ini tentang <em>selera desain</em>: merancang class yang nyaman dan aman
+digunakan. Ide besarnya, <strong>enkapsulasi</strong>, lebih sederhana
+dari kedengarannya.</p>
+<h2 id="enkapsulasi-biarkan-method-menjaga-data">Enkapsulasi: biarkan
+method menjaga data</h2>
+<p>Enkapsulasi artinya menjaga data objek tetap valid dengan mengubahnya
+hanya melalui method-method miliknya sendiri. Kode dari luar cukup
+meminta objek untuk melakukan sesuatu; ia tidak perlu langsung
+mengacak-acak field-nya.</p>
+<p>Berikut contoh class <code>BankAccount</code>. Saldo tidak boleh
+pernah negatif, dan kamu tidak bisa menyetor jumlah negatif.
+<em>Method</em>-lah yang menegakkan aturan-aturan tersebut:</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode lua"><code class="sourceCode lua"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">local</span> <span class="cn">A</span><span class="va">ccount</span> <span class="op">=</span> <span class="op">{}</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="cn">A</span><span class="va">ccount</span><span class="op">.</span><span class="cn">__</span><span class="va">index</span> <span class="op">=</span> <span class="cn">A</span><span class="va">ccount</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> <span class="cn">A</span><span class="va">ccount</span><span class="op">.</span>new<span class="op">(</span><span class="va">owner</span><span class="op">)</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="fu">setmetatable</span><span class="op">({</span> <span class="va">owner</span> <span class="op">=</span> <span class="va">owner</span><span class="op">,</span> <span class="va">balance</span> <span class="op">=</span> <span class="dv">0</span> <span class="op">},</span> <span class="cn">A</span><span class="va">ccount</span><span class="op">)</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> <span class="cn">A</span><span class="va">ccount</span><span class="op">:</span>deposit<span class="op">(</span><span class="va">amount</span><span class="op">)</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="va">amount</span> <span class="op">&gt;</span> <span class="dv">0</span> <span class="cf">then</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span><span class="op">.</span><span class="va">balance</span> <span class="op">=</span> <span class="va">self</span><span class="op">.</span><span class="va">balance</span> <span class="op">+</span> <span class="va">amount</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">end</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> <span class="cn">A</span><span class="va">ccount</span><span class="op">:</span>withdraw<span class="op">(</span><span class="va">amount</span><span class="op">)</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="va">amount</span> <span class="op">&gt;</span> <span class="dv">0</span> <span class="kw">and</span> <span class="va">amount</span> <span class="op">&lt;=</span> <span class="va">self</span><span class="op">.</span><span class="va">balance</span> <span class="cf">then</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span><span class="op">.</span><span class="va">balance</span> <span class="op">=</span> <span class="va">self</span><span class="op">.</span><span class="va">balance</span> <span class="op">-</span> <span class="va">amount</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="kw">true</span>        <span class="co">-- success</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>    <span class="cf">end</span></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="kw">false</span>           <span class="co">-- not enough money, or a silly amount</span></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> <span class="cn">A</span><span class="va">ccount</span><span class="op">:</span>getBalance<span class="op">()</span></span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="va">self</span><span class="op">.</span><span class="va">balance</span></span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span></code></pre></div>
+<p>Cara menggunakannya:</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode lua"><code class="sourceCode lua"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">local</span> <span class="va">acc</span> <span class="op">=</span> <span class="cn">A</span><span class="va">ccount</span><span class="op">.</span>new<span class="op">(</span><span class="st">&quot;Keiko&quot;</span><span class="op">)</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="va">acc</span><span class="op">:</span>deposit<span class="op">(</span><span class="dv">100</span><span class="op">)</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="va">acc</span><span class="op">:</span>withdraw<span class="op">(</span><span class="dv">30</span><span class="op">)</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span><span class="op">(</span><span class="va">acc</span><span class="op">:</span>getBalance<span class="op">())</span>     <span class="co">-- 70</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span><span class="op">(</span><span class="va">acc</span><span class="op">:</span>withdraw<span class="op">(</span><span class="dv">1000</span><span class="op">))</span>   <span class="co">-- false  (ditolak: saldo tidak cukup)</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span><span class="op">(</span><span class="va">acc</span><span class="op">:</span>getBalance<span class="op">())</span>     <span class="co">-- 70     (tidak berubah)</span></span></code></pre></div>
+<p>Akun ini tidak bisa mencapai kondisi yang tidak masuk akal: setiap
+perubahan melewati method yang memeriksa dulu. Kalau kode dari luar bisa
+menulis <code>acc.balance = -500</code> langsung, jaminan itu hilang.
+Jadi kesepakatannya: <em>bicara dengan objek melalui
+method-nya</em>.</p>
+<h2 id="antarmuka-publik-yang-bersih">Antarmuka publik yang bersih</h2>
+<p>Bayangkan sebuah class punya dua sisi:</p>
+<ul>
+<li>Sisi <strong>dalam</strong> — field dan logika bantu internalnya.
+Detail yang mungkin berubah.</li>
+<li>Sisi <strong>luar</strong> — method yang dipanggil oleh kode lain.
+Sekumpulan aksi yang kecil dan jelas: <code>deposit</code>,
+<code>withdraw</code>, <code>getBalance</code>.</li>
+</ul>
+<p>Class yang baik menjaga sisi luar tetap kecil dan jelas. Pengguna
+class <code>Account</code>-mu hanya butuh tiga kata kerja; mereka tidak
+perlu tahu bahwa saldo disimpan dalam field bernama
+<code>balance</code>. Simpan dalam satuan sen besok, dan selama ketiga
+method berperilaku sama, tidak ada yang rusak.</p>
+<h2 id="beri-nama-method-sebagai-aksi">Beri nama method sebagai
+aksi</h2>
+<p>Method <em>melakukan</em> sesuatu, jadi beri nama dengan kata kerja:
+<code>deposit</code>, <code>withdraw</code>, <code>move</code>,
+<code>attack</code>, <code>reset</code>. Field <em>menyimpan</em>
+sesuatu, jadi beri nama dengan kata benda: <code>balance</code>,
+<code>name</code>, <code>hp</code>. <code>acc:withdraw(30)</code> harus
+terbaca seperti instruksi — karena memang begitu.</p>
+<div class="try-this">
+<p>Buka <code>exercises/30/01-account.lua</code>. Di sana ada class
+<code>BankAccount</code>. Tambahkan method
+<code>:canAfford(amount)</code> yang mengembalikan <code>true</code>
+jika saldo minimal sebesar <code>amount</code>, tanpa mengubahnya.
+Gunakan method itu sebelum melakukan penarikan.</p>
+</div>
+<h2 id="tiga-pertanyaan-untuk-setiap-class">Tiga pertanyaan untuk setiap
+class</h2>
+<p>Saat merancang sebuah class, tanyakan:</p>
+<ol type="1">
+<li><strong>Apa yang ia <em>tahu</em>?</strong> → field-fieldnya (sebuah
+akun tahu saldo miliknya).</li>
+<li><strong>Apa yang bisa ia <em>lakukan</em>?</strong> →
+method-methodnya (setor, tarik, cek).</li>
+<li><strong>Apa yang harus selalu benar?</strong> → aturan yang dijaga
+oleh method (saldo tidak pernah negatif).</li>
+</ol>
+<p>Jawab ketiga pertanyaan itu dan class-nya hampir menulis dirinya
+sendiri.</p>
+<h2 id="pr">PR</h2>
+<p>File PR: <code>exercises/30/homework/</code>.</p>
+<div class="homework">
+<h3 id="soal-1--class-counter">Soal 1 — Class Counter</h3>
+<p>Buka <code>exercises/30/homework/01-counter.lua</code>. Rancang
+sebuah <code>Counter</code> yang dimulai dari <code>0</code> dengan
+method <code>:increment()</code>, <code>:get()</code>, dan
+<code>:reset()</code>. Nilai hitungan hanya boleh berubah melalui
+method-method tersebut. Tunjukkan cara menghitung, membaca, dan
+mereset.</p>
+<h3 id="soal-2--health-yang-dibatasi">Soal 2 — Health yang dibatasi</h3>
+<p>Buka <code>exercises/30/homework/02-health.lua</code>. Rancang class
+<code>Health</code> dengan nilai <code>max</code>. <code>:heal(n)</code>
+menaikkan health tapi tidak pernah melebihi <code>max</code>;
+<code>:damage(n)</code> menurunkannya tapi tidak pernah di bawah
+<code>0</code>; <code>:get()</code> membacanya. Aturan yang harus
+dijaga: health selalu berada antara <code>0</code> dan
+<code>max</code>.</p>
+<h3 id="soal-3--saklar-lampu">Soal 3 — Saklar lampu</h3>
+<p>Buka <code>exercises/30/homework/03-switch.lua</code>. Rancang sebuah
+<code>Switch</code> yang bisa menyala atau mati. <code>:toggle()</code>
+membalik kondisinya, <code>:isOn()</code> melaporkan kondisinya. Mulai
+dalam kondisi mati, toggle beberapa kali, dan cetak kondisinya setelah
+setiap toggle.</p>
+<h3 id="tantangan--stack-dengan-penjaga">Tantangan — Stack dengan
+penjaga</h3>
+<p>Buka <code>exercises/30/homework/04-stack.lua</code>. Rancang sebuah
+<code>Stack</code> dengan method <code>:push(v)</code>,
+<code>:pop()</code>, dan <code>:size()</code>. Aturan yang harus dijaga:
+<code>:pop()</code> pada stack kosong tidak boleh crash — kembalikan
+<code>nil</code> sebagai gantinya. Tunjukkan cara kerjanya, termasuk
+<code>pop</code> pada stack kosong.</p>
+</div>
+<p>Bingung atau sudah selesai? Buka <a
+href="30-designing-a-class-solutions.html">halaman solusi PR</a>.</p>
 
     </article>
     <nav class="pager">

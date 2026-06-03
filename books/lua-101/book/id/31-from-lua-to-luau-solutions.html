@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>31 Solusi PR — Learning Lua 101</title>
+  <title>31. Dari Lua ke Luau — Solusi PR — Learning Lua 101</title>
   <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
@@ -81,8 +81,122 @@
   </aside>
   <main>
     <article>
-      <h1>31 Solusi PR</h1>
-<p>Halaman ini belum tersedia dalam Bahasa Indonesia. Baca versi <a href="../en/31-from-lua-to-luau-solutions.html">English</a>.</p>
+      <h1 id="31-dari-lua-ke-luau--solusi-pr">31. Dari Lua ke Luau — Solusi
+PR</h1>
+<p>Soal-soal ini tidak bisa dijalankan di terminal — semuanya adalah
+potongan kode Roblox. Untuk mencobanya, tempel masing-masing ke dalam
+<code>Script</code> di Roblox Studio lalu tekan
+<strong>Play</strong>.</p>
+<h2 id="soal-1--temukan-perbedaannya">Soal 1 — Temukan perbedaannya</h2>
+<p><strong>Contoh jawaban (minimal tiga dari):</strong></p>
+<ul>
+<li>Lua menggunakan <code>io.read</code> untuk input; Luau membaca dari
+event dalam dunia game.</li>
+<li>Lua memanggil <code>greet</code> secara langsung; Luau
+menghubungkannya ke sebuah event
+(<code>Players.PlayerAdded:Connect(...)</code>) dan membiarkan engine
+yang memanggilnya.</li>
+<li><code>print(...)</code> di Lua menulis ke terminal; di Roblox ia
+menulis ke panel Output di dalam Studio.</li>
+<li>Luau membaca <code>player.Name</code> — sebuah properti dari sebuah
+Instance. Lua biasa tidak mengenal Instance sama sekali.</li>
+<li>Luau menggunakan <code>game:GetService("Players")</code> untuk
+menemukan service Players. Lua biasa tidak punya <code>game</code> dan
+tidak punya service.</li>
+</ul>
+<p>Tiga jawaban mana saja (atau yang serupa) sudah diterima.
+<em>Logikanya</em> sama; hanya <em>infrastruktur</em> di sekelilingnya
+yang berubah.</p>
+<h2 id="soal-2--munculkan-sebuah-part">Soal 2 — Munculkan sebuah
+Part</h2>
+<p><strong>Solusi lengkap.</strong></p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode lua"><code class="sourceCode lua"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">local</span> <span class="va">part</span> <span class="op">=</span> <span class="cn">I</span><span class="va">nstance</span><span class="op">.</span>new<span class="op">(</span><span class="st">&quot;Part&quot;</span><span class="op">)</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="va">part</span><span class="op">.</span><span class="cn">S</span><span class="va">ize</span> <span class="op">=</span> <span class="cn">V</span><span class="va">ector3</span><span class="op">.</span>new<span class="op">(</span><span class="dv">4</span><span class="op">,</span> <span class="dv">1</span><span class="op">,</span> <span class="dv">4</span><span class="op">)</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="va">part</span><span class="op">.</span><span class="cn">P</span><span class="va">osition</span> <span class="op">=</span> <span class="cn">V</span><span class="va">ector3</span><span class="op">.</span>new<span class="op">(</span><span class="dv">0</span><span class="op">,</span> <span class="dv">10</span><span class="op">,</span> <span class="dv">0</span><span class="op">)</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="va">part</span><span class="op">.</span><span class="cn">B</span><span class="va">rickColor</span> <span class="op">=</span> <span class="cn">B</span><span class="va">rickColor</span><span class="op">.</span>new<span class="op">(</span><span class="st">&quot;Bright red&quot;</span><span class="op">)</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="va">part</span><span class="op">.</span><span class="cn">A</span><span class="va">nchored</span> <span class="op">=</span> <span class="kw">true</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="va">part</span><span class="op">.</span><span class="cn">P</span><span class="va">arent</span> <span class="op">=</span> <span class="va">workspace</span></span></code></pre></div>
+<p>Urutan itu penting: atur semua properti <em>sebelum</em>
+<code>Parent</code>. Sebuah Part akan muncul begitu ia di-parent ke
+<code>workspace</code>, jadi mengatur properti terlebih dahulu mencegah
+kilatan singkat dengan ukuran atau warna yang salah.</p>
+<p><strong>Kesalahan umum.</strong></p>
+<ul>
+<li>Lupa <code>part.Anchored = true</code>. Tanpa itu, gravitasi akan
+menarik Part ke bawah. Koin dan dekorasi hampir selalu perlu
+di-anchor.</li>
+<li>Lupa <code>Parent</code>. Part memang ada tapi tidak masuk ke
+<code>workspace</code>, jadi tidak ada yang bisa melihatnya.</li>
+</ul>
+<h2 id="soal-3--hubungkan-touched">Soal 3 — Hubungkan Touched</h2>
+<p><strong>Solusi lengkap.</strong></p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode lua"><code class="sourceCode lua"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="va">part</span><span class="op">.</span><span class="cn">T</span><span class="va">ouched</span><span class="op">:</span>Connect<span class="op">(</span><span class="kw">function</span><span class="op">(</span><span class="va">other</span><span class="op">)</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    <span class="fu">print</span><span class="op">(</span><span class="va">other</span><span class="op">.</span><span class="cn">N</span><span class="va">ame</span> <span class="op">..</span> <span class="st">&quot; touched the part&quot;</span><span class="op">)</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span><span class="op">)</span></span></code></pre></div>
+<p>Tiga hal yang perlu diperhatikan:</p>
+<ul>
+<li><code>:Connect(...)</code> mendaftarkan fungsinya; bukan
+menjalankannya. Fungsi itu baru dijalankan nanti, saat event
+terjadi.</li>
+<li>Fungsi menerima objek yang menyentuh sebagai satu-satunya argumen —
+sering dinamai <code>other</code>, <code>hit</code>, atau
+<code>otherPart</code>.</li>
+<li>Di Roblox, <code>print</code> menulis ke panel Output di dalam
+Studio, bukan ke terminal.</li>
+</ul>
+<p><strong>Kesalahan umum.</strong></p>
+<ul>
+<li>Menulis <code>part.Touched(function ...)</code> tanpa
+<code>:Connect</code>. Itu adalah error — <code>Touched</code> adalah
+sebuah event, bukan fungsi yang bisa dipanggil langsung.</li>
+<li>Menggunakan <code>Touched:Wait()</code> alih-alih
+<code>:Connect</code>. <code>:Wait()</code> hanya menangkap
+<em>satu</em> sentuhan, lalu berhenti. Untuk event yang harus terus
+aktif, gunakan <code>:Connect</code>.</li>
+</ul>
+<h2 id="tantangan--part-berkedip">Tantangan — Part berkedip</h2>
+<p><strong>Solusi lengkap.</strong></p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode lua"><code class="sourceCode lua"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">local</span> <span class="va">part</span> <span class="op">=</span> <span class="va">workspace</span><span class="op">.</span><span class="cn">B</span><span class="va">linkPart</span>      <span class="co">-- assume a Part named BlinkPart</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="kw">local</span> <span class="va">red</span> <span class="op">=</span> <span class="cn">B</span><span class="va">rickColor</span><span class="op">.</span>new<span class="op">(</span><span class="st">&quot;Bright red&quot;</span><span class="op">)</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="kw">local</span> <span class="va">blue</span> <span class="op">=</span> <span class="cn">B</span><span class="va">rickColor</span><span class="op">.</span>new<span class="op">(</span><span class="st">&quot;Bright blue&quot;</span><span class="op">)</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="cf">while</span> <span class="kw">true</span> <span class="cf">do</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>    <span class="va">part</span><span class="op">.</span><span class="cn">B</span><span class="va">rickColor</span> <span class="op">=</span> <span class="va">red</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>    <span class="fu">print</span><span class="op">(</span><span class="st">&quot;red&quot;</span><span class="op">)</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>    <span class="va">task</span><span class="op">.</span>wait<span class="op">(</span><span class="dv">1</span><span class="op">)</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>    <span class="va">part</span><span class="op">.</span><span class="cn">B</span><span class="va">rickColor</span> <span class="op">=</span> <span class="va">blue</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>    <span class="fu">print</span><span class="op">(</span><span class="st">&quot;blue&quot;</span><span class="op">)</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>    <span class="va">task</span><span class="op">.</span>wait<span class="op">(</span><span class="dv">1</span><span class="op">)</span></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a><span class="cf">end</span></span></code></pre></div>
+<p><code>task.wait(1)</code> menjeda script selama satu detik. Saat
+dijeda, Roblox tetap menjalankan semua hal lain — fisika, script lain,
+input pemain. Ketika satu detik selesai, script dilanjutkan dari baris
+setelah <code>task.wait</code>.</p>
+<p>Perulangannya adalah <code>while true</code> karena Part seharusnya
+berkedip selamanya. Roblox menghentikan script saat game dihentikan,
+jadi kamu tidak perlu mengatur cara keluar yang bersih.</p>
+<p><strong>Kesalahan umum.</strong></p>
+<ul>
+<li>Menggunakan <code>wait(1)</code> versi lama (tanpa awalan
+<code>task.</code>). Masih berfungsi tapi itu adalah bentuk lama —
+kurang akurat dan sudah mulai ditinggalkan. Gunakan
+<code>task.wait</code>.</li>
+<li>Lupa <code>task.wait</code>, sehingga perulangan tak terbatas
+mengunci Studio. Selalu letakkan wait di dalam perulangan
+<code>while true</code>.</li>
+</ul>
+<h2 id="selesai">Selesai?</h2>
+<p>Empat bab berikutnya akan membahas Roblox lebih dalam —
+<strong>Instances dan Explorer</strong>, <strong>Events dan
+koneksi</strong>, <strong>Services dan data model</strong>, serta
+<strong>leaderstats dan value objects</strong> — kemudian dua
+mini-proyek di Bagian 7, yaitu Touch-to-Collect Coin dan
+Collect-All-Coins, akan mewujudkan semuanya dalam scene Studio yang
+sesungguhnya.</p>
 
     </article>
     <nav class="pager">

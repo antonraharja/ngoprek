@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>28 Banyak objek bersama — Learning Lua 101</title>
+  <title>28. Banyak objek sekaligus — Learning Lua 101</title>
   <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
@@ -81,8 +81,123 @@
   </aside>
   <main>
     <article>
-      <h1>28 Banyak objek bersama</h1>
-<p>Halaman ini belum tersedia dalam Bahasa Indonesia. Baca versi <a href="../en/28-many-objects.html">English</a>.</p>
+      <h1 id="28-banyak-objek-sekaligus">28. Banyak objek sekaligus</h1>
+<p>Bab 26 dan 27 membuat satu objek dalam satu waktu. Class justru
+paling berguna saat ada <em>banyak</em> objek dari jenis yang sama
+diperlakukan sebagai kelompok: sekelompok karakter, sekawanan musuh. Bab
+ini menggabungkan dua hal yang sudah kamu tahu — class (Bab 27) dan
+daftar (Bab 22) — menjadi pola sehari-hari berupa <em>daftar
+objek</em>.</p>
+<h2 id="sebuah-class-untuk-membuat-banyak-objek">Sebuah class untuk
+membuat banyak objek</h2>
+<p>Class <code>Critter</code> kecil — sebuah constructor dan dua method,
+mengikuti pola Bab 27.</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode lua"><code class="sourceCode lua"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">local</span> <span class="cn">C</span><span class="va">ritter</span> <span class="op">=</span> <span class="op">{}</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="cn">C</span><span class="va">ritter</span><span class="op">.</span><span class="cn">__</span><span class="va">index</span> <span class="op">=</span> <span class="cn">C</span><span class="va">ritter</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> <span class="cn">C</span><span class="va">ritter</span><span class="op">.</span>new<span class="op">(</span><span class="va">name</span><span class="op">,</span> <span class="va">energy</span><span class="op">)</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    <span class="kw">local</span> <span class="va">self</span> <span class="op">=</span> <span class="fu">setmetatable</span><span class="op">({},</span> <span class="cn">C</span><span class="va">ritter</span><span class="op">)</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    <span class="va">self</span><span class="op">.</span><span class="va">name</span> <span class="op">=</span> <span class="va">name</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    <span class="va">self</span><span class="op">.</span><span class="va">energy</span> <span class="op">=</span> <span class="va">energy</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="va">self</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> <span class="cn">C</span><span class="va">ritter</span><span class="op">:</span>play<span class="op">()</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    <span class="va">self</span><span class="op">.</span><span class="va">energy</span> <span class="op">=</span> <span class="va">self</span><span class="op">.</span><span class="va">energy</span> <span class="op">-</span> <span class="dv">1</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>    <span class="fu">print</span><span class="op">(</span><span class="va">self</span><span class="op">.</span><span class="va">name</span> <span class="op">..</span> <span class="st">&quot; plays. Energy: &quot;</span> <span class="op">..</span> <span class="va">self</span><span class="op">.</span><span class="va">energy</span><span class="op">)</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> <span class="cn">C</span><span class="va">ritter</span><span class="op">:</span>isTired<span class="op">()</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="va">self</span><span class="op">.</span><span class="va">energy</span> <span class="op">&lt;=</span> <span class="dv">0</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span></code></pre></div>
+<h2 id="simpan-objek-objek-dalam-sebuah-daftar">Simpan objek-objek dalam
+sebuah daftar</h2>
+<p>Setiap <code>Critter.new(...)</code> mengembalikan satu instance
+baru. Simpan beberapa sekaligus dalam sebuah daftar, seperti nilai
+apapun:</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode lua"><code class="sourceCode lua"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">local</span> <span class="va">critters</span> <span class="op">=</span> <span class="op">{</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    <span class="cn">C</span><span class="va">ritter</span><span class="op">.</span>new<span class="op">(</span><span class="st">&quot;Spark&quot;</span><span class="op">,</span> <span class="dv">3</span><span class="op">),</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    <span class="cn">C</span><span class="va">ritter</span><span class="op">.</span>new<span class="op">(</span><span class="st">&quot;Bolt&quot;</span><span class="op">,</span> <span class="dv">2</span><span class="op">),</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    <span class="cn">C</span><span class="va">ritter</span><span class="op">.</span>new<span class="op">(</span><span class="st">&quot;Nova&quot;</span><span class="op">,</span> <span class="dv">1</span><span class="op">),</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p><code>critters</code> adalah daftar biasa (Bab 22). Yang baru adalah
+bahwa setiap item adalah sebuah <em>objek</em> dengan state dan
+method-nya sendiri.</p>
+<h2 id="perulangan-dan-memanggil-method-pada-setiap-objek">Perulangan
+dan memanggil method pada setiap objek</h2>
+<p>Telusuri daftar dengan <code>ipairs</code> dan panggil sebuah method
+pada setiap objek. Masing-masing bekerja pada datanya
+<em>sendiri</em>:</p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode lua"><code class="sourceCode lua"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="cn">_</span><span class="op">,</span> <span class="va">c</span> <span class="kw">in</span> <span class="fu">ipairs</span><span class="op">(</span><span class="va">critters</span><span class="op">)</span> <span class="cf">do</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    <span class="va">c</span><span class="op">:</span>play<span class="op">()</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="cf">end</span></span></code></pre></div>
+<p>Keluaran:</p>
+<pre><code>Spark plays. Energy: 2
+Bolt plays. Energy: 1
+Nova plays. Energy: 0</code></pre>
+<p>Satu perulangan, tiga objek, tiga nilai energi yang terpisah. Inilah
+inti dari kode berorientasi objek: simpan sebuah koleksi, lakukan aksi
+padanya sebagai kelompok, dan biarkan setiap objek melacak dirinya
+sendiri.</p>
+<div class="try-this">
+<p>Buka <code>exercises/28/01-critters.lua</code>. File ini membuat
+daftar critter dan membuat masing-masing bermain sekali. Tambahkan
+perulangan kedua agar masing-masing bermain <em>lagi</em>, dan
+perhatikan nilai energinya turun.</p>
+</div>
+<h2 id="memfilter-dan-menghitung-objek">Memfilter dan menghitung
+objek</h2>
+<p>Karena ini hanya sebuah daftar, setiap pola perulangan dari Bab 20
+juga berlaku untuk objek. Hitung berapa banyak critter yang
+kelelahan:</p>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode lua"><code class="sourceCode lua"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="kw">local</span> <span class="va">tired</span> <span class="op">=</span> <span class="dv">0</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="cn">_</span><span class="op">,</span> <span class="va">c</span> <span class="kw">in</span> <span class="fu">ipairs</span><span class="op">(</span><span class="va">critters</span><span class="op">)</span> <span class="cf">do</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="va">c</span><span class="op">:</span>isTired<span class="op">()</span> <span class="cf">then</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>        <span class="va">tired</span> <span class="op">=</span> <span class="va">tired</span> <span class="op">+</span> <span class="dv">1</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">end</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="cf">end</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span><span class="op">(</span><span class="va">tired</span> <span class="op">..</span> <span class="st">&quot; critters need a rest.&quot;</span><span class="op">)</span>   <span class="co">-- 1 critters need a rest.</span></span></code></pre></div>
+<p>Kondisi <code>if</code> memanggil sebuah <em>method</em>
+(<code>c:isTired()</code>) alih-alih memeriksa field biasa, tapi pola
+menghitungnya tidak berubah.</p>
+<h2 id="menambah-dan-menghapus-objek">Menambah dan menghapus objek</h2>
+<p><code>table.insert</code> dan <code>table.remove</code> (Bab 24)
+bekerja pada daftar objek sama seperti daftar angka:</p>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode lua"><code class="sourceCode lua"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">table.insert</span><span class="op">(</span><span class="va">critters</span><span class="op">,</span> <span class="cn">C</span><span class="va">ritter</span><span class="op">.</span>new<span class="op">(</span><span class="st">&quot;Zip&quot;</span><span class="op">,</span> <span class="dv">5</span><span class="op">))</span>   <span class="co">-- a new critter joins</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="fu">table.remove</span><span class="op">(</span><span class="va">critters</span><span class="op">,</span> <span class="dv">1</span><span class="op">)</span>                        <span class="co">-- the first one leaves</span></span></code></pre></div>
+<p>Objek adalah nilai seperti nilai lainnya — bisa ditambah, dihapus,
+diurutkan, dan dihitung.</p>
+<h2 id="pr">PR</h2>
+<p>File PR ada di <code>exercises/28/homework/</code>.</p>
+<div class="homework">
+<h3 id="soal-1--sekelompok-pahlawan">Soal 1 — Sekelompok pahlawan</h3>
+<p>Buka <code>exercises/28/homework/01-party.lua</code>. Sebuah class
+<code>Hero</code> kecil sudah disediakan. Buat daftar tiga pahlawan
+dengan nama dan hit point yang berbeda, lalu lakukan perulangan pada
+daftar tersebut dan cetak nama serta HP masing-masing di barisnya
+sendiri.</p>
+<h3 id="soal-2--total-hp">Soal 2 — Total HP</h3>
+<p>Buka <code>exercises/28/homework/02-total-hp.lua</code>. Gunakan pola
+akumulasi untuk menjumlahkan HP semua orang dan cetak total tim
+tersebut.</p>
+<h3 id="soal-3--siapa-yang-terluka">Soal 3 — Siapa yang terluka?</h3>
+<p>Buka <code>exercises/28/homework/03-who-is-hurt.lua</code>. Setiap
+pahlawan memiliki <code>hp</code> dan <code>max_hp</code>. Lakukan
+perulangan pada kelompok tersebut dan cetak setiap pahlawan yang
+<code>hp</code>-nya berada di bawah <code>max_hp</code>.</p>
+<h3 id="tantangan--pahlawan-terkuat">Tantangan — Pahlawan terkuat</h3>
+<p>Buka <code>exercises/28/homework/04-strongest.lua</code>. Lakukan
+perulangan pada kelompok tersebut dan cetak nama pahlawan dengan HP
+terbanyak. Gunakan ide akumulasi-nilai-maksimum: ingat yang terbaik
+sejauh ini, gantikan saat kamu menemukan yang lebih kuat.</p>
+</div>
+<p>Bingung atau sudah selesai? Buka <a
+href="28-many-objects-solutions.html">halaman solusi PR</a>.</p>
 
     </article>
     <nav class="pager">

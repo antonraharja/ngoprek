@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>34 Layanan dan model data — Learning Lua 101</title>
+  <title>34. Services dan Data Model — Learning Lua 101</title>
   <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
@@ -81,8 +81,136 @@
   </aside>
   <main>
     <article>
-      <h1>34 Layanan dan model data</h1>
-<p>Halaman ini belum tersedia dalam Bahasa Indonesia. Baca versi <a href="../en/34-services-and-data-model.html">English</a>.</p>
+      <h1 id="34-services-dan-data-model">34. Services dan Data Model</h1>
+<p>Semua yang ada di dalam sebuah experience Roblox tergantung pada satu
+objek akar yang disebut <code>game</code> — yaitu <strong>data
+model</strong>. Tepat di bawahnya terdapat sekumpulan wadah besar yang
+disebut <strong>services</strong>: <code>Workspace</code> menyimpan
+dunia 3D, <code>Players</code> menyimpan para pemain,
+<code>ServerScriptService</code> menyimpan kode server. Bab ini
+memetakan tingkat teratas itu, supaya kamu selalu tahu ke mana harus
+mencapai sesuatu.</p>
+<h2 id="game-dan-services"><code>game</code> dan services</h2>
+<p><code>game</code> adalah puncak dari pohon yang sudah dibahas di Bab
+32, dan anak-anaknya adalah services. Kamu tidak pernah membuat mereka
+sendiri — mereka selalu ada. Yang pertama kali kamu temui:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Service</th>
+<th>Menyimpan</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>Workspace</code></td>
+<td>Dunia 3D: parts, model, dan baseplate.</td>
+</tr>
+<tr class="even">
+<td><code>Players</code></td>
+<td>Satu objek <code>Player</code> untuk setiap orang yang
+terhubung.</td>
+</tr>
+<tr class="odd">
+<td><code>ServerScriptService</code></td>
+<td><code>Script</code> server. Pemain tidak bisa melihat isinya.</td>
+</tr>
+<tr class="even">
+<td><code>ReplicatedStorage</code></td>
+<td>Hal-hal yang dibagikan antara server dan pemain.</td>
+</tr>
+<tr class="odd">
+<td><code>StarterGui</code></td>
+<td>Antarmuka layar yang diterima setiap pemain saat mulai.</td>
+</tr>
+<tr class="even">
+<td><code>Lighting</code></td>
+<td>Waktu hari, kabut, dan efek pencahayaan.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="mengambil-service-gamegetservice">Mengambil service:
+<code>game:GetService</code></h2>
+<p>Akses sebuah service secara andal dengan
+<code>game:GetService("Nama")</code>:</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode lua"><code class="sourceCode lua"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">local</span> <span class="cn">P</span><span class="va">layers</span> <span class="op">=</span> <span class="va">game</span><span class="op">:</span>GetService<span class="op">(</span><span class="st">&quot;Players&quot;</span><span class="op">)</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="kw">local</span> <span class="cn">R</span><span class="va">eplicatedStorage</span> <span class="op">=</span> <span class="va">game</span><span class="op">:</span>GetService<span class="op">(</span><span class="st">&quot;ReplicatedStorage&quot;</span><span class="op">)</span></span></code></pre></div>
+<p><code>game.Players</code> juga bisa dipakai, tapi
+<code>:GetService</code> adalah bentuk yang digunakan oleh dokumentasi
+Roblox, dan lebih aman — ia menemukan service bahkan di tempat di mana
+bentuk titik biasa mungkin tidak berhasil. Biasakan menulis ini di
+bagian atas setiap script.</p>
+<p><code>workspace</code> bersifat spesial: ia punya global-nya sendiri
+yang ditulis dengan huruf kecil, jadi <code>workspace</code> artinya
+sama dengan <code>game:GetService("Workspace")</code>.</p>
+<h2 id="di-mana-kode-tinggal-server-dan-client">Di mana kode tinggal:
+server dan client</h2>
+<p>Roblox menjalankan experience-mu di dua tempat sekaligus, dan <em>di
+mana</em> sebuah script berada menentukan <em>di mana</em> ia
+dijalankan:</p>
+<ul>
+<li>Sebuah <strong><code>Script</code></strong> di dalam
+<strong><code>ServerScriptService</code></strong> berjalan di
+<strong>server</strong> — komputer bersama yang meng-host permainan
+untuk semua orang. Gunakan ini untuk hal-hal yang mempengaruhi seluruh
+dunia: memunculkan koin, menyimpan skor.</li>
+<li>Sebuah <strong><code>LocalScript</code></strong> berjalan di
+perangkat <strong>satu pemain</strong> saja. Gunakan ini untuk hal yang
+hanya dilihat pemain itu: layar mereka, kamera, dan tombol-tombol.</li>
+<li>Sebuah <strong><code>ModuleScript</code></strong> adalah modul
+bersama dari Bab 25. Ia tidak berjalan sendiri; script lain
+me-<code>require</code>-nya.</li>
+</ul>
+<p>Proyek-proyek di buku ini menggunakan <code>Script</code> server,
+karena mereka mengubah dunia untuk semua orang.</p>
+<h2 id="menjangkau-ke-seluruh-pohon">Menjangkau ke seluruh pohon</h2>
+<p>Dari script mana pun kamu bisa berjalan dari <code>game</code> ke
+mana saja. Beberapa pola yang akan sering kamu gunakan:</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode lua"><code class="sourceCode lua"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">local</span> <span class="cn">P</span><span class="va">layers</span> <span class="op">=</span> <span class="va">game</span><span class="op">:</span>GetService<span class="op">(</span><span class="st">&quot;Players&quot;</span><span class="op">)</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="co">-- every player currently connected, as a list</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="cn">_</span><span class="op">,</span> <span class="va">player</span> <span class="kw">in</span> <span class="fu">ipairs</span><span class="op">(</span><span class="cn">P</span><span class="va">layers</span><span class="op">:</span>GetPlayers<span class="op">())</span> <span class="cf">do</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>    <span class="fu">print</span><span class="op">(</span><span class="va">player</span><span class="op">.</span><span class="cn">N</span><span class="va">ame</span><span class="op">)</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="cf">end</span></span></code></pre></div>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode lua"><code class="sourceCode lua"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co">-- a shared value other scripts can read, kept in ReplicatedStorage</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="kw">local</span> <span class="cn">R</span><span class="va">eplicatedStorage</span> <span class="op">=</span> <span class="va">game</span><span class="op">:</span>GetService<span class="op">(</span><span class="st">&quot;ReplicatedStorage&quot;</span><span class="op">)</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="kw">local</span> <span class="va">roundTime</span> <span class="op">=</span> <span class="cn">R</span><span class="va">eplicatedStorage</span><span class="op">:</span>FindFirstChild<span class="op">(</span><span class="st">&quot;RoundTime&quot;</span><span class="op">)</span></span></code></pre></div>
+<p><code>Players:GetPlayers()</code> mengembalikan sebuah list yang bisa
+kamu iterasi dengan <code>ipairs</code>, seperti list mana pun dari Bab
+22. Di baliknya, pohon ini adalah tabel-tabel bersarang yang sama dari
+Bab 23 — services hanyalah cabang-cabang teratas.</p>
+<h2 id="pr">PR</h2>
+<p>Latihan tertulis. Tempel ke dalam sebuah <code>Script</code> di
+<code>ServerScriptService</code> untuk mencobanya.</p>
+<div class="homework">
+<h3 id="soal-1--ambil-services-nya">Soal 1 — Ambil services-nya</h3>
+<p>Buka <code>exercises/34/homework/01-get-services.lua</code>. Di
+bagian atas sebuah script, ambil services <code>Players</code> dan
+<code>ReplicatedStorage</code> ke dalam dua variabel lokal menggunakan
+<code>GetService</code>.</p>
+<h3 id="soal-2--daftarkan-para-pemain">Soal 2 — Daftarkan para
+pemain</h3>
+<p>Buka <code>exercises/34/homework/02-list-players.lua</code>. Dengan
+<code>Players:GetPlayers()</code> dan perulangan <code>ipairs</code>,
+cetak <code>Name</code> dari setiap pemain yang terhubung.</p>
+<h3 id="soal-3--server-atau-client">Soal 3 — Server atau client?</h3>
+<p>Buka <code>exercises/34/homework/03-where.lua</code>. Dalam sebuah
+komentar, jawab: untuk kode yang memunculkan koin bagi semua orang,
+apakah kamu akan menggunakan <code>Script</code> di
+<code>ServerScriptService</code> atau <code>LocalScript</code>?
+Mengapa?</p>
+<h3 id="tantangan--hitung-para-pemain">Tantangan — Hitung para
+pemain</h3>
+<p>Buka <code>exercises/34/homework/04-count-players.lua</code>. Dengan
+<code>Players:GetPlayers()</code> dan pola penghitungan dari Bab 20,
+cetak berapa banyak pemain yang sedang terhubung.</p>
+</div>
+<p>Buntu atau sudah selesai? Buka <a
+href="34-services-and-data-model-solutions.html">halaman solusi
+PR</a>.</p>
 
     </article>
     <nav class="pager">

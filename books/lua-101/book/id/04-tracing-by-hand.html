@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>04 Melacak program secara manual — Learning Lua 101</title>
+  <title>04. Penelusuran program secara manual — Learning Lua 101</title>
   <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
@@ -81,8 +81,227 @@
   </aside>
   <main>
     <article>
-      <h1>04 Melacak program secara manual</h1>
-<p>Halaman ini belum tersedia dalam Bahasa Indonesia. Baca versi <a href="../en/04-tracing-by-hand.html">English</a>.</p>
+      <h1 id="04-penelusuran-program-secara-manual">04. Penelusuran program
+secara manual</h1>
+<p>Ada dua cara untuk mengetahui apa yang dilakukan sebuah program.
+Jalankan dan perhatikan, atau <em>jadilah komputernya</em>: baca satu
+baris setiap kali, berurutan, kerjakan tiap baris di atas kertas.
+Kemampuan kedua itulah yang disebut <strong>penelusuran</strong>, hal
+paling berguna di bagian buku ini. Programmer yang bisa menelusuri kode
+bisa membacanya, memprediksinya, dan menemukan bugnya — tanpa pernah
+menekan tombol run.</p>
+<h2 id="menjadi-komputer-pelan-pelan">Menjadi komputer, pelan-pelan</h2>
+<p>Di Bab 01 kamu belajar bahwa komputer melakukan persis apa yang
+diperintahkan, berurutan, dari atas ke bawah. Penelusuran adalah
+pekerjaan yang sama, dilakukan dengan tangan. Baris per baris. Jangan
+pernah melompat. Jangan berasumsi. Ketika sebuah baris mengubah nilai,
+coret nilai lama dan tulis yang baru.</p>
+<p>Yang membuat ini bisa diandalkan adalah <strong>tabel
+penelusuran</strong>: sebuah tabel dengan satu kolom per variabel dan
+satu baris untuk setiap perubahan. Kamu mengisinya sambil membaca.</p>
+<h2 id="penelusuran-yang-dikerjakan-bersama">Penelusuran yang dikerjakan
+bersama</h2>
+<p>Berikut adalah sebuah program singkat. Jangan dijalankan. Baca baris
+per baris, sambil membuat tabel.</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode lua"><code class="sourceCode lua"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">local</span> <span class="va">a</span> <span class="op">=</span> <span class="dv">5</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="kw">local</span> <span class="va">b</span> <span class="op">=</span> <span class="dv">3</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="kw">local</span> <span class="va">total</span> <span class="op">=</span> <span class="va">a</span> <span class="op">+</span> <span class="va">b</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="va">a</span> <span class="op">=</span> <span class="va">a</span> <span class="op">+</span> <span class="dv">1</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span><span class="op">(</span><span class="va">total</span><span class="op">)</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span><span class="op">(</span><span class="va">a</span><span class="op">)</span></span></code></pre></div>
+<p>Baris <code>local x = ...</code> membuat sebuah nama dan menyimpan
+nilai di dalamnya. Baris <code>x = ...</code> biasa mengubah nilai yang
+sudah ada. Tabelnya, satu baris setiap kali:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Baris</th>
+<th>a</th>
+<th>b</th>
+<th>total</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>local a = 5</code></td>
+<td>5</td>
+<td></td>
+<td></td>
+</tr>
+<tr class="even">
+<td><code>local b = 3</code></td>
+<td>5</td>
+<td>3</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td><code>local total = a + b</code></td>
+<td>5</td>
+<td>3</td>
+<td>8</td>
+</tr>
+<tr class="even">
+<td><code>a = a + 1</code></td>
+<td>6</td>
+<td>3</td>
+<td>8</td>
+</tr>
+</tbody>
+</table></div>
+<p>Pada <code>print(total)</code>, tabel mengatakan <code>total</code>
+adalah 8. Pada <code>print(a)</code>, tabel mengatakan <code>a</code>
+adalah 6. Jadi keluarannya adalah:</p>
+<pre><code>8
+6</code></pre>
+<p>Yang perlu diperhatikan: <code>total</code> dihitung <strong>sekali
+saja</strong>, pada baris ketiga, saat <code>a</code> masih 5. Mengubah
+<code>a</code> setelahnya <strong>tidak</strong> menghitung ulang
+<code>total</code>. Tabel membuat hal itu jelas — <code>total</code>
+tidak pernah berubah setelah baris yang menetapkannya. Penelusuran
+mengungkap ini; menebak-nebak menyembunyikannya.</p>
+<h2 id="menelusuri-sebuah-perulangan">Menelusuri sebuah perulangan</h2>
+<p>Sebuah perulangan menjalankan baris yang sama beberapa kali, sehingga
+tabel mendapat beberapa baris untuk satu variabel. Telusuri ini:</p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode lua"><code class="sourceCode lua"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">local</span> <span class="va">n</span> <span class="op">=</span> <span class="dv">4</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="kw">local</span> <span class="va">result</span> <span class="op">=</span> <span class="dv">1</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="va">i</span> <span class="op">=</span> <span class="dv">1</span><span class="op">,</span> <span class="va">n</span> <span class="cf">do</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    <span class="va">result</span> <span class="op">=</span> <span class="va">result</span> <span class="op">*</span> <span class="va">i</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="cf">end</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span><span class="op">(</span><span class="va">result</span><span class="op">)</span></span></code></pre></div>
+<p>Perulangan berjalan dengan <code>i</code> sebagai 1, lalu 2, 3, 4.
+Setiap kali, bagian dalam perulangan mengalikan <code>result</code>
+dengan <code>i</code> saat itu:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Putaran (<code>i</code>)</th>
+<th>result sebelum</th>
+<th>result sesudah</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>1</td>
+<td>2</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>2</td>
+<td>6</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>6</td>
+<td>24</td>
+</tr>
+</tbody>
+</table></div>
+<p>Setelah perulangan, <code>result</code> adalah 24, sehingga program
+mencetak <code>24</code>. (Kamu baru saja menelusuri 1×2×3×4. Jawaban
+itu punya nama — "faktorial 4" — tapi kamu tidak perlu tahu itu untuk
+menelusurinya.)</p>
+<h2 id="menelusuri-sebuah-kondisi">Menelusuri sebuah kondisi</h2>
+<p>Untuk sebuah <code>if</code>, kamu tidak mengisi tabel — kamu
+mengikuti satu jalur yang pertanyaannya bernilai benar. Telusuri ini
+dengan <code>score</code> sebesar 72:</p>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode lua"><code class="sourceCode lua"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">local</span> <span class="va">score</span> <span class="op">=</span> <span class="dv">72</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="va">score</span> <span class="op">&gt;=</span> <span class="dv">90</span> <span class="cf">then</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">print</span><span class="op">(</span><span class="st">&quot;A&quot;</span><span class="op">)</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="cf">elseif</span> <span class="va">score</span> <span class="op">&gt;=</span> <span class="dv">70</span> <span class="cf">then</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    <span class="fu">print</span><span class="op">(</span><span class="st">&quot;B&quot;</span><span class="op">)</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="cf">else</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>    <span class="fu">print</span><span class="op">(</span><span class="st">&quot;C&quot;</span><span class="op">)</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a><span class="cf">end</span></span></code></pre></div>
+<p>Baca dengan lantang: <em>apakah 72 paling tidak 90? Tidak, lewati.
+Apakah 72 paling tidak 70? Ya — cetak <code>B</code>, lewati
+sisanya.</em> Keluarannya adalah <code>B</code>. Hanya cabang pertama
+yang benar yang dijalankan; sisanya tidak pernah dilirik.</p>
+<div class="try-this">
+<p>Di atas kertas, ubah baris pertama contoh perulangan menjadi
+<code>local n = 5</code>. Tambahkan satu baris lagi ke tabel penelusuran
+dan hitung nilai yang dicetak. (Kamu seharusnya mendapat angka lima kali
+lebih besar dari sebelumnya.)</p>
+</div>
+<h2 id="kenapa-perlu-menelusuri">Kenapa perlu menelusuri?</h2>
+<ul>
+<li><strong>Menemukan bug sebelum dijalankan.</strong> Kebanyakan bug
+adalah sebuah baris yang melakukan sesuatu yang sedikit berbeda dari
+yang kamu bayangkan. Penelusuran memaksamu membaca apa yang
+<em>sebenarnya</em> dikatakan tiap baris.</li>
+<li><strong>Membaca kode orang lain.</strong> Sebentar lagi kamu akan
+menempel contoh-contoh Roblox dari internet. Penelusuran adalah cara
+kamu memahaminya alih-alih sekadar berharap.</li>
+<li><strong>Membuatmu melambat di tempat yang penting.</strong> Mengisi
+tabel penelusuran itu membosankan, dan itulah maksudnya — kebosanan
+adalah otakmu yang menolak untuk melewatkan baris yang sulit.</li>
+</ul>
+<h2 id="pr-pekerjaan-rumah">PR (Pekerjaan Rumah)</h2>
+<p>Kertas lagi. Tanpa komputer. Untuk setiap soal, buat tabel
+penelusuran (atau ikuti cabangnya) dan tuliskan keluaran akhirnya.
+<em>Hanya setelah</em> kamu yakin dengan jawabanmu boleh kamu
+memeriksanya, setelah kamu sampai di bab yang mengizinkan menjalankan
+kode.</p>
+<div class="homework">
+<h3 id="soal-1--jumlah-hitung-mundur">Soal 1 — Jumlah hitung mundur</h3>
+<p>Telusuri program ini dan tuliskan nilai yang dicetak.</p>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode lua"><code class="sourceCode lua"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="kw">local</span> <span class="va">s</span> <span class="op">=</span> <span class="dv">0</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="va">i</span> <span class="op">=</span> <span class="dv">5</span><span class="op">,</span> <span class="dv">1</span><span class="op">,</span> <span class="op">-</span><span class="dv">1</span> <span class="cf">do</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    <span class="va">s</span> <span class="op">=</span> <span class="va">s</span> <span class="op">+</span> <span class="va">i</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="cf">end</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span><span class="op">(</span><span class="va">s</span><span class="op">)</span></span></code></pre></div>
+<p>(Petunjuk: perulangan menghitung <em>mundur</em> — <code>i</code>
+adalah 5, lalu 4, 3, 2, 1.)</p>
+<h3 id="soal-2--membangun-sebuah-string">Soal 2 — Membangun sebuah
+string</h3>
+<p>Telusuri ini dan tuliskan persis apa yang dicetak.</p>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode lua"><code class="sourceCode lua"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="kw">local</span> <span class="va">word</span> <span class="op">=</span> <span class="st">&quot;ha&quot;</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="kw">local</span> <span class="va">out</span> <span class="op">=</span> <span class="st">&quot;&quot;</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="va">i</span> <span class="op">=</span> <span class="dv">1</span><span class="op">,</span> <span class="dv">3</span> <span class="cf">do</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    <span class="va">out</span> <span class="op">=</span> <span class="va">out</span> <span class="op">..</span> <span class="va">word</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="cf">end</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span><span class="op">(</span><span class="va">out</span><span class="op">)</span></span></code></pre></div>
+<p><code>..</code> menyambung dua potongan teks. <code>out</code>
+dimulai kosong.</p>
+<h3 id="soal-3--penukaran">Soal 3 — Penukaran</h3>
+<p>Telusuri ini dengan tabel dua kolom untuk <code>a</code> dan
+<code>b</code>. Tuliskan baris keluaran akhirnya.</p>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode lua"><code class="sourceCode lua"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="kw">local</span> <span class="va">a</span> <span class="op">=</span> <span class="dv">2</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="kw">local</span> <span class="va">b</span> <span class="op">=</span> <span class="dv">7</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="kw">local</span> <span class="va">temp</span> <span class="op">=</span> <span class="va">a</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="va">a</span> <span class="op">=</span> <span class="va">b</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="va">b</span> <span class="op">=</span> <span class="va">temp</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span><span class="op">(</span><span class="va">a</span><span class="op">,</span> <span class="va">b</span><span class="op">)</span></span></code></pre></div>
+<p>Jelaskan dalam satu kalimat apa pekerjaan variabel
+<code>temp</code>.</p>
+<h3 id="tantangan--temukan-kejutannya">Tantangan — Temukan
+kejutannya</h3>
+<p>Telusuri ini dan tuliskan nilai yang dicetak. Kebanyakan orang
+menebak salah pada bacaan pertama, jadi lakukan dengan pelan dan
+percayai tabelnya.</p>
+<div class="sourceCode" id="cb8"><pre
+class="sourceCode lua"><code class="sourceCode lua"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="kw">local</span> <span class="va">price</span> <span class="op">=</span> <span class="dv">100</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="kw">local</span> <span class="va">discount</span> <span class="op">=</span> <span class="dv">20</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="kw">local</span> <span class="va">final</span> <span class="op">=</span> <span class="va">price</span> <span class="op">-</span> <span class="va">discount</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="va">discount</span> <span class="op">=</span> <span class="dv">50</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span><span class="op">(</span><span class="va">final</span><span class="op">)</span></span></code></pre></div>
+<p>Lalu tuliskan satu kalimat yang menjelaskan mengapa mengubah
+<code>discount</code> pada baris kedua dari bawah memengaruhi atau tidak
+memengaruhi <code>final</code>.</p>
+</div>
+<p>Mentok atau sudah selesai? Buka <a
+href="04-tracing-by-hand-solutions.html">halaman solusi PR</a>.</p>
 
     </article>
     <nav class="pager">

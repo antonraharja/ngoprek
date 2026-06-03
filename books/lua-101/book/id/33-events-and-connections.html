@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>33 Event dan koneksi — Learning Lua 101</title>
+  <title>33. Event dan Koneksi — Learning Lua 101</title>
   <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
@@ -81,8 +81,140 @@
   </aside>
   <main>
     <article>
-      <h1>33 Event dan koneksi</h1>
-<p>Halaman ini belum tersedia dalam Bahasa Indonesia. Baca versi <a href="../en/33-events-and-connections.html">English</a>.</p>
+      <h1 id="33-event-dan-koneksi">33. Event dan Koneksi</h1>
+<p>Dalam program terminal, sesuatu terjadi karena <em>kamu</em> yang
+memanggil sebuah fungsi. Dalam game, sesuatu terjadi karena
+<em>dunia</em> berubah: sebuah part disentuh, pemain masuk, tombol
+diklik. Roblox menyerahkan momen-momen ini kepadamu sebagai
+<strong>event</strong>; kamu meresponsnya dengan
+<strong>menghubungkan</strong> sebuah fungsi ke event tersebut. Bab 31
+sudah menunjukkan ini sekali; bab ini memantapkannya, karena ini adalah
+inti dari hampir semua scripting di Roblox.</p>
+<h2 id="menghubungkan-fungsi-ke-event">Menghubungkan fungsi ke
+event</h2>
+<p>Sebuah event ada di dalam sebuah Instance. Hubungkan fungsi ke event
+dengan <code>:Connect</code>, dan fungsi itu akan berjalan setiap kali
+event tersebut terpicu:</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode lua"><code class="sourceCode lua"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">local</span> <span class="va">part</span> <span class="op">=</span> <span class="va">workspace</span><span class="op">.</span><span class="cn">C</span><span class="va">oin</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="va">part</span><span class="op">.</span><span class="cn">T</span><span class="va">ouched</span><span class="op">:</span>Connect<span class="op">(</span><span class="kw">function</span><span class="op">(</span><span class="va">otherPart</span><span class="op">)</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">print</span><span class="op">(</span><span class="st">&quot;Something touched the coin: &quot;</span> <span class="op">..</span> <span class="va">otherPart</span><span class="op">.</span><span class="cn">N</span><span class="va">ame</span><span class="op">)</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span><span class="op">)</span></span></code></pre></div>
+<p>Apa yang dilakukan setiap bagiannya:</p>
+<ul>
+<li><code>part.Touched</code> adalah sebuah <strong>event</strong> pada
+Part — event ini terpicu saat ada sesuatu yang menyentuhnya.</li>
+<li><code>:Connect(...)</code> mendaftarkan fungsi tersebut. Ia
+<strong>tidak</strong> menjalankannya sekarang; ia mengaturnya agar
+berjalan <em>nanti</em>, setiap kali event terpicu.</li>
+<li>Fungsi ini menerima informasi tentang apa yang terjadi — untuk
+<code>Touched</code>, yaitu Part lain yang melakukan sentuhan.</li>
+</ul>
+<p>Tidak perlu perulangan: setelah kode ini berjalan, engine Roblox akan
+memanggil fungsimu setiap kali event itu terjadi.</p>
+<div class="warn">
+<p><code>part.Touched(...)</code> tanpa <code>:Connect</code> itu salah
+— <code>Touched</code> adalah sebuah event, bukan fungsi yang kamu
+panggil langsung. Selalu hubungkan <em>ke</em> event dengan
+<code>:Connect</code>.</p>
+</div>
+<h2 id="menemukan-pemain-di-balik-sentuhan">Menemukan pemain di balik
+sentuhan</h2>
+<p>Event <code>Touched</code> memberimu sebuah Part, yang biasanya
+merupakan bagian dari karakter (lengan atau kaki). Untuk mendapatkan
+<strong>pemain</strong>-nya, temukan model karakter tempat Part itu
+berada, lalu tanyakan ke service Players:</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode lua"><code class="sourceCode lua"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">local</span> <span class="cn">P</span><span class="va">layers</span> <span class="op">=</span> <span class="va">game</span><span class="op">:</span>GetService<span class="op">(</span><span class="st">&quot;Players&quot;</span><span class="op">)</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="va">part</span><span class="op">.</span><span class="cn">T</span><span class="va">ouched</span><span class="op">:</span>Connect<span class="op">(</span><span class="kw">function</span><span class="op">(</span><span class="va">otherPart</span><span class="op">)</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    <span class="kw">local</span> <span class="va">character</span> <span class="op">=</span> <span class="va">otherPart</span><span class="op">.</span><span class="cn">P</span><span class="va">arent</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>    <span class="kw">local</span> <span class="va">player</span> <span class="op">=</span> <span class="cn">P</span><span class="va">layers</span><span class="op">:</span>GetPlayerFromCharacter<span class="op">(</span><span class="va">character</span><span class="op">)</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="va">player</span> <span class="cf">then</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>        <span class="fu">print</span><span class="op">(</span><span class="va">player</span><span class="op">.</span><span class="cn">N</span><span class="va">ame</span> <span class="op">..</span> <span class="st">&quot; touched the coin.&quot;</span><span class="op">)</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">end</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span><span class="op">)</span></span></code></pre></div>
+<p><code>GetPlayerFromCharacter</code> mengembalikan <code>nil</code>
+ketika yang menyentuh bukan pemain (misalnya bata yang jatuh), jadi
+pengecekan <code>if player</code> menjaga kode berikutnya tetap
+aman.</p>
+<h2 id="debounce-mencegah-event-terpicu-terlalu-cepat">Debounce:
+mencegah event terpicu terlalu cepat</h2>
+<p><code>Touched</code> bisa terpicu berkali-kali dalam satu detik saat
+karakter berdiri di atas sebuah Part. Kalau handler-mu memberi koin atau
+poin, kamu tidak mau itu berjalan puluhan kali per sentuhan. Solusinya
+adalah <strong>debounce</strong>: sebuah tanda yang bilang "sudah
+ditangani".</p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode lua"><code class="sourceCode lua"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">local</span> <span class="va">collected</span> <span class="op">=</span> <span class="kw">false</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="va">part</span><span class="op">.</span><span class="cn">T</span><span class="va">ouched</span><span class="op">:</span>Connect<span class="op">(</span><span class="kw">function</span><span class="op">(</span><span class="va">otherPart</span><span class="op">)</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="va">collected</span> <span class="cf">then</span> <span class="cf">return</span> <span class="cf">end</span>   <span class="co">-- already done; ignore extra touches</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    <span class="va">collected</span> <span class="op">=</span> <span class="kw">true</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>    <span class="fu">print</span><span class="op">(</span><span class="st">&quot;Collected!&quot;</span><span class="op">)</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>    <span class="va">part</span><span class="op">:</span>Destroy<span class="op">()</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span><span class="op">)</span></span></code></pre></div>
+<p>Sentuhan pertama mengatur <code>collected = true</code>; setiap
+sentuhan berikutnya langsung kena <code>return</code> dan tidak
+melakukan apa-apa. Setelah <code>:Connect</code> itu sendiri, ini adalah
+pola Roblox yang paling umum.</p>
+<h2 id="playeradded-bereaksi-saat-seseorang-bergabung">PlayerAdded:
+bereaksi saat seseorang bergabung</h2>
+<p>Service Players punya event <code>PlayerAdded</code> yang terpicu
+sekali untuk setiap pemain yang bergabung. Di sinilah kamu menyiapkan
+hal-hal untuk tiap pemain:</p>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode lua"><code class="sourceCode lua"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">local</span> <span class="cn">P</span><span class="va">layers</span> <span class="op">=</span> <span class="va">game</span><span class="op">:</span>GetService<span class="op">(</span><span class="st">&quot;Players&quot;</span><span class="op">)</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="cn">P</span><span class="va">layers</span><span class="op">.</span><span class="cn">P</span><span class="va">layerAdded</span><span class="op">:</span>Connect<span class="op">(</span><span class="kw">function</span><span class="op">(</span><span class="va">player</span><span class="op">)</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">print</span><span class="op">(</span><span class="va">player</span><span class="op">.</span><span class="cn">N</span><span class="va">ame</span> <span class="op">..</span> <span class="st">&quot; joined the game.&quot;</span><span class="op">)</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span><span class="op">)</span></span></code></pre></div>
+<h2 id="connect-versus-wait">Connect versus Wait</h2>
+<p>Ada dua cara untuk merespons sebuah event:</p>
+<ul>
+<li><strong><code>:Connect(fn)</code></strong> — menjalankan
+<code>fn</code> <em>setiap</em> kali event terpicu, selamanya. Hampir
+selalu ini yang kamu inginkan.</li>
+<li><strong><code>:Wait()</code></strong> — menghentikan script sampai
+event terpicu <em>sekali</em>, lalu melanjutkan, sambil mengembalikan
+informasi dari event tersebut. Gunakan hanya ketika kamu butuh satu
+kejadian saja.</li>
+</ul>
+<p>Untuk koin yang harus bekerja pada setiap sentuhan,
+<code>:Connect</code> adalah pilihan yang tepat. <code>:Wait</code>
+hanya akan menangkap satu sentuhan dan berhenti mendengarkan.</p>
+<h2 id="pr">PR</h2>
+<p>Lagi-lagi snippet Roblox — tulis kodenya, cek solusinya, dan coba di
+Studio kalau bisa.</p>
+<div class="homework">
+<h3 id="soal-1--touched-printer">Soal 1 — Touched printer</h3>
+<p>Buka <code>exercises/33/homework/01-touched.lua</code>. Dengan
+variabel <code>part</code> yang sudah ada, hubungkan sebuah fungsi ke
+event <code>Touched</code>-nya yang mencetak
+<code>&lt;name&gt; touched it</code>, di mana <code>&lt;name&gt;</code>
+adalah <code>Name</code> dari Part yang menyentuh.</p>
+<h3 id="soal-2--sapa-saat-bergabung">Soal 2 — Sapa saat bergabung</h3>
+<p>Buka <code>exercises/33/homework/02-join.lua</code>. Menggunakan
+service Players dan <code>PlayerAdded</code>, cetak
+<code>Welcome, &lt;name&gt;!</code> setiap kali ada pemain yang
+bergabung.</p>
+<h3 id="soal-3--tambahkan-debounce">Soal 3 — Tambahkan debounce</h3>
+<p>Buka <code>exercises/33/homework/03-debounce.lua</code>. Starter
+code-nya mencetak <code>bang!</code> di setiap sentuhan, yang terpicu
+terlalu sering. Tambahkan debounce <code>collected</code> agar hanya
+mencetak <code>bang!</code> sekali saja.</p>
+<h3 id="tantangan--sentuhan-khusus-pemain">Tantangan — Sentuhan khusus
+pemain</h3>
+<p>Buka <code>exercises/33/homework/04-player-touch.lua</code>.
+Hubungkan ke <code>Touched</code> pada sebuah Part. Di dalamnya, temukan
+pemain di balik sentuhan dengan <code>GetPlayerFromCharacter</code>, dan
+cetak <code>&lt;player&gt; scored</code> hanya ketika yang menyentuh
+benar-benar seorang pemain (abaikan part yang bukan pemain).</p>
+</div>
+<p>Buntu atau sudah selesai? Buka <a
+href="33-events-and-connections-solutions.html">halaman solusi
+PR</a>.</p>
 
     </article>
     <nav class="pager">

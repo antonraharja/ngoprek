@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>31 Dari Lua ke Luau — Learning Lua 101</title>
+  <title>31. Dari Lua ke Luau — Learning Lua 101</title>
   <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
@@ -81,8 +81,235 @@
   </aside>
   <main>
     <article>
-      <h1>31 Dari Lua ke Luau</h1>
-<p>Halaman ini belum tersedia dalam Bahasa Indonesia. Baca versi <a href="../en/31-from-lua-to-luau.html">English</a>.</p>
+      <h1 id="31-dari-lua-ke-luau">31. Dari Lua ke Luau</h1>
+<p>Selama ini kode kita dijalankan di terminal dengan <code>lua</code>.
+Mulai sekarang, kode kita akan berjalan di dalam <strong>Roblox
+Studio</strong>, editor yang dipakai Roblox untuk membangun pengalaman
+bermain. Studio menggunakan versi Lua tersendiri yang disebut
+<strong>Luau</strong>. Bab ini membahas apa yang tetap sama, apa yang
+berubah, dan dari mana ide-ide barunya berasal.</p>
+<h2 id="luau-vs-lua-yang-tetap-sama">Luau vs Lua: yang tetap sama</h2>
+<p>Hampir semua yang sudah kamu pelajari terbawa ke Luau tanpa
+perubahan:</p>
+<ul>
+<li>Tipe: nil, boolean, number, string, tabel, fungsi.</li>
+<li>Semua operator: aritmatika, perbandingan, logika, <code>..</code>,
+<code>#</code>.</li>
+<li><code>local</code>, <code>if</code>, <code>elseif</code>,
+<code>else</code>, <code>end</code>, <code>while</code>,
+<code>repeat</code>, <code>for</code>, <code>break</code>,
+<code>return</code>.</li>
+<li>Fungsi, beberapa nilai kembalian, method, parameter
+<code>self</code>, sintaks titik dua (colon).</li>
+<li>Tabel sebagai list dan dictionary, <code>ipairs</code>,
+<code>pairs</code>, <code>table.insert</code>,
+<code>table.remove</code>, <code>#</code>.</li>
+<li>Metatable, <code>__index</code>, pola class <code>.new</code> /
+<code>:method</code>.</li>
+<li>Sebagian besar library <code>string</code>
+(<code>string.format</code>, <code>string.upper</code>,
+<code>string.gmatch</code>, dll.) dan library <code>math</code>.</li>
+</ul>
+<p>Kalau kamu bisa menulis proyek inventori di Bagian 6 dalam Lua biasa,
+kode yang sama itu (minus pemanggilan <code>io.*</code> dan
+<code>print</code> ke terminal) bisa langsung ditempel ke dalam skrip
+Luau.</p>
+<h2 id="yang-berbeda">Yang berbeda</h2>
+<p>Ada tiga hal yang berubah di Roblox.</p>
+<h3 id="1-di-mana-program-berjalan">1. Di mana program berjalan</h3>
+<p>Program terminal punya satu titik masuk: file yang kamu berikan ke
+<code>lua</code>. Sebuah pengalaman di Roblox adalah pohon
+<strong>Instance</strong> — Part, Script, Folder, Model — dengan kode
+yang hidup di dalam objek <code>Script</code> dan
+<code>LocalScript</code> di pohon tersebut. Tidak ada
+<code>main.lua</code>. Setiap skrip berjalan sendiri begitu Instance-nya
+ada.</p>
+<p>Ada tiga jenis objek skrip:</p>
+<ul>
+<li><strong><code>Script</code></strong> — berjalan di
+<strong>server</strong>; bisa mengubah dunia untuk semua pemain.</li>
+<li><strong><code>LocalScript</code></strong> — berjalan di komputer
+<strong>satu pemain saja</strong>. Dipakai untuk UI, kamera, suara — apa
+pun yang bersifat lokal untuk satu pemain.</li>
+<li><strong><code>ModuleScript</code></strong> — seperti modul Lua biasa
+dari bab 25. Mengembalikan tabel; skrip lain
+me-<code>require</code>-nya.</li>
+</ul>
+<p>Mini-proyek di buku ini menggunakan satu <code>Script</code> (server)
+dan tidak ada yang lain.</p>
+<h3 id="2-objek-bawaan">2. Objek bawaan</h3>
+<p>Luau di Roblox memberi kamu nama-nama yang tidak ada di Lua
+biasa:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Nama</th>
+<th>Artinya</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>game</code></td>
+<td>Akar dari seluruh pengalaman.</td>
+</tr>
+<tr class="even">
+<td><code>workspace</code></td>
+<td>Pintasan untuk <code>game.Workspace</code>. Menyimpan dunia.</td>
+</tr>
+<tr class="odd">
+<td><code>game.Players</code></td>
+<td>Daftar pemain yang sedang terhubung.</td>
+</tr>
+<tr class="even">
+<td><code>script</code></td>
+<td>Skrip tempat kamu berada (objekmu sendiri).</td>
+</tr>
+<tr class="odd">
+<td><code>Instance.new(class)</code></td>
+<td>Membuat Instance baru dari class yang diberikan.</td>
+</tr>
+<tr class="even">
+<td><code>task.wait(seconds)</code></td>
+<td>Menjeda skrip ini selama durasi yang diberikan.</td>
+</tr>
+<tr class="odd">
+<td><code>task.spawn(fn)</code></td>
+<td>Menjalankan <code>fn</code> di coroutine baru.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Kamu membuat objek dengan <code>Instance.new</code>:</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode lua"><code class="sourceCode lua"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">local</span> <span class="va">part</span> <span class="op">=</span> <span class="cn">I</span><span class="va">nstance</span><span class="op">.</span>new<span class="op">(</span><span class="st">&quot;Part&quot;</span><span class="op">)</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="va">part</span><span class="op">.</span><span class="cn">N</span><span class="va">ame</span> <span class="op">=</span> <span class="st">&quot;Coin&quot;</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="va">part</span><span class="op">.</span><span class="cn">S</span><span class="va">ize</span> <span class="op">=</span> <span class="cn">V</span><span class="va">ector3</span><span class="op">.</span>new<span class="op">(</span><span class="dv">2</span><span class="op">,</span> <span class="dv">0.2</span><span class="op">,</span> <span class="dv">2</span><span class="op">)</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="va">part</span><span class="op">.</span><span class="cn">P</span><span class="va">osition</span> <span class="op">=</span> <span class="cn">V</span><span class="va">ector3</span><span class="op">.</span>new<span class="op">(</span><span class="dv">0</span><span class="op">,</span> <span class="dv">5</span><span class="op">,</span> <span class="dv">0</span><span class="op">)</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="va">part</span><span class="op">.</span><span class="cn">B</span><span class="va">rickColor</span> <span class="op">=</span> <span class="cn">B</span><span class="va">rickColor</span><span class="op">.</span>new<span class="op">(</span><span class="st">&quot;Bright yellow&quot;</span><span class="op">)</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="va">part</span><span class="op">.</span><span class="cn">A</span><span class="va">nchored</span> <span class="op">=</span> <span class="kw">true</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="va">part</span><span class="op">.</span><span class="cn">P</span><span class="va">arent</span> <span class="op">=</span> <span class="va">workspace</span></span></code></pre></div>
+<p>Baris pertama membuat sebuah Part. Baris-baris di tengah mengatur
+<strong>properties</strong>-nya. Baris terakhir menempatkannya di dalam
+<code>workspace</code> — itulah yang membuat Part tersebut muncul di
+dunia.</p>
+<p><code>Vector3.new(x, y, z)</code> dan
+<code>BrickColor.new(name)</code> adalah fungsi factory untuk tipe nilai
+Roblox. Seperti <code>Instance.new</code>, keduanya hanya mengembalikan
+sebuah nilai.</p>
+<h3 id="3-event">3. Event</h3>
+<p>Di program terminal, sesuatu terjadi karena <em>kamu</em> yang
+meminta: kamu memanggil sebuah fungsi, lalu fungsi itu berjalan. Di
+dalam game, sesuatu terjadi karena <em>dunia</em> berubah: sebuah tombol
+ditekan, sebuah part disentuh, seorang pemain bergabung. Roblox
+mengekspos momen-momen ini sebagai <strong>event</strong>. Hubungkan
+sebuah fungsi ke sebuah event, dan fungsi itu akan berjalan setiap kali
+event tersebut terpicu.</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode lua"><code class="sourceCode lua"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">local</span> <span class="va">part</span> <span class="op">=</span> <span class="va">workspace</span><span class="op">.</span><span class="cn">C</span><span class="va">oin</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="va">part</span><span class="op">.</span><span class="cn">T</span><span class="va">ouched</span><span class="op">:</span>Connect<span class="op">(</span><span class="kw">function</span><span class="op">(</span><span class="va">other</span><span class="op">)</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">print</span><span class="op">(</span><span class="st">&quot;Something touched the coin: &quot;</span> <span class="op">..</span> <span class="va">other</span><span class="op">.</span><span class="cn">N</span><span class="va">ame</span><span class="op">)</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span><span class="op">)</span></span></code></pre></div>
+<p>Penjelasannya:</p>
+<ul>
+<li><code>part.Touched</code> adalah sebuah <strong>event</strong> pada
+Part.</li>
+<li><code>:Connect(...)</code> mendaftarkan sebuah fungsi untuk berjalan
+ketika event tersebut terpicu.</li>
+<li>Fungsi itu menerima satu argumen — Part lain yang menyentuhnya.</li>
+<li>Skrip terus berjalan setelah itu (tidak perlu perulangan); setiap
+kali ada Part yang menabrak <code>part</code>, fungsi tersebut akan
+berjalan.</li>
+</ul>
+<p>Inilah bagian dari Luau yang paling berbeda dari Lua biasa. Begitu
+kamu paham, sebagian besar pemrograman Roblox tinggal <em>tulis fungsi;
+hubungkan ke event yang tepat</em>.</p>
+<h2 id="berdampingan-logika-sama-dua-cara-berbeda">Berdampingan: logika
+sama, dua cara berbeda</h2>
+<p>Sebuah fungsi yang mencetak salam, dua kali:</p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode lua"><code class="sourceCode lua"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co">-- Plain Lua (terminal)</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="kw">local</span> <span class="kw">function</span> greet<span class="op">(</span><span class="va">name</span><span class="op">)</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">print</span><span class="op">(</span><span class="st">&quot;Hello, &quot;</span> <span class="op">..</span> <span class="va">name</span><span class="op">)</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>greet<span class="op">(</span><span class="st">&quot;Keiko&quot;</span><span class="op">)</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>greet<span class="op">(</span><span class="st">&quot;Roblox&quot;</span><span class="op">)</span></span></code></pre></div>
+<p>Fungsi yang sama dalam sebuah Roblox Script, dipanggil ketika pemain
+bergabung:</p>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode lua"><code class="sourceCode lua"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co">-- Roblox Luau (Script in ServerScriptService)</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="kw">local</span> <span class="cn">P</span><span class="va">layers</span> <span class="op">=</span> <span class="va">game</span><span class="op">:</span>GetService<span class="op">(</span><span class="st">&quot;Players&quot;</span><span class="op">)</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="kw">local</span> <span class="kw">function</span> greet<span class="op">(</span><span class="va">name</span><span class="op">)</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    <span class="fu">print</span><span class="op">(</span><span class="st">&quot;Hello, &quot;</span> <span class="op">..</span> <span class="va">name</span><span class="op">)</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a><span class="cn">P</span><span class="va">layers</span><span class="op">.</span><span class="cn">P</span><span class="va">layerAdded</span><span class="op">:</span>Connect<span class="op">(</span><span class="kw">function</span><span class="op">(</span><span class="va">player</span><span class="op">)</span></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>    greet<span class="op">(</span><span class="va">player</span><span class="op">.</span><span class="cn">N</span><span class="va">ame</span><span class="op">)</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span><span class="op">)</span></span></code></pre></div>
+<p>Fungsi <code>greet</code> itu <em>identik</em>. Hanya pemicunya yang
+berubah: di terminal kamu memanggil <code>greet</code> sendiri; di
+Roblox, engine yang memanggilnya setiap kali seorang pemain
+bergabung.</p>
+<p><code>game:GetService("Players")</code> adalah cara idiomatis untuk
+mengakses service Players. <code>game.Players</code> juga bisa, tapi
+<code>:GetService</code> adalah bentuk yang digunakan dokumentasi
+Roblox, dan lebih aman jika sebuah service belum selesai dimuat.</p>
+<h2 id="menginstall-roblox-studio">Menginstall Roblox Studio</h2>
+<p>Untuk menjalankan apa pun di Bagian 7, kamu butuh Roblox Studio, yang
+bisa diunduh gratis:</p>
+<ol type="1">
+<li>Buka <a
+href="https://create.roblox.com/">https://create.roblox.com/</a>.</li>
+<li>Masuk dengan akun yang sama yang kamu pakai untuk bermain
+Roblox.</li>
+<li>Klik <strong>Start Creating</strong> — Studio akan diunduh dan
+diinstall.</li>
+<li>Buka Studio dan pilih template <strong>Baseplate</strong>.</li>
+</ol>
+<p>Sebuah papan abu-abu datar akan terbuka. Panel kiri adalah
+<strong>Explorer</strong> (pohon Instance), panel kanan menampilkan
+<strong>Properties</strong> dari item yang dipilih, dan bagian bawah
+adalah panel <strong>Output</strong> — tempat keluaran
+<code>print</code> muncul.</p>
+<p>Empat bab berikutnya menggali lebih dalam tentang Studio — Instance,
+event, service, leaderstats — lalu mini-proyek Bagian 7 menyatukannya
+menjadi scene yang nyata dan bisa dimainkan.</p>
+<h2 id="pr">PR</h2>
+<p>Sebagian besar PR sampai sekarang dijalankan di terminal. Beberapa ke
+depannya hanya bisa dijalankan dengan Studio yang terbuka, jadi anggap
+saja sebagai latihan <em>dengan kertas dan pena</em>: tulis kodenya,
+lalu cek halaman solusinya.</p>
+<div class="homework">
+<h3 id="soal-1--temukan-perbedaannya">Soal 1 — Temukan perbedaannya</h3>
+<p>Buka <code>exercises/31/homework/01-spot-the-difference.lua</code>.
+File itu berisi dua cuplikan yang dipisahkan oleh sebuah komentar (satu
+Lua biasa, satu Roblox Luau). Tuliskan setidaknya tiga perbedaan dalam
+komentar multi-baris di bagian bawah file.</p>
+<h3 id="soal-2--buat-part-muncul">Soal 2 — Buat Part muncul</h3>
+<p>Buka <code>exercises/31/homework/02-make-a-part.lua</code>. Tulis
+sebuah skrip (tidak perlu fungsi) yang membuat Part berwarna merah
+berukuran <code>4 x 1 x 4</code> di posisi <code>0, 10, 0</code>, dengan
+Anchored dan parent-nya adalah <code>workspace</code>. Di Studio, skrip
+ini akan ditempatkan di dalam sebuah <code>Script</code> di
+<code>ServerScriptService</code>.</p>
+<h3 id="soal-3--hubungkan-touched">Soal 3 — Hubungkan Touched</h3>
+<p>Buka <code>exercises/31/homework/03-wire-up-touched.lua</code>.
+Diberikan sebuah variabel <code>part</code> yang mengacu pada sebuah
+Part, tulis cuplikan kode yang menghubungkan sebuah fungsi ke event
+<code>Touched</code> pada Part tersebut. Fungsi itu harus mencetak
+<code>&lt;otherName&gt; touched the part</code>, di mana
+<code>&lt;otherName&gt;</code> adalah <code>Name</code> dari Part lain
+yang menyentuhnya.</p>
+<h3 id="tantangan--part-berkedip">Tantangan — Part berkedip</h3>
+<p>Buka <code>exercises/31/homework/04-blink.lua</code>. Di dalam sebuah
+perulangan <code>while true do ... end</code>, ganti
+<code>BrickColor</code> sebuah Part antara dua warna setiap detik
+menggunakan <code>task.wait(1)</code>. Cetak satu baris pada setiap
+pergantian agar panel Output menampilkan progresnya.</p>
+</div>
+<p>Buntu atau sudah selesai? Buka <a
+href="31-from-lua-to-luau-solutions.html">halaman solusi PR</a>.</p>
 
     </article>
     <nav class="pager">
