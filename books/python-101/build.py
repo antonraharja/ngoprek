@@ -1,0 +1,596 @@
+#!/usr/bin/env python3
+"""
+Builds the static HTML book from book-src/ into book/ using pandoc.
+
+Pandoc is used only to convert each chapter's Markdown body to HTML.
+The surrounding page shell (sidebar, prev/next, head, etc.) is written
+in Python directly from book-src/template.html, which keeps raw HTML
+out of pandoc variables (pandoc HTML-escapes template variables).
+
+Run from the repo root:
+    python3 build.py
+"""
+
+import datetime
+import html as _html
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+SRC = ROOT / "book-src"
+OUT = ROOT / "book"
+SUMMARY = SRC / "SUMMARY.md"
+TEMPLATE = SRC / "template.html"
+VERSION_FILE = ROOT / "VERSION"
+ASSETS_SRC = SRC / "assets"
+ASSETS_OUT = OUT / "assets"
+PRINT_HTML = OUT / "print.html"
+PDF_OUT = OUT / "learning-python-101.pdf"
+
+
+def parse_summary(text):
+    """
+    Parses SUMMARY.md into:
+        sections: [{"title": str|None, "items": [item, ...]}, ...]
+        flat:     ordered [(title, href), ...] for prev/next navigation
+    """
+    sections = []
+    flat = []
+    current_section = {"title": None, "items": []}
+    sections.append(current_section)
+    stack = [current_section["items"]]
+
+    intro_re = re.compile(r"^\[([^\]]+)\]\(([^)]+)\)\s*$")
+    h2_re = re.compile(r"^##\s+(.+?)\s*$")
+    item_re = re.compile(r"^(\s*)-\s+\[([^\]]+)\]\(([^)]+)\)\s*$")
+
+    for raw_line in text.splitlines():
+        line = raw_line.rstrip()
+        if not line.strip():
+            continue
+        if line.startswith("# "):
+            continue
+
+        m = intro_re.match(line)
+        if m and current_section["title"] is None and not current_section["items"]:
+            title, href = m.group(1), m.group(2)
+            current_section["items"].append({"title": title, "href": href, "children": []})
+            flat.append((title, href))
+            continue
+
+        m = h2_re.match(line)
+        if m:
+            current_section = {"title": m.group(1), "items": []}
+            sections.append(current_section)
+            stack = [current_section["items"]]
+            continue
+
+        m = item_re.match(line)
+        if m:
+            indent_spaces = len(m.group(1).expandtabs(4))
+            depth = indent_spaces // 4
+            title, href = m.group(2), m.group(3)
+            item = {"title": title, "href": href, "children": []}
+            while len(stack) > depth + 1:
+                stack.pop()
+            while len(stack) < depth + 1:
+                parent_list = stack[-1]
+                if not parent_list:
+                    parent_list.append({"title": "", "href": "", "children": []})
+                stack.append(parent_list[-1]["children"])
+            stack[-1].append(item)
+            flat.append((title, href))
+            continue
+
+    return sections, flat
+
+
+def md_to_html_name(href):
+    return href[:-3] + ".html" if href.endswith(".md") else href
+
+
+def is_solution(href):
+    """Homework solution pages are kept out of the sidebar. They stay
+    reachable through the in-page link at the end of each chapter and
+    through the prev/next pager."""
+    return "-solutions." in href
+
+
+def highlight_href_for(href):
+    """When viewing a solution page, highlight (and keep open) its parent
+    chapter in the sidebar, since the solution itself is not listed."""
+    if href.endswith("-solutions.md"):
+        return href.replace("-solutions.md", ".md")
+    return href
+
+
+def render_items(items, current_href):
+    rendered = []
+    for item in items:
+        if is_solution(item["href"]):
+            continue
+        href_html = md_to_html_name(item["href"])
+        cls = ' class="current"' if item["href"] == current_href else ""
+        line = f'<li><a href="{href_html}"{cls}>{escape_text(item["title"])}</a>'
+        kids = [c for c in item["children"] if not is_solution(c["href"])]
+        if kids:
+            line += render_items(kids, current_href)
+        line += "</li>"
+        rendered.append(line)
+    if not rendered:
+        return ""
+    return "<ul>\n" + "\n".join(rendered) + "\n</ul>"
+
+
+def section_contains(section, current_href):
+    """True if the current page lives under this section (chapter or its
+    solution), so the section starts expanded."""
+    def walk(items):
+        for it in items:
+            if it["href"] == current_href:
+                return True
+            if walk(it["children"]):
+                return True
+        return False
+    return walk(section["items"])
+
+
+def render_sidebar(sections, current_href):
+    parts = []
+    for section in sections:
+        items_html = render_items(section["items"], current_href)
+        if not section["title"]:
+            if items_html:
+                parts.append(items_html)
+            continue
+        open_attr = " open" if section_contains(section, current_href) else ""
+        parts.append(
+            f'<details class="nav-section"{open_attr}>'
+            f'<summary>{escape_text(section["title"])}</summary>'
+            f'{items_html}</details>'
+        )
+    return "\n".join(parts)
+
+
+def escape_text(s):
+    return (s.replace("&", "&amp;")
+             .replace("<", "&lt;")
+             .replace(">", "&gt;"))
+
+
+def extract_title(md_text):
+    """Title is the first level-1 heading. Falls back to '' if absent."""
+    for line in md_text.splitlines():
+        m = re.match(r"^#\s+(.+?)\s*$", line)
+        if m:
+            return m.group(1)
+    return ""
+
+
+# ---------------------------------------------------------------------------
+# Flowchart generator: turns a ```flowchart DSL block into inline SVG.
+#
+# DSL (one statement per line):
+#   N <id> <shape> <row> <col> <text>   shape = oval | action | decision
+#   E <from> <to> [label=word] [route=back]
+# Nodes are placed on a grid (row, col); use '|' in text for a line break.
+# Edges route automatically: straight down (same column), out-to-the-side
+# then down (different column), or via the left lane when route=back / the
+# target sits above the source (loops). No external libraries.
+# ---------------------------------------------------------------------------
+FC_PAD = 42
+FC_COLW = 210
+FC_ROWH = 96
+FC_CHARW = 7.2
+FC_LINEH = 17
+FC_PADX = 15
+FC_PADY = 11
+FC_MINW = 64
+FC_MINH = 40
+FC_LANE = 16
+
+
+def _fc_parse(dsl):
+    nodes, edges, order = {}, [], []
+    for raw in dsl.splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#"):
+            continue
+        p = line.split()
+        if p[0] == "N" and len(p) >= 6:
+            nodes[p[1]] = dict(shape=p[2], row=int(p[3]), col=int(p[4]),
+                               text=" ".join(p[5:]))
+            order.append(p[1])
+        elif p[0] == "E" and len(p) >= 3:
+            label, route = None, None
+            for opt in p[3:]:
+                if opt.startswith("label="):
+                    label = opt[6:].replace("_", " ")
+                elif opt.startswith("route="):
+                    route = opt[6:]
+            edges.append(dict(frm=p[1], to=p[2], label=label, route=route))
+    return nodes, edges, order
+
+
+def _fc_geo(nodes):
+    geo = {}
+    for nid, n in nodes.items():
+        lines = n["text"].split("|")
+        w = max((len(s) for s in lines), default=1) * FC_CHARW + 2 * FC_PADX
+        h = len(lines) * FC_LINEH + 2 * FC_PADY
+        if n["shape"] == "decision":
+            w += 34
+            h += 16
+        geo[nid] = dict(cx=FC_PAD + n["col"] * FC_COLW,
+                        cy=FC_PAD + n["row"] * FC_ROWH,
+                        w=max(w, FC_MINW), h=max(h, FC_MINH),
+                        lines=lines, shape=n["shape"])
+    return geo
+
+
+def _fc_edge_svg(a, b, e):
+    is_back = e["route"] == "back" or (e["route"] is None and b["cy"] < a["cy"])
+    if e["route"] == "down":
+        # exit the bottom, drop straight down in the source column to the
+        # target's row, then turn into the target's nearest side.
+        nearx = b["cx"] + b["w"] / 2 if a["cx"] > b["cx"] else b["cx"] - b["w"] / 2
+        pts = [(a["cx"], a["cy"] + a["h"] / 2), (a["cx"], b["cy"]),
+               (nearx, b["cy"])]
+    elif is_back:
+        pts = [(a["cx"] - a["w"] / 2, a["cy"]), (FC_LANE, a["cy"]),
+               (FC_LANE, b["cy"]), (b["cx"] - b["w"] / 2, b["cy"])]
+    elif abs(a["cx"] - b["cx"]) < 1:
+        pts = [(a["cx"], a["cy"] + a["h"] / 2), (b["cx"], b["cy"] - b["h"] / 2)]
+    else:
+        ex = a["cx"] - a["w"] / 2 if b["cx"] < a["cx"] else a["cx"] + a["w"] / 2
+        pts = [(ex, a["cy"]), (b["cx"], a["cy"]), (b["cx"], b["cy"] - b["h"] / 2)]
+    d = "M " + " L ".join(f"{x:.1f},{y:.1f}" for x, y in pts)
+    out = f'<path class="fc-edge" d="{d}" fill="none" marker-end="url(#fc-arrow)"/>'
+    if e["label"]:
+        mx, my = (pts[0][0] + pts[1][0]) / 2, (pts[0][1] + pts[1][1]) / 2
+        out += (f'<text class="fc-label" x="{mx:.0f}" y="{my - 4:.0f}" '
+                f'text-anchor="middle">{_html.escape(e["label"])}</text>')
+    return out
+
+
+def _fc_node_svg(g):
+    cx, cy, w, h = g["cx"], g["cy"], g["w"], g["h"]
+    if g["shape"] == "oval":
+        shape = (f'<ellipse class="fc-term" cx="{cx:.0f}" cy="{cy:.0f}" '
+                 f'rx="{w / 2:.0f}" ry="{h / 2:.0f}"/>')
+    elif g["shape"] == "decision":
+        shape = (f'<polygon class="fc-decision" points="'
+                 f'{cx:.0f},{cy - h / 2:.0f} {cx + w / 2:.0f},{cy:.0f} '
+                 f'{cx:.0f},{cy + h / 2:.0f} {cx - w / 2:.0f},{cy:.0f}"/>')
+    else:
+        shape = (f'<rect class="fc-action" x="{cx - w / 2:.0f}" '
+                 f'y="{cy - h / 2:.0f}" width="{w:.0f}" height="{h:.0f}" rx="6"/>')
+    n = len(g["lines"])
+    top = cy - (n - 1) * FC_LINEH / 2
+    spans = "".join(
+        f'<tspan x="{cx:.0f}" y="{top + i * FC_LINEH:.1f}">{_html.escape(s)}</tspan>'
+        for i, s in enumerate(g["lines"]))
+    text = (f'<text class="fc-text" text-anchor="middle" '
+            f'dominant-baseline="central">{spans}</text>')
+    return shape + text
+
+
+def render_flowchart(dsl):
+    nodes, edges, order = _fc_parse(dsl)
+    if not nodes:
+        return ""
+    geo = _fc_geo(nodes)
+    valid = [e for e in edges if e["frm"] in geo and e["to"] in geo]
+    has_back = any(e["route"] == "back"
+                   or (e["route"] is None and geo[e["to"]]["cy"] < geo[e["frm"]]["cy"])
+                   for e in valid)
+    margin = 14
+    min_x = min(g["cx"] - g["w"] / 2 for g in geo.values())
+    if has_back:
+        min_x = min(min_x, FC_LANE)
+    min_y = min(g["cy"] - g["h"] / 2 for g in geo.values())
+    max_x = max(g["cx"] + g["w"] / 2 for g in geo.values())
+    max_y = max(g["cy"] + g["h"] / 2 for g in geo.values())
+    min_x -= margin
+    min_y -= margin
+    vw = (max_x + margin) - min_x
+    vh = (max_y + margin) - min_y
+    parts = [f'<div class="flowchart"><svg class="fc" width="{vw:.0f}" '
+             f'height="{vh:.0f}" viewBox="{min_x:.0f} {min_y:.0f} '
+             f'{vw:.0f} {vh:.0f}" role="img" '
+             f'xmlns="http://www.w3.org/2000/svg">',
+             '<defs><marker id="fc-arrow" markerWidth="10" markerHeight="10" '
+             'refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" '
+             'class="fc-arrowhead"/></marker></defs>']
+    for e in edges:
+        if e["frm"] in geo and e["to"] in geo:
+            parts.append(_fc_edge_svg(geo[e["frm"]], geo[e["to"]], e))
+    for nid in order:
+        parts.append(_fc_node_svg(geo[nid]))
+    parts.append('</svg></div>')
+    return "\n".join(parts)
+
+
+_FC_BLOCK = re.compile(r"^```flowchart[ \t]*\n(.*?)\n```[ \t]*$",
+                       re.MULTILINE | re.DOTALL)
+
+
+def preprocess_flowcharts(md_text):
+    return _FC_BLOCK.sub(lambda m: render_flowchart(m.group(1)), md_text)
+
+
+_TABLE_BLOCK = re.compile(r"<table[ >].*?</table>", re.DOTALL)
+
+
+def wrap_tables(html_text):
+    """Wrap each table in a horizontally scrollable container so wide
+    tables scroll instead of cramping or overflowing on narrow screens."""
+    return _TABLE_BLOCK.sub(
+        lambda m: f'<div class="table-wrap">{m.group(0)}</div>', html_text)
+
+
+def pandoc_body(md_path):
+    """Convert a single markdown file to an HTML body fragment."""
+    text = preprocess_flowcharts(Path(md_path).read_text(encoding="utf-8"))
+    cmd = [
+        "pandoc",
+        "--from", "gfm+definition_lists+fenced_divs+raw_html",
+        "--to", "html5",
+        "--highlight-style", "tango",
+    ]
+    result = subprocess.run(cmd, input=text, capture_output=True, text=True)
+    if result.returncode != 0:
+        print(f"pandoc failed for {md_path}:", file=sys.stderr)
+        print(result.stderr, file=sys.stderr)
+        sys.exit(1)
+    return wrap_tables(result.stdout)
+
+
+def render_pager(flat, idx):
+    prev_html = '<span class="disabled">&nbsp;</span>'
+    next_html = '<span class="disabled">&nbsp;</span>'
+    if idx > 0:
+        pt, ph = flat[idx - 1]
+        prev_html = f'<a class="prev" href="{md_to_html_name(ph)}">{escape_text(pt)}</a>'
+    if idx < len(flat) - 1:
+        nt, nh = flat[idx + 1]
+        next_html = f'<a class="next" href="{md_to_html_name(nh)}">{escape_text(nt)}</a>'
+    return prev_html, next_html
+
+
+def render_page(template, title, sidebar_html, body_html, prev_html, next_html):
+    page = template
+    page = page.replace("$title$", escape_text(title))
+    page = page.replace("$root$", "")
+    page = page.replace("$sidebar$", sidebar_html)
+    page = page.replace("$body$", body_html)
+    # Strip the $if(prev_url)$ ... $endif$ blocks and substitute our HTML
+    # for the whole prev/next anchors. Simpler than honouring pandoc's
+    # template conditionals when we are not using pandoc to render.
+    page = re.sub(
+        r"\$if\(prev_url\)\$.*?\$else\$.*?\$endif\$",
+        prev_html,
+        page,
+        flags=re.DOTALL,
+    )
+    page = re.sub(
+        r"\$if\(next_url\)\$.*?\$else\$.*?\$endif\$",
+        next_html,
+        page,
+        flags=re.DOTALL,
+    )
+    return page
+
+
+def copy_assets():
+    if ASSETS_OUT.exists():
+        shutil.rmtree(ASSETS_OUT)
+    shutil.copytree(ASSETS_SRC, ASSETS_OUT)
+
+
+# ---------------------------------------------------------------------------
+# PDF build: concatenate every chapter into one print.html (styled by
+# style.css + print.css) and let headless Chrome paginate it. This reuses
+# the exact same pandoc-generated HTML as the web book, so the PDF keeps the
+# inline-SVG flowcharts, syntax highlighting and callout boxes that a
+# pandoc->LaTeX route would drop on a machine without an SVG converter.
+# ---------------------------------------------------------------------------
+CHROME_CANDIDATES = ["google-chrome", "google-chrome-stable", "chromium",
+                     "chromium-browser", "chrome"]
+
+
+def find_chrome():
+    for name in CHROME_CANDIDATES:
+        path = shutil.which(name)
+        if path:
+            return path
+    return None
+
+
+# Ghostscript EndPage hook that stamps a centred page number near the bottom
+# of every page. Chrome's --print-to-pdf cannot run a custom footer template
+# (that needs the DevTools protocol) and Blink ignores CSS @page margin-box
+# counters, so the numbers are added in a second pass with gs. The x centre
+# (297.6 pt) is half of A4 width, matching the `size: A4` in print.css.
+PAGENUM_PS = """\
+<<
+  /EndPage {
+    0 eq {
+      gsave
+      /Helvetica findfont 9 scalefont setfont
+      0.45 setgray
+      1 add 4 string cvs
+      dup stringwidth pop 2 div 297.6 exch sub
+      24 moveto show
+      grestore
+      true
+    } { pop false } ifelse
+  } bind
+>> setpagedevice
+"""
+
+
+def stamp_page_numbers(pdf_path):
+    """Add centred page numbers to an existing PDF in place using Ghostscript.
+    Returns True on success; if gs is missing or fails, leaves the PDF
+    untouched and returns False so the caller can warn."""
+    gs = shutil.which("gs")
+    if not gs:
+        return False
+    ps_path = pdf_path.with_suffix(".pagenum.ps")
+    tmp_pdf = pdf_path.with_suffix(".numbered.pdf")
+    ps_path.write_text(PAGENUM_PS, encoding="utf-8")
+    try:
+        result = subprocess.run(
+            [gs, "-q", "-dBATCH", "-dNOPAUSE", "-dSAFER", "-sDEVICE=pdfwrite",
+             f"-sOutputFile={tmp_pdf}", str(ps_path), str(pdf_path)],
+            capture_output=True, text=True)
+        if result.returncode != 0 or not tmp_pdf.exists():
+            print("warning: gs failed to stamp page numbers:", file=sys.stderr)
+            print(result.stderr, file=sys.stderr)
+            tmp_pdf.unlink(missing_ok=True)
+            return False
+        tmp_pdf.replace(pdf_path)
+        return True
+    finally:
+        ps_path.unlink(missing_ok=True)
+
+
+def anchor_for(href):
+    """Stable in-document anchor id for a chapter's combined-page section."""
+    return "ch-" + re.sub(r"[^a-z0-9]+", "-", md_to_html_name(href)[:-5].lower()).strip("-")
+
+
+def render_print_toc(sections):
+    lines = ['<nav class="print-toc"><h2>Contents</h2><ul>']
+    for section in sections:
+        if section["title"]:
+            lines.append(f'<li class="toc-part">{escape_text(section["title"])}</li>')
+        for item in section["items"]:
+            if is_solution(item["href"]):
+                continue
+            lines.append(
+                f'<li class="toc-chapter"><a href="#{anchor_for(item["href"])}">'
+                f'{escape_text(item["title"])}</a></li>')
+    lines.append("</ul></nav>")
+    return "\n".join(lines)
+
+
+def build_print_html(sections, flat, version):
+    """Write book/print.html: a cover page, a table of contents and every
+    page in SUMMARY (prev/next) order, each chapter on its own section."""
+    today = datetime.date.today().isoformat()
+    chapters = []
+    skipped = []
+    for title, href in flat:
+        md_path = SRC / href
+        if not md_path.exists():
+            skipped.append(href)
+            continue
+        body_html = pandoc_body(md_path)
+        chapters.append(
+            f'<section class="chapter" id="{anchor_for(href)}">\n{body_html}\n</section>')
+
+    cover = (
+        '<header class="cover">'
+        '<h1>Learning Python 101</h1>'
+        '<p class="subtitle">A Python 3 programming book for new programmers, '
+        'building toward making games with pygame.</p>'
+        f'<p class="meta">Version {escape_text(version)} &middot; {today}</p>'
+        '</header>')
+
+    doc = (
+        '<!DOCTYPE html>\n<html lang="en">\n<head>\n'
+        '<meta charset="utf-8">\n'
+        '<title>Learning Python 101</title>\n'
+        '<link rel="stylesheet" href="assets/style.css">\n'
+        '<link rel="stylesheet" href="assets/print.css">\n'
+        '</head>\n<body>\n<div class="print-doc">\n'
+        + cover + "\n"
+        + render_print_toc(sections) + "\n"
+        + "\n".join(chapters)
+        + "\n</div>\n</body>\n</html>\n")
+
+    PRINT_HTML.write_text(doc, encoding="utf-8")
+    return len(chapters), skipped
+
+
+def build_pdf(sections, flat, version):
+    chrome = find_chrome()
+    if not chrome:
+        print("error: no Chrome/Chromium binary found on PATH; cannot build PDF",
+              file=sys.stderr)
+        print(f"  looked for: {', '.join(CHROME_CANDIDATES)}", file=sys.stderr)
+        sys.exit(1)
+
+    n_chapters, skipped = build_print_html(sections, flat, version)
+    print(f"wrote {PRINT_HTML} ({n_chapters} chapters)")
+
+    cmd = [
+        chrome,
+        "--headless",
+        "--no-sandbox",
+        "--disable-gpu",
+        "--no-pdf-header-footer",
+        f"--print-to-pdf={PDF_OUT}",
+        PRINT_HTML.resolve().as_uri(),
+    ]
+    result = subprocess.run(cmd, capture_output=True, text=True)
+    if result.returncode != 0 or not PDF_OUT.exists():
+        print("error: Chrome failed to produce the PDF", file=sys.stderr)
+        print(result.stderr, file=sys.stderr)
+        sys.exit(1)
+
+    if stamp_page_numbers(PDF_OUT):
+        print(f"built {PDF_OUT} (with page numbers)")
+    else:
+        print(f"built {PDF_OUT} (no page numbers: gs unavailable or failed)")
+    if skipped:
+        print(f"skipped {len(skipped)} placeholder pages listed in SUMMARY")
+
+
+def main(make_pdf=False):
+    if not shutil.which("pandoc"):
+        print("error: pandoc not found on PATH", file=sys.stderr)
+        sys.exit(1)
+
+    OUT.mkdir(exist_ok=True)
+    copy_assets()
+
+    template = TEMPLATE.read_text(encoding="utf-8")
+    summary_text = SUMMARY.read_text(encoding="utf-8")
+    sections, flat = parse_summary(summary_text)
+
+    built = 0
+    skipped = []
+    for idx, (title, href) in enumerate(flat):
+        md_path = SRC / href
+        if not md_path.exists():
+            skipped.append(href)
+            continue
+        md_text = md_path.read_text(encoding="utf-8")
+        page_title = extract_title(md_text) or title
+        body_html = pandoc_body(md_path)
+        sidebar_html = render_sidebar(sections, highlight_href_for(href))
+        prev_html, next_html = render_pager(flat, idx)
+        page = render_page(template, page_title, sidebar_html, body_html, prev_html, next_html)
+        out_path = OUT / md_to_html_name(href)
+        out_path.write_text(page, encoding="utf-8")
+        built += 1
+
+    print(f"built {built} pages into {OUT}/")
+    if skipped:
+        print(f"skipped {len(skipped)} placeholder pages listed in SUMMARY:")
+        for s in skipped:
+            print(f"  - {s}")
+
+    if make_pdf:
+        version = VERSION_FILE.read_text(encoding="utf-8").strip()
+        build_pdf(sections, flat, version)
+
+
+if __name__ == "__main__":
+    main("--pdf" in sys.argv)

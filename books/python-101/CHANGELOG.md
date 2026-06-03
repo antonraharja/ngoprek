@@ -1,0 +1,26 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [1.0.0] - 2026-06-03
+
+### Added
+- Learning Python 101: a Python 3 programming book for teenagers.
+- 35 chapters across 7 parts, each with homework, solutions, and exercises.
+- Part 1: Before you write code (concepts, flowcharts, tracing, decomposition).
+- Part 2: Getting started (setup, hello world, comments, print, error messages).
+- Part 3: The basics (variables, strings, numbers, text, input).
+- Part 4: Decisions and repeating (if/elif/else, boolean logic, loops, patterns).
+- Part 5: Data and reusable code (functions, lists, dicts, list methods, modules).
+- Part 6: A taste of objects (methods, classes, OOP, inheritance, class design).
+- Part 7: Bridge to pygame (game loop, drawing, events, movement, score/text).
+- Two pygame mini-projects: Coin Collector and Collect-All-Coins.
+- Inline SVG flowcharts rendered at build time from a custom DSL.
+- Static HTML site built by build.py using pandoc.
+- PDF export via headless Chrome with Ghostscript page numbers.
+- Collapsible sidebar, mobile off-canvas nav, copy buttons on code blocks.
+- Per-chapter exercise folders with homework starters and solutions.
+- Mini-projects at the end of each part.

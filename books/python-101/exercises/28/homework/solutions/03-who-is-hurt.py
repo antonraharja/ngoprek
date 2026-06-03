@@ -1,0 +1,12 @@
+# A small Hero class (provided).
+class Hero:
+    def __init__(self, name, hp):
+        self.name = name
+        self.hp = hp
+        self.max_hp = hp
+
+party = [Hero("Ada", 100), Hero("Ben", 80), Hero("Cara", 120)]
+party[1].hp = 30   # Ben took some damage
+for h in party:
+    if h.hp < h.max_hp:
+        print(f"{h.name} is hurt.")
