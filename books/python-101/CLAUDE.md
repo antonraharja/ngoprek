@@ -13,12 +13,16 @@ build script are the whole project.
 ## Commands
 
 ```bash
-python3 build.py                  # rebuild book/ from book-src/ (needs pandoc + Python 3)
+python3 build.py          # rebuild book/ from book-src/ (needs pandoc + Python 3)
+python3 build.py --pdf    # also produce book/learning-python-101.pdf (needs Chrome + optional gs)
 python exercises/07/01-hello.py   # run an exercise script (Python 3)
 ```
 
 Open `book/index.html` in a browser to read the rendered book. There are no
 tests, linters, or a package manager.
+
+`book/` is committed to the repository. Run `python3 build.py` and stage
+`book/` whenever chapter content changes.
 
 ## Build pipeline (build.py)
 
@@ -27,8 +31,8 @@ the page shell is assembled in Python, not by pandoc:
 
 - **`book-src/SUMMARY.md`** is the single source of truth for chapter order,
   part grouping, and the sidebar. It is a nested Markdown list; `## ` lines
-  become collapsible part sections, list items become chapter links, and
-  indented sub-items (the `-solutions.md` pages) become children. Editing
+  become collapsible `<details>` part sections, list items become chapter links,
+  and indented sub-items (the `-solutions.md` pages) become children. Editing
   the table of contents means editing SUMMARY.md, not the template.
 - Pandoc converts **only the Markdown body** of each chapter to an HTML
   fragment (`--from gfm+definition_lists+fenced_divs+raw_html`). The
@@ -37,27 +41,28 @@ the page shell is assembled in Python, not by pandoc:
   `$body$`, and pandoc-style `$if(prev_url)$…$endif$` placeholders. This
   split exists because pandoc HTML-escapes template variables, which would
   mangle the raw sidebar HTML.
-- Solution pages (`*-solutions.md`) are deliberately kept out of the
-  sidebar (`is_solution`) but stay reachable via the in-page link at the
-  end of each chapter and via prev/next. When viewing a solution, the
-  sidebar highlights its parent chapter (`highlight_href_for`).
+- Solution pages (`*-solutions.md`) are excluded from the sidebar
+  (`is_solution`) but stay reachable via the in-page link at the end of each
+  chapter and via prev/next. When viewing a solution, the sidebar highlights
+  its parent chapter (`highlight_href_for`).
 - Pages listed in SUMMARY.md but missing on disk are skipped with a
   warning rather than failing the build (placeholders are allowed).
 - `copy_assets()` wipes and recopies `book/assets/` from `book-src/assets/`
   on every build, so the only stylesheet to edit is
   `book-src/assets/style.css` — never `book/assets/style.css` (it is
-  overwritten).
+  overwritten). `book-src/assets/print.css` is used only by the PDF build.
 
 ### Two custom Markdown preprocessors
 
 Both run inside `build.py`, so they only work through `python3 build.py`:
 
 - **Flowcharts**: a fenced ` ```flowchart ` block is compiled to inline SVG
-  (no JS, no external libs). The DSL is one statement per line:
-  `N <id> <shape> <row> <col> <text>` where shape is `oval | action |
-  decision`, and `E <from> <to> [label=word] [route=back|down]` for edges.
-  `|` in node text is a line break. See `render_flowchart` and the
-  `FC_*` layout constants.
+  (no JS, no external libs). DSL — one statement per line:
+  - `N <id> <shape> <row> <col> <text>` — shape is `oval | action | decision`;
+    `|` in text is a line break; row/col are integers that place the node on a
+    grid.
+  - `E <from> <to> [label=word] [route=back|down]` — edge between node ids.
+  See `render_flowchart` and the `FC_*` layout constants in build.py.
 - **Tables**: every pandoc-generated `<table>` is auto-wrapped in
   `<div class="table-wrap">` (`overflow-x: auto`) so wide tables scroll on
   narrow screens. Do not hand-wrap tables in the Markdown.
