@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>30 Merancang kelas kecil — Learning Python 101</title>
+  <title>30. Merancang class kecil — Learning Python 101</title>
   <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
@@ -81,8 +81,129 @@
   </aside>
   <main>
     <article>
-      <h1>30 Merancang kelas kecil</h1>
-<p>Halaman ini belum tersedia dalam Bahasa Indonesia. Baca versi <a href="../en/30-designing-a-class.html">English</a>.</p>
+      <h1 id="30-merancang-class-kecil">30. Merancang class kecil</h1>
+<p>Kamu sudah bisa membangun class, membuat instance, dan melakukan
+inheritance. Bab terakhir Bagian 6 ini bukan tentang sintaks baru — ini
+tentang <em>selera</em>: merancang class yang nyaman dan aman digunakan.
+Ide besarnya, <strong>enkapsulasi</strong>, lebih sederhana dari
+kedengarannya.</p>
+<h2 id="enkapsulasi-biarkan-method-menjaga-data">Enkapsulasi: biarkan
+method menjaga data</h2>
+<p>Enkapsulasi berarti menjaga data object tetap valid dengan
+mengubahnya hanya melalui method-nya sendiri. Dunia luar meminta object
+untuk melakukan sesuatu; ia tidak pernah langsung mengacak
+field-fieldnya.</p>
+<p>Berikut adalah <code>BankAccount</code>. Saldo tidak boleh pernah
+negatif, dan kamu tidak bisa mendepositkan jumlah negatif.
+<em>Method-method</em> yang menegakkan aturan tersebut:</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Account:</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> <span class="fu">__init__</span>(<span class="va">self</span>, owner):</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.owner <span class="op">=</span> owner</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.balance <span class="op">=</span> <span class="dv">0</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> deposit(<span class="va">self</span>, amount):</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> amount <span class="op">&gt;</span> <span class="dv">0</span>:</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>            <span class="va">self</span>.balance <span class="op">=</span> <span class="va">self</span>.balance <span class="op">+</span> amount</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> withdraw(<span class="va">self</span>, amount):</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> amount <span class="op">&gt;</span> <span class="dv">0</span> <span class="kw">and</span> amount <span class="op">&lt;=</span> <span class="va">self</span>.balance:</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>            <span class="va">self</span>.balance <span class="op">=</span> <span class="va">self</span>.balance <span class="op">-</span> amount</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> <span class="va">True</span>        <span class="co"># success</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="va">False</span>           <span class="co"># not enough money, or a silly amount</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> get_balance(<span class="va">self</span>):</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="va">self</span>.balance</span></code></pre></div>
+<p>Cara menggunakannya:</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>acc <span class="op">=</span> Account(<span class="st">&quot;Keiko&quot;</span>)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>acc.deposit(<span class="dv">100</span>)</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>acc.withdraw(<span class="dv">30</span>)</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(acc.get_balance())     <span class="co"># 70</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(acc.withdraw(<span class="dv">1000</span>))    <span class="co"># False  (refused: not enough)</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(acc.get_balance())     <span class="co"># 70     (unchanged)</span></span></code></pre></div>
+<p>Akun tidak pernah bisa mencapai state yang mustahil: setiap perubahan
+melewati method yang memeriksa terlebih dahulu. Jika kode luar bisa
+menulis <code>acc.balance = -500</code> secara langsung, jaminan itu
+hilang. Jadi kesepakatannya adalah: <em>bicara dengan object melalui
+method-nya</em>.</p>
+<h2 id="permukaan-publik-yang-bersih">Permukaan publik yang bersih</h2>
+<p>Anggap class memiliki dua sisi:</p>
+<ul>
+<li><strong>Bagian dalam</strong> — field dan logika bantu. Detail yang
+mungkin berubah.</li>
+<li><strong>Bagian luar</strong> — method yang dipanggil oleh kode lain.
+Sekumpulan aksi yang kecil dan jelas: <code>deposit</code>,
+<code>withdraw</code>, <code>get_balance</code>.</li>
+</ul>
+<p>Class yang baik membuat bagian luar tetap kecil dan jelas. Pengguna
+<code>Account</code> milikmu hanya membutuhkan tiga kata kerja; mereka
+tidak perlu tahu bahwa saldo tersimpan di field bernama
+<code>balance</code>. Simpan dalam satuan sen besok, dan selama tiga
+method berperilaku sama, tidak ada yang rusak.</p>
+<h2 id="beri-nama-method-sebagai-aksi">Beri nama method sebagai
+aksi</h2>
+<p>Method <em>melakukan</em> sesuatu, jadi beri nama dengan kata kerja:
+<code>deposit</code>, <code>withdraw</code>, <code>move</code>,
+<code>attack</code>, <code>reset</code>. Field <em>menyimpan</em>
+sesuatu, jadi beri nama dengan kata benda: <code>balance</code>,
+<code>name</code>, <code>hp</code>. <code>acc.withdraw(30)</code> harus
+terbaca seperti instruksi — memang itulah ia.</p>
+<div class="try-this">
+<p>Buka <code>exercises/30/01-account.py</code>. Di sana ada class
+<code>Account</code>. Tambahkan method <code>can_afford(amount)</code>
+yang mengembalikan <code>True</code> jika saldo setidaknya
+<code>amount</code>, tanpa mengubahnya. Gunakan sebelum melakukan
+penarikan.</p>
+</div>
+<h2 id="tiga-pertanyaan-untuk-setiap-class">Tiga pertanyaan untuk setiap
+class</h2>
+<p>Saat merancang class, tanyakan:</p>
+<ol type="1">
+<li><strong>Apa yang <em>diketahuinya</em>?</strong> → field-fieldnya
+(akun tahu saldonya).</li>
+<li><strong>Apa yang bisa <em>dilakukannya</em>?</strong> →
+method-methodnya (deposit, withdraw, cek).</li>
+<li><strong>Apa yang harus selalu tetap benar?</strong> → aturan yang
+dijaga oleh method (saldo tidak pernah negatif).</li>
+</ol>
+<p>Jawab ketiga pertanyaan itu dan class hampir menulis dirinya
+sendiri.</p>
+<h2 id="pekerjaan-rumah">Pekerjaan Rumah</h2>
+<p>File pekerjaan rumah: <code>exercises/30/homework/</code>.</p>
+<div class="homework">
+<h3 id="soal-1--class-counter">Soal 1 — Class Counter</h3>
+<p>Buka <code>exercises/30/homework/01-counter.py</code>. Rancang
+<code>Counter</code> yang dimulai dari <code>0</code> dengan
+<code>increment()</code>, <code>get()</code>, dan <code>reset()</code>.
+Nilai count hanya boleh berubah melalui method-method tersebut.
+Tunjukkan proses menghitung, membaca, dan mereset.</p>
+<h3 id="soal-2--health-yang-dibatasi">Soal 2 — Health yang dibatasi</h3>
+<p>Buka <code>exercises/30/homework/02-health.py</code>. Rancang class
+<code>Health</code> dengan nilai <code>max</code>. <code>heal(n)</code>
+menaikkan health tapi tidak pernah melebihi <code>max</code>;
+<code>damage(n)</code> menurunkannya tapi tidak pernah di bawah
+<code>0</code>; <code>get()</code> membacanya. Aturan yang dijaga:
+health tetap antara <code>0</code> dan <code>max</code>.</p>
+<h3 id="soal-3--saklar-lampu">Soal 3 — Saklar lampu</h3>
+<p>Buka <code>exercises/30/homework/03-switch.py</code>. Rancang
+<code>Switch</code> yang menyala atau mati. <code>toggle()</code>
+membaliknya, <code>is_on()</code> melaporkan statusnya. Mulai dalam
+keadaan mati, toggle beberapa kali, dan cetak status setelah
+masing-masing.</p>
+<h3 id="tantangan--stack-dengan-penjagaan">Tantangan — Stack dengan
+penjagaan</h3>
+<p>Buka <code>exercises/30/homework/04-stack.py</code>. Rancang
+<code>Stack</code> dengan <code>push(v)</code>, <code>pop()</code>, dan
+<code>size()</code>. Aturan yang dijaga: <code>pop()</code> pada stack
+kosong tidak boleh crash — kembalikan <code>None</code> sebagai
+gantinya. Tunjukkan cara kerjanya, termasuk <code>pop</code> pada stack
+kosong.</p>
+</div>
+<p>Buntu atau sudah selesai? Buka <a
+href="30-designing-a-class-solutions.html">halaman solusi pekerjaan
+rumah</a>.</p>
 
     </article>
     <nav class="pager">

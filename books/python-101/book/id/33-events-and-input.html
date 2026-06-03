@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>33 Event dan input — Learning Python 101</title>
+  <title>33. Event dan input — Learning Python 101</title>
   <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
@@ -81,8 +81,240 @@
   </aside>
   <main>
     <article>
-      <h1>33 Event dan input</h1>
-<p>Halaman ini belum tersedia dalam Bahasa Indonesia. Baca versi <a href="../en/33-events-and-input.html">English</a>.</p>
+      <h1 id="33-event-dan-input">33. Event dan input</h1>
+<p>Game yang mengabaikan keyboard dan mouse hanyalah screensaver. Bab
+ini membahas cara pygame mengumpulkan input dan cara meresponsnya.</p>
+<h2 id="antrian-event">Antrian event</h2>
+<p>Setiap kali sesuatu terjadi — penekanan tombol, klik mouse, pengguna
+menutup jendela — pygame menyimpannya di <strong>antrian event</strong>
+internal. Di awal setiap frame, <code>pygame.event.get()</code> menguras
+antrian tersebut dan mengembalikan list objek <code>Event</code>. Kamu
+me-loop melalui list dan memeriksa atribut <code>.type</code> setiap
+event:</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> event <span class="kw">in</span> pygame.event.get():</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> event.<span class="bu">type</span> <span class="op">==</span> pygame.QUIT:</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>        running <span class="op">=</span> <span class="va">False</span></span></code></pre></div>
+<p>Jika kamu tidak pernah memanggil <code>pygame.event.get()</code>,
+antrian akan penuh dan jendela berhenti merespons tombol X.</p>
+<h2 id="event-keyboard-keydown-dan-keyup">Event keyboard: KEYDOWN dan
+KEYUP</h2>
+<p><code>pygame.KEYDOWN</code> terpicu <strong>sekali</strong> saat
+tombol ditekan. <code>pygame.KEYUP</code> terpicu
+<strong>sekali</strong> saat tombol dilepas.</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> event <span class="kw">in</span> pygame.event.get():</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> event.<span class="bu">type</span> <span class="op">==</span> pygame.QUIT:</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>        running <span class="op">=</span> <span class="va">False</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> event.<span class="bu">type</span> <span class="op">==</span> pygame.KEYDOWN:</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(<span class="ss">f&quot;key pressed: </span><span class="sc">{</span>event<span class="sc">.</span>key<span class="sc">}</span><span class="ss">&quot;</span>)</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> event.<span class="bu">type</span> <span class="op">==</span> pygame.KEYUP:</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(<span class="ss">f&quot;key released: </span><span class="sc">{</span>event<span class="sc">.</span>key<span class="sc">}</span><span class="ss">&quot;</span>)</span></code></pre></div>
+<p><code>event.key</code> adalah konstanta integer. pygame menyediakan
+konstanta bernama untuk setiap tombol:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Konstanta</th>
+<th>Tombol</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>pygame.K_LEFT</code></td>
+<td>Panah kiri</td>
+</tr>
+<tr class="even">
+<td><code>pygame.K_RIGHT</code></td>
+<td>Panah kanan</td>
+</tr>
+<tr class="odd">
+<td><code>pygame.K_UP</code></td>
+<td>Panah atas</td>
+</tr>
+<tr class="even">
+<td><code>pygame.K_DOWN</code></td>
+<td>Panah bawah</td>
+</tr>
+<tr class="odd">
+<td><code>pygame.K_SPACE</code></td>
+<td>Spasi</td>
+</tr>
+<tr class="even">
+<td><code>pygame.K_RETURN</code></td>
+<td>Enter</td>
+</tr>
+<tr class="odd">
+<td><code>pygame.K_ESCAPE</code></td>
+<td>Escape</td>
+</tr>
+<tr class="even">
+<td><code>pygame.K_a</code></td>
+<td>Tombol A</td>
+</tr>
+<tr class="odd">
+<td><code>pygame.K_z</code></td>
+<td>Tombol Z</td>
+</tr>
+<tr class="even">
+<td><code>pygame.K_0</code></td>
+<td>Angka 0</td>
+</tr>
+<tr class="odd">
+<td><code>pygame.K_9</code></td>
+<td>Angka 9</td>
+</tr>
+</tbody>
+</table></div>
+<p>Konstanta huruf adalah huruf kecil: <code>pygame.K_a</code> sampai
+<code>pygame.K_z</code>.</p>
+<p><strong><code>KEYDOWN</code> terpicu sekali per penekanan.</strong>
+Tidak berulang saat tombol ditahan. Ini membuatnya cocok untuk aksi satu
+kali seperti melompat atau mengalihkan menu:</p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> event.<span class="bu">type</span> <span class="op">==</span> pygame.KEYDOWN:</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> event.key <span class="op">==</span> pygame.K_SPACE:</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>        jump()         <span class="co"># called once, not 60 times per second</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> event.key <span class="op">==</span> pygame.K_ESCAPE:</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>        running <span class="op">=</span> <span class="va">False</span></span></code></pre></div>
+<div class="try-this">
+<p>Buka <code>exercises/33/01-print-key.py</code>. Di event loop,
+tambahkan handler <code>KEYDOWN</code> yang mencetak
+<code>f"pressed: {pygame.key.name(event.key)}"</code>.
+<code>pygame.key.name(key)</code> mengonversi konstanta tombol menjadi
+string yang bisa dibaca manusia seperti <code>"left"</code> atau
+<code>"space"</code>. Jalankan program dan tekan beberapa tombol.</p>
+</div>
+<h2 id="input-terus-menerus-pygamekeyget_pressed">Input terus-menerus:
+<code>pygame.key.get_pressed()</code></h2>
+<p><code>KEYDOWN</code> tidak praktis untuk gerakan karena hanya terpicu
+sekali. Jika kamu ingin karakter terus bergerak selama pemain menahan
+tombol, gunakan <code>pygame.key.get_pressed()</code>:</p>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>keys <span class="op">=</span> pygame.key.get_pressed()</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> keys[pygame.K_LEFT]:</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    x <span class="op">-=</span> <span class="dv">5</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> keys[pygame.K_RIGHT]:</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    x <span class="op">+=</span> <span class="dv">5</span></span></code></pre></div>
+<p><code>pygame.key.get_pressed()</code> mengembalikan sebuah sequence
+di mana setiap posisi adalah <code>True</code> jika tombol itu sedang
+ditahan dan <code>False</code> jika tidak. Panggil sekali per frame di
+bagian <strong>perbarui state</strong> dari loop (bukan di dalam event
+loop). Karena diperiksa setiap frame, gerakan menjadi mulus.</p>
+<div class="note">
+<p><strong>KEYDOWN vs get_pressed — kapan menggunakan
+masing-masing.</strong></p>
+<ul>
+<li><code>KEYDOWN</code>: aksi satu kali yang seharusnya terjadi tepat
+sekali per penekanan (lompat, tembak, alihkan).</li>
+<li><code>get_pressed</code>: aksi terus-menerus yang seharusnya
+berulang setiap frame tombol ditahan (jalan kiri, percepat, gulir).</li>
+</ul>
+</div>
+<h2 id="event-mouse">Event mouse</h2>
+<p><code>pygame.MOUSEBUTTONDOWN</code> terpicu saat tombol mouse
+ditekan.</p>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> event.<span class="bu">type</span> <span class="op">==</span> pygame.MOUSEBUTTONDOWN:</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f&quot;click at </span><span class="sc">{</span>event<span class="sc">.</span>pos<span class="sc">}</span><span class="ss">, button </span><span class="sc">{</span>event<span class="sc">.</span>button<span class="sc">}</span><span class="ss">&quot;</span>)</span></code></pre></div>
+<ul>
+<li><code>event.pos</code> — tuple <code>(x, y)</code> posisi kursor
+saat klik terjadi.</li>
+<li><code>event.button</code> — tombol mana: <code>1</code> = kiri,
+<code>2</code> = roda gulir tengah, <code>3</code> = kanan.</li>
+</ul>
+<p><code>pygame.MOUSEBUTTONUP</code> terpicu saat tombol dilepas
+(atribut yang sama).</p>
+<p>Untuk mendapatkan posisi mouse saat ini kapan saja (bukan hanya saat
+klik):</p>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>mx, my <span class="op">=</span> pygame.mouse.get_pos()</span></code></pre></div>
+<p>Ini berguna untuk menggambar sesuatu yang mengikuti kursor:</p>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co"># In the draw section:</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>mx, my <span class="op">=</span> pygame.mouse.get_pos()</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>pygame.draw.circle(screen, (<span class="dv">255</span>, <span class="dv">255</span>, <span class="dv">0</span>), (mx, my), <span class="dv">10</span>)</span></code></pre></div>
+<h2 id="menggabungkan-input">Menggabungkan input</h2>
+<p>Ini adalah program yang menggerakkan kotak dengan tombol panah,
+mengubah warnanya dengan spasi, dan mencetak posisi mouse saat klik
+kiri:</p>
+<div class="sourceCode" id="cb8"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pygame</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>pygame.init()</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>screen <span class="op">=</span> pygame.display.set_mode((<span class="dv">800</span>, <span class="dv">600</span>))</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>pygame.display.set_caption(<span class="st">&quot;Input demo&quot;</span>)</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>clock <span class="op">=</span> pygame.time.Clock()</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>x, y <span class="op">=</span> <span class="dv">370</span>, <span class="dv">270</span></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>size <span class="op">=</span> <span class="dv">60</span></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>color <span class="op">=</span> (<span class="dv">255</span>, <span class="dv">50</span>, <span class="dv">50</span>)</span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>running <span class="op">=</span> <span class="va">True</span></span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a><span class="cf">while</span> running:</span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>    <span class="co"># 1. Events</span></span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> event <span class="kw">in</span> pygame.event.get():</span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> event.<span class="bu">type</span> <span class="op">==</span> pygame.QUIT:</span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a>            running <span class="op">=</span> <span class="va">False</span></span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> event.<span class="bu">type</span> <span class="op">==</span> pygame.KEYDOWN:</span>
+<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> event.key <span class="op">==</span> pygame.K_SPACE:</span>
+<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a>                color <span class="op">=</span> (<span class="dv">50</span>, <span class="dv">50</span>, <span class="dv">255</span>)   <span class="co"># turn blue on spacebar</span></span>
+<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> event.<span class="bu">type</span> <span class="op">==</span> pygame.KEYUP:</span>
+<span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> event.key <span class="op">==</span> pygame.K_SPACE:</span>
+<span id="cb8-23"><a href="#cb8-23" aria-hidden="true" tabindex="-1"></a>                color <span class="op">=</span> (<span class="dv">255</span>, <span class="dv">50</span>, <span class="dv">50</span>)   <span class="co"># back to red when released</span></span>
+<span id="cb8-24"><a href="#cb8-24" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> event.<span class="bu">type</span> <span class="op">==</span> pygame.MOUSEBUTTONDOWN:</span>
+<span id="cb8-25"><a href="#cb8-25" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> event.button <span class="op">==</span> <span class="dv">1</span>:</span>
+<span id="cb8-26"><a href="#cb8-26" aria-hidden="true" tabindex="-1"></a>                <span class="bu">print</span>(<span class="ss">f&quot;clicked at </span><span class="sc">{</span>event<span class="sc">.</span>pos<span class="sc">}</span><span class="ss">&quot;</span>)</span>
+<span id="cb8-27"><a href="#cb8-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-28"><a href="#cb8-28" aria-hidden="true" tabindex="-1"></a>    <span class="co"># 2. Update</span></span>
+<span id="cb8-29"><a href="#cb8-29" aria-hidden="true" tabindex="-1"></a>    keys <span class="op">=</span> pygame.key.get_pressed()</span>
+<span id="cb8-30"><a href="#cb8-30" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> keys[pygame.K_LEFT]:</span>
+<span id="cb8-31"><a href="#cb8-31" aria-hidden="true" tabindex="-1"></a>        x <span class="op">-=</span> <span class="dv">4</span></span>
+<span id="cb8-32"><a href="#cb8-32" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> keys[pygame.K_RIGHT]:</span>
+<span id="cb8-33"><a href="#cb8-33" aria-hidden="true" tabindex="-1"></a>        x <span class="op">+=</span> <span class="dv">4</span></span>
+<span id="cb8-34"><a href="#cb8-34" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> keys[pygame.K_UP]:</span>
+<span id="cb8-35"><a href="#cb8-35" aria-hidden="true" tabindex="-1"></a>        y <span class="op">-=</span> <span class="dv">4</span></span>
+<span id="cb8-36"><a href="#cb8-36" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> keys[pygame.K_DOWN]:</span>
+<span id="cb8-37"><a href="#cb8-37" aria-hidden="true" tabindex="-1"></a>        y <span class="op">+=</span> <span class="dv">4</span></span>
+<span id="cb8-38"><a href="#cb8-38" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-39"><a href="#cb8-39" aria-hidden="true" tabindex="-1"></a>    <span class="co"># 3. Draw</span></span>
+<span id="cb8-40"><a href="#cb8-40" aria-hidden="true" tabindex="-1"></a>    screen.fill((<span class="dv">30</span>, <span class="dv">30</span>, <span class="dv">30</span>))</span>
+<span id="cb8-41"><a href="#cb8-41" aria-hidden="true" tabindex="-1"></a>    pygame.draw.rect(screen, color, (x, y, size, size))</span>
+<span id="cb8-42"><a href="#cb8-42" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-43"><a href="#cb8-43" aria-hidden="true" tabindex="-1"></a>    <span class="co"># 4. Flip</span></span>
+<span id="cb8-44"><a href="#cb8-44" aria-hidden="true" tabindex="-1"></a>    pygame.display.flip()</span>
+<span id="cb8-45"><a href="#cb8-45" aria-hidden="true" tabindex="-1"></a>    clock.tick(<span class="dv">60</span>)</span>
+<span id="cb8-46"><a href="#cb8-46" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-47"><a href="#cb8-47" aria-hidden="true" tabindex="-1"></a>pygame.quit()</span></code></pre></div>
+<h2 id="pekerjaan-rumah">Pekerjaan Rumah</h2>
+<div class="homework">
+<h3 id="soal-1--pelapor-tombol">Soal 1 — Pelapor tombol</h3>
+<p>Buka <code>exercises/33/homework/01-key-reporter.py</code>. Tampilkan
+tombol mana yang sedang ditahan di layar. Gunakan
+<code>pygame.key.get_pressed()</code> untuk mendeteksi tombol yang
+ditahan. Saat tidak ada tombol yang ditahan, tampilkan
+<code>"no key"</code>. Tampilkan teks sebagai pesan yang dicetak ke
+terminal setiap frame (rendering teks ada di bab 35).</p>
+<h3 id="soal-2--penghitung-klik">Soal 2 — Penghitung klik</h3>
+<p>Buka <code>exercises/33/homework/02-click-counter.py</code>. Hitung
+berapa kali pengguna mengklik kiri di jendela. Cetak hitungannya ke
+terminal setiap kali bertambah.</p>
+<h3 id="soal-3--penggerak-panah">Soal 3 — Penggerak panah</h3>
+<p>Buka <code>exercises/33/homework/03-arrow-mover.py</code>. Sebuah
+lingkaran dimulai di tengah. Tombol panah menggerakkannya secara
+terus-menerus (<code>get_pressed</code>). Menekan Escape mengakhiri
+program. Cetak <code>"moved"</code> ke terminal setiap frame lingkaran
+sedang bergerak.</p>
+<h3 id="tantangan--pengikut-mouse">Tantangan — Pengikut mouse</h3>
+<p>Buka <code>exercises/33/homework/04-mouse-follower.py</code>. Gambar
+lingkaran kecil di posisi mouse saat ini setiap frame sehingga mengikuti
+kursor. Saat tombol mouse kiri ditahan (periksa
+<code>pygame.MOUSEBUTTONDOWN</code> dan <code>MOUSEBUTTONUP</code> untuk
+melacak kondisi ditahan), ubah warna lingkaran.</p>
+</div>
+<p>Macet atau sudah selesai? Buka <a
+href="33-events-and-input-solutions.html">halaman solusi pekerjaan
+rumah</a>.</p>
 
     </article>
     <nav class="pager">

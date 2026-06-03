@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>32 Menggambar di layar — Learning Python 101</title>
+  <title>32. Menggambar di layar — Learning Python 101</title>
   <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
@@ -81,8 +81,263 @@
   </aside>
   <main>
     <article>
-      <h1>32 Menggambar di layar</h1>
-<p>Halaman ini belum tersedia dalam Bahasa Indonesia. Baca versi <a href="../en/32-drawing-on-screen.html">English</a>.</p>
+      <h1 id="32-menggambar-di-layar">32. Menggambar di layar</h1>
+<p>Dengan jendela terbuka dan game loop berjalan, langkah selanjutnya
+adalah meletakkan sesuatu yang terlihat di layar. pygame menyediakan
+function menggambar untuk persegi panjang, lingkaran, garis, dan
+poligon. Semuanya mengikuti pola yang sama: beri tahu pygame <em>surface
+mana</em> untuk digambar, <em>warna apa</em> yang digunakan, dan <em>di
+mana</em> meletakkannya.</p>
+<h2 id="sistem-koordinat">Sistem koordinat</h2>
+<p>pygame menggunakan sistem koordinat di mana <code>(0, 0)</code>
+adalah <strong>sudut kiri atas</strong> jendela. Sumbu x bertambah ke
+kanan dan sumbu y bertambah <strong>ke bawah</strong>. Ini umum dalam
+grafis 2D tapi berlawanan dengan konvensi matematika di mana y bertambah
+ke atas.</p>
+<pre><code>(0,0) ──────────────────► x
+  │
+  │
+  │
+  ▼
+  y</code></pre>
+<p>Untuk jendela 800x600:</p>
+<ul>
+<li>Sudut kiri atas: <code>(0, 0)</code></li>
+<li>Sudut kanan atas: <code>(799, 0)</code></li>
+<li>Sudut kiri bawah: <code>(0, 599)</code></li>
+<li>Sudut kanan bawah: <code>(799, 599)</code></li>
+<li>Tengah: <code>(400, 300)</code></li>
+</ul>
+<p>Saat kamu memposisikan bentuk, kamu memberikan koordinat piksel dalam
+sistem ini.</p>
+<h2 id="warna-sebagai-tuple-rgb">Warna sebagai tuple RGB</h2>
+<p>Setiap warna di pygame adalah tuple tiga integer:
+<code>(red, green, blue)</code>. Setiap komponen berkisar dari 0 (tidak
+ada) hingga 255 (penuh).</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Warna</th>
+<th>Tuple</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Hitam</td>
+<td><code>(0, 0, 0)</code></td>
+</tr>
+<tr class="even">
+<td>Putih</td>
+<td><code>(255, 255, 255)</code></td>
+</tr>
+<tr class="odd">
+<td>Merah</td>
+<td><code>(255, 0, 0)</code></td>
+</tr>
+<tr class="even">
+<td>Hijau</td>
+<td><code>(0, 255, 0)</code></td>
+</tr>
+<tr class="odd">
+<td>Biru</td>
+<td><code>(0, 0, 255)</code></td>
+</tr>
+<tr class="even">
+<td>Kuning</td>
+<td><code>(255, 255, 0)</code></td>
+</tr>
+<tr class="odd">
+<td>Cyan</td>
+<td><code>(0, 255, 255)</code></td>
+</tr>
+<tr class="even">
+<td>Magenta</td>
+<td><code>(255, 0, 255)</code></td>
+</tr>
+<tr class="odd">
+<td>Oranye</td>
+<td><code>(255, 165, 0)</code></td>
+</tr>
+<tr class="even">
+<td>Abu-abu gelap</td>
+<td><code>(64, 64, 64)</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Kombinasikan komponen untuk mendapatkan warna apa pun yang kamu
+inginkan. <code>(200, 100, 50)</code> adalah oranye kecokelatan;
+<code>(30, 30, 80)</code> adalah biru tua gelap.</p>
+<p>Simpan warna dalam variable di bagian atas file kamu untuk
+menghindari pengulangan tuple di mana-mana:</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>RED   <span class="op">=</span> (<span class="dv">255</span>, <span class="dv">0</span>, <span class="dv">0</span>)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>GREEN <span class="op">=</span> (<span class="dv">0</span>, <span class="dv">200</span>, <span class="dv">0</span>)</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>WHITE <span class="op">=</span> (<span class="dv">255</span>, <span class="dv">255</span>, <span class="dv">255</span>)</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>BLACK <span class="op">=</span> (<span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>)</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>SKY   <span class="op">=</span> (<span class="dv">135</span>, <span class="dv">206</span>, <span class="dv">235</span>)</span></code></pre></div>
+<h2 id="function-menggambar">Function menggambar</h2>
+<p>Semua function menggambar ada di <code>pygame.draw</code>. Panggil
+mereka di dalam game loop, <strong>setelah</strong>
+<code>screen.fill(...)</code> (yang membersihkan kanvas) dan
+<strong>sebelum</strong> <code>pygame.display.flip()</code> (yang
+menampilkan frame).</p>
+<h3 id="persegi-panjang">Persegi panjang</h3>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>pygame.draw.rect(screen, color, (x, y, width, height))</span></code></pre></div>
+<ul>
+<li><code>x</code>, <code>y</code> — posisi sudut kiri atas persegi
+panjang.</li>
+<li><code>width</code>, <code>height</code> — ukuran dalam piksel.</li>
+</ul>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>pygame.draw.rect(screen, (<span class="dv">255</span>, <span class="dv">0</span>, <span class="dv">0</span>), (<span class="dv">100</span>, <span class="dv">150</span>, <span class="dv">200</span>, <span class="dv">80</span>))</span></code></pre></div>
+<p>Menggambar persegi panjang merah dengan sudut kiri atas di
+<code>(100, 150)</code>, lebar 200 piksel dan tinggi 80 piksel.</p>
+<p>Tambahkan argumen kelima untuk ketebalan garis. Ketebalan
+<code>0</code> (default) mengisi bentuk; nilai positif apa pun hanya
+menggambar garis tepi:</p>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>pygame.draw.rect(screen, (<span class="dv">255</span>, <span class="dv">255</span>, <span class="dv">255</span>), (<span class="dv">100</span>, <span class="dv">150</span>, <span class="dv">200</span>, <span class="dv">80</span>), <span class="dv">3</span>)</span></code></pre></div>
+<h3 id="lingkaran">Lingkaran</h3>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>pygame.draw.circle(screen, color, (center_x, center_y), radius)</span></code></pre></div>
+<ul>
+<li><code>center_x</code>, <code>center_y</code> — posisi pusat.</li>
+<li><code>radius</code> — radius dalam piksel.</li>
+</ul>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>pygame.draw.circle(screen, (<span class="dv">255</span>, <span class="dv">255</span>, <span class="dv">0</span>), (<span class="dv">400</span>, <span class="dv">300</span>), <span class="dv">50</span>)</span></code></pre></div>
+<p>Menggambar lingkaran kuning terisi berpusat di
+<code>(400, 300)</code> dengan radius 50. Sama seperti persegi panjang,
+argumen ketebalan opsional menggambar garis tepi saja.</p>
+<h3 id="garis">Garis</h3>
+<div class="sourceCode" id="cb8"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>pygame.draw.line(screen, color, (x1, y1), (x2, y2), thickness)</span></code></pre></div>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>pygame.draw.line(screen, (<span class="dv">255</span>, <span class="dv">255</span>, <span class="dv">255</span>), (<span class="dv">0</span>, <span class="dv">0</span>), (<span class="dv">799</span>, <span class="dv">599</span>), <span class="dv">2</span>)</span></code></pre></div>
+<p>Menggambar garis putih dari sudut kiri atas ke sudut kanan bawah,
+tebal 2 piksel.</p>
+<h3 id="poligon">Poligon</h3>
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>pygame.draw.polygon(screen, color, [(x1,y1), (x2,y2), (x3,y3), ...])</span></code></pre></div>
+<p>Menerima list tuple titik sudut dan menggambar bentuk terisi yang
+menghubungkannya secara berurutan. Bagus untuk segitiga:</p>
+<div class="sourceCode" id="cb11"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>pygame.draw.polygon(screen, (<span class="dv">200</span>, <span class="dv">100</span>, <span class="dv">50</span>), [(<span class="dv">400</span>, <span class="dv">100</span>), (<span class="dv">300</span>, <span class="dv">250</span>), (<span class="dv">500</span>, <span class="dv">250</span>)])</span></code></pre></div>
+<p>Ini menggambar segitiga yang mengarah ke atas.</p>
+<h2 id="urutan-menggambar-itu-penting">Urutan menggambar itu
+penting</h2>
+<p>pygame menggambar bentuk sesuai urutan kamu memanggil function
+menggambar. Bentuk yang digambar belakangan muncul <strong>di
+atas</strong> bentuk yang digambar lebih awal. Tidak ada konsep lapisan
+z — hanya urutan pemanggilan.</p>
+<div class="sourceCode" id="cb12"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>screen.fill((<span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>))</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Draw the background rectangle first</span></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>pygame.draw.rect(screen, (<span class="dv">0</span>, <span class="dv">100</span>, <span class="dv">200</span>), (<span class="dv">50</span>, <span class="dv">50</span>, <span class="dv">300</span>, <span class="dv">200</span>))</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Draw the circle on top of it</span></span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>pygame.draw.circle(screen, (<span class="dv">255</span>, <span class="dv">255</span>, <span class="dv">0</span>), (<span class="dv">200</span>, <span class="dv">150</span>), <span class="dv">60</span>)</span></code></pre></div>
+<p>Lingkaran kuning sebagian menutupi persegi panjang biru. Tukar dua
+panggilan tersebut dan persegi panjang akan menutupi lingkaran.</p>
+<h2 id="menggunakan-variable-untuk-posisi-dan-ukuran">Menggunakan
+variable untuk posisi dan ukuran</h2>
+<p>Menulis angka langsung di pemanggilan draw membuat kode menjadi
+rapuh. Simpan posisi dan ukuran dalam variable:</p>
+<div class="sourceCode" id="cb13"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> <span class="dv">100</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>y <span class="op">=</span> <span class="dv">200</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>width <span class="op">=</span> <span class="dv">60</span></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>height <span class="op">=</span> <span class="dv">60</span></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>color <span class="op">=</span> (<span class="dv">255</span>, <span class="dv">0</span>, <span class="dv">0</span>)</span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>pygame.draw.rect(screen, color, (x, y, width, height))</span></code></pre></div>
+<p>Sekarang kamu bisa memindahkan kotak dengan mengubah <code>x</code>
+dan <code>y</code>. Bab-bab selanjutnya akan memperbarui variable ini
+setiap frame untuk membuat benda bergerak.</p>
+<div class="try-this">
+<p>Buka <code>exercises/32/01-scene.py</code>. Gambar adegan rumah
+sederhana:</p>
+<ul>
+<li>Persegi panjang besar untuk badan rumah.</li>
+<li>Segitiga (poligon) untuk atap di atasnya.</li>
+<li>Persegi panjang kecil untuk pintu.</li>
+<li>Lingkaran kuning untuk matahari di salah satu sudut.</li>
+</ul>
+<p>Sesuaikan koordinat dan warna hingga adegan terlihat wajar. Tidak
+perlu bakat seni — mendapatkan koordinat dalam urutan yang benar adalah
+latihannya.</p>
+</div>
+<h2 id="contoh-menggambar-lengkap">Contoh menggambar lengkap</h2>
+<div class="sourceCode" id="cb14"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pygame</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>pygame.init()</span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>screen <span class="op">=</span> pygame.display.set_mode((<span class="dv">800</span>, <span class="dv">600</span>))</span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>pygame.display.set_caption(<span class="st">&quot;Drawing&quot;</span>)</span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>clock <span class="op">=</span> pygame.time.Clock()</span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>SKY    <span class="op">=</span> (<span class="dv">135</span>, <span class="dv">206</span>, <span class="dv">235</span>)</span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>GROUND <span class="op">=</span> (<span class="dv">34</span>, <span class="dv">139</span>, <span class="dv">34</span>)</span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a>BROWN  <span class="op">=</span> (<span class="dv">139</span>, <span class="dv">90</span>, <span class="dv">43</span>)</span>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a>RED    <span class="op">=</span> (<span class="dv">200</span>, <span class="dv">50</span>, <span class="dv">50</span>)</span>
+<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a>YELLOW <span class="op">=</span> (<span class="dv">255</span>, <span class="dv">220</span>, <span class="dv">0</span>)</span>
+<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-14"><a href="#cb14-14" aria-hidden="true" tabindex="-1"></a>running <span class="op">=</span> <span class="va">True</span></span>
+<span id="cb14-15"><a href="#cb14-15" aria-hidden="true" tabindex="-1"></a><span class="cf">while</span> running:</span>
+<span id="cb14-16"><a href="#cb14-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> event <span class="kw">in</span> pygame.event.get():</span>
+<span id="cb14-17"><a href="#cb14-17" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> event.<span class="bu">type</span> <span class="op">==</span> pygame.QUIT:</span>
+<span id="cb14-18"><a href="#cb14-18" aria-hidden="true" tabindex="-1"></a>            running <span class="op">=</span> <span class="va">False</span></span>
+<span id="cb14-19"><a href="#cb14-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-20"><a href="#cb14-20" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Clear</span></span>
+<span id="cb14-21"><a href="#cb14-21" aria-hidden="true" tabindex="-1"></a>    screen.fill(SKY)</span>
+<span id="cb14-22"><a href="#cb14-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-23"><a href="#cb14-23" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Ground</span></span>
+<span id="cb14-24"><a href="#cb14-24" aria-hidden="true" tabindex="-1"></a>    pygame.draw.rect(screen, GROUND, (<span class="dv">0</span>, <span class="dv">450</span>, <span class="dv">800</span>, <span class="dv">150</span>))</span>
+<span id="cb14-25"><a href="#cb14-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-26"><a href="#cb14-26" aria-hidden="true" tabindex="-1"></a>    <span class="co"># House body</span></span>
+<span id="cb14-27"><a href="#cb14-27" aria-hidden="true" tabindex="-1"></a>    pygame.draw.rect(screen, BROWN, (<span class="dv">300</span>, <span class="dv">280</span>, <span class="dv">200</span>, <span class="dv">170</span>))</span>
+<span id="cb14-28"><a href="#cb14-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-29"><a href="#cb14-29" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Roof (triangle)</span></span>
+<span id="cb14-30"><a href="#cb14-30" aria-hidden="true" tabindex="-1"></a>    pygame.draw.polygon(screen, RED, [(<span class="dv">280</span>, <span class="dv">280</span>), (<span class="dv">400</span>, <span class="dv">160</span>), (<span class="dv">520</span>, <span class="dv">280</span>)])</span>
+<span id="cb14-31"><a href="#cb14-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-32"><a href="#cb14-32" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Sun</span></span>
+<span id="cb14-33"><a href="#cb14-33" aria-hidden="true" tabindex="-1"></a>    pygame.draw.circle(screen, YELLOW, (<span class="dv">700</span>, <span class="dv">80</span>), <span class="dv">50</span>)</span>
+<span id="cb14-34"><a href="#cb14-34" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-35"><a href="#cb14-35" aria-hidden="true" tabindex="-1"></a>    pygame.display.flip()</span>
+<span id="cb14-36"><a href="#cb14-36" aria-hidden="true" tabindex="-1"></a>    clock.tick(<span class="dv">60</span>)</span>
+<span id="cb14-37"><a href="#cb14-37" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-38"><a href="#cb14-38" aria-hidden="true" tabindex="-1"></a>pygame.quit()</span></code></pre></div>
+<h2 id="pekerjaan-rumah">Pekerjaan Rumah</h2>
+<div class="homework">
+<h3 id="soal-1--bendera">Soal 1 — Bendera</h3>
+<p>Buka <code>exercises/32/homework/01-flag.py</code>. Gambar bendera
+tiga garis sederhana yang mengisi sebagian besar jendela. Setiap garis
+harus berwarna berbeda. Gunakan <code>pygame.draw.rect</code> untuk
+setiap garis.</p>
+<h3 id="soal-2--sasaran">Soal 2 — Sasaran</h3>
+<p>Buka <code>exercises/32/homework/02-target.py</code>. Gambar sasaran:
+tiga lingkaran konsentris (satu di dalam yang lain, berpusat di titik
+yang sama) dengan warna bergantian — misalnya merah, putih, merah, atau
+warna apa pun yang kamu pilih. Lingkaran terluar harus yang terbesar;
+yang terdalam yang terkecil.</p>
+<h3 id="soal-3--grid">Soal 3 — Grid</h3>
+<p>Buka <code>exercises/32/homework/03-grid.py</code>. Gambar grid 4x4
+kotak-kotak yang menutupi jendela. Gunakan nested <code>for</code> loop
+untuk menghitung posisi setiap kotak. Semua kotak bisa berwarna sama,
+tapi gambar garis tepinya (gunakan argumen ketebalan positif) agar kamu
+bisa melihat garis gridnya.</p>
+<h3 id="tantangan--papan-catur">Tantangan — Papan catur</h3>
+<p>Buka <code>exercises/32/homework/04-chessboard.py</code>. Gambar
+papan catur 8x8. Kotak di posisi di mana
+<code>(row + col) % 2 == 0</code> berwarna putih; sisanya gelap. Gunakan
+nested <code>for</code> loop. Papan harus mengisi jendela dengan
+rapi.</p>
+</div>
+<p>Macet atau sudah selesai? Buka <a
+href="32-drawing-on-screen-solutions.html">halaman solusi pekerjaan
+rumah</a>.</p>
 
     </article>
     <nav class="pager">
