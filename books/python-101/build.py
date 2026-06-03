@@ -2,13 +2,23 @@
 """
 Builds the static HTML book from book-src/ into book/ using pandoc.
 
-Pandoc is used only to convert each chapter's Markdown body to HTML.
-The surrounding page shell (sidebar, prev/next, head, etc.) is written
-in Python directly from book-src/template.html, which keeps raw HTML
-out of pandoc variables (pandoc HTML-escapes template variables).
+Source layout:
+    book-src/en/          English Markdown + SUMMARY.md
+    book-src/id/          Indonesian Markdown + SUMMARY.md
+    book-src/template.html  shared page shell
+    book-src/assets/        shared CSS and other static files
+
+Output layout:
+    book/en/              built English pages
+    book/id/              built Indonesian pages
+    book/assets/          shared assets (single copy)
+    book/index.html       root landing page (language picker)
 
 Run from the repo root:
-    python3 build.py
+    python3 build.py              rebuild all languages
+    python3 build.py --lang en    rebuild English only
+    python3 build.py --lang id    rebuild Indonesian only
+    python3 build.py --pdf        rebuild all languages + PDF per language
 """
 
 import datetime
@@ -21,14 +31,18 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 SRC = ROOT / "book-src"
-OUT = ROOT / "book"
-SUMMARY = SRC / "SUMMARY.md"
+BOOK_OUT = ROOT / "book"
 TEMPLATE = SRC / "template.html"
 VERSION_FILE = ROOT / "VERSION"
 ASSETS_SRC = SRC / "assets"
-ASSETS_OUT = OUT / "assets"
-PRINT_HTML = OUT / "print.html"
-PDF_OUT = OUT / "learning-python-101.pdf"
+ASSETS_OUT = BOOK_OUT / "assets"
+
+SUPPORTED_LANGS = ["en", "id"]
+LANG_NAMES = {"en": "English", "id": "Bahasa Indonesia"}
+BOOK_SUBTITLE = {
+    "en": "A Python 3 programming book for new programmers, building toward making games with pygame.",
+    "id": "Buku pemrograman Python 3 untuk pemula, menuju pembuatan game dengan pygame.",
+}
 
 
 def parse_summary(text):
@@ -361,12 +375,40 @@ def render_pager(flat, idx):
     return prev_html, next_html
 
 
-def render_page(template, title, sidebar_html, body_html, prev_html, next_html):
+def render_stub_body(lang, title, href):
+    """Body HTML for a page whose source .md does not exist in this language."""
+    html_name = md_to_html_name(href)
+    h1 = f'<h1>{escape_text(title)}</h1>\n'
+    if lang == "id":
+        msg = (
+            f'<p>Halaman ini belum tersedia dalam Bahasa Indonesia. '
+            f'Baca versi <a href="../en/{html_name}">English</a>.</p>\n'
+        )
+    else:
+        msg = '<p>This page is not yet available.</p>\n'
+    return h1 + msg
+
+
+def render_lang_switcher(current_lang, href):
+    html_name = md_to_html_name(href)
+    parts = []
+    for lang in SUPPORTED_LANGS:
+        if lang == current_lang:
+            parts.append(f'<span class="lang-current">{LANG_NAMES[lang]}</span>')
+        else:
+            parts.append(f'<a href="../{lang}/{html_name}">{LANG_NAMES[lang]}</a>')
+    return '<div class="lang-switcher">' + ' / '.join(parts) + '</div>'
+
+
+def render_page(template, title, sidebar_html, body_html, prev_html, next_html,
+                lang, lang_switcher_html):
     page = template
     page = page.replace("$title$", escape_text(title))
-    page = page.replace("$root$", "")
+    page = page.replace("$root$", "../")
+    page = page.replace("$lang$", lang)
     page = page.replace("$sidebar$", sidebar_html)
     page = page.replace("$body$", body_html)
+    page = page.replace("$lang_switcher$", lang_switcher_html)
     # Strip the $if(prev_url)$ ... $endif$ blocks and substitute our HTML
     # for the whole prev/next anchors. Simpler than honouring pandoc's
     # template conditionals when we are not using pandoc to render.
@@ -479,14 +521,13 @@ def render_print_toc(sections):
     return "\n".join(lines)
 
 
-def build_print_html(sections, flat, version):
-    """Write book/print.html: a cover page, a table of contents and every
-    page in SUMMARY (prev/next) order, each chapter on its own section."""
+def build_print_html(sections, flat, version, lang_src, lang_out, lang):
     today = datetime.date.today().isoformat()
+    print_html = lang_out / "print.html"
     chapters = []
     skipped = []
     for title, href in flat:
-        md_path = SRC / href
+        md_path = lang_src / href
         if not md_path.exists():
             skipped.append(href)
             continue
@@ -497,28 +538,27 @@ def build_print_html(sections, flat, version):
     cover = (
         '<header class="cover">'
         '<h1>Learning Python 101</h1>'
-        '<p class="subtitle">A Python 3 programming book for new programmers, '
-        'building toward making games with pygame.</p>'
+        f'<p class="subtitle">{escape_text(BOOK_SUBTITLE[lang])}</p>'
         f'<p class="meta">Version {escape_text(version)} &middot; {today}</p>'
         '</header>')
 
     doc = (
-        '<!DOCTYPE html>\n<html lang="en">\n<head>\n'
+        f'<!DOCTYPE html>\n<html lang="{lang}">\n<head>\n'
         '<meta charset="utf-8">\n'
         '<title>Learning Python 101</title>\n'
-        '<link rel="stylesheet" href="assets/style.css">\n'
-        '<link rel="stylesheet" href="assets/print.css">\n'
+        '<link rel="stylesheet" href="../assets/style.css">\n'
+        '<link rel="stylesheet" href="../assets/print.css">\n'
         '</head>\n<body>\n<div class="print-doc">\n'
         + cover + "\n"
         + render_print_toc(sections) + "\n"
         + "\n".join(chapters)
         + "\n</div>\n</body>\n</html>\n")
 
-    PRINT_HTML.write_text(doc, encoding="utf-8")
-    return len(chapters), skipped
+    print_html.write_text(doc, encoding="utf-8")
+    return len(chapters), skipped, print_html
 
 
-def build_pdf(sections, flat, version):
+def build_pdf(sections, flat, version, lang_src, lang_out, lang):
     chrome = find_chrome()
     if not chrome:
         print("error: no Chrome/Chromium binary found on PATH; cannot build PDF",
@@ -526,71 +566,130 @@ def build_pdf(sections, flat, version):
         print(f"  looked for: {', '.join(CHROME_CANDIDATES)}", file=sys.stderr)
         sys.exit(1)
 
-    n_chapters, skipped = build_print_html(sections, flat, version)
-    print(f"wrote {PRINT_HTML} ({n_chapters} chapters)")
+    n_chapters, skipped, print_html = build_print_html(
+        sections, flat, version, lang_src, lang_out, lang)
+    print(f"[{lang}] wrote {print_html} ({n_chapters} chapters)")
 
+    pdf_out = BOOK_OUT / f"learning-python-101-{lang}.pdf"
     cmd = [
         chrome,
         "--headless",
         "--no-sandbox",
         "--disable-gpu",
         "--no-pdf-header-footer",
-        f"--print-to-pdf={PDF_OUT}",
-        PRINT_HTML.resolve().as_uri(),
+        f"--print-to-pdf={pdf_out}",
+        print_html.resolve().as_uri(),
     ]
     result = subprocess.run(cmd, capture_output=True, text=True)
-    if result.returncode != 0 or not PDF_OUT.exists():
-        print("error: Chrome failed to produce the PDF", file=sys.stderr)
+    if result.returncode != 0 or not pdf_out.exists():
+        print(f"[{lang}] error: Chrome failed to produce the PDF", file=sys.stderr)
         print(result.stderr, file=sys.stderr)
         sys.exit(1)
 
-    if stamp_page_numbers(PDF_OUT):
-        print(f"built {PDF_OUT} (with page numbers)")
+    if stamp_page_numbers(pdf_out):
+        print(f"[{lang}] built {pdf_out} (with page numbers)")
     else:
-        print(f"built {PDF_OUT} (no page numbers: gs unavailable or failed)")
+        print(f"[{lang}] built {pdf_out} (no page numbers: gs unavailable or failed)")
     if skipped:
-        print(f"skipped {len(skipped)} placeholder pages listed in SUMMARY")
+        print(f"[{lang}] skipped {len(skipped)} placeholder pages listed in SUMMARY")
 
 
-def main(make_pdf=False):
+def build_root_index():
+    html = (
+        '<!DOCTYPE html>\n'
+        '<html lang="en">\n'
+        '<head>\n'
+        '<meta charset="utf-8">\n'
+        '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+        '<title>Learning Python 101</title>\n'
+        '<link rel="stylesheet" href="assets/style.css">\n'
+        '</head>\n'
+        '<body>\n'
+        '<div class="lang-landing">\n'
+        '<h1>Learning Python 101</h1>\n'
+        '<ul>\n'
+        '<li><a href="en/index.html">English</a></li>\n'
+        '<li><a href="id/index.html">Bahasa Indonesia</a></li>\n'
+        '</ul>\n'
+        '</div>\n'
+        '</body>\n'
+        '</html>\n'
+    )
+    out = BOOK_OUT / "index.html"
+    out.write_text(html, encoding="utf-8")
+    print(f"wrote {out}")
+
+
+def build_lang(lang, template, make_pdf=False):
+    lang_src = SRC / lang
+    lang_out = BOOK_OUT / lang
+    summary_file = lang_src / "SUMMARY.md"
+
+    if not summary_file.exists():
+        print(f"warning: no SUMMARY.md for lang '{lang}', skipping", file=sys.stderr)
+        return
+
+    lang_out.mkdir(exist_ok=True)
+
+    summary_text = summary_file.read_text(encoding="utf-8")
+    sections, flat = parse_summary(summary_text)
+
+    built = 0
+    stubs = 0
+    for idx, (title, href) in enumerate(flat):
+        md_path = lang_src / href
+        if md_path.exists():
+            md_text = md_path.read_text(encoding="utf-8")
+            page_title = extract_title(md_text) or title
+            body_html = pandoc_body(md_path)
+        else:
+            page_title = title
+            body_html = render_stub_body(lang, title, href)
+            stubs += 1
+        sidebar_html = render_sidebar(sections, highlight_href_for(href))
+        prev_html, next_html = render_pager(flat, idx)
+        lang_switcher_html = render_lang_switcher(lang, href)
+        page = render_page(template, page_title, sidebar_html, body_html,
+                           prev_html, next_html, lang, lang_switcher_html)
+        out_path = lang_out / md_to_html_name(href)
+        out_path.write_text(page, encoding="utf-8")
+        built += 1
+
+    print(f"[{lang}] built {built} pages into {lang_out}/")
+    if stubs:
+        print(f"[{lang}] {stubs} pages are stubs (source .md not found)")
+
+    if make_pdf:
+        version = VERSION_FILE.read_text(encoding="utf-8").strip()
+        build_pdf(sections, flat, version, lang_src, lang_out, lang)
+
+
+def main(make_pdf=False, langs=None):
+    if langs is None:
+        langs = SUPPORTED_LANGS
+
     if not shutil.which("pandoc"):
         print("error: pandoc not found on PATH", file=sys.stderr)
         sys.exit(1)
 
-    OUT.mkdir(exist_ok=True)
+    BOOK_OUT.mkdir(exist_ok=True)
     copy_assets()
 
     template = TEMPLATE.read_text(encoding="utf-8")
-    summary_text = SUMMARY.read_text(encoding="utf-8")
-    sections, flat = parse_summary(summary_text)
 
-    built = 0
-    skipped = []
-    for idx, (title, href) in enumerate(flat):
-        md_path = SRC / href
-        if not md_path.exists():
-            skipped.append(href)
-            continue
-        md_text = md_path.read_text(encoding="utf-8")
-        page_title = extract_title(md_text) or title
-        body_html = pandoc_body(md_path)
-        sidebar_html = render_sidebar(sections, highlight_href_for(href))
-        prev_html, next_html = render_pager(flat, idx)
-        page = render_page(template, page_title, sidebar_html, body_html, prev_html, next_html)
-        out_path = OUT / md_to_html_name(href)
-        out_path.write_text(page, encoding="utf-8")
-        built += 1
+    for lang in langs:
+        build_lang(lang, template, make_pdf)
 
-    print(f"built {built} pages into {OUT}/")
-    if skipped:
-        print(f"skipped {len(skipped)} placeholder pages listed in SUMMARY:")
-        for s in skipped:
-            print(f"  - {s}")
-
-    if make_pdf:
-        version = VERSION_FILE.read_text(encoding="utf-8").strip()
-        build_pdf(sections, flat, version)
+    build_root_index()
 
 
 if __name__ == "__main__":
-    main("--pdf" in sys.argv)
+    make_pdf = "--pdf" in sys.argv
+    lang_args = [a[7:] for a in sys.argv if a.startswith("--lang=")]
+    if not lang_args:
+        for i, a in enumerate(sys.argv[1:], 1):
+            if a == "--lang" and i < len(sys.argv) - 1:
+                lang_args = [sys.argv[i + 1]]
+                break
+    langs = lang_args if lang_args else None
+    main(make_pdf=make_pdf, langs=langs)
