@@ -5,6 +5,16 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] - 2026-06-03
+
+### Added
+- Bahasa Indonesia translation of all 79 chapters, solutions pages, and mini-projects.
+- Multilanguage build system: `book-src/en/` and `book-src/id/` source trees, output to `book/en/` and `book/id/`.
+- Root landing page (`book/index.html`) for language selection.
+- Language switcher in sidebar footer linking between English and Indonesian versions.
+- Stub pages for untranslated content with a link to the English version.
+- `--lang` flag on `build.py` to rebuild a single language.
+
 ## [1.0.0] - 2026-06-03
 
 ### Added
