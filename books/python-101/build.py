@@ -495,7 +495,7 @@ def _generate_dir_indexes(dir_path, rel_parts, depth):
 
 def copy_source_dirs():
     for name in SOURCE_DIRS:
-        src = ROOT / name
+        src = SRC / name
         dst = BOOK_OUT / name
         if not src.exists():
             continue
@@ -693,7 +693,7 @@ def build_root_index():
     for lang in SUPPORTED_LANGS:
         lines.append(f'<li><a href="{lang}/index.html">{LANG_NAMES[lang]}</a></li>')
     lines.append('</ul>')
-    extras = [(n, n.capitalize()) for n in SOURCE_DIRS if (ROOT / n).exists()]
+    extras = [(n, n.capitalize()) for n in SOURCE_DIRS if (SRC / n).exists()]
     if extras:
         lines.append('<ul class="dir-extras">')
         for name, label in extras:
