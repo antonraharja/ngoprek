@@ -10,9 +10,14 @@ there is nothing to install on the reader's machine.
 ## Folder layout
 
     book-src/        Markdown source for every chapter
+    book-src/assets/ Shared stylesheet and print CSS (edit here, not in book/)
+    book-src/.htaccess  Apache cache expiry rules, copied to book/ on build
     book/            Rendered HTML site (open book/index.html)
-    exercises/       Per-chapter runnable .lua files and solutions
-    projects/        Mini-projects at the end of each part
+    book/exercises/  Copy of exercises/ with browsable index pages (generated)
+    book/projects/   Copy of projects/ with browsable index pages (generated)
+    exercises/       Per-chapter runnable .lua files and solutions (source)
+    projects/        Mini-projects at the end of each part (source)
+    book.json        Book-specific config (title, languages, PDF name, subtitles)
     build.py         Rebuilds book/ from book-src/ (run on Linux)
 
 ## Rebuilding the book
@@ -21,9 +26,12 @@ The book is rendered with `pandoc`. To rebuild after editing:
 
     python3 build.py
 
-The script reads `book-src/SUMMARY.md` to determine chapter order, then
-runs pandoc for each chapter using the template in `book-src/template.html`
-and the stylesheet in `book-src/assets/style.css`.
+The build:
+- Converts each chapter's Markdown to HTML via pandoc using
+  `book-src/template.html` and `book-src/assets/style.css`
+- Copies `exercises/` and `projects/` into `book/` and generates a
+  browsable `index.html` for every subdirectory
+- Copies `book-src/.htaccess` to `book/` for Apache cache expiry headers
 
 Requirements on the build machine:
 
@@ -71,5 +79,6 @@ so on); inside are the example files, a `homework/` folder, and a
 
     lua exercises/07/01-hello.lua
 
-See `book-src/06-setup.md` for how to install Lua on Windows and how the
-example code is organised.
+The exercises are also browsable on the web at `book/exercises/` after
+running the build. See `book-src/06-setup.md` for how to install Lua on
+Windows and how the example code is organised.
