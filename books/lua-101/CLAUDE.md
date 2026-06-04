@@ -13,23 +13,39 @@ build script are the whole project.
 ## Commands
 
 ```bash
-python3 build.py                  # rebuild book/ from book-src/ (needs pandoc + Python 3)
-lua exercises/07/01-hello.lua     # run an exercise script (Lua 5.4)
+python3 build.py                         # rebuild all languages into book/
+python3 build.py --lang en               # rebuild English only
+python3 build.py --lang id               # rebuild Indonesian only
+python3 build.py --pdf                   # rebuild all languages + PDF per language (needs Chrome + gs)
+lua book-src/exercises/07/01-hello.lua   # run an exercise script (Lua 5.4)
 ```
 
 Open `book/index.html` in a browser to read the rendered book. There are no
 tests, linters, or a package manager.
 
+**Runtime dependencies**: pandoc, Python 3, and for `--pdf`: headless Chrome
+(any of `google-chrome`, `chromium`, etc.) and Ghostscript (`gs`) for page
+number stamping. The PDF build concatenates all chapters into a single
+`print.html` and uses Chrome's `--print-to-pdf`, so inline SVG flowcharts
+are preserved.
+
 ## Build pipeline (build.py)
 
-`build.py` is the entire renderer. Understanding its flow matters because
-the page shell is assembled in Python, not by pandoc:
+`build.py` is the entire renderer. Build-time configuration lives in
+`book.json` (title, PDF basename, supported language codes, per-language
+subtitles). Understanding the pipeline matters because the page shell is
+assembled in Python, not by pandoc:
 
-- **`book-src/SUMMARY.md`** is the single source of truth for chapter order,
-  part grouping, and the sidebar. It is a nested Markdown list; `## ` lines
-  become collapsible part sections, list items become chapter links, and
-  indented sub-items (the `-solutions.md` pages) become children. Editing
-  the table of contents means editing SUMMARY.md, not the template.
+- The book is bilingual. Source Markdown lives in `book-src/en/` (English)
+  and `book-src/id/` (Indonesian). Each language directory has its own
+  `SUMMARY.md` and produces output under `book/en/` and `book/id/`
+  respectively. `book/index.html` is a language-picker landing page.
+- **`book-src/{lang}/SUMMARY.md`** is the single source of truth for chapter
+  order, part grouping, and the sidebar for that language. It is a nested
+  Markdown list; `## ` lines become collapsible part sections, list items
+  become chapter links, and indented sub-items (the `-solutions.md` pages)
+  become children. Editing the table of contents means editing SUMMARY.md,
+  not the template.
 - Pandoc converts **only the Markdown body** of each chapter to an HTML
   fragment (`--from gfm+definition_lists+fenced_divs+raw_html`). The
   surrounding shell — sidebar, prev/next pager, `<head>` — is injected by
@@ -78,10 +94,12 @@ Chapters use pandoc fenced divs for styled boxes: `::: note`, `::: warn`,
   explains the thinking before showing code. Each part ends with a
   mini-project (`project-*.md` / `projects/`) that uses only concepts
   taught up to that point.
-- **Exercise layout**: `exercises/NN/` holds the worked example `.lua`
-  files; `exercises/NN/homework/` holds the homework starters; and
-  `exercises/NN/homework/solutions/` holds the answers. All are plain
-  Lua 5.4, runnable directly with `lua`.
+- **Exercise layout**: `book-src/exercises/NN/` holds the worked example
+  `.lua` files; `book-src/exercises/NN/homework/` holds the homework
+  starters; and `book-src/exercises/NN/homework/solutions/` holds the
+  answers. All are plain Lua 5.4, runnable directly with `lua`.
+  `build.py` copies `book-src/exercises/` and `book-src/projects/` into
+  `book/` on each build and generates browsable `index.html` listings.
 - The book bridges to Roblox/Luau in Part 7 — earlier parts stay pure Lua
   5.4 so exercises run in a stock interpreter.
 

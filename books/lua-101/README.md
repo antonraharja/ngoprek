@@ -24,19 +24,24 @@ there is nothing to install on the reader's machine.
 
 The book is rendered with `pandoc`. To rebuild after editing:
 
-    python3 build.py
+    python3 build.py              # rebuild all languages
+    python3 build.py --lang en    # rebuild English only
+    python3 build.py --lang id    # rebuild Indonesian only
+    python3 build.py --pdf        # rebuild all languages + PDF per language
 
 The build:
 - Converts each chapter's Markdown to HTML via pandoc using
   `book-src/template.html` and `book-src/assets/style.css`
-- Copies `exercises/` and `projects/` into `book/` and generates a
-  browsable `index.html` for every subdirectory
+- Copies `book-src/exercises/` and `book-src/projects/` into `book/` and
+  generates a browsable `index.html` for every subdirectory
 - Copies `book-src/.htaccess` to `book/` for Apache cache expiry headers
 
 Requirements on the build machine:
 
 - Python 3
 - pandoc
+- For `--pdf`: headless Chrome (google-chrome, chromium, or similar) and
+  Ghostscript (`gs`) for page number stamping
 
 ## Setting up a new book
 
