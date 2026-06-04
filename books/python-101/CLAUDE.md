@@ -10,16 +10,24 @@ deliverable is a static HTML site under `book/`, generated from Markdown in
 `book-src/`. There is no application to run — content and a small Python
 build script are the whole project.
 
+The book exists in two languages: English (`en`) and Bahasa Indonesia (`id`).
+Each language has its own Markdown source tree under `book-src/<lang>/` and its
+own `SUMMARY.md`. Configuration (title, languages list, PDF name, per-language
+subtitles) lives in `book.json`.
+
 ## Commands
 
 ```bash
-python3 build.py          # rebuild book/ from book-src/ (needs pandoc + Python 3)
-python3 build.py --pdf    # also produce book/learning-python-101.pdf (needs Chrome + optional gs)
-python exercises/07/01-hello.py   # run an exercise script (Python 3)
+python3 build.py               # rebuild all languages into book/
+python3 build.py --lang en     # rebuild English only
+python3 build.py --lang id     # rebuild Indonesian (Bahasa Indonesia) only
+python3 build.py --pdf         # rebuild all languages + produce book/learning-python-101.pdf (needs Chrome + optional gs)
+python3 book-src/exercises/07/01-hello.py   # run an exercise script (Python 3)
 ```
 
-Open `book/index.html` in a browser to read the rendered book. There are no
-tests, linters, or a package manager.
+Open `book/en/index.html` (or `book/id/index.html`) in a browser to read a
+rendered language. `book/index.html` is a language picker. There are no tests,
+linters, or a package manager.
 
 `book/` is committed to the repository. Run `python3 build.py` and stage
 `book/` whenever chapter content changes.
@@ -29,11 +37,12 @@ tests, linters, or a package manager.
 `build.py` is the entire renderer. Understanding its flow matters because
 the page shell is assembled in Python, not by pandoc:
 
-- **`book-src/SUMMARY.md`** is the single source of truth for chapter order,
-  part grouping, and the sidebar. It is a nested Markdown list; `## ` lines
-  become collapsible `<details>` part sections, list items become chapter links,
-  and indented sub-items (the `-solutions.md` pages) become children. Editing
-  the table of contents means editing SUMMARY.md, not the template.
+- **`book-src/<lang>/SUMMARY.md`** (one per language) is the single source of
+  truth for chapter order, part grouping, and the sidebar for that language. It
+  is a nested Markdown list; `## ` lines become collapsible `<details>` part
+  sections, list items become chapter links, and indented sub-items (the
+  `-solutions.md` pages) become children. Editing the table of contents means
+  editing the language's `SUMMARY.md`, not the template.
 - Pandoc converts **only the Markdown body** of each chapter to an HTML
   fragment (`--from gfm+definition_lists+fenced_divs+raw_html`). The
   surrounding shell — sidebar, prev/next pager, `<head>` — is injected by
@@ -83,10 +92,11 @@ Chapters use pandoc fenced divs for styled boxes: `::: note`, `::: warn`,
   explains the thinking before showing code. Each part ends with a
   mini-project (`project-*.md` / `projects/`) that uses only concepts
   taught up to that point.
-- **Exercise layout**: `exercises/NN/` holds the worked example `.py`
-  files; `exercises/NN/homework/` holds the homework starters; and
-  `exercises/NN/homework/solutions/` holds the answers. All are plain
-  Python 3, runnable directly with `python`.
+- **Exercise layout**: `book-src/exercises/NN/` holds the worked example `.py`
+  files; `book-src/exercises/NN/homework/` holds the homework starters; and
+  `book-src/exercises/NN/homework/solutions/` holds the answers. All are plain
+  Python 3, runnable directly with `python3`. The build copies these into
+  `book/exercises/` and generates a browsable `index.html` per subdirectory.
 - The book bridges to pygame in Part 7 — earlier parts stay pure Python 3
   so exercises run in a stock Python interpreter.
 
