@@ -443,6 +443,9 @@ def copy_assets():
     if ASSETS_OUT.exists():
         shutil.rmtree(ASSETS_OUT)
     shutil.copytree(ASSETS_SRC, ASSETS_OUT)
+    htaccess_src = SRC / ".htaccess"
+    if htaccess_src.exists():
+        shutil.copy2(htaccess_src, BOOK_OUT / ".htaccess")
 
 
 # ---------------------------------------------------------------------------
