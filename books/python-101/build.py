@@ -714,7 +714,9 @@ def build_lang(lang, template, make_pdf=False):
         print(f"warning: no SUMMARY.md for lang '{lang}', skipping", file=sys.stderr)
         return
 
-    lang_out.mkdir(exist_ok=True)
+    if lang_out.exists():
+        shutil.rmtree(lang_out)
+    lang_out.mkdir()
 
     summary_text = summary_file.read_text(encoding="utf-8")
     sections, flat = parse_summary(summary_text)
