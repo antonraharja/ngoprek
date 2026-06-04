@@ -1,53 +1,14 @@
 # 06. Persiapan
 
-Sebelum bisa menulis kode Lua, ada empat hal yang perlu ada di komputer:
+Sebelum bisa menulis kode Lua, ada tiga hal yang perlu ada di komputer:
 
-1. File-file buku ini (bab-babnya beserta contoh kodenya).
-2. Interpreter Lua (program yang menjalankan file `.lua`).
-3. Sebuah editor kode.
-4. Sebuah terminal untuk mengetik perintah.
+1. Interpreter Lua (program yang menjalankan file `.lua`).
+2. Sebuah editor kode.
+3. Sebuah terminal untuk mengetik perintah.
 
-Bab ini akan menyiapkan keempat hal tersebut di Windows 10 atau 11.
+Bab ini akan menyiapkan ketiga hal tersebut di Windows 10 atau 11.
 
-## 1. Dapatkan file buku
-
-Setiap bab punya kode yang sesuai di folder `exercises/`, dan mini-proyek
-ada di `projects/`. Untuk menjalankan kodenya, seluruh folder harus ada di
-komputer.
-
-Ada dua cara untuk mendapatkannya. Gunakan cara yang sudah disiapkan orang tua kamu.
-
-### Cara A: salin dari USB atau folder cloud bersama
-
-Orang tua kamu memberikan folder bernama `Learning-Lua-Book-101` melalui
-USB, OneDrive, atau folder bersama lainnya.
-
-1. Salin seluruh folder ke **Documents**. Path akhirnya harus terlihat
-   seperti `C:\Users\<nama-kamu>\Documents\Learning-Lua-Book-101`.
-2. Buka di File Explorer dan pastikan folder tersebut berisi folder `book`,
-   folder `book-src`, folder `exercises`, dan file `README.md`.
-
-### Cara B: clone dari GitHub dengan Git
-
-Jika orang tua kamu menaruh buku ini di GitHub dan memberimu URL-nya:
-
-1. Install Git for Windows dari <https://git-scm.com/download/win>,
-   terima semua pilihan default.
-2. Buka **PowerShell** (tekan tombol Windows, ketik `PowerShell`, tekan Enter).
-3. Pindah ke folder Documents kamu:
-
-        cd $HOME\Documents
-
-4. Clone repositorinya (gunakan URL yang diberikan orang tua kamu):
-
-        git clone <url-yang-diberikan-orang-tuamu>
-
-5. Sekarang file-file buku sudah ada di sebuah folder di dalam `Documents`.
-
-Bagaimanapun caranya, ketika bab ini menyebut "buka folder buku", yang dimaksud
-adalah folder yang baru saja kamu taruh di Documents tadi.
-
-## 2. Install interpreter Lua
+## 1. Install interpreter Lua
 
 Ada lebih dari satu cara untuk install Lua di Windows. Pilih **salah satu**
 dari dua cara di bawah. Kalau cara pertama gagal, coba cara kedua.
@@ -107,7 +68,7 @@ Jika `winget` tidak berhasil, install Lua secara manual:
 6. Buka jendela PowerShell baru dan jalankan `lua -v`. Kamu seharusnya melihat
    versi Lua.
 
-## 3. Install editor kode
+## 2. Install editor kode
 
 Gunakan **Visual Studio Code** (disingkat *VS Code*). Gratis, bisa dipakai di
 Windows, dan merupakan editor yang sama dengan yang digunakan kebanyakan
@@ -127,7 +88,7 @@ programmer profesional.
 Ini menambahkan pewarnaan sintaks, autocomplete, dan petunjuk error langsung
 di file `.lua`.
 
-## 4. Terminal
+## 3. Terminal
 
 VS Code punya terminal bawaan. Buka dengan **Ctrl + `** (tombol backtick,
 biasanya ada di bawah `Esc`).
@@ -135,35 +96,33 @@ biasanya ada di bawah `Esc`).
 Di sinilah kamu mengetik `lua nama-file.lua` untuk menjalankan sebuah skrip;
 keluarannya akan muncul di terminal yang sama.
 
-## 5. Verifikasi semuanya berjalan
+## 4. Verifikasi semuanya berjalan
 
-Buka VS Code. Pilih **File → Open Folder...** dan pilih folder tempat kamu
-menyimpan buku ini. Pohon folder akan muncul di sebelah kiri.
+Buka VS Code dan buat folder kerja:
 
-Di pohon tersebut, buka `exercises/07/` dan klik `01-hello.lua`. Isinya
-akan tampil di editor.
+1. Pilih **File → Open Folder...**, klik **New Folder**, beri nama
+   `lua-work`, klik **Select Folder**.
+2. Tekan **Ctrl + N** untuk membuat file baru.
+3. Ketik:
 
-Buka terminal (**Ctrl + `**) dan ketik:
+        print("Hello, world!")
 
-    lua exercises/07/01-hello.lua
+4. Simpan sebagai `hello.lua` di dalam folder tersebut (**Ctrl + S**).
+5. Buka terminal (**Ctrl + `**) dan ketik:
 
-Kamu seharusnya melihat baris ini di terminal:
+        lua hello.lua
+
+Kamu seharusnya melihat:
 
     Hello, world!
 
 Kalau sudah muncul, berarti seluruh persiapan sudah berjalan. Lanjut ke Bab 7.
 
-::: warn
-Jika kamu melihat `cannot open exercises/07/01-hello.lua`, berarti terminal
-terbuka di folder yang salah. Terminal seharusnya terbuka *di dalam* folder
-buku. Jika belum, tutup terminal dan buka ulang foldernya dengan
-**File → Open Folder...**.
-:::
-
 ## Cara kode contoh diorganisir
 
-Mulai dari sini, bab-bab akan meminta kamu untuk "membuka file `exercises/...`",
-jadi ada baiknya tahu dulu bagaimana folder tersebut disusun.
+Semua file latihan tersedia di bagian **Exercises** buku ini — kamu bisa
+melihatnya secara online atau mengunduh file mana pun untuk dijalankan secara
+lokal.
 
 Setiap bab yang punya kode mendapat folder tersendiri di dalam `exercises/`,
 **dengan nomor yang sesuai dengan nomor babnya**: kode Bab 7 ada di
@@ -182,9 +141,9 @@ Setiap folder bab berisi tiga jenis file:
   Coba kerjakan PR-nya sendiri dulu — jawabannya ada di sana untuk digunakan
   ketika kamu mentok atau ingin memeriksa hasil kerjaanmu.
 
-Jadi ketika Bab 8 menyebut "Buka `exercises/08/homework/01-annotate.lua`",
-itulah file yang ada tepat di path tersebut di dalam folder buku yang sudah
-kamu buka.
+Ketika bab menyebut "buka `exercises/08/homework/01-annotate.lua`", temukan
+file tersebut di bagian Exercises, unduh, dan simpan di path yang sama di
+dalam folder `lua-work` kamu.
 
 ## Yang tidak dibahas di bab ini
 
