@@ -55,6 +55,10 @@ BOOK_SUBTITLE = _config["subtitle"]
 CHROME_CANDIDATES = ["google-chrome", "google-chrome-stable", "chromium",
                      "chromium-browser", "chrome"]
 
+SOURCE_DIRS = ["exercises", "projects"]
+_COPY_IGNORE = shutil.ignore_patterns(
+    "__pycache__", "*.pyc", "*.pyo", "*.swp", "*.swo", ".DS_Store")
+
 
 def parse_summary(text):
     """
@@ -439,6 +443,69 @@ def render_page(template, title, sidebar_html, body_html, prev_html, next_html,
     return page
 
 
+def _dir_index_html(dir_path, rel_parts, depth):
+    assets = "../" * depth + "assets/"
+    book_home = "../" * depth + "index.html"
+
+    entries = sorted(dir_path.iterdir(), key=lambda p: (p.is_file(), p.name.lower()))
+    dirs  = [e for e in entries if e.is_dir()  and not e.name.startswith(".")]
+    files = [e for e in entries if e.is_file() and not e.name.startswith(".")
+             and e.name != "index.html" and e.suffix not in (".pyc", ".pyo", ".swp", ".swo")]
+
+    crumb = [f'<a href="{book_home}">{escape_text(BOOK_TITLE)}</a>']
+    for i, part in enumerate(rel_parts):
+        if i < len(rel_parts) - 1:
+            up = "../" * (len(rel_parts) - 1 - i) + "index.html"
+            crumb.append(f'<a href="{up}">{escape_text(part)}</a>')
+        else:
+            crumb.append(escape_text(part))
+
+    rows = []
+    for d in dirs:
+        rows.append(
+            f'<li class="dir-entry dir-dir"><a href="{d.name}/">{escape_text(d.name)}/</a></li>')
+    for f in files:
+        rows.append(
+            f'<li class="dir-entry dir-file"><a href="{f.name}">{escape_text(f.name)}</a></li>')
+
+    title = "/".join(rel_parts)
+    return (
+        f'<!DOCTYPE html>\n<html lang="en">\n<head>\n'
+        f'<meta charset="utf-8">\n'
+        f'<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+        f'<title>{escape_text(title)} — {escape_text(BOOK_TITLE)}</title>\n'
+        f'<link rel="stylesheet" href="{assets}style.css">\n'
+        f'</head>\n<body>\n'
+        f'<div class="dir-listing">\n'
+        f'<nav class="dir-breadcrumb">{" / ".join(crumb)}</nav>\n'
+        f'<h1>{escape_text(title)}</h1>\n'
+        f'<ul class="dir-list">\n'
+        + "\n".join(rows) + "\n"
+        + "</ul>\n</div>\n</body>\n</html>\n"
+    )
+
+
+def _generate_dir_indexes(dir_path, rel_parts, depth):
+    (dir_path / "index.html").write_text(
+        _dir_index_html(dir_path, rel_parts, depth), encoding="utf-8")
+    for entry in sorted(dir_path.iterdir()):
+        if entry.is_dir() and not entry.name.startswith("."):
+            _generate_dir_indexes(entry, rel_parts + [entry.name], depth + 1)
+
+
+def copy_source_dirs():
+    for name in SOURCE_DIRS:
+        src = ROOT / name
+        dst = BOOK_OUT / name
+        if not src.exists():
+            continue
+        if dst.exists():
+            shutil.rmtree(dst)
+        shutil.copytree(src, dst, ignore=_COPY_IGNORE)
+        _generate_dir_indexes(dst, [name], 1)
+        print(f"copied {src.name}/ -> {dst}/")
+
+
 def copy_assets():
     if ASSETS_OUT.exists():
         shutil.rmtree(ASSETS_OUT)
@@ -625,7 +692,14 @@ def build_root_index():
     ]
     for lang in SUPPORTED_LANGS:
         lines.append(f'<li><a href="{lang}/index.html">{LANG_NAMES[lang]}</a></li>')
-    lines += ['</ul>', '</div>', '</body>', '</html>']
+    lines.append('</ul>')
+    extras = [(n, n.capitalize()) for n in SOURCE_DIRS if (ROOT / n).exists()]
+    if extras:
+        lines.append('<ul class="dir-extras">')
+        for name, label in extras:
+            lines.append(f'<li><a href="{name}/">{label}</a></li>')
+        lines.append('</ul>')
+    lines += ['</div>', '</body>', '</html>']
     out = BOOK_OUT / "index.html"
     out.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"wrote {out}")
@@ -685,6 +759,7 @@ def main(make_pdf=False, langs=None):
 
     BOOK_OUT.mkdir(exist_ok=True)
     copy_assets()
+    copy_source_dirs()
 
     template = TEMPLATE.read_text(encoding="utf-8")
 
