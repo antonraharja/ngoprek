@@ -5,6 +5,25 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.11.5] - 2026-06-04
+
+### Added
+- Exercises and projects are now part of the web output: `build.py` copies
+  `book-src/exercises/` and `book-src/projects/` into `book/` and generates a
+  browsable `index.html` with breadcrumb navigation for every subdirectory.
+  The book landing page links to both sections.
+- `book-src/.htaccess` with Apache `mod_expires` cache rules, copied to
+  `book/` on every build. HTML: 1 hour; CSS: 1 week; source files: 1 day;
+  images and fonts: 1 month.
+
+### Changed
+- Book-specific config (title, PDF basename, languages, subtitles) extracted
+  from `build.py` into `book.json` at the repo root. `build.py` and
+  `book-src/template.html` are now identical across all book repos.
+- `exercises/` and `projects/` moved from the repo root into `book-src/`.
+- Build wipes each language output directory before rebuilding, removing
+  stale pages automatically.
+
 ## [1.11.4] - 2026-05-31
 
 ### Added
