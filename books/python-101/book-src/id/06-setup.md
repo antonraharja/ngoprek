@@ -1,53 +1,14 @@
 # 06. Persiapan
 
-Sebelum menulis Python, ada empat hal yang perlu ada di komputer:
+Sebelum menulis Python, ada tiga hal yang perlu ada di komputer:
 
-1. File-file buku ini (bab dan kode contoh).
-2. Interpreter Python (program yang menjalankan file `.py`).
-3. Sebuah editor kode.
-4. Terminal untuk mengetik perintah.
+1. Interpreter Python (program yang menjalankan file `.py`).
+2. Sebuah editor kode.
+3. Terminal untuk mengetik perintah.
 
-Bab ini memandu persiapan keempat hal tersebut di Windows 10 atau 11.
+Bab ini memandu persiapan ketiga hal tersebut di Windows 10 atau 11.
 
-## 1. Dapatkan file buku
-
-Setiap bab punya kode yang cocok di `exercises/`, dan mini-project ada di
-`projects/`. Untuk menjalankan kode apa pun, seluruh folder perlu ada di
-komputer.
-
-Ada dua cara untuk mendapatkannya. Pakai cara yang sudah disiapkan orang tuamu.
-
-### Cara A: salin dari USB atau folder cloud bersama
-
-Orang tuamu memberikan folder bernama `Learning-Python-Book-101` di USB,
-di OneDrive, atau folder bersama lainnya.
-
-1. Salin seluruh folder ke **Documents**. Path akhirnya harus seperti
-   `C:\Users\<namamu>\Documents\Learning-Python-Book-101`.
-2. Buka di File Explorer dan pastikan di dalamnya ada folder `book`, folder
-   `book-src`, folder `exercises`, dan file `README.md`.
-
-### Cara B: clone dari GitHub dengan Git
-
-Kalau orang tuamu sudah menaruh buku ini di GitHub dan memberikanmu URL-nya:
-
-1. Install Git for Windows dari <https://git-scm.com/download/win>,
-   terima semua pengaturan default.
-2. Buka **PowerShell** (tekan tombol Windows, ketik `PowerShell`, tekan Enter).
-3. Pindah ke folder Documents:
-
-        cd $HOME\Documents
-
-4. Clone repository-nya (gunakan URL dari orang tuamu):
-
-        git clone <url-dari-orang-tuamu>
-
-5. Sekarang file buku ada di folder di dalam Documents.
-
-Apa pun caranya, kalau bab ini menyebut "buka folder buku", maksudnya adalah
-folder yang baru kamu taruh di Documents tadi.
-
-## 2. Install interpreter Python
+## 1. Install interpreter Python
 
 Ada lebih dari satu cara untuk install Python di Windows. Pilih **salah satu**
 dari dua cara di bawah. Kalau cara pertama gagal, coba cara kedua.
@@ -102,7 +63,7 @@ Kalau `winget` tidak berhasil, install Python secara manual:
 5. Buka jendela PowerShell baru dan jalankan `python --version`. Kamu harusnya
    melihat versi Python.
 
-## 3. Install editor kode
+## 2. Install editor kode
 
 Gunakan **Visual Studio Code** (*VS Code* disingkat). Gratis, berjalan di
 Windows, dan dipakai oleh sebagian besar programmer profesional.
@@ -122,7 +83,7 @@ Windows, dan dipakai oleh sebagian besar programmer profesional.
 Ini menambahkan pewarnaan sintaks, autocomplete, dan petunjuk error untuk
 file `.py`.
 
-## 4. Terminal
+## 3. Terminal
 
 VS Code punya terminal bawaan. Buka dengan **Ctrl + `** (tombol backtick,
 biasanya di bawah `Esc`).
@@ -130,35 +91,33 @@ biasanya di bawah `Esc`).
 Di sinilah kamu mengetik `python nama-file.py` untuk menjalankan skrip; outputnya
 muncul di terminal yang sama.
 
-## 5. Verifikasi semua berfungsi
+## 4. Verifikasi semua berfungsi
 
-Buka VS Code. Pilih **File → Open Folder...** dan pilih folder tempat kamu
-menyalin buku ini. Pohon folder muncul di sebelah kiri.
+Buka VS Code dan buat folder kerja:
 
-Di pohon folder, buka `exercises/07/` dan klik `01-hello.py`. Isinya
-muncul di editor.
+1. Pilih **File → Open Folder...**, klik **New Folder**, beri nama
+   `python-work`, klik **Select Folder**.
+2. Tekan **Ctrl + N** untuk membuat file baru.
+3. Ketik:
 
-Buka terminal (**Ctrl + `**) dan ketik:
+        print("Hello, world!")
 
-    python exercises/07/01-hello.py
+4. Simpan sebagai `hello.py` di dalam folder tersebut (**Ctrl + S**).
+5. Buka terminal (**Ctrl + `**) dan ketik:
 
-Kamu harusnya melihat baris ini di terminal:
+        python hello.py
+
+Kamu harusnya melihat:
 
     Hello, world!
 
 Kalau sudah muncul, seluruh persiapan berfungsi. Lanjut ke Bab 7.
 
-::: warn
-Kalau kamu melihat `can't open file 'exercises/07/01-hello.py': [Errno 2] No such
-file or directory`, berarti terminal sedang menunjuk ke folder yang salah.
-Terminal harus terbuka *di dalam* folder buku. Kalau belum, tutup terminal dan
-buka ulang foldernya dengan **File → Open Folder...**.
-:::
-
 ## Bagaimana kode contoh diorganisasi
 
-Mulai dari sini, bab-bab akan memintamu untuk membuka file `exercises/...`,
-jadi penting untuk tahu bagaimana folder itu tersusun.
+Semua file latihan tersedia di bagian **Exercises** buku ini — kamu bisa
+melihatnya secara online atau mengunduh file mana pun untuk dijalankan secara
+lokal.
 
 Setiap bab yang punya kode mendapat folder tersendiri di bawah `exercises/`,
 **diberi nomor sesuai bab**: kode Bab 7 ada di `exercises/07/`, Bab 20 ada di
@@ -176,9 +135,9 @@ Folder setiap bab menyimpan tiga jenis file:
   setiap soal pekerjaan rumah. Coba dulu sendiri — jawaban ada di sana kalau
   kamu stuck atau ingin mengecek pekerjaanmu.
 
-Jadi kalau Bab 8 berkata "Buka `exercises/08/homework/01-annotate.py`",
-itu adalah file yang tepat berada di path tersebut di dalam folder buku yang
-kamu buka.
+Kalau bab berkata "buka `exercises/08/homework/01-annotate.py`", temukan
+file tersebut di bagian Exercises, unduh, dan simpan di path yang sama di
+dalam folder `python-work` kamu.
 
 ## Apa yang tidak dicakup bab ini
 
