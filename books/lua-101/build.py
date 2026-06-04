@@ -2,20 +2,35 @@
 """
 Builds the static HTML book from book-src/ into book/ using pandoc.
 
+Book-specific configuration is read from book.json in the repo root.
+
 Pandoc is used only to convert each chapter's Markdown body to HTML.
 The surrounding page shell (sidebar, prev/next, head, etc.) is written
 in Python directly from book-src/template.html, which keeps raw HTML
 out of pandoc variables (pandoc HTML-escapes template variables).
 
+Source layout:
+    book-src/en/            English Markdown + SUMMARY.md
+    book-src/id/            Indonesian Markdown + SUMMARY.md
+    book-src/template.html  shared page shell
+    book-src/assets/        shared CSS and other static files
+
+Output layout:
+    book/en/              built English pages
+    book/id/              built Indonesian pages
+    book/assets/          shared assets (single copy)
+    book/index.html       root landing page (language picker)
+
 Run from the repo root:
-    python3 build.py               # rebuild all languages
-    python3 build.py --lang en     # English only
-    python3 build.py --lang id     # Indonesian only
-    python3 build.py --pdf         # all languages + PDF per language
+    python3 build.py              rebuild all languages
+    python3 build.py --lang en    rebuild English only
+    python3 build.py --lang id    rebuild Indonesian only
+    python3 build.py --pdf        rebuild all languages + PDF per language
 """
 
 import datetime
 import html as _html
+import json
 import re
 import shutil
 import subprocess
@@ -30,12 +45,12 @@ VERSION_FILE = ROOT / "VERSION"
 ASSETS_SRC = SRC / "assets"
 ASSETS_OUT = BOOK_OUT / "assets"
 
-SUPPORTED_LANGS = ["en", "id"]
-LANG_NAMES = {"en": "English", "id": "Bahasa Indonesia"}
-BOOK_SUBTITLE = {
-    "en": "A Lua 5.4 programming book for new programmers, building toward scripting in Roblox.",
-    "id": "Buku pemrograman Lua 5.4 untuk pemula, menuju scripting di Roblox.",
-}
+_config = json.loads((ROOT / "book.json").read_text(encoding="utf-8"))
+BOOK_TITLE = _config["title"]
+PDF_BASENAME = _config["pdf_basename"]
+SUPPORTED_LANGS = _config["languages"]
+LANG_NAMES = _config["lang_names"]
+BOOK_SUBTITLE = _config["subtitle"]
 
 CHROME_CANDIDATES = ["google-chrome", "google-chrome-stable", "chromium",
                      "chromium-browser", "chrome"]
@@ -399,12 +414,16 @@ def render_lang_switcher(current_lang, href):
 def render_page(template, title, sidebar_html, body_html, prev_html, next_html,
                 lang, lang_switcher_html):
     page = template
+    page = page.replace("$book_title$", escape_text(BOOK_TITLE))
     page = page.replace("$title$", escape_text(title))
     page = page.replace("$root$", "../")
     page = page.replace("$lang$", lang)
     page = page.replace("$sidebar$", sidebar_html)
     page = page.replace("$body$", body_html)
     page = page.replace("$lang_switcher$", lang_switcher_html)
+    # Strip the $if(prev_url)$ ... $endif$ blocks and substitute our HTML
+    # for the whole prev/next anchors. Simpler than honouring pandoc's
+    # template conditionals when we are not using pandoc to render.
     page = re.sub(
         r"\$if\(prev_url\)\$.*?\$else\$.*?\$endif\$",
         prev_html,
@@ -418,27 +437,6 @@ def render_page(template, title, sidebar_html, body_html, prev_html, next_html,
         flags=re.DOTALL,
     )
     return page
-
-
-def build_root_index():
-    lines = [
-        '<!DOCTYPE html>',
-        '<html lang="en">',
-        '<head>',
-        '<meta charset="utf-8">',
-        '<meta name="viewport" content="width=device-width, initial-scale=1">',
-        '<title>Learning Lua 101</title>',
-        '<link rel="stylesheet" href="assets/style.css">',
-        '</head>',
-        '<body>',
-        '<div class="lang-landing">',
-        '<h1>Learning Lua 101</h1>',
-        '<ul>',
-    ]
-    for lang in SUPPORTED_LANGS:
-        lines.append(f'<li><a href="{lang}/index.html">{LANG_NAMES[lang]}</a></li>')
-    lines += ['</ul>', '</div>', '</body>', '</html>']
-    (BOOK_OUT / "index.html").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 def copy_assets():
@@ -504,6 +502,14 @@ def stamp_page_numbers(pdf_path):
         ps_path.unlink(missing_ok=True)
 
 
+def find_chrome():
+    for name in CHROME_CANDIDATES:
+        path = shutil.which(name)
+        if path:
+            return path
+    return None
+
+
 def anchor_for(href):
     """Stable in-document anchor id for a chapter's combined-page section."""
     return "ch-" + re.sub(r"[^a-z0-9]+", "-", md_to_html_name(href)[:-5].lower()).strip("-")
@@ -525,9 +531,10 @@ def render_print_toc(sections):
 
 
 def build_print_html(sections, flat, version, lang_src, lang_out, lang):
-    """Write {lang_out}/print.html: a cover page, a table of contents and every
-    page in SUMMARY (prev/next) order, each chapter on its own section."""
+    """Write {lang_out}/print.html: cover page, table of contents, and every
+    page in SUMMARY order, each chapter as its own section."""
     today = datetime.date.today().isoformat()
+    print_html = lang_out / "print.html"
     chapters = []
     skipped = []
     for title, href in flat:
@@ -539,19 +546,17 @@ def build_print_html(sections, flat, version, lang_src, lang_out, lang):
         chapters.append(
             f'<section class="chapter" id="{anchor_for(href)}">\n{body_html}\n</section>')
 
-    subtitle = BOOK_SUBTITLE[lang]
     cover = (
         '<header class="cover">'
-        '<h1>Learning Lua 101</h1>'
-        f'<p class="subtitle">{escape_text(subtitle)}</p>'
+        f'<h1>{escape_text(BOOK_TITLE)}</h1>'
+        f'<p class="subtitle">{escape_text(BOOK_SUBTITLE[lang])}</p>'
         f'<p class="meta">Version {escape_text(version)} &middot; {today}</p>'
         '</header>')
 
-    print_html = lang_out / "print.html"
     doc = (
         f'<!DOCTYPE html>\n<html lang="{lang}">\n<head>\n'
         '<meta charset="utf-8">\n'
-        '<title>Learning Lua 101</title>\n'
+        f'<title>{escape_text(BOOK_TITLE)}</title>\n'
         '<link rel="stylesheet" href="../assets/style.css">\n'
         '<link rel="stylesheet" href="../assets/print.css">\n'
         '</head>\n<body>\n<div class="print-doc">\n'
@@ -564,14 +569,6 @@ def build_print_html(sections, flat, version, lang_src, lang_out, lang):
     return len(chapters), skipped, print_html
 
 
-def find_chrome():
-    for name in CHROME_CANDIDATES:
-        path = shutil.which(name)
-        if path:
-            return path
-    return None
-
-
 def build_pdf(sections, flat, version, lang_src, lang_out, lang):
     chrome = find_chrome()
     if not chrome:
@@ -582,9 +579,9 @@ def build_pdf(sections, flat, version, lang_src, lang_out, lang):
 
     n_chapters, skipped, print_html = build_print_html(
         sections, flat, version, lang_src, lang_out, lang)
-    print(f"wrote {print_html} ({n_chapters} chapters)")
+    print(f"[{lang}] wrote {print_html} ({n_chapters} chapters)")
 
-    pdf_out = lang_out / f"learning-lua-101-{lang}.pdf"
+    pdf_out = BOOK_OUT / f"{PDF_BASENAME}-{lang}.pdf"
     cmd = [
         chrome,
         "--headless",
@@ -596,16 +593,39 @@ def build_pdf(sections, flat, version, lang_src, lang_out, lang):
     ]
     result = subprocess.run(cmd, capture_output=True, text=True)
     if result.returncode != 0 or not pdf_out.exists():
-        print("error: Chrome failed to produce the PDF", file=sys.stderr)
+        print(f"[{lang}] error: Chrome failed to produce the PDF", file=sys.stderr)
         print(result.stderr, file=sys.stderr)
         sys.exit(1)
 
     if stamp_page_numbers(pdf_out):
-        print(f"built {pdf_out} (with page numbers)")
+        print(f"[{lang}] built {pdf_out} (with page numbers)")
     else:
-        print(f"built {pdf_out} (no page numbers: gs unavailable or failed)")
+        print(f"[{lang}] built {pdf_out} (no page numbers: gs unavailable or failed)")
     if skipped:
-        print(f"skipped {len(skipped)} placeholder pages listed in SUMMARY")
+        print(f"[{lang}] skipped {len(skipped)} placeholder pages listed in SUMMARY")
+
+
+def build_root_index():
+    lines = [
+        '<!DOCTYPE html>',
+        '<html lang="en">',
+        '<head>',
+        '<meta charset="utf-8">',
+        '<meta name="viewport" content="width=device-width, initial-scale=1">',
+        f'<title>{escape_text(BOOK_TITLE)}</title>',
+        '<link rel="stylesheet" href="assets/style.css">',
+        '</head>',
+        '<body>',
+        '<div class="lang-landing">',
+        f'<h1>{escape_text(BOOK_TITLE)}</h1>',
+        '<ul>',
+    ]
+    for lang in SUPPORTED_LANGS:
+        lines.append(f'<li><a href="{lang}/index.html">{LANG_NAMES[lang]}</a></li>')
+    lines += ['</ul>', '</div>', '</body>', '</html>']
+    out = BOOK_OUT / "index.html"
+    out.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print(f"wrote {out}")
 
 
 def build_lang(lang, template, make_pdf=False):
@@ -673,8 +693,11 @@ def main(make_pdf=False, langs=None):
 
 if __name__ == "__main__":
     make_pdf = "--pdf" in sys.argv
-    langs = None
-    for i, arg in enumerate(sys.argv[1:], 1):
-        if arg == "--lang" and i + 1 < len(sys.argv):
-            langs = [sys.argv[i + 1]]
-    main(make_pdf, langs)
+    lang_args = [a[7:] for a in sys.argv if a.startswith("--lang=")]
+    if not lang_args:
+        for i, a in enumerate(sys.argv[1:], 1):
+            if a == "--lang" and i < len(sys.argv) - 1:
+                lang_args = [sys.argv[i + 1]]
+                break
+    langs = lang_args if lang_args else None
+    main(make_pdf=make_pdf, langs=langs)
