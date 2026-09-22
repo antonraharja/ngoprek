@@ -1,0 +1,198 @@
+# 13. Dynamic programming — Pembahasan PR
+
+Berkas `.cpp` jawabannya ada di `exercises/13/homework/solutions/`.
+
+## Soal 1 — Naik tangga bertiga
+
+**Soal.** Banyaknya cara mencapai anak tangga ke-`n` dengan langkah 1, 2,
+atau 3.
+
+**Cara berpikir.** Lima langkah:
+
+1. **Keadaan.** `dp[i]` = banyaknya cara mencapai anak tangga ke-`i`.
+2. **Kasus dasar.** `dp[0] = 1`, `dp[1] = 1`, `dp[2] = 2` (yaitu `1+1` dan
+   `2`).
+3. **Transisi.** `dp[i] = dp[i-1] + dp[i-2] + dp[i-3]`.
+4. **Urutan.** Dari kecil ke besar.
+5. **Jawaban.** `dp[n]`.
+
+Kasus dasar harus tiga buah, bukan dua: transisi untuk `i = 2` akan
+menyentuh `dp[-1]` kalau dipaksakan.
+
+**Pembahasan.**
+
+```cpp
+dp[0] = 1;
+if (n >= 1) dp[1] = 1;
+if (n >= 2) dp[2] = 2;
+
+for (int i = 3; i <= n; i++)
+    dp[i] = (dp[i - 1] + dp[i - 2] + dp[i - 3]) % MOD;
+
+cout << dp[n] << "\n";
+```
+
+Untuk `n = 5` jawabannya 13.
+
+**Kesalahan umum.**
+
+- Menulis `if (n >= 2) dp[2] = 2;` tanpa penjaga `n >= 1` dan `n >= 2`,
+  lalu membaca `dp[n]` yang berisi sampah untuk `n` kecil.
+- Lupa `% MOD` di dalam perulangan, sehingga meluap walaupun jawabannya
+  akhirnya di-modulo.
+- Memakai `int` untuk `dp`. Penjumlahan tiga nilai hampir 10⁹ melewati batas
+  `int` sebelum sempat di-modulo.
+
+## Soal 2 — Koin paling sedikit
+
+**Soal.** Koin paling sedikit untuk mencapai `k`, atau `-1`.
+
+**Cara berpikir.** Keadaannya `dp[v]` = koin paling sedikit untuk nilai `v`.
+Nilai awal `BESAR` berarti "belum/tidak bisa dicapai". Transisinya mencoba
+setiap koin sebagai koin **terakhir** yang diambil.
+
+Kenapa memeriksa semua koin, bukan mengambil yang terbesar? Karena inilah
+soal yang membuat greedy gagal di Bab 12. DP mencoba semuanya, dan karena
+setiap nilai dihitung sekali, biayanya tetap murah.
+
+**Pembahasan.**
+
+```cpp
+dp[0] = 0;
+for (int v = 1; v <= k; v++) {
+    dp[v] = BESAR;
+    for (int i = 0; i < m; i++)
+        if (v >= c[i] && dp[v - c[i]] + 1 < dp[v])
+            dp[v] = dp[v - c[i]] + 1;
+}
+cout << (dp[k] >= BESAR ? -1 : dp[k]) << "\n";
+```
+
+Periksa: koin `1 3 4` dengan `k = 6` memberi 2; koin `2 4` dengan `k = 7`
+memberi `-1` karena semua koin genap.
+
+**Kesalahan umum.**
+
+- Memakai `BESAR` yang terlalu besar sehingga `dp[v - c[i]] + 1` meluap.
+  Satu miliar aman untuk `int`; `2147483647` tidak.
+- Mencetak `dp[k]` tanpa memeriksa apakah nilainya masih `BESAR`.
+
+## Soal 3 — Banyaknya cara
+
+**Soal.** Cacah cara membentuk `k`, urutan tidak dibedakan.
+
+**Cara berpikir.** Inilah satu-satunya soal DP di bab ini yang jawabannya
+bergantung pada **urutan dua perulangan**:
+
+- koin di luar, nilai di dalam → mencacah **kombinasi** (`1+3` sama dengan
+  `3+1`),
+- nilai di luar, koin di dalam → mencacah **urutan** (`1+3` berbeda dari
+  `3+1`).
+
+Soal ini meminta yang pertama. Bayangkan setiap koin ditawarkan sekali
+kepada seluruh nilai: karena koin 3 baru ditawarkan setelah koin 1 selesai,
+susunan yang memakai koin 1 sesudah koin 3 tidak pernah terbentuk.
+
+Kasus dasarnya `dp[0] = 1`: ada tepat satu cara membentuk nilai nol, yaitu
+tidak mengambil apa pun.
+
+**Pembahasan.**
+
+```cpp
+dp[0] = 1;
+for (int i = 0; i < m; i++)
+    for (int v = c[i]; v <= k; v++)
+        dp[v] = (dp[v] + dp[v - c[i]]) % MOD;
+
+cout << dp[k] << "\n";
+```
+
+Untuk koin `1 3 4` dan `k = 6` jawabannya 4: `1+1+1+1+1+1`, `1+1+1+3`,
+`3+3`, `1+1+4`.
+
+**Kesalahan umum.**
+
+- Menukar urutan perulangan, lalu mendapat 9 alih-alih 4.
+- Menulis `dp[0] = 0`, sehingga seluruh jawaban menjadi nol.
+
+## Soal 4 — Knapsack 0/1
+
+**Soal.** Nilai terbesar dengan batas berat `W`.
+
+**Cara berpikir.** Keadaan dua dimensi: `dp[i][b]` = nilai terbesar memakai
+`i` barang pertama dengan batas berat `b`. Untuk setiap barang hanya ada dua
+pilihan — ambil atau tidak — dan DP mencoba keduanya.
+
+Kata kunci "setiap barang paling banyak sekali" itulah yang membuat baris
+`i` hanya boleh melihat baris `i − 1`. Kalau ia melihat barisnya sendiri,
+barang yang sama bisa terambil berkali-kali (dan itu justru rumus untuk soal
+koin yang boleh diulang).
+
+**Pembahasan.**
+
+```cpp
+for (int i = 1; i <= n; i++) {
+    for (int b = 0; b <= W; b++) {
+        dp[i][b] = dp[i - 1][b];
+        if (b >= w[i] && dp[i - 1][b - w[i]] + v[i] > dp[i][b])
+            dp[i][b] = dp[i - 1][b - w[i]] + v[i];
+    }
+}
+cout << dp[n][W] << "\n";
+```
+
+Pada contoh berkas PR, greedy menurut nilai per berat menjawab 10 sedangkan
+DP menjawab 14 — satu barang "efisien" seberat 6 kalah oleh dua barang
+seberat 5.
+
+**Kesalahan umum.**
+
+- Menyimpan data mulai dari indeks 0 tetapi menulis transisi dengan
+  `dp[i-1]`, sehingga barang pertama terlewat. Pilih satu gaya penomoran
+  dan konsisten.
+- Membuat array `dp[105][10005]` sebagai variabel lokal di dalam `main`.
+  Ukurannya sekitar 4 MB — terlalu besar untuk memori tumpukan. Letakkan
+  sebagai variabel global.
+
+## Tantangan — Barisan naik terpanjang
+
+**Soal.** Panjang barisan naik terpanjang, `n ≤ 5.000`.
+
+**Cara berpikir.** Keadaan yang tepat adalah `dp[i]` = panjang barisan naik
+terpanjang yang **berakhir tepat di elemen ke-`i`**. Kata "berakhir tepat
+di" itu penting: tanpa itu, transisinya tidak bisa ditulis, karena kita
+perlu tahu nilai elemen terakhir untuk memutuskan apakah elemen berikutnya
+boleh disambung.
+
+Transisinya: lihat semua `j < i`; kalau `a[j] < a[i]`, barisan yang berakhir
+di `j` boleh dilanjutkan ke `i`.
+
+Jawabannya bukan `dp[n-1]`, melainkan **nilai terbesar di seluruh `dp`** —
+karena barisan terpanjang belum tentu berakhir di elemen terakhir.
+
+Jumlah langkahnya O(n²) = 25 juta untuk `n = 5.000`. Masuk. (Ada cara
+O(n log n) yang dipakai di soal berbatasan lebih besar, tetapi itu di luar
+cakupan buku ini.)
+
+**Pembahasan.**
+
+```cpp
+int terpanjang = 0;
+for (int i = 0; i < n; i++) {
+    dp[i] = 1;
+    for (int j = 0; j < i; j++)
+        if (a[j] < a[i] && dp[j] + 1 > dp[i]) dp[i] = dp[j] + 1;
+    if (dp[i] > terpanjang) terpanjang = dp[i];
+}
+cout << terpanjang << "\n";
+```
+
+Untuk `3 1 4 1 5 9 2 6` jawabannya 4.
+
+**Kesalahan umum.**
+
+- Mencetak `dp[n-1]`. Untuk `1 2 3 0` jawabannya 3, tetapi `dp[3] = 1`.
+- Memakai `a[j] <= a[i]`, yang mengizinkan nilai sama dan mengubah soal
+  menjadi "tidak menurun".
+- Lupa `dp[i] = 1` sebagai nilai awal, sehingga elemen yang tidak bisa
+  disambung berakhir bernilai nol.

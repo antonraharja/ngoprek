@@ -1,0 +1,167 @@
+# 16. Aturan penjumlahan dan perkalian — Pembahasan PR
+
+Soal 1 dikerjakan di kertas. Berkas `.cpp` untuk soal 2 sampai tantangan
+ada di `exercises/16/homework/solutions/`.
+
+## Soal 1 — Hitung di kertas
+
+**a. Bilangan tiga digit yang semua digitnya genap → 100.**
+
+Digit ratusan tidak boleh nol, jadi pilihannya `{2, 4, 6, 8}` — empat cara.
+Digit puluhan dan satuan boleh nol, jadi `{0, 2, 4, 6, 8}` — lima cara
+masing-masing. Aturan perkalian: 4 × 5 × 5 = 100.
+
+**b. Bilangan tiga digit dengan minimal satu angka 7 → 252.**
+
+Lewat komplemen. Seluruh bilangan tiga digit ada 900. Yang **tidak**
+mengandung 7 sama sekali: ratusan punya 8 pilihan (1–9 tanpa 7), puluhan dan
+satuan masing-masing 9 (0–9 tanpa 7) → 8 × 9 × 9 = 648. Jawabannya
+900 − 648 = 252.
+
+**c. Dari 1 sampai 1.000, habis dibagi 4 atau 6 → 333.**
+
+⌊1000/4⌋ = 250, ⌊1000/6⌋ = 166, dan irisannya adalah kelipatan KPK(4, 6) =
+12: ⌊1000/12⌋ = 83. Jadi 250 + 166 − 83 = 333.
+
+Perhatikan irisannya memakai **KPK**, bukan hasil kali 4 × 6 = 24. Memakai
+24 memberi jawaban salah 375.
+
+**d. Paket menu → 36.**
+
+Satu makanan (4 cara) dan satu minuman (3 cara) wajib. Hidangan penutup
+punya 3 keadaan: ambil yang pertama, ambil yang kedua, atau tidak ambil.
+Jadi 4 × 3 × 3 = 36.
+
+Ini gabungan dua aturan: "boleh diambil atau tidak" adalah aturan
+penjumlahan (2 + 1) yang lalu masuk ke dalam perkalian.
+
+## Soal 2 — Periksa dengan program
+
+**Cara berpikir.** Untuk setiap bagian, tulis perulangan yang benar-benar
+memeriksa seluruh 900 bilangan (atau seluruh kombinasi menu). Kalau rumus
+dan cacahan berbeda, rumusnyalah yang hampir selalu salah.
+
+**Pembahasan.**
+
+```cpp
+int b = 0;
+for (int n = 100; n <= 999; n++) {
+    int r = n / 100, p = (n / 10) % 10, s = n % 10;
+    if (r == 7 || p == 7 || s == 7) b++;
+}
+cout << b << " " << 900 - 8 * 9 * 9 << "\n";   // 252 252
+```
+
+**Kesalahan umum.**
+
+- Pada bagian (d), menghitung hidangan penutup sebagai 2 pilihan, sehingga
+  jawabannya 24. Kata "boleh diambil atau tidak" menambah satu keadaan.
+- Menulis pencacahan yang memakai rumus yang sama dengan jawaban kertas.
+  Pencacahan harus polos — periksa satu per satu.
+
+## Soal 3 — Kata sandi
+
+**Soal.** Kata sandi sepanjang `n` dari `k` huruf, minimal satu huruf `a`,
+modulo 10⁹ + 7.
+
+**Cara berpikir.** Komplemen: seluruh kata sandi `kⁿ`, yang tanpa huruf `a`
+ada `(k−1)ⁿ`. Jawabannya selisihnya. Karena `n` sampai 10¹⁸, keduanya
+dihitung dengan pangkat modulo cepat (Bab 14).
+
+Satu jebakan modulo: hasil pengurangan bisa negatif setelah di-modulo.
+Rapikan dengan menambah `MOD` sekali lagi.
+
+**Pembahasan.**
+
+```cpp
+long long semua = pangkat_mod(k, n, MOD);
+long long tanpa_a = pangkat_mod(k - 1, n, MOD);
+
+cout << ((semua - tanpa_a) % MOD + MOD) % MOD << "\n";
+```
+
+Periksa dengan `4 26`: hasilnya 66.351, sama dengan pencacahan langsung di
+contoh bab.
+
+**Kesalahan umum.**
+
+- Mencetak `semua - tanpa_a` tanpa merapikan tanda negatif.
+- Menghitung `kⁿ` dengan perulangan `n` kali.
+- Lupa kasus `k = 1`: seluruh kata sandi hanya berisi huruf `a`, dan
+  `(k−1)ⁿ = 0` — rumusnya tetap benar.
+
+## Soal 4 — Inklusi-eksklusi
+
+**Soal.** Dari 1 sampai `n` (≤ 10¹⁸), yang habis dibagi `p` atau `q`.
+
+**Cara berpikir.** Banyaknya kelipatan `p` sampai `n` adalah `n / p`
+(pembagian bulat). Irisannya adalah kelipatan KPK(p, q).
+
+Jebakan besarnya: KPK dari dua bilangan mendekati 10¹⁸ jauh melebihi batas
+`long long`. Padahal kalau KPK-nya saja sudah lebih besar dari `n`, suku
+irisannya bernilai nol — nilai tepatnya tidak diperlukan. Jadi periksa dulu
+apakah perkaliannya akan melewati `n`:
+
+**Pembahasan.**
+
+```cpp
+long long calon = p / fpb(p, q);
+long long jawab = n / p + n / q;
+
+if (calon <= n / q) {          // calon * q tidak akan melebihi n
+    long long k = calon * q;
+    jawab -= n / k;
+}
+
+cout << jawab << "\n";
+```
+
+Periksa: `100 3 5` memberi 47; `1000 4 6` memberi 333.
+
+**Kesalahan umum.**
+
+- Memakai `p * q` sebagai irisan, bukan KPK. Salah kecuali `p` dan `q`
+  saling prima.
+- Menghitung KPK tanpa penjagaan luapan, lalu mendapat angka negatif yang
+  membuat `n / k` bernilai aneh.
+- Mencacah satu per satu dengan perulangan sampai `n`. Untuk 10¹⁸, mustahil.
+
+## Tantangan — Tiga himpunan
+
+**Soal.** Habis dibagi minimal satu dari tiga bilangan.
+
+**Rumusnya (tujuh suku).**
+
+    n/p + n/q + n/r
+      − n/KPK(p,q) − n/KPK(p,r) − n/KPK(q,r)
+      + n/KPK(p,q,r)
+
+Polanya: suku tunggal ditambah, suku pasangan dikurangi, suku bertiga
+ditambah lagi. Untuk `m` himpunan ada 2ᵐ − 1 suku, dengan tanda berganti
+menurut banyaknya himpunan yang terlibat.
+
+**Cara berpikir.** Setiap KPK dihitung dengan penjagaan yang sama seperti
+soal 4. KPK bertiga dihitung bertahap: KPK(KPK(p, q), r) — dan kalau KPK
+pasangannya saja sudah melebihi `n`, sukunya bisa dilewati.
+
+**Pembahasan.** Lihat `05-tiga-himpunan.cpp`. Bagian pemeriksaannya:
+
+```cpp
+if (n <= 10000) {
+    long long cacah = 0;
+    for (long long i = 1; i <= n; i++)
+        if (i % p == 0 || i % q == 0 || i % r == 0) cacah++;
+    cout << "cacah langsung: " << cacah << "\n";
+}
+```
+
+Periksa: `100 2 3 5` memberi 74 dari rumus dan 74 dari pencacahan;
+`10000 4 6 15` memberi 3.666 dari keduanya.
+
+**Kesalahan umum.**
+
+- Menukar tanda pada suku bertiga. Kalau `+` diganti `−`, bilangan yang
+  habis dibagi ketiganya menjadi tidak terhitung sama sekali.
+- Menghitung KPK bertiga sebagai `p * q * r`.
+- Lupa menguji rumusnya dengan pencacahan langsung. Rumus tujuh suku mudah
+  salah ketik, dan pencacahan `n ≤ 10.000` menangkapnya dalam sedetik.

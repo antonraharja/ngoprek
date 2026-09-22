@@ -1,0 +1,214 @@
+# 11. Brute force
+
+**Brute force** berarti mencoba semua kemungkinan lalu memilih yang
+memenuhi syarat. Ia sering diremehkan, padahal di OSN brute force punya tiga
+kegunaan: menjadi jawaban penuh untuk soal berbatasan kecil, menjadi jawaban
+sebagian untuk soal berbatasan besar, dan menjadi pembanding untuk menguji
+penyelesaian yang lebih pintar.
+
+## Langkah menyusun brute force
+
+1. Tentukan **apa yang dicoba** — semua elemen? semua pasangan? semua
+   himpunan bagian? semua urutan?
+2. Hitung **berapa banyak** kemungkinannya.
+3. Bandingkan dengan tabel batasan di Bab 10.
+4. Kalau muat, tulis perulangannya. Kalau tidak, cari pengamatan yang
+   memangkas jumlah kemungkinan.
+
+Langkah 2 dan 3 tidak boleh dilewati. Brute force yang tidak dihitung dulu
+adalah penyebab paling umum jawaban *Time Limit Exceeded*.
+
+## Bentuk 1: semua elemen
+
+Kemungkinannya `n`, jadi O(n). Ini brute force paling sederhana — dan
+sering sudah merupakan penyelesaian terbaik.
+
+```cpp
+// cari elemen terbesar
+int besar = a[0];
+for (int i = 1; i < n; i++) if (a[i] > besar) besar = a[i];
+```
+
+## Bentuk 2: semua pasangan
+
+Kemungkinannya n(n−1)/2, jadi O(n²). Aman sampai sekitar `n = 5.000`.
+
+```cpp
+// berapa pasangan yang jumlahnya k?
+int banyak = 0;
+for (int i = 0; i < n; i++)
+    for (int j = i + 1; j < n; j++)
+        if (a[i] + a[j] == k) banyak++;
+```
+
+Perhatikan `j = i + 1`, bukan `j = 0`. Dengan begitu setiap pasangan
+dihitung sekali dan elemen tidak dipasangkan dengan dirinya sendiri.
+
+## Bentuk 3: semua himpunan bagian
+
+Kalau setiap barang hanya punya dua keadaan — diambil atau tidak — maka `n`
+barang punya 2ⁿ kemungkinan. Aman sampai sekitar `n = 22`.
+
+Cara menuliskannya memakai bilangan biner: bilangan `mask` dari `0` sampai
+`2ⁿ − 1` mewakili satu pilihan, dan bit ke-`i` menyatakan apakah barang
+ke-`i` diambil.
+
+```cpp
+for (int mask = 0; mask < (1 << n); mask++) {
+    long long jumlah = 0;
+    for (int i = 0; i < n; i++) {
+        if (mask & (1 << i)) jumlah += a[i];   // bit ke-i menyala
+    }
+    if (jumlah == target) banyak++;
+}
+```
+
+| Tulisan       | Arti                                      |
+|---------------|-------------------------------------------|
+| `1 << n`      | 2 pangkat `n`                             |
+| `mask & (1 << i)` | bernilai tidak nol jika bit ke-`i` menyala |
+
+Jumlah langkahnya n · 2ⁿ. Untuk `n = 20` itu sekitar 21 juta — masih aman.
+Untuk `n = 30` menjadi 32 miliar — tidak.
+
+::: try-this
+Buka `exercises/11/02-himpunan-bagian.cpp`. Jalankan untuk `n = 4` dan
+perhatikan keluarannya mencetak keenam belas himpunan bagian. Lalu ubah `n`
+menjadi 20 dan ukur waktunya.
+:::
+
+## Bentuk 4: semua urutan
+
+Kalau yang dicari susunan (siapa lebih dulu, jalur mana yang ditempuh),
+jumlah kemungkinannya n!. Aman hanya sampai sekitar `n = 10`
+(10! = 3,6 juta).
+
+`next_permutation` dari `<algorithm>` menghasilkan semua urutan, asalkan
+datanya dimulai dalam keadaan terurut:
+
+```cpp
+#include <algorithm>
+
+int p[] = {0, 1, 2, 3};
+sort(p, p + n);
+do {
+    // p sekarang berisi satu urutan
+} while (next_permutation(p, p + n));
+```
+
+## Memangkas kemungkinan
+
+Brute force tidak harus benar-benar memeriksa semuanya. Dua cara memangkas:
+
+**Berhenti lebih awal.** Begitu jawaban sudah pasti, keluar.
+
+```cpp
+for (long long i = 2; i * i <= n; i++)
+    if (n % i == 0) return false;       // tidak perlu diteruskan
+```
+
+**Menghitung sisanya, bukan mencarinya.** Kalau dua di antara tiga nilai
+sudah dipilih, nilai ketiga sering bisa dihitung langsung — satu perulangan
+bersarang hilang.
+
+```cpp
+// a + b + c = k, cari banyaknya tripel: cukup dua perulangan
+for (int i = 0; i < n; i++)
+    for (int j = i + 1; j < n; j++) {
+        int c = k - a[i] - a[j];
+        // lalu cari c dengan cara yang cepat
+    }
+```
+
+::: note
+Pemangkasan mengubah O(n³) menjadi O(n²), tetapi **tidak** mengubah
+O(2ⁿ) menjadi O(n²). Kalau batasan soal jauh di luar jangkauan brute force,
+yang dibutuhkan bukan pemangkasan melainkan ide lain — greedy (Bab 12) atau
+dynamic programming (Bab 13).
+:::
+
+## Nilai sebagian
+
+Soal OSN sering berbatasan bertingkat, misalnya:
+
+- Subsoal 1 (30 poin): `n ≤ 20`
+- Subsoal 2 (30 poin): `n ≤ 2.000`
+- Subsoal 3 (40 poin): `n ≤ 200.000`
+
+Brute force O(2ⁿ) menjawab subsoal 1. Brute force O(n²) menjawab subsoal 1
+dan 2. Enam puluh poin dari penyelesaian yang "bodoh" jauh lebih baik
+daripada nol poin dari penyelesaian pintar yang tidak selesai ditulis.
+
+::: warn
+Strategi lomba: **tulis brute force lebih dulu**, kirim, amankan poinnya,
+baru pikirkan penyelesaian penuh. Brute force itu juga langsung berguna
+sebagai pembanding (Bab 10) saat mencari bug di penyelesaian cepat.
+:::
+
+## Contoh lengkap: jumlah himpunan bagian
+
+> Diberikan `n` barang dengan berat `a[1..n]` dan sebuah target `k`. Berapa
+> banyak cara memilih sebagian barang (boleh nol barang) sehingga total
+> beratnya tepat `k`? Batasan: `n ≤ 20`, `a[i] ≤ 10⁹`.
+
+**Berapa kemungkinannya?** Setiap barang diambil atau tidak: 2²⁰ ≈ 1 juta.
+Setiap kemungkinan perlu `n` langkah untuk menjumlahkan: 21 juta. Masuk.
+
+**Kodenya:**
+
+```cpp
+int banyak = 0;
+for (int mask = 0; mask < (1 << n); mask++) {
+    long long jumlah = 0;
+    for (int i = 0; i < n; i++)
+        if (mask & (1 << i)) jumlah += a[i];
+    if (jumlah == k) banyak++;
+}
+cout << banyak << "\n";
+```
+
+Kalau batasannya `n ≤ 40`, cara ini mati — dan penyelesaiannya adalah
+membelah data menjadi dua bagian, masing-masing 2²⁰. Teknik itu di luar
+cakupan buku ini, tetapi pola pikirnya sama: hitung dulu, baru putuskan.
+
+## Pekerjaan rumah
+
+::: homework
+### Soal 1 — Pasangan berjumlah k
+
+Buka `exercises/11/homework/01-pasangan.cpp`. Baca `n` (≤ 2.000), `k`,
+lalu `n` bilangan. Cetak banyaknya pasangan indeks `(i, j)` dengan `i < j`
+dan `a[i] + a[j] == k`.
+
+### Soal 2 — Tripel Pythagoras
+
+Buka `exercises/11/homework/02-tripel.cpp`. Baca `n` (≤ 300). Cetak
+banyaknya tripel `(a, b, c)` dengan `1 ≤ a < b < c ≤ n` dan
+`a² + b² = c²`. Hitung dulu jumlah langkah tiga perulangan bersarang untuk
+`n = 300`, tulis di komentar, baru tulis kodenya.
+
+### Soal 3 — Himpunan bagian berjumlah k
+
+Buka `exercises/11/homework/03-himpunan.cpp`. Baca `n` (≤ 20), `k`, lalu
+`n` bilangan. Cetak banyaknya cara memilih sebagian barang yang jumlahnya
+tepat `k`. Himpunan kosong dihitung kalau `k = 0`.
+
+### Soal 4 — Urutan terbaik
+
+Buka `exercises/11/homework/04-urutan.cpp`. Baca `n` (≤ 8) dan sebuah
+matriks jarak `n × n`. Cetak panjang jalur terpendek yang mengunjungi
+seluruh kota tepat sekali, dimulai dari kota 0. Pakai `next_permutation`
+pada kota `1..n-1`.
+
+### Tantangan — Nilai sebagian
+
+Buka `exercises/11/homework/05-subsoal.cpp`. Soalnya: *cetak selisih
+terbesar `a[j] − a[i]` dengan `i < j`* (semacam "untung terbesar membeli
+lalu menjual"). Tulis **dua** fungsi: versi O(n²) yang memeriksa semua
+pasangan, dan versi O(n) yang menyimpan nilai terkecil sejauh ini.
+Bandingkan keduanya dengan penguji acak seperti Bab 10, lalu ukur waktunya
+untuk `n = 50.000`.
+:::
+
+Bingung atau sudah selesai? Buka
+[halaman pembahasan PR](11-brute-force-solutions.html).

@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>12. Greedy — Belajar OSN Informatika 101</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" hidden>
+<div class="layout">
+  <label for="nav-toggle" class="nav-burger" aria-label="Open menu" title="Menu">
+    <span></span><span></span><span></span>
+  </label>
+  <label for="nav-toggle" class="nav-backdrop" aria-label="Close menu"></label>
+  <aside class="sidebar">
+    <h1><a href="../index.html">Belajar OSN Informatika 101</a></h1>
+    <ul>
+<li><a href="index.html">Pengantar</a></li>
+</ul>
+<details class="nav-section"><summary>Bagian 1 — Dasar Pemrograman C++</summary><ul>
+<li><a href="01-persiapan.html">01 Persiapan</a></li>
+<li><a href="02-program-pertama.html">02 Program C++ pertama</a></li>
+<li><a href="03-variabel-dan-masukan.html">03 Variabel, tipe data, dan masukan</a></li>
+<li><a href="04-percabangan.html">04 Percabangan</a></li>
+<li><a href="05-perulangan.html">05 Perulangan</a></li>
+<li><a href="06-fungsi.html">06 Fungsi</a></li>
+<li><a href="07-array-dan-vector.html">07 Array dan vector</a></li>
+<li><a href="project-01-statistik-nilai.html">Mini-proyek: Statistik Nilai</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 2 — Berpikir Komputasional</summary><ul>
+<li><a href="08-berpikir-komputasional.html">08 Apa itu berpikir komputasional</a></li>
+<li><a href="09-flowchart-dan-pseudocode.html">09 Flowchart dan pseudocode</a></li>
+<li><a href="10-menelusuri-dan-menghitung.html">10 Menelusuri dan menghitung langkah</a></li>
+<li><a href="project-02-flowchart.html">Mini-proyek: Flowchart Soal OSN</a></li>
+</ul></details>
+<details class="nav-section" open><summary>Bagian 3 — Pemecahan Masalah</summary><ul>
+<li><a href="11-brute-force.html">11 Brute force</a></li>
+<li><a href="12-greedy.html" class="current">12 Greedy</a></li>
+<li><a href="13-dynamic-programming.html">13 Dynamic programming</a></li>
+<li><a href="project-03-tiga-pendekatan.html">Mini-proyek: Satu Soal Tiga Pendekatan</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 4 — Teori Bilangan</summary><ul>
+<li><a href="14-modulo.html">14 Modulo dan teorema-teoremanya</a></li>
+<li><a href="15-fpb-dan-kpk.html">15 FPB dan KPK</a></li>
+<li><a href="project-04-kalkulator-bilangan.html">Mini-proyek: Kalkulator Teori Bilangan</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 5 — Kombinatorika</summary><ul>
+<li><a href="16-aturan-hitung.html">16 Aturan penjumlahan dan perkalian</a></li>
+<li><a href="17-permutasi-dan-kombinasi.html">17 Permutasi dan kombinasi</a></li>
+<li><a href="project-05-penghitung-susunan.html">Mini-proyek: Penghitung Susunan</a></li>
+</ul></details>
+    <div class="lang-switcher"><span class="lang-current">Bahasa Indonesia</span></div>
+  </aside>
+  <main>
+    <article>
+      <h1 id="12-greedy">12. Greedy</h1>
+<p><strong>Greedy</strong> (serakah) berarti mengambil pilihan yang
+paling menguntungkan saat ini, lalu tidak pernah mundur. Algoritmanya
+biasanya pendek dan cepat — sering hanya <code>sort</code> diikuti satu
+penelusuran. Bahayanya juga di situ: greedy yang salah terlihat sama
+meyakinkannya dengan greedy yang benar.</p>
+<h2 id="bentuk-umum">Bentuk umum</h2>
+<ol type="1">
+<li>Urutkan data menurut suatu ukuran.</li>
+<li>Telusuri sekali dari depan.</li>
+<li>Di setiap langkah, ambil kalau memungkinkan.</li>
+</ol>
+<p>Jumlah langkahnya O(n log n) karena <code>sort</code>, jadi greedy
+cocok untuk soal berbatasan <code>n ≤ 200.000</code> atau lebih.</p>
+<p>Seluruh kesulitan greedy ada di langkah 1: <strong>diurutkan menurut
+apa?</strong></p>
+<h2 id="contoh-yang-berhasil-uang-kembalian">Contoh yang berhasil: uang
+kembalian</h2>
+<blockquote>
+<p>Diberikan pecahan uang Indonesia 100.000, 50.000, 20.000, 10.000,
+5.000, 2.000, dan 1.000. Berapa lembar paling sedikit untuk membayar
+<code>k</code> rupiah?</p>
+</blockquote>
+<p>Greedy: ambil sebanyak mungkin dari pecahan terbesar, lalu turun.</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> pecahan<span class="op">[]</span> <span class="op">=</span> <span class="op">{</span><span class="dv">100000</span><span class="op">,</span> <span class="dv">50000</span><span class="op">,</span> <span class="dv">20000</span><span class="op">,</span> <span class="dv">10000</span><span class="op">,</span> <span class="dv">5000</span><span class="op">,</span> <span class="dv">2000</span><span class="op">,</span> <span class="dv">1000</span><span class="op">};</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> lembar <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> <span class="dv">7</span><span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    lembar <span class="op">+=</span> k <span class="op">/</span> pecahan<span class="op">[</span>i<span class="op">];</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    k <span class="op">%=</span> pecahan<span class="op">[</span>i<span class="op">];</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Untuk <code>k = 87.000</code>: 87.000 → satu 50.000, sisa 37.000 →
+satu 20.000, sisa 17.000 → satu 10.000, sisa 7.000 → satu 5.000, sisa
+2.000 → satu 2.000. Lima lembar, dan tidak ada cara dengan empat
+lembar.</p>
+<h2 id="contoh-yang-gagal-pecahan-buatan">Contoh yang gagal: pecahan
+buatan</h2>
+<p>Ganti pecahannya menjadi 1, 3, dan 4, lalu bayar 6.</p>
+<ul>
+<li>Greedy: ambil 4, sisa 2; ambil 1, sisa 1; ambil 1. <strong>Tiga
+koin.</strong></li>
+<li>Jawaban terbaik: 3 + 3. <strong>Dua koin.</strong></li>
+</ul>
+<p>Greedy salah. Tidak ada yang bisa diperbaiki dengan menambah aturan
+kecil; soal seperti ini membutuhkan dynamic programming (Bab 13).</p>
+<div class="warn">
+<p>Greedy yang benar untuk pecahan uang sungguhan <strong>tidak</strong>
+berarti greedy benar untuk semua pecahan. Kebenaran greedy bergantung
+pada datanya, bukan pada bentuk soalnya. Selalu uji dengan pembanding
+sebelum percaya.</p>
+</div>
+<div class="try-this">
+<p>Buka <code>exercises/12/02-koin-gagal.cpp</code>. Program itu
+membandingkan greedy dengan pencarian menyeluruh untuk pecahan
+<code>{1, 3, 4}</code>. Jalankan, lalu ubah pecahannya menjadi
+<code>{1, 5, 10, 25}</code> (koin Amerika) dan lihat greedy kembali
+benar untuk semua nilai yang diuji.</p>
+</div>
+<h2 id="contoh-klasik-penjadwalan-kegiatan">Contoh klasik: penjadwalan
+kegiatan</h2>
+<blockquote>
+<p>Ada <code>n</code> kegiatan, masing-masing dengan waktu mulai
+<code>s[i]</code> dan waktu selesai <code>f[i]</code>. Kamu hanya bisa
+mengikuti satu kegiatan pada satu waktu. Berapa kegiatan terbanyak yang
+bisa diikuti?</p>
+</blockquote>
+<p>Tiga ukuran pengurutan yang terlihat masuk akal:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Diurutkan menurut</th>
+<th>Benar?</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>waktu mulai paling awal</td>
+<td>tidak — satu kegiatan panjang bisa memakan semuanya</td>
+</tr>
+<tr class="even">
+<td>durasi terpendek</td>
+<td>tidak — kegiatan pendek bisa menabrak dua kegiatan lain</td>
+</tr>
+<tr class="odd">
+<td><strong>waktu selesai paling awal</strong></td>
+<td><strong>ya</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>Alasan yang benar: kegiatan yang selesai paling awal menyisakan waktu
+terbanyak bagi kegiatan berikutnya. Setiap penyelesaian lain bisa
+ditukar kegiatan pertamanya dengan kegiatan yang selesai paling awal
+tanpa membuat jawabannya lebih buruk.</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>sort<span class="op">(</span>keg<span class="op">,</span> keg <span class="op">+</span> n<span class="op">,</span> <span class="op">[](</span>Kegiatan a<span class="op">,</span> Kegiatan b<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> a<span class="op">.</span>selesai <span class="op">&lt;</span> b<span class="op">.</span>selesai<span class="op">;</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="op">});</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> banyak <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> waktu <span class="op">=</span> <span class="op">-</span><span class="dv">1000000000</span><span class="op">;</span>          <span class="co">// kapan kegiatan terakhir selesai</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> n<span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>keg<span class="op">[</span>i<span class="op">].</span>mulai <span class="op">&gt;=</span> waktu<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>        banyak<span class="op">++;</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>        waktu <span class="op">=</span> keg<span class="op">[</span>i<span class="op">].</span>selesai<span class="op">;</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Bentuk <code>[](...) { return ...; }</code> adalah <em>lambda</em>:
+fungsi kecil tanpa nama yang diberikan kepada <code>sort</code> sebagai
+aturan pengurutan. Untuk buku ini, cukup kenali polanya — kembalikan
+<code>true</code> kalau <code>a</code> harus berada sebelum
+<code>b</code>.</p>
+<div class="note">
+<p>Struktur <code>Kegiatan</code> dibuat dengan <code>struct</code>:</p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> Kegiatan <span class="op">{</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> mulai<span class="op">,</span> selesai<span class="op">;</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>Kegiatan keg<span class="op">[</span><span class="dv">100005</span><span class="op">];</span></span></code></pre></div>
+<p><code>struct</code> menggabungkan beberapa nilai menjadi satu,
+sehingga saat diurutkan, <code>mulai</code> dan <code>selesai</code>
+ikut berpindah bersama. Tanpa itu, mengurutkan dua array terpisah akan
+merusak pasangannya.</p>
+</div>
+<h2 id="contoh-muatan-perahu">Contoh: muatan perahu</h2>
+<blockquote>
+<p><code>n</code> orang menunggu menyeberang. Berat orang
+ke-<code>i</code> adalah <code>b[i]</code>. Setiap perahu memuat paling
+banyak dua orang dan total berat paling banyak <code>k</code>. Berapa
+perahu paling sedikit?</p>
+</blockquote>
+<p>Greedy yang benar: urutkan berat, lalu pasangkan yang <strong>paling
+ringan</strong> dengan yang <strong>paling berat</strong>. Kalau
+keduanya muat, berangkatkan berdua; kalau tidak, yang terberat berangkat
+sendiri.</p>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>sort<span class="op">(</span>b<span class="op">,</span> b <span class="op">+</span> n<span class="op">);</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> kiri <span class="op">=</span> <span class="dv">0</span><span class="op">,</span> kanan <span class="op">=</span> n <span class="op">-</span> <span class="dv">1</span><span class="op">,</span> perahu <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="cf">while</span> <span class="op">(</span>kiri <span class="op">&lt;=</span> kanan<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>b<span class="op">[</span>kiri<span class="op">]</span> <span class="op">+</span> b<span class="op">[</span>kanan<span class="op">]</span> <span class="op">&lt;=</span> k<span class="op">)</span> kiri<span class="op">++;</span>   <span class="co">// yang ringan ikut</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>    kanan<span class="op">--;</span>                               <span class="co">// yang berat selalu berangkat</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>    perahu<span class="op">++;</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Pola "dua penunjuk dari ujung berlawanan" ini muncul di banyak soal
+greedy.</p>
+<h2 id="cara-meyakinkan-diri-bahwa-greedy-benar">Cara meyakinkan diri
+bahwa greedy benar</h2>
+<p>Tiga cara, dari yang paling cepat sampai yang paling meyakinkan:</p>
+<ol type="1">
+<li><strong>Cari contoh penyangkal.</strong> Coba data kecil yang aneh:
+dua elemen sama, satu elemen sangat besar, semua elemen sama. Satu
+contoh yang gagal sudah cukup untuk membuang rencana itu.</li>
+<li><strong>Uji dengan pembanding.</strong> Tulis brute force yang
+mencoba semua kemungkinan untuk <code>n ≤ 8</code>, lalu bandingkan pada
+ribuan data acak (Bab 10). Ini cara paling praktis saat lomba.</li>
+<li><strong>Argumen penukaran.</strong> Tunjukkan bahwa jawaban terbaik
+mana pun bisa diubah sedikit demi sedikit menjadi jawaban greedy tanpa
+memperburuknya. Inilah pembuktian sungguhan, dan itulah yang dilakukan
+pada penjadwalan kegiatan di atas.</li>
+</ol>
+<div class="warn">
+<p>Di lomba, urutan yang benar adalah: duga greedy-nya, <strong>uji
+dengan pembanding</strong>, baru tulis versi cepatnya. Mengirim greedy
+yang belum diuji adalah cara tercepat kehilangan seluruh nilai satu
+soal.</p>
+</div>
+<h2 id="pekerjaan-rumah">Pekerjaan rumah</h2>
+<div class="homework">
+<h3 id="soal-1--uang-kembalian">Soal 1 — Uang kembalian</h3>
+<p>Buka <code>exercises/12/homework/01-kembalian.cpp</code>. Baca
+<code>k</code> (kelipatan 1.000, sampai 10⁹), cetak jumlah lembar uang
+paling sedikit memakai pecahan 100.000, 50.000, 20.000, 10.000, 5.000,
+2.000, dan 1.000.</p>
+<h3 id="soal-2--penjadwalan-kegiatan">Soal 2 — Penjadwalan kegiatan</h3>
+<p>Buka <code>exercises/12/homework/02-jadwal.cpp</code>. Baca
+<code>n</code> (≤ 200.000), lalu <code>n</code> pasang
+<code>mulai</code> dan <code>selesai</code>. Cetak jumlah kegiatan
+terbanyak yang bisa diikuti. Kegiatan yang mulai tepat saat kegiatan
+lain selesai boleh diambil.</p>
+<h3 id="soal-3--muatan-perahu">Soal 3 — Muatan perahu</h3>
+<p>Buka <code>exercises/12/homework/03-perahu.cpp</code>. Baca
+<code>n</code> dan <code>k</code>, lalu <code>n</code> berat. Cetak
+jumlah perahu paling sedikit dengan aturan di bab ini (maksimal dua
+orang, total berat maksimal <code>k</code>). Dijamin setiap orang muat
+sendirian.</p>
+<h3 id="soal-4--greedy-yang-gagal">Soal 4 — Greedy yang gagal</h3>
+<p>Buka <code>exercises/12/homework/04-greedy-gagal.cpp</code>. Pecahan
+koinnya <code>{1, 3, 4}</code>. Tulis dua fungsi: <code>greedy(k)</code>
+yang mengambil koin terbesar lebih dulu, dan <code>terbaik(k)</code>
+yang mencoba semua kemungkinan secara rekursif. Cetak semua
+<code>k</code> dari 1 sampai 30 yang hasil keduanya berbeda.</p>
+<h3 id="tantangan--ukuran-pengurutan-yang-salah">Tantangan — Ukuran
+pengurutan yang salah</h3>
+<p>Buka <code>exercises/12/homework/05-uji-greedy.cpp</code>. Untuk soal
+penjadwalan kegiatan, tulis tiga fungsi: greedy menurut <strong>waktu
+mulai paling awal</strong>, greedy menurut <strong>durasi
+terpendek</strong>, dan brute force yang mencoba semua himpunan bagian
+(<code>n ≤ 8</code>). Cari, dengan data acak, contoh kasus terkecil yang
+membuat masing-masing greedy salah. Tulis contoh kasus itu sebagai
+komentar.</p>
+</div>
+<p>Bingung atau sudah selesai? Buka <a
+href="12-greedy-solutions.html">halaman pembahasan PR</a>.</p>
+
+    </article>
+    <nav class="pager">
+      <a class="prev" href="11-brute-force-solutions.html">11 Pembahasan PR</a>
+      <a class="next" href="12-greedy-solutions.html">12 Pembahasan PR</a>
+    </nav>
+  </main>
+</div>
+<script>
+document.querySelectorAll('pre').forEach(function(pre) {
+  var wrap = document.createElement('div');
+  wrap.className = 'code-block';
+  pre.parentNode.insertBefore(wrap, pre);
+  wrap.appendChild(pre);
+
+  var btn = document.createElement('button');
+  btn.className = 'copy-btn';
+  btn.textContent = 'Copy';
+  wrap.appendChild(btn);
+
+  btn.addEventListener('click', function() {
+    var code = pre.querySelector('code') || pre;
+    navigator.clipboard.writeText(code.innerText).then(function() {
+      btn.textContent = 'Copied';
+      btn.classList.add('copied');
+      setTimeout(function() {
+        btn.textContent = 'Copy';
+        btn.classList.remove('copied');
+      }, 1500);
+    }).catch(function() {
+      var range = document.createRange();
+      range.selectNodeContents(code);
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    });
+  });
+});
+</script>
+</body>
+</html>
