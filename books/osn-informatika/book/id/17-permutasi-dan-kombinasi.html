@@ -102,6 +102,10 @@ tidak penting → kombinasi.</li>
 </tr>
 </tbody>
 </table></div>
+<p>Kenapa <code>0! = 1</code>: ada tepat <strong>satu</strong> cara
+menyusun barisan kosong, yaitu tidak menyusun apa-apa. Kesepakatan ini
+bukan sekadar kesepakatan — tanpa itu, rumus kombinasi di bawah akan
+pecah pada kasus tepi <code>r = 0</code> dan <code>r = n</code>.</p>
 <p>Faktorial membesar sangat cepat: <code>21!</code> sudah tidak muat di
 <code>long long</code>. Karena itu soal yang memakai faktorial hampir
 selalu meminta jawabannya modulo 10⁹ + 7.</p>
@@ -117,6 +121,16 @@ selalu meminta jawabannya modulo 10⁹ + 7.</p>
 </blockquote>
 <p>Contoh: dari 10 siswa dipilih ketua, sekretaris, dan bendahara: P(10,
 3) = 10 × 9 × 8 = 720.</p>
+<p>Dari mana rumus itu: pilihan pertama punya <code>n</code>
+kemungkinan, pilihan kedua <code>n − 1</code> karena satu sudah
+terpakai, dan seterusnya sampai <code>r</code> pilihan. Bentuk
+<code>n! / (n − r)!</code> hanyalah cara ringkas menuliskan perkalian
+menurun itu — pembagian dengan <code>(n − r)!</code> membuang ekor
+perkalian yang tidak dipakai.</p>
+<p>Contoh kecil yang bisa didaftar seluruhnya: dari huruf
+<code>A B C</code> dipilih 2 dengan urutan penting. P(3, 2) = 3 × 2 = 6,
+dan memang ada enam:</p>
+<pre><code>AB  AC  BA  BC  CA  CB</code></pre>
 <p><strong>Permutasi dengan unsur yang sama.</strong> Kalau ada benda
 yang tidak bisa dibedakan, bagi dengan faktorial banyaknya
 masing-masing:</p>
@@ -126,11 +140,12 @@ masing-masing:</p>
 <p>Contoh: susunan huruf pada kata <code>OSNOSN</code> (6 huruf: O×2,
 S×2, N×2): 6! / (2! × 2! × 2!) = 720 / 8 = <strong>90</strong>.</p>
 <div class="try-this">
-<p>Buka <code>exercises/17/01-permutasi.cpp</code>. Program itu
-menghitung susunan huruf <code>OSNOSN</code> dengan rumus, lalu
-memeriksanya dengan <code>next_permutation</code> yang mencacah susunan
-berbeda satu per satu. Ubah katanya menjadi <code>AAB</code> dan periksa
-jawabannya 3.</p>
+<p>Buka
+<a class="src-link" href="../exercises/17/01-permutasi.cpp" target="_blank" rel="noopener"><code>exercises/17/01-permutasi.cpp</code></a>.
+Program itu menghitung susunan huruf <code>OSNOSN</code> dengan rumus,
+lalu memeriksanya dengan <code>next_permutation</code> yang mencacah
+susunan berbeda satu per satu. Ubah katanya menjadi <code>AAB</code> dan
+periksa jawabannya 3.</p>
 </div>
 <h2 id="kombinasi">Kombinasi</h2>
 <p><strong>Memilih <code>r</code> dari <code>n</code> benda</strong>
@@ -143,6 +158,37 @@ benda bisa disusun dalam <code>r!</code> urutan, jadi C(n, r) = P(n, r)
 / r!.</p>
 <p>Contoh: dari 10 siswa dipilih 3 untuk tim: C(10, 3) = 720 / 6 =
 <strong>120</strong>.</p>
+<p>Kembali ke contoh <code>A B C</code> tadi. Kalau urutan
+<strong>tidak</strong> dipedulikan, keenam susunan tadi menciut menjadi
+tiga kelompok:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Kombinasi</th>
+<th>Susunan yang mewakilinya</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A B</td>
+<td><code>AB</code>, <code>BA</code></td>
+</tr>
+<tr class="even">
+<td>A C</td>
+<td><code>AC</code>, <code>CA</code></td>
+</tr>
+<tr class="odd">
+<td>B C</td>
+<td><code>BC</code>, <code>CB</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Setiap kombinasi diwakili 2! = 2 susunan, jadi C(3, 2) = 6 / 2 = 3.
+Angka pembagi <code>r!</code> pada rumus kombinasi persis jumlah susunan
+yang dianggap sama itu.</p>
+<p>Cara memeriksa cepat apakah sebuah soal permutasi atau kombinasi:
+tukar posisi dua benda yang sudah dipilih. Kalau hasilnya dianggap
+berbeda, itu permutasi; kalau dianggap sama, kombinasi.</p>
 <p>Sifat yang sering dipakai:</p>
 <div class="table-wrap"><table>
 <thead>
@@ -174,6 +220,12 @@ benda bisa disusun dalam <code>r!</code> urutan, jadi C(n, r) = P(n, r)
 kombinasi menjadi dynamic programming. Bacanya: benda ke-<code>n</code>
 ikut dipilih (sisa <code>r−1</code> dari <code>n−1</code>) atau tidak
 ikut (<code>r</code> dari <code>n−1</code>).</p>
+<p>Perhatikan bentuknya — "ambil atau tidak ambil, lalu jumlahkan kedua
+kemungkinan" — persis bentuk transisi knapsack di Bab 13. Bedanya hanya
+knapsack mengambil yang <strong>terbesar</strong>, sedangkan cacahan
+<strong>menjumlahkan</strong>. Bila dua jalur pada sebuah soal tidak
+pernah menghasilkan hal yang sama, menjumlahkan keduanya adalah cara
+mencacahnya.</p>
 <h2 id="segitiga-pascal">Segitiga Pascal</h2>
 <pre class="text"><code>n=0             1
 n=1           1   1
@@ -182,35 +234,51 @@ n=3       1   3   3   1
 n=4     1   4   6   4   1
 n=5   1   5  10  10   5   1</code></pre>
 <p>Setiap angka adalah jumlah dua angka di atasnya. Dalam kode:</p>
-<div class="sourceCode" id="cb2"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="dt">long</span> <span class="dt">long</span> C<span class="op">[</span><span class="dv">1005</span><span class="op">][</span><span class="dv">1005</span><span class="op">];</span></span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> n <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> n <span class="op">&lt;=</span> batas<span class="op">;</span> n<span class="op">++)</span> <span class="op">{</span></span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    C<span class="op">[</span>n<span class="op">][</span><span class="dv">0</span><span class="op">]</span> <span class="op">=</span> <span class="dv">1</span><span class="op">;</span></span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> r <span class="op">=</span> <span class="dv">1</span><span class="op">;</span> r <span class="op">&lt;=</span> n<span class="op">;</span> r<span class="op">++)</span></span>
-<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>        C<span class="op">[</span>n<span class="op">][</span>r<span class="op">]</span> <span class="op">=</span> <span class="op">(</span>C<span class="op">[</span>n<span class="op">-</span><span class="dv">1</span><span class="op">][</span>r<span class="op">-</span><span class="dv">1</span><span class="op">]</span> <span class="op">+</span> C<span class="op">[</span>n<span class="op">-</span><span class="dv">1</span><span class="op">][</span>r<span class="op">])</span> <span class="op">%</span> MOD<span class="op">;</span></span>
-<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="dt">long</span> <span class="dt">long</span> C<span class="op">[</span><span class="dv">1005</span><span class="op">][</span><span class="dv">1005</span><span class="op">];</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> n <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> n <span class="op">&lt;=</span> batas<span class="op">;</span> n<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    C<span class="op">[</span>n<span class="op">][</span><span class="dv">0</span><span class="op">]</span> <span class="op">=</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> r <span class="op">=</span> <span class="dv">1</span><span class="op">;</span> r <span class="op">&lt;=</span> n<span class="op">;</span> r<span class="op">++)</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>        C<span class="op">[</span>n<span class="op">][</span>r<span class="op">]</span> <span class="op">=</span> <span class="op">(</span>C<span class="op">[</span>n<span class="op">-</span><span class="dv">1</span><span class="op">][</span>r<span class="op">-</span><span class="dv">1</span><span class="op">]</span> <span class="op">+</span> C<span class="op">[</span>n<span class="op">-</span><span class="dv">1</span><span class="op">][</span>r<span class="op">])</span> <span class="op">%</span> MOD<span class="op">;</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
 <p>Cara ini O(n²) dan tidak memerlukan pembagian sama sekali — cocok
-untuk <code>n</code> sampai beberapa ribu.</p>
+untuk <code>n</code> sampai beberapa ribu. Karena tidak ada pembagian,
+ia juga bekerja untuk modulus apa pun, bahkan yang bukan bilangan
+prima.</p>
+<div class="warn">
+<p>Perhatikan <code>C[n][0] = 1</code> yang disetel <strong>di setiap
+baris</strong> sebelum perulangan dalam. Tanpa baris itu, seluruh
+segitiga berisi nol. Perhatikan juga bahwa <code>r</code> hanya berjalan
+sampai <code>n</code>: sisanya tetap nol, dan memang C(n, r) = 0 untuk
+<code>r &gt; n</code>.</p>
+</div>
+<div class="try-this">
+<p>Buka
+<a class="src-link" href="../exercises/17/02-pascal.cpp" target="_blank" rel="noopener"><code>exercises/17/02-pascal.cpp</code></a>.
+Jalankan untuk <code>n = 10</code>, lalu jumlahkan satu baris dengan
+tangan dan bandingkan dengan 2ⁿ untuk baris itu. Cocok karena seluruh
+himpunan bagian dari <code>n</code> benda terbagi menurut ukurannya.</p>
+</div>
 <h2 id="kombinasi-modulo-untuk-n-besar">Kombinasi modulo untuk
 <code>n</code> besar</h2>
 <p>Untuk <code>n</code> sampai sejuta, tabel Pascal terlalu besar (10¹²
 sel). Yang dipakai adalah rumus faktorial, dengan pembagian diganti
 perkalian invers modulo (Bab 14):</p>
-<div class="sourceCode" id="cb3"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="dt">long</span> <span class="dt">long</span> fakt<span class="op">[</span><span class="dv">1000005</span><span class="op">];</span></span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> siapkan<span class="op">(</span><span class="dt">int</span> n<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    fakt<span class="op">[</span><span class="dv">0</span><span class="op">]</span> <span class="op">=</span> <span class="dv">1</span><span class="op">;</span></span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">1</span><span class="op">;</span> i <span class="op">&lt;=</span> n<span class="op">;</span> i<span class="op">++)</span> fakt<span class="op">[</span>i<span class="op">]</span> <span class="op">=</span> fakt<span class="op">[</span>i<span class="op">-</span><span class="dv">1</span><span class="op">]</span> <span class="op">*</span> i <span class="op">%</span> MOD<span class="op">;</span></span>
-<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
-<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="dt">long</span> <span class="dt">long</span> kombinasi<span class="op">(</span><span class="dt">int</span> n<span class="op">,</span> <span class="dt">int</span> r<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>r <span class="op">&lt;</span> <span class="dv">0</span> <span class="op">||</span> r <span class="op">&gt;</span> n<span class="op">)</span> <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
-<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>    <span class="dt">long</span> <span class="dt">long</span> atas <span class="op">=</span> fakt<span class="op">[</span>n<span class="op">];</span></span>
-<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>    <span class="dt">long</span> <span class="dt">long</span> bawah <span class="op">=</span> fakt<span class="op">[</span>r<span class="op">]</span> <span class="op">*</span> fakt<span class="op">[</span>n<span class="op">-</span>r<span class="op">]</span> <span class="op">%</span> MOD<span class="op">;</span></span>
-<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> atas <span class="op">*</span> pangkat_mod<span class="op">(</span>bawah<span class="op">,</span> MOD <span class="op">-</span> <span class="dv">2</span><span class="op">,</span> MOD<span class="op">)</span> <span class="op">%</span> MOD<span class="op">;</span></span>
-<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="dt">long</span> <span class="dt">long</span> fakt<span class="op">[</span><span class="dv">1000005</span><span class="op">];</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> siapkan<span class="op">(</span><span class="dt">int</span> n<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>    fakt<span class="op">[</span><span class="dv">0</span><span class="op">]</span> <span class="op">=</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">1</span><span class="op">;</span> i <span class="op">&lt;=</span> n<span class="op">;</span> i<span class="op">++)</span> fakt<span class="op">[</span>i<span class="op">]</span> <span class="op">=</span> fakt<span class="op">[</span>i<span class="op">-</span><span class="dv">1</span><span class="op">]</span> <span class="op">*</span> i <span class="op">%</span> MOD<span class="op">;</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a><span class="dt">long</span> <span class="dt">long</span> kombinasi<span class="op">(</span><span class="dt">int</span> n<span class="op">,</span> <span class="dt">int</span> r<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>r <span class="op">&lt;</span> <span class="dv">0</span> <span class="op">||</span> r <span class="op">&gt;</span> n<span class="op">)</span> <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>    <span class="dt">long</span> <span class="dt">long</span> atas <span class="op">=</span> fakt<span class="op">[</span>n<span class="op">];</span></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>    <span class="dt">long</span> <span class="dt">long</span> bawah <span class="op">=</span> fakt<span class="op">[</span>r<span class="op">]</span> <span class="op">*</span> fakt<span class="op">[</span>n<span class="op">-</span>r<span class="op">]</span> <span class="op">%</span> MOD<span class="op">;</span></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> atas <span class="op">*</span> pangkat_mod<span class="op">(</span>bawah<span class="op">,</span> MOD <span class="op">-</span> <span class="dv">2</span><span class="op">,</span> MOD<span class="op">)</span> <span class="op">%</span> MOD<span class="op">;</span></span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
 <p>Inilah pemakaian teorema Fermat kecil yang paling sering di OSN:
 tanpa invers modulo, rumus kombinasi tidak bisa dihitung.</p>
 <div class="warn">
@@ -220,10 +288,11 @@ tersimpan sudah berupa sisa, dan pembagian bulat atasnya menghasilkan
 angka yang sama sekali tidak berhubungan dengan jawaban.</p>
 </div>
 <div class="try-this">
-<p>Buka <code>exercises/17/03-kombinasi-mod.cpp</code>. Program itu
-menghitung C(n, r) dengan tiga cara — Pascal, faktorial + invers, dan
-pembagian biasa yang salah — lalu membandingkannya. Jalankan untuk
-<code>n = 30, r = 15</code>.</p>
+<p>Buka
+<a class="src-link" href="../exercises/17/03-kombinasi-mod.cpp" target="_blank" rel="noopener"><code>exercises/17/03-kombinasi-mod.cpp</code></a>.
+Program itu menghitung C(n, r) dengan tiga cara — Pascal, faktorial +
+invers, dan pembagian biasa yang salah — lalu membandingkannya. Jalankan
+untuk <code>n = 30, r = 15</code>.</p>
 </div>
 <h2 id="pola-soal">Pola soal</h2>
 <p><strong>Jalur di papan.</strong> Dari pojok kiri atas ke pojok kanan
@@ -234,6 +303,16 @@ langkah bawah di antara seluruh langkah:</p>
 <blockquote>
 <p>C((b−1) + (k−1), b−1)</p>
 </blockquote>
+<p>Contoh kecil untuk papan 2 × 3: setiap jalur terdiri dari 1 langkah
+bawah dan 2 langkah kanan, jadi jawabannya C(3, 1) = 3. Ketiganya bisa
+didaftar sebagai urutan langkah:</p>
+<pre><code>kanan kanan bawah
+kanan bawah kanan
+bawah kanan kanan</code></pre>
+<p>Inti gagasannya: sebuah jalur sepenuhnya ditentukan oleh <strong>di
+langkah keberapa saja</strong> kamu bergerak ke bawah. Jadi mencacah
+jalur sama dengan memilih posisi langkah bawah di antara seluruh langkah
+— dan itu persis kombinasi.</p>
 <p><strong>Memilih tim.</strong> "Berapa cara memilih 5 dari 12 pemain"
 → C(12, 5).</p>
 <p><strong>Membagi menjadi dua kelompok.</strong> "Berapa cara membagi
@@ -252,24 +331,28 @@ kiri atas ke pojok kanan bawah papan 3 × 4 kalau hanya boleh ke kanan
 dan ke bawah? d. Sebuah kelas berisi 10 siswa. Berapa cara memilih
 paling sedikit satu siswa (kelompok boleh berapa pun ukurannya)?</p>
 <h3 id="soal-2--segitiga-pascal">Soal 2 — Segitiga Pascal</h3>
-<p>Buka <code>exercises/17/homework/02-pascal.cpp</code>. Baca
-<code>n</code> (≤ 30), cetak segitiga Pascal baris 0 sampai
+<p>Buka
+<a class="src-link" href="../exercises/17/homework/02-pascal.cpp" target="_blank" rel="noopener"><code>exercises/17/homework/02-pascal.cpp</code></a>.
+Baca <code>n</code> (≤ 30), cetak segitiga Pascal baris 0 sampai
 <code>n</code>, satu baris per baris keluaran, angka dipisahkan spasi
 tanpa spasi di akhir.</p>
 <h3 id="soal-3--kombinasi-modulo">Soal 3 — Kombinasi modulo</h3>
-<p>Buka <code>exercises/17/homework/03-kombinasi.cpp</code>. Baca
-<code>q</code> (≤ 100.000) pertanyaan, masing-masing berisi
+<p>Buka
+<a class="src-link" href="../exercises/17/homework/03-kombinasi.cpp" target="_blank" rel="noopener"><code>exercises/17/homework/03-kombinasi.cpp</code></a>.
+Baca <code>q</code> (≤ 100.000) pertanyaan, masing-masing berisi
 <code>n</code> dan <code>r</code> (<code>n</code> ≤ 1.000.000). Cetak
 C(n, r) mod 1.000.000.007 untuk setiap pertanyaan. Siapkan tabel
 faktorial sekali di awal.</p>
 <h3 id="soal-4--jalur-di-papan">Soal 4 — Jalur di papan</h3>
-<p>Buka <code>exercises/17/homework/04-jalur.cpp</code>. Baca
-<code>b</code> dan <code>k</code> (masing-masing ≤ 500.000). Cetak
+<p>Buka
+<a class="src-link" href="../exercises/17/homework/04-jalur.cpp" target="_blank" rel="noopener"><code>exercises/17/homework/04-jalur.cpp</code></a>.
+Baca <code>b</code> dan <code>k</code> (masing-masing ≤ 500.000). Cetak
 banyaknya jalur dari pojok kiri atas ke pojok kanan bawah modulo
 1.000.000.007.</p>
 <h3 id="tantangan--periksa-rumusmu">Tantangan — Periksa rumusmu</h3>
-<p>Buka <code>exercises/17/homework/05-periksa-rumus.cpp</code>. Tulis
-dua fungsi: <code>rumus(n, r)</code> memakai segitiga Pascal, dan
+<p>Buka
+<a class="src-link" href="../exercises/17/homework/05-periksa-rumus.cpp" target="_blank" rel="noopener"><code>exercises/17/homework/05-periksa-rumus.cpp</code></a>.
+Tulis dua fungsi: <code>rumus(n, r)</code> memakai segitiga Pascal, dan
 <code>cacah(n, r)</code> yang mencacah langsung seluruh himpunan bagian
 berukuran <code>r</code> dari <code>n</code> benda memakai
 <code>mask</code> (Bab 11). Bandingkan keduanya untuk semua
@@ -277,6 +360,59 @@ berukuran <code>r</code> dari <code>n</code> benda memakai
 pemeriksaan ketiga: jumlah seluruh C(n, r) untuk satu <code>n</code>
 harus sama dengan 2ⁿ.</p>
 </div>
+<h2 id="kesalahan-yang-paling-sering">Kesalahan yang paling sering</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Kesalahan</th>
+<th>Akibatnya</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>memakai permutasi padahal urutan tidak penting</td>
+<td>jawaban <code>r!</code> kali terlalu besar</td>
+</tr>
+<tr class="even">
+<td>lupa membagi dengan faktorial unsur yang sama</td>
+<td>susunan yang sama terhitung berkali-kali</td>
+</tr>
+<tr class="odd">
+<td>menghitung <code>n!</code> langsung untuk <code>n ≥ 21</code></td>
+<td>meluap; hitung modulo sejak awal</td>
+</tr>
+<tr class="even">
+<td>membagi hasil yang sudah di-modulo</td>
+<td>jawaban tidak berhubungan sama sekali; pakai invers</td>
+</tr>
+<tr class="odd">
+<td>tabel Pascal untuk <code>n</code> sejuta</td>
+<td>memorinya 10¹² sel; pakai faktorial + invers</td>
+</tr>
+<tr class="even">
+<td>lupa <code>C(n, r) = 0</code> saat <code>r &gt; n</code> atau
+<code>r &lt; 0</code></td>
+<td>membaca faktorial di indeks negatif</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="ringkasan">Ringkasan</h2>
+<ul>
+<li>Satu pertanyaan memisahkan keduanya: apakah menukar urutan
+menghasilkan hasil yang berbeda? Ya → permutasi, tidak → kombinasi.</li>
+<li>P(n, r) = n! / (n − r)! adalah perkalian menurun
+<code>n × (n−1) × …</code> sebanyak <code>r</code> faktor.</li>
+<li>C(n, r) = P(n, r) / r!, karena setiap kelompok berisi <code>r</code>
+benda bisa disusun dalam <code>r!</code> urutan.</li>
+<li>Permutasi dengan unsur yang sama: bagi dengan faktorial banyaknya
+masing-masing unsur.</li>
+<li>C(n, r) = C(n−1, r−1) + C(n−1, r) adalah segitiga Pascal, bentuk
+DP-nya, dan cocok untuk <code>n</code> sampai beberapa ribu.</li>
+<li>Untuk <code>n</code> besar, pakai tabel faktorial modulo dan invers
+dari teorema Fermat kecil (Bab 14).</li>
+<li>Jalur pada papan yang hanya boleh ke kanan dan ke bawah adalah soal
+kombinasi: pilih di langkah mana saja bergerak ke bawah.</li>
+</ul>
 <p>Bingung atau sudah selesai? Buka <a
 href="17-permutasi-dan-kombinasi-solutions.html">halaman pembahasan
 PR</a>.</p>

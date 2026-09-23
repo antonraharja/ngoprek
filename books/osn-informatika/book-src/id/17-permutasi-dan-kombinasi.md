@@ -26,6 +26,11 @@ Satu pertanyaan memisahkan keduanya:
 | 10  | 3.628.800 |
 | 20  | 2,4 × 10¹⁸ (batas `long long`) |
 
+Kenapa `0! = 1`: ada tepat **satu** cara menyusun barisan kosong, yaitu
+tidak menyusun apa-apa. Kesepakatan ini bukan sekadar kesepakatan — tanpa
+itu, rumus kombinasi di bawah akan pecah pada kasus tepi `r = 0` dan
+`r = n`.
+
 Faktorial membesar sangat cepat: `21!` sudah tidak muat di `long long`.
 Karena itu soal yang memakai faktorial hampir selalu meminta jawabannya
 modulo 10⁹ + 7.
@@ -42,6 +47,17 @@ modulo 10⁹ + 7.
 Contoh: dari 10 siswa dipilih ketua, sekretaris, dan bendahara:
 P(10, 3) = 10 × 9 × 8 = 720.
 
+Dari mana rumus itu: pilihan pertama punya `n` kemungkinan, pilihan kedua
+`n − 1` karena satu sudah terpakai, dan seterusnya sampai `r` pilihan.
+Bentuk `n! / (n − r)!` hanyalah cara ringkas menuliskan perkalian menurun
+itu — pembagian dengan `(n − r)!` membuang ekor perkalian yang tidak
+dipakai.
+
+Contoh kecil yang bisa didaftar seluruhnya: dari huruf `A B C` dipilih 2
+dengan urutan penting. P(3, 2) = 3 × 2 = 6, dan memang ada enam:
+
+    AB  AC  BA  BC  CA  CB
+
 **Permutasi dengan unsur yang sama.** Kalau ada benda yang tidak bisa
 dibedakan, bagi dengan faktorial banyaknya masing-masing:
 
@@ -51,7 +67,7 @@ Contoh: susunan huruf pada kata `OSNOSN` (6 huruf: O×2, S×2, N×2):
 6! / (2! × 2! × 2!) = 720 / 8 = **90**.
 
 ::: try-this
-Buka `exercises/17/01-permutasi.cpp`. Program itu menghitung susunan huruf
+Buka <a class="src-link" href="../exercises/17/01-permutasi.cpp" target="_blank" rel="noopener"><code>exercises/17/01-permutasi.cpp</code></a>. Program itu menghitung susunan huruf
 `OSNOSN` dengan rumus, lalu memeriksanya dengan `next_permutation` yang
 mencacah susunan berbeda satu per satu. Ubah katanya menjadi `AAB` dan
 periksa jawabannya 3.
@@ -68,6 +84,23 @@ dalam `r!` urutan, jadi C(n, r) = P(n, r) / r!.
 
 Contoh: dari 10 siswa dipilih 3 untuk tim: C(10, 3) = 720 / 6 = **120**.
 
+Kembali ke contoh `A B C` tadi. Kalau urutan **tidak** dipedulikan, keenam
+susunan tadi menciut menjadi tiga kelompok:
+
+| Kombinasi | Susunan yang mewakilinya |
+|-----------|--------------------------|
+| A B       | `AB`, `BA`               |
+| A C       | `AC`, `CA`               |
+| B C       | `BC`, `CB`               |
+
+Setiap kombinasi diwakili 2! = 2 susunan, jadi C(3, 2) = 6 / 2 = 3. Angka
+pembagi `r!` pada rumus kombinasi persis jumlah susunan yang dianggap sama
+itu.
+
+Cara memeriksa cepat apakah sebuah soal permutasi atau kombinasi: tukar
+posisi dua benda yang sudah dipilih. Kalau hasilnya dianggap berbeda, itu
+permutasi; kalau dianggap sama, kombinasi.
+
 Sifat yang sering dipakai:
 
 | Sifat                                    | Arti                                   |
@@ -80,6 +113,12 @@ Sifat yang sering dipakai:
 Baris ketiga adalah yang paling berguna untuk program: ia mengubah
 kombinasi menjadi dynamic programming. Bacanya: benda ke-`n` ikut dipilih
 (sisa `r−1` dari `n−1`) atau tidak ikut (`r` dari `n−1`).
+
+Perhatikan bentuknya — "ambil atau tidak ambil, lalu jumlahkan kedua
+kemungkinan" — persis bentuk transisi knapsack di Bab 13. Bedanya hanya
+knapsack mengambil yang **terbesar**, sedangkan cacahan **menjumlahkan**.
+Bila dua jalur pada sebuah soal tidak pernah menghasilkan hal yang sama,
+menjumlahkan keduanya adalah cara mencacahnya.
 
 ## Segitiga Pascal
 
@@ -105,7 +144,21 @@ for (int n = 0; n <= batas; n++) {
 ```
 
 Cara ini O(n²) dan tidak memerlukan pembagian sama sekali — cocok untuk
-`n` sampai beberapa ribu.
+`n` sampai beberapa ribu. Karena tidak ada pembagian, ia juga bekerja untuk
+modulus apa pun, bahkan yang bukan bilangan prima.
+
+::: warn
+Perhatikan `C[n][0] = 1` yang disetel **di setiap baris** sebelum
+perulangan dalam. Tanpa baris itu, seluruh segitiga berisi nol. Perhatikan
+juga bahwa `r` hanya berjalan sampai `n`: sisanya tetap nol, dan memang
+C(n, r) = 0 untuk `r > n`.
+:::
+
+::: try-this
+Buka <a class="src-link" href="../exercises/17/02-pascal.cpp" target="_blank" rel="noopener"><code>exercises/17/02-pascal.cpp</code></a>. Jalankan untuk `n = 10`, lalu jumlahkan
+satu baris dengan tangan dan bandingkan dengan 2ⁿ untuk baris itu. Cocok
+karena seluruh himpunan bagian dari `n` benda terbagi menurut ukurannya.
+:::
 
 ## Kombinasi modulo untuk `n` besar
 
@@ -140,7 +193,7 @@ berhubungan dengan jawaban.
 :::
 
 ::: try-this
-Buka `exercises/17/03-kombinasi-mod.cpp`. Program itu menghitung C(n, r)
+Buka <a class="src-link" href="../exercises/17/03-kombinasi-mod.cpp" target="_blank" rel="noopener"><code>exercises/17/03-kombinasi-mod.cpp</code></a>. Program itu menghitung C(n, r)
 dengan tiga cara — Pascal, faktorial + invers, dan pembagian biasa yang
 salah — lalu membandingkannya. Jalankan untuk `n = 30, r = 15`.
 :::
@@ -153,6 +206,19 @@ dari `b−1` langkah bawah dan `k−1` langkah kanan; jawabannya tinggal memilih
 posisi langkah bawah di antara seluruh langkah:
 
 > C((b−1) + (k−1), b−1)
+
+Contoh kecil untuk papan 2 × 3: setiap jalur terdiri dari 1 langkah bawah
+dan 2 langkah kanan, jadi jawabannya C(3, 1) = 3. Ketiganya bisa didaftar
+sebagai urutan langkah:
+
+    kanan kanan bawah
+    kanan bawah kanan
+    bawah kanan kanan
+
+Inti gagasannya: sebuah jalur sepenuhnya ditentukan oleh **di langkah
+keberapa saja** kamu bergerak ke bawah. Jadi mencacah jalur sama dengan
+memilih posisi langkah bawah di antara seluruh langkah — dan itu persis
+kombinasi.
 
 **Memilih tim.** "Berapa cara memilih 5 dari 12 pemain" → C(12, 5).
 
@@ -179,32 +245,60 @@ d. Sebuah kelas berisi 10 siswa. Berapa cara memilih paling sedikit satu
 
 ### Soal 2 — Segitiga Pascal
 
-Buka `exercises/17/homework/02-pascal.cpp`. Baca `n` (≤ 30), cetak
+Buka <a class="src-link" href="../exercises/17/homework/02-pascal.cpp" target="_blank" rel="noopener"><code>exercises/17/homework/02-pascal.cpp</code></a>. Baca `n` (≤ 30), cetak
 segitiga Pascal baris 0 sampai `n`, satu baris per baris keluaran, angka
 dipisahkan spasi tanpa spasi di akhir.
 
 ### Soal 3 — Kombinasi modulo
 
-Buka `exercises/17/homework/03-kombinasi.cpp`. Baca `q` (≤ 100.000)
+Buka <a class="src-link" href="../exercises/17/homework/03-kombinasi.cpp" target="_blank" rel="noopener"><code>exercises/17/homework/03-kombinasi.cpp</code></a>. Baca `q` (≤ 100.000)
 pertanyaan, masing-masing berisi `n` dan `r` (`n` ≤ 1.000.000). Cetak
 C(n, r) mod 1.000.000.007 untuk setiap pertanyaan. Siapkan tabel faktorial
 sekali di awal.
 
 ### Soal 4 — Jalur di papan
 
-Buka `exercises/17/homework/04-jalur.cpp`. Baca `b` dan `k` (masing-masing
+Buka <a class="src-link" href="../exercises/17/homework/04-jalur.cpp" target="_blank" rel="noopener"><code>exercises/17/homework/04-jalur.cpp</code></a>. Baca `b` dan `k` (masing-masing
 ≤ 500.000). Cetak banyaknya jalur dari pojok kiri atas ke pojok kanan bawah
 modulo 1.000.000.007.
 
 ### Tantangan — Periksa rumusmu
 
-Buka `exercises/17/homework/05-periksa-rumus.cpp`. Tulis dua fungsi:
+Buka <a class="src-link" href="../exercises/17/homework/05-periksa-rumus.cpp" target="_blank" rel="noopener"><code>exercises/17/homework/05-periksa-rumus.cpp</code></a>. Tulis dua fungsi:
 `rumus(n, r)` memakai segitiga Pascal, dan `cacah(n, r)` yang mencacah
 langsung seluruh himpunan bagian berukuran `r` dari `n` benda memakai
 `mask` (Bab 11). Bandingkan keduanya untuk semua `n ≤ 15` dan
 `0 ≤ r ≤ n`. Lalu tambahkan pemeriksaan ketiga: jumlah seluruh C(n, r)
 untuk satu `n` harus sama dengan 2ⁿ.
 :::
+
+## Kesalahan yang paling sering
+
+| Kesalahan                                       | Akibatnya                        |
+|-------------------------------------------------|----------------------------------|
+| memakai permutasi padahal urutan tidak penting  | jawaban `r!` kali terlalu besar  |
+| lupa membagi dengan faktorial unsur yang sama   | susunan yang sama terhitung berkali-kali |
+| menghitung `n!` langsung untuk `n ≥ 21`         | meluap; hitung modulo sejak awal |
+| membagi hasil yang sudah di-modulo              | jawaban tidak berhubungan sama sekali; pakai invers |
+| tabel Pascal untuk `n` sejuta                   | memorinya 10¹² sel; pakai faktorial + invers |
+| lupa `C(n, r) = 0` saat `r > n` atau `r < 0`    | membaca faktorial di indeks negatif |
+
+## Ringkasan
+
+- Satu pertanyaan memisahkan keduanya: apakah menukar urutan menghasilkan
+  hasil yang berbeda? Ya → permutasi, tidak → kombinasi.
+- P(n, r) = n! / (n − r)! adalah perkalian menurun `n × (n−1) × …`
+  sebanyak `r` faktor.
+- C(n, r) = P(n, r) / r!, karena setiap kelompok berisi `r` benda bisa
+  disusun dalam `r!` urutan.
+- Permutasi dengan unsur yang sama: bagi dengan faktorial banyaknya
+  masing-masing unsur.
+- C(n, r) = C(n−1, r−1) + C(n−1, r) adalah segitiga Pascal, bentuk DP-nya,
+  dan cocok untuk `n` sampai beberapa ribu.
+- Untuk `n` besar, pakai tabel faktorial modulo dan invers dari teorema
+  Fermat kecil (Bab 14).
+- Jalur pada papan yang hanya boleh ke kanan dan ke bawah adalah soal
+  kombinasi: pilih di langkah mana saja bergerak ke bawah.
 
 Bingung atau sudah selesai? Buka
 [halaman pembahasan PR](17-permutasi-dan-kombinasi-solutions.html).

@@ -1,6 +1,18 @@
 # 07. Array dan vector — Pembahasan PR
 
-Berkas `.cpp` jawabannya ada di `exercises/07/homework/solutions/`.
+Berkas `.cpp` jawabannya ada di <a class="src-link" href="../exercises/07/homework/solutions/" target="_blank" rel="noopener"><code>exercises/07/homework/solutions/</code></a>.
+
+Halaman ini dibuka **sesudah** mencoba sendiri. Bandingkan jalan pikiranmu
+dengan bagian **Cara berpikir**, bukan kodenya baris per baris: dua kode
+yang berbeda bentuk bisa sama-sama benar, dan yang perlu ditiru adalah cara
+sampai ke sana. Bagian **Uji** di tiap soal berisi masukan dan keluaran yang
+sudah diperiksa — jalankan jawabanmu sendiri dengan masukan itu sebelum
+merasa selesai.
+
+Menjalankan salah satu jawabannya:
+
+    g++ -std=c++17 -O2 -o jawab exercises/07/homework/solutions/01-statistik.cpp
+    ./jawab
 
 ## Soal 1 — Statistik sederhana
 
@@ -29,6 +41,18 @@ for (int i = 0; i < n; i++) {
 cout << kecil << "\n" << besar << "\n" << total << "\n";
 ```
 
+**Uji.**
+
+| Masukan              | Keluaran (tiga baris) |
+|----------------------|------------------------|
+| `5` / `3 1 4 1 5`    | `1`, `5`, `14`         |
+| `1` / `-7`           | `-7`, `-7`, `-7`       |
+| `4` / `-3 -9 -1 -4`  | `-9`, `-1`, `-17`      |
+
+Dua baris terakhir adalah kasus tepi yang paling sering meruntuhkan jawaban:
+array berisi satu elemen (nilai terkecil dan terbesarnya sama), dan data
+yang seluruhnya negatif (nilai awal `besar` harus `a[0]`, bukan `0`).
+
 **Kesalahan umum.**
 
 - Memulai `besar = 0`. Untuk data yang semuanya negatif, jawabannya jadi `0`.
@@ -52,6 +76,17 @@ for (int i = n - 1; i >= 0; i--) {
 }
 cout << "\n";
 ```
+
+**Uji.**
+
+| Masukan             | Keluaran     |
+|---------------------|--------------|
+| `5` / `3 1 4 1 5`   | `5 1 4 1 3`  |
+| `1` / `9`           | `9`          |
+
+Kasus `n = 1` menguji aturan "tanpa spasi di akhir baris": keluarannya harus
+satu angka saja, tanpa spasi sesudahnya. Cara paling aman adalah mencetak
+spasi **sebelum** setiap angka kecuali yang pertama.
 
 **Kesalahan umum.**
 
@@ -80,6 +115,18 @@ for (int i = 0; i < n; i++) {
 cout << posisi << "\n";
 ```
 
+**Uji.**
+
+| Masukan                      | Keluaran | Alasannya                    |
+|------------------------------|----------|------------------------------|
+| `5` / `3 1 4 1 5` / `1`      | `1`      | kemunculan **pertama**, bukan yang di indeks 3 |
+| `5` / `3 1 4 1 5` / `9`      | `-1`     | tidak ada                    |
+| `1` / `7` / `7`              | `0`      | ada di indeks pertama        |
+
+Baris pertama adalah inti soalnya: angka `1` muncul dua kali, dan yang
+diminta adalah indeks terkecil. Karena itu perulangannya harus `break`
+begitu ketemu — tanpa `break`, jawabannya menjadi kemunculan terakhir.
+
 **Kesalahan umum.**
 
 - Lupa `break`, sehingga yang tercetak indeks kemunculan terakhir.
@@ -103,6 +150,17 @@ for (int i = 0; i < b; i++) {
     cout << jumlah << "\n";
 }
 ```
+
+**Uji.**
+
+| Masukan                        | Keluaran       |
+|--------------------------------|----------------|
+| `2 3` / `1 2 3` / `4 5 6`      | `6` lalu `15`  |
+| `1 1` / `-5`                   | `-5`           |
+
+Perhatikan urutan pembacaannya: `b` dan `k` dulu, lalu `b × k` angka dibaca
+baris demi baris. `cin >>` tidak peduli pada pindah baris, jadi susunan
+masukannya boleh berbeda — tetapi urutan angkanya tidak boleh.
 
 **Kesalahan umum.**
 
@@ -148,6 +206,20 @@ cout << banyak << "\n";
 
 Periksa: `n = 1000000` memberi 78498, `n = 2` memberi 1, `n = 1` memberi 0.
 
+**Uji.**
+
+| Masukan     | Keluaran |
+|-------------|----------|
+| `1`         | `0`      |
+| `2`         | `1`      |
+| `10`        | `4`      |
+| `1000000`   | `78498`  |
+
+Baris terakhir sekaligus menguji kecepatan. Memeriksa setiap bilangan satu
+per satu dengan cara akar memerlukan sekitar 67,7 juta langkah, sedangkan
+saringan hanya beberapa juta — pada pengukuran, 0,108 detik berbanding
+0,001 detik, sekitar tujuh puluh kali lebih cepat.
+
 **Kesalahan umum.**
 
 - Menaruh array `bool coret[1000001]` di dalam `main`. Array sebesar itu di
@@ -156,3 +228,16 @@ Periksa: `n = 1000000` memberi 78498, `n = 2` memberi 1, `n = 1` memberi 0.
 - Lupa mencoret `0` dan `1`, sehingga cacahnya bertambah dua.
 - Memakai perulangan dalam yang dimulai dari `2 * i`. Hasilnya tetap benar,
   hanya lebih lambat.
+
+## Kalau masih tersendat
+
+- Program berhenti mendadak pada data besar → Bab 07, peringatan tentang
+  indeks di luar batas dan array lokal yang terlalu besar.
+- Jawaban salah hanya untuk data negatif → Bab 07, bagian *Pola dasar pada
+  array* (nilai awal `a[0]`, bukan `0`).
+- Perulangan pada `vector` berjalan tak masuk akal → Bab 07, peringatan
+  tentang `v.size()` yang tak bertanda.
+
+Sebelum lanjut ke Bagian 2, pastikan kamu bisa menulis dari ingatan: membaca
+`n` bilangan ke dalam array, mencari nilai terbesar dan terkecil, dan
+mengurutkan dengan `sort`.

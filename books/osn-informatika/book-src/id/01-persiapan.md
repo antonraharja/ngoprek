@@ -9,6 +9,34 @@ Sebelum bisa menulis program C++, ada empat hal yang perlu disiapkan:
 
 Bab ini menyiapkan keempatnya di Windows 10 atau 11.
 
+## Apa yang sebenarnya dikerjakan compiler
+
+Prosesor komputer tidak mengerti kata `cout` atau `return`. Yang dimengerti
+hanyalah instruksi biner. Compiler adalah penerjemahnya, dan ia bekerja
+dalam tiga tahap:
+
+| Tahap             | Masukan        | Keluaran            | Kesalahan khasnya                     |
+|-------------------|----------------|---------------------|---------------------------------------|
+| prapengolahan     | `halo.cpp`     | teks yang sudah digabung | `iostream: No such file` (salah tulis `#include`) |
+| kompilasi         | teks tadi      | kode mesin per file | `expected ';'`, `not declared in this scope` |
+| penautan (*link*) | kode mesin     | `halo.exe`          | `undefined reference to 'main'`       |
+
+Tahap pertama menyalin isi berkas yang ditulis pada `#include` ke dalam
+kodemu. Tahap kedua menerjemahkan hasilnya menjadi instruksi prosesor.
+Tahap ketiga menyatukan potongan-potongan itu, termasuk kode pustaka
+standar, menjadi satu berkas `.exe` yang bisa dijalankan sendiri.
+
+Tiga akibat praktisnya:
+
+- **Kesalahan ketik ditemukan sebelum program berjalan.** Ini keuntungan
+  besar di lomba: banyak kesalahan yang di bahasa lain baru terlihat saat
+  program jalan, di C++ sudah ditolak lebih dulu.
+- **Mengubah kode saja tidak cukup.** `.exe` lama tidak ikut berubah, jadi
+  setiap perubahan harus diikuti compile ulang.
+- **Hasilnya cepat.** Program C++ berjalan sebagai instruksi prosesor
+  langsung, tanpa penerjemah yang ikut berjalan. Inilah alasan hampir semua
+  peserta OSN memakai C++.
+
 ## 1. Pasang compiler C++
 
 C++ tidak dijalankan langsung seperti bahasa skrip. Kode harus di-*compile*
@@ -138,6 +166,49 @@ Arti dua tanda tambahan pada perintah compile:
 Standar `c++17` dipilih karena dipakai di banyak lomba pemrograman, termasuk
 penilai daring yang akan kita pakai.
 
+## Alur kerja sehari-hari
+
+Sepanjang buku ini kamu akan mengulang lingkaran empat langkah yang sama.
+Hafalkan bentuknya sekarang supaya tidak perlu dipikirkan lagi nanti:
+
+1. **Tulis atau ubah** kode di editor, lalu simpan (**Ctrl + S**).
+2. **Compile**: `g++ -std=c++17 -O2 -o halo halo.cpp`
+3. **Jalankan**: `./halo`
+4. **Bandingkan** keluarannya dengan yang diharapkan. Kalau berbeda, kembali
+   ke langkah 1.
+
+Di PowerShell, tombol **panah atas** memanggil kembali perintah sebelumnya,
+jadi langkah 2 dan 3 cukup dua kali panah atas dan Enter. Kedua perintah
+juga bisa digabung menjadi satu baris sehingga program hanya berjalan kalau
+compile-nya berhasil:
+
+    g++ -std=c++17 -O2 -o halo halo.cpp; if ($?) { ./halo }
+
+::: warn
+Kesalahan yang paling sering di minggu pertama: mengubah kode, lupa
+compile, lalu bingung karena keluarannya tidak berubah. Kalau hasilnya
+terasa "tidak mau berubah", periksa dulu apakah langkah 2 benar-benar
+dijalankan dan tidak menampilkan pesan error.
+:::
+
+### Memberi masukan dari berkas
+
+Mulai Bab 03, program membaca masukan. Mengetik ulang masukan yang sama
+setiap kali menguji melelahkan dan rawan salah. Simpan saja masukannya di
+sebuah berkas teks, misalnya `masukan.txt`, lalu alirkan ke program.
+
+Di PowerShell:
+
+    Get-Content masukan.txt | ./halo
+
+Di Command Prompt (`cmd`), bentuk yang lebih pendek juga bekerja:
+
+    halo.exe < masukan.txt
+
+Cara ini persis seperti yang dilakukan penilai daring terhadap programmu:
+masukan datang dari berkas, bukan dari ketikan manusia. Membiasakannya sejak
+sekarang membuat pengujian kasus tepi di Bab 10 jauh lebih cepat.
+
 ## 5. Daftar di satu penilai daring
 
 Di OSN, jawaban dikirim ke sebuah program penilai: ia menjalankan kodemu
@@ -169,8 +240,34 @@ kecuali soal memintanya. Bab 03 membahas aturan ini secara rinci.
 | `undefined reference to 'main'`               | fungsi `main` salah tulis, atau file yang di-compile bukan file yang dimaksud |
 | `No such file or directory` saat compile      | nama file salah, atau terminal berada di folder lain |
 | `./halo` tidak dikenali                       | compile gagal sehingga `halo.exe` belum ada       |
+| `Permission denied` saat compile              | `halo.exe` yang lama masih berjalan di jendela lain |
+| keluaran tidak berubah setelah kode diubah    | file belum disimpan, atau belum di-compile ulang  |
 
 Untuk memeriksa terminal sedang berada di folder mana, ketik `pwd`. Untuk
-melihat isi foldernya, ketik `ls`.
+melihat isi foldernya, ketik `ls`. Kalau file `.cpp` yang ingin di-compile
+tidak terlihat di daftar `ls`, berarti terminalnya berada di folder yang
+salah — pindah dengan `cd nama-folder`, atau buka ulang foldernya lewat
+**File → Open Folder...** di VS Code.
+
+::: note
+Saat meminta bantuan — ke guru, teman, atau forum — sertakan **tiga hal**:
+perintah yang kamu ketik, pesan error yang **lengkap** (disalin apa adanya,
+bukan diringkas), dan kode yang bersangkutan. Pesan error yang diringkas
+menjadi "errornya begitulah" membuat masalah yang sebenarnya sepele menjadi
+tidak bisa ditebak orang lain.
+:::
+
+## Ringkasan
+
+- C++ harus di-**compile** dulu menjadi `.exe`, baru dijalankan. Setiap
+  perubahan kode berarti compile ulang.
+- Dua perintah yang dipakai sepanjang buku:
+  `g++ -std=c++17 -O2 -o halo halo.cpp` lalu `./halo`.
+- `-std=c++17` menetapkan versi bahasa, `-O2` mempercepat program hasilnya,
+  `-o` memberi nama berkas hasilnya.
+- Masukan uji sebaiknya disimpan di berkas dan dialirkan dengan
+  `Get-Content masukan.txt | ./halo`, seperti cara penilai daring
+  menjalankan programmu.
+- Program untuk penilai daring tidak boleh mencetak kalimat pengantar.
 
 Bab berikutnya menulis program C++ pertama dan membedah setiap barisnya.

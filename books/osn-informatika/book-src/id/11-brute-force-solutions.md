@@ -1,6 +1,18 @@
 # 11. Brute force — Pembahasan PR
 
-Berkas `.cpp` jawabannya ada di `exercises/11/homework/solutions/`.
+Berkas `.cpp` jawabannya ada di <a class="src-link" href="../exercises/11/homework/solutions/" target="_blank" rel="noopener"><code>exercises/11/homework/solutions/</code></a>.
+
+Halaman ini dibuka **sesudah** mencoba sendiri. Bandingkan jalan pikiranmu
+dengan bagian **Cara berpikir**, bukan kodenya baris per baris: dua kode
+yang berbeda bentuk bisa sama-sama benar, dan yang perlu ditiru adalah cara
+sampai ke sana. Bagian **Uji** di tiap soal berisi masukan dan keluaran yang
+sudah diperiksa — jalankan jawabanmu sendiri dengan masukan itu sebelum
+merasa selesai.
+
+Menjalankan salah satu jawabannya:
+
+    g++ -std=c++17 -O2 -o jawab exercises/11/homework/solutions/01-pasangan.cpp
+    ./jawab
 
 ## Soal 1 — Pasangan berjumlah k
 
@@ -21,6 +33,19 @@ for (int i = 0; i < n; i++)
     for (int j = i + 1; j < n; j++)
         if (a[i] + a[j] == k) banyak++;
 ```
+
+**Uji.**
+
+| Masukan                  | Keluaran | Catatan                        |
+|--------------------------|----------|---------------------------------|
+| `5 10` / `3 7 2 8 5`     | `2`      | (3,7) dan (2,8)                 |
+| `4 6` / `3 3 3 3`        | `6`      | semua pasangan dari empat angka sama |
+| `1 5` / `5`              | `0`      | satu elemen tidak bisa berpasangan |
+
+Baris kedua adalah kasus tepi yang penting: nilai yang sama tidak boleh
+membuat program berhenti menghitung. Jawabannya 6, yaitu seluruh pasangan
+`4 × 3 / 2`. Baris ketiga menguji `n = 1`, saat perulangan dalam tidak
+pernah berjalan.
 
 **Kesalahan umum.**
 
@@ -68,6 +93,19 @@ Pemeriksaan `c − 1` sampai `c + 1` ada karena `sqrt` bekerja dengan
 
 Untuk `n = 20` jawabannya 6, untuk `n = 300` jawabannya 209.
 
+**Uji.**
+
+| Masukan | Keluaran | Catatan                           |
+|---------|----------|-----------------------------------|
+| `4`     | `0`      | tripel terkecil (3,4,5) belum muat |
+| `20`    | `6`      |                                    |
+| `300`   | `209`    | angka yang diminta soal            |
+
+Versi tiga perulangan memerlukan sekitar 300³/6 ≈ 4,5 juta langkah untuk
+`n = 300`, sedangkan versi dua perulangan (berkas `02b-tripel-cepat.cpp`)
+sekitar 45.000. Keduanya menjawab `209`; bedanya baru terasa kalau batasnya
+dinaikkan.
+
 **Kesalahan umum.**
 
 - Menulis `b = 1` dan `c = 1` sebagai batas bawah, lalu menghitung tripel
@@ -95,6 +133,18 @@ for (int mask = 0; mask < (1 << n); mask++) {
     if (jumlah == k) banyak++;
 }
 ```
+
+**Uji.**
+
+| Masukan               | Keluaran | Catatan                            |
+|-----------------------|----------|-------------------------------------|
+| `4 5` / `1 2 3 4`     | `2`      | {1,4} dan {2,3}                     |
+| `3 0` / `1 2 3`       | `1`      | himpunan kosong, dan hanya itu      |
+| `1 1` / `1`           | `1`      | satu barang, tepat pas              |
+
+Baris kedua adalah inti soalnya: `mask = 0` mewakili "tidak mengambil apa
+pun" dan jumlahnya 0, jadi ia terhitung ketika `k = 0`. Program yang
+memulai perulangan dari `mask = 1` akan menjawab `0` di sini.
 
 **Kesalahan umum.**
 
@@ -139,6 +189,18 @@ do {
 
 Untuk contoh 4 kota pada berkas PR, jawabannya 65 (jalur 0 → 2 → 1 → 3:
 15 + 35 + 25 = 75; jalur 0 → 1 → 3 → 2: 10 + 25 + 30 = 65).
+
+**Uji.**
+
+| Masukan                                                    | Keluaran |
+|------------------------------------------------------------|----------|
+| `2` / `0 5` / `5 0`                                        | `5`      |
+| `4` / `0 10 15 20` / `10 0 35 25` / `15 35 0 30` / `20 25 30 0` | `65` |
+
+Kasus kedua adalah contoh klasik: jalur terpendek yang mengunjungi keempat
+kota dari kota 0 adalah 0 → 1 → 3 → 2 dengan panjang 10 + 25 + 30 = 65.
+Jumlah urutan yang dicoba `(n−1)!` = 6, cukup sedikit untuk diperiksa
+dengan tangan — dan itu memang gunanya menguji dengan `n` kecil.
 
 **Kesalahan umum.**
 
@@ -188,8 +250,32 @@ Untuk `n = 200.000`, versi O(n²) memerlukan sekitar 16 kali lipat dari 0,57
 detik — sekitar 9 detik, jauh melewati batas waktu. Versi O(n) tetap
 sepersekian milidetik. Inilah bentuk nyata tabel batasan Bab 10.
 
+**Uji.** Program jawabannya mencetak sendiri hasil perbandingannya:
+
+    2000 uji cocok
+    lambat: 999886 (0.580913 detik)
+    cepat : 999886 (2.4e-05 detik)
+
+Dua baris terakhir untuk `n = 50.000`. Jawabannya sama, tetapi versi O(n²)
+memerlukan sekitar 1,25 miliar pasangan sedangkan versi O(n) hanya 50.000
+langkah — pada pengukuran ini sekitar dua puluh ribu kali lebih cepat.
+Inilah bentuk nilai sebagian yang dimaksud Bab 11: versi lambat tetap benar
+dan tetap bernilai pada subsoal kecil.
+
 **Kesalahan umum.**
 
 - Memperbarui `terkecil` sebelum menghitung selisih.
 - Memberi nilai awal `terbaik = 0`. Untuk data menurun seperti `5 3 1`,
   jawabannya negatif dan versi itu salah.
+
+## Kalau masih tersendat
+
+- Tidak tahu apa yang harus dicoba → Bab 11, empat bentuknya: semua elemen,
+  semua pasangan, semua himpunan bagian, semua urutan.
+- Bingung pada `mask` dan operasi bit → Bab 11, tabel `mask` ↔ himpunan
+  bagian dalam biner.
+- Brute force-mu kehabisan waktu → Bab 11, langkah 2 dan 3: hitung dulu
+  banyaknya kemungkinan, baru tulis kodenya.
+
+Strategi lomba yang perlu dibiasakan: tulis brute force lebih dulu, amankan
+poin subsoal kecilnya, baru pikirkan penyelesaian penuh.

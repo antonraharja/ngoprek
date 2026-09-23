@@ -108,10 +108,10 @@ dengan saringan sudah cukup.
 
 ## File
 
-- `projects/04-kalkulator-bilangan/starter.cpp` — kerangka fungsi.
-- `projects/04-kalkulator-bilangan/finished.cpp` — versi selesai, termasuk
+- <a class="src-link" href="../projects/04-kalkulator-bilangan/starter.cpp" target="_blank" rel="noopener"><code>projects/04-kalkulator-bilangan/starter.cpp</code></a> — kerangka fungsi.
+- <a class="src-link" href="../projects/04-kalkulator-bilangan/finished.cpp" target="_blank" rel="noopener"><code>projects/04-kalkulator-bilangan/finished.cpp</code></a> — versi selesai, termasuk
   saringan.
-- `projects/04-kalkulator-bilangan/contoh-masukan.txt` — contoh di atas.
+- <a class="src-link" href="../projects/04-kalkulator-bilangan/contoh-masukan.txt" target="_blank" rel="noopener"><code>projects/04-kalkulator-bilangan/contoh-masukan.txt</code></a> — contoh di atas.
 
 Compile dan jalankan:
 

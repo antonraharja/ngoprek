@@ -1,7 +1,17 @@
 # 09. Flowchart dan pseudocode — Pembahasan PR
 
 Soal 1 dan 2 dikerjakan di kertas. Berkas `.cpp` untuk soal 3 sampai
-tantangan ada di `exercises/09/homework/solutions/`.
+tantangan ada di <a class="src-link" href="../exercises/09/homework/solutions/" target="_blank" rel="noopener"><code>exercises/09/homework/solutions/</code></a>.
+
+Halaman ini dibuka **sesudah** mencoba sendiri. Untuk soal kertas, tulis
+dulu jawabanmu, baru bandingkan — membaca jawaban orang lain terasa jelas
+padahal belum tentu bisa diulang sendiri. Bagian **Uji** berisi masukan dan
+keluaran yang sudah diperiksa untuk soal berkode.
+
+Menjalankan salah satu jawabannya:
+
+    g++ -std=c++17 -O2 -o jawab exercises/09/homework/solutions/03-dari-flowchart.cpp
+    ./jawab
 
 ## Soal 1 — Gambar flowchart
 
@@ -96,6 +106,18 @@ while (i <= n) {
 cout << hasil << "\n";
 ```
 
+**Uji.**
+
+| Masukan | Keluaran | Catatan                   |
+|---------|----------|---------------------------|
+| `5`     | `120`    | 5! = 120                  |
+| `1`     | `1`      | 1! = 1                    |
+| `0`     | `1`      | 0! = 1, perulangan tidak berjalan sama sekali |
+
+Baris terakhir adalah kasus tepi yang langsung terlihat pada flowchart:
+belah ketupat `i <= n` bernilai salah sejak pemeriksaan pertama, sehingga
+isi perulangannya dilewati dan `hasil` tetap bernilai awalnya, yaitu 1.
+
 **Kesalahan umum.**
 
 - Memulai `hasil` dari 0. Semua perkalian berikutnya menjadi nol.
@@ -116,6 +138,18 @@ menghitung jumlah langkah perulangan bersarang.
 ganjil dikali tiga tambah satu. Dari 27 dibutuhkan 111 langkah untuk sampai
 di 1 — jauh lebih panjang daripada dugaan kebanyakan orang, dan itulah
 gunanya menjalankan program untuk memeriksa tebakan.
+
+**Uji.** Program jawabannya mencetak ketiga hasilnya sekaligus:
+
+    3 5
+    15
+    111
+
+Potongan C adalah yang paling mudah salah ditebak: barisan Collatz untuk 27
+memerlukan 111 langkah, dan nilainya sempat naik sampai di atas 9.000
+sebelum akhirnya turun ke 1. Menebaknya tanpa menjalankan hampir mustahil —
+dan itu pelajarannya: untuk pseudocode dengan perulangan bersyarat, tabel
+penelusuran (Bab 10) lebih bisa diandalkan daripada firasat.
 
 **Kesalahan umum.**
 
@@ -182,9 +216,33 @@ for (int x = 2; x <= n; x++) {
 cout << "\n";
 ```
 
+**Uji.**
+
+| Masukan | Keluaran                       |
+|---------|--------------------------------|
+| `2`     | `2`                            |
+| `20`    | `2 3 5 7 11 13 17 19`          |
+
+Kalau flowchart-nya diperbaiki dengan benar, keluarannya persis daftar itu.
+Dua gejala kalau salah satu perbaikan terlewat: program menggantung (langkah
+`d = d + 1` masih hilang) atau mencetak bilangan bukan prima seperti `4`
+dan `9` (panah baliknya masih menuju kotak yang keliru).
+
 **Kesalahan umum.**
 
 - Menaruh `bool prima = true;` di luar perulangan luar. Sekali satu bilangan
   tersusun ditemukan, semua bilangan sesudahnya ikut dianggap bukan prima.
 - Memakai `d < x` sebagai batas perulangan dalam. Jawabannya benar, tetapi
   jauh lebih lambat — persis persoalan yang dibahas di Bab 05.
+
+## Kalau masih tersendat
+
+- Perulangan pada gambar tidak pernah berhenti → Bab 09, tabel susunan
+  tetap sebuah perulangan.
+- Pseudocode terbaca ambigu → Bab 09, bagian tentang indentasi dan contoh
+  dua pseudocode yang hanya berbeda satu tingkat.
+- Terjemahan ke C++ meleset satu langkah → Bab 09, bagian
+  *Dari pseudocode ke C++* dan dua cara menangani pergeseran indeks.
+
+Sebelum lanjut ke Bab 10, pastikan kamu bisa membaca pseudocode orang lain
+dan meramalkan keluarannya tanpa menjalankannya.

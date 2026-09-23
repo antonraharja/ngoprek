@@ -11,6 +11,16 @@ Dua syarat sebuah soal bisa diselesaikan dengan DP:
 2. **Substruktur optimal.** Jawaban terbaik untuk soal besar tersusun dari
    jawaban terbaik submasalahnya.
 
+Cara paling ringkas untuk mengingat apa itu DP:
+
+> **DP = brute force − pekerjaan yang terulang.**
+
+Bab 06 sudah memperlihatkan bedanya secara angka. `fib(45)` yang ditulis
+rekursif polos memerlukan 3.672.623.805 pemanggilan, padahal jawaban yang
+benar-benar berbeda hanya ada 46 buah: `fib(0)` sampai `fib(45)`. Sisanya
+perhitungan ulang. Begitu setiap jawaban disimpan, pekerjaannya turun dari
+miliaran menjadi puluhan langkah — dan itulah seluruh isi gagasan DP.
+
 ## Dua gaya penulisan
 
 **Top-down (memoization).** Tulis rekursi biasa, lalu tambahkan ingatan.
@@ -37,9 +47,28 @@ dp[1] = 1;
 for (int i = 2; i <= n; i++) dp[i] = dp[i - 1] + dp[i - 2];
 ```
 
-Keduanya menghitung hal yang sama. Top-down lebih mudah ditulis dari rekursi
-yang sudah ada; bottom-up lebih cepat dan tidak berisiko kehabisan memori
-tumpukan. Buku ini memakai bottom-up untuk contoh-contoh berikutnya.
+Keduanya menghitung hal yang sama:
+
+| | Top-down (memoization) | Bottom-up (tabulasi) |
+|---|---|---|
+| bentuknya         | rekursi + array ingatan  | perulangan mengisi tabel |
+| urutan pengisian  | diurus sendiri oleh rekursi | harus kamu pikirkan   |
+| keadaan yang tak terpakai | tidak pernah dihitung | tetap ikut dihitung  |
+| risiko            | tumpukan pemanggilan habis | tidak ada            |
+| kecepatan         | sedikit lebih lambat     | sedikit lebih cepat      |
+| paling enak dipakai saat | rekursinya sudah ditulis lebih dulu | keadaannya sederhana dan urutannya jelas |
+
+Top-down lebih mudah ditulis dari rekursi yang sudah ada; bottom-up lebih
+cepat dan tidak berisiko kehabisan memori tumpukan. Buku ini memakai
+bottom-up untuk contoh-contoh berikutnya.
+
+::: warn
+Array ingatan pada top-down harus diisi nilai penanda "belum dihitung" yang
+**tidak mungkin menjadi jawaban sungguhan**. Memakai `0` sebagai penanda
+pada soal yang jawabannya bisa `0` membuat keadaan itu dihitung ulang terus
+— dan kelebihan kecepatannya hilang tanpa satu pun jawaban yang salah,
+sehingga kesalahannya hanya terlihat sebagai *Time Limit Exceeded*.
+:::
 
 ## Lima langkah menyusun DP
 
@@ -76,11 +105,20 @@ for (int i = 2; i <= n; i++) dp[i] = dp[i - 1] + dp[i - 2];
 cout << dp[n] << "\n";
 ```
 
+Mengisi tabelnya untuk `n = 6`:
+
+| `i`     | 0 | 1 | 2 | 3 | 4 | 5 | 6  |
+|---------|---|---|---|---|---|---|----|
+| `dp[i]` | 1 | 1 | 2 | 3 | 5 | 8 | 13 |
+
+Periksa dengan tangan untuk `i = 3`: cara mencapai anak tangga ke-3 ada
+tiga, yaitu 1+1+1, 1+2, dan 2+1. Cocok dengan `dp[3] = 3`.
+
 Hasilnya barisan Fibonacci lagi — pertanda bahwa banyak soal yang kelihatan
 berbeda sebenarnya berkeadaan sama.
 
 ::: try-this
-Buka `exercises/13/01-tangga.cpp` dan ubah agar langkahnya boleh 1, 2,
+Buka <a class="src-link" href="../exercises/13/01-tangga.cpp" target="_blank" rel="noopener"><code>exercises/13/01-tangga.cpp</code></a> dan ubah agar langkahnya boleh 1, 2,
 atau 3 anak tangga. Hanya baris transisinya yang berubah.
 :::
 
@@ -112,8 +150,31 @@ for (int v = 1; v <= k; v++) {
 cout << (dp[k] >= BESAR ? -1 : dp[k]) << "\n";
 ```
 
+Mengisi tabelnya untuk koin `{1, 3, 4}`:
+
+| `v`     | 0 | 1 | 2 | 3 | 4 | 5 | 6 |
+|---------|---|---|---|---|---|---|---|
+| `dp[v]` | 0 | 1 | 2 | 1 | 1 | 2 | 2 |
+
+Cara membaca satu selnya: `dp[6]` memeriksa tiga kemungkinan koin terakhir —
+koin 1 memberi `dp[5] + 1 = 3`, koin 3 memberi `dp[3] + 1 = 2`, koin 4
+memberi `dp[2] + 1 = 3`. Yang terkecil adalah 2, jadi `dp[6] = 2`.
+
+Perhatikan bahwa DP tidak perlu tahu koin mana yang "sebaiknya" diambil
+lebih dulu. Ia mencoba **semuanya** sebagai koin terakhir, lalu memakai
+jawaban submasalah yang sudah terbukti terbaik. Di situlah letak
+perbedaannya dengan greedy, yang hanya mencoba satu pilihan dan tidak
+pernah mundur.
+
 Jumlah langkahnya `k × m`: satu keadaan untuk tiap nilai, dan tiap keadaan
 memeriksa `m` koin. Untuk `k = 10⁶` dan `m = 10` itu 10 juta — cepat.
+
+::: try-this
+Buka <a class="src-link" href="../exercises/13/02-koin.cpp" target="_blank" rel="noopener"><code>exercises/13/02-koin.cpp</code></a>. Tambahkan perulangan yang mencetak seluruh
+isi `dp[0..k]`, jalankan untuk koin `1 3 4` dan `k = 10`, lalu cocokkan
+baris pertama tabel di atas. Perhatikan `dp[10] = 3`, sedangkan greedy
+menjawab 4.
+:::
 
 Bandingkan dengan greedy `{1, 3, 4}` dan `k = 6`: DP menjawab 2, greedy
 menjawab 3. DP memeriksa semua kemungkinan tanpa mengulang pekerjaan.
@@ -147,6 +208,27 @@ for (int i = 1; i <= n; i++) {
 
 Jumlah langkahnya `n × W`. Untuk `n = 100` dan `W = 10.000` itu sejuta.
 
+Menelusuri untuk `W = 5` dan tiga barang — (berat 2, nilai 3), (berat 3,
+nilai 4), (berat 4, nilai 5). Setiap baris adalah keadaan sesudah barang
+ke-`i` dipertimbangkan:
+
+| `dp[i][b]`        | b=0 | b=1 | b=2 | b=3 | b=4 | b=5 |
+|-------------------|-----|-----|-----|-----|-----|-----|
+| `i=0` (tanpa barang) | 0 | 0   | 0   | 0   | 0   | 0   |
+| `i=1` (berat 2)   | 0   | 0   | 3   | 3   | 3   | 3   |
+| `i=2` (+ berat 3) | 0   | 0   | 3   | 4   | 4   | 7   |
+| `i=3` (+ berat 4) | 0   | 0   | 3   | 4   | 5   | 7   |
+
+Jawabannya `dp[3][5] = 7`, yaitu barang pertama dan kedua (berat 2 + 3 = 5,
+nilai 3 + 4 = 7). Telusuri satu sel untuk memastikan paham: `dp[2][5]`
+memilih antara tidak mengambil barang kedua (`dp[1][5] = 3`) dan
+mengambilnya (`dp[1][5-3] + 4 = dp[1][2] + 4 = 7`). Yang lebih besar 7.
+
+Perhatikan juga bahwa setiap baris hanya membaca baris **tepat di atasnya**.
+Sifat itu yang membuat tabel knapsack bisa dipadatkan menjadi satu baris
+saja untuk menghemat memori — teknik yang berguna saat `n` besar, tetapi
+tidak perlu dipakai sebelum versi dua dimensinya benar-benar dikuasai.
+
 ::: note
 Knapsack adalah contoh terbaik kenapa greedy tidak cukup. Mengambil barang
 dengan nilai per berat tertinggi terdengar masuk akal, tetapi bisa salah:
@@ -156,7 +238,7 @@ barang.
 :::
 
 ::: try-this
-Buka `exercises/13/03-knapsack.cpp`. Di dalamnya ada versi greedy
+Buka <a class="src-link" href="../exercises/13/03-knapsack.cpp" target="_blank" rel="noopener"><code>exercises/13/03-knapsack.cpp</code></a>. Di dalamnya ada versi greedy
 (nilai per berat) dan versi DP. Jalankan contoh datanya dan lihat greedy
 memberi jawaban lebih kecil.
 :::
@@ -176,6 +258,32 @@ Rumusnya selalu:
 Gunakan rumus itu bersama tabel batasan Bab 10: kalau banyaknya keadaan saja
 sudah 10¹⁰, keadaannya perlu dirancang ulang.
 
+## Mengenali soal DP
+
+Empat tanda bahwa sebuah soal kemungkinan besar DP:
+
+1. Soal menanyakan **paling banyak, paling sedikit, atau berapa cara** —
+   bukan "cetak salah satu contoh".
+2. Setiap langkah berupa **pilihan** (ambil atau tidak, langkah 1 atau 2,
+   potong di sini atau tidak).
+3. Brute force yang mencoba semua pilihan jelas benar, tetapi jumlah
+   kemungkinannya 2ⁿ atau n!.
+4. Pilihan yang sudah diambil mempengaruhi sisanya hanya lewat **sedikit
+   informasi** — misalnya "sisa berat tas" atau "sudah sampai anak tangga
+   ke berapa", bukan seluruh riwayat pilihan.
+
+Tanda keempat yang paling menentukan, karena informasi sedikit itulah yang
+menjadi keadaan `dp`. Kalau sisa soal ternyata bergantung pada seluruh
+riwayat pilihan, keadaannya akan meledak dan soal itu bukan DP sederhana.
+
+Perbandingan dengan dua cara sebelumnya:
+
+| Cara         | Mencoba                            | Biaya            |
+|--------------|------------------------------------|------------------|
+| brute force  | semua kemungkinan, berulang-ulang  | 2ⁿ atau n!       |
+| greedy       | satu kemungkinan saja              | n log n, sering salah |
+| DP           | semua kemungkinan, masing-masing sekali | keadaan × transisi |
+
 ## Kesalahan yang paling sering
 
 - **Keadaan tidak didefinisikan sebagai kalimat.** Kalau `dp[i]` tidak bisa
@@ -190,7 +298,7 @@ sudah 10¹⁰, keadaannya perlu dirancang ulang.
 ::: homework
 ### Soal 1 — Naik tangga bertiga
 
-Buka `exercises/13/homework/01-tangga.cpp`. Baca `n` (≤ 1.000.000). Cetak
+Buka <a class="src-link" href="../exercises/13/homework/01-tangga.cpp" target="_blank" rel="noopener"><code>exercises/13/homework/01-tangga.cpp</code></a>. Baca `n` (≤ 1.000.000). Cetak
 banyaknya cara mencapai anak tangga ke-`n` bila sekali melangkah boleh naik
 1, 2, atau 3 anak tangga. Jawabannya besar, jadi cetak sisa baginya
 terhadap 1.000.000.007 (cara kerjanya dibahas di Bab 14; untuk sekarang
@@ -198,14 +306,14 @@ cukup ambil `% 1000000007` setiap kali menjumlahkan).
 
 ### Soal 2 — Koin paling sedikit
 
-Buka `exercises/13/homework/02-koin.cpp`. Baca `m` dan `k`, lalu `m`
+Buka <a class="src-link" href="../exercises/13/homework/02-koin.cpp" target="_blank" rel="noopener"><code>exercises/13/homework/02-koin.cpp</code></a>. Baca `m` dan `k`, lalu `m`
 pecahan koin. Cetak jumlah koin paling sedikit untuk mencapai tepat `k`,
 atau `-1` kalau tidak mungkin. Uji dengan koin `1 3 4` dan `k = 6`;
 jawabannya harus 2.
 
 ### Soal 3 — Banyaknya cara
 
-Buka `exercises/13/homework/03-cara-koin.cpp`. Dengan masukan yang sama
+Buka <a class="src-link" href="../exercises/13/homework/03-cara-koin.cpp" target="_blank" rel="noopener"><code>exercises/13/homework/03-cara-koin.cpp</code></a>. Dengan masukan yang sama
 seperti soal 2, cetak **banyaknya cara** membentuk nilai `k`, dengan
 urutan pengambilan tidak dianggap berbeda (`3 + 1` sama dengan `1 + 3`).
 Petunjuk: perulangan luar menelusuri koin, perulangan dalam menelusuri
@@ -213,18 +321,34 @@ nilai. Kalau urutannya dibalik, yang terhitung adalah urutan yang berbeda.
 
 ### Soal 4 — Knapsack 0/1
 
-Buka `exercises/13/homework/04-knapsack.cpp`. Baca `n` dan `W`, lalu `n`
+Buka <a class="src-link" href="../exercises/13/homework/04-knapsack.cpp" target="_blank" rel="noopener"><code>exercises/13/homework/04-knapsack.cpp</code></a>. Baca `n` dan `W`, lalu `n`
 pasang berat dan nilai. Cetak nilai terbesar yang bisa dibawa.
 
 ### Tantangan — Barisan naik terpanjang
 
-Buka `exercises/13/homework/05-lis.cpp`. Baca `n` (≤ 5.000) lalu `n`
+Buka <a class="src-link" href="../exercises/13/homework/05-lis.cpp" target="_blank" rel="noopener"><code>exercises/13/homework/05-lis.cpp</code></a>. Baca `n` (≤ 5.000) lalu `n`
 bilangan. Cetak panjang barisan naik terpanjang — yaitu banyaknya elemen
 terbanyak yang bisa dipilih sambil mempertahankan urutan aslinya dan
 nilainya selalu bertambah. Contoh: `3 1 4 1 5 9 2 6` menghasilkan 4
 (misalnya `1 4 5 9`). Keadaannya: `dp[i]` = panjang barisan naik terpanjang
 yang **berakhir** di elemen ke-`i`.
 :::
+
+## Ringkasan
+
+- DP adalah brute force dikurangi pekerjaan yang terulang: setiap
+  submasalah dihitung tepat sekali dan jawabannya disimpan.
+- Syaratnya submasalah tumpang tindih dan substruktur optimal.
+- Dua gaya: top-down (rekursi + ingatan) dan bottom-up (mengisi tabel).
+  Keduanya menghitung hal yang sama.
+- Lima pertanyaan yang dijawab di kertas: keadaan, kasus dasar, transisi,
+  urutan pengisian, letak jawaban. Keadaan harus bisa ditulis sebagai satu
+  kalimat lengkap.
+- Jumlah langkah = banyaknya keadaan × biaya satu transisi; bandingkan
+  dengan tabel batasan Bab 10 sebelum menulis kode.
+- Tanda soal DP: menanyakan paling banyak/paling sedikit/berapa cara,
+  setiap langkah berupa pilihan, dan sisa soal hanya bergantung pada sedikit
+  informasi.
 
 Bingung atau sudah selesai? Buka
 [halaman pembahasan PR](13-dynamic-programming-solutions.html).

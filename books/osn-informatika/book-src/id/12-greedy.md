@@ -16,6 +16,21 @@ berbatasan `n ≤ 200.000` atau lebih.
 
 Seluruh kesulitan greedy ada di langkah 1: **diurutkan menurut apa?**
 
+Ukuran pengurutan yang sering dicoba, dan bentuk soal yang biasanya
+cocok dengannya:
+
+| Diurutkan menurut       | Bentuk soal yang biasanya cocok                    |
+|-------------------------|-----------------------------------------------------|
+| nilai terbesar dulu     | "ambil sebanyak mungkin yang bernilai tinggi"        |
+| nilai terkecil dulu     | "buang yang paling murah", "bayar sesedikit mungkin" |
+| waktu selesai paling awal | penjadwalan kegiatan                               |
+| tenggat paling awal     | "kerjakan sebelum tenggatnya"                        |
+| rasio nilai per berat   | soal muatan yang **boleh dipotong** (bukan knapsack 0/1) |
+| dua ujung sekaligus     | memasangkan yang ringan dengan yang berat            |
+
+Daftar ini adalah daftar **dugaan**, bukan daftar jawaban. Setiap dugaan
+tetap harus diuji, dan bagian akhir bab ini membahas caranya.
+
 ## Contoh yang berhasil: uang kembalian
 
 > Diberikan pecahan uang Indonesia 100.000, 50.000, 20.000, 10.000, 5.000,
@@ -37,6 +52,19 @@ Untuk `k = 87.000`: 87.000 → satu 50.000, sisa 37.000 → satu 20.000, sisa
 17.000 → satu 10.000, sisa 7.000 → satu 5.000, sisa 2.000 → satu 2.000.
 Lima lembar, dan tidak ada cara dengan empat lembar.
 
+Kenapa greedy benar di sini: setiap pecahan uang Indonesia selalu habis
+dibagi atau "cukup rapat" terhadap pecahan di bawahnya, sehingga mengambil
+satu lembar besar tidak pernah bisa dikalahkan oleh beberapa lembar kecil.
+Sifat itu milik **daftar pecahannya**, bukan milik soal "cari lembar paling
+sedikit" — dan itulah yang membuat contoh berikutnya gagal.
+
+::: try-this
+Buka <a class="src-link" href="../exercises/12/01-kembalian.cpp" target="_blank" rel="noopener"><code>exercises/12/01-kembalian.cpp</code></a>. Ganti daftar pecahannya menjadi
+`{4000, 3000, 1000}` dan `i < 7` menjadi `i < 3`, lalu jalankan untuk
+`k = 6000`. Greedy menjawab 3 lembar (4000 + 1000 + 1000), padahal
+2 lembar (3000 + 3000) cukup. Kembalikan daftar pecahannya sesudah itu.
+:::
+
 ## Contoh yang gagal: pecahan buatan
 
 Ganti pecahannya menjadi 1, 3, dan 4, lalu bayar 6.
@@ -47,6 +75,19 @@ Ganti pecahannya menjadi 1, 3, dan 4, lalu bayar 6.
 Greedy salah. Tidak ada yang bisa diperbaiki dengan menambah aturan kecil;
 soal seperti ini membutuhkan dynamic programming (Bab 13).
 
+Kalau seluruh nilai 1 sampai 10 diperiksa, kegagalannya ternyata jarang —
+dan justru itu bahayanya:
+
+| `k`      | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+|----------|---|---|---|---|---|---|---|---|---|----|
+| greedy   | 1 | 2 | 1 | 1 | 2 | **3** | 2 | 2 | 3 | **4** |
+| terbaik  | 1 | 2 | 1 | 1 | 2 | **2** | 2 | 2 | 3 | **3** |
+
+Delapan dari sepuluh nilai cocok. Kalau kamu hanya mencoba `k = 1`
+sampai `k = 5`, greedy terlihat benar sempurna. Inilah sebabnya greedy
+tidak boleh "diuji sekilas": yang diperlukan adalah pemeriksaan menyeluruh
+atas data kecil, bukan dua tiga contoh yang kebetulan terpikir.
+
 ::: warn
 Greedy yang benar untuk pecahan uang sungguhan **tidak** berarti greedy
 benar untuk semua pecahan. Kebenaran greedy bergantung pada datanya, bukan
@@ -54,7 +95,7 @@ pada bentuk soalnya. Selalu uji dengan pembanding sebelum percaya.
 :::
 
 ::: try-this
-Buka `exercises/12/02-koin-gagal.cpp`. Program itu membandingkan greedy
+Buka <a class="src-link" href="../exercises/12/02-koin-gagal.cpp" target="_blank" rel="noopener"><code>exercises/12/02-koin-gagal.cpp</code></a>. Program itu membandingkan greedy
 dengan pencarian menyeluruh untuk pecahan `{1, 3, 4}`. Jalankan, lalu ubah
 pecahannya menjadi `{1, 5, 10, 25}` (koin Amerika) dan lihat greedy kembali
 benar untuk semua nilai yang diuji.
@@ -78,6 +119,38 @@ Alasan yang benar: kegiatan yang selesai paling awal menyisakan waktu
 terbanyak bagi kegiatan berikutnya. Setiap penyelesaian lain bisa ditukar
 kegiatan pertamanya dengan kegiatan yang selesai paling awal tanpa membuat
 jawabannya lebih buruk.
+
+Kedua ukuran yang salah punya contoh penyangkal yang sangat kecil:
+
+- **Waktu mulai paling awal.** Kegiatan (0–10), (1–2), (3–4). Greedy
+  mengambil (0–10) dan berhenti di situ: 1 kegiatan. Jawaban terbaik
+  (1–2) dan (3–4): 2 kegiatan.
+- **Durasi terpendek.** Kegiatan (1–5), (4–6), (5–9). Greedy mengambil
+  (4–6) yang berdurasi 2, dan keduanya yang lain jadi bertabrakan:
+  1 kegiatan. Jawaban terbaik (1–5) dan (5–9): 2 kegiatan.
+
+Menelusuri greedy yang benar pada enam kegiatan
+(1–4), (3–5), (0–6), (5–7), (3–8), (8–10) — sudah terurut menurut waktu
+selesai:
+
+| Kegiatan | Mulai | Selesai | `waktu` sebelum | Diambil? | `waktu` sesudah |
+|----------|-------|---------|-----------------|----------|------------------|
+| 1        | 1     | 4       | −∞              | ya       | 4                |
+| 2        | 3     | 5       | 4               | tidak    | 4                |
+| 3        | 0     | 6       | 4               | tidak    | 4                |
+| 4        | 5     | 7       | 4               | ya       | 7                |
+| 5        | 3     | 8       | 7               | tidak    | 7                |
+| 6        | 8     | 10      | 7               | ya       | 10               |
+
+Jawabannya 3 kegiatan. Perhatikan kegiatan ke-3 yang paling panjang
+(0–6): meskipun ia mulai paling awal, mengambilnya justru akan menghalangi
+dua kegiatan lain.
+
+::: try-this
+Buka <a class="src-link" href="../exercises/12/03-jadwal.cpp" target="_blank" rel="noopener"><code>exercises/12/03-jadwal.cpp</code></a>. Ubah aturan pengurutannya menjadi
+`a.mulai < b.mulai`, lalu jalankan dengan data (0,10), (1,2), (3,4).
+Jawabannya berubah dari 2 menjadi 1.
+:::
 
 ```cpp
 sort(keg, keg + n, [](Kegiatan a, Kegiatan b) {
@@ -134,7 +207,31 @@ while (kiri <= kanan) {
 }
 ```
 
+Menelusuri untuk berat `1 2 3 4 5` dan `k = 6`:
+
+| `kiri` | `kanan` | `b[kiri] + b[kanan]` | Muat? | Perahu |
+|--------|---------|----------------------|-------|--------|
+| 0 (1)  | 4 (5)   | 6                    | ya    | 1      |
+| 1 (2)  | 3 (4)   | 6                    | ya    | 2      |
+| 2 (3)  | 2 (3)   | —                    | sendirian | 3   |
+
+Tiga perahu: {1, 5}, {2, 4}, dan {3} sendiri.
+
+Alasan greedy ini benar: orang **terberat** pasti berangkat, itu tidak bisa
+dihindari. Pertanyaannya hanya apakah ia bisa ditemani. Kalau yang paling
+ringan pun tidak muat bersamanya, tidak ada seorang pun yang muat, jadi ia
+berangkat sendiri. Kalau yang paling ringan muat, memasangkannya tidak
+pernah merugikan — orang ringan itu paling mudah dipasangkan dengan siapa
+pun, jadi "menyimpannya" untuk nanti tidak memberi keuntungan.
+
 Pola "dua penunjuk dari ujung berlawanan" ini muncul di banyak soal greedy.
+
+::: try-this
+Buka <a class="src-link" href="../exercises/12/04-perahu.cpp" target="_blank" rel="noopener"><code>exercises/12/04-perahu.cpp</code></a> dan hapus baris `sort(b, b + n);`, lalu
+jalankan contoh masukan `5 100` dengan berat `90 20 30 70 50`. Jawabannya
+berubah dari 3 menjadi 5 perahu: tanpa pengurutan, "dua penunjuk dari ujung
+berlawanan" tidak lagi bertemu orang teringan dan terberat.
+:::
 
 ## Cara meyakinkan diri bahwa greedy benar
 
@@ -162,40 +259,66 @@ adalah cara tercepat kehilangan seluruh nilai satu soal.
 ::: homework
 ### Soal 1 — Uang kembalian
 
-Buka `exercises/12/homework/01-kembalian.cpp`. Baca `k` (kelipatan 1.000,
+Buka <a class="src-link" href="../exercises/12/homework/01-kembalian.cpp" target="_blank" rel="noopener"><code>exercises/12/homework/01-kembalian.cpp</code></a>. Baca `k` (kelipatan 1.000,
 sampai 10⁹), cetak jumlah lembar uang paling sedikit memakai pecahan
 100.000, 50.000, 20.000, 10.000, 5.000, 2.000, dan 1.000.
 
 ### Soal 2 — Penjadwalan kegiatan
 
-Buka `exercises/12/homework/02-jadwal.cpp`. Baca `n` (≤ 200.000), lalu `n`
+Buka <a class="src-link" href="../exercises/12/homework/02-jadwal.cpp" target="_blank" rel="noopener"><code>exercises/12/homework/02-jadwal.cpp</code></a>. Baca `n` (≤ 200.000), lalu `n`
 pasang `mulai` dan `selesai`. Cetak jumlah kegiatan terbanyak yang bisa
 diikuti. Kegiatan yang mulai tepat saat kegiatan lain selesai boleh
 diambil.
 
 ### Soal 3 — Muatan perahu
 
-Buka `exercises/12/homework/03-perahu.cpp`. Baca `n` dan `k`, lalu `n`
+Buka <a class="src-link" href="../exercises/12/homework/03-perahu.cpp" target="_blank" rel="noopener"><code>exercises/12/homework/03-perahu.cpp</code></a>. Baca `n` dan `k`, lalu `n`
 berat. Cetak jumlah perahu paling sedikit dengan aturan di bab ini
 (maksimal dua orang, total berat maksimal `k`). Dijamin setiap orang muat
 sendirian.
 
 ### Soal 4 — Greedy yang gagal
 
-Buka `exercises/12/homework/04-greedy-gagal.cpp`. Pecahan koinnya
+Buka <a class="src-link" href="../exercises/12/homework/04-greedy-gagal.cpp" target="_blank" rel="noopener"><code>exercises/12/homework/04-greedy-gagal.cpp</code></a>. Pecahan koinnya
 `{1, 3, 4}`. Tulis dua fungsi: `greedy(k)` yang mengambil koin terbesar
 lebih dulu, dan `terbaik(k)` yang mencoba semua kemungkinan secara
 rekursif. Cetak semua `k` dari 1 sampai 30 yang hasil keduanya berbeda.
 
 ### Tantangan — Ukuran pengurutan yang salah
 
-Buka `exercises/12/homework/05-uji-greedy.cpp`. Untuk soal penjadwalan
+Buka <a class="src-link" href="../exercises/12/homework/05-uji-greedy.cpp" target="_blank" rel="noopener"><code>exercises/12/homework/05-uji-greedy.cpp</code></a>. Untuk soal penjadwalan
 kegiatan, tulis tiga fungsi: greedy menurut **waktu mulai paling awal**,
 greedy menurut **durasi terpendek**, dan brute force yang mencoba semua
 himpunan bagian (`n ≤ 8`). Cari, dengan data acak, contoh kasus terkecil
 yang membuat masing-masing greedy salah. Tulis contoh kasus itu sebagai
 komentar.
 :::
+
+## Kesalahan yang paling sering
+
+| Kesalahan                                   | Akibatnya                             |
+|---------------------------------------------|---------------------------------------|
+| greedy dikirim tanpa diuji pembanding       | nol untuk seluruh soal                |
+| diuji hanya dengan contoh kasus di soal     | contoh kasus hampir selalu lolos      |
+| dua array terpisah diurutkan sendiri-sendiri| pasangan datanya rusak; pakai `struct` |
+| mengurutkan menurut ukuran yang salah       | benar untuk sebagian data saja        |
+| lupa mengurutkan sama sekali                | jawaban acak, tetapi tidak selalu terlihat salah |
+| batas awal `waktu = 0` padahal data bisa negatif | kegiatan pertama terlewat        |
+
+## Ringkasan
+
+- Greedy mengambil pilihan terbaik saat ini dan tidak pernah mundur;
+  bentuk bakunya `sort` lalu satu penelusuran, O(n log n).
+- Seluruh kesulitannya ada pada satu pertanyaan: diurutkan menurut apa.
+- Greedy yang benar untuk satu kumpulan data bisa salah untuk kumpulan
+  data lain — kebenarannya milik datanya, bukan bentuk soalnya.
+- Tiga cara memeriksanya: cari contoh penyangkal kecil, uji dengan
+  pembanding brute force pada ribuan data acak, dan argumen penukaran.
+- Contoh baku yang perlu dikenali: uang kembalian, penjadwalan kegiatan
+  (urut menurut waktu selesai), dan muatan perahu (dua penunjuk dari ujung
+  berlawanan).
+- Kalau greedy terbukti salah dan tidak ada ukuran pengurutan lain yang
+  bertahan, yang dibutuhkan adalah dynamic programming di Bab 13.
 
 Bingung atau sudah selesai? Buka
 [halaman pembahasan PR](12-greedy-solutions.html).

@@ -87,9 +87,9 @@ Tulis sebagai komentar di bagian atas berkasmu:
 
 ## File
 
-- `projects/03-tiga-pendekatan/starter.cpp` — kerangka ketiga fungsi.
-- `projects/03-tiga-pendekatan/finished.cpp` — versi selesai.
-- `projects/03-tiga-pendekatan/contoh-masukan.txt` — contoh di atas.
+- <a class="src-link" href="../projects/03-tiga-pendekatan/starter.cpp" target="_blank" rel="noopener"><code>projects/03-tiga-pendekatan/starter.cpp</code></a> — kerangka ketiga fungsi.
+- <a class="src-link" href="../projects/03-tiga-pendekatan/finished.cpp" target="_blank" rel="noopener"><code>projects/03-tiga-pendekatan/finished.cpp</code></a> — versi selesai.
+- <a class="src-link" href="../projects/03-tiga-pendekatan/contoh-masukan.txt" target="_blank" rel="noopener"><code>projects/03-tiga-pendekatan/contoh-masukan.txt</code></a> — contoh di atas.
 
 Compile dan jalankan:
 

@@ -1,7 +1,17 @@
 # 16. Aturan penjumlahan dan perkalian — Pembahasan PR
 
 Soal 1 dikerjakan di kertas. Berkas `.cpp` untuk soal 2 sampai tantangan
-ada di `exercises/16/homework/solutions/`.
+ada di <a class="src-link" href="../exercises/16/homework/solutions/" target="_blank" rel="noopener"><code>exercises/16/homework/solutions/</code></a>.
+
+Halaman ini dibuka **sesudah** mencoba sendiri. Untuk soal kertas, tulis
+dulu jawabanmu, baru bandingkan — membaca jawaban orang lain terasa jelas
+padahal belum tentu bisa diulang sendiri. Bagian **Uji** berisi masukan dan
+keluaran yang sudah diperiksa untuk soal berkode.
+
+Menjalankan salah satu jawabannya:
+
+    g++ -std=c++17 -O2 -o jawab exercises/16/homework/solutions/02-periksa.cpp
+    ./jawab
 
 ## Soal 1 — Hitung di kertas
 
@@ -52,6 +62,19 @@ for (int n = 100; n <= 999; n++) {
 cout << b << " " << 900 - 8 * 9 * 9 << "\n";   // 252 252
 ```
 
+**Uji.** Program jawabannya mencetak kedua angka berdampingan:
+
+    a: 100 (rumus 4*5*5 = 100)
+    b: 252 (rumus 900 - 8*9*9 = 252)
+    c: 333 (rumus 250 + 166 - 83 = 333)
+    d: 36 (rumus 4*3*3 = 36)
+
+Kalau salah satu baris tidak cocok, yang salah belum tentu rumusnya —
+pencacahan langsungnya juga bisa salah, misalnya karena rentang
+perulangannya `100` sampai `1000` dan bukan `100` sampai `999`. Kebiasaan
+yang benar: cari perbedaannya pada kasus terkecil, bukan langsung menyalahkan
+salah satu pihak.
+
 **Kesalahan umum.**
 
 - Pada bagian (d), menghitung hidangan penutup sebagai 2 pilihan, sehingga
@@ -82,6 +105,19 @@ cout << ((semua - tanpa_a) % MOD + MOD) % MOD << "\n";
 
 Periksa dengan `4 26`: hasilnya 66.351, sama dengan pencacahan langsung di
 contoh bab.
+
+**Uji.**
+
+| Masukan                      | Keluaran      | Catatan                        |
+|------------------------------|---------------|---------------------------------|
+| `1 1`                        | `1`           | satu huruf, dan huruf itu `a`   |
+| `4 26`                       | `66351`       | sama dengan contoh di Bab 16    |
+| `1000000000000000000 26`     | `878075956`   | sudah dalam bentuk sisa modulo  |
+
+Baris pertama layak diuji karena rumus komplemen di sana menghasilkan
+`1 − 0`: kalau hanya ada satu huruf dan huruf itu `a`, tidak ada kata sandi
+yang "tanpa `a`". Baris terakhir menguji pangkat modulo cepat — dengan
+perulangan biasa, program itu tidak akan pernah selesai.
 
 **Kesalahan umum.**
 
@@ -117,6 +153,19 @@ cout << jawab << "\n";
 ```
 
 Periksa: `100 3 5` memberi 47; `1000 4 6` memberi 333.
+
+**Uji.**
+
+| Masukan                        | Keluaran                | Catatan                    |
+|--------------------------------|-------------------------|----------------------------|
+| `100 3 5`                      | `47`                    | contoh di Bab 16           |
+| `1000 4 6`                     | `333`                   | sama dengan soal 1c        |
+| `1000000000000000000 2 3`      | `666666666666666667`    | menguji luapan             |
+
+Baris kedua adalah pemeriksaan silang yang bagus: jawabannya harus sama
+dengan hitungan tanganmu di soal 1c. Baris ketiga adalah alasan KPK dihitung
+dengan `p / fpb(p, q) * q`: dengan `p * q` lebih dulu, bilangan sebesar itu
+sudah meluap sebelum sempat dipakai.
 
 **Kesalahan umum.**
 
@@ -158,6 +207,20 @@ if (n <= 10000) {
 Periksa: `100 2 3 5` memberi 74 dari rumus dan 74 dari pencacahan;
 `10000 4 6 15` memberi 3.666 dari keduanya.
 
+**Uji.** Program jawabannya mencetak rumus dan pencacahan langsung
+sekaligus:
+
+| Masukan          | Keluaran           |
+|------------------|--------------------|
+| `100 2 3 5`      | `74` dan `74`      |
+| `1000 4 6 10`    | `366` dan `366`    |
+
+Kasus kedua sengaja memakai tiga bilangan yang **tidak** saling prima:
+irisan 4 dan 6 adalah kelipatan 12 (bukan 24), irisan 4 dan 10 adalah
+kelipatan 20 (bukan 40), dan irisan ketiganya kelipatan 60. Rumus yang
+memakai hasil kali alih-alih KPK akan meleset di sini, sementara pada
+`100 2 3 5` ia kebetulan benar karena ketiganya saling prima.
+
 **Kesalahan umum.**
 
 - Menukar tanda pada suku bertiga. Kalau `+` diganti `−`, bilangan yang
@@ -165,3 +228,14 @@ Periksa: `100 2 3 5` memberi 74 dari rumus dan 74 dari pencacahan;
 - Menghitung KPK bertiga sebagai `p * q * r`.
 - Lupa menguji rumusnya dengan pencacahan langsung. Rumus tujuh suku mudah
   salah ketik, dan pencacahan `n ≤ 10.000` menangkapnya dalam sedetik.
+
+## Kalau masih tersendat
+
+- Bingung menjumlahkan atau mengalikan → Bab 16, tabel "atau/dan" dan
+  gambar pohonnya.
+- Ada yang terhitung dua kali → Bab 16, bagian *Ketika kelompoknya
+  beririsan*.
+- Soal "minimal satu" terasa berat → Bab 16, teknik komplemen.
+
+Kebiasaan yang paling berguna dari bab ini: setiap rumus cacahan diperiksa
+dengan pencacahan langsung pada data kecil sebelum dipakai untuk data besar.

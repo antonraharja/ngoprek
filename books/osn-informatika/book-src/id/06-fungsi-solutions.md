@@ -1,6 +1,18 @@
 # 06. Fungsi — Pembahasan PR
 
-Berkas `.cpp` jawabannya ada di `exercises/06/homework/solutions/`.
+Berkas `.cpp` jawabannya ada di <a class="src-link" href="../exercises/06/homework/solutions/" target="_blank" rel="noopener"><code>exercises/06/homework/solutions/</code></a>.
+
+Halaman ini dibuka **sesudah** mencoba sendiri. Bandingkan jalan pikiranmu
+dengan bagian **Cara berpikir**, bukan kodenya baris per baris: dua kode
+yang berbeda bentuk bisa sama-sama benar, dan yang perlu ditiru adalah cara
+sampai ke sana. Bagian **Uji** di tiap soal berisi masukan dan keluaran yang
+sudah diperiksa — jalankan jawabanmu sendiri dengan masukan itu sebelum
+merasa selesai.
+
+Menjalankan salah satu jawabannya:
+
+    g++ -std=c++17 -O2 -o jawab exercises/06/homework/solutions/01-maksimum.cpp
+    ./jawab
 
 ## Soal 1 — Fungsi maksimum
 
@@ -21,6 +33,19 @@ int maksimum3(int a, int b, int c) {
     return maksimum(maksimum(a, b), c);
 }
 ```
+
+**Uji.**
+
+| Masukan     | Keluaran |
+|-------------|----------|
+| `3 9 5`     | `9`      |
+| `7 7 7`     | `7`      |
+| `-5 -2 -9`  | `-2`     |
+
+Nilai soal ini bukan pada jawabannya, melainkan pada bentuknya:
+`maksimum3` memanggil `maksimum` dua kali, bukan menulis ulang
+perbandingannya. Pola "fungsi kecil dipakai fungsi yang lebih besar" inilah
+yang membuat soal panjang tetap terkendali.
 
 **Kesalahan umum.**
 
@@ -61,6 +86,20 @@ dengan biaya sekitar `n √n` langkah. Untuk `n = 1.000.000` masih jalan
 beberapa detik; di atas itu dibutuhkan *saringan Eratosthenes*, yang memakai
 array dan dibahas di Bab 07.
 
+**Uji.**
+
+| Masukan | Keluaran | Catatan                            |
+|---------|----------|-------------------------------------|
+| `1`     | `0`      | `1` bukan bilangan prima            |
+| `2`     | `1`      | bilangan prima terkecil             |
+| `10`    | `4`      | 2, 3, 5, 7                          |
+| `100`   | `25`     | angka yang disebut di soal          |
+
+Baris pertama adalah kasus tepi yang wajib: fungsi `prima(1)` harus
+mengembalikan `false`. Kalau pemeriksaannya hanya berupa perulangan
+`i * i <= n`, perulangan itu tidak pernah berjalan untuk `n = 1` dan
+fungsinya salah menjawab `true`.
+
 **Kesalahan umum.**
 
 - Memulai perulangan dari 1, lalu ikut menghitung 1 sebagai prima. Penjaga
@@ -88,6 +127,18 @@ long long pangkat(long long a, int b) {
 Cara ini memerlukan `b` pemanggilan. Ada cara yang jauh lebih cepat dengan
 membelah pangkatnya menjadi dua (a⁸ = a⁴ × a⁴), hanya butuh sekitar log₂ b
 langkah. Itulah *pangkat modulo cepat* di Bab 14.
+
+**Uji.**
+
+| Masukan  | Keluaran               |
+|----------|------------------------|
+| `2 10`   | `1024`                 |
+| `5 0`    | `1`                    |
+| `2 60`   | `1152921504606846976`  |
+
+Baris kedua menguji kasus dasarnya: apa pun `a`, pangkat nol bernilai 1.
+Baris ketiga menguji batas yang disebut soal — 2⁶⁰ masih muat di
+`long long`, sedangkan 2⁶⁴ sudah tidak.
 
 **Kesalahan umum.**
 
@@ -136,6 +187,21 @@ if (balik(n) == n) cout << "YA\n";
 else cout << "TIDAK\n";
 ```
 
+**Uji.**
+
+| Masukan  | `balik(n)` | Keluaran |
+|----------|------------|----------|
+| `1221`   | 1221       | `YA`     |
+| `7`      | 7          | `YA`     |
+| `4071`   | 1704       | `TIDAK`  |
+| `1200`   | 21         | `TIDAK`  |
+
+Baris terakhir memperlihatkan kenapa membalik bilangan **bukan** operasi
+yang bisa dibalik lagi: `1200` dibalik menjadi `0021`, dan nol di depan
+hilang sendirinya sehingga tersisa `21`. Untuk memeriksa palindrom hal itu
+tidak masalah, tetapi kalau soal meminta bilangan terbalik dicetak apa
+adanya, kasus angka nol di belakang perlu diperhatikan.
+
 **Kesalahan umum.**
 
 - Menulis `hasil = hasil + n % 10` tanpa mengalikan 10, sehingga yang
@@ -178,6 +244,20 @@ Sesudah perubahan, setiap nilai dihitung tepat sekali: `fib(45)` selesai
 seketika, dan `fib(90)` pun masih muat di `long long`
 (2.880.067.194.370.816.120).
 
+**Uji.**
+
+| Masukan | Keluaran               |
+|---------|------------------------|
+| `0`     | `0`                    |
+| `10`    | `55`                   |
+| `45`    | `1134903170`           |
+| `90`    | `2880067194370816120`  |
+
+Bandingkan waktunya: `fib(45)` tanpa ingatan memerlukan 3.672.623.805
+pemanggilan, dengan ingatan hanya 46 keadaan yang masing-masing dihitung
+sekali — jawabannya muncul seketika. Baris terakhir adalah batas praktis
+tipe `long long`: `fib(93)` sudah melewatinya.
+
 **Kesalahan umum.**
 
 - Lupa mengisi `ingat` dengan `-1`. Array global berisi nol, dan nol adalah
@@ -186,3 +266,16 @@ seketika, dan `fib(90)` pun masih muat di `long long`
   bernilai nol. Pilih tanda yang mustahil menjadi jawaban.
 - Menyimpan hasil tetapi tidak memeriksanya di awal fungsi, sehingga tidak
   ada yang lebih cepat.
+
+## Kalau masih tersendat
+
+- Fungsi tidak dikenali saat dipanggil → Bab 06, bagian *Bentuk sebuah
+  fungsi* (tulis di atas pemanggilnya, atau deklarasikan lebih dulu).
+- Perubahan di dalam fungsi tidak terbawa keluar → Bab 06, tabel pada
+  bagian *Nilai salinan dan referensi*.
+- Rekursi berhenti mendadak atau tidak berhenti → Bab 06, bagian *Rekursi*
+  dan gambar tumpukan pemanggilannya.
+
+Sebelum lanjut ke Bab 07, pastikan kamu bisa menjelaskan dalam satu kalimat
+kenapa `fib` rekursif polos lambat — jawabannya adalah setengah dari isi
+Bab 13.

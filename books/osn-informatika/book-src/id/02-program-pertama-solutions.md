@@ -1,6 +1,16 @@
 # 02. Program C++ pertama — Pembahasan PR
 
-Berkas `.cpp` jawabannya ada di `exercises/02/homework/solutions/`.
+Berkas `.cpp` jawabannya ada di <a class="src-link" href="../exercises/02/homework/solutions/" target="_blank" rel="noopener"><code>exercises/02/homework/solutions/</code></a>.
+
+Halaman ini dibuka **sesudah** mencoba sendiri. Cara memakainya: bandingkan
+jalan pikiranmu dengan bagian **Cara berpikir**, bukan membandingkan kodenya
+baris per baris. Dua kode yang berbeda bentuk bisa sama-sama benar, dan yang
+perlu kamu tiru adalah cara sampai ke sana.
+
+Menjalankan salah satu jawabannya:
+
+    g++ -std=c++17 -O2 -o jawab exercises/02/homework/solutions/01-biodata.cpp
+    ./jawab
 
 ## Soal 1 — Biodata
 
@@ -25,6 +35,16 @@ int main() {
 }
 ```
 
+**Uji.** Program ini tidak membaca masukan; keluarannya harus empat baris,
+masing-masing berisi satu keterangan. Periksa satu hal yang mudah terlewat:
+tidak ada baris kosong di antaranya, dan tidak ada spasi di akhir baris.
+
+::: note
+`endl` dipakai di bab ini karena baru itu yang dikenalkan. Mulai Bagian 3
+buku ini beralih ke `"\n"` yang lebih cepat. Untuk soal sekecil ini
+keduanya sama saja — yang penting konsisten dalam satu program.
+:::
+
 **Kesalahan umum.**
 
 - Lupa titik koma di akhir salah satu baris.
@@ -48,6 +68,20 @@ cout << "|   Budi Santoso |" << endl;
 cout << "+----------------+" << endl;
 ```
 
+**Uji.** Hitung panjang ketiga barisnya dengan tangan — ketiganya harus
+sama persis:
+
+| Baris                  | Panjang                            |
+|------------------------|------------------------------------|
+| `+----------------+`   | 1 + 16 + 1 = 18                    |
+| `\|   Budi Santoso \|` | 1 + 16 + 1 = 18                   |
+| `+----------------+`   | 1 + 16 + 1 = 18                    |
+
+Kalau namamu lebih panjang atau lebih pendek dari `   Budi Santoso `, jumlah
+tanda `-` harus ikut disesuaikan. Inilah alasan soal ini melarang perulangan
+dulu: supaya terasa betapa merepotkannya menyamakan lebar dengan tangan, dan
+betapa mudahnya setelah Bab 05.
+
 **Kesalahan umum.**
 
 - Jumlah `-` pada baris atas dan bawah berbeda.
@@ -70,6 +104,18 @@ cout << "Siti\t85\n";
 cout << "Andi\t78\n";
 ```
 
+**Uji.** Keluarannya:
+
+    Nama	Nilai
+    Budi	90
+    Siti	85
+    Andi	78
+
+Posisi tab pada terminal biasanya kelipatan 8 karakter. Karena `Nama`,
+`Budi`, `Siti`, dan `Andi` semuanya empat huruf, satu `\t` cukup untuk
+melompat ke kolom yang sama. Coba ganti satu nama menjadi `Muhammad` dan
+lihat kolomnya bergeser satu lompatan.
+
 **Kesalahan umum.**
 
 - Menulis `\t` di luar tanda kutip.
@@ -90,6 +136,28 @@ Tiga kesalahannya:
 1. `using namespace std` tanpa titik koma.
 2. `Cout` seharusnya `cout` — C++ membedakan huruf besar dan kecil.
 3. Tidak ada titik koma setelah `endl`.
+
+Compile pertama memberikan dua pesan sekaligus:
+
+    04-perbaiki-error.cpp:11:20: error: expected ';' before 'int'
+       11 | using namespace std
+          |                    ^
+          |                    ;
+    04-perbaiki-error.cpp: In function 'int main()':
+    04-perbaiki-error.cpp:14:5: error: 'Cout' was not declared in this scope
+       14 |     Cout << "Semua error sudah diperbaiki." << endl
+          |     ^~~~
+
+Perhatikan kesalahan ketiga **belum muncul sama sekali**. Compiler berhenti
+memahami isi `main` begitu menemui `Cout` yang tidak dikenal, jadi ia belum
+sampai memeriksa titik koma sesudah `endl`. Setelah dua kesalahan pertama
+diperbaiki dan di-compile lagi, barulah muncul:
+
+    04-perbaiki-error.cpp:14:52: error: expected ';' before 'return'
+
+Inilah bentuk kerja yang benar: perbaiki yang paling atas, compile lagi,
+baca pesan yang baru. Mencoba menebak ketiganya sekaligus dari pesan pertama
+tidak mungkin, karena pesan ketiganya memang belum ada.
 
 **Pembahasan.**
 
@@ -124,8 +192,26 @@ pindah baris. Supaya muncul sebagai dua huruf `\` dan `n`, tulis `\\n`.
 cout << "Guru berkata: \"tulis \\n untuk pindah baris\"" << endl;
 ```
 
+**Uji.** Keluarannya persis satu baris:
+
+    Guru berkata: "tulis \n untuk pindah baris"
+
+Kalau keluaranmu terpecah menjadi dua baris, berarti `\n` di dalam kalimat
+masih dibaca sebagai perintah pindah baris, bukan sebagai dua huruf biasa.
+
 **Kesalahan umum.**
 
 - Menulis `\n` alih-alih `\\n`, sehingga kalimat terpotong jadi dua baris.
 - Lupa `\` pada tanda kutip, sehingga compiler mengira teksnya sudah selesai
   dan mengeluh `expected ';'`.
+
+## Kalau masih tersendat
+
+- Pesan error tidak terbaca → Bab 02, bagian *Membaca pesan error*.
+- Bingung kapan pakai `endl` dan kapan `"\n"` → Bab 02, bagian
+  *Mencetak dengan `cout`*.
+- Tanda kutip dan garis miring membingungkan → Bab 02, tabel
+  *Karakter khusus*.
+
+Sebelum lanjut ke Bab 03, pastikan kamu bisa menulis kerangka program
+lengkap dari ingatan, tanpa menyalin, dalam waktu kurang dari satu menit.

@@ -1,7 +1,17 @@
 # 08. Apa itu berpikir komputasional — Pembahasan PR
 
 Soal 1 sampai 3 dikerjakan di kertas. Berkas `.cpp` untuk soal 4 dan
-tantangan ada di `exercises/08/homework/solutions/`.
+tantangan ada di <a class="src-link" href="../exercises/08/homework/solutions/" target="_blank" rel="noopener"><code>exercises/08/homework/solutions/</code></a>.
+
+Halaman ini dibuka **sesudah** mencoba sendiri. Untuk soal kertas, tulis
+dulu jawabanmu, baru bandingkan — membaca jawaban orang lain terasa jelas
+padahal belum tentu bisa diulang sendiri. Bagian **Uji** berisi masukan dan
+keluaran yang sudah diperiksa untuk soal berkode.
+
+Menjalankan salah satu jawabannya:
+
+    g++ -std=c++17 -O2 -o jawab exercises/08/homework/solutions/04-penumpang.cpp
+    ./jawab
 
 ## Soal 1 — Abstraksi
 
@@ -113,6 +123,19 @@ cout << terbanyak << "\n";
 
 Periksa dengan contoh: `5 0` → 5, `3 2` → 6, `1 4` → 3. Rekornya 6.
 
+**Uji.**
+
+| Masukan                          | Keluaran | Penelusurannya                |
+|----------------------------------|----------|-------------------------------|
+| `1` / `10 0`                     | `10`     | 0 → 10                        |
+| `2` / `3 0` / `1 3`              | `3`      | 0 → 3 → 1                     |
+| `3` / `5 0` / `3 2` / `0 6`      | `6`      | 0 → 5 → 6 → 0                 |
+
+Setiap baris masukan berisi `naik` lalu `turun` untuk satu halte. Baris
+ketiga adalah pemeriksaan terpenting: jumlah terbanyak (6) terjadi di
+**tengah** perjalanan, bukan di halte terakhir. Program yang hanya mencetak
+isi bus di akhir akan menjawab `0`.
+
 **Kesalahan umum.**
 
 - Menaikkan dulu baru menurunkan, sehingga rekornya terlalu besar.
@@ -166,6 +189,20 @@ Inilah bentuk paling murni dari bab ini: pengamatan pola menggantikan
 perhitungan. Di OSN, selisih antara jawaban `n log n` dan jawaban O(1)
 sering berupa satu kalimat pengamatan seperti ini.
 
+**Uji.**
+
+| Masukan   | Keluaran | ⌊√n⌋ |
+|-----------|----------|------|
+| `1`       | `1`      | 1    |
+| `100`     | `10`     | 10   |
+| `1000`    | `31`     | 31   |
+| `10000`   | `100`    | 100  |
+
+Kolom terakhir itulah polanya. Sesudah pola ditemukan, seluruh program bisa
+diganti satu baris — dan bedanya besar: cara langsung memerlukan sekitar
+`n log n` penekanan sakelar, sedangkan menghitung akar memerlukan satu
+operasi.
+
 **Kesalahan umum.**
 
 - Memakai `sqrt` tanpa berhati-hati pada bilangan besar. Untuk `n` sangat
@@ -173,3 +210,15 @@ sering berupa satu kalimat pengamatan seperti ini.
   `while ((long long)(akar + 1) * (akar + 1) <= n) akar++;`.
 - Menyimpulkan pola hanya dari satu nilai `n`. Tiga titik data minimal, dan
   polanya tetap harus dibuktikan dengan alasan.
+
+## Kalau masih tersendat
+
+- Soal cerita terasa rumit → Bab 08, bagian *Abstraksi* dan tabel
+  cerita → inti.
+- Tahu jawabannya tetapi tidak tahu mulai dari mana → Bab 08, bagian
+  *Dekomposisi*.
+- Tidak yakin rencanamu cukup cepat → Bab 08, contoh lengkap
+  *dari soal ke rencana*, lalu Bab 10.
+
+Kebiasaan yang perlu dibangun mulai sekarang: sebelum menulis kode, jawab
+dulu kelima pertanyaan pada *Daftar periksa sebelum menulis kode* di Bab 08.

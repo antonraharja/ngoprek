@@ -1,6 +1,18 @@
 # 14. Modulo dan teorema-teoremanya — Pembahasan PR
 
-Berkas `.cpp` jawabannya ada di `exercises/14/homework/solutions/`.
+Berkas `.cpp` jawabannya ada di <a class="src-link" href="../exercises/14/homework/solutions/" target="_blank" rel="noopener"><code>exercises/14/homework/solutions/</code></a>.
+
+Halaman ini dibuka **sesudah** mencoba sendiri. Bandingkan jalan pikiranmu
+dengan bagian **Cara berpikir**, bukan kodenya baris per baris: dua kode
+yang berbeda bentuk bisa sama-sama benar, dan yang perlu ditiru adalah cara
+sampai ke sana. Bagian **Uji** di tiap soal berisi masukan dan keluaran yang
+sudah diperiksa — jalankan jawabanmu sendiri dengan masukan itu sebelum
+merasa selesai.
+
+Menjalankan salah satu jawabannya:
+
+    g++ -std=c++17 -O2 -o jawab exercises/14/homework/solutions/01-mod-benar.cpp
+    ./jawab
 
 ## Soal 1 — Modulo yang benar
 
@@ -17,6 +29,18 @@ penambahannya membuat nilainya mencapai `m`.
 ```cpp
 cout << ((a % m) + m) % m << "\n";
 ```
+
+**Uji.**
+
+| Masukan              | Keluaran      | Catatan                        |
+|----------------------|---------------|--------------------------------|
+| `7 3`                | `1`           | bilangan positif, tidak berubah |
+| `-7 3`               | `2`           | C++ sendiri menjawab `-1`       |
+| `-1 1000000007`      | `1000000006`  | pola yang sering muncul di soal modulo |
+
+Baris ketiga adalah bentuk yang akan sering kamu temui: hasil pengurangan
+modulo yang jatuh menjadi `-1` harus dikembalikan menjadi `MOD - 1`, bukan
+dibiarkan negatif.
 
 **Kesalahan umum.**
 
@@ -43,6 +67,19 @@ cout << hasil << "\n";
 
 Untuk `n = 10` hasilnya 3.628.800 (masih di bawah MOD, jadi terlihat utuh);
 untuk `n = 1.000.000` hasilnya 641.102.369.
+
+**Uji.**
+
+| Masukan     | Keluaran      | Catatan                             |
+|-------------|---------------|--------------------------------------|
+| `0`         | `1`           | 0! = 1                               |
+| `5`         | `120`         | masih di bawah MOD, jadi terlihat apa adanya |
+| `20`        | `146326063`   | 20! = 2,4 × 10¹⁸, sudah dilipat modulo |
+| `1000000`   | `641102369`   | batas yang diminta soal              |
+
+Baris ketiga adalah pemeriksaan yang bagus: 20! masih muat di `long long`,
+jadi kamu bisa menghitungnya tanpa modulo lalu mengambil sisanya sendiri
+untuk membandingkan. Mulai 21! cara itu tidak bisa dipakai lagi.
 
 **Kesalahan umum.**
 
@@ -80,6 +117,18 @@ long long pangkat_mod(long long a, long long b, long long m) {
 Periksa: `2 10 1000` memberi 24 (2¹⁰ = 1024), dan `3 0 7` memberi 1 —
 pangkat nol selalu 1.
 
+**Uji.**
+
+| Masukan                                  | Keluaran      |
+|------------------------------------------|---------------|
+| `2 10 1000`                              | `24`          |
+| `3 0 7`                                  | `1`           |
+| `2 1000000000000000000 1000000007`       | `719476260`   |
+
+Baris ketiga adalah alasan seluruh fungsi ini ada: pangkatnya 10¹⁸, dan
+jawabannya tetap muncul seketika karena hanya sekitar 60 kali pengkuadratan
+yang dikerjakan.
+
 **Kesalahan umum.**
 
 - Memakai perulangan `b` kali. Untuk `b = 10¹⁸` programnya tidak akan pernah
@@ -112,6 +161,19 @@ for (int i = 0; i < (int)s.size(); i++) jumlah += s[i] - '0';
 if (jumlah % 9 == 0) cout << "YA\n";
 else cout << "TIDAK\n";
 ```
+
+**Uji.**
+
+| Masukan                        | Jumlah digit | Keluaran |
+|--------------------------------|--------------|----------|
+| `7`                            | 7            | `TIDAK`  |
+| `123456789`                    | 45           | `YA`     |
+| `999999999999999999999999`     | 216          | `YA`     |
+
+Baris ketiga adalah inti soalnya: bilangan 24 digit itu tidak muat di
+`long long` sama sekali, tetapi jumlah digitnya bisa dihitung selama
+bilangannya dibaca sebagai `string`. Ini pola umum untuk soal "bilangan
+sangat panjang".
 
 **Kesalahan umum.**
 
@@ -151,6 +213,18 @@ cout << hasil * (y % p) % p << "\n";
 Untuk `10 3 1000000007`, hasilnya 333.333.339 — dan 333.333.339 × 3 mod
 10⁹ + 7 = 10, sesuai.
 
+**Uji.**
+
+| Masukan                | Keluaran (dua baris) | Catatan                     |
+|------------------------|----------------------|-----------------------------|
+| `10 3 7`               | `1` lalu `3`         | 10/3 mod 7 = 1, karena 1 × 3 ≡ 10 (mod 7) |
+| `1 2 1000000007`       | `500000004` lalu `1` | invers 2 modulo 10⁹+7       |
+
+Baris pemeriksaan kedua itulah kebiasaan yang perlu ditiru: sesudah membagi
+secara modulo, kalikan kembali hasilnya dengan penyebutnya dan pastikan
+kembali ke nilai semula. Pemeriksaan sependek itu menangkap hampir semua
+kesalahan invers modulo.
+
 **Kesalahan umum.**
 
 - Memakai rumus ini untuk `p` yang bukan prima. Teorema Fermat kecil tidak
@@ -159,3 +233,15 @@ Untuk `10 3 1000000007`, hasilnya 333.333.339 — dan 333.333.339 × 3 mod
   rumusnya memberi jawaban yang tidak berarti.
 - Menulis `x / y % p` dengan pembagian bulat biasa. Untuk `x = 10`, `y = 3`
   itu memberi 3 — jawaban yang sama sekali berbeda.
+
+## Kalau masih tersendat
+
+- Hasil modulo menjadi negatif → Bab 14, bagian *Sisa bagi* dan fungsi
+  `mod_benar`.
+- Jawaban meluap padahal sudah di-modulo → periksa tipe datanya: perkalian
+  dua bilangan di bawah 10⁹ + 7 harus dikerjakan sebagai `long long`.
+- Pembagian modulo memberi angka yang tidak masuk akal → Bab 14, bagian
+  *Teorema Fermat kecil*; pembagian dikerjakan dengan invers.
+
+Dua alat bab ini — pangkat modulo cepat dan invers modulo — dipakai lagi di
+Bab 17 untuk menghitung kombinasi.

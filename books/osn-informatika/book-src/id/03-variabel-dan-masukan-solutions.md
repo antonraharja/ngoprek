@@ -1,6 +1,18 @@
 # 03. Variabel, tipe data, dan masukan — Pembahasan PR
 
-Berkas `.cpp` jawabannya ada di `exercises/03/homework/solutions/`.
+Berkas `.cpp` jawabannya ada di <a class="src-link" href="../exercises/03/homework/solutions/" target="_blank" rel="noopener"><code>exercises/03/homework/solutions/</code></a>.
+
+Halaman ini dibuka **sesudah** mencoba sendiri. Bandingkan jalan pikiranmu
+dengan bagian **Cara berpikir**, bukan kodenya baris per baris: dua kode
+yang berbeda bentuk bisa sama-sama benar, dan yang perlu ditiru adalah cara
+sampai ke sana. Bagian **Uji** di tiap soal berisi masukan dan keluaran yang
+sudah diperiksa — jalankan jawabanmu sendiri dengan masukan itu sebelum
+merasa selesai.
+
+Menjalankan salah satu jawabannya:
+
+    g++ -std=c++17 -O2 -o jawab exercises/03/homework/solutions/01-jumlah-dua.cpp
+    ./jawab
 
 ## Soal 1 — Jumlah dua bilangan
 
@@ -18,6 +30,18 @@ int a, b;
 cin >> a >> b;
 cout << a + b << "\n";
 ```
+
+**Uji.**
+
+| Masukan                     | Keluaran     |
+|-----------------------------|--------------|
+| `3 4`                       | `7`          |
+| `-5 5`                      | `0`          |
+| `1000000000 1000000000`     | `2000000000` |
+
+Baris ketiga adalah kasus tepi yang layak diperhatikan: 2 × 10⁹ masih muat
+di `int`, tetapi hanya nyaris (batasnya 2.147.483.647). Kalau soalnya
+menyebut batas lebih tinggi sedikit saja, jawabannya harus `long long`.
 
 **Kesalahan umum.**
 
@@ -45,6 +69,17 @@ cin >> a >> b >> c;
 double rata = (a + b + c) / 3.0;
 cout << fixed << setprecision(2) << rata << "\n";
 ```
+
+**Uji.**
+
+| Masukan   | Keluaran |
+|-----------|----------|
+| `7 8 9`   | `8.00`   |
+| `1 1 2`   | `1.33`   |
+| `-3 0 4`  | `0.33`   |
+
+Baris kedua adalah pemeriksaan terpenting: kalau jawabanmu mencetak `1.00`,
+berarti pembagiannya masih dikerjakan sebagai bilangan bulat.
 
 **Kesalahan umum.**
 
@@ -77,6 +112,18 @@ int detik = total % 60;
 cout << jam << " " << menit << " " << detik << "\n";
 ```
 
+**Uji.**
+
+| Masukan  | Keluaran    |
+|----------|-------------|
+| `3725`   | `1 2 5`     |
+| `59`     | `0 0 59`    |
+| `86399`  | `23 59 59`  |
+
+Baris kedua menguji kasus kurang dari satu menit — jam dan menitnya harus
+tetap dicetak sebagai `0`, bukan dilewati. Baris ketiga menguji nilai tepat
+satu detik sebelum satu hari penuh.
+
 **Kesalahan umum.**
 
 - Menulis `menit = total / 60` tanpa membuang jamnya lebih dulu; untuk
@@ -102,6 +149,18 @@ cin >> n;
 cout << n % 10 << "\n";
 cout << n / 10 << "\n";
 ```
+
+**Uji.**
+
+| Masukan  | Keluaran (dua baris) |
+|----------|----------------------|
+| `4071`   | `1` lalu `407`       |
+| `7`      | `7` lalu `0`         |
+| `1000`   | `0` lalu `100`       |
+
+Baris kedua adalah kasus tepi bilangan satu digit: membuang digit
+terakhirnya menyisakan `0`, bukan kosong. Baris ketiga memastikan digit `0`
+tetap tercetak sebagai jawaban yang sah.
 
 **Kesalahan umum.**
 
@@ -144,9 +203,30 @@ sebagai `int`), paksa satu sisinya:
 long long hasil = (long long)a * b;
 ```
 
+**Uji.** Program ini tidak membaca masukan. Sesudah diperbaiki,
+keluarannya:
+
+    3000000000000
+
+Sebelum diperbaiki, angkanya berbeda dan bisa berbeda pula antar compiler —
+itu sendiri petunjuk bahwa yang terjadi adalah luapan, bukan salah hitung.
+
 **Kesalahan umum.**
 
 - Mengira hasil yang salah berarti compiler rusak. Compiler tidak memeriksa
   luapan bilangan bulat; program tetap berjalan dengan angka yang salah.
 - Memakai `double` sebagai jalan pintas. `double` hanya menyimpan sekitar 15
   digit berarti, sehingga untuk bilangan bulat besar hasilnya bisa meleset.
+
+
+## Kalau masih tersendat
+
+- Hasil pembagian selalu bulat → Bab 03, bagian *Aritmetika*.
+- Angka besar berubah negatif → Bab 03, bagian
+  *Kenapa luapan menghasilkan angka negatif*.
+- Bingung `cin` membaca sampai mana → Bab 03, bagian
+  *Membaca masukan dengan `cin`*.
+
+Sebelum lanjut ke Bab 04, pastikan kamu bisa menjawab tanpa menjalankan
+program: berapa hasil `7 / 2`, `7 % 2`, dan `(double)7 / 2`, dan tipe apa
+yang dipakai untuk menampung jumlah 100.000 bilangan bernilai 10⁹.

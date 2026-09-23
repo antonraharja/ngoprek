@@ -105,6 +105,14 @@ satu sifat:</p>
 juga membagi <code>a − b</code>, dan karena itu juga membagi
 <code>a mod b</code>. Jadi himpunan pembagi bersamanya tidak berubah,
 sementara angkanya mengecil dengan cepat.</p>
+<p>Gambaran yang membantu: bayangkan persegi panjang berukuran
+<code>a × b</code> yang ingin ditutup ubin persegi sama besar tanpa
+dipotong. Potong persegi sebesar <code>b × b</code> sebanyak mungkin
+dari ujungnya; sisa yang tertinggal berukuran
+<code>(a mod b) × b</code>. Ubin yang bisa menutup persegi panjang
+semula persis ubin yang bisa menutup sisanya — karena bagian yang
+dipotong tadi sudah pasti bisa ditutup. Mengulang pemotongan itu sampai
+sisanya habis memberi ukuran ubin terbesar, yaitu FPB.</p>
 <p>Telusuri FPB(48, 18):</p>
 <div class="table-wrap"><table>
 <thead>
@@ -154,8 +162,48 @@ class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb2-1"><a href="#c
 <span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
 <span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> a<span class="op">;</span></span>
 <span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Satu contoh lagi, FPB(1071, 462):</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th><code>a</code></th>
+<th><code>b</code></th>
+<th><code>a mod b</code></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1071</td>
+<td>462</td>
+<td>147</td>
+</tr>
+<tr class="even">
+<td>462</td>
+<td>147</td>
+<td>21</td>
+</tr>
+<tr class="odd">
+<td>147</td>
+<td>21</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<td>21</td>
+<td>0</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div>
+<p>Jawabannya 21. Perhatikan betapa cepat angkanya menyusut: setiap dua
+langkah, bilangan yang lebih besar setidaknya berkurang separuh.</p>
 <p>Jumlah langkahnya O(log min(a, b)) — untuk bilangan sebesar 10¹⁸ pun
-kurang dari 90 langkah.</p>
+kurang dari 90 langkah. Pasangan yang paling "keras kepala" adalah dua
+bilangan Fibonacci berurutan: untuk 1.134.903.170 dan 701.408.733,
+algoritmanya memerlukan 43 langkah, dan itu sudah yang terburuk pada
+rentang miliaran. Bandingkan dengan cara sekolah dasar yang perlu
+memfaktorkan kedua bilangan lebih dulu — untuk bilangan sebesar itu,
+pemfaktorannya saja sudah jauh lebih lama daripada seluruh algoritma
+Euclid.</p>
 <div class="note">
 <p>C++ menyediakan <code>__gcd(a, b)</code> (dari
 <code>&lt;algorithm&gt;</code>) dan <code>gcd(a, b)</code> (dari
@@ -164,11 +212,12 @@ lomba. Tetap pahami cara kerjanya: soal sering meminta variasi yang
 tidak tersedia di pustaka, seperti FPB diperluas di akhir bab ini.</p>
 </div>
 <div class="try-this">
-<p>Buka <code>exercises/15/01-fpb.cpp</code>. Program itu mencetak
-setiap langkah algoritma Euclid. Jalankan untuk <code>48 18</code>, lalu
-untuk dua bilangan Fibonacci berurutan yang besar seperti
-<code>1134903170 701408733</code> — pasangan itulah yang membuat Euclid
-bekerja paling lama.</p>
+<p>Buka
+<a class="src-link" href="../exercises/15/01-fpb.cpp" target="_blank" rel="noopener"><code>exercises/15/01-fpb.cpp</code></a>.
+Program itu mencetak setiap langkah algoritma Euclid. Jalankan untuk
+<code>48 18</code>, lalu untuk dua bilangan Fibonacci berurutan yang
+besar seperti <code>1134903170 701408733</code> — pasangan itulah yang
+membuat Euclid bekerja paling lama.</p>
 </div>
 <h2 id="kpk-dari-fpb">KPK dari FPB</h2>
 <p>Sifat yang menghubungkan keduanya:</p>
@@ -180,6 +229,17 @@ bekerja paling lama.</p>
 class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="dt">long</span> <span class="dt">long</span> kpk<span class="op">(</span><span class="dt">long</span> <span class="dt">long</span> a<span class="op">,</span> <span class="dt">long</span> <span class="dt">long</span> b<span class="op">)</span> <span class="op">{</span></span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> a <span class="op">/</span> fpb<span class="op">(</span>a<span class="op">,</span> b<span class="op">)</span> <span class="op">*</span> b<span class="op">;</span>        <span class="co">// bagi dulu, baru kali</span></span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Periksa dengan contoh 12 dan 18: FPB-nya 6, dan 12 / 6 × 18 = 2 × 18
+= 36 — cocok dengan tabel di awal bab.</p>
+<div class="try-this">
+<p>Buka
+<a class="src-link" href="../exercises/15/02-kpk.cpp" target="_blank" rel="noopener"><code>exercises/15/02-kpk.cpp</code></a>.
+Di dalam <code>kpk_aman</code>, ubah urutan operasinya menjadi
+<code>a * b / fpb(a, b)</code>, compile ulang, dan perhatikan baris
+<code>KPK besar</code> berubah dari <code>12000000000</code> menjadi
+<code>2776627963</code> — <code>a * b</code> meluap sebelum sempat
+dibagi.</p>
+</div>
 <div class="warn">
 <p>Urutan operasinya penting. <code>a * b / fpb(a, b)</code> memberi
 jawaban yang sama secara matematika, tetapi <code>a * b</code> bisa
@@ -195,10 +255,12 @@ class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb4-1"><a href="#c
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="dt">long</span> <span class="dt">long</span> k <span class="op">=</span> a<span class="op">[</span><span class="dv">0</span><span class="op">];</span></span>
 <span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">1</span><span class="op">;</span> i <span class="op">&lt;</span> n<span class="op">;</span> i<span class="op">++)</span> k <span class="op">=</span> kpk<span class="op">(</span>k<span class="op">,</span> a<span class="op">[</span>i<span class="op">]);</span></span></code></pre></div>
-<p>FPB beruntun aman. <strong>KPK beruntun cepat meluap</strong>: KPK
-dari 1 sampai 20 saja sudah 232.792.560, dan KPK dari 1 sampai 50
-melewati batas <code>long long</code>. Karena itu soal biasanya meminta
-KPK modulo suatu bilangan, atau membatasi datanya.</p>
+<p>FPB beruntun aman, dan bahkan bisa berhenti lebih awal: begitu
+nilainya mencapai 1, hasilnya tidak mungkin berubah lagi.</p>
+<p><strong>KPK beruntun cepat meluap</strong>: KPK dari 1 sampai 20 saja
+sudah 232.792.560, dan KPK dari 1 sampai 43 sudah melewati batas
+<code>long long</code>. Karena itu soal biasanya meminta KPK modulo
+suatu bilangan, atau membatasi datanya.</p>
 <h2 id="pola-soal">Pola soal</h2>
 <p><strong>Menyederhanakan pecahan.</strong> Bagi pembilang dan penyebut
 dengan FPB-nya.</p>
@@ -235,6 +297,13 @@ class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb6-1"><a href="#c
 <span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>    y <span class="op">=</span> x1 <span class="op">-</span> <span class="op">(</span>a <span class="op">/</span> b<span class="op">)</span> <span class="op">*</span> y1<span class="op">;</span></span>
 <span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> g<span class="op">;</span></span>
 <span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Contohnya untuk <code>a = 3</code> dan <code>b = 7</code>:
+algoritmanya menghasilkan <code>x = -2</code> dan <code>y = 1</code>,
+dan benar bahwa 3 × (−2) + 7 × 1 = 1. Karena suku <code>7 · y</code>
+tidak menyumbang apa pun modulo 7, berarti 3 × (−2) ≡ 1 (mod 7),
+sehingga invers 3 modulo 7 adalah −2, yang dirapikan menjadi
+<code>((-2 % 7) + 7) % 7 = 5</code>. Periksa: 3 × 5 = 15 = 2 × 7 + 1.
+Benar.</p>
 <p>Gunanya: mencari invers modulo ketika modulusnya
 <strong>bukan</strong> bilangan prima, sehingga teorema Fermat kecil
 (Bab 14) tidak berlaku. Kalau FPB(a, m) = 1, maka dari
@@ -247,42 +316,102 @@ kamu tahu ada jalan keluar saat modulusnya bukan prima — bukan untuk
 dihafal sekarang.</p>
 </div>
 <div class="try-this">
-<p>Buka <code>exercises/15/03-euclid-luas.cpp</code>. Program itu
-mencari <code>x</code> dan <code>y</code> untuk pasangan <code>a</code>
-dan <code>b</code> yang kamu masukkan, lalu memeriksa
+<p>Buka
+<a class="src-link" href="../exercises/15/03-euclid-luas.cpp" target="_blank" rel="noopener"><code>exercises/15/03-euclid-luas.cpp</code></a>.
+Program itu mencari <code>x</code> dan <code>y</code> untuk pasangan
+<code>a</code> dan <code>b</code> yang kamu masukkan, lalu memeriksa
 <code>a·x + b·y</code> benar sama dengan FPB-nya.</p>
 </div>
 <h2 id="pekerjaan-rumah">Pekerjaan rumah</h2>
 <div class="homework">
 <h3 id="soal-1--fpb-dan-kpk">Soal 1 — FPB dan KPK</h3>
-<p>Buka <code>exercises/15/homework/01-fpb-kpk.cpp</code>. Baca dua
-bilangan bulat positif (sampai 10¹⁸), cetak FPB-nya di baris pertama dan
-KPK-nya di baris kedua. Dijamin KPK-nya muat di
+<p>Buka
+<a class="src-link" href="../exercises/15/homework/01-fpb-kpk.cpp" target="_blank" rel="noopener"><code>exercises/15/homework/01-fpb-kpk.cpp</code></a>.
+Baca dua bilangan bulat positif (sampai 10¹⁸), cetak FPB-nya di baris
+pertama dan KPK-nya di baris kedua. Dijamin KPK-nya muat di
 <code>long long</code>.</p>
 <h3 id="soal-2--sederhanakan-pecahan">Soal 2 — Sederhanakan pecahan</h3>
-<p>Buka <code>exercises/15/homework/02-pecahan.cpp</code>. Baca
-pembilang <code>p</code> dan penyebut <code>q</code> (keduanya positif),
-cetak pecahan paling sederhana dalam bentuk <code>p/q</code>.</p>
+<p>Buka
+<a class="src-link" href="../exercises/15/homework/02-pecahan.cpp" target="_blank" rel="noopener"><code>exercises/15/homework/02-pecahan.cpp</code></a>.
+Baca pembilang <code>p</code> dan penyebut <code>q</code> (keduanya
+positif), cetak pecahan paling sederhana dalam bentuk
+<code>p/q</code>.</p>
 <h3 id="soal-3--fpb-sederet-bilangan">Soal 3 — FPB sederet bilangan</h3>
-<p>Buka <code>exercises/15/homework/03-fpb-deret.cpp</code>. Baca
-<code>n</code> (≤ 200.000) lalu <code>n</code> bilangan. Cetak FPB dari
-seluruhnya. Petunjuk: FPB beruntun, dan begitu nilainya mencapai 1,
+<p>Buka
+<a class="src-link" href="../exercises/15/homework/03-fpb-deret.cpp" target="_blank" rel="noopener"><code>exercises/15/homework/03-fpb-deret.cpp</code></a>.
+Baca <code>n</code> (≤ 200.000) lalu <code>n</code> bilangan. Cetak FPB
+dari seluruhnya. Petunjuk: FPB beruntun, dan begitu nilainya mencapai 1,
 jawabannya tidak akan berubah lagi.</p>
 <h3 id="soal-4--lampu-berkedip">Soal 4 — Lampu berkedip</h3>
-<p>Buka <code>exercises/15/homework/04-lampu.cpp</code>. Baca
-<code>n</code> (≤ 15) lalu <code>n</code> selang waktu kedip
+<p>Buka
+<a class="src-link" href="../exercises/15/homework/04-lampu.cpp" target="_blank" rel="noopener"><code>exercises/15/homework/04-lampu.cpp</code></a>.
+Baca <code>n</code> (≤ 15) lalu <code>n</code> selang waktu kedip
 (masing-masing ≤ 1.000). Semua lampu berkedip bersamaan pada detik ke-0.
 Cetak detik berikutnya saat semuanya berkedip bersamaan. Dijamin
 jawabannya muat di <code>long long</code>.</p>
 <h3 id="tantangan--invers-modulo-tanpa-fermat">Tantangan — Invers modulo
 tanpa Fermat</h3>
-<p>Buka <code>exercises/15/homework/05-invers-euclid.cpp</code>. Baca
-<code>a</code> dan <code>m</code> (<code>m</code> tidak harus prima).
-Kalau FPB(a, m) ≠ 1, cetak <code>TIDAK ADA</code>. Kalau tidak, cetak
-invers <code>a</code> modulo <code>m</code> memakai algoritma Euclid
-diperluas, lalu cetak hasil pemeriksaan <code>a × invers mod m</code>
-(harus 1).</p>
+<p>Buka
+<a class="src-link" href="../exercises/15/homework/05-invers-euclid.cpp" target="_blank" rel="noopener"><code>exercises/15/homework/05-invers-euclid.cpp</code></a>.
+Baca <code>a</code> dan <code>m</code> (<code>m</code> tidak harus
+prima). Kalau FPB(a, m) ≠ 1, cetak <code>TIDAK ADA</code>. Kalau tidak,
+cetak invers <code>a</code> modulo <code>m</code> memakai algoritma
+Euclid diperluas, lalu cetak hasil pemeriksaan
+<code>a × invers mod m</code> (harus 1).</p>
 </div>
+<h2 id="kesalahan-yang-paling-sering">Kesalahan yang paling sering</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Yang ditulis</th>
+<th>Akibatnya</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>a * b / fpb(a, b)</code></td>
+<td>meluap sebelum dibagi; tulis <code>a / fpb(a, b) * b</code></td>
+</tr>
+<tr class="even">
+<td><code>fpb</code> bertipe <code>int</code> untuk data 10¹⁸</td>
+<td>jawaban salah</td>
+</tr>
+<tr class="odd">
+<td>KPK beruntun banyak bilangan</td>
+<td>meluap; soal biasanya membatasi datanya</td>
+</tr>
+<tr class="even">
+<td>lupa kasus <code>b == 0</code></td>
+<td>rekursi tak berujung</td>
+</tr>
+<tr class="odd">
+<td>FPB dipakai padahal yang diminta KPK</td>
+<td>"kapan berulang bersamaan" adalah KPK, "berapa kelompok terbanyak"
+adalah FPB</td>
+</tr>
+<tr class="even">
+<td>teorema Fermat dipakai saat modulus bukan prima</td>
+<td>invers salah; pakai Euclid diperluas</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="ringkasan">Ringkasan</h2>
+<ul>
+<li>FPB(a, b) adalah pembagi bersama terbesar, KPK(a, b) kelipatan
+bersama terkecil.</li>
+<li>Algoritma Euclid: FPB(a, b) = FPB(b, a mod b), berhenti saat
+<code>b = 0</code>. Memerlukan O(log min(a, b)) langkah.</li>
+<li>KPK dihitung dari FPB: <code>a / fpb(a, b) * b</code> — bagi dulu,
+baru kali, supaya tidak meluap.</li>
+<li>FPB beruntun aman dan bisa berhenti begitu mencapai 1; KPK beruntun
+cepat meluap.</li>
+<li>Pola soalnya: menyederhanakan pecahan (FPB), kejadian berulang
+bersamaan (KPK), membagi rata ke sebanyak mungkin kelompok (FPB), ubin
+persegi terbesar (FPB).</li>
+<li>Euclid diperluas mencari <code>x</code> dan <code>y</code> pada
+<code>a·x + b·y = FPB(a, b)</code>, dan dipakai untuk invers modulo saat
+modulusnya bukan prima.</li>
+</ul>
 <p>Bingung atau sudah selesai? Buka <a
 href="15-fpb-dan-kpk-solutions.html">halaman pembahasan PR</a>.</p>
 

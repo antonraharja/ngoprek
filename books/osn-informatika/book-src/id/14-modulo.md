@@ -22,6 +22,18 @@ Dua bilangan disebut **kongruen modulo m** kalau sisanya sama:
 Cara membacanya: modulo membagi semua bilangan bulat menjadi `m` kelompok.
 Dalam modulo 5, bilangan 2, 7, 12, 17, dan 22 berada di kelompok yang sama.
 
+Gambaran yang paling membantu adalah **jam**. Jam dinding bekerja modulo 12:
+pukul 10 ditambah 5 jam menjadi pukul 3, bukan pukul 15, karena
+15 mod 12 = 3. Semua sifat modulo di bawah ini sebenarnya sifat yang sudah
+kamu pakai sejak kecil saat membaca jam:
+
+| Modulo | "Jam"-nya                     | Contoh                        |
+|--------|-------------------------------|-------------------------------|
+| 12     | jam dinding                   | 10 + 5 ≡ 3                    |
+| 7      | hari dalam seminggu           | 100 hari sesudah Senin = hari ke-(100 mod 7) = 2 |
+| 10     | digit terakhir                | 1234 mod 10 = 4               |
+| 2      | ganjil atau genap             | 7 mod 2 = 1                   |
+
 ::: warn
 Untuk bilangan negatif, C++ memberi hasil yang **mengikuti tanda bilangan
 yang dibagi**: `-7 % 3` bernilai `-1`, bukan `2`. Dalam soal matematika,
@@ -45,6 +57,16 @@ pengurangan, dan perkalian.
 | pengurangan                                       | (a − b) mod m = ((a mod m) − (b mod m) + m) mod m |
 | perkalian                                         | (a × b) mod m = ((a mod m) × (b mod m)) mod m |
 | pemangkatan                                       | aᵇ mod m = ((a mod m)ᵇ) mod m   |
+
+Alasannya mudah dilihat untuk penjumlahan. Tulis `a = q·m + r₁` dan
+`b = p·m + r₂`. Maka:
+
+> a + b = (q + p)·m + (r₁ + r₂)
+
+Bagian `(q + p)·m` habis dibagi `m`, jadi tidak menyumbang apa pun ke
+sisanya. Yang tersisa hanya `r₁ + r₂`, yaitu jumlah kedua sisa. Hal yang
+sama berlaku untuk perkalian, karena semua suku hasil kali kecuali `r₁ · r₂`
+mengandung faktor `m`.
 
 Artinya: kamu boleh mengambil sisa **kapan saja di tengah perhitungan**,
 tanpa mengubah jawaban akhir. Inilah yang membuat program bisa menjawab soal
@@ -78,6 +100,22 @@ for (int i = 1; i <= n; i++) {
 }
 ```
 
+Telusuri untuk `n = 5` dengan `MOD = 7`, supaya angkanya kecil dan mudah
+diperiksa:
+
+| `i` | `hasil * i` | `% 7` | `hasil` sesudahnya |
+|-----|-------------|-------|--------------------|
+| 1   | 1 × 1 = 1   | 1     | 1                  |
+| 2   | 1 × 2 = 2   | 2     | 2                  |
+| 3   | 2 × 3 = 6   | 6     | 6                  |
+| 4   | 6 × 4 = 24  | 3     | 3                  |
+| 5   | 3 × 5 = 15  | 1     | 1                  |
+
+Periksa: 5! = 120, dan 120 = 17 × 7 + 1, jadi 120 mod 7 memang 1. Perhatikan
+bahwa nilai antaranya tidak pernah melebihi 24 walaupun jawaban
+sesungguhnya 120 — dan pada soal sungguhan, itulah bedanya antara bilangan
+yang muat di `long long` dan bilangan sejuta digit.
+
 ::: warn
 `hasil * i` harus bertipe `long long`. Kalau `hasil` bertipe `int`,
 perkaliannya dihitung sebagai `int` dan meluap sebelum sempat di-modulo —
@@ -85,7 +123,7 @@ jawaban salah tanpa pesan apa pun.
 :::
 
 ::: try-this
-Buka `exercises/14/01-sifat-modulo.cpp`. Program itu menghitung
+Buka <a class="src-link" href="../exercises/14/01-sifat-modulo.cpp" target="_blank" rel="noopener"><code>exercises/14/01-sifat-modulo.cpp</code></a>. Program itu menghitung
 `123456789 × 987654321 mod 1000000007` dengan dua cara: langsung dan dengan
 mengambil sisa lebih dulu. Ubah tipe `long long` menjadi `int` pada salah
 satunya dan lihat jawabannya rusak.
@@ -101,6 +139,15 @@ mustahil untuk `b = 10¹⁸`. Caranya dipercepat dengan membelah pangkat:
 
 Setiap langkah membagi `b` dua, jadi jumlah langkahnya O(log b). Untuk
 `b = 10¹⁸` itu sekitar 60 langkah.
+
+Cara kerjanya bisa dibaca dari bentuk biner pangkatnya. Karena
+5 = 101 dalam biner, artinya 5 = 4 + 1, sehingga:
+
+> a⁵ = a⁴ · a¹
+
+Perulangan di bawah ini memeriksa bit `b` satu per satu dari kanan. Variabel
+`a` dikuadratkan terus sehingga berturut-turut bernilai a¹, a², a⁴, a⁸, …,
+dan hanya dikalikan ke `hasil` saat bit yang bersangkutan menyala.
 
 ```cpp
 long long pangkat_mod(long long a, long long b, long long m) {
@@ -126,6 +173,18 @@ Telusuri `pangkat_mod(3, 5, 1000)`:
 
 Benar: 3⁵ = 243.
 
+Bacanya bersama bentuk biner tadi: bit yang menyala pada 5 = 101₂ adalah bit
+ke-0 dan bit ke-2, sehingga yang dikalikan ke `hasil` adalah a¹ = 3 dan
+a⁴ = 81. Hasilnya 3 × 81 = 243.
+
+::: try-this
+Buka <a class="src-link" href="../exercises/14/02-pangkat-mod.cpp" target="_blank" rel="noopener"><code>exercises/14/02-pangkat-mod.cpp</code></a>. Sisipkan
+`cerr << "b=" << b << " hasil=" << hasil << " a=" << a << "\n";` sebagai
+baris **pertama** di dalam `while`, lalu jalankan untuk `3 5 1000`. Setiap
+baris memperlihatkan isi ketiga variabel sebelum langkah itu dikerjakan;
+cocokkan dengan kolom `b` dan `hasil` pada tabel di atas.
+:::
+
 ## Teorema Fermat kecil
 
 > Kalau `p` bilangan prima dan `a` tidak habis dibagi `p`, maka
@@ -139,6 +198,14 @@ Gunanya di OSN ada dua.
 modulo `p − 1`:
 
 > a^b mod p = a^(b mod (p−1)) mod p, asalkan `a` tidak habis dibagi `p`.
+
+::: warn
+Syarat "`a` tidak habis dibagi `p`" itu wajib. Untuk `p = 7` dan `a = 7`,
+7⁶ mod 7 bernilai 0, bukan 1. Pada soal kombinasi (Bab 17), syarat ini
+otomatis terpenuhi karena `MOD` = 10⁹ + 7 jauh lebih besar daripada seluruh
+faktorial yang dipakai — tetapi begitu `p` kecil, syaratnya harus
+diperiksa.
+:::
 
 **2. Pembagian modulo.** Kalikan kedua sisi dengan a⁻¹:
 
@@ -162,7 +229,7 @@ Ini yang membuat rumus kombinasi (Bab 17) bisa dihitung modulo 10⁹ + 7,
 walaupun rumusnya berisi pembagian faktorial.
 
 ::: try-this
-Buka `exercises/14/03-fermat.cpp`. Program itu memeriksa aᵖ⁻¹ mod p untuk
+Buka <a class="src-link" href="../exercises/14/03-fermat.cpp" target="_blank" rel="noopener"><code>exercises/14/03-fermat.cpp</code></a>. Program itu memeriksa aᵖ⁻¹ mod p untuk
 banyak nilai `a` dengan `p = 7` dan `p = 1.000.000.007`, lalu memakai invers
 untuk membagi. Jalankan, lalu ganti `p` menjadi bilangan bukan prima
 (misalnya 12) dan lihat teoremanya gagal.
@@ -188,35 +255,63 @@ hasilnya modulo suatu bilangan, justru supaya bisa dihitung.
 ::: homework
 ### Soal 1 — Modulo yang benar
 
-Buka `exercises/14/homework/01-mod-benar.cpp`. Baca `a` dan `m`
+Buka <a class="src-link" href="../exercises/14/homework/01-mod-benar.cpp" target="_blank" rel="noopener"><code>exercises/14/homework/01-mod-benar.cpp</code></a>. Baca `a` dan `m`
 (`a` bisa negatif, `m` positif), cetak sisa bagi yang selalu berada di
 antara `0` dan `m − 1`.
 
 ### Soal 2 — Faktorial modulo
 
-Buka `exercises/14/homework/02-faktorial-mod.cpp`. Baca `n` (≤ 1.000.000),
+Buka <a class="src-link" href="../exercises/14/homework/02-faktorial-mod.cpp" target="_blank" rel="noopener"><code>exercises/14/homework/02-faktorial-mod.cpp</code></a>. Baca `n` (≤ 1.000.000),
 cetak `n! mod 1.000.000.007`.
 
 ### Soal 3 — Pangkat modulo cepat
 
-Buka `exercises/14/homework/03-pangkat-mod.cpp`. Baca `a`, `b`, dan `m`
+Buka <a class="src-link" href="../exercises/14/homework/03-pangkat-mod.cpp" target="_blank" rel="noopener"><code>exercises/14/homework/03-pangkat-mod.cpp</code></a>. Baca `a`, `b`, dan `m`
 (`b` bisa sampai 10¹⁸), cetak `aᵇ mod m`. Tulis fungsi `pangkat_mod` dan
 uji dengan `2 10 1000` (jawabannya 24) dan `3 0 7` (jawabannya 1).
 
 ### Soal 4 — Uji habis dibagi 9
 
-Buka `exercises/14/homework/04-habis-dibagi.cpp`. Baca sebuah bilangan
+Buka <a class="src-link" href="../exercises/14/homework/04-habis-dibagi.cpp" target="_blank" rel="noopener"><code>exercises/14/homework/04-habis-dibagi.cpp</code></a>. Baca sebuah bilangan
 sangat panjang sebagai `string` (sampai 100.000 digit), cetak `YA` atau
 `TIDAK` apakah ia habis dibagi 9. Bilangannya tidak muat di `long long`,
 jadi pakai sifat jumlah digit.
 
 ### Tantangan — Invers modulo
 
-Buka `exercises/14/homework/05-invers.cpp`. Baca `x`, `y`, dan `p` prima.
+Buka <a class="src-link" href="../exercises/14/homework/05-invers.cpp" target="_blank" rel="noopener"><code>exercises/14/homework/05-invers.cpp</code></a>. Baca `x`, `y`, dan `p` prima.
 Cetak `(x / y) mod p` memakai teorema Fermat kecil. Periksa jawabanmu:
 kalikan kembali hasilnya dengan `y` modulo `p` — harus kembali menjadi
 `x mod p`. Cetak juga hasil pemeriksaan itu.
 :::
+
+## Kesalahan yang paling sering
+
+| Yang ditulis                          | Akibatnya                                   |
+|---------------------------------------|---------------------------------------------|
+| `int hasil` untuk perkalian modulo    | meluap sebelum sempat di-modulo             |
+| `(a - b) % m` dengan `a < b`          | hasil negatif; tulis `((a - b) % m + m) % m` |
+| `%` dipakai pada bilangan negatif tanpa perbaikan | jawaban di luar 0 … m−1         |
+| `(a / b) % m` dengan pembagian biasa  | sama sekali tidak berhubungan dengan jawaban; pakai invers |
+| `pangkat_mod` tanpa `a %= m` di awal  | `a * a` bisa meluap bila `a` sudah besar    |
+| teorema Fermat dipakai saat `p` bukan prima | invers yang dihasilkan salah          |
+| lupa mengambil `% MOD` di satu tempat | jawaban benar untuk data kecil, meluap untuk data besar |
+
+## Ringkasan
+
+- `a % m` adalah sisa bagi; untuk `a` dan `m` positif hasilnya 0 sampai
+  `m − 1`. Untuk `a` negatif, C++ memberi hasil negatif — perbaiki dengan
+  `((a % m) + m) % m`.
+- Modulo "tembus" terhadap penjumlahan, pengurangan, dan perkalian, jadi
+  sisa boleh diambil kapan saja di tengah perhitungan.
+- Modulo **tidak** tembus terhadap pembagian; pembagian dikerjakan dengan
+  invers modulo.
+- 10⁹ + 7 dipilih karena prima dan karena hasil kali dua bilangan di
+  bawahnya masih muat di `long long`.
+- Pangkat modulo cepat memerlukan O(log b) langkah dengan membelah pangkat
+  menjadi bentuk binernya.
+- Teorema Fermat kecil: untuk `p` prima dan `a` tidak habis dibagi `p`,
+  aᵖ⁻¹ ≡ 1 (mod p). Akibatnya invers `a` adalah `pangkat_mod(a, p - 2, p)`.
 
 Bingung atau sudah selesai? Buka
 [halaman pembahasan PR](14-modulo-solutions.html).

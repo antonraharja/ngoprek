@@ -1,6 +1,18 @@
 # 05. Perulangan — Pembahasan PR
 
-Berkas `.cpp` jawabannya ada di `exercises/05/homework/solutions/`.
+Berkas `.cpp` jawabannya ada di <a class="src-link" href="../exercises/05/homework/solutions/" target="_blank" rel="noopener"><code>exercises/05/homework/solutions/</code></a>.
+
+Halaman ini dibuka **sesudah** mencoba sendiri. Bandingkan jalan pikiranmu
+dengan bagian **Cara berpikir**, bukan kodenya baris per baris: dua kode
+yang berbeda bentuk bisa sama-sama benar, dan yang perlu ditiru adalah cara
+sampai ke sana. Bagian **Uji** di tiap soal berisi masukan dan keluaran yang
+sudah diperiksa — jalankan jawabanmu sendiri dengan masukan itu sebelum
+merasa selesai.
+
+Menjalankan salah satu jawabannya:
+
+    g++ -std=c++17 -O2 -o jawab exercises/05/homework/solutions/01-jumlah-n.cpp
+    ./jawab
 
 ## Soal 1 — Jumlah 1 sampai N
 
@@ -30,6 +42,18 @@ long long total = (long long)n * (n + 1) / 2;
 
 Bentuk `(long long)n` penting: tanpa itu, `n * (n + 1)` dihitung sebagai
 `int` dan meluap sebelum sempat disimpan.
+
+**Uji.**
+
+| Masukan     | Keluaran         |
+|-------------|------------------|
+| `1`         | `1`              |
+| `3`         | `6`              |
+| `1000000`   | `500000500000`   |
+
+Baris ketiga adalah pemeriksaan tipe data: dengan penampung `int`, program
+mencetak `1784293664` — angka yang sama sekali tidak menyerupai jawaban yang
+benar, dan tidak disertai pesan error apa pun.
 
 **Kesalahan umum.**
 
@@ -61,6 +85,18 @@ while (n > 0) {
 cout << jumlah << "\n";
 ```
 
+**Uji.**
+
+| Masukan                | Keluaran |
+|------------------------|----------|
+| `5`                    | `5`      |
+| `4071`                 | `12`     |
+| `999999999999999999`   | `162`    |
+
+Baris terakhir menguji dua hal sekaligus: bilangan 18 digit hanya muat di
+`long long`, dan jumlah digitnya (18 × 9 = 162) memastikan seluruh digit
+terbaca, bukan sebagian.
+
 **Kesalahan umum.**
 
 - Membaca ke `int` untuk masukan 10¹⁸. `cin` akan gagal dan `n` berisi nilai
@@ -91,6 +127,16 @@ for (int i = 1; i <= n; i++) {
 }
 ```
 
+**Uji.** Masukan `3` menghasilkan:
+
+    1 2 3
+    2 4 6
+    3 6 9
+
+Periksa tidak ada spasi di akhir baris. Cara termudah: cetak spasi
+**sebelum** angka kecuali untuk kolom pertama, atau cetak angka lalu spasi
+kecuali untuk kolom terakhir.
+
 **Kesalahan umum.**
 
 - Menaruh `cout << "\n"` di dalam perulangan dalam, sehingga setiap angka
@@ -117,6 +163,17 @@ for (int baris = 1; baris <= n; baris++) {
     cout << "\n";
 }
 ```
+
+**Uji.** Masukan `4` menghasilkan:
+
+    1
+    12
+    123
+    1234
+
+Perhatikan hubungan baris dan isinya: baris ke-`i` berisi angka `1` sampai
+`i`. Itu berarti batas perulangan dalam bergantung pada perulangan luar —
+bentuk yang sama dengan segitiga bintang di Bab 05.
 
 **Kesalahan umum.**
 
@@ -162,6 +219,23 @@ for (long long i = 2; i * i <= n; i++) {
 cout << (prima ? "PRIMA" : "BUKAN") << "\n";
 ```
 
+**Uji.**
+
+| Masukan       | Keluaran |
+|---------------|----------|
+| `1`           | `BUKAN`  |
+| `2`           | `PRIMA`  |
+| `97`          | `PRIMA`  |
+| `100`         | `BUKAN`  |
+| `999999937`   | `PRIMA`  |
+
+Baris pertama adalah kasus tepi yang paling sering terlewat: `1` bukan
+bilangan prima, tetapi perulangan `i * i <= n` tidak pernah berjalan untuk
+`n = 1`, sehingga program menjawab `PRIMA` kalau tidak diberi pemeriksaan
+khusus. Baris terakhir menguji kecepatan: dengan cara akar hanya sekitar
+31.623 putaran, sedangkan memeriksa sampai `n - 1` memerlukan hampir satu
+miliar putaran.
+
 **Kesalahan umum.**
 
 - Menulis `int i` pada perulangan. Untuk `n` mendekati 10¹², `i * i` meluap
@@ -170,3 +244,17 @@ cout << (prima ? "PRIMA" : "BUKAN") << "\n";
   tanpa guna.
 - Menjawab `PRIMA` untuk `n = 1`, karena perulangannya tidak pernah berjalan
   dan `prima` tetap `true`.
+
+
+## Kalau masih tersendat
+
+- Perulangan berjalan satu kali terlalu banyak atau kurang → Bab 05, tabel
+  *banyak putaran*.
+- Penampung bernilai aneh → Bab 05, tabel nilai awal pada bagian
+  *Pola akumulasi*.
+- Program menggantung → Bab 05, bagian
+  *Kalau perulangan tidak mau berhenti*.
+
+Sebelum lanjut ke Bab 06, pastikan kamu bisa menulis dari ingatan: pola
+menjumlahkan `n` bilangan, pola mencari nilai terbesar, dan pola memproses
+digit dengan `% 10` dan `/ 10`.

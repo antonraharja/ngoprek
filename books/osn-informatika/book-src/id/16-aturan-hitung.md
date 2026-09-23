@@ -28,6 +28,34 @@ bergantung pada pilihan langkah pertama.
 
 Contoh: Budi mengambil satu kue **dan** satu gorengan: 3 × 4 = 12 pasangan.
 
+Gambar pohonnya memperlihatkan kenapa hasilnya dikalikan: setiap cabang
+pertama bercabang lagi sebanyak pilihan kedua.
+
+```text
+                 pilih kue
+        /            |            \
+     kue A        kue B         kue C
+    / | | \      / | | \       / | | \
+   g1 g2 g3 g4  g1 g2 g3 g4   g1 g2 g3 g4
+```
+
+Ada 3 cabang di tingkat pertama, masing-masing melahirkan 4 cabang, jadi
+daunnya 3 × 4 = 12.
+
+Kesalahan yang paling sering di dua aturan ini bukan salah menghitung,
+melainkan salah memilih aturan. Satu pertanyaan memutuskannya:
+
+> Apakah aku sedang **memilih satu di antara beberapa kelompok** (jumlah),
+> atau **mengambil satu dari masing-masing kelompok** (kali)?
+
+| Kalimat di soal                            | Aturannya   |
+|--------------------------------------------|-------------|
+| "satu makanan **atau** satu minuman"        | jumlah      |
+| "satu makanan **dan** satu minuman"         | kali        |
+| "boleh memilih A saja, B saja, atau keduanya"| jumlah atas tiga kemungkinan terpisah |
+| "panjangnya `n`, tiap posisi bebas dari `k` huruf" | kali sebanyak `n` kali → kⁿ |
+| "diambil satu per satu tanpa dikembalikan"  | kali menurun: `n × (n−1) × …` |
+
 ::: note
 Cara cepat membedakan: gambar pohonnya. Kalau dua kelompok pilihan berdiri
 sejajar (pilih salah satu cabang), itu penjumlahan. Kalau satu pilihan
@@ -58,8 +86,29 @@ Di sini lebih mudah menghitung kebalikannya:
 Teknik ini bernama **komplemen**, dan sangat sering dipakai: menghitung yang
 "minimal satu" hampir selalu lebih mudah lewat "tidak ada satu pun".
 
+Alasan menghitung langsung lebih sulit: "minimal satu `a`" berarti bisa satu
+`a`, bisa dua, bisa tiga, bisa empat — empat kelompok yang harus dihitung
+lalu dijumlahkan, dan kelompok-kelompok itu mudah tumpang tindih kalau tidak
+hati-hati. Sedangkan "tidak ada `a` sama sekali" hanya satu perhitungan:
+setiap posisi bebas memilih 25 huruf.
+
+Contoh kecil yang bisa diperiksa dengan tangan: kata sandi sepanjang 3 dari
+4 huruf `a b c d`, minimal satu `a`. Seluruhnya 4³ = 64, yang tanpa `a`
+3³ = 27, jadi jawabannya 64 − 27 = **37**. Mencacah langsung ketiga puluh
+tujuh kata itu satu per satu bisa dilakukan, tetapi jauh lebih lama — dan
+untuk panjang 10 sudah mustahil.
+
+Bentuk lain yang juga memakai komplemen:
+
+| Yang ditanya                     | Dihitung sebagai                         |
+|----------------------------------|------------------------------------------|
+| "minimal satu ..."               | seluruhnya − "tidak ada satu pun"        |
+| "paling sedikit dua ..."         | seluruhnya − "tidak ada" − "tepat satu"  |
+| "ada dua yang sama"              | seluruhnya − "semuanya berbeda"          |
+| "tidak semuanya sama"            | seluruhnya − "semuanya sama"             |
+
 ::: try-this
-Buka `exercises/16/02-komplemen.cpp`. Program itu menghitung jawaban di atas
+Buka <a class="src-link" href="../exercises/16/02-komplemen.cpp" target="_blank" rel="noopener"><code>exercises/16/02-komplemen.cpp</code></a>. Program itu menghitung jawaban di atas
 dengan dua cara: rumus komplemen dan pencacahan langsung atas seluruh 456.976
 kata sandi. Jalankan dan pastikan keduanya sama.
 :::
@@ -81,9 +130,35 @@ Contoh: dari bilangan 1 sampai 100, berapa yang habis dibagi 3 atau 5?
 Tanpa mengurangi irisannya, bilangan seperti 15, 30, dan 45 terhitung dua
 kali.
 
+Dua hal yang perlu dipahami dari perhitungan itu. Pertama, banyaknya
+bilangan dari 1 sampai `n` yang habis dibagi `p` adalah `n / p` dengan
+pembagian bulat — persis operasi `/` di C++ untuk bilangan positif, tanpa
+perlu perulangan. Kedua, irisan "habis dibagi 3 **dan** habis dibagi 5"
+bukan 3 × 5 dalam semua kasus, melainkan **KPK**-nya (Bab 15). Untuk 3 dan
+5 kebetulan sama karena keduanya saling prima, tetapi untuk 4 dan 6
+irisannya adalah kelipatan 12, bukan 24.
+
 Untuk tiga himpunan, polanya berlanjut:
 
 > |A ∪ B ∪ C| = |A| + |B| + |C| − |A∩B| − |A∩C| − |B∩C| + |A∩B∩C|
+
+Tanda-tandanya berselang-seling: suku tunggal ditambah, suku berpasangan
+dikurangi, suku bertiga ditambah lagi. Alasannya bisa dilacak pada satu
+bilangan yang berada di ketiga himpunan sekaligus: ia terhitung 3 kali oleh
+suku tunggal, dikurangi 3 kali oleh suku berpasangan, lalu ditambah 1 kali
+oleh suku bertiga — total 1, persis seperti seharusnya.
+
+Contoh: dari 1 sampai 100, berapa yang habis dibagi 2, 3, atau 5?
+
+    50 + 33 + 20 − 16 − 10 − 6 + 3 = 74
+
+dengan 16 = ⌊100/6⌋, 10 = ⌊100/10⌋, 6 = ⌊100/15⌋, dan 3 = ⌊100/30⌋.
+
+::: try-this
+Buka <a class="src-link" href="../exercises/16/01-aturan-dasar.cpp" target="_blank" rel="noopener"><code>exercises/16/01-aturan-dasar.cpp</code></a>. Tambahkan pencacahan langsung
+untuk soal terakhir itu — satu perulangan dari 1 sampai 100 dengan satu
+`if` — lalu pastikan hasilnya juga 74.
+:::
 
 ## Memeriksa hitungan dengan program
 
@@ -143,30 +218,57 @@ d. Sebuah menu punya 4 makanan, 3 minuman, dan 2 hidangan penutup. Berapa
 
 ### Soal 2 — Periksa dengan program
 
-Buka `exercises/16/homework/02-periksa.cpp`. Untuk setiap bagian soal 1,
+Buka <a class="src-link" href="../exercises/16/homework/02-periksa.cpp" target="_blank" rel="noopener"><code>exercises/16/homework/02-periksa.cpp</code></a>. Untuk setiap bagian soal 1,
 tulis pencacahan langsung dengan perulangan bersarang, lalu bandingkan
 dengan jawaban kertasmu. Kalau berbeda, cari mana yang salah.
 
 ### Soal 3 — Kata sandi
 
-Buka `exercises/16/homework/03-sandi.cpp`. Baca `n` (≤ 10¹⁸) dan `k`
+Buka <a class="src-link" href="../exercises/16/homework/03-sandi.cpp" target="_blank" rel="noopener"><code>exercises/16/homework/03-sandi.cpp</code></a>. Baca `n` (≤ 10¹⁸) dan `k`
 (≤ 26). Cetak banyaknya kata sandi sepanjang `n` dari `k` huruf pertama
 alfabet yang mengandung **minimal satu** huruf `a`, modulo 1.000.000.007.
 Pakai komplemen dan pangkat modulo cepat dari Bab 14.
 
 ### Soal 4 — Inklusi-eksklusi
 
-Buka `exercises/16/homework/04-inklusi.cpp`. Baca `n`, `p`, dan `q`
+Buka <a class="src-link" href="../exercises/16/homework/04-inklusi.cpp" target="_blank" rel="noopener"><code>exercises/16/homework/04-inklusi.cpp</code></a>. Baca `n`, `p`, dan `q`
 (`n` ≤ 10¹⁸). Cetak banyaknya bilangan dari 1 sampai `n` yang habis dibagi
 `p` atau `q`. Petunjuk: butuh KPK dari Bab 15, dan hati-hati luapan.
 
 ### Tantangan — Tiga himpunan
 
-Buka `exercises/16/homework/05-tiga-himpunan.cpp`. Baca `n`, `p`, `q`, dan
+Buka <a class="src-link" href="../exercises/16/homework/05-tiga-himpunan.cpp" target="_blank" rel="noopener"><code>exercises/16/homework/05-tiga-himpunan.cpp</code></a>. Baca `n`, `p`, `q`, dan
 `r`. Cetak banyaknya bilangan dari 1 sampai `n` yang habis dibagi minimal
 satu di antara ketiganya. Tulis rumus inklusi-eksklusi tujuh sukunya, lalu
 uji dengan pencacahan langsung untuk `n ≤ 10.000`.
 :::
+
+## Kesalahan yang paling sering
+
+| Kesalahan                                     | Akibatnya                          |
+|-----------------------------------------------|------------------------------------|
+| memakai penjumlahan padahal kelompoknya beririsan | ada yang terhitung dua kali    |
+| memakai perkalian padahal pilihan kedua bergantung pada yang pertama | jawaban terlalu besar |
+| lupa bahwa pilihan berkurang saat "tidak boleh berulang" | kⁿ dipakai padahal seharusnya menurun |
+| irisan dua syarat dihitung `p × q`            | salah bila `p` dan `q` tidak saling prima; pakai KPK |
+| menghitung "minimal satu" secara langsung     | kelompoknya tumpang tindih; pakai komplemen |
+| hasil kali disimpan di `int`                  | meluap; pakai `long long` atau modulo |
+
+## Ringkasan
+
+- **Aturan penjumlahan** untuk "atau" pada kelompok yang tidak beririsan;
+  **aturan perkalian** untuk "dan" yang berlangkah.
+- Kalau kelompoknya beririsan, pakai inklusi-eksklusi:
+  |A ∪ B| = |A| + |B| − |A ∩ B|, dan tanda berselang-seling untuk tiga
+  himpunan atau lebih.
+- Irisan "habis dibagi `p` dan `q`" adalah kelipatan KPK(p, q), bukan
+  selalu `p × q`.
+- "Minimal satu" hampir selalu lebih mudah lewat komplemen: seluruhnya
+  dikurangi "tidak ada satu pun".
+- Banyaknya bilangan 1 sampai `n` yang habis dibagi `p` adalah `n / p`
+  dengan pembagian bulat.
+- Setiap rumus cacahan bisa dan sebaiknya diperiksa dengan pencacahan
+  langsung pada data kecil, persis seperti penguji pembanding di Bab 10.
 
 Bingung atau sudah selesai? Buka
 [halaman pembahasan PR](16-aturan-hitung-solutions.html).

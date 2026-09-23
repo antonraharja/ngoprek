@@ -1,6 +1,18 @@
 # 13. Dynamic programming — Pembahasan PR
 
-Berkas `.cpp` jawabannya ada di `exercises/13/homework/solutions/`.
+Berkas `.cpp` jawabannya ada di <a class="src-link" href="../exercises/13/homework/solutions/" target="_blank" rel="noopener"><code>exercises/13/homework/solutions/</code></a>.
+
+Halaman ini dibuka **sesudah** mencoba sendiri. Bandingkan jalan pikiranmu
+dengan bagian **Cara berpikir**, bukan kodenya baris per baris: dua kode
+yang berbeda bentuk bisa sama-sama benar, dan yang perlu ditiru adalah cara
+sampai ke sana. Bagian **Uji** di tiap soal berisi masukan dan keluaran yang
+sudah diperiksa — jalankan jawabanmu sendiri dengan masukan itu sebelum
+merasa selesai.
+
+Menjalankan salah satu jawabannya:
+
+    g++ -std=c++17 -O2 -o jawab exercises/13/homework/solutions/01-tangga.cpp
+    ./jawab
 
 ## Soal 1 — Naik tangga bertiga
 
@@ -33,6 +45,18 @@ cout << dp[n] << "\n";
 ```
 
 Untuk `n = 5` jawabannya 13.
+
+**Uji.**
+
+| Masukan     | Keluaran      | Catatan                             |
+|-------------|---------------|--------------------------------------|
+| `1`         | `1`           | satu cara                            |
+| `5`         | `13`          | bisa dicek dengan tangan             |
+| `1000000`   | `746580045`   | sudah dalam bentuk sisa modulo       |
+
+Baris terakhir sekaligus menguji dua hal: arraynya cukup besar untuk
+`n = 10⁶`, dan `% MOD` diambil di **setiap** penjumlahan, bukan hanya di
+akhir.
 
 **Kesalahan umum.**
 
@@ -70,6 +94,19 @@ cout << (dp[k] >= BESAR ? -1 : dp[k]) << "\n";
 
 Periksa: koin `1 3 4` dengan `k = 6` memberi 2; koin `2 4` dengan `k = 7`
 memberi `-1` karena semua koin genap.
+
+**Uji.**
+
+| Masukan           | Keluaran | Catatan                          |
+|-------------------|----------|-----------------------------------|
+| `3 6` / `1 3 4`   | `2`      | 3 + 3; greedy menjawab 3          |
+| `2 7` / `3 5`     | `-1`     | 7 tidak bisa dibentuk dari 3 dan 5 |
+| `1 5` / `2`       | `-1`     | nilai ganjil dari koin genap      |
+
+Dua baris terakhir menguji jalur "tidak mungkin". Yang membedakan jawaban
+benar dan salah di sini adalah nilai penanda `BESAR`: ia harus cukup besar
+untuk tidak pernah menang saat dibandingkan, tetapi `dp[v - c[i]] + 1`
+tidak boleh meluap karenanya.
 
 **Kesalahan umum.**
 
@@ -110,6 +147,19 @@ cout << dp[k] << "\n";
 Untuk koin `1 3 4` dan `k = 6` jawabannya 4: `1+1+1+1+1+1`, `1+1+1+3`,
 `3+3`, `1+1+4`.
 
+**Uji.**
+
+| Masukan           | Keluaran | Susunannya                           |
+|-------------------|----------|--------------------------------------|
+| `3 6` / `1 3 4`   | `4`      | `1+1+1+1+1+1`, `1+1+1+3`, `1+1+4`, `3+3` |
+| `2 5` / `2 3`     | `1`      | 2 + 3                                |
+
+Kasus pertama adalah pemeriksaan bahwa urutan **tidak** dianggap berbeda:
+`3 + 3` dan `1 + 1 + 4` dihitung masing-masing sekali. Kalau jawabanmu jauh
+lebih besar, kemungkinan besar urutan perulangannya terbalik — koin di
+dalam, nilai di luar — yang menghitung `1 + 3` dan `3 + 1` sebagai dua cara
+berbeda.
+
 **Kesalahan umum.**
 
 - Menukar urutan perulangan, lalu mendapat 9 alih-alih 4.
@@ -144,6 +194,18 @@ cout << dp[n][W] << "\n";
 Pada contoh berkas PR, greedy menurut nilai per berat menjawab 10 sedangkan
 DP menjawab 14 — satu barang "efisien" seberat 6 kalah oleh dua barang
 seberat 5.
+
+**Uji.**
+
+| Masukan                              | Keluaran | Catatan                   |
+|--------------------------------------|----------|---------------------------|
+| `1 1` / `5 10`                       | `0`      | satu-satunya barang tidak muat |
+| `3 5` / `2 3` / `3 4` / `4 5`        | `7`      | barang 1 dan 2            |
+
+Kasus kedua sama dengan tabel penelusuran di Bab 13, jadi kamu bisa
+membandingkan isi `dp` milikmu sel demi sel kalau jawabannya meleset.
+Kasus pertama menguji cabang "tidak diambil": jawabannya `0`, bukan nilai
+barangnya.
 
 **Kesalahan umum.**
 
@@ -189,6 +251,19 @@ cout << terpanjang << "\n";
 
 Untuk `3 1 4 1 5 9 2 6` jawabannya 4.
 
+**Uji.**
+
+| Masukan                        | Keluaran | Catatan                         |
+|--------------------------------|----------|---------------------------------|
+| `1` / `7`                      | `1`      | satu elemen, panjangnya 1       |
+| `5` / `5 4 3 2 1`              | `1`      | menurun seluruhnya              |
+| `6` / `1 1 1 1 1 1`            | `1`      | semua sama, dan "naik" berarti **bertambah** |
+| `8` / `3 1 4 1 5 9 2 6`        | `4`      | misalnya `1 4 5 9`              |
+
+Baris ketiga adalah kasus tepi yang paling sering salah: nilai yang sama
+tidak boleh dianggap naik. Kalau syaratnya ditulis `a[j] <= a[i]`,
+jawabannya menjadi 6 dan seluruh subsoal dengan data berulang ikut salah.
+
 **Kesalahan umum.**
 
 - Mencetak `dp[n-1]`. Untuk `1 2 3 0` jawabannya 3, tetapi `dp[3] = 1`.
@@ -196,3 +271,15 @@ Untuk `3 1 4 1 5 9 2 6` jawabannya 4.
   menjadi "tidak menurun".
 - Lupa `dp[i] = 1` sebagai nilai awal, sehingga elemen yang tidak bisa
   disambung berakhir bernilai nol.
+
+## Kalau masih tersendat
+
+- Tidak tahu apa keadaannya → Bab 13, langkah 1 dari lima langkah. Tulis
+  `dp[i]` sebagai kalimat lengkap sebelum menulis kode.
+- Jawaban meleset sedikit → periksa kasus dasarnya; `dp[0] = 0` dan
+  `dp[0] = 1` adalah dua soal yang berbeda.
+- Tidak yakin soal ini DP atau bukan → Bab 13, bagian *Mengenali soal DP*.
+
+Kalau sebuah keadaan sudah bisa ditulis sebagai kalimat, sisanya biasanya
+mengikuti. Kalau belum bisa, menulis kode hanya akan memperpanjang
+kebingungan.

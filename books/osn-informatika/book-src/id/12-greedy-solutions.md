@@ -1,6 +1,18 @@
 # 12. Greedy — Pembahasan PR
 
-Berkas `.cpp` jawabannya ada di `exercises/12/homework/solutions/`.
+Berkas `.cpp` jawabannya ada di <a class="src-link" href="../exercises/12/homework/solutions/" target="_blank" rel="noopener"><code>exercises/12/homework/solutions/</code></a>.
+
+Halaman ini dibuka **sesudah** mencoba sendiri. Bandingkan jalan pikiranmu
+dengan bagian **Cara berpikir**, bukan kodenya baris per baris: dua kode
+yang berbeda bentuk bisa sama-sama benar, dan yang perlu ditiru adalah cara
+sampai ke sana. Bagian **Uji** di tiap soal berisi masukan dan keluaran yang
+sudah diperiksa — jalankan jawabanmu sendiri dengan masukan itu sebelum
+merasa selesai.
+
+Menjalankan salah satu jawabannya:
+
+    g++ -std=c++17 -O2 -o jawab exercises/12/homework/solutions/01-kembalian.cpp
+    ./jawab
 
 ## Soal 1 — Uang kembalian
 
@@ -27,6 +39,17 @@ for (int i = 0; i < 7; i++) {
 }
 cout << lembar << "\n";
 ```
+
+**Uji.**
+
+| Masukan        | Keluaran | Rinciannya                              |
+|----------------|----------|------------------------------------------|
+| `1000`         | `1`      | satu lembar 1.000                        |
+| `87000`        | `5`      | 50.000 + 20.000 + 10.000 + 5.000 + 2.000 |
+| `1000000000`   | `10000`  | sepuluh ribu lembar 100.000              |
+
+Baris terakhir menguji tipe data: nilai `k` sampai 10⁹ masih muat di `int`,
+tetapi jawaban dan sisa perhitungannya lebih aman ditampung `long long`.
 
 **Kesalahan umum.**
 
@@ -63,6 +86,19 @@ for (int i = 0; i < n; i++) {
 }
 ```
 
+**Uji.**
+
+| Masukan                                                  | Keluaran |
+|----------------------------------------------------------|----------|
+| `1` / `5 5`                                              | `1`      |
+| `3` / `0 10` / `1 2` / `3 4`                             | `2`      |
+| `6` / `1 4` / `3 5` / `0 6` / `5 7` / `3 8` / `8 10`     | `3`      |
+
+Kasus kedua adalah contoh penyangkal untuk greedy "waktu mulai paling awal",
+yang akan menjawab `1`. Kalau jawabanmu `1` di sini, berarti ukuran
+pengurutannya masih salah. Kasus pertama menguji kegiatan berdurasi nol —
+ia tetap satu kegiatan yang sah.
+
 **Kesalahan umum.**
 
 - Mengurutkan dua array terpisah (`mulai[]` dan `selesai[]`), sehingga
@@ -94,6 +130,18 @@ while (kiri <= kanan) {
     perahu++;
 }
 ```
+
+**Uji.**
+
+| Masukan                      | Keluaran | Pasangannya               |
+|------------------------------|----------|---------------------------|
+| `1 10` / `5`                 | `1`      | satu orang berangkat sendiri |
+| `5 6` / `1 2 3 4 5`          | `3`      | {1,5}, {2,4}, {3}         |
+| `5 100` / `90 20 30 70 50`   | `3`      | {20,70}, {30,50}, {90}    |
+
+Perhatikan bahwa keduanya berakhir dengan satu orang berangkat sendiri.
+Itu wajar: yang menentukan bukan banyaknya orang, melainkan apakah yang
+paling ringan masih muat bersama yang paling berat.
 
 **Kesalahan umum.**
 
@@ -144,6 +192,21 @@ int terbaik(int k) {
 }
 ```
 
+**Uji.** Program jawabannya mencetak setiap `k` yang hasilnya berbeda:
+
+    k = 6: greedy 3, terbaik 2
+    k = 10: greedy 4, terbaik 3
+    k = 14: greedy 5, terbaik 4
+    k = 18: greedy 6, terbaik 5
+    k = 22: greedy 7, terbaik 6
+    k = 26: greedy 8, terbaik 7
+    k = 30: greedy 9, terbaik 8
+
+Perhatikan polanya: kegagalan muncul setiap empat langkah, mulai dari 6.
+Yang layak direnungkan bukan polanya, melainkan kenyataan bahwa dari 30
+nilai yang diuji, greedy benar pada 23 di antaranya. Penyelesaian yang
+benar 77 persen dari waktu tetap bernilai nol di penilai daring.
+
 **Kesalahan umum.**
 
 - Menyimpulkan "greedy selalu salah untuk soal koin". Yang benar: greedy
@@ -190,3 +253,16 @@ percobaan — sesuai dengan buktinya.
 - Lupa menyalin ulang data sebelum memanggil greedy berikutnya. Setiap
   greedy mengurutkan array, sehingga urutan aslinya hilang dan
   perbandingannya tidak adil.
+
+## Kalau masih tersendat
+
+- Tidak tahu harus mengurutkan menurut apa → Bab 12, tabel ukuran
+  pengurutan yang lazim.
+- Greedy-mu benar untuk contoh tetapi salah di penilai → Bab 12, bagian
+  *Cara meyakinkan diri bahwa greedy benar*.
+- Data berpasangan berantakan sesudah diurutkan → Bab 12, catatan tentang
+  `struct`.
+
+Aturan yang tidak boleh dilanggar: **uji dengan pembanding sebelum
+mengirim**. Greedy yang belum diuji adalah cara tercepat kehilangan seluruh
+nilai satu soal.

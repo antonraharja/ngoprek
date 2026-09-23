@@ -67,6 +67,17 @@ juta kali di Bab 06.</li>
 <li><strong>Substruktur optimal.</strong> Jawaban terbaik untuk soal
 besar tersusun dari jawaban terbaik submasalahnya.</li>
 </ol>
+<p>Cara paling ringkas untuk mengingat apa itu DP:</p>
+<blockquote>
+<p><strong>DP = brute force − pekerjaan yang terulang.</strong></p>
+</blockquote>
+<p>Bab 06 sudah memperlihatkan bedanya secara angka.
+<code>fib(45)</code> yang ditulis rekursif polos memerlukan
+3.672.623.805 pemanggilan, padahal jawaban yang benar-benar berbeda
+hanya ada 46 buah: <code>fib(0)</code> sampai <code>fib(45)</code>.
+Sisanya perhitungan ulang. Begitu setiap jawaban disimpan, pekerjaannya
+turun dari miliaran menjadi puluhan langkah — dan itulah seluruh isi
+gagasan DP.</p>
 <h2 id="dua-gaya-penulisan">Dua gaya penulisan</h2>
 <p><strong>Top-down (memoization).</strong> Tulis rekursi biasa, lalu
 tambahkan ingatan. Sudah kamu kerjakan di tantangan Bab 06.</p>
@@ -86,10 +97,59 @@ class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb2-1"><a href="#c
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>dp<span class="op">[</span><span class="dv">0</span><span class="op">]</span> <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
 <span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>dp<span class="op">[</span><span class="dv">1</span><span class="op">]</span> <span class="op">=</span> <span class="dv">1</span><span class="op">;</span></span>
 <span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">2</span><span class="op">;</span> i <span class="op">&lt;=</span> n<span class="op">;</span> i<span class="op">++)</span> dp<span class="op">[</span>i<span class="op">]</span> <span class="op">=</span> dp<span class="op">[</span>i <span class="op">-</span> <span class="dv">1</span><span class="op">]</span> <span class="op">+</span> dp<span class="op">[</span>i <span class="op">-</span> <span class="dv">2</span><span class="op">];</span></span></code></pre></div>
-<p>Keduanya menghitung hal yang sama. Top-down lebih mudah ditulis dari
-rekursi yang sudah ada; bottom-up lebih cepat dan tidak berisiko
-kehabisan memori tumpukan. Buku ini memakai bottom-up untuk
-contoh-contoh berikutnya.</p>
+<p>Keduanya menghitung hal yang sama:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th></th>
+<th>Top-down (memoization)</th>
+<th>Bottom-up (tabulasi)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>bentuknya</td>
+<td>rekursi + array ingatan</td>
+<td>perulangan mengisi tabel</td>
+</tr>
+<tr class="even">
+<td>urutan pengisian</td>
+<td>diurus sendiri oleh rekursi</td>
+<td>harus kamu pikirkan</td>
+</tr>
+<tr class="odd">
+<td>keadaan yang tak terpakai</td>
+<td>tidak pernah dihitung</td>
+<td>tetap ikut dihitung</td>
+</tr>
+<tr class="even">
+<td>risiko</td>
+<td>tumpukan pemanggilan habis</td>
+<td>tidak ada</td>
+</tr>
+<tr class="odd">
+<td>kecepatan</td>
+<td>sedikit lebih lambat</td>
+<td>sedikit lebih cepat</td>
+</tr>
+<tr class="even">
+<td>paling enak dipakai saat</td>
+<td>rekursinya sudah ditulis lebih dulu</td>
+<td>keadaannya sederhana dan urutannya jelas</td>
+</tr>
+</tbody>
+</table></div>
+<p>Top-down lebih mudah ditulis dari rekursi yang sudah ada; bottom-up
+lebih cepat dan tidak berisiko kehabisan memori tumpukan. Buku ini
+memakai bottom-up untuk contoh-contoh berikutnya.</p>
+<div class="warn">
+<p>Array ingatan pada top-down harus diisi nilai penanda "belum
+dihitung" yang <strong>tidak mungkin menjadi jawaban sungguhan</strong>.
+Memakai <code>0</code> sebagai penanda pada soal yang jawabannya bisa
+<code>0</code> membuat keadaan itu dihitung ulang terus — dan kelebihan
+kecepatannya hilang tanpa satu pun jawaban yang salah, sehingga
+kesalahannya hanya terlihat sebagai <em>Time Limit Exceeded</em>.</p>
+</div>
 <h2 id="lima-langkah-menyusun-dp">Lima langkah menyusun DP</h2>
 <p>Setiap kali menghadapi soal DP, jawab lima pertanyaan ini <strong>di
 kertas</strong> sebelum menulis kode:</p>
@@ -127,12 +187,43 @@ class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb3-1"><a href="#c
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>dp<span class="op">[</span><span class="dv">1</span><span class="op">]</span> <span class="op">=</span> <span class="dv">1</span><span class="op">;</span></span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">2</span><span class="op">;</span> i <span class="op">&lt;=</span> n<span class="op">;</span> i<span class="op">++)</span> dp<span class="op">[</span>i<span class="op">]</span> <span class="op">=</span> dp<span class="op">[</span>i <span class="op">-</span> <span class="dv">1</span><span class="op">]</span> <span class="op">+</span> dp<span class="op">[</span>i <span class="op">-</span> <span class="dv">2</span><span class="op">];</span></span>
 <span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>cout <span class="op">&lt;&lt;</span> dp<span class="op">[</span>n<span class="op">]</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
+<p>Mengisi tabelnya untuk <code>n = 6</code>:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th><code>i</code></th>
+<th>0</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+<th>5</th>
+<th>6</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>dp[i]</code></td>
+<td>1</td>
+<td>1</td>
+<td>2</td>
+<td>3</td>
+<td>5</td>
+<td>8</td>
+<td>13</td>
+</tr>
+</tbody>
+</table></div>
+<p>Periksa dengan tangan untuk <code>i = 3</code>: cara mencapai anak
+tangga ke-3 ada tiga, yaitu 1+1+1, 1+2, dan 2+1. Cocok dengan
+<code>dp[3] = 3</code>.</p>
 <p>Hasilnya barisan Fibonacci lagi — pertanda bahwa banyak soal yang
 kelihatan berbeda sebenarnya berkeadaan sama.</p>
 <div class="try-this">
-<p>Buka <code>exercises/13/01-tangga.cpp</code> dan ubah agar langkahnya
-boleh 1, 2, atau 3 anak tangga. Hanya baris transisinya yang
-berubah.</p>
+<p>Buka
+<a class="src-link" href="../exercises/13/01-tangga.cpp" target="_blank" rel="noopener"><code>exercises/13/01-tangga.cpp</code></a>
+dan ubah agar langkahnya boleh 1, 2, atau 3 anak tangga. Hanya baris
+transisinya yang berubah.</p>
 </div>
 <h2 id="contoh-2-koin-paling-sedikit">Contoh 2: koin paling sedikit</h2>
 <p>Ini soal yang membuat greedy gagal di Bab 12.</p>
@@ -165,9 +256,54 @@ class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb4-1"><a href="#c
 <span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
 <span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
 <span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>cout <span class="op">&lt;&lt;</span> <span class="op">(</span>dp<span class="op">[</span>k<span class="op">]</span> <span class="op">&gt;=</span> BESAR <span class="op">?</span> <span class="op">-</span><span class="dv">1</span> <span class="op">:</span> dp<span class="op">[</span>k<span class="op">])</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
+<p>Mengisi tabelnya untuk koin <code>{1, 3, 4}</code>:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th><code>v</code></th>
+<th>0</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+<th>5</th>
+<th>6</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>dp[v]</code></td>
+<td>0</td>
+<td>1</td>
+<td>2</td>
+<td>1</td>
+<td>1</td>
+<td>2</td>
+<td>2</td>
+</tr>
+</tbody>
+</table></div>
+<p>Cara membaca satu selnya: <code>dp[6]</code> memeriksa tiga
+kemungkinan koin terakhir — koin 1 memberi <code>dp[5] + 1 = 3</code>,
+koin 3 memberi <code>dp[3] + 1 = 2</code>, koin 4 memberi
+<code>dp[2] + 1 = 3</code>. Yang terkecil adalah 2, jadi
+<code>dp[6] = 2</code>.</p>
+<p>Perhatikan bahwa DP tidak perlu tahu koin mana yang "sebaiknya"
+diambil lebih dulu. Ia mencoba <strong>semuanya</strong> sebagai koin
+terakhir, lalu memakai jawaban submasalah yang sudah terbukti terbaik.
+Di situlah letak perbedaannya dengan greedy, yang hanya mencoba satu
+pilihan dan tidak pernah mundur.</p>
 <p>Jumlah langkahnya <code>k × m</code>: satu keadaan untuk tiap nilai,
 dan tiap keadaan memeriksa <code>m</code> koin. Untuk
 <code>k = 10⁶</code> dan <code>m = 10</code> itu 10 juta — cepat.</p>
+<div class="try-this">
+<p>Buka
+<a class="src-link" href="../exercises/13/02-koin.cpp" target="_blank" rel="noopener"><code>exercises/13/02-koin.cpp</code></a>.
+Tambahkan perulangan yang mencetak seluruh isi <code>dp[0..k]</code>,
+jalankan untuk koin <code>1 3 4</code> dan <code>k = 10</code>, lalu
+cocokkan baris pertama tabel di atas. Perhatikan
+<code>dp[10] = 3</code>, sedangkan greedy menjawab 4.</p>
+</div>
 <p>Bandingkan dengan greedy <code>{1, 3, 4}</code> dan
 <code>k = 6</code>: DP menjawab 2, greedy menjawab 3. DP memeriksa semua
 kemungkinan tanpa mengulang pekerjaan.</p>
@@ -206,6 +342,71 @@ class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb5-1"><a href="#c
 <span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
 <p>Jumlah langkahnya <code>n × W</code>. Untuk <code>n = 100</code> dan
 <code>W = 10.000</code> itu sejuta.</p>
+<p>Menelusuri untuk <code>W = 5</code> dan tiga barang — (berat 2, nilai
+3), (berat 3, nilai 4), (berat 4, nilai 5). Setiap baris adalah keadaan
+sesudah barang ke-<code>i</code> dipertimbangkan:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th><code>dp[i][b]</code></th>
+<th>b=0</th>
+<th>b=1</th>
+<th>b=2</th>
+<th>b=3</th>
+<th>b=4</th>
+<th>b=5</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>i=0</code> (tanpa barang)</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<td><code>i=1</code> (berat 2)</td>
+<td>0</td>
+<td>0</td>
+<td>3</td>
+<td>3</td>
+<td>3</td>
+<td>3</td>
+</tr>
+<tr class="odd">
+<td><code>i=2</code> (+ berat 3)</td>
+<td>0</td>
+<td>0</td>
+<td>3</td>
+<td>4</td>
+<td>4</td>
+<td>7</td>
+</tr>
+<tr class="even">
+<td><code>i=3</code> (+ berat 4)</td>
+<td>0</td>
+<td>0</td>
+<td>3</td>
+<td>4</td>
+<td>5</td>
+<td>7</td>
+</tr>
+</tbody>
+</table></div>
+<p>Jawabannya <code>dp[3][5] = 7</code>, yaitu barang pertama dan kedua
+(berat 2 + 3 = 5, nilai 3 + 4 = 7). Telusuri satu sel untuk memastikan
+paham: <code>dp[2][5]</code> memilih antara tidak mengambil barang kedua
+(<code>dp[1][5] = 3</code>) dan mengambilnya
+(<code>dp[1][5-3] + 4 = dp[1][2] + 4 = 7</code>). Yang lebih besar
+7.</p>
+<p>Perhatikan juga bahwa setiap baris hanya membaca baris <strong>tepat
+di atasnya</strong>. Sifat itu yang membuat tabel knapsack bisa
+dipadatkan menjadi satu baris saja untuk menghemat memori — teknik yang
+berguna saat <code>n</code> besar, tetapi tidak perlu dipakai sebelum
+versi dua dimensinya benar-benar dikuasai.</p>
 <div class="note">
 <p>Knapsack adalah contoh terbaik kenapa greedy tidak cukup. Mengambil
 barang dengan nilai per berat tertinggi terdengar masuk akal, tetapi
@@ -214,9 +415,10 @@ daripada satu barang "efisien" yang besar. DP mencoba kedua kemungkinan
 itu untuk setiap barang.</p>
 </div>
 <div class="try-this">
-<p>Buka <code>exercises/13/03-knapsack.cpp</code>. Di dalamnya ada versi
-greedy (nilai per berat) dan versi DP. Jalankan contoh datanya dan lihat
-greedy memberi jawaban lebih kecil.</p>
+<p>Buka
+<a class="src-link" href="../exercises/13/03-knapsack.cpp" target="_blank" rel="noopener"><code>exercises/13/03-knapsack.cpp</code></a>.
+Di dalamnya ada versi greedy (nilai per berat) dan versi DP. Jalankan
+contoh datanya dan lihat greedy memberi jawaban lebih kecil.</p>
 </div>
 <h2 id="menghitung-jumlah-langkah-dp">Menghitung jumlah langkah DP</h2>
 <p>Rumusnya selalu:</p>
@@ -256,6 +458,51 @@ satu transisi</strong></p>
 </table></div>
 <p>Gunakan rumus itu bersama tabel batasan Bab 10: kalau banyaknya
 keadaan saja sudah 10¹⁰, keadaannya perlu dirancang ulang.</p>
+<h2 id="mengenali-soal-dp">Mengenali soal DP</h2>
+<p>Empat tanda bahwa sebuah soal kemungkinan besar DP:</p>
+<ol type="1">
+<li>Soal menanyakan <strong>paling banyak, paling sedikit, atau berapa
+cara</strong> — bukan "cetak salah satu contoh".</li>
+<li>Setiap langkah berupa <strong>pilihan</strong> (ambil atau tidak,
+langkah 1 atau 2, potong di sini atau tidak).</li>
+<li>Brute force yang mencoba semua pilihan jelas benar, tetapi jumlah
+kemungkinannya 2ⁿ atau n!.</li>
+<li>Pilihan yang sudah diambil mempengaruhi sisanya hanya lewat
+<strong>sedikit informasi</strong> — misalnya "sisa berat tas" atau
+"sudah sampai anak tangga ke berapa", bukan seluruh riwayat
+pilihan.</li>
+</ol>
+<p>Tanda keempat yang paling menentukan, karena informasi sedikit itulah
+yang menjadi keadaan <code>dp</code>. Kalau sisa soal ternyata
+bergantung pada seluruh riwayat pilihan, keadaannya akan meledak dan
+soal itu bukan DP sederhana.</p>
+<p>Perbandingan dengan dua cara sebelumnya:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Cara</th>
+<th>Mencoba</th>
+<th>Biaya</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>brute force</td>
+<td>semua kemungkinan, berulang-ulang</td>
+<td>2ⁿ atau n!</td>
+</tr>
+<tr class="even">
+<td>greedy</td>
+<td>satu kemungkinan saja</td>
+<td>n log n, sering salah</td>
+</tr>
+<tr class="odd">
+<td>DP</td>
+<td>semua kemungkinan, masing-masing sekali</td>
+<td>keadaan × transisi</td>
+</tr>
+</tbody>
+</table></div>
 <h2 id="kesalahan-yang-paling-sering">Kesalahan yang paling sering</h2>
 <ul>
 <li><strong>Keadaan tidak didefinisikan sebagai kalimat.</strong> Kalau
@@ -272,40 +519,62 @@ dipakai belum terisi.</li>
 <h2 id="pekerjaan-rumah">Pekerjaan rumah</h2>
 <div class="homework">
 <h3 id="soal-1--naik-tangga-bertiga">Soal 1 — Naik tangga bertiga</h3>
-<p>Buka <code>exercises/13/homework/01-tangga.cpp</code>. Baca
-<code>n</code> (≤ 1.000.000). Cetak banyaknya cara mencapai anak tangga
-ke-<code>n</code> bila sekali melangkah boleh naik 1, 2, atau 3 anak
-tangga. Jawabannya besar, jadi cetak sisa baginya terhadap 1.000.000.007
-(cara kerjanya dibahas di Bab 14; untuk sekarang cukup ambil
-<code>% 1000000007</code> setiap kali menjumlahkan).</p>
+<p>Buka
+<a class="src-link" href="../exercises/13/homework/01-tangga.cpp" target="_blank" rel="noopener"><code>exercises/13/homework/01-tangga.cpp</code></a>.
+Baca <code>n</code> (≤ 1.000.000). Cetak banyaknya cara mencapai anak
+tangga ke-<code>n</code> bila sekali melangkah boleh naik 1, 2, atau 3
+anak tangga. Jawabannya besar, jadi cetak sisa baginya terhadap
+1.000.000.007 (cara kerjanya dibahas di Bab 14; untuk sekarang cukup
+ambil <code>% 1000000007</code> setiap kali menjumlahkan).</p>
 <h3 id="soal-2--koin-paling-sedikit">Soal 2 — Koin paling sedikit</h3>
-<p>Buka <code>exercises/13/homework/02-koin.cpp</code>. Baca
-<code>m</code> dan <code>k</code>, lalu <code>m</code> pecahan koin.
-Cetak jumlah koin paling sedikit untuk mencapai tepat <code>k</code>,
-atau <code>-1</code> kalau tidak mungkin. Uji dengan koin
-<code>1 3 4</code> dan <code>k = 6</code>; jawabannya harus 2.</p>
+<p>Buka
+<a class="src-link" href="../exercises/13/homework/02-koin.cpp" target="_blank" rel="noopener"><code>exercises/13/homework/02-koin.cpp</code></a>.
+Baca <code>m</code> dan <code>k</code>, lalu <code>m</code> pecahan
+koin. Cetak jumlah koin paling sedikit untuk mencapai tepat
+<code>k</code>, atau <code>-1</code> kalau tidak mungkin. Uji dengan
+koin <code>1 3 4</code> dan <code>k = 6</code>; jawabannya harus 2.</p>
 <h3 id="soal-3--banyaknya-cara">Soal 3 — Banyaknya cara</h3>
-<p>Buka <code>exercises/13/homework/03-cara-koin.cpp</code>. Dengan
-masukan yang sama seperti soal 2, cetak <strong>banyaknya cara</strong>
-membentuk nilai <code>k</code>, dengan urutan pengambilan tidak dianggap
-berbeda (<code>3 + 1</code> sama dengan <code>1 + 3</code>). Petunjuk:
-perulangan luar menelusuri koin, perulangan dalam menelusuri nilai.
-Kalau urutannya dibalik, yang terhitung adalah urutan yang berbeda.</p>
+<p>Buka
+<a class="src-link" href="../exercises/13/homework/03-cara-koin.cpp" target="_blank" rel="noopener"><code>exercises/13/homework/03-cara-koin.cpp</code></a>.
+Dengan masukan yang sama seperti soal 2, cetak <strong>banyaknya
+cara</strong> membentuk nilai <code>k</code>, dengan urutan pengambilan
+tidak dianggap berbeda (<code>3 + 1</code> sama dengan
+<code>1 + 3</code>). Petunjuk: perulangan luar menelusuri koin,
+perulangan dalam menelusuri nilai. Kalau urutannya dibalik, yang
+terhitung adalah urutan yang berbeda.</p>
 <h3 id="soal-4--knapsack-01">Soal 4 — Knapsack 0/1</h3>
-<p>Buka <code>exercises/13/homework/04-knapsack.cpp</code>. Baca
-<code>n</code> dan <code>W</code>, lalu <code>n</code> pasang berat dan
-nilai. Cetak nilai terbesar yang bisa dibawa.</p>
+<p>Buka
+<a class="src-link" href="../exercises/13/homework/04-knapsack.cpp" target="_blank" rel="noopener"><code>exercises/13/homework/04-knapsack.cpp</code></a>.
+Baca <code>n</code> dan <code>W</code>, lalu <code>n</code> pasang berat
+dan nilai. Cetak nilai terbesar yang bisa dibawa.</p>
 <h3 id="tantangan--barisan-naik-terpanjang">Tantangan — Barisan naik
 terpanjang</h3>
-<p>Buka <code>exercises/13/homework/05-lis.cpp</code>. Baca
-<code>n</code> (≤ 5.000) lalu <code>n</code> bilangan. Cetak panjang
-barisan naik terpanjang — yaitu banyaknya elemen terbanyak yang bisa
-dipilih sambil mempertahankan urutan aslinya dan nilainya selalu
+<p>Buka
+<a class="src-link" href="../exercises/13/homework/05-lis.cpp" target="_blank" rel="noopener"><code>exercises/13/homework/05-lis.cpp</code></a>.
+Baca <code>n</code> (≤ 5.000) lalu <code>n</code> bilangan. Cetak
+panjang barisan naik terpanjang — yaitu banyaknya elemen terbanyak yang
+bisa dipilih sambil mempertahankan urutan aslinya dan nilainya selalu
 bertambah. Contoh: <code>3 1 4 1 5 9 2 6</code> menghasilkan 4 (misalnya
 <code>1 4 5 9</code>). Keadaannya: <code>dp[i]</code> = panjang barisan
 naik terpanjang yang <strong>berakhir</strong> di elemen
 ke-<code>i</code>.</p>
 </div>
+<h2 id="ringkasan">Ringkasan</h2>
+<ul>
+<li>DP adalah brute force dikurangi pekerjaan yang terulang: setiap
+submasalah dihitung tepat sekali dan jawabannya disimpan.</li>
+<li>Syaratnya submasalah tumpang tindih dan substruktur optimal.</li>
+<li>Dua gaya: top-down (rekursi + ingatan) dan bottom-up (mengisi
+tabel). Keduanya menghitung hal yang sama.</li>
+<li>Lima pertanyaan yang dijawab di kertas: keadaan, kasus dasar,
+transisi, urutan pengisian, letak jawaban. Keadaan harus bisa ditulis
+sebagai satu kalimat lengkap.</li>
+<li>Jumlah langkah = banyaknya keadaan × biaya satu transisi; bandingkan
+dengan tabel batasan Bab 10 sebelum menulis kode.</li>
+<li>Tanda soal DP: menanyakan paling banyak/paling sedikit/berapa cara,
+setiap langkah berupa pilihan, dan sisa soal hanya bergantung pada
+sedikit informasi.</li>
+</ul>
 <p>Bingung atau sudah selesai? Buka <a
 href="13-dynamic-programming-solutions.html">halaman pembahasan
 PR</a>.</p>

@@ -82,10 +82,10 @@ di awal sehingga setiap pertanyaan menjadi O(1). Coba kalau sudah selesai.
 
 ## File
 
-- `projects/05-penghitung-susunan/starter.cpp` — kerangka fungsi.
-- `projects/05-penghitung-susunan/finished.cpp` — versi selesai dengan
+- <a class="src-link" href="../projects/05-penghitung-susunan/starter.cpp" target="_blank" rel="noopener"><code>projects/05-penghitung-susunan/starter.cpp</code></a> — kerangka fungsi.
+- <a class="src-link" href="../projects/05-penghitung-susunan/finished.cpp" target="_blank" rel="noopener"><code>projects/05-penghitung-susunan/finished.cpp</code></a> — versi selesai dengan
   penguji.
-- `projects/05-penghitung-susunan/contoh-masukan.txt` — contoh di atas.
+- <a class="src-link" href="../projects/05-penghitung-susunan/contoh-masukan.txt" target="_blank" rel="noopener"><code>projects/05-penghitung-susunan/contoh-masukan.txt</code></a> — contoh di atas.
 
 Compile dan jalankan:
 

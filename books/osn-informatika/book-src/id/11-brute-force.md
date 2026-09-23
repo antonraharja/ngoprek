@@ -18,6 +18,30 @@ penyelesaian yang lebih pintar.
 Langkah 2 dan 3 tidak boleh dilewati. Brute force yang tidak dihitung dulu
 adalah penyebab paling umum jawaban *Time Limit Exceeded*.
 
+Banyaknya kemungkinan untuk keempat bentuk yang dibahas bab ini:
+
+| Yang dicoba          | Banyaknya kemungkinan | Aman sampai kira-kira |
+|----------------------|-----------------------|------------------------|
+| semua elemen         | `n`                   | `n` = 10.000.000       |
+| semua pasangan       | n(n−1)/2              | `n` = 5.000            |
+| semua tripel         | n³/6                  | `n` = 500              |
+| semua himpunan bagian| 2ⁿ                    | `n` = 22               |
+| semua urutan         | n!                    | `n` = 10               |
+
+Betapa cepatnya dua baris terakhir membesar:
+
+| `n` | 2ⁿ            | n!                        |
+|-----|---------------|---------------------------|
+| 10  | 1.024         | 3.628.800                 |
+| 15  | 32.768        | 1,3 × 10¹²                |
+| 20  | 1.048.576     | 2,4 × 10¹⁸                |
+| 25  | 33.554.432    | 1,6 × 10²⁵                |
+| 30  | 1.073.741.824 | 2,7 × 10³²                |
+
+Itulah sebabnya batasan soal adalah petunjuk yang hampir tidak pernah
+berbohong: `n ≤ 20` hampir selalu berarti "coba semua himpunan bagian",
+dan `n ≤ 10` hampir selalu berarti "coba semua urutan".
+
 ## Bentuk 1: semua elemen
 
 Kemungkinannya `n`, jadi O(n). Ini brute force paling sederhana — dan
@@ -43,6 +67,23 @@ for (int i = 0; i < n; i++)
 
 Perhatikan `j = i + 1`, bukan `j = 0`. Dengan begitu setiap pasangan
 dihitung sekali dan elemen tidak dipasangkan dengan dirinya sendiri.
+Untuk `n = 4`, pasangan yang diperiksa persis enam:
+
+| `i` | `j` yang dicoba | pasangan            |
+|-----|-----------------|---------------------|
+| 0   | 1, 2, 3         | (0,1) (0,2) (0,3)   |
+| 1   | 2, 3            | (1,2) (1,3)         |
+| 2   | 3               | (2,3)               |
+| 3   | —               | —                   |
+
+Kalau `j` dimulai dari `0`, jumlahnya menjadi 16: setiap pasangan terhitung
+dua kali dan setiap elemen dipasangkan dengan dirinya sendiri. Pada soal
+"berapa banyak pasangan", dua kesalahan itu masing-masing mengubah jawaban.
+
+::: try-this
+Buka <a class="src-link" href="../exercises/11/01-semua-pasangan.cpp" target="_blank" rel="noopener"><code>exercises/11/01-semua-pasangan.cpp</code></a>. Ubah `j = i + 1` menjadi `j = 0`,
+jalankan untuk data yang sama, dan bandingkan cacahannya dengan yang tadi.
+:::
 
 ## Bentuk 3: semua himpunan bagian
 
@@ -68,11 +109,41 @@ for (int mask = 0; mask < (1 << n); mask++) {
 | `1 << n`      | 2 pangkat `n`                             |
 | `mask & (1 << i)` | bernilai tidak nol jika bit ke-`i` menyala |
 
+Cara membacanya: setiap bilangan bulat sekaligus merupakan daftar
+"ya/tidak". Untuk `n = 3` dan barang `a = {5, 7, 2}`, kedelapan nilai
+`mask` mewakili kedelapan pilihan:
+
+| `mask` | biner | barang yang diambil | jumlah |
+|--------|-------|---------------------|--------|
+| 0      | 000   | —                   | 0      |
+| 1      | 001   | `a[0]`              | 5      |
+| 2      | 010   | `a[1]`              | 7      |
+| 3      | 011   | `a[0]`, `a[1]`      | 12     |
+| 4      | 100   | `a[2]`              | 2      |
+| 5      | 101   | `a[0]`, `a[2]`      | 7      |
+| 6      | 110   | `a[1]`, `a[2]`      | 9      |
+| 7      | 111   | semuanya            | 14     |
+
+Perhatikan bahwa bit **paling kanan** adalah bit ke-0, yaitu barang
+pertama. Kolom biner itu persis hitungan biner dari 0 sampai 7, jadi
+perulangan `for (int mask = 0; mask < (1 << n); mask++)` dijamin melewati
+setiap kemungkinan tepat satu kali — tidak ada yang terlewat dan tidak ada
+yang dobel. Itulah keunggulan cara ini dibanding menulis perulangan
+bersarang sebanyak `n` tingkat, yang bahkan tidak mungkin ditulis kalau `n`
+baru diketahui saat program berjalan.
+
+::: warn
+`1 << n` dihitung sebagai `int`. Untuk `n` sampai 30 masih aman, tetapi
+`1 << 31` sudah meluap. Kalau `n` bisa sebesar itu, tulis `1LL << n` —
+walaupun pada praktiknya `n = 31` sudah jauh terlalu lambat untuk dicoba
+semuanya.
+:::
+
 Jumlah langkahnya n · 2ⁿ. Untuk `n = 20` itu sekitar 21 juta — masih aman.
 Untuk `n = 30` menjadi 32 miliar — tidak.
 
 ::: try-this
-Buka `exercises/11/02-himpunan-bagian.cpp`. Jalankan untuk `n = 4` dan
+Buka <a class="src-link" href="../exercises/11/02-himpunan-bagian.cpp" target="_blank" rel="noopener"><code>exercises/11/02-himpunan-bagian.cpp</code></a>. Jalankan untuk `n = 4` dan
 perhatikan keluarannya mencetak keenam belas himpunan bagian. Lalu ubah `n`
 menjadi 20 dan ukur waktunya.
 :::
@@ -83,8 +154,14 @@ Kalau yang dicari susunan (siapa lebih dulu, jalur mana yang ditempuh),
 jumlah kemungkinannya n!. Aman hanya sampai sekitar `n = 10`
 (10! = 3,6 juta).
 
-`next_permutation` dari `<algorithm>` menghasilkan semua urutan, asalkan
-datanya dimulai dalam keadaan terurut:
+`next_permutation` dari `<algorithm>` mengubah isinya menjadi **urutan
+berikutnya menurut kamus**, dan mengembalikan `false` begitu tidak ada lagi
+urutan sesudahnya. Untuk `{0, 1, 2}` urutan yang dihasilkannya:
+
+    012  021  102  120  201  210
+
+Karena ia hanya melangkah "maju", datanya harus dimulai dalam keadaan
+terurut menaik — kalau tidak, sebagian urutan tidak pernah muncul:
 
 ```cpp
 #include <algorithm>
@@ -119,6 +196,13 @@ for (int i = 0; i < n; i++)
         // lalu cari c dengan cara yang cepat
     }
 ```
+
+::: try-this
+Buka <a class="src-link" href="../exercises/11/03-semua-urutan.cpp" target="_blank" rel="noopener"><code>exercises/11/03-semua-urutan.cpp</code></a>. Ganti baris yang mengisi `p`
+beserta baris `sort`-nya menjadi `p[0] = 2; p[1] = 0; p[2] = 1;`, lalu
+jalankan untuk `n = 3`. Yang tercetak hanya dua urutan, bukan enam:
+`next_permutation` hanya bisa melangkah maju dari susunan awalnya.
+:::
 
 ::: note
 Pemangkasan mengubah O(n³) menjadi O(n²), tetapi **tidak** mengubah
@@ -176,39 +260,67 @@ cakupan buku ini, tetapi pola pikirnya sama: hitung dulu, baru putuskan.
 ::: homework
 ### Soal 1 — Pasangan berjumlah k
 
-Buka `exercises/11/homework/01-pasangan.cpp`. Baca `n` (≤ 2.000), `k`,
+Buka <a class="src-link" href="../exercises/11/homework/01-pasangan.cpp" target="_blank" rel="noopener"><code>exercises/11/homework/01-pasangan.cpp</code></a>. Baca `n` (≤ 2.000), `k`,
 lalu `n` bilangan. Cetak banyaknya pasangan indeks `(i, j)` dengan `i < j`
 dan `a[i] + a[j] == k`.
 
 ### Soal 2 — Tripel Pythagoras
 
-Buka `exercises/11/homework/02-tripel.cpp`. Baca `n` (≤ 300). Cetak
+Buka <a class="src-link" href="../exercises/11/homework/02-tripel.cpp" target="_blank" rel="noopener"><code>exercises/11/homework/02-tripel.cpp</code></a>. Baca `n` (≤ 300). Cetak
 banyaknya tripel `(a, b, c)` dengan `1 ≤ a < b < c ≤ n` dan
 `a² + b² = c²`. Hitung dulu jumlah langkah tiga perulangan bersarang untuk
 `n = 300`, tulis di komentar, baru tulis kodenya.
 
 ### Soal 3 — Himpunan bagian berjumlah k
 
-Buka `exercises/11/homework/03-himpunan.cpp`. Baca `n` (≤ 20), `k`, lalu
+Buka <a class="src-link" href="../exercises/11/homework/03-himpunan.cpp" target="_blank" rel="noopener"><code>exercises/11/homework/03-himpunan.cpp</code></a>. Baca `n` (≤ 20), `k`, lalu
 `n` bilangan. Cetak banyaknya cara memilih sebagian barang yang jumlahnya
 tepat `k`. Himpunan kosong dihitung kalau `k = 0`.
 
 ### Soal 4 — Urutan terbaik
 
-Buka `exercises/11/homework/04-urutan.cpp`. Baca `n` (≤ 8) dan sebuah
+Buka <a class="src-link" href="../exercises/11/homework/04-urutan.cpp" target="_blank" rel="noopener"><code>exercises/11/homework/04-urutan.cpp</code></a>. Baca `n` (≤ 8) dan sebuah
 matriks jarak `n × n`. Cetak panjang jalur terpendek yang mengunjungi
 seluruh kota tepat sekali, dimulai dari kota 0. Pakai `next_permutation`
 pada kota `1..n-1`.
 
 ### Tantangan — Nilai sebagian
 
-Buka `exercises/11/homework/05-subsoal.cpp`. Soalnya: *cetak selisih
+Buka <a class="src-link" href="../exercises/11/homework/05-subsoal.cpp" target="_blank" rel="noopener"><code>exercises/11/homework/05-subsoal.cpp</code></a>. Soalnya: *cetak selisih
 terbesar `a[j] − a[i]` dengan `i < j`* (semacam "untung terbesar membeli
 lalu menjual"). Tulis **dua** fungsi: versi O(n²) yang memeriksa semua
 pasangan, dan versi O(n) yang menyimpan nilai terkecil sejauh ini.
 Bandingkan keduanya dengan penguji acak seperti Bab 10, lalu ukur waktunya
 untuk `n = 50.000`.
 :::
+
+## Kesalahan yang paling sering
+
+| Yang ditulis                             | Akibatnya                              |
+|------------------------------------------|----------------------------------------|
+| `j = 0` padahal pasangan tak berurut     | setiap pasangan terhitung dua kali     |
+| lupa memasukkan himpunan kosong          | jawaban kurang satu saat `k = 0`       |
+| `mask < (1 << n)` ditulis `mask <= (1 << n)` | satu kemungkinan palsu ikut terhitung |
+| penampung jumlah bertipe `int`           | meluap pada data besar                 |
+| lupa `sort` sebelum `next_permutation`   | sebagian urutan tidak pernah dicoba    |
+| brute force ditulis tanpa dihitung dulu  | *Time Limit Exceeded* setelah kodenya jadi |
+
+## Ringkasan
+
+- Brute force berarti mencoba semua kemungkinan; ia berguna sebagai jawaban
+  penuh untuk batasan kecil, jawaban sebagian untuk batasan besar, dan
+  pembanding untuk menguji penyelesaian cepat.
+- Urutan kerjanya: tentukan apa yang dicoba, **hitung banyaknya**,
+  bandingkan dengan tabel batasan Bab 10, baru tulis kodenya.
+- Empat bentuk bakunya: semua elemen O(n), semua pasangan O(n²), semua
+  himpunan bagian O(2ⁿ), semua urutan O(n!).
+- Himpunan bagian ditulis dengan `mask` biner; `1 << n` adalah 2ⁿ dan
+  `mask & (1 << i)` memeriksa bit ke-`i`.
+- Semua urutan dihasilkan `next_permutation`, dan datanya harus terurut
+  lebih dulu.
+- Pemangkasan bisa menghapus satu tingkat perulangan, tetapi tidak bisa
+  mengubah 2ⁿ menjadi n². Kalau batasannya jauh di luar jangkauan, yang
+  dibutuhkan ide lain — Bab 12 atau Bab 13.
 
 Bingung atau sudah selesai? Buka
 [halaman pembahasan PR](11-brute-force-solutions.html).
