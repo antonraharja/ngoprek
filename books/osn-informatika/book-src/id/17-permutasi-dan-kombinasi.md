@@ -283,6 +283,51 @@ untuk satu `n` harus sama dengan 2ⁿ.
 | tabel Pascal untuk `n` sejuta                   | memorinya 10¹² sel; pakai faktorial + invers |
 | lupa `C(n, r) = 0` saat `r > n` atau `r < 0`    | membaca faktorial di indeks negatif |
 
+## Tips OSN
+
+**Bedakan tiga pertanyaan yang bunyinya mirip.** Hampir semua kesalahan pada
+soal kombinatorika berasal dari salah memilih di antara ketiganya:
+
+| Pertanyaan pada soal                        | Rumus            |
+|---------------------------------------------|------------------|
+| berapa cara **mengurutkan** `n` benda        | `n!`             |
+| berapa cara memilih `k` dari `n`, urutan penting | `n! / (n−k)!` |
+| berapa cara memilih `k` dari `n`, urutan tidak penting | `C(n, k)` |
+
+Kata kuncinya: kalau menukar dua pilihan menghasilkan susunan yang dianggap
+**berbeda**, urutannya penting.
+
+**Siapkan faktorial sekali di awal.** Untuk soal dengan banyak pertanyaan,
+hitung `fakt[0..n]` satu kali, lalu setiap kombinasi menjadi satu perkalian
+dan satu invers. Menghitung ulang faktorial di dalam perulangan pertanyaan
+adalah penyebab *Time Limit Exceeded* yang paling sering pada bab ini.
+
+**Pembagian modulo selalu berarti invers.** `C(n, k) mod p` tidak boleh
+dihitung dengan `/`. Untuk `p` prima, inversnya `pangkat(x, p − 2)`.
+Kalau pertanyaannya sangat banyak, siapkan juga array invers faktorial
+supaya setiap pertanyaan tidak memerlukan pangkat modulo tersendiri.
+
+**Periksa rumus dengan pencacah brute force.** Untuk `n` ≤ 10, semua
+susunan bisa dicacah dengan `next_permutation` atau perulangan bitmask.
+Membandingkan rumus dengan pencacah pada `n` kecil menemukan kesalahan
+faktor dalam hitungan detik.
+
+**Kenali bentuk sekat-dan-bintang.** Kalimat "bagikan `N` benda identik
+kepada `K` orang" hampir selalu berarti kombinasi: dengan syarat setiap
+orang mendapat sedikitnya satu, jawabannya `C(N − 1, K − 1)`; kalau boleh
+ada yang tidak kebagian, `C(N + K − 1, K − 1)`. Bedanya satu kata pada soal.
+
+**Batas atas faktorial jauh lebih kecil daripada dugaan.** 20! sudah
+mendekati 2,4 × 10¹⁸ dan 21! melewati `long long`. Jadi soal yang meminta
+faktorial tanpa modulo hampir pasti membatasi `n` ≤ 20 — dan kalau
+batasannya lebih besar, modulo pasti diminta.
+
+::: warn
+`C(n, k)` bernilai 0 kalau `k > n` atau `k < 0`. Rumus faktorial tidak
+memberi tahu hal itu; ia justru membaca `fakt[n − k]` dengan indeks negatif.
+Periksa syaratnya sebelum rumusnya dipakai.
+:::
+
 ## Ringkasan
 
 - Satu pertanyaan memisahkan keduanya: apakah menukar urutan menghasilkan
@@ -299,6 +344,112 @@ untuk satu `n` harus sama dengan 2ⁿ.
   Fermat kecil (Bab 14).
 - Jalur pada papan yang hanya boleh ke kanan dan ke bawah adalah soal
   kombinasi: pilih di langkah mana saja bergerak ke bawah.
+
+## Latihan bergaya OSN
+
+Ketiga soal berikut memakai kombinasi dengan tiga penyamaran berbeda:
+permutasi dengan unsur berulang, sekat-dan-bintang, dan pemilihan dengan
+pantangan. Kenali bentuknya lebih dulu, baru tulis rumusnya.
+
+Kerangka ketiganya ada di <a class="src-link" href="../exercises/17/osn/" target="_blank" rel="noopener"><code>exercises/17/osn/</code></a>.
+
+### Soal 1 — Susunan Huruf
+
+Diberikan sebuah kata `S`. Hitung ada berapa kata berbeda yang bisa dibentuk
+dengan menyusun ulang seluruh huruf `S`. Dua susunan dianggap sama kalau
+hurufnya sama persis pada setiap posisi.
+
+Keluarkan jawabannya modulo 1.000.000.007.
+
+**Format masukan.** Satu baris berisi kata `S` yang seluruhnya huruf kecil
+`a` sampai `z`.
+
+**Format keluaran.** Satu baris berisi banyaknya susunan berbeda modulo
+1.000.000.007.
+
+**Batasan.** 1 ≤ panjang `S` ≤ 10⁶.
+
+**Contoh masukan**
+
+    aabb
+
+**Contoh keluaran**
+
+    6
+
+**Penjelasan.** Susunannya `aabb`, `abab`, `abba`, `baab`, `baba`, dan
+`bbaa`. Kalau keempat hurufnya dianggap berbeda, susunannya 4! = 24; tetapi
+menukar dua `a` tidak menghasilkan kata baru, begitu juga dua `b`, sehingga
+setiap kata terhitung 2! × 2! = 4 kali.
+
+Kerangkanya: <a class="src-link" href="../exercises/17/osn/01-susunan-huruf.cpp" target="_blank" rel="noopener"><code>exercises/17/osn/01-susunan-huruf.cpp</code></a>
+
+### Soal 2 — Bagi Permen
+
+Seorang guru punya `N` permen yang bentuknya sama persis dan akan
+membagikannya kepada `K` anak. Setiap anak harus mendapat sedikitnya satu
+permen, dan seluruh permen harus habis dibagikan.
+
+Dua pembagian dianggap berbeda kalau ada anak yang menerima jumlah permen
+berbeda. Hitung banyaknya pembagian yang mungkin, modulo 1.000.000.007.
+
+**Format masukan.** Satu baris berisi dua bilangan bulat `N` dan `K`.
+
+**Format keluaran.** Satu baris berisi banyaknya pembagian modulo
+1.000.000.007. Kalau tidak ada pembagian yang mungkin, cetak `0`.
+
+**Batasan.**
+
+- 1 ≤ `N` ≤ 10⁶
+- 1 ≤ `K` ≤ 10⁶
+
+**Contoh masukan**
+
+    5 2
+
+**Contoh keluaran**
+
+    4
+
+**Penjelasan.** Pembagiannya (1, 4), (2, 3), (3, 2), dan (4, 1). Karena
+anaknya bisa dibedakan, (1, 4) dan (4, 1) dihitung sebagai dua pembagian
+berbeda — sedangkan permennya identik, sehingga yang membedakan hanya
+jumlahnya.
+
+Kerangkanya: <a class="src-link" href="../exercises/17/osn/02-bagi-permen.cpp" target="_blank" rel="noopener"><code>exercises/17/osn/02-bagi-permen.cpp</code></a>
+
+### Soal 3 — Pilih Tanpa Bertetangga
+
+Di sebuah ruangan terdapat `N` kursi yang berjajar dalam satu baris. Panitia
+ingin menempatkan `K` peserta, dan demi mencegah contek-mencontek, tidak
+boleh ada dua peserta yang duduk di kursi bersebelahan.
+
+Hitung ada berapa cara memilih kursi yang akan diduduki, modulo
+1.000.000.007. Pesertanya dianggap tidak dibedakan — yang dihitung hanya
+kumpulan kursinya.
+
+**Format masukan.** Satu baris berisi dua bilangan bulat `N` dan `K`.
+
+**Format keluaran.** Satu baris berisi banyaknya cara modulo 1.000.000.007.
+Kalau tidak ada cara yang mungkin, cetak `0`.
+
+**Batasan.**
+
+- 1 ≤ `N` ≤ 10⁶
+- 0 ≤ `K` ≤ 10⁶
+
+**Contoh masukan**
+
+    5 2
+
+**Contoh keluaran**
+
+    6
+
+**Penjelasan.** Pilihan kursinya (1,3), (1,4), (1,5), (2,4), (2,5), dan
+(3,5). Pilihan seperti (2,3) tidak sah karena kursinya bersebelahan.
+
+Kerangkanya: <a class="src-link" href="../exercises/17/osn/03-pilih-tanpa-bertetangga.cpp" target="_blank" rel="noopener"><code>exercises/17/osn/03-pilih-tanpa-bertetangga.cpp</code></a>
 
 Bingung atau sudah selesai? Buka
 [halaman pembahasan PR](17-permutasi-dan-kombinasi-solutions.html).

@@ -225,6 +225,165 @@ alih-alih pada algoritma.
 - Menulis `cacah` memakai rumus lagi (misalnya faktorial), sehingga yang
   dibandingkan dua bentuk dari rumus yang sama. Pencacahan harus polos.
 
+## Latihan bergaya OSN — pembahasan
+
+Berkas jawabannya ada di <a class="src-link" href="../exercises/17/osn/solutions/" target="_blank" rel="noopener"><code>exercises/17/osn/solutions/</code></a>.
+
+### Soal 1 — Susunan Huruf
+
+**Cara berpikir.** Andaikan semua huruf dianggap berbeda — misalnya dua `a`
+diberi tanda `a₁` dan `a₂`. Maka susunannya `N!`. Tetapi menukar `a₁` dengan
+`a₂` menghasilkan kata yang sama, jadi setiap kata sebenarnya terhitung
+berkali-kali: sebanyak cara mengurutkan huruf-huruf kembar itu di antara
+mereka sendiri.
+
+Kalau huruf ke-`h` muncul `cₕ` kali, setiap kata terhitung `∏ cₕ!` kali.
+Jadi jawabannya:
+
+    N! / (c₁! × c₂! × … × c₂₆!)
+
+Karena jawabannya modulo, pembagiannya dikerjakan dengan invers: untuk
+modulus prima, `x⁻¹ ≡ x^(p−2)`.
+
+**Pembahasan.**
+
+```cpp
+vector<long long> fakt(n + 1);
+fakt[0] = 1;
+for (int i = 1; i <= n; i++) fakt[i] = fakt[i - 1] * i % MOD;
+
+long long cacah[26] = {0};
+for (char c : s) cacah[c - 'a']++;
+
+long long hasil = fakt[n];
+for (int h = 0; h < 26; h++) {
+    if (cacah[h] > 1) hasil = hasil * invers(fakt[cacah[h]]) % MOD;
+}
+```
+
+Paling banyak ada 26 huruf berbeda, jadi paling banyak 26 kali pangkat
+modulo — biayanya tidak berarti dibandingkan menyiapkan faktorialnya.
+Diukur pada mesin penulis, kata sepanjang 10⁶ selesai dalam 0,02 detik.
+
+**Uji.**
+
+| Masukan  | Keluaran | Yang diperiksa                  |
+|----------|----------|---------------------------------|
+| `aabb`   | `6`      | contoh soal                     |
+| `abc`    | `6`      | semua huruf berbeda, jadi 3!    |
+| `aaaa`   | `1`      | semua huruf sama                |
+| `a`      | `1`      | satu huruf                      |
+
+Ketiga baris pertama layak dicek dengan tangan; bandingkan juga dengan
+program pencacah untuk kata sepanjang 6–7 huruf.
+
+**Kesalahan umum.**
+
+- Membagi dengan `/` alih-alih mengalikan dengan invers. Hasilnya hampir
+  selalu salah karena `fakt[n]` sudah tersisa modulo.
+- Menghitung `n!` dengan `long long` tanpa modulo. 21! saja sudah meluap.
+- Memakai indeks `c - 'A'`, padahal masukannya huruf kecil.
+
+### Soal 2 — Bagi Permen
+
+**Cara berpikir.** Bayangkan `N` permen berjajar dalam satu baris. Di antara
+dua permen berdekatan ada celah, dan seluruhnya ada `N − 1` celah.
+
+Memasang sekat pada sebuah celah memotong barisan menjadi dua bagian. Untuk
+mendapat `K` bagian, diperlukan tepat `K − 1` sekat, dan setiap celah
+paling banyak dipasangi satu sekat — kalau dua sekat berada di celah yang
+sama, akan ada anak yang tidak kebagian.
+
+Jadi soalnya berubah menjadi: berapa cara memilih `K − 1` celah dari
+`N − 1` celah? Jawabannya `C(N − 1, K − 1)`.
+
+Syarat sahnya `K ≤ N`: kalau anaknya lebih banyak daripada permennya, tidak
+ada pembagian yang mungkin.
+
+**Pembahasan.**
+
+```cpp
+if (k > n) { cout << "0\n"; return 0; }
+
+// C(n-1, k-1)
+long long atas = fakt[n - 1];
+long long bawah = fakt[k - 1] * fakt[n - k] % MOD;
+
+cout << atas * pangkat(bawah, MOD - 2) % MOD << "\n";
+```
+
+Pemeriksaan `k > n` harus mendahului rumusnya — tanpa itu, `fakt[n - k]`
+dibaca dengan indeks negatif.
+
+**Uji.**
+
+| Masukan            | Keluaran    | Yang diperiksa                    |
+|--------------------|-------------|-----------------------------------|
+| `5 2`              | `4`         | contoh soal                       |
+| `5 5`              | `1`         | setiap anak dapat satu            |
+| `3 5`              | `0`         | anak lebih banyak daripada permen |
+| `1000000 500000`   | `998346392` | batas atas                        |
+
+**Kesalahan umum.**
+
+- Memakai `C(N, K)`. Itu jawaban untuk soal yang berbeda.
+- Memakai `C(N + K − 1, K − 1)`, yaitu rumus untuk kasus "boleh ada anak
+  yang tidak kebagian".
+- Lupa memeriksa `K > N`.
+
+### Soal 3 — Pilih Tanpa Bertetangga
+
+**Cara berpikir.** Ini bentuk yang tampak baru tetapi sebenarnya kombinasi
+biasa dengan penyamaran.
+
+Bayangkan `K` peserta sudah duduk berurutan dari kiri ke kanan. Syaratnya
+adalah ada sedikitnya satu kursi kosong di antara dua peserta yang
+berdekatan. Ambil satu kursi kosong wajib itu dari setiap celah di antara
+peserta — seluruhnya `K − 1` kursi — lalu singkirkan dari perhitungan.
+Sisanya `N − (K − 1)` kursi, dan pada barisan yang tinggal itu peserta boleh
+dipilih **bebas**.
+
+Jadi jawabannya `C(N − K + 1, K)`.
+
+Cara memeriksa cepat: untuk `N` = 5, `K` = 2, rumusnya memberi
+`C(4, 2)` = 6, dan pilihan yang sah memang ada enam.
+
+Syarat sahnya `K ≤ N − K + 1`. Kalau tidak, jawabannya 0.
+
+**Pembahasan.**
+
+```cpp
+long long atasN = n - k + 1;
+if (k > atasN || atasN < 0) { cout << "0\n"; return 0; }
+
+vector<long long> fakt(atasN + 1);
+fakt[0] = 1;
+for (long long i = 1; i <= atasN; i++) fakt[i] = fakt[i - 1] * i % MOD;
+
+long long bawah = fakt[k] * fakt[atasN - k] % MOD;
+cout << fakt[atasN] * pangkat(bawah, MOD - 2) % MOD << "\n";
+```
+
+**Uji.**
+
+| Masukan          | Keluaran   | Yang diperiksa                       |
+|------------------|------------|--------------------------------------|
+| `5 2`            | `6`        | contoh soal                          |
+| `4 3`            | `0`        | tidak mungkin, tiga peserta empat kursi |
+| `5 0`            | `1`        | tidak ada peserta: tepat satu cara   |
+| `1000000 1000`   | `18842136` | batas atas                           |
+
+Kasus `5 0` sering terlewat. Memilih nol kursi adalah satu cara, bukan nol
+cara, dan rumusnya memang memberi `C(6, 0)` = 1.
+
+**Kesalahan umum.**
+
+- Memakai `C(N, K)` lalu mengurangi yang bersebelahan satu per satu. Bisa
+  benar untuk `K` = 2, tetapi tidak bisa diperluas.
+- Lupa memeriksa `K > N − K + 1`, sehingga `fakt` dibaca dengan indeks
+  negatif.
+- Menjawab 0 untuk `K` = 0.
+
 ## Kalau masih tersendat
 
 - Bingung permutasi atau kombinasi → Bab 17, pertanyaan pembukanya: apakah

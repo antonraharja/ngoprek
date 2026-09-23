@@ -246,6 +246,173 @@ miliar putaran.
   dan `prima` tetap `true`.
 
 
+## Latihan bergaya OSN — pembahasan
+
+Berkas jawabannya ada di <a class="src-link" href="../exercises/05/osn/solutions/" target="_blank" rel="noopener"><code>exercises/05/osn/solutions/</code></a>.
+
+### Soal 1 — Deret Collatz
+
+**Cara berpikir.** Banyaknya langkah tidak diketahui sebelum dijalankan,
+jadi bentuknya `while`, bukan `for`. Syarat berhentinya diambil langsung
+dari kalimat soal: "selama angkanya belum sama dengan 1".
+
+Bagian yang menentukan benar-salahnya jawaban bukan perulangannya,
+melainkan tipe datanya. Batasan `N ≤ 10⁶` menggoda untuk memakai `int`,
+tetapi nilai yang muncul **di tengah** deret jauh lebih besar daripada `N`.
+
+**Pembahasan.**
+
+```cpp
+long long n;
+cin >> n;
+
+long long langkah = 0;
+while (n != 1) {
+    if (n % 2 == 0) n /= 2;
+    else n = 3 * n + 1;
+    langkah++;
+}
+
+cout << langkah << "\n";
+```
+
+**Uji.**
+
+| Masukan  | Keluaran | Yang diperiksa                        |
+|----------|----------|---------------------------------------|
+| `1`      | `0`      | sudah 1 sejak awal, perulangan tidak jalan |
+| `6`      | `8`      | contoh soal                           |
+| `27`     | `111`    | deret pendek yang terkenal panjang    |
+| `704511` | `242`    | nilai antara terbesar pada batasan ini |
+
+Baris terakhir adalah pemeriksaan tipe. Mulai dari 704.511, deretnya sempat
+mencapai 56.991.483.520 — nilai terbesar yang muncul untuk semua `N` sampai
+10⁶. Dengan penampung `int`, nilai itu meluap, deretnya berbelok ke jalur
+yang salah, dan program mencetak 211 alih-alih 242. Tidak ada pesan error
+apa pun.
+
+**Kesalahan umum.**
+
+- Memakai `int`. Program tetap berjalan dan tetap mencetak angka.
+- Menghitung langkah sebelum aturan diterapkan, sehingga `N` = 1 menghasilkan
+  1, bukan 0.
+- Menulis `while (n > 1)` lalu menambah cabang untuk `n` genap saja. Untuk
+  soal ini `while (n > 1)` juga benar, tetapi hanya karena deretnya dijamin
+  turun sampai 1; kebiasaan yang lebih aman adalah menyalin syarat berhenti
+  dari kalimat soal apa adanya.
+
+### Soal 2 — Palindrom Angka
+
+**Cara berpikir.** Membalik bilangan memakai pasangan `% 10` dan `/ 10`
+yang sama seperti memproses digit di Bab 03, tetapi arahnya dibalik: setiap
+digit yang diambil dari belakang didorong ke depan penampung dengan
+`balik = balik * 10 + digit`.
+
+Satu jebakan: perulangan menghabiskan `n`, jadi nilai aslinya harus disalin
+dulu sebelum perulangan dimulai. Kalau tidak, di akhir tidak ada lagi yang
+bisa dibandingkan.
+
+Banyaknya putaran adalah banyaknya digit — paling banyak 19 untuk batasan
+ini — bukan `N` kali.
+
+**Pembahasan.**
+
+```cpp
+long long n;
+cin >> n;
+
+long long asli = n;
+long long balik = 0;
+while (n > 0) {
+    balik = balik * 10 + n % 10;
+    n /= 10;
+}
+
+if (balik == asli) cout << "YA\n";
+else cout << "TIDAK\n";
+```
+
+**Uji.**
+
+| Masukan               | Keluaran | Yang diperiksa                  |
+|-----------------------|----------|---------------------------------|
+| `12321`               | `YA`     | contoh soal                     |
+| `12345`               | `TIDAK`  | bukan palindrom                 |
+| `7`                   | `YA`     | satu digit selalu palindrom     |
+| `10`                  | `TIDAK`  | nol di ujung                    |
+| `1000000000000000000` | `TIDAK`  | batas atas, sekaligus uji tipe  |
+
+Baris `10` layak diperhatikan: balikannya adalah 01, yang sebagai bilangan
+bernilai 1, jadi jawabannya `TIDAK`. Ini benar — dan sekaligus alasan
+kenapa menyimpan digit ke dalam teks tidak diperlukan.
+
+**Kesalahan umum.**
+
+- Lupa menyalin `n` ke `asli`, sehingga di akhir `n` sudah bernilai 0.
+- Memakai `int`, sehingga bilangan pada batas atas tidak bisa dibaca sama
+  sekali.
+- Menulis `balik = balik + n % 10 * 10`. Urutannya salah: penampung yang
+  lama harus digeser satu digit ke kiri lebih dulu.
+
+### Soal 3 — Banyak Faktor
+
+**Cara berpikir.** Cara paling langsung adalah memeriksa setiap `i` dari 1
+sampai `N` dan menghitung yang membagi habis. Untuk `N` ≤ 100.000 dan
+`T` ≤ 50, itu sekitar 5 × 10⁶ pemeriksaan — masih muat.
+
+Tetapi ada cara yang jauh lebih baik, dan sebaiknya dibiasakan sejak
+sekarang: faktor selalu datang **berpasangan**. Kalau `i` membagi habis
+`N`, maka `N / i` juga. Salah satu dari pasangan itu pasti tidak lebih besar
+daripada akar `N`, jadi cukup memeriksa `i` sampai `i × i ≤ N` dan menghitung
+dua faktor sekaligus. Perkecualiannya adalah bilangan kuadrat, saat `i` dan
+`N / i` bernilai sama dan hanya boleh dihitung sekali.
+
+**Pembahasan.**
+
+```cpp
+int t;
+cin >> t;
+
+for (int kasus = 0; kasus < t; kasus++) {
+    int n;
+    cin >> n;
+
+    int banyak = 0;
+    for (int i = 1; (long long)i * i <= n; i++) {
+        if (n % i == 0) {
+            banyak++;                      // faktor i
+            if (i != n / i) banyak++;      // pasangannya n/i
+        }
+    }
+
+    cout << banyak << "\n";
+}
+```
+
+Perhatikan `banyak` dikembalikan ke nol di dalam perulangan kasus uji. Ini
+kesalahan paling sering pada soal banyak kasus: penampung yang dideklarasikan
+di luar akan membawa sisa perhitungan kasus sebelumnya.
+
+**Uji.**
+
+| Masukan (setelah `T`) | Keluaran | Yang diperiksa              |
+|-----------------------|----------|-----------------------------|
+| `12`                  | `6`      | contoh soal                 |
+| `1`                   | `1`      | bilangan terkecil           |
+| `97`                  | `2`      | bilangan prima              |
+| `100000`              | `36`     | batas atas                  |
+
+Uji juga bilangan kuadrat seperti `36`, yang jawabannya `9`: kalau
+pemeriksaan `i != n / i` dihilangkan, angka 6 terhitung dua kali dan
+jawabannya menjadi `10`.
+
+**Kesalahan umum.**
+
+- Menaruh `int banyak = 0;` di luar perulangan kasus uji.
+- Lupa `i != n / i`, sehingga semua bilangan kuadrat kelebihan satu faktor.
+- Memulai perulangan dari `i = 0`, yang langsung menyebabkan pembagian
+  dengan nol dan *Runtime Error*.
+
 ## Kalau masih tersendat
 
 - Perulangan berjalan satu kali terlalu banyak atau kurang → Bab 05, tabel

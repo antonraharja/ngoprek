@@ -305,6 +305,52 @@ komentar.
 | lupa mengurutkan sama sekali                | jawaban acak, tetapi tidak selalu terlihat salah |
 | batas awal `waktu = 0` padahal data bisa negatif | kegiatan pertama terlewat        |
 
+## Tips OSN
+
+**Greedy hampir selalu berarti "urutkan dulu".** Pertanyaan sesungguhnya
+bukan "apakah ini greedy", melainkan "diurutkan menurut apa". Empat urutan
+di bawah menutupi sebagian besar soal greedy di tingkat awal:
+
+| Kalimat pada soal                              | Urutkan menurut     |
+|------------------------------------------------|---------------------|
+| sebanyak mungkin kegiatan tanpa bertabrakan     | waktu selesai, naik |
+| total waktu tunggu sekecil mungkin              | lama layanan, naik  |
+| beban terberat sekecil mungkin                  | berat, lalu pasangkan ujung ke ujung |
+| titik/penanda sesedikit mungkin untuk semua selang | ujung kanan, naik |
+
+**Yakinkan diri dengan argumen penukaran.** Bentuknya selalu sama:
+andaikan ada jawaban terbaik yang urutannya berbeda dari pilihan greedy;
+tukar dua bagian yang berdekatan; tunjukkan hasilnya tidak menjadi lebih
+buruk. Kalau penukaran itu selalu bisa dilakukan, pilihan greedy pasti
+termasuk salah satu jawaban terbaik. Argumen sependek itu sudah cukup untuk
+membedakan greedy yang benar dari greedy yang kebetulan lolos contoh.
+
+**Uji greedy dengan brute force sebelum mengirim.** Untuk `N` ≤ 10, jawaban
+brute force pasti benar. Jalankan keduanya pada ratusan masukan acak kecil
+dan bandingkan dengan `diff`. Greedy yang salah biasanya gugur pada masukan
+acak kelima atau keenam — jauh sebelum kamu kehilangan waktu di ruang lomba.
+
+**Kalau greedy gagal, biasanya soalnya DP.** Ciri yang sering muncul:
+pilihan sekarang mempengaruhi pilihan yang tersedia nanti dengan cara yang
+tidak bisa diringkas menjadi satu angka. Bab 13 membahas penggantinya.
+
+**Perhatikan perbedaan "sebanyak mungkin" dan "sebesar mungkin".** Memilih
+kegiatan **terbanyak** diurutkan menurut waktu selesai; memilih kegiatan
+dengan **total nilai terbesar** tidak bisa greedy dan memang soal DP. Satu
+kata pada soal mengubah seluruh pendekatannya.
+
+**Jangan mengurutkan data yang urutannya bagian dari soal.** Kalau jawaban
+menuntut nomor urut aslinya, simpan nomor itu bersama datanya sebelum
+mengurutkan — misalnya sebagai `pair`. Kehilangan nomor asli adalah
+kesalahan yang baru ketahuan setelah seluruh kode selesai.
+
+::: warn
+Greedy yang lolos contoh soal sama sekali bukan bukti. Contoh pada soal
+dipilih untuk menjelaskan aturan, bukan untuk menjebak. Soal OSN yang
+memuat jebakan greedy hampir selalu menyimpannya di berkas uji, bukan di
+contoh.
+:::
+
 ## Ringkasan
 
 - Greedy mengambil pilihan terbaik saat ini dan tidak pernah mundur;
@@ -319,6 +365,125 @@ komentar.
   berlawanan).
 - Kalau greedy terbukti salah dan tidak ada ukuran pengurutan lain yang
   bertahan, yang dibutuhkan adalah dynamic programming di Bab 13.
+
+## Latihan bergaya OSN
+
+Ketiganya diselesaikan dengan satu kali pengurutan disusul satu kali baca.
+Yang menentukan benar-salahnya adalah **apa** yang dijadikan kunci urut,
+jadi tuliskan dulu argumen penukarannya sebelum mengetik.
+
+Kerangka ketiganya ada di <a class="src-link" href="../exercises/12/osn/" target="_blank" rel="noopener"><code>exercises/12/osn/</code></a>.
+
+### Soal 1 — Antrian Layanan
+
+Sebuah loket hanya bisa melayani satu orang pada satu waktu. Pagi itu `N`
+pelanggan sudah hadir semua sejak loket dibuka, dan pelanggan ke-`i`
+memerlukan `Tᵢ` menit untuk dilayani. Petugas boleh memanggil pelanggan
+dalam urutan mana pun.
+
+Waktu tunggu seorang pelanggan adalah lamanya ia menunggu sejak loket
+dibuka sampai giliran layanannya dimulai — tidak termasuk lama layanannya
+sendiri. Tentukan total waktu tunggu terkecil yang bisa dicapai.
+
+**Format masukan.** Baris pertama berisi bilangan bulat `N`. Baris kedua
+berisi `N` bilangan bulat `T₁ T₂ … T_N`.
+
+**Format keluaran.** Satu baris berisi total waktu tunggu terkecil.
+
+**Batasan.**
+
+- 1 ≤ `N` ≤ 200.000
+- 1 ≤ `Tᵢ` ≤ 10.000
+
+**Contoh masukan**
+
+    3
+    5 1 3
+
+**Contoh keluaran**
+
+    5
+
+**Penjelasan.** Urutan terbaik adalah 1, 3, 5. Pelanggan pertama menunggu 0
+menit, pelanggan kedua 1 menit, pelanggan ketiga 1 + 3 = 4 menit. Totalnya
+5. Urutan 5, 3, 1 memberi total 0 + 5 + 8 = 13.
+
+Kerangkanya: <a class="src-link" href="../exercises/12/osn/01-antrian-layanan.cpp" target="_blank" rel="noopener"><code>exercises/12/osn/01-antrian-layanan.cpp</code></a>
+
+### Soal 2 — Titik Pemeriksaan
+
+Sepanjang sebuah jalan lurus terdapat `N` ruas yang harus diawasi. Ruas
+ke-`i` membentang dari kilometer `Lᵢ` sampai kilometer `Rᵢ`, termasuk kedua
+ujungnya.
+
+Panitia akan mendirikan pos pemeriksaan pada titik-titik kilometer bulat.
+Sebuah ruas dianggap terawasi kalau ada sedikitnya satu pos yang berdiri di
+dalam ruas itu. Tentukan banyaknya pos paling sedikit yang diperlukan agar
+semua ruas terawasi.
+
+**Format masukan.** Baris pertama berisi bilangan bulat `N`. `N` baris
+berikutnya masing-masing berisi dua bilangan bulat `Lᵢ` dan `Rᵢ`.
+
+**Format keluaran.** Satu baris berisi banyaknya pos paling sedikit.
+
+**Batasan.**
+
+- 1 ≤ `N` ≤ 200.000
+- 1 ≤ `Lᵢ` ≤ `Rᵢ` ≤ 10⁹
+
+**Contoh masukan**
+
+    4
+    1 3
+    2 5
+    4 7
+    6 9
+
+**Contoh keluaran**
+
+    2
+
+**Penjelasan.** Satu pos di kilometer 3 mengawasi ruas pertama dan kedua.
+Satu pos lagi di kilometer 7 mengawasi ruas ketiga dan keempat. Dua pos
+tidak bisa dikurangi lagi, karena ruas pertama dan ruas keempat tidak punya
+kilometer yang sama.
+
+Kerangkanya: <a class="src-link" href="../exercises/12/osn/02-titik-pemeriksaan.cpp" target="_blank" rel="noopener"><code>exercises/12/osn/02-titik-pemeriksaan.cpp</code></a>
+
+### Soal 3 — Pasangan Beban
+
+Ada 2`N` barang yang harus diangkut dengan `N` gerobak. Setiap gerobak
+memuat tepat dua barang. Beban sebuah gerobak adalah jumlah berat kedua
+barang di dalamnya.
+
+Panitia ingin gerobak yang paling berat sekecil mungkin. Tentukan beban
+gerobak terberat pada susunan terbaik.
+
+**Format masukan.** Baris pertama berisi bilangan bulat `N`. Baris kedua
+berisi 2`N` bilangan bulat, berat setiap barang.
+
+**Format keluaran.** Satu baris berisi beban gerobak terberat yang paling
+kecil.
+
+**Batasan.**
+
+- 1 ≤ `N` ≤ 100.000
+- 1 ≤ berat ≤ 10⁹
+
+**Contoh masukan**
+
+    3
+    3 5 2 8 1 4
+
+**Contoh keluaran**
+
+    9
+
+**Penjelasan.** Susunan terbaik memasangkan 1 dengan 8 (beban 9), 2 dengan
+5 (beban 7), dan 3 dengan 4 (beban 7). Gerobak terberatnya 9. Susunan lain
+seperti (8, 5), (4, 3), (2, 1) menghasilkan gerobak terberat 13.
+
+Kerangkanya: <a class="src-link" href="../exercises/12/osn/03-pasangan-beban.cpp" target="_blank" rel="noopener"><code>exercises/12/osn/03-pasangan-beban.cpp</code></a>
 
 Bingung atau sudah selesai? Buka
 [halaman pembahasan PR](12-greedy-solutions.html).

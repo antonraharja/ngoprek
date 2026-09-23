@@ -229,6 +229,178 @@ saringan hanya beberapa juta — pada pengukuran, 0,108 detik berbanding
 - Memakai perulangan dalam yang dimulai dari `2 * i`. Hasilnya tetap benar,
   hanya lebih lambat.
 
+## Latihan bergaya OSN — pembahasan
+
+Berkas jawabannya ada di <a class="src-link" href="../exercises/07/osn/solutions/" target="_blank" rel="noopener"><code>exercises/07/osn/solutions/</code></a>.
+
+### Soal 1 — Modus Nilai
+
+**Cara berpikir.** Cara langsung — untuk setiap nilai, hitung ada berapa
+yang sama — memerlukan `N²` = 4 × 10¹⁰ perbandingan. Tidak mungkin.
+
+Petunjuknya ada di batasan: nilainya hanya 1 sampai 1000, jauh lebih sedikit
+daripada 200.000 data. Jadi yang dibuat bukan array data, melainkan array
+**pencacah** sepanjang 1001. Setiap bilangan yang dibaca menambah satu pada
+kotaknya sendiri, dan seluruh datanya cukup dibaca satu kali.
+
+Syarat "kalau seri pilih yang terkecil" tidak memerlukan kode tambahan:
+kalau pencarian maksimum berjalan dari indeks kecil ke besar dan memakai
+`>` (bukan `>=`), nilai terkecil yang mencapai frekuensi tertinggi tidak
+akan pernah tergeser.
+
+**Pembahasan.**
+
+```cpp
+const int BATAS = 1000;
+
+int n;
+cin >> n;
+
+int cacah[BATAS + 1] = {0};
+for (int i = 0; i < n; i++) {
+    int x;
+    cin >> x;
+    cacah[x]++;
+}
+
+int nilai = 1;
+for (int v = 1; v <= BATAS; v++) {
+    if (cacah[v] > cacah[nilai]) nilai = v;
+}
+
+cout << nilai << " " << cacah[nilai] << "\n";
+```
+
+Datanya sendiri tidak pernah disimpan. Ini pola yang sering muncul: kalau
+yang ditanya hanya ringkasannya, data mentahnya tidak perlu ditahan di
+memori.
+
+**Uji.**
+
+| Masukan               | Keluaran | Yang diperiksa              |
+|-----------------------|----------|-----------------------------|
+| `7` / `3 1 3 2 1 3 2` | `3 3`    | contoh soal                 |
+| `4` / `5 5 2 2`       | `2 2`    | seri, harus pilih terkecil  |
+| `1` / `1000`          | `1000 1` | satu data, nilai batas atas |
+
+**Kesalahan umum.**
+
+- Membuat array `cacah[1000]`, sehingga `cacah[1000]` berada di luar batas.
+  Array sepanjang nilai maksimum selalu berukuran maksimum + 1.
+- Memakai `>=` saat mencari maksimum, sehingga yang menang justru nilai
+  terbesar ketika seri.
+- Menyimpan seluruh data ke array `int a[200000]` lalu memeriksanya
+  berpasangan. Benar, tetapi terlalu lambat.
+
+### Soal 2 — Selisih Terkecil
+
+**Cara berpikir.** Memeriksa semua pasangan memerlukan `N²` / 2 = 2 × 10¹⁰
+perbandingan — terlalu banyak.
+
+Kuncinya satu kalimat: **setelah diurutkan, pasangan dengan selisih terkecil
+pasti bersebelahan.** Alasannya, kalau dua bilangan tidak bersebelahan, maka
+ada bilangan lain di antaranya, dan bilangan itu pasti lebih dekat ke salah
+satu dari keduanya. Jadi cukup mengurutkan lalu memeriksa `N − 1` pasangan
+bersebelahan.
+
+Biayanya menjadi `N log N` untuk pengurutan ditambah `N` untuk pemeriksaan.
+
+**Pembahasan.**
+
+```cpp
+vector<long long> a(n);
+for (int i = 0; i < n; i++) cin >> a[i];
+
+sort(a.begin(), a.end());
+
+long long terkecil = a[1] - a[0];
+for (int i = 2; i < n; i++) {
+    long long selisih = a[i] - a[i - 1];
+    if (selisih < terkecil) terkecil = selisih;
+}
+
+cout << terkecil << "\n";
+```
+
+Karena datanya sudah urut naik, `a[i] - a[i-1]` selalu tidak negatif — tidak
+perlu nilai mutlak. Penampung awalnya diisi selisih pasangan pertama, bukan
+angka besar yang dikarang: soal menjamin `N` ≥ 2, jadi pasangan itu pasti
+ada.
+
+**Uji.**
+
+| Masukan                                        | Keluaran              |
+|------------------------------------------------|-----------------------|
+| `5` / `10 2 7 3 9`                             | `1`                   |
+| `3` / `5 5 1`                                  | `0`                   |
+| `2` / `-1000000000000000000 1000000000000000000` | `2000000000000000000` |
+
+Baris kedua memeriksa data kembar, baris ketiga memeriksa tipe: selisihnya
+2 × 10¹⁸, yang masih muat di `long long` tetapi jauh melewati `int`.
+
+**Kesalahan umum.**
+
+- Memakai `int` untuk data atau untuk selisihnya.
+- Mengisi penampung awal dengan angka seperti `1000000000`, yang lebih kecil
+  daripada selisih terbesar yang mungkin, sehingga jawabannya salah pada
+  data besar.
+- Lupa mengurutkan, lalu memeriksa pasangan bersebelahan pada urutan asli.
+
+### Soal 3 — Baris dan Kolom Terbesar
+
+**Cara berpikir.** Tidak perlu menyimpan seluruh tabel. Saat sebuah angka
+dibaca, sudah diketahui ia milik baris `i` dan kolom `j`, jadi angka itu
+bisa langsung ditambahkan ke dua penampung: `jumlahBaris[i]` dan
+`jumlahKolom[j]`. Satu kali baca sudah cukup untuk keduanya.
+
+Besarnya jumlah perlu diperiksa: 500 angka bernilai 10⁶ berjumlah 5 × 10⁸,
+yang masih muat di `int`, tetapi `long long` menghilangkan keraguan tanpa
+biaya berarti.
+
+Nomor baris dan kolom dicetak mulai dari 1, sedangkan indeks array mulai
+dari 0 — karena itu hasilnya ditambah satu di akhir.
+
+**Pembahasan.**
+
+```cpp
+vector<long long> jumlahBaris(r, 0), jumlahKolom(c, 0);
+
+for (int i = 0; i < r; i++) {
+    for (int j = 0; j < c; j++) {
+        int x;
+        cin >> x;
+        jumlahBaris[i] += x;
+        jumlahKolom[j] += x;
+    }
+}
+
+int baris = 0;
+for (int i = 1; i < r; i++) {
+    if (jumlahBaris[i] > jumlahBaris[baris]) baris = i;
+}
+
+int kolom = 0;
+for (int j = 1; j < c; j++) {
+    if (jumlahKolom[j] > jumlahKolom[kolom]) kolom = j;
+}
+
+cout << baris + 1 << " " << kolom + 1 << "\n";
+```
+
+**Uji.**
+
+| Masukan                        | Keluaran | Yang diperiksa            |
+|--------------------------------|----------|---------------------------|
+| `2 3` / `1 2 3` / `4 5 6`      | `2 3`    | contoh soal               |
+| `2 2` / `1 1` / `1 1`          | `1 1`    | semua seri, pilih terkecil |
+
+**Kesalahan umum.**
+
+- Mencetak indeks array apa adanya, sehingga jawabannya kurang satu.
+- Menyiapkan `vector<long long> jumlahKolom(r)` — panjangnya harus `c`,
+  bukan `r`. Kesalahan ini tidak terlihat pada tabel persegi.
+- Memakai `>=` saat mencari maksimum, sehingga yang menang nomor terbesar.
+
 ## Kalau masih tersendat
 
 - Program berhenti mendadak pada data besar → Bab 07, peringatan tentang

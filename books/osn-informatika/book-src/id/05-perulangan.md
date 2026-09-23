@@ -381,6 +381,60 @@ maka salah satu faktornya pasti tidak lebih besar dari akar `n`. Pakai
 | `besar = 0` padahal data bisa negatif | jawaban selalu `0`                          |
 | `cout << "\n"` salah tingkat          | susunan baris keluaran berantakan           |
 
+## Tips OSN
+
+**Pola banyak kasus uji harus otomatis.** Sebagian soal OSN membungkus satu
+soal kecil ke dalam `T` kasus uji. Bentuknya selalu sama, dan sebaiknya
+sudah hafal:
+
+```cpp
+int t;
+cin >> t;
+while (t--) {
+    // baca satu kasus, cetak satu jawaban
+}
+```
+
+Dua kesalahan yang sering muncul di pola ini: variabel penampung yang lupa
+dikembalikan ke nol di awal setiap kasus, dan jawaban yang dikumpulkan dulu
+lalu dicetak di akhir padahal soal meminta satu baris per kasus.
+
+**Perkirakan banyaknya langkah sebelum menulis kode.** Aturan kasar yang
+dipakai sepanjang buku ini: mesin penilai menyelesaikan sekitar 10⁸ operasi
+sederhana per detik. Dari situ, batasan pada soal langsung memberi tahu
+bentuk penyelesaian yang muat:
+
+| Batasan `N`  | Perulangan yang masih muat dalam 1 detik |
+|--------------|------------------------------------------|
+| ≤ 1.000      | dua tingkat bersarang (`N²` = 10⁶)       |
+| ≤ 100.000    | satu tingkat, atau `N log N`             |
+| ≤ 1.000.000  | satu tingkat saja                        |
+| ≤ 10¹⁸       | tidak boleh ada perulangan atas `N`      |
+
+Batasan 10¹⁸ adalah isyarat yang jelas: yang diminta rumus atau pengulangan
+atas **digit**-nya, bukan atas nilainya.
+
+**Nilai antara bisa jauh lebih besar daripada masukan.** Soal yang
+menyatakan `N ≤ 10⁶` tidak menjamin semua angka di dalam programmu tetap
+kecil. Deret Collatz di bawah adalah contohnya: mulai dari 704.511, deretnya
+sempat mencapai 56.991.483.520 — melewati `int` lebih dari dua puluh kali
+lipat.
+
+**Perulangan yang tidak berhenti dinilai *Time Limit Exceeded*, bukan
+error.** Kalau jawabanmu benar di komputer sendiri tetapi kena TLE di semua
+berkas uji, curigai syarat berhenti yang tidak pernah tercapai — misalnya
+`while (n != 1)` untuk `n` yang bisa bernilai 0.
+
+**Keluaran banyak baris lebih baik dikumpulkan.** Untuk soal yang mencetak
+ratusan ribu baris, mencetak dengan `endl` di setiap perulangan membuat
+program berkali-kali lipat lebih lambat. Pakai `"\n"`.
+
+::: warn
+`for (int i = 0; i < n; i++)` dengan `n` bertipe `long long` bernilai
+3 × 10⁹ tidak akan pernah berhenti: `i` bertipe `int` meluap menjadi negatif
+sebelum mencapai `n`. Samakan tipe pencacah dengan tipe batasnya.
+:::
+
 ## Ringkasan
 
 - `for` dipakai saat banyaknya putaran diketahui, `while` saat hanya syarat
@@ -398,6 +452,110 @@ maka salah satu faktornya pasti tidak lebih besar dari akar `n`. Pakai
   ribuan, tidak untuk `n` ratusan ribu.
 - Penampung pada soal banyak kasus uji harus disiapkan ulang di setiap
   kasus.
+
+## Latihan bergaya OSN
+
+Ketiga soal berikut dikerjakan dengan perulangan saja — belum perlu array.
+Soal ketiga memakai pola banyak kasus uji yang akan sering kamu temui di
+OSN.
+
+Kerangka ketiganya ada di <a class="src-link" href="../exercises/05/osn/" target="_blank" rel="noopener"><code>exercises/05/osn/</code></a>.
+
+### Soal 1 — Deret Collatz
+
+Ambil sebuah bilangan bulat positif `N`. Selama angkanya belum sama dengan
+1, terapkan aturan berikut berulang-ulang:
+
+- kalau angkanya genap, bagi dua;
+- kalau angkanya ganjil, kalikan tiga lalu tambah satu.
+
+Satu kali penerapan aturan dihitung sebagai satu langkah. Hitung berapa
+langkah yang diperlukan sampai angkanya menjadi 1.
+
+**Format masukan.** Satu baris berisi satu bilangan bulat `N`.
+
+**Format keluaran.** Satu baris berisi banyaknya langkah.
+
+**Batasan.** 1 ≤ `N` ≤ 10⁶. Untuk semua `N` pada batasan ini, deretnya
+dijamin mencapai 1.
+
+**Contoh masukan**
+
+    6
+
+**Contoh keluaran**
+
+    8
+
+**Penjelasan.** Deretnya 6 → 3 → 10 → 5 → 16 → 8 → 4 → 2 → 1, yaitu
+delapan langkah. Untuk `N` = 1, jawabannya 0 karena angkanya sudah 1 sejak
+awal.
+
+Kerangkanya: <a class="src-link" href="../exercises/05/osn/01-collatz.cpp" target="_blank" rel="noopener"><code>exercises/05/osn/01-collatz.cpp</code></a>
+
+### Soal 2 — Palindrom Angka
+
+Sebuah bilangan disebut palindrom kalau urutan digitnya dibaca dari depan
+sama dengan dibaca dari belakang. Misalnya 12321 dan 7 adalah palindrom,
+sedangkan 12345 dan 10 bukan.
+
+**Format masukan.** Satu baris berisi satu bilangan bulat `N`.
+
+**Format keluaran.** Satu baris berisi `YA` kalau `N` palindrom, atau
+`TIDAK` kalau bukan.
+
+**Batasan.** 1 ≤ `N` ≤ 10¹⁸. Bilangan tidak boleh dibaca sebagai teks.
+
+**Contoh masukan**
+
+    12321
+
+**Contoh keluaran**
+
+    YA
+
+**Penjelasan.** Digit 12321 dibaca dari belakang tetap 12321. Perhatikan
+batasan 10¹⁸: bilangan sebesar itu tidak muat di `int`, dan perulangan
+sebanyak `N` kali jelas tidak mungkin — yang diulang adalah digitnya, dan
+digitnya paling banyak 19.
+
+Kerangkanya: <a class="src-link" href="../exercises/05/osn/02-palindrom-angka.cpp" target="_blank" rel="noopener"><code>exercises/05/osn/02-palindrom-angka.cpp</code></a>
+
+### Soal 3 — Banyak Faktor
+
+Untuk setiap bilangan yang diberikan, hitung ada berapa bilangan bulat
+positif yang membaginya habis.
+
+**Format masukan.** Baris pertama berisi satu bilangan bulat `T`, banyaknya
+kasus uji. `T` baris berikutnya masing-masing berisi satu bilangan bulat
+`N`.
+
+**Format keluaran.** `T` baris. Baris ke-`i` berisi banyaknya faktor positif
+dari `N` pada kasus uji ke-`i`.
+
+**Batasan.**
+
+- 1 ≤ `T` ≤ 50
+- 1 ≤ `N` ≤ 100.000
+
+**Contoh masukan**
+
+    3
+    12
+    1
+    97
+
+**Contoh keluaran**
+
+    6
+    1
+    2
+
+**Penjelasan.** Faktor 12 adalah 1, 2, 3, 4, 6, dan 12 — ada enam. Bilangan
+1 hanya punya satu faktor, yaitu dirinya sendiri. Bilangan 97 adalah
+bilangan prima, jadi faktornya hanya 1 dan 97.
+
+Kerangkanya: <a class="src-link" href="../exercises/05/osn/03-banyak-faktor.cpp" target="_blank" rel="noopener"><code>exercises/05/osn/03-banyak-faktor.cpp</code></a>
 
 Bingung atau sudah selesai? Buka
 [halaman pembahasan PR](05-perulangan-solutions.html).

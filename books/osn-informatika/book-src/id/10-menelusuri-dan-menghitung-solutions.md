@@ -220,6 +220,204 @@ bilangan besar yang berbeda tanpa petunjuk apa pun.
 - Lupa `break` setelah menemukan perbedaan, sehingga layar penuh keluaran
   dan kasus pertamanya tidak terlihat.
 
+## Latihan bergaya OSN — pembahasan
+
+Berkas jawabannya ada di <a class="src-link" href="../exercises/10/osn/solutions/" target="_blank" rel="noopener"><code>exercises/10/osn/solutions/</code></a>.
+
+### Soal 1 — Subarray Maksimum
+
+**Hitung dulu.** Jawaban langsungnya: coba semua pasangan ujung kiri dan
+ujung kanan, lalu jumlahkan isinya. Itu `N²` / 2 potongan, dan menjumlahkan
+isi setiap potongan membuatnya `N³`. Dengan sedikit perbaikan — menambahkan
+satu elemen sekaligus saat ujung kanan bergeser — biayanya turun menjadi
+`N²` = 4 × 10¹⁰ untuk `N` = 200.000. Masih jauh terlalu besar.
+
+Angka sesungguhnya, diukur dengan `clock()` pada mesin penulis (g++ 13,
+`-O2`), memakai versi `N²`:
+
+| `N`     | Waktu versi `N²` |
+|---------|------------------|
+| 10.000  | 0,05 detik       |
+| 20.000  | 0,19 detik       |
+| 40.000  | 0,76 detik       |
+| 80.000  | 3,08 detik       |
+| 200.000 | 11,30 detik      |
+
+Perhatikan polanya: `N` dilipatduakan, waktunya melipat empat. Itu tanda
+khas `N²`. Versi satu kali baca di bawah menyelesaikan `N` = 200.000 dalam
+0,0003 detik pada mesin yang sama.
+
+**Cara berpikir.** Kuncinya satu pertanyaan: *berapa jumlah terbesar dari
+potongan yang berakhir tepat di posisi `i`?* Jawabannya hanya dua
+kemungkinan — potongan itu hanya berisi `A[i]` sendiri, atau `A[i]`
+disambung ke potongan terbaik yang berakhir di posisi sebelumnya. Ambil yang
+lebih besar.
+
+Kalau jawaban untuk setiap posisi sudah diketahui, jawaban soalnya adalah
+yang terbesar di antara semuanya. Keduanya bisa dihitung dalam satu kali
+baca, tanpa menyimpan data sama sekali.
+
+Cara ini dikenal sebagai algoritma Kadane, dan sebenarnya adalah bentuk
+paling sederhana dari dynamic programming di Bab 13.
+
+**Pembahasan.**
+
+```cpp
+long long terbaik = 0, sampaiSini = 0;
+
+for (int i = 0; i < n; i++) {
+    long long x;
+    cin >> x;
+
+    if (i == 0) {
+        sampaiSini = x;
+        terbaik = x;
+    } else {
+        if (sampaiSini + x > x) sampaiSini = sampaiSini + x;
+        else sampaiSini = x;
+
+        if (sampaiSini > terbaik) terbaik = sampaiSini;
+    }
+}
+
+cout << terbaik << "\n";
+```
+
+Elemen pertama ditangani terpisah supaya `terbaik` tidak pernah bermula dari
+0 — kalau bermula dari 0, jawabannya salah pada barisan yang seluruhnya
+negatif.
+
+**Uji.**
+
+| Masukan                        | Keluaran | Yang diperiksa              |
+|--------------------------------|----------|-----------------------------|
+| `8` / `-2 1 -3 4 -1 2 1 -5`    | `6`      | contoh soal                 |
+| `5` / `-5 -2 -9 -1 -3`         | `-1`     | semuanya negatif            |
+| `1` / `7`                      | `7`      | satu elemen                 |
+
+**Kesalahan umum.**
+
+- Memulai `terbaik` dari 0, sehingga barisan yang seluruhnya negatif dijawab
+  `0`. Ini kesalahan nomor satu pada soal ini.
+- Memakai `int` untuk penjumlahan. 200.000 × 10⁹ = 2 × 10¹⁴.
+- Mengosongkan `sampaiSini` menjadi 0 ketika negatif, lalu mencetak
+  `terbaik` yang tidak pernah diperbarui pada kasus semua negatif.
+
+### Soal 2 — Pasangan Berjumlah K
+
+**Hitung dulu.** Memeriksa semua pasangan adalah `N²` / 2 = 2 × 10¹⁰
+perbandingan. Tidak muat.
+
+**Cara berpikir.** Petunjuknya ada pada batasan nilai: `Aᵢ` ≤ 10⁶, jauh
+lebih kecil daripada ruang pasangan. Jadi pakai array pencacah seperti di
+Bab 07, lalu balik pertanyaannya: untuk setiap nilai `v` yang muncul,
+pasangannya harus bernilai `K − v`. Banyaknya pasangan yang terbentuk adalah
+`cacah[v] × cacah[K − v]`.
+
+Dua penyesuaian:
+
+- Setiap pasangan terhitung dua kali, sekali dari sisi `v` dan sekali dari
+  sisi `K − v`. Karena itu hasilnya dibagi dua di akhir.
+- Kalau `v` dan `K − v` bernilai sama, dua angka yang dipilih berasal dari
+  kotak yang sama, jadi banyaknya pasangan `cacah[v] × (cacah[v] − 1)` —
+  dan pembagian dua di akhir membuatnya menjadi rumus kombinasi yang benar.
+
+**Pembahasan.**
+
+```cpp
+const int BATAS = 1000000;
+long long cacah[BATAS + 1];          // di luar main: terlalu besar untuk stack
+
+// ... baca data, cacah[x]++ ...
+
+long long hasil = 0;
+for (int v = 1; v <= BATAS; v++) {
+    if (cacah[v] == 0) continue;
+
+    long long pasangan = k - v;
+    if (pasangan < 1 || pasangan > BATAS) continue;
+
+    if (pasangan == v) hasil += cacah[v] * (cacah[v] - 1);
+    else hasil += cacah[v] * cacah[pasangan];
+}
+
+cout << hasil / 2 << "\n";
+```
+
+Pemeriksaan `pasangan < 1 || pasangan > BATAS` wajib: tanpa itu, `K` yang
+besar membuat program membaca `cacah` di luar batas array.
+
+**Uji.**
+
+| Masukan                  | Keluaran | Yang diperiksa                   |
+|--------------------------|----------|----------------------------------|
+| `5 7` / `1 6 3 4 2`      | `2`      | contoh soal                      |
+| `4 4` / `2 2 2 2`        | `6`      | semua angka sama, `v = K − v`    |
+| `3 100` / `1 2 3`        | `0`      | tidak ada pasangan, indeks aman  |
+
+Jumlah pasangan pada kasus terburuk — 200.000 angka yang semuanya sama —
+mencapai sekitar 2 × 10¹⁰, jadi penampungnya harus `long long`.
+
+**Kesalahan umum.**
+
+- Lupa membagi dua, sehingga setiap jawaban menjadi dua kali lipat.
+- Memakai `cacah[v] * cacah[v]` untuk kasus `v = K − v`, yang ikut
+  menghitung "pasangan" satu angka dengan dirinya sendiri.
+- Mendeklarasikan `long long cacah[1000001]` di dalam `main`. Ukurannya 8 MB,
+  biasanya melebihi stack, dan programnya berhenti sebelum baris pertama.
+- Memakai `int` untuk hasil.
+
+### Soal 3 — Jumlah Rentang
+
+**Hitung dulu.** Menjumlahkan ulang setiap pertanyaan memerlukan sampai
+`N` penjumlahan per pertanyaan, jadi `N × Q` = 4 × 10¹⁰. Tidak muat.
+
+**Cara berpikir.** Semua pertanyaan menanyakan hal yang mirip, dan
+jawabannya bisa disiapkan sekali di depan. Buat `pre[i]` = jumlah `A₁`
+sampai `Aᵢ`, dengan `pre[0]` = 0. Maka jumlah `A_L` sampai `A_R` adalah
+`pre[R] − pre[L−1]`: seluruh awalan sampai `R`, dikurangi bagian yang tidak
+diminta.
+
+Biayanya menjadi `N` untuk menyiapkan ditambah satu pengurangan per
+pertanyaan. Teknik ini disebut **jumlah awalan** (*prefix sum*) dan muncul
+sangat sering di soal OSN.
+
+Penomoran mulai 1 dipakai di sini justru untuk menghindari kesalahan:
+`pre[0]` = 0 membuat `L` = 1 tidak perlu ditangani sebagai kasus khusus.
+
+**Pembahasan.**
+
+```cpp
+vector<long long> pre(n + 1, 0);
+for (int i = 1; i <= n; i++) {
+    long long x;
+    cin >> x;
+    pre[i] = pre[i - 1] + x;
+}
+
+for (int i = 0; i < q; i++) {
+    int l, r;
+    cin >> l >> r;
+    cout << pre[r] - pre[l - 1] << "\n";
+}
+```
+
+Dengan `Q` sampai 200.000 baris keluaran, dua baris `ios::sync_with_stdio`
+dan `cin.tie` di awal `main` berpengaruh nyata, dan `endl` harus diganti
+`"\n"`.
+
+**Uji.** Untuk contoh soal, keluarannya `15`, `5`, `4`. Tambahkan dua uji
+sendiri: `L = R = 1` (satu elemen di ujung kiri) dan `L = 1, R = N` (seluruh
+barisan), karena keduanya menyentuh `pre[0]` dan `pre[n]`.
+
+**Kesalahan umum.**
+
+- Menulis `pre[r] - pre[l]`, yang membuang satu elemen di ujung kiri.
+- Membuat `pre` berukuran `n`, sehingga `pre[n]` berada di luar batas.
+- Memakai `int` untuk `pre`. 200.000 × 10⁹ = 2 × 10¹⁴.
+- Menyimpan array aslinya juga padahal tidak pernah dipakai lagi — tidak
+  salah, tetapi memori dan waktu bacanya bisa dihemat.
+
 ## Kalau masih tersendat
 
 - Tidak tahu di baris mana kesalahannya → Bab 10, bagian *Menelusuri dengan

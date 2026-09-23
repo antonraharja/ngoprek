@@ -217,6 +217,133 @@ FPB(a, m) = 1.
   Selalu periksa dengan mengalikan kembali.
 - Lupa merapikan `x` yang negatif.
 
+## Latihan bergaya OSN — pembahasan
+
+Berkas jawabannya ada di <a class="src-link" href="../exercises/15/osn/solutions/" target="_blank" rel="noopener"><code>exercises/15/osn/solutions/</code></a>.
+
+### Soal 1 — Ubin Persegi Terbesar
+
+**Cara berpikir.** Terjemahkan syaratnya satu per satu. "Tidak bersisa ke
+arah panjang" berarti sisi ubin membagi habis `P`; "tidak bersisa ke arah
+lebar" berarti ia juga membagi habis `L`. Jadi yang dicari adalah pembagi
+bersama terbesar — kata "terbesar" pada soal langsung menunjuk FPB.
+
+Banyaknya ubin adalah hasil kali jumlah ubin pada kedua arah:
+`(P / sisi) × (L / sisi)`.
+
+**Pembahasan.**
+
+```cpp
+long long sisi = fpb(p, l);
+long long banyak = (p / sisi) * (l / sisi);
+
+cout << sisi << " " << banyak << "\n";
+```
+
+Batas atas banyaknya ubin adalah `P × L` = 10¹⁸, yang terjadi ketika FPB-nya
+1. Itu muat di `long long` tetapi tidak di `int`.
+
+**Uji.**
+
+| Masukan                     | Keluaran               | Yang diperiksa          |
+|-----------------------------|------------------------|-------------------------|
+| `12 18`                     | `6 6`                  | contoh soal             |
+| `7 5`                       | `1 35`                 | FPB 1, ubin paling banyak |
+| `1000000000 1000000000`     | `1000000000 1`         | lantai persegi, satu ubin |
+
+**Kesalahan umum.**
+
+- Memakai bilangan terkecil sebagai sisi ubin. Untuk `12 18` itu memberi 12,
+  yang tidak membagi habis 18.
+- Mencari FPB dengan mencoba semua pembagi dari 1 sampai `P`. Untuk
+  `P` = 10⁹ itu 10⁹ putaran per kasus.
+- Menghitung banyak ubin sebagai `p * l / (sisi * sisi)`. Hasilnya sama,
+  tetapi `p * l` meluap lebih dulu untuk nilai besar.
+
+### Soal 2 — Kelipatan Bersama
+
+**Cara berpikir.** Sebuah bilangan habis dibagi `X` sekaligus habis dibagi
+`Y` tepat ketika ia habis dibagi KPK(`X`, `Y`). Jadi soalnya menjadi:
+berapa kelipatan `L` yang berada di antara `A` dan `B`?
+
+Banyaknya kelipatan `L` dari 1 sampai `n` adalah `⌊n / L⌋`. Untuk rentang
+`[A, B]`, jawabannya `⌊B / L⌋ − ⌊(A − 1) / L⌋`. Bentuk `A − 1` inilah yang
+membuat batas kirinya ikut terhitung.
+
+**Pembahasan.**
+
+```cpp
+long long kpk = x / fpb(x, y) * y;      // bagi dulu, baru kali
+long long banyak = b / kpk - (a - 1) / kpk;
+```
+
+Urutan `x / fpb * y` penting. Dengan `x * y / fpb`, perkalian 10⁹ × 10⁹ =
+10¹⁸ dilakukan lebih dulu — untuk batasan ini masih muat, tetapi kebiasaan
+itu akan meluap begitu batasannya sedikit dinaikkan.
+
+**Uji.**
+
+| Masukan                                      | Keluaran | Yang diperiksa            |
+|----------------------------------------------|----------|---------------------------|
+| `1 100 4 6`                                  | `8`      | contoh soal               |
+| `10 10 5 2`                                  | `1`      | rentang satu bilangan     |
+| `5 9 3 3`                                    | `2`      | `X` sama dengan `Y`       |
+| `1 1000000000000000000 999999937 1000000000` | `1`      | KPK hampir sebesar `B`    |
+
+**Kesalahan umum.**
+
+- Memeriksa setiap bilangan dari `A` sampai `B` dengan perulangan.
+- Memakai `b / kpk - a / kpk`, yang melewatkan `A` sendiri kalau `A`
+  kebetulan kelipatan KPK.
+- Mengalikan `X` dengan `Y` sebagai KPK tanpa membagi FPB-nya. Untuk
+  `5 9 3 3` cara itu menjawab 1, bukan 2.
+
+### Soal 3 — Pembagi Bersama Selisih
+
+**Cara berpikir.** Kalimat "bersisa sama" terlihat sulit karena sisanya
+sendiri tidak diketahui. Ubah sudut pandangnya: kalau `Aᵢ` dan `A_j`
+bersisa sama terhadap `d`, maka selisihnya habis dibagi `d`. Sebaliknya juga
+benar. Jadi syaratnya setara dengan "`d` membagi habis setiap selisih".
+
+Selisih yang perlu diperiksa cukup terhadap satu bilangan patokan, misalnya
+`A₁`. Kalau `d` membagi habis `A₂ − A₁` dan `A₃ − A₁`, maka ia juga membagi
+habis `A₃ − A₂`, karena selisih itu adalah selisih dari dua selisih tadi.
+
+`d` terbesar yang membagi habis semuanya adalah FPB seluruh selisih.
+
+**Nilai awal 0.** FPB dihitung bertahap, dan nilai awal yang benar adalah 0
+karena `fpb(0, x) = x`. Nilai awal itu sekaligus menangani kasus khusus:
+kalau semua bilangannya sama, semua selisihnya 0 dan hasilnya tetap 0 —
+persis yang diminta soal.
+
+**Pembahasan.**
+
+```cpp
+long long hasil = 0;
+for (int i = 1; i < n; i++) {
+    long long selisih = a[i] - a[0];
+    if (selisih < 0) selisih = -selisih;
+    hasil = fpb(hasil, selisih);
+}
+
+cout << hasil << "\n";
+```
+
+**Uji.**
+
+| Masukan                              | Keluaran               | Yang diperiksa        |
+|--------------------------------------|------------------------|-----------------------|
+| `3` / `5 11 17`                      | `6`                    | contoh soal           |
+| `3` / `4 4 4`                        | `0`                    | semua sama            |
+| `2` / `1000000000000000000 1`        | `999999999999999999`   | selisih terbesar      |
+
+**Kesalahan umum.**
+
+- Memulai `hasil` dari 1, sehingga jawabannya selalu 1.
+- Mengambil FPB dari bilangannya sendiri, bukan dari selisihnya. Untuk
+  `5 11 17` cara itu menjawab 1.
+- Lupa nilai mutlak kalau patokannya bukan bilangan terkecil.
+
 ## Kalau masih tersendat
 
 - Bingung memilih FPB atau KPK → Bab 15, bagian *Pola soal*. "Kapan

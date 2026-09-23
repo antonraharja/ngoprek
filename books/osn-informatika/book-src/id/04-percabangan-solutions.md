@@ -248,6 +248,167 @@ diskon 20 persen.
   (`DASAR * 80 / 100`) agar tetap bilangan bulat.
 
 
+## Latihan bergaya OSN — pembahasan
+
+Berkas jawabannya ada di <a class="src-link" href="../exercises/04/osn/solutions/" target="_blank" rel="noopener"><code>exercises/04/osn/solutions/</code></a>.
+
+### Soal 1 — Tarif Parkir
+
+**Cara berpikir.** Ada empat aturan, dan tiga di antaranya saling
+mengesampingkan, jadi bentuknya rantai `if / else if / else`. Urutannya
+mengikuti urutan aturan dari yang paling khusus: durasi nol lebih dulu, lalu
+dua jam pertama, lalu selebihnya.
+
+Bagian yang perlu dipikirkan adalah "atau bagian dari jam". Kalimat itu
+berarti pembulatan **ke atas**, dan pembulatan ke atas untuk bilangan bulat
+ditulis `(sisa + 59) / 60`: menambah 59 membuat sisa berapa pun, sekecil apa
+pun, terdorong melewati kelipatan 60 berikutnya.
+
+Batas atas 50000 bukan cabang tersendiri melainkan pemotongan di akhir,
+karena ia berlaku untuk hasil berapa pun.
+
+**Pembahasan.**
+
+```cpp
+int durasi = keluar - masuk;
+int tarif;
+
+if (durasi == 0) {
+    tarif = 0;
+} else if (durasi <= 120) {
+    tarif = 5000;
+} else {
+    int sisa = durasi - 120;
+    int jam = (sisa + 59) / 60;       // pembulatan ke atas
+    tarif = 5000 + 3000 * jam;
+    if (tarif > 50000) tarif = 50000;
+}
+
+cout << tarif << "\n";
+```
+
+**Uji.**
+
+| Masukan     | Keluaran | Yang diperiksa                        |
+|-------------|----------|---------------------------------------|
+| `480 480`   | `0`      | durasi nol                            |
+| `480 600`   | `5000`   | tepat 120 menit, belum ada tambahan   |
+| `480 601`   | `8000`   | satu menit lewat sudah dihitung sejam |
+| `600 780`   | `8000`   | tepat tiga jam                        |
+| `0 1440`    | `50000`  | tarif tertinggi                       |
+
+Baris kedua dan ketiga adalah pasangan yang wajib diuji bersama: keduanya
+hanya berbeda satu menit, dan di situlah letak kesalahan yang paling sering.
+
+**Kesalahan umum.**
+
+- Memakai `sisa / 60`, yang membulatkan ke bawah, sehingga 121 menit dihargai
+  5000.
+- Menuliskan batas 50000 sebagai cabang `else if`, sehingga tidak berlaku
+  pada perhitungan cabang lain.
+- Lupa memisahkan durasi nol, sehingga parkir nol menit dikenakan 5000.
+
+### Soal 2 — Jam Digital
+
+**Cara berpikir.** Satu hari berisi 86400 detik. Karena jam digital tidak
+menunjukkan tanggal, kelebihan harinya dibuang dengan `% 86400`. Sesudah
+itu, pemecahannya adalah pasangan `/` dan `%` yang sama seperti memecah
+digit di Bab 03:
+
+- jam: `hari / 3600`
+- menit: `(hari % 3600) / 60`
+- detik: `hari % 60`
+
+Bagian `HH:MM:SS` menuntut dua digit, jadi angka di bawah 10 perlu didahului
+`0`. Karena `setw` dan `setfill` belum dibahas, nol itu dicetak sendiri
+dengan `if`.
+
+**Pembahasan.**
+
+```cpp
+long long hari = t % 86400;
+long long jam = hari / 3600;
+long long menit = (hari % 3600) / 60;
+long long detik = hari % 60;
+
+if (jam < 10) cout << "0";
+cout << jam << ":";
+if (menit < 10) cout << "0";
+cout << menit << ":";
+if (detik < 10) cout << "0";
+cout << detik << "\n";
+```
+
+Dengan `<iomanip>`, ketiga pasang baris itu bisa diringkas menjadi
+`cout << setw(2) << setfill('0') << jam` dan seterusnya. Keduanya benar.
+
+**Uji.**
+
+| Masukan      | Keluaran   | Yang diperiksa              |
+|--------------|------------|-----------------------------|
+| `0`          | `00:00:00` | semua bagian nol            |
+| `3661`       | `01:01:01` | contoh soal                 |
+| `86399`      | `23:59:59` | detik terakhir dalam sehari |
+| `86400`      | `00:00:00` | tepat satu hari penuh       |
+| `1000000000` | `01:46:40` | `T` jauh di atas satu hari  |
+
+**Kesalahan umum.**
+
+- Lupa `% 86400`, sehingga `T` besar mencetak jam yang lebih dari 23.
+- Menghitung menit sebagai `hari / 60`, bukan `(hari % 3600) / 60`.
+- Mencetak `1:1:1`. Format `HH:MM:SS` menuntut dua digit di setiap bagian.
+
+### Soal 3 — Juri Lomba
+
+**Cara berpikir.** Setiap juri diperiksa dengan pola yang sama, sehingga
+ketiganya ditulis tiga kali dalam bentuk identik. Perhatikan bahwa ada
+**tiga** kemungkinan per juri, bukan dua: A menang, B menang, atau tidak ada
+yang dipilih. Karena itu bentuknya `if / else if` tanpa `else` — kasus
+ketiga memang tidak melakukan apa-apa.
+
+Sesudah suara dihitung, perbandingan terakhirnya juga bertiga kemungkinan.
+
+**Pembahasan.**
+
+```cpp
+int suaraA = 0, suaraB = 0;
+
+if (a1 > b1) suaraA++;
+else if (b1 > a1) suaraB++;
+
+if (a2 > b2) suaraA++;
+else if (b2 > a2) suaraB++;
+
+if (a3 > b3) suaraA++;
+else if (b3 > a3) suaraB++;
+
+if (suaraA > suaraB) cout << "A\n";
+else if (suaraB > suaraA) cout << "B\n";
+else cout << "SERI\n";
+```
+
+**Uji.**
+
+| Masukan               | Keluaran | Yang diperiksa                  |
+|-----------------------|----------|---------------------------------|
+| `9 8 7 9 10 6`        | `A`      | contoh soal                     |
+| `1 2 3 3 4 5`         | `B`      | ada juri yang tidak memilih     |
+| `5 5 5 5 5 5`         | `SERI`   | tidak ada juri yang memilih     |
+
+Kasus ketiga penting: hasilnya seri bukan karena suaranya sama banyak,
+melainkan karena tidak ada suara sama sekali. Jawaban yang hanya
+membandingkan "siapa yang lebih banyak" tanpa cabang `else` terakhir akan
+mencetak baris kosong di kasus ini.
+
+**Kesalahan umum.**
+
+- Memakai `else` pada pemeriksaan per juri, sehingga nilai sama dihitung
+  sebagai kemenangan B.
+- Menjumlahkan nilai ketiga juri lalu membandingkan totalnya. Itu soal yang
+  berbeda: peserta bisa menang total nilai tetapi kalah suara juri, seperti
+  pada `1 10 5 4 5 4`.
+- Mencetak `Seri` atau `seri`. Soal meminta `SERI`.
+
 ## Kalau masih tersendat
 
 - Rantai `if` memilih cabang yang salah → Bab 04, tabel penelusuran pada

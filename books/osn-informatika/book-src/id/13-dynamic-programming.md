@@ -334,6 +334,56 @@ nilainya selalu bertambah. Contoh: `3 1 4 1 5 9 2 6` menghasilkan 4
 yang **berakhir** di elemen ke-`i`.
 :::
 
+## Tips OSN
+
+**Tanda pertama soal DP: "berapa banyak cara", "paling sedikit", atau
+"paling besar", dengan pilihan yang bertumpuk.** Kalau setiap langkah
+menghadirkan beberapa pilihan dan pilihan sekarang mempengaruhi pilihan
+berikutnya, greedy biasanya gagal dan DP biasanya berhasil.
+
+**Rumuskan keadaannya dalam satu kalimat sebelum menulis kode.** Kalimat
+itu harus berbentuk "`dp[...]` adalah ... dari ... pertama". Kalau
+kalimatnya belum bisa ditulis, kodenya belum boleh ditulis. Hampir semua
+kesalahan DP lahir dari keadaan yang tidak jelas, bukan dari salah ketik.
+
+**Hitung ukuran tabelnya sebelum membuatnya.** Jumlah keadaan dikalikan
+biaya per keadaan adalah jumlah langkahnya, dan jumlah keadaan dikalikan
+ukuran tipenya adalah memorinya:
+
+| Tabel                            | Keadaan | Memori (`long long`) |
+|----------------------------------|---------|----------------------|
+| `dp[200000]`                     | 2 × 10⁵ | 1,6 MB               |
+| `dp[1000][1000]`                 | 10⁶     | 8 MB                 |
+| `dp[100][10000]`                 | 10⁶     | 8 MB                 |
+| `dp[5000][5000]`                 | 2,5 × 10⁷ | 200 MB — hampir selalu melewati batas |
+
+Kalau tabelnya terlalu besar, sering kali hanya satu atau dua baris terakhir
+yang benar-benar diperlukan. Soal 2 di bawah adalah contohnya.
+
+**Periksa keadaan awal secara terpisah.** Kesalahan paling sering pada DP
+bukan pada rumus perulangannya, melainkan pada nilai awal: `dp[0]`
+seharusnya 1 atau 0, batas atas seharusnya "tidak mungkin" bukan nol, dan
+petak pertama pada grid seharusnya diperiksa apakah terhalang.
+
+**Arah perulangan menentukan makna.** Pada DP yang memakai satu array untuk
+menghemat memori, perulangan mundur berarti "setiap barang dipakai paling
+banyak sekali", sedangkan perulangan maju berarti "barang boleh dipakai
+berkali-kali". Dua soal yang berbeda, dua arah yang berbeda, kode yang
+hampir sama.
+
+**Uji DP dengan brute force.** Untuk `N` ≤ 15, jawaban brute force pasti
+benar. Menjalankan keduanya pada ratusan masukan acak kecil menangkap
+kesalahan keadaan awal dan kesalahan batas yang tidak terlihat dari contoh
+soal.
+
+::: note
+Kalau jawaban DP-mu meleset sedikit, periksa dulu tiga tempat ini sebelum
+mengubah rumusnya: nilai `dp` paling awal, batas perulangan (apakah
+mencakup elemen terakhir), dan apakah jawabannya diambil dari keadaan yang
+benar — sering yang dicetak `dp[n-1]` padahal seharusnya `dp[n]`, atau
+sebaliknya.
+:::
+
 ## Ringkasan
 
 - DP adalah brute force dikurangi pekerjaan yang terulang: setiap
@@ -349,6 +399,119 @@ yang **berakhir** di elemen ke-`i`.
 - Tanda soal DP: menanyakan paling banyak/paling sedikit/berapa cara,
   setiap langkah berupa pilihan, dan sisa soal hanya bergantung pada sedikit
   informasi.
+
+## Latihan bergaya OSN
+
+Ketiga soal berikut mewakili tiga bentuk DP yang paling sering muncul:
+menghitung banyaknya cara pada grid, memilih dengan pantangan, dan
+memeriksa apakah sebuah jumlah bisa dibentuk.
+
+Kerangka ketiganya ada di <a class="src-link" href="../exercises/13/osn/" target="_blank" rel="noopener"><code>exercises/13/osn/</code></a>.
+
+### Soal 1 — Jalur Grid Berhalangan
+
+Sebuah denah berbentuk kotak-kotak berukuran `R` baris dan `C` kolom.
+Sebagian petaknya bisa dilewati, sebagian terhalang. Seekor semut berada di
+petak kiri atas dan ingin sampai ke petak kanan bawah. Dari sebuah petak, ia
+hanya boleh melangkah ke kanan atau ke bawah, dan tidak boleh menginjak
+petak yang terhalang.
+
+Hitung ada berapa jalur berbeda yang bisa ditempuh.
+
+**Format masukan.** Baris pertama berisi dua bilangan bulat `R` dan `C`.
+`R` baris berikutnya masing-masing berisi `C` karakter: `.` untuk petak yang
+bisa dilewati dan `#` untuk petak terhalang.
+
+**Format keluaran.** Satu baris berisi banyaknya jalur. Kalau tidak ada
+jalur sama sekali, cetak `0`.
+
+**Batasan.** 1 ≤ `R`, `C` ≤ 17.
+
+**Contoh masukan**
+
+    3 3
+    ...
+    .#.
+    ...
+
+**Contoh keluaran**
+
+    2
+
+**Penjelasan.** Tanpa halangan ada enam jalur. Petak tengah yang terhalang
+memutus empat di antaranya, menyisakan dua: menyusuri tepi atas lalu tepi
+kanan, atau tepi kiri lalu tepi bawah.
+
+Kerangkanya: <a class="src-link" href="../exercises/13/osn/01-jalur-grid.cpp" target="_blank" rel="noopener"><code>exercises/13/osn/01-jalur-grid.cpp</code></a>
+
+### Soal 2 — Tanpa Bertetangga
+
+Sepanjang satu sisi jalan berjajar `N` warung, dan warung ke-`i`
+menghasilkan keuntungan `Aᵢ` bila disewa. Pemiliknya melarang dua warung
+yang bersebelahan disewa oleh orang yang sama.
+
+Tentukan total keuntungan terbesar yang bisa diperoleh dengan menyewa
+sekumpulan warung yang tidak ada dua yang bersebelahan. Boleh juga tidak
+menyewa sama sekali.
+
+**Format masukan.** Baris pertama berisi bilangan bulat `N`. Baris kedua
+berisi `N` bilangan bulat `A₁ A₂ … A_N`.
+
+**Format keluaran.** Satu baris berisi total keuntungan terbesar.
+
+**Batasan.**
+
+- 1 ≤ `N` ≤ 200.000
+- 0 ≤ `Aᵢ` ≤ 10⁹
+
+**Contoh masukan**
+
+    6
+    3 2 7 10 12 5
+
+**Contoh keluaran**
+
+    22
+
+**Penjelasan.** Pilihan terbaik adalah warung ke-1, ke-3, dan ke-5:
+3 + 7 + 12 = 22. Pilihan 3 + 10 + 5 hanya menghasilkan 18, dan 10 + 12 tidak
+boleh karena kedua warungnya bersebelahan.
+
+Kerangkanya: <a class="src-link" href="../exercises/13/osn/02-tanpa-bertetangga.cpp" target="_blank" rel="noopener"><code>exercises/13/osn/02-tanpa-bertetangga.cpp</code></a>
+
+### Soal 3 — Bagi Dua Sama Berat
+
+Panitia punya `N` karung dengan berat yang diketahui, dan dua truk yang
+identik. Seluruh karung harus dimuat, dan panitia ingin kedua truk membawa
+berat yang **sama persis**. Karung tidak boleh dibelah.
+
+Tentukan apakah pembagian seperti itu mungkin.
+
+**Format masukan.** Baris pertama berisi bilangan bulat `N`. Baris kedua
+berisi `N` bilangan bulat, berat setiap karung.
+
+**Format keluaran.** Satu baris berisi `YA` atau `TIDAK`.
+
+**Batasan.**
+
+- 1 ≤ `N` ≤ 100
+- 1 ≤ berat ≤ 100
+
+**Contoh masukan**
+
+    4
+    1 5 11 5
+
+**Contoh keluaran**
+
+    YA
+
+**Penjelasan.** Truk pertama memuat karung 1, 2, dan 4 dengan total
+1 + 5 + 5 = 11; truk kedua memuat karung 3 yang beratnya 11. Untuk masukan
+`1 2 5`, jawabannya `TIDAK` karena totalnya 8 tetapi tidak ada bagian yang
+berjumlah 4.
+
+Kerangkanya: <a class="src-link" href="../exercises/13/osn/03-bagi-dua.cpp" target="_blank" rel="noopener"><code>exercises/13/osn/03-bagi-dua.cpp</code></a>
 
 Bingung atau sudah selesai? Buka
 [halaman pembahasan PR](13-dynamic-programming-solutions.html).

@@ -219,6 +219,142 @@ itu sendiri petunjuk bahwa yang terjadi adalah luapan, bukan salah hitung.
   digit berarti, sehingga untuk bilangan bulat besar hasilnya bisa meleset.
 
 
+## Latihan bergaya OSN — pembahasan
+
+Berkas jawabannya ada di <a class="src-link" href="../exercises/03/osn/solutions/" target="_blank" rel="noopener"><code>exercises/03/osn/solutions/</code></a>.
+
+### Soal 1 — Ubin Lantai
+
+**Cara berpikir.** Ubin tidak boleh dipotong, jadi banyaknya ubin ke arah
+panjang adalah `P / S` dengan pembagian bilangan bulat — pecahannya memang
+harus dibuang, karena ubin yang tidak utuh tidak dihitung. Hal yang sama
+berlaku untuk lebar. Luas sisanya adalah luas ruangan dikurangi luas yang
+tertutup ubin.
+
+Sebelum menulis kode, periksa besarnya hasil: `P` dan `L` bisa 10⁹, jadi
+`P × L` bisa mencapai 10¹⁸. Itu melewati `int` dan masih muat di
+`long long`.
+
+**Pembahasan.**
+
+```cpp
+long long p, l, s;
+cin >> p >> l >> s;
+
+long long banyak = (p / s) * (l / s);
+long long sisa = p * l - banyak * s * s;
+
+cout << banyak << " " << sisa << "\n";
+```
+
+Mendeklarasikan ketiganya sebagai `long long` sejak awal menghilangkan
+kebutuhan *cast* di mana pun.
+
+**Uji.**
+
+| Masukan                      | Keluaran                            |
+|------------------------------|-------------------------------------|
+| `10 7 3`                     | `6 16`                              |
+| `5 5 5`                      | `1 0`                               |
+| `1000000000 1000000000 7`    | `20408163020408164 11999999964`     |
+
+Baris kedua adalah kasus tepi yang mudah terlewat: ruangan yang ukurannya
+pas membuat sisanya nol. Baris ketiga adalah pemeriksaan tipe — dengan
+`int`, keluarannya berubah menjadi angka negatif.
+
+**Kesalahan umum.**
+
+- Menghitung `(p * l) / (s * s)`. Hasilnya bukan jumlah ubin utuh: cara ini
+  menghitung seolah-olah potongan sisa di dua tepi bisa disambung menjadi
+  ubin baru.
+- Memakai `int` untuk `p` dan `l`, sehingga `p * l` meluap.
+
+### Soal 2 — Nilai Akhir
+
+**Cara berpikir.** Jawabannya pecahan, jadi perhitungannya harus dilakukan
+dalam `double`. Menulis bobot sebagai `0.3` dan `0.4` sudah cukup: satu
+operand bertipe `double` membuat seluruh perkaliannya dikerjakan dalam
+`double`. Format keluarannya dikunci dengan `fixed` dan `setprecision(2)`.
+
+**Pembahasan.**
+
+```cpp
+int tugas, uts, uas;
+cin >> tugas >> uts >> uas;
+
+double akhir = 0.3 * tugas + 0.3 * uts + 0.4 * uas;
+
+cout << fixed << setprecision(2) << akhir << "\n";
+```
+
+`fixed` berarti "tulis dalam bentuk desimal biasa, bukan notasi ilmiah", dan
+`setprecision(2)` berarti "dua digit di belakang koma". Keduanya dari
+`<iomanip>` dan harus disertakan.
+
+**Uji.**
+
+| Masukan        | Keluaran  |
+|----------------|-----------|
+| `80 75 90`     | `82.50`   |
+| `100 100 100`  | `100.00`  |
+| `0 0 1`        | `0.40`    |
+
+**Kesalahan umum.**
+
+- Menulis `30 / 100 * tugas`. `30 / 100` adalah pembagian dua bilangan bulat
+  dan hasilnya `0`, sehingga seluruh nilai akhir menjadi nol.
+- Lupa `#include <iomanip>`, sehingga compiler menolak `setprecision`.
+- Memakai `setprecision(2)` tanpa `fixed`. Tanpa `fixed`, angka 2 berarti
+  dua digit berarti — `82.5` tercetak `82`, dan `100` tercetak `1e+02`.
+
+### Soal 3 — Deret Aritmetika
+
+**Cara berpikir.** Dua rumus baku:
+
+- suku ke-`n`: `a + (n - 1) × b`
+- jumlah `n` suku: `n × (2a + (n - 1) × b) / 2`
+
+Rumus kedua adalah rata-rata suku pertama dan suku terakhir dikalikan
+banyaknya suku. Pembagian dengan 2 selalu pas, karena `n × (n − 1)` pasti
+genap.
+
+Periksa besarnya: `(n − 1) × b` bisa mencapai 10⁶ × 10⁶ = 10¹², dan
+`n × (2a + (n − 1)b)` bisa mencapai sekitar 10¹⁸. `long long` cukup, `int`
+tidak.
+
+**Pembahasan.**
+
+```cpp
+long long a, b, n;
+cin >> a >> b >> n;
+
+long long suku = a + (n - 1) * b;
+long long jumlah = n * (2 * a + (n - 1) * b) / 2;
+
+cout << suku << " " << jumlah << "\n";
+```
+
+**Uji.**
+
+| Masukan                      | Keluaran                            |
+|------------------------------|-------------------------------------|
+| `3 5 4`                      | `18 42`                             |
+| `10 -3 5`                    | `-2 20`                             |
+| `1000000 1000000 1000000`    | `1000000000000 500000500000000000`  |
+
+Baris kedua memastikan beda negatif ikut tertangani; baris ketiga adalah
+pemeriksaan tipe.
+
+**Kesalahan umum.**
+
+- Menulis `a + n * b` untuk suku ke-`n`. Suku pertama sudah `a`, jadi
+  penambahannya `n − 1` kali, bukan `n` kali.
+- Membagi dengan 2 terlalu awal: `n / 2 * (2 * a + (n - 1) * b)` salah untuk
+  `n` ganjil, karena `n / 2` membuang pecahannya lebih dulu.
+- Memakai `double` supaya "aman". Untuk jumlah sebesar 5 × 10¹⁷, `double`
+  kehilangan digit terakhir dan mencetak angka yang hampir benar — yang
+  tetap dinilai salah.
+
 ## Kalau masih tersendat
 
 - Hasil pembagian selalu bulat → Bab 03, bagian *Aritmetika*.

@@ -307,6 +307,49 @@ membingungkan.
 | `cout << Halo;` (tanpa tanda kutip) | dianggap nama variabel, bukan teks          |
 | `cout >> x;`                        | arah tanda salah; `cout` memakai `<<`       |
 
+## Tips OSN
+
+**Keluaran dibandingkan karakter per karakter.** Mesin penilai tidak membaca
+maksudmu; ia membandingkan berkas keluaranmu dengan berkas jawaban. Karena
+itu tiga hal berikut sama-sama berakibat *Wrong Answer*: huruf besar-kecil
+yang berbeda, spasi yang kurang atau berlebih, dan baris baru yang hilang.
+Banyak penilai memaafkan spasi di ujung baris, tetapi tidak semua — jangan
+bergantung pada kemurahan hati mesin.
+
+**Jangan pernah mencetak kalimat pengantar.** Program lomba tidak berbicara
+dengan manusia. `cout << "Masukkan angka: ";` adalah kesalahan yang paling
+sering membuat jawaban benar ditolak, karena kalimat itu ikut masuk ke
+berkas keluaran.
+
+**Periksa keluaranmu dengan mata mesin.** Di terminal Linux, `./program |
+cat -A` menampilkan tab sebagai `^I` dan akhir baris sebagai `$`, sehingga
+spasi tersembunyi kelihatan. Cara yang lebih baik lagi: simpan keluaran yang
+diharapkan ke berkas, lalu bandingkan otomatis.
+
+    ./program > keluaran-saya.txt
+    diff keluaran-saya.txt keluaran-benar.txt
+
+Kalau `diff` tidak mencetak apa-apa, kedua berkas identik. Ini kebiasaan
+yang menghemat banyak waktu dibandingkan membandingkan dengan mata.
+
+**Satu berkas, satu soal.** Setiap soal dikirim sebagai satu berkas `.cpp`
+yang berdiri sendiri. Tidak ada berkas pendukung, tidak ada folder, tidak
+ada baca-tulis berkas. Program yang membuka berkas dengan nama tetap akan
+gagal di mesin penilai.
+
+**`return 0;` bukan hiasan.** Kode keluar selain `0` dinilai *Runtime
+Error*, walaupun seluruh keluarannya sudah benar. Di C++17 `main` boleh
+tidak menulis `return 0;` — compiler menambahkannya sendiri — tetapi
+menulisnya tetap kebiasaan yang baik, karena membuat titik akhir program
+terlihat.
+
+::: warn
+`endl` memaksa keluaran ditulis ke sistem setiap kali dipanggil. Untuk soal
+yang mencetak ratusan ribu baris, kebiasaan memakai `endl` bisa membuat
+program yang seharusnya cepat menjadi *Time Limit Exceeded*. Biasakan
+`"\n"`; pakai `endl` hanya kalau memang perlu memaksa flush.
+:::
+
 ## Ringkasan
 
 - Kerangka wajib setiap program: `#include <iostream>`,
@@ -360,6 +403,109 @@ termasuk tanda kutip dan garis miringnya:
 
     Guru berkata: "tulis \n untuk pindah baris"
 :::
+
+## Latihan bergaya OSN
+
+Tiga soal berikut ditulis dalam format yang dipakai di OSN: deskripsi,
+format masukan, format keluaran, batasan, lalu contoh. Ketiganya belum
+memakai masukan — pembacaan masukan baru dibahas di Bab 03 — tetapi cara
+mengerjakannya sudah sama persis dengan soal sungguhan: kerjakan di satu
+berkas `.cpp`, jalankan, lalu bandingkan keluarannya dengan contoh sampai
+sama karakter per karakter.
+
+Kerangka ketiganya ada di <a class="src-link" href="../exercises/02/osn/" target="_blank" rel="noopener"><code>exercises/02/osn/</code></a>.
+
+### Soal 1 — Papan Catur
+
+Panitia OSN mencetak papan catur berukuran 8 × 8 untuk lomba antarbabak.
+Kotak hitam digambar sebagai `#` dan kotak putih sebagai `.`. Kotak di pojok
+kiri atas berwarna hitam, dan warna kotak berselang-seling ke kanan maupun
+ke bawah.
+
+**Format masukan.** Tidak ada masukan.
+
+**Format keluaran.** Delapan baris, masing-masing berisi delapan karakter
+`#` atau `.`.
+
+**Batasan.** Ukuran papan tetap 8 × 8. Belum boleh memakai perulangan.
+
+**Contoh keluaran**
+
+    #.#.#.#.
+    .#.#.#.#
+    #.#.#.#.
+    .#.#.#.#
+    #.#.#.#.
+    .#.#.#.#
+    #.#.#.#.
+    .#.#.#.#
+
+**Penjelasan.** Hanya ada dua bentuk baris, dan keduanya berselang-seling.
+Menulis delapan baris `cout` sudah cukup; yang diuji di sini adalah
+ketelitian, bukan teknik.
+
+Kerangkanya: <a class="src-link" href="../exercises/02/osn/01-papan-catur.cpp" target="_blank" rel="noopener"><code>exercises/02/osn/01-papan-catur.cpp</code></a>
+
+### Soal 2 — Tangga
+
+Gambarkan tangga lima anak yang rata kanan. Baris pertama berisi satu tanda
+`#`, baris kedua dua tanda `#`, dan seterusnya sampai baris kelima berisi
+lima tanda `#`. Setiap baris lebarnya tepat lima kolom, sehingga tanda `#`
+selalu berakhir di kolom kelima.
+
+**Format masukan.** Tidak ada masukan.
+
+**Format keluaran.** Lima baris. Baris ke-`i` berisi `5 - i` spasi diikuti
+`i` tanda `#`. Tidak boleh ada spasi tambahan di akhir baris.
+
+**Batasan.** Tinggi tangga tetap 5.
+
+**Contoh keluaran**
+
+        #
+       ##
+      ###
+     ####
+    #####
+
+**Penjelasan.** Baris pertama berisi empat spasi lalu satu `#`, jadi
+panjangnya lima karakter. Perhatikan larangan spasi di akhir baris: tangga
+rata kanan tidak memerlukannya, tetapi tangga rata kiri yang "dirapikan"
+dengan spasi di belakang akan ditolak.
+
+Kerangkanya: <a class="src-link" href="../exercises/02/osn/02-tangga.cpp" target="_blank" rel="noopener"><code>exercises/02/osn/02-tangga.cpp</code></a>
+
+### Soal 3 — Struk Toko
+
+Sebuah kasir mencetak struk berisi nama toko, lokasi berkas catatannya, dan
+dua baris barang. Nama toko diapit tanda kutip ganda, dan lokasi berkas
+ditulis dengan pemisah folder gaya Windows. Antar kolom dipisahkan satu
+karakter tab.
+
+**Format masukan.** Tidak ada masukan.
+
+**Format keluaran.** Empat baris:
+
+1. kata `Toko`, tab, lalu `"Sumber Rejeki"` beserta tanda kutipnya;
+2. kata `Berkas`, tab, lalu `C:\struk\2026.txt`;
+3. kata `Pensil`, tab, `3`, tab, `6000`;
+4. kata `Buku`, tab, `2`, tab, `14000`.
+
+**Batasan.** Pemisah kolom harus satu karakter tab, bukan beberapa spasi.
+
+**Contoh keluaran**
+
+    Toko	"Sumber Rejeki"
+    Berkas	C:\struk\2026.txt
+    Pensil	3	6000
+    Buku	2	14000
+
+**Penjelasan.** Tanda kutip ganda di dalam teks ditulis `\"`, satu garis
+miring terbalik ditulis `\\`, dan tab ditulis `\t`. Di layar, tab terlihat
+seperti beberapa spasi — tetapi bagi mesin penilai keduanya berbeda, dan
+mengganti tab dengan spasi akan dinilai salah.
+
+Kerangkanya: <a class="src-link" href="../exercises/02/osn/03-struk.cpp" target="_blank" rel="noopener"><code>exercises/02/osn/03-struk.cpp</code></a>
 
 Bingung atau sudah selesai? Buka
 [halaman pembahasan PR](02-program-pertama-solutions.html).

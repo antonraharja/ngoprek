@@ -382,6 +382,56 @@ bagian atas file.
 | `getline` langsung sesudah `cin >> n` | terbaca baris kosong; panggil `cin.ignore()` dulu |
 | variabel dipakai sebelum diisi        | nilai sampah, hasil berbeda tiap dijalankan      |
 
+## Tips OSN
+
+**Baca batasan sebelum menulis kode.** Bagian *Batasan* pada soal OSN bukan
+hiasan: dari situlah tipe data ditentukan. Urutannya selalu sama — lihat
+nilai terbesar yang mungkin muncul, perkirakan hasil terbesarnya, baru pilih
+tipe. Yang menentukan adalah besarnya **hasil**, bukan besarnya masukan:
+dua bilangan `int` yang dikalikan sudah bisa melewati batas `int`.
+
+| Batasan pada soal            | Tipe yang aman untuk hasilnya |
+|------------------------------|-------------------------------|
+| jawaban ≤ 2 × 10⁹            | `int`                         |
+| jawaban ≤ 9 × 10¹⁸           | `long long`                   |
+| jawaban berupa pecahan       | `double` dengan `setprecision`|
+
+**Luapan tidak memberi pesan error.** Program yang meluap tetap berjalan,
+tetap mencetak angka, dan tetap dinilai *Wrong Answer*. Kalau jawabanmu
+tiba-tiba negatif pada uji berbatasan besar padahal logikanya benar,
+tersangka pertama selalu `int`.
+
+**Hati-hati pada perkalian setengah jalan.** Menyimpan hasil ke `long long`
+tidak menolong kalau perkaliannya sendiri dilakukan sebagai `int`:
+
+```cpp
+int p = 1000000, l = 1000000;
+long long luas = p * l;          // salah: p * l dihitung sebagai int
+long long benar = (long long)p * l;  // benar
+```
+
+Cara paling aman di lomba: kalau ada kemungkinan sedikit saja hasilnya
+besar, deklarasikan variabelnya `long long` sejak awal. Biaya kecepatannya
+tidak berarti; biaya salah jawab jauh lebih mahal.
+
+**Jangan memakai `double` untuk jawaban bilangan bulat.** `double` hanya
+tepat sampai sekitar 15 digit berarti, jadi jawaban bulat besar bisa
+tercetak sebagai `1e+18`. Pakai `double` hanya kalau soal memang meminta
+pecahan, dan selalu dengan `fixed << setprecision(k)` sesuai permintaan
+soal.
+
+**Soal menyebut berapa digit desimal yang diminta.** Kalau soal meminta dua
+angka di belakang koma, mencetak `82.5` dinilai salah walaupun nilainya
+sama. `fixed << setprecision(2)` membuat `82.5` tercetak `82.50`.
+
+::: warn
+Soal yang meminta jawaban pecahan sering menyertakan kalimat "jawaban
+dianggap benar jika selisihnya dengan jawaban juri tidak lebih dari 10⁻⁶".
+Kalimat itu berarti pembulatan kecil dimaafkan — tetapi format keluarannya
+tetap harus sesuai. Baca bagian format keluaran sampai habis sebelum
+menentukan `setprecision`.
+:::
+
 ## Ringkasan
 
 - Variabel adalah kotak berlabel; tipenya menentukan isi dan ukurannya.
@@ -395,6 +445,114 @@ bagian atas file.
   jawaban yang diminta.
 - `fixed` dan `setprecision(k)` dari `<iomanip>` menetapkan banyaknya digit
   di belakang koma.
+
+## Latihan bergaya OSN
+
+Tiga soal berikut sudah memakai masukan standar, persis seperti soal
+sungguhan. Uji jawabanmu dengan mengalirkan masukan dari terminal:
+
+    echo "10 7 3" | ./ubin
+
+Kerangka ketiganya ada di <a class="src-link" href="../exercises/03/osn/" target="_blank" rel="noopener"><code>exercises/03/osn/</code></a>.
+
+### Soal 1 — Ubin Lantai
+
+Sebuah ruangan berbentuk persegi panjang berukuran `P` × `L` sentimeter akan
+dipasangi ubin berbentuk persegi dengan sisi `S` sentimeter. Ubin dipasang
+mulai dari salah satu sudut ruangan, sejajar dinding, dan **tidak boleh
+dipotong**. Sisa lantai di tepi ruangan yang tidak tertutup ubin utuh akan
+ditutup semen.
+
+Hitung berapa ubin utuh yang terpasang dan berapa luas lantai yang harus
+ditutup semen.
+
+**Format masukan.** Satu baris berisi tiga bilangan bulat `P`, `L`, dan `S`.
+
+**Format keluaran.** Satu baris berisi dua bilangan bulat: banyaknya ubin
+utuh, lalu luas sisa lantai dalam sentimeter persegi, dipisahkan satu spasi.
+
+**Batasan.**
+
+- 1 ≤ `P`, `L` ≤ 10⁹
+- 1 ≤ `S` ≤ 10⁹
+
+**Contoh masukan**
+
+    10 7 3
+
+**Contoh keluaran**
+
+    6 16
+
+**Penjelasan.** Ke arah panjang muat 10 / 3 = 3 ubin, ke arah lebar muat
+7 / 3 = 2 ubin, jadi seluruhnya 3 × 2 = 6 ubin. Luas ruangan 10 × 7 = 70,
+luas tertutup 6 × 3 × 3 = 54, sisanya 70 − 54 = 16.
+
+Kerangkanya: <a class="src-link" href="../exercises/03/osn/01-ubin-lantai.cpp" target="_blank" rel="noopener"><code>exercises/03/osn/01-ubin-lantai.cpp</code></a>
+
+### Soal 2 — Nilai Akhir
+
+Nilai akhir satu mata pelajaran dihitung dari tiga komponen dengan bobot
+tetap: nilai tugas 30%, nilai UTS 30%, dan nilai UAS 40%.
+
+**Format masukan.** Satu baris berisi tiga bilangan bulat: nilai tugas,
+nilai UTS, dan nilai UAS.
+
+**Format keluaran.** Satu baris berisi nilai akhir dengan **tepat dua** digit
+di belakang koma.
+
+**Batasan.** Ketiga nilai berada di antara 0 dan 100.
+
+**Contoh masukan**
+
+    80 75 90
+
+**Contoh keluaran**
+
+    82.50
+
+**Penjelasan.** 0,3 × 80 + 0,3 × 75 + 0,4 × 90 = 24 + 22,5 + 36 = 82,5.
+Karena soal meminta dua digit di belakang koma, jawabannya ditulis `82.50`,
+bukan `82.5`.
+
+Kerangkanya: <a class="src-link" href="../exercises/03/osn/02-nilai-akhir.cpp" target="_blank" rel="noopener"><code>exercises/03/osn/02-nilai-akhir.cpp</code></a>
+
+### Soal 3 — Deret Aritmetika
+
+Sebuah deret aritmetika dimulai dari suku pertama `a` dan setiap suku
+berikutnya bertambah `b` dari suku sebelumnya. Tentukan suku ke-`n` dan
+jumlah `n` suku pertamanya.
+
+**Format masukan.** Satu baris berisi tiga bilangan bulat `a`, `b`, dan `n`.
+
+**Format keluaran.** Satu baris berisi dua bilangan bulat: suku ke-`n` dan
+jumlah `n` suku pertama, dipisahkan satu spasi.
+
+**Batasan.**
+
+- −10⁶ ≤ `a`, `b` ≤ 10⁶
+- 1 ≤ `n` ≤ 10⁶
+- Kerjakan tanpa perulangan.
+
+**Contoh masukan**
+
+    3 5 4
+
+**Contoh keluaran**
+
+    18 42
+
+**Penjelasan.** Deretnya 3, 8, 13, 18. Suku keempatnya 18, dan
+3 + 8 + 13 + 18 = 42.
+
+::: note
+Larangan memakai perulangan di soal ini bukan gaya soal OSN — di OSN yang
+dibatasi adalah waktu berjalan, bukan cara menulisnya. Larangan itu dipasang
+karena perulangan baru dibahas di Bab 05, dan karena rumus deret memang
+jawaban yang lebih baik: ia tetap cepat walaupun `n` dinaikkan menjadi 10¹⁸.
+:::
+
+Kerangkanya: <a class="src-link" href="../exercises/03/osn/03-deret-aritmetika.cpp" target="_blank" rel="noopener"><code>exercises/03/osn/03-deret-aritmetika.cpp</code></a>
 
 Bingung atau sudah selesai? Buka
 [halaman pembahasan PR](03-variabel-dan-masukan-solutions.html).

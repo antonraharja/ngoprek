@@ -399,6 +399,253 @@ dan mengubah soal menjadi "tidak menurun".</li>
 <li>Lupa <code>dp[i] = 1</code> sebagai nilai awal, sehingga elemen yang
 tidak bisa disambung berakhir bernilai nol.</li>
 </ul>
+<h2 id="latihan-bergaya-osn--pembahasan">Latihan bergaya OSN —
+pembahasan</h2>
+<p>Berkas jawabannya ada di
+<a class="src-link" href="../exercises/13/osn/solutions/" target="_blank" rel="noopener"><code>exercises/13/osn/solutions/</code></a>.</p>
+<h3 id="soal-1--jalur-grid-berhalangan">Soal 1 — Jalur Grid
+Berhalangan</h3>
+<p><strong>Keadaannya.</strong> <code>dp[i][j]</code> adalah banyaknya
+jalur dari petak kiri atas sampai petak <code>(i, j)</code>.</p>
+<p><strong>Cara berpikir.</strong> Sebuah petak hanya bisa dimasuki dari
+atas atau dari kiri, dan kedua jalan itu tidak pernah menghasilkan jalur
+yang sama. Jadi <code>dp[i][j] = dp[i-1][j] + dp[i][j-1]</code>. Petak
+terhalang bernilai 0, karena tidak ada jalur yang boleh berakhir di
+situ. Petak awal bernilai 1 — itu "jalur kosong" yang belum melangkah ke
+mana-mana.</p>
+<p>Perhatikan urutan pemeriksaannya di dalam kode: halangan diperiksa
+<strong>lebih dulu</strong>, baru petak awal. Kalau petak awal sendiri
+terhalang, jawabannya 0, dan urutan ini menanganinya tanpa cabang
+tambahan.</p>
+<p>Karena setiap petak dihitung dari petak di atas dan di kirinya,
+perulangan harus berjalan dari baris atas ke bawah dan dari kolom kiri
+ke kanan.</p>
+<p><strong>Besarnya jawaban.</strong> Pada denah 17 × 17 tanpa halangan,
+jumlah jalurnya 601.080.390. Masih muat di <code>int</code>, tetapi
+tipis; <code>long long</code> menghilangkan keraguan.</p>
+<p><strong>Pembahasan.</strong></p>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>vector<span class="op">&lt;</span>vector<span class="op">&lt;</span><span class="dt">long</span> <span class="dt">long</span><span class="op">&gt;&gt;</span> dp<span class="op">(</span>r<span class="op">,</span> vector<span class="op">&lt;</span><span class="dt">long</span> <span class="dt">long</span><span class="op">&gt;(</span>c<span class="op">,</span> <span class="dv">0</span><span class="op">));</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> r<span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> j <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> j <span class="op">&lt;</span> c<span class="op">;</span> j<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>peta<span class="op">[</span>i<span class="op">][</span>j<span class="op">]</span> <span class="op">==</span> <span class="ch">&#39;#&#39;</span><span class="op">)</span> <span class="op">{</span> dp<span class="op">[</span>i<span class="op">][</span>j<span class="op">]</span> <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> <span class="cf">continue</span><span class="op">;</span> <span class="op">}</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>i <span class="op">==</span> <span class="dv">0</span> <span class="op">&amp;&amp;</span> j <span class="op">==</span> <span class="dv">0</span><span class="op">)</span>  <span class="op">{</span> dp<span class="op">[</span>i<span class="op">][</span>j<span class="op">]</span> <span class="op">=</span> <span class="dv">1</span><span class="op">;</span> <span class="cf">continue</span><span class="op">;</span> <span class="op">}</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>        <span class="dt">long</span> <span class="dt">long</span> total <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>i <span class="op">&gt;</span> <span class="dv">0</span><span class="op">)</span> total <span class="op">+=</span> dp<span class="op">[</span>i <span class="op">-</span> <span class="dv">1</span><span class="op">][</span>j<span class="op">];</span></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>j <span class="op">&gt;</span> <span class="dv">0</span><span class="op">)</span> total <span class="op">+=</span> dp<span class="op">[</span>i<span class="op">][</span>j <span class="op">-</span> <span class="dv">1</span><span class="op">];</span></span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>        dp<span class="op">[</span>i<span class="op">][</span>j<span class="op">]</span> <span class="op">=</span> total<span class="op">;</span></span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a>cout <span class="op">&lt;&lt;</span> dp<span class="op">[</span>r <span class="op">-</span> <span class="dv">1</span><span class="op">][</span>c <span class="op">-</span> <span class="dv">1</span><span class="op">]</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
+<p><strong>Uji.</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Masukan</th>
+<th>Keluaran</th>
+<th>Yang diperiksa</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>3 3</code> / <code>...</code> / <code>.#.</code> /
+<code>...</code></td>
+<td><code>2</code></td>
+<td>contoh soal</td>
+</tr>
+<tr class="even">
+<td><code>2 2</code> / <code>..</code> / <code>..</code></td>
+<td><code>2</code></td>
+<td>denah terkecil</td>
+</tr>
+<tr class="odd">
+<td><code>2 2</code> / <code>.#</code> / <code>#.</code></td>
+<td><code>0</code></td>
+<td>tidak ada jalur</td>
+</tr>
+<tr class="even">
+<td><code>17 17</code> tanpa halangan</td>
+<td><code>601080390</code></td>
+<td>batas atas</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Kesalahan umum.</strong></p>
+<ul>
+<li>Menetapkan <code>dp[0][j] = 1</code> untuk seluruh baris pertama
+tanpa memeriksa halangan. Satu halangan di baris pertama seharusnya
+memutus seluruh sisa baris itu.</li>
+<li>Membaca peta dengan <code>getline</code> setelah
+<code>cin &gt;&gt; r &gt;&gt; c</code> tanpa membersihkan sisa baris,
+sehingga baris pertama peta terbaca kosong. Memakai
+<code>cin &gt;&gt; peta[i]</code> menghindari masalah ini
+seluruhnya.</li>
+<li>Menjalankan perulangan dari kanan ke kiri, sehingga
+<code>dp[i][j-1]</code> dibaca sebelum diisi.</li>
+</ul>
+<h3 id="soal-2--tanpa-bertetangga">Soal 2 — Tanpa Bertetangga</h3>
+<p><strong>Keadaannya.</strong> <code>dp[i]</code> adalah keuntungan
+terbesar yang bisa diperoleh dari <code>i</code> warung pertama.</p>
+<p><strong>Cara berpikir.</strong> Untuk warung ke-<code>i</code> hanya
+ada dua kemungkinan, dan keduanya sudah mencakup semua kasus:</p>
+<ul>
+<li>warung itu <strong>tidak</strong> disewa, sehingga hasilnya sama
+dengan <code>dp[i-1]</code>;</li>
+<li>warung itu disewa, sehingga tetangganya tidak boleh, dan hasilnya
+<code>dp[i-2] + A[i]</code>.</li>
+</ul>
+<p>Ambil yang lebih besar. Keadaan awalnya <code>dp[0] = 0</code> (tidak
+ada warung) dan <code>dp[1] = A[1]</code>.</p>
+<p><strong>Menghemat memori.</strong> Rumusnya hanya menyentuh dua nilai
+terakhir, jadi seluruh array tidak perlu disimpan — cukup dua variabel
+yang bergeser. Untuk <code>N</code> = 200.000 array
+<code>long long</code> memakan 1,6 MB, yang sebenarnya masih aman;
+tetapi kebiasaan ini menjadi penting saat tabelnya dua dimensi.</p>
+<p><strong>Pembahasan.</strong></p>
+<div class="sourceCode" id="cb8"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="dt">long</span> <span class="dt">long</span> duaLalu <span class="op">=</span> <span class="dv">0</span><span class="op">,</span> satuLalu <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> n<span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">long</span> <span class="dt">long</span> x<span class="op">;</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>    cin <span class="op">&gt;&gt;</span> x<span class="op">;</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>    <span class="dt">long</span> <span class="dt">long</span> sekarang <span class="op">=</span> satuLalu<span class="op">;</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>duaLalu <span class="op">+</span> x <span class="op">&gt;</span> sekarang<span class="op">)</span> sekarang <span class="op">=</span> duaLalu <span class="op">+</span> x<span class="op">;</span></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>    duaLalu <span class="op">=</span> satuLalu<span class="op">;</span></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>    satuLalu <span class="op">=</span> sekarang<span class="op">;</span></span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>cout <span class="op">&lt;&lt;</span> satuLalu <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
+<p>Urutan tiga baris terakhir penting: <code>duaLalu</code> harus
+menerima nilai <code>satuLalu</code> yang <strong>lama</strong>, bukan
+yang baru.</p>
+<p><strong>Uji.</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Masukan</th>
+<th>Keluaran</th>
+<th>Yang diperiksa</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>6</code> / <code>3 2 7 10 12 5</code></td>
+<td><code>22</code></td>
+<td>contoh soal</td>
+</tr>
+<tr class="even">
+<td><code>1</code> / <code>5</code></td>
+<td><code>5</code></td>
+<td>satu warung</td>
+</tr>
+<tr class="odd">
+<td><code>2</code> / <code>4 9</code></td>
+<td><code>9</code></td>
+<td>dua warung, pilih yang besar</td>
+</tr>
+<tr class="even">
+<td><code>3</code> / <code>0 0 0</code></td>
+<td><code>0</code></td>
+<td>semua nol</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Kesalahan umum.</strong></p>
+<ul>
+<li>Mengambil warung berselang-seling secara greedy — ganjil semua atau
+genap semua. Untuk <code>3 2 7 10 12 5</code> cara itu menghasilkan 22
+dan 17, jadi kebetulan benar; untuk <code>2 1 1 2</code> cara itu
+menghasilkan 3, padahal jawabannya 4.</li>
+<li>Memakai <code>int</code> untuk total: 10⁵ × 10⁹ = 10¹⁴.</li>
+<li>Lupa bahwa jawabannya bisa berasal dari tidak menyewa apa pun,
+sehingga nilai awal diisi dengan angka negatif.</li>
+</ul>
+<h3 id="soal-3--bagi-dua-sama-berat">Soal 3 — Bagi Dua Sama Berat</h3>
+<p><strong>Keadaannya.</strong> <code>bisa[s]</code> bernilai benar
+kalau jumlah berat tepat <code>s</code> bisa dibentuk dari karung-karung
+yang sudah diproses.</p>
+<p><strong>Cara berpikir.</strong> Dua truk berbobot sama berarti
+masing-masing membawa setengah dari total. Kalau totalnya ganjil,
+jawabannya langsung <code>TIDAK</code> — pemeriksaan satu baris yang
+menghemat seluruh perhitungan.</p>
+<p>Kalau genap, pertanyaannya menjadi: adakah sekumpulan karung yang
+berjumlah tepat <code>total / 2</code>? Ini soal <em>subset sum</em>,
+dan penyelesaiannya adalah tabel boolean sepanjang
+<code>total / 2 + 1</code>. Mula-mula hanya jumlah 0 yang bisa dibentuk.
+Setiap karung baru menambah kemungkinan: kalau <code>s − w</code> sudah
+bisa dibentuk, maka <code>s</code> juga bisa.</p>
+<p><strong>Kenapa perulangan jumlahnya mundur.</strong> Kalau
+<code>s</code> berjalan naik, nilai <code>bisa[s - w]</code> yang dibaca
+mungkin <strong>baru saja</strong> diisi oleh karung yang sama pada
+putaran ini, sehingga satu karung terpakai dua kali. Berjalan mundur
+menjamin <code>bisa[s - w]</code> masih berisi keadaan sebelum karung
+ini diproses. Ini perbedaan antara "setiap barang sekali" dan "barang
+boleh diulang" yang disebut di bagian Tips.</p>
+<p><strong>Besarnya tabel.</strong> Total paling besar 100 × 100 =
+10.000, jadi tabelnya paling panjang 5.001 dan seluruh perhitungannya
+100 × 5.000 = 5 × 10⁵ langkah.</p>
+<p><strong>Pembahasan.</strong></p>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="op">(</span>total <span class="op">%</span> <span class="dv">2</span> <span class="op">!=</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span> cout <span class="op">&lt;&lt;</span> <span class="st">&quot;TIDAK</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span> <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span> <span class="op">}</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> separuh <span class="op">=</span> total <span class="op">/</span> <span class="dv">2</span><span class="op">;</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>vector<span class="op">&lt;</span><span class="dt">bool</span><span class="op">&gt;</span> bisa<span class="op">(</span>separuh <span class="op">+</span> <span class="dv">1</span><span class="op">,</span> <span class="kw">false</span><span class="op">);</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>bisa<span class="op">[</span><span class="dv">0</span><span class="op">]</span> <span class="op">=</span> <span class="kw">true</span><span class="op">;</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> n<span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> s <span class="op">=</span> separuh<span class="op">;</span> s <span class="op">&gt;=</span> w<span class="op">[</span>i<span class="op">];</span> s<span class="op">--)</span> <span class="op">{</span></span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>bisa<span class="op">[</span>s <span class="op">-</span> w<span class="op">[</span>i<span class="op">]])</span> bisa<span class="op">[</span>s<span class="op">]</span> <span class="op">=</span> <span class="kw">true</span><span class="op">;</span></span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>cout <span class="op">&lt;&lt;</span> <span class="op">(</span>bisa<span class="op">[</span>separuh<span class="op">]</span> <span class="op">?</span> <span class="st">&quot;YA</span><span class="sc">\n</span><span class="st">&quot;</span> <span class="op">:</span> <span class="st">&quot;TIDAK</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">);</span></span></code></pre></div>
+<p><strong>Uji.</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Masukan</th>
+<th>Keluaran</th>
+<th>Yang diperiksa</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>4</code> / <code>1 5 11 5</code></td>
+<td><code>YA</code></td>
+<td>contoh soal</td>
+</tr>
+<tr class="even">
+<td><code>3</code> / <code>1 2 5</code></td>
+<td><code>TIDAK</code></td>
+<td>total genap, tetap tidak bisa</td>
+</tr>
+<tr class="odd">
+<td><code>2</code> / <code>3 3</code></td>
+<td><code>YA</code></td>
+<td>dua karung sama berat</td>
+</tr>
+<tr class="even">
+<td><code>1</code> / <code>4</code></td>
+<td><code>TIDAK</code></td>
+<td>satu karung tidak bisa dibagi</td>
+</tr>
+</tbody>
+</table></div>
+<p>Kasus kedua penting: totalnya 8, jadi pemeriksaan ganjil-genap tidak
+menolongnya. Jawabannya harus datang dari tabelnya.</p>
+<p><strong>Kesalahan umum.</strong></p>
+<ul>
+<li>Menjalankan perulangan jumlah dari kecil ke besar, sehingga satu
+karung bisa dipakai berkali-kali dan <code>1 2 5</code> dijawab
+<code>YA</code>.</li>
+<li>Lupa <code>bisa[0] = true</code>, sehingga seluruh tabel tetap
+salah.</li>
+<li>Mengira total genap sudah cukup sebagai jawaban.</li>
+</ul>
 <h2 id="kalau-masih-tersendat">Kalau masih tersendat</h2>
 <ul>
 <li>Tidak tahu apa keadaannya → Bab 13, langkah 1 dari lima langkah.

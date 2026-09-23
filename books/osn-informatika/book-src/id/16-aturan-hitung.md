@@ -254,6 +254,52 @@ uji dengan pencacahan langsung untuk `n ≤ 10.000`.
 | menghitung "minimal satu" secara langsung     | kelompoknya tumpang tindih; pakai komplemen |
 | hasil kali disimpan di `int`                  | meluap; pakai `long long` atau modulo |
 
+## Tips OSN
+
+**Terjemahkan soal menjadi satu kalimat "ada berapa cara memilih ...".**
+Kalau kalimat itu berbunyi "lalu", pakai aturan perkalian; kalau berbunyi
+"atau", pakai aturan penjumlahan. Kebanyakan kesalahan pada soal
+kombinatorika lahir dari salah memilih di antara dua kata itu.
+
+**Hitung dulu dengan tangan untuk kasus terkecil.** Untuk `N` = 1, `N` = 2,
+dan `N` = 3, jawabannya sering bisa dicacah satu per satu di kertas.
+Rumusmu harus cocok pada ketiganya sebelum dipercaya untuk `N` = 10¹⁸.
+
+**Periksa rumus dengan program pencacah.** Tulis brute force yang mencacah
+semua kemungkinan untuk `N` kecil, lalu bandingkan dengan rumusmu. Ini cara
+paling cepat menemukan kesalahan sebesar satu faktor — dan satu-satunya cara
+yang bisa dipercaya saat waktu lomba menipis.
+
+**Komplemen hampir selalu lebih mudah daripada perhitungan langsung.**
+Kalimat "sedikitnya satu" adalah isyaratnya: hitung semuanya, lalu kurangi
+yang tidak punya satu pun. Untuk "sedikitnya satu `a` **dan** sedikitnya
+satu `b`", komplemennya dua himpunan yang beririsan, dan irisannya harus
+dikembalikan sekali — itulah inklusi-eksklusi.
+
+**Jawaban kombinatorika meledak, jadi modulo hampir selalu diminta.** Begitu
+ada `% MOD`, seluruh kebiasaan Bab 14 berlaku: ambil sisa di setiap langkah,
+pakai `long long`, dan bungkus pengurangan dengan `+ MOD`.
+
+**Pengurangan modulo tanpa penyesuaian adalah bug yang menunggu.** Rumus
+komplemen selalu berisi pengurangan, dan hasil sementaranya bisa negatif.
+Bentuk bakunya:
+
+```cpp
+hasil = ((semua - tanpa) % MOD + MOD) % MOD;
+```
+
+**Perhatikan apakah urutannya diperhitungkan.** "Pasangan (x, y)" biasanya
+berarti terurut — (1, 2) dan (2, 1) berbeda. "Memilih dua orang" biasanya
+tidak. Soal OSN menyebutkannya, tetapi kalimatnya mudah terlewat, dan
+jawabannya berbeda tepat dua kali lipat.
+
+::: warn
+Kasus tepi yang paling sering meruntuhkan rumus kombinatorika adalah nilai
+terkecil: `N` = 1, `K` = 1, atau `K` = 2. Rumus `K × (K−1)^(N−1)` misalnya
+harus tetap benar untuk `N` = 1, saat pangkatnya menjadi nol. Uji ketiganya
+sebelum mengirim.
+:::
+
 ## Ringkasan
 
 - **Aturan penjumlahan** untuk "atau" pada kelompok yang tidak beririsan;
@@ -269,6 +315,113 @@ uji dengan pencacahan langsung untuk `n ≤ 10.000`.
   dengan pembagian bulat.
 - Setiap rumus cacahan bisa dan sebaiknya diperiksa dengan pencacahan
   langsung pada data kecil, persis seperti penguji pembanding di Bab 10.
+
+## Latihan bergaya OSN
+
+Ketiganya diselesaikan dengan rumus, bukan pencacahan. Sebelum mengetik,
+kerjakan `N` = 1 dan `N` = 2 dengan tangan, lalu pastikan rumusmu cocok.
+
+Kerangka ketiganya ada di <a class="src-link" href="../exercises/16/osn/" target="_blank" rel="noopener"><code>exercises/16/osn/</code></a>.
+
+### Soal 1 — Bendera Berwarna
+
+Sebuah bendera terdiri atas `N` jalur yang berjajar dari kiri ke kanan.
+Setiap jalur diwarnai dengan salah satu dari `K` warna yang tersedia. Dua
+jalur yang bersebelahan tidak boleh sewarna; jalur yang berjauhan boleh.
+
+Hitung ada berapa bendera berbeda yang bisa dibuat, lalu keluarkan sisanya
+jika dibagi 1.000.000.007.
+
+**Format masukan.** Satu baris berisi dua bilangan bulat `N` dan `K`.
+
+**Format keluaran.** Satu baris berisi banyaknya bendera modulo
+1.000.000.007.
+
+**Batasan.**
+
+- 1 ≤ `N` ≤ 10¹⁸
+- 1 ≤ `K` ≤ 10⁹
+
+**Contoh masukan**
+
+    3 3
+
+**Contoh keluaran**
+
+    12
+
+**Penjelasan.** Jalur pertama boleh warna apa saja: 3 pilihan. Jalur kedua
+boleh warna apa saja kecuali warna jalur pertama: 2 pilihan. Jalur ketiga
+boleh warna apa saja kecuali warna jalur kedua: 2 pilihan. Seluruhnya
+3 × 2 × 2 = 12.
+
+Perhatikan kasus `K` = 1: satu-satunya bendera yang sah adalah bendera
+berjalur tunggal.
+
+Kerangkanya: <a class="src-link" href="../exercises/16/osn/01-bendera-warna.cpp" target="_blank" rel="noopener"><code>exercises/16/osn/01-bendera-warna.cpp</code></a>
+
+### Soal 2 — Sandi Dua Huruf Wajib
+
+Sebuah sistem menerima kata sandi sepanjang tepat `N` huruf, dan huruf yang
+boleh dipakai adalah `K` huruf pertama alfabet. Aturan tambahannya: kata
+sandi wajib memuat sedikitnya satu huruf `a` **dan** sedikitnya satu huruf
+`b`.
+
+Hitung ada berapa kata sandi yang sah, lalu keluarkan sisanya jika dibagi
+1.000.000.007.
+
+**Format masukan.** Satu baris berisi dua bilangan bulat `N` dan `K`.
+
+**Format keluaran.** Satu baris berisi banyaknya kata sandi modulo
+1.000.000.007.
+
+**Batasan.**
+
+- 1 ≤ `N` ≤ 10¹⁸
+- 2 ≤ `K` ≤ 26
+
+**Contoh masukan**
+
+    2 3
+
+**Contoh keluaran**
+
+    2
+
+**Penjelasan.** Hurufnya `a`, `b`, dan `c`. Dari sembilan kata sepanjang
+dua huruf, yang memuat `a` sekaligus `b` hanya `ab` dan `ba`.
+
+Kerangkanya: <a class="src-link" href="../exercises/16/osn/02-sandi-dua-huruf.cpp" target="_blank" rel="noopener"><code>exercises/16/osn/02-sandi-dua-huruf.cpp</code></a>
+
+### Soal 3 — Pasangan Berjumlah Kelipatan K
+
+Hitung ada berapa pasangan terurut `(x, y)` dengan 1 ≤ `x`, `y` ≤ `N`
+sehingga `x + y` habis dibagi `K`. Pasangan `(1, 2)` dan `(2, 1)` dianggap
+berbeda, dan `x` boleh sama dengan `y`.
+
+**Format masukan.** Satu baris berisi dua bilangan bulat `N` dan `K`.
+
+**Format keluaran.** Satu baris berisi banyaknya pasangan.
+
+**Batasan.**
+
+- 1 ≤ `N` ≤ 10⁹
+- 1 ≤ `K` ≤ 10⁶
+
+**Contoh masukan**
+
+    5 3
+
+**Contoh keluaran**
+
+    9
+
+**Penjelasan.** Pasangannya adalah (1,2), (2,1), (1,5), (5,1), (2,4),
+(4,2), (3,3), (4,5), dan (5,4). Memeriksa semua pasangan satu per satu
+memerlukan `N²` = 10¹⁸ langkah, jadi yang harus dikelompokkan adalah
+sisanya, bukan bilangannya.
+
+Kerangkanya: <a class="src-link" href="../exercises/16/osn/03-pasangan-kelipatan.cpp" target="_blank" rel="noopener"><code>exercises/16/osn/03-pasangan-kelipatan.cpp</code></a>
 
 Bingung atau sudah selesai? Buka
 [halaman pembahasan PR](16-aturan-hitung-solutions.html).

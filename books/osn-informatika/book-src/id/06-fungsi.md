@@ -385,6 +385,51 @@ Bandingkan waktu `fib(45)` sebelum dan sesudahnya. Cara ini bernama
 | rekursi tanpa kasus dasar                   | *stack overflow*, di penilai jadi *Runtime Error* |
 | kasus dasar ada tetapi tidak pernah tercapai | sama saja: langkahnya tidak mengecil    |
 
+## Tips OSN
+
+**Fungsi adalah alat menguji, bukan alat merapikan.** Di lomba, keuntungan
+terbesar fungsi bukan kerapian kode melainkan kemampuan menguji satu bagian
+secara terpisah. `bool prima(long long n)` bisa dicoba dengan 1, 2, 9, dan
+97 dalam sepuluh detik; logika yang sama yang tertanam di tengah `main`
+hanya bisa diuji lewat seluruh soal.
+
+**Rekursi punya batas kedalaman.** Setiap pemanggilan fungsi menyimpan
+datanya di *stack*, dan stack yang habis membuat program berhenti sendiri —
+dinilai *Runtime Error*, bukan *Wrong Answer*. Rekursi sedalam 10⁶
+pemanggilan hampir pasti gagal. Kalau kedalamannya sebanding dengan `N` dan
+`N` bisa mencapai 10⁵ atau lebih, ubah rekursinya menjadi perulangan.
+
+**Rekursi tanpa dasar tidak akan berhenti.** Setiap fungsi rekursif harus
+punya dua bagian: kasus dasar yang berhenti, dan pemanggilan yang bergerak
+**menuju** kasus dasar. Kalau salah satu hilang, gejalanya sama dengan
+perulangan tak berujung.
+
+**Hitung dulu berapa kali fungsinya dipanggil.** Rekursi yang memanggil
+dirinya dua kali untuk setiap tingkat membuat jumlah pemanggilan berlipat
+ganda. `fib(45)` versi naif memerlukan 3,67 miliar pemanggilan — bandingkan
+dengan aturan 10⁸ operasi per detik di Bab 05. Kalau angkanya tidak masuk
+akal, penyelesaiannya memang harus diganti, bukan dioptimalkan sedikit.
+
+**Parameter besar dikirim dengan referensi.** Mengirim `vector` sepanjang
+10⁶ sebagai salinan berarti menyalin 10⁶ elemen setiap pemanggilan. Tanda
+`&` pada parameter menghilangkan biaya itu sama sekali. Ini baru terasa
+mulai Bab 07, tetapi kebiasaannya dibentuk sekarang.
+
+**Beberapa fungsi pustaka yang menghemat waktu ketik:**
+
+| Fungsi                 | Berkas kepala  | Gunanya                          |
+|------------------------|----------------|----------------------------------|
+| `max(a, b)`, `min(a, b)` | `<algorithm>` | nilai terbesar/terkecil dari dua |
+| `abs(x)`               | `<cstdlib>`    | nilai mutlak bilangan bulat      |
+| `swap(a, b)`           | `<algorithm>`  | menukar isi dua variabel         |
+
+::: warn
+Variabel lokal di dalam fungsi **tidak** dikembalikan ke nol dengan
+sendirinya kalau ditulis `static`, dan variabel global membawa sisa nilai
+dari pemanggilan sebelumnya. Pada soal banyak kasus uji, pastikan setiap
+penampung dikosongkan di awal kasus — bukan di awal program.
+:::
+
 ## Ringkasan
 
 - Fungsi punya tipe hasil, nama, parameter, dan `return`. `void` untuk
@@ -399,6 +444,126 @@ Bandingkan waktu `fib(45)` sebelum dan sesudahnya. Cara ini bernama
 - Fungsi rekursif wajib punya kasus dasar dan langkah yang mengecil.
 - Rekursi yang menghitung ulang submasalah yang sama bisa sangat lambat;
   menyimpan hasilnya (*memoization*) adalah pintu masuk ke Bab 13.
+
+## Latihan bergaya OSN
+
+Ketiga soal berikut meminta jawabannya dipecah menjadi fungsi. Tulis
+fungsinya lebih dulu, uji sendiri dengan beberapa angka, baru sambungkan ke
+`main`.
+
+Kerangka ketiganya ada di <a class="src-link" href="../exercises/06/osn/" target="_blank" rel="noopener"><code>exercises/06/osn/</code></a>.
+
+### Soal 1 — Akar Digit
+
+Akar digit sebuah bilangan didapat dengan menjumlahkan semua digitnya, lalu
+mengulangi langkah yang sama terhadap hasilnya, sampai tersisa satu digit
+saja.
+
+**Format masukan.** Baris pertama berisi bilangan bulat `T`, banyaknya kasus
+uji. `T` baris berikutnya masing-masing berisi satu bilangan bulat `N`.
+
+**Format keluaran.** `T` baris berisi akar digit setiap `N`.
+
+**Batasan.**
+
+- 1 ≤ `T` ≤ 100
+- 1 ≤ `N` ≤ 10¹⁸
+
+**Contoh masukan**
+
+    3
+    9875
+    9
+    1000000000000000000
+
+**Contoh keluaran**
+
+    2
+    9
+    1
+
+**Penjelasan.** Untuk 9875: 9 + 8 + 7 + 5 = 29, lalu 2 + 9 = 11, lalu
+1 + 1 = 2. Bilangan yang sudah satu digit langsung menjadi jawabannya
+sendiri.
+
+Kerangkanya: <a class="src-link" href="../exercises/06/osn/01-akar-digit.cpp" target="_blank" rel="noopener"><code>exercises/06/osn/01-akar-digit.cpp</code></a>
+
+### Soal 2 — Menara Hanoi
+
+Ada tiga tiang bernama `A`, `B`, dan `C`. Pada tiang `A` tersusun `N` cakram
+dengan ukuran berbeda, terbesar di bawah dan terkecil di atas. Seluruh
+cakram harus dipindahkan ke tiang `C` dengan dua aturan:
+
+- satu kali perpindahan hanya boleh memindahkan satu cakram, yaitu cakram
+  paling atas dari salah satu tiang;
+- cakram besar tidak boleh diletakkan di atas cakram yang lebih kecil.
+
+Cetak urutan perpindahan yang menyelesaikan susunan itu dengan jumlah
+perpindahan sesedikit mungkin.
+
+**Format masukan.** Satu baris berisi bilangan bulat `N`.
+
+**Format keluaran.** Baris pertama berisi banyaknya perpindahan. Setiap
+baris berikutnya berisi dua huruf tiang: tiang asal dan tiang tujuan,
+dipisahkan satu spasi.
+
+**Batasan.** 1 ≤ `N` ≤ 15.
+
+**Contoh masukan**
+
+    2
+
+**Contoh keluaran**
+
+    3
+    A B
+    A C
+    B C
+
+**Penjelasan.** Cakram kecil dipindahkan ke `B` supaya cakram besar bisa
+pindah ke `C`, lalu cakram kecil menyusul. Banyaknya perpindahan paling
+sedikit selalu 2^`N` − 1.
+
+Kerangkanya: <a class="src-link" href="../exercises/06/osn/02-menara-hanoi.cpp" target="_blank" rel="noopener"><code>exercises/06/osn/02-menara-hanoi.cpp</code></a>
+
+### Soal 3 — Bilangan Sempurna
+
+*Faktor sejati* sebuah bilangan adalah semua faktor positifnya kecuali
+bilangan itu sendiri. Sebuah bilangan disebut **sempurna** kalau jumlah
+faktor sejatinya sama dengan bilangan itu, **berlebih** kalau jumlahnya
+lebih besar, dan **kurang** kalau jumlahnya lebih kecil.
+
+**Format masukan.** Baris pertama berisi bilangan bulat `T`. `T` baris
+berikutnya masing-masing berisi satu bilangan bulat `N`.
+
+**Format keluaran.** `T` baris berisi `SEMPURNA`, `BERLEBIH`, atau `KURANG`.
+
+**Batasan.**
+
+- 1 ≤ `T` ≤ 100
+- 1 ≤ `N` ≤ 10⁹
+
+**Contoh masukan**
+
+    4
+    6
+    12
+    8
+    1
+
+**Contoh keluaran**
+
+    SEMPURNA
+    BERLEBIH
+    KURANG
+    KURANG
+
+**Penjelasan.** Faktor sejati 6 adalah 1, 2, dan 3, yang berjumlah 6.
+Faktor sejati 12 adalah 1, 2, 3, 4, 6, yang berjumlah 16 — lebih besar
+daripada 12. Faktor sejati 8 adalah 1, 2, 4, berjumlah 7. Bilangan 1 tidak
+punya faktor sejati sama sekali, jadi jumlahnya 0.
+
+Kerangkanya: <a class="src-link" href="../exercises/06/osn/03-bilangan-sempurna.cpp" target="_blank" rel="noopener"><code>exercises/06/osn/03-bilangan-sempurna.cpp</code></a>
 
 Bingung atau sudah selesai? Buka
 [halaman pembahasan PR](06-fungsi-solutions.html).

@@ -272,6 +272,195 @@ jawabannya menjadi 6 dan seluruh subsoal dengan data berulang ikut salah.
 - Lupa `dp[i] = 1` sebagai nilai awal, sehingga elemen yang tidak bisa
   disambung berakhir bernilai nol.
 
+## Latihan bergaya OSN — pembahasan
+
+Berkas jawabannya ada di <a class="src-link" href="../exercises/13/osn/solutions/" target="_blank" rel="noopener"><code>exercises/13/osn/solutions/</code></a>.
+
+### Soal 1 — Jalur Grid Berhalangan
+
+**Keadaannya.** `dp[i][j]` adalah banyaknya jalur dari petak kiri atas
+sampai petak `(i, j)`.
+
+**Cara berpikir.** Sebuah petak hanya bisa dimasuki dari atas atau dari
+kiri, dan kedua jalan itu tidak pernah menghasilkan jalur yang sama. Jadi
+`dp[i][j] = dp[i-1][j] + dp[i][j-1]`. Petak terhalang bernilai 0, karena
+tidak ada jalur yang boleh berakhir di situ. Petak awal bernilai 1 — itu
+"jalur kosong" yang belum melangkah ke mana-mana.
+
+Perhatikan urutan pemeriksaannya di dalam kode: halangan diperiksa **lebih
+dulu**, baru petak awal. Kalau petak awal sendiri terhalang, jawabannya 0,
+dan urutan ini menanganinya tanpa cabang tambahan.
+
+Karena setiap petak dihitung dari petak di atas dan di kirinya, perulangan
+harus berjalan dari baris atas ke bawah dan dari kolom kiri ke kanan.
+
+**Besarnya jawaban.** Pada denah 17 × 17 tanpa halangan, jumlah jalurnya
+601.080.390. Masih muat di `int`, tetapi tipis; `long long` menghilangkan
+keraguan.
+
+**Pembahasan.**
+
+```cpp
+vector<vector<long long>> dp(r, vector<long long>(c, 0));
+
+for (int i = 0; i < r; i++) {
+    for (int j = 0; j < c; j++) {
+        if (peta[i][j] == '#') { dp[i][j] = 0; continue; }
+        if (i == 0 && j == 0)  { dp[i][j] = 1; continue; }
+
+        long long total = 0;
+        if (i > 0) total += dp[i - 1][j];
+        if (j > 0) total += dp[i][j - 1];
+        dp[i][j] = total;
+    }
+}
+
+cout << dp[r - 1][c - 1] << "\n";
+```
+
+**Uji.**
+
+| Masukan                          | Keluaran    | Yang diperiksa          |
+|----------------------------------|-------------|-------------------------|
+| `3 3` / `...` / `.#.` / `...`    | `2`         | contoh soal             |
+| `2 2` / `..` / `..`              | `2`         | denah terkecil          |
+| `2 2` / `.#` / `#.`              | `0`         | tidak ada jalur         |
+| `17 17` tanpa halangan           | `601080390` | batas atas              |
+
+**Kesalahan umum.**
+
+- Menetapkan `dp[0][j] = 1` untuk seluruh baris pertama tanpa memeriksa
+  halangan. Satu halangan di baris pertama seharusnya memutus seluruh sisa
+  baris itu.
+- Membaca peta dengan `getline` setelah `cin >> r >> c` tanpa membersihkan
+  sisa baris, sehingga baris pertama peta terbaca kosong. Memakai
+  `cin >> peta[i]` menghindari masalah ini seluruhnya.
+- Menjalankan perulangan dari kanan ke kiri, sehingga `dp[i][j-1]` dibaca
+  sebelum diisi.
+
+### Soal 2 — Tanpa Bertetangga
+
+**Keadaannya.** `dp[i]` adalah keuntungan terbesar yang bisa diperoleh dari
+`i` warung pertama.
+
+**Cara berpikir.** Untuk warung ke-`i` hanya ada dua kemungkinan, dan
+keduanya sudah mencakup semua kasus:
+
+- warung itu **tidak** disewa, sehingga hasilnya sama dengan `dp[i-1]`;
+- warung itu disewa, sehingga tetangganya tidak boleh, dan hasilnya
+  `dp[i-2] + A[i]`.
+
+Ambil yang lebih besar. Keadaan awalnya `dp[0] = 0` (tidak ada warung) dan
+`dp[1] = A[1]`.
+
+**Menghemat memori.** Rumusnya hanya menyentuh dua nilai terakhir, jadi
+seluruh array tidak perlu disimpan — cukup dua variabel yang bergeser. Untuk
+`N` = 200.000 array `long long` memakan 1,6 MB, yang sebenarnya masih aman;
+tetapi kebiasaan ini menjadi penting saat tabelnya dua dimensi.
+
+**Pembahasan.**
+
+```cpp
+long long duaLalu = 0, satuLalu = 0;
+for (int i = 0; i < n; i++) {
+    long long x;
+    cin >> x;
+
+    long long sekarang = satuLalu;
+    if (duaLalu + x > sekarang) sekarang = duaLalu + x;
+
+    duaLalu = satuLalu;
+    satuLalu = sekarang;
+}
+
+cout << satuLalu << "\n";
+```
+
+Urutan tiga baris terakhir penting: `duaLalu` harus menerima nilai
+`satuLalu` yang **lama**, bukan yang baru.
+
+**Uji.**
+
+| Masukan                  | Keluaran | Yang diperiksa              |
+|--------------------------|----------|-----------------------------|
+| `6` / `3 2 7 10 12 5`    | `22`     | contoh soal                 |
+| `1` / `5`                | `5`      | satu warung                 |
+| `2` / `4 9`              | `9`      | dua warung, pilih yang besar |
+| `3` / `0 0 0`            | `0`      | semua nol                   |
+
+**Kesalahan umum.**
+
+- Mengambil warung berselang-seling secara greedy — ganjil semua atau genap
+  semua. Untuk `3 2 7 10 12 5` cara itu menghasilkan 22 dan 17, jadi
+  kebetulan benar; untuk `2 1 1 2` cara itu menghasilkan 3, padahal
+  jawabannya 4.
+- Memakai `int` untuk total: 10⁵ × 10⁹ = 10¹⁴.
+- Lupa bahwa jawabannya bisa berasal dari tidak menyewa apa pun, sehingga
+  nilai awal diisi dengan angka negatif.
+
+### Soal 3 — Bagi Dua Sama Berat
+
+**Keadaannya.** `bisa[s]` bernilai benar kalau jumlah berat tepat `s` bisa
+dibentuk dari karung-karung yang sudah diproses.
+
+**Cara berpikir.** Dua truk berbobot sama berarti masing-masing membawa
+setengah dari total. Kalau totalnya ganjil, jawabannya langsung `TIDAK` —
+pemeriksaan satu baris yang menghemat seluruh perhitungan.
+
+Kalau genap, pertanyaannya menjadi: adakah sekumpulan karung yang berjumlah
+tepat `total / 2`? Ini soal *subset sum*, dan penyelesaiannya adalah tabel
+boolean sepanjang `total / 2 + 1`. Mula-mula hanya jumlah 0 yang bisa
+dibentuk. Setiap karung baru menambah kemungkinan: kalau `s − w` sudah bisa
+dibentuk, maka `s` juga bisa.
+
+**Kenapa perulangan jumlahnya mundur.** Kalau `s` berjalan naik, nilai
+`bisa[s - w]` yang dibaca mungkin **baru saja** diisi oleh karung yang sama
+pada putaran ini, sehingga satu karung terpakai dua kali. Berjalan mundur
+menjamin `bisa[s - w]` masih berisi keadaan sebelum karung ini diproses.
+Ini perbedaan antara "setiap barang sekali" dan "barang boleh diulang" yang
+disebut di bagian Tips.
+
+**Besarnya tabel.** Total paling besar 100 × 100 = 10.000, jadi tabelnya
+paling panjang 5.001 dan seluruh perhitungannya 100 × 5.000 = 5 × 10⁵
+langkah.
+
+**Pembahasan.**
+
+```cpp
+if (total % 2 != 0) { cout << "TIDAK\n"; return 0; }
+
+int separuh = total / 2;
+vector<bool> bisa(separuh + 1, false);
+bisa[0] = true;
+
+for (int i = 0; i < n; i++) {
+    for (int s = separuh; s >= w[i]; s--) {
+        if (bisa[s - w[i]]) bisa[s] = true;
+    }
+}
+
+cout << (bisa[separuh] ? "YA\n" : "TIDAK\n");
+```
+
+**Uji.**
+
+| Masukan              | Keluaran | Yang diperiksa                 |
+|----------------------|----------|--------------------------------|
+| `4` / `1 5 11 5`     | `YA`     | contoh soal                    |
+| `3` / `1 2 5`        | `TIDAK`  | total genap, tetap tidak bisa  |
+| `2` / `3 3`          | `YA`     | dua karung sama berat          |
+| `1` / `4`            | `TIDAK`  | satu karung tidak bisa dibagi  |
+
+Kasus kedua penting: totalnya 8, jadi pemeriksaan ganjil-genap tidak
+menolongnya. Jawabannya harus datang dari tabelnya.
+
+**Kesalahan umum.**
+
+- Menjalankan perulangan jumlah dari kecil ke besar, sehingga satu karung
+  bisa dipakai berkali-kali dan `1 2 5` dijawab `YA`.
+- Lupa `bisa[0] = true`, sehingga seluruh tabel tetap salah.
+- Mengira total genap sudah cukup sebagai jawaban.
+
 ## Kalau masih tersendat
 
 - Tidak tahu apa keadaannya → Bab 13, langkah 1 dari lima langkah. Tulis

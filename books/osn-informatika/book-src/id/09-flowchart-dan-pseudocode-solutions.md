@@ -235,6 +235,186 @@ dan `9` (panah baliknya masih menuju kotak yang keliru).
 - Memakai `d < x` sebagai batas perulangan dalam. Jawabannya benar, tetapi
   jauh lebih lambat — persis persoalan yang dibahas di Bab 05.
 
+## Latihan bergaya OSN — pembahasan
+
+Berkas jawabannya ada di <a class="src-link" href="../exercises/09/osn/solutions/" target="_blank" rel="noopener"><code>exercises/09/osn/solutions/</code></a>.
+
+### Soal 1 — Telusuri Pseudocode
+
+**Cara berpikir.** Setiap putaran memasuki tepat satu cabang: kalau `i`
+kelipatan 3 maka `a` bertambah, kalau bukan maka `b` berlipat dua. Jadi
+kedua variabel tidak pernah berubah bersamaan, dan penelusurannya cukup
+mencatat satu perubahan per baris.
+
+Penelusuran untuk `n` = 10:
+
+| `i` | kelipatan 3? | `a` | `b` |
+|-----|--------------|-----|-----|
+| —   | —            | 0   | 1   |
+| 1   | tidak        | 0   | 2   |
+| 2   | tidak        | 0   | 4   |
+| 3   | ya           | 3   | 4   |
+| 4   | tidak        | 3   | 8   |
+| 5   | tidak        | 3   | 16  |
+| 6   | ya           | 9   | 16  |
+| 7   | tidak        | 9   | 32  |
+| 8   | tidak        | 9   | 64  |
+| 9   | ya           | 18  | 64  |
+| 10  | tidak        | 18  | 128 |
+
+**Jawaban.**
+
+a. `n` = 10 mencetak dua baris: `18` lalu `128`.
+b. `n` = 1 mencetak `0` lalu `2`. Perulangannya berjalan sekali, dan 1 bukan
+   kelipatan 3, jadi `a` tidak pernah tersentuh.
+c. `a` adalah jumlah semua kelipatan 3 dari 1 sampai `n`. `b` adalah 2
+   dipangkatkan banyaknya bilangan dari 1 sampai `n` yang **bukan**
+   kelipatan 3, yaitu `n − ⌊n/3⌋`.
+d. `b` melewati batas `int` mulai `n` = 46. Pada `n` = 45 ada 30 bilangan
+   bukan kelipatan 3, sehingga `b` = 2³⁰ = 1.073.741.824, masih muat. Pada
+   `n` = 46 jumlahnya 31, sehingga `b` = 2³¹ = 2.147.483.648 — satu lebih
+   besar daripada nilai `int` terbesar.
+
+Jawaban (d) adalah inti soalnya: perulangan sesederhana ini pun sudah
+meluap pada `n` yang sangat kecil, karena pertumbuhannya berlipat, bukan
+bertambah.
+
+**Kesalahan umum.**
+
+- Menghitung `b` sebagai 2 pangkat `n`, lupa bahwa kelipatan 3 tidak
+  melipatgandakan.
+- Menjawab (a) dengan satu baris. `CETAK` muncul dua kali dan keduanya di
+  luar perulangan.
+- Menganggap `b` bermula dari 0. Baris `b <- 1` menentukan seluruh hasilnya.
+
+### Soal 2 — Baca Flowchart
+
+**Cara berpikir.** Kotak keputusan `p * 2 <= n?` dengan panah "ya" yang
+kembali ke atas adalah bentuk baku sebuah `while`. Isi perulangannya satu
+baris: `p` dilipatduakan. Begitu `p * 2` melewati `n`, alurnya keluar dan
+mencetak `p`.
+
+Karena `p` bermula dari 1 dan hanya dikalikan 2, nilainya selalu berupa
+pangkat dua. Perulangan berhenti tepat saat melipatduakan sekali lagi akan
+melewati `n`.
+
+**Jawaban.**
+
+a. `N` = 100 mencetak `64`. Urutannya 1, 2, 4, 8, 16, 32, 64; lipat dua
+   berikutnya 128 sudah melebihi 100.
+b. `N` = 1 mencetak `1`. Perulangannya tidak pernah dimasuki karena
+   1 × 2 = 2 sudah melebihi 1.
+c. Flowchart ini mencetak **pangkat dua terbesar yang tidak melebihi `N`**.
+d. `N` = 10¹⁸ mencetak `576460752303423488`, yaitu 2⁵⁹.
+
+**Pembahasan.**
+
+```cpp
+long long n;
+cin >> n;
+
+long long p = 1;
+while (p * 2 <= n) {
+    p = p * 2;
+}
+
+cout << p << "\n";
+```
+
+Perhatikan bahwa jumlah putarannya hanya sekitar 60 untuk `N` sebesar 10¹⁸ —
+setiap putaran melipatduakan, jadi banyaknya putaran sebanding dengan
+logaritma `N`, bukan `N`. Ini bentuk perulangan yang tetap cepat pada batasan
+sebesar apa pun.
+
+**Kesalahan umum.**
+
+- Menulis syaratnya `p <= n`, bukan `p * 2 <= n`. Hasilnya `p` melompat satu
+  kali terlalu jauh, dan untuk `N` = 100 tercetak `128`.
+- Memakai `int` untuk `p`, sehingga perkalian meluap untuk `N` besar.
+- Mengira panah "ya" yang kembali ke atas berarti `do ... while`. Syaratnya
+  diperiksa **sebelum** badan perulangan, jadi terjemahannya `while`.
+
+### Soal 3 — Deret Gunung
+
+**Pseudocode.**
+
+```text
+BACA n
+BACA a[1..n]
+i <- 1
+SELAMA i < n DAN a[i] < a[i+1]
+    i <- i + 1
+JIKA i = 1 ATAU i = n
+    CETAK "TIDAK"
+    SELESAI
+SELAMA i < n DAN a[i] > a[i+1]
+    i <- i + 1
+JIKA i = n
+    CETAK "YA"
+SELAIN ITU
+    CETAK "TIDAK"
+```
+
+**Cara berpikir.** Godaannya adalah memeriksa "di mana puncaknya" dengan
+mencari nilai terbesar lebih dulu. Cara itu bisa benar, tetapi menjadi
+berbelit kalau nilai terbesarnya muncul lebih dari sekali.
+
+Cara yang lebih rapi: jalankan satu penunjuk `i` ke depan selama barisannya
+masih naik. Saat perulangan pertama berhenti, `i` berada tepat di puncak.
+Dua pemeriksaan langsung menjatuhkan barisan yang salah bentuk:
+
+- `i` masih di awal berarti tidak pernah naik;
+- `i` sudah di ujung berarti tidak sempat turun.
+
+Sesudah itu, penunjuk yang sama diteruskan selama barisannya turun. Kalau
+akhirnya sampai di ujung, seluruh barisan memang naik lalu turun. Kalau
+berhenti di tengah, berarti ada bagian yang tidak naik dan tidak turun —
+yaitu dua angka yang sama, atau naik lagi setelah turun.
+
+Perhatikan bahwa penunjuknya berjalan maju terus dan tidak pernah mundur.
+Jadi seluruh pemeriksaan memerlukan paling banyak `N` langkah, bukan `N²`.
+
+**Pembahasan.**
+
+```cpp
+int i = 0;
+while (i + 1 < n && a[i] < a[i + 1]) i++;
+
+if (i == 0 || i == n - 1) {
+    cout << "TIDAK\n";
+    return 0;
+}
+
+while (i + 1 < n && a[i] > a[i + 1]) i++;
+
+if (i == n - 1) cout << "YA\n";
+else cout << "TIDAK\n";
+```
+
+Kode ini memakai indeks mulai 0, sehingga "puncak di ujung" ditulis
+`i == n - 1`, bukan `i == n`. Inilah pergeseran indeks yang dibahas di
+bagian *Dari pseudocode ke C++* — pilih satu cara dan pakai terus.
+
+**Uji.**
+
+| Masukan                    | Keluaran | Yang diperiksa                  |
+|----------------------------|----------|---------------------------------|
+| `5` / `1 3 7 4 2`          | `YA`     | contoh soal                     |
+| `3` / `1 5 1`              | `YA`     | gunung terpendek yang mungkin   |
+| `4` / `1 2 3 4`            | `TIDAK`  | tidak pernah turun              |
+| `3` / `5 4 3`              | `TIDAK`  | tidak pernah naik               |
+| `5` / `3 3 4 2 1`          | `TIDAK`  | naiknya tidak tegas             |
+| `6` / `1 5 3 4 2 1`        | `TIDAK`  | naik lagi setelah turun         |
+
+**Kesalahan umum.**
+
+- Lupa memeriksa `i + 1 < n` di dalam syarat `while`, sehingga `a[i + 1]`
+  dibaca di luar batas array pada barisan yang naik terus.
+- Memakai `<=` pada perulangan naik, sehingga dua angka yang sama dianggap
+  masih naik.
+- Lupa memeriksa bahwa puncaknya tidak di ujung, sehingga barisan menaik
+  seperti `1 2 3 4` dijawab `YA`.
+
 ## Kalau masih tersendat
 
 - Perulangan pada gambar tidak pernah berhenti → Bab 09, tabel susunan

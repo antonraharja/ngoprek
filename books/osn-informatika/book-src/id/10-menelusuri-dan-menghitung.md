@@ -351,6 +351,61 @@ Tulis perulangan pengujinya: bangkitkan array acak kecil (`n` antara 1 dan
 kasus pertama yang membuat keduanya berbeda. Lalu perbaiki bug-nya.
 :::
 
+## Tips OSN
+
+**Batasan dibaca sebagai perintah, bukan keterangan.** Sebelum memutuskan
+cara, pasangkan batasan terbesar pada soal dengan tabel ini. Angkanya
+memakai patokan 10⁸ operasi sederhana per detik.
+
+| Batasan `N`   | Jumlah langkah yang muat | Bentuk penyelesaiannya               |
+|---------------|--------------------------|--------------------------------------|
+| ≤ 20          | 2^N                      | coba semua kemungkinan               |
+| ≤ 500         | N³                       | tiga perulangan bersarang            |
+| ≤ 5.000       | N²                       | dua perulangan bersarang             |
+| ≤ 200.000     | N log N                  | urutkan, atau satu perulangan + pencarian biner |
+| ≤ 1.000.000   | N                        | satu perulangan saja                 |
+| ≤ 10¹⁸        | log N                    | rumus, atau perulangan atas digit    |
+
+Batasan `N` ≤ 200.000 yang muncul berulang-ulang di soal OSN adalah isyarat
+paling jelas: `N²` = 4 × 10¹⁰ tidak mungkin, jadi yang dicari penyelesaian
+satu kali baca atau satu kali urut.
+
+**Nyatakan biayanya sebelum mengetik.** Tulis satu baris di kertas coretan:
+"N ≤ 2 × 10⁵, cara saya N², berarti 4 × 10¹⁰ — tidak muat". Kalimat sependek
+itu mencegah setengah jam mengetik jawaban yang sudah pasti kena *Time Limit
+Exceeded*.
+
+**Jawaban lambat tetap layak dikirim.** Kalau soal dibagi menjadi subsoal,
+jawaban `N²` biasanya menyelesaikan subsoal berbatas kecil. Kirim dulu, baru
+perbaiki. Yang tidak boleh adalah kehabisan waktu tanpa mengirim apa pun.
+
+**Jawaban lambat juga alat penguji.** Cara membandingkannya otomatis dibahas
+di bab ini: jalankan versi lambat dan versi cepat pada masukan acak yang
+sama, dan bandingkan keluarannya dengan `diff`. Kalau berbeda, kamu punya
+contoh kecil yang salah — jauh lebih berguna daripada vonis *Wrong Answer*
+tanpa keterangan.
+
+**Masukan besar perlu pembacaan cepat.** Untuk `N` ratusan ribu ke atas,
+dua baris ini pantas menjadi kebiasaan di awal `main`:
+
+```cpp
+ios::sync_with_stdio(false);
+cin.tie(nullptr);
+```
+
+Setelah menulisnya, jangan mencampur `cin` dengan `scanf` dalam satu program.
+
+**Ukur, jangan menebak.** `clock()` dari `<ctime>` cukup untuk mengukur
+bagian yang dicurigai lambat. Menebak bagian mana yang lambat hampir selalu
+meleset, dan mengoptimalkan bagian yang bukan penyebabnya tidak mengubah
+apa-apa.
+
+::: warn
+Perulangan yang memanggil `cout` di setiap putaran untuk 200.000 baris bisa
+menjadi bagian paling lambat dari seluruh program kalau memakai `endl`.
+Ganti dengan `"\n"` sebelum mencurigai algoritmanya.
+:::
+
 ## Ringkasan
 
 - Menelusuri dengan tabel memeriksa **kebenaran**; menghitung langkah
@@ -368,6 +423,117 @@ kasus pertama yang membuat keduanya berbeda. Lalu perbaiki bug-nya.
   masukan besar tanpa mengubah algoritma.
 - Penguji pembanding dengan data acak kecil menemukan bug yang tidak
   terlihat saat membaca kode.
+
+## Latihan bergaya OSN
+
+Ketiga soal berikut punya jawaban langsung yang mudah ditulis dan pasti
+terlalu lambat. Sebelum mengetik, hitung dulu jumlah langkah jawaban
+langsung itu, lalu cari bentuk yang muat.
+
+Kerangka ketiganya ada di <a class="src-link" href="../exercises/10/osn/" target="_blank" rel="noopener"><code>exercises/10/osn/</code></a>.
+
+### Soal 1 — Subarray Maksimum
+
+Diberikan barisan `N` bilangan bulat. Pilih sepotong bagian yang letaknya
+berurutan dan tidak kosong, sehingga jumlah isinya sebesar mungkin.
+Tentukan jumlah itu.
+
+**Format masukan.** Baris pertama berisi bilangan bulat `N`. Baris kedua
+berisi `N` bilangan bulat `A₁ A₂ … A_N`.
+
+**Format keluaran.** Satu baris berisi jumlah terbesar yang bisa dicapai.
+
+**Batasan.**
+
+- 1 ≤ `N` ≤ 200.000
+- −10⁹ ≤ `Aᵢ` ≤ 10⁹
+
+**Contoh masukan**
+
+    8
+    -2 1 -3 4 -1 2 1 -5
+
+**Contoh keluaran**
+
+    6
+
+**Penjelasan.** Potongan `4 -1 2 1` berjumlah 6, dan tidak ada potongan lain
+yang lebih besar. Perhatikan bahwa potongannya tidak boleh kosong: kalau
+semua bilangannya negatif, jawabannya adalah bilangan negatif yang terbesar,
+bukan 0.
+
+Kerangkanya: <a class="src-link" href="../exercises/10/osn/01-subarray-maksimum.cpp" target="_blank" rel="noopener"><code>exercises/10/osn/01-subarray-maksimum.cpp</code></a>
+
+### Soal 2 — Pasangan Berjumlah K
+
+Diberikan `N` bilangan bulat dan sebuah bilangan `K`. Hitung ada berapa
+pasangan posisi `(i, j)` dengan `i < j` sehingga `Aᵢ + A_j = K`.
+
+**Format masukan.** Baris pertama berisi dua bilangan bulat `N` dan `K`.
+Baris kedua berisi `N` bilangan bulat.
+
+**Format keluaran.** Satu baris berisi banyaknya pasangan.
+
+**Batasan.**
+
+- 2 ≤ `N` ≤ 200.000
+- 1 ≤ `Aᵢ` ≤ 10⁶
+- 2 ≤ `K` ≤ 2 × 10⁶
+
+**Contoh masukan**
+
+    5 7
+    1 6 3 4 2
+
+**Contoh keluaran**
+
+    2
+
+**Penjelasan.** Pasangannya adalah (1, 6) dan (3, 4). Angka 2 tidak punya
+pasangan karena 5 tidak ada dalam daftar. Yang dihitung adalah pasangan
+**posisi**: kalau masukannya `2 2 2 2` dengan `K` = 4, jawabannya 6, karena
+ada enam cara memilih dua posisi berbeda.
+
+Kerangkanya: <a class="src-link" href="../exercises/10/osn/02-pasangan-berjumlah.cpp" target="_blank" rel="noopener"><code>exercises/10/osn/02-pasangan-berjumlah.cpp</code></a>
+
+### Soal 3 — Jumlah Rentang
+
+Diberikan barisan `N` bilangan bulat dan `Q` pertanyaan. Setiap pertanyaan
+berisi dua nomor posisi `L` dan `R`; jawabannya adalah jumlah `A_L` sampai
+`A_R`, termasuk kedua ujungnya.
+
+**Format masukan.** Baris pertama berisi dua bilangan bulat `N` dan `Q`.
+Baris kedua berisi `N` bilangan bulat. `Q` baris berikutnya masing-masing
+berisi dua bilangan bulat `L` dan `R`.
+
+**Format keluaran.** `Q` baris, satu jawaban per pertanyaan.
+
+**Batasan.**
+
+- 1 ≤ `N`, `Q` ≤ 200.000
+- −10⁹ ≤ `Aᵢ` ≤ 10⁹
+- 1 ≤ `L` ≤ `R` ≤ `N`
+
+**Contoh masukan**
+
+    5 3
+    1 2 3 4 5
+    1 5
+    2 3
+    4 4
+
+**Contoh keluaran**
+
+    15
+    5
+    4
+
+**Penjelasan.** Pertanyaan pertama menjumlahkan seluruh barisan, yang kedua
+menjumlahkan 2 + 3, dan yang ketiga hanya satu angka. Menjumlahkan ulang
+setiap pertanyaan memerlukan `N × Q` = 4 × 10¹⁰ penjumlahan — hitung sendiri
+sebelum memutuskan.
+
+Kerangkanya: <a class="src-link" href="../exercises/10/osn/03-jumlah-rentang.cpp" target="_blank" rel="noopener"><code>exercises/10/osn/03-jumlah-rentang.cpp</code></a>
 
 Bingung atau sudah selesai? Buka
 [halaman pembahasan PR](10-menelusuri-dan-menghitung-solutions.html).

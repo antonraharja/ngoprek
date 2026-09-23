@@ -328,6 +328,57 @@ if (n % 2 == 0);              // titik koma ini menutup if
 ```
 :::
 
+## Tips OSN
+
+**Soal percabangan adalah soal membaca.** Di OSN tingkat awal, sebagian
+besar soal `if` tidak sulit secara teknik; yang menjatuhkan adalah satu
+kalimat aturan yang terlewat. Kebiasaan yang menolong: salin daftar
+aturannya ke dalam komentar di atas kode, satu baris satu aturan, lalu
+coret satu per satu setelah ditulis menjadi `if`.
+
+**Uji tepat di batas, bukan di tengah.** Kalau aturan berbunyi "umur 17
+tahun ke bawah", uji dengan 16, 17, dan 18 — bukan dengan 10 dan 40. Hampir
+semua kesalahan percabangan bersembunyi di satu angka di perbatasan, dan
+berkas uji OSN hampir selalu memuat angka itu.
+
+**Urutan cabang adalah bagian dari jawaban.** Rantai `if / else if`
+berhenti di cabang pertama yang benar. Aturan yang lebih khusus harus
+diperiksa lebih dulu daripada aturan umum:
+
+```cpp
+if (n % 100 == 0) ...        // khusus: kelipatan 100
+else if (n % 4 == 0) ...     // umum: kelipatan 4
+```
+
+Kalau urutannya ditukar, cabang kedua tidak pernah tercapai untuk 100, 200,
+300, dan seterusnya.
+
+**Kalau soal menyebut "pilih yang paling menguntungkan", jangan memakai
+rantai `else if`.** Aturan yang saling tumpang tindih tidak menghasilkan
+satu cabang, melainkan beberapa calon jawaban. Hitung semua calonnya, lalu
+ambil yang terkecil atau terbesar sesuai permintaan soal.
+
+**Keluaran teks harus sama persis.** Kalau soal meminta `YA` dan `TIDAK`,
+maka `Ya`, `ya`, atau `YES` semuanya dinilai salah. Salin kata-katanya dari
+teks soal, jangan diketik ulang dari ingatan.
+
+**Kasus tepi yang paling sering dilupakan:**
+
+| Bentuk soal                  | Kasus tepi yang wajib diuji             |
+|------------------------------|-----------------------------------------|
+| bilangan bisa negatif        | `-1`, `0`, dan `-n` genap seperti `-4`  |
+| ada pembagian                | penyebut bernilai `0`                   |
+| ada rentang `a` sampai `b`   | `a`, `b`, `a-1`, `b+1`                  |
+| membandingkan tiga nilai     | ketiganya sama, dua sama satu berbeda   |
+| ada selisih waktu atau jarak | selisih nol                             |
+
+::: warn
+`if (x = 5)` bukan perbandingan, melainkan penugasan yang selalu bernilai
+benar. Compiler sering hanya memberi peringatan, bukan error, sehingga
+programnya tetap jadi dan tetap salah. Kalau sebuah cabang selalu dimasuki
+padahal seharusnya tidak, periksa jumlah tanda `=` lebih dulu.
+:::
+
 ## Ringkasan
 
 - Hasil perbandingan bertipe `bool`; `false` adalah `0`, dan setiap nilai
@@ -342,6 +393,105 @@ if (n % 2 == 0);              // titik koma ini menutup if
 - Kesalahan percabangan lebih sering lahir dari salah menerjemahkan kalimat
   soal daripada dari salah menulis kode. Uji selalu dengan nilai tepat di
   batasnya.
+
+## Latihan bergaya OSN
+
+Ketiga soal berikut adalah soal percabangan murni: tidak ada perulangan,
+tidak ada array, tetapi aturannya bertumpuk seperti pada soal sungguhan.
+Kerjakan daftar aturannya satu per satu, dan uji tepat di batasnya.
+
+Kerangka ketiganya ada di <a class="src-link" href="../exercises/04/osn/" target="_blank" rel="noopener"><code>exercises/04/osn/</code></a>.
+
+### Soal 1 — Tarif Parkir
+
+Sebuah gedung menghitung tarif parkir dengan aturan berikut:
+
+- dua jam pertama dikenakan tarif tetap 5000 rupiah;
+- setiap jam berikutnya, **atau bagian dari jam**, ditambah 3000 rupiah;
+- tarif satu hari tidak pernah melebihi 50000 rupiah;
+- kendaraan yang masuk dan keluar pada menit yang sama tidak dikenakan
+  biaya.
+
+**Format masukan.** Satu baris berisi dua bilangan bulat `M` dan `K`: menit
+kendaraan masuk dan menit kendaraan keluar, dihitung sejak pukul 00:00.
+
+**Format keluaran.** Satu baris berisi tarif parkir dalam rupiah.
+
+**Batasan.** 0 ≤ `M` ≤ `K` ≤ 1440.
+
+**Contoh masukan**
+
+    480 601
+
+**Contoh keluaran**
+
+    8000
+
+**Penjelasan.** Kendaraan parkir selama 601 − 480 = 121 menit. Dua jam
+pertama (120 menit) dikenakan 5000. Sisanya 1 menit, dan satu menit pun
+dihitung sebagai satu jam penuh, sehingga ditambah 3000. Totalnya 8000.
+
+Kerangkanya: <a class="src-link" href="../exercises/04/osn/01-tarif-parkir.cpp" target="_blank" rel="noopener"><code>exercises/04/osn/01-tarif-parkir.cpp</code></a>
+
+### Soal 2 — Jam Digital
+
+Sebuah jam digital menampilkan waktu dalam format `HH:MM:SS`, masing-masing
+tepat dua digit. Jam itu dinyalakan pada pukul 00:00:00 dan dibiarkan
+berjalan selama `T` detik. Tentukan angka yang tertera di layarnya pada
+akhir percobaan.
+
+**Format masukan.** Satu baris berisi satu bilangan bulat `T`.
+
+**Format keluaran.** Satu baris berisi waktu dalam format `HH:MM:SS`.
+
+**Batasan.** 0 ≤ `T` ≤ 10⁹.
+
+**Contoh masukan**
+
+    3661
+
+**Contoh keluaran**
+
+    01:01:01
+
+**Penjelasan.** 3661 detik adalah 1 jam, 1 menit, dan 1 detik. Perhatikan
+bahwa `T` boleh lebih dari satu hari: jam digital tidak menunjukkan
+tanggal, jadi kelebihan harinya diabaikan. Untuk `T` = 86400, layarnya
+kembali ke `00:00:00`.
+
+Kerangkanya: <a class="src-link" href="../exercises/04/osn/02-jam-digital.cpp" target="_blank" rel="noopener"><code>exercises/04/osn/02-jam-digital.cpp</code></a>
+
+### Soal 3 — Juri Lomba
+
+Dua peserta, A dan B, dinilai oleh tiga juri. Setiap juri memberi satu nilai
+untuk A dan satu nilai untuk B. Juri dianggap memilih peserta yang ia beri
+nilai lebih tinggi; kalau ia memberi nilai yang sama untuk keduanya, juri
+itu tidak memilih siapa pun.
+
+Pemenangnya adalah peserta yang dipilih oleh lebih banyak juri. Kalau
+keduanya dipilih oleh jumlah juri yang sama, hasilnya seri.
+
+**Format masukan.** Satu baris berisi enam bilangan bulat
+`a1 b1 a2 b2 a3 b3`: nilai A dan nilai B dari juri pertama, lalu dari juri
+kedua, lalu dari juri ketiga.
+
+**Format keluaran.** Satu baris berisi `A`, `B`, atau `SERI`.
+
+**Batasan.** Setiap nilai berada di antara 0 dan 100.
+
+**Contoh masukan**
+
+    9 8 7 9 10 6
+
+**Contoh keluaran**
+
+    A
+
+**Penjelasan.** Juri pertama memilih A (9 > 8), juri kedua memilih B
+(9 > 7), juri ketiga memilih A (10 > 6). A mendapat dua suara, B satu
+suara.
+
+Kerangkanya: <a class="src-link" href="../exercises/04/osn/03-juri-lomba.cpp" target="_blank" rel="noopener"><code>exercises/04/osn/03-juri-lomba.cpp</code></a>
 
 Bingung atau sudah selesai? Buka
 [halaman pembahasan PR](04-percabangan-solutions.html).

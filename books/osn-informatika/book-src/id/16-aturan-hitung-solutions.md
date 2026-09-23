@@ -229,6 +229,173 @@ memakai hasil kali alih-alih KPK akan meleset di sini, sementara pada
 - Lupa menguji rumusnya dengan pencacahan langsung. Rumus tujuh suku mudah
   salah ketik, dan pencacahan `n ≤ 10.000` menangkapnya dalam sedetik.
 
+## Latihan bergaya OSN — pembahasan
+
+Berkas jawabannya ada di <a class="src-link" href="../exercises/16/osn/solutions/" target="_blank" rel="noopener"><code>exercises/16/osn/solutions/</code></a>.
+
+### Soal 1 — Bendera Berwarna
+
+**Cara berpikir.** Warnai dari kiri ke kanan. Jalur pertama tidak punya
+tetangga kiri, jadi bebas: `K` pilihan. Setiap jalur berikutnya hanya
+dilarang satu warna, yaitu warna tetangga kirinya — berapa pun warna itu,
+larangannya selalu satu, jadi pilihannya selalu `K − 1`.
+
+Karena setiap keputusan berdiri sendiri setelah keputusan sebelumnya
+ditetapkan, aturan perkalian berlaku:
+
+    K × (K − 1) × (K − 1) × … = K × (K − 1)^(N−1)
+
+Pangkat sebesar 10¹⁸ dihitung dengan pangkat modulo cepat dari Bab 14.
+
+**Pembahasan.**
+
+```cpp
+long long hasil = k % MOD * pangkat(k - 1, n - 1) % MOD;
+cout << hasil << "\n";
+```
+
+**Kasus tepi.** Rumusnya sudah benar untuk keduanya tanpa cabang tambahan:
+
+- `N` = 1: pangkatnya menjadi `(K − 1)^0` = 1, jadi jawabannya `K`.
+- `K` = 1 dan `N` ≥ 2: pangkatnya `0^(N−1)` = 0, jadi jawabannya 0 — memang
+  tidak ada bendera sah karena dua jalur bersebelahan pasti sewarna.
+
+**Uji.**
+
+| Masukan                             | Keluaran     | Yang diperiksa       |
+|-------------------------------------|--------------|----------------------|
+| `3 3`                               | `12`         | contoh soal          |
+| `1 5`                               | `5`          | satu jalur           |
+| `5 1`                               | `0`          | satu warna, mustahil |
+| `1000000000000000000 1000000000`    | `707166314`  | batas atas           |
+
+Untuk `3 3`, jawabannya bisa dicacah dengan tangan atau dengan program
+pencacah — dan memang 12.
+
+**Kesalahan umum.**
+
+- Menulis `K^N`, lupa larangan tetangga.
+- Menulis `K × (K − 1)^N`, salah satu pangkat.
+- Lupa `k % MOD` sebelum dikalikan. Untuk `K` ≤ 10⁹ hasilnya kebetulan masih
+  benar, tetapi kebiasaan menyisakan setiap faktor lebih aman.
+
+### Soal 2 — Sandi Dua Huruf Wajib
+
+**Cara berpikir.** Menghitung langsung "memuat `a` dan memuat `b`" sulit.
+Hitung komplemennya.
+
+Sebut `S` himpunan semua kata sepanjang `N`, banyaknya `K^N`. Sebut `A`
+himpunan kata yang **tidak** memuat `a`, banyaknya `(K − 1)^N` karena setiap
+posisi punya `K − 1` pilihan. Sebut `B` himpunan kata yang tidak memuat `b`,
+banyaknya juga `(K − 1)^N`.
+
+Kata yang tidak sah adalah anggota `A` atau anggota `B`. Menurut
+inklusi-eksklusi:
+
+    |A ∪ B| = |A| + |B| − |A ∩ B| = 2(K−1)^N − (K−2)^N
+
+Irisan `A ∩ B` adalah kata yang tidak memuat `a` maupun `b`, banyaknya
+`(K − 2)^N`. Jadi jawabannya:
+
+    K^N − 2(K−1)^N + (K−2)^N
+
+**Pembahasan.**
+
+```cpp
+long long semua = pangkat(k, n);
+long long tanpaSatu = pangkat(k - 1, n);
+long long tanpaKeduanya = pangkat(k - 2, n);
+
+long long hasil = ((semua - 2 * tanpaSatu % MOD) % MOD + tanpaKeduanya) % MOD;
+hasil = (hasil % MOD + MOD) % MOD;
+```
+
+Baris terakhir yang membuat hasilnya tidak pernah negatif. Tanpa itu,
+program bisa mencetak angka negatif untuk masukan yang seluruhnya sah —
+gejala yang tidak muncul pada contoh soal.
+
+**Uji.**
+
+| Masukan                  | Keluaran     | Yang diperiksa                    |
+|--------------------------|--------------|-----------------------------------|
+| `2 3`                    | `2`          | contoh soal                       |
+| `1 5`                    | `0`          | satu huruf tidak bisa memuat dua  |
+| `3 2`                    | `6`          | hanya dua huruf tersedia          |
+| `1000000000000000000 26` | `994901695`  | batas atas                        |
+
+Kasus `3 2` layak dicacah dengan tangan: dari delapan kata atas `a` dan `b`,
+yang memuat keduanya adalah semuanya kecuali `aaa` dan `bbb`, jadi 6.
+
+**Kesalahan umum.**
+
+- Memakai rumus `K^N − (K−2)^N`. Itu jawaban untuk "memuat `a` **atau**
+  `b`", soal yang berbeda.
+- Lupa penyesuaian `+ MOD` setelah pengurangan.
+- Menghitung `2 * tanpaSatu` tanpa `% MOD`, yang untuk nilai mendekati
+  modulus masih aman di `long long` tetapi merusak bentuk baku yang
+  seharusnya dibiasakan.
+
+### Soal 3 — Pasangan Berjumlah Kelipatan K
+
+**Cara berpikir.** `x + y` habis dibagi `K` hanya ditentukan oleh sisa `x`
+dan sisa `y`, bukan oleh nilainya. Jadi kelompokkan bilangan 1 sampai `N`
+menurut sisanya terhadap `K`, lalu pasangkan kelompoknya.
+
+Kalau `x` bersisa `r`, maka `y` harus bersisa `K − r` — kecuali untuk
+`r` = 0, yang pasangannya juga 0. Bentuk `(K − r) % K` menangani keduanya
+sekaligus.
+
+Banyaknya bilangan 1 sampai `N` yang bersisa `r`:
+
+- untuk `r` = 0: `⌊N / K⌋`
+- untuk `r` ≥ 1: `⌊(N − r) / K⌋ + 1`, dan 0 kalau `r > N`
+
+Jawabannya adalah jumlah `cacah[r] × cacah[(K − r) % K]` untuk seluruh `r`.
+Karena pasangannya terurut, tidak ada pembagian dua di akhir.
+
+**Pembahasan.**
+
+```cpp
+vector<long long> cacah(k, 0);
+cacah[0] = n / k;
+for (long long r = 1; r < k; r++) {
+    if (r > n) break;
+    cacah[r] = (n - r) / k + 1;
+}
+
+long long hasil = 0;
+for (long long r = 0; r < k; r++) {
+    hasil += cacah[r] * cacah[(k - r) % k];
+}
+```
+
+Biayanya sebanding dengan `K`, bukan `N` — 10⁶ langkah untuk batasan
+terbesar.
+
+**Besarnya jawaban.** Kasus terbesar adalah `K` = 1, saat semua pasangan
+memenuhi: `N²` = 10¹⁸. Muat di `long long`, dan inilah alasan batasan `N`
+pada soal ini lebih kecil daripada dua soal sebelumnya.
+
+**Uji.**
+
+| Masukan              | Keluaran               | Yang diperiksa              |
+|----------------------|------------------------|-----------------------------|
+| `5 3`                | `9`                    | contoh soal                 |
+| `1 1`                | `1`                    | satu bilangan               |
+| `7 10`               | `5`                    | `K` lebih besar daripada `N` |
+| `1000000000 1`       | `1000000000000000000`  | batas atas                  |
+
+Kasus `7 10` menguji sisa yang tidak pernah muncul: kelompok `r` = 8 dan
+seterusnya kosong, dan perkaliannya harus menghasilkan nol, bukan membaca
+di luar array.
+
+**Kesalahan umum.**
+
+- Memakai `cacah[k - r]` tanpa `% k`, yang untuk `r` = 0 membaca
+  `cacah[k]` — di luar batas.
+- Membagi hasil dengan 2. Pasangannya terurut, jadi tidak ada pembagian.
+- Memeriksa semua pasangan `(x, y)` dengan perulangan bersarang.
+
 ## Kalau masih tersendat
 
 - Bingung menjumlahkan atau mengalikan → Bab 16, tabel "atau/dan" dan

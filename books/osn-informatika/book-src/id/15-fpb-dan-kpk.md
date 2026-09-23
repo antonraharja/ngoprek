@@ -274,6 +274,54 @@ lalu cetak hasil pemeriksaan `a × invers mod m` (harus 1).
 | FPB dipakai padahal yang diminta KPK | "kapan berulang bersamaan" adalah KPK, "berapa kelompok terbanyak" adalah FPB |
 | teorema Fermat dipakai saat modulus bukan prima | invers salah; pakai Euclid diperluas |
 
+## Tips OSN
+
+**Kenali isyarat FPB dan KPK dari kalimat soalnya.** Kedua kata ini jarang
+muncul apa adanya di soal OSN; yang muncul adalah ceritanya.
+
+| Kalimat pada soal                                      | Alatnya |
+|--------------------------------------------------------|---------|
+| potongan terbesar yang sama besar dan tidak bersisa     | FPB     |
+| membagi dua kumpulan menjadi kelompok sama banyak       | FPB     |
+| pecahan disederhanakan sekecil-kecilnya                 | FPB     |
+| kapan dua kejadian berulang bersamaan lagi              | KPK     |
+| bilangan terkecil yang habis dibagi semuanya            | KPK     |
+| habis dibagi X dan Y sekaligus                          | KPK     |
+
+**Tulis KPK sebagai `a / fpb(a, b) * b`, bukan `a * b / fpb(a, b)`.**
+Keduanya benar secara matematika, tetapi bentuk kedua menghitung `a * b`
+lebih dulu dan bisa meluap padahal KPK-nya sendiri kecil. Membagi lebih
+dulu selalu pas, karena FPB pasti membagi habis `a`.
+
+**KPK bisa meledak, FPB tidak pernah.** FPB selalu tidak lebih besar
+daripada bilangan terkecilnya, tetapi KPK beberapa bilangan bisa tumbuh
+sangat cepat: KPK dari 1 sampai 20 saja sudah lebih dari 2 × 10⁸. Kalau
+soal meminta KPK banyak bilangan tanpa modulo, periksa batasannya — sering
+kali yang diminta sebenarnya jawabannya modulo sesuatu, atau batasannya
+memang kecil.
+
+**Algoritma Euclid sangat cepat, jadi jangan diganti.** Mencari FPB dengan
+mencoba semua pembagi memerlukan sampai 10⁹ langkah untuk bilangan sebesar
+itu; Euclid menyelesaikannya dalam puluhan langkah. Perbedaannya bukan
+optimasi, melainkan mungkin dan tidak mungkin.
+
+**FPB sederet bilangan dihitung bertahap.** `fpb(a, b, c)` sama dengan
+`fpb(fpb(a, b), c)`, dan sifat ini berlaku untuk berapa pun bilangannya.
+Nilai awal yang benar adalah **0**, karena `fpb(0, x) = x`. Memulai dari 1
+adalah kesalahan yang membuat semua jawaban menjadi 1.
+
+**Selisih adalah petunjuk tersembunyi.** Soal yang berbunyi "semua bilangan
+bersisa sama jika dibagi `d`" sebenarnya berbicara tentang selisih: `d`
+harus membagi habis setiap selisih. Perubahan sudut pandang ini mengubah
+soal yang tampak sulit menjadi satu baris FPB.
+
+::: note
+C++17 sudah menyediakan `gcd(a, b)` dan `lcm(a, b)` di `<numeric>`.
+Keduanya boleh dipakai di lomba yang mengizinkan C++17, tetapi tulis sendiri
+versi Euclid setidaknya sekali sampai hafal — fungsi bawaan tidak
+menyelamatkanmu kalau soalnya menuntut Euclid diperluas.
+:::
+
 ## Ringkasan
 
 - FPB(a, b) adalah pembagi bersama terbesar, KPK(a, b) kelipatan bersama
@@ -289,6 +337,109 @@ lalu cetak hasil pemeriksaan `a × invers mod m` (harus 1).
   terbesar (FPB).
 - Euclid diperluas mencari `x` dan `y` pada `a·x + b·y = FPB(a, b)`, dan
   dipakai untuk invers modulo saat modulusnya bukan prima.
+
+## Latihan bergaya OSN
+
+Ketiga soal berikut tidak pernah menyebut kata FPB atau KPK. Bagian yang
+dilatih justru itu: mengenali alat yang dimaksud dari kalimat ceritanya.
+
+Kerangka ketiganya ada di <a class="src-link" href="../exercises/15/osn/" target="_blank" rel="noopener"><code>exercises/15/osn/</code></a>.
+
+### Soal 1 — Ubin Persegi Terbesar
+
+Sebuah lantai berbentuk persegi panjang berukuran `P` × `L` sentimeter akan
+ditutup ubin berbentuk persegi yang semuanya berukuran sama. Ubin tidak
+boleh dipotong, tidak boleh bertumpuk, dan lantainya harus tertutup penuh
+tanpa sisa sedikit pun.
+
+Tentukan sisi ubin terbesar yang memenuhi syarat itu, dan berapa ubin yang
+terpakai.
+
+**Format masukan.** Satu baris berisi dua bilangan bulat `P` dan `L`.
+
+**Format keluaran.** Satu baris berisi dua bilangan bulat: sisi ubin
+terbesar dan banyaknya ubin, dipisahkan satu spasi.
+
+**Batasan.** 1 ≤ `P`, `L` ≤ 10⁹.
+
+**Contoh masukan**
+
+    12 18
+
+**Contoh keluaran**
+
+    6 6
+
+**Penjelasan.** Sisi ubin harus membagi habis 12 maupun 18. Pilihan yang
+mungkin adalah 1, 2, 3, dan 6; yang terbesar adalah 6. Dengan ubin
+6 × 6, lantainya terbagi menjadi 2 × 3 = 6 ubin.
+
+Kerangkanya: <a class="src-link" href="../exercises/15/osn/01-ubin-persegi.cpp" target="_blank" rel="noopener"><code>exercises/15/osn/01-ubin-persegi.cpp</code></a>
+
+### Soal 2 — Kelipatan Bersama
+
+Sebuah pabrik punya dua mesin. Mesin pertama berbunyi pada setiap detik yang
+merupakan kelipatan `X`, dan mesin kedua pada setiap detik yang merupakan
+kelipatan `Y`. Hitung ada berapa detik di antara detik `A` dan detik `B`,
+termasuk keduanya, saat kedua mesin berbunyi bersamaan.
+
+**Format masukan.** Satu baris berisi empat bilangan bulat `A`, `B`, `X`,
+dan `Y`.
+
+**Format keluaran.** Satu baris berisi banyaknya detik tersebut.
+
+**Batasan.**
+
+- 1 ≤ `A` ≤ `B` ≤ 10¹⁸
+- 1 ≤ `X`, `Y` ≤ 10⁹
+
+**Contoh masukan**
+
+    1 100 4 6
+
+**Contoh keluaran**
+
+    8
+
+**Penjelasan.** Kedua mesin berbunyi bersamaan pada detik 12, 24, 36, 48,
+60, 72, 84, dan 96 — ada delapan. Perhatikan batasan `B`: memeriksa setiap
+detik satu per satu tidak mungkin.
+
+Kerangkanya: <a class="src-link" href="../exercises/15/osn/02-kelipatan-bersama.cpp" target="_blank" rel="noopener"><code>exercises/15/osn/02-kelipatan-bersama.cpp</code></a>
+
+### Soal 3 — Pembagi Bersama Selisih
+
+Diberikan `N` bilangan bulat. Carilah bilangan bulat positif `d` terbesar
+sehingga seluruh bilangan itu memberikan **sisa yang sama** jika masing-
+masing dibagi `d`.
+
+Kalau semua bilangannya sama persis, `d` boleh bernilai berapa pun; untuk
+kasus itu cetak `0`.
+
+**Format masukan.** Baris pertama berisi bilangan bulat `N`. Baris kedua
+berisi `N` bilangan bulat.
+
+**Format keluaran.** Satu baris berisi `d` terbesar, atau `0` untuk kasus
+khusus di atas.
+
+**Batasan.**
+
+- 2 ≤ `N` ≤ 200.000
+- 1 ≤ `Aᵢ` ≤ 10¹⁸
+
+**Contoh masukan**
+
+    3
+    5 11 17
+
+**Contoh keluaran**
+
+    6
+
+**Penjelasan.** Dengan `d` = 6, ketiga bilangan bersisa 5. Tidak ada `d`
+yang lebih besar yang memberi sisa sama untuk ketiganya.
+
+Kerangkanya: <a class="src-link" href="../exercises/15/osn/03-pembagi-selisih.cpp" target="_blank" rel="noopener"><code>exercises/15/osn/03-pembagi-selisih.cpp</code></a>
 
 Bingung atau sudah selesai? Buka
 [halaman pembahasan PR](15-fpb-dan-kpk-solutions.html).

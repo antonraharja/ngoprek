@@ -352,6 +352,57 @@ satu detik.
 | lupa `sort` sebelum `next_permutation`     | sebagian susunan tidak pernah muncul   |
 | `sort(a, a + n)` ditulis `sort(a, a + n - 1)` | elemen terakhir tidak ikut terurut  |
 
+## Tips OSN
+
+**Array pencacah adalah teknik yang paling sering terpakai.** Kalau nilai
+pada soal dibatasi kecil — misalnya 1 sampai 1000 atau 1 sampai 10⁶ —
+hampir selalu ada penyelesaian yang memakai array sepanjang batas nilai itu,
+bukan sepanjang banyaknya data. Membaca kalimat "1 ≤ Aᵢ ≤ 1000" sebagai
+isyarat "buat `cacah[1001]`" menghemat banyak waktu berpikir.
+
+**Batas memori ikut menentukan penyelesaian.** Satu `int` memakan 4 byte,
+satu `long long` 8 byte. Dari situ ukuran array bisa dihitung:
+
+| Array                        | Memori   |
+|------------------------------|----------|
+| `int a[1000000]`             | 4 MB     |
+| `int a[10000000]`            | 40 MB    |
+| `long long a[10000000]`      | 80 MB    |
+| `int a[1000][1000]`          | 4 MB     |
+| `int a[5000][5000]`          | 100 MB   |
+
+Batas memori tertulis di kepala soal. Kalau perhitungannya melewati batas
+itu, berarti penyelesaian yang dimaksud soal bukan yang menyimpan semuanya.
+
+**Array besar dideklarasikan di luar `main`.** Variabel lokal disimpan di
+*stack*, yang jauh lebih sempit daripada memori program. `int a[10000000];`
+di dalam `main` biasanya membuat program berhenti sendiri sebelum baris
+pertama dijalankan. Deklarasi di luar `main` memakai memori global, dan
+sebagai bonus isinya otomatis nol.
+
+**Indeks di luar batas tidak selalu langsung terlihat.** C++ tidak memeriksa
+batas array. `a[n]` pada array berukuran `n` kadang berjalan mulus di
+komputer sendiri dan menghasilkan *Runtime Error* atau jawaban aneh di mesin
+penilai. Kalau jawabanmu benar di rumah tetapi ditolak juri, periksa setiap
+indeks di perbatasan.
+
+**Urutkan dulu kalau soal berbicara tentang "terdekat", "berpasangan", atau
+"berurutan".** Mengurutkan `N` data memakan sekitar `N log N` langkah —
+untuk `N` = 200.000 itu di bawah empat juta langkah, praktis gratis
+dibandingkan membandingkan semua pasangan yang memerlukan 2 × 10¹⁰ langkah.
+
+**Soal yang menyebut 1 sampai N sering lebih mudah dengan indeks 1.**
+Membuat array berukuran `n + 1` dan membiarkan indeks 0 kosong
+menghilangkan seluruh penyesuaian `−1` yang mudah salah. Memori yang
+terbuang satu elemen.
+
+::: warn
+`vector<int> v(n);` membuat `n` elemen bernilai nol, sedangkan
+`vector<int> v; v.reserve(n);` membuat vector **kosong** yang hanya
+disiapkan tempatnya. Menulis `v[i] = x` pada vector kosong adalah penulisan
+di luar batas, walaupun kapasitasnya sudah dipesan.
+:::
+
 ## Ringkasan
 
 - Array menyimpan `n` nilai bertipe sama secara berderet; indeksnya `0`
@@ -367,6 +418,110 @@ satu detik.
   menghabiskan memori.
 - Array penanda (`bool`) adalah alat serbaguna; saringan Eratosthenes adalah
   contoh terpentingnya.
+
+## Latihan bergaya OSN
+
+Ketiga soal berikut adalah tiga teknik array yang paling sering muncul di
+OSN: array pencacah, pengurutan, dan penjumlahan pada array dua dimensi.
+
+Kerangka ketiganya ada di <a class="src-link" href="../exercises/07/osn/" target="_blank" rel="noopener"><code>exercises/07/osn/</code></a>.
+
+### Soal 1 — Modus Nilai
+
+Panitia mengumpulkan nilai ujian `N` siswa. Tentukan nilai yang paling
+sering muncul beserta banyak kemunculannya. Kalau ada lebih dari satu nilai
+dengan kemunculan terbanyak yang sama, pilih nilai yang terkecil.
+
+**Format masukan.** Baris pertama berisi bilangan bulat `N`. Baris kedua
+berisi `N` bilangan bulat `A₁ A₂ … A_N`.
+
+**Format keluaran.** Satu baris berisi dua bilangan bulat: nilai yang paling
+sering muncul, lalu banyak kemunculannya.
+
+**Batasan.**
+
+- 1 ≤ `N` ≤ 200.000
+- 1 ≤ `Aᵢ` ≤ 1000
+
+**Contoh masukan**
+
+    7
+    3 1 3 2 1 3 2
+
+**Contoh keluaran**
+
+    3 3
+
+**Penjelasan.** Nilai 3 muncul tiga kali, nilai 1 dan 2 masing-masing dua
+kali. Perhatikan batasan `Aᵢ` ≤ 1000: nilainya jauh lebih sedikit daripada
+datanya, dan itulah petunjuk cara menyelesaikannya.
+
+Kerangkanya: <a class="src-link" href="../exercises/07/osn/01-modus-nilai.cpp" target="_blank" rel="noopener"><code>exercises/07/osn/01-modus-nilai.cpp</code></a>
+
+### Soal 2 — Selisih Terkecil
+
+Diberikan `N` bilangan bulat. Tentukan selisih terkecil yang mungkin antara
+dua bilangan pada posisi yang berbeda. Selisih selalu dihitung sebagai
+bilangan tidak negatif.
+
+**Format masukan.** Baris pertama berisi bilangan bulat `N`. Baris kedua
+berisi `N` bilangan bulat.
+
+**Format keluaran.** Satu baris berisi selisih terkecil.
+
+**Batasan.**
+
+- 2 ≤ `N` ≤ 200.000
+- −10¹⁸ ≤ `Aᵢ` ≤ 10¹⁸
+
+**Contoh masukan**
+
+    5
+    10 2 7 3 9
+
+**Contoh keluaran**
+
+    1
+
+**Penjelasan.** Pasangan (2, 3) dan pasangan (9, 10) sama-sama berselisih 1,
+dan tidak ada pasangan yang lebih dekat. Kalau ada dua bilangan yang sama
+persis, jawabannya 0.
+
+Kerangkanya: <a class="src-link" href="../exercises/07/osn/02-selisih-terkecil.cpp" target="_blank" rel="noopener"><code>exercises/07/osn/02-selisih-terkecil.cpp</code></a>
+
+### Soal 3 — Baris dan Kolom Terbesar
+
+Sebuah tabel berukuran `R` baris dan `C` kolom berisi bilangan bulat.
+Tentukan nomor baris yang jumlah isinya terbesar dan nomor kolom yang jumlah
+isinya terbesar. Baris dan kolom dinomori mulai dari 1. Kalau ada seri,
+pilih nomor yang terkecil.
+
+**Format masukan.** Baris pertama berisi dua bilangan bulat `R` dan `C`.
+`R` baris berikutnya masing-masing berisi `C` bilangan bulat.
+
+**Format keluaran.** Satu baris berisi dua bilangan bulat: nomor baris dan
+nomor kolom, dipisahkan satu spasi.
+
+**Batasan.**
+
+- 1 ≤ `R`, `C` ≤ 500
+- −10⁶ ≤ isi tabel ≤ 10⁶
+
+**Contoh masukan**
+
+    2 3
+    1 2 3
+    4 5 6
+
+**Contoh keluaran**
+
+    2 3
+
+**Penjelasan.** Jumlah baris pertama 1 + 2 + 3 = 6, baris kedua
+4 + 5 + 6 = 15, jadi baris terbesar adalah baris 2. Jumlah kolomnya
+berturut-turut 5, 7, dan 9, jadi kolom terbesar adalah kolom 3.
+
+Kerangkanya: <a class="src-link" href="../exercises/07/osn/03-baris-kolom-terbesar.cpp" target="_blank" rel="noopener"><code>exercises/07/osn/03-baris-kolom-terbesar.cpp</code></a>
 
 Bingung atau sudah selesai? Buka
 [halaman pembahasan PR](07-array-dan-vector-solutions.html).

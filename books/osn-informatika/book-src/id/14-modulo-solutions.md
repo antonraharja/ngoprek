@@ -234,6 +234,169 @@ kesalahan invers modulo.
 - Menulis `x / y % p` dengan pembagian bulat biasa. Untuk `x = 10`, `y = 3`
   itu memberi 3 — jawaban yang sama sekali berbeda.
 
+## Latihan bergaya OSN — pembahasan
+
+Berkas jawabannya ada di <a class="src-link" href="../exercises/14/osn/solutions/" target="_blank" rel="noopener"><code>exercises/14/osn/solutions/</code></a>.
+
+### Soal 1 — Sisa Deret Pangkat
+
+**Cara berpikir.** Ada `N` suku, dan setiap suku berupa pangkat dengan
+eksponen sampai 10⁹. Menghitung satu suku dengan mengalikan `K` kali berarti
+10⁶ × 10⁹ = 10¹⁵ perkalian. Pangkat modulo cepat menurunkannya menjadi
+sekitar 30 perkalian per suku, sehingga seluruhnya sekitar 3 × 10⁷ — muat.
+Diukur pada mesin penulis, `N` = 10⁶ dan `K` = 10⁹ selesai dalam 0,18 detik.
+
+**Pembahasan.**
+
+```cpp
+const long long MOD = 1000000007LL;
+
+long long pangkat(long long alas, long long eksponen) {
+    long long hasil = 1;
+    alas %= MOD;
+    while (eksponen > 0) {
+        if (eksponen % 2 == 1) hasil = hasil * alas % MOD;
+        alas = alas * alas % MOD;
+        eksponen /= 2;
+    }
+    return hasil;
+}
+
+// ...
+long long total = 0;
+for (long long i = 1; i <= n; i++) {
+    total = (total + pangkat(i, k)) % MOD;
+}
+```
+
+Baris `alas %= MOD` di awal fungsi bukan hiasan: ia menjamin fungsinya tetap
+benar walaupun dipanggil dengan alas yang lebih besar daripada modulus.
+
+**Uji.**
+
+| Masukan          | Keluaran    | Yang diperiksa                  |
+|------------------|-------------|---------------------------------|
+| `3 2`            | `14`        | contoh soal                     |
+| `10 1`           | `55`        | jumlah 1 sampai 10              |
+| `1 1000000000`   | `1`         | 1 pangkat berapa pun tetap 1    |
+| `1000000 1000000000` | `310989488` | batas atas, sekaligus uji waktu |
+
+**Kesalahan umum.**
+
+- Menghitung pangkat dengan perulangan `K` kali.
+- Menjumlahkan dulu semua suku baru mengambil sisanya. Penampungnya meluap
+  jauh sebelum selesai.
+- Memakai `int` di dalam fungsi pangkat, sehingga `alas * alas` meluap.
+
+### Soal 2 — Pangkat Bertingkat
+
+**Cara berpikir.** Eksponennya, `B`^`C`, tidak bisa dihitung sama sekali —
+untuk `B` = `C` = 10⁹ angkanya punya sekitar sembilan miliar digit. Jadi
+yang diperkecil bukan hasilnya, melainkan eksponennya.
+
+Teorema Fermat kecil menyatakan `a^(p−1) ≡ 1 (mod p)` untuk `p` prima dan
+`a` bukan kelipatan `p`. Akibatnya, pangkat `a` berulang dengan periode
+`p − 1`, sehingga
+
+    a^e ≡ a^(e mod (p−1))  (mod p)
+
+Jadi langkahnya dua kali pangkat modulo cepat dengan **modulus yang
+berbeda**: pertama `B`^`C` mod (`p` − 1) untuk mendapatkan eksponen, lalu
+`A` pangkat eksponen itu mod `p`.
+
+Syarat "`A` bukan kelipatan `p`" dijamin oleh batasan `A` ≤ 10⁹, yang lebih
+kecil daripada `p` = 1.000.000.007. Tanpa jaminan itu, langkah ini tidak
+sah — dan soal OSN yang memakai teknik ini hampir selalu menyertakan
+batasan serupa.
+
+**Pembahasan.**
+
+```cpp
+long long eksponen = pangkat(b, c, MOD - 1);
+cout << pangkat(a, eksponen, MOD) << "\n";
+```
+
+Karena dipakai dengan dua modulus, fungsi pangkatnya menerima modulus
+sebagai parameter.
+
+**Uji.**
+
+| Masukan     | Keluaran    | Yang diperiksa                      |
+|-------------|-------------|-------------------------------------|
+| `2 3 2`     | `512`       | contoh soal, hasilnya masih kecil   |
+| `5 1 1`     | `5`         | eksponen bernilai 1                 |
+| `2 10 9`    | `140625001` | eksponen 10⁹, memaksa pemakaian Fermat |
+
+**Kesalahan umum.**
+
+- Menghitung `b * c` sebagai eksponen. Itu `A`^(`B`×`C`), soal yang berbeda.
+- Menyisakan eksponen terhadap `MOD`, bukan `MOD − 1`.
+- Memakai `pangkat(b, c, MOD)` untuk eksponennya — modulusnya tertukar, dan
+  hasilnya salah tanpa gejala apa pun.
+
+### Soal 3 — Potongan Habis Dibagi K
+
+**Cara berpikir.** Jumlah potongan `A_l` sampai `A_r` sama dengan
+`pre[r] − pre[l−1]`, seperti pada Bab 10. Jumlah itu habis dibagi `K` tepat
+ketika `pre[r]` dan `pre[l−1]` **bersisa sama** jika dibagi `K`.
+
+Jadi soalnya berubah bentuk: hitung ada berapa pasangan awalan yang bersisa
+sama. Itu bisa dikerjakan dalam satu kali baca dengan array pencacah
+sepanjang `K`: saat sisa baru dihitung, tambahkan banyaknya awalan
+sebelumnya yang bersisa sama, lalu catat awalan ini.
+
+Awalan kosong — sebelum elemen pertama — juga harus ikut dihitung, karena ia
+mewakili potongan yang dimulai dari elemen pertama. Karena itu `cacah[0]`
+diisi 1 sebelum perulangan.
+
+**Bilangan negatif.** `%` di C++ mengikuti tanda bilangan yang dibagi, jadi
+sisa bisa negatif dan langsung menjadi indeks array di luar batas. Pola
+`((x % k) + k) % k` memperbaikinya.
+
+**Pembahasan.**
+
+```cpp
+vector<long long> cacah(k, 0);
+cacah[0] = 1;                       // awalan kosong
+
+long long sisa = 0, hasil = 0;
+for (int i = 0; i < n; i++) {
+    long long x;
+    cin >> x;
+
+    sisa = ((sisa + x) % k + k) % k;    // tetap tidak negatif
+    hasil += cacah[sisa];
+    cacah[sisa]++;
+}
+```
+
+Perhatikan bahwa `sisa` tidak pernah menyimpan jumlah sebenarnya, hanya
+sisanya. Jumlah sebenarnya bisa mencapai 2 × 10¹⁴ dan tidak diperlukan.
+
+Banyaknya potongan pada kasus terburuk — 200.000 angka yang semuanya
+kelipatan `K` — mencapai sekitar 2 × 10¹⁰, jadi `hasil` harus `long long`.
+
+**Uji.**
+
+| Masukan                  | Keluaran | Yang diperiksa                |
+|--------------------------|----------|-------------------------------|
+| `5 3` / `1 2 3 4 1`      | `4`      | contoh soal                   |
+| `4 2` / `2 4 6 8`        | `10`     | semua potongan memenuhi       |
+| `3 5` / `-5 5 -5`        | `6`      | bilangan negatif              |
+
+Kasus kedua adalah pemeriksaan `cacah[0] = 1`: dengan empat angka, seluruh
+4 × 5 / 2 = 10 potongan habis dibagi 2. Jawaban `6` berarti awalan kosong
+tidak dihitung.
+
+**Kesalahan umum.**
+
+- Lupa `cacah[0] = 1`, sehingga semua potongan yang dimulai dari elemen
+  pertama tidak terhitung.
+- Memakai `sisa = (sisa + x) % k` tanpa penyesuaian tanda, sehingga program
+  membaca `cacah[-2]` dan berakhir *Runtime Error* atau jawaban acak.
+- Menyimpan jumlah awalan yang sebenarnya lalu membandingkan berpasangan.
+  Benar, tetapi `N²` = 4 × 10¹⁰.
+
 ## Kalau masih tersendat
 
 - Hasil modulo menjadi negatif → Bab 14, bagian *Sisa bagi* dan fungsi

@@ -305,6 +305,54 @@ untuk `n = 50.000`.
 | lupa `sort` sebelum `next_permutation`   | sebagian urutan tidak pernah dicoba    |
 | brute force ditulis tanpa dihitung dulu  | *Time Limit Exceeded* setelah kodenya jadi |
 
+## Tips OSN
+
+**Batasan kecil adalah undangan terbuka.** Angka-angka berikut hampir selalu
+berarti "coba semua kemungkinan", dan penulis soal memang meletakkannya di
+situ supaya brute force muat:
+
+| Batasan terlihat | Yang dimaksud penulis soal          | Jumlah kemungkinan |
+|------------------|-------------------------------------|--------------------|
+| `N` ≤ 10         | semua urutan                        | 10! = 3.628.800    |
+| `N` ≤ 20         | semua himpunan bagian               | 2²⁰ ≈ 10⁶          |
+| `N` ≤ 500        | semua tripel                        | ≈ 2 × 10⁷          |
+| `N` ≤ 5.000      | semua pasangan                      | ≈ 1,25 × 10⁷       |
+
+Kalau batasannya terlihat "terlalu kecil", jangan curiga — itu justru
+jawabannya.
+
+**Brute force adalah jawaban yang sah, bukan jawaban memalukan.** Pada soal
+bersubsoal, jawaban brute force menyelesaikan subsoal berbatas kecil dan
+memberi nilai nyata. Peserta yang menghabiskan seluruh waktunya mencari
+jawaban sempurna dan tidak mengirim apa pun mendapat nol.
+
+**Tulis brute force lebih dulu walaupun kamu tahu cara cepatnya.** Ia
+menjadi pembanding untuk menguji jawaban cepat pada masukan acak, seperti
+pada bagian *Menguji dengan pembanding* di Bab 10. Banyak kesalahan halus
+pada jawaban cepat hanya bisa ditemukan dengan cara ini.
+
+**Susun perulangan supaya tidak menghitung dua kali.** Untuk memilih
+pasangan atau tripel dari posisi yang berbeda, tulis `j` mulai dari `i + 1`
+dan `k` mulai dari `j + 1`. Cara ini sekaligus menghindarkan pembagian di
+akhir dan menjamin setiap kombinasi terhitung tepat sekali.
+
+**Pangkas sedini mungkin.** Pemeriksaan yang bisa dilakukan di perulangan
+luar jangan ditunda ke perulangan dalam. Memindahkan satu syarat dari
+tingkat terdalam ke tingkat kedua sering memotong waktu jalan sampai
+sepuluh kali lipat, tanpa mengubah jawabannya sama sekali.
+
+**Kenali batas atas jawaban sebelum memilih tipe.** Brute force sering
+menjumlahkan sangat banyak kemungkinan. Jumlah tripel pada `N` = 500 saja
+sudah 20 juta; kalau yang dihitung nilainya, bukan cacahnya, `long long`
+hampir selalu diperlukan.
+
+::: note
+Bentuk `for (int mask = 0; mask < (1 << n); mask++)` adalah cara baku
+mencacah semua himpunan bagian. Bit ke-`i` pada `mask` menyala berarti
+elemen ke-`i` ikut dipilih, diperiksa dengan `mask & (1 << i)`. Untuk
+`n` = 20 itu 1.048.576 himpunan bagian — satu detik lebih dari cukup.
+:::
+
 ## Ringkasan
 
 - Brute force berarti mencoba semua kemungkinan; ia berguna sebagai jawaban
@@ -321,6 +369,115 @@ untuk `n = 50.000`.
 - Pemangkasan bisa menghapus satu tingkat perulangan, tetapi tidak bisa
   mengubah 2ⁿ menjadi n². Kalau batasannya jauh di luar jangkauan, yang
   dibutuhkan ide lain — Bab 12 atau Bab 13.
+
+## Latihan bergaya OSN
+
+Ketiga soal berikut adalah tiga bentuk brute force yang paling sering
+muncul: semua tripel, semua himpunan bagian, dan semua urutan. Perhatikan
+batasannya — masing-masing dipilih supaya tepat muat.
+
+Kerangka ketiganya ada di <a class="src-link" href="../exercises/11/osn/" target="_blank" rel="noopener"><code>exercises/11/osn/</code></a>.
+
+### Soal 1 — Tripel Berjumlah Nol
+
+Diberikan `N` bilangan bulat. Hitung ada berapa tripel posisi `(i, j, k)`
+dengan `i < j < k` sehingga `Aᵢ + A_j + A_k = 0`.
+
+**Format masukan.** Baris pertama berisi bilangan bulat `N`. Baris kedua
+berisi `N` bilangan bulat.
+
+**Format keluaran.** Satu baris berisi banyaknya tripel.
+
+**Batasan.**
+
+- 3 ≤ `N` ≤ 500
+- −10⁹ ≤ `Aᵢ` ≤ 10⁹
+
+**Contoh masukan**
+
+    6
+    -1 0 1 2 -1 -4
+
+**Contoh keluaran**
+
+    3
+
+**Penjelasan.** Tripel yang berjumlah nol adalah posisi (1, 2, 3) yang
+berisi −1, 0, 1; posisi (2, 3, 5) yang berisi 0, 1, −1; dan posisi
+(1, 4, 5) yang berisi −1, 2, −1. Yang dihitung adalah tripel **posisi**,
+jadi dua tripel yang isinya sama tetapi posisinya berbeda dihitung dua kali.
+
+Kerangkanya: <a class="src-link" href="../exercises/11/osn/01-tripel-nol.cpp" target="_blank" rel="noopener"><code>exercises/11/osn/01-tripel-nol.cpp</code></a>
+
+### Soal 2 — Himpunan Bagian Terdekat
+
+Seorang panitia punya `N` kardus dengan berat berbeda dan ingin memuat
+sebagian ke dalam mobil yang daya angkutnya kira-kira `S`. Ia boleh memilih
+kardus mana pun, termasuk tidak memilih sama sekali.
+
+Tentukan total berat yang paling dekat ke `S` — boleh kurang, boleh lebih.
+Kalau ada dua pilihan yang jaraknya ke `S` sama, pilih total berat yang
+lebih kecil.
+
+**Format masukan.** Baris pertama berisi dua bilangan bulat `N` dan `S`.
+Baris kedua berisi `N` bilangan bulat.
+
+**Format keluaran.** Satu baris berisi total berat yang paling dekat ke `S`.
+
+**Batasan.**
+
+- 1 ≤ `N` ≤ 20
+- 1 ≤ `S` ≤ 10¹⁸
+- 1 ≤ `Aᵢ` ≤ 10⁹
+
+**Contoh masukan**
+
+    4 10
+    3 34 4 12
+
+**Contoh keluaran**
+
+    12
+
+**Penjelasan.** Total yang mungkin antara lain 0, 3, 4, 7, 12, 15, 16, dan
+seterusnya. Yang paling dekat ke 10 adalah 12, yang berjarak 2; pilihan 7
+berjarak 3.
+
+Kerangkanya: <a class="src-link" href="../exercises/11/osn/02-himpunan-terdekat.cpp" target="_blank" rel="noopener"><code>exercises/11/osn/02-himpunan-terdekat.cpp</code></a>
+
+### Soal 3 — Tur Terpendek
+
+Seorang kurir harus berangkat dari kota pertama, mengunjungi semua kota
+tepat satu kali, lalu kembali ke kota pertama. Jarak antar kota diberikan
+dalam bentuk tabel. Tentukan total jarak terpendek yang mungkin.
+
+**Format masukan.** Baris pertama berisi bilangan bulat `N`. `N` baris
+berikutnya masing-masing berisi `N` bilangan bulat; bilangan ke-`j` pada
+baris ke-`i` adalah jarak dari kota ke-`i` ke kota ke-`j`.
+
+**Format keluaran.** Satu baris berisi total jarak terpendek.
+
+**Batasan.**
+
+- 2 ≤ `N` ≤ 8
+- 0 ≤ jarak ≤ 1000, dan jarak dari sebuah kota ke dirinya sendiri adalah 0.
+
+**Contoh masukan**
+
+    4
+    0 10 15 20
+    10 0 35 25
+    15 35 0 30
+    20 25 30 0
+
+**Contoh keluaran**
+
+    80
+
+**Penjelasan.** Salah satu tur terpendek adalah kota 1 → 2 → 4 → 3 → 1,
+dengan total 10 + 25 + 30 + 15 = 80.
+
+Kerangkanya: <a class="src-link" href="../exercises/11/osn/03-tur-terpendek.cpp" target="_blank" rel="noopener"><code>exercises/11/osn/03-tur-terpendek.cpp</code></a>
 
 Bingung atau sudah selesai? Buka
 [halaman pembahasan PR](11-brute-force-solutions.html).

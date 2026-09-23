@@ -267,6 +267,200 @@ tipe `long long`: `fib(93)` sudah melewatinya.
 - Menyimpan hasil tetapi tidak memeriksanya di awal fungsi, sehingga tidak
   ada yang lebih cepat.
 
+## Latihan bergaya OSN — pembahasan
+
+Berkas jawabannya ada di <a class="src-link" href="../exercises/06/osn/solutions/" target="_blank" rel="noopener"><code>exercises/06/osn/solutions/</code></a>.
+
+### Soal 1 — Akar Digit
+
+**Cara berpikir.** Soal ini punya dua tingkat perulangan yang berbeda
+sifatnya: satu menjumlahkan digit, satu lagi mengulangi penjumlahan itu
+sampai hasilnya tinggal satu digit. Memisahkan yang pertama menjadi fungsi
+membuat yang kedua tinggal satu baris.
+
+Perulangan luarnya berhenti saat `n < 10`. Jangan memakai "ulangi dua kali"
+atau jumlah putaran tetap: untuk `N` sampai 10¹⁸, jumlah digitnya paling
+besar 19 × 9 = 171, lalu 1 + 7 + 1 = 9 — jadi paling banyak tiga putaran,
+tetapi menuliskannya sebagai syarat jauh lebih aman daripada menghitungnya
+sendiri.
+
+**Pembahasan.**
+
+```cpp
+long long jumlahDigit(long long n) {
+    long long total = 0;
+    while (n > 0) {
+        total += n % 10;
+        n /= 10;
+    }
+    return total;
+}
+
+int main() {
+    int t;
+    cin >> t;
+
+    while (t--) {
+        long long n;
+        cin >> n;
+
+        while (n >= 10) n = jumlahDigit(n);
+
+        cout << n << "\n";
+    }
+    return 0;
+}
+```
+
+Ada jalan pintas yang tidak memerlukan perulangan sama sekali: akar digit
+sebuah bilangan positif selalu sama dengan `1 + (n - 1) % 9`. Sifat itu
+berasal dari kenyataan bahwa jumlah digit dan bilangan aslinya selalu
+bersisa sama saat dibagi 9 — alasannya dibahas di Bab 14. Kirim versi
+perulangan lebih dulu, lalu bandingkan keduanya untuk semua `n` dari 1
+sampai 100000 sebagai latihan.
+
+**Uji.**
+
+| Masukan               | Keluaran |
+|-----------------------|----------|
+| `9875`                | `2`      |
+| `9`                   | `9`      |
+| `999999999999999999`  | `9`      |
+| `1000000000000000000` | `1`      |
+
+**Kesalahan umum.**
+
+- Memakai `int` untuk `n`, sehingga batas atas tidak terbaca.
+- Menulis `while (n > 10)`, sehingga `n` yang bernilai tepat 10 tidak pernah
+  disederhanakan dan jawabannya tercetak `10` — dua digit.
+- Menjumlahkan digit hanya satu kali, sehingga `9875` menjawab `29`.
+
+### Soal 2 — Menara Hanoi
+
+**Cara berpikir.** Ini soal rekursi yang paling murni: penyelesaiannya
+didefinisikan dengan penyelesaian soal yang sama berukuran lebih kecil.
+
+Untuk memindahkan `n` cakram dari `asal` ke `tujuan`, cakram terbesar baru
+bisa bergerak kalau `n − 1` cakram di atasnya sudah menyingkir ke tiang
+ketiga. Jadi urutannya selalu tiga langkah:
+
+1. pindahkan `n − 1` cakram dari `asal` ke `bantu`, memakai `tujuan` sebagai
+   tiang bantu;
+2. pindahkan satu cakram terbesar dari `asal` ke `tujuan`;
+3. pindahkan `n − 1` cakram dari `bantu` ke `tujuan`, memakai `asal` sebagai
+   tiang bantu.
+
+Kasus dasarnya `n == 0`: tidak ada yang perlu dipindahkan.
+
+Perhatikan bahwa peran ketiga tiang bertukar di setiap pemanggilan. Itulah
+sebabnya ketiganya dikirim sebagai parameter, bukan ditulis tetap.
+
+**Pembahasan.**
+
+```cpp
+void pindah(int n, char asal, char bantu, char tujuan) {
+    if (n == 0) return;
+    pindah(n - 1, asal, tujuan, bantu);
+    cout << asal << " " << tujuan << "\n";
+    pindah(n - 1, bantu, asal, tujuan);
+}
+
+int main() {
+    int n;
+    cin >> n;
+
+    long long banyak = (1LL << n) - 1;
+    cout << banyak << "\n";
+
+    pindah(n, 'A', 'B', 'C');
+    return 0;
+}
+```
+
+`1LL << n` adalah cara cepat menulis 2^`n`. Untuk `n` ≤ 15 sebenarnya `int`
+sudah cukup, tetapi kebiasaan memakai `1LL` menghindarkan luapan saat
+batasannya dinaikkan.
+
+**Uji.** Untuk `N` = 3, keluarannya:
+
+    7
+    A C
+    A B
+    C B
+    A C
+    B A
+    B C
+    A C
+
+Periksa dua hal: banyaknya baris perpindahan harus tepat 2^`N` − 1, dan
+cakram terbesar hanya boleh bergerak satu kali, tepat di tengah daftar.
+Untuk `N` = 15, keluarannya 32.768 baris — satu baris jumlah ditambah
+32.767 perpindahan.
+
+    echo 15 | ./hanoi | wc -l
+
+**Kesalahan umum.**
+
+- Menukar urutan parameter pada salah satu pemanggilan rekursif. Programnya
+  tetap jalan dan tetap mencetak 2^`N` − 1 baris, tetapi urutannya melanggar
+  aturan cakram.
+- Memakai `endl` di dalam rekursi. Untuk `N` = 15 itu 32.767 kali *flush*
+  yang tidak perlu.
+- Menulis kasus dasar `if (n == 1)` lalu lupa mencetak perpindahannya.
+
+### Soal 3 — Bilangan Sempurna
+
+**Cara berpikir.** Bagian yang diulang tiga kali — menjumlahkan faktor —
+diangkat menjadi fungsi, sehingga `main` tinggal membandingkan. Cara mencari
+faktornya sama seperti soal Bab 05: berpasangan, sampai akar `N`.
+
+Dua hal yang berbeda dari soal Bab 05. Pertama, yang dijumlahkan adalah
+faktor **sejati**, jadi `N` sendiri tidak ikut. Karena itu pencacahan
+dimulai dari `total = 1` dan perulangannya dari `i = 2`. Kedua, `N` bisa
+mencapai 10⁹, sehingga jumlah faktornya bisa melewati batas `int` —
+penampungnya `long long`.
+
+Bilangan 1 perlu ditangani terpisah: ia tidak punya faktor sejati sama
+sekali, sedangkan rumus `total = 1` akan menjawab 1.
+
+**Pembahasan.**
+
+```cpp
+long long jumlahFaktorSejati(int n) {
+    if (n == 1) return 0;
+
+    long long total = 1;                    // 1 selalu faktor sejati
+    for (int i = 2; (long long)i * i <= n; i++) {
+        if (n % i == 0) {
+            total += i;
+            int pasangan = n / i;
+            if (pasangan != i) total += pasangan;
+        }
+    }
+    return total;
+}
+```
+
+**Uji.**
+
+| Masukan     | Keluaran   | Yang diperiksa                    |
+|-------------|------------|-----------------------------------|
+| `6`         | `SEMPURNA` | bilangan sempurna terkecil        |
+| `28`        | `SEMPURNA` | bilangan sempurna berikutnya      |
+| `12`        | `BERLEBIH` | 1+2+3+4+6 = 16                    |
+| `8`         | `KURANG`   | 1+2+4 = 7                         |
+| `1`         | `KURANG`   | kasus tepi tanpa faktor sejati    |
+| `999999999` | `KURANG`   | batas atas, uji kecepatan dan tipe |
+
+**Kesalahan umum.**
+
+- Memulai perulangan dari `i = 1` dan menambahkan pasangannya, sehingga `N`
+  sendiri ikut terjumlah dan semua bilangan menjadi `BERLEBIH`.
+- Lupa memisahkan `N` = 1, sehingga jawabannya `SEMPURNA`.
+- Memeriksa `i` sampai `N`, bukan sampai akar `N`. Untuk `T` = 100 dan
+  `N` = 10⁹ itu 10¹¹ putaran — jauh melewati batas waktu.
+- Lupa pemeriksaan `pasangan != i` pada bilangan kuadrat.
+
 ## Kalau masih tersendat
 
 - Fungsi tidak dikenali saat dipanggil → Bab 06, bagian *Bentuk sebuah

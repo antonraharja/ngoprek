@@ -559,6 +559,76 @@ bertambah. Contoh: <code>3 1 4 1 5 9 2 6</code> menghasilkan 4 (misalnya
 naik terpanjang yang <strong>berakhir</strong> di elemen
 ke-<code>i</code>.</p>
 </div>
+<h2 id="tips-osn">Tips OSN</h2>
+<p><strong>Tanda pertama soal DP: "berapa banyak cara", "paling
+sedikit", atau "paling besar", dengan pilihan yang bertumpuk.</strong>
+Kalau setiap langkah menghadirkan beberapa pilihan dan pilihan sekarang
+mempengaruhi pilihan berikutnya, greedy biasanya gagal dan DP biasanya
+berhasil.</p>
+<p><strong>Rumuskan keadaannya dalam satu kalimat sebelum menulis
+kode.</strong> Kalimat itu harus berbentuk "<code>dp[...]</code> adalah
+... dari ... pertama". Kalau kalimatnya belum bisa ditulis, kodenya
+belum boleh ditulis. Hampir semua kesalahan DP lahir dari keadaan yang
+tidak jelas, bukan dari salah ketik.</p>
+<p><strong>Hitung ukuran tabelnya sebelum membuatnya.</strong> Jumlah
+keadaan dikalikan biaya per keadaan adalah jumlah langkahnya, dan jumlah
+keadaan dikalikan ukuran tipenya adalah memorinya:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Tabel</th>
+<th>Keadaan</th>
+<th>Memori (<code>long long</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>dp[200000]</code></td>
+<td>2 × 10⁵</td>
+<td>1,6 MB</td>
+</tr>
+<tr class="even">
+<td><code>dp[1000][1000]</code></td>
+<td>10⁶</td>
+<td>8 MB</td>
+</tr>
+<tr class="odd">
+<td><code>dp[100][10000]</code></td>
+<td>10⁶</td>
+<td>8 MB</td>
+</tr>
+<tr class="even">
+<td><code>dp[5000][5000]</code></td>
+<td>2,5 × 10⁷</td>
+<td>200 MB — hampir selalu melewati batas</td>
+</tr>
+</tbody>
+</table></div>
+<p>Kalau tabelnya terlalu besar, sering kali hanya satu atau dua baris
+terakhir yang benar-benar diperlukan. Soal 2 di bawah adalah
+contohnya.</p>
+<p><strong>Periksa keadaan awal secara terpisah.</strong> Kesalahan
+paling sering pada DP bukan pada rumus perulangannya, melainkan pada
+nilai awal: <code>dp[0]</code> seharusnya 1 atau 0, batas atas
+seharusnya "tidak mungkin" bukan nol, dan petak pertama pada grid
+seharusnya diperiksa apakah terhalang.</p>
+<p><strong>Arah perulangan menentukan makna.</strong> Pada DP yang
+memakai satu array untuk menghemat memori, perulangan mundur berarti
+"setiap barang dipakai paling banyak sekali", sedangkan perulangan maju
+berarti "barang boleh dipakai berkali-kali". Dua soal yang berbeda, dua
+arah yang berbeda, kode yang hampir sama.</p>
+<p><strong>Uji DP dengan brute force.</strong> Untuk <code>N</code> ≤
+15, jawaban brute force pasti benar. Menjalankan keduanya pada ratusan
+masukan acak kecil menangkap kesalahan keadaan awal dan kesalahan batas
+yang tidak terlihat dari contoh soal.</p>
+<div class="note">
+<p>Kalau jawaban DP-mu meleset sedikit, periksa dulu tiga tempat ini
+sebelum mengubah rumusnya: nilai <code>dp</code> paling awal, batas
+perulangan (apakah mencakup elemen terakhir), dan apakah jawabannya
+diambil dari keadaan yang benar — sering yang dicetak
+<code>dp[n-1]</code> padahal seharusnya <code>dp[n]</code>, atau
+sebaliknya.</p>
+</div>
 <h2 id="ringkasan">Ringkasan</h2>
 <ul>
 <li>DP adalah brute force dikurangi pekerjaan yang terulang: setiap
@@ -575,6 +645,95 @@ dengan tabel batasan Bab 10 sebelum menulis kode.</li>
 setiap langkah berupa pilihan, dan sisa soal hanya bergantung pada
 sedikit informasi.</li>
 </ul>
+<h2 id="latihan-bergaya-osn">Latihan bergaya OSN</h2>
+<p>Ketiga soal berikut mewakili tiga bentuk DP yang paling sering
+muncul: menghitung banyaknya cara pada grid, memilih dengan pantangan,
+dan memeriksa apakah sebuah jumlah bisa dibentuk.</p>
+<p>Kerangka ketiganya ada di
+<a class="src-link" href="../exercises/13/osn/" target="_blank" rel="noopener"><code>exercises/13/osn/</code></a>.</p>
+<h3 id="soal-1--jalur-grid-berhalangan">Soal 1 — Jalur Grid
+Berhalangan</h3>
+<p>Sebuah denah berbentuk kotak-kotak berukuran <code>R</code> baris dan
+<code>C</code> kolom. Sebagian petaknya bisa dilewati, sebagian
+terhalang. Seekor semut berada di petak kiri atas dan ingin sampai ke
+petak kanan bawah. Dari sebuah petak, ia hanya boleh melangkah ke kanan
+atau ke bawah, dan tidak boleh menginjak petak yang terhalang.</p>
+<p>Hitung ada berapa jalur berbeda yang bisa ditempuh.</p>
+<p><strong>Format masukan.</strong> Baris pertama berisi dua bilangan
+bulat <code>R</code> dan <code>C</code>. <code>R</code> baris berikutnya
+masing-masing berisi <code>C</code> karakter: <code>.</code> untuk petak
+yang bisa dilewati dan <code>#</code> untuk petak terhalang.</p>
+<p><strong>Format keluaran.</strong> Satu baris berisi banyaknya jalur.
+Kalau tidak ada jalur sama sekali, cetak <code>0</code>.</p>
+<p><strong>Batasan.</strong> 1 ≤ <code>R</code>, <code>C</code> ≤
+17.</p>
+<p><strong>Contoh masukan</strong></p>
+<pre><code>3 3
+...
+.#.
+...</code></pre>
+<p><strong>Contoh keluaran</strong></p>
+<pre><code>2</code></pre>
+<p><strong>Penjelasan.</strong> Tanpa halangan ada enam jalur. Petak
+tengah yang terhalang memutus empat di antaranya, menyisakan dua:
+menyusuri tepi atas lalu tepi kanan, atau tepi kiri lalu tepi bawah.</p>
+<p>Kerangkanya:
+<a class="src-link" href="../exercises/13/osn/01-jalur-grid.cpp" target="_blank" rel="noopener"><code>exercises/13/osn/01-jalur-grid.cpp</code></a></p>
+<h3 id="soal-2--tanpa-bertetangga">Soal 2 — Tanpa Bertetangga</h3>
+<p>Sepanjang satu sisi jalan berjajar <code>N</code> warung, dan warung
+ke-<code>i</code> menghasilkan keuntungan <code>Aᵢ</code> bila disewa.
+Pemiliknya melarang dua warung yang bersebelahan disewa oleh orang yang
+sama.</p>
+<p>Tentukan total keuntungan terbesar yang bisa diperoleh dengan menyewa
+sekumpulan warung yang tidak ada dua yang bersebelahan. Boleh juga tidak
+menyewa sama sekali.</p>
+<p><strong>Format masukan.</strong> Baris pertama berisi bilangan bulat
+<code>N</code>. Baris kedua berisi <code>N</code> bilangan bulat
+<code>A₁ A₂ … A_N</code>.</p>
+<p><strong>Format keluaran.</strong> Satu baris berisi total keuntungan
+terbesar.</p>
+<p><strong>Batasan.</strong></p>
+<ul>
+<li>1 ≤ <code>N</code> ≤ 200.000</li>
+<li>0 ≤ <code>Aᵢ</code> ≤ 10⁹</li>
+</ul>
+<p><strong>Contoh masukan</strong></p>
+<pre><code>6
+3 2 7 10 12 5</code></pre>
+<p><strong>Contoh keluaran</strong></p>
+<pre><code>22</code></pre>
+<p><strong>Penjelasan.</strong> Pilihan terbaik adalah warung ke-1,
+ke-3, dan ke-5: 3 + 7 + 12 = 22. Pilihan 3 + 10 + 5 hanya menghasilkan
+18, dan 10 + 12 tidak boleh karena kedua warungnya bersebelahan.</p>
+<p>Kerangkanya:
+<a class="src-link" href="../exercises/13/osn/02-tanpa-bertetangga.cpp" target="_blank" rel="noopener"><code>exercises/13/osn/02-tanpa-bertetangga.cpp</code></a></p>
+<h3 id="soal-3--bagi-dua-sama-berat">Soal 3 — Bagi Dua Sama Berat</h3>
+<p>Panitia punya <code>N</code> karung dengan berat yang diketahui, dan
+dua truk yang identik. Seluruh karung harus dimuat, dan panitia ingin
+kedua truk membawa berat yang <strong>sama persis</strong>. Karung tidak
+boleh dibelah.</p>
+<p>Tentukan apakah pembagian seperti itu mungkin.</p>
+<p><strong>Format masukan.</strong> Baris pertama berisi bilangan bulat
+<code>N</code>. Baris kedua berisi <code>N</code> bilangan bulat, berat
+setiap karung.</p>
+<p><strong>Format keluaran.</strong> Satu baris berisi <code>YA</code>
+atau <code>TIDAK</code>.</p>
+<p><strong>Batasan.</strong></p>
+<ul>
+<li>1 ≤ <code>N</code> ≤ 100</li>
+<li>1 ≤ berat ≤ 100</li>
+</ul>
+<p><strong>Contoh masukan</strong></p>
+<pre><code>4
+1 5 11 5</code></pre>
+<p><strong>Contoh keluaran</strong></p>
+<pre><code>YA</code></pre>
+<p><strong>Penjelasan.</strong> Truk pertama memuat karung 1, 2, dan 4
+dengan total 1 + 5 + 5 = 11; truk kedua memuat karung 3 yang beratnya
+11. Untuk masukan <code>1 2 5</code>, jawabannya <code>TIDAK</code>
+karena totalnya 8 tetapi tidak ada bagian yang berjumlah 4.</p>
+<p>Kerangkanya:
+<a class="src-link" href="../exercises/13/osn/03-bagi-dua.cpp" target="_blank" rel="noopener"><code>exercises/13/osn/03-bagi-dua.cpp</code></a></p>
 <p>Bingung atau sudah selesai? Buka <a
 href="13-dynamic-programming-solutions.html">halaman pembahasan
 PR</a>.</p>

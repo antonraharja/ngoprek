@@ -471,6 +471,49 @@ hasil pemeriksaan itu.</p>
 </tr>
 </tbody>
 </table></div>
+<h2 id="tips-osn">Tips OSN</h2>
+<p><strong>Kalimat "keluarkan jawabannya modulo 1.000.000.007" berarti
+jawabannya sangat besar.</strong> Kalimat itu sekaligus petunjuk bahwa
+yang diminta adalah menghitung, bukan menyusun: soal yang jawabannya
+perlu disisakan hampir selalu soal kombinatorika atau DP dengan jumlah
+cara yang meledak.</p>
+<p><strong>Ambil sisa di setiap langkah, bukan di akhir.</strong>
+Menunda <code>% MOD</code> sampai baris terakhir membuat penampungnya
+meluap jauh sebelum sampai ke sana. Aturan praktisnya: setiap kali ada
+<code>+</code> atau <code>*</code> pada nilai yang sudah bermodulo,
+langsung ikuti dengan <code>% MOD</code>.</p>
+<p><strong>Perkalian dua sisa memerlukan
+<code>long long</code>.</strong> Dua bilangan di bawah 10⁹ + 7 yang
+dikalikan mencapai sekitar 10¹⁸ — melewati <code>int</code> lebih dari
+empat ratus juta kali lipat, dan masih muat di <code>long long</code>.
+Inilah alasan modulusnya dipilih sebesar itu tetapi tidak lebih.</p>
+<p><strong><code>%</code> di C++ bisa memberi hasil negatif.</strong>
+<code>-7 % 3</code> bernilai <code>-1</code>, bukan <code>2</code>.
+Kalau ada pengurangan atau data negatif, bungkus dengan pola baku:</p>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>hasil <span class="op">=</span> <span class="op">((</span>a <span class="op">-</span> b<span class="op">)</span> <span class="op">%</span> MOD <span class="op">+</span> MOD<span class="op">)</span> <span class="op">%</span> MOD<span class="op">;</span></span></code></pre></div>
+<p>Kesalahan ini tidak terlihat pada contoh soal yang seluruhnya
+positif, dan baru muncul sebagai <em>Wrong Answer</em> pada berkas
+uji.</p>
+<p><strong>Pembagian tidak ada di dunia modulo.</strong>
+<code>(a / b) % MOD</code> hampir selalu salah. Yang benar adalah
+mengalikan dengan invers modulo, dan untuk modulus prima inversnya
+dihitung dengan <code>pangkat(b, MOD - 2)</code>. Setiap kali muncul
+pembagian pada rumus — misalnya pada rumus kombinasi — pikirkan
+invers.</p>
+<p><strong>Eksponen yang terlalu besar disisakan terhadap
+<code>MOD − 1</code>.</strong> Teorema Fermat kecil memberi
+<code>a^(p−1) ≡ 1 (mod p)</code> untuk <code>p</code> prima dan
+<code>a</code> bukan kelipatan <code>p</code>. Perhatikan modulus yang
+berbeda: alasnya bermodulo <code>p</code>, eksponennya bermodulo
+<code>p − 1</code>. Tertukar adalah kesalahan yang sangat sering
+terjadi.</p>
+<div class="warn">
+<p>Pangkat modulo cepat memerlukan sekitar 30 putaran untuk eksponen
+10⁹. Kalau ia dipanggil di dalam perulangan sepanjang 10⁶, biayanya
+menjadi 3 × 10⁷ — masih muat. Tetapi kalau dipanggil di dalam perulangan
+bersarang, hitung ulang sebelum mengetik.</p>
+</div>
 <h2 id="ringkasan">Ringkasan</h2>
 <ul>
 <li><code>a % m</code> adalah sisa bagi; untuk <code>a</code> dan
@@ -489,6 +532,85 @@ pangkat menjadi bentuk binernya.</li>
 tidak habis dibagi <code>p</code>, aᵖ⁻¹ ≡ 1 (mod p). Akibatnya invers
 <code>a</code> adalah <code>pangkat_mod(a, p - 2, p)</code>.</li>
 </ul>
+<h2 id="latihan-bergaya-osn">Latihan bergaya OSN</h2>
+<p>Ketiga soal berikut memakai tiga alat berbeda dari bab ini: pangkat
+modulo cepat, teorema Fermat kecil, dan sifat sisa pada jumlah
+awalan.</p>
+<p>Kerangka ketiganya ada di
+<a class="src-link" href="../exercises/14/osn/" target="_blank" rel="noopener"><code>exercises/14/osn/</code></a>.</p>
+<h3 id="soal-1--sisa-deret-pangkat">Soal 1 — Sisa Deret Pangkat</h3>
+<p>Hitung 1^<code>K</code> + 2^<code>K</code> + … +
+<code>N</code>^<code>K</code>, lalu keluarkan sisanya jika dibagi
+1.000.000.007.</p>
+<p><strong>Format masukan.</strong> Satu baris berisi dua bilangan bulat
+<code>N</code> dan <code>K</code>.</p>
+<p><strong>Format keluaran.</strong> Satu baris berisi sisa hasil
+penjumlahan itu.</p>
+<p><strong>Batasan.</strong></p>
+<ul>
+<li>1 ≤ <code>N</code> ≤ 10⁶</li>
+<li>1 ≤ <code>K</code> ≤ 10⁹</li>
+</ul>
+<p><strong>Contoh masukan</strong></p>
+<pre><code>3 2</code></pre>
+<p><strong>Contoh keluaran</strong></p>
+<pre><code>14</code></pre>
+<p><strong>Penjelasan.</strong> 1² + 2² + 3² = 1 + 4 + 9 = 14, dan 14
+lebih kecil daripada modulusnya sehingga sisanya tetap 14. Perhatikan
+besarnya <code>K</code>: menghitung <code>i</code>^<code>K</code> dengan
+mengalikan <code>K</code> kali jelas tidak mungkin.</p>
+<p>Kerangkanya:
+<a class="src-link" href="../exercises/14/osn/01-deret-pangkat.cpp" target="_blank" rel="noopener"><code>exercises/14/osn/01-deret-pangkat.cpp</code></a></p>
+<h3 id="soal-2--pangkat-bertingkat">Soal 2 — Pangkat Bertingkat</h3>
+<p>Hitung <code>A</code> pangkat (<code>B</code> pangkat
+<code>C</code>), lalu keluarkan sisanya jika dibagi 1.000.000.007.</p>
+<p><strong>Format masukan.</strong> Satu baris berisi tiga bilangan
+bulat <code>A</code>, <code>B</code>, dan <code>C</code>.</p>
+<p><strong>Format keluaran.</strong> Satu baris berisi sisanya.</p>
+<p><strong>Batasan.</strong> 1 ≤ <code>A</code>, <code>B</code>,
+<code>C</code> ≤ 10⁹. Perhatikan bahwa <code>A</code> selalu lebih kecil
+daripada 1.000.000.007, jadi <code>A</code> tidak pernah merupakan
+kelipatan modulusnya.</p>
+<p><strong>Contoh masukan</strong></p>
+<pre><code>2 3 2</code></pre>
+<p><strong>Contoh keluaran</strong></p>
+<pre><code>512</code></pre>
+<p><strong>Penjelasan.</strong> <code>B</code>^<code>C</code> = 3² = 9,
+dan 2⁹ = 512. Untuk masukan yang lebih besar,
+<code>B</code>^<code>C</code> sendiri tidak bisa disimpan di tipe apa
+pun — misalnya 10⁹ pangkat 10⁹ punya sekitar sembilan miliar digit. Jadi
+eksponennya harus diperkecil lebih dulu, dan syarat pada <code>A</code>
+di atas adalah yang membuatnya sah.</p>
+<p>Kerangkanya:
+<a class="src-link" href="../exercises/14/osn/02-pangkat-bertingkat.cpp" target="_blank" rel="noopener"><code>exercises/14/osn/02-pangkat-bertingkat.cpp</code></a></p>
+<h3 id="soal-3--potongan-habis-dibagi-k">Soal 3 — Potongan Habis Dibagi
+K</h3>
+<p>Diberikan barisan <code>N</code> bilangan bulat. Hitung ada berapa
+potongan berurutan yang tidak kosong dan jumlah isinya habis dibagi
+<code>K</code>.</p>
+<p><strong>Format masukan.</strong> Baris pertama berisi dua bilangan
+bulat <code>N</code> dan <code>K</code>. Baris kedua berisi
+<code>N</code> bilangan bulat.</p>
+<p><strong>Format keluaran.</strong> Satu baris berisi banyaknya
+potongan.</p>
+<p><strong>Batasan.</strong></p>
+<ul>
+<li>1 ≤ <code>N</code> ≤ 200.000</li>
+<li>1 ≤ <code>K</code> ≤ 10⁶</li>
+<li>−10⁹ ≤ <code>Aᵢ</code> ≤ 10⁹</li>
+</ul>
+<p><strong>Contoh masukan</strong></p>
+<pre><code>5 3
+1 2 3 4 1</code></pre>
+<p><strong>Contoh keluaran</strong></p>
+<pre><code>4</code></pre>
+<p><strong>Penjelasan.</strong> Potongannya adalah <code>2 3 4</code>
+(jumlah 9), <code>3</code> (jumlah 3), <code>1 2 3</code> (jumlah 6),
+dan <code>1 2</code> (jumlah 3). Bilangan negatif juga mungkin muncul
+pada berkas uji, dan <code>%</code> di C++ memberi sisa negatif untuk
+bilangan negatif — itu bagian dari soalnya.</p>
+<p>Kerangkanya:
+<a class="src-link" href="../exercises/14/osn/03-subarray-habis-dibagi.cpp" target="_blank" rel="noopener"><code>exercises/14/osn/03-subarray-habis-dibagi.cpp</code></a></p>
 <p>Bingung atau sudah selesai? Buka <a
 href="14-modulo-solutions.html">halaman pembahasan PR</a>.</p>
 

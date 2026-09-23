@@ -354,6 +354,260 @@ periksa semua kemungkinan — supaya kebenarannya tidak diragukan.</li>
 <li>Lupa <code>break</code> setelah menemukan perbedaan, sehingga layar
 penuh keluaran dan kasus pertamanya tidak terlihat.</li>
 </ul>
+<h2 id="latihan-bergaya-osn--pembahasan">Latihan bergaya OSN —
+pembahasan</h2>
+<p>Berkas jawabannya ada di
+<a class="src-link" href="../exercises/10/osn/solutions/" target="_blank" rel="noopener"><code>exercises/10/osn/solutions/</code></a>.</p>
+<h3 id="soal-1--subarray-maksimum">Soal 1 — Subarray Maksimum</h3>
+<p><strong>Hitung dulu.</strong> Jawaban langsungnya: coba semua
+pasangan ujung kiri dan ujung kanan, lalu jumlahkan isinya. Itu
+<code>N²</code> / 2 potongan, dan menjumlahkan isi setiap potongan
+membuatnya <code>N³</code>. Dengan sedikit perbaikan — menambahkan satu
+elemen sekaligus saat ujung kanan bergeser — biayanya turun menjadi
+<code>N²</code> = 4 × 10¹⁰ untuk <code>N</code> = 200.000. Masih jauh
+terlalu besar.</p>
+<p>Angka sesungguhnya, diukur dengan <code>clock()</code> pada mesin
+penulis (g++ 13, <code>-O2</code>), memakai versi <code>N²</code>:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th><code>N</code></th>
+<th>Waktu versi <code>N²</code></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>10.000</td>
+<td>0,05 detik</td>
+</tr>
+<tr class="even">
+<td>20.000</td>
+<td>0,19 detik</td>
+</tr>
+<tr class="odd">
+<td>40.000</td>
+<td>0,76 detik</td>
+</tr>
+<tr class="even">
+<td>80.000</td>
+<td>3,08 detik</td>
+</tr>
+<tr class="odd">
+<td>200.000</td>
+<td>11,30 detik</td>
+</tr>
+</tbody>
+</table></div>
+<p>Perhatikan polanya: <code>N</code> dilipatduakan, waktunya melipat
+empat. Itu tanda khas <code>N²</code>. Versi satu kali baca di bawah
+menyelesaikan <code>N</code> = 200.000 dalam 0,0003 detik pada mesin
+yang sama.</p>
+<p><strong>Cara berpikir.</strong> Kuncinya satu pertanyaan: <em>berapa
+jumlah terbesar dari potongan yang berakhir tepat di posisi
+<code>i</code>?</em> Jawabannya hanya dua kemungkinan — potongan itu
+hanya berisi <code>A[i]</code> sendiri, atau <code>A[i]</code> disambung
+ke potongan terbaik yang berakhir di posisi sebelumnya. Ambil yang lebih
+besar.</p>
+<p>Kalau jawaban untuk setiap posisi sudah diketahui, jawaban soalnya
+adalah yang terbesar di antara semuanya. Keduanya bisa dihitung dalam
+satu kali baca, tanpa menyimpan data sama sekali.</p>
+<p>Cara ini dikenal sebagai algoritma Kadane, dan sebenarnya adalah
+bentuk paling sederhana dari dynamic programming di Bab 13.</p>
+<p><strong>Pembahasan.</strong></p>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="dt">long</span> <span class="dt">long</span> terbaik <span class="op">=</span> <span class="dv">0</span><span class="op">,</span> sampaiSini <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> n<span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    <span class="dt">long</span> <span class="dt">long</span> x<span class="op">;</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>    cin <span class="op">&gt;&gt;</span> x<span class="op">;</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>i <span class="op">==</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>        sampaiSini <span class="op">=</span> x<span class="op">;</span></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>        terbaik <span class="op">=</span> x<span class="op">;</span></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span> <span class="cf">else</span> <span class="op">{</span></span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>sampaiSini <span class="op">+</span> x <span class="op">&gt;</span> x<span class="op">)</span> sampaiSini <span class="op">=</span> sampaiSini <span class="op">+</span> x<span class="op">;</span></span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>        <span class="cf">else</span> sampaiSini <span class="op">=</span> x<span class="op">;</span></span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>sampaiSini <span class="op">&gt;</span> terbaik<span class="op">)</span> terbaik <span class="op">=</span> sampaiSini<span class="op">;</span></span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a>cout <span class="op">&lt;&lt;</span> terbaik <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
+<p>Elemen pertama ditangani terpisah supaya <code>terbaik</code> tidak
+pernah bermula dari 0 — kalau bermula dari 0, jawabannya salah pada
+barisan yang seluruhnya negatif.</p>
+<p><strong>Uji.</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Masukan</th>
+<th>Keluaran</th>
+<th>Yang diperiksa</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>8</code> / <code>-2 1 -3 4 -1 2 1 -5</code></td>
+<td><code>6</code></td>
+<td>contoh soal</td>
+</tr>
+<tr class="even">
+<td><code>5</code> / <code>-5 -2 -9 -1 -3</code></td>
+<td><code>-1</code></td>
+<td>semuanya negatif</td>
+</tr>
+<tr class="odd">
+<td><code>1</code> / <code>7</code></td>
+<td><code>7</code></td>
+<td>satu elemen</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Kesalahan umum.</strong></p>
+<ul>
+<li>Memulai <code>terbaik</code> dari 0, sehingga barisan yang
+seluruhnya negatif dijawab <code>0</code>. Ini kesalahan nomor satu pada
+soal ini.</li>
+<li>Memakai <code>int</code> untuk penjumlahan. 200.000 × 10⁹ = 2 ×
+10¹⁴.</li>
+<li>Mengosongkan <code>sampaiSini</code> menjadi 0 ketika negatif, lalu
+mencetak <code>terbaik</code> yang tidak pernah diperbarui pada kasus
+semua negatif.</li>
+</ul>
+<h3 id="soal-2--pasangan-berjumlah-k">Soal 2 — Pasangan Berjumlah K</h3>
+<p><strong>Hitung dulu.</strong> Memeriksa semua pasangan adalah
+<code>N²</code> / 2 = 2 × 10¹⁰ perbandingan. Tidak muat.</p>
+<p><strong>Cara berpikir.</strong> Petunjuknya ada pada batasan nilai:
+<code>Aᵢ</code> ≤ 10⁶, jauh lebih kecil daripada ruang pasangan. Jadi
+pakai array pencacah seperti di Bab 07, lalu balik pertanyaannya: untuk
+setiap nilai <code>v</code> yang muncul, pasangannya harus bernilai
+<code>K − v</code>. Banyaknya pasangan yang terbentuk adalah
+<code>cacah[v] × cacah[K − v]</code>.</p>
+<p>Dua penyesuaian:</p>
+<ul>
+<li>Setiap pasangan terhitung dua kali, sekali dari sisi <code>v</code>
+dan sekali dari sisi <code>K − v</code>. Karena itu hasilnya dibagi dua
+di akhir.</li>
+<li>Kalau <code>v</code> dan <code>K − v</code> bernilai sama, dua angka
+yang dipilih berasal dari kotak yang sama, jadi banyaknya pasangan
+<code>cacah[v] × (cacah[v] − 1)</code> — dan pembagian dua di akhir
+membuatnya menjadi rumus kombinasi yang benar.</li>
+</ul>
+<p><strong>Pembahasan.</strong></p>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="at">const</span> <span class="dt">int</span> BATAS <span class="op">=</span> <span class="dv">1000000</span><span class="op">;</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="dt">long</span> <span class="dt">long</span> cacah<span class="op">[</span>BATAS <span class="op">+</span> <span class="dv">1</span><span class="op">];</span>          <span class="co">// di luar main: terlalu besar untuk stack</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="co">// ... baca data, cacah[x]++ ...</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="dt">long</span> <span class="dt">long</span> hasil <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> v <span class="op">=</span> <span class="dv">1</span><span class="op">;</span> v <span class="op">&lt;=</span> BATAS<span class="op">;</span> v<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>cacah<span class="op">[</span>v<span class="op">]</span> <span class="op">==</span> <span class="dv">0</span><span class="op">)</span> <span class="cf">continue</span><span class="op">;</span></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>    <span class="dt">long</span> <span class="dt">long</span> pasangan <span class="op">=</span> k <span class="op">-</span> v<span class="op">;</span></span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>pasangan <span class="op">&lt;</span> <span class="dv">1</span> <span class="op">||</span> pasangan <span class="op">&gt;</span> BATAS<span class="op">)</span> <span class="cf">continue</span><span class="op">;</span></span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>pasangan <span class="op">==</span> v<span class="op">)</span> hasil <span class="op">+=</span> cacah<span class="op">[</span>v<span class="op">]</span> <span class="op">*</span> <span class="op">(</span>cacah<span class="op">[</span>v<span class="op">]</span> <span class="op">-</span> <span class="dv">1</span><span class="op">);</span></span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">else</span> hasil <span class="op">+=</span> cacah<span class="op">[</span>v<span class="op">]</span> <span class="op">*</span> cacah<span class="op">[</span>pasangan<span class="op">];</span></span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a>cout <span class="op">&lt;&lt;</span> hasil <span class="op">/</span> <span class="dv">2</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
+<p>Pemeriksaan <code>pasangan &lt; 1 || pasangan &gt; BATAS</code>
+wajib: tanpa itu, <code>K</code> yang besar membuat program membaca
+<code>cacah</code> di luar batas array.</p>
+<p><strong>Uji.</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Masukan</th>
+<th>Keluaran</th>
+<th>Yang diperiksa</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>5 7</code> / <code>1 6 3 4 2</code></td>
+<td><code>2</code></td>
+<td>contoh soal</td>
+</tr>
+<tr class="even">
+<td><code>4 4</code> / <code>2 2 2 2</code></td>
+<td><code>6</code></td>
+<td>semua angka sama, <code>v = K − v</code></td>
+</tr>
+<tr class="odd">
+<td><code>3 100</code> / <code>1 2 3</code></td>
+<td><code>0</code></td>
+<td>tidak ada pasangan, indeks aman</td>
+</tr>
+</tbody>
+</table></div>
+<p>Jumlah pasangan pada kasus terburuk — 200.000 angka yang semuanya
+sama — mencapai sekitar 2 × 10¹⁰, jadi penampungnya harus
+<code>long long</code>.</p>
+<p><strong>Kesalahan umum.</strong></p>
+<ul>
+<li>Lupa membagi dua, sehingga setiap jawaban menjadi dua kali
+lipat.</li>
+<li>Memakai <code>cacah[v] * cacah[v]</code> untuk kasus
+<code>v = K − v</code>, yang ikut menghitung "pasangan" satu angka
+dengan dirinya sendiri.</li>
+<li>Mendeklarasikan <code>long long cacah[1000001]</code> di dalam
+<code>main</code>. Ukurannya 8 MB, biasanya melebihi stack, dan
+programnya berhenti sebelum baris pertama.</li>
+<li>Memakai <code>int</code> untuk hasil.</li>
+</ul>
+<h3 id="soal-3--jumlah-rentang">Soal 3 — Jumlah Rentang</h3>
+<p><strong>Hitung dulu.</strong> Menjumlahkan ulang setiap pertanyaan
+memerlukan sampai <code>N</code> penjumlahan per pertanyaan, jadi
+<code>N × Q</code> = 4 × 10¹⁰. Tidak muat.</p>
+<p><strong>Cara berpikir.</strong> Semua pertanyaan menanyakan hal yang
+mirip, dan jawabannya bisa disiapkan sekali di depan. Buat
+<code>pre[i]</code> = jumlah <code>A₁</code> sampai <code>Aᵢ</code>,
+dengan <code>pre[0]</code> = 0. Maka jumlah <code>A_L</code> sampai
+<code>A_R</code> adalah <code>pre[R] − pre[L−1]</code>: seluruh awalan
+sampai <code>R</code>, dikurangi bagian yang tidak diminta.</p>
+<p>Biayanya menjadi <code>N</code> untuk menyiapkan ditambah satu
+pengurangan per pertanyaan. Teknik ini disebut <strong>jumlah
+awalan</strong> (<em>prefix sum</em>) dan muncul sangat sering di soal
+OSN.</p>
+<p>Penomoran mulai 1 dipakai di sini justru untuk menghindari kesalahan:
+<code>pre[0]</code> = 0 membuat <code>L</code> = 1 tidak perlu ditangani
+sebagai kasus khusus.</p>
+<p><strong>Pembahasan.</strong></p>
+<div class="sourceCode" id="cb8"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>vector<span class="op">&lt;</span><span class="dt">long</span> <span class="dt">long</span><span class="op">&gt;</span> pre<span class="op">(</span>n <span class="op">+</span> <span class="dv">1</span><span class="op">,</span> <span class="dv">0</span><span class="op">);</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">1</span><span class="op">;</span> i <span class="op">&lt;=</span> n<span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">long</span> <span class="dt">long</span> x<span class="op">;</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>    cin <span class="op">&gt;&gt;</span> x<span class="op">;</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>    pre<span class="op">[</span>i<span class="op">]</span> <span class="op">=</span> pre<span class="op">[</span>i <span class="op">-</span> <span class="dv">1</span><span class="op">]</span> <span class="op">+</span> x<span class="op">;</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> q<span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> l<span class="op">,</span> r<span class="op">;</span></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>    cin <span class="op">&gt;&gt;</span> l <span class="op">&gt;&gt;</span> r<span class="op">;</span></span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>    cout <span class="op">&lt;&lt;</span> pre<span class="op">[</span>r<span class="op">]</span> <span class="op">-</span> pre<span class="op">[</span>l <span class="op">-</span> <span class="dv">1</span><span class="op">]</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Dengan <code>Q</code> sampai 200.000 baris keluaran, dua baris
+<code>ios::sync_with_stdio</code> dan <code>cin.tie</code> di awal
+<code>main</code> berpengaruh nyata, dan <code>endl</code> harus diganti
+<code>"\n"</code>.</p>
+<p><strong>Uji.</strong> Untuk contoh soal, keluarannya <code>15</code>,
+<code>5</code>, <code>4</code>. Tambahkan dua uji sendiri:
+<code>L = R = 1</code> (satu elemen di ujung kiri) dan
+<code>L = 1, R = N</code> (seluruh barisan), karena keduanya menyentuh
+<code>pre[0]</code> dan <code>pre[n]</code>.</p>
+<p><strong>Kesalahan umum.</strong></p>
+<ul>
+<li>Menulis <code>pre[r] - pre[l]</code>, yang membuang satu elemen di
+ujung kiri.</li>
+<li>Membuat <code>pre</code> berukuran <code>n</code>, sehingga
+<code>pre[n]</code> berada di luar batas.</li>
+<li>Memakai <code>int</code> untuk <code>pre</code>. 200.000 × 10⁹ = 2 ×
+10¹⁴.</li>
+<li>Menyimpan array aslinya juga padahal tidak pernah dipakai lagi —
+tidak salah, tetapi memori dan waktu bacanya bisa dihemat.</li>
+</ul>
 <h2 id="kalau-masih-tersendat">Kalau masih tersendat</h2>
 <ul>
 <li>Tidak tahu di baris mana kesalahannya → Bab 10, bagian

@@ -205,6 +205,102 @@ masih dibaca sebagai perintah pindah baris, bukan sebagai dua huruf biasa.
 - Lupa `\` pada tanda kutip, sehingga compiler mengira teksnya sudah selesai
   dan mengeluh `expected ';'`.
 
+## Latihan bergaya OSN — pembahasan
+
+Berkas jawabannya ada di <a class="src-link" href="../exercises/02/osn/solutions/" target="_blank" rel="noopener"><code>exercises/02/osn/solutions/</code></a>.
+
+### Soal 1 — Papan Catur
+
+**Cara berpikir.** Papan 8 × 8 hanya punya dua bentuk baris:
+`#.#.#.#.` dan `.#.#.#.#`. Keduanya berselang-seling, dimulai dari bentuk
+pertama. Tanpa perulangan, jawabannya adalah delapan pernyataan `cout`.
+
+**Pembahasan.**
+
+```cpp
+cout << "#.#.#.#.\n";
+cout << ".#.#.#.#\n";
+cout << "#.#.#.#.\n";
+cout << ".#.#.#.#\n";
+cout << "#.#.#.#.\n";
+cout << ".#.#.#.#\n";
+cout << "#.#.#.#.\n";
+cout << ".#.#.#.#\n";
+```
+
+**Uji.** Jumlah barisnya harus tepat delapan dan setiap baris tepat delapan
+karakter. Cara cepat memeriksanya di terminal:
+
+    ./catur | wc -l
+    ./catur | awk '{ print length($0) }'
+
+Perintah pertama harus mencetak `8`, perintah kedua delapan angka `8`.
+
+**Kesalahan umum.**
+
+- Menukar urutan baris, sehingga pojok kiri atas menjadi `.`.
+- Menulis sembilan baris karena baris terakhir ditambahi `endl` berlebih.
+
+### Soal 2 — Tangga
+
+**Cara berpikir.** Baris ke-`i` terdiri atas `5 - i` spasi diikuti `i`
+tanda `#`, sehingga panjang setiap barisnya tetap lima. Menghitung spasinya
+lebih mudah dari bawah: baris terakhir tanpa spasi sama sekali.
+
+**Pembahasan.**
+
+```cpp
+cout << "    #\n";
+cout << "   ##\n";
+cout << "  ###\n";
+cout << " ####\n";
+cout << "#####\n";
+```
+
+**Uji.** Semua baris harus berpanjang lima:
+
+    ./tangga | awk '{ print length($0) }'
+
+Kalau ada angka selain `5`, berarti jumlah spasinya salah — atau ada spasi
+yang terlanjur ikut di akhir baris.
+
+**Kesalahan umum.**
+
+- Menulis tangga rata kiri (`#`, `##`, `###`) padahal soal meminta rata
+  kanan.
+- Menambah spasi di akhir baris supaya "terlihat rapi" di editor.
+
+### Soal 3 — Struk Toko
+
+**Cara berpikir.** Ketiga karakter yang menyulitkan punya bentuk *escape*
+masing-masing: `\t` untuk tab, `\"` untuk tanda kutip, `\\` untuk satu
+garis miring terbalik. Jalur `C:\struk\2026.txt` berisi dua garis miring,
+jadi di dalam kode ditulis `C:\\struk\\2026.txt`.
+
+**Pembahasan.**
+
+```cpp
+cout << "Toko\t\"Sumber Rejeki\"\n";
+cout << "Berkas\tC:\\struk\\2026.txt\n";
+cout << "Pensil\t3\t6000\n";
+cout << "Buku\t2\t14000\n";
+```
+
+**Uji.** Tab tidak terlihat di layar, jadi periksa dengan `cat -A`:
+
+    ./struk | cat -A
+
+Setiap tab muncul sebagai `^I` dan setiap akhir baris sebagai `$`. Baris
+pertama harus terbaca `Toko^I"Sumber Rejeki"$`.
+
+**Kesalahan umum.**
+
+- Mengganti tab dengan beberapa spasi karena di layar tampak sama.
+- Menulis `C:\struk` di dalam kode: `\s` bukan escape yang dikenal, dan
+  compiler mengeluh `unknown escape sequence`.
+- Lupa satu `\` pada tanda kutip penutup, sehingga seluruh baris sesudahnya
+  dianggap bagian dari teks.
+
 ## Kalau masih tersendat
 
 - Pesan error tidak terbaca → Bab 02, bagian *Membaca pesan error*.

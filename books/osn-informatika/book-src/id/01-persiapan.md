@@ -257,6 +257,73 @@ menjadi "errornya begitulah" membuat masalah yang sebenarnya sepele menjadi
 tidak bisa ditebak orang lain.
 :::
 
+## Tips OSN
+
+Bab ini selesai dengan satu komputer yang siap dipakai. Bagian ini
+menjelaskan untuk apa kesiapan itu dipakai: bentuk lombanya, cara programmu
+dinilai, dan kebiasaan yang membedakan peserta yang lolos dari yang tidak.
+
+**Jenjang seleksinya bertingkat.** OSN bidang Informatika disaring dari
+tingkat sekolah ke tingkat kabupaten/kota, lalu provinsi, lalu nasional.
+Peraturan tiap tingkat — jumlah soal, lama pengerjaan, bahasa pemrograman
+yang boleh dipakai — ditetapkan ulang setiap tahun oleh penyelenggara, jadi
+angka pastinya harus dibaca dari pengumuman resmi tahun berjalan, bukan dari
+cerita kakak kelas. Yang tidak berubah adalah bentuk soalnya: program yang
+membaca masukan standar, menulis keluaran standar, dan dinilai otomatis.
+
+**Penilaian dilakukan mesin, bukan manusia.** Programmu dijalankan terhadap
+sekumpulan berkas uji yang tidak kamu lihat. Hasilnya berupa vonis:
+
+| Vonis                      | Artinya                                              |
+|----------------------------|------------------------------------------------------|
+| *Accepted*                 | keluaran cocok untuk semua berkas uji                |
+| *Wrong Answer*             | ada keluaran yang tidak cocok, walau satu karakter   |
+| *Time Limit Exceeded*      | program benar tetapi terlalu lambat                  |
+| *Runtime Error*            | program berhenti sendiri: pembagian nol, indeks di luar array, kode keluar bukan `0` |
+| *Compile Error*            | kode tidak bisa di-compile di mesin penilai          |
+
+Tiga akibatnya langsung terasa sejak Bab 02:
+
+- **Keluaran harus persis.** Satu huruf kapital yang salah, satu spasi
+  berlebih, atau satu kalimat pengantar seperti `Masukkan n: ` sudah cukup
+  untuk membuat jawaban yang benar dinilai *Wrong Answer*.
+- **Kecepatan adalah bagian dari kebenaran.** Program yang benar tetapi
+  lambat tidak mendapat nilai. Bab 10 membahas cara memperkirakan kecepatan
+  sebelum kode ditulis.
+- **Compile di komputermu dulu.** *Compile Error* di penilai daring adalah
+  nilai nol untuk soal yang mungkin sudah benar. Karena itu perintah
+  `g++ -std=c++17 -O2` di bab ini dipakai apa adanya: sama dengan yang
+  dipakai mesin penilai.
+
+**Nilai sering diberikan bertahap.** Banyak soal OSN dibagi menjadi beberapa
+*subsoal* dengan batasan yang berbeda — misalnya subsoal pertama menjamin
+`n ≤ 100`, subsoal terakhir mengizinkan `n ≤ 1.000.000`. Program lambat yang
+benar tetap mendapat nilai dari subsoal berbatas kecil. Karena itu jawaban
+paling sederhana yang benar selalu layak dikirim lebih dulu, baru
+diperbaiki. Buku ini melatih urutan itu mulai Bagian 3.
+
+**Kebiasaan yang perlu dibentuk sejak sekarang.**
+
+- Simpan setiap program latihan, jangan ditimpa. Folder berisi seratus
+  program lama adalah bahan belajar; folder berisi satu file `a.cpp` yang
+  terus ditimpa tidak meninggalkan apa-apa.
+- Uji dengan berkas masukan, bukan mengetik ulang angka setiap kali. Cara
+  `Get-Content masukan.txt | ./halo` di atas persis cara penilai
+  menjalankan programmu.
+- Latihan berkala mengalahkan latihan borongan. Satu jam setiap hari
+  memberi hasil yang jauh lebih baik daripada tujuh jam sekali seminggu,
+  karena yang dilatih adalah kecepatan mengenali pola soal.
+- Catat setiap kesalahan yang memakan waktu lebih dari sepuluh menit.
+  Daftar kesalahan sendiri jauh lebih berguna daripada daftar tips umum.
+
+::: warn
+Jangan menghafal kode jawaban orang lain. Yang dinilai di OSN adalah
+kemampuan menurunkan penyelesaian dari soal yang belum pernah kamu lihat,
+dan soal OSN memang dirancang supaya tidak sama dengan soal tahun
+sebelumnya. Kode hafalan habis manfaatnya di soal pertama yang sedikit
+berbeda.
+:::
+
 ## Ringkasan
 
 - C++ harus di-**compile** dulu menjadi `.exe`, baru dijalankan. Setiap

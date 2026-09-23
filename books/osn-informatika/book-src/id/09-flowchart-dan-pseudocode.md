@@ -333,6 +333,53 @@ yang benar.
 | indentasi pseudocode tidak konsisten       | isi perulangan menjadi ambigu           |
 | `UNTUK i DARI 1 SAMPAI n` diterjemahkan `i < n` | satu putaran hilang                |
 
+## Tips OSN
+
+**Soal "ramalkan keluaran" adalah soal gratis kalau ditelusuri dengan
+tabel.** Jangan membacanya dalam kepala. Buat tabel di kertas coretan: satu
+kolom per variabel, satu baris per putaran. Cara ini memakan waktu setengah
+menit dan hampir tidak pernah salah, sedangkan menebak dari membaca hampir
+selalu salah di putaran terakhir.
+
+| Putaran | `i` | `jumlah` |
+|---------|-----|----------|
+| awal    | 1   | 0        |
+| 1       | 2   | 1        |
+| 2       | 3   | 3        |
+
+**Periksa dua tempat yang paling sering menjebak:** nilai variabel
+**sesudah** perulangan berakhir, dan apakah `CETAK` berada di dalam atau di
+luar perulangan. Perbedaan indentasi satu tingkat mengubah jawaban dari satu
+baris menjadi `n` baris.
+
+**Perhatikan batas perulangan.** `UNTUK i DARI 1 SAMPAI n` mencakup `n`,
+sedangkan `for (int i = 1; i < n; i++)` tidak. Kesalahan satu putaran ini
+adalah penyebab *Wrong Answer* yang paling sering pada soal terjemahan.
+
+**Pseudocode pada soal memakai indeks mulai 1.** Soal OSN hampir selalu
+menomori data dari 1, sedangkan array C++ mulai dari 0. Tentukan cara
+penanganannya sekali di awal — geser semuanya, atau biarkan indeks 0 kosong
+— lalu pakai satu cara itu saja sampai selesai. Mencampur keduanya di satu
+program adalah sumber kesalahan yang sangat sulit ditemukan.
+
+**Rancangan di kertas bukan pemborosan waktu.** Lima menit menulis
+pseudocode menghemat setengah jam mengejar kesalahan logika, karena
+kesalahan rancangan terlihat sebagai kalimat yang janggal, bukan sebagai
+angka yang salah pada kasus uji ke-37. Yang perlu digambar bukan seluruh
+program, melainkan bagian yang belum jelas.
+
+**Flowchart berguna untuk memeriksa alur, bukan untuk menulis kode.** Di
+lomba, gambar flowchart lengkap tidak sepadan dengan waktunya. Yang dipakai
+adalah bentuk ringkasnya: tiga sampai lima kotak untuk memastikan setiap
+cabang punya jalan keluar dan setiap perulangan punya syarat berhenti.
+
+::: note
+Kalau sebuah perulangan terasa membingungkan, tuliskan **invarian**-nya:
+satu kalimat yang selalu benar di awal setiap putaran, misalnya "`jumlah`
+berisi total dari `a[1]` sampai `a[i-1]`". Kalimat itu langsung menunjukkan
+nilai apa yang harus dicetak setelah perulangan selesai.
+:::
+
 ## Ringkasan
 
 - Flowchart memakai oval untuk mulai/selesai, persegi untuk tindakan, belah
@@ -347,6 +394,120 @@ yang benar.
   bersarang dan algoritma panjang.
 - Terjemahannya ke C++ nyaris baris per baris; yang perlu diawasi adalah
   pergeseran indeks array dari 1 menjadi 0.
+
+## Latihan bergaya OSN
+
+Dua soal pertama dikerjakan **di kertas** lebih dulu, seperti soal analitik
+yang muncul di seleksi tingkat awal: yang diuji bukan kecepatan mengetik,
+melainkan ketelitian menelusuri. Soal ketiga baru dikerjakan di komputer,
+tetapi tulis pseudocode-nya lebih dulu.
+
+Kerangkanya ada di <a class="src-link" href="../exercises/09/osn/" target="_blank" rel="noopener"><code>exercises/09/osn/</code></a>.
+
+### Soal 1 — Telusuri Pseudocode
+
+Perhatikan pseudocode berikut:
+
+```text
+BACA n
+a <- 0
+b <- 1
+UNTUK i DARI 1 SAMPAI n
+    JIKA i habis dibagi 3
+        a <- a + i
+    SELAIN ITU
+        b <- b * 2
+CETAK a
+CETAK b
+```
+
+Jawab tanpa menjalankan program:
+
+a. Apa yang dicetak untuk `n` = 10?
+b. Apa yang dicetak untuk `n` = 1?
+c. Dengan kalimat sendiri, apa arti nilai `a` dan nilai `b` secara umum?
+d. Mulai dari `n` berapa nilai `b` melewati batas `int`?
+
+**Cara mengerjakannya.** Buat tabel dengan kolom `i`, `a`, dan `b`, lalu isi
+satu baris per putaran. Untuk bagian (c), perhatikan berapa kali masing-
+masing cabang dimasuki, bukan nilainya satu per satu.
+
+Sesudah menjawab di kertas, periksa dengan
+<a class="src-link" href="../exercises/09/osn/solutions/01-telusuri.cpp" target="_blank" rel="noopener"><code>exercises/09/osn/solutions/01-telusuri.cpp</code></a>.
+
+### Soal 2 — Baca Flowchart
+
+Flowchart berikut membaca satu bilangan bulat `N` dan mencetak satu
+bilangan.
+
+```flowchart
+N a oval 0 1 Mulai
+N b action 1 1 baca n
+N c action 2 1 p = 1
+N d decision 3 1 p * 2 <= n?
+N e action 4 1 p = p * 2
+N f action 4 2 cetak p
+N g oval 5 2 Selesai
+E a b
+E b c
+E c d
+E d e label=ya
+E d f label=tidak
+E e d route=back
+E f g
+```
+
+a. Apa yang dicetak untuk `N` = 100?
+b. Apa yang dicetak untuk `N` = 1?
+c. Dengan satu kalimat, apa yang dihitung flowchart ini?
+d. Tulis kodenya dalam C++, lalu jalankan untuk `N` = 10¹⁸.
+
+**Format masukan.** Satu baris berisi bilangan bulat `N`.
+
+**Format keluaran.** Satu baris berisi satu bilangan bulat.
+
+**Batasan.** 1 ≤ `N` ≤ 10¹⁸.
+
+Kerangkanya: <a class="src-link" href="../exercises/09/osn/02-pangkat-dua.cpp" target="_blank" rel="noopener"><code>exercises/09/osn/02-pangkat-dua.cpp</code></a>
+
+### Soal 3 — Deret Gunung
+
+Sebuah barisan disebut **barisan gunung** kalau ia naik tegas sampai satu
+puncak, lalu turun tegas sampai akhir. Naik tegas berarti setiap angka lebih
+besar daripada angka sebelumnya; turun tegas berarti setiap angka lebih
+kecil daripada angka sebelumnya. Puncaknya tidak boleh berada di ujung:
+harus ada bagian yang naik **dan** bagian yang turun.
+
+**Format masukan.** Baris pertama berisi bilangan bulat `N`. Baris kedua
+berisi `N` bilangan bulat `A₁ A₂ … A_N`.
+
+**Format keluaran.** Satu baris berisi `YA` kalau barisannya barisan gunung,
+atau `TIDAK` kalau bukan.
+
+**Batasan.**
+
+- 3 ≤ `N` ≤ 200.000
+- 1 ≤ `Aᵢ` ≤ 10⁹
+
+**Contoh masukan**
+
+    5
+    1 3 7 4 2
+
+**Contoh keluaran**
+
+    YA
+
+**Penjelasan.** Barisan naik dari 1 ke 3 ke 7, lalu turun ke 4 dan 2.
+Barisan `1 2 3 4` bukan barisan gunung karena tidak pernah turun, dan
+barisan `3 3 4 2 1` bukan karena dua angka pertamanya sama — naiknya tidak
+tegas.
+
+Tulis pseudocode-nya lebih dulu di kertas. Petunjuk: hanya perlu dua
+perulangan yang berjalan berurutan pada penunjuk yang sama, bukan dua
+perulangan bersarang.
+
+Kerangkanya: <a class="src-link" href="../exercises/09/osn/03-deret-gunung.cpp" target="_blank" rel="noopener"><code>exercises/09/osn/03-deret-gunung.cpp</code></a>
 
 Bingung atau sudah selesai? Buka
 [halaman pembahasan PR](09-flowchart-dan-pseudocode-solutions.html).

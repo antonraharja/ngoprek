@@ -268,6 +268,187 @@ dan tetap bernilai pada subsoal kecil.
 - Memberi nilai awal `terbaik = 0`. Untuk data menurun seperti `5 3 1`,
   jawabannya negatif dan versi itu salah.
 
+## Latihan bergaya OSN — pembahasan
+
+Berkas jawabannya ada di <a class="src-link" href="../exercises/11/osn/solutions/" target="_blank" rel="noopener"><code>exercises/11/osn/solutions/</code></a>.
+
+### Soal 1 — Tripel Berjumlah Nol
+
+**Hitung dulu.** Banyaknya tripel posisi dari 500 data adalah
+500 × 499 × 498 / 6 ≈ 2,07 × 10⁷. Di bawah 10⁸, jadi tiga perulangan
+bersarang muat. Diukur pada mesin penulis, jawaban di bawah selesai dalam
+0,03 detik untuk `N` = 500.
+
+**Cara berpikir.** Satu-satunya keputusan di sini adalah batas perulangan.
+Menulis ketiganya dari 0 sampai `N` akan menghitung setiap tripel enam kali
+dan juga menghitung tripel yang memakai posisi yang sama dua kali. Menulis
+`j` mulai dari `i + 1` dan `k` mulai dari `j + 1` menyelesaikan keduanya
+sekaligus, tanpa pembagian dan tanpa pemeriksaan tambahan.
+
+**Pembahasan.**
+
+```cpp
+long long banyak = 0;
+for (int i = 0; i < n; i++) {
+    for (int j = i + 1; j < n; j++) {
+        for (int k = j + 1; k < n; k++) {
+            if (a[i] + a[j] + a[k] == 0) banyak++;
+        }
+    }
+}
+```
+
+Penjumlahan tiga bilangan sebesar 10⁹ mencapai 3 × 10⁹, jadi `a` harus
+`long long`. Kalau `a` bertipe `int`, penjumlahannya meluap dan tripel yang
+sebenarnya tidak berjumlah nol bisa ikut terhitung.
+
+**Uji.**
+
+| Masukan                     | Keluaran | Yang diperiksa              |
+|-----------------------------|----------|-----------------------------|
+| `6` / `-1 0 1 2 -1 -4`      | `3`      | contoh soal                 |
+| `3` / `1 2 3`               | `0`      | tidak ada tripel            |
+| `4` / `0 0 0 0`             | `4`      | semua kombinasi nol         |
+
+Kasus ketiga berguna sebagai pemeriksaan batas perulangan: jawabannya harus
+4, yaitu banyaknya cara memilih 3 posisi dari 4. Jawaban 24 berarti
+urutannya ikut terhitung; jawaban 64 berarti posisi yang sama boleh dipakai
+ulang.
+
+**Kesalahan umum.**
+
+- Memulai `j` dan `k` dari 0, sehingga tripel terhitung berkali-kali.
+- Memakai `int` untuk data.
+- Memakai pencacah `int` untuk hasil — pada `N` = 500 dengan data yang
+  seluruhnya nol, jawabannya lebih dari 20 juta, masih muat di `int`, tetapi
+  jarak amannya tipis.
+
+### Soal 2 — Himpunan Bagian Terdekat
+
+**Hitung dulu.** `N` ≤ 20 berarti 2²⁰ = 1.048.576 himpunan bagian, dan
+menjumlahkan isi masing-masing memerlukan sampai 20 langkah — sekitar
+2 × 10⁷ operasi. Muat. Diukur pada mesin penulis: 0,10 detik untuk `N` = 20.
+
+**Cara berpikir.** Setiap himpunan bagian bisa diwakili satu bilangan bulat
+antara 0 dan 2^`N` − 1. Bit ke-`i` yang menyala berarti elemen ke-`i` ikut
+dipilih. Dengan begitu "mencoba semua himpunan bagian" menjadi perulangan
+biasa.
+
+Dua hal yang perlu dibaca teliti dari soal. Pertama, himpunan bagian kosong
+boleh dipilih, jadi jawaban awalnya 0 dengan jarak `S`. Kedua, kalau ada
+seri, yang dipilih adalah total yang **lebih kecil** — syarat itu harus
+ditulis, tidak muncul dengan sendirinya.
+
+**Pembahasan.**
+
+```cpp
+long long terbaik = 0;                      // himpunan bagian kosong
+long long selisihTerbaik = s;               // |0 - s|
+
+for (int mask = 1; mask < (1 << n); mask++) {
+    long long jumlah = 0;
+    for (int i = 0; i < n; i++) {
+        if (mask & (1 << i)) jumlah += a[i];
+    }
+
+    long long selisih = jumlah - s;
+    if (selisih < 0) selisih = -selisih;
+
+    if (selisih < selisihTerbaik ||
+        (selisih == selisihTerbaik && jumlah < terbaik)) {
+        selisihTerbaik = selisih;
+        terbaik = jumlah;
+    }
+}
+```
+
+Jumlah 20 elemen bernilai 10⁹ mencapai 2 × 10¹⁰, dan `S` sendiri bisa 10¹⁸,
+jadi semuanya `long long`.
+
+**Uji.**
+
+| Masukan                | Keluaran | Yang diperiksa                    |
+|------------------------|----------|-----------------------------------|
+| `4 10` / `3 34 4 12`   | `12`     | contoh soal                       |
+| `3 0` / `5 6 7`        | `0`      | himpunan bagian kosong yang menang |
+| `2 7` / `3 11`         | `3`      | seri, harus pilih yang lebih kecil |
+
+Kasus ketiga: 3 berjarak 4 dari 7, dan 11 juga berjarak 4. Jawabannya 3.
+
+**Kesalahan umum.**
+
+- Memulai `mask` dari 1 tanpa menyiapkan himpunan bagian kosong sebagai
+  jawaban awal, sehingga kasus kedua salah.
+- Menulis `1 << i` dengan `i` sampai 31 pada tipe `int` — untuk `N` ≤ 20
+  masih aman, tetapi kebiasaan `1LL << i` lebih tahan saat batasannya
+  dinaikkan.
+- Lupa aturan seri, sehingga jawabannya bergantung pada urutan penelusuran.
+
+### Soal 3 — Tur Terpendek
+
+**Hitung dulu.** Kota pertama dikunci sebagai titik berangkat, jadi yang
+dicoba adalah urutan `N` − 1 kota sisanya: 7! = 5.040 urutan untuk `N` = 8,
+masing-masing dihitung dalam 8 langkah. Sekitar 40.000 operasi — sangat
+ringan. Diukur pada mesin penulis: 0,004 detik.
+
+Mengunci kota pertama bukan sekadar mempercepat: tanpa itu, setiap tur
+terhitung `N` kali, karena tur yang sama bisa ditulis mulai dari kota mana
+saja.
+
+**Cara berpikir.** `next_permutation` dari `<algorithm>` mengubah sebuah
+vector menjadi urutan berikutnya menurut abjad, dan mengembalikan `false`
+kalau sudah urutan terakhir. Pola bakunya:
+
+```cpp
+sort(v.begin(), v.end());
+do {
+    // periksa satu urutan
+} while (next_permutation(v.begin(), v.end()));
+```
+
+Isian `v` di sini adalah nomor kota 1 sampai `N` − 1, yang memang sudah urut
+naik saat dibuat, jadi `sort` tidak diperlukan. Kalau data awalnya belum
+urut, `sort` wajib — tanpa itu sebagian urutan tidak pernah dicoba.
+
+**Pembahasan.**
+
+```cpp
+vector<int> urutan;
+for (int i = 1; i < n; i++) urutan.push_back(i);
+
+long long terbaik = -1;
+do {
+    long long total = 0;
+    int sekarang = 0;
+    for (int kota : urutan) {
+        total += d[sekarang][kota];
+        sekarang = kota;
+    }
+    total += d[sekarang][0];
+
+    if (terbaik < 0 || total < terbaik) terbaik = total;
+} while (next_permutation(urutan.begin(), urutan.end()));
+```
+
+Perhatikan `total += d[sekarang][0]` di akhir: kurirnya harus **kembali**,
+dan ruas terakhir itu sangat sering terlupa.
+
+**Uji.**
+
+| Masukan                        | Keluaran | Yang diperiksa            |
+|--------------------------------|----------|---------------------------|
+| contoh soal, `N` = 4           | `80`     | tur 1 → 2 → 4 → 3 → 1     |
+| `2` / `0 5` / `5 0`            | `10`     | pergi dan pulang          |
+
+Kasus kedua adalah pemeriksaan ruas pulang: jawabannya 10, bukan 5.
+
+**Kesalahan umum.**
+
+- Lupa menambahkan jarak kembali ke kota pertama.
+- Mencoba semua `N`! urutan termasuk kota pertama. Jawabannya tetap benar,
+  tetapi delapan kali lebih lambat dan lebih mudah salah tulis.
+- Memulai `terbaik` dari 0, sehingga tidak pernah ada tur yang lebih kecil.
+
 ## Kalau masih tersendat
 
 - Tidak tahu apa yang harus dicoba → Bab 11, empat bentuknya: semua elemen,

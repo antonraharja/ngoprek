@@ -254,6 +254,181 @@ percobaan — sesuai dengan buktinya.
   greedy mengurutkan array, sehingga urutan aslinya hilang dan
   perbandingannya tidak adil.
 
+## Latihan bergaya OSN — pembahasan
+
+Berkas jawabannya ada di <a class="src-link" href="../exercises/12/osn/solutions/" target="_blank" rel="noopener"><code>exercises/12/osn/solutions/</code></a>.
+
+### Soal 1 — Antrian Layanan
+
+**Cara berpikir.** Perhatikan apa yang sebenarnya dihitung. Kalau urutannya
+sudah ditetapkan, pelanggan pertama menunggu 0, pelanggan kedua menunggu
+`T` pelanggan pertama, pelanggan ketiga menunggu jumlah dua yang pertama,
+dan seterusnya. Jadi layanan pelanggan yang dipanggil ke-`i` ikut dihitung
+sebanyak `N − i` kali di dalam total.
+
+Dari situ jawabannya langsung terlihat: layanan yang paling lama sebaiknya
+dikalikan dengan angka sekecil mungkin, jadi ia dipanggil paling akhir.
+Urutkan naik.
+
+**Argumen penukaran.** Ambil susunan terbaik mana pun. Andaikan ada dua
+pelanggan berdampingan dengan urutan `x` lalu `y` di mana `x > y`. Menukar
+keduanya tidak mengubah waktu tunggu pelanggan lain sama sekali — jumlah
+layanan sebelum mereka tetap, dan jumlah layanan setelah mereka juga tetap.
+Yang berubah hanya waktu tunggu mereka berdua: semula 0 dan `x`, menjadi 0
+dan `y`, dan `y < x`. Jadi penukaran selalu memperbaiki atau menyamakan.
+Karena setiap susunan yang tidak urut naik pasti punya pasangan berdampingan
+seperti itu, susunan urut naik pasti termasuk yang terbaik.
+
+**Pembahasan.**
+
+```cpp
+sort(t.begin(), t.end());
+
+long long berjalan = 0, total = 0;
+for (int i = 0; i < n; i++) {
+    total += berjalan;        // pelanggan ke-i menunggu selama ini
+    berjalan += t[i];
+}
+
+cout << total << "\n";
+```
+
+Urutan dua baris di dalam perulangan menentukan jawabannya: waktu tunggu
+dicatat **sebelum** layanan pelanggan itu sendiri ditambahkan.
+
+Batas atas totalnya: 10.000 × 200.000 × 199.999 / 2 ≈ 2 × 10¹⁴, jadi
+`long long`.
+
+**Uji.**
+
+| Masukan            | Keluaran | Yang diperiksa                |
+|--------------------|----------|-------------------------------|
+| `3` / `5 1 3`      | `5`      | contoh soal                   |
+| `1` / `7`          | `0`      | satu pelanggan, tidak menunggu |
+| `4` / `2 2 2 2`    | `12`     | 0 + 2 + 4 + 6                 |
+
+**Kesalahan umum.**
+
+- Menambahkan `t[i]` sebelum mencatat waktu tunggu, sehingga setiap
+  pelanggan ikut menunggu dirinya sendiri.
+- Mengurutkan turun.
+- Memakai `int` untuk total.
+
+### Soal 2 — Titik Pemeriksaan
+
+**Cara berpikir.** Godaannya adalah mengurutkan menurut ujung kiri. Itu
+salah: selang yang mulai lebih awal bisa jauh lebih panjang dan memberi
+sedikit sekali keterangan tentang di mana pos sebaiknya berdiri.
+
+Kunci soal ini adalah ujung **kanan**. Urutkan selang menurut ujung
+kanannya. Ambil selang pertama yang belum terawasi, lalu dirikan pos tepat
+di ujung kanannya. Itu posisi terjauh ke kanan yang masih sah untuk selang
+tersebut, sehingga peluangnya mengawasi selang berikutnya paling besar.
+Tidak ada alasan menaruhnya lebih ke kiri.
+
+Sesudah pos didirikan, selang berikutnya cukup diperiksa satu syarat:
+apakah pos terakhir masih berada di dalamnya, yaitu apakah `titik ≥ Lᵢ`.
+Ujung kanannya tidak perlu diperiksa, karena urutannya menjamin ujung kanan
+selang berikutnya tidak lebih kecil.
+
+**Pembahasan.**
+
+```cpp
+vector<pair<long long, long long>> selang(n);   // (kanan, kiri)
+for (int i = 0; i < n; i++) {
+    long long l, r;
+    cin >> l >> r;
+    selang[i] = {r, l};
+}
+
+sort(selang.begin(), selang.end());
+
+int banyak = 0;
+long long titik = -1;
+for (int i = 0; i < n; i++) {
+    long long kanan = selang[i].first;
+    long long kiri = selang[i].second;
+
+    if (banyak == 0 || titik < kiri) {
+        banyak++;
+        titik = kanan;
+    }
+}
+```
+
+Menyimpan pasangan sebagai `(kanan, kiri)` membuat `sort` biasa langsung
+mengurutkan menurut ujung kanan, tanpa perlu menulis fungsi pembanding.
+
+**Uji.**
+
+| Masukan                                 | Keluaran | Yang diperiksa              |
+|-----------------------------------------|----------|-----------------------------|
+| `4` / `1 3` / `2 5` / `4 7` / `6 9`     | `2`      | contoh soal                 |
+| `3` / `1 10` / `2 3` / `5 6`            | `2`      | selang panjang yang memuat yang lain |
+| `2` / `1 1` / `2 2`                     | `2`      | selang sepanjang satu titik |
+
+Kasus kedua adalah penguji urutan: kalau diurutkan menurut ujung kiri,
+selang `1 10` diproses lebih dulu dan posnya berdiri di kilometer 10,
+sehingga dua selang sisanya masing-masing perlu pos sendiri — jawabannya
+menjadi 3.
+
+**Kesalahan umum.**
+
+- Mengurutkan menurut ujung kiri.
+- Menempatkan pos di tengah selang, atau di ujung kirinya.
+- Memakai `int` untuk koordinat sampai 10⁹ — masih muat, tetapi
+  `titik = -1` sebagai nilai awal harus tetap lebih kecil daripada semua
+  `Lᵢ`, jadi pemeriksaan `banyak == 0` lebih aman daripada bergantung pada
+  nilai awal.
+
+### Soal 3 — Pasangan Beban
+
+**Cara berpikir.** Urutkan seluruh berat, lalu pasangkan yang terkecil
+dengan yang terbesar, terkecil kedua dengan terbesar kedua, dan seterusnya.
+
+**Argumen penukaran.** Perhatikan barang terberat, sebut `B`. Ia pasti
+berpasangan dengan seseorang, dan beban gerobaknya adalah `B` ditambah berat
+pasangannya. Karena `B` tidak bisa dihindari, satu-satunya yang bisa
+dikecilkan adalah berat pasangannya — jadi pasangan terbaik untuk `B` adalah
+barang paling ringan. Sesudah keduanya diambil, sisanya adalah soal yang
+sama dengan 2(`N` − 1) barang, dan alasan yang sama berlaku lagi.
+
+**Pembahasan.**
+
+```cpp
+sort(a.begin(), a.end());
+
+long long terbesar = 0;
+for (int i = 0; i < n; i++) {
+    long long jumlah = a[i] + a[2 * n - 1 - i];
+    if (jumlah > terbesar) terbesar = jumlah;
+}
+
+cout << terbesar << "\n";
+```
+
+Perulangannya hanya sampai `n`, bukan `2 * n`: setiap putaran sudah
+menangani dua barang sekaligus. Menulis `2 * n` membuat setiap pasangan
+diperiksa dua kali — jawabannya kebetulan tetap benar, tetapi itu tanda
+bahwa struktur pasangannya belum dimengerti.
+
+**Uji.**
+
+| Masukan                  | Keluaran | Yang diperiksa                |
+|--------------------------|----------|-------------------------------|
+| `3` / `3 5 2 8 1 4`      | `9`      | contoh soal                   |
+| `2` / `1 1 1 1`          | `2`      | semua sama                    |
+| `1` / `5 9`              | `14`     | hanya satu gerobak            |
+
+**Kesalahan umum.**
+
+- Memasangkan yang berdekatan setelah diurutkan — terkecil dengan
+  terkecil kedua. Untuk contoh soal itu menghasilkan 13, bukan 9.
+- Menjumlahkan seluruh beban lalu membaginya. Yang ditanya beban terberat,
+  bukan rata-rata.
+- Memakai `int`: dua berat 10⁹ berjumlah 2 × 10⁹, sudah melewati batas
+  `int`.
+
 ## Kalau masih tersendat
 
 - Tidak tahu harus mengurutkan menurut apa → Bab 12, tabel ukuran

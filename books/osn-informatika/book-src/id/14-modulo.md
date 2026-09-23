@@ -297,6 +297,50 @@ kalikan kembali hasilnya dengan `y` modulo `p` — harus kembali menjadi
 | teorema Fermat dipakai saat `p` bukan prima | invers yang dihasilkan salah          |
 | lupa mengambil `% MOD` di satu tempat | jawaban benar untuk data kecil, meluap untuk data besar |
 
+## Tips OSN
+
+**Kalimat "keluarkan jawabannya modulo 1.000.000.007" berarti jawabannya
+sangat besar.** Kalimat itu sekaligus petunjuk bahwa yang diminta adalah
+menghitung, bukan menyusun: soal yang jawabannya perlu disisakan hampir
+selalu soal kombinatorika atau DP dengan jumlah cara yang meledak.
+
+**Ambil sisa di setiap langkah, bukan di akhir.** Menunda `% MOD` sampai
+baris terakhir membuat penampungnya meluap jauh sebelum sampai ke sana.
+Aturan praktisnya: setiap kali ada `+` atau `*` pada nilai yang sudah
+bermodulo, langsung ikuti dengan `% MOD`.
+
+**Perkalian dua sisa memerlukan `long long`.** Dua bilangan di bawah
+10⁹ + 7 yang dikalikan mencapai sekitar 10¹⁸ — melewati `int` lebih dari
+empat ratus juta kali lipat, dan masih muat di `long long`. Inilah alasan
+modulusnya dipilih sebesar itu tetapi tidak lebih.
+
+**`%` di C++ bisa memberi hasil negatif.** `-7 % 3` bernilai `-1`, bukan
+`2`. Kalau ada pengurangan atau data negatif, bungkus dengan pola baku:
+
+```cpp
+hasil = ((a - b) % MOD + MOD) % MOD;
+```
+
+Kesalahan ini tidak terlihat pada contoh soal yang seluruhnya positif, dan
+baru muncul sebagai *Wrong Answer* pada berkas uji.
+
+**Pembagian tidak ada di dunia modulo.** `(a / b) % MOD` hampir selalu
+salah. Yang benar adalah mengalikan dengan invers modulo, dan untuk modulus
+prima inversnya dihitung dengan `pangkat(b, MOD - 2)`. Setiap kali muncul
+pembagian pada rumus — misalnya pada rumus kombinasi — pikirkan invers.
+
+**Eksponen yang terlalu besar disisakan terhadap `MOD − 1`.** Teorema Fermat
+kecil memberi `a^(p−1) ≡ 1 (mod p)` untuk `p` prima dan `a` bukan kelipatan
+`p`. Perhatikan modulus yang berbeda: alasnya bermodulo `p`, eksponennya
+bermodulo `p − 1`. Tertukar adalah kesalahan yang sangat sering terjadi.
+
+::: warn
+Pangkat modulo cepat memerlukan sekitar 30 putaran untuk eksponen 10⁹.
+Kalau ia dipanggil di dalam perulangan sepanjang 10⁶, biayanya menjadi
+3 × 10⁷ — masih muat. Tetapi kalau dipanggil di dalam perulangan bersarang,
+hitung ulang sebelum mengetik.
+:::
+
 ## Ringkasan
 
 - `a % m` adalah sisa bagi; untuk `a` dan `m` positif hasilnya 0 sampai
@@ -312,6 +356,102 @@ kalikan kembali hasilnya dengan `y` modulo `p` — harus kembali menjadi
   menjadi bentuk binernya.
 - Teorema Fermat kecil: untuk `p` prima dan `a` tidak habis dibagi `p`,
   aᵖ⁻¹ ≡ 1 (mod p). Akibatnya invers `a` adalah `pangkat_mod(a, p - 2, p)`.
+
+## Latihan bergaya OSN
+
+Ketiga soal berikut memakai tiga alat berbeda dari bab ini: pangkat modulo
+cepat, teorema Fermat kecil, dan sifat sisa pada jumlah awalan.
+
+Kerangka ketiganya ada di <a class="src-link" href="../exercises/14/osn/" target="_blank" rel="noopener"><code>exercises/14/osn/</code></a>.
+
+### Soal 1 — Sisa Deret Pangkat
+
+Hitung 1^`K` + 2^`K` + … + `N`^`K`, lalu keluarkan sisanya jika dibagi
+1.000.000.007.
+
+**Format masukan.** Satu baris berisi dua bilangan bulat `N` dan `K`.
+
+**Format keluaran.** Satu baris berisi sisa hasil penjumlahan itu.
+
+**Batasan.**
+
+- 1 ≤ `N` ≤ 10⁶
+- 1 ≤ `K` ≤ 10⁹
+
+**Contoh masukan**
+
+    3 2
+
+**Contoh keluaran**
+
+    14
+
+**Penjelasan.** 1² + 2² + 3² = 1 + 4 + 9 = 14, dan 14 lebih kecil daripada
+modulusnya sehingga sisanya tetap 14. Perhatikan besarnya `K`: menghitung
+`i`^`K` dengan mengalikan `K` kali jelas tidak mungkin.
+
+Kerangkanya: <a class="src-link" href="../exercises/14/osn/01-deret-pangkat.cpp" target="_blank" rel="noopener"><code>exercises/14/osn/01-deret-pangkat.cpp</code></a>
+
+### Soal 2 — Pangkat Bertingkat
+
+Hitung `A` pangkat (`B` pangkat `C`), lalu keluarkan sisanya jika dibagi
+1.000.000.007.
+
+**Format masukan.** Satu baris berisi tiga bilangan bulat `A`, `B`, dan `C`.
+
+**Format keluaran.** Satu baris berisi sisanya.
+
+**Batasan.** 1 ≤ `A`, `B`, `C` ≤ 10⁹. Perhatikan bahwa `A` selalu lebih
+kecil daripada 1.000.000.007, jadi `A` tidak pernah merupakan kelipatan
+modulusnya.
+
+**Contoh masukan**
+
+    2 3 2
+
+**Contoh keluaran**
+
+    512
+
+**Penjelasan.** `B`^`C` = 3² = 9, dan 2⁹ = 512. Untuk masukan yang lebih
+besar, `B`^`C` sendiri tidak bisa disimpan di tipe apa pun — misalnya
+10⁹ pangkat 10⁹ punya sekitar sembilan miliar digit. Jadi eksponennya harus
+diperkecil lebih dulu, dan syarat pada `A` di atas adalah yang membuatnya
+sah.
+
+Kerangkanya: <a class="src-link" href="../exercises/14/osn/02-pangkat-bertingkat.cpp" target="_blank" rel="noopener"><code>exercises/14/osn/02-pangkat-bertingkat.cpp</code></a>
+
+### Soal 3 — Potongan Habis Dibagi K
+
+Diberikan barisan `N` bilangan bulat. Hitung ada berapa potongan berurutan
+yang tidak kosong dan jumlah isinya habis dibagi `K`.
+
+**Format masukan.** Baris pertama berisi dua bilangan bulat `N` dan `K`.
+Baris kedua berisi `N` bilangan bulat.
+
+**Format keluaran.** Satu baris berisi banyaknya potongan.
+
+**Batasan.**
+
+- 1 ≤ `N` ≤ 200.000
+- 1 ≤ `K` ≤ 10⁶
+- −10⁹ ≤ `Aᵢ` ≤ 10⁹
+
+**Contoh masukan**
+
+    5 3
+    1 2 3 4 1
+
+**Contoh keluaran**
+
+    4
+
+**Penjelasan.** Potongannya adalah `2 3 4` (jumlah 9), `3` (jumlah 3),
+`1 2 3` (jumlah 6), dan `1 2` (jumlah 3). Bilangan negatif juga mungkin
+muncul pada berkas uji, dan `%` di C++ memberi sisa negatif untuk bilangan
+negatif — itu bagian dari soalnya.
+
+Kerangkanya: <a class="src-link" href="../exercises/14/osn/03-subarray-habis-dibagi.cpp" target="_blank" rel="noopener"><code>exercises/14/osn/03-subarray-habis-dibagi.cpp</code></a>
 
 Bingung atau sudah selesai? Buka
 [halaman pembahasan PR](14-modulo-solutions.html).

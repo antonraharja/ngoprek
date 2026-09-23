@@ -292,6 +292,59 @@ Mengerjakan contoh kasus dengan tangan sering memperlihatkan bahwa
 pemahamanmu tentang soal itu keliru — dan itu jenis kesalahan yang tidak
 bisa diperbaiki dengan menyunting kode.
 
+## Tips OSN
+
+**Soal OSN sengaja dibungkus cerita.** Nama tokoh, latar, dan satuan yang
+dipakai hampir selalu tidak berpengaruh pada jawabannya. Langkah pertama
+yang terlatih adalah membuang bungkusnya: tulis ulang soal menjadi satu
+kalimat "diberikan ..., cetak ...". Kalau kalimat itu tidak bisa ditulis,
+soalnya belum dimengerti — dan menulis kode sebelum itu hampir selalu
+berakhir dengan membuang seluruh kode.
+
+**Kerjakan contoh soal dengan tangan sebelum menulis kode.** Contoh pada
+soal bukan sekadar pelengkap: ia satu-satunya tempat maksud penulis soal
+bisa diperiksa. Kalau hasil hitungan tanganmu berbeda dengan contoh,
+berarti pemahamanmu yang salah, bukan contohnya.
+
+**Batasan menentukan bentuk penyelesaian, bukan kecepatan kode.** Urutan
+berpikir yang benar:
+
+1. Baca batasannya.
+2. Hitung berapa langkah yang dibolehkan (sekitar 10⁸ per detik).
+3. Baru pilih cara.
+
+Batasan 10¹⁸ tidak pernah berarti "tulis perulangan yang cepat"; ia berarti
+"jangan ada perulangan sepanjang itu". Soal Permen Berputar di bawah adalah
+contoh yang paling jelas: simulasi membagikan permen satu per satu adalah
+jawaban yang benar sekaligus jawaban yang mustahil dijalankan.
+
+**Tanyakan: apa yang benar-benar perlu diingat?** Banyak soal yang terlihat
+menuntut penyimpanan seluruh data sebenarnya hanya memerlukan satu atau dua
+penampung berjalan. "Berapa kali rekor dipecahkan" tidak memerlukan seluruh
+daftar waktu — cukup catatan terbaik sejauh ini. Pertanyaan ini sering
+mengubah soal yang tampak berat menjadi satu perulangan.
+
+**Pisahkan tiga pertanyaan yang berbeda.** Saat membaca soal, jawab
+ketiganya secara terpisah:
+
+| Pertanyaan                    | Jawabannya ada di            |
+|-------------------------------|------------------------------|
+| Apa yang diberikan?           | format masukan dan batasan   |
+| Apa yang diminta?             | format keluaran              |
+| Aturan apa yang menghubungkan?| cerita dan penjelasan contoh |
+
+**Kalau buntu, kerjakan versi kecilnya dulu.** Menulis jawaban lambat yang
+pasti benar untuk `N` kecil memberi dua hal sekaligus: nilai dari subsoal
+berbatas kecil, dan alat untuk memeriksa jawaban cepat yang ditulis
+kemudian. Cara membandingkan keduanya secara otomatis dibahas di Bab 11.
+
+::: note
+Kebiasaan yang layak dipaksakan: tulis kalimat "diberikan ..., cetak ..."
+sebagai komentar di baris pertama berkas jawabanmu. Kalau di tengah lomba
+kamu lupa sedang mengerjakan apa, kalimat itu mengembalikan arah dalam lima
+detik.
+:::
+
 ## Ringkasan
 
 - **Dekomposisi**: pecah soal menjadi langkah yang masing-masing bisa diuji
@@ -304,6 +357,129 @@ bisa diperbaiki dengan menyunting kode.
 - Baca soal dengan urutan: format masukan-keluaran, batasan, contoh kasus,
   baru ceritanya.
 - Kerjakan contoh kasus dengan tangan sebelum menulis kode.
+
+## Latihan bergaya OSN
+
+Ketiga soal berikut sengaja ditulis berbelit seperti soal sungguhan. Sebelum
+menulis kode, tulis dulu ulang masing-masing menjadi satu kalimat
+"diberikan ..., cetak ...".
+
+Kerangka ketiganya ada di <a class="src-link" href="../exercises/08/osn/" target="_blank" rel="noopener"><code>exercises/08/osn/</code></a>.
+
+### Soal 1 — Panen Mangga
+
+Pak Dengklek punya kebun mangga dan sebuah gudang yang mula-mula kosong.
+Selama `N` hari berturut-turut ia memetik mangga: pada hari ke-`i` ia
+memetik `Aᵢ` buah dan memasukkannya ke gudang.
+
+Pak Dengklek malas pergi ke pasar, jadi ia hanya berjualan kalau isi
+gudangnya sudah banyak. Aturannya: setiap sore, kalau isi gudang sudah
+mencapai `K` buah atau lebih, seluruh isinya dibawa ke pasar dan habis
+terjual pada hari itu juga, sehingga gudang kembali kosong.
+
+Tentukan berapa hari Pak Dengklek pergi ke pasar dan berapa mangga yang
+tersisa di gudang setelah hari ke-`N`.
+
+**Format masukan.** Baris pertama berisi dua bilangan bulat `N` dan `K`.
+Baris kedua berisi `N` bilangan bulat `A₁ A₂ … A_N`.
+
+**Format keluaran.** Satu baris berisi dua bilangan bulat: banyaknya hari
+penjualan dan sisa mangga di gudang.
+
+**Batasan.**
+
+- 1 ≤ `N` ≤ 200.000
+- 1 ≤ `K` ≤ 10⁹
+- 0 ≤ `Aᵢ` ≤ 10⁹
+
+**Contoh masukan**
+
+    5 10
+    3 4 5 2 9
+
+**Contoh keluaran**
+
+    2 0
+
+**Penjelasan.** Isi gudang berturut-turut 3, 7, lalu 12 — pada hari ketiga
+isinya mencapai 10, jadi dijual dan gudang kosong. Hari keempat 2, hari
+kelima 11, dijual lagi. Dua hari penjualan, gudang berakhir kosong.
+
+Kerangkanya: <a class="src-link" href="../exercises/08/osn/01-panen-mangga.cpp" target="_blank" rel="noopener"><code>exercises/08/osn/01-panen-mangga.cpp</code></a>
+
+### Soal 2 — Rekor Baru
+
+Sebuah lomba lari diikuti `N` pelari yang berlari satu per satu, sesuai
+urutan nomor dadanya. Panitia mencatat waktu tempuh setiap pelari.
+
+Seorang pelari disebut **memecahkan rekor** kalau waktunya lebih cepat
+daripada semua pelari yang berlari sebelum dia. Pelari pertama otomatis
+memecahkan rekor, karena belum ada pembanding. Pelari yang waktunya sama
+persis dengan rekor yang berlaku **tidak** dianggap memecahkan rekor.
+
+Hitung berapa kali rekor dipecahkan sepanjang lomba.
+
+**Format masukan.** Baris pertama berisi bilangan bulat `N`. Baris kedua
+berisi `N` bilangan bulat `T₁ T₂ … T_N`, waktu tempuh setiap pelari sesuai
+urutan berlari.
+
+**Format keluaran.** Satu baris berisi banyaknya rekor yang dipecahkan.
+
+**Batasan.**
+
+- 1 ≤ `N` ≤ 200.000
+- 1 ≤ `Tᵢ` ≤ 10⁹
+
+**Contoh masukan**
+
+    6
+    15 12 14 10 10 9
+
+**Contoh keluaran**
+
+    4
+
+**Penjelasan.** Rekor dipecahkan oleh pelari dengan waktu 15, 12, 10, dan 9.
+Pelari berwaktu 14 tidak memecahkan rekor karena 12 sudah lebih cepat, dan
+pelari kelima berwaktu 10 juga tidak, karena harus **lebih cepat**, bukan
+sama.
+
+Kerangkanya: <a class="src-link" href="../exercises/08/osn/02-rekor-baru.cpp" target="_blank" rel="noopener"><code>exercises/08/osn/02-rekor-baru.cpp</code></a>
+
+### Soal 3 — Permen Berputar
+
+`N` anak duduk melingkar dan dinomori 1 sampai `N` searah jarum jam. Seorang
+guru membagikan `M` permen satu per satu: permen pertama untuk anak nomor 1,
+permen kedua untuk anak nomor 2, dan seterusnya. Setelah anak nomor `N`,
+pembagian kembali ke anak nomor 1, terus berputar sampai permennya habis.
+
+Tentukan nomor anak yang menerima permen terakhir, dan berapa permen yang
+diterima anak nomor 1.
+
+**Format masukan.** Satu baris berisi dua bilangan bulat `N` dan `M`.
+
+**Format keluaran.** Satu baris berisi dua bilangan bulat: nomor anak yang
+menerima permen terakhir, lalu banyaknya permen yang diterima anak nomor 1.
+
+**Batasan.**
+
+- 1 ≤ `N` ≤ 10⁹
+- 1 ≤ `M` ≤ 10¹⁸
+
+**Contoh masukan**
+
+    3 7
+
+**Contoh keluaran**
+
+    1 3
+
+**Penjelasan.** Permen dibagikan ke anak 1, 2, 3, 1, 2, 3, 1. Permen
+ketujuh jatuh ke anak nomor 1, dan anak nomor 1 menerima tiga permen.
+Perhatikan batasan `M`: jawabannya tidak boleh dicari dengan membagikan
+permen satu per satu.
+
+Kerangkanya: <a class="src-link" href="../exercises/08/osn/03-permen-berputar.cpp" target="_blank" rel="noopener"><code>exercises/08/osn/03-permen-berputar.cpp</code></a>
 
 Bingung atau sudah selesai? Buka
 [halaman pembahasan PR](08-berpikir-komputasional-solutions.html).
