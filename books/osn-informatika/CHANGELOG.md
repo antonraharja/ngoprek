@@ -5,6 +5,34 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] - 2026-09-23
+
+### Added
+- "Tips OSN" section in all 17 chapters: judge verdicts and exact-output
+  rules, constraint-to-approach tables, type and overflow checks, complexity
+  budgets, and the traps specific to each chapter's topic.
+- "Latihan bergaya OSN" section in bab 02–17: 48 original problems written
+  in OSN statement format (deskripsi, format masukan/keluaran, batasan,
+  contoh, penjelasan). None is attributed to a past exam; competition rules
+  that change per year are referred to the official announcement rather than
+  stated as fact.
+- Matching "Latihan bergaya OSN — pembahasan" section on every solutions
+  page, each problem covered as cara berpikir, pembahasan, uji, and
+  kesalahan umum.
+- 95 C++17 files under `book-src/exercises/NN/osn/` (starters) and
+  `book-src/exercises/NN/osn/solutions/`, bringing the exercise total to
+  296 files. All compile with `g++ -std=c++17 -O2`; the 151 input/output
+  pairs printed in the prose were produced by running the code, and the
+  formula-based answers were cross-checked against brute force.
+- Chapter body expansion across all 17 chapters and the five project pages:
+  compiler pipeline and daily workflow (bab 01), deeper line-by-line
+  breakdowns, more worked examples and error-message walkthroughs.
+
+### Changed
+- Every `exercises/…` and `projects/…` path in the prose is now a link that
+  opens the file in a new tab (232 links), styled by a new `.src-link` rule
+  in `book-src/assets/style.css`.
+
 ## [1.0.0] - 2026-09-22
 
 ### Added
