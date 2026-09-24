@@ -41,59 +41,140 @@ Tiga akibat praktisnya:
 
 C++ tidak dijalankan langsung seperti bahasa skrip. Kode harus di-*compile*
 dulu menjadi file `.exe`, baru file itu yang dijalankan. Program yang
-melakukannya bernama **compiler**; yang dipakai di buku ini adalah **g++**
-dari paket **MinGW-w64**.
+melakukannya bernama **compiler**.
 
-Pilih **salah satu** cara di bawah. Kalau cara pertama gagal, coba cara kedua.
+Ada dua pilihan. Pasang **salah satu** saja:
 
-### Cara A: winget
+| Cara | Compiler                 | Perintah compile | Catatan                                        |
+|------|--------------------------|------------------|------------------------------------------------|
+| A    | **g++** dari MinGW-w64   | `g++`            | sama dengan compiler di penilai daring dan OSN; dipakai di seluruh buku |
+| B    | **MSVC** dari Visual Studio | `cl`          | installer grafis; perintahnya berbeda, lihat tabel padanan di Cara B |
 
-Windows 10 dan 11 sudah membawa `winget`, alat pemasang software lewat baris
-perintah.
+Kalau belum punya alasan khusus, pilih Cara A.
 
-1. Tekan **tombol Windows**, ketik **`PowerShell`**, lalu buka.
-2. Ketik:
+### Cara A: MinGW-w64 (g++) lewat winget
 
-        winget search mingw
+Paket yang dipasang adalah **WinLibs**, yaitu g++ dan MinGW-w64 dalam satu
+paket, terbitan Brecht Sanders. Pemasangannya lewat `winget`, alat pemasang
+software bawaan Windows 10 dan 11. Tidak perlu hak administrator.
 
-    Sebuah tabel muncul berisi paket yang namanya mengandung "mingw". Cari
-    paket MinGW-w64 (biasanya terbit dari **MSYS2** atau **BrechtSanders**,
-    nama penerbitnya ada di kolom **Source**/**Id**). Salin nilai di kolom
-    **Id**.
-3. Pasang dengan:
+1. Tekan **tombol Windows**, ketik **`PowerShell`**, lalu buka
+   **Windows PowerShell**.
+2. Periksa bahwa `winget` tersedia:
 
-        winget install --id <tempel-id-nya-di-sini>
+        winget --version
 
-4. Tutup PowerShell, lalu buka jendela **baru**. Langkah ini penting: hanya
-   jendela baru yang membaca perubahan `PATH` dari installer.
+    Kalau muncul nomor versi (misalnya `v1.x.y`), lanjut ke langkah 3.
+    Kalau muncul `'winget' is not recognized`, buka **Microsoft Store**, cari
+    **App Installer**, klik **Install** atau **Update**, lalu tutup dan buka
+    ulang PowerShell.
+3. Pasang compiler. Salin perintah ini apa adanya, termasuk huruf besar dan
+   titiknya:
+
+        winget install --id BrechtSanders.WinLibs.POSIX.UCRT -e --source winget
+
+    - Pada pemakaian pertama, `winget` bertanya
+      `Do you agree to all the source agreements terms?`. Ketik `Y`, lalu
+      **Enter**.
+    - Unduhannya berukuran ratusan megabyte. Tunggu sampai muncul
+      `Successfully installed`.
+    - Di akhir juga muncul pesan
+      `Path environment variable modified; restart your shell to use the new value.`
+      Artinya folder compiler sudah dimasukkan ke `PATH`, tetapi hanya
+      jendela yang dibuka **setelah** ini yang membacanya.
+4. Tutup **semua** jendela PowerShell, dan juga VS Code kalau sudah terbuka.
+   Lalu buka satu jendela PowerShell baru.
 5. Periksa hasilnya:
 
         g++ --version
 
-    Kamu seharusnya melihat baris yang diawali `g++ (...)` diikuti nomor versi.
-    Kalau muncul, compiler sudah siap. Lanjut ke bagian 2.
+    Baris pertama keluarannya diawali `g++` dan memuat nomor versi. Kalau
+    muncul, compiler sudah siap. Lanjut ke bagian 2.
 
-::: warn
-Kalau `g++ --version` menjawab `'g++' is not recognized as the name of a
-cmdlet, function, script file, or operable program`, artinya folder compiler
-belum masuk `PATH`. Pakai Cara B.
+#### Kalau `g++` tetap tidak dikenali
+
+Kalau langkah 5 menjawab `'g++' is not recognized as the name of a cmdlet,
+function, script file, or operable program`, folder compiler belum ada di
+`PATH`. Tambahkan secara manual:
+
+1. Di PowerShell, cari lokasi `g++.exe`:
+
+        Get-ChildItem "$env:LOCALAPPDATA\Microsoft\WinGet\Packages" -Recurse -Filter g++.exe | Select-Object -ExpandProperty DirectoryName
+
+    Keluarannya satu baris yang diakhiri `\mingw64\bin`. Blok baris itu
+    dengan mouse lalu tekan **Ctrl + C** untuk menyalinnya. Kalau tidak ada
+    keluaran sama sekali, pemasangan di langkah 3 belum selesai: jalankan
+    ulang langkah 3 dan baca pesan terakhirnya.
+2. Tekan **tombol Windows**, ketik **`environment variables`**, buka
+   **Edit environment variables for your account**.
+3. Di bagian atas (**User variables**), pilih **Path**, klik **Edit...**.
+4. Klik **New**, tempel folder dari langkah 1 (**Ctrl + V**), lalu klik
+   **OK** di setiap jendela.
+5. Tutup semua jendela PowerShell dan VS Code, buka PowerShell baru, lalu
+   jalankan `g++ --version` lagi.
+
+::: note
+Untuk melihat `g++` mana yang sedang dipakai, ketik `where.exe g++`.
+Di PowerShell, perintah `where` tanpa `.exe` adalah perintah lain, jadi
+akhiran `.exe` itu perlu.
 :::
 
-### Cara B: w64devkit (portabel)
+### Cara B: Visual Studio (MSVC)
 
-1. Cari di web **w64devkit release** dan buka halaman rilisnya di GitHub.
-2. Unduh berkas `w64devkit-x.y.z.zip` (bukan versi `-fortran` atau
-   `-git`, kecuali kamu memang memerlukannya).
-3. Ekstrak ke `C:\w64devkit`. Di dalamnya ada folder `bin` yang berisi
-   `g++.exe`.
-4. Tambahkan `C:\w64devkit\bin` ke `PATH`:
-    - Tekan **tombol Windows**, ketik **`environment variables`**, buka
-      **Edit the system environment variables**.
-    - Klik **Environment Variables...**.
-    - Di bagian **User variables**, pilih **Path**, klik **Edit...**.
-    - Klik **New**, ketik `C:\w64devkit\bin`, klik **OK** di setiap jendela.
-5. Buka jendela PowerShell baru, jalankan `g++ --version`. Nomor versi
-   seharusnya muncul.
+Visual Studio (bukan *Visual Studio Code*) membawa compiler C++ milik
+Microsoft bernama **MSVC**. Perintahnya `cl`, bukan `g++`.
+
+1. Buka <https://visualstudio.microsoft.com>, unduh **Visual Studio
+   Community** (gratis), lalu jalankan installer-nya.
+2. Di tab **Workloads**, centang **Desktop development with C++**. Biarkan
+   pilihan di panel kanan apa adanya. Klik **Install**, lalu tunggu sampai
+   selesai.
+
+    Pemasangan yang sama bisa dilakukan dari PowerShell:
+
+        winget install --id Microsoft.VisualStudio.Community -e --source winget --override "--add Microsoft.VisualStudio.Workload.NativeDesktop --includeRecommended --passive --norestart"
+
+3. Tekan **tombol Windows**, ketik **`Developer PowerShell`**, lalu buka
+   **Developer PowerShell for VS**.
+4. Ketik:
+
+        cl
+
+    Keluarannya diawali `Microsoft (R) C/C++ Optimizing Compiler Version`
+    dan diakhiri baris `usage: cl [ option... ] filename... [ /link linkoption... ]`.
+    Kalau muncul, compiler sudah siap.
+
+::: warn
+`cl` hanya dikenali di jendela **Developer PowerShell for VS** (atau
+**Developer Command Prompt for VS**). Di PowerShell biasa, `cl` menjawab
+`'cl' is not recognized` walaupun Visual Studio sudah terpasang dengan
+benar. Ini bukan kerusakan: Visual Studio sengaja tidak memasukkan
+compiler-nya ke `PATH` umum.
+:::
+
+Buku ini menulis setiap perintah compile dalam bentuk `g++`. Kalau memakai
+Cara B, ganti dengan padanannya:
+
+| g++ (dipakai di buku)                   | MSVC (Cara B)                                |
+|-----------------------------------------|----------------------------------------------|
+| `g++ -std=c++17 -O2 -o halo halo.cpp`   | `cl /nologo /std:c++17 /O2 /EHsc halo.cpp`   |
+| `-std=c++17`                            | `/std:c++17`                                 |
+| `-O2`                                   | `/O2`                                        |
+| `-o halo`                               | tidak perlu: nama `.exe` diambil dari nama file `.cpp` |
+| (tidak ada padanan)                     | `/EHsc`: aktifkan penanganan *exception* standar C++ |
+| (tidak ada padanan)                     | `/nologo`: jangan cetak baris hak cipta setiap compile |
+
+Menjalankan programnya sama: `./halo`. Selain `halo.exe`, `cl` juga
+meninggalkan `halo.obj`; file itu boleh dihapus.
+
+::: warn
+Penilai daring dan mesin OSN memakai **g++**, bukan MSVC. Kode yang
+memakai fitur khusus g++ seperti `#include <bits/stdc++.h>`, `__gcd`, atau
+`__int128` tidak bisa di-compile dengan `cl`. Sebaliknya, kode yang lolos
+di `cl` belum tentu lolos di g++. Semua kode di buku ini hanya memakai C++17
+standar sehingga bisa di-compile dengan keduanya, tetapi untuk latihan
+lomba jangka panjang Cara A lebih aman.
+:::
 
 ## 2. Pasang editor kode
 
@@ -121,6 +202,23 @@ biasanya di bawah **Esc**).
 Di terminal inilah kamu mengetik dua perintah yang akan dipakai sepanjang
 buku ini: satu untuk compile, satu untuk menjalankan hasilnya.
 
+Terminal VS Code hanya mengenal compiler yang sudah ada di `PATH` saat VS
+Code **dibuka**. Kalau compiler dipasang sementara VS Code terbuka, tutup
+semua jendela VS Code lalu buka lagi.
+
+::: note
+**Pengguna Cara B (Visual Studio).** Terminal VS Code yang dibuka dari menu
+Start tidak mengenal `cl`. Buka VS Code lewat Developer PowerShell supaya
+terminalnya ikut mengenal `cl`:
+
+1. Tutup semua jendela VS Code.
+2. Buka **Developer PowerShell for VS**.
+3. Ketik `code`, lalu **Enter**.
+
+Lakukan ini setiap kali mulai belajar. Untuk memeriksa, ketik `cl` di
+terminal VS Code; keluarannya harus sama dengan langkah 4 Cara B.
+:::
+
 ## 4. Uji semuanya
 
 1. Di VS Code pilih **File → Open Folder...**, klik **New Folder**, beri nama
@@ -141,6 +239,13 @@ buku ini: satu untuk compile, satu untuk menjalankan hasilnya.
 
         g++ -std=c++17 -O2 -o halo halo.cpp
         ./halo
+
+    Pengguna Cara B mengetik ini:
+
+        cl /nologo /std:c++17 /O2 /EHsc halo.cpp
+        ./halo
+
+    `cl` mencetak nama file `halo.cpp` saat meng-compile. Itu bukan error.
 
 Keluarannya:
 
@@ -173,6 +278,7 @@ Hafalkan bentuknya sekarang supaya tidak perlu dipikirkan lagi nanti:
 
 1. **Tulis atau ubah** kode di editor, lalu simpan (**Ctrl + S**).
 2. **Compile**: `g++ -std=c++17 -O2 -o halo halo.cpp`
+   (Cara B: `cl /nologo /std:c++17 /O2 /EHsc halo.cpp`)
 3. **Jalankan**: `./halo`
 4. **Bandingkan** keluarannya dengan yang diharapkan. Kalau berbeda, kembali
    ke langkah 1.
@@ -183,6 +289,10 @@ juga bisa digabung menjadi satu baris sehingga program hanya berjalan kalau
 compile-nya berhasil:
 
     g++ -std=c++17 -O2 -o halo halo.cpp; if ($?) { ./halo }
+
+Bentuk yang sama untuk Cara B:
+
+    cl /nologo /std:c++17 /O2 /EHsc halo.cpp; if ($?) { ./halo }
 
 ::: warn
 Kesalahan yang paling sering di minggu pertama: mengubah kode, lupa
@@ -236,7 +346,11 @@ kecuali soal memintanya. Bab 03 membahas aturan ini secara rinci.
 
 | Gejala                                        | Penyebab yang paling sering                       |
 |-----------------------------------------------|---------------------------------------------------|
-| `'g++' is not recognized`                     | `PATH` belum berisi folder compiler, atau jendela terminal belum dibuka ulang |
+| `'winget' is not recognized`                  | **App Installer** belum terpasang atau belum diperbarui dari Microsoft Store |
+| `'g++' is not recognized`                     | `PATH` belum berisi folder compiler, atau jendela terminal belum dibuka ulang; lihat "Kalau `g++` tetap tidak dikenali" |
+| `g++` dikenali di PowerShell, tetapi tidak di terminal VS Code | VS Code sudah terbuka saat compiler dipasang; tutup semua jendela VS Code lalu buka lagi |
+| `'cl' is not recognized`                      | terminal bukan Developer PowerShell for VS, atau VS Code tidak dibuka dari sana |
+| `cl` memberi peringatan `C4530` tentang *exception handler* | tanda `/EHsc` lupa ditulis |
 | `undefined reference to 'main'`               | fungsi `main` salah tulis, atau file yang di-compile bukan file yang dimaksud |
 | `No such file or directory` saat compile      | nama file salah, atau terminal berada di folder lain |
 | `./halo` tidak dikenali                       | compile gagal sehingga `halo.exe` belum ada       |
@@ -293,7 +407,8 @@ Tiga akibatnya langsung terasa sejak Bab 02:
 - **Compile di komputermu dulu.** *Compile Error* di penilai daring adalah
   nilai nol untuk soal yang mungkin sudah benar. Karena itu perintah
   `g++ -std=c++17 -O2` di bab ini dipakai apa adanya: sama dengan yang
-  dipakai mesin penilai.
+  dipakai mesin penilai. Pengguna Cara B sebaiknya tetap memakai fitur
+  C++17 standar saja, karena kode dinilai dengan g++.
 
 **Nilai sering diberikan bertahap.** Banyak soal OSN dibagi menjadi beberapa
 *subsoal* dengan batasan yang berbeda — misalnya subsoal pertama menjamin
@@ -329,7 +444,9 @@ berbeda.
 - C++ harus di-**compile** dulu menjadi `.exe`, baru dijalankan. Setiap
   perubahan kode berarti compile ulang.
 - Dua perintah yang dipakai sepanjang buku:
-  `g++ -std=c++17 -O2 -o halo halo.cpp` lalu `./halo`.
+  `g++ -std=c++17 -O2 -o halo halo.cpp` lalu `./halo`. Dengan Visual
+  Studio, perintah compile-nya `cl /nologo /std:c++17 /O2 /EHsc halo.cpp`,
+  dijalankan dari Developer PowerShell for VS.
 - `-std=c++17` menetapkan versi bahasa, `-O2` mempercepat program hasilnya,
   `-o` memberi nama berkas hasilnya.
 - Masukan uji sebaiknya disimpan di berkas dan dialirkan dengan

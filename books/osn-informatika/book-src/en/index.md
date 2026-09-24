@@ -91,7 +91,7 @@ named in the nearby **Try this** box.
 ## What you need
 
 - A computer with Windows 10 or 11.
-- A C++ compiler (MinGW-w64, installed in Chapter 01) and a code editor.
+- A C++ compiler (MinGW-w64 or Visual Studio, installed in Chapter 01) and a code editor.
 - Paper and pencil. Parts 2 through 5 are largely worked on paper first,
   exactly as when solving OSN problems.
 - An account on an online judge site to practice

@@ -129,7 +129,8 @@ description ending in `bump to X.Y.Z`.
 
 ## Audience note
 
-The readers work on Windows (chapter 01 targets Windows + MinGW-w64 or
-w64devkit, plus an online judge account); the build runs on Linux. Keep
+The readers work on Windows (chapter 01 targets Windows + MinGW-w64 via
+winget (WinLibs) or Visual Studio (MSVC), plus an online judge account); the
+build runs on Linux. Keep
 reader-facing setup instructions Windows-oriented and build/dev instructions
 Linux-oriented.

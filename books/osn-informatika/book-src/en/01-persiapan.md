@@ -41,59 +41,142 @@ Three practical consequences:
 
 C++ is not run directly like a scripting language. The code must first be *compiled*
 into a `.exe` file, and then that file is run. The program that
-does this is called a **compiler**; the one used in this book is **g++**
-from the **MinGW-w64** package.
+does this is called a **compiler**.
 
-Pick **one** of the methods below. If the first method fails, try the second.
+There are two options. Install **only one** of them:
 
-### Method A: winget
+| Method | Compiler                    | Compile command | Notes                                          |
+|--------|-----------------------------|-----------------|------------------------------------------------|
+| A      | **g++** from MinGW-w64      | `g++`           | same compiler as the online judge and OSN; used throughout the book |
+| B      | **MSVC** from Visual Studio | `cl`            | graphical installer; the commands differ, see the equivalence table in Method B |
 
-Windows 10 and 11 already ship with `winget`, a tool for installing software from the
-command line.
+If you have no specific reason to choose otherwise, pick Method A.
 
-1. Press the **Windows key**, type **`PowerShell`**, and open it.
-2. Type:
+### Method A: MinGW-w64 (g++) via winget
 
-        winget search mingw
+The package installed is **WinLibs**, which is g++ and MinGW-w64 in one
+package, published by Brecht Sanders. It is installed with `winget`, the
+software installer built into Windows 10 and 11. Administrator rights are
+not required.
 
-    A table appears listing packages whose names contain "mingw". Look for a
-    MinGW-w64 package (usually published by **MSYS2** or **BrechtSanders**;
-    the publisher name is in the **Source**/**Id** column). Copy the value in the
-    **Id** column.
-3. Install it with:
+1. Press the **Windows key**, type **`PowerShell`**, and open
+   **Windows PowerShell**.
+2. Check that `winget` is available:
 
-        winget install --id <paste-the-id-here>
+        winget --version
 
-4. Close PowerShell, then open a **new** window. This step matters: only
-   a new window picks up the `PATH` change made by the installer.
+    If a version number appears (for example `v1.x.y`), continue to step 3.
+    If `'winget' is not recognized` appears, open the **Microsoft Store**,
+    search for **App Installer**, click **Install** or **Update**, then close
+    and reopen PowerShell.
+3. Install the compiler. Copy this command exactly as written, including the
+   capital letters and dots:
+
+        winget install --id BrechtSanders.WinLibs.POSIX.UCRT -e --source winget
+
+    - On first use, `winget` asks
+      `Do you agree to all the source agreements terms?`. Type `Y`, then
+      press **Enter**.
+    - The download is several hundred megabytes. Wait until
+      `Successfully installed` appears.
+    - At the end the message
+      `Path environment variable modified; restart your shell to use the new value.`
+      also appears. It means the compiler folder has been added to `PATH`,
+      but only windows opened **after** this point read it.
+4. Close **all** PowerShell windows, and VS Code too if it is already open.
+   Then open one new PowerShell window.
 5. Check the result:
 
         g++ --version
 
-    You should see a line starting with `g++ (...)` followed by a version number.
-    If it appears, the compiler is ready. Continue to section 2.
+    The first line of the output starts with `g++` and contains a version
+    number. If it appears, the compiler is ready. Continue to section 2.
 
-::: warn
-If `g++ --version` answers `'g++' is not recognized as the name of a
-cmdlet, function, script file, or operable program`, it means the compiler folder
-is not yet on `PATH`. Use Method B.
+#### If `g++` is still not recognized
+
+If step 5 answers `'g++' is not recognized as the name of a cmdlet,
+function, script file, or operable program`, the compiler folder is not on
+`PATH` yet. Add it manually:
+
+1. In PowerShell, find where `g++.exe` is:
+
+        Get-ChildItem "$env:LOCALAPPDATA\Microsoft\WinGet\Packages" -Recurse -Filter g++.exe | Select-Object -ExpandProperty DirectoryName
+
+    The output is one line ending in `\mingw64\bin`. Select that line with
+    the mouse and press **Ctrl + C** to copy it. If there is no output at
+    all, the installation in step 3 did not finish: run step 3 again and
+    read its last message.
+2. Press the **Windows key**, type **`environment variables`**, and open
+   **Edit environment variables for your account**.
+3. In the top section (**User variables**), select **Path** and click
+   **Edit...**.
+4. Click **New**, paste the folder from step 1 (**Ctrl + V**), then click
+   **OK** in every window.
+5. Close all PowerShell and VS Code windows, open a new PowerShell, and run
+   `g++ --version` again.
+
+::: note
+To see which `g++` is being used, type `where.exe g++`. In PowerShell,
+`where` without `.exe` is a different command, so the `.exe` suffix is
+needed.
 :::
 
-### Method B: w64devkit (portable)
+### Method B: Visual Studio (MSVC)
 
-1. Search the web for **w64devkit release** and open its release page on GitHub.
-2. Download the file `w64devkit-x.y.z.zip` (not the `-fortran` or
-   `-git` version, unless you actually need it).
-3. Extract it to `C:\w64devkit`. Inside it is a `bin` folder containing
-   `g++.exe`.
-4. Add `C:\w64devkit\bin` to `PATH`:
-    - Press the **Windows key**, type **`environment variables`**, and open
-      **Edit the system environment variables**.
-    - Click **Environment Variables...**.
-    - Under **User variables**, select **Path** and click **Edit...**.
-    - Click **New**, type `C:\w64devkit\bin`, and click **OK** in every window.
-5. Open a new PowerShell window and run `g++ --version`. A version number
-   should appear.
+Visual Studio (not *Visual Studio Code*) ships Microsoft's own C++ compiler,
+called **MSVC**. Its command is `cl`, not `g++`.
+
+1. Open <https://visualstudio.microsoft.com>, download **Visual Studio
+   Community** (free), and run its installer.
+2. On the **Workloads** tab, check **Desktop development with C++**. Leave
+   the options in the right panel as they are. Click **Install** and wait
+   until it finishes.
+
+    The same installation can be done from PowerShell:
+
+        winget install --id Microsoft.VisualStudio.Community -e --source winget --override "--add Microsoft.VisualStudio.Workload.NativeDesktop --includeRecommended --passive --norestart"
+
+3. Press the **Windows key**, type **`Developer PowerShell`**, and open
+   **Developer PowerShell for VS**.
+4. Type:
+
+        cl
+
+    The output starts with `Microsoft (R) C/C++ Optimizing Compiler Version`
+    and ends with the line `usage: cl [ option... ] filename... [ /link linkoption... ]`.
+    If it appears, the compiler is ready.
+
+::: warn
+`cl` is only recognized in the **Developer PowerShell for VS** window (or
+**Developer Command Prompt for VS**). In a regular PowerShell, `cl` answers
+`'cl' is not recognized` even when Visual Studio is installed correctly.
+This is not a fault: Visual Studio deliberately does not add its compiler
+to the general `PATH`.
+:::
+
+This book writes every compile command in the `g++` form. If you use
+Method B, replace it with the equivalent:
+
+| g++ (used in the book)                  | MSVC (Method B)                              |
+|-----------------------------------------|----------------------------------------------|
+| `g++ -std=c++17 -O2 -o halo halo.cpp`   | `cl /nologo /std:c++17 /O2 /EHsc halo.cpp`   |
+| `-std=c++17`                            | `/std:c++17`                                 |
+| `-O2`                                   | `/O2`                                        |
+| `-o halo`                               | not needed: the `.exe` name is taken from the `.cpp` file name |
+| (no equivalent)                         | `/EHsc`: enable standard C++ exception handling |
+| (no equivalent)                         | `/nologo`: do not print the copyright lines on every compile |
+
+Running the program is the same: `./halo`. Besides `halo.exe`, `cl` also
+leaves `halo.obj`; that file can be deleted.
+
+::: warn
+Online judges and the OSN machines use **g++**, not MSVC. Code that uses
+g++-specific features such as `#include <bits/stdc++.h>`, `__gcd`, or
+`__int128` cannot be compiled with `cl`. Conversely, code that compiles
+with `cl` does not necessarily compile with g++. All code in this book uses
+only standard C++17, so it compiles with both, but for long-term contest
+practice Method A is safer.
+:::
 
 ## 2. Install a code editor
 
@@ -121,6 +204,23 @@ usually below **Esc**).
 This terminal is where you type the two commands used throughout
 this book: one to compile, and one to run the result.
 
+The VS Code terminal only knows the compilers that were on `PATH` when VS
+Code was **opened**. If the compiler was installed while VS Code was open,
+close all VS Code windows and open it again.
+
+::: note
+**Method B (Visual Studio) users.** A VS Code terminal opened from the
+Start menu does not know `cl`. Open VS Code through Developer PowerShell so
+its terminal knows `cl` too:
+
+1. Close all VS Code windows.
+2. Open **Developer PowerShell for VS**.
+3. Type `code`, then press **Enter**.
+
+Do this every time you start studying. To check, type `cl` in the VS Code
+terminal; the output must match step 4 of Method B.
+:::
+
 ## 4. Test everything
 
 1. In VS Code choose **File → Open Folder...**, click **New Folder**, name it
@@ -141,6 +241,14 @@ this book: one to compile, and one to run the result.
 
         g++ -std=c++17 -O2 -o halo halo.cpp
         ./halo
+
+    Method B users type this:
+
+        cl /nologo /std:c++17 /O2 /EHsc halo.cpp
+        ./halo
+
+    `cl` prints the file name `halo.cpp` while compiling. That is not an
+    error.
 
 The output:
 
@@ -173,6 +281,7 @@ Memorize its shape now so you do not have to think about it later:
 
 1. **Write or change** the code in the editor, then save (**Ctrl + S**).
 2. **Compile**: `g++ -std=c++17 -O2 -o halo halo.cpp`
+   (Method B: `cl /nologo /std:c++17 /O2 /EHsc halo.cpp`)
 3. **Run**: `./halo`
 4. **Compare** the output with what is expected. If it differs, go back
    to step 1.
@@ -183,6 +292,10 @@ can also be combined into one line so that the program runs only if
 the compile succeeds:
 
     g++ -std=c++17 -O2 -o halo halo.cpp; if ($?) { ./halo }
+
+The same form for Method B:
+
+    cl /nologo /std:c++17 /O2 /EHsc halo.cpp; if ($?) { ./halo }
 
 ::: warn
 The most common mistake in the first week: changing the code, forgetting to
@@ -236,7 +349,11 @@ standard output** — there must be no prompts like `Masukkan angka: `
 
 | Symptom                                       | Most common cause                                 |
 |-----------------------------------------------|---------------------------------------------------|
-| `'g++' is not recognized`                     | `PATH` does not yet contain the compiler folder, or the terminal window has not been reopened |
+| `'winget' is not recognized`                  | **App Installer** is not installed or not updated from the Microsoft Store |
+| `'g++' is not recognized`                     | `PATH` does not yet contain the compiler folder, or the terminal window has not been reopened; see "If `g++` is still not recognized" |
+| `g++` works in PowerShell but not in the VS Code terminal | VS Code was already open when the compiler was installed; close all VS Code windows and open it again |
+| `'cl' is not recognized`                      | the terminal is not Developer PowerShell for VS, or VS Code was not opened from it |
+| `cl` gives warning `C4530` about an *exception handler* | the `/EHsc` flag was left out |
 | `undefined reference to 'main'`               | the `main` function is misspelled, or the file being compiled is not the intended one |
 | `No such file or directory` when compiling    | wrong file name, or the terminal is in a different folder |
 | `./halo` is not recognized                    | the compile failed, so `halo.exe` does not exist yet |
@@ -293,7 +410,8 @@ Three consequences are felt right away from Chapter 02:
 - **Compile on your computer first.** A *Compile Error* on the online judge is
   zero points for a problem that may already be correct. That is why the command
   `g++ -std=c++17 -O2` in this chapter is used as-is: it is the same one
-  used by the judging machine.
+  used by the judging machine. Method B users should stick to standard
+  C++17 features, because the code is judged with g++.
 
 **Points are often awarded in stages.** Many OSN problems are divided into several
 *subtasks* with different constraints — for example the first subtask guarantees
@@ -329,7 +447,9 @@ different.
 - C++ must first be **compiled** into a `.exe`, and then run. Every
   code change means recompiling.
 - The two commands used throughout the book:
-  `g++ -std=c++17 -O2 -o halo halo.cpp` then `./halo`.
+  `g++ -std=c++17 -O2 -o halo halo.cpp` then `./halo`. With Visual
+  Studio, the compile command is `cl /nologo /std:c++17 /O2 /EHsc halo.cpp`,
+  run from Developer PowerShell for VS.
 - `-std=c++17` sets the language version, `-O2` speeds up the resulting program,
   `-o` names the output file.
 - Test input should be saved in a file and piped in with

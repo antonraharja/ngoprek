@@ -5,6 +5,28 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.1] - 2026-09-24
+
+### Changed
+- Bab 01 compiler setup rewritten (id and en). Method A installs MinGW-w64
+  through winget with the exact package ID
+  `BrechtSanders.WinLibs.POSIX.UCRT`, including the `winget` availability
+  check, first-run prompt, window restart, and manual `PATH` fix. Method B
+  installs Visual Studio with the "Desktop development with C++" workload
+  and uses `cl` from Developer PowerShell for VS, with a g++-to-`cl` flag
+  table and a note that judges compile with g++.
+- Bab 01 terminal, test, workflow, troubleshooting, OSN tips, and summary
+  sections list the `cl` commands next to the `g++` ones.
+- `index.md` (id and en) lists "MinGW-w64 or Visual Studio" as the
+  compiler requirement.
+
+### Removed
+- Bab 01 w64devkit install method.
+
+### Fixed
+- Bab 01 told readers to find MinGW-w64 with `winget search mingw`, which
+  does not list the MSYS2 package.
+
 ## [1.2.0] - 2026-09-24
 
 ### Added

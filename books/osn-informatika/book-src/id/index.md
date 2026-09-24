@@ -90,7 +90,7 @@ disebut pada kotak **Coba ini** di dekatnya.
 ## Yang kamu perlukan
 
 - Komputer dengan Windows 10 atau 11.
-- Compiler C++ (MinGW-w64, dipasang di Bab 01) dan satu editor kode.
+- Compiler C++ (MinGW-w64 atau Visual Studio, dipasang di Bab 01) dan satu editor kode.
 - Kertas dan pensil. Bagian 2 sampai 5 banyak dikerjakan di kertas dulu,
   persis seperti saat mengerjakan soal OSN.
 - Akun di satu situs penilai daring (*online judge*) untuk berlatih
