@@ -1,4 +1,4 @@
-# Belajar OSN Informatika 101
+# OSN Informatika
 
 An Indonesian-language book that prepares students for OSN Informatika
 (the Indonesian national informatics olympiad): computational thinking,
