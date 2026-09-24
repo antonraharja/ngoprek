@@ -1,4 +1,4 @@
-# Belajar OSN Informatika 101
+# OSN Informatika
 
 Buku ini menyiapkan kamu untuk **OSN bidang Informatika**: olimpiade yang
 menguji kemampuan menyelesaikan masalah dengan algoritma, lalu menuliskan
