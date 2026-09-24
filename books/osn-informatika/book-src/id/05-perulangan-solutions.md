@@ -304,7 +304,7 @@ apa pun.
 ### Soal 2 — Palindrom Angka
 
 **Cara berpikir.** Membalik bilangan memakai pasangan `% 10` dan `/ 10`
-yang sama seperti memproses digit di Bab 03, tetapi arahnya dibalik: setiap
+yang sama seperti bagian *Memproses digit* di Bab 05, tetapi arahnya dibalik: setiap
 digit yang diambil dari belakang didorong ke depan penampung dengan
 `balik = balik * 10 + digit`.
 

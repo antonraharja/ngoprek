@@ -193,7 +193,7 @@ Pola kerja ini sama persis dengan penguji pembanding di Bab 10.
 
 | Bentuk soal                                  | Alat                          |
 |----------------------------------------------|-------------------------------|
-| "berapa banyak ... yang panjangnya `n`"      | aturan perkalian, kᵈ          |
+| "berapa banyak ... yang panjangnya `n`"      | aturan perkalian, kⁿ          |
 | "... minimal satu ..."                        | komplemen                     |
 | "... habis dibagi p atau q"                   | inklusi-eksklusi              |
 | "... tidak boleh berulang"                    | perkalian menurun (permutasi) |

@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>13. Dynamic programming — OSN Informatika</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" hidden>
+<div class="layout">
+  <label for="nav-toggle" class="nav-burger" aria-label="Open menu" title="Menu">
+    <span></span><span></span><span></span>
+  </label>
+  <label for="nav-toggle" class="nav-backdrop" aria-label="Close menu"></label>
+  <aside class="sidebar">
+    <h1><a href="../index.html">OSN Informatika</a></h1>
+    <ul>
+<li><a href="index.html">Introduction</a></li>
+</ul>
+<details class="nav-section"><summary>Part 1 — C++ Programming Basics</summary><ul>
+<li><a href="01-persiapan.html">01 Setup</a></li>
+<li><a href="02-program-pertama.html">02 Your first C++ program</a></li>
+<li><a href="03-variabel-dan-masukan.html">03 Variables, data types, and input</a></li>
+<li><a href="04-percabangan.html">04 Branching</a></li>
+<li><a href="05-perulangan.html">05 Loops</a></li>
+<li><a href="06-fungsi.html">06 Functions</a></li>
+<li><a href="07-array-dan-vector.html">07 Arrays and vector</a></li>
+<li><a href="project-01-statistik-nilai.html">Mini-project: Score Statistics</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 2 — Computational Thinking</summary><ul>
+<li><a href="08-berpikir-komputasional.html">08 What is computational thinking</a></li>
+<li><a href="09-flowchart-dan-pseudocode.html">09 Flowcharts and pseudocode</a></li>
+<li><a href="10-menelusuri-dan-menghitung.html">10 Tracing and counting steps</a></li>
+<li><a href="project-02-flowchart.html">Mini-project: Flowcharting an OSN Problem</a></li>
+</ul></details>
+<details class="nav-section" open><summary>Part 3 — Problem Solving</summary><ul>
+<li><a href="11-brute-force.html">11 Brute force</a></li>
+<li><a href="12-greedy.html">12 Greedy</a></li>
+<li><a href="13-dynamic-programming.html" class="current">13 Dynamic programming</a></li>
+<li><a href="project-03-tiga-pendekatan.html">Mini-project: One Problem, Three Approaches</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 4 — Number Theory</summary><ul>
+<li><a href="14-modulo.html">14 Modulo and its theorems</a></li>
+<li><a href="15-fpb-dan-kpk.html">15 GCD and LCM</a></li>
+<li><a href="project-04-kalkulator-bilangan.html">Mini-project: Number Theory Calculator</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 5 — Combinatorics</summary><ul>
+<li><a href="16-aturan-hitung.html">16 The sum and product rules</a></li>
+<li><a href="17-permutasi-dan-kombinasi.html">17 Permutations and combinations</a></li>
+<li><a href="project-05-penghitung-susunan.html">Mini-project: Arrangement Counter</a></li>
+</ul></details>
+    <div class="lang-switcher"><a href="../id/13-dynamic-programming.html">Bahasa Indonesia</a> / <span class="lang-current">English</span></div>
+  </aside>
+  <main>
+    <article>
+      <h1 id="13-dynamic-programming">13. Dynamic programming</h1>
+<p><strong>Dynamic programming</strong> (DP) is a way of solving a
+problem by breaking it into smaller subproblems, computing each
+subproblem <strong>exactly once</strong>, and storing its answer to be
+reused.</p>
+<p>Two conditions a problem must meet to be solvable with DP:</p>
+<ol type="1">
+<li><strong>Overlapping subproblems.</strong> The same subproblem
+appears many times — like <code>fib(43)</code>, which was computed
+hundreds of millions of times in Chapter 06.</li>
+<li><strong>Optimal substructure.</strong> The best answer to the large
+problem is built from the best answers to its subproblems.</li>
+</ol>
+<p>The shortest way to remember what DP is:</p>
+<blockquote>
+<p><strong>DP = brute force − repeated work.</strong></p>
+</blockquote>
+<p>Chapter 06 already showed the difference in numbers.
+<code>fib(45)</code> written as plain recursion needs 3,672,623,805
+calls, even though there are only 46 truly distinct answers:
+<code>fib(0)</code> through <code>fib(45)</code>. The rest is
+recomputation. Once every answer is stored, the work drops from billions
+to dozens of steps — and that is the whole idea of DP.</p>
+<h2 id="two-writing-styles">Two writing styles</h2>
+<p><strong>Top-down (memoization).</strong> Write ordinary recursion,
+then add memory. You already did this in the Chapter 06 challenge.</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="dt">long</span> <span class="dt">long</span> ingat<span class="op">[</span><span class="dv">100</span><span class="op">];</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="dt">long</span> <span class="dt">long</span> fib<span class="op">(</span><span class="dt">int</span> n<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>n <span class="op">&lt;=</span> <span class="dv">1</span><span class="op">)</span> <span class="cf">return</span> n<span class="op">;</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>ingat<span class="op">[</span>n<span class="op">]</span> <span class="op">!=</span> <span class="op">-</span><span class="dv">1</span><span class="op">)</span> <span class="cf">return</span> ingat<span class="op">[</span>n<span class="op">];</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> ingat<span class="op">[</span>n<span class="op">]</span> <span class="op">=</span> fib<span class="op">(</span>n <span class="op">-</span> <span class="dv">1</span><span class="op">)</span> <span class="op">+</span> fib<span class="op">(</span>n <span class="op">-</span> <span class="dv">2</span><span class="op">);</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p><strong>Bottom-up (tabulation).</strong> Fill a table from the
+smallest subproblem to the largest, without recursion.</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="dt">long</span> <span class="dt">long</span> dp<span class="op">[</span><span class="dv">100</span><span class="op">];</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>dp<span class="op">[</span><span class="dv">0</span><span class="op">]</span> <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>dp<span class="op">[</span><span class="dv">1</span><span class="op">]</span> <span class="op">=</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">2</span><span class="op">;</span> i <span class="op">&lt;=</span> n<span class="op">;</span> i<span class="op">++)</span> dp<span class="op">[</span>i<span class="op">]</span> <span class="op">=</span> dp<span class="op">[</span>i <span class="op">-</span> <span class="dv">1</span><span class="op">]</span> <span class="op">+</span> dp<span class="op">[</span>i <span class="op">-</span> <span class="dv">2</span><span class="op">];</span></span></code></pre></div>
+<p>Both compute the same thing:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th></th>
+<th>Top-down (memoization)</th>
+<th>Bottom-up (tabulation)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>form</td>
+<td>recursion + memory array</td>
+<td>loop filling a table</td>
+</tr>
+<tr class="even">
+<td>fill order</td>
+<td>handled by the recursion itself</td>
+<td>you have to work it out</td>
+</tr>
+<tr class="odd">
+<td>unused states</td>
+<td>never computed</td>
+<td>computed anyway</td>
+</tr>
+<tr class="even">
+<td>risk</td>
+<td>call stack runs out</td>
+<td>none</td>
+</tr>
+<tr class="odd">
+<td>speed</td>
+<td>slightly slower</td>
+<td>slightly faster</td>
+</tr>
+<tr class="even">
+<td>most convenient when</td>
+<td>the recursion is already written</td>
+<td>the state is simple and the order is clear</td>
+</tr>
+</tbody>
+</table></div>
+<p>Top-down is easier to write from existing recursion; bottom-up is
+faster and has no risk of running out of stack memory. This book uses
+bottom-up for the following examples.</p>
+<div class="warn">
+<p>The memory array in top-down must be filled with a "not computed yet"
+marker value that <strong>can never be a real answer</strong>. Using
+<code>0</code> as the marker in a problem whose answer can be
+<code>0</code> makes that state get recomputed over and over — and the
+speed advantage disappears without a single wrong answer, so the mistake
+only shows up as <em>Time Limit Exceeded</em>.</p>
+</div>
+<h2 id="five-steps-to-build-a-dp">Five steps to build a DP</h2>
+<p>Every time you face a DP problem, answer these five questions
+<strong>on paper</strong> before writing code:</p>
+<ol type="1">
+<li><strong>What is the state?</strong> What does <code>dp[i]</code>
+mean? Write it as a complete sentence.</li>
+<li><strong>What is the base case?</strong> The smallest state whose
+answer is already known.</li>
+<li><strong>What is the transition?</strong> How <code>dp[i]</code> is
+computed from smaller states.</li>
+<li><strong>What is the fill order?</strong> Every state that is used
+must already be filled.</li>
+<li><strong>Which state holds the answer?</strong></li>
+</ol>
+<p>Step 1 is the hardest, and the rest usually follows.</p>
+<h2 id="example-1-climbing-stairs">Example 1: climbing stairs</h2>
+<blockquote>
+<p>There is a staircase with <code>n</code> steps. Each move goes up 1
+or 2 steps. How many different ways are there to reach step
+<code>n</code>?</p>
+</blockquote>
+<ol type="1">
+<li><strong>State.</strong> <code>dp[i]</code> = the number of ways to
+reach step <code>i</code>.</li>
+<li><strong>Base case.</strong> <code>dp[0] = 1</code> (one way: stay at
+the bottom), <code>dp[1] = 1</code>.</li>
+<li><strong>Transition.</strong> To arrive at <code>i</code>, the last
+move comes from <code>i − 1</code> or from <code>i − 2</code>. So
+<code>dp[i] = dp[i-1] + dp[i-2]</code>.</li>
+<li><strong>Order.</strong> From small to large.</li>
+<li><strong>Answer.</strong> <code>dp[n]</code>.</li>
+</ol>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>dp<span class="op">[</span><span class="dv">0</span><span class="op">]</span> <span class="op">=</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>dp<span class="op">[</span><span class="dv">1</span><span class="op">]</span> <span class="op">=</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">2</span><span class="op">;</span> i <span class="op">&lt;=</span> n<span class="op">;</span> i<span class="op">++)</span> dp<span class="op">[</span>i<span class="op">]</span> <span class="op">=</span> dp<span class="op">[</span>i <span class="op">-</span> <span class="dv">1</span><span class="op">]</span> <span class="op">+</span> dp<span class="op">[</span>i <span class="op">-</span> <span class="dv">2</span><span class="op">];</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>cout <span class="op">&lt;&lt;</span> dp<span class="op">[</span>n<span class="op">]</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
+<p>Filling the table for <code>n = 6</code>:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th><code>i</code></th>
+<th>0</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+<th>5</th>
+<th>6</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>dp[i]</code></td>
+<td>1</td>
+<td>1</td>
+<td>2</td>
+<td>3</td>
+<td>5</td>
+<td>8</td>
+<td>13</td>
+</tr>
+</tbody>
+</table></div>
+<p>Check by hand for <code>i = 3</code>: there are three ways to reach
+step 3, namely 1+1+1, 1+2, and 2+1. This matches
+<code>dp[3] = 3</code>.</p>
+<p>The result is the Fibonacci sequence again — a sign that many
+problems that look different actually have the same state.</p>
+<div class="try-this">
+<p>Open
+<a class="src-link" href="../exercises/13/01-tangga.cpp" target="_blank" rel="noopener"><code>exercises/13/01-tangga.cpp</code></a>
+and change it so a move may be 1, 2, or 3 steps. Only the transition
+line changes.</p>
+</div>
+<h2 id="example-2-fewest-coins">Example 2: fewest coins</h2>
+<p>This is the problem that made greedy fail in Chapter 12.</p>
+<blockquote>
+<p>Given coin denominations <code>c[1..m]</code> and a value
+<code>k</code>. What is the fewest number of coins that make exactly
+<code>k</code>? Print <code>-1</code> if it is impossible.</p>
+</blockquote>
+<ol type="1">
+<li><strong>State.</strong> <code>dp[v]</code> = the fewest coins to
+make value <code>v</code>.</li>
+<li><strong>Base case.</strong> <code>dp[0] = 0</code>.</li>
+<li><strong>Transition.</strong>
+<code>dp[v] = 1 + min(dp[v - c[i]])</code> over every coin
+<code>c[i]</code> that does not exceed <code>v</code>.</li>
+<li><strong>Order.</strong> <code>v</code> from 1 to
+<code>k</code>.</li>
+<li><strong>Answer.</strong> <code>dp[k]</code>, or <code>-1</code> if
+its value is still infinite.</li>
+</ol>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="at">const</span> <span class="dt">int</span> BESAR <span class="op">=</span> <span class="dv">1000000000</span><span class="op">;</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>dp<span class="op">[</span><span class="dv">0</span><span class="op">]</span> <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> v <span class="op">=</span> <span class="dv">1</span><span class="op">;</span> v <span class="op">&lt;=</span> k<span class="op">;</span> v<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    dp<span class="op">[</span>v<span class="op">]</span> <span class="op">=</span> BESAR<span class="op">;</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> m<span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>v <span class="op">&gt;=</span> c<span class="op">[</span>i<span class="op">]</span> <span class="op">&amp;&amp;</span> dp<span class="op">[</span>v <span class="op">-</span> c<span class="op">[</span>i<span class="op">]]</span> <span class="op">+</span> <span class="dv">1</span> <span class="op">&lt;</span> dp<span class="op">[</span>v<span class="op">])</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>            dp<span class="op">[</span>v<span class="op">]</span> <span class="op">=</span> dp<span class="op">[</span>v <span class="op">-</span> c<span class="op">[</span>i<span class="op">]]</span> <span class="op">+</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>cout <span class="op">&lt;&lt;</span> <span class="op">(</span>dp<span class="op">[</span>k<span class="op">]</span> <span class="op">&gt;=</span> BESAR <span class="op">?</span> <span class="op">-</span><span class="dv">1</span> <span class="op">:</span> dp<span class="op">[</span>k<span class="op">])</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
+<p>Filling the table for coins <code>{1, 3, 4}</code>:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th><code>v</code></th>
+<th>0</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+<th>5</th>
+<th>6</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>dp[v]</code></td>
+<td>0</td>
+<td>1</td>
+<td>2</td>
+<td>1</td>
+<td>1</td>
+<td>2</td>
+<td>2</td>
+</tr>
+</tbody>
+</table></div>
+<p>How to read one cell: <code>dp[6]</code> checks three possibilities
+for the last coin — coin 1 gives <code>dp[5] + 1 = 3</code>, coin 3
+gives <code>dp[3] + 1 = 2</code>, coin 4 gives
+<code>dp[2] + 1 = 3</code>. The smallest is 2, so
+<code>dp[6] = 2</code>.</p>
+<p>Notice that DP does not need to know which coin "should" be taken
+first. It tries <strong>all of them</strong> as the last coin, then uses
+the subproblem answers that are already proven best. That is where it
+differs from greedy, which only tries one choice and never goes
+back.</p>
+<p>The number of steps is <code>k × m</code>: one state per value, and
+each state checks <code>m</code> coins. For <code>k = 10⁶</code> and
+<code>m = 10</code> that is 10 million — fast.</p>
+<div class="try-this">
+<p>Open
+<a class="src-link" href="../exercises/13/02-koin.cpp" target="_blank" rel="noopener"><code>exercises/13/02-koin.cpp</code></a>.
+Add a loop that prints all of <code>dp[0..k]</code>, run it for coins
+<code>1 3 4</code> and <code>k = 10</code>, then compare against the
+first row of the table above. Note that <code>dp[10] = 3</code>, whereas
+greedy answers 4.</p>
+</div>
+<p>Compare with greedy for <code>{1, 3, 4}</code> and
+<code>k = 6</code>: DP answers 2, greedy answers 3. DP checks every
+possibility without repeating work.</p>
+<h2 id="example-3-01-knapsack">Example 3: 0/1 knapsack</h2>
+<blockquote>
+<p>There are <code>n</code> items; item <code>i</code> has weight
+<code>w[i]</code> and value <code>v[i]</code>. The bag can only hold
+weight <code>W</code>. Each item may be taken at most once. What is the
+largest value that can be carried?</p>
+</blockquote>
+<ol type="1">
+<li><p><strong>State.</strong> <code>dp[i][b]</code> = the largest value
+using the first <code>i</code> items with weight limit
+<code>b</code>.</p></li>
+<li><p><strong>Base case.</strong> <code>dp[0][b] = 0</code> for all
+<code>b</code>.</p></li>
+<li><p><strong>Transition.</strong> Two choices for item
+<code>i</code>:</p>
+<ul>
+<li>not taken: <code>dp[i-1][b]</code></li>
+<li>taken (if <code>b &gt;= w[i]</code>):
+<code>dp[i-1][b - w[i]] + v[i]</code></li>
+</ul>
+<p>Take the larger one.</p></li>
+<li><p><strong>Order.</strong> <code>i</code> from 1 to <code>n</code>,
+<code>b</code> from 0 to <code>W</code>.</p></li>
+<li><p><strong>Answer.</strong> <code>dp[n][W]</code>.</p></li>
+</ol>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">1</span><span class="op">;</span> i <span class="op">&lt;=</span> n<span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> b <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> b <span class="op">&lt;=</span> W<span class="op">;</span> b<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>        dp<span class="op">[</span>i<span class="op">][</span>b<span class="op">]</span> <span class="op">=</span> dp<span class="op">[</span>i <span class="op">-</span> <span class="dv">1</span><span class="op">][</span>b<span class="op">];</span>                       <span class="co">// not taken</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>b <span class="op">&gt;=</span> w<span class="op">[</span>i<span class="op">]</span> <span class="op">&amp;&amp;</span> dp<span class="op">[</span>i <span class="op">-</span> <span class="dv">1</span><span class="op">][</span>b <span class="op">-</span> w<span class="op">[</span>i<span class="op">]]</span> <span class="op">+</span> v<span class="op">[</span>i<span class="op">]</span> <span class="op">&gt;</span> dp<span class="op">[</span>i<span class="op">][</span>b<span class="op">])</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>            dp<span class="op">[</span>i<span class="op">][</span>b<span class="op">]</span> <span class="op">=</span> dp<span class="op">[</span>i <span class="op">-</span> <span class="dv">1</span><span class="op">][</span>b <span class="op">-</span> w<span class="op">[</span>i<span class="op">]]</span> <span class="op">+</span> v<span class="op">[</span>i<span class="op">];</span>     <span class="co">// taken</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>The number of steps is <code>n × W</code>. For <code>n = 100</code>
+and <code>W = 10,000</code> that is a million.</p>
+<p>Tracing for <code>W = 5</code> and three items — (weight 2, value 3),
+(weight 3, value 4), (weight 4, value 5). Each row is the state after
+item <code>i</code> has been considered:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th><code>dp[i][b]</code></th>
+<th>b=0</th>
+<th>b=1</th>
+<th>b=2</th>
+<th>b=3</th>
+<th>b=4</th>
+<th>b=5</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>i=0</code> (no items)</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<td><code>i=1</code> (weight 2)</td>
+<td>0</td>
+<td>0</td>
+<td>3</td>
+<td>3</td>
+<td>3</td>
+<td>3</td>
+</tr>
+<tr class="odd">
+<td><code>i=2</code> (+ weight 3)</td>
+<td>0</td>
+<td>0</td>
+<td>3</td>
+<td>4</td>
+<td>4</td>
+<td>7</td>
+</tr>
+<tr class="even">
+<td><code>i=3</code> (+ weight 4)</td>
+<td>0</td>
+<td>0</td>
+<td>3</td>
+<td>4</td>
+<td>5</td>
+<td>7</td>
+</tr>
+</tbody>
+</table></div>
+<p>The answer is <code>dp[3][5] = 7</code>, namely the first and second
+items (weight 2 + 3 = 5, value 3 + 4 = 7). Trace one cell to make sure
+you understand: <code>dp[2][5]</code> chooses between not taking the
+second item (<code>dp[1][5] = 3</code>) and taking it
+(<code>dp[1][5-3] + 4 = dp[1][2] + 4 = 7</code>). The larger one is
+7.</p>
+<p>Notice also that each row only reads the row <strong>directly above
+it</strong>. That property is what lets the knapsack table be compressed
+into a single row to save memory — a technique that is useful when
+<code>n</code> is large, but should not be used before the
+two-dimensional version is fully mastered.</p>
+<div class="note">
+<p>Knapsack is the best example of why greedy is not enough. Taking the
+item with the highest value per weight sounds reasonable, but it can be
+wrong: two "less efficient" items often fill the bag better than one
+large "efficient" item. DP tries both possibilities for every item.</p>
+</div>
+<div class="try-this">
+<p>Open
+<a class="src-link" href="../exercises/13/03-knapsack.cpp" target="_blank" rel="noopener"><code>exercises/13/03-knapsack.cpp</code></a>.
+It contains a greedy version (value per weight) and a DP version. Run
+the sample data and see that greedy gives a smaller answer.</p>
+</div>
+<h2 id="counting-dp-steps">Counting DP steps</h2>
+<p>The formula is always:</p>
+<blockquote>
+<p>number of steps = <strong>number of states</strong> × <strong>cost of
+one transition</strong></p>
+</blockquote>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Problem</th>
+<th>States</th>
+<th>Transition</th>
+<th>Total</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>climbing stairs</td>
+<td>n</td>
+<td>O(1)</td>
+<td>O(n)</td>
+</tr>
+<tr class="even">
+<td>fewest coins</td>
+<td>k</td>
+<td>O(m)</td>
+<td>O(k · m)</td>
+</tr>
+<tr class="odd">
+<td>0/1 knapsack</td>
+<td>n × W</td>
+<td>O(1)</td>
+<td>O(n · W)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Use that formula together with the constraints table from Chapter 10:
+if the number of states alone is already 10¹⁰, the state needs to be
+redesigned.</p>
+<h2 id="recognizing-dp-problems">Recognizing DP problems</h2>
+<p>Four signs that a problem is most likely DP:</p>
+<ol type="1">
+<li>The problem asks for the <strong>most, the fewest, or how many
+ways</strong> — not "print one example".</li>
+<li>Each step is a <strong>choice</strong> (take or not, move 1 or 2,
+cut here or not).</li>
+<li>A brute force that tries all choices is clearly correct, but the
+number of possibilities is 2ⁿ or n!.</li>
+<li>The choices already made affect the rest only through <strong>a
+small amount of information</strong> — for example "remaining bag
+capacity" or "which step we have reached", not the entire history of
+choices.</li>
+</ol>
+<p>The fourth sign is the most decisive, because that small amount of
+information becomes the <code>dp</code> state. If the rest of the
+problem turns out to depend on the entire history of choices, the state
+will explode and the problem is not a simple DP.</p>
+<p>Comparison with the two previous approaches:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Approach</th>
+<th>Tries</th>
+<th>Cost</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>brute force</td>
+<td>all possibilities, repeatedly</td>
+<td>2ⁿ or n!</td>
+</tr>
+<tr class="even">
+<td>greedy</td>
+<td>only one possibility</td>
+<td>n log n, often wrong</td>
+</tr>
+<tr class="odd">
+<td>DP</td>
+<td>all possibilities, each once</td>
+<td>states × transition</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="most-common-mistakes">Most common mistakes</h2>
+<ul>
+<li><strong>The state is not defined as a sentence.</strong> If
+<code>dp[i]</code> cannot be explained in one sentence, the transition
+will certainly be a mess.</li>
+<li><strong>Wrong base case.</strong> <code>dp[0] = 0</code> and
+<code>dp[0] = 1</code> are two different problems: one computes a sum,
+the other counts ways.</li>
+<li><strong>Wrong fill order</strong>, so a state that is used has not
+been filled yet.</li>
+<li><strong>Array too small</strong>, so the answer for the last
+<code>k</code> gets overwritten.</li>
+</ul>
+<h2 id="homework">Homework</h2>
+<div class="homework">
+<h3 id="problem-1--climbing-stairs-by-threes">Problem 1 — Climbing
+stairs by threes</h3>
+<p>Open
+<a class="src-link" href="../exercises/13/homework/01-tangga.cpp" target="_blank" rel="noopener"><code>exercises/13/homework/01-tangga.cpp</code></a>.
+Read <code>n</code> (≤ 1,000,000). Print the number of ways to reach
+step <code>n</code> when each move may go up 1, 2, or 3 steps. The
+answer is large, so print its remainder modulo 1,000,000,007 (how this
+works is covered in Chapter 14; for now it is enough to take
+<code>% 1000000007</code> every time you add).</p>
+<h3 id="problem-2--fewest-coins">Problem 2 — Fewest coins</h3>
+<p>Open
+<a class="src-link" href="../exercises/13/homework/02-koin.cpp" target="_blank" rel="noopener"><code>exercises/13/homework/02-koin.cpp</code></a>.
+Read <code>m</code> and <code>k</code>, then <code>m</code> coin
+denominations. Print the fewest number of coins to make exactly
+<code>k</code>, or <code>-1</code> if it is impossible. Test with coins
+<code>1 3 4</code> and <code>k = 6</code>; the answer must be 2.</p>
+<h3 id="problem-3--number-of-ways">Problem 3 — Number of ways</h3>
+<p>Open
+<a class="src-link" href="../exercises/13/homework/03-cara-koin.cpp" target="_blank" rel="noopener"><code>exercises/13/homework/03-cara-koin.cpp</code></a>.
+With the same input as problem 2, print the <strong>number of
+ways</strong> to make value <code>k</code>, where the order of picking
+does not count as different (<code>3 + 1</code> is the same as
+<code>1 + 3</code>). Hint: the outer loop goes over the coins, the inner
+loop goes over the values. If the order is reversed, what gets counted
+is distinct orderings.</p>
+<h3 id="problem-4--01-knapsack">Problem 4 — 0/1 knapsack</h3>
+<p>Open
+<a class="src-link" href="../exercises/13/homework/04-knapsack.cpp" target="_blank" rel="noopener"><code>exercises/13/homework/04-knapsack.cpp</code></a>.
+Read <code>n</code> and <code>W</code>, then <code>n</code> pairs of
+weight and value. Print the largest value that can be carried.</p>
+<h3 id="challenge--longest-increasing-subsequence">Challenge — Longest
+increasing subsequence</h3>
+<p>Open
+<a class="src-link" href="../exercises/13/homework/05-lis.cpp" target="_blank" rel="noopener"><code>exercises/13/homework/05-lis.cpp</code></a>.
+Read <code>n</code> (≤ 5,000) then <code>n</code> numbers. Print the
+length of the longest increasing subsequence — that is, the largest
+number of elements that can be chosen while keeping their original order
+and with values always increasing. Example: <code>3 1 4 1 5 9 2 6</code>
+gives 4 (for example <code>1 4 5 9</code>). The state:
+<code>dp[i]</code> = the length of the longest increasing subsequence
+that <strong>ends</strong> at element <code>i</code>.</p>
+</div>
+<h2 id="osn-tips">OSN tips</h2>
+<p><strong>The first sign of a DP problem: "how many ways", "fewest", or
+"largest", with stacked choices.</strong> If every step presents several
+choices and the current choice affects the next ones, greedy usually
+fails and DP usually works.</p>
+<p><strong>State the state in one sentence before writing code.</strong>
+That sentence must have the form "<code>dp[...]</code> is the ... of the
+first ...". If the sentence cannot be written yet, the code must not be
+written yet. Almost all DP mistakes come from an unclear state, not from
+typos.</p>
+<p><strong>Compute the table size before creating it.</strong> The
+number of states multiplied by the cost per state is the number of
+steps, and the number of states multiplied by the type size is the
+memory:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Table</th>
+<th>States</th>
+<th>Memory (<code>long long</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>dp[200000]</code></td>
+<td>2 × 10⁵</td>
+<td>1.6 MB</td>
+</tr>
+<tr class="even">
+<td><code>dp[1000][1000]</code></td>
+<td>10⁶</td>
+<td>8 MB</td>
+</tr>
+<tr class="odd">
+<td><code>dp[100][10000]</code></td>
+<td>10⁶</td>
+<td>8 MB</td>
+</tr>
+<tr class="even">
+<td><code>dp[5000][5000]</code></td>
+<td>2.5 × 10⁷</td>
+<td>200 MB — almost always over the limit</td>
+</tr>
+</tbody>
+</table></div>
+<p>If the table is too large, often only the last one or two rows are
+actually needed. Problem 2 below is an example.</p>
+<p><strong>Check the initial state separately.</strong> The most common
+DP mistake is not in the recurrence formula but in the initial values:
+<code>dp[0]</code> should be 1 or 0, an upper bound should be
+"impossible" rather than zero, and the first cell of a grid should be
+checked for being blocked.</p>
+<p><strong>The loop direction determines the meaning.</strong> In a DP
+that uses one array to save memory, a backward loop means "each item is
+used at most once", while a forward loop means "items may be used
+multiple times". Two different problems, two different directions,
+nearly identical code.</p>
+<p><strong>Test the DP against brute force.</strong> For <code>N</code>
+≤ 15, the brute force answer is certainly correct. Running both on
+hundreds of small random inputs catches initial-state mistakes and
+boundary mistakes that do not show up in the sample tests.</p>
+<div class="note">
+<p>If your DP answer is slightly off, check these three places first
+before changing the formula: the very first <code>dp</code> value, the
+loop bounds (whether they include the last element), and whether the
+answer is taken from the correct state — often <code>dp[n-1]</code> is
+printed when it should be <code>dp[n]</code>, or the other way
+around.</p>
+</div>
+<h2 id="summary">Summary</h2>
+<ul>
+<li>DP is brute force minus repeated work: every subproblem is computed
+exactly once and its answer is stored.</li>
+<li>The conditions are overlapping subproblems and optimal
+substructure.</li>
+<li>Two styles: top-down (recursion + memory) and bottom-up (filling a
+table). Both compute the same thing.</li>
+<li>Five questions answered on paper: state, base case, transition, fill
+order, where the answer is. The state must be writable as one complete
+sentence.</li>
+<li>Number of steps = number of states × cost of one transition; compare
+with the constraints table from Chapter 10 before writing code.</li>
+<li>Signs of a DP problem: it asks for the most/fewest/how many ways,
+each step is a choice, and the rest of the problem depends only on a
+small amount of information.</li>
+</ul>
+<h2 id="osn-style-exercises">OSN-style exercises</h2>
+<p>The following three problems represent the three most common forms of
+DP: counting the number of paths on a grid, choosing with a restriction,
+and checking whether a sum can be formed.</p>
+<p>Skeletons for all three are in
+<a class="src-link" href="../exercises/13/osn/" target="_blank" rel="noopener"><code>exercises/13/osn/</code></a>.</p>
+<h3 id="problem-1--grid-paths-with-obstacles">Problem 1 — Grid Paths
+with Obstacles</h3>
+<p>A map is laid out as a grid of <code>R</code> rows and <code>C</code>
+columns. Some cells can be passed through, some are blocked. An ant is
+at the top-left cell and wants to reach the bottom-right cell. From a
+cell, it may only move right or down, and it may not step on a blocked
+cell.</p>
+<p>Count how many different paths it can take.</p>
+<p><strong>Input format.</strong> The first line contains two integers
+<code>R</code> and <code>C</code>. Each of the next <code>R</code> lines
+contains <code>C</code> characters: <code>.</code> for a passable cell
+and <code>#</code> for a blocked cell.</p>
+<p><strong>Output format.</strong> One line containing the number of
+paths. If there is no path at all, print <code>0</code>.</p>
+<p><strong>Constraints.</strong> 1 ≤ <code>R</code>, <code>C</code> ≤
+17.</p>
+<p><strong>Sample input</strong></p>
+<pre><code>3 3
+...
+.#.
+...</code></pre>
+<p><strong>Sample output</strong></p>
+<pre><code>2</code></pre>
+<p><strong>Explanation.</strong> Without obstacles there are six paths.
+The blocked center cell cuts off four of them, leaving two: along the
+top edge then the right edge, or the left edge then the bottom edge.</p>
+<p>Skeleton:
+<a class="src-link" href="../exercises/13/osn/01-jalur-grid.cpp" target="_blank" rel="noopener"><code>exercises/13/osn/01-jalur-grid.cpp</code></a></p>
+<h3 id="problem-2--no-neighbors">Problem 2 — No Neighbors</h3>
+<p>Along one side of a street stand <code>N</code> stalls in a row, and
+stall <code>i</code> yields a profit of <code>Aᵢ</code> if rented. The
+owner forbids two adjacent stalls from being rented by the same
+person.</p>
+<p>Determine the largest total profit that can be obtained by renting a
+set of stalls in which no two are adjacent. Renting nothing at all is
+also allowed.</p>
+<p><strong>Input format.</strong> The first line contains an integer
+<code>N</code>. The second line contains <code>N</code> integers
+<code>A₁ A₂ … A_N</code>.</p>
+<p><strong>Output format.</strong> One line containing the largest total
+profit.</p>
+<p><strong>Constraints.</strong></p>
+<ul>
+<li>1 ≤ <code>N</code> ≤ 200,000</li>
+<li>0 ≤ <code>Aᵢ</code> ≤ 10⁹</li>
+</ul>
+<p><strong>Sample input</strong></p>
+<pre><code>6
+3 2 7 10 12 5</code></pre>
+<p><strong>Sample output</strong></p>
+<pre><code>22</code></pre>
+<p><strong>Explanation.</strong> The best choice is stalls 1, 3, and 5:
+3 + 7 + 12 = 22. The choice 3 + 10 + 5 only yields 18, and 10 + 12 is
+not allowed because the two stalls are adjacent.</p>
+<p>Skeleton:
+<a class="src-link" href="../exercises/13/osn/02-tanpa-bertetangga.cpp" target="_blank" rel="noopener"><code>exercises/13/osn/02-tanpa-bertetangga.cpp</code></a></p>
+<h3 id="problem-3--split-into-two-equal-weights">Problem 3 — Split into
+Two Equal Weights</h3>
+<p>The organizers have <code>N</code> sacks of known weight, and two
+identical trucks. All sacks must be loaded, and the organizers want both
+trucks to carry <strong>exactly the same</strong> weight. Sacks may not
+be split.</p>
+<p>Determine whether such a split is possible.</p>
+<p><strong>Input format.</strong> The first line contains an integer
+<code>N</code>. The second line contains <code>N</code> integers, the
+weight of each sack.</p>
+<p><strong>Output format.</strong> One line containing <code>YA</code>
+("yes") or <code>TIDAK</code> ("no").</p>
+<p><strong>Constraints.</strong></p>
+<ul>
+<li>1 ≤ <code>N</code> ≤ 100</li>
+<li>1 ≤ weight ≤ 100</li>
+</ul>
+<p><strong>Sample input</strong></p>
+<pre><code>4
+1 5 11 5</code></pre>
+<p><strong>Sample output</strong></p>
+<pre><code>YA</code></pre>
+<p><strong>Explanation.</strong> The first truck carries sacks 1, 2, and
+4 with a total of 1 + 5 + 5 = 11; the second truck carries sack 3, which
+weighs 11. For input <code>1 2 5</code>, the answer is
+<code>TIDAK</code> because the total is 8 but no subset sums to 4.</p>
+<p>Skeleton:
+<a class="src-link" href="../exercises/13/osn/03-bagi-dua.cpp" target="_blank" rel="noopener"><code>exercises/13/osn/03-bagi-dua.cpp</code></a></p>
+<p>Stuck or already done? Open the <a
+href="13-dynamic-programming-solutions.html">homework solutions
+page</a>.</p>
+
+    </article>
+    <nav class="pager">
+      <a class="prev" href="12-greedy-solutions.html">12 Homework Solutions</a>
+      <a class="next" href="13-dynamic-programming-solutions.html">13 Homework Solutions</a>
+    </nav>
+  </main>
+</div>
+<script>
+document.querySelectorAll('pre').forEach(function(pre) {
+  var wrap = document.createElement('div');
+  wrap.className = 'code-block';
+  pre.parentNode.insertBefore(wrap, pre);
+  wrap.appendChild(pre);
+
+  var btn = document.createElement('button');
+  btn.className = 'copy-btn';
+  btn.textContent = 'Copy';
+  wrap.appendChild(btn);
+
+  btn.addEventListener('click', function() {
+    var code = pre.querySelector('code') || pre;
+    navigator.clipboard.writeText(code.innerText).then(function() {
+      btn.textContent = 'Copied';
+      btn.classList.add('copied');
+      setTimeout(function() {
+        btn.textContent = 'Copy';
+        btn.classList.remove('copied');
+      }, 1500);
+    }).catch(function() {
+      var range = document.createRange();
+      range.selectNodeContents(code);
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    });
+  });
+});
+</script>
+</body>
+</html>

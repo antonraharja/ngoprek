@@ -13,9 +13,10 @@ Python build script are the whole project.
 ## Commands
 
 ```bash
-python3 build.py                              # rebuild the book into book/
-python3 build.py --lang id                    # same (id is the only language)
-python3 build.py --pdf                        # rebuild + PDF (needs Chrome + gs)
+python3 build.py                              # rebuild all languages into book/
+python3 build.py --lang id                    # rebuild Indonesian only
+python3 build.py --lang en                    # rebuild English only
+python3 build.py --pdf                        # rebuild + PDF per language (needs Chrome + gs)
 g++ -std=c++17 -O2 -o halo book-src/exercises/02/01-halo.cpp && ./halo
 ```
 
@@ -36,11 +37,18 @@ configuration lives in `book.json` (title, PDF basename, language codes,
 subtitle). Understanding the pipeline matters because the page shell is
 assembled in Python, not by pandoc:
 
-- The book is single-language (`id`). Source Markdown lives in
-  `book-src/id/` and produces output under `book/id/`. `book/index.html` is
-  a small landing page that links to it.
-- **`book-src/id/SUMMARY.md`** is the single source of truth for chapter
-  order, part grouping, and the sidebar. It is a nested Markdown list;
+- The book is bilingual. Source Markdown lives in `book-src/id/`
+  (Indonesian, the original) and `book-src/en/` (English translation).
+  Each language directory has its own `SUMMARY.md` and produces output under
+  `book/id/` and `book/en/`. `book/index.html` is a language-picker landing
+  page.
+- Both language directories use the **same filenames** (the Indonesian
+  ones, e.g. `05-perulangan.md` in `en/` too). The language switcher links
+  to `../<lang>/<same-name>.html`, so renaming a page in one language
+  breaks the switcher. When a page changes in `id/`, update the matching
+  page in `en/`.
+- **`book-src/{lang}/SUMMARY.md`** is the single source of truth for chapter
+  order, part grouping, and the sidebar for that language. It is a nested Markdown list;
   `## ` lines become collapsible part sections, list items become chapter
   links, and indented sub-items (the `-solutions.md` pages) become children.
   Editing the table of contents means editing SUMMARY.md, not the template.
@@ -76,9 +84,10 @@ Both run inside `build.py`, so they only work through `python3 build.py`:
 ### Callouts
 
 Chapters use pandoc fenced divs for styled boxes: `::: note`, `::: warn`,
-`::: try-this`, `::: homework` (closed with `:::`). The labels ("Catatan",
-"Perhatian", "Coba ini") are CSS `::before` content in style.css and are
-Indonesian in this repo.
+`::: try-this`, `::: homework` (closed with `:::`). The labels are CSS
+`::before` content in style.css: Indonesian by default ("Catatan",
+"Perhatian", "Coba ini"), overridden by `:lang(en)` rules for English pages
+("Note", "Watch out", "Try this").
 
 ## Content conventions
 
@@ -91,6 +100,11 @@ Indonesian in this repo.
   ("Cara berpikir") before showing code ("Pembahasan") and ends with
   "Kesalahan umum". Each part ends with a mini-project (`project-*.md` /
   `projects/`) that uses only concepts taught up to that point.
+- **Shared code**: `book-src/exercises/` and `book-src/projects/` are
+  shared by both languages and stay in Indonesian (comments, identifiers,
+  output strings). English pages link to the same files; code blocks inside
+  English prose have translated comments only, with identifiers, strings,
+  and output identical to the files.
 - **Exercise layout**: `book-src/exercises/NN/` holds the worked example
   `.cpp` files; `book-src/exercises/NN/homework/` holds homework starters
   (with `// Tulis kodemu di sini:`); `book-src/exercises/NN/homework/solutions/`

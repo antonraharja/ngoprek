@@ -5,6 +5,31 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.0] - 2026-09-24
+
+### Added
+- English translation of the whole book under `book-src/en/` (index, 17
+  chapters, 16 solutions pages, 5 mini-projects), built into `book/en/`.
+  Filenames match `book-src/id/` so the language switcher maps pages 1:1.
+  `book/index.html` is now a language picker.
+- `en` entry in `book.json` (language name and subtitle).
+- `:lang(en)` callout labels in `style.css` ("Note", "Watch out",
+  "Try this").
+- Indonesian problem wording column in the English chapter 04
+  condition-phrase table.
+
+### Changed
+- Exercise and project code stays shared and in Indonesian; code blocks in
+  the English prose translate comments only.
+- CLAUDE.md documents the bilingual layout.
+
+### Fixed
+- Bab 16 OSN pattern table: `kᵈ` corrected to `kⁿ`.
+- Bab 05 solutions: digit-processing reference pointed to Bab 03; now
+  points to the "Memproses digit" section of Bab 05.
+- Bab 13 solutions: overflow note now states that at most 10⁵
+  non-adjacent stalls are rented, which is where 10⁵ × 10⁹ comes from.
+
 ## [1.1.0] - 2026-09-23
 
 ### Added

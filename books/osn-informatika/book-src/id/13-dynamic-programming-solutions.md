@@ -394,7 +394,8 @@ Urutan tiga baris terakhir penting: `duaLalu` harus menerima nilai
   semua. Untuk `3 2 7 10 12 5` cara itu menghasilkan 22 dan 17, jadi
   kebetulan benar; untuk `2 1 1 2` cara itu menghasilkan 3, padahal
   jawabannya 4.
-- Memakai `int` untuk total: 10⁵ × 10⁹ = 10¹⁴.
+- Memakai `int` untuk total: paling banyak 10⁵ warung yang tidak bersebelahan
+  bisa disewa, jadi totalnya bisa mencapai 10⁵ × 10⁹ = 10¹⁴.
 - Lupa bahwa jawabannya bisa berasal dari tidak menyewa apa pun, sehingga
   nilai awal diisi dengan angka negatif.
 
