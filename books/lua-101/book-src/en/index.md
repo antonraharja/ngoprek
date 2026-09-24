@@ -1,4 +1,4 @@
-# Learning Lua 101
+# Lua 101
 
 This book teaches Lua as a first programming language for beginner readers.
 Lua is small, readable, and forgiving — a good fit for someone who has

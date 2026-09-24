@@ -1,4 +1,4 @@
-# Learning Lua Book 101
+# Lua 101
 
 A Lua 5.4 book for teenagers that ends with a bridge to Roblox scripting.
 
