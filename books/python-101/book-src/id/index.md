@@ -1,4 +1,4 @@
-# Learning Python 101
+# Python 101
 
 Buku ini mengajarkan Python sebagai bahasa pemrograman pertama untuk pemula.
 Python sederhana, mudah dibaca, dan ramah bagi pemula — pilihan yang baik

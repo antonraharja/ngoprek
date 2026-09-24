@@ -1,4 +1,4 @@
-# Learning Python 101
+# Python 101
 
 This book teaches Python as a first programming language for beginner readers.
 Python is small, readable, and forgiving — a good fit for someone who has

@@ -1,4 +1,4 @@
-# Learning Python 101
+# Python 101
 
 A Python 3 programming book for teenagers that ends with a bridge to making games with pygame.
 
