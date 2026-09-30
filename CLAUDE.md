@@ -6,7 +6,15 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Static website for ngoprek.org (learning materials). No build system, package manager, tests, or linter in this repo. `web/` is the document root served by Apache on shared hosting.
 
-The course HTML under `web/` is generated output (Pandoc-style: code blocks have `#cbN-M` line anchors, `pre` wrapping, identical sidebar per page). The generator/source markdown is not in this repo. Edits made directly to course HTML will be overwritten if the course is regenerated upstream; for changes that span many pages (sidebar, pager, copy-button script, CSS), confirm with the user whether to edit the output here or regenerate from source.
+The course trees under `web/` are copies of build output from separate book repos in `../books/`:
+
+| `web/` path | Source repo | Copied from |
+|---|---|---|
+| `web/lua/101/` | `../books/Lua-101/` | `../books/Lua-101/book/` |
+| `web/python/101/` | `../books/Python-101/` | `../books/Python-101/book/` |
+| `web/osn/informatika/` | `../books/OSN-Informatika/` | `../books/OSN-Informatika/book/` |
+
+Each book repo has `book-src/` (source), `book.json`, `build.py` (generates `book/`), `VERSION`, `CHANGELOG.md`, and its own `CLAUDE.md`. Content changes (chapters, sidebar, pager, copy-button script, CSS, PDFs, exercises) belong in the book repo; edits made directly under `web/<course>/` are overwritten on the next copy. Compare with `diff -rq ../books/<Book>/book web/<course>`.
 
 ## Deploy
 
