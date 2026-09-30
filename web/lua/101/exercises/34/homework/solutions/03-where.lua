@@ -1,0 +1,3 @@
+-- A Script in ServerScriptService. A coin for everyone is part of the
+-- shared world, which only the server owns. A LocalScript would make the
+-- coin on just one player's screen.

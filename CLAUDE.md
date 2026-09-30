@@ -36,4 +36,4 @@ Runs `rsync -avz --delete web/ <target>` (`ngoprek` is an SSH host alias). This 
 
 - Top-level and section `.htaccess` (`web/`, `web/python/`, `web/lua/`, `web/osn/`) send no-cache headers.
 - Course `.htaccess` (`python/101`, `lua/101`, `osn/informatika`) set `mod_expires` caching per MIME type; Python/Lua ones also `AddType text/x-lua .lua` and `text/x-python .py` so sources display in the browser.
-- `web/.private/` holds `config.json` (update/download URIs for themes/plugins and a `canary` object) and is blocked with `Deny from all`. Do not move it or expose its contents.
+- `web/.private/` holds `config.json` (update/download URIs for themes/plugins and a `canary` object) and is blocked from HTTP access with `Deny from all`. Contents are not secret.

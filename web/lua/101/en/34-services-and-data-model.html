@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>34. Services and the data model — Lua 101</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" hidden>
+<div class="layout">
+  <label for="nav-toggle" class="nav-burger" aria-label="Open menu" title="Menu">
+    <span></span><span></span><span></span>
+  </label>
+  <label for="nav-toggle" class="nav-backdrop" aria-label="Close menu"></label>
+  <aside class="sidebar">
+    <h1><a href="../index.html">Lua 101</a></h1>
+    <ul>
+<li><a href="index.html">Introduction</a></li>
+</ul>
+<details class="nav-section"><summary>Part 1 — Before you write code</summary><ul>
+<li><a href="01-what-is-programming.html">01 What is programming?</a></li>
+<li><a href="02-solving-on-paper.html">02 Solving problems on paper</a></li>
+<li><a href="03-three-building-blocks.html">03 The three building blocks</a></li>
+<li><a href="04-tracing-by-hand.html">04 Tracing a program by hand</a></li>
+<li><a href="05-naming-and-decomposition.html">05 Naming and decomposition</a></li>
+<li><a href="project-00-flowchart.html">Mini-project: Flowchart</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 2 — Getting started</summary><ul>
+<li><a href="06-setup.html">06 Setup</a></li>
+<li><a href="07-hello-world.html">07 Hello, World</a></li>
+<li><a href="08-comments.html">08 Comments and notes</a></li>
+<li><a href="09-print-toolkit.html">09 The print toolkit</a></li>
+<li><a href="10-reading-errors.html">10 Reading error messages</a></li>
+<li><a href="project-01-name-banner.html">Mini-project: Name Banner</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 3 — The basics</summary><ul>
+<li><a href="11-variables-and-types.html">11 Variables and types</a></li>
+<li><a href="12-strings.html">12 Strings</a></li>
+<li><a href="13-numbers-and-math.html">13 Numbers and math</a></li>
+<li><a href="14-working-with-text.html">14 Working with text</a></li>
+<li><a href="15-getting-input.html">15 Getting input</a></li>
+<li><a href="project-02-character-sheet.html">Mini-project: Character Sheet</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 4 — Decisions and repeating</summary><ul>
+<li><a href="16-if-elseif-else.html">16 if / elseif / else</a></li>
+<li><a href="17-boolean-logic.html">17 Boolean logic in depth</a></li>
+<li><a href="18-loops.html">18 Loops</a></li>
+<li><a href="19-nested-loops.html">19 Nested loops</a></li>
+<li><a href="20-loop-patterns.html">20 Loop patterns</a></li>
+<li><a href="project-03-number-guess.html">Mini-project: Number Guess</a></li>
+<li><a href="project-rock-paper-scissors.html">Mini-project: Rock-Paper-Scissors</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 5 — Data and reusable code</summary><ul>
+<li><a href="21-functions.html">21 Functions</a></li>
+<li><a href="22-tables-as-lists.html">22 Tables as lists</a></li>
+<li><a href="23-tables-as-dictionaries.html">23 Tables as dictionaries</a></li>
+<li><a href="24-table-library.html">24 The table library</a></li>
+<li><a href="25-modules-and-require.html">25 Modules and require</a></li>
+<li><a href="project-04-text-adventure.html">Mini-project: Text Adventure</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 6 — A taste of objects</summary><ul>
+<li><a href="26-methods-and-self.html">26 Methods and self</a></li>
+<li><a href="27-simple-oop-with-metatables.html">27 Simple OOP with metatables</a></li>
+<li><a href="28-many-objects.html">28 Many objects together</a></li>
+<li><a href="29-inheritance.html">29 Inheritance in depth</a></li>
+<li><a href="30-designing-a-class.html">30 Designing a small class</a></li>
+<li><a href="project-05-inventory.html">Mini-project: Inventory</a></li>
+<li><a href="project-monster-battle.html">Mini-project: Monster Battle</a></li>
+</ul></details>
+<details class="nav-section" open><summary>Part 7 — Bridge to Roblox</summary><ul>
+<li><a href="31-from-lua-to-luau.html">31 From Lua to Luau</a></li>
+<li><a href="32-instances-and-explorer.html">32 Instances and the Explorer</a></li>
+<li><a href="33-events-and-connections.html">33 Events and connections</a></li>
+<li><a href="34-services-and-data-model.html" class="current">34 Services and the data model</a></li>
+<li><a href="35-leaderstats-and-values.html">35 leaderstats and value objects</a></li>
+<li><a href="project-06-touch-coin.html">Mini-project: Touch Coin</a></li>
+<li><a href="project-collect-all-coins.html">Mini-project: Collect-All-Coins</a></li>
+</ul></details>
+    <div class="lang-switcher"><span class="lang-current">English</span> / <a href="../id/34-services-and-data-model.html">Bahasa Indonesia</a></div>
+  </aside>
+  <main>
+    <article>
+      <h1 id="34-services-and-the-data-model">34. Services and the data
+model</h1>
+<p>Everything in a Roblox experience hangs off one root object called
+<code>game</code> — the <strong>data model</strong>. Directly under it
+sit a fixed set of big containers called <strong>services</strong>:
+<code>Workspace</code> holds the 3D world, <code>Players</code> the
+people, <code>ServerScriptService</code> the server code. This chapter
+maps that top level, so you always know where to reach.</p>
+<h2 id="game-and-the-services"><code>game</code> and the services</h2>
+<p><code>game</code> is the top of the tree from Chapter 32, and its
+children are services. You never create them — they always exist. The
+ones you meet first:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Service</th>
+<th>Holds</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>Workspace</code></td>
+<td>The 3D world: parts, models, the baseplate.</td>
+</tr>
+<tr class="even">
+<td><code>Players</code></td>
+<td>One <code>Player</code> object per connected person.</td>
+</tr>
+<tr class="odd">
+<td><code>ServerScriptService</code></td>
+<td>Server <code>Script</code>s. Players cannot see inside.</td>
+</tr>
+<tr class="even">
+<td><code>ReplicatedStorage</code></td>
+<td>Things shared between server and players.</td>
+</tr>
+<tr class="odd">
+<td><code>StarterGui</code></td>
+<td>The on-screen interface each player starts with.</td>
+</tr>
+<tr class="even">
+<td><code>Lighting</code></td>
+<td>Time of day, fog, and lighting effects.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="getting-a-service-gamegetservice">Getting a service:
+<code>game:GetService</code></h2>
+<p>Reach a service reliably with
+<code>game:GetService("Name")</code>:</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode lua"><code class="sourceCode lua"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">local</span> <span class="cn">P</span><span class="va">layers</span> <span class="op">=</span> <span class="va">game</span><span class="op">:</span>GetService<span class="op">(</span><span class="st">&quot;Players&quot;</span><span class="op">)</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="kw">local</span> <span class="cn">R</span><span class="va">eplicatedStorage</span> <span class="op">=</span> <span class="va">game</span><span class="op">:</span>GetService<span class="op">(</span><span class="st">&quot;ReplicatedStorage&quot;</span><span class="op">)</span></span></code></pre></div>
+<p><code>game.Players</code> also works, but <code>:GetService</code> is
+the form Roblox docs use, and it is safer — it finds the service even
+where the plain dot form might not. Make it a habit at the top of every
+script.</p>
+<p><code>workspace</code> is special: it has its own lowercase global,
+so <code>workspace</code> means the same as
+<code>game:GetService("Workspace")</code>.</p>
+<h2 id="where-code-lives-server-and-client">Where code lives: server and
+client</h2>
+<p>Roblox runs your experience in two places at once, and <em>where</em>
+a script sits decides <em>where</em> it runs:</p>
+<ul>
+<li>A <strong><code>Script</code></strong> in
+<strong><code>ServerScriptService</code></strong> runs on the
+<strong>server</strong> — the shared computer hosting the game for
+everyone. Use it for anything that affects the whole world: spawning
+coins, keeping score.</li>
+<li>A <strong><code>LocalScript</code></strong> runs on a <strong>single
+player's</strong> device. Use it for what only that player sees: their
+screen, camera, and buttons.</li>
+<li>A <strong><code>ModuleScript</code></strong> is the shared module
+from Chapter 25. It runs nowhere by itself; other scripts
+<code>require</code> it.</li>
+</ul>
+<p>This book's projects use a server <code>Script</code>, since they
+change the world for everybody.</p>
+<h2 id="reaching-across-the-tree">Reaching across the tree</h2>
+<p>From any script you can walk from <code>game</code> to anywhere. A
+few patterns you'll reuse:</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode lua"><code class="sourceCode lua"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">local</span> <span class="cn">P</span><span class="va">layers</span> <span class="op">=</span> <span class="va">game</span><span class="op">:</span>GetService<span class="op">(</span><span class="st">&quot;Players&quot;</span><span class="op">)</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="co">-- every player currently connected, as a list</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="cn">_</span><span class="op">,</span> <span class="va">player</span> <span class="kw">in</span> <span class="fu">ipairs</span><span class="op">(</span><span class="cn">P</span><span class="va">layers</span><span class="op">:</span>GetPlayers<span class="op">())</span> <span class="cf">do</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>    <span class="fu">print</span><span class="op">(</span><span class="va">player</span><span class="op">.</span><span class="cn">N</span><span class="va">ame</span><span class="op">)</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="cf">end</span></span></code></pre></div>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode lua"><code class="sourceCode lua"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co">-- a shared value other scripts can read, kept in ReplicatedStorage</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="kw">local</span> <span class="cn">R</span><span class="va">eplicatedStorage</span> <span class="op">=</span> <span class="va">game</span><span class="op">:</span>GetService<span class="op">(</span><span class="st">&quot;ReplicatedStorage&quot;</span><span class="op">)</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="kw">local</span> <span class="va">roundTime</span> <span class="op">=</span> <span class="cn">R</span><span class="va">eplicatedStorage</span><span class="op">:</span>FindFirstChild<span class="op">(</span><span class="st">&quot;RoundTime&quot;</span><span class="op">)</span></span></code></pre></div>
+<p><code>Players:GetPlayers()</code> returns a list you loop with
+<code>ipairs</code>, like any list from Chapter 22. Underneath, the tree
+is the same nested tables from Chapter 23 — services are just the top
+branches.</p>
+<h2 id="homework">Homework</h2>
+<p>Written exercises. Paste into a <code>Script</code> in
+<code>ServerScriptService</code> to try.</p>
+<div class="homework">
+<h3 id="problem-1--get-the-services">Problem 1 — Get the services</h3>
+<p>Open <code>exercises/34/homework/01-get-services.lua</code>. At the
+top of a script, get the <code>Players</code> and
+<code>ReplicatedStorage</code> services into two locals with
+<code>GetService</code>.</p>
+<h3 id="problem-2--list-the-players">Problem 2 — List the players</h3>
+<p>Open <code>exercises/34/homework/02-list-players.lua</code>. With
+<code>Players:GetPlayers()</code> and an <code>ipairs</code> loop, print
+the <code>Name</code> of every connected player.</p>
+<h3 id="problem-3--server-or-client">Problem 3 — Server or client?</h3>
+<p>Open <code>exercises/34/homework/03-where.lua</code>. In a comment,
+answer: for code that spawns a coin for everyone, would you use a
+<code>Script</code> in <code>ServerScriptService</code> or a
+<code>LocalScript</code>? Why?</p>
+<h3 id="challenge--count-the-players">Challenge — Count the players</h3>
+<p>Open <code>exercises/34/homework/04-count-players.lua</code>. With
+<code>Players:GetPlayers()</code> and the count pattern from Chapter 20,
+print how many players are currently connected.</p>
+</div>
+<p>Stuck or finished? Open the <a
+href="34-services-and-data-model-solutions.html">homework solutions
+page</a>.</p>
+
+    </article>
+    <nav class="pager">
+      <a class="prev" href="33-events-and-connections-solutions.html">33 Homework solutions</a>
+      <a class="next" href="34-services-and-data-model-solutions.html">34 Homework solutions</a>
+    </nav>
+  </main>
+</div>
+<script>
+document.querySelectorAll('pre').forEach(function(pre) {
+  var wrap = document.createElement('div');
+  wrap.className = 'code-block';
+  pre.parentNode.insertBefore(wrap, pre);
+  wrap.appendChild(pre);
+
+  var btn = document.createElement('button');
+  btn.className = 'copy-btn';
+  btn.textContent = 'Copy';
+  wrap.appendChild(btn);
+
+  btn.addEventListener('click', function() {
+    var code = pre.querySelector('code') || pre;
+    navigator.clipboard.writeText(code.innerText).then(function() {
+      btn.textContent = 'Copied';
+      btn.classList.add('copied');
+      setTimeout(function() {
+        btn.textContent = 'Copy';
+        btn.classList.remove('copied');
+      }, 1500);
+    }).catch(function() {
+      var range = document.createRange();
+      range.selectNodeContents(code);
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    });
+  });
+});
+</script>
+</body>
+</html>
