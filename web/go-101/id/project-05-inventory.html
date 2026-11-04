@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Mini-proyek: Inventaris — Go 101</title>
+  <title>Mini-proyek Bagian 6: Inventaris — Go 101</title>
   <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
@@ -81,8 +81,130 @@
   </aside>
   <main>
     <article>
-      <h1>Mini-proyek: Inventaris</h1>
-<p>Halaman ini belum tersedia dalam Bahasa Indonesia. Baca versi <a href="../en/project-05-inventory.html">English</a>.</p>
+      <h1 id="mini-proyek-bagian-6-inventaris">Mini-proyek Bagian 6:
+Inventaris</h1>
+<p>Proyek ini memakai bab-bab Bagian 6: struct, metode, pointer, slice,
+map, dan package dengan nama yang diekspor. <code>Item</code> dan
+<code>Inventory</code> mengelola sekantong barang.</p>
+<h2 id="apa-yang-harus-dibuat">Apa yang harus dibuat</h2>
+<p>Dua tipe dalam satu package, <code>inventory</code>.</p>
+<p><strong><code>Item</code></strong>, satu barang yang bisa
+dikumpulkan:</p>
+<ul>
+<li><code>NewItem(name, weight, value)</code> mengembalikan
+<code>*Item</code> dan error. Nama tidak boleh kosong, dan berat serta
+nilai tidak boleh di bawah 0.</li>
+<li>Field yang tidak diekspor: <code>name</code> (string),
+<code>weight</code> (float64), <code>value</code> (int).</li>
+<li><code>Name()</code> mengembalikan namanya.</li>
+<li><code>Describe()</code> mengembalikan ringkasan satu baris, seperti
+<code>sword (3.5kg, 50g)</code>.</li>
+</ul>
+<p><strong><code>Inventory</code></strong>, wadah berisi item:</p>
+<ul>
+<li><code>New()</code> mengembalikan inventaris kosong, sebagai
+<code>*Inventory</code>.</li>
+<li>Satu field yang tidak diekspor: <code>items</code>, slice berisi
+<code>*Item</code>.</li>
+<li><code>Add(item)</code> menambahkan sebuah item.</li>
+<li><code>Remove(name)</code> menghapus item pertama dengan nama itu,
+dan mengembalikannya. Metode ini mengembalikan <code>nil</code> kalau
+tidak ada yang cocok.</li>
+<li><code>List()</code> mencetak <code>Describe()</code> setiap item di
+barisnya sendiri, lalu satu baris total.</li>
+<li><code>TotalWeight()</code> mengembalikan jumlah semua berat.</li>
+<li><code>TotalValue()</code> mengembalikan jumlah semua nilai.</li>
+<li><code>Counts()</code> mengembalikan <code>map[string]int</code> dari
+sebuah nama ke jumlah item dengan nama itu.</li>
+</ul>
+<p><code>main.go</code> sudah ditulis untukmu. File ini:</p>
+<ol type="1">
+<li>Membuat beberapa item, dan menambahkannya ke inventaris.</li>
+<li>Mencetak daftar inventaris.</li>
+<li>Menghapus satu item berdasarkan nama.</li>
+<li>Mencetak daftarnya lagi.</li>
+<li>Mencoba menghapus item yang tidak ada, mencoba membuat item dengan
+berat yang buruk, dan menambahkan ramuan kedua.</li>
+<li>Mencetak jumlahnya, dengan nama yang diurutkan.</li>
+</ol>
+<p>Program yang sudah selesai mencetak:</p>
+<pre><code>Inventory (3 items):
+  - sword (3.5kg, 50g)
+  - shield (5.0kg, 30g)
+  - potion (0.2kg, 5g)
+  Totals: 8.70kg, 85g
+
+(removed sword)
+
+Inventory (2 items):
+  - shield (5.0kg, 30g)
+  - potion (0.2kg, 5g)
+  Totals: 5.20kg, 35g
+
+(no lantern to remove)
+Error: item rock: weight -1.0 is below 0
+
+Counts:
+  potion: 2
+  shield: 1</code></pre>
+<h2 id="susunan-file">Susunan file</h2>
+<p>Proyek ini adalah modul dengan dua package, seperti di Bagian 5.
+Kedua versi ada di <code>projects/05-inventory/</code>:</p>
+<pre><code>starter/
+    go.mod
+    main.go
+    inventory/
+        inventory.go
+finished/
+    go.mod
+    main.go
+    inventory/
+        inventory.go</code></pre>
+<p>Untuk mengerjakan starter, masuk ke foldernya dan pakai
+<code>go run .</code>:</p>
+<pre><code>cd projects/05-inventory/starter
+go run .</code></pre>
+<p>Untuk menjalankan versi yang sudah selesai:</p>
+<pre><code>cd projects/05-inventory/finished
+go run .</code></pre>
+<p>Starter bisa langsung dijalankan. Starter mencetak baris-baris
+pengganti. <code>main.go</code> sudah selesai, dan semua TODO ada di
+<code>inventory/inventory.go</code>. Jalankan <code>go vet ./...</code>
+di folder yang sama untuk memeriksa kedua package.</p>
+<h2 id="petunjuk">Petunjuk</h2>
+<ul>
+<li><code>inventory</code> adalah nama package sekaligus nama folder.
+Modulnya bernama <code>inventorysystem</code>, jadi baris import-nya
+<code>"inventorysystem/inventory"</code>.</li>
+<li>Field-nya berhuruf kecil, jadi <code>main</code> tidak bisa mengubah
+berat sebuah item. Itulah sebabnya <code>Name()</code> ada, dan mengapa
+<code>main</code> menulis <code>removed.Name()</code>.</li>
+<li>Nilai <code>Item</code> tidak berubah, tetapi nilai
+<code>Inventory</code> berubah, jadi <code>Add</code> dan
+<code>Remove</code> butuh receiver pointer. Aturan dari Bab 27 lalu
+memberi receiver pointer pada metode lainnya. Slice-nya menyimpan
+<code>*Item</code>, supaya <code>Remove</code> bisa mengembalikan
+<code>nil</code> ketika tidak ada yang cocok.</li>
+<li><code>Remove</code> menelusuri <code>inv.items</code> dengan
+<code>range</code>, mencari <code>name</code> yang cocok, lalu
+menghapusnya dengan baris <code>append</code> dari Bab 22. Tugaskan
+hasilnya kembali ke <code>inv.items</code>.</li>
+<li>Pakai <code>fmt.Printf</code> untuk baris total:
+<code>"  Totals: %.2fkg, %dg\n"</code>.</li>
+<li><code>Describe</code> mengembalikan string, bukan mencetaknya,
+supaya <code>List</code> yang mengatur tampilan setiap baris.
+<code>fmt.Sprintf</code> membangunnya.</li>
+<li><code>counts[item.name]++</code> berhasil pada kunci yang belum ada,
+karena nilai nol int adalah <code>0</code>, seperti penghitung kata di
+Bab 23.</li>
+</ul>
+<h2 id="yang-boleh-dipakai">Yang boleh dipakai</h2>
+<p>Apa saja dari Bagian 2 sampai 6: variabel, alur kendali, fungsi,
+error, package, slice, map, struct, metode, dan pointer.</p>
+<h2 id="selesai">Selesai?</h2>
+<p>Ketika output <code>go run .</code> milikmu sama dengan yang di atas,
+kamu selesai. Proyek berikutnya adalah <a
+href="project-monster-battle.html">Pertempuran Monster</a>.</p>
 
     </article>
     <nav class="pager">

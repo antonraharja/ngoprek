@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>26 Struct dan metode — Go 101</title>
+  <title>26. Struct dan metode — Go 101</title>
   <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
@@ -81,8 +81,464 @@
   </aside>
   <main>
     <article>
-      <h1>26 Struct dan metode</h1>
-<p>Halaman ini belum tersedia dalam Bahasa Indonesia. Baca versi <a href="../en/26-structs-and-methods.html">English</a>.</p>
+      <h1 id="26-struct-dan-metode">26. Struct dan metode</h1>
+<p>Sejauh ini, nilai-nilai yang saling berkaitan hidup terpisah: hadiah
+quest di satu map dan langkah-langkahnya di map lain, ruangan dan
+inventaris pemain di dua variabel di luar <code>main</code>. Bab ini
+memperkenalkan <strong>struct</strong>, yang menyimpan nilai-nilai yang
+berkaitan di satu tempat, dan <strong>metode</strong>, yaitu fungsi yang
+menjadi milik sebuah tipe. Bagian 6 dibangun di atas dua gagasan
+ini.</p>
+<h2 id="menyimpan-data-yang-berkaitan-bersama-sama">Menyimpan data yang
+berkaitan bersama-sama</h2>
+<p>Bab 23 berakhir dengan quest yang disimpan dalam dua map, dan
+mengatakan bahwa tidak ada yang menjaga keduanya tetap selaras. Bab itu
+juga mengatakan bahwa satu map punya satu tipe nilai, jadi nama dan
+hadiah tidak bisa berbagi map. Struct menyelesaikan keduanya.</p>
+<p><strong>Struct</strong> adalah nilai yang terdiri dari
+<strong>field</strong> bernama, dan setiap field punya tipenya sendiri.
+Kamu mendefinisikannya sekali dengan <code>type</code>, di tingkat
+teratas file, di samping fungsi-fungsimu:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">type</span> quest <span class="kw">struct</span> <span class="op">{</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    name   <span class="dt">string</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    reward <span class="dt">int</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>    steps  <span class="op">[]</span><span class="dt">string</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    errand <span class="op">:=</span> quest<span class="op">{</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>        name<span class="op">:</span>   <span class="st">&quot;Healer&#39;s Errand&quot;</span><span class="op">,</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>        reward<span class="op">:</span> <span class="dv">50</span><span class="op">,</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>        steps<span class="op">:</span>  <span class="op">[]</span><span class="dt">string</span><span class="op">{</span><span class="st">&quot;Speak to the elder&quot;</span><span class="op">,</span> <span class="st">&quot;Collect 5 herbs&quot;</span><span class="op">,</span> <span class="st">&quot;Return to camp&quot;</span><span class="op">},</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span>errand<span class="op">.</span>reward<span class="op">)</span>     <span class="co">// 50</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span>errand<span class="op">.</span>steps<span class="op">[</span><span class="dv">0</span><span class="op">])</span>   <span class="co">// Speak to the elder</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span><span class="bu">len</span><span class="op">(</span>errand<span class="op">.</span>steps<span class="op">))</span> <span class="co">// 3</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Baca sebagai: <em>definisikan tipe baru bernama <code>quest</code>,
+yang punya tiga field ini</em>. Nilai di dalam <code>main</code> adalah
+<strong>literal struct</strong>: tipenya, lalu pasangan
+<code>field: nilai</code> di dalam kurung kurawal. Seperti map yang
+ditulis dalam beberapa baris, setiap baris butuh koma di belakangnya,
+termasuk yang terakhir.</p>
+<p>Kamu membaca field dengan titik, dan menugaskan nilai ke field dengan
+cara yang sama:</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>errand <span class="op">:=</span> quest<span class="op">{</span>name<span class="op">:</span> <span class="st">&quot;Healer&#39;s Errand&quot;</span><span class="op">,</span> reward<span class="op">:</span> <span class="dv">50</span><span class="op">}</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>errand<span class="op">.</span>reward <span class="op">=</span> <span class="dv">60</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>errand<span class="op">.</span>reward<span class="op">)</span> <span class="co">// 60</span></span></code></pre></div>
+<p>Inilah penulisan dengan titik yang tidak dimiliki map, seperti yang
+ditunjukkan Bab 23. Go memeriksa nama field sebelum program berjalan,
+jadi nama yang salah ketik menghentikannya. Dengan map, kesalahan yang
+sama diam-diam memberimu nol:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>errand <span class="op">:=</span> quest<span class="op">{</span>name<span class="op">:</span> <span class="st">&quot;Healer&#39;s Errand&quot;</span><span class="op">,</span> rewrd<span class="op">:</span> <span class="dv">50</span><span class="op">}</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>errand<span class="op">)</span></span></code></pre></div>
+<pre><code>unknown field rewrd in struct literal of type quest</code></pre>
+<h3 id="nilai-nol">Nilai nol</h3>
+<p>Field yang tidak kamu tulis di literal mendapat <strong>nilai
+nol</strong> dari tipenya: <code>0</code> untuk int, <code>""</code>
+untuk string, <code>false</code> untuk bool, dan <code>nil</code> untuk
+slice atau map. Menulis tipenya dengan kurung kurawal kosong memberikan
+struct yang semua isinya nilai nol:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>blank <span class="op">:=</span> quest<span class="op">{</span>name<span class="op">:</span> <span class="st">&quot;Unwritten&quot;</span><span class="op">}</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Printf<span class="op">(</span><span class="st">&quot;%q %d %d</span><span class="ch">\n</span><span class="st">&quot;</span><span class="op">,</span> blank<span class="op">.</span>name<span class="op">,</span> blank<span class="op">.</span>reward<span class="op">,</span> <span class="bu">len</span><span class="op">(</span>blank<span class="op">.</span>steps<span class="op">))</span> <span class="co">// &quot;Unwritten&quot; 0 0</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>empty <span class="op">:=</span> quest<span class="op">{}</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Printf<span class="op">(</span><span class="st">&quot;%q</span><span class="ch">\n</span><span class="st">&quot;</span><span class="op">,</span> empty<span class="op">.</span>name<span class="op">)</span> <span class="co">// &quot;&quot;</span></span></code></pre></div>
+<p>Untuk mencetak seluruh struct, <code>%v</code> memberikan nilainya,
+dan <code>%+v</code> menambahkan nama field-nya:</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>errand <span class="op">:=</span> quest<span class="op">{</span>name<span class="op">:</span> <span class="st">&quot;Lost Cat&quot;</span><span class="op">,</span> reward<span class="op">:</span> <span class="dv">5</span><span class="op">}</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Printf<span class="op">(</span><span class="st">&quot;%v</span><span class="ch">\n</span><span class="st">&quot;</span><span class="op">,</span> errand<span class="op">)</span>  <span class="co">// {Lost Cat 5 []}</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Printf<span class="op">(</span><span class="st">&quot;%+v</span><span class="ch">\n</span><span class="st">&quot;</span><span class="op">,</span> errand<span class="op">)</span> <span class="co">// {name:Lost Cat reward:5 steps:[]}</span></span></code></pre></div>
+<div class="note">
+<p>Go juga mengizinkan kamu tidak menulis nama field, seperti
+<code>quest{"Lost Cat", 5, nil}</code>. Semua nilainya harus ada, dan
+harus urut. Menambah field nantinya akan merusak setiap literal seperti
+itu, jadi buku ini selalu menulis namanya.</p>
+</div>
+<h2 id="satu-map-bukan-dua">Satu map, bukan dua</h2>
+<p>Dengan struct, dua map dari Bab 23 menjadi satu. Kuncinya menemukan
+quest, dan quest menyimpan semua hal tentang dirinya:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>quests <span class="op">:=</span> <span class="kw">map</span><span class="op">[</span><span class="dt">string</span><span class="op">]</span>quest<span class="op">{</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;Healer&#39;s Errand&quot;</span><span class="op">:</span> <span class="op">{</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>        name<span class="op">:</span>   <span class="st">&quot;Healer&#39;s Errand&quot;</span><span class="op">,</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>        reward<span class="op">:</span> <span class="dv">50</span><span class="op">,</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>        steps<span class="op">:</span>  <span class="op">[]</span><span class="dt">string</span><span class="op">{</span><span class="st">&quot;Speak to the elder&quot;</span><span class="op">,</span> <span class="st">&quot;Collect 5 herbs&quot;</span><span class="op">,</span> <span class="st">&quot;Return to camp&quot;</span><span class="op">},</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>    <span class="op">},</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;Lost Cat&quot;</span><span class="op">:</span> <span class="op">{</span>name<span class="op">:</span> <span class="st">&quot;Lost Cat&quot;</span><span class="op">,</span> reward<span class="op">:</span> <span class="dv">5</span><span class="op">,</span> steps<span class="op">:</span> <span class="op">[]</span><span class="dt">string</span><span class="op">{</span><span class="st">&quot;Find the cat&quot;</span><span class="op">}},</span></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>quests<span class="op">[</span><span class="st">&quot;Lost Cat&quot;</span><span class="op">].</span>reward<span class="op">)</span>            <span class="co">// 5</span></span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span><span class="bu">len</span><span class="op">(</span>quests<span class="op">[</span><span class="st">&quot;Healer&#39;s Errand&quot;</span><span class="op">].</span>steps<span class="op">))</span> <span class="co">// 3</span></span></code></pre></div>
+<p>Kedua map tidak bisa lagi menjadi tidak selaras, karena sekarang
+hanya ada satu. Sebuah quest tidak mungkin punya hadiah tetapi tidak
+punya entri untuk langkah-langkahnya. Di dalam literal, Go mengizinkan
+kamu tidak menulis tipe bagian dalamnya, sama seperti pada map
+bersarang. Contoh-contoh ini ada di
+<code>exercises/26/01-quest.go</code>.</p>
+<h2 id="satu-ruangan-dalam-satu-nilai">Satu ruangan dalam satu
+nilai</h2>
+<p>Petualangan Teks menyimpan ruangan dalam empat map, karena nama,
+deskripsi, pintu keluar, dan barang adalah tipe yang berbeda. Struct
+menyatukan satu ruangan dalam satu nilai. Ini bagian utama dari
+<code>exercises/26/02-room.go</code>:</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="kw">type</span> room <span class="kw">struct</span> <span class="op">{</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>    name        <span class="dt">string</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>    description <span class="dt">string</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>    exits       <span class="kw">map</span><span class="op">[</span><span class="dt">string</span><span class="op">]</span><span class="dt">int</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>    items       <span class="op">[]</span><span class="dt">string</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>    rooms <span class="op">:=</span> <span class="kw">map</span><span class="op">[</span><span class="dt">int</span><span class="op">]</span>room<span class="op">{</span></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>        <span class="dv">1</span><span class="op">:</span> <span class="op">{</span></span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>            name<span class="op">:</span>        <span class="st">&quot;Forest Path&quot;</span><span class="op">,</span></span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>            description<span class="op">:</span> <span class="st">&quot;You are on a moss covered forest path. Birdsong drifts on the air.&quot;</span><span class="op">,</span></span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>            exits<span class="op">:</span>       <span class="kw">map</span><span class="op">[</span><span class="dt">string</span><span class="op">]</span><span class="dt">int</span><span class="op">{</span><span class="st">&quot;north&quot;</span><span class="op">:</span> <span class="dv">2</span><span class="op">},</span></span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>        <span class="op">},</span></span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>        <span class="dv">2</span><span class="op">:</span> <span class="op">{</span></span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a>            name<span class="op">:</span>        <span class="st">&quot;Clearing&quot;</span><span class="op">,</span></span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a>            description<span class="op">:</span> <span class="st">&quot;A small clearing of wildflowers.&quot;</span><span class="op">,</span></span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a>            exits<span class="op">:</span>       <span class="kw">map</span><span class="op">[</span><span class="dt">string</span><span class="op">]</span><span class="dt">int</span><span class="op">{</span><span class="st">&quot;south&quot;</span><span class="op">:</span> <span class="dv">1</span><span class="op">,</span> <span class="st">&quot;east&quot;</span><span class="op">:</span> <span class="dv">3</span><span class="op">},</span></span>
+<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a>            items<span class="op">:</span>       <span class="op">[]</span><span class="dt">string</span><span class="op">{</span><span class="st">&quot;torch&quot;</span><span class="op">},</span></span>
+<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a>        <span class="op">},</span></span>
+<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-23"><a href="#cb8-23" aria-hidden="true" tabindex="-1"></a>    here <span class="op">:=</span> rooms<span class="op">[</span><span class="dv">2</span><span class="op">]</span></span>
+<span id="cb8-24"><a href="#cb8-24" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;--&quot;</span><span class="op">,</span> here<span class="op">.</span>name<span class="op">,</span> <span class="st">&quot;--&quot;</span><span class="op">)</span></span>
+<span id="cb8-25"><a href="#cb8-25" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span>here<span class="op">.</span>description<span class="op">)</span></span>
+<span id="cb8-26"><a href="#cb8-26" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Items here:&quot;</span><span class="op">,</span> strings<span class="op">.</span>Join<span class="op">(</span>here<span class="op">.</span>items<span class="op">,</span> <span class="st">&quot;, &quot;</span><span class="op">))</span></span>
+<span id="cb8-27"><a href="#cb8-27" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;East leads to room&quot;</span><span class="op">,</span> here<span class="op">.</span>exits<span class="op">[</span><span class="st">&quot;east&quot;</span><span class="op">])</span></span>
+<span id="cb8-28"><a href="#cb8-28" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>-- Clearing --
+A small clearing of wildflowers.
+Items here: torch
+East leads to room 3</code></pre>
+<p>Semua hal tentang satu ruangan sekarang bepergian bersama. Untuk
+memberikan ruangan ke sebuah fungsi, kamu memberikan satu nilai, bukan
+satu id dan empat map.</p>
+<h2 id="fungsi-pada-struct-cara-panjang">Fungsi pada struct, cara
+panjang</h2>
+<p>Bab 21 menyimpan hitungan antar pemanggilan dengan variabel di luar
+semua fungsi, dan menjanjikan cara yang lebih rapi. Struct bisa
+menyimpan hitungan itu, dan fungsi bisa menerima struct lalu
+mengembalikan versi yang sudah diubah:</p>
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="kw">type</span> counter <span class="kw">struct</span> <span class="op">{</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>    count <span class="dt">int</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> step<span class="op">(</span>c counter<span class="op">)</span> counter <span class="op">{</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>    c<span class="op">.</span>count <span class="op">=</span> c<span class="op">.</span>count <span class="op">+</span> <span class="dv">1</span></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> c</span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>    c <span class="op">:=</span> counter<span class="op">{}</span></span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a>    c <span class="op">=</span> step<span class="op">(</span>c<span class="op">)</span></span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a>    c <span class="op">=</span> step<span class="op">(</span>c<span class="op">)</span></span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a>    c <span class="op">=</span> step<span class="op">(</span>c<span class="op">)</span></span>
+<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span>c<span class="op">.</span>count<span class="op">)</span> <span class="co">// 3</span></span>
+<span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Tidak ada yang hidup di luar fungsi, dan kamu bisa melihat dari
+setiap pemanggilan apa yang dibaca dan apa yang berubah. Kamu juga bisa
+punya dua penghitung sekaligus, yang tidak bisa dilakukan oleh satu
+variabel di luar fungsi. Ini berhasil, tetapi <code>step</code> adalah
+nama yang terlalu umum, dan setiap pemanggilan harus memberikan
+penghitungnya secara eksplisit.</p>
+<h2 id="metode-dan-receiver">Metode dan receiver</h2>
+<p><strong>Metode</strong> adalah fungsi yang menjadi milik sebuah tipe.
+Go tidak punya class: kamu mendefinisikan tipenya, lalu menulis
+metode-metodenya sebagai fungsi terpisah, di sampingnya. Yang membuat
+sebuah fungsi menjadi metode adalah satu parameter tambahan, yang
+ditulis dalam kurungnya sendiri <em>sebelum</em> nama fungsi:</p>
+<div class="sourceCode" id="cb11"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="kw">type</span> counter <span class="kw">struct</span> <span class="op">{</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>    count <span class="dt">int</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> <span class="op">(</span>c counter<span class="op">)</span> show<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Count:&quot;</span><span class="op">,</span> c<span class="op">.</span>count<span class="op">)</span></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>    c <span class="op">:=</span> counter<span class="op">{</span>count<span class="op">:</span> <span class="dv">3</span><span class="op">}</span></span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>    c<span class="op">.</span>show<span class="op">()</span> <span class="co">// Count: 3</span></span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Parameter tambahan itu, <code>(c counter)</code>, disebut
+<strong>receiver</strong>. Receiver adalah nilai di depan titik ketika
+metode dipanggil. Pada <code>c.show()</code>, Go memberikan nilai
+<code>c</code> kepada <code>show</code>, dan di dalam badannya nilai itu
+bernama <code>c</code>, sama seperti parameter apa pun punya nama. Nama
+receiver biasanya satu atau dua huruf pertama dari nama tipenya.</p>
+<p>Di dalam badan metode, receiver adalah variabel biasa:
+<code>c.count</code> membaca sebuah field. Dua nilai dari satu tipe
+menjawab untuk dirinya masing-masing, karena setiap pemanggilan menerima
+nilainya sendiri:</p>
+<div class="sourceCode" id="cb12"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="kw">type</span> counter <span class="kw">struct</span> <span class="op">{</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>    count <span class="dt">int</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> <span class="op">(</span>c counter<span class="op">)</span> show<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Count:&quot;</span><span class="op">,</span> c<span class="op">.</span>count<span class="op">)</span></span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>    a <span class="op">:=</span> counter<span class="op">{</span>count<span class="op">:</span> <span class="dv">1</span><span class="op">}</span></span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>    b <span class="op">:=</span> counter<span class="op">{</span>count<span class="op">:</span> <span class="dv">2</span><span class="op">}</span></span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a>    a<span class="op">.</span>show<span class="op">()</span> <span class="co">// Count: 1</span></span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a>    b<span class="op">.</span>show<span class="op">()</span> <span class="co">// Count: 2</span></span>
+<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Metode juga memungkinkan tipe yang berbeda memakai nama yang sama:
+<code>dog</code> dan <code>door</code> boleh sama-sama punya metode
+<code>open</code>, karena tipe di depan titik menunjukkan mana yang kamu
+maksud.</p>
+<h2 id="metode-mendapat-salinan">Metode mendapat salinan</h2>
+<p>Receiver pada <code>(c counter)</code> adalah <strong>receiver
+nilai</strong>: metode mendapat salinan struct, sama seperti fungsi
+mendapat salinan parameter int, seperti kata Bab 21. Jadi metode seperti
+ini tidak bisa mengubah aslinya:</p>
+<div class="sourceCode" id="cb13"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="kw">type</span> counter <span class="kw">struct</span> <span class="op">{</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>    count <span class="dt">int</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> <span class="op">(</span>c counter<span class="op">)</span> stepWrong<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>    c<span class="op">.</span>count <span class="op">=</span> c<span class="op">.</span>count <span class="op">+</span> <span class="dv">1</span></span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a>    c <span class="op">:=</span> counter<span class="op">{}</span></span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a>    c<span class="op">.</span>stepWrong<span class="op">()</span></span>
+<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a>    c<span class="op">.</span>stepWrong<span class="op">()</span></span>
+<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span>c<span class="op">.</span>count<span class="op">)</span> <span class="co">// 0</span></span>
+<span id="cb13-14"><a href="#cb13-14" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Program ini bisa dikompilasi dan berjalan, dan jawabannya
+<code>0</code>. Setiap pemanggilan menambahkan 1 ke salinannya sendiri,
+dan salinan itu hilang ketika pemanggilan berakhir.</p>
+<p>Pada tahap ini, jalan keluarnya sama dengan versi panjang tadi:
+kembalikan salinan yang sudah diubah, dan tugaskan ke variabel yang
+sama. Ini kebiasaan yang sama dengan <code>append</code> di Bab 22:</p>
+<div class="sourceCode" id="cb14"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 26 example: a counter, with a method that gives back a changed copy.</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="co">// Run with: go run exercises/26/03-counter.go</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a><span class="kw">package</span> main</span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a><span class="kw">import</span> <span class="st">&quot;fmt&quot;</span></span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a><span class="kw">type</span> counter <span class="kw">struct</span> <span class="op">{</span></span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>    count <span class="dt">int</span></span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> <span class="op">(</span>c counter<span class="op">)</span> show<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Count:&quot;</span><span class="op">,</span> c<span class="op">.</span>count<span class="op">)</span></span>
+<span id="cb14-14"><a href="#cb14-14" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb14-15"><a href="#cb14-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-16"><a href="#cb14-16" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> <span class="op">(</span>c counter<span class="op">)</span> step<span class="op">()</span> counter <span class="op">{</span></span>
+<span id="cb14-17"><a href="#cb14-17" aria-hidden="true" tabindex="-1"></a>    c<span class="op">.</span>count <span class="op">=</span> c<span class="op">.</span>count <span class="op">+</span> <span class="dv">1</span></span>
+<span id="cb14-18"><a href="#cb14-18" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> c</span>
+<span id="cb14-19"><a href="#cb14-19" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb14-20"><a href="#cb14-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-21"><a href="#cb14-21" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb14-22"><a href="#cb14-22" aria-hidden="true" tabindex="-1"></a>    c <span class="op">:=</span> counter<span class="op">{}</span></span>
+<span id="cb14-23"><a href="#cb14-23" aria-hidden="true" tabindex="-1"></a>    c <span class="op">=</span> c<span class="op">.</span>step<span class="op">()</span></span>
+<span id="cb14-24"><a href="#cb14-24" aria-hidden="true" tabindex="-1"></a>    c <span class="op">=</span> c<span class="op">.</span>step<span class="op">()</span></span>
+<span id="cb14-25"><a href="#cb14-25" aria-hidden="true" tabindex="-1"></a>    c <span class="op">=</span> c<span class="op">.</span>step<span class="op">()</span></span>
+<span id="cb14-26"><a href="#cb14-26" aria-hidden="true" tabindex="-1"></a>    c<span class="op">.</span>show<span class="op">()</span> <span class="co">// Count: 3</span></span>
+<span id="cb14-27"><a href="#cb14-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-28"><a href="#cb14-28" aria-hidden="true" tabindex="-1"></a>    <span class="co">// Try this: add a method reset that gives back a counter with count set</span></span>
+<span id="cb14-29"><a href="#cb14-29" aria-hidden="true" tabindex="-1"></a>    <span class="co">// to 0, assign its result back to c, and call c.show() again.</span></span>
+<span id="cb14-30"><a href="#cb14-30" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Program ini mencetak <code>Count: 3</code>.</p>
+<div class="try-this">
+<p>Buka <code>exercises/26/03-counter.go</code>. Tambahkan metode
+<code>reset</code> yang mengembalikan penghitung dengan
+<code>count</code> bernilai <code>0</code>. Tugaskan hasilnya kembali ke
+<code>c</code>, lalu panggil <code>c.show()</code> lagi.</p>
+</div>
+<p>Menugaskan kembali memang berhasil, tetapi mudah terlupa. Go
+menghentikanmu kalau kamu membuang hasil <code>append</code>, tetapi
+tidak kalau kamu membuang hasil metodemu sendiri. <code>c.step()</code>
+di satu baris tersendiri bisa dikompilasi, dan tidak melakukan apa-apa
+pada <code>c</code>. Bab 27 menghilangkan masalah ini dengan
+<strong>receiver pointer</strong>, yang memungkinkan metode mengubah
+aslinya.</p>
+<h2 id="metode-yang-sudah-pernah-kamu-panggil">Metode yang sudah pernah
+kamu panggil</h2>
+<p>Sejak Bab 15 kamu sudah memanggil
+<code>reader.ReadString('\n')</code>. <code>reader</code> adalah sebuah
+nilai, dan <code>ReadString</code> adalah metode padanya. Itulah
+sebabnya dia ingat sudah membaca sampai mana dari satu pemanggilan ke
+pemanggilan berikutnya.</p>
+<p>Tidak semua yang memakai titik adalah metode. Pada
+<code>strings.ToUpper(name)</code>, bagian di depan titik adalah
+package, dan <code>ToUpper</code> adalah fungsi biasa di dalamnya.
+String-nya masuk sebagai argumen. String sama sekali tidak punya metode,
+jadi kode ini tidak bisa dikompilasi:</p>
+<div class="sourceCode" id="cb15"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>name <span class="op">:=</span> <span class="st">&quot;keiko&quot;</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>name<span class="op">.</span>ToUpper<span class="op">())</span></span></code></pre></div>
+<pre><code>name.ToUpper undefined (type string has no field or method ToUpper)</code></pre>
+<p><code>error</code> punya metode. <code>err.Error()</code> memberikan
+pesannya sebagai string. Ini isi <code>main</code> di
+<code>exercises/26/04-method-or-function.go</code>:</p>
+<div class="sourceCode" id="cb17"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>name <span class="op">:=</span> <span class="st">&quot;keiko&quot;</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a><span class="co">// A function from the strings package. The string goes in as an argument.</span></span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>strings<span class="op">.</span>ToUpper<span class="op">(</span>name<span class="op">))</span> <span class="co">// KEIKO</span></span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a><span class="co">// A method. err is a value, and Error is a method you can call on it.</span></span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a>err <span class="op">:=</span> errors<span class="op">.</span>New<span class="op">(</span><span class="st">&quot;out of arrows&quot;</span><span class="op">)</span></span>
+<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>err<span class="op">.</span>Error<span class="op">())</span> <span class="co">// out of arrows</span></span></code></pre></div>
+<p>Bab 29 menunjukkan mengapa <code>fmt.Println(err)</code> mencetak
+pesan yang sama.</p>
+<h2 id="nilai-kecil-untuk-game">Nilai kecil untuk game</h2>
+<p>Struct dan metode paling berguna ketika beberapa keadaan berjalan
+bersama. Ini seekor anjing dengan nama dan sisa jumlah gonggongan:</p>
+<div class="sourceCode" id="cb18"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 26 example: a dog with state, a newDog function and a method.</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="co">// Run with: go run exercises/26/05-dog.go</span></span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a><span class="kw">package</span> main</span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a><span class="kw">import</span> <span class="st">&quot;fmt&quot;</span></span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a><span class="kw">type</span> dog <span class="kw">struct</span> <span class="op">{</span></span>
+<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a>    name      <span class="dt">string</span></span>
+<span id="cb18-10"><a href="#cb18-10" aria-hidden="true" tabindex="-1"></a>    barksLeft <span class="dt">int</span></span>
+<span id="cb18-11"><a href="#cb18-11" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb18-12"><a href="#cb18-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-13"><a href="#cb18-13" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> newDog<span class="op">(</span>name <span class="dt">string</span><span class="op">,</span> barksLeft <span class="dt">int</span><span class="op">)</span> dog <span class="op">{</span></span>
+<span id="cb18-14"><a href="#cb18-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> dog<span class="op">{</span>name<span class="op">:</span> name<span class="op">,</span> barksLeft<span class="op">:</span> barksLeft<span class="op">}</span></span>
+<span id="cb18-15"><a href="#cb18-15" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb18-16"><a href="#cb18-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-17"><a href="#cb18-17" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> <span class="op">(</span>d dog<span class="op">)</span> bark<span class="op">()</span> dog <span class="op">{</span></span>
+<span id="cb18-18"><a href="#cb18-18" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> d<span class="op">.</span>barksLeft <span class="op">&lt;=</span> <span class="dv">0</span> <span class="op">{</span></span>
+<span id="cb18-19"><a href="#cb18-19" aria-hidden="true" tabindex="-1"></a>        fmt<span class="op">.</span>Printf<span class="op">(</span><span class="st">&quot;%s is hoarse.</span><span class="ch">\n</span><span class="st">&quot;</span><span class="op">,</span> d<span class="op">.</span>name<span class="op">)</span></span>
+<span id="cb18-20"><a href="#cb18-20" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> d</span>
+<span id="cb18-21"><a href="#cb18-21" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb18-22"><a href="#cb18-22" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Printf<span class="op">(</span><span class="st">&quot;%s: Woof!</span><span class="ch">\n</span><span class="st">&quot;</span><span class="op">,</span> d<span class="op">.</span>name<span class="op">)</span></span>
+<span id="cb18-23"><a href="#cb18-23" aria-hidden="true" tabindex="-1"></a>    d<span class="op">.</span>barksLeft <span class="op">=</span> d<span class="op">.</span>barksLeft <span class="op">-</span> <span class="dv">1</span></span>
+<span id="cb18-24"><a href="#cb18-24" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> d</span>
+<span id="cb18-25"><a href="#cb18-25" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb18-26"><a href="#cb18-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-27"><a href="#cb18-27" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb18-28"><a href="#cb18-28" aria-hidden="true" tabindex="-1"></a>    rex <span class="op">:=</span> newDog<span class="op">(</span><span class="st">&quot;Rex&quot;</span><span class="op">,</span> <span class="dv">3</span><span class="op">)</span></span>
+<span id="cb18-29"><a href="#cb18-29" aria-hidden="true" tabindex="-1"></a>    rex <span class="op">=</span> rex<span class="op">.</span>bark<span class="op">()</span></span>
+<span id="cb18-30"><a href="#cb18-30" aria-hidden="true" tabindex="-1"></a>    rex <span class="op">=</span> rex<span class="op">.</span>bark<span class="op">()</span></span>
+<span id="cb18-31"><a href="#cb18-31" aria-hidden="true" tabindex="-1"></a>    rex <span class="op">=</span> rex<span class="op">.</span>bark<span class="op">()</span></span>
+<span id="cb18-32"><a href="#cb18-32" aria-hidden="true" tabindex="-1"></a>    rex <span class="op">=</span> rex<span class="op">.</span>bark<span class="op">()</span></span>
+<span id="cb18-33"><a href="#cb18-33" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>Rex: Woof!
+Rex: Woof!
+Rex: Woof!
+Rex is hoarse.</code></pre>
+<p>Struct menyimpan keadaannya, dan metode bekerja padanya. Tipe dengan
+datanya dan metode yang bekerja pada data itu adalah bentuk yang dipakai
+di sepanjang bagian ini.</p>
+<p>Perhatikan <code>newDog</code>. Go tidak punya fungsi khusus yang
+berjalan saat kamu membuat sebuah nilai. Sesuai kebiasaan, kamu menulis
+fungsi biasa bernama <code>newThing</code> yang membangun nilainya dan
+mengembalikannya, seperti yang dilakukan <code>bufio.NewReader</code>.
+Bahasa Go tidak memperlakukan nama ini secara khusus. Fungsi ini berguna
+ketika membuat sebuah nilai butuh lebih dari sekadar mengisi field. Bab
+30 memakainya untuk memeriksa nilai-nilainya lebih dulu.</p>
+<h2 id="kesalahan-umum-melupakan-receiver">Kesalahan umum: melupakan
+receiver</h2>
+<p>Kalau receiver tidak ditulis, kamu punya fungsi biasa yang tidak tahu
+apa-apa tentang <code>c</code>.
+<code>exercises/26/06-missing-receiver.go</code> sengaja berisi
+kesalahan ini:</p>
+<div class="sourceCode" id="cb20"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> step<span class="op">()</span> counter <span class="op">{</span></span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>    c<span class="op">.</span>count <span class="op">=</span> c<span class="op">.</span>count <span class="op">+</span> <span class="dv">1</span></span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> c</span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a>    c <span class="op">:=</span> counter<span class="op">{}</span></span>
+<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a>    c <span class="op">=</span> c<span class="op">.</span>step<span class="op">()</span></span>
+<span id="cb20-9"><a href="#cb20-9" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span>c<span class="op">.</span>count<span class="op">)</span></span>
+<span id="cb20-10"><a href="#cb20-10" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Menjalankannya berhenti dengan:</p>
+<pre><code># command-line-arguments
+exercises\26\06-missing-receiver.go:17:2: undefined: c
+exercises\26\06-missing-receiver.go:18:9: undefined: c
+exercises\26\06-missing-receiver.go:23:8: c.step undefined (type counter has no field or method step)</code></pre>
+<p>Dua error pertama mengatakan bahwa <code>step</code> tidak punya
+<code>c</code>. Yang terakhir mengatakan bahwa <code>counter</code>
+tidak punya metode <code>step</code>, karena <code>step</code> tidak
+terhubung dengannya. Perbaikannya adalah menambahkan receiver:
+<code>func (c counter) step() counter {</code>.</p>
+<h2 id="pr">PR</h2>
+<p>Starter PR ada di <code>exercises/26/homework/</code>. Setiap starter
+bisa langsung dijalankan dan mencetak satu baris pengganti. Definisikan
+tipe dan metodemu di luar <code>main</code>. Semua metode di PR ini
+memakai receiver nilai, jadi metode yang mengubah sesuatu mengembalikan
+salinan yang sudah diubah.</p>
+<div class="homework">
+<h3 id="soal-1--penghitung">Soal 1 — Penghitung</h3>
+<p>Buka <code>exercises/26/homework/01-counter-object.go</code>. Buat
+struct <code>counter</code> dengan satu field dan tiga metode:</p>
+<ul>
+<li><code>count</code>: field int, yang dimulai dari nilai nolnya.</li>
+<li><code>inc()</code>: mengembalikan penghitung dengan
+<code>count</code> bertambah 1.</li>
+<li><code>get()</code>: mengembalikan hitungan saat ini.</li>
+<li><code>reset()</code>: mengembalikan penghitung dengan
+<code>count</code> bernilai <code>0</code>.</li>
+</ul>
+<p>Panggil secara berurutan, dan cetak nilainya di setiap langkah.</p>
+<h3 id="soal-2--anjing-yang-menggonggong">Soal 2 — Anjing yang
+menggonggong</h3>
+<p>Buka <code>exercises/26/homework/02-dog.go</code>. Buat struct
+<code>dog</code> dengan field <code>name</code> dan metode
+<code>bark()</code> yang mencetak <code>&lt;name&gt;: Woof!</code>. Buat
+anjing kedua dengan nama yang berbeda. Panggil <code>bark()</code> pada
+keduanya, dan pastikan masing-masing mencetak namanya sendiri.</p>
+<h3 id="soal-3--kalkulator">Soal 3 — Kalkulator</h3>
+<p>Buka <code>exercises/26/homework/03-calculator.go</code>. Buat struct
+<code>calc</code> dengan:</p>
+<ul>
+<li><code>value</code>: field int, yang dimulai dari nilai nolnya.</li>
+<li><code>add(n)</code>: mengembalikan calc yang sudah ditambah
+<code>n</code>.</li>
+<li><code>sub(n)</code>: mengembalikan calc yang sudah dikurangi
+<code>n</code>.</li>
+<li><code>mul(n)</code>: mengembalikan calc yang sudah dikali
+<code>n</code>.</li>
+<li><code>show()</code>: mencetak nilai saat ini dengan label, seperti
+<code>Value: 10</code>.</li>
+</ul>
+<p>Lakukan beberapa pemanggilan, dan pastikan nilainya berubah sesuai
+harapan.</p>
+<h3 id="tantangan--stack">Tantangan — Stack</h3>
+<p>Buka <code>exercises/26/homework/04-stack.go</code>. Buat struct
+<code>stack</code> yang menyimpan string dan berperilaku seperti
+tumpukan, yaitu item terakhir yang masuk menjadi yang pertama
+keluar:</p>
+<ul>
+<li><code>items</code>: field <code>[]string</code>.</li>
+<li><code>push(v)</code>: mengembalikan stack dengan <code>v</code> di
+puncak.</li>
+<li><code>pop()</code>: mengembalikan dua nilai, stack tanpa item
+puncak, dan item puncak itu.</li>
+<li><code>peek()</code>: mengembalikan item puncak dan
+<code>true</code>, atau <code>""</code> dan <code>false</code> kalau
+stack kosong, seperti bentuk <code>v, ok</code> dari Bab 23.</li>
+<li><code>size()</code>: mengembalikan jumlah item yang tersimpan.</li>
+</ul>
+<p>Puncak stack adalah ujung slice. Pakai <code>append</code> untuk
+push, dan pemotongan slice dari Bab 22 untuk pop.</p>
+</div>
+<p>Stuck atau sudah selesai? Buka <a
+href="26-structs-and-methods-solutions.html">halaman solusi PR</a>.</p>
 
     </article>
     <nav class="pager">

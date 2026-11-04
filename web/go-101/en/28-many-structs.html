@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>28 Many structs together — Go 101</title>
+  <title>28. Many structs together — Go 101</title>
   <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
@@ -81,8 +81,351 @@
   </aside>
   <main>
     <article>
-      <h1>28 Many structs together</h1>
-<p>This page is not yet available.</p>
+      <h1 id="28-many-structs-together">28. Many structs together</h1>
+<p>Chapters 26 and 27 built one value at a time. Structs are at their
+most useful with <em>many</em> values of one kind treated as a group: a
+party of characters, a swarm of enemies. This chapter combines two
+things you know, a struct with methods and a slice, into the everyday
+pattern of <em>a slice of structs</em>.</p>
+<h2 id="a-type-to-make-many-of">A type to make many of</h2>
+<p>A small <code>critter</code> type, with two methods. It follows the
+rules from Chapter 27:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">type</span> critter <span class="kw">struct</span> <span class="op">{</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    name   <span class="dt">string</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    energy <span class="dt">int</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> <span class="op">(</span>c <span class="op">*</span>critter<span class="op">)</span> play<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    c<span class="op">.</span>energy <span class="op">=</span> c<span class="op">.</span>energy <span class="op">-</span> <span class="dv">1</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Printf<span class="op">(</span><span class="st">&quot;%s plays. Energy: %d</span><span class="ch">\n</span><span class="st">&quot;</span><span class="op">,</span> c<span class="op">.</span>name<span class="op">,</span> c<span class="op">.</span>energy<span class="op">)</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> <span class="op">(</span>c <span class="op">*</span>critter<span class="op">)</span> isTired<span class="op">()</span> <span class="dt">bool</span> <span class="op">{</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> c<span class="op">.</span>energy <span class="op">&lt;=</span> <span class="dv">0</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<h2 id="put-the-structs-in-a-slice">Put the structs in a slice</h2>
+<p>A slice can hold any one type, and that includes your own. Here is a
+<code>[]critter</code>:</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>critters <span class="op">:=</span> <span class="op">[]</span>critter<span class="op">{</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    <span class="op">{</span>name<span class="op">:</span> <span class="st">&quot;Spark&quot;</span><span class="op">,</span> energy<span class="op">:</span> <span class="dv">3</span><span class="op">},</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    <span class="op">{</span>name<span class="op">:</span> <span class="st">&quot;Bolt&quot;</span><span class="op">,</span> energy<span class="op">:</span> <span class="dv">2</span><span class="op">},</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    <span class="op">{</span>name<span class="op">:</span> <span class="st">&quot;Nova&quot;</span><span class="op">,</span> energy<span class="op">:</span> <span class="dv">1</span><span class="op">},</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>critters<span class="op">)</span> <span class="co">// [{Spark 3} {Bolt 2} {Nova 1}]</span></span></code></pre></div>
+<p>Inside the literal, Go lets you leave out the type in front of each
+<code>{</code>. <code>critters</code> is a normal slice from Chapter 22.
+What is new is that each item has its own fields and methods, which you
+reach through its position:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>critters <span class="op">:=</span> <span class="op">[]</span>critter<span class="op">{</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    <span class="op">{</span>name<span class="op">:</span> <span class="st">&quot;Spark&quot;</span><span class="op">,</span> energy<span class="op">:</span> <span class="dv">3</span><span class="op">},</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    <span class="op">{</span>name<span class="op">:</span> <span class="st">&quot;Bolt&quot;</span><span class="op">,</span> energy<span class="op">:</span> <span class="dv">2</span><span class="op">},</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>critters<span class="op">[</span><span class="dv">1</span><span class="op">].</span>energy <span class="op">=</span> <span class="dv">10</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>critters<span class="op">[</span><span class="dv">1</span><span class="op">].</span>play<span class="op">()</span>              <span class="co">// Bolt plays. Energy: 9</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>critters<span class="op">[</span><span class="dv">0</span><span class="op">].</span>energy<span class="op">)</span> <span class="co">// 3</span></span></code></pre></div>
+<h2 id="loop-and-call-a-method-on-each">Loop and call a method on
+each</h2>
+<p>The obvious loop looks like it works:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>critters <span class="op">:=</span> <span class="op">[]</span>critter<span class="op">{</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>    <span class="op">{</span>name<span class="op">:</span> <span class="st">&quot;Spark&quot;</span><span class="op">,</span> energy<span class="op">:</span> <span class="dv">3</span><span class="op">},</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    <span class="op">{</span>name<span class="op">:</span> <span class="st">&quot;Bolt&quot;</span><span class="op">,</span> energy<span class="op">:</span> <span class="dv">2</span><span class="op">},</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> _<span class="op">,</span> c <span class="op">:=</span> <span class="kw">range</span> critters <span class="op">{</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>    c<span class="op">.</span>play<span class="op">()</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>Spark plays. Energy: 2
+Bolt plays. Energy: 1</code></pre>
+<p>The numbers look right. Now print the slice afterwards, as
+<code>exercises/28/02-range-copy.go</code> does:</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>critters <span class="op">:=</span> <span class="op">[]</span>critter<span class="op">{</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>    <span class="op">{</span>name<span class="op">:</span> <span class="st">&quot;Spark&quot;</span><span class="op">,</span> energy<span class="op">:</span> <span class="dv">3</span><span class="op">},</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    <span class="op">{</span>name<span class="op">:</span> <span class="st">&quot;Bolt&quot;</span><span class="op">,</span> energy<span class="op">:</span> <span class="dv">2</span><span class="op">},</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> _<span class="op">,</span> c <span class="op">:=</span> <span class="kw">range</span> critters <span class="op">{</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>    c<span class="op">.</span>play<span class="op">()</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>critters<span class="op">)</span> <span class="co">// [{Spark 3} {Bolt 2}]</span></span></code></pre></div>
+<div class="warn">
+<p><strong><code>range</code> gives you a copy of each struct.</strong>
+Chapter 22 warned about this for ints. In the loop above, <code>c</code>
+is a variable holding a copy of the item. <code>c.play()</code> takes
+the location of that copy, and changes it. The critters in the slice
+never lose any energy.</p>
+<p>It compiles, it runs, and the printed numbers look right on the first
+round. Nothing tells you that anything is wrong until the second loop
+prints <code>Energy: 2</code> again. Taking <code>&amp;c</code> inside
+the loop does not help either, because that is a pointer to the
+copy.</p>
+</div>
+<p>There are two fixes. The first is to use the position, as Chapter 22
+did:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>critters <span class="op">:=</span> <span class="op">[]</span>critter<span class="op">{</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>    <span class="op">{</span>name<span class="op">:</span> <span class="st">&quot;Spark&quot;</span><span class="op">,</span> energy<span class="op">:</span> <span class="dv">3</span><span class="op">},</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    <span class="op">{</span>name<span class="op">:</span> <span class="st">&quot;Bolt&quot;</span><span class="op">,</span> energy<span class="op">:</span> <span class="dv">2</span><span class="op">},</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> i <span class="op">:=</span> <span class="kw">range</span> critters <span class="op">{</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>    critters<span class="op">[</span>i<span class="op">].</span>play<span class="op">()</span></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>critters<span class="op">)</span> <span class="co">// [{Spark 2} {Bolt 1}]</span></span></code></pre></div>
+<p><code>critters[i]</code> is the item itself, not a copy. One loop,
+and each critter tracks its own energy. This is the core move of this
+chapter: keep a collection, act on it as a group, and let each value
+track itself.</p>
+<div class="try-this">
+<p>Open <code>exercises/28/01-critters.go</code>. It makes each critter
+play once with a position loop, then counts the tired ones. Add a second
+play loop before the count, and watch the energies drop. Then write the
+loop as <code>for _, c := range critters</code>, and see what the count
+says.</p>
+</div>
+<h2 id="a-slice-of-pointers">A slice of pointers</h2>
+<p>The second fix is to keep pointers in the slice. The type is
+<code>[]*critter</code>. Now <code>range</code> copies a pointer, and
+the copy leads to the same critter:</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 28 example: a slice of pointers. range copies the pointer, and the</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="co">// copy still points at the same critter.</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="co">// Run with: go run exercises/28/03-pointer-slice.go</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="kw">package</span> main</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="kw">import</span> <span class="st">&quot;fmt&quot;</span></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a><span class="kw">type</span> critter <span class="kw">struct</span> <span class="op">{</span></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>    name   <span class="dt">string</span></span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>    energy <span class="dt">int</span></span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> newCritter<span class="op">(</span>name <span class="dt">string</span><span class="op">,</span> energy <span class="dt">int</span><span class="op">)</span> <span class="op">*</span>critter <span class="op">{</span></span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="op">&amp;</span>critter<span class="op">{</span>name<span class="op">:</span> name<span class="op">,</span> energy<span class="op">:</span> energy<span class="op">}</span></span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> <span class="op">(</span>c <span class="op">*</span>critter<span class="op">)</span> play<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a>    c<span class="op">.</span>energy <span class="op">=</span> c<span class="op">.</span>energy <span class="op">-</span> <span class="dv">1</span></span>
+<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Printf<span class="op">(</span><span class="st">&quot;%s plays. Energy: %d</span><span class="ch">\n</span><span class="st">&quot;</span><span class="op">,</span> c<span class="op">.</span>name<span class="op">,</span> c<span class="op">.</span>energy<span class="op">)</span></span>
+<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-23"><a href="#cb8-23" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb8-24"><a href="#cb8-24" aria-hidden="true" tabindex="-1"></a>    critters <span class="op">:=</span> <span class="op">[]*</span>critter<span class="op">{</span></span>
+<span id="cb8-25"><a href="#cb8-25" aria-hidden="true" tabindex="-1"></a>        newCritter<span class="op">(</span><span class="st">&quot;Spark&quot;</span><span class="op">,</span> <span class="dv">3</span><span class="op">),</span></span>
+<span id="cb8-26"><a href="#cb8-26" aria-hidden="true" tabindex="-1"></a>        newCritter<span class="op">(</span><span class="st">&quot;Bolt&quot;</span><span class="op">,</span> <span class="dv">2</span><span class="op">),</span></span>
+<span id="cb8-27"><a href="#cb8-27" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb8-28"><a href="#cb8-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-29"><a href="#cb8-29" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> _<span class="op">,</span> c <span class="op">:=</span> <span class="kw">range</span> critters <span class="op">{</span></span>
+<span id="cb8-30"><a href="#cb8-30" aria-hidden="true" tabindex="-1"></a>        c<span class="op">.</span>play<span class="op">()</span></span>
+<span id="cb8-31"><a href="#cb8-31" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb8-32"><a href="#cb8-32" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> _<span class="op">,</span> c <span class="op">:=</span> <span class="kw">range</span> critters <span class="op">{</span></span>
+<span id="cb8-33"><a href="#cb8-33" aria-hidden="true" tabindex="-1"></a>        c<span class="op">.</span>play<span class="op">()</span></span>
+<span id="cb8-34"><a href="#cb8-34" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb8-35"><a href="#cb8-35" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-36"><a href="#cb8-36" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span>critters<span class="op">[</span><span class="dv">0</span><span class="op">].</span>energy<span class="op">)</span> <span class="co">// 1</span></span>
+<span id="cb8-37"><a href="#cb8-37" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span>critters<span class="op">[</span><span class="dv">1</span><span class="op">].</span>energy<span class="op">)</span> <span class="co">// 0</span></span>
+<span id="cb8-38"><a href="#cb8-38" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>Spark plays. Energy: 2
+Bolt plays. Energy: 1
+Spark plays. Energy: 1
+Bolt plays. Energy: 0
+1
+0</code></pre>
+<p><code>c.play()</code> now changes the real critter, so the plain
+<code>range</code> loop is right. A second name for the same critter
+also stays in step: <code>first := critters[0]</code> shares it, where
+with a <code>[]critter</code> it would be a copy.</p>
+<p>Which one to choose? Both are common:</p>
+<ul>
+<li>Use <code>[]critter</code> with a position loop for small values,
+when each one lives in this one slice.</li>
+<li>Use <code>[]*critter</code> when the values change often, or when
+something else also needs to hold on to the same value.</li>
+</ul>
+<p>In a <code>[]*critter</code> an item can be <code>nil</code>, and
+calling <code>play</code> on it would crash, as Chapter 27 showed. Fill
+the slice with real critters.</p>
+<h2 id="filtering-and-counting">Filtering and counting</h2>
+<p>It is still a slice, so every loop pattern from Chapter 20 works.
+Count how many critters are tired:</p>
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>critters <span class="op">:=</span> <span class="op">[]</span>critter<span class="op">{</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>    <span class="op">{</span>name<span class="op">:</span> <span class="st">&quot;Spark&quot;</span><span class="op">,</span> energy<span class="op">:</span> <span class="dv">2</span><span class="op">},</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>    <span class="op">{</span>name<span class="op">:</span> <span class="st">&quot;Bolt&quot;</span><span class="op">,</span> energy<span class="op">:</span> <span class="dv">1</span><span class="op">},</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>    <span class="op">{</span>name<span class="op">:</span> <span class="st">&quot;Nova&quot;</span><span class="op">,</span> energy<span class="op">:</span> <span class="dv">0</span><span class="op">},</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>tired <span class="op">:=</span> <span class="dv">0</span></span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> i <span class="op">:=</span> <span class="kw">range</span> critters <span class="op">{</span></span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> critters<span class="op">[</span>i<span class="op">].</span>isTired<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>        tired <span class="op">=</span> tired <span class="op">+</span> <span class="dv">1</span></span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Tired critters:&quot;</span><span class="op">,</span> tired<span class="op">)</span> <span class="co">// Tired critters: 1</span></span></code></pre></div>
+<p>The <code>if</code> calls a method instead of testing a plain
+variable, and the count pattern is unchanged.</p>
+<p>When a loop only <em>reads</em>, the copy from <code>range</code>
+does no harm, and the short form is fine if you read the fields
+directly:</p>
+<div class="sourceCode" id="cb11"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>critters <span class="op">:=</span> <span class="op">[]</span>critter<span class="op">{</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>    <span class="op">{</span>name<span class="op">:</span> <span class="st">&quot;Spark&quot;</span><span class="op">,</span> energy<span class="op">:</span> <span class="dv">2</span><span class="op">},</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>    <span class="op">{</span>name<span class="op">:</span> <span class="st">&quot;Bolt&quot;</span><span class="op">,</span> energy<span class="op">:</span> <span class="dv">1</span><span class="op">},</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>total <span class="op">:=</span> <span class="dv">0</span></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> _<span class="op">,</span> c <span class="op">:=</span> <span class="kw">range</span> critters <span class="op">{</span></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>    total <span class="op">=</span> total <span class="op">+</span> c<span class="op">.</span>energy</span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>total<span class="op">)</span> <span class="co">// 3</span></span></code></pre></div>
+<h2 id="adding-and-removing">Adding and removing</h2>
+<p><code>append</code> and slicing from Chapter 22 work on a slice of
+structs just as on a slice of numbers:</p>
+<div class="sourceCode" id="cb12"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>critters <span class="op">:=</span> <span class="op">[]</span>critter<span class="op">{</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>    <span class="op">{</span>name<span class="op">:</span> <span class="st">&quot;Spark&quot;</span><span class="op">,</span> energy<span class="op">:</span> <span class="dv">3</span><span class="op">},</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>    <span class="op">{</span>name<span class="op">:</span> <span class="st">&quot;Bolt&quot;</span><span class="op">,</span> energy<span class="op">:</span> <span class="dv">2</span><span class="op">},</span></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>critters <span class="op">=</span> <span class="bu">append</span><span class="op">(</span>critters<span class="op">,</span> critter<span class="op">{</span>name<span class="op">:</span> <span class="st">&quot;Zip&quot;</span><span class="op">,</span> energy<span class="op">:</span> <span class="dv">5</span><span class="op">})</span> <span class="co">// a new critter joins</span></span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>critters <span class="op">=</span> critters<span class="op">[</span><span class="dv">1</span><span class="op">:]</span>                                      <span class="co">// the first one leaves</span></span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>critters<span class="op">)</span>                                        <span class="co">// [{Bolt 2} {Zip 5}]</span></span></code></pre></div>
+<h2 id="sorting">Sorting</h2>
+<p><code>slices.SortFunc</code> from Chapter 24 takes a function that
+compares two items. For structs, the function compares whichever field
+you want to sort by. Here is <code>exercises/28/04-sort.go</code>:</p>
+<div class="sourceCode" id="cb13"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 28 example: sorting a slice of structs with a named function.</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="co">// Run with: go run exercises/28/04-sort.go</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a><span class="kw">package</span> main</span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a><span class="kw">import</span> <span class="op">(</span></span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;fmt&quot;</span></span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;slices&quot;</span></span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;strings&quot;</span></span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a><span class="op">)</span></span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a><span class="kw">type</span> critter <span class="kw">struct</span> <span class="op">{</span></span>
+<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a>    name   <span class="dt">string</span></span>
+<span id="cb13-14"><a href="#cb13-14" aria-hidden="true" tabindex="-1"></a>    energy <span class="dt">int</span></span>
+<span id="cb13-15"><a href="#cb13-15" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb13-16"><a href="#cb13-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-17"><a href="#cb13-17" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> byEnergy<span class="op">(</span>a critter<span class="op">,</span> b critter<span class="op">)</span> <span class="dt">int</span> <span class="op">{</span></span>
+<span id="cb13-18"><a href="#cb13-18" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> a<span class="op">.</span>energy <span class="op">-</span> b<span class="op">.</span>energy</span>
+<span id="cb13-19"><a href="#cb13-19" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb13-20"><a href="#cb13-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-21"><a href="#cb13-21" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> byName<span class="op">(</span>a critter<span class="op">,</span> b critter<span class="op">)</span> <span class="dt">int</span> <span class="op">{</span></span>
+<span id="cb13-22"><a href="#cb13-22" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> strings<span class="op">.</span>Compare<span class="op">(</span>a<span class="op">.</span>name<span class="op">,</span> b<span class="op">.</span>name<span class="op">)</span></span>
+<span id="cb13-23"><a href="#cb13-23" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb13-24"><a href="#cb13-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-25"><a href="#cb13-25" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb13-26"><a href="#cb13-26" aria-hidden="true" tabindex="-1"></a>    critters <span class="op">:=</span> <span class="op">[]</span>critter<span class="op">{</span></span>
+<span id="cb13-27"><a href="#cb13-27" aria-hidden="true" tabindex="-1"></a>        <span class="op">{</span>name<span class="op">:</span> <span class="st">&quot;Spark&quot;</span><span class="op">,</span> energy<span class="op">:</span> <span class="dv">3</span><span class="op">},</span></span>
+<span id="cb13-28"><a href="#cb13-28" aria-hidden="true" tabindex="-1"></a>        <span class="op">{</span>name<span class="op">:</span> <span class="st">&quot;Bolt&quot;</span><span class="op">,</span> energy<span class="op">:</span> <span class="dv">2</span><span class="op">},</span></span>
+<span id="cb13-29"><a href="#cb13-29" aria-hidden="true" tabindex="-1"></a>        <span class="op">{</span>name<span class="op">:</span> <span class="st">&quot;Nova&quot;</span><span class="op">,</span> energy<span class="op">:</span> <span class="dv">1</span><span class="op">},</span></span>
+<span id="cb13-30"><a href="#cb13-30" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb13-31"><a href="#cb13-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-32"><a href="#cb13-32" aria-hidden="true" tabindex="-1"></a>    slices<span class="op">.</span>SortFunc<span class="op">(</span>critters<span class="op">,</span> byEnergy<span class="op">)</span></span>
+<span id="cb13-33"><a href="#cb13-33" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span>critters<span class="op">)</span> <span class="co">// [{Nova 1} {Bolt 2} {Spark 3}]</span></span>
+<span id="cb13-34"><a href="#cb13-34" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-35"><a href="#cb13-35" aria-hidden="true" tabindex="-1"></a>    slices<span class="op">.</span>SortFunc<span class="op">(</span>critters<span class="op">,</span> byName<span class="op">)</span></span>
+<span id="cb13-36"><a href="#cb13-36" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span>critters<span class="op">)</span> <span class="co">// [{Bolt 2} {Nova 1} {Spark 3}]</span></span>
+<span id="cb13-37"><a href="#cb13-37" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p><code>byEnergy</code> returns a negative number if <code>a</code>
+goes first, as Chapter 24 said. <code>strings.Compare</code> gives the
+same kind of answer for two strings. For a <code>[]*critter</code>, the
+function's parameters are <code>*critter</code> instead.</p>
+<h2 id="maps-of-structs">Maps of structs</h2>
+<p>A map can hold structs too, and reading a field is simple:
+<code>team["spark"].energy</code>. Assigning to one is not. This is
+<code>exercises/28/06-map-field-error.go</code>, inside
+<code>main</code>:</p>
+<div class="sourceCode" id="cb14"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>team <span class="op">:=</span> <span class="kw">map</span><span class="op">[</span><span class="dt">string</span><span class="op">]</span>critter<span class="op">{</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;spark&quot;</span><span class="op">:</span> <span class="op">{</span>name<span class="op">:</span> <span class="st">&quot;Spark&quot;</span><span class="op">,</span> energy<span class="op">:</span> <span class="dv">3</span><span class="op">},</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>team<span class="op">[</span><span class="st">&quot;spark&quot;</span><span class="op">].</span>energy <span class="op">=</span> <span class="dv">2</span></span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>team<span class="op">[</span><span class="st">&quot;spark&quot;</span><span class="op">].</span>energy<span class="op">)</span></span></code></pre></div>
+<p>Running it stops with:</p>
+<pre><code># command-line-arguments
+exercises\28\06-map-field-error.go:21:2: cannot assign to struct field team[&quot;spark&quot;].energy in map</code></pre>
+<p>A map hands you a copy of what it holds, and Go refuses to let you
+change one field of a copy that is about to vanish. For the same reason,
+you cannot call a pointer method on an item in the map:</p>
+<div class="sourceCode" id="cb16"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>team <span class="op">:=</span> <span class="kw">map</span><span class="op">[</span><span class="dt">string</span><span class="op">]</span>critter<span class="op">{</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;spark&quot;</span><span class="op">:</span> <span class="op">{</span>name<span class="op">:</span> <span class="st">&quot;Spark&quot;</span><span class="op">,</span> energy<span class="op">:</span> <span class="dv">3</span><span class="op">},</span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>team<span class="op">[</span><span class="st">&quot;spark&quot;</span><span class="op">].</span>play<span class="op">()</span></span></code></pre></div>
+<pre><code>cannot call pointer method play on critter</code></pre>
+<p>There are two fixes, in
+<code>exercises/28/05-map-of-structs.go</code>. The first is to copy the
+struct out, change the copy, and put it back:</p>
+<div class="sourceCode" id="cb18"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>team <span class="op">:=</span> <span class="kw">map</span><span class="op">[</span><span class="dt">string</span><span class="op">]</span>critter<span class="op">{</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;spark&quot;</span><span class="op">:</span> <span class="op">{</span>name<span class="op">:</span> <span class="st">&quot;Spark&quot;</span><span class="op">,</span> energy<span class="op">:</span> <span class="dv">3</span><span class="op">},</span></span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>c <span class="op">:=</span> team<span class="op">[</span><span class="st">&quot;spark&quot;</span><span class="op">]</span></span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a>c<span class="op">.</span>energy <span class="op">=</span> <span class="dv">2</span></span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a>team<span class="op">[</span><span class="st">&quot;spark&quot;</span><span class="op">]</span> <span class="op">=</span> c</span>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>team<span class="op">[</span><span class="st">&quot;spark&quot;</span><span class="op">].</span>energy<span class="op">)</span> <span class="co">// 2</span></span></code></pre></div>
+<p>The second is to keep pointers in the map. Assigning through a
+pointer does not change what the map holds, so Go allows it:</p>
+<div class="sourceCode" id="cb19"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>pets <span class="op">:=</span> <span class="kw">map</span><span class="op">[</span><span class="dt">string</span><span class="op">]*</span>critter<span class="op">{</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;bolt&quot;</span><span class="op">:</span> <span class="op">{</span>name<span class="op">:</span> <span class="st">&quot;Bolt&quot;</span><span class="op">,</span> energy<span class="op">:</span> <span class="dv">2</span><span class="op">},</span></span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>pets<span class="op">[</span><span class="st">&quot;bolt&quot;</span><span class="op">].</span>energy <span class="op">=</span> <span class="dv">1</span></span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>pets<span class="op">[</span><span class="st">&quot;bolt&quot;</span><span class="op">].</span>energy<span class="op">)</span> <span class="co">// 1</span></span></code></pre></div>
+<p>A missing key in a map of pointers gives the zero value, which is
+<code>nil</code>, so <code>pets["nova"].energy</code> crashes. Check
+with the <code>v, ok</code> form from Chapter 23 first:</p>
+<div class="sourceCode" id="cb20"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>pets <span class="op">:=</span> <span class="kw">map</span><span class="op">[</span><span class="dt">string</span><span class="op">]*</span>critter<span class="op">{</span></span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;bolt&quot;</span><span class="op">:</span> <span class="op">{</span>name<span class="op">:</span> <span class="st">&quot;Bolt&quot;</span><span class="op">,</span> energy<span class="op">:</span> <span class="dv">2</span><span class="op">},</span></span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a>pet<span class="op">,</span> ok <span class="op">:=</span> pets<span class="op">[</span><span class="st">&quot;nova&quot;</span><span class="op">]</span></span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="op">!</span>ok <span class="op">{</span></span>
+<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;No critter called nova.&quot;</span><span class="op">)</span> <span class="co">// No critter called nova.</span></span>
+<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span></span>
+<span id="cb20-9"><a href="#cb20-9" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb20-10"><a href="#cb20-10" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>pet<span class="op">.</span>energy<span class="op">)</span></span></code></pre></div>
+<p>As always, <code>range</code> over a map has no order. To print a map
+of structs, sort the keys first, as in Chapter 23.</p>
+<h2 id="homework">Homework</h2>
+<p>Homework starters are in <code>exercises/28/homework/</code>. Each
+one runs as it is and prints a placeholder line. All four have the same
+small <code>hero</code> struct and <code>newHero</code> function at the
+top.</p>
+<div class="homework">
+<h3 id="problem-1--a-party-of-heroes">Problem 1 — A party of heroes</h3>
+<p>Open <code>exercises/28/homework/01-party.go</code>. Make a slice of
+three heroes with different names and hit points, then loop over it and
+print each one's name and HP on its own line.</p>
+<h3 id="problem-2--total-hp">Problem 2 — Total HP</h3>
+<p>Open <code>exercises/28/homework/02-total-hp.go</code>. Use the
+accumulate pattern to add up everyone's HP, and print the team
+total.</p>
+<h3 id="problem-3--who-is-hurt">Problem 3 — Who is hurt?</h3>
+<p>Open <code>exercises/28/homework/03-who-is-hurt.go</code>. Each hero
+has an <code>hp</code> and a <code>maxHP</code>. Lower one hero's
+<code>hp</code> through the slice position, then loop over the party and
+print every hero whose <code>hp</code> is below <code>maxHP</code>.</p>
+<h3 id="challenge--strongest-hero">Challenge — Strongest hero</h3>
+<p>Open <code>exercises/28/homework/04-strongest.go</code>. Loop over
+the party and print the name of the hero with the most HP. Use the
+accumulate-a-maximum idea: remember the best so far, and replace it when
+you find a stronger one.</p>
+</div>
+<p>Stuck or finished? Open the <a
+href="28-many-structs-solutions.html">homework solutions page</a>.</p>
 
     </article>
     <nav class="pager">

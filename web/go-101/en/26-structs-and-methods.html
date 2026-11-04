@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>26 Structs and methods — Go 101</title>
+  <title>26. Structs and methods — Go 101</title>
   <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
@@ -81,8 +81,451 @@
   </aside>
   <main>
     <article>
-      <h1>26 Structs and methods</h1>
-<p>This page is not yet available.</p>
+      <h1 id="26-structs-and-methods">26. Structs and methods</h1>
+<p>So far, values that belong together have lived apart: a quest's
+reward in one map, its steps in another; a player's room and inventory
+in two variables outside <code>main</code>. This chapter introduces the
+<strong>struct</strong>, which keeps related values in one place, and
+the <strong>method</strong>, a function that belongs to a type. Part 6
+is built on these two ideas.</p>
+<h2 id="keeping-related-data-together">Keeping related data
+together</h2>
+<p>Chapter 23 ended with a quest stored in two maps, and said that
+nothing keeps them in step. It also said that one map has one value
+type, so a name and a reward cannot share a map. A struct solves
+both.</p>
+<p>A <strong>struct</strong> is a value made of named
+<strong>fields</strong>, and each field has its own type. You define it
+once with <code>type</code>, at the top level of the file, next to your
+functions:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">type</span> quest <span class="kw">struct</span> <span class="op">{</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    name   <span class="dt">string</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    reward <span class="dt">int</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>    steps  <span class="op">[]</span><span class="dt">string</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    errand <span class="op">:=</span> quest<span class="op">{</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>        name<span class="op">:</span>   <span class="st">&quot;Healer&#39;s Errand&quot;</span><span class="op">,</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>        reward<span class="op">:</span> <span class="dv">50</span><span class="op">,</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>        steps<span class="op">:</span>  <span class="op">[]</span><span class="dt">string</span><span class="op">{</span><span class="st">&quot;Speak to the elder&quot;</span><span class="op">,</span> <span class="st">&quot;Collect 5 herbs&quot;</span><span class="op">,</span> <span class="st">&quot;Return to camp&quot;</span><span class="op">},</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span>errand<span class="op">.</span>reward<span class="op">)</span>     <span class="co">// 50</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span>errand<span class="op">.</span>steps<span class="op">[</span><span class="dv">0</span><span class="op">])</span>   <span class="co">// Speak to the elder</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span><span class="bu">len</span><span class="op">(</span>errand<span class="op">.</span>steps<span class="op">))</span> <span class="co">// 3</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Read it as: <em>define a new type called <code>quest</code>, which
+has these three fields</em>. The value in <code>main</code> is a
+<strong>struct literal</strong>: the type, then
+<code>field: value</code> pairs in curly braces. As with a map on
+several lines, every line needs a comma after it, even the last one.</p>
+<p>You read a field with a dot, and you assign to one the same way:</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>errand <span class="op">:=</span> quest<span class="op">{</span>name<span class="op">:</span> <span class="st">&quot;Healer&#39;s Errand&quot;</span><span class="op">,</span> reward<span class="op">:</span> <span class="dv">50</span><span class="op">}</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>errand<span class="op">.</span>reward <span class="op">=</span> <span class="dv">60</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>errand<span class="op">.</span>reward<span class="op">)</span> <span class="co">// 60</span></span></code></pre></div>
+<p>This is the dot notation that maps do not have, as Chapter 23 showed.
+Go checks the field names before the program runs, so a misspelt name
+stops it. With a map, the same mistake would quietly give you a
+zero:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>errand <span class="op">:=</span> quest<span class="op">{</span>name<span class="op">:</span> <span class="st">&quot;Healer&#39;s Errand&quot;</span><span class="op">,</span> rewrd<span class="op">:</span> <span class="dv">50</span><span class="op">}</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>errand<span class="op">)</span></span></code></pre></div>
+<pre><code>unknown field rewrd in struct literal of type quest</code></pre>
+<h3 id="zero-values">Zero values</h3>
+<p>A field you leave out of the literal gets the <strong>zero
+value</strong> of its type: <code>0</code> for an int, <code>""</code>
+for a string, <code>false</code> for a bool, and <code>nil</code> for a
+slice or a map. Writing the type with empty braces gives a struct of
+zero values:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>blank <span class="op">:=</span> quest<span class="op">{</span>name<span class="op">:</span> <span class="st">&quot;Unwritten&quot;</span><span class="op">}</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Printf<span class="op">(</span><span class="st">&quot;%q %d %d</span><span class="ch">\n</span><span class="st">&quot;</span><span class="op">,</span> blank<span class="op">.</span>name<span class="op">,</span> blank<span class="op">.</span>reward<span class="op">,</span> <span class="bu">len</span><span class="op">(</span>blank<span class="op">.</span>steps<span class="op">))</span> <span class="co">// &quot;Unwritten&quot; 0 0</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>empty <span class="op">:=</span> quest<span class="op">{}</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Printf<span class="op">(</span><span class="st">&quot;%q</span><span class="ch">\n</span><span class="st">&quot;</span><span class="op">,</span> empty<span class="op">.</span>name<span class="op">)</span> <span class="co">// &quot;&quot;</span></span></code></pre></div>
+<p>To print a whole struct, <code>%v</code> gives the values, and
+<code>%+v</code> adds the field names:</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>errand <span class="op">:=</span> quest<span class="op">{</span>name<span class="op">:</span> <span class="st">&quot;Lost Cat&quot;</span><span class="op">,</span> reward<span class="op">:</span> <span class="dv">5</span><span class="op">}</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Printf<span class="op">(</span><span class="st">&quot;%v</span><span class="ch">\n</span><span class="st">&quot;</span><span class="op">,</span> errand<span class="op">)</span>  <span class="co">// {Lost Cat 5 []}</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Printf<span class="op">(</span><span class="st">&quot;%+v</span><span class="ch">\n</span><span class="st">&quot;</span><span class="op">,</span> errand<span class="op">)</span> <span class="co">// {name:Lost Cat reward:5 steps:[]}</span></span></code></pre></div>
+<div class="note">
+<p>Go also lets you leave out the field names, as in
+<code>quest{"Lost Cat", 5, nil}</code>. The values must then be all
+there, and in order. Adding a field later breaks every such literal, so
+this book always writes the names.</p>
+</div>
+<h2 id="one-map-instead-of-two">One map instead of two</h2>
+<p>With a struct, the two maps from Chapter 23 become one. The key finds
+the quest, and the quest holds everything about itself:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>quests <span class="op">:=</span> <span class="kw">map</span><span class="op">[</span><span class="dt">string</span><span class="op">]</span>quest<span class="op">{</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;Healer&#39;s Errand&quot;</span><span class="op">:</span> <span class="op">{</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>        name<span class="op">:</span>   <span class="st">&quot;Healer&#39;s Errand&quot;</span><span class="op">,</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>        reward<span class="op">:</span> <span class="dv">50</span><span class="op">,</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>        steps<span class="op">:</span>  <span class="op">[]</span><span class="dt">string</span><span class="op">{</span><span class="st">&quot;Speak to the elder&quot;</span><span class="op">,</span> <span class="st">&quot;Collect 5 herbs&quot;</span><span class="op">,</span> <span class="st">&quot;Return to camp&quot;</span><span class="op">},</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>    <span class="op">},</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;Lost Cat&quot;</span><span class="op">:</span> <span class="op">{</span>name<span class="op">:</span> <span class="st">&quot;Lost Cat&quot;</span><span class="op">,</span> reward<span class="op">:</span> <span class="dv">5</span><span class="op">,</span> steps<span class="op">:</span> <span class="op">[]</span><span class="dt">string</span><span class="op">{</span><span class="st">&quot;Find the cat&quot;</span><span class="op">}},</span></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>quests<span class="op">[</span><span class="st">&quot;Lost Cat&quot;</span><span class="op">].</span>reward<span class="op">)</span>            <span class="co">// 5</span></span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span><span class="bu">len</span><span class="op">(</span>quests<span class="op">[</span><span class="st">&quot;Healer&#39;s Errand&quot;</span><span class="op">].</span>steps<span class="op">))</span> <span class="co">// 3</span></span></code></pre></div>
+<p>The two maps can no longer drift out of step, because there is only
+one. A quest cannot have a reward and lack an entry for its steps.
+Inside the literal, Go lets you leave out the inner type, as it does for
+nested maps. These examples are in
+<code>exercises/26/01-quest.go</code>.</p>
+<h2 id="one-room-in-one-value">One room in one value</h2>
+<p>The Text Adventure kept a room in four maps, because a name, a
+description, exits and items are different types. A struct puts one room
+in one value. Here is the main part of
+<code>exercises/26/02-room.go</code>:</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="kw">type</span> room <span class="kw">struct</span> <span class="op">{</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>    name        <span class="dt">string</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>    description <span class="dt">string</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>    exits       <span class="kw">map</span><span class="op">[</span><span class="dt">string</span><span class="op">]</span><span class="dt">int</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>    items       <span class="op">[]</span><span class="dt">string</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>    rooms <span class="op">:=</span> <span class="kw">map</span><span class="op">[</span><span class="dt">int</span><span class="op">]</span>room<span class="op">{</span></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>        <span class="dv">1</span><span class="op">:</span> <span class="op">{</span></span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>            name<span class="op">:</span>        <span class="st">&quot;Forest Path&quot;</span><span class="op">,</span></span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>            description<span class="op">:</span> <span class="st">&quot;You are on a moss covered forest path. Birdsong drifts on the air.&quot;</span><span class="op">,</span></span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>            exits<span class="op">:</span>       <span class="kw">map</span><span class="op">[</span><span class="dt">string</span><span class="op">]</span><span class="dt">int</span><span class="op">{</span><span class="st">&quot;north&quot;</span><span class="op">:</span> <span class="dv">2</span><span class="op">},</span></span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>        <span class="op">},</span></span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>        <span class="dv">2</span><span class="op">:</span> <span class="op">{</span></span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a>            name<span class="op">:</span>        <span class="st">&quot;Clearing&quot;</span><span class="op">,</span></span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a>            description<span class="op">:</span> <span class="st">&quot;A small clearing of wildflowers.&quot;</span><span class="op">,</span></span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a>            exits<span class="op">:</span>       <span class="kw">map</span><span class="op">[</span><span class="dt">string</span><span class="op">]</span><span class="dt">int</span><span class="op">{</span><span class="st">&quot;south&quot;</span><span class="op">:</span> <span class="dv">1</span><span class="op">,</span> <span class="st">&quot;east&quot;</span><span class="op">:</span> <span class="dv">3</span><span class="op">},</span></span>
+<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a>            items<span class="op">:</span>       <span class="op">[]</span><span class="dt">string</span><span class="op">{</span><span class="st">&quot;torch&quot;</span><span class="op">},</span></span>
+<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a>        <span class="op">},</span></span>
+<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-23"><a href="#cb8-23" aria-hidden="true" tabindex="-1"></a>    here <span class="op">:=</span> rooms<span class="op">[</span><span class="dv">2</span><span class="op">]</span></span>
+<span id="cb8-24"><a href="#cb8-24" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;--&quot;</span><span class="op">,</span> here<span class="op">.</span>name<span class="op">,</span> <span class="st">&quot;--&quot;</span><span class="op">)</span></span>
+<span id="cb8-25"><a href="#cb8-25" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span>here<span class="op">.</span>description<span class="op">)</span></span>
+<span id="cb8-26"><a href="#cb8-26" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Items here:&quot;</span><span class="op">,</span> strings<span class="op">.</span>Join<span class="op">(</span>here<span class="op">.</span>items<span class="op">,</span> <span class="st">&quot;, &quot;</span><span class="op">))</span></span>
+<span id="cb8-27"><a href="#cb8-27" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;East leads to room&quot;</span><span class="op">,</span> here<span class="op">.</span>exits<span class="op">[</span><span class="st">&quot;east&quot;</span><span class="op">])</span></span>
+<span id="cb8-28"><a href="#cb8-28" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>-- Clearing --
+A small clearing of wildflowers.
+Items here: torch
+East leads to room 3</code></pre>
+<p>Everything about a room now travels together. To pass a room to a
+function, you pass one value, not an id and four maps.</p>
+<h2 id="functions-on-structs-the-long-way">Functions on structs, the
+long way</h2>
+<p>Chapter 21 kept a count between calls with a variable outside every
+function, and promised something cleaner. A struct can hold that count,
+and a function can take the struct and hand back the changed one:</p>
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="kw">type</span> counter <span class="kw">struct</span> <span class="op">{</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>    count <span class="dt">int</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> step<span class="op">(</span>c counter<span class="op">)</span> counter <span class="op">{</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>    c<span class="op">.</span>count <span class="op">=</span> c<span class="op">.</span>count <span class="op">+</span> <span class="dv">1</span></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> c</span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>    c <span class="op">:=</span> counter<span class="op">{}</span></span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a>    c <span class="op">=</span> step<span class="op">(</span>c<span class="op">)</span></span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a>    c <span class="op">=</span> step<span class="op">(</span>c<span class="op">)</span></span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a>    c <span class="op">=</span> step<span class="op">(</span>c<span class="op">)</span></span>
+<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span>c<span class="op">.</span>count<span class="op">)</span> <span class="co">// 3</span></span>
+<span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Nothing lives outside the functions, and you can see from each call
+what is read and what changes. You can also have two counters at once,
+which one variable outside the functions could not do. It works, but
+<code>step</code> is a general name, and every call passes the counter
+explicitly.</p>
+<h2 id="methods-and-the-receiver">Methods and the receiver</h2>
+<p>A <strong>method</strong> is a function that belongs to a type. Go
+has no classes: you define the type, and then write its methods as
+separate functions, next to it. What makes a function a method is one
+extra parameter, written in its own parentheses <em>before</em> the
+name:</p>
+<div class="sourceCode" id="cb11"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="kw">type</span> counter <span class="kw">struct</span> <span class="op">{</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>    count <span class="dt">int</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> <span class="op">(</span>c counter<span class="op">)</span> show<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Count:&quot;</span><span class="op">,</span> c<span class="op">.</span>count<span class="op">)</span></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>    c <span class="op">:=</span> counter<span class="op">{</span>count<span class="op">:</span> <span class="dv">3</span><span class="op">}</span></span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>    c<span class="op">.</span>show<span class="op">()</span> <span class="co">// Count: 3</span></span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>That extra parameter, <code>(c counter)</code>, is the
+<strong>receiver</strong>. It is the value in front of the dot when the
+method is called. In <code>c.show()</code>, Go hands the value of
+<code>c</code> to <code>show</code>, and inside the body it is called
+<code>c</code>, just as any parameter has a name. The receiver is
+usually named with the first letter or two of the type.</p>
+<p>Inside the body, the receiver is an ordinary variable:
+<code>c.count</code> reads a field. Two values of a type each answer for
+themselves, because each call receives its own value:</p>
+<div class="sourceCode" id="cb12"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="kw">type</span> counter <span class="kw">struct</span> <span class="op">{</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>    count <span class="dt">int</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> <span class="op">(</span>c counter<span class="op">)</span> show<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Count:&quot;</span><span class="op">,</span> c<span class="op">.</span>count<span class="op">)</span></span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>    a <span class="op">:=</span> counter<span class="op">{</span>count<span class="op">:</span> <span class="dv">1</span><span class="op">}</span></span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>    b <span class="op">:=</span> counter<span class="op">{</span>count<span class="op">:</span> <span class="dv">2</span><span class="op">}</span></span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a>    a<span class="op">.</span>show<span class="op">()</span> <span class="co">// Count: 1</span></span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a>    b<span class="op">.</span>show<span class="op">()</span> <span class="co">// Count: 2</span></span>
+<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Methods also let different types use the same name: a
+<code>dog</code> and a <code>door</code> can both have a method
+<code>open</code>, because the type in front of the dot says which one
+you mean.</p>
+<h2 id="a-method-gets-a-copy">A method gets a copy</h2>
+<p>The receiver in <code>(c counter)</code> is a <strong>value
+receiver</strong>: the method gets a copy of the struct, the same way a
+function gets a copy of an int parameter, as Chapter 21 said. So a
+method like this cannot change the original:</p>
+<div class="sourceCode" id="cb13"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="kw">type</span> counter <span class="kw">struct</span> <span class="op">{</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>    count <span class="dt">int</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> <span class="op">(</span>c counter<span class="op">)</span> stepWrong<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>    c<span class="op">.</span>count <span class="op">=</span> c<span class="op">.</span>count <span class="op">+</span> <span class="dv">1</span></span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a>    c <span class="op">:=</span> counter<span class="op">{}</span></span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a>    c<span class="op">.</span>stepWrong<span class="op">()</span></span>
+<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a>    c<span class="op">.</span>stepWrong<span class="op">()</span></span>
+<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span>c<span class="op">.</span>count<span class="op">)</span> <span class="co">// 0</span></span>
+<span id="cb13-14"><a href="#cb13-14" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>It compiles and runs, and the answer is <code>0</code>. Each call
+added 1 to its own copy, and the copy was gone when the call ended.</p>
+<p>At this stage the way out is the one from the long version: give back
+the changed copy, and assign it to the same variable. It is the same
+habit as <code>append</code> in Chapter 22:</p>
+<div class="sourceCode" id="cb14"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 26 example: a counter, with a method that gives back a changed copy.</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="co">// Run with: go run exercises/26/03-counter.go</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a><span class="kw">package</span> main</span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a><span class="kw">import</span> <span class="st">&quot;fmt&quot;</span></span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a><span class="kw">type</span> counter <span class="kw">struct</span> <span class="op">{</span></span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>    count <span class="dt">int</span></span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> <span class="op">(</span>c counter<span class="op">)</span> show<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Count:&quot;</span><span class="op">,</span> c<span class="op">.</span>count<span class="op">)</span></span>
+<span id="cb14-14"><a href="#cb14-14" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb14-15"><a href="#cb14-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-16"><a href="#cb14-16" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> <span class="op">(</span>c counter<span class="op">)</span> step<span class="op">()</span> counter <span class="op">{</span></span>
+<span id="cb14-17"><a href="#cb14-17" aria-hidden="true" tabindex="-1"></a>    c<span class="op">.</span>count <span class="op">=</span> c<span class="op">.</span>count <span class="op">+</span> <span class="dv">1</span></span>
+<span id="cb14-18"><a href="#cb14-18" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> c</span>
+<span id="cb14-19"><a href="#cb14-19" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb14-20"><a href="#cb14-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-21"><a href="#cb14-21" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb14-22"><a href="#cb14-22" aria-hidden="true" tabindex="-1"></a>    c <span class="op">:=</span> counter<span class="op">{}</span></span>
+<span id="cb14-23"><a href="#cb14-23" aria-hidden="true" tabindex="-1"></a>    c <span class="op">=</span> c<span class="op">.</span>step<span class="op">()</span></span>
+<span id="cb14-24"><a href="#cb14-24" aria-hidden="true" tabindex="-1"></a>    c <span class="op">=</span> c<span class="op">.</span>step<span class="op">()</span></span>
+<span id="cb14-25"><a href="#cb14-25" aria-hidden="true" tabindex="-1"></a>    c <span class="op">=</span> c<span class="op">.</span>step<span class="op">()</span></span>
+<span id="cb14-26"><a href="#cb14-26" aria-hidden="true" tabindex="-1"></a>    c<span class="op">.</span>show<span class="op">()</span> <span class="co">// Count: 3</span></span>
+<span id="cb14-27"><a href="#cb14-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-28"><a href="#cb14-28" aria-hidden="true" tabindex="-1"></a>    <span class="co">// Try this: add a method reset that gives back a counter with count set</span></span>
+<span id="cb14-29"><a href="#cb14-29" aria-hidden="true" tabindex="-1"></a>    <span class="co">// to 0, assign its result back to c, and call c.show() again.</span></span>
+<span id="cb14-30"><a href="#cb14-30" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>This prints <code>Count: 3</code>.</p>
+<div class="try-this">
+<p>Open <code>exercises/26/03-counter.go</code>. Add a method
+<code>reset</code> that gives back a counter with <code>count</code> set
+to <code>0</code>. Assign its result back to <code>c</code>, and call
+<code>c.show()</code> again.</p>
+</div>
+<p>Assigning back works, but it is easy to forget. Go stops you if you
+drop the result of <code>append</code>, but not the result of your own
+method. <code>c.step()</code> on a line by itself compiles, and does
+nothing to <code>c</code>. Chapter 27 removes this problem with a
+<strong>pointer receiver</strong>, which lets a method change the
+original.</p>
+<h2 id="methods-you-have-already-called">Methods you have already
+called</h2>
+<p>Since Chapter 15 you have called
+<code>reader.ReadString('\n')</code>. <code>reader</code> is a value,
+and <code>ReadString</code> is a method on it. That is why it remembers
+how far it has read from one call to the next.</p>
+<p>Not everything with a dot is a method. In
+<code>strings.ToUpper(name)</code>, the part in front of the dot is a
+package, and <code>ToUpper</code> is an ordinary function in it. The
+string goes in as an argument. A string has no methods at all, so this
+does not compile:</p>
+<div class="sourceCode" id="cb15"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>name <span class="op">:=</span> <span class="st">&quot;keiko&quot;</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>name<span class="op">.</span>ToUpper<span class="op">())</span></span></code></pre></div>
+<pre><code>name.ToUpper undefined (type string has no field or method ToUpper)</code></pre>
+<p>An <code>error</code> does have one. <code>err.Error()</code> gives
+the message as a string. Here is the body of <code>main</code> in
+<code>exercises/26/04-method-or-function.go</code>:</p>
+<div class="sourceCode" id="cb17"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>name <span class="op">:=</span> <span class="st">&quot;keiko&quot;</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a><span class="co">// A function from the strings package. The string goes in as an argument.</span></span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>strings<span class="op">.</span>ToUpper<span class="op">(</span>name<span class="op">))</span> <span class="co">// KEIKO</span></span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a><span class="co">// A method. err is a value, and Error is a method you can call on it.</span></span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a>err <span class="op">:=</span> errors<span class="op">.</span>New<span class="op">(</span><span class="st">&quot;out of arrows&quot;</span><span class="op">)</span></span>
+<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>err<span class="op">.</span>Error<span class="op">())</span> <span class="co">// out of arrows</span></span></code></pre></div>
+<p>Chapter 29 shows why <code>fmt.Println(err)</code> prints the same
+message.</p>
+<h2 id="a-small-game-value">A small game value</h2>
+<p>Structs and methods are most useful when several pieces of state go
+together. Here is a dog with a name and a number of barks left:</p>
+<div class="sourceCode" id="cb18"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 26 example: a dog with state, a newDog function and a method.</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="co">// Run with: go run exercises/26/05-dog.go</span></span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a><span class="kw">package</span> main</span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a><span class="kw">import</span> <span class="st">&quot;fmt&quot;</span></span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a><span class="kw">type</span> dog <span class="kw">struct</span> <span class="op">{</span></span>
+<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a>    name      <span class="dt">string</span></span>
+<span id="cb18-10"><a href="#cb18-10" aria-hidden="true" tabindex="-1"></a>    barksLeft <span class="dt">int</span></span>
+<span id="cb18-11"><a href="#cb18-11" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb18-12"><a href="#cb18-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-13"><a href="#cb18-13" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> newDog<span class="op">(</span>name <span class="dt">string</span><span class="op">,</span> barksLeft <span class="dt">int</span><span class="op">)</span> dog <span class="op">{</span></span>
+<span id="cb18-14"><a href="#cb18-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> dog<span class="op">{</span>name<span class="op">:</span> name<span class="op">,</span> barksLeft<span class="op">:</span> barksLeft<span class="op">}</span></span>
+<span id="cb18-15"><a href="#cb18-15" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb18-16"><a href="#cb18-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-17"><a href="#cb18-17" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> <span class="op">(</span>d dog<span class="op">)</span> bark<span class="op">()</span> dog <span class="op">{</span></span>
+<span id="cb18-18"><a href="#cb18-18" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> d<span class="op">.</span>barksLeft <span class="op">&lt;=</span> <span class="dv">0</span> <span class="op">{</span></span>
+<span id="cb18-19"><a href="#cb18-19" aria-hidden="true" tabindex="-1"></a>        fmt<span class="op">.</span>Printf<span class="op">(</span><span class="st">&quot;%s is hoarse.</span><span class="ch">\n</span><span class="st">&quot;</span><span class="op">,</span> d<span class="op">.</span>name<span class="op">)</span></span>
+<span id="cb18-20"><a href="#cb18-20" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> d</span>
+<span id="cb18-21"><a href="#cb18-21" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb18-22"><a href="#cb18-22" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Printf<span class="op">(</span><span class="st">&quot;%s: Woof!</span><span class="ch">\n</span><span class="st">&quot;</span><span class="op">,</span> d<span class="op">.</span>name<span class="op">)</span></span>
+<span id="cb18-23"><a href="#cb18-23" aria-hidden="true" tabindex="-1"></a>    d<span class="op">.</span>barksLeft <span class="op">=</span> d<span class="op">.</span>barksLeft <span class="op">-</span> <span class="dv">1</span></span>
+<span id="cb18-24"><a href="#cb18-24" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> d</span>
+<span id="cb18-25"><a href="#cb18-25" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb18-26"><a href="#cb18-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-27"><a href="#cb18-27" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb18-28"><a href="#cb18-28" aria-hidden="true" tabindex="-1"></a>    rex <span class="op">:=</span> newDog<span class="op">(</span><span class="st">&quot;Rex&quot;</span><span class="op">,</span> <span class="dv">3</span><span class="op">)</span></span>
+<span id="cb18-29"><a href="#cb18-29" aria-hidden="true" tabindex="-1"></a>    rex <span class="op">=</span> rex<span class="op">.</span>bark<span class="op">()</span></span>
+<span id="cb18-30"><a href="#cb18-30" aria-hidden="true" tabindex="-1"></a>    rex <span class="op">=</span> rex<span class="op">.</span>bark<span class="op">()</span></span>
+<span id="cb18-31"><a href="#cb18-31" aria-hidden="true" tabindex="-1"></a>    rex <span class="op">=</span> rex<span class="op">.</span>bark<span class="op">()</span></span>
+<span id="cb18-32"><a href="#cb18-32" aria-hidden="true" tabindex="-1"></a>    rex <span class="op">=</span> rex<span class="op">.</span>bark<span class="op">()</span></span>
+<span id="cb18-33"><a href="#cb18-33" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>Rex: Woof!
+Rex: Woof!
+Rex: Woof!
+Rex is hoarse.</code></pre>
+<p>The struct holds the state, and the method works on it. A type with
+its data and the methods that act on it is the shape of the rest of this
+part.</p>
+<p>Look at <code>newDog</code>. Go has no special function that runs
+when you make a value. By convention, you write an ordinary function
+called <code>newThing</code> that builds the value and returns it, as
+<code>bufio.NewReader</code> does. Nothing in the language treats this
+name specially. It is useful when making a value takes more than filling
+in fields. Chapter 30 uses it to check the values first.</p>
+<h2 id="common-mistake-forgetting-the-receiver">Common mistake:
+forgetting the receiver</h2>
+<p>Leave the receiver off, and you have a plain function that knows
+nothing about <code>c</code>.
+<code>exercises/26/06-missing-receiver.go</code> has this mistake on
+purpose:</p>
+<div class="sourceCode" id="cb20"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> step<span class="op">()</span> counter <span class="op">{</span></span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>    c<span class="op">.</span>count <span class="op">=</span> c<span class="op">.</span>count <span class="op">+</span> <span class="dv">1</span></span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> c</span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a>    c <span class="op">:=</span> counter<span class="op">{}</span></span>
+<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a>    c <span class="op">=</span> c<span class="op">.</span>step<span class="op">()</span></span>
+<span id="cb20-9"><a href="#cb20-9" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span>c<span class="op">.</span>count<span class="op">)</span></span>
+<span id="cb20-10"><a href="#cb20-10" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Running it stops with:</p>
+<pre><code># command-line-arguments
+exercises\26\06-missing-receiver.go:17:2: undefined: c
+exercises\26\06-missing-receiver.go:18:9: undefined: c
+exercises\26\06-missing-receiver.go:23:8: c.step undefined (type counter has no field or method step)</code></pre>
+<p>The first two errors say that <code>step</code> has no
+<code>c</code>. The last says that <code>counter</code> has no method
+<code>step</code>, because <code>step</code> is not attached to it. The
+fix is to add the receiver:
+<code>func (c counter) step() counter {</code>.</p>
+<h2 id="homework">Homework</h2>
+<p>Homework starters are in <code>exercises/26/homework/</code>. Each
+one runs as it is and prints a placeholder line. Define your types and
+methods outside <code>main</code>. All the methods in this homework have
+value receivers, so the ones that change something give back the changed
+copy.</p>
+<div class="homework">
+<h3 id="problem-1--counter">Problem 1 — Counter</h3>
+<p>Open <code>exercises/26/homework/01-counter-object.go</code>. Build a
+<code>counter</code> struct with one field and three methods:</p>
+<ul>
+<li><code>count</code>: an int field, which starts at its zero
+value.</li>
+<li><code>inc()</code>: gives back a counter with <code>count</code>
+increased by 1.</li>
+<li><code>get()</code>: returns the current count.</li>
+<li><code>reset()</code>: gives back a counter with <code>count</code>
+set to <code>0</code>.</li>
+</ul>
+<p>Call them in sequence, and print the value at each step.</p>
+<h3 id="problem-2--dog-with-bark">Problem 2 — Dog with bark</h3>
+<p>Open <code>exercises/26/homework/02-dog.go</code>. Build a
+<code>dog</code> struct with a <code>name</code> field and a
+<code>bark()</code> method that prints <code>&lt;name&gt;: Woof!</code>.
+Make a second dog with a different name. Call <code>bark()</code> on
+both, and confirm that each prints its own name.</p>
+<h3 id="problem-3--calculator">Problem 3 — Calculator</h3>
+<p>Open <code>exercises/26/homework/03-calculator.go</code>. Build a
+<code>calc</code> struct with:</p>
+<ul>
+<li><code>value</code>: an int field, which starts at its zero
+value.</li>
+<li><code>add(n)</code>: gives back a calc with <code>n</code>
+added.</li>
+<li><code>sub(n)</code>: gives back a calc with <code>n</code>
+subtracted.</li>
+<li><code>mul(n)</code>: gives back a calc multiplied by
+<code>n</code>.</li>
+<li><code>show()</code>: prints the current value with a label, as
+<code>Value: 10</code>.</li>
+</ul>
+<p>Make a few calls, and confirm that the value updates as expected.</p>
+<h3 id="challenge--stack">Challenge — Stack</h3>
+<p>Open <code>exercises/26/homework/04-stack.go</code>. Build a
+<code>stack</code> struct that holds strings, and behaves like a stack,
+where the last item in is the first out:</p>
+<ul>
+<li><code>items</code>: a <code>[]string</code> field.</li>
+<li><code>push(v)</code>: gives back a stack with <code>v</code> on
+top.</li>
+<li><code>pop()</code>: gives back two values, a stack without the top
+item, and the top item.</li>
+<li><code>peek()</code>: returns the top item and <code>true</code>, or
+<code>""</code> and <code>false</code> if the stack is empty, like the
+<code>v, ok</code> form from Chapter 23.</li>
+<li><code>size()</code>: returns how many items are stored.</li>
+</ul>
+<p>The top of the stack is the end of the slice. Use <code>append</code>
+to push, and slicing from Chapter 22 to pop.</p>
+</div>
+<p>Stuck or finished? Open the <a
+href="26-structs-and-methods-solutions.html">homework solutions
+page</a>.</p>
 
     </article>
     <nav class="pager">

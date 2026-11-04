@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Mini-project: Monster Battle — Go 101</title>
+  <title>Part 6 mini-project: Monster Battle — Go 101</title>
   <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
@@ -81,8 +81,122 @@
   </aside>
   <main>
     <article>
-      <h1>Mini-project: Monster Battle</h1>
-<p>This page is not yet available.</p>
+      <h1 id="part-6-mini-project-monster-battle">Part 6 mini-project: Monster
+Battle</h1>
+<p>The second Part 6 project is a tiny turn-based fight: two values of
+the same type, each with its own health, taking turns until one falls.
+It pulls in structs, pointer methods, a slice, a map, an error check,
+<code>fmt.Stringer</code>, a loop, and a little randomness.</p>
+<h2 id="what-to-build">What to build</h2>
+<p>A program that, when run:</p>
+<ol type="1">
+<li>Defines a <code>monster</code> struct with a name, hit points, the
+maximum hit points, and attack strength.</li>
+<li>Makes two monsters, a Hero and a Goblin, each with their own
+numbers.</li>
+<li>Loops: while both are alive, the first hits the second, then (if it
+still stands) the second hits back. Each hit does random damage up to
+the attacker's strength.</li>
+<li>Stops when one monster's HP reaches <code>0</code>, and prints the
+winner.</li>
+<li>Prints each monster's final state and the total damage it
+dealt.</li>
+</ol>
+<p>The start of a game, from one real run. Yours will differ, because
+the damage is random:</p>
+<pre><code>-- Round 1 --
+Hero hits Goblin for 3. Goblin has 22 HP left.
+Goblin hits Hero for 1. Hero has 29 HP left.
+-- Round 2 --
+Hero hits Goblin for 8. Goblin has 14 HP left.
+Goblin hits Hero for 1. Hero has 28 HP left.</code></pre>
+<p>The end of a game the Hero won:</p>
+<pre><code>-- Round 7 --
+Hero hits Goblin for 3. Goblin has 0 HP left.
+Hero wins!
+Hero: 13/30 HP, dealt 25 damage
+Goblin: 0/25 HP, dealt 17 damage</code></pre>
+<p>And the end of a game the Goblin won:</p>
+<pre><code>-- Round 7 --
+Hero hits Goblin for 4. Goblin has 4 HP left.
+Goblin hits Hero for 6. Hero has 0 HP left.
+Goblin wins!
+Hero: 0/30 HP, dealt 21 damage
+Goblin: 4/25 HP, dealt 34 damage</code></pre>
+<h2 id="what-to-build-it-from">What to build it from</h2>
+<p>The <code>monster</code> type needs:</p>
+<ul>
+<li><code>newMonster(name, hp, attack)</code> returns a
+<code>*monster</code> and an error. It is an error if <code>hp</code> or
+<code>attack</code> is below 1.</li>
+<li><code>isAlive()</code> returns <code>true</code> while
+<code>hp</code> is above 0.</li>
+<li><code>hit(other)</code> deals <code>rand.Intn(m.attack) + 1</code>
+damage to the <em>other</em> monster, never below <code>0</code>, prints
+the result, and returns the damage.</li>
+<li><code>String()</code> returns text like <code>Hero: 19/30 HP</code>,
+which makes <code>*monster</code> satisfy
+<code>fmt.Stringer</code>.</li>
+</ul>
+<p>The battle is a loop with the condition
+<code>hero.isAlive() &amp;&amp; goblin.isAlive()</code>, and the win
+check is one <code>if</code>. The total damage goes in a
+<code>map[string]int</code> keyed by the monster's name. At the end, put
+both monsters in a <code>[]*monster</code>, loop over it, and print each
+one with <code>%v</code> and the damage it dealt.</p>
+<h2 id="files">Files</h2>
+<p>Both versions are in <code>projects/monster-battle/</code>:</p>
+<ul>
+<li><code>starter.go</code>: TODO comments for the type, the two
+monsters, the loop and the result. It runs as it is, and prints one
+placeholder line.</li>
+<li><code>finished.go</code>: a working version to compare against
+afterwards.</li>
+</ul>
+<p>Run with:</p>
+<pre><code>go run projects/monster-battle/starter.go</code></pre>
+<h2 id="hints">Hints</h2>
+<ul>
+<li>Add <code>"math/rand"</code> to the imports. <code>rand.Intn</code>
+is the same function as in Chapter 13.</li>
+<li><code>rand.Intn</code> crashes the program if its argument is below
+1, which is one reason for <code>newMonster</code> to check
+<code>attack</code>.</li>
+<li>Random damage means that each run plays out differently, but it
+always ends, because each hit lowers HP by at least 1, and HP never goes
+back up.</li>
+<li>Both monsters are shared with <code>hit</code> through pointers, so
+the methods need pointer receivers. <code>hit</code> changes the
+<em>other</em> monster, not its own receiver.</li>
+<li>Have the second monster hit back only
+<code>if goblin.isAlive()</code>, so that one that just fainted gets no
+free swing.</li>
+<li>Clamp HP with <code>if other.hp &lt; 0</code> so that the printed HP
+never goes negative.</li>
+<li><code>dealt[hero.name] += hero.hit(goblin)</code> adds to a map
+entry that starts at zero, as in Chapter 23.</li>
+<li><code>String</code> has a pointer receiver, so it belongs to
+<code>*monster</code>. The slice holds pointers, so <code>%v</code>
+finds it.</li>
+</ul>
+<h2 id="a-bigger-challenge-optional">A bigger challenge (optional)</h2>
+<ul>
+<li><strong>A party.</strong> Put three monsters in a slice and have
+each attack the next, using the pattern from Chapter 28.</li>
+<li><strong>Critical hits.</strong> One time in five
+(<code>rand.Intn(5) == 0</code>), double the damage and print
+<code>Critical!</code>.</li>
+<li><strong>A fighter interface.</strong> Make a second type, a
+<code>boss</code> that embeds <code>monster</code> and hits twice.
+Declare an interface for what the loop needs, as in Chapter 29, so that
+the loop works with either.</li>
+</ul>
+<p>None of these are required to finish the project.</p>
+<h2 id="done">Done?</h2>
+<p>When two monsters fight to a finish and the right winner is
+announced, Part 6 is complete. Move on to <a
+href="31-from-go-to-the-web.html">Chapter 31 — From Go to the web</a>,
+the start of Part 7.</p>
 
     </article>
     <nav class="pager">

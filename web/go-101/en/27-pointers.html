@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>27 Pointers — Go 101</title>
+  <title>27. Pointers — Go 101</title>
   <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
@@ -81,8 +81,404 @@
   </aside>
   <main>
     <article>
-      <h1>27 Pointers</h1>
-<p>This page is not yet available.</p>
+      <h1 id="27-pointers">27. Pointers</h1>
+<p>Chapter 26 ended with a problem. A method with a value receiver gets
+a copy, so it cannot change the original, and assigning back after every
+call is easy to forget. This chapter introduces the
+<strong>pointer</strong>, which lets a function or a method reach the
+original value.</p>
+<h2 id="what-a-pointer-is">What a pointer is</h2>
+<p>Every variable lives somewhere in the computer's memory. A
+<strong>pointer</strong> is a value that holds that location. If a
+variable is a house, a pointer is its address written on a piece of
+paper: copying the paper does not copy the house.</p>
+<p>Two symbols do the work:</p>
+<ul>
+<li><code>&amp;score</code> means "the location of <code>score</code>".
+It makes a pointer.</li>
+<li><code>*p</code> means "the value at the location <code>p</code>
+holds". It follows a pointer.</li>
+</ul>
+<div class="sourceCode" id="cb1"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>score <span class="op">:=</span> <span class="dv">10</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>p <span class="op">:=</span> <span class="op">&amp;</span>score</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(*</span>p<span class="op">)</span> <span class="co">// 10</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="op">*</span>p <span class="op">=</span> <span class="dv">20</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>score<span class="op">)</span> <span class="co">// 20</span></span></code></pre></div>
+<p><code>p</code> is not a second score. It leads to the one
+<code>score</code>, so assigning through <code>*p</code> changes
+<code>score</code>. The type of <code>p</code> is written
+<code>*int</code>, read "a pointer to an int". If you print
+<code>p</code> itself, you get the location as a number, such as
+<code>0xc000012120</code>, which changes from run to run. That number is
+rarely useful.</p>
+<p>Go has no arithmetic on pointers. You can follow one and copy one,
+but you cannot add to one to reach a neighbouring location.</p>
+<h2 id="passing-a-pointer-to-a-function">Passing a pointer to a
+function</h2>
+<p>Chapter 21 said that changing a parameter does not change the
+caller's variable. Pass a pointer instead, and the function can follow
+it back to the original:</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> addBonus<span class="op">(</span>n <span class="op">*</span><span class="dt">int</span><span class="op">,</span> bonus <span class="dt">int</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    <span class="op">*</span>n <span class="op">=</span> <span class="op">*</span>n <span class="op">+</span> bonus</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>    score <span class="op">:=</span> <span class="dv">20</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>    addBonus<span class="op">(&amp;</span>score<span class="op">,</span> <span class="dv">5</span><span class="op">)</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span>score<span class="op">)</span> <span class="co">// 25</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>The parameter's type is <code>*int</code>, and the call passes
+<code>&amp;score</code>. The call shows that <code>score</code> may
+change, which is a good thing for a reader to see. These examples are in
+<code>exercises/27/01-pointer-basics.go</code>.</p>
+<p>Passing the wrong one of the two does not compile:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> addBonus<span class="op">(</span>n <span class="op">*</span><span class="dt">int</span><span class="op">,</span> bonus <span class="dt">int</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    <span class="op">*</span>n <span class="op">=</span> <span class="op">*</span>n <span class="op">+</span> bonus</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>    score <span class="op">:=</span> <span class="dv">20</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>    addBonus<span class="op">(</span>score<span class="op">,</span> <span class="dv">5</span><span class="op">)</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span>score<span class="op">)</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>cannot use score (variable of type int) as *int value in argument to addBonus</code></pre>
+<h2 id="pointer-receivers">Pointer receivers</h2>
+<p>A method's receiver is a parameter, so it can be a pointer too. A
+<strong>pointer receiver</strong> has <code>*</code> in front of the
+type. This is the counter from Chapter 26, without the assigning
+back:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 27 example: a method with a pointer receiver changes the original.</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="co">// Run with: go run exercises/27/02-counter.go</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="kw">package</span> main</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="kw">import</span> <span class="st">&quot;fmt&quot;</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="kw">type</span> counter <span class="kw">struct</span> <span class="op">{</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>    count <span class="dt">int</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> <span class="op">(</span>c <span class="op">*</span>counter<span class="op">)</span> step<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>    c<span class="op">.</span>count <span class="op">=</span> c<span class="op">.</span>count <span class="op">+</span> <span class="dv">1</span></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>    c <span class="op">:=</span> counter<span class="op">{}</span></span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>    c<span class="op">.</span>step<span class="op">()</span></span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>    c<span class="op">.</span>step<span class="op">()</span></span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>    c<span class="op">.</span>step<span class="op">()</span></span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span>c<span class="op">.</span>count<span class="op">)</span> <span class="co">// 3</span></span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Read <code>(c *counter)</code> as <em><code>step</code> receives a
+pointer to a counter</em>. Two things to notice:</p>
+<ul>
+<li>Inside the method, you write <code>c.count</code>, not
+<code>(*c).count</code>. When the value in front of a dot is a pointer
+to a struct, Go follows the pointer for you.</li>
+<li>The call is <code>c.step()</code>, although <code>c</code> is a
+counter and <code>step</code> wants a pointer. When a variable holds the
+value, Go takes its location for you, as if you had written
+<code>(&amp;c).step()</code>. You will see this all the time.</li>
+</ul>
+<p>Go can only do that for something that has a location, such as a
+variable. A value that was never stored anywhere has none, so this does
+not compile:</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="kw">type</span> counter <span class="kw">struct</span> <span class="op">{</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>    count <span class="dt">int</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> <span class="op">(</span>c <span class="op">*</span>counter<span class="op">)</span> step<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>    c<span class="op">.</span>count <span class="op">=</span> c<span class="op">.</span>count <span class="op">+</span> <span class="dv">1</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>    counter<span class="op">{}.</span>step<span class="op">()</span></span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>cannot call pointer method step on counter</code></pre>
+<h2 id="a-point-that-moves">A point that moves</h2>
+<p>A point has an <code>x</code> and a <code>y</code>, and a method that
+measures the distance to another point:</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 27 example: a point with a pointer receiver.</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="co">// Run with: go run exercises/27/03-point.go</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="kw">package</span> main</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="kw">import</span> <span class="op">(</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;fmt&quot;</span></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;math&quot;</span></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a><span class="op">)</span></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a><span class="kw">type</span> point <span class="kw">struct</span> <span class="op">{</span></span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>    x <span class="dt">float64</span></span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>    y <span class="dt">float64</span></span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> <span class="op">(</span>p <span class="op">*</span>point<span class="op">)</span> distance<span class="op">(</span>other point<span class="op">)</span> <span class="dt">float64</span> <span class="op">{</span></span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a>    dx <span class="op">:=</span> p<span class="op">.</span>x <span class="op">-</span> other<span class="op">.</span>x</span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a>    dy <span class="op">:=</span> p<span class="op">.</span>y <span class="op">-</span> other<span class="op">.</span>y</span>
+<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> math<span class="op">.</span>Sqrt<span class="op">(</span>dx<span class="op">*</span>dx <span class="op">+</span> dy<span class="op">*</span>dy<span class="op">)</span></span>
+<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb8-23"><a href="#cb8-23" aria-hidden="true" tabindex="-1"></a>    a <span class="op">:=</span> point<span class="op">{</span>x<span class="op">:</span> <span class="dv">0</span><span class="op">,</span> y<span class="op">:</span> <span class="dv">0</span><span class="op">}</span></span>
+<span id="cb8-24"><a href="#cb8-24" aria-hidden="true" tabindex="-1"></a>    b <span class="op">:=</span> point<span class="op">{</span>x<span class="op">:</span> <span class="dv">3</span><span class="op">,</span> y<span class="op">:</span> <span class="dv">4</span><span class="op">}</span></span>
+<span id="cb8-25"><a href="#cb8-25" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span>a<span class="op">.</span>distance<span class="op">(</span>b<span class="op">))</span> <span class="co">// 5</span></span>
+<span id="cb8-26"><a href="#cb8-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-27"><a href="#cb8-27" aria-hidden="true" tabindex="-1"></a>    <span class="co">// Try this: add a method move(dx float64, dy float64) with a pointer</span></span>
+<span id="cb8-28"><a href="#cb8-28" aria-hidden="true" tabindex="-1"></a>    <span class="co">// receiver, call it on a, and print a.distance(b) again.</span></span>
+<span id="cb8-29"><a href="#cb8-29" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p><code>a.distance(b)</code> calls the method with <code>a</code> as
+the receiver and <code>b</code> as the argument. It prints
+<code>5</code>, because the result is a float64 with nothing after the
+point.</p>
+<p><code>distance</code> changes nothing, so a value receiver would
+work. But a point that moves needs a pointer receiver, and Go
+programmers do not mix the two on one type. The last section of this
+chapter comes back to this.</p>
+<div class="try-this">
+<p>Open <code>exercises/27/03-point.go</code>. Add a method
+<code>move(dx float64, dy float64)</code> with a pointer receiver, which
+adds <code>dx</code> to <code>p.x</code> and <code>dy</code> to
+<code>p.y</code>. Call it on <code>a</code>, then print
+<code>a.distance(b)</code> again.</p>
+</div>
+<h2 id="a-second-type-character">A second type: character</h2>
+<p>A small character that can take damage. The file is
+<code>exercises/27/04-character.go</code>:</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="kw">type</span> character <span class="kw">struct</span> <span class="op">{</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>    name  <span class="dt">string</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>    hp    <span class="dt">int</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>    maxHP <span class="dt">int</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> newCharacter<span class="op">(</span>name <span class="dt">string</span><span class="op">,</span> hp <span class="dt">int</span><span class="op">)</span> <span class="op">*</span>character <span class="op">{</span></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="op">&amp;</span>character<span class="op">{</span>name<span class="op">:</span> name<span class="op">,</span> hp<span class="op">:</span> hp<span class="op">,</span> maxHP<span class="op">:</span> hp<span class="op">}</span></span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> <span class="op">(</span>c <span class="op">*</span>character<span class="op">)</span> takeDamage<span class="op">(</span>amount <span class="dt">int</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>    c<span class="op">.</span>hp <span class="op">=</span> c<span class="op">.</span>hp <span class="op">-</span> amount</span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> c<span class="op">.</span>hp <span class="op">&lt;</span> <span class="dv">0</span> <span class="op">{</span></span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a>        c<span class="op">.</span>hp <span class="op">=</span> <span class="dv">0</span></span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> <span class="op">(</span>c <span class="op">*</span>character<span class="op">)</span> heal<span class="op">(</span>amount <span class="dt">int</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a>    c<span class="op">.</span>hp <span class="op">=</span> c<span class="op">.</span>hp <span class="op">+</span> amount</span>
+<span id="cb9-20"><a href="#cb9-20" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> c<span class="op">.</span>hp <span class="op">&gt;</span> c<span class="op">.</span>maxHP <span class="op">{</span></span>
+<span id="cb9-21"><a href="#cb9-21" aria-hidden="true" tabindex="-1"></a>        c<span class="op">.</span>hp <span class="op">=</span> c<span class="op">.</span>maxHP</span>
+<span id="cb9-22"><a href="#cb9-22" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb9-23"><a href="#cb9-23" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb9-24"><a href="#cb9-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-25"><a href="#cb9-25" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> <span class="op">(</span>c <span class="op">*</span>character<span class="op">)</span> isAlive<span class="op">()</span> <span class="dt">bool</span> <span class="op">{</span></span>
+<span id="cb9-26"><a href="#cb9-26" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> c<span class="op">.</span>hp <span class="op">&gt;</span> <span class="dv">0</span></span>
+<span id="cb9-27"><a href="#cb9-27" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb9-28"><a href="#cb9-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-29"><a href="#cb9-29" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb9-30"><a href="#cb9-30" aria-hidden="true" tabindex="-1"></a>    keiko <span class="op">:=</span> newCharacter<span class="op">(</span><span class="st">&quot;Keiko&quot;</span><span class="op">,</span> <span class="dv">100</span><span class="op">)</span></span>
+<span id="cb9-31"><a href="#cb9-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-32"><a href="#cb9-32" aria-hidden="true" tabindex="-1"></a>    keiko<span class="op">.</span>takeDamage<span class="op">(</span><span class="dv">30</span><span class="op">)</span></span>
+<span id="cb9-33"><a href="#cb9-33" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span>keiko<span class="op">.</span>hp<span class="op">)</span> <span class="co">// 70</span></span>
+<span id="cb9-34"><a href="#cb9-34" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-35"><a href="#cb9-35" aria-hidden="true" tabindex="-1"></a>    keiko<span class="op">.</span>heal<span class="op">(</span><span class="dv">50</span><span class="op">)</span></span>
+<span id="cb9-36"><a href="#cb9-36" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span>keiko<span class="op">.</span>hp<span class="op">)</span> <span class="co">// 100</span></span>
+<span id="cb9-37"><a href="#cb9-37" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-38"><a href="#cb9-38" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span>keiko<span class="op">.</span>isAlive<span class="op">())</span> <span class="co">// true</span></span>
+<span id="cb9-39"><a href="#cb9-39" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p><code>&amp;character{...}</code> makes a new character and gives you
+a pointer to it, so <code>newCharacter</code> returns a
+<code>*character</code>. Returning a pointer to something made inside a
+function is safe in Go. The character stays alive for as long as any
+pointer leads to it. Each call to <code>newCharacter</code> makes a
+separate character with its own fields.</p>
+<h2 id="copy-or-share">Copy or share</h2>
+<p>Assigning a struct copies it. Assigning a pointer copies only the
+pointer, so both variables lead to the same struct:</p>
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>a <span class="op">:=</span> character<span class="op">{</span>name<span class="op">:</span> <span class="st">&quot;Ada&quot;</span><span class="op">,</span> hp<span class="op">:</span> <span class="dv">100</span><span class="op">}</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>b <span class="op">:=</span> a</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>b<span class="op">.</span>hp <span class="op">=</span> <span class="dv">1</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>a<span class="op">.</span>hp<span class="op">)</span> <span class="co">// 100</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>c <span class="op">:=</span> <span class="op">&amp;</span>character<span class="op">{</span>name<span class="op">:</span> <span class="st">&quot;Ben&quot;</span><span class="op">,</span> hp<span class="op">:</span> <span class="dv">100</span><span class="op">}</span></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>d <span class="op">:=</span> c</span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>d<span class="op">.</span>hp <span class="op">=</span> <span class="dv">1</span></span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>c<span class="op">.</span>hp<span class="op">)</span> <span class="co">// 1</span></span></code></pre></div>
+<p>You have seen this kind of sharing before. Chapter 22 showed that
+assigning a slice shares its items, and that a function can change a
+slice's items with no pointer in sight. That is because a slice holds a
+pointer to its items inside it. Only the items are shared, which is why
+a function that grows a slice must still return it. Maps behave the same
+way, as Chapter 23 showed. So you rarely need a pointer to a slice or to
+a map.</p>
+<div class="note">
+<p>A struct copy copies each field, and a slice field still leads to the
+same items:</p>
+<div class="sourceCode" id="cb11"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="kw">type</span> team <span class="kw">struct</span> <span class="op">{</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>    names <span class="op">[]</span><span class="dt">string</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>    a <span class="op">:=</span> team<span class="op">{</span>names<span class="op">:</span> <span class="op">[]</span><span class="dt">string</span><span class="op">{</span><span class="st">&quot;Ada&quot;</span><span class="op">}}</span></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>    b <span class="op">:=</span> a</span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>    b<span class="op">.</span>names<span class="op">[</span><span class="dv">0</span><span class="op">]</span> <span class="op">=</span> <span class="st">&quot;Ben&quot;</span></span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span>a<span class="op">.</span>names<span class="op">[</span><span class="dv">0</span><span class="op">])</span> <span class="co">// Ben</span></span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+</div>
+<h2 id="nil-a-pointer-to-nothing">nil: a pointer to nothing</h2>
+<p>The zero value of a pointer is <code>nil</code>, the same
+<code>nil</code> you check for with <code>err != nil</code>. A nil
+pointer leads nowhere, so following it crashes the program while it
+runs. This is <code>exercises/27/05-nil-panic.go</code>, inside
+<code>main</code>:</p>
+<div class="sourceCode" id="cb12"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="kw">var</span> keiko <span class="op">*</span>character</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>keiko <span class="op">==</span> <span class="ot">nil</span><span class="op">)</span> <span class="co">// true</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>keiko<span class="op">.</span>hp<span class="op">)</span></span></code></pre></div>
+<p>It prints <code>true</code>, and then:</p>
+<pre><code>panic: runtime error: invalid memory address or nil pointer dereference</code></pre>
+<p>A few more lines follow this one. Among them, Go gives the file and
+line of the crash. This is the crash you will meet most often in Go. It
+means that a pointer was <code>nil</code> on the line that it names. To
+<strong>dereference</strong> a pointer is to follow it. The same crash
+happens inside a method, on the first line that reads a field through a
+nil receiver.</p>
+<p><code>nil</code> is also useful, because it can mean "no answer". A
+function that returns a pointer can return <code>nil</code> when it has
+nothing to give, and the caller checks first. This is
+<code>exercises/27/06-nil-check.go</code>:</p>
+<div class="sourceCode" id="cb14"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 27 example: a function that returns nil for &quot;no answer&quot;, and a</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="co">// caller that checks for it.</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="co">// Run with: go run exercises/27/06-nil-check.go</span></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a><span class="kw">package</span> main</span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a><span class="kw">import</span> <span class="st">&quot;fmt&quot;</span></span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a><span class="kw">type</span> character <span class="kw">struct</span> <span class="op">{</span></span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a>    name <span class="dt">string</span></span>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a>    hp   <span class="dt">int</span></span>
+<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-14"><a href="#cb14-14" aria-hidden="true" tabindex="-1"></a><span class="co">// stronger returns whichever character has more hp, or nil for a tie.</span></span>
+<span id="cb14-15"><a href="#cb14-15" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> stronger<span class="op">(</span>a <span class="op">*</span>character<span class="op">,</span> b <span class="op">*</span>character<span class="op">)</span> <span class="op">*</span>character <span class="op">{</span></span>
+<span id="cb14-16"><a href="#cb14-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> a<span class="op">.</span>hp <span class="op">&gt;</span> b<span class="op">.</span>hp <span class="op">{</span></span>
+<span id="cb14-17"><a href="#cb14-17" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> a</span>
+<span id="cb14-18"><a href="#cb14-18" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb14-19"><a href="#cb14-19" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> b<span class="op">.</span>hp <span class="op">&gt;</span> a<span class="op">.</span>hp <span class="op">{</span></span>
+<span id="cb14-20"><a href="#cb14-20" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> b</span>
+<span id="cb14-21"><a href="#cb14-21" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb14-22"><a href="#cb14-22" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="ot">nil</span></span>
+<span id="cb14-23"><a href="#cb14-23" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb14-24"><a href="#cb14-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-25"><a href="#cb14-25" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> announce<span class="op">(</span>winner <span class="op">*</span>character<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb14-26"><a href="#cb14-26" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> winner <span class="op">==</span> <span class="ot">nil</span> <span class="op">{</span></span>
+<span id="cb14-27"><a href="#cb14-27" aria-hidden="true" tabindex="-1"></a>        fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;It is a tie.&quot;</span><span class="op">)</span></span>
+<span id="cb14-28"><a href="#cb14-28" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span></span>
+<span id="cb14-29"><a href="#cb14-29" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb14-30"><a href="#cb14-30" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span>winner<span class="op">.</span>name<span class="op">,</span> <span class="st">&quot;is stronger.&quot;</span><span class="op">)</span></span>
+<span id="cb14-31"><a href="#cb14-31" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb14-32"><a href="#cb14-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-33"><a href="#cb14-33" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb14-34"><a href="#cb14-34" aria-hidden="true" tabindex="-1"></a>    ada <span class="op">:=</span> <span class="op">&amp;</span>character<span class="op">{</span>name<span class="op">:</span> <span class="st">&quot;Ada&quot;</span><span class="op">,</span> hp<span class="op">:</span> <span class="dv">100</span><span class="op">}</span></span>
+<span id="cb14-35"><a href="#cb14-35" aria-hidden="true" tabindex="-1"></a>    ben <span class="op">:=</span> <span class="op">&amp;</span>character<span class="op">{</span>name<span class="op">:</span> <span class="st">&quot;Ben&quot;</span><span class="op">,</span> hp<span class="op">:</span> <span class="dv">80</span><span class="op">}</span></span>
+<span id="cb14-36"><a href="#cb14-36" aria-hidden="true" tabindex="-1"></a>    cara <span class="op">:=</span> <span class="op">&amp;</span>character<span class="op">{</span>name<span class="op">:</span> <span class="st">&quot;Cara&quot;</span><span class="op">,</span> hp<span class="op">:</span> <span class="dv">100</span><span class="op">}</span></span>
+<span id="cb14-37"><a href="#cb14-37" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-38"><a href="#cb14-38" aria-hidden="true" tabindex="-1"></a>    announce<span class="op">(</span>stronger<span class="op">(</span>ada<span class="op">,</span> ben<span class="op">))</span></span>
+<span id="cb14-39"><a href="#cb14-39" aria-hidden="true" tabindex="-1"></a>    announce<span class="op">(</span>stronger<span class="op">(</span>ada<span class="op">,</span> cara<span class="op">))</span></span>
+<span id="cb14-40"><a href="#cb14-40" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>Ada is stronger.
+It is a tie.</code></pre>
+<p>A function returning a pointer that may be <code>nil</code> should
+say so in its comment, as <code>stronger</code> does. Whoever calls it
+must check.</p>
+<h2 id="a-pointer-you-have-already-used">A pointer you have already
+used</h2>
+<p><code>bufio.NewReader</code> returns a <code>*bufio.Reader</code>, a
+pointer. A reader has to remember how far it has read, so its methods
+have pointer receivers. When a function needs the reader as a parameter,
+that is the type to write:</p>
+<div class="sourceCode" id="cb16"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> readLine<span class="op">(</span>reader <span class="op">*</span>bufio<span class="op">.</span>Reader<span class="op">,</span> prompt <span class="dt">string</span><span class="op">)</span> <span class="op">(</span><span class="dt">string</span><span class="op">,</span> <span class="dt">error</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Print<span class="op">(</span>prompt<span class="op">)</span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>    text<span class="op">,</span> err <span class="op">:=</span> reader<span class="op">.</span>ReadString<span class="op">(</span><span class="ch">&#39;\n&#39;</span><span class="op">)</span></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>    line <span class="op">:=</span> strings<span class="op">.</span>TrimSpace<span class="op">(</span>text<span class="op">)</span></span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> err <span class="op">!=</span> <span class="ot">nil</span> <span class="op">&amp;&amp;</span> line <span class="op">==</span> <span class="st">&quot;&quot;</span> <span class="op">{</span></span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="st">&quot;&quot;</span><span class="op">,</span> err</span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> line<span class="op">,</span> <span class="ot">nil</span></span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb16-12"><a href="#cb16-12" aria-hidden="true" tabindex="-1"></a>    reader <span class="op">:=</span> bufio<span class="op">.</span>NewReader<span class="op">(</span>os<span class="op">.</span>Stdin<span class="op">)</span></span>
+<span id="cb16-13"><a href="#cb16-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-14"><a href="#cb16-14" aria-hidden="true" tabindex="-1"></a>    name<span class="op">,</span> err <span class="op">:=</span> readLine<span class="op">(</span>reader<span class="op">,</span> <span class="st">&quot;Name: &quot;</span><span class="op">)</span></span>
+<span id="cb16-15"><a href="#cb16-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> err <span class="op">!=</span> <span class="ot">nil</span> <span class="op">{</span></span>
+<span id="cb16-16"><a href="#cb16-16" aria-hidden="true" tabindex="-1"></a>        fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;No more input.&quot;</span><span class="op">)</span></span>
+<span id="cb16-17"><a href="#cb16-17" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span></span>
+<span id="cb16-18"><a href="#cb16-18" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb16-19"><a href="#cb16-19" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Hello,&quot;</span><span class="op">,</span> name<span class="op">)</span></span>
+<span id="cb16-20"><a href="#cb16-20" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Copies of the pointer all lead to the one reader, so nothing it has
+already read is lost. The version in Chapter 21 kept the reader in a
+variable outside the functions. Both work, and this one shows from the
+call what the function uses.</p>
+<h2 id="when-to-use-a-pointer-receiver">When to use a pointer
+receiver</h2>
+<p>For the types you write in this book, three rules are enough:</p>
+<ol type="1">
+<li>If a method must change the value, it needs a pointer receiver.</li>
+<li>If the type has one such method, give all its methods pointer
+receivers, so that nobody has to remember which is which.</li>
+<li>If no method changes the value, and it has only a few small fields,
+like a rectangle, use value receivers.</li>
+</ol>
+<p>When in doubt, use a pointer receiver. Most structs that have state
+end up with them.</p>
+<h2 id="homework">Homework</h2>
+<p>Homework starters are in <code>exercises/27/homework/</code>. Each
+one runs as it is and prints a placeholder line. Define your types and
+methods outside <code>main</code>.</p>
+<div class="homework">
+<h3 id="problem-1--point-with-move">Problem 1 — Point with move</h3>
+<p>Open <code>exercises/27/homework/01-point.go</code>. Build the
+<code>point</code> struct as above, plus a <code>move(dx, dy)</code>
+method that adds to the position. Make two points, print the distance
+between them, move one, print its position, and print the distance
+again.</p>
+<h3 id="problem-2--character">Problem 2 — Character</h3>
+<p>Open <code>exercises/27/homework/02-character.go</code>. Build the
+<code>character</code> struct with <code>newCharacter(name, hp)</code>,
+<code>takeDamage(amount)</code>, <code>heal(amount)</code> and
+<code>isAlive()</code>. Add a <code>report()</code> method that prints a
+line like <code>Keiko: 70 / 100 HP (alive: true)</code>. Walk through a
+small fight: report, damage 30, report, damage 80, report, heal 20,
+report.</p>
+<h3 id="problem-3--rectangle">Problem 3 — Rectangle</h3>
+<p>Open <code>exercises/27/homework/03-rectangle.go</code>. Build a
+<code>rectangle</code> struct with <code>w</code> and <code>h</code>
+fields, and methods <code>area()</code> and <code>perimeter()</code>.
+Decide whether the receivers should be values or pointers. Test it with
+two rectangles of different sizes.</p>
+<h3 id="challenge--dog-and-friend">Challenge — Dog and friend</h3>
+<p>Open <code>exercises/27/homework/04-dog-friend.go</code>. Build a
+<code>dog</code> struct with a <code>name</code> field, and a
+<code>friend</code> field of type <code>*dog</code>. A nil friend means
+that the dog has no friend. Write <code>newDog(name)</code>, which
+returns a <code>*dog</code>, and a <code>describe()</code> method that
+prints <code>&lt;name&gt; has no friend.</code> or
+<code>&lt;name&gt; is friends with &lt;friend's name&gt;.</code></p>
+<p>Make two dogs, and call <code>describe()</code> on both. Make one the
+friend of the other, and describe both again. Then change the friend's
+name through the <code>friend</code> field, with
+<code>rex.friend.name = "Lady"</code>, and describe both once more.</p>
+</div>
+<p>Stuck or finished? Open the <a
+href="27-pointers-solutions.html">homework solutions page</a>.</p>
 
     </article>
     <nav class="pager">

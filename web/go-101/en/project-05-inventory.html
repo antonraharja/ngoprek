@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Mini-project: Inventory — Go 101</title>
+  <title>Part 6 mini-project: Inventory System — Go 101</title>
   <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
@@ -81,8 +81,127 @@
   </aside>
   <main>
     <article>
-      <h1>Mini-project: Inventory</h1>
-<p>This page is not yet available.</p>
+      <h1 id="part-6-mini-project-inventory-system">Part 6 mini-project:
+Inventory System</h1>
+<p>This project uses the Part 6 chapters: structs, methods, pointers,
+slices, maps, and a package with exported names. An <code>Item</code>
+and an <code>Inventory</code> manage a bag of loot.</p>
+<h2 id="what-to-build">What to build</h2>
+<p>Two types in one package, <code>inventory</code>.</p>
+<p><strong><code>Item</code></strong>, one collectable thing:</p>
+<ul>
+<li><code>NewItem(name, weight, value)</code> returns a
+<code>*Item</code> and an error. The name must not be empty, and the
+weight and the value must not be below 0.</li>
+<li>Unexported fields: <code>name</code> (string), <code>weight</code>
+(float64), <code>value</code> (int).</li>
+<li><code>Name()</code> returns the name.</li>
+<li><code>Describe()</code> returns a one-line summary, such as
+<code>sword (3.5kg, 50g)</code>.</li>
+</ul>
+<p><strong><code>Inventory</code></strong>, a container of items:</p>
+<ul>
+<li><code>New()</code> returns an empty inventory, as a
+<code>*Inventory</code>.</li>
+<li>An unexported field: <code>items</code>, a slice of
+<code>*Item</code>.</li>
+<li><code>Add(item)</code> appends an item.</li>
+<li><code>Remove(name)</code> removes the first item with that name, and
+returns it. It returns <code>nil</code> if none matches.</li>
+<li><code>List()</code> prints each item's <code>Describe()</code> on
+its own line, then a line of totals.</li>
+<li><code>TotalWeight()</code> returns the sum of the weights.</li>
+<li><code>TotalValue()</code> returns the sum of the values.</li>
+<li><code>Counts()</code> returns a <code>map[string]int</code> from a
+name to the number of items with that name.</li>
+</ul>
+<p><code>main.go</code> is written for you. It:</p>
+<ol type="1">
+<li>Makes a few items, and adds them to an inventory.</li>
+<li>Lists the inventory.</li>
+<li>Removes one item by name.</li>
+<li>Lists it again.</li>
+<li>Tries to remove an item that is not there, tries to make an item
+with a bad weight, and adds a second potion.</li>
+<li>Prints the counts, with the names sorted.</li>
+</ol>
+<p>The finished program prints:</p>
+<pre><code>Inventory (3 items):
+  - sword (3.5kg, 50g)
+  - shield (5.0kg, 30g)
+  - potion (0.2kg, 5g)
+  Totals: 8.70kg, 85g
+
+(removed sword)
+
+Inventory (2 items):
+  - shield (5.0kg, 30g)
+  - potion (0.2kg, 5g)
+  Totals: 5.20kg, 35g
+
+(no lantern to remove)
+Error: item rock: weight -1.0 is below 0
+
+Counts:
+  potion: 2
+  shield: 1</code></pre>
+<h2 id="file-layout">File layout</h2>
+<p>This project is a module with two packages, as in Part 5. Both
+versions live under <code>projects/05-inventory/</code>:</p>
+<pre><code>starter/
+    go.mod
+    main.go
+    inventory/
+        inventory.go
+finished/
+    go.mod
+    main.go
+    inventory/
+        inventory.go</code></pre>
+<p>To work on the starter, go into its folder and use
+<code>go run .</code>:</p>
+<pre><code>cd projects/05-inventory/starter
+go run .</code></pre>
+<p>To run the finished version:</p>
+<pre><code>cd projects/05-inventory/finished
+go run .</code></pre>
+<p>The starter runs as it is. It prints placeholder lines.
+<code>main.go</code> is finished, and the TODOs are all in
+<code>inventory/inventory.go</code>. Run <code>go vet ./...</code> in
+the same folder to check both packages.</p>
+<h2 id="hints">Hints</h2>
+<ul>
+<li><code>inventory</code> is both the package name and the folder. The
+module is called <code>inventorysystem</code>, so the import line is
+<code>"inventorysystem/inventory"</code>.</li>
+<li>The fields are lower case, so <code>main</code> cannot change an
+item's weight. That is why <code>Name()</code> exists, and why
+<code>main</code> writes <code>removed.Name()</code>.</li>
+<li><code>Item</code> values do not change, but <code>Inventory</code>
+values do, so <code>Add</code> and <code>Remove</code> need pointer
+receivers. The rules from Chapter 27 then give pointer receivers to the
+rest. The slice holds <code>*Item</code>, so that <code>Remove</code>
+can return <code>nil</code> when there is no match.</li>
+<li><code>Remove</code> walks <code>inv.items</code> with
+<code>range</code>, looking for a matching <code>name</code>, then
+removes it with the <code>append</code> line from Chapter 22. Assign the
+result back to <code>inv.items</code>.</li>
+<li>Use <code>fmt.Printf</code> for the totals line:
+<code>"  Totals: %.2fkg, %dg\n"</code>.</li>
+<li><code>Describe</code> returns the string instead of printing it, so
+that <code>List</code> controls how each line is displayed.
+<code>fmt.Sprintf</code> builds it.</li>
+<li><code>counts[item.name]++</code> works on a missing key, because the
+zero value of an int is <code>0</code>, as in Chapter 23's word
+count.</li>
+</ul>
+<h2 id="what-is-fair-game">What is fair game</h2>
+<p>Anything from Parts 2 to 6: variables, control flow, functions,
+errors, packages, slices, maps, structs, methods and pointers.</p>
+<h2 id="done">Done?</h2>
+<p>When the output of your <code>go run .</code> matches the one above,
+you are done. The next project is the <a
+href="project-monster-battle.html">Monster Battle</a>.</p>
 
     </article>
     <nav class="pager">

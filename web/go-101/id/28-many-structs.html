@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>28 Banyak struct bersama — Go 101</title>
+  <title>28. Banyak struct bersama — Go 101</title>
   <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
@@ -81,8 +81,361 @@
   </aside>
   <main>
     <article>
-      <h1>28 Banyak struct bersama</h1>
-<p>Halaman ini belum tersedia dalam Bahasa Indonesia. Baca versi <a href="../en/28-many-structs.html">English</a>.</p>
+      <h1 id="28-banyak-struct-bersama">28. Banyak struct bersama</h1>
+<p>Bab 26 dan 27 membangun satu nilai dalam satu waktu. Struct paling
+berguna ketika ada <em>banyak</em> nilai dari satu jenis yang
+diperlakukan sebagai kelompok: sebuah regu karakter, gerombolan musuh.
+Bab ini menggabungkan dua hal yang sudah kamu tahu, struct dengan metode
+dan slice, menjadi pola sehari-hari berupa <em>slice berisi
+struct</em>.</p>
+<h2 id="tipe-untuk-dibuat-banyak">Tipe untuk dibuat banyak</h2>
+<p>Tipe <code>critter</code> kecil, dengan dua metode. Tipe ini
+mengikuti aturan dari Bab 27:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">type</span> critter <span class="kw">struct</span> <span class="op">{</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    name   <span class="dt">string</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    energy <span class="dt">int</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> <span class="op">(</span>c <span class="op">*</span>critter<span class="op">)</span> play<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    c<span class="op">.</span>energy <span class="op">=</span> c<span class="op">.</span>energy <span class="op">-</span> <span class="dv">1</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Printf<span class="op">(</span><span class="st">&quot;%s plays. Energy: %d</span><span class="ch">\n</span><span class="st">&quot;</span><span class="op">,</span> c<span class="op">.</span>name<span class="op">,</span> c<span class="op">.</span>energy<span class="op">)</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> <span class="op">(</span>c <span class="op">*</span>critter<span class="op">)</span> isTired<span class="op">()</span> <span class="dt">bool</span> <span class="op">{</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> c<span class="op">.</span>energy <span class="op">&lt;=</span> <span class="dv">0</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<h2 id="simpan-struct-dalam-slice">Simpan struct dalam slice</h2>
+<p>Slice bisa menyimpan satu tipe apa pun, termasuk tipemu sendiri. Ini
+sebuah <code>[]critter</code>:</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>critters <span class="op">:=</span> <span class="op">[]</span>critter<span class="op">{</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    <span class="op">{</span>name<span class="op">:</span> <span class="st">&quot;Spark&quot;</span><span class="op">,</span> energy<span class="op">:</span> <span class="dv">3</span><span class="op">},</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    <span class="op">{</span>name<span class="op">:</span> <span class="st">&quot;Bolt&quot;</span><span class="op">,</span> energy<span class="op">:</span> <span class="dv">2</span><span class="op">},</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    <span class="op">{</span>name<span class="op">:</span> <span class="st">&quot;Nova&quot;</span><span class="op">,</span> energy<span class="op">:</span> <span class="dv">1</span><span class="op">},</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>critters<span class="op">)</span> <span class="co">// [{Spark 3} {Bolt 2} {Nova 1}]</span></span></code></pre></div>
+<p>Di dalam literal, Go mengizinkan kamu tidak menulis tipe di depan
+setiap <code>{</code>. <code>critters</code> adalah slice biasa dari Bab
+22. Yang baru adalah setiap item punya field dan metodenya sendiri, yang
+kamu capai lewat posisinya:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>critters <span class="op">:=</span> <span class="op">[]</span>critter<span class="op">{</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    <span class="op">{</span>name<span class="op">:</span> <span class="st">&quot;Spark&quot;</span><span class="op">,</span> energy<span class="op">:</span> <span class="dv">3</span><span class="op">},</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    <span class="op">{</span>name<span class="op">:</span> <span class="st">&quot;Bolt&quot;</span><span class="op">,</span> energy<span class="op">:</span> <span class="dv">2</span><span class="op">},</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>critters<span class="op">[</span><span class="dv">1</span><span class="op">].</span>energy <span class="op">=</span> <span class="dv">10</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>critters<span class="op">[</span><span class="dv">1</span><span class="op">].</span>play<span class="op">()</span>              <span class="co">// Bolt plays. Energy: 9</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>critters<span class="op">[</span><span class="dv">0</span><span class="op">].</span>energy<span class="op">)</span> <span class="co">// 3</span></span></code></pre></div>
+<h2 id="perulangan-dan-memanggil-metode-pada-setiap-item">Perulangan dan
+memanggil metode pada setiap item</h2>
+<p>Perulangan yang paling jelas tampak berhasil:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>critters <span class="op">:=</span> <span class="op">[]</span>critter<span class="op">{</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>    <span class="op">{</span>name<span class="op">:</span> <span class="st">&quot;Spark&quot;</span><span class="op">,</span> energy<span class="op">:</span> <span class="dv">3</span><span class="op">},</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    <span class="op">{</span>name<span class="op">:</span> <span class="st">&quot;Bolt&quot;</span><span class="op">,</span> energy<span class="op">:</span> <span class="dv">2</span><span class="op">},</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> _<span class="op">,</span> c <span class="op">:=</span> <span class="kw">range</span> critters <span class="op">{</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>    c<span class="op">.</span>play<span class="op">()</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>Spark plays. Energy: 2
+Bolt plays. Energy: 1</code></pre>
+<p>Angkanya tampak benar. Sekarang cetak slice-nya sesudah itu, seperti
+yang dilakukan <code>exercises/28/02-range-copy.go</code>:</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>critters <span class="op">:=</span> <span class="op">[]</span>critter<span class="op">{</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>    <span class="op">{</span>name<span class="op">:</span> <span class="st">&quot;Spark&quot;</span><span class="op">,</span> energy<span class="op">:</span> <span class="dv">3</span><span class="op">},</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    <span class="op">{</span>name<span class="op">:</span> <span class="st">&quot;Bolt&quot;</span><span class="op">,</span> energy<span class="op">:</span> <span class="dv">2</span><span class="op">},</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> _<span class="op">,</span> c <span class="op">:=</span> <span class="kw">range</span> critters <span class="op">{</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>    c<span class="op">.</span>play<span class="op">()</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>critters<span class="op">)</span> <span class="co">// [{Spark 3} {Bolt 2}]</span></span></code></pre></div>
+<div class="warn">
+<p><strong><code>range</code> memberimu salinan dari setiap
+struct.</strong> Bab 22 sudah memperingatkan hal ini untuk int. Pada
+perulangan di atas, <code>c</code> adalah variabel yang menyimpan
+salinan item. <code>c.play()</code> mengambil lokasi salinan itu, lalu
+mengubahnya. Critter di dalam slice tidak pernah kehilangan energi.</p>
+<p>Kode ini bisa dikompilasi dan berjalan, dan angka yang tercetak
+tampak benar di putaran pertama. Tidak ada yang memberi tahu bahwa ada
+yang salah sampai perulangan kedua mencetak <code>Energy: 2</code> lagi.
+Mengambil <code>&amp;c</code> di dalam perulangan juga tidak menolong,
+karena itu pointer ke salinannya.</p>
+</div>
+<p>Ada dua perbaikan. Yang pertama adalah memakai posisi, seperti di Bab
+22:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>critters <span class="op">:=</span> <span class="op">[]</span>critter<span class="op">{</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>    <span class="op">{</span>name<span class="op">:</span> <span class="st">&quot;Spark&quot;</span><span class="op">,</span> energy<span class="op">:</span> <span class="dv">3</span><span class="op">},</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    <span class="op">{</span>name<span class="op">:</span> <span class="st">&quot;Bolt&quot;</span><span class="op">,</span> energy<span class="op">:</span> <span class="dv">2</span><span class="op">},</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> i <span class="op">:=</span> <span class="kw">range</span> critters <span class="op">{</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>    critters<span class="op">[</span>i<span class="op">].</span>play<span class="op">()</span></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>critters<span class="op">)</span> <span class="co">// [{Spark 2} {Bolt 1}]</span></span></code></pre></div>
+<p><code>critters[i]</code> adalah item itu sendiri, bukan salinan. Satu
+perulangan, dan setiap critter melacak energinya sendiri. Inilah gerakan
+inti bab ini: simpan sebuah kumpulan, bertindak padanya sebagai
+kelompok, dan biarkan setiap nilai melacak dirinya sendiri.</p>
+<div class="try-this">
+<p>Buka <code>exercises/28/01-critters.go</code>. File ini membuat
+setiap critter bermain sekali dengan perulangan posisi, lalu menghitung
+yang lelah. Tambahkan perulangan bermain kedua sebelum penghitungan, dan
+lihat energinya turun. Lalu tulis perulangannya sebagai
+<code>for _, c := range critters</code>, dan lihat apa kata
+hitungannya.</p>
+</div>
+<h2 id="slice-berisi-pointer">Slice berisi pointer</h2>
+<p>Perbaikan kedua adalah menyimpan pointer di dalam slice. Tipenya
+<code>[]*critter</code>. Sekarang <code>range</code> menyalin pointer,
+dan salinannya mengarah ke critter yang sama:</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 28 example: a slice of pointers. range copies the pointer, and the</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="co">// copy still points at the same critter.</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="co">// Run with: go run exercises/28/03-pointer-slice.go</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="kw">package</span> main</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="kw">import</span> <span class="st">&quot;fmt&quot;</span></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a><span class="kw">type</span> critter <span class="kw">struct</span> <span class="op">{</span></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>    name   <span class="dt">string</span></span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>    energy <span class="dt">int</span></span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> newCritter<span class="op">(</span>name <span class="dt">string</span><span class="op">,</span> energy <span class="dt">int</span><span class="op">)</span> <span class="op">*</span>critter <span class="op">{</span></span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="op">&amp;</span>critter<span class="op">{</span>name<span class="op">:</span> name<span class="op">,</span> energy<span class="op">:</span> energy<span class="op">}</span></span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> <span class="op">(</span>c <span class="op">*</span>critter<span class="op">)</span> play<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a>    c<span class="op">.</span>energy <span class="op">=</span> c<span class="op">.</span>energy <span class="op">-</span> <span class="dv">1</span></span>
+<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Printf<span class="op">(</span><span class="st">&quot;%s plays. Energy: %d</span><span class="ch">\n</span><span class="st">&quot;</span><span class="op">,</span> c<span class="op">.</span>name<span class="op">,</span> c<span class="op">.</span>energy<span class="op">)</span></span>
+<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-23"><a href="#cb8-23" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb8-24"><a href="#cb8-24" aria-hidden="true" tabindex="-1"></a>    critters <span class="op">:=</span> <span class="op">[]*</span>critter<span class="op">{</span></span>
+<span id="cb8-25"><a href="#cb8-25" aria-hidden="true" tabindex="-1"></a>        newCritter<span class="op">(</span><span class="st">&quot;Spark&quot;</span><span class="op">,</span> <span class="dv">3</span><span class="op">),</span></span>
+<span id="cb8-26"><a href="#cb8-26" aria-hidden="true" tabindex="-1"></a>        newCritter<span class="op">(</span><span class="st">&quot;Bolt&quot;</span><span class="op">,</span> <span class="dv">2</span><span class="op">),</span></span>
+<span id="cb8-27"><a href="#cb8-27" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb8-28"><a href="#cb8-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-29"><a href="#cb8-29" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> _<span class="op">,</span> c <span class="op">:=</span> <span class="kw">range</span> critters <span class="op">{</span></span>
+<span id="cb8-30"><a href="#cb8-30" aria-hidden="true" tabindex="-1"></a>        c<span class="op">.</span>play<span class="op">()</span></span>
+<span id="cb8-31"><a href="#cb8-31" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb8-32"><a href="#cb8-32" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> _<span class="op">,</span> c <span class="op">:=</span> <span class="kw">range</span> critters <span class="op">{</span></span>
+<span id="cb8-33"><a href="#cb8-33" aria-hidden="true" tabindex="-1"></a>        c<span class="op">.</span>play<span class="op">()</span></span>
+<span id="cb8-34"><a href="#cb8-34" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb8-35"><a href="#cb8-35" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-36"><a href="#cb8-36" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span>critters<span class="op">[</span><span class="dv">0</span><span class="op">].</span>energy<span class="op">)</span> <span class="co">// 1</span></span>
+<span id="cb8-37"><a href="#cb8-37" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span>critters<span class="op">[</span><span class="dv">1</span><span class="op">].</span>energy<span class="op">)</span> <span class="co">// 0</span></span>
+<span id="cb8-38"><a href="#cb8-38" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>Spark plays. Energy: 2
+Bolt plays. Energy: 1
+Spark plays. Energy: 1
+Bolt plays. Energy: 0
+1
+0</code></pre>
+<p><code>c.play()</code> sekarang mengubah critter yang sebenarnya, jadi
+perulangan <code>range</code> biasa sudah benar. Nama kedua untuk
+critter yang sama juga tetap selaras: <code>first := critters[0]</code>
+berbagi critter itu, sedangkan pada <code>[]critter</code> itu akan
+menjadi salinan.</p>
+<p>Pilih yang mana? Keduanya umum:</p>
+<ul>
+<li>Pakai <code>[]critter</code> dengan perulangan posisi untuk nilai
+kecil, ketika setiap nilai hanya tinggal di slice ini.</li>
+<li>Pakai <code>[]*critter</code> ketika nilainya sering berubah, atau
+ketika ada hal lain yang juga perlu memegang nilai yang sama.</li>
+</ul>
+<p>Pada <code>[]*critter</code>, sebuah item bisa bernilai
+<code>nil</code>, dan memanggil <code>play</code> padanya membuat crash,
+seperti yang ditunjukkan Bab 27. Isi slice dengan critter sungguhan.</p>
+<h2 id="menyaring-dan-menghitung">Menyaring dan menghitung</h2>
+<p>Ini tetap sebuah slice, jadi setiap pola perulangan dari Bab 20
+berlaku. Hitung berapa critter yang lelah:</p>
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>critters <span class="op">:=</span> <span class="op">[]</span>critter<span class="op">{</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>    <span class="op">{</span>name<span class="op">:</span> <span class="st">&quot;Spark&quot;</span><span class="op">,</span> energy<span class="op">:</span> <span class="dv">2</span><span class="op">},</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>    <span class="op">{</span>name<span class="op">:</span> <span class="st">&quot;Bolt&quot;</span><span class="op">,</span> energy<span class="op">:</span> <span class="dv">1</span><span class="op">},</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>    <span class="op">{</span>name<span class="op">:</span> <span class="st">&quot;Nova&quot;</span><span class="op">,</span> energy<span class="op">:</span> <span class="dv">0</span><span class="op">},</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>tired <span class="op">:=</span> <span class="dv">0</span></span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> i <span class="op">:=</span> <span class="kw">range</span> critters <span class="op">{</span></span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> critters<span class="op">[</span>i<span class="op">].</span>isTired<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>        tired <span class="op">=</span> tired <span class="op">+</span> <span class="dv">1</span></span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Tired critters:&quot;</span><span class="op">,</span> tired<span class="op">)</span> <span class="co">// Tired critters: 1</span></span></code></pre></div>
+<p><code>if</code> memanggil metode, bukan menguji variabel biasa, dan
+pola penghitungnya tidak berubah.</p>
+<p>Ketika perulangan hanya <em>membaca</em>, salinan dari
+<code>range</code> tidak merugikan, dan bentuk pendeknya baik-baik saja
+kalau kamu membaca field secara langsung:</p>
+<div class="sourceCode" id="cb11"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>critters <span class="op">:=</span> <span class="op">[]</span>critter<span class="op">{</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>    <span class="op">{</span>name<span class="op">:</span> <span class="st">&quot;Spark&quot;</span><span class="op">,</span> energy<span class="op">:</span> <span class="dv">2</span><span class="op">},</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>    <span class="op">{</span>name<span class="op">:</span> <span class="st">&quot;Bolt&quot;</span><span class="op">,</span> energy<span class="op">:</span> <span class="dv">1</span><span class="op">},</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>total <span class="op">:=</span> <span class="dv">0</span></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> _<span class="op">,</span> c <span class="op">:=</span> <span class="kw">range</span> critters <span class="op">{</span></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>    total <span class="op">=</span> total <span class="op">+</span> c<span class="op">.</span>energy</span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>total<span class="op">)</span> <span class="co">// 3</span></span></code></pre></div>
+<h2 id="menambah-dan-menghapus">Menambah dan menghapus</h2>
+<p><code>append</code> dan pemotongan slice dari Bab 22 berlaku pada
+slice berisi struct, sama seperti pada slice berisi angka:</p>
+<div class="sourceCode" id="cb12"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>critters <span class="op">:=</span> <span class="op">[]</span>critter<span class="op">{</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>    <span class="op">{</span>name<span class="op">:</span> <span class="st">&quot;Spark&quot;</span><span class="op">,</span> energy<span class="op">:</span> <span class="dv">3</span><span class="op">},</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>    <span class="op">{</span>name<span class="op">:</span> <span class="st">&quot;Bolt&quot;</span><span class="op">,</span> energy<span class="op">:</span> <span class="dv">2</span><span class="op">},</span></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>critters <span class="op">=</span> <span class="bu">append</span><span class="op">(</span>critters<span class="op">,</span> critter<span class="op">{</span>name<span class="op">:</span> <span class="st">&quot;Zip&quot;</span><span class="op">,</span> energy<span class="op">:</span> <span class="dv">5</span><span class="op">})</span> <span class="co">// a new critter joins</span></span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>critters <span class="op">=</span> critters<span class="op">[</span><span class="dv">1</span><span class="op">:]</span>                                      <span class="co">// the first one leaves</span></span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>critters<span class="op">)</span>                                        <span class="co">// [{Bolt 2} {Zip 5}]</span></span></code></pre></div>
+<h2 id="mengurutkan">Mengurutkan</h2>
+<p><code>slices.SortFunc</code> dari Bab 24 menerima fungsi yang
+membandingkan dua item. Untuk struct, fungsi itu membandingkan field
+mana pun yang ingin kamu jadikan dasar pengurutan. Ini
+<code>exercises/28/04-sort.go</code>:</p>
+<div class="sourceCode" id="cb13"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 28 example: sorting a slice of structs with a named function.</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="co">// Run with: go run exercises/28/04-sort.go</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a><span class="kw">package</span> main</span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a><span class="kw">import</span> <span class="op">(</span></span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;fmt&quot;</span></span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;slices&quot;</span></span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;strings&quot;</span></span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a><span class="op">)</span></span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a><span class="kw">type</span> critter <span class="kw">struct</span> <span class="op">{</span></span>
+<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a>    name   <span class="dt">string</span></span>
+<span id="cb13-14"><a href="#cb13-14" aria-hidden="true" tabindex="-1"></a>    energy <span class="dt">int</span></span>
+<span id="cb13-15"><a href="#cb13-15" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb13-16"><a href="#cb13-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-17"><a href="#cb13-17" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> byEnergy<span class="op">(</span>a critter<span class="op">,</span> b critter<span class="op">)</span> <span class="dt">int</span> <span class="op">{</span></span>
+<span id="cb13-18"><a href="#cb13-18" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> a<span class="op">.</span>energy <span class="op">-</span> b<span class="op">.</span>energy</span>
+<span id="cb13-19"><a href="#cb13-19" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb13-20"><a href="#cb13-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-21"><a href="#cb13-21" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> byName<span class="op">(</span>a critter<span class="op">,</span> b critter<span class="op">)</span> <span class="dt">int</span> <span class="op">{</span></span>
+<span id="cb13-22"><a href="#cb13-22" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> strings<span class="op">.</span>Compare<span class="op">(</span>a<span class="op">.</span>name<span class="op">,</span> b<span class="op">.</span>name<span class="op">)</span></span>
+<span id="cb13-23"><a href="#cb13-23" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb13-24"><a href="#cb13-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-25"><a href="#cb13-25" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb13-26"><a href="#cb13-26" aria-hidden="true" tabindex="-1"></a>    critters <span class="op">:=</span> <span class="op">[]</span>critter<span class="op">{</span></span>
+<span id="cb13-27"><a href="#cb13-27" aria-hidden="true" tabindex="-1"></a>        <span class="op">{</span>name<span class="op">:</span> <span class="st">&quot;Spark&quot;</span><span class="op">,</span> energy<span class="op">:</span> <span class="dv">3</span><span class="op">},</span></span>
+<span id="cb13-28"><a href="#cb13-28" aria-hidden="true" tabindex="-1"></a>        <span class="op">{</span>name<span class="op">:</span> <span class="st">&quot;Bolt&quot;</span><span class="op">,</span> energy<span class="op">:</span> <span class="dv">2</span><span class="op">},</span></span>
+<span id="cb13-29"><a href="#cb13-29" aria-hidden="true" tabindex="-1"></a>        <span class="op">{</span>name<span class="op">:</span> <span class="st">&quot;Nova&quot;</span><span class="op">,</span> energy<span class="op">:</span> <span class="dv">1</span><span class="op">},</span></span>
+<span id="cb13-30"><a href="#cb13-30" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb13-31"><a href="#cb13-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-32"><a href="#cb13-32" aria-hidden="true" tabindex="-1"></a>    slices<span class="op">.</span>SortFunc<span class="op">(</span>critters<span class="op">,</span> byEnergy<span class="op">)</span></span>
+<span id="cb13-33"><a href="#cb13-33" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span>critters<span class="op">)</span> <span class="co">// [{Nova 1} {Bolt 2} {Spark 3}]</span></span>
+<span id="cb13-34"><a href="#cb13-34" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-35"><a href="#cb13-35" aria-hidden="true" tabindex="-1"></a>    slices<span class="op">.</span>SortFunc<span class="op">(</span>critters<span class="op">,</span> byName<span class="op">)</span></span>
+<span id="cb13-36"><a href="#cb13-36" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span>critters<span class="op">)</span> <span class="co">// [{Bolt 2} {Nova 1} {Spark 3}]</span></span>
+<span id="cb13-37"><a href="#cb13-37" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p><code>byEnergy</code> mengembalikan angka negatif kalau
+<code>a</code> didahulukan, seperti kata Bab 24.
+<code>strings.Compare</code> memberikan jawaban yang sejenis untuk dua
+string. Untuk <code>[]*critter</code>, parameter fungsinya menjadi
+<code>*critter</code>.</p>
+<h2 id="map-berisi-struct">Map berisi struct</h2>
+<p>Map juga bisa menyimpan struct, dan membaca field-nya mudah:
+<code>team["spark"].energy</code>. Menugaskan ke field-nya tidak begitu.
+Ini <code>exercises/28/06-map-field-error.go</code>, di dalam
+<code>main</code>:</p>
+<div class="sourceCode" id="cb14"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>team <span class="op">:=</span> <span class="kw">map</span><span class="op">[</span><span class="dt">string</span><span class="op">]</span>critter<span class="op">{</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;spark&quot;</span><span class="op">:</span> <span class="op">{</span>name<span class="op">:</span> <span class="st">&quot;Spark&quot;</span><span class="op">,</span> energy<span class="op">:</span> <span class="dv">3</span><span class="op">},</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>team<span class="op">[</span><span class="st">&quot;spark&quot;</span><span class="op">].</span>energy <span class="op">=</span> <span class="dv">2</span></span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>team<span class="op">[</span><span class="st">&quot;spark&quot;</span><span class="op">].</span>energy<span class="op">)</span></span></code></pre></div>
+<p>Menjalankannya berhenti dengan:</p>
+<pre><code># command-line-arguments
+exercises\28\06-map-field-error.go:21:2: cannot assign to struct field team[&quot;spark&quot;].energy in map</code></pre>
+<p>Map memberimu salinan dari yang disimpannya, dan Go menolak mengubah
+satu field dari salinan yang akan segera hilang. Dengan alasan yang
+sama, kamu tidak bisa memanggil metode pointer pada item di dalam
+map:</p>
+<div class="sourceCode" id="cb16"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>team <span class="op">:=</span> <span class="kw">map</span><span class="op">[</span><span class="dt">string</span><span class="op">]</span>critter<span class="op">{</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;spark&quot;</span><span class="op">:</span> <span class="op">{</span>name<span class="op">:</span> <span class="st">&quot;Spark&quot;</span><span class="op">,</span> energy<span class="op">:</span> <span class="dv">3</span><span class="op">},</span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>team<span class="op">[</span><span class="st">&quot;spark&quot;</span><span class="op">].</span>play<span class="op">()</span></span></code></pre></div>
+<pre><code>cannot call pointer method play on critter</code></pre>
+<p>Ada dua perbaikan, di <code>exercises/28/05-map-of-structs.go</code>.
+Yang pertama adalah menyalin struct keluar, mengubah salinannya, lalu
+menaruhnya kembali:</p>
+<div class="sourceCode" id="cb18"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>team <span class="op">:=</span> <span class="kw">map</span><span class="op">[</span><span class="dt">string</span><span class="op">]</span>critter<span class="op">{</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;spark&quot;</span><span class="op">:</span> <span class="op">{</span>name<span class="op">:</span> <span class="st">&quot;Spark&quot;</span><span class="op">,</span> energy<span class="op">:</span> <span class="dv">3</span><span class="op">},</span></span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>c <span class="op">:=</span> team<span class="op">[</span><span class="st">&quot;spark&quot;</span><span class="op">]</span></span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a>c<span class="op">.</span>energy <span class="op">=</span> <span class="dv">2</span></span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a>team<span class="op">[</span><span class="st">&quot;spark&quot;</span><span class="op">]</span> <span class="op">=</span> c</span>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>team<span class="op">[</span><span class="st">&quot;spark&quot;</span><span class="op">].</span>energy<span class="op">)</span> <span class="co">// 2</span></span></code></pre></div>
+<p>Yang kedua adalah menyimpan pointer di dalam map. Menugaskan lewat
+pointer tidak mengubah apa yang disimpan map, jadi Go
+mengizinkannya:</p>
+<div class="sourceCode" id="cb19"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>pets <span class="op">:=</span> <span class="kw">map</span><span class="op">[</span><span class="dt">string</span><span class="op">]*</span>critter<span class="op">{</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;bolt&quot;</span><span class="op">:</span> <span class="op">{</span>name<span class="op">:</span> <span class="st">&quot;Bolt&quot;</span><span class="op">,</span> energy<span class="op">:</span> <span class="dv">2</span><span class="op">},</span></span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>pets<span class="op">[</span><span class="st">&quot;bolt&quot;</span><span class="op">].</span>energy <span class="op">=</span> <span class="dv">1</span></span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>pets<span class="op">[</span><span class="st">&quot;bolt&quot;</span><span class="op">].</span>energy<span class="op">)</span> <span class="co">// 1</span></span></code></pre></div>
+<p>Kunci yang tidak ada pada map berisi pointer memberikan nilai nol,
+yaitu <code>nil</code>, jadi <code>pets["nova"].energy</code> membuat
+crash. Periksa dulu dengan bentuk <code>v, ok</code> dari Bab 23:</p>
+<div class="sourceCode" id="cb20"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>pets <span class="op">:=</span> <span class="kw">map</span><span class="op">[</span><span class="dt">string</span><span class="op">]*</span>critter<span class="op">{</span></span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;bolt&quot;</span><span class="op">:</span> <span class="op">{</span>name<span class="op">:</span> <span class="st">&quot;Bolt&quot;</span><span class="op">,</span> energy<span class="op">:</span> <span class="dv">2</span><span class="op">},</span></span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a>pet<span class="op">,</span> ok <span class="op">:=</span> pets<span class="op">[</span><span class="st">&quot;nova&quot;</span><span class="op">]</span></span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="op">!</span>ok <span class="op">{</span></span>
+<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;No critter called nova.&quot;</span><span class="op">)</span> <span class="co">// No critter called nova.</span></span>
+<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span></span>
+<span id="cb20-9"><a href="#cb20-9" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb20-10"><a href="#cb20-10" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>pet<span class="op">.</span>energy<span class="op">)</span></span></code></pre></div>
+<p>Seperti biasa, <code>range</code> pada map tidak punya urutan. Untuk
+mencetak map berisi struct, urutkan kuncinya lebih dulu, seperti di Bab
+23.</p>
+<h2 id="pr">PR</h2>
+<p>Starter PR ada di <code>exercises/28/homework/</code>. Setiap starter
+bisa langsung dijalankan dan mencetak satu baris pengganti. Keempatnya
+punya struct <code>hero</code> kecil dan fungsi <code>newHero</code>
+yang sama di bagian atas.</p>
+<div class="homework">
+<h3 id="soal-1--regu-pahlawan">Soal 1 — Regu pahlawan</h3>
+<p>Buka <code>exercises/28/homework/01-party.go</code>. Buat slice
+berisi tiga pahlawan dengan nama dan hit point yang berbeda, lalu ulangi
+slice itu dan cetak nama serta HP setiap pahlawan di barisnya
+sendiri.</p>
+<h3 id="soal-2--total-hp">Soal 2 — Total HP</h3>
+<p>Buka <code>exercises/28/homework/02-total-hp.go</code>. Pakai pola
+akumulasi untuk menjumlahkan HP semua pahlawan, dan cetak total
+regunya.</p>
+<h3 id="soal-3--siapa-yang-terluka">Soal 3 — Siapa yang terluka?</h3>
+<p>Buka <code>exercises/28/homework/03-who-is-hurt.go</code>. Setiap
+pahlawan punya <code>hp</code> dan <code>maxHP</code>. Turunkan
+<code>hp</code> salah satu pahlawan lewat posisinya di slice, lalu
+ulangi regu itu dan cetak setiap pahlawan yang <code>hp</code>-nya di
+bawah <code>maxHP</code>.</p>
+<h3 id="tantangan--pahlawan-terkuat">Tantangan — Pahlawan terkuat</h3>
+<p>Buka <code>exercises/28/homework/04-strongest.go</code>. Ulangi regu
+itu dan cetak nama pahlawan dengan HP terbanyak. Pakai gagasan
+mengakumulasi nilai maksimum: ingat yang terbaik sejauh ini, dan ganti
+kalau kamu menemukan yang lebih kuat.</p>
+</div>
+<p>Stuck atau sudah selesai? Buka <a
+href="28-many-structs-solutions.html">halaman solusi PR</a>.</p>
 
     </article>
     <nav class="pager">
