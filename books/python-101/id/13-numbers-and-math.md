@@ -150,7 +150,7 @@ Jika teksnya tidak bisa menjadi angka, Python memunculkan `ValueError`:
 int("hello")   # ValueError: invalid literal for int()
 ```
 
-Kamu akan banyak menggunakan konversi ini di bab berikutnya, di mana
+Kamu akan banyak menggunakan konversi ini di Bab 15, di mana
 program membaca input keyboard. Apapun yang diketik pengguna datang sebagai
 string, bahkan jika mereka mengetik digit.
 

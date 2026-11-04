@@ -87,8 +87,8 @@ print("Code is poetry,\nbugs are typos,\nfix them and ship.")
 **Problem.** Print a title with a dashed border above and below. The
 border length is computed from the title length, not typed out.
 
-**How to think about it.** The border has to be `len(title) + 4`
-characters long (two dashes on each side of `" TITLE "`). Build a row
+**How to think about it.** The border has to be `len(title) + 6`
+characters long (a space and two dashes on each side of the title). Build a row
 of dashes that length with `"-" * n`, and build the middle row with an
 f-string.
 
@@ -97,7 +97,7 @@ f-string.
 ```python
 title = "INVENTORY"
 
-border = "-" * (len(title) + 4)
+border = "-" * (len(title) + 6)
 middle = f"-- {title} --"
 
 print(border)
@@ -109,11 +109,11 @@ print(border)
 
 The output for `title = "INVENTORY"`:
 
-    -------------
+    ---------------
     -- INVENTORY --
     Inside text goes here
     -- INVENTORY --
-    -------------
+    ---------------
 
 Change `title` to `"SHOP"` and the border shrinks. That is why you use
 `len(title)` instead of counting dashes by hand.

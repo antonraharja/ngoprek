@@ -53,14 +53,12 @@ print("world" in "hello world")   # True
 print("z" in "hello world")       # False
 ```
 
-Karena mengembalikan boolean, `in` secara alami berpasangan dengan `if`:
+Karena mengembalikan boolean, kamu bisa langsung mencetak jawabannya. Bab 16
+memakainya untuk membuat keputusan dengan `if`.
 
 ```python
 sentence = "the password is swordfish"
-if "sword" in sentence:
-    print("Found it.")
-else:
-    print("Not in there.")
+print("sword" in sentence)   # True
 ```
 
 Ketika kamu juga perlu tahu *di mana* kecocokannya, gunakan `.find(sub)`.
@@ -133,8 +131,8 @@ orangnya, seperti `K.R.` untuk "Keiko Raharja".
 ### Soal 2 — Mengandung
 
 Buka `exercises/14/homework/02-contains.py`. Sebuah variable menyimpan
-sebuah kalimat. Gunakan operator `in` di dalam `if` untuk mencetak `yes`
-jika mengandung kata `python`, dan `no` jika tidak.
+sebuah kalimat. Gunakan operator `in` untuk mencetak `True` jika mengandung
+kata `python`, dan `False` jika tidak.
 
 ### Soal 3 — Sensor
 

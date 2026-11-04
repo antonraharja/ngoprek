@@ -59,7 +59,7 @@ It prints `850` — the cost of 3 items at 250 each, plus a flat fee of 100.
 - *Put on shoes and coat* → `put_on_shoes`
 
 **What makes it good.** Each name is a short verb-plus-thing. If a step
-needs three or four words to name, it was probably more than one step.
+needs four or more words to name, it was probably more than one step.
 
 ## Challenge — Two-level breakdown
 

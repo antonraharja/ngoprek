@@ -1,4 +1,4 @@
-# Chapter 11 example: the four types you have met so far.
+# Chapter 11 example: the five types you have met so far.
 
 print(type("hello").__name__)   # str
 print(type(7).__name__)         # int

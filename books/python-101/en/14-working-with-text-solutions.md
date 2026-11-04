@@ -31,20 +31,17 @@ Output:
 
 ## Problem 2 — Contains
 
-**Problem.** Print `yes` or `no` for whether a sentence holds `python`.
+**Problem.** Print `True` or `False` for whether a sentence holds `python`.
 
 **How to think about it.** The `in` operator returns `True` when the
-substring is found, which pairs directly with `if`.
+substring is found and `False` when it is not, so you can print it directly.
 
 **Worked solution.**
 
 ```python
 sentence = "i am learning python this year"
 
-if "python" in sentence:
-    print("yes")
-else:
-    print("no")
+print("python" in sentence)
 ```
 
 **Common mistakes.**

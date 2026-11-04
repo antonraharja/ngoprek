@@ -7,6 +7,6 @@
 # 5. Add a multi-line comment at the top of the file (using multiple #
 #    lines) explaining, in your own words, what None means.
 #
-# Run with: python exercises/11/homework/04-nil-mystery.py
+# Run with: python exercises/11/homework/04-none-mystery.py
 
 # Your code goes here:

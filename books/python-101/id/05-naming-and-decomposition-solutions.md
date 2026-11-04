@@ -59,7 +59,7 @@ Ia mencetak `850` — biaya 3 item seharga 250 masing-masing, ditambah biaya tet
 - *Pakai sepatu dan jaket* → `put_on_shoes`
 
 **Apa yang membuatnya baik.** Setiap nama adalah kata kerja-plus-hal yang pendek. Jika sebuah langkah
-butuh tiga atau empat kata untuk diberi nama, kemungkinan itu lebih dari satu langkah.
+butuh empat kata atau lebih untuk diberi nama, kemungkinan itu lebih dari satu langkah.
 
 ## Tantangan — Pemecahan dua level
 

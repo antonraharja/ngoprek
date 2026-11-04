@@ -51,14 +51,12 @@ print("world" in "hello world")   # True
 print("z" in "hello world")       # False
 ```
 
-Because it returns a boolean, `in` pairs naturally with `if`:
+Because it returns a boolean, you can print the answer directly. Chapter 16
+uses it to make decisions with `if`.
 
 ```python
 sentence = "the password is swordfish"
-if "sword" in sentence:
-    print("Found it.")
-else:
-    print("Not in there.")
+print("sword" in sentence)   # True
 ```
 
 When you also need to know *where* the match is, use `.find(sub)`. It
@@ -130,8 +128,8 @@ like `K.R.` for "Keiko Raharja".
 ### Problem 2 — Contains
 
 Open `exercises/14/homework/02-contains.py`. A variable holds a
-sentence. Use the `in` operator inside an `if` to print `yes` if it
-contains the word `python`, and `no` if it does not.
+sentence. Use the `in` operator to print `True` if it contains the word
+`python`, and `False` if it does not.
 
 ### Problem 3 — Censor
 

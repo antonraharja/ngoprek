@@ -85,8 +85,8 @@ print("Code is poetry,\nbugs are typos,\nfix them and ship.")
 **Soal.** Cetak judul dengan border tanda hubung di atas dan bawah.
 Panjang border dihitung dari panjang judul, bukan diketik.
 
-**Cara berpikir.** Border harus sepanjang `len(title) + 4` karakter
-(dua tanda hubung di setiap sisi `" TITLE "`). Bangun baris tanda hubung
+**Cara berpikir.** Border harus sepanjang `len(title) + 6` karakter
+(satu spasi dan dua tanda hubung di setiap sisi judul). Bangun baris tanda hubung
 sepanjang itu dengan `"-" * n`, dan bangun baris tengah dengan f-string.
 
 **Solusi yang dikerjakan.**
@@ -94,7 +94,7 @@ sepanjang itu dengan `"-" * n`, dan bangun baris tengah dengan f-string.
 ```python
 title = "INVENTORY"
 
-border = "-" * (len(title) + 4)
+border = "-" * (len(title) + 6)
 middle = f"-- {title} --"
 
 print(border)
@@ -106,11 +106,11 @@ print(border)
 
 Output untuk `title = "INVENTORY"`:
 
-    -------------
+    ---------------
     -- INVENTORY --
     Inside text goes here
     -- INVENTORY --
-    -------------
+    ---------------
 
 Ubah `title` menjadi `"SHOP"` dan bordernya menyusut. Itulah mengapa kamu
 menggunakan `len(title)` alih-alih menghitung tanda hubung manual.

@@ -31,21 +31,18 @@ Output:
 
 ## Soal 2 — Mengandung
 
-**Soal.** Cetak `yes` atau `no` untuk apakah sebuah kalimat mengandung
+**Soal.** Cetak `True` atau `False` untuk apakah sebuah kalimat mengandung
 `python`.
 
 **Cara berpikir.** Operator `in` mengembalikan `True` ketika substring
-ditemukan, yang langsung berpasangan dengan `if`.
+ditemukan dan `False` jika tidak, jadi kamu bisa langsung mencetaknya.
 
 **Solusi yang dikerjakan.**
 
 ```python
 sentence = "i am learning python this year"
 
-if "python" in sentence:
-    print("yes")
-else:
-    print("no")
+print("python" in sentence)
 ```
 
 **Kesalahan umum.**

@@ -14,7 +14,7 @@ Pilih salah satu dari berikut:
   setiap anjing di rumah jalan-jalan, menyiram setiap tanaman di rak).
 
 Gambar flowchart untuknya di satu lembar kertas. Harus mengandung
-**ketiga** pola dari bab sebelumnya:
+**ketiga** pola dari Bab 03:
 
 - **Sequence:** setidaknya dua aksi berturut-turut.
 - **Decision:** setidaknya satu berlian dengan cabang ya dan
@@ -57,8 +57,9 @@ E high ask route=back
 
 Temukan tiga polanya:
 
-- **Sequence:** *pilih angka acak → atur attempts ke 0 → minta
-  tebakan → tambah 1 ke attempts* ada di bagian atas tubuh loop.
+- **Sequence:** *pilih angka acak → atur attempts ke 0* berjalan
+  sebelum loop, dan *minta tebakan → tambah 1 ke attempts* ada di
+  bagian atas tubuh loop.
 - **Decision:** *apakah tebakan terlalu rendah?* dan *apakah tebakan terlalu
   tinggi?* adalah dua decision. Salah satu cabang loop kembali; jalur ketiga
   (tidak rendah dan tidak tinggi) mencapai *Selesai*.

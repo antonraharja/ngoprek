@@ -147,7 +147,7 @@ If the text cannot become a number, Python raises a `ValueError`:
 int("hello")   # ValueError: invalid literal for int()
 ```
 
-You will use these conversions a lot in the next chapter, where the
+You will use these conversions a lot in Chapter 15, where the
 program reads keyboard input. Whatever the user types arrives as a
 string, even if they typed digits.
 

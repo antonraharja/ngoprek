@@ -42,7 +42,7 @@ E d done
 
 Kamu menggunakan sequence dalam flowchart sikat gigi di Bab 02.
 Ini adalah pola paling sederhana dan paling mudah untuk ditulis. Ini juga
-satu-satunya pola dalam proyek pertama buku ini — ASCII Name Banner —
+satu-satunya pola dalam proyek kode pertama buku ini — ASCII Name Banner —
 yang tidak lain hanyalah sequence panjang panggilan `print`.
 
 **Kamu akan menulis ini dalam kode di Bab 7.** Sequence dalam Python
@@ -169,7 +169,7 @@ lebih dari satu putaran.
 
 ## Pekerjaan Rumah
 
-Masih kertas — pekerjaan rumah kertas terakhir sebelum kamu menginstal Python.
+Masih kertas — kamu baru menginstal Python di Bagian 2.
 
 ::: homework
 ### Soal 1 — Temukan polanya

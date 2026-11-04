@@ -42,7 +42,7 @@ E d done
 
 You used sequence in the brush-your-teeth flowchart in Chapter 02.
 It is the simplest pattern and the easiest to write. It is also the
-only pattern in this book's first project — the ASCII Name Banner —
+only pattern in this book's first code project — the ASCII Name Banner —
 which is nothing but a long sequence of `print` calls.
 
 **You will write this in code in Chapter 7.** A sequence in Python is
@@ -171,7 +171,7 @@ more than one round.
 
 ## Homework
 
-Still paper — the last paper homework before you install Python.
+Still paper — you install Python in Part 2.
 
 ::: homework
 ### Problem 1 — Spot the pattern
