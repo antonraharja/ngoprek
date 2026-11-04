@@ -27,7 +27,8 @@ print(c:get())   -- 0
 ## Problem 2 — Clamped health
 
 **How to think about it.** Enforce "stay between 0 and max" inside `heal`
-and `damage`, so no caller can push health out of range.
+and `damage`, so no caller can push health out of range. Both methods ignore
+a negative `n`, because `heal(-500)` would otherwise skip the check at `0`.
 
 **Worked solution.**
 
@@ -39,10 +40,12 @@ function Health.new(max)
     return setmetatable({ max = max, current = max }, Health)
 end
 function Health:heal(n)
+    if n < 0 then return end
     self.current = self.current + n
     if self.current > self.max then self.current = self.max end
 end
 function Health:damage(n)
+    if n < 0 then return end
     self.current = self.current - n
     if self.current < 0 then self.current = 0 end
 end
