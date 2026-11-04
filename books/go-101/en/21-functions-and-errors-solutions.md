@@ -125,50 +125,73 @@ exits the function. Otherwise `return x` runs.
 - Expecting `clamp(99, 0, 10)` to be `99`. The result is forced inside the
   range, so it is `10`.
 
-## Challenge — Swap
+## Challenge — Percent
 
-**Problem.** A function that returns two values swapped, and a call that assigns
-them back.
+**Problem.** A function that returns a number and an error, with two different
+ways to fail, and a caller that checks the error.
 
-**How to think about it.** The body is one line: `return b, a`. The caller
-writes `x, y = swap(x, y)` to receive both at once.
+**How to think about it.** There are three outcomes, so there are three
+`return` lines. Check for bad text first, because the range check needs a real
+number. On success the error is `nil`. In the failure cases the number does not
+matter, so return `0`.
 
 **Worked solution.**
 
 ```go
 package main
 
-import "fmt"
+import (
+	"errors"
+	"fmt"
+	"strconv"
+)
 
-func swap(a int, b int) (int, int) {
-	return b, a
+func parsePercent(text string) (int, error) {
+	number, err := strconv.Atoi(text)
+	if err != nil {
+		return 0, err
+	}
+	if number < 0 || number > 100 {
+		return 0, errors.New("percent must be 0 to 100")
+	}
+	return number, nil
+}
+
+func report(text string) {
+	percent, err := parsePercent(text)
+	if err != nil {
+		fmt.Println("Error:", err)
+		return
+	}
+	fmt.Println("Percent:", percent)
 }
 
 func main() {
-	x := 1
-	y := 2
-
-	fmt.Printf("Before: x=%d y=%d\n", x, y)
-	x, y = swap(x, y)
-	fmt.Printf("After:  x=%d y=%d\n", x, y)
+	report("85")
+	report("abc")
+	report("150")
 }
 ```
 
 Output:
 
-    Before: x=1 y=2
-    After:  x=2 y=1
+    Percent: 85
+    Error: strconv.Atoi: parsing "abc": invalid syntax
+    Error: percent must be 0 to 100
 
-This is the `a, b = b, a` swap from Chapter 11, wrapped in a function. It adds
-no power, but it gives the operation a *name*.
+The first error comes from `strconv.Atoi`, and `parsePercent` only passes it on.
+The second is your own. `report` handles both in the same way, because to the
+caller they are both just an `error`.
 
 **Common mistakes.**
 
-- Writing `x, y := swap(x, y)`. `x` and `y` already exist, so Go stops with
-  `no new variables on left side of :=`. Use `=`.
-- Writing `x, y = swap(x, y), 0`. A call that gives two values must stand alone
-  on the right-hand side. Go stops with
-  `multiple-value swap(x, y) (value of type (int, int)) in single-value context`.
+- Using `number` before checking `err`. When `err` is not `nil`, `number` is `0`,
+  which looks like a valid percent.
+- Writing `percent := parsePercent(text)`. The function gives two values, so Go
+  stops with
+  `assignment mismatch: 1 variable but parsePercent returns 2 values`.
+- Printing the error inside `parsePercent`. Return it, and let the caller decide
+  what to do.
 
 ## Done?
 

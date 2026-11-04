@@ -719,12 +719,15 @@ Open `exercises/21/homework/03-clamp.go`. Write
 `hi` if above `hi`, and `x` otherwise. Test it with three calls covering each
 case.
 
-### Challenge — Swap
+### Challenge — Percent
 
-Open `exercises/21/homework/04-swap.go`. Write `swap(a int, b int) (int, int)`,
-which returns the two values with their positions exchanged. Then declare two
-variables, call `swap` on them, assign the results back to the *same* names, and
-print before and after.
+Open `exercises/21/homework/04-percent.go`. Write
+`parsePercent(text string) (int, error)`. It converts `text` to an int and
+returns that number with a `nil` error. If the text is not a number, it returns
+the error from `strconv.Atoi`. If the number is below `0` or above `100`, it
+returns your own error from `errors.New`. Write a second function `report` that
+calls it, checks the error at once, and prints the result. Call `report` with
+`"85"`, `"abc"` and `"150"`.
 :::
 
 Stuck or finished? Open the [homework solutions

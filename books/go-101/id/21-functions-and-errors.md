@@ -719,12 +719,15 @@ Buka `exercises/21/homework/03-clamp.go`. Tulis `clamp(x int, lo int, hi int) in
 mengembalikan `lo` kalau `x` di bawah `lo`, `hi` kalau di atas `hi`, dan `x` kalau tidak
 keduanya. Uji dengan tiga panggilan yang mencakup setiap kasus.
 
-### Tantangan — Tukar
+### Tantangan — Persen
 
-Buka `exercises/21/homework/04-swap.go`. Tulis `swap(a int, b int) (int, int)`, yang
-mengembalikan kedua nilai dengan posisi ditukar. Lalu deklarasikan dua variabel, panggil
-`swap` pada keduanya, tugaskan hasilnya kembali ke nama yang *sama*, dan cetak sebelum dan
-sesudahnya.
+Buka `exercises/21/homework/04-percent.go`. Tulis
+`parsePercent(text string) (int, error)`. Fungsi ini mengubah `text` menjadi int
+dan mengembalikan angka itu dengan error `nil`. Kalau teksnya bukan angka, fungsi
+ini mengembalikan error dari `strconv.Atoi`. Kalau angkanya di bawah `0` atau di
+atas `100`, fungsi ini mengembalikan error buatanmu sendiri dari `errors.New`.
+Tulis fungsi kedua, `report`, yang memanggilnya, langsung memeriksa error-nya, dan
+mencetak hasilnya. Panggil `report` dengan `"85"`, `"abc"`, dan `"150"`.
 :::
 
 Stuck atau sudah selesai? Buka [halaman solusi

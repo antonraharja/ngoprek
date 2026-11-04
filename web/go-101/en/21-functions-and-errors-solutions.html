@@ -189,44 +189,67 @@ runs.</p>
 <li>Expecting <code>clamp(99, 0, 10)</code> to be <code>99</code>. The
 result is forced inside the range, so it is <code>10</code>.</li>
 </ul>
-<h2 id="challenge--swap">Challenge — Swap</h2>
-<p><strong>Problem.</strong> A function that returns two values swapped,
-and a call that assigns them back.</p>
-<p><strong>How to think about it.</strong> The body is one line:
-<code>return b, a</code>. The caller writes
-<code>x, y = swap(x, y)</code> to receive both at once.</p>
+<h2 id="challenge--percent">Challenge — Percent</h2>
+<p><strong>Problem.</strong> A function that returns a number and an
+error, with two different ways to fail, and a caller that checks the
+error.</p>
+<p><strong>How to think about it.</strong> There are three outcomes, so
+there are three <code>return</code> lines. Check for bad text first,
+because the range check needs a real number. On success the error is
+<code>nil</code>. In the failure cases the number does not matter, so
+return <code>0</code>.</p>
 <p><strong>Worked solution.</strong></p>
 <div class="sourceCode" id="cb6"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="kw">package</span> main</span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="kw">import</span> <span class="st">&quot;fmt&quot;</span></span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> swap<span class="op">(</span>a <span class="dt">int</span><span class="op">,</span> b <span class="dt">int</span><span class="op">)</span> <span class="op">(</span><span class="dt">int</span><span class="op">,</span> <span class="dt">int</span><span class="op">)</span> <span class="op">{</span></span>
-<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> b<span class="op">,</span> a</span>
-<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="kw">import</span> <span class="op">(</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;errors&quot;</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;fmt&quot;</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;strconv&quot;</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a><span class="op">)</span></span>
 <span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> main<span class="op">()</span> <span class="op">{</span></span>
-<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>    x <span class="op">:=</span> <span class="dv">1</span></span>
-<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>    y <span class="op">:=</span> <span class="dv">2</span></span>
-<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Printf<span class="op">(</span><span class="st">&quot;Before: x=%d y=%d</span><span class="ch">\n</span><span class="st">&quot;</span><span class="op">,</span> x<span class="op">,</span> y<span class="op">)</span></span>
-<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>    x<span class="op">,</span> y <span class="op">=</span> swap<span class="op">(</span>x<span class="op">,</span> y<span class="op">)</span></span>
-<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Printf<span class="op">(</span><span class="st">&quot;After:  x=%d y=%d</span><span class="ch">\n</span><span class="st">&quot;</span><span class="op">,</span> x<span class="op">,</span> y<span class="op">)</span></span>
-<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> parsePercent<span class="op">(</span>text <span class="dt">string</span><span class="op">)</span> <span class="op">(</span><span class="dt">int</span><span class="op">,</span> <span class="dt">error</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>    number<span class="op">,</span> err <span class="op">:=</span> strconv<span class="op">.</span>Atoi<span class="op">(</span>text<span class="op">)</span></span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> err <span class="op">!=</span> <span class="ot">nil</span> <span class="op">{</span></span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="dv">0</span><span class="op">,</span> err</span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> number <span class="op">&lt;</span> <span class="dv">0</span> <span class="op">||</span> number <span class="op">&gt;</span> <span class="dv">100</span> <span class="op">{</span></span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="dv">0</span><span class="op">,</span> errors<span class="op">.</span>New<span class="op">(</span><span class="st">&quot;percent must be 0 to 100&quot;</span><span class="op">)</span></span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> number<span class="op">,</span> <span class="ot">nil</span></span>
+<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> report<span class="op">(</span>text <span class="dt">string</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1"></a>    percent<span class="op">,</span> err <span class="op">:=</span> parsePercent<span class="op">(</span>text<span class="op">)</span></span>
+<span id="cb6-22"><a href="#cb6-22" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> err <span class="op">!=</span> <span class="ot">nil</span> <span class="op">{</span></span>
+<span id="cb6-23"><a href="#cb6-23" aria-hidden="true" tabindex="-1"></a>        fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Error:&quot;</span><span class="op">,</span> err<span class="op">)</span></span>
+<span id="cb6-24"><a href="#cb6-24" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span></span>
+<span id="cb6-25"><a href="#cb6-25" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb6-26"><a href="#cb6-26" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Percent:&quot;</span><span class="op">,</span> percent<span class="op">)</span></span>
+<span id="cb6-27"><a href="#cb6-27" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb6-28"><a href="#cb6-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-29"><a href="#cb6-29" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb6-30"><a href="#cb6-30" aria-hidden="true" tabindex="-1"></a>    report<span class="op">(</span><span class="st">&quot;85&quot;</span><span class="op">)</span></span>
+<span id="cb6-31"><a href="#cb6-31" aria-hidden="true" tabindex="-1"></a>    report<span class="op">(</span><span class="st">&quot;abc&quot;</span><span class="op">)</span></span>
+<span id="cb6-32"><a href="#cb6-32" aria-hidden="true" tabindex="-1"></a>    report<span class="op">(</span><span class="st">&quot;150&quot;</span><span class="op">)</span></span>
+<span id="cb6-33"><a href="#cb6-33" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
 <p>Output:</p>
-<pre><code>Before: x=1 y=2
-After:  x=2 y=1</code></pre>
-<p>This is the <code>a, b = b, a</code> swap from Chapter 11, wrapped in
-a function. It adds no power, but it gives the operation a
-<em>name</em>.</p>
+<pre><code>Percent: 85
+Error: strconv.Atoi: parsing &quot;abc&quot;: invalid syntax
+Error: percent must be 0 to 100</code></pre>
+<p>The first error comes from <code>strconv.Atoi</code>, and
+<code>parsePercent</code> only passes it on. The second is your own.
+<code>report</code> handles both in the same way, because to the caller
+they are both just an <code>error</code>.</p>
 <p><strong>Common mistakes.</strong></p>
 <ul>
-<li>Writing <code>x, y := swap(x, y)</code>. <code>x</code> and
-<code>y</code> already exist, so Go stops with
-<code>no new variables on left side of :=</code>. Use
-<code>=</code>.</li>
-<li>Writing <code>x, y = swap(x, y), 0</code>. A call that gives two
-values must stand alone on the right-hand side. Go stops with
-<code>multiple-value swap(x, y) (value of type (int, int)) in single-value context</code>.</li>
+<li>Using <code>number</code> before checking <code>err</code>. When
+<code>err</code> is not <code>nil</code>, <code>number</code> is
+<code>0</code>, which looks like a valid percent.</li>
+<li>Writing <code>percent := parsePercent(text)</code>. The function
+gives two values, so Go stops with
+<code>assignment mismatch: 1 variable but parsePercent returns 2 values</code>.</li>
+<li>Printing the error inside <code>parsePercent</code>. Return it, and
+let the caller decide what to do.</li>
 </ul>
 <h2 id="done">Done?</h2>
 <p>The next two chapters cover <strong>slices</strong> and
