@@ -81,7 +81,7 @@ dua kali dan setiap elemen dipasangkan dengan dirinya sendiri. Pada soal
 "berapa banyak pasangan", dua kesalahan itu masing-masing mengubah jawaban.
 
 ::: try-this
-Buka <a class="src-link" href="../exercises/11/01-semua-pasangan.cpp" target="_blank" rel="noopener"><code>exercises/11/01-semua-pasangan.cpp</code></a>. Ubah `j = i + 1` menjadi `j = 0`,
+Buka [`exercises/11/01-semua-pasangan.cpp`](../exercises/11/01-semua-pasangan.cpp). Ubah `j = i + 1` menjadi `j = 0`,
 jalankan untuk data yang sama, dan bandingkan cacahannya dengan yang tadi.
 :::
 
@@ -143,7 +143,7 @@ Jumlah langkahnya n · 2ⁿ. Untuk `n = 20` itu sekitar 21 juta — masih aman.
 Untuk `n = 30` menjadi 32 miliar — tidak.
 
 ::: try-this
-Buka <a class="src-link" href="../exercises/11/02-himpunan-bagian.cpp" target="_blank" rel="noopener"><code>exercises/11/02-himpunan-bagian.cpp</code></a>. Jalankan untuk `n = 4` dan
+Buka [`exercises/11/02-himpunan-bagian.cpp`](../exercises/11/02-himpunan-bagian.cpp). Jalankan untuk `n = 4` dan
 perhatikan keluarannya mencetak keenam belas himpunan bagian. Lalu ubah `n`
 menjadi 20 dan ukur waktunya.
 :::
@@ -198,7 +198,7 @@ for (int i = 0; i < n; i++)
 ```
 
 ::: try-this
-Buka <a class="src-link" href="../exercises/11/03-semua-urutan.cpp" target="_blank" rel="noopener"><code>exercises/11/03-semua-urutan.cpp</code></a>. Ganti baris yang mengisi `p`
+Buka [`exercises/11/03-semua-urutan.cpp`](../exercises/11/03-semua-urutan.cpp). Ganti baris yang mengisi `p`
 beserta baris `sort`-nya menjadi `p[0] = 2; p[1] = 0; p[2] = 1;`, lalu
 jalankan untuk `n = 3`. Yang tercetak hanya dua urutan, bukan enam:
 `next_permutation` hanya bisa melangkah maju dari susunan awalnya.
@@ -260,33 +260,33 @@ cakupan buku ini, tetapi pola pikirnya sama: hitung dulu, baru putuskan.
 ::: homework
 ### Soal 1 — Pasangan berjumlah k
 
-Buka <a class="src-link" href="../exercises/11/homework/01-pasangan.cpp" target="_blank" rel="noopener"><code>exercises/11/homework/01-pasangan.cpp</code></a>. Baca `n` (≤ 2.000), `k`,
+Buka [`exercises/11/homework/01-pasangan.cpp`](../exercises/11/homework/01-pasangan.cpp). Baca `n` (≤ 2.000), `k`,
 lalu `n` bilangan. Cetak banyaknya pasangan indeks `(i, j)` dengan `i < j`
 dan `a[i] + a[j] == k`.
 
 ### Soal 2 — Tripel Pythagoras
 
-Buka <a class="src-link" href="../exercises/11/homework/02-tripel.cpp" target="_blank" rel="noopener"><code>exercises/11/homework/02-tripel.cpp</code></a>. Baca `n` (≤ 300). Cetak
+Buka [`exercises/11/homework/02-tripel.cpp`](../exercises/11/homework/02-tripel.cpp). Baca `n` (≤ 300). Cetak
 banyaknya tripel `(a, b, c)` dengan `1 ≤ a < b < c ≤ n` dan
 `a² + b² = c²`. Hitung dulu jumlah langkah tiga perulangan bersarang untuk
 `n = 300`, tulis di komentar, baru tulis kodenya.
 
 ### Soal 3 — Himpunan bagian berjumlah k
 
-Buka <a class="src-link" href="../exercises/11/homework/03-himpunan.cpp" target="_blank" rel="noopener"><code>exercises/11/homework/03-himpunan.cpp</code></a>. Baca `n` (≤ 20), `k`, lalu
+Buka [`exercises/11/homework/03-himpunan.cpp`](../exercises/11/homework/03-himpunan.cpp). Baca `n` (≤ 20), `k`, lalu
 `n` bilangan. Cetak banyaknya cara memilih sebagian barang yang jumlahnya
 tepat `k`. Himpunan kosong dihitung kalau `k = 0`.
 
 ### Soal 4 — Urutan terbaik
 
-Buka <a class="src-link" href="../exercises/11/homework/04-urutan.cpp" target="_blank" rel="noopener"><code>exercises/11/homework/04-urutan.cpp</code></a>. Baca `n` (≤ 8) dan sebuah
+Buka [`exercises/11/homework/04-urutan.cpp`](../exercises/11/homework/04-urutan.cpp). Baca `n` (≤ 8) dan sebuah
 matriks jarak `n × n`. Cetak panjang jalur terpendek yang mengunjungi
 seluruh kota tepat sekali, dimulai dari kota 0. Pakai `next_permutation`
 pada kota `1..n-1`.
 
 ### Tantangan — Nilai sebagian
 
-Buka <a class="src-link" href="../exercises/11/homework/05-subsoal.cpp" target="_blank" rel="noopener"><code>exercises/11/homework/05-subsoal.cpp</code></a>. Soalnya: *cetak selisih
+Buka [`exercises/11/homework/05-subsoal.cpp`](../exercises/11/homework/05-subsoal.cpp). Soalnya: *cetak selisih
 terbesar `a[j] − a[i]` dengan `i < j`* (semacam "untung terbesar membeli
 lalu menjual"). Tulis **dua** fungsi: versi O(n²) yang memeriksa semua
 pasangan, dan versi O(n) yang menyimpan nilai terkecil sejauh ini.
@@ -376,7 +376,7 @@ Ketiga soal berikut adalah tiga bentuk brute force yang paling sering
 muncul: semua tripel, semua himpunan bagian, dan semua urutan. Perhatikan
 batasannya — masing-masing dipilih supaya tepat muat.
 
-Kerangka ketiganya ada di <a class="src-link" href="../exercises/11/osn/" target="_blank" rel="noopener"><code>exercises/11/osn/</code></a>.
+Kerangka ketiganya ada di [`exercises/11/osn/`](../exercises/11/osn/).
 
 ### Soal 1 — Tripel Berjumlah Nol
 
@@ -407,7 +407,7 @@ berisi −1, 0, 1; posisi (2, 3, 5) yang berisi 0, 1, −1; dan posisi
 (1, 4, 5) yang berisi −1, 2, −1. Yang dihitung adalah tripel **posisi**,
 jadi dua tripel yang isinya sama tetapi posisinya berbeda dihitung dua kali.
 
-Kerangkanya: <a class="src-link" href="../exercises/11/osn/01-tripel-nol.cpp" target="_blank" rel="noopener"><code>exercises/11/osn/01-tripel-nol.cpp</code></a>
+Kerangkanya: [`exercises/11/osn/01-tripel-nol.cpp`](../exercises/11/osn/01-tripel-nol.cpp)
 
 ### Soal 2 — Himpunan Bagian Terdekat
 
@@ -443,7 +443,7 @@ Baris kedua berisi `N` bilangan bulat.
 seterusnya. Yang paling dekat ke 10 adalah 12, yang berjarak 2; pilihan 7
 berjarak 3.
 
-Kerangkanya: <a class="src-link" href="../exercises/11/osn/02-himpunan-terdekat.cpp" target="_blank" rel="noopener"><code>exercises/11/osn/02-himpunan-terdekat.cpp</code></a>
+Kerangkanya: [`exercises/11/osn/02-himpunan-terdekat.cpp`](../exercises/11/osn/02-himpunan-terdekat.cpp)
 
 ### Soal 3 — Tur Terpendek
 
@@ -477,7 +477,7 @@ baris ke-`i` adalah jarak dari kota ke-`i` ke kota ke-`j`.
 **Penjelasan.** Salah satu tur terpendek adalah kota 1 → 2 → 4 → 3 → 1,
 dengan total 10 + 25 + 30 + 15 = 80.
 
-Kerangkanya: <a class="src-link" href="../exercises/11/osn/03-tur-terpendek.cpp" target="_blank" rel="noopener"><code>exercises/11/osn/03-tur-terpendek.cpp</code></a>
+Kerangkanya: [`exercises/11/osn/03-tur-terpendek.cpp`](../exercises/11/osn/03-tur-terpendek.cpp)
 
 Bingung atau sudah selesai? Buka
 [halaman pembahasan PR](11-brute-force-solutions.html).

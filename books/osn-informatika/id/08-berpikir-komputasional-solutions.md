@@ -1,7 +1,7 @@
 # 08. Apa itu berpikir komputasional — Pembahasan PR
 
 Soal 1 sampai 3 dikerjakan di kertas. Berkas `.cpp` untuk soal 4 dan
-tantangan ada di <a class="src-link" href="../exercises/08/homework/solutions/" target="_blank" rel="noopener"><code>exercises/08/homework/solutions/</code></a>.
+tantangan ada di [`exercises/08/homework/solutions/`](../exercises/08/homework/solutions/).
 
 Halaman ini dibuka **sesudah** mencoba sendiri. Untuk soal kertas, tulis
 dulu jawabanmu, baru bandingkan — membaca jawaban orang lain terasa jelas
@@ -213,7 +213,7 @@ operasi.
 
 ## Latihan bergaya OSN — pembahasan
 
-Berkas jawabannya ada di <a class="src-link" href="../exercises/08/osn/solutions/" target="_blank" rel="noopener"><code>exercises/08/osn/solutions/</code></a>.
+Berkas jawabannya ada di [`exercises/08/osn/solutions/`](../exercises/08/osn/solutions/).
 
 ### Soal 1 — Panen Mangga
 

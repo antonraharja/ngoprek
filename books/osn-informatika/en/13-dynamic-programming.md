@@ -119,7 +119,7 @@ The result is the Fibonacci sequence again — a sign that many problems that
 look different actually have the same state.
 
 ::: try-this
-Open <a class="src-link" href="../exercises/13/01-tangga.cpp" target="_blank" rel="noopener"><code>exercises/13/01-tangga.cpp</code></a> and change it so a move may be 1, 2,
+Open [`exercises/13/01-tangga.cpp`](../exercises/13/01-tangga.cpp) and change it so a move may be 1, 2,
 or 3 steps. Only the transition line changes.
 :::
 
@@ -170,7 +170,7 @@ The number of steps is `k × m`: one state per value, and each state checks
 `m` coins. For `k = 10⁶` and `m = 10` that is 10 million — fast.
 
 ::: try-this
-Open <a class="src-link" href="../exercises/13/02-koin.cpp" target="_blank" rel="noopener"><code>exercises/13/02-koin.cpp</code></a>. Add a loop that prints all
+Open [`exercises/13/02-koin.cpp`](../exercises/13/02-koin.cpp). Add a loop that prints all
 of `dp[0..k]`, run it for coins `1 3 4` and `k = 10`, then compare against
 the first row of the table above. Note that `dp[10] = 3`, whereas greedy
 answers 4.
@@ -238,7 +238,7 @@ two "less efficient" items often fill the bag better than one large
 :::
 
 ::: try-this
-Open <a class="src-link" href="../exercises/13/03-knapsack.cpp" target="_blank" rel="noopener"><code>exercises/13/03-knapsack.cpp</code></a>. It contains a greedy version
+Open [`exercises/13/03-knapsack.cpp`](../exercises/13/03-knapsack.cpp). It contains a greedy version
 (value per weight) and a DP version. Run the sample data and see that greedy
 gives a smaller answer.
 :::
@@ -299,7 +299,7 @@ Comparison with the two previous approaches:
 ::: homework
 ### Problem 1 — Climbing stairs by threes
 
-Open <a class="src-link" href="../exercises/13/homework/01-tangga.cpp" target="_blank" rel="noopener"><code>exercises/13/homework/01-tangga.cpp</code></a>. Read `n` (≤ 1,000,000). Print
+Open [`exercises/13/homework/01-tangga.cpp`](../exercises/13/homework/01-tangga.cpp). Read `n` (≤ 1,000,000). Print
 the number of ways to reach step `n` when each move may go up
 1, 2, or 3 steps. The answer is large, so print its remainder
 modulo 1,000,000,007 (how this works is covered in Chapter 14; for now
@@ -307,14 +307,14 @@ it is enough to take `% 1000000007` every time you add).
 
 ### Problem 2 — Fewest coins
 
-Open <a class="src-link" href="../exercises/13/homework/02-koin.cpp" target="_blank" rel="noopener"><code>exercises/13/homework/02-koin.cpp</code></a>. Read `m` and `k`, then `m`
+Open [`exercises/13/homework/02-koin.cpp`](../exercises/13/homework/02-koin.cpp). Read `m` and `k`, then `m`
 coin denominations. Print the fewest number of coins to make exactly `k`,
 or `-1` if it is impossible. Test with coins `1 3 4` and `k = 6`;
 the answer must be 2.
 
 ### Problem 3 — Number of ways
 
-Open <a class="src-link" href="../exercises/13/homework/03-cara-koin.cpp" target="_blank" rel="noopener"><code>exercises/13/homework/03-cara-koin.cpp</code></a>. With the same input
+Open [`exercises/13/homework/03-cara-koin.cpp`](../exercises/13/homework/03-cara-koin.cpp). With the same input
 as problem 2, print the **number of ways** to make value `k`, where the
 order of picking does not count as different (`3 + 1` is the same as `1 + 3`).
 Hint: the outer loop goes over the coins, the inner loop goes over the
@@ -322,12 +322,12 @@ values. If the order is reversed, what gets counted is distinct orderings.
 
 ### Problem 4 — 0/1 knapsack
 
-Open <a class="src-link" href="../exercises/13/homework/04-knapsack.cpp" target="_blank" rel="noopener"><code>exercises/13/homework/04-knapsack.cpp</code></a>. Read `n` and `W`, then `n`
+Open [`exercises/13/homework/04-knapsack.cpp`](../exercises/13/homework/04-knapsack.cpp). Read `n` and `W`, then `n`
 pairs of weight and value. Print the largest value that can be carried.
 
 ### Challenge — Longest increasing subsequence
 
-Open <a class="src-link" href="../exercises/13/homework/05-lis.cpp" target="_blank" rel="noopener"><code>exercises/13/homework/05-lis.cpp</code></a>. Read `n` (≤ 5,000) then `n`
+Open [`exercises/13/homework/05-lis.cpp`](../exercises/13/homework/05-lis.cpp). Read `n` (≤ 5,000) then `n`
 numbers. Print the length of the longest increasing subsequence — that is,
 the largest number of elements that can be chosen while keeping their
 original order and with values always increasing. Example: `3 1 4 1 5 9 2 6` gives 4
@@ -407,7 +407,7 @@ The following three problems represent the three most common forms of DP:
 counting the number of paths on a grid, choosing with a restriction, and
 checking whether a sum can be formed.
 
-Skeletons for all three are in <a class="src-link" href="../exercises/13/osn/" target="_blank" rel="noopener"><code>exercises/13/osn/</code></a>.
+Skeletons for all three are in [`exercises/13/osn/`](../exercises/13/osn/).
 
 ### Problem 1 — Grid Paths with Obstacles
 
@@ -442,7 +442,7 @@ path at all, print `0`.
 cell cuts off four of them, leaving two: along the top edge then the right
 edge, or the left edge then the bottom edge.
 
-Skeleton: <a class="src-link" href="../exercises/13/osn/01-jalur-grid.cpp" target="_blank" rel="noopener"><code>exercises/13/osn/01-jalur-grid.cpp</code></a>
+Skeleton: [`exercises/13/osn/01-jalur-grid.cpp`](../exercises/13/osn/01-jalur-grid.cpp)
 
 ### Problem 2 — No Neighbors
 
@@ -477,7 +477,7 @@ contains `N` integers `A₁ A₂ … A_N`.
 3 + 7 + 12 = 22. The choice 3 + 10 + 5 only yields 18, and 10 + 12 is not
 allowed because the two stalls are adjacent.
 
-Skeleton: <a class="src-link" href="../exercises/13/osn/02-tanpa-bertetangga.cpp" target="_blank" rel="noopener"><code>exercises/13/osn/02-tanpa-bertetangga.cpp</code></a>
+Skeleton: [`exercises/13/osn/02-tanpa-bertetangga.cpp`](../exercises/13/osn/02-tanpa-bertetangga.cpp)
 
 ### Problem 3 — Split into Two Equal Weights
 
@@ -511,7 +511,7 @@ contains `N` integers, the weight of each sack.
 `1 2 5`, the answer is `TIDAK` because the total is 8 but no subset
 sums to 4.
 
-Skeleton: <a class="src-link" href="../exercises/13/osn/03-bagi-dua.cpp" target="_blank" rel="noopener"><code>exercises/13/osn/03-bagi-dua.cpp</code></a>
+Skeleton: [`exercises/13/osn/03-bagi-dua.cpp`](../exercises/13/osn/03-bagi-dua.cpp)
 
 Stuck or already done? Open the
 [homework solutions page](13-dynamic-programming-solutions.html).

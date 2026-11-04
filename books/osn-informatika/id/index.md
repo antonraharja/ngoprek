@@ -35,7 +35,7 @@ yang hanya memakai hal-hal yang sudah diajarkan sampai titik itu.
 Semua bab punya bentuk yang sama:
 
 - Penjelasan singkat satu ide.
-- Contoh kode yang bisa dibuka dari folder <a class="src-link" href="../exercises/" target="_blank" rel="noopener"><code>exercises/</code></a> dan dijalankan di
+- Contoh kode yang bisa dibuka dari folder [`exercises/`](../exercises/) dan dijalankan di
   komputer sendiri.
 - Beberapa kotak **Coba ini** di tengah bab. Isinya perubahan satu baris
   yang sebaiknya langsung dikerjakan.

@@ -1,6 +1,6 @@
 # 06. Fungsi — Pembahasan PR
 
-Berkas `.cpp` jawabannya ada di <a class="src-link" href="../exercises/06/homework/solutions/" target="_blank" rel="noopener"><code>exercises/06/homework/solutions/</code></a>.
+Berkas `.cpp` jawabannya ada di [`exercises/06/homework/solutions/`](../exercises/06/homework/solutions/).
 
 Halaman ini dibuka **sesudah** mencoba sendiri. Bandingkan jalan pikiranmu
 dengan bagian **Cara berpikir**, bukan kodenya baris per baris: dua kode
@@ -269,7 +269,7 @@ tipe `long long`: `fib(93)` sudah melewatinya.
 
 ## Latihan bergaya OSN — pembahasan
 
-Berkas jawabannya ada di <a class="src-link" href="../exercises/06/osn/solutions/" target="_blank" rel="noopener"><code>exercises/06/osn/solutions/</code></a>.
+Berkas jawabannya ada di [`exercises/06/osn/solutions/`](../exercises/06/osn/solutions/).
 
 ### Soal 1 — Akar Digit
 

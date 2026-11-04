@@ -94,7 +94,7 @@ Fungsi yang mengembalikan `bool` sangat berguna: namanya menjelaskan maksud
 kondisi, sehingga `if (di_dalam(x, 1, 100))` langsung terbaca.
 
 ::: try-this
-Buka <a class="src-link" href="../exercises/06/01-fungsi.cpp" target="_blank" rel="noopener"><code>exercises/06/01-fungsi.cpp</code></a>. Tambahkan fungsi `int kubik(int x)` dan
+Buka [`exercises/06/01-fungsi.cpp`](../exercises/06/01-fungsi.cpp). Tambahkan fungsi `int kubik(int x)` dan
 panggil dari `main`.
 :::
 
@@ -184,7 +184,7 @@ void bagi(int a, int b, int &hasil, int &sisa) {
 ```
 
 ::: try-this
-Buka <a class="src-link" href="../exercises/06/02-salinan-dan-referensi.cpp" target="_blank" rel="noopener"><code>exercises/06/02-salinan-dan-referensi.cpp</code></a>. Hapus tanda `&` pada
+Buka [`exercises/06/02-salinan-dan-referensi.cpp`](../exercises/06/02-salinan-dan-referensi.cpp). Hapus tanda `&` pada
 fungsi yang memakai referensi, compile ulang, dan perhatikan nilai aslinya
 tidak lagi berubah.
 :::
@@ -239,7 +239,7 @@ sambil mengalikan. Setengah bagian atas adalah "memecah menjadi soal yang
 lebih kecil", setengah bagian bawah adalah "menggabungkan jawabannya".
 
 ::: try-this
-Buka <a class="src-link" href="../exercises/06/03-rekursi.cpp" target="_blank" rel="noopener"><code>exercises/06/03-rekursi.cpp</code></a>. Tambahkan
+Buka [`exercises/06/03-rekursi.cpp`](../exercises/06/03-rekursi.cpp). Tambahkan
 `cerr << "masuk n=" << n << "\n";` di awal fungsi dan
 `cerr << "keluar n=" << n << "\n";` tepat sebelum `return`, lalu jalankan
 untuk `n = 4`. Urutan pesannya adalah gambar tumpukan di atas.
@@ -318,7 +318,7 @@ yang diselesaikan **dynamic programming** di Bab 13 — dan tantangan PR bab
 ini adalah setengah langkah pertamanya.
 
 ::: try-this
-Buka <a class="src-link" href="../exercises/06/04-fibonacci.cpp" target="_blank" rel="noopener"><code>exercises/06/04-fibonacci.cpp</code></a>. Jalankan untuk `n = 30`, lalu `n = 40`,
+Buka [`exercises/06/04-fibonacci.cpp`](../exercises/06/04-fibonacci.cpp). Jalankan untuk `n = 30`, lalu `n = 40`,
 lalu `n = 45`, dan rasakan bedanya. Versi perulangan di file yang sama
 langsung menjawab.
 :::
@@ -337,20 +337,20 @@ langsung menjawab.
 ::: homework
 ### Soal 1 — Fungsi maksimum
 
-Buka <a class="src-link" href="../exercises/06/homework/01-maksimum.cpp" target="_blank" rel="noopener"><code>exercises/06/homework/01-maksimum.cpp</code></a>. Tulis fungsi
+Buka [`exercises/06/homework/01-maksimum.cpp`](../exercises/06/homework/01-maksimum.cpp). Tulis fungsi
 `int maksimum(int a, int b)` dan `int maksimum3(int a, int b, int c)` yang
 memakai fungsi pertama. Baca tiga bilangan, cetak yang terbesar.
 
 ### Soal 2 — Cacah bilangan prima
 
-Buka <a class="src-link" href="../exercises/06/homework/02-cacah-prima.cpp" target="_blank" rel="noopener"><code>exercises/06/homework/02-cacah-prima.cpp</code></a>. Tulis fungsi
+Buka [`exercises/06/homework/02-cacah-prima.cpp`](../exercises/06/homework/02-cacah-prima.cpp). Tulis fungsi
 `bool prima(long long n)` (pakai cara akar dari Bab 05), lalu baca `n` dan
 cetak berapa banyak bilangan prima dari 1 sampai `n`. Uji dengan `n = 100`;
 jawabannya 25.
 
 ### Soal 3 — Pangkat rekursif
 
-Buka <a class="src-link" href="../exercises/06/homework/03-pangkat.cpp" target="_blank" rel="noopener"><code>exercises/06/homework/03-pangkat.cpp</code></a>. Tulis fungsi
+Buka [`exercises/06/homework/03-pangkat.cpp`](../exercises/06/homework/03-pangkat.cpp). Tulis fungsi
 `long long pangkat(long long a, int b)` secara rekursif: `a` dipangkatkan
 `b`, dengan kasus dasar `b == 0` bernilai 1. Baca `a` dan `b`, cetak
 hasilnya. Jaga agar `b` tidak lebih dari 60 supaya hasilnya masih muat di
@@ -358,14 +358,14 @@ hasilnya. Jaga agar `b` tidak lebih dari 60 supaya hasilnya masih muat di
 
 ### Soal 4 — Membalik bilangan
 
-Buka <a class="src-link" href="../exercises/06/homework/04-balik.cpp" target="_blank" rel="noopener"><code>exercises/06/homework/04-balik.cpp</code></a>. Tulis fungsi
+Buka [`exercises/06/homework/04-balik.cpp`](../exercises/06/homework/04-balik.cpp). Tulis fungsi
 `long long balik(long long n)` yang mengembalikan bilangan dengan urutan
 digit terbalik (`4071` menjadi `1704`). Pakai fungsi itu untuk memeriksa
 apakah sebuah bilangan **palindrom**, lalu cetak `YA` atau `TIDAK`.
 
 ### Tantangan — Fibonacci dengan ingatan
 
-Buka <a class="src-link" href="../exercises/06/homework/05-fib-ingat.cpp" target="_blank" rel="noopener"><code>exercises/06/homework/05-fib-ingat.cpp</code></a>. Fungsi `fib` rekursif lambat
+Buka [`exercises/06/homework/05-fib-ingat.cpp`](../exercises/06/homework/05-fib-ingat.cpp). Fungsi `fib` rekursif lambat
 karena menghitung ulang hal yang sama. Tambahkan sebuah array global
 `long long ingat[100]` berisi `-1`, lalu: sebelum menghitung, periksa apakah
 jawabannya sudah ada di `ingat`; sesudah menghitung, simpan ke sana.
@@ -451,7 +451,7 @@ Ketiga soal berikut meminta jawabannya dipecah menjadi fungsi. Tulis
 fungsinya lebih dulu, uji sendiri dengan beberapa angka, baru sambungkan ke
 `main`.
 
-Kerangka ketiganya ada di <a class="src-link" href="../exercises/06/osn/" target="_blank" rel="noopener"><code>exercises/06/osn/</code></a>.
+Kerangka ketiganya ada di [`exercises/06/osn/`](../exercises/06/osn/).
 
 ### Soal 1 — Akar Digit
 
@@ -486,7 +486,7 @@ uji. `T` baris berikutnya masing-masing berisi satu bilangan bulat `N`.
 1 + 1 = 2. Bilangan yang sudah satu digit langsung menjadi jawabannya
 sendiri.
 
-Kerangkanya: <a class="src-link" href="../exercises/06/osn/01-akar-digit.cpp" target="_blank" rel="noopener"><code>exercises/06/osn/01-akar-digit.cpp</code></a>
+Kerangkanya: [`exercises/06/osn/01-akar-digit.cpp`](../exercises/06/osn/01-akar-digit.cpp)
 
 ### Soal 2 — Menara Hanoi
 
@@ -524,7 +524,7 @@ dipisahkan satu spasi.
 pindah ke `C`, lalu cakram kecil menyusul. Banyaknya perpindahan paling
 sedikit selalu 2^`N` − 1.
 
-Kerangkanya: <a class="src-link" href="../exercises/06/osn/02-menara-hanoi.cpp" target="_blank" rel="noopener"><code>exercises/06/osn/02-menara-hanoi.cpp</code></a>
+Kerangkanya: [`exercises/06/osn/02-menara-hanoi.cpp`](../exercises/06/osn/02-menara-hanoi.cpp)
 
 ### Soal 3 — Bilangan Sempurna
 
@@ -563,7 +563,7 @@ Faktor sejati 12 adalah 1, 2, 3, 4, 6, yang berjumlah 16 — lebih besar
 daripada 12. Faktor sejati 8 adalah 1, 2, 4, berjumlah 7. Bilangan 1 tidak
 punya faktor sejati sama sekali, jadi jumlahnya 0.
 
-Kerangkanya: <a class="src-link" href="../exercises/06/osn/03-bilangan-sempurna.cpp" target="_blank" rel="noopener"><code>exercises/06/osn/03-bilangan-sempurna.cpp</code></a>
+Kerangkanya: [`exercises/06/osn/03-bilangan-sempurna.cpp`](../exercises/06/osn/03-bilangan-sempurna.cpp)
 
 Bingung atau sudah selesai? Buka
 [halaman pembahasan PR](06-fungsi-solutions.html).

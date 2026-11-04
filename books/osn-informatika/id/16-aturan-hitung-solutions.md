@@ -1,7 +1,7 @@
 # 16. Aturan penjumlahan dan perkalian — Pembahasan PR
 
 Soal 1 dikerjakan di kertas. Berkas `.cpp` untuk soal 2 sampai tantangan
-ada di <a class="src-link" href="../exercises/16/homework/solutions/" target="_blank" rel="noopener"><code>exercises/16/homework/solutions/</code></a>.
+ada di [`exercises/16/homework/solutions/`](../exercises/16/homework/solutions/).
 
 Halaman ini dibuka **sesudah** mencoba sendiri. Untuk soal kertas, tulis
 dulu jawabanmu, baru bandingkan — membaca jawaban orang lain terasa jelas
@@ -231,7 +231,7 @@ memakai hasil kali alih-alih KPK akan meleset di sini, sementara pada
 
 ## Latihan bergaya OSN — pembahasan
 
-Berkas jawabannya ada di <a class="src-link" href="../exercises/16/osn/solutions/" target="_blank" rel="noopener"><code>exercises/16/osn/solutions/</code></a>.
+Berkas jawabannya ada di [`exercises/16/osn/solutions/`](../exercises/16/osn/solutions/).
 
 ### Soal 1 — Bendera Berwarna
 

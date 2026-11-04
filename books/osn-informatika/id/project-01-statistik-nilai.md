@@ -91,7 +91,7 @@ Baca satu petunjuk saja, coba lagi, baru baca berikutnya.
 
 ## File
 
-Versi starter dan versi selesai ada di <a class="src-link" href="../projects/01-statistik-nilai/" target="_blank" rel="noopener"><code>projects/01-statistik-nilai/</code></a>:
+Versi starter dan versi selesai ada di [`projects/01-statistik-nilai/`](../projects/01-statistik-nilai/):
 
 - `starter.cpp` — kerangka dengan komentar TODO.
 - `finished.cpp` — versi yang sudah berjalan. Lihat sesudah mencoba

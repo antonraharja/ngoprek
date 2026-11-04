@@ -148,7 +148,7 @@ cout << a << " " << b << "\n"; // 3 4
 ```
 
 ::: try-this
-Open <a class="src-link" href="../exercises/02/02-baris-dan-spasi.cpp" target="_blank" rel="noopener"><code>exercises/02/02-baris-dan-spasi.cpp</code></a>. Delete one `endl`, recompile,
+Open [`exercises/02/02-baris-dan-spasi.cpp`](../exercises/02/02-baris-dan-spasi.cpp). Delete one `endl`, recompile,
 and see how two lines stick together into one.
 :::
 
@@ -197,7 +197,7 @@ hasil %= MOD;
 ```
 
 ::: try-this
-Open <a class="src-link" href="../exercises/02/03-komentar.cpp" target="_blank" rel="noopener"><code>exercises/02/03-komentar.cpp</code></a>. Turn one line of code into a comment
+Open [`exercises/02/03-komentar.cpp`](../exercises/02/03-komentar.cpp). Turn one line of code into a comment
 by adding `//` in front of it, recompile, then notice which line
 disappears from the output.
 :::
@@ -369,13 +369,13 @@ a program that should be fast into *Time Limit Exceeded*. Get used to
 ::: homework
 ### Problem 1 — Personal details
 
-Open <a class="src-link" href="../exercises/02/homework/01-biodata.cpp" target="_blank" rel="noopener"><code>exercises/02/homework/01-biodata.cpp</code></a>. Print four lines: your name,
+Open [`exercises/02/homework/01-biodata.cpp`](../exercises/02/homework/01-biodata.cpp). Print four lines: your name,
 grade, school, and one sentence on why you want to take part in OSN. Use one
 `cout` statement for each line.
 
 ### Problem 2 — Name card
 
-Open <a class="src-link" href="../exercises/02/homework/02-kartu-nama.cpp" target="_blank" rel="noopener"><code>exercises/02/homework/02-kartu-nama.cpp</code></a>. Print a box made of the characters
+Open [`exercises/02/homework/02-kartu-nama.cpp`](../exercises/02/homework/02-kartu-nama.cpp). Print a box made of the characters
 `+`, `-`, and `|` with your name in the middle, for example:
 
     +----------------+
@@ -386,19 +386,19 @@ Loops are not allowed yet — write the lines one by one.
 
 ### Problem 3 — Table with tabs
 
-Open <a class="src-link" href="../exercises/02/homework/03-tabel-tab.cpp" target="_blank" rel="noopener"><code>exercises/02/homework/03-tabel-tab.cpp</code></a>. Print a three-row table
+Open [`exercises/02/homework/03-tabel-tab.cpp`](../exercises/02/homework/03-tabel-tab.cpp). Print a three-row table
 containing the names and scores of three friends, separated by `\t` so the columns line up.
 
 ### Problem 4 — Fix the errors
 
-Open <a class="src-link" href="../exercises/02/homework/04-perbaiki-error.cpp" target="_blank" rel="noopener"><code>exercises/02/homework/04-perbaiki-error.cpp</code></a>. This file is deliberately made to
+Open [`exercises/02/homework/04-perbaiki-error.cpp`](../exercises/02/homework/04-perbaiki-error.cpp). This file is deliberately made to
 fail to compile and contains three mistakes. Compile, read the first message,
 fix one mistake, compile again — until the program runs and prints
 `Semua error sudah diperbaiki.`
 
 ### Challenge — Nested quotes
 
-Open <a class="src-link" href="../exercises/02/homework/05-kutipan.cpp" target="_blank" rel="noopener"><code>exercises/02/homework/05-kutipan.cpp</code></a>. Print exactly the following line,
+Open [`exercises/02/homework/05-kutipan.cpp`](../exercises/02/homework/05-kutipan.cpp). Print exactly the following line,
 including the quotes and backslash:
 
     Guru berkata: "tulis \n untuk pindah baris"
@@ -413,7 +413,7 @@ to work on them is exactly the same as a real problem: write it in one
 `.cpp` file, run it, then compare its output with the example until it is
 identical character by character.
 
-The skeletons for all three are in <a class="src-link" href="../exercises/02/osn/" target="_blank" rel="noopener"><code>exercises/02/osn/</code></a>.
+The skeletons for all three are in [`exercises/02/osn/`](../exercises/02/osn/).
 
 ### Problem 1 — Chessboard
 
@@ -444,7 +444,7 @@ downward.
 Writing eight `cout` lines is enough; what is tested here is
 carefulness, not technique.
 
-The skeleton: <a class="src-link" href="../exercises/02/osn/01-papan-catur.cpp" target="_blank" rel="noopener"><code>exercises/02/osn/01-papan-catur.cpp</code></a>
+The skeleton: [`exercises/02/osn/01-papan-catur.cpp`](../exercises/02/osn/01-papan-catur.cpp)
 
 ### Problem 2 — Staircase
 
@@ -473,7 +473,7 @@ its length is five characters. Note the ban on trailing spaces: a
 right-aligned staircase does not need them, but a left-aligned staircase that is "tidied up"
 with spaces at the end will be rejected.
 
-The skeleton: <a class="src-link" href="../exercises/02/osn/02-tangga.cpp" target="_blank" rel="noopener"><code>exercises/02/osn/02-tangga.cpp</code></a>
+The skeleton: [`exercises/02/osn/02-tangga.cpp`](../exercises/02/osn/02-tangga.cpp)
 
 ### Problem 3 — Shop Receipt
 
@@ -505,7 +505,7 @@ backslash is written `\\`, and a tab is written `\t`. On screen, a tab looks
 like several spaces — but to the judging machine the two are different, and
 replacing a tab with spaces will be judged wrong.
 
-The skeleton: <a class="src-link" href="../exercises/02/osn/03-struk.cpp" target="_blank" rel="noopener"><code>exercises/02/osn/03-struk.cpp</code></a>
+The skeleton: [`exercises/02/osn/03-struk.cpp`](../exercises/02/osn/03-struk.cpp)
 
 Stuck or already done? Open the
 [homework solutions page](02-program-pertama-solutions.html).

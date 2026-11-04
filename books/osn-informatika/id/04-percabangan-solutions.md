@@ -1,6 +1,6 @@
 # 04. Percabangan — Pembahasan PR
 
-Berkas `.cpp` jawabannya ada di <a class="src-link" href="../exercises/04/homework/solutions/" target="_blank" rel="noopener"><code>exercises/04/homework/solutions/</code></a>.
+Berkas `.cpp` jawabannya ada di [`exercises/04/homework/solutions/`](../exercises/04/homework/solutions/).
 
 Halaman ini dibuka **sesudah** mencoba sendiri. Bandingkan jalan pikiranmu
 dengan bagian **Cara berpikir**, bukan kodenya baris per baris: dua kode
@@ -250,7 +250,7 @@ diskon 20 persen.
 
 ## Latihan bergaya OSN — pembahasan
 
-Berkas jawabannya ada di <a class="src-link" href="../exercises/04/osn/solutions/" target="_blank" rel="noopener"><code>exercises/04/osn/solutions/</code></a>.
+Berkas jawabannya ada di [`exercises/04/osn/solutions/`](../exercises/04/osn/solutions/).
 
 ### Soal 1 — Tarif Parkir
 

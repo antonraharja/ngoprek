@@ -106,7 +106,7 @@ chapter.
 :::
 
 ::: try-this
-Open <a class="src-link" href="../exercises/15/01-fpb.cpp" target="_blank" rel="noopener"><code>exercises/15/01-fpb.cpp</code></a>. The program prints every step of the
+Open [`exercises/15/01-fpb.cpp`](../exercises/15/01-fpb.cpp). The program prints every step of the
 Euclidean algorithm. Run it for `48 18`, then for two large consecutive
 Fibonacci numbers such as `1134903170 701408733` — that is the kind of pair
 that makes Euclid work the longest.
@@ -130,7 +130,7 @@ Check with the example 12 and 18: the GCD is 6, and 12 / 6 × 18 = 2 × 18 = 36 
 it matches the table at the start of the chapter.
 
 ::: try-this
-Open <a class="src-link" href="../exercises/15/02-kpk.cpp" target="_blank" rel="noopener"><code>exercises/15/02-kpk.cpp</code></a>. Inside `kpk_aman` ("safe LCM"), change the order of operations
+Open [`exercises/15/02-kpk.cpp`](../exercises/15/02-kpk.cpp). Inside `kpk_aman` ("safe LCM"), change the order of operations
 to `a * b / fpb(a, b)`, recompile, and watch the line
 `KPK besar` change from `12000000000` to `2776627963` — `a * b`
 overflows before it can be divided.
@@ -227,7 +227,7 @@ memorized now.
 :::
 
 ::: try-this
-Open <a class="src-link" href="../exercises/15/03-euclid-luas.cpp" target="_blank" rel="noopener"><code>exercises/15/03-euclid-luas.cpp</code></a>. The program finds `x` and `y`
+Open [`exercises/15/03-euclid-luas.cpp`](../exercises/15/03-euclid-luas.cpp). The program finds `x` and `y`
 for the pair `a` and `b` that you enter, then checks that
 `a·x + b·y` really equals the GCD.
 :::
@@ -237,32 +237,32 @@ for the pair `a` and `b` that you enter, then checks that
 ::: homework
 ### Problem 1 — GCD and LCM
 
-Open <a class="src-link" href="../exercises/15/homework/01-fpb-kpk.cpp" target="_blank" rel="noopener"><code>exercises/15/homework/01-fpb-kpk.cpp</code></a>. Read two positive
+Open [`exercises/15/homework/01-fpb-kpk.cpp`](../exercises/15/homework/01-fpb-kpk.cpp). Read two positive
 integers (up to 10¹⁸), print their GCD on the first line and their LCM on
 the second. The LCM is guaranteed to fit in `long long`.
 
 ### Problem 2 — Simplify a fraction
 
-Open <a class="src-link" href="../exercises/15/homework/02-pecahan.cpp" target="_blank" rel="noopener"><code>exercises/15/homework/02-pecahan.cpp</code></a>. Read the numerator `p` and
+Open [`exercises/15/homework/02-pecahan.cpp`](../exercises/15/homework/02-pecahan.cpp). Read the numerator `p` and
 denominator `q` (both positive), print the fraction in lowest terms in the
 form `p/q`.
 
 ### Problem 3 — GCD of a sequence of numbers
 
-Open <a class="src-link" href="../exercises/15/homework/03-fpb-deret.cpp" target="_blank" rel="noopener"><code>exercises/15/homework/03-fpb-deret.cpp</code></a>. Read `n` (≤ 200,000) then
+Open [`exercises/15/homework/03-fpb-deret.cpp`](../exercises/15/homework/03-fpb-deret.cpp). Read `n` (≤ 200,000) then
 `n` numbers. Print the GCD of all of them. Hint: running GCD, and
 once the value reaches 1, the answer will not change anymore.
 
 ### Problem 4 — Blinking lamps
 
-Open <a class="src-link" href="../exercises/15/homework/04-lampu.cpp" target="_blank" rel="noopener"><code>exercises/15/homework/04-lampu.cpp</code></a>. Read `n` (≤ 15) then `n`
+Open [`exercises/15/homework/04-lampu.cpp`](../exercises/15/homework/04-lampu.cpp). Read `n` (≤ 15) then `n`
 blink intervals (each ≤ 1,000). All lamps blink together at second 0. Print
 the next second at which they all blink together. The answer is guaranteed
 to fit in `long long`.
 
 ### Challenge — Modular inverse without Fermat
 
-Open <a class="src-link" href="../exercises/15/homework/05-invers-euclid.cpp" target="_blank" rel="noopener"><code>exercises/15/homework/05-invers-euclid.cpp</code></a>. Read `a` and `m`
+Open [`exercises/15/homework/05-invers-euclid.cpp`](../exercises/15/homework/05-invers-euclid.cpp). Read `a` and `m`
 (`m` need not be prime). If GCD(a, m) ≠ 1, print `TIDAK ADA`. Otherwise,
 print the inverse of `a` modulo `m` using the extended Euclidean algorithm,
 then print the result of the check `a × inverse mod m` (must be 1).
@@ -349,7 +349,7 @@ None of the following three problems mention the words GCD or LCM. That is
 exactly what is being practiced: recognizing the intended tool from the
 wording of the story.
 
-The skeletons for all three are in <a class="src-link" href="../exercises/15/osn/" target="_blank" rel="noopener"><code>exercises/15/osn/</code></a>.
+The skeletons for all three are in [`exercises/15/osn/`](../exercises/15/osn/).
 
 ### Problem 1 — Largest Square Tile
 
@@ -379,7 +379,7 @@ and the number of tiles, separated by a single space.
 possible choices are 1, 2, 3, and 6; the largest is 6. With 6 × 6 tiles,
 the floor is divided into 2 × 3 = 6 tiles.
 
-The skeleton: <a class="src-link" href="../exercises/15/osn/01-ubin-persegi.cpp" target="_blank" rel="noopener"><code>exercises/15/osn/01-ubin-persegi.cpp</code></a>
+The skeleton: [`exercises/15/osn/01-ubin-persegi.cpp`](../exercises/15/osn/01-ubin-persegi.cpp)
 
 ### Problem 2 — Common Multiples
 
@@ -410,7 +410,7 @@ and `Y`.
 60, 72, 84, and 96 — there are eight. Note the constraint on `B`: checking
 every second one by one is impossible.
 
-The skeleton: <a class="src-link" href="../exercises/15/osn/02-kelipatan-bersama.cpp" target="_blank" rel="noopener"><code>exercises/15/osn/02-kelipatan-bersama.cpp</code></a>
+The skeleton: [`exercises/15/osn/02-kelipatan-bersama.cpp`](../exercises/15/osn/02-kelipatan-bersama.cpp)
 
 ### Problem 3 — Common Divisor of Differences
 
@@ -444,7 +444,7 @@ special case above.
 **Explanation.** With `d` = 6, all three numbers leave remainder 5. There
 is no larger `d` that gives the same remainder for all three.
 
-The skeleton: <a class="src-link" href="../exercises/15/osn/03-pembagi-selisih.cpp" target="_blank" rel="noopener"><code>exercises/15/osn/03-pembagi-selisih.cpp</code></a>
+The skeleton: [`exercises/15/osn/03-pembagi-selisih.cpp`](../exercises/15/osn/03-pembagi-selisih.cpp)
 
 Stuck or already done? Open the
 [homework solutions page](15-fpb-dan-kpk-solutions.html).

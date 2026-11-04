@@ -94,7 +94,7 @@ of the condition, so `if (di_dalam(x, 1, 100))` ("is inside") reads
 immediately.
 
 ::: try-this
-Open <a class="src-link" href="../exercises/06/01-fungsi.cpp" target="_blank" rel="noopener"><code>exercises/06/01-fungsi.cpp</code></a>. Add a function `int kubik(int x)` and
+Open [`exercises/06/01-fungsi.cpp`](../exercises/06/01-fungsi.cpp). Add a function `int kubik(int x)` and
 call it from `main`.
 :::
 
@@ -184,7 +184,7 @@ void bagi(int a, int b, int &hasil, int &sisa) {
 ```
 
 ::: try-this
-Open <a class="src-link" href="../exercises/06/02-salinan-dan-referensi.cpp" target="_blank" rel="noopener"><code>exercises/06/02-salinan-dan-referensi.cpp</code></a>. Remove the `&` sign from
+Open [`exercises/06/02-salinan-dan-referensi.cpp`](../exercises/06/02-salinan-dan-referensi.cpp). Remove the `&` sign from
 the function that uses a reference, recompile, and notice that the original
 value no longer changes.
 :::
@@ -238,7 +238,7 @@ multiplying. The top half is "breaking into smaller problems", the bottom
 half is "combining the answers".
 
 ::: try-this
-Open <a class="src-link" href="../exercises/06/03-rekursi.cpp" target="_blank" rel="noopener"><code>exercises/06/03-rekursi.cpp</code></a>. Add
+Open [`exercises/06/03-rekursi.cpp`](../exercises/06/03-rekursi.cpp). Add
 `cerr << "masuk n=" << n << "\n";` at the start of the function and
 `cerr << "keluar n=" << n << "\n";` right before `return`, then run it
 for `n = 4`. The order of the messages ("masuk" = enter, "keluar" = exit)
@@ -317,7 +317,7 @@ This problem of "the same computation being done many times" is what
 challenge is the first half-step toward it.
 
 ::: try-this
-Open <a class="src-link" href="../exercises/06/04-fibonacci.cpp" target="_blank" rel="noopener"><code>exercises/06/04-fibonacci.cpp</code></a>. Run it for `n = 30`, then `n = 40`,
+Open [`exercises/06/04-fibonacci.cpp`](../exercises/06/04-fibonacci.cpp). Run it for `n = 30`, then `n = 40`,
 then `n = 45`, and feel the difference. The loop version in the same file
 answers immediately.
 :::
@@ -336,20 +336,20 @@ answers immediately.
 ::: homework
 ### Problem 1 — Maximum function
 
-Open <a class="src-link" href="../exercises/06/homework/01-maksimum.cpp" target="_blank" rel="noopener"><code>exercises/06/homework/01-maksimum.cpp</code></a>. Write the functions
+Open [`exercises/06/homework/01-maksimum.cpp`](../exercises/06/homework/01-maksimum.cpp). Write the functions
 `int maksimum(int a, int b)` and `int maksimum3(int a, int b, int c)`, where
 the second uses the first. Read three numbers, print the largest.
 
 ### Problem 2 — Counting prime numbers
 
-Open <a class="src-link" href="../exercises/06/homework/02-cacah-prima.cpp" target="_blank" rel="noopener"><code>exercises/06/homework/02-cacah-prima.cpp</code></a>. Write the function
+Open [`exercises/06/homework/02-cacah-prima.cpp`](../exercises/06/homework/02-cacah-prima.cpp). Write the function
 `bool prima(long long n)` (use the square root method from Chapter 05), then
 read `n` and print how many prime numbers there are from 1 to `n`. Test with
 `n = 100`; the answer is 25.
 
 ### Problem 3 — Recursive power
 
-Open <a class="src-link" href="../exercises/06/homework/03-pangkat.cpp" target="_blank" rel="noopener"><code>exercises/06/homework/03-pangkat.cpp</code></a>. Write the function
+Open [`exercises/06/homework/03-pangkat.cpp`](../exercises/06/homework/03-pangkat.cpp). Write the function
 `long long pangkat(long long a, int b)` recursively: `a` raised to the power
 `b`, with the base case `b == 0` giving 1. Read `a` and `b`, print the
 result. Keep `b` no greater than 60 so the result still fits in
@@ -357,14 +357,14 @@ result. Keep `b` no greater than 60 so the result still fits in
 
 ### Problem 4 — Reversing a number
 
-Open <a class="src-link" href="../exercises/06/homework/04-balik.cpp" target="_blank" rel="noopener"><code>exercises/06/homework/04-balik.cpp</code></a>. Write the function
+Open [`exercises/06/homework/04-balik.cpp`](../exercises/06/homework/04-balik.cpp). Write the function
 `long long balik(long long n)` that returns the number with its digits in
 reverse order (`4071` becomes `1704`). Use that function to check whether a
 number is a **palindrome**, then print `YA` ("yes") or `TIDAK` ("no").
 
 ### Challenge — Fibonacci with memory
 
-Open <a class="src-link" href="../exercises/06/homework/05-fib-ingat.cpp" target="_blank" rel="noopener"><code>exercises/06/homework/05-fib-ingat.cpp</code></a>. The recursive `fib` function is slow
+Open [`exercises/06/homework/05-fib-ingat.cpp`](../exercises/06/homework/05-fib-ingat.cpp). The recursive `fib` function is slow
 because it recomputes the same things. Add a global array
 `long long ingat[100]` ("remember") filled with `-1`, then: before computing,
 check whether the answer is already in `ingat`; after computing, store it
@@ -450,7 +450,7 @@ The three problems below ask for the answer to be broken into functions.
 Write the functions first, test them yourself with a few numbers, and only
 then connect them to `main`.
 
-Starter code for all three is in <a class="src-link" href="../exercises/06/osn/" target="_blank" rel="noopener"><code>exercises/06/osn/</code></a>.
+Starter code for all three is in [`exercises/06/osn/`](../exercises/06/osn/).
 
 ### Problem 1 — Digital Root
 
@@ -483,7 +483,7 @@ cases. Each of the next `T` lines contains one integer `N`.
 **Explanation.** For 9875: 9 + 8 + 7 + 5 = 29, then 2 + 9 = 11, then
 1 + 1 = 2. A number that already has a single digit is its own answer.
 
-Starter code: <a class="src-link" href="../exercises/06/osn/01-akar-digit.cpp" target="_blank" rel="noopener"><code>exercises/06/osn/01-akar-digit.cpp</code></a>
+Starter code: [`exercises/06/osn/01-akar-digit.cpp`](../exercises/06/osn/01-akar-digit.cpp)
 
 ### Problem 2 — Tower of Hanoi
 
@@ -521,7 +521,7 @@ peg, separated by one space.
 to `C`, then the small disk follows. The minimum number of moves is always
 2^`N` − 1.
 
-Starter code: <a class="src-link" href="../exercises/06/osn/02-menara-hanoi.cpp" target="_blank" rel="noopener"><code>exercises/06/osn/02-menara-hanoi.cpp</code></a>
+Starter code: [`exercises/06/osn/02-menara-hanoi.cpp`](../exercises/06/osn/02-menara-hanoi.cpp)
 
 ### Problem 3 — Perfect Numbers
 
@@ -561,7 +561,7 @@ The proper divisors of 12 are 1, 2, 3, 4, 6, which sum to 16 — larger than
 12. The proper divisors of 8 are 1, 2, 4, summing to 7. The number 1 has no
 proper divisors at all, so its sum is 0.
 
-Starter code: <a class="src-link" href="../exercises/06/osn/03-bilangan-sempurna.cpp" target="_blank" rel="noopener"><code>exercises/06/osn/03-bilangan-sempurna.cpp</code></a>
+Starter code: [`exercises/06/osn/03-bilangan-sempurna.cpp`](../exercises/06/osn/03-bilangan-sempurna.cpp)
 
 Confused, or already done? Open the
 [homework solutions page](06-fungsi-solutions.html).

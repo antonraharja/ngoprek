@@ -257,7 +257,7 @@ mengajarkan cara membuat tabel penelusuran seperti ini secara sistematis
 supaya tidak ada langkah yang terlewat.
 
 ::: try-this
-Buka <a class="src-link" href="../exercises/09/01-terbesar.cpp" target="_blank" rel="noopener"><code>exercises/09/01-terbesar.cpp</code></a>. Bandingkan setiap barisnya dengan
+Buka [`exercises/09/01-terbesar.cpp`](../exercises/09/01-terbesar.cpp). Bandingkan setiap barisnya dengan
 pseudocode di atas, lalu ubah agar mencetak nilai **terkecil** — cukup
 ganti dua tempat.
 :::
@@ -275,7 +275,7 @@ lalu bertanya "apa keluarannya?". Kemampuan **membaca** pseudocode orang
 lain sama pentingnya dengan menulisnya — dan itu latihan Bab 10.
 
 ::: try-this
-Buka <a class="src-link" href="../exercises/09/02-pseudocode-ke-kode.cpp" target="_blank" rel="noopener"><code>exercises/09/02-pseudocode-ke-kode.cpp</code></a>. Di bagian atasnya ada
+Buka [`exercises/09/02-pseudocode-ke-kode.cpp`](../exercises/09/02-pseudocode-ke-kode.cpp). Di bagian atasnya ada
 pseudocode sebagai komentar, di bawahnya terjemahan C++-nya. Jalankan, lalu
 ubah pseudocode-nya menjadi "cetak bilangan ganjil saja" dan sesuaikan
 kodenya.
@@ -302,19 +302,19 @@ bab ini.
 
 ### Soal 3 — Baca flowchart, tulis kodenya
 
-Buka <a class="src-link" href="../exercises/09/homework/03-dari-flowchart.cpp" target="_blank" rel="noopener"><code>exercises/09/homework/03-dari-flowchart.cpp</code></a>. Di bagian atas file ada
+Buka [`exercises/09/homework/03-dari-flowchart.cpp`](../exercises/09/homework/03-dari-flowchart.cpp). Di bagian atas file ada
 flowchart yang digambar dengan karakter teks. Tulis kode C++ yang
 menjalankan algoritma itu persis.
 
 ### Soal 4 — Baca pseudocode, ramalkan keluarannya
 
-Buka <a class="src-link" href="../exercises/09/homework/04-ramalkan.cpp" target="_blank" rel="noopener"><code>exercises/09/homework/04-ramalkan.cpp</code></a>. Ada tiga potongan pseudocode
+Buka [`exercises/09/homework/04-ramalkan.cpp`](../exercises/09/homework/04-ramalkan.cpp). Ada tiga potongan pseudocode
 di dalam komentarnya. Untuk setiap potongan, **tulis dulu tebakanmu** di
 komentar, baru terjemahkan ke kode dan jalankan untuk memeriksa.
 
 ### Tantangan — Perbaiki flowchart yang salah
 
-Buka <a class="src-link" href="../exercises/09/homework/05-flowchart-salah.cpp" target="_blank" rel="noopener"><code>exercises/09/homework/05-flowchart-salah.cpp</code></a>. Flowchart dalam
+Buka [`exercises/09/homework/05-flowchart-salah.cpp`](../exercises/09/homework/05-flowchart-salah.cpp). Flowchart dalam
 komentar seharusnya mencetak bilangan prima dari 2 sampai `n`, tetapi ada
 tiga kesalahan: satu cabang belah ketupat tidak diberi label, satu langkah
 penambahan terlewat, dan satu panah balik menuju kotak yang keliru.
@@ -402,7 +402,7 @@ yang muncul di seleksi tingkat awal: yang diuji bukan kecepatan mengetik,
 melainkan ketelitian menelusuri. Soal ketiga baru dikerjakan di komputer,
 tetapi tulis pseudocode-nya lebih dulu.
 
-Kerangkanya ada di <a class="src-link" href="../exercises/09/osn/" target="_blank" rel="noopener"><code>exercises/09/osn/</code></a>.
+Kerangkanya ada di [`exercises/09/osn/`](../exercises/09/osn/).
 
 ### Soal 1 — Telusuri Pseudocode
 
@@ -433,7 +433,7 @@ satu baris per putaran. Untuk bagian (c), perhatikan berapa kali masing-
 masing cabang dimasuki, bukan nilainya satu per satu.
 
 Sesudah menjawab di kertas, periksa dengan
-<a class="src-link" href="../exercises/09/osn/solutions/01-telusuri.cpp" target="_blank" rel="noopener"><code>exercises/09/osn/solutions/01-telusuri.cpp</code></a>.
+[`exercises/09/osn/solutions/01-telusuri.cpp`](../exercises/09/osn/solutions/01-telusuri.cpp).
 
 ### Soal 2 — Baca Flowchart
 
@@ -468,7 +468,7 @@ d. Tulis kodenya dalam C++, lalu jalankan untuk `N` = 10¹⁸.
 
 **Batasan.** 1 ≤ `N` ≤ 10¹⁸.
 
-Kerangkanya: <a class="src-link" href="../exercises/09/osn/02-pangkat-dua.cpp" target="_blank" rel="noopener"><code>exercises/09/osn/02-pangkat-dua.cpp</code></a>
+Kerangkanya: [`exercises/09/osn/02-pangkat-dua.cpp`](../exercises/09/osn/02-pangkat-dua.cpp)
 
 ### Soal 3 — Deret Gunung
 
@@ -507,7 +507,7 @@ Tulis pseudocode-nya lebih dulu di kertas. Petunjuk: hanya perlu dua
 perulangan yang berjalan berurutan pada penunjuk yang sama, bukan dua
 perulangan bersarang.
 
-Kerangkanya: <a class="src-link" href="../exercises/09/osn/03-deret-gunung.cpp" target="_blank" rel="noopener"><code>exercises/09/osn/03-deret-gunung.cpp</code></a>
+Kerangkanya: [`exercises/09/osn/03-deret-gunung.cpp`](../exercises/09/osn/03-deret-gunung.cpp)
 
 Bingung atau sudah selesai? Buka
 [halaman pembahasan PR](09-flowchart-dan-pseudocode-solutions.html).

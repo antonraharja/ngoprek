@@ -153,7 +153,7 @@ for (int i = 1; i <= 100; i++) {
     3 6 9 12 15 18
 
 ::: try-this
-Buka <a class="src-link" href="../exercises/05/02-while.cpp" target="_blank" rel="noopener"><code>exercises/05/02-while.cpp</code></a>. Ubah angka awalnya menjadi `0`, compile
+Buka [`exercises/05/02-while.cpp`](../exercises/05/02-while.cpp). Ubah angka awalnya menjadi `0`, compile
 ulang, dan perhatikan bahwa hasil hitungan digitnya `0` — bukan `1`. Ini
 kasus tepi yang sering terlupakan di soal.
 :::
@@ -189,7 +189,7 @@ Keduanya kesalahan klasik yang lolos dari contoh kasus di soal dan baru
 ketahuan saat dinilai.
 
 ::: try-this
-Buka <a class="src-link" href="../exercises/05/03-akumulasi.cpp" target="_blank" rel="noopener"><code>exercises/05/03-akumulasi.cpp</code></a>. Ubah `long long faktorial = 1;`
+Buka [`exercises/05/03-akumulasi.cpp`](../exercises/05/03-akumulasi.cpp). Ubah `long long faktorial = 1;`
 menjadi `= 0`, compile ulang, dan jalankan untuk `n = 10`. Baris jumlah dan
 cacahnya tetap benar, tetapi faktorialnya menjadi `0` — satu nilai awal yang
 salah cukup untuk merusak satu jawaban.
@@ -274,7 +274,7 @@ langkah (cepat), untuk `n = 100000` itu sepuluh miliar (jauh terlalu lambat).
 Bab 10 membahas cara memperkirakannya sebelum menulis kode.
 
 ::: try-this
-Buka <a class="src-link" href="../exercises/05/04-bersarang.cpp" target="_blank" rel="noopener"><code>exercises/05/04-bersarang.cpp</code></a> dan ubah agar segitiganya terbalik
+Buka [`exercises/05/04-bersarang.cpp`](../exercises/05/04-bersarang.cpp) dan ubah agar segitiganya terbalik
 (baris pertama empat bintang, baris terakhir satu).
 :::
 
@@ -304,7 +304,7 @@ nilai sebagian yang paling sering pada soal berkasus uji banyak.
 :::
 
 ::: try-this
-Buka <a class="src-link" href="../exercises/05/06-banyak-kasus.cpp" target="_blank" rel="noopener"><code>exercises/05/06-banyak-kasus.cpp</code></a>. Tambahkan `int total = 0;` sebagai
+Buka [`exercises/05/06-banyak-kasus.cpp`](../exercises/05/06-banyak-kasus.cpp). Tambahkan `int total = 0;` sebagai
 baris pertama **di dalam** `while (t--)` dan ubah baris cetaknya menjadi
 `total += a + b; cout << total << "\n";`. Jalankan dengan contoh masukan di
 bagian atas file; keluarannya `3`, `30`, `14`. Lalu pindahkan
@@ -335,24 +335,24 @@ keluaran yang dinilai (Bab 10).
 ::: homework
 ### Soal 1 — Jumlah 1 sampai N
 
-Buka <a class="src-link" href="../exercises/05/homework/01-jumlah-n.cpp" target="_blank" rel="noopener"><code>exercises/05/homework/01-jumlah-n.cpp</code></a>. Baca `n` (sampai 1.000.000),
+Buka [`exercises/05/homework/01-jumlah-n.cpp`](../exercises/05/homework/01-jumlah-n.cpp). Baca `n` (sampai 1.000.000),
 cetak `1 + 2 + ... + n`. Perhatikan tipe penampungnya.
 
 ### Soal 2 — Jumlah digit
 
-Buka <a class="src-link" href="../exercises/05/homework/02-jumlah-digit.cpp" target="_blank" rel="noopener"><code>exercises/05/homework/02-jumlah-digit.cpp</code></a>. Baca satu bilangan bulat
+Buka [`exercises/05/homework/02-jumlah-digit.cpp`](../exercises/05/homework/02-jumlah-digit.cpp). Baca satu bilangan bulat
 positif (bisa sampai 10¹⁸), cetak jumlah semua digitnya. Contoh: `4071`
 menghasilkan `12`.
 
 ### Soal 3 — Tabel perkalian
 
-Buka <a class="src-link" href="../exercises/05/homework/03-tabel-perkalian.cpp" target="_blank" rel="noopener"><code>exercises/05/homework/03-tabel-perkalian.cpp</code></a>. Baca `n`, cetak tabel
+Buka [`exercises/05/homework/03-tabel-perkalian.cpp`](../exercises/05/homework/03-tabel-perkalian.cpp). Baca `n`, cetak tabel
 perkalian `n × n`. Setiap baris berisi `n` bilangan dipisahkan satu spasi,
 tanpa spasi tambahan di akhir baris.
 
 ### Soal 4 — Segitiga angka
 
-Buka <a class="src-link" href="../exercises/05/homework/04-segitiga-angka.cpp" target="_blank" rel="noopener"><code>exercises/05/homework/04-segitiga-angka.cpp</code></a>. Baca `n`, cetak pola
+Buka [`exercises/05/homework/04-segitiga-angka.cpp`](../exercises/05/homework/04-segitiga-angka.cpp). Baca `n`, cetak pola
 berikut untuk `n = 4`:
 
     1
@@ -362,7 +362,7 @@ berikut untuk `n = 4`:
 
 ### Tantangan — Uji bilangan prima
 
-Buka <a class="src-link" href="../exercises/05/homework/05-prima.cpp" target="_blank" rel="noopener"><code>exercises/05/homework/05-prima.cpp</code></a>. Baca satu bilangan bulat `n`
+Buka [`exercises/05/homework/05-prima.cpp`](../exercises/05/homework/05-prima.cpp). Baca satu bilangan bulat `n`
 (sampai 10¹²), cetak `PRIMA` atau `BUKAN`. Memeriksa semua bilangan dari 2
 sampai `n-1` terlalu lambat; berhenti di akar `n`, karena kalau `n = a × b`
 maka salah satu faktornya pasti tidak lebih besar dari akar `n`. Pakai
@@ -459,7 +459,7 @@ Ketiga soal berikut dikerjakan dengan perulangan saja — belum perlu array.
 Soal ketiga memakai pola banyak kasus uji yang akan sering kamu temui di
 OSN.
 
-Kerangka ketiganya ada di <a class="src-link" href="../exercises/05/osn/" target="_blank" rel="noopener"><code>exercises/05/osn/</code></a>.
+Kerangka ketiganya ada di [`exercises/05/osn/`](../exercises/05/osn/).
 
 ### Soal 1 — Deret Collatz
 
@@ -491,7 +491,7 @@ dijamin mencapai 1.
 delapan langkah. Untuk `N` = 1, jawabannya 0 karena angkanya sudah 1 sejak
 awal.
 
-Kerangkanya: <a class="src-link" href="../exercises/05/osn/01-collatz.cpp" target="_blank" rel="noopener"><code>exercises/05/osn/01-collatz.cpp</code></a>
+Kerangkanya: [`exercises/05/osn/01-collatz.cpp`](../exercises/05/osn/01-collatz.cpp)
 
 ### Soal 2 — Palindrom Angka
 
@@ -519,7 +519,7 @@ batasan 10¹⁸: bilangan sebesar itu tidak muat di `int`, dan perulangan
 sebanyak `N` kali jelas tidak mungkin — yang diulang adalah digitnya, dan
 digitnya paling banyak 19.
 
-Kerangkanya: <a class="src-link" href="../exercises/05/osn/02-palindrom-angka.cpp" target="_blank" rel="noopener"><code>exercises/05/osn/02-palindrom-angka.cpp</code></a>
+Kerangkanya: [`exercises/05/osn/02-palindrom-angka.cpp`](../exercises/05/osn/02-palindrom-angka.cpp)
 
 ### Soal 3 — Banyak Faktor
 
@@ -555,7 +555,7 @@ dari `N` pada kasus uji ke-`i`.
 1 hanya punya satu faktor, yaitu dirinya sendiri. Bilangan 97 adalah
 bilangan prima, jadi faktornya hanya 1 dan 97.
 
-Kerangkanya: <a class="src-link" href="../exercises/05/osn/03-banyak-faktor.cpp" target="_blank" rel="noopener"><code>exercises/05/osn/03-banyak-faktor.cpp</code></a>
+Kerangkanya: [`exercises/05/osn/03-banyak-faktor.cpp`](../exercises/05/osn/03-banyak-faktor.cpp)
 
 Bingung atau sudah selesai? Buka
 [halaman pembahasan PR](05-perulangan-solutions.html).

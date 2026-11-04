@@ -36,7 +36,7 @@ that uses only what has been taught up to that point.
 Every chapter has the same shape:
 
 - A short explanation of one idea.
-- Code examples that can be opened from the <a class="src-link" href="../exercises/" target="_blank" rel="noopener"><code>exercises/</code></a> folder and run on
+- Code examples that can be opened from the [`exercises/`](../exercises/) folder and run on
   your own computer.
 - Several **Try this** boxes in the middle of the chapter. Each contains a
   one-line change that you should do right away.

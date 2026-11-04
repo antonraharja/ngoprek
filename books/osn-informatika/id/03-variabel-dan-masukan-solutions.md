@@ -1,6 +1,6 @@
 # 03. Variabel, tipe data, dan masukan — Pembahasan PR
 
-Berkas `.cpp` jawabannya ada di <a class="src-link" href="../exercises/03/homework/solutions/" target="_blank" rel="noopener"><code>exercises/03/homework/solutions/</code></a>.
+Berkas `.cpp` jawabannya ada di [`exercises/03/homework/solutions/`](../exercises/03/homework/solutions/).
 
 Halaman ini dibuka **sesudah** mencoba sendiri. Bandingkan jalan pikiranmu
 dengan bagian **Cara berpikir**, bukan kodenya baris per baris: dua kode
@@ -221,7 +221,7 @@ itu sendiri petunjuk bahwa yang terjadi adalah luapan, bukan salah hitung.
 
 ## Latihan bergaya OSN — pembahasan
 
-Berkas jawabannya ada di <a class="src-link" href="../exercises/03/osn/solutions/" target="_blank" rel="noopener"><code>exercises/03/osn/solutions/</code></a>.
+Berkas jawabannya ada di [`exercises/03/osn/solutions/`](../exercises/03/osn/solutions/).
 
 ### Soal 1 — Ubin Lantai
 

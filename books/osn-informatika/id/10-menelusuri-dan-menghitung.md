@@ -52,7 +52,7 @@ Empat aturan supaya tabel penelusuran benar-benar menangkap kesalahan:
    perulangan berhenti.
 
 ::: try-this
-Buka <a class="src-link" href="../exercises/10/01-telusur.cpp" target="_blank" rel="noopener"><code>exercises/10/01-telusur.cpp</code></a>. Program itu mencetak isi setiap variabel
+Buka [`exercises/10/01-telusur.cpp`](../exercises/10/01-telusur.cpp). Program itu mencetak isi setiap variabel
 pada tiap putaran. Buat dulu tabel penelusuranmu di kertas untuk `n = 4`,
 baru jalankan programnya dan bandingkan baris per baris.
 :::
@@ -97,7 +97,7 @@ Cara cepat membangkitkan kasus tepi: ambil batasan di soal, lalu coba nilai
 itu berarti `n = 1`, `n = 2`, dan `n = 200.000`.
 
 ::: try-this
-Buka <a class="src-link" href="../exercises/10/02-kasus-tepi.cpp" target="_blank" rel="noopener"><code>exercises/10/02-kasus-tepi.cpp</code></a>. Program itu mencari selisih terbesar
+Buka [`exercises/10/02-kasus-tepi.cpp`](../exercises/10/02-kasus-tepi.cpp). Program itu mencari selisih terbesar
 antara dua elemen dan berjalan benar untuk contoh biasa, tetapi salah untuk
 `n = 1` dan untuk data yang semuanya negatif. Jalankan kedua kasus itu, lalu
 perbaiki.
@@ -255,7 +255,7 @@ Pilih salah satu dan pakai terus.
 :::
 
 ::: try-this
-Buka <a class="src-link" href="../exercises/10/03-hitung-langkah.cpp" target="_blank" rel="noopener"><code>exercises/10/03-hitung-langkah.cpp</code></a>. Program itu mencacah berapa kali
+Buka [`exercises/10/03-hitung-langkah.cpp`](../exercises/10/03-hitung-langkah.cpp). Program itu mencacah berapa kali
 bagian terdalam dijalankan untuk tiga bentuk perulangan. Jalankan untuk
 `n = 1000` dan `n = 2000`, lalu perhatikan: yang O(n) menjadi dua kali
 lipat, yang O(n²) menjadi empat kali lipat.
@@ -292,7 +292,7 @@ for (int uji = 0; uji < 1000; uji++) {
 
 Cara ini menemukan bug yang tidak terlihat dengan membaca kode, dan ia juga
 satu-satunya cara praktis untuk menguji dugaan greedy di Bab 12. Contohnya
-ada di <a class="src-link" href="../exercises/10/04-uji-banding.cpp" target="_blank" rel="noopener"><code>exercises/10/04-uji-banding.cpp</code></a>.
+ada di [`exercises/10/04-uji-banding.cpp`](../exercises/10/04-uji-banding.cpp).
 
 ## Pekerjaan rumah
 
@@ -327,7 +327,7 @@ d. `n ≤ 10¹²`
 
 ### Soal 3 — Perbaiki kasus tepi
 
-Buka <a class="src-link" href="../exercises/10/homework/03-kasus-tepi.cpp" target="_blank" rel="noopener"><code>exercises/10/homework/03-kasus-tepi.cpp</code></a>. Program itu seharusnya
+Buka [`exercises/10/homework/03-kasus-tepi.cpp`](../exercises/10/homework/03-kasus-tepi.cpp). Program itu seharusnya
 mencetak rata-rata bilangan **positif** dari sebuah array, tetapi gagal
 untuk tiga kasus tepi: tidak ada bilangan positif sama sekali, `n = 1`,
 dan data yang jumlahnya melebihi batas `int`. Temukan ketiganya, tulis
@@ -335,7 +335,7 @@ sebagai komentar, lalu perbaiki.
 
 ### Soal 4 — Hitung langkahnya
 
-Buka <a class="src-link" href="../exercises/10/homework/04-hitung-langkah.cpp" target="_blank" rel="noopener"><code>exercises/10/homework/04-hitung-langkah.cpp</code></a>. Ada empat potongan
+Buka [`exercises/10/homework/04-hitung-langkah.cpp`](../exercises/10/homework/04-hitung-langkah.cpp). Ada empat potongan
 perulangan di dalam komentar. Untuk masing-masing, tulis jumlah langkahnya
 dalam notasi O, lalu lengkapi program agar mencacah langkah sebenarnya
 untuk `n = 100` dan `n = 200` — dan periksa apakah perbandingannya sesuai
@@ -343,7 +343,7 @@ dugaanmu.
 
 ### Tantangan — Penguji pembanding
 
-Buka <a class="src-link" href="../exercises/10/homework/05-uji-banding.cpp" target="_blank" rel="noopener"><code>exercises/10/homework/05-uji-banding.cpp</code></a>. Soalnya: *cetak selisih
+Buka [`exercises/10/homework/05-uji-banding.cpp`](../exercises/10/homework/05-uji-banding.cpp). Soalnya: *cetak selisih
 terbesar antara dua elemen array*. Di dalam file sudah ada dua fungsi —
 satu versi lambat yang benar, satu versi cepat yang **mengandung satu bug**.
 Tulis perulangan pengujinya: bangkitkan array acak kecil (`n` antara 1 dan
@@ -430,7 +430,7 @@ Ketiga soal berikut punya jawaban langsung yang mudah ditulis dan pasti
 terlalu lambat. Sebelum mengetik, hitung dulu jumlah langkah jawaban
 langsung itu, lalu cari bentuk yang muat.
 
-Kerangka ketiganya ada di <a class="src-link" href="../exercises/10/osn/" target="_blank" rel="noopener"><code>exercises/10/osn/</code></a>.
+Kerangka ketiganya ada di [`exercises/10/osn/`](../exercises/10/osn/).
 
 ### Soal 1 — Subarray Maksimum
 
@@ -462,7 +462,7 @@ yang lebih besar. Perhatikan bahwa potongannya tidak boleh kosong: kalau
 semua bilangannya negatif, jawabannya adalah bilangan negatif yang terbesar,
 bukan 0.
 
-Kerangkanya: <a class="src-link" href="../exercises/10/osn/01-subarray-maksimum.cpp" target="_blank" rel="noopener"><code>exercises/10/osn/01-subarray-maksimum.cpp</code></a>
+Kerangkanya: [`exercises/10/osn/01-subarray-maksimum.cpp`](../exercises/10/osn/01-subarray-maksimum.cpp)
 
 ### Soal 2 — Pasangan Berjumlah K
 
@@ -494,7 +494,7 @@ pasangan karena 5 tidak ada dalam daftar. Yang dihitung adalah pasangan
 **posisi**: kalau masukannya `2 2 2 2` dengan `K` = 4, jawabannya 6, karena
 ada enam cara memilih dua posisi berbeda.
 
-Kerangkanya: <a class="src-link" href="../exercises/10/osn/02-pasangan-berjumlah.cpp" target="_blank" rel="noopener"><code>exercises/10/osn/02-pasangan-berjumlah.cpp</code></a>
+Kerangkanya: [`exercises/10/osn/02-pasangan-berjumlah.cpp`](../exercises/10/osn/02-pasangan-berjumlah.cpp)
 
 ### Soal 3 — Jumlah Rentang
 
@@ -533,7 +533,7 @@ menjumlahkan 2 + 3, dan yang ketiga hanya satu angka. Menjumlahkan ulang
 setiap pertanyaan memerlukan `N × Q` = 4 × 10¹⁰ penjumlahan — hitung sendiri
 sebelum memutuskan.
 
-Kerangkanya: <a class="src-link" href="../exercises/10/osn/03-jumlah-rentang.cpp" target="_blank" rel="noopener"><code>exercises/10/osn/03-jumlah-rentang.cpp</code></a>
+Kerangkanya: [`exercises/10/osn/03-jumlah-rentang.cpp`](../exercises/10/osn/03-jumlah-rentang.cpp)
 
 Bingung atau sudah selesai? Buka
 [halaman pembahasan PR](10-menelusuri-dan-menghitung-solutions.html).

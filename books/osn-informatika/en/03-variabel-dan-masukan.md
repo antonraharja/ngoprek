@@ -279,7 +279,7 @@ Enter; the screen will look blank until you have entered all the numbers
 requested. That is normal.
 
 ::: try-this
-Open <a class="src-link" href="../exercises/03/03-masukan.cpp" target="_blank" rel="noopener"><code>exercises/03/03-masukan.cpp</code></a>, compile it, then run it and type
+Open [`exercises/03/03-masukan.cpp`](../exercises/03/03-masukan.cpp), compile it, then run it and type
 `10 3` followed by Enter. Look at the results of `/` and `%` for those two
 numbers.
 :::
@@ -332,7 +332,7 @@ cout << fixed << setprecision(2) << rata << endl;   // 2.33
 their effect applies to all subsequent printing.
 
 ::: try-this
-Open <a class="src-link" href="../exercises/03/04-pecahan.cpp" target="_blank" rel="noopener"><code>exercises/03/04-pecahan.cpp</code></a>. Change `setprecision(2)` to
+Open [`exercises/03/04-pecahan.cpp`](../exercises/03/04-pecahan.cpp). Change `setprecision(2)` to
 `setprecision(6)`, recompile, and compare the output.
 :::
 
@@ -341,33 +341,33 @@ Open <a class="src-link" href="../exercises/03/04-pecahan.cpp" target="_blank" r
 ::: homework
 ### Problem 1 — Sum of two numbers
 
-Open <a class="src-link" href="../exercises/03/homework/01-jumlah-dua.cpp" target="_blank" rel="noopener"><code>exercises/03/homework/01-jumlah-dua.cpp</code></a>. Read two integers from
+Open [`exercises/03/homework/01-jumlah-dua.cpp`](../exercises/03/homework/01-jumlah-dua.cpp). Read two integers from
 standard input and print their sum. No prompt sentence of any kind. This is
 the easiest form of problem on an online judge — make sure you can submit
 it correctly.
 
 ### Problem 2 — Average of three scores
 
-Open <a class="src-link" href="../exercises/03/homework/02-rata-rata.cpp" target="_blank" rel="noopener"><code>exercises/03/homework/02-rata-rata.cpp</code></a>. Read three integers
+Open [`exercises/03/homework/02-rata-rata.cpp`](../exercises/03/homework/02-rata-rata.cpp). Read three integers
 and print their average with two digits after the decimal point. Watch out
 for integer division.
 
 ### Problem 3 — Convert seconds
 
-Open <a class="src-link" href="../exercises/03/homework/03-detik.cpp" target="_blank" rel="noopener"><code>exercises/03/homework/03-detik.cpp</code></a>. Read one integer containing
+Open [`exercises/03/homework/03-detik.cpp`](../exercises/03/homework/03-detik.cpp). Read one integer containing
 a number of seconds, and print it in the form `hours minutes seconds`
 separated by spaces. Example: input `3725` produces `1 2 5`. Use `/` and
 `%`.
 
 ### Problem 4 — Last digit and the rest
 
-Open <a class="src-link" href="../exercises/03/homework/04-digit.cpp" target="_blank" rel="noopener"><code>exercises/03/homework/04-digit.cpp</code></a>. Read one positive integer
+Open [`exercises/03/homework/04-digit.cpp`](../exercises/03/homework/04-digit.cpp). Read one positive integer
 and print two lines: its last digit, then the number without its last
 digit. Example: input `4071` produces `1` and then `407`.
 
 ### Challenge — Detecting overflow
 
-Open <a class="src-link" href="../exercises/03/homework/05-luapan.cpp" target="_blank" rel="noopener"><code>exercises/03/homework/05-luapan.cpp</code></a>. The file contains a
+Open [`exercises/03/homework/05-luapan.cpp`](../exercises/03/homework/05-luapan.cpp). The file contains a
 multiplication of two large numbers whose result is wrong because it is
 stored in an `int`. Run it first, note the wrong result, then fix it with
 `long long` so that the output is correct. Write the results before and
@@ -458,7 +458,7 @@ problems. Test your answer by piping input from the terminal:
 
     echo "10 7 3" | ./ubin
 
-The starter files for all three are in <a class="src-link" href="../exercises/03/osn/" target="_blank" rel="noopener"><code>exercises/03/osn/</code></a>.
+The starter files for all three are in [`exercises/03/osn/`](../exercises/03/osn/).
 
 ### Problem 1 — Floor Tiles
 
@@ -495,7 +495,7 @@ one space.
 10 × 7 = 70, the covered area is 6 × 3 × 3 = 54, and the remainder is
 70 − 54 = 16.
 
-Starter file: <a class="src-link" href="../exercises/03/osn/01-ubin-lantai.cpp" target="_blank" rel="noopener"><code>exercises/03/osn/01-ubin-lantai.cpp</code></a>
+Starter file: [`exercises/03/osn/01-ubin-lantai.cpp`](../exercises/03/osn/01-ubin-lantai.cpp)
 
 ### Problem 2 — Final Grade
 
@@ -523,7 +523,7 @@ digits after the decimal point.
 Since the problem asks for two digits after the decimal point, the answer
 is written `82.50`, not `82.5`.
 
-Starter file: <a class="src-link" href="../exercises/03/osn/02-nilai-akhir.cpp" target="_blank" rel="noopener"><code>exercises/03/osn/02-nilai-akhir.cpp</code></a>
+Starter file: [`exercises/03/osn/02-nilai-akhir.cpp`](../exercises/03/osn/02-nilai-akhir.cpp)
 
 ### Problem 3 — Arithmetic Sequence
 
@@ -560,7 +560,7 @@ because loops are only covered in Chapter 05, and because the series formula
 really is the better answer: it stays fast even if `n` is raised to 10¹⁸.
 :::
 
-Starter file: <a class="src-link" href="../exercises/03/osn/03-deret-aritmetika.cpp" target="_blank" rel="noopener"><code>exercises/03/osn/03-deret-aritmetika.cpp</code></a>
+Starter file: [`exercises/03/osn/03-deret-aritmetika.cpp`](../exercises/03/osn/03-deret-aritmetika.cpp)
 
 Confused, or already done? Open the
 [homework solutions page](03-variabel-dan-masukan-solutions.html).

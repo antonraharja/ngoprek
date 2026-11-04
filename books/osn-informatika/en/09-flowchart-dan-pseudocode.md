@@ -256,7 +256,7 @@ teaches how to build a tracing table like this systematically so no step is
 skipped.
 
 ::: try-this
-Open <a class="src-link" href="../exercises/09/01-terbesar.cpp" target="_blank" rel="noopener"><code>exercises/09/01-terbesar.cpp</code></a>. Compare each line with the
+Open [`exercises/09/01-terbesar.cpp`](../exercises/09/01-terbesar.cpp). Compare each line with the
 pseudocode above, then change it to print the **smallest** value — you only
 need to change two places.
 :::
@@ -275,7 +275,7 @@ pseudocode is as important as writing it — and that is the exercise of
 Chapter 10.
 
 ::: try-this
-Open <a class="src-link" href="../exercises/09/02-pseudocode-ke-kode.cpp" target="_blank" rel="noopener"><code>exercises/09/02-pseudocode-ke-kode.cpp</code></a>. At the top there is
+Open [`exercises/09/02-pseudocode-ke-kode.cpp`](../exercises/09/02-pseudocode-ke-kode.cpp). At the top there is
 pseudocode as a comment, and below it the C++ translation. Run it, then
 change the pseudocode to "print odd numbers only" and adjust the code.
 :::
@@ -300,19 +300,19 @@ this chapter.
 
 ### Problem 3 — Read a flowchart, write the code
 
-Open <a class="src-link" href="../exercises/09/homework/03-dari-flowchart.cpp" target="_blank" rel="noopener"><code>exercises/09/homework/03-dari-flowchart.cpp</code></a>. At the top of the file
+Open [`exercises/09/homework/03-dari-flowchart.cpp`](../exercises/09/homework/03-dari-flowchart.cpp). At the top of the file
 there is a flowchart drawn with text characters. Write C++ code that runs
 exactly that algorithm.
 
 ### Problem 4 — Read pseudocode, predict the output
 
-Open <a class="src-link" href="../exercises/09/homework/04-ramalkan.cpp" target="_blank" rel="noopener"><code>exercises/09/homework/04-ramalkan.cpp</code></a>. There are three pseudocode
+Open [`exercises/09/homework/04-ramalkan.cpp`](../exercises/09/homework/04-ramalkan.cpp). There are three pseudocode
 fragments in its comments. For each fragment, **write your guess first** in
 a comment, then translate it to code and run it to check.
 
 ### Challenge — Fix the broken flowchart
 
-Open <a class="src-link" href="../exercises/09/homework/05-flowchart-salah.cpp" target="_blank" rel="noopener"><code>exercises/09/homework/05-flowchart-salah.cpp</code></a>. The flowchart in
+Open [`exercises/09/homework/05-flowchart-salah.cpp`](../exercises/09/homework/05-flowchart-salah.cpp). The flowchart in
 the comment is supposed to print the prime numbers from 2 to `n`, but it has
 three mistakes: one diamond branch is unlabeled, one increment step is
 missing, and one back arrow points to the wrong box. Find all three, write
@@ -399,7 +399,7 @@ that appear in the early selection stages: what is tested is not typing
 speed but care in tracing. Only the third problem is done on the computer,
 but write its pseudocode first.
 
-The skeletons are in <a class="src-link" href="../exercises/09/osn/" target="_blank" rel="noopener"><code>exercises/09/osn/</code></a>.
+The skeletons are in [`exercises/09/osn/`](../exercises/09/osn/).
 
 ### Problem 1 — Trace the Pseudocode
 
@@ -430,7 +430,7 @@ fill one row per iteration. For part (c), look at how many times each
 branch is entered, not at the values one by one.
 
 After answering on paper, check with
-<a class="src-link" href="../exercises/09/osn/solutions/01-telusuri.cpp" target="_blank" rel="noopener"><code>exercises/09/osn/solutions/01-telusuri.cpp</code></a>.
+[`exercises/09/osn/solutions/01-telusuri.cpp`](../exercises/09/osn/solutions/01-telusuri.cpp).
 
 ### Problem 2 — Read the Flowchart
 
@@ -464,7 +464,7 @@ d. Write it in C++, then run it for `N` = 10¹⁸.
 
 **Constraints.** 1 ≤ `N` ≤ 10¹⁸.
 
-Skeleton: <a class="src-link" href="../exercises/09/osn/02-pangkat-dua.cpp" target="_blank" rel="noopener"><code>exercises/09/osn/02-pangkat-dua.cpp</code></a>
+Skeleton: [`exercises/09/osn/02-pangkat-dua.cpp`](../exercises/09/osn/02-pangkat-dua.cpp)
 
 ### Problem 3 — Mountain Sequence
 
@@ -502,7 +502,7 @@ equal — the rise is not strict.
 Write the pseudocode on paper first. Hint: you only need two loops that run
 one after the other on the same pointer, not two nested loops.
 
-Skeleton: <a class="src-link" href="../exercises/09/osn/03-deret-gunung.cpp" target="_blank" rel="noopener"><code>exercises/09/osn/03-deret-gunung.cpp</code></a>
+Skeleton: [`exercises/09/osn/03-deret-gunung.cpp`](../exercises/09/osn/03-deret-gunung.cpp)
 
 Stuck or already done? Open the
 [homework solutions page](09-flowchart-dan-pseudocode-solutions.html).

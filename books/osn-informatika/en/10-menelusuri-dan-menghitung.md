@@ -51,7 +51,7 @@ Four rules so that a tracing table actually catches mistakes:
    precisely at the final condition check, when the loop stops.
 
 ::: try-this
-Open <a class="src-link" href="../exercises/10/01-telusur.cpp" target="_blank" rel="noopener"><code>exercises/10/01-telusur.cpp</code></a>. The program prints the contents of
+Open [`exercises/10/01-telusur.cpp`](../exercises/10/01-telusur.cpp). The program prints the contents of
 every variable on each iteration. First make your tracing table on paper for
 `n = 4`, then run the program and compare row by row.
 :::
@@ -98,7 +98,7 @@ then try values **exactly at the bound** and **one inside the bound**. For
 `1 ≤ n ≤ 200,000`, that means `n = 1`, `n = 2`, and `n = 200,000`.
 
 ::: try-this
-Open <a class="src-link" href="../exercises/10/02-kasus-tepi.cpp" target="_blank" rel="noopener"><code>exercises/10/02-kasus-tepi.cpp</code></a>. The program finds the largest
+Open [`exercises/10/02-kasus-tepi.cpp`](../exercises/10/02-kasus-tepi.cpp). The program finds the largest
 difference between two elements and runs correctly on ordinary samples, but
 is wrong for `n = 1` and for data that is entirely negative. Run both of
 those cases, then fix it.
@@ -256,7 +256,7 @@ one program: the output order can get swapped. Pick one and stick with it.
 :::
 
 ::: try-this
-Open <a class="src-link" href="../exercises/10/03-hitung-langkah.cpp" target="_blank" rel="noopener"><code>exercises/10/03-hitung-langkah.cpp</code></a>. The program counts how many
+Open [`exercises/10/03-hitung-langkah.cpp`](../exercises/10/03-hitung-langkah.cpp). The program counts how many
 times the innermost part runs for three loop shapes. Run it for `n = 1000`
 and `n = 2000`, then observe: the O(n) one doubles, the O(n²) one
 quadruples.
@@ -293,7 +293,7 @@ for (int uji = 0; uji < 1000; uji++) {
 
 This technique finds bugs that are not visible when reading the code, and
 it is also the only practical way to test greedy conjectures in Chapter 12.
-An example is in <a class="src-link" href="../exercises/10/04-uji-banding.cpp" target="_blank" rel="noopener"><code>exercises/10/04-uji-banding.cpp</code></a>.
+An example is in [`exercises/10/04-uji-banding.cpp`](../exercises/10/04-uji-banding.cpp).
 
 ## Homework
 
@@ -328,7 +328,7 @@ d. `n ≤ 10¹²`
 
 ### Problem 3 — Fix the edge cases
 
-Open <a class="src-link" href="../exercises/10/homework/03-kasus-tepi.cpp" target="_blank" rel="noopener"><code>exercises/10/homework/03-kasus-tepi.cpp</code></a>. The program is supposed
+Open [`exercises/10/homework/03-kasus-tepi.cpp`](../exercises/10/homework/03-kasus-tepi.cpp). The program is supposed
 to print the average of the **positive** numbers in an array, but it fails
 for three edge cases: no positive numbers at all, `n = 1`, and data whose
 sum exceeds the `int` limit. Find all three, write them as comments, then
@@ -336,14 +336,14 @@ fix them.
 
 ### Problem 4 — Count the steps
 
-Open <a class="src-link" href="../exercises/10/homework/04-hitung-langkah.cpp" target="_blank" rel="noopener"><code>exercises/10/homework/04-hitung-langkah.cpp</code></a>. There are four loop
+Open [`exercises/10/homework/04-hitung-langkah.cpp`](../exercises/10/homework/04-hitung-langkah.cpp). There are four loop
 fragments in the comments. For each, write its step count in O notation,
 then complete the program so it counts the actual steps for `n = 100` and
 `n = 200` — and check whether the ratio matches your guess.
 
 ### Challenge — Reference tester
 
-Open <a class="src-link" href="../exercises/10/homework/05-uji-banding.cpp" target="_blank" rel="noopener"><code>exercises/10/homework/05-uji-banding.cpp</code></a>. The problem: *print the
+Open [`exercises/10/homework/05-uji-banding.cpp`](../exercises/10/homework/05-uji-banding.cpp). The problem: *print the
 largest difference between two array elements*. The file already contains
 two functions — a slow version that is correct, and a fast version that
 **contains one bug**. Write the tester loop: generate small random arrays
@@ -429,7 +429,7 @@ Each of the following three problems has a direct answer that is easy to
 write and certainly too slow. Before typing, first count the steps of that
 direct answer, then look for a shape that fits.
 
-The skeletons for all three are in <a class="src-link" href="../exercises/10/osn/" target="_blank" rel="noopener"><code>exercises/10/osn/</code></a>.
+The skeletons for all three are in [`exercises/10/osn/`](../exercises/10/osn/).
 
 ### Problem 1 — Maximum Subarray
 
@@ -460,7 +460,7 @@ achieved.
 larger. Note that the segment may not be empty: if all numbers are
 negative, the answer is the largest negative number, not 0.
 
-Skeleton: <a class="src-link" href="../exercises/10/osn/01-subarray-maksimum.cpp" target="_blank" rel="noopener"><code>exercises/10/osn/01-subarray-maksimum.cpp</code></a>
+Skeleton: [`exercises/10/osn/01-subarray-maksimum.cpp`](../exercises/10/osn/01-subarray-maksimum.cpp)
 
 ### Problem 2 — Pairs Summing to K
 
@@ -492,7 +492,7 @@ partner because 5 is not in the list. What is counted is pairs of
 **positions**: if the input is `2 2 2 2` with `K` = 4, the answer is 6,
 because there are six ways to choose two different positions.
 
-Skeleton: <a class="src-link" href="../exercises/10/osn/02-pasangan-berjumlah.cpp" target="_blank" rel="noopener"><code>exercises/10/osn/02-pasangan-berjumlah.cpp</code></a>
+Skeleton: [`exercises/10/osn/02-pasangan-berjumlah.cpp`](../exercises/10/osn/02-pasangan-berjumlah.cpp)
 
 ### Problem 3 — Range Sum
 
@@ -530,7 +530,7 @@ integers `L` and `R`.
 2 + 3, and the third is just one number. Re-summing for every query takes
 `N × Q` = 4 × 10¹⁰ additions — work it out yourself before deciding.
 
-Skeleton: <a class="src-link" href="../exercises/10/osn/03-jumlah-rentang.cpp" target="_blank" rel="noopener"><code>exercises/10/osn/03-jumlah-rentang.cpp</code></a>
+Skeleton: [`exercises/10/osn/03-jumlah-rentang.cpp`](../exercises/10/osn/03-jumlah-rentang.cpp)
 
 Stuck or already done? Open the
 [homework solutions page](10-menelusuri-dan-menghitung-solutions.html).

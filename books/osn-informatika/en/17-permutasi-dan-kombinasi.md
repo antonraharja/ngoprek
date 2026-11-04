@@ -69,7 +69,7 @@ Example: arrangements of the letters in the word `OSNOSN` (6 letters: O×2,
 S×2, N×2): 6! / (2! × 2! × 2!) = 720 / 8 = **90**.
 
 ::: try-this
-Open <a class="src-link" href="../exercises/17/01-permutasi.cpp" target="_blank" rel="noopener"><code>exercises/17/01-permutasi.cpp</code></a>. The program computes the arrangements of the letters of
+Open [`exercises/17/01-permutasi.cpp`](../exercises/17/01-permutasi.cpp). The program computes the arrangements of the letters of
 `OSNOSN` with the formula, then checks it with `next_permutation`, which
 enumerates the distinct arrangements one by one. Change the word to `AAB`
 and check that the answer is 3.
@@ -159,7 +159,7 @@ only runs up to `n`: the rest stays zero, and indeed C(n, r) = 0 for
 :::
 
 ::: try-this
-Open <a class="src-link" href="../exercises/17/02-pascal.cpp" target="_blank" rel="noopener"><code>exercises/17/02-pascal.cpp</code></a>. Run it for `n = 10`, then add up
+Open [`exercises/17/02-pascal.cpp`](../exercises/17/02-pascal.cpp). Run it for `n = 10`, then add up
 one row by hand and compare with 2ⁿ for that row. They match because all
 subsets of `n` objects are split up by their size.
 :::
@@ -197,7 +197,7 @@ do with the answer.
 :::
 
 ::: try-this
-Open <a class="src-link" href="../exercises/17/03-kombinasi-mod.cpp" target="_blank" rel="noopener"><code>exercises/17/03-kombinasi-mod.cpp</code></a>. The program computes C(n, r)
+Open [`exercises/17/03-kombinasi-mod.cpp`](../exercises/17/03-kombinasi-mod.cpp). The program computes C(n, r)
 in three ways — Pascal, factorial + inverse, and the wrong ordinary
 division — then compares them. Run it for `n = 30, r = 15`.
 :::
@@ -249,26 +249,26 @@ d. A class has 10 students. How many ways are there to choose at least one
 
 ### Problem 2 — Pascal's triangle
 
-Open <a class="src-link" href="../exercises/17/homework/02-pascal.cpp" target="_blank" rel="noopener"><code>exercises/17/homework/02-pascal.cpp</code></a>. Read `n` (≤ 30), print
+Open [`exercises/17/homework/02-pascal.cpp`](../exercises/17/homework/02-pascal.cpp). Read `n` (≤ 30), print
 Pascal's triangle rows 0 through `n`, one row per output line, numbers
 separated by spaces with no trailing space.
 
 ### Problem 3 — Modular combinations
 
-Open <a class="src-link" href="../exercises/17/homework/03-kombinasi.cpp" target="_blank" rel="noopener"><code>exercises/17/homework/03-kombinasi.cpp</code></a>. Read `q` (≤ 100,000)
+Open [`exercises/17/homework/03-kombinasi.cpp`](../exercises/17/homework/03-kombinasi.cpp). Read `q` (≤ 100,000)
 queries, each containing `n` and `r` (`n` ≤ 1,000,000). Print
 C(n, r) mod 1,000,000,007 for each query. Prepare the factorial table
 once at the start.
 
 ### Problem 4 — Paths on a board
 
-Open <a class="src-link" href="../exercises/17/homework/04-jalur.cpp" target="_blank" rel="noopener"><code>exercises/17/homework/04-jalur.cpp</code></a>. Read `b` and `k` (each
+Open [`exercises/17/homework/04-jalur.cpp`](../exercises/17/homework/04-jalur.cpp). Read `b` and `k` (each
 ≤ 500,000). Print the number of paths from the top-left corner to the
 bottom-right corner modulo 1,000,000,007.
 
 ### Challenge — Check your formula
 
-Open <a class="src-link" href="../exercises/17/homework/05-periksa-rumus.cpp" target="_blank" rel="noopener"><code>exercises/17/homework/05-periksa-rumus.cpp</code></a>. Write two functions:
+Open [`exercises/17/homework/05-periksa-rumus.cpp`](../exercises/17/homework/05-periksa-rumus.cpp). Write two functions:
 `rumus(n, r)` ("formula") using Pascal's triangle, and `cacah(n, r)`
 ("count") that directly enumerates all subsets of size `r` of `n` objects
 using a `mask` (Chapter 11). Compare the two for all `n ≤ 15` and
@@ -357,7 +357,7 @@ disguises: permutations with repeated elements, stars and bars, and
 selection with a restriction. Recognize the form first, then write the
 formula.
 
-The skeletons for all three are in <a class="src-link" href="../exercises/17/osn/" target="_blank" rel="noopener"><code>exercises/17/osn/</code></a>.
+The skeletons for all three are in [`exercises/17/osn/`](../exercises/17/osn/).
 
 ### Problem 1 — Letter Arrangements
 
@@ -389,7 +389,7 @@ would be 4! = 24 arrangements; but swapping the two `a`s does not produce a
 new word, and neither does swapping the two `b`s, so every word is counted
 2! × 2! = 4 times.
 
-The skeleton: <a class="src-link" href="../exercises/17/osn/01-susunan-huruf.cpp" target="_blank" rel="noopener"><code>exercises/17/osn/01-susunan-huruf.cpp</code></a>
+The skeleton: [`exercises/17/osn/01-susunan-huruf.cpp`](../exercises/17/osn/01-susunan-huruf.cpp)
 
 ### Problem 2 — Sharing Candy
 
@@ -424,7 +424,7 @@ Since the children can be told apart, (1, 4) and (4, 1) count as two
 different distributions — whereas the candies are identical, so the only
 thing that distinguishes them is the counts.
 
-The skeleton: <a class="src-link" href="../exercises/17/osn/02-bagi-permen.cpp" target="_blank" rel="noopener"><code>exercises/17/osn/02-bagi-permen.cpp</code></a>
+The skeleton: [`exercises/17/osn/02-bagi-permen.cpp`](../exercises/17/osn/02-bagi-permen.cpp)
 
 ### Problem 3 — Choosing Without Neighbors
 
@@ -458,7 +458,7 @@ only the set of chairs is counted.
 and (3,5). A choice like (2,3) is not valid because the chairs are
 adjacent.
 
-The skeleton: <a class="src-link" href="../exercises/17/osn/03-pilih-tanpa-bertetangga.cpp" target="_blank" rel="noopener"><code>exercises/17/osn/03-pilih-tanpa-bertetangga.cpp</code></a>
+The skeleton: [`exercises/17/osn/03-pilih-tanpa-bertetangga.cpp`](../exercises/17/osn/03-pilih-tanpa-bertetangga.cpp)
 
 Stuck or already done? Open the
 [homework solutions page](17-permutasi-dan-kombinasi-solutions.html).

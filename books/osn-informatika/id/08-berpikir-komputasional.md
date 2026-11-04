@@ -111,7 +111,7 @@ itu hanya membuang waktu.
 :::
 
 ::: try-this
-Buka <a class="src-link" href="../exercises/08/01-abstraksi.cpp" target="_blank" rel="noopener"><code>exercises/08/01-abstraksi.cpp</code></a>. Di bagian atasnya ada soal bercerita
+Buka [`exercises/08/01-abstraksi.cpp`](../exercises/08/01-abstraksi.cpp). Di bagian atasnya ada soal bercerita
 sebagai komentar, di bawahnya penyelesaian yang sudah diabstraksikan. Tutup
 dulu bagian kodenya, tulis sendiri kalimat "diberikan ... cetak ..." untuk
 soal itu, baru bandingkan dengan baris `Inti soal` di dalam komentarnya.
@@ -210,7 +210,7 @@ Perhatikan bahwa seluruh pemikiran di atas terjadi **sebelum** menulis kode,
 dan kodenya sendiri hanya sepuluh baris.
 
 ::: try-this
-Buka <a class="src-link" href="../exercises/08/02-selisih-terkecil.cpp" target="_blank" rel="noopener"><code>exercises/08/02-selisih-terkecil.cpp</code></a>. Di dalamnya ada dua fungsi:
+Buka [`exercises/08/02-selisih-terkecil.cpp`](../exercises/08/02-selisih-terkecil.cpp). Di dalamnya ada dua fungsi:
 cara semua pasangan dan cara urutkan-dulu. Jalankan untuk `n = 2000`
 (keduanya cepat), lalu untuk `n = 200000` — dan lihat cara pertama tidak
 selesai-selesai.
@@ -258,14 +258,14 @@ d. "berapa lomba terbanyak yang bisa diikuti kalau jadwalnya tidak boleh
 
 ### Soal 4 — Terjemahkan ke kode
 
-Buka <a class="src-link" href="../exercises/08/homework/04-penumpang.cpp" target="_blank" rel="noopener"><code>exercises/08/homework/04-penumpang.cpp</code></a>. Selesaikan soal (b):
+Buka [`exercises/08/homework/04-penumpang.cpp`](../exercises/08/homework/04-penumpang.cpp). Selesaikan soal (b):
 baca `n`, lalu `n` pasang bilangan `naik[i]` dan `turun[i]`, cetak jumlah
 penumpang terbanyak yang pernah ada di dalam bus. Anggap di setiap halte
 penumpang turun dulu, baru naik.
 
 ### Tantangan — Lampu
 
-Buka <a class="src-link" href="../exercises/08/homework/05-lampu.cpp" target="_blank" rel="noopener"><code>exercises/08/homework/05-lampu.cpp</code></a>. Selesaikan soal (c) untuk
+Buka [`exercises/08/homework/05-lampu.cpp`](../exercises/08/homework/05-lampu.cpp). Selesaikan soal (c) untuk
 `n ≤ 1.000.000` dengan cara langsung: sebuah array `bool`, perulangan
 bersarang menekan tiap kelipatan, lalu cacah yang menyala. Jalankan untuk
 `n = 100`, `n = 1000`, dan `n = 10000`, tuliskan hasilnya sebagai komentar,
@@ -364,7 +364,7 @@ Ketiga soal berikut sengaja ditulis berbelit seperti soal sungguhan. Sebelum
 menulis kode, tulis dulu ulang masing-masing menjadi satu kalimat
 "diberikan ..., cetak ...".
 
-Kerangka ketiganya ada di <a class="src-link" href="../exercises/08/osn/" target="_blank" rel="noopener"><code>exercises/08/osn/</code></a>.
+Kerangka ketiganya ada di [`exercises/08/osn/`](../exercises/08/osn/).
 
 ### Soal 1 — Panen Mangga
 
@@ -405,7 +405,7 @@ penjualan dan sisa mangga di gudang.
 isinya mencapai 10, jadi dijual dan gudang kosong. Hari keempat 2, hari
 kelima 11, dijual lagi. Dua hari penjualan, gudang berakhir kosong.
 
-Kerangkanya: <a class="src-link" href="../exercises/08/osn/01-panen-mangga.cpp" target="_blank" rel="noopener"><code>exercises/08/osn/01-panen-mangga.cpp</code></a>
+Kerangkanya: [`exercises/08/osn/01-panen-mangga.cpp`](../exercises/08/osn/01-panen-mangga.cpp)
 
 ### Soal 2 — Rekor Baru
 
@@ -444,7 +444,7 @@ Pelari berwaktu 14 tidak memecahkan rekor karena 12 sudah lebih cepat, dan
 pelari kelima berwaktu 10 juga tidak, karena harus **lebih cepat**, bukan
 sama.
 
-Kerangkanya: <a class="src-link" href="../exercises/08/osn/02-rekor-baru.cpp" target="_blank" rel="noopener"><code>exercises/08/osn/02-rekor-baru.cpp</code></a>
+Kerangkanya: [`exercises/08/osn/02-rekor-baru.cpp`](../exercises/08/osn/02-rekor-baru.cpp)
 
 ### Soal 3 — Permen Berputar
 
@@ -479,7 +479,7 @@ ketujuh jatuh ke anak nomor 1, dan anak nomor 1 menerima tiga permen.
 Perhatikan batasan `M`: jawabannya tidak boleh dicari dengan membagikan
 permen satu per satu.
 
-Kerangkanya: <a class="src-link" href="../exercises/08/osn/03-permen-berputar.cpp" target="_blank" rel="noopener"><code>exercises/08/osn/03-permen-berputar.cpp</code></a>
+Kerangkanya: [`exercises/08/osn/03-permen-berputar.cpp`](../exercises/08/osn/03-permen-berputar.cpp)
 
 Bingung atau sudah selesai? Buka
 [halaman pembahasan PR](08-berpikir-komputasional-solutions.html).

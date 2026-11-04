@@ -75,9 +75,9 @@ to": a building of the same height still blocks.
 
 ## Files
 
-- <a class="src-link" href="../projects/02-flowchart/starter.cpp" target="_blank" rel="noopener"><code>projects/02-flowchart/starter.cpp</code></a> — a skeleton with TODO comments.
-- <a class="src-link" href="../projects/02-flowchart/finished.cpp" target="_blank" rel="noopener"><code>projects/02-flowchart/finished.cpp</code></a> — the finished version.
-- <a class="src-link" href="../projects/02-flowchart/contoh-masukan.txt" target="_blank" rel="noopener"><code>projects/02-flowchart/contoh-masukan.txt</code></a> — the sample above.
+- [`projects/02-flowchart/starter.cpp`](../projects/02-flowchart/starter.cpp) — a skeleton with TODO comments.
+- [`projects/02-flowchart/finished.cpp`](../projects/02-flowchart/finished.cpp) — the finished version.
+- [`projects/02-flowchart/contoh-masukan.txt`](../projects/02-flowchart/contoh-masukan.txt) — the sample above.
 
 Compile and run:
 

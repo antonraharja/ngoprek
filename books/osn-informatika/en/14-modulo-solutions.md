@@ -1,6 +1,6 @@
 # 14. Modulo and its theorems — Homework Solutions
 
-The answer `.cpp` files are in <a class="src-link" href="../exercises/14/homework/solutions/" target="_blank" rel="noopener"><code>exercises/14/homework/solutions/</code></a>.
+The answer `.cpp` files are in [`exercises/14/homework/solutions/`](../exercises/14/homework/solutions/).
 
 Open this page **after** trying on your own. Compare your line of reasoning
 with the **How to think about it** section, not the code line by line: two
@@ -236,7 +236,7 @@ modular inverse mistakes.
 
 ## OSN-style exercises — walkthrough
 
-The answer files are in <a class="src-link" href="../exercises/14/osn/solutions/" target="_blank" rel="noopener"><code>exercises/14/osn/solutions/</code></a>.
+The answer files are in [`exercises/14/osn/solutions/`](../exercises/14/osn/solutions/).
 
 ### Problem 1 — Power Series Remainder
 

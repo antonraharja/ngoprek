@@ -67,7 +67,7 @@ Contoh: susunan huruf pada kata `OSNOSN` (6 huruf: O×2, S×2, N×2):
 6! / (2! × 2! × 2!) = 720 / 8 = **90**.
 
 ::: try-this
-Buka <a class="src-link" href="../exercises/17/01-permutasi.cpp" target="_blank" rel="noopener"><code>exercises/17/01-permutasi.cpp</code></a>. Program itu menghitung susunan huruf
+Buka [`exercises/17/01-permutasi.cpp`](../exercises/17/01-permutasi.cpp). Program itu menghitung susunan huruf
 `OSNOSN` dengan rumus, lalu memeriksanya dengan `next_permutation` yang
 mencacah susunan berbeda satu per satu. Ubah katanya menjadi `AAB` dan
 periksa jawabannya 3.
@@ -155,7 +155,7 @@ C(n, r) = 0 untuk `r > n`.
 :::
 
 ::: try-this
-Buka <a class="src-link" href="../exercises/17/02-pascal.cpp" target="_blank" rel="noopener"><code>exercises/17/02-pascal.cpp</code></a>. Jalankan untuk `n = 10`, lalu jumlahkan
+Buka [`exercises/17/02-pascal.cpp`](../exercises/17/02-pascal.cpp). Jalankan untuk `n = 10`, lalu jumlahkan
 satu baris dengan tangan dan bandingkan dengan 2ⁿ untuk baris itu. Cocok
 karena seluruh himpunan bagian dari `n` benda terbagi menurut ukurannya.
 :::
@@ -193,7 +193,7 @@ berhubungan dengan jawaban.
 :::
 
 ::: try-this
-Buka <a class="src-link" href="../exercises/17/03-kombinasi-mod.cpp" target="_blank" rel="noopener"><code>exercises/17/03-kombinasi-mod.cpp</code></a>. Program itu menghitung C(n, r)
+Buka [`exercises/17/03-kombinasi-mod.cpp`](../exercises/17/03-kombinasi-mod.cpp). Program itu menghitung C(n, r)
 dengan tiga cara — Pascal, faktorial + invers, dan pembagian biasa yang
 salah — lalu membandingkannya. Jalankan untuk `n = 30, r = 15`.
 :::
@@ -245,26 +245,26 @@ d. Sebuah kelas berisi 10 siswa. Berapa cara memilih paling sedikit satu
 
 ### Soal 2 — Segitiga Pascal
 
-Buka <a class="src-link" href="../exercises/17/homework/02-pascal.cpp" target="_blank" rel="noopener"><code>exercises/17/homework/02-pascal.cpp</code></a>. Baca `n` (≤ 30), cetak
+Buka [`exercises/17/homework/02-pascal.cpp`](../exercises/17/homework/02-pascal.cpp). Baca `n` (≤ 30), cetak
 segitiga Pascal baris 0 sampai `n`, satu baris per baris keluaran, angka
 dipisahkan spasi tanpa spasi di akhir.
 
 ### Soal 3 — Kombinasi modulo
 
-Buka <a class="src-link" href="../exercises/17/homework/03-kombinasi.cpp" target="_blank" rel="noopener"><code>exercises/17/homework/03-kombinasi.cpp</code></a>. Baca `q` (≤ 100.000)
+Buka [`exercises/17/homework/03-kombinasi.cpp`](../exercises/17/homework/03-kombinasi.cpp). Baca `q` (≤ 100.000)
 pertanyaan, masing-masing berisi `n` dan `r` (`n` ≤ 1.000.000). Cetak
 C(n, r) mod 1.000.000.007 untuk setiap pertanyaan. Siapkan tabel faktorial
 sekali di awal.
 
 ### Soal 4 — Jalur di papan
 
-Buka <a class="src-link" href="../exercises/17/homework/04-jalur.cpp" target="_blank" rel="noopener"><code>exercises/17/homework/04-jalur.cpp</code></a>. Baca `b` dan `k` (masing-masing
+Buka [`exercises/17/homework/04-jalur.cpp`](../exercises/17/homework/04-jalur.cpp). Baca `b` dan `k` (masing-masing
 ≤ 500.000). Cetak banyaknya jalur dari pojok kiri atas ke pojok kanan bawah
 modulo 1.000.000.007.
 
 ### Tantangan — Periksa rumusmu
 
-Buka <a class="src-link" href="../exercises/17/homework/05-periksa-rumus.cpp" target="_blank" rel="noopener"><code>exercises/17/homework/05-periksa-rumus.cpp</code></a>. Tulis dua fungsi:
+Buka [`exercises/17/homework/05-periksa-rumus.cpp`](../exercises/17/homework/05-periksa-rumus.cpp). Tulis dua fungsi:
 `rumus(n, r)` memakai segitiga Pascal, dan `cacah(n, r)` yang mencacah
 langsung seluruh himpunan bagian berukuran `r` dari `n` benda memakai
 `mask` (Bab 11). Bandingkan keduanya untuk semua `n ≤ 15` dan
@@ -351,7 +351,7 @@ Ketiga soal berikut memakai kombinasi dengan tiga penyamaran berbeda:
 permutasi dengan unsur berulang, sekat-dan-bintang, dan pemilihan dengan
 pantangan. Kenali bentuknya lebih dulu, baru tulis rumusnya.
 
-Kerangka ketiganya ada di <a class="src-link" href="../exercises/17/osn/" target="_blank" rel="noopener"><code>exercises/17/osn/</code></a>.
+Kerangka ketiganya ada di [`exercises/17/osn/`](../exercises/17/osn/).
 
 ### Soal 1 — Susunan Huruf
 
@@ -382,7 +382,7 @@ Keluarkan jawabannya modulo 1.000.000.007.
 menukar dua `a` tidak menghasilkan kata baru, begitu juga dua `b`, sehingga
 setiap kata terhitung 2! × 2! = 4 kali.
 
-Kerangkanya: <a class="src-link" href="../exercises/17/osn/01-susunan-huruf.cpp" target="_blank" rel="noopener"><code>exercises/17/osn/01-susunan-huruf.cpp</code></a>
+Kerangkanya: [`exercises/17/osn/01-susunan-huruf.cpp`](../exercises/17/osn/01-susunan-huruf.cpp)
 
 ### Soal 2 — Bagi Permen
 
@@ -416,7 +416,7 @@ anaknya bisa dibedakan, (1, 4) dan (4, 1) dihitung sebagai dua pembagian
 berbeda — sedangkan permennya identik, sehingga yang membedakan hanya
 jumlahnya.
 
-Kerangkanya: <a class="src-link" href="../exercises/17/osn/02-bagi-permen.cpp" target="_blank" rel="noopener"><code>exercises/17/osn/02-bagi-permen.cpp</code></a>
+Kerangkanya: [`exercises/17/osn/02-bagi-permen.cpp`](../exercises/17/osn/02-bagi-permen.cpp)
 
 ### Soal 3 — Pilih Tanpa Bertetangga
 
@@ -449,7 +449,7 @@ Kalau tidak ada cara yang mungkin, cetak `0`.
 **Penjelasan.** Pilihan kursinya (1,3), (1,4), (1,5), (2,4), (2,5), dan
 (3,5). Pilihan seperti (2,3) tidak sah karena kursinya bersebelahan.
 
-Kerangkanya: <a class="src-link" href="../exercises/17/osn/03-pilih-tanpa-bertetangga.cpp" target="_blank" rel="noopener"><code>exercises/17/osn/03-pilih-tanpa-bertetangga.cpp</code></a>
+Kerangkanya: [`exercises/17/osn/03-pilih-tanpa-bertetangga.cpp`](../exercises/17/osn/03-pilih-tanpa-bertetangga.cpp)
 
 Bingung atau sudah selesai? Buka
 [halaman pembahasan PR](17-permutasi-dan-kombinasi-solutions.html).

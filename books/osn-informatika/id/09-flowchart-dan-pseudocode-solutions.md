@@ -1,7 +1,7 @@
 # 09. Flowchart dan pseudocode — Pembahasan PR
 
 Soal 1 dan 2 dikerjakan di kertas. Berkas `.cpp` untuk soal 3 sampai
-tantangan ada di <a class="src-link" href="../exercises/09/homework/solutions/" target="_blank" rel="noopener"><code>exercises/09/homework/solutions/</code></a>.
+tantangan ada di [`exercises/09/homework/solutions/`](../exercises/09/homework/solutions/).
 
 Halaman ini dibuka **sesudah** mencoba sendiri. Untuk soal kertas, tulis
 dulu jawabanmu, baru bandingkan — membaca jawaban orang lain terasa jelas
@@ -237,7 +237,7 @@ dan `9` (panah baliknya masih menuju kotak yang keliru).
 
 ## Latihan bergaya OSN — pembahasan
 
-Berkas jawabannya ada di <a class="src-link" href="../exercises/09/osn/solutions/" target="_blank" rel="noopener"><code>exercises/09/osn/solutions/</code></a>.
+Berkas jawabannya ada di [`exercises/09/osn/solutions/`](../exercises/09/osn/solutions/).
 
 ### Soal 1 — Telusuri Pseudocode
 

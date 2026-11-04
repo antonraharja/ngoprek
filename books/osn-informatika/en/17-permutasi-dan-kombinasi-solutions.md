@@ -1,7 +1,7 @@
 # 17. Permutations and combinations — Homework Solutions
 
 Problem 1 is worked on paper. The `.cpp` files for problem 2 through the
-challenge are in <a class="src-link" href="../exercises/17/homework/solutions/" target="_blank" rel="noopener"><code>exercises/17/homework/solutions/</code></a>.
+challenge are in [`exercises/17/homework/solutions/`](../exercises/17/homework/solutions/).
 
 Open this page **after** trying on your own. For the paper problem, write
 down your answer first, then compare — reading someone else's answer feels
@@ -230,7 +230,7 @@ to a formula instead of an algorithm.
 
 ## OSN-style exercises — walkthrough
 
-The answer files are in <a class="src-link" href="../exercises/17/osn/solutions/" target="_blank" rel="noopener"><code>exercises/17/osn/solutions/</code></a>.
+The answer files are in [`exercises/17/osn/solutions/`](../exercises/17/osn/solutions/).
 
 ### Problem 1 — Letter Arrangements
 

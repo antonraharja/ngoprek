@@ -1,6 +1,6 @@
 # 02. Your first C++ program — Homework Solutions
 
-The solution `.cpp` files are in <a class="src-link" href="../exercises/02/homework/solutions/" target="_blank" rel="noopener"><code>exercises/02/homework/solutions/</code></a>.
+The solution `.cpp` files are in [`exercises/02/homework/solutions/`](../exercises/02/homework/solutions/).
 
 Open this page **after** trying on your own. How to use it: compare
 your line of reasoning with the **How to think about it** part, not the code
@@ -207,7 +207,7 @@ is still being read as a line break command, not as two ordinary characters.
 
 ## OSN-style exercises — walkthrough
 
-The solution files are in <a class="src-link" href="../exercises/02/osn/solutions/" target="_blank" rel="noopener"><code>exercises/02/osn/solutions/</code></a>.
+The solution files are in [`exercises/02/osn/solutions/`](../exercises/02/osn/solutions/).
 
 ### Problem 1 — Chessboard
 

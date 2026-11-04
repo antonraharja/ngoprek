@@ -75,9 +75,9 @@ dengan": gedung yang tingginya sama tetap menghalangi.
 
 ## File
 
-- <a class="src-link" href="../projects/02-flowchart/starter.cpp" target="_blank" rel="noopener"><code>projects/02-flowchart/starter.cpp</code></a> — kerangka dengan komentar TODO.
-- <a class="src-link" href="../projects/02-flowchart/finished.cpp" target="_blank" rel="noopener"><code>projects/02-flowchart/finished.cpp</code></a> — versi selesai.
-- <a class="src-link" href="../projects/02-flowchart/contoh-masukan.txt" target="_blank" rel="noopener"><code>projects/02-flowchart/contoh-masukan.txt</code></a> — contoh di atas.
+- [`projects/02-flowchart/starter.cpp`](../projects/02-flowchart/starter.cpp) — kerangka dengan komentar TODO.
+- [`projects/02-flowchart/finished.cpp`](../projects/02-flowchart/finished.cpp) — versi selesai.
+- [`projects/02-flowchart/contoh-masukan.txt`](../projects/02-flowchart/contoh-masukan.txt) — contoh di atas.
 
 Compile dan jalankan:
 

@@ -61,7 +61,7 @@ belongs to the **list of denominations**, not to the problem "find the
 fewest notes" — and that is what makes the next example fail.
 
 ::: try-this
-Open <a class="src-link" href="../exercises/12/01-kembalian.cpp" target="_blank" rel="noopener"><code>exercises/12/01-kembalian.cpp</code></a>. Change the list of denominations to
+Open [`exercises/12/01-kembalian.cpp`](../exercises/12/01-kembalian.cpp). Change the list of denominations to
 `{4000, 3000, 1000}` and `i < 7` to `i < 3`, then run it for
 `k = 6000`. Greedy answers 3 notes (4000 + 1000 + 1000), while
 2 notes (3000 + 3000) are enough. Restore the list of denominations
@@ -99,7 +99,7 @@ reference before trusting it.
 :::
 
 ::: try-this
-Open <a class="src-link" href="../exercises/12/02-koin-gagal.cpp" target="_blank" rel="noopener"><code>exercises/12/02-koin-gagal.cpp</code></a>. That program compares greedy
+Open [`exercises/12/02-koin-gagal.cpp`](../exercises/12/02-koin-gagal.cpp). That program compares greedy
 with an exhaustive search for denominations `{1, 3, 4}`. Run it, then
 change the denominations to `{1, 5, 10, 25}` (US coins) and see greedy
 become correct again for every value tested.
@@ -151,7 +151,7 @@ even though it starts earliest, taking it would actually block two other
 activities.
 
 ::: try-this
-Open <a class="src-link" href="../exercises/12/03-jadwal.cpp" target="_blank" rel="noopener"><code>exercises/12/03-jadwal.cpp</code></a>. Change the sorting rule to
+Open [`exercises/12/03-jadwal.cpp`](../exercises/12/03-jadwal.cpp). Change the sorting rule to
 `a.mulai < b.mulai`, then run it with the data (0,10), (1,2), (3,4).
 The answer changes from 2 to 1.
 :::
@@ -231,7 +231,7 @@ This "two pointers from opposite ends" pattern appears in many greedy
 problems.
 
 ::: try-this
-Open <a class="src-link" href="../exercises/12/04-perahu.cpp" target="_blank" rel="noopener"><code>exercises/12/04-perahu.cpp</code></a> and delete the line `sort(b, b + n);`, then
+Open [`exercises/12/04-perahu.cpp`](../exercises/12/04-perahu.cpp) and delete the line `sort(b, b + n);`, then
 run the sample input `5 100` with weights `90 20 30 70 50`. The answer
 changes from 3 to 5 boats: without sorting, the "two pointers from opposite
 ends" no longer meet the lightest and heaviest people.
@@ -262,34 +262,34 @@ greedy is the fastest way to lose all the points for a problem.
 ::: homework
 ### Problem 1 — Making change
 
-Open <a class="src-link" href="../exercises/12/homework/01-kembalian.cpp" target="_blank" rel="noopener"><code>exercises/12/homework/01-kembalian.cpp</code></a>. Read `k` (a multiple of 1,000,
+Open [`exercises/12/homework/01-kembalian.cpp`](../exercises/12/homework/01-kembalian.cpp). Read `k` (a multiple of 1,000,
 up to 10⁹), print the fewest number of notes using the denominations
 100,000, 50,000, 20,000, 10,000, 5,000, 2,000, and 1,000.
 
 ### Problem 2 — Activity scheduling
 
-Open <a class="src-link" href="../exercises/12/homework/02-jadwal.cpp" target="_blank" rel="noopener"><code>exercises/12/homework/02-jadwal.cpp</code></a>. Read `n` (≤ 200,000), then `n`
+Open [`exercises/12/homework/02-jadwal.cpp`](../exercises/12/homework/02-jadwal.cpp). Read `n` (≤ 200,000), then `n`
 pairs of `mulai` and `selesai`. Print the largest number of activities that
 can be attended. An activity that starts exactly when another finishes may
 be taken.
 
 ### Problem 3 — Boat loading
 
-Open <a class="src-link" href="../exercises/12/homework/03-perahu.cpp" target="_blank" rel="noopener"><code>exercises/12/homework/03-perahu.cpp</code></a>. Read `n` and `k`, then `n`
+Open [`exercises/12/homework/03-perahu.cpp`](../exercises/12/homework/03-perahu.cpp). Read `n` and `k`, then `n`
 weights. Print the fewest number of boats under the rules in this chapter
 (at most two people, total weight at most `k`). Every person is guaranteed
 to fit alone.
 
 ### Problem 4 — A greedy that fails
 
-Open <a class="src-link" href="../exercises/12/homework/04-greedy-gagal.cpp" target="_blank" rel="noopener"><code>exercises/12/homework/04-greedy-gagal.cpp</code></a>. The coin denominations
+Open [`exercises/12/homework/04-greedy-gagal.cpp`](../exercises/12/homework/04-greedy-gagal.cpp). The coin denominations
 are `{1, 3, 4}`. Write two functions: `greedy(k)`, which takes the largest
 coin first, and `terbaik(k)` ("best"), which tries every possibility
 recursively. Print every `k` from 1 to 30 where the two results differ.
 
 ### Challenge — The wrong sorting measure
 
-Open <a class="src-link" href="../exercises/12/homework/05-uji-greedy.cpp" target="_blank" rel="noopener"><code>exercises/12/homework/05-uji-greedy.cpp</code></a>. For the activity
+Open [`exercises/12/homework/05-uji-greedy.cpp`](../exercises/12/homework/05-uji-greedy.cpp). For the activity
 scheduling problem, write three functions: a greedy by **earliest start
 time**, a greedy by **shortest duration**, and a brute force that tries
 every subset (`n ≤ 8`). Using random data, find the smallest test case that
@@ -377,7 +377,7 @@ All three are solved with one sort followed by one pass. What decides
 right or wrong is **what** is used as the sort key, so write down the
 exchange argument first before typing.
 
-The skeletons for all three are in <a class="src-link" href="../exercises/12/osn/" target="_blank" rel="noopener"><code>exercises/12/osn/</code></a>.
+The skeletons for all three are in [`exercises/12/osn/`](../exercises/12/osn/).
 
 ### Problem 1 — Service Queue
 
@@ -414,7 +414,7 @@ minutes, the second customer 1 minute, the third customer 1 + 3 = 4
 minutes. The total is 5. The order 5, 3, 1 gives a total of
 0 + 5 + 8 = 13.
 
-Skeleton: <a class="src-link" href="../exercises/12/osn/01-antrian-layanan.cpp" target="_blank" rel="noopener"><code>exercises/12/osn/01-antrian-layanan.cpp</code></a>
+Skeleton: [`exercises/12/osn/01-antrian-layanan.cpp`](../exercises/12/osn/01-antrian-layanan.cpp)
 
 ### Problem 2 — Checkpoints
 
@@ -454,7 +454,7 @@ second segments. Another checkpoint at kilometer 7 monitors the third and
 fourth segments. Two checkpoints cannot be reduced further, because the
 first and fourth segments share no kilometer.
 
-Skeleton: <a class="src-link" href="../exercises/12/osn/02-titik-pemeriksaan.cpp" target="_blank" rel="noopener"><code>exercises/12/osn/02-titik-pemeriksaan.cpp</code></a>
+Skeleton: [`exercises/12/osn/02-titik-pemeriksaan.cpp`](../exercises/12/osn/02-titik-pemeriksaan.cpp)
 
 ### Problem 3 — Load Pairing
 
@@ -489,7 +489,7 @@ heaviest cart.
 (load 7), and 3 with 4 (load 7). The heaviest cart is 9. Another
 arrangement such as (8, 5), (4, 3), (2, 1) gives a heaviest cart of 13.
 
-Skeleton: <a class="src-link" href="../exercises/12/osn/03-pasangan-beban.cpp" target="_blank" rel="noopener"><code>exercises/12/osn/03-pasangan-beban.cpp</code></a>
+Skeleton: [`exercises/12/osn/03-pasangan-beban.cpp`](../exercises/12/osn/03-pasangan-beban.cpp)
 
 Stuck or already done? Open the
 [homework solutions page](12-greedy-solutions.html).

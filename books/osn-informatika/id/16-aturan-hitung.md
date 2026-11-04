@@ -108,7 +108,7 @@ Bentuk lain yang juga memakai komplemen:
 | "tidak semuanya sama"            | seluruhnya − "semuanya sama"             |
 
 ::: try-this
-Buka <a class="src-link" href="../exercises/16/02-komplemen.cpp" target="_blank" rel="noopener"><code>exercises/16/02-komplemen.cpp</code></a>. Program itu menghitung jawaban di atas
+Buka [`exercises/16/02-komplemen.cpp`](../exercises/16/02-komplemen.cpp). Program itu menghitung jawaban di atas
 dengan dua cara: rumus komplemen dan pencacahan langsung atas seluruh 456.976
 kata sandi. Jalankan dan pastikan keduanya sama.
 :::
@@ -155,7 +155,7 @@ Contoh: dari 1 sampai 100, berapa yang habis dibagi 2, 3, atau 5?
 dengan 16 = ⌊100/6⌋, 10 = ⌊100/10⌋, 6 = ⌊100/15⌋, dan 3 = ⌊100/30⌋.
 
 ::: try-this
-Buka <a class="src-link" href="../exercises/16/01-aturan-dasar.cpp" target="_blank" rel="noopener"><code>exercises/16/01-aturan-dasar.cpp</code></a>. Tambahkan pencacahan langsung
+Buka [`exercises/16/01-aturan-dasar.cpp`](../exercises/16/01-aturan-dasar.cpp). Tambahkan pencacahan langsung
 untuk soal terakhir itu — satu perulangan dari 1 sampai 100 dengan satu
 `if` — lalu pastikan hasilnya juga 74.
 :::
@@ -218,26 +218,26 @@ d. Sebuah menu punya 4 makanan, 3 minuman, dan 2 hidangan penutup. Berapa
 
 ### Soal 2 — Periksa dengan program
 
-Buka <a class="src-link" href="../exercises/16/homework/02-periksa.cpp" target="_blank" rel="noopener"><code>exercises/16/homework/02-periksa.cpp</code></a>. Untuk setiap bagian soal 1,
+Buka [`exercises/16/homework/02-periksa.cpp`](../exercises/16/homework/02-periksa.cpp). Untuk setiap bagian soal 1,
 tulis pencacahan langsung dengan perulangan bersarang, lalu bandingkan
 dengan jawaban kertasmu. Kalau berbeda, cari mana yang salah.
 
 ### Soal 3 — Kata sandi
 
-Buka <a class="src-link" href="../exercises/16/homework/03-sandi.cpp" target="_blank" rel="noopener"><code>exercises/16/homework/03-sandi.cpp</code></a>. Baca `n` (≤ 10¹⁸) dan `k`
+Buka [`exercises/16/homework/03-sandi.cpp`](../exercises/16/homework/03-sandi.cpp). Baca `n` (≤ 10¹⁸) dan `k`
 (≤ 26). Cetak banyaknya kata sandi sepanjang `n` dari `k` huruf pertama
 alfabet yang mengandung **minimal satu** huruf `a`, modulo 1.000.000.007.
 Pakai komplemen dan pangkat modulo cepat dari Bab 14.
 
 ### Soal 4 — Inklusi-eksklusi
 
-Buka <a class="src-link" href="../exercises/16/homework/04-inklusi.cpp" target="_blank" rel="noopener"><code>exercises/16/homework/04-inklusi.cpp</code></a>. Baca `n`, `p`, dan `q`
+Buka [`exercises/16/homework/04-inklusi.cpp`](../exercises/16/homework/04-inklusi.cpp). Baca `n`, `p`, dan `q`
 (`n` ≤ 10¹⁸). Cetak banyaknya bilangan dari 1 sampai `n` yang habis dibagi
 `p` atau `q`. Petunjuk: butuh KPK dari Bab 15, dan hati-hati luapan.
 
 ### Tantangan — Tiga himpunan
 
-Buka <a class="src-link" href="../exercises/16/homework/05-tiga-himpunan.cpp" target="_blank" rel="noopener"><code>exercises/16/homework/05-tiga-himpunan.cpp</code></a>. Baca `n`, `p`, `q`, dan
+Buka [`exercises/16/homework/05-tiga-himpunan.cpp`](../exercises/16/homework/05-tiga-himpunan.cpp). Baca `n`, `p`, `q`, dan
 `r`. Cetak banyaknya bilangan dari 1 sampai `n` yang habis dibagi minimal
 satu di antara ketiganya. Tulis rumus inklusi-eksklusi tujuh sukunya, lalu
 uji dengan pencacahan langsung untuk `n ≤ 10.000`.
@@ -321,7 +321,7 @@ sebelum mengirim.
 Ketiganya diselesaikan dengan rumus, bukan pencacahan. Sebelum mengetik,
 kerjakan `N` = 1 dan `N` = 2 dengan tangan, lalu pastikan rumusmu cocok.
 
-Kerangka ketiganya ada di <a class="src-link" href="../exercises/16/osn/" target="_blank" rel="noopener"><code>exercises/16/osn/</code></a>.
+Kerangka ketiganya ada di [`exercises/16/osn/`](../exercises/16/osn/).
 
 ### Soal 1 — Bendera Berwarna
 
@@ -358,7 +358,7 @@ boleh warna apa saja kecuali warna jalur kedua: 2 pilihan. Seluruhnya
 Perhatikan kasus `K` = 1: satu-satunya bendera yang sah adalah bendera
 berjalur tunggal.
 
-Kerangkanya: <a class="src-link" href="../exercises/16/osn/01-bendera-warna.cpp" target="_blank" rel="noopener"><code>exercises/16/osn/01-bendera-warna.cpp</code></a>
+Kerangkanya: [`exercises/16/osn/01-bendera-warna.cpp`](../exercises/16/osn/01-bendera-warna.cpp)
 
 ### Soal 2 — Sandi Dua Huruf Wajib
 
@@ -391,7 +391,7 @@ Hitung ada berapa kata sandi yang sah, lalu keluarkan sisanya jika dibagi
 **Penjelasan.** Hurufnya `a`, `b`, dan `c`. Dari sembilan kata sepanjang
 dua huruf, yang memuat `a` sekaligus `b` hanya `ab` dan `ba`.
 
-Kerangkanya: <a class="src-link" href="../exercises/16/osn/02-sandi-dua-huruf.cpp" target="_blank" rel="noopener"><code>exercises/16/osn/02-sandi-dua-huruf.cpp</code></a>
+Kerangkanya: [`exercises/16/osn/02-sandi-dua-huruf.cpp`](../exercises/16/osn/02-sandi-dua-huruf.cpp)
 
 ### Soal 3 — Pasangan Berjumlah Kelipatan K
 
@@ -421,7 +421,7 @@ berbeda, dan `x` boleh sama dengan `y`.
 memerlukan `N²` = 10¹⁸ langkah, jadi yang harus dikelompokkan adalah
 sisanya, bukan bilangannya.
 
-Kerangkanya: <a class="src-link" href="../exercises/16/osn/03-pasangan-kelipatan.cpp" target="_blank" rel="noopener"><code>exercises/16/osn/03-pasangan-kelipatan.cpp</code></a>
+Kerangkanya: [`exercises/16/osn/03-pasangan-kelipatan.cpp`](../exercises/16/osn/03-pasangan-kelipatan.cpp)
 
 Bingung atau sudah selesai? Buka
 [halaman pembahasan PR](16-aturan-hitung-solutions.html).

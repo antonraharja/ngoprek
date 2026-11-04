@@ -1,6 +1,6 @@
 # 11. Brute force — Homework Solutions
 
-The answer `.cpp` files are in <a class="src-link" href="../exercises/11/homework/solutions/" target="_blank" rel="noopener"><code>exercises/11/homework/solutions/</code></a>.
+The answer `.cpp` files are in [`exercises/11/homework/solutions/`](../exercises/11/homework/solutions/).
 
 Open this page **after** trying on your own. Compare your line of reasoning
 with the **How to think about it** section, not the code line by line: two
@@ -268,7 +268,7 @@ still correct and still earns points on small subtasks.
 
 ## OSN-style exercises — walkthrough
 
-The answer files are in <a class="src-link" href="../exercises/11/osn/solutions/" target="_blank" rel="noopener"><code>exercises/11/osn/solutions/</code></a>.
+The answer files are in [`exercises/11/osn/solutions/`](../exercises/11/osn/solutions/).
 
 ### Problem 1 — Zero-Sum Triples
 

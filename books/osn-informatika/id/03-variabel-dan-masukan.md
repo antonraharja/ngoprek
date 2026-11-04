@@ -278,7 +278,7 @@ layar akan terlihat kosong sampai kamu memasukkan semua angka yang diminta.
 Itu normal.
 
 ::: try-this
-Buka <a class="src-link" href="../exercises/03/03-masukan.cpp" target="_blank" rel="noopener"><code>exercises/03/03-masukan.cpp</code></a>, compile, lalu jalankan dan ketik
+Buka [`exercises/03/03-masukan.cpp`](../exercises/03/03-masukan.cpp), compile, lalu jalankan dan ketik
 `10 3` diikuti Enter. Perhatikan hasil `/` dan `%` untuk kedua angka itu.
 :::
 
@@ -329,7 +329,7 @@ dua digit. Keduanya cukup ditulis sekali; pengaruhnya berlaku untuk semua
 pencetakan berikutnya.
 
 ::: try-this
-Buka <a class="src-link" href="../exercises/03/04-pecahan.cpp" target="_blank" rel="noopener"><code>exercises/03/04-pecahan.cpp</code></a>. Ubah `setprecision(2)` menjadi
+Buka [`exercises/03/04-pecahan.cpp`](../exercises/03/04-pecahan.cpp). Ubah `setprecision(2)` menjadi
 `setprecision(6)`, compile ulang, dan bandingkan keluarannya.
 :::
 
@@ -338,32 +338,32 @@ Buka <a class="src-link" href="../exercises/03/04-pecahan.cpp" target="_blank" r
 ::: homework
 ### Soal 1 — Jumlah dua bilangan
 
-Buka <a class="src-link" href="../exercises/03/homework/01-jumlah-dua.cpp" target="_blank" rel="noopener"><code>exercises/03/homework/01-jumlah-dua.cpp</code></a>. Baca dua bilangan bulat dari
+Buka [`exercises/03/homework/01-jumlah-dua.cpp`](../exercises/03/homework/01-jumlah-dua.cpp). Baca dua bilangan bulat dari
 masukan standar, cetak jumlahnya. Tanpa kalimat pengantar apa pun. Ini bentuk
 soal termudah yang ada di penilai daring — pastikan kamu bisa
 mengirimkannya dengan benar.
 
 ### Soal 2 — Rata-rata tiga nilai
 
-Buka <a class="src-link" href="../exercises/03/homework/02-rata-rata.cpp" target="_blank" rel="noopener"><code>exercises/03/homework/02-rata-rata.cpp</code></a>. Baca tiga bilangan bulat,
+Buka [`exercises/03/homework/02-rata-rata.cpp`](../exercises/03/homework/02-rata-rata.cpp). Baca tiga bilangan bulat,
 cetak rata-ratanya dengan dua angka di belakang koma. Hati-hati pembagian
 bulat.
 
 ### Soal 3 — Ubah detik
 
-Buka <a class="src-link" href="../exercises/03/homework/03-detik.cpp" target="_blank" rel="noopener"><code>exercises/03/homework/03-detik.cpp</code></a>. Baca satu bilangan bulat berisi
+Buka [`exercises/03/homework/03-detik.cpp`](../exercises/03/homework/03-detik.cpp). Baca satu bilangan bulat berisi
 jumlah detik, cetak dalam bentuk `jam menit detik` dipisahkan spasi.
 Contoh: masukan `3725` menghasilkan `1 2 5`. Pakai `/` dan `%`.
 
 ### Soal 4 — Digit terakhir dan sisanya
 
-Buka <a class="src-link" href="../exercises/03/homework/04-digit.cpp" target="_blank" rel="noopener"><code>exercises/03/homework/04-digit.cpp</code></a>. Baca satu bilangan bulat positif,
+Buka [`exercises/03/homework/04-digit.cpp`](../exercises/03/homework/04-digit.cpp). Baca satu bilangan bulat positif,
 cetak dua baris: digit terakhirnya, lalu bilangan itu tanpa digit terakhir.
 Contoh: masukan `4071` menghasilkan `1` lalu `407`.
 
 ### Tantangan — Deteksi luapan
 
-Buka <a class="src-link" href="../exercises/03/homework/05-luapan.cpp" target="_blank" rel="noopener"><code>exercises/03/homework/05-luapan.cpp</code></a>. File berisi perkalian dua
+Buka [`exercises/03/homework/05-luapan.cpp`](../exercises/03/homework/05-luapan.cpp). File berisi perkalian dua
 bilangan besar yang hasilnya salah karena disimpan di `int`. Jalankan dulu,
 catat hasil salahnya, lalu perbaiki dengan `long long` sehingga keluarannya
 benar. Tuliskan hasil sebelum dan sesudah perbaikan sebagai komentar di
@@ -453,7 +453,7 @@ sungguhan. Uji jawabanmu dengan mengalirkan masukan dari terminal:
 
     echo "10 7 3" | ./ubin
 
-Kerangka ketiganya ada di <a class="src-link" href="../exercises/03/osn/" target="_blank" rel="noopener"><code>exercises/03/osn/</code></a>.
+Kerangka ketiganya ada di [`exercises/03/osn/`](../exercises/03/osn/).
 
 ### Soal 1 — Ubin Lantai
 
@@ -488,7 +488,7 @@ utuh, lalu luas sisa lantai dalam sentimeter persegi, dipisahkan satu spasi.
 7 / 3 = 2 ubin, jadi seluruhnya 3 × 2 = 6 ubin. Luas ruangan 10 × 7 = 70,
 luas tertutup 6 × 3 × 3 = 54, sisanya 70 − 54 = 16.
 
-Kerangkanya: <a class="src-link" href="../exercises/03/osn/01-ubin-lantai.cpp" target="_blank" rel="noopener"><code>exercises/03/osn/01-ubin-lantai.cpp</code></a>
+Kerangkanya: [`exercises/03/osn/01-ubin-lantai.cpp`](../exercises/03/osn/01-ubin-lantai.cpp)
 
 ### Soal 2 — Nilai Akhir
 
@@ -515,7 +515,7 @@ di belakang koma.
 Karena soal meminta dua digit di belakang koma, jawabannya ditulis `82.50`,
 bukan `82.5`.
 
-Kerangkanya: <a class="src-link" href="../exercises/03/osn/02-nilai-akhir.cpp" target="_blank" rel="noopener"><code>exercises/03/osn/02-nilai-akhir.cpp</code></a>
+Kerangkanya: [`exercises/03/osn/02-nilai-akhir.cpp`](../exercises/03/osn/02-nilai-akhir.cpp)
 
 ### Soal 3 — Deret Aritmetika
 
@@ -552,7 +552,7 @@ karena perulangan baru dibahas di Bab 05, dan karena rumus deret memang
 jawaban yang lebih baik: ia tetap cepat walaupun `n` dinaikkan menjadi 10¹⁸.
 :::
 
-Kerangkanya: <a class="src-link" href="../exercises/03/osn/03-deret-aritmetika.cpp" target="_blank" rel="noopener"><code>exercises/03/osn/03-deret-aritmetika.cpp</code></a>
+Kerangkanya: [`exercises/03/osn/03-deret-aritmetika.cpp`](../exercises/03/osn/03-deret-aritmetika.cpp)
 
 Bingung atau sudah selesai? Buka
 [halaman pembahasan PR](03-variabel-dan-masukan-solutions.html).

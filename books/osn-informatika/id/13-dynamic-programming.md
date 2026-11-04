@@ -118,7 +118,7 @@ Hasilnya barisan Fibonacci lagi — pertanda bahwa banyak soal yang kelihatan
 berbeda sebenarnya berkeadaan sama.
 
 ::: try-this
-Buka <a class="src-link" href="../exercises/13/01-tangga.cpp" target="_blank" rel="noopener"><code>exercises/13/01-tangga.cpp</code></a> dan ubah agar langkahnya boleh 1, 2,
+Buka [`exercises/13/01-tangga.cpp`](../exercises/13/01-tangga.cpp) dan ubah agar langkahnya boleh 1, 2,
 atau 3 anak tangga. Hanya baris transisinya yang berubah.
 :::
 
@@ -170,7 +170,7 @@ Jumlah langkahnya `k × m`: satu keadaan untuk tiap nilai, dan tiap keadaan
 memeriksa `m` koin. Untuk `k = 10⁶` dan `m = 10` itu 10 juta — cepat.
 
 ::: try-this
-Buka <a class="src-link" href="../exercises/13/02-koin.cpp" target="_blank" rel="noopener"><code>exercises/13/02-koin.cpp</code></a>. Tambahkan perulangan yang mencetak seluruh
+Buka [`exercises/13/02-koin.cpp`](../exercises/13/02-koin.cpp). Tambahkan perulangan yang mencetak seluruh
 isi `dp[0..k]`, jalankan untuk koin `1 3 4` dan `k = 10`, lalu cocokkan
 baris pertama tabel di atas. Perhatikan `dp[10] = 3`, sedangkan greedy
 menjawab 4.
@@ -238,7 +238,7 @@ barang.
 :::
 
 ::: try-this
-Buka <a class="src-link" href="../exercises/13/03-knapsack.cpp" target="_blank" rel="noopener"><code>exercises/13/03-knapsack.cpp</code></a>. Di dalamnya ada versi greedy
+Buka [`exercises/13/03-knapsack.cpp`](../exercises/13/03-knapsack.cpp). Di dalamnya ada versi greedy
 (nilai per berat) dan versi DP. Jalankan contoh datanya dan lihat greedy
 memberi jawaban lebih kecil.
 :::
@@ -298,7 +298,7 @@ Perbandingan dengan dua cara sebelumnya:
 ::: homework
 ### Soal 1 — Naik tangga bertiga
 
-Buka <a class="src-link" href="../exercises/13/homework/01-tangga.cpp" target="_blank" rel="noopener"><code>exercises/13/homework/01-tangga.cpp</code></a>. Baca `n` (≤ 1.000.000). Cetak
+Buka [`exercises/13/homework/01-tangga.cpp`](../exercises/13/homework/01-tangga.cpp). Baca `n` (≤ 1.000.000). Cetak
 banyaknya cara mencapai anak tangga ke-`n` bila sekali melangkah boleh naik
 1, 2, atau 3 anak tangga. Jawabannya besar, jadi cetak sisa baginya
 terhadap 1.000.000.007 (cara kerjanya dibahas di Bab 14; untuk sekarang
@@ -306,14 +306,14 @@ cukup ambil `% 1000000007` setiap kali menjumlahkan).
 
 ### Soal 2 — Koin paling sedikit
 
-Buka <a class="src-link" href="../exercises/13/homework/02-koin.cpp" target="_blank" rel="noopener"><code>exercises/13/homework/02-koin.cpp</code></a>. Baca `m` dan `k`, lalu `m`
+Buka [`exercises/13/homework/02-koin.cpp`](../exercises/13/homework/02-koin.cpp). Baca `m` dan `k`, lalu `m`
 pecahan koin. Cetak jumlah koin paling sedikit untuk mencapai tepat `k`,
 atau `-1` kalau tidak mungkin. Uji dengan koin `1 3 4` dan `k = 6`;
 jawabannya harus 2.
 
 ### Soal 3 — Banyaknya cara
 
-Buka <a class="src-link" href="../exercises/13/homework/03-cara-koin.cpp" target="_blank" rel="noopener"><code>exercises/13/homework/03-cara-koin.cpp</code></a>. Dengan masukan yang sama
+Buka [`exercises/13/homework/03-cara-koin.cpp`](../exercises/13/homework/03-cara-koin.cpp). Dengan masukan yang sama
 seperti soal 2, cetak **banyaknya cara** membentuk nilai `k`, dengan
 urutan pengambilan tidak dianggap berbeda (`3 + 1` sama dengan `1 + 3`).
 Petunjuk: perulangan luar menelusuri koin, perulangan dalam menelusuri
@@ -321,12 +321,12 @@ nilai. Kalau urutannya dibalik, yang terhitung adalah urutan yang berbeda.
 
 ### Soal 4 — Knapsack 0/1
 
-Buka <a class="src-link" href="../exercises/13/homework/04-knapsack.cpp" target="_blank" rel="noopener"><code>exercises/13/homework/04-knapsack.cpp</code></a>. Baca `n` dan `W`, lalu `n`
+Buka [`exercises/13/homework/04-knapsack.cpp`](../exercises/13/homework/04-knapsack.cpp). Baca `n` dan `W`, lalu `n`
 pasang berat dan nilai. Cetak nilai terbesar yang bisa dibawa.
 
 ### Tantangan — Barisan naik terpanjang
 
-Buka <a class="src-link" href="../exercises/13/homework/05-lis.cpp" target="_blank" rel="noopener"><code>exercises/13/homework/05-lis.cpp</code></a>. Baca `n` (≤ 5.000) lalu `n`
+Buka [`exercises/13/homework/05-lis.cpp`](../exercises/13/homework/05-lis.cpp). Baca `n` (≤ 5.000) lalu `n`
 bilangan. Cetak panjang barisan naik terpanjang — yaitu banyaknya elemen
 terbanyak yang bisa dipilih sambil mempertahankan urutan aslinya dan
 nilainya selalu bertambah. Contoh: `3 1 4 1 5 9 2 6` menghasilkan 4
@@ -406,7 +406,7 @@ Ketiga soal berikut mewakili tiga bentuk DP yang paling sering muncul:
 menghitung banyaknya cara pada grid, memilih dengan pantangan, dan
 memeriksa apakah sebuah jumlah bisa dibentuk.
 
-Kerangka ketiganya ada di <a class="src-link" href="../exercises/13/osn/" target="_blank" rel="noopener"><code>exercises/13/osn/</code></a>.
+Kerangka ketiganya ada di [`exercises/13/osn/`](../exercises/13/osn/).
 
 ### Soal 1 — Jalur Grid Berhalangan
 
@@ -442,7 +442,7 @@ jalur sama sekali, cetak `0`.
 memutus empat di antaranya, menyisakan dua: menyusuri tepi atas lalu tepi
 kanan, atau tepi kiri lalu tepi bawah.
 
-Kerangkanya: <a class="src-link" href="../exercises/13/osn/01-jalur-grid.cpp" target="_blank" rel="noopener"><code>exercises/13/osn/01-jalur-grid.cpp</code></a>
+Kerangkanya: [`exercises/13/osn/01-jalur-grid.cpp`](../exercises/13/osn/01-jalur-grid.cpp)
 
 ### Soal 2 — Tanpa Bertetangga
 
@@ -477,7 +477,7 @@ berisi `N` bilangan bulat `A₁ A₂ … A_N`.
 3 + 7 + 12 = 22. Pilihan 3 + 10 + 5 hanya menghasilkan 18, dan 10 + 12 tidak
 boleh karena kedua warungnya bersebelahan.
 
-Kerangkanya: <a class="src-link" href="../exercises/13/osn/02-tanpa-bertetangga.cpp" target="_blank" rel="noopener"><code>exercises/13/osn/02-tanpa-bertetangga.cpp</code></a>
+Kerangkanya: [`exercises/13/osn/02-tanpa-bertetangga.cpp`](../exercises/13/osn/02-tanpa-bertetangga.cpp)
 
 ### Soal 3 — Bagi Dua Sama Berat
 
@@ -511,7 +511,7 @@ berisi `N` bilangan bulat, berat setiap karung.
 `1 2 5`, jawabannya `TIDAK` karena totalnya 8 tetapi tidak ada bagian yang
 berjumlah 4.
 
-Kerangkanya: <a class="src-link" href="../exercises/13/osn/03-bagi-dua.cpp" target="_blank" rel="noopener"><code>exercises/13/osn/03-bagi-dua.cpp</code></a>
+Kerangkanya: [`exercises/13/osn/03-bagi-dua.cpp`](../exercises/13/osn/03-bagi-dua.cpp)
 
 Bingung atau sudah selesai? Buka
 [halaman pembahasan PR](13-dynamic-programming-solutions.html).

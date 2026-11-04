@@ -59,7 +59,7 @@ Sifat itu milik **daftar pecahannya**, bukan milik soal "cari lembar paling
 sedikit" — dan itulah yang membuat contoh berikutnya gagal.
 
 ::: try-this
-Buka <a class="src-link" href="../exercises/12/01-kembalian.cpp" target="_blank" rel="noopener"><code>exercises/12/01-kembalian.cpp</code></a>. Ganti daftar pecahannya menjadi
+Buka [`exercises/12/01-kembalian.cpp`](../exercises/12/01-kembalian.cpp). Ganti daftar pecahannya menjadi
 `{4000, 3000, 1000}` dan `i < 7` menjadi `i < 3`, lalu jalankan untuk
 `k = 6000`. Greedy menjawab 3 lembar (4000 + 1000 + 1000), padahal
 2 lembar (3000 + 3000) cukup. Kembalikan daftar pecahannya sesudah itu.
@@ -95,7 +95,7 @@ pada bentuk soalnya. Selalu uji dengan pembanding sebelum percaya.
 :::
 
 ::: try-this
-Buka <a class="src-link" href="../exercises/12/02-koin-gagal.cpp" target="_blank" rel="noopener"><code>exercises/12/02-koin-gagal.cpp</code></a>. Program itu membandingkan greedy
+Buka [`exercises/12/02-koin-gagal.cpp`](../exercises/12/02-koin-gagal.cpp). Program itu membandingkan greedy
 dengan pencarian menyeluruh untuk pecahan `{1, 3, 4}`. Jalankan, lalu ubah
 pecahannya menjadi `{1, 5, 10, 25}` (koin Amerika) dan lihat greedy kembali
 benar untuk semua nilai yang diuji.
@@ -147,7 +147,7 @@ Jawabannya 3 kegiatan. Perhatikan kegiatan ke-3 yang paling panjang
 dua kegiatan lain.
 
 ::: try-this
-Buka <a class="src-link" href="../exercises/12/03-jadwal.cpp" target="_blank" rel="noopener"><code>exercises/12/03-jadwal.cpp</code></a>. Ubah aturan pengurutannya menjadi
+Buka [`exercises/12/03-jadwal.cpp`](../exercises/12/03-jadwal.cpp). Ubah aturan pengurutannya menjadi
 `a.mulai < b.mulai`, lalu jalankan dengan data (0,10), (1,2), (3,4).
 Jawabannya berubah dari 2 menjadi 1.
 :::
@@ -227,7 +227,7 @@ pun, jadi "menyimpannya" untuk nanti tidak memberi keuntungan.
 Pola "dua penunjuk dari ujung berlawanan" ini muncul di banyak soal greedy.
 
 ::: try-this
-Buka <a class="src-link" href="../exercises/12/04-perahu.cpp" target="_blank" rel="noopener"><code>exercises/12/04-perahu.cpp</code></a> dan hapus baris `sort(b, b + n);`, lalu
+Buka [`exercises/12/04-perahu.cpp`](../exercises/12/04-perahu.cpp) dan hapus baris `sort(b, b + n);`, lalu
 jalankan contoh masukan `5 100` dengan berat `90 20 30 70 50`. Jawabannya
 berubah dari 3 menjadi 5 perahu: tanpa pengurutan, "dua penunjuk dari ujung
 berlawanan" tidak lagi bertemu orang teringan dan terberat.
@@ -259,34 +259,34 @@ adalah cara tercepat kehilangan seluruh nilai satu soal.
 ::: homework
 ### Soal 1 — Uang kembalian
 
-Buka <a class="src-link" href="../exercises/12/homework/01-kembalian.cpp" target="_blank" rel="noopener"><code>exercises/12/homework/01-kembalian.cpp</code></a>. Baca `k` (kelipatan 1.000,
+Buka [`exercises/12/homework/01-kembalian.cpp`](../exercises/12/homework/01-kembalian.cpp). Baca `k` (kelipatan 1.000,
 sampai 10⁹), cetak jumlah lembar uang paling sedikit memakai pecahan
 100.000, 50.000, 20.000, 10.000, 5.000, 2.000, dan 1.000.
 
 ### Soal 2 — Penjadwalan kegiatan
 
-Buka <a class="src-link" href="../exercises/12/homework/02-jadwal.cpp" target="_blank" rel="noopener"><code>exercises/12/homework/02-jadwal.cpp</code></a>. Baca `n` (≤ 200.000), lalu `n`
+Buka [`exercises/12/homework/02-jadwal.cpp`](../exercises/12/homework/02-jadwal.cpp). Baca `n` (≤ 200.000), lalu `n`
 pasang `mulai` dan `selesai`. Cetak jumlah kegiatan terbanyak yang bisa
 diikuti. Kegiatan yang mulai tepat saat kegiatan lain selesai boleh
 diambil.
 
 ### Soal 3 — Muatan perahu
 
-Buka <a class="src-link" href="../exercises/12/homework/03-perahu.cpp" target="_blank" rel="noopener"><code>exercises/12/homework/03-perahu.cpp</code></a>. Baca `n` dan `k`, lalu `n`
+Buka [`exercises/12/homework/03-perahu.cpp`](../exercises/12/homework/03-perahu.cpp). Baca `n` dan `k`, lalu `n`
 berat. Cetak jumlah perahu paling sedikit dengan aturan di bab ini
 (maksimal dua orang, total berat maksimal `k`). Dijamin setiap orang muat
 sendirian.
 
 ### Soal 4 — Greedy yang gagal
 
-Buka <a class="src-link" href="../exercises/12/homework/04-greedy-gagal.cpp" target="_blank" rel="noopener"><code>exercises/12/homework/04-greedy-gagal.cpp</code></a>. Pecahan koinnya
+Buka [`exercises/12/homework/04-greedy-gagal.cpp`](../exercises/12/homework/04-greedy-gagal.cpp). Pecahan koinnya
 `{1, 3, 4}`. Tulis dua fungsi: `greedy(k)` yang mengambil koin terbesar
 lebih dulu, dan `terbaik(k)` yang mencoba semua kemungkinan secara
 rekursif. Cetak semua `k` dari 1 sampai 30 yang hasil keduanya berbeda.
 
 ### Tantangan — Ukuran pengurutan yang salah
 
-Buka <a class="src-link" href="../exercises/12/homework/05-uji-greedy.cpp" target="_blank" rel="noopener"><code>exercises/12/homework/05-uji-greedy.cpp</code></a>. Untuk soal penjadwalan
+Buka [`exercises/12/homework/05-uji-greedy.cpp`](../exercises/12/homework/05-uji-greedy.cpp). Untuk soal penjadwalan
 kegiatan, tulis tiga fungsi: greedy menurut **waktu mulai paling awal**,
 greedy menurut **durasi terpendek**, dan brute force yang mencoba semua
 himpunan bagian (`n ≤ 8`). Cari, dengan data acak, contoh kasus terkecil
@@ -372,7 +372,7 @@ Ketiganya diselesaikan dengan satu kali pengurutan disusul satu kali baca.
 Yang menentukan benar-salahnya adalah **apa** yang dijadikan kunci urut,
 jadi tuliskan dulu argumen penukarannya sebelum mengetik.
 
-Kerangka ketiganya ada di <a class="src-link" href="../exercises/12/osn/" target="_blank" rel="noopener"><code>exercises/12/osn/</code></a>.
+Kerangka ketiganya ada di [`exercises/12/osn/`](../exercises/12/osn/).
 
 ### Soal 1 — Antrian Layanan
 
@@ -408,7 +408,7 @@ berisi `N` bilangan bulat `T₁ T₂ … T_N`.
 menit, pelanggan kedua 1 menit, pelanggan ketiga 1 + 3 = 4 menit. Totalnya
 5. Urutan 5, 3, 1 memberi total 0 + 5 + 8 = 13.
 
-Kerangkanya: <a class="src-link" href="../exercises/12/osn/01-antrian-layanan.cpp" target="_blank" rel="noopener"><code>exercises/12/osn/01-antrian-layanan.cpp</code></a>
+Kerangkanya: [`exercises/12/osn/01-antrian-layanan.cpp`](../exercises/12/osn/01-antrian-layanan.cpp)
 
 ### Soal 2 — Titik Pemeriksaan
 
@@ -448,7 +448,7 @@ Satu pos lagi di kilometer 7 mengawasi ruas ketiga dan keempat. Dua pos
 tidak bisa dikurangi lagi, karena ruas pertama dan ruas keempat tidak punya
 kilometer yang sama.
 
-Kerangkanya: <a class="src-link" href="../exercises/12/osn/02-titik-pemeriksaan.cpp" target="_blank" rel="noopener"><code>exercises/12/osn/02-titik-pemeriksaan.cpp</code></a>
+Kerangkanya: [`exercises/12/osn/02-titik-pemeriksaan.cpp`](../exercises/12/osn/02-titik-pemeriksaan.cpp)
 
 ### Soal 3 — Pasangan Beban
 
@@ -483,7 +483,7 @@ kecil.
 5 (beban 7), dan 3 dengan 4 (beban 7). Gerobak terberatnya 9. Susunan lain
 seperti (8, 5), (4, 3), (2, 1) menghasilkan gerobak terberat 13.
 
-Kerangkanya: <a class="src-link" href="../exercises/12/osn/03-pasangan-beban.cpp" target="_blank" rel="noopener"><code>exercises/12/osn/03-pasangan-beban.cpp</code></a>
+Kerangkanya: [`exercises/12/osn/03-pasangan-beban.cpp`](../exercises/12/osn/03-pasangan-beban.cpp)
 
 Bingung atau sudah selesai? Buka
 [halaman pembahasan PR](12-greedy-solutions.html).

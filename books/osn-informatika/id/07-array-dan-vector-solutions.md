@@ -1,6 +1,6 @@
 # 07. Array dan vector — Pembahasan PR
 
-Berkas `.cpp` jawabannya ada di <a class="src-link" href="../exercises/07/homework/solutions/" target="_blank" rel="noopener"><code>exercises/07/homework/solutions/</code></a>.
+Berkas `.cpp` jawabannya ada di [`exercises/07/homework/solutions/`](../exercises/07/homework/solutions/).
 
 Halaman ini dibuka **sesudah** mencoba sendiri. Bandingkan jalan pikiranmu
 dengan bagian **Cara berpikir**, bukan kodenya baris per baris: dua kode
@@ -231,7 +231,7 @@ saringan hanya beberapa juta — pada pengukuran, 0,108 detik berbanding
 
 ## Latihan bergaya OSN — pembahasan
 
-Berkas jawabannya ada di <a class="src-link" href="../exercises/07/osn/solutions/" target="_blank" rel="noopener"><code>exercises/07/osn/solutions/</code></a>.
+Berkas jawabannya ada di [`exercises/07/osn/solutions/`](../exercises/07/osn/solutions/).
 
 ### Soal 1 — Modus Nilai
 

@@ -154,7 +154,7 @@ for (int i = 1; i <= 100; i++) {
     3 6 9 12 15 18
 
 ::: try-this
-Open <a class="src-link" href="../exercises/05/02-while.cpp" target="_blank" rel="noopener"><code>exercises/05/02-while.cpp</code></a>. Change the starting number to `0`, recompile,
+Open [`exercises/05/02-while.cpp`](../exercises/05/02-while.cpp). Change the starting number to `0`, recompile,
 and notice that the digit count comes out as `0` — not `1`. This is an
 edge case that is often forgotten in problems.
 :::
@@ -191,7 +191,7 @@ is negative. Both are classic mistakes that pass the sample cases in the
 problem and are only caught during judging.
 
 ::: try-this
-Open <a class="src-link" href="../exercises/05/03-akumulasi.cpp" target="_blank" rel="noopener"><code>exercises/05/03-akumulasi.cpp</code></a>. Change `long long faktorial = 1;`
+Open [`exercises/05/03-akumulasi.cpp`](../exercises/05/03-akumulasi.cpp). Change `long long faktorial = 1;`
 to `= 0`, recompile, and run it for `n = 10`. The sum and count lines are
 still correct, but the factorial becomes `0` — one wrong initial value is
 enough to break one answer.
@@ -276,7 +276,7 @@ do about n² steps. For `n = 1000` that is a million steps (fast), for
 estimate this before writing code.
 
 ::: try-this
-Open <a class="src-link" href="../exercises/05/04-bersarang.cpp" target="_blank" rel="noopener"><code>exercises/05/04-bersarang.cpp</code></a> and change it so the triangle is upside
+Open [`exercises/05/04-bersarang.cpp`](../exercises/05/04-bersarang.cpp) and change it so the triangle is upside
 down (the first row has four stars, the last row has one).
 :::
 
@@ -307,7 +307,7 @@ the most common cause of partial scores on multi-test-case problems.
 :::
 
 ::: try-this
-Open <a class="src-link" href="../exercises/05/06-banyak-kasus.cpp" target="_blank" rel="noopener"><code>exercises/05/06-banyak-kasus.cpp</code></a>. Add `int total = 0;` as the
+Open [`exercises/05/06-banyak-kasus.cpp`](../exercises/05/06-banyak-kasus.cpp). Add `int total = 0;` as the
 first line **inside** `while (t--)` and change the print line to
 `total += a + b; cout << total << "\n";`. Run it with the sample input at
 the top of the file; the output is `3`, `30`, `14`. Then move
@@ -337,24 +337,24 @@ is used, not `cout`, so it does not pollute the judged output (Chapter 10).
 ::: homework
 ### Problem 1 — Sum from 1 to N
 
-Open <a class="src-link" href="../exercises/05/homework/01-jumlah-n.cpp" target="_blank" rel="noopener"><code>exercises/05/homework/01-jumlah-n.cpp</code></a>. Read `n` (up to 1,000,000),
+Open [`exercises/05/homework/01-jumlah-n.cpp`](../exercises/05/homework/01-jumlah-n.cpp). Read `n` (up to 1,000,000),
 print `1 + 2 + ... + n`. Pay attention to the accumulator type.
 
 ### Problem 2 — Digit sum
 
-Open <a class="src-link" href="../exercises/05/homework/02-jumlah-digit.cpp" target="_blank" rel="noopener"><code>exercises/05/homework/02-jumlah-digit.cpp</code></a>. Read one positive
+Open [`exercises/05/homework/02-jumlah-digit.cpp`](../exercises/05/homework/02-jumlah-digit.cpp). Read one positive
 integer (can be up to 10¹⁸), print the sum of all its digits. Example: `4071`
 gives `12`.
 
 ### Problem 3 — Multiplication table
 
-Open <a class="src-link" href="../exercises/05/homework/03-tabel-perkalian.cpp" target="_blank" rel="noopener"><code>exercises/05/homework/03-tabel-perkalian.cpp</code></a>. Read `n`, print the
+Open [`exercises/05/homework/03-tabel-perkalian.cpp`](../exercises/05/homework/03-tabel-perkalian.cpp). Read `n`, print the
 `n × n` multiplication table. Each row contains `n` numbers separated by a
 single space, with no extra space at the end of the row.
 
 ### Problem 4 — Number triangle
 
-Open <a class="src-link" href="../exercises/05/homework/04-segitiga-angka.cpp" target="_blank" rel="noopener"><code>exercises/05/homework/04-segitiga-angka.cpp</code></a>. Read `n`, print the
+Open [`exercises/05/homework/04-segitiga-angka.cpp`](../exercises/05/homework/04-segitiga-angka.cpp). Read `n`, print the
 following pattern for `n = 4`:
 
     1
@@ -364,7 +364,7 @@ following pattern for `n = 4`:
 
 ### Challenge — Prime number test
 
-Open <a class="src-link" href="../exercises/05/homework/05-prima.cpp" target="_blank" rel="noopener"><code>exercises/05/homework/05-prima.cpp</code></a>. Read one integer `n`
+Open [`exercises/05/homework/05-prima.cpp`](../exercises/05/homework/05-prima.cpp). Read one integer `n`
 (up to 10¹²), print `PRIMA` ("prime") or `BUKAN` ("not"). Checking every
 number from 2 to `n-1` is too slow; stop at the square root of `n`, because
 if `n = a × b` then one of the factors is certainly no larger than the
@@ -461,7 +461,7 @@ All three problems below are solved with loops only — no arrays needed yet.
 The third problem uses the multiple test case pattern you will often
 encounter in OSN.
 
-Starter code for all three is in <a class="src-link" href="../exercises/05/osn/" target="_blank" rel="noopener"><code>exercises/05/osn/</code></a>.
+Starter code for all three is in [`exercises/05/osn/`](../exercises/05/osn/).
 
 ### Problem 1 — Collatz Sequence
 
@@ -493,7 +493,7 @@ sequence is guaranteed to reach 1.
 is eight steps. For `N` = 1, the answer is 0 because the number is already 1
 from the start.
 
-Starter code: <a class="src-link" href="../exercises/05/osn/01-collatz.cpp" target="_blank" rel="noopener"><code>exercises/05/osn/01-collatz.cpp</code></a>
+Starter code: [`exercises/05/osn/01-collatz.cpp`](../exercises/05/osn/01-collatz.cpp)
 
 ### Problem 2 — Palindrome Number
 
@@ -521,7 +521,7 @@ Note the constraint 10¹⁸: a number that large does not fit in `int`, and a
 loop running `N` times is clearly impossible — what is repeated over is the
 digits, and there are at most 19 digits.
 
-Starter code: <a class="src-link" href="../exercises/05/osn/02-palindrom-angka.cpp" target="_blank" rel="noopener"><code>exercises/05/osn/02-palindrom-angka.cpp</code></a>
+Starter code: [`exercises/05/osn/02-palindrom-angka.cpp`](../exercises/05/osn/02-palindrom-angka.cpp)
 
 ### Problem 3 — Number of Factors
 
@@ -555,7 +555,7 @@ factors of `N` in test case `i`.
 The number 1 has only one factor, itself. The number 97 is a prime number,
 so its only factors are 1 and 97.
 
-Starter code: <a class="src-link" href="../exercises/05/osn/03-banyak-faktor.cpp" target="_blank" rel="noopener"><code>exercises/05/osn/03-banyak-faktor.cpp</code></a>
+Starter code: [`exercises/05/osn/03-banyak-faktor.cpp`](../exercises/05/osn/03-banyak-faktor.cpp)
 
 Confused, or already done? Open the
 [homework solutions page](05-perulangan-solutions.html).

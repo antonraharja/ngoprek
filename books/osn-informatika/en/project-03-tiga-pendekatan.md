@@ -87,9 +87,9 @@ Write these as a comment at the top of your file:
 
 ## Files
 
-- <a class="src-link" href="../projects/03-tiga-pendekatan/starter.cpp" target="_blank" rel="noopener"><code>projects/03-tiga-pendekatan/starter.cpp</code></a> — a skeleton of the three functions.
-- <a class="src-link" href="../projects/03-tiga-pendekatan/finished.cpp" target="_blank" rel="noopener"><code>projects/03-tiga-pendekatan/finished.cpp</code></a> — the finished version.
-- <a class="src-link" href="../projects/03-tiga-pendekatan/contoh-masukan.txt" target="_blank" rel="noopener"><code>projects/03-tiga-pendekatan/contoh-masukan.txt</code></a> — the sample above.
+- [`projects/03-tiga-pendekatan/starter.cpp`](../projects/03-tiga-pendekatan/starter.cpp) — a skeleton of the three functions.
+- [`projects/03-tiga-pendekatan/finished.cpp`](../projects/03-tiga-pendekatan/finished.cpp) — the finished version.
+- [`projects/03-tiga-pendekatan/contoh-masukan.txt`](../projects/03-tiga-pendekatan/contoh-masukan.txt) — the sample above.
 
 Compile and run:
 

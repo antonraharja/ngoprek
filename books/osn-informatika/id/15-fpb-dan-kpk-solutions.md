@@ -1,6 +1,6 @@
 # 15. FPB dan KPK — Pembahasan PR
 
-Berkas `.cpp` jawabannya ada di <a class="src-link" href="../exercises/15/homework/solutions/" target="_blank" rel="noopener"><code>exercises/15/homework/solutions/</code></a>.
+Berkas `.cpp` jawabannya ada di [`exercises/15/homework/solutions/`](../exercises/15/homework/solutions/).
 
 Halaman ini dibuka **sesudah** mencoba sendiri. Bandingkan jalan pikiranmu
 dengan bagian **Cara berpikir**, bukan kodenya baris per baris: dua kode
@@ -219,7 +219,7 @@ FPB(a, m) = 1.
 
 ## Latihan bergaya OSN — pembahasan
 
-Berkas jawabannya ada di <a class="src-link" href="../exercises/15/osn/solutions/" target="_blank" rel="noopener"><code>exercises/15/osn/solutions/</code></a>.
+Berkas jawabannya ada di [`exercises/15/osn/solutions/`](../exercises/15/osn/solutions/).
 
 ### Soal 1 — Ubin Persegi Terbesar
 

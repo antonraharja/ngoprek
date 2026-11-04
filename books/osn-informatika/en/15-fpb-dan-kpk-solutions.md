@@ -1,6 +1,6 @@
 # 15. GCD and LCM — Homework Solutions
 
-The answer `.cpp` files are in <a class="src-link" href="../exercises/15/homework/solutions/" target="_blank" rel="noopener"><code>exercises/15/homework/solutions/</code></a>.
+The answer `.cpp` files are in [`exercises/15/homework/solutions/`](../exercises/15/homework/solutions/).
 
 Open this page **after** trying on your own. Compare your line of thinking
 with the **How to think about it** section, not the code line by line: two
@@ -225,7 +225,7 @@ works as long as GCD(a, m) = 1.
 
 ## OSN-style exercises — walkthrough
 
-The answer files are in <a class="src-link" href="../exercises/15/osn/solutions/" target="_blank" rel="noopener"><code>exercises/15/osn/solutions/</code></a>.
+The answer files are in [`exercises/15/osn/solutions/`](../exercises/15/osn/solutions/).
 
 ### Problem 1 — Largest Square Tile
 

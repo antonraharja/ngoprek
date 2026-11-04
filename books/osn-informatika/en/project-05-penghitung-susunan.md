@@ -82,10 +82,10 @@ at the start so that every question becomes O(1). Try it once you are done.
 
 ## Files
 
-- <a class="src-link" href="../projects/05-penghitung-susunan/starter.cpp" target="_blank" rel="noopener"><code>projects/05-penghitung-susunan/starter.cpp</code></a> — a skeleton of the functions.
-- <a class="src-link" href="../projects/05-penghitung-susunan/finished.cpp" target="_blank" rel="noopener"><code>projects/05-penghitung-susunan/finished.cpp</code></a> — the finished version with
+- [`projects/05-penghitung-susunan/starter.cpp`](../projects/05-penghitung-susunan/starter.cpp) — a skeleton of the functions.
+- [`projects/05-penghitung-susunan/finished.cpp`](../projects/05-penghitung-susunan/finished.cpp) — the finished version with
   the tester.
-- <a class="src-link" href="../projects/05-penghitung-susunan/contoh-masukan.txt" target="_blank" rel="noopener"><code>projects/05-penghitung-susunan/contoh-masukan.txt</code></a> — the sample above.
+- [`projects/05-penghitung-susunan/contoh-masukan.txt`](../projects/05-penghitung-susunan/contoh-masukan.txt) — the sample above.
 
 Compile and run:
 

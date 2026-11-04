@@ -1,6 +1,6 @@
 # 06. Functions — Homework Solutions
 
-The answer `.cpp` files are in <a class="src-link" href="../exercises/06/homework/solutions/" target="_blank" rel="noopener"><code>exercises/06/homework/solutions/</code></a>.
+The answer `.cpp` files are in [`exercises/06/homework/solutions/`](../exercises/06/homework/solutions/).
 
 Open this page **after** trying on your own. Compare your line of thinking
 with the **How to think about it** section, not the code line by line: two
@@ -273,7 +273,7 @@ already exceeds it.
 
 ## OSN-style exercises — walkthrough
 
-The answer files are in <a class="src-link" href="../exercises/06/osn/solutions/" target="_blank" rel="noopener"><code>exercises/06/osn/solutions/</code></a>.
+The answer files are in [`exercises/06/osn/solutions/`](../exercises/06/osn/solutions/).
 
 ### Problem 1 — Digital Root
 

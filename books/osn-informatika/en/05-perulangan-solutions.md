@@ -1,6 +1,6 @@
 # 05. Loops — Homework Solutions
 
-The answer `.cpp` files are in <a class="src-link" href="../exercises/05/homework/solutions/" target="_blank" rel="noopener"><code>exercises/05/homework/solutions/</code></a>.
+The answer `.cpp` files are in [`exercises/05/homework/solutions/`](../exercises/05/homework/solutions/).
 
 Open this page **after** trying on your own. Compare your line of thinking
 with the **How to think about it** section, not the code line by line: two
@@ -250,7 +250,7 @@ iterations.
 
 ## OSN-style exercises — walkthrough
 
-The answer files are in <a class="src-link" href="../exercises/05/osn/solutions/" target="_blank" rel="noopener"><code>exercises/05/osn/solutions/</code></a>.
+The answer files are in [`exercises/05/osn/solutions/`](../exercises/05/osn/solutions/).
 
 ### Problem 1 — Collatz Sequence
 

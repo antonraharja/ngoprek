@@ -107,13 +107,13 @@ setiap elemen dengan **setiap elemen lain**, barulah pekerjaannya melonjak
 menjadi n² — dan itu yang dibahas Bab 11.
 
 ::: try-this
-Buka <a class="src-link" href="../exercises/07/01-array.cpp" target="_blank" rel="noopener"><code>exercises/07/01-array.cpp</code></a>. Tambahkan satu perulangan yang mencetak
+Buka [`exercises/07/01-array.cpp`](../exercises/07/01-array.cpp). Tambahkan satu perulangan yang mencetak
 isi array dari belakang ke depan, lalu satu lagi yang mencetak hanya elemen
 berindeks genap.
 :::
 
 ::: try-this
-Buka <a class="src-link" href="../exercises/07/03-pola-array.cpp" target="_blank" rel="noopener"><code>exercises/07/03-pola-array.cpp</code></a>, jalankan dengan masukan
+Buka [`exercises/07/03-pola-array.cpp`](../exercises/07/03-pola-array.cpp), jalankan dengan masukan
 `5` lalu `-7 -2 -9 -4 -1`. Ubah nilai awal `besar` menjadi `0` dan lihat
 jawabannya menjadi salah.
 :::
@@ -175,7 +175,7 @@ Gunakan array biasa kalau ukurannya sudah diketahui dari batas soal, dan
 dikirim ke fungsi.
 
 ::: try-this
-Buka <a class="src-link" href="../exercises/07/02-vector.cpp" target="_blank" rel="noopener"><code>exercises/07/02-vector.cpp</code></a>. Tambahkan `v.pop_back();` sesudah
+Buka [`exercises/07/02-vector.cpp`](../exercises/07/02-vector.cpp). Tambahkan `v.pop_back();` sesudah
 beberapa `push_back`, cetak `v.size()` sebelum dan sesudahnya, lalu
 perhatikan elemen mana yang hilang.
 :::
@@ -214,7 +214,7 @@ Mengurutkan sering mengubah soal yang tampak sulit menjadi mudah:
 Banyak soal greedy di Bab 12 memang dimulai dengan satu baris `sort`.
 
 ::: try-this
-Buka <a class="src-link" href="../exercises/07/06-urut.cpp" target="_blank" rel="noopener"><code>exercises/07/06-urut.cpp</code></a>. Jalankan apa adanya, lalu ubah satu
+Buka [`exercises/07/06-urut.cpp`](../exercises/07/06-urut.cpp). Jalankan apa adanya, lalu ubah satu
 pemanggilan `sort` menjadi versi menurun dengan `greater<int>()` dan
 perhatikan perbedaan keluarannya.
 :::
@@ -253,7 +253,7 @@ batas memori sebagian besar soal. Kalau batas barisnya besar sedangkan
 kolomnya kecil, tulis `grid[100005][5]`, bukan sebaliknya.
 
 ::: try-this
-Buka <a class="src-link" href="../exercises/07/04-dua-dimensi.cpp" target="_blank" rel="noopener"><code>exercises/07/04-dua-dimensi.cpp</code></a>. Tambahkan perulangan yang mencetak
+Buka [`exercises/07/04-dua-dimensi.cpp`](../exercises/07/04-dua-dimensi.cpp). Tambahkan perulangan yang mencetak
 jumlah setiap **kolom** (bukan baris). Petunjuk: tukar peran `i` dan `j`
 pada perulangan bersarangnya.
 :::
@@ -301,7 +301,7 @@ sekitar `n log log n` — untuk `n = 10⁶`, itu perbedaan antara beberapa detik
 dan beberapa milidetik.
 
 ::: try-this
-Buka <a class="src-link" href="../exercises/07/05-saringan.cpp" target="_blank" rel="noopener"><code>exercises/07/05-saringan.cpp</code></a> dan jalankan untuk `n = 1000000`.
+Buka [`exercises/07/05-saringan.cpp`](../exercises/07/05-saringan.cpp) dan jalankan untuk `n = 1000000`.
 Bandingkan waktunya dengan cara memeriksa satu per satu dari PR Bab 06.
 :::
 
@@ -310,31 +310,31 @@ Bandingkan waktunya dengan cara memeriksa satu per satu dari PR Bab 06.
 ::: homework
 ### Soal 1 — Statistik sederhana
 
-Buka <a class="src-link" href="../exercises/07/homework/01-statistik.cpp" target="_blank" rel="noopener"><code>exercises/07/homework/01-statistik.cpp</code></a>. Baca `n` lalu `n` bilangan
+Buka [`exercises/07/homework/01-statistik.cpp`](../exercises/07/homework/01-statistik.cpp). Baca `n` lalu `n` bilangan
 bulat. Cetak tiga baris: nilai terkecil, nilai terbesar, dan jumlah
 seluruhnya.
 
 ### Soal 2 — Membalik urutan
 
-Buka <a class="src-link" href="../exercises/07/homework/02-balik-array.cpp" target="_blank" rel="noopener"><code>exercises/07/homework/02-balik-array.cpp</code></a>. Baca `n` lalu `n`
+Buka [`exercises/07/homework/02-balik-array.cpp`](../exercises/07/homework/02-balik-array.cpp). Baca `n` lalu `n`
 bilangan. Cetak semuanya dalam urutan terbalik, dipisahkan spasi, tanpa
 spasi di akhir baris.
 
 ### Soal 3 — Mencari nilai
 
-Buka <a class="src-link" href="../exercises/07/homework/03-cari.cpp" target="_blank" rel="noopener"><code>exercises/07/homework/03-cari.cpp</code></a>. Baca `n`, lalu `n` bilangan, lalu
+Buka [`exercises/07/homework/03-cari.cpp`](../exercises/07/homework/03-cari.cpp). Baca `n`, lalu `n` bilangan, lalu
 satu bilangan `target`. Cetak indeks **pertama** tempat `target` muncul
 (indeks mulai dari 0), atau `-1` kalau tidak ada.
 
 ### Soal 4 — Jumlah tiap baris
 
-Buka <a class="src-link" href="../exercises/07/homework/04-matriks.cpp" target="_blank" rel="noopener"><code>exercises/07/homework/04-matriks.cpp</code></a>. Baca `b` dan `k` (banyak baris
+Buka [`exercises/07/homework/04-matriks.cpp`](../exercises/07/homework/04-matriks.cpp). Baca `b` dan `k` (banyak baris
 dan kolom), lalu `b × k` bilangan. Cetak jumlah setiap baris, satu per
 baris keluaran.
 
 ### Tantangan — Saringan Eratosthenes
 
-Buka <a class="src-link" href="../exercises/07/homework/05-saringan.cpp" target="_blank" rel="noopener"><code>exercises/07/homework/05-saringan.cpp</code></a>. Baca `n` (sampai 1.000.000),
+Buka [`exercises/07/homework/05-saringan.cpp`](../exercises/07/homework/05-saringan.cpp). Baca `n` (sampai 1.000.000),
 cetak banyaknya bilangan prima dari 1 sampai `n` memakai saringan. Untuk
 `n = 1.000.000` jawabannya 78.498, dan programmu harus selesai di bawah
 satu detik.
@@ -424,7 +424,7 @@ di luar batas, walaupun kapasitasnya sudah dipesan.
 Ketiga soal berikut adalah tiga teknik array yang paling sering muncul di
 OSN: array pencacah, pengurutan, dan penjumlahan pada array dua dimensi.
 
-Kerangka ketiganya ada di <a class="src-link" href="../exercises/07/osn/" target="_blank" rel="noopener"><code>exercises/07/osn/</code></a>.
+Kerangka ketiganya ada di [`exercises/07/osn/`](../exercises/07/osn/).
 
 ### Soal 1 — Modus Nilai
 
@@ -456,7 +456,7 @@ sering muncul, lalu banyak kemunculannya.
 kali. Perhatikan batasan `Aᵢ` ≤ 1000: nilainya jauh lebih sedikit daripada
 datanya, dan itulah petunjuk cara menyelesaikannya.
 
-Kerangkanya: <a class="src-link" href="../exercises/07/osn/01-modus-nilai.cpp" target="_blank" rel="noopener"><code>exercises/07/osn/01-modus-nilai.cpp</code></a>
+Kerangkanya: [`exercises/07/osn/01-modus-nilai.cpp`](../exercises/07/osn/01-modus-nilai.cpp)
 
 ### Soal 2 — Selisih Terkecil
 
@@ -487,7 +487,7 @@ berisi `N` bilangan bulat.
 dan tidak ada pasangan yang lebih dekat. Kalau ada dua bilangan yang sama
 persis, jawabannya 0.
 
-Kerangkanya: <a class="src-link" href="../exercises/07/osn/02-selisih-terkecil.cpp" target="_blank" rel="noopener"><code>exercises/07/osn/02-selisih-terkecil.cpp</code></a>
+Kerangkanya: [`exercises/07/osn/02-selisih-terkecil.cpp`](../exercises/07/osn/02-selisih-terkecil.cpp)
 
 ### Soal 3 — Baris dan Kolom Terbesar
 
@@ -521,7 +521,7 @@ nomor kolom, dipisahkan satu spasi.
 4 + 5 + 6 = 15, jadi baris terbesar adalah baris 2. Jumlah kolomnya
 berturut-turut 5, 7, dan 9, jadi kolom terbesar adalah kolom 3.
 
-Kerangkanya: <a class="src-link" href="../exercises/07/osn/03-baris-kolom-terbesar.cpp" target="_blank" rel="noopener"><code>exercises/07/osn/03-baris-kolom-terbesar.cpp</code></a>
+Kerangkanya: [`exercises/07/osn/03-baris-kolom-terbesar.cpp`](../exercises/07/osn/03-baris-kolom-terbesar.cpp)
 
 Bingung atau sudah selesai? Buka
 [halaman pembahasan PR](07-array-dan-vector-solutions.html).

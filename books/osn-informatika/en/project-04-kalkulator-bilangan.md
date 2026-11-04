@@ -108,10 +108,10 @@ with the sieve is enough.
 
 ## Files
 
-- <a class="src-link" href="../projects/04-kalkulator-bilangan/starter.cpp" target="_blank" rel="noopener"><code>projects/04-kalkulator-bilangan/starter.cpp</code></a> — a skeleton of the functions.
-- <a class="src-link" href="../projects/04-kalkulator-bilangan/finished.cpp" target="_blank" rel="noopener"><code>projects/04-kalkulator-bilangan/finished.cpp</code></a> — the finished version, including
+- [`projects/04-kalkulator-bilangan/starter.cpp`](../projects/04-kalkulator-bilangan/starter.cpp) — a skeleton of the functions.
+- [`projects/04-kalkulator-bilangan/finished.cpp`](../projects/04-kalkulator-bilangan/finished.cpp) — the finished version, including
   the sieve.
-- <a class="src-link" href="../projects/04-kalkulator-bilangan/contoh-masukan.txt" target="_blank" rel="noopener"><code>projects/04-kalkulator-bilangan/contoh-masukan.txt</code></a> — the sample above.
+- [`projects/04-kalkulator-bilangan/contoh-masukan.txt`](../projects/04-kalkulator-bilangan/contoh-masukan.txt) — the sample above.
 
 Compile and run:
 

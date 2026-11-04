@@ -1,6 +1,6 @@
 # 04. Branching — Homework Solutions
 
-The answer `.cpp` files are in <a class="src-link" href="../exercises/04/homework/solutions/" target="_blank" rel="noopener"><code>exercises/04/homework/solutions/</code></a>.
+The answer `.cpp` files are in [`exercises/04/homework/solutions/`](../exercises/04/homework/solutions/).
 
 Open this page **after** trying on your own. Compare your line of reasoning
 with the **How to think about it** section, not the code line by line: two
@@ -255,7 +255,7 @@ discount.
 
 ## OSN-style exercises — walkthrough
 
-The answer files are in <a class="src-link" href="../exercises/04/osn/solutions/" target="_blank" rel="noopener"><code>exercises/04/osn/solutions/</code></a>.
+The answer files are in [`exercises/04/osn/solutions/`](../exercises/04/osn/solutions/).
 
 ### Problem 1 — Parking Fee
 

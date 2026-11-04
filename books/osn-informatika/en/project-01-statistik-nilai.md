@@ -91,7 +91,7 @@ Read only one hint, try again, and only then read the next.
 
 ## Files
 
-The starter version and the finished version are in <a class="src-link" href="../projects/01-statistik-nilai/" target="_blank" rel="noopener"><code>projects/01-statistik-nilai/</code></a>:
+The starter version and the finished version are in [`projects/01-statistik-nilai/`](../projects/01-statistik-nilai/):
 
 - `starter.cpp` — a skeleton with TODO comments.
 - `finished.cpp` — a working version. Look at it after trying

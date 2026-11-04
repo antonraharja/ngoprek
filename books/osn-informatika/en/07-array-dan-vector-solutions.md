@@ -1,6 +1,6 @@
 # 07. Arrays and vector — Homework Solutions
 
-The answer `.cpp` files are in <a class="src-link" href="../exercises/07/homework/solutions/" target="_blank" rel="noopener"><code>exercises/07/homework/solutions/</code></a>.
+The answer `.cpp` files are in [`exercises/07/homework/solutions/`](../exercises/07/homework/solutions/).
 
 Open this page **after** trying on your own. Compare your line of reasoning
 with the **How to think about it** section, not the code line by line: two
@@ -236,7 +236,7 @@ seventy times faster.
 
 ## OSN-style exercises — walkthrough
 
-The answer files are in <a class="src-link" href="../exercises/07/osn/solutions/" target="_blank" rel="noopener"><code>exercises/07/osn/solutions/</code></a>.
+The answer files are in [`exercises/07/osn/solutions/`](../exercises/07/osn/solutions/).
 
 ### Problem 1 — Score Mode
 

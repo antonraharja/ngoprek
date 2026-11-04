@@ -375,6 +375,17 @@ def wrap_tables(html_text):
         lambda m: f'<div class="table-wrap">{m.group(0)}</div>', html_text)
 
 
+# Pandoc can wrap the line between "<a" and "href".
+_SRC_LINK = re.compile(r'<a\s+href="(\.\./(?:exercises|projects)/[^"]*)">')
+
+
+def mark_source_links(html_text):
+    """Links to exercise and project files get the src-link style and open
+    in a new tab."""
+    return _SRC_LINK.sub(
+        r'<a class="src-link" href="\1" target="_blank" rel="noopener">', html_text)
+
+
 def pandoc_body(md_path):
     """Convert a single markdown file to an HTML body fragment."""
     text = preprocess_flowcharts(Path(md_path).read_text(encoding="utf-8"))
@@ -389,7 +400,7 @@ def pandoc_body(md_path):
         print(f"pandoc failed for {md_path}:", file=sys.stderr)
         print(result.stderr, file=sys.stderr)
         sys.exit(1)
-    return wrap_tables(result.stdout)
+    return mark_source_links(wrap_tables(result.stdout))
 
 
 def render_pager(flat, idx):

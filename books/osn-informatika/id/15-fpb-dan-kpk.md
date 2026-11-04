@@ -104,7 +104,7 @@ pustaka, seperti FPB diperluas di akhir bab ini.
 :::
 
 ::: try-this
-Buka <a class="src-link" href="../exercises/15/01-fpb.cpp" target="_blank" rel="noopener"><code>exercises/15/01-fpb.cpp</code></a>. Program itu mencetak setiap langkah
+Buka [`exercises/15/01-fpb.cpp`](../exercises/15/01-fpb.cpp). Program itu mencetak setiap langkah
 algoritma Euclid. Jalankan untuk `48 18`, lalu untuk dua bilangan Fibonacci
 berurutan yang besar seperti `1134903170 701408733` — pasangan itulah yang
 membuat Euclid bekerja paling lama.
@@ -128,7 +128,7 @@ Periksa dengan contoh 12 dan 18: FPB-nya 6, dan 12 / 6 × 18 = 2 × 18 = 36 —
 cocok dengan tabel di awal bab.
 
 ::: try-this
-Buka <a class="src-link" href="../exercises/15/02-kpk.cpp" target="_blank" rel="noopener"><code>exercises/15/02-kpk.cpp</code></a>. Di dalam `kpk_aman`, ubah urutan operasinya
+Buka [`exercises/15/02-kpk.cpp`](../exercises/15/02-kpk.cpp). Di dalam `kpk_aman`, ubah urutan operasinya
 menjadi `a * b / fpb(a, b)`, compile ulang, dan perhatikan baris
 `KPK besar` berubah dari `12000000000` menjadi `2776627963` — `a * b`
 meluap sebelum sempat dibagi.
@@ -222,7 +222,7 @@ jalan keluar saat modulusnya bukan prima — bukan untuk dihafal sekarang.
 :::
 
 ::: try-this
-Buka <a class="src-link" href="../exercises/15/03-euclid-luas.cpp" target="_blank" rel="noopener"><code>exercises/15/03-euclid-luas.cpp</code></a>. Program itu mencari `x` dan `y`
+Buka [`exercises/15/03-euclid-luas.cpp`](../exercises/15/03-euclid-luas.cpp). Program itu mencari `x` dan `y`
 untuk pasangan `a` dan `b` yang kamu masukkan, lalu memeriksa
 `a·x + b·y` benar sama dengan FPB-nya.
 :::
@@ -232,32 +232,32 @@ untuk pasangan `a` dan `b` yang kamu masukkan, lalu memeriksa
 ::: homework
 ### Soal 1 — FPB dan KPK
 
-Buka <a class="src-link" href="../exercises/15/homework/01-fpb-kpk.cpp" target="_blank" rel="noopener"><code>exercises/15/homework/01-fpb-kpk.cpp</code></a>. Baca dua bilangan bulat
+Buka [`exercises/15/homework/01-fpb-kpk.cpp`](../exercises/15/homework/01-fpb-kpk.cpp). Baca dua bilangan bulat
 positif (sampai 10¹⁸), cetak FPB-nya di baris pertama dan KPK-nya di baris
 kedua. Dijamin KPK-nya muat di `long long`.
 
 ### Soal 2 — Sederhanakan pecahan
 
-Buka <a class="src-link" href="../exercises/15/homework/02-pecahan.cpp" target="_blank" rel="noopener"><code>exercises/15/homework/02-pecahan.cpp</code></a>. Baca pembilang `p` dan
+Buka [`exercises/15/homework/02-pecahan.cpp`](../exercises/15/homework/02-pecahan.cpp). Baca pembilang `p` dan
 penyebut `q` (keduanya positif), cetak pecahan paling sederhana dalam
 bentuk `p/q`.
 
 ### Soal 3 — FPB sederet bilangan
 
-Buka <a class="src-link" href="../exercises/15/homework/03-fpb-deret.cpp" target="_blank" rel="noopener"><code>exercises/15/homework/03-fpb-deret.cpp</code></a>. Baca `n` (≤ 200.000) lalu
+Buka [`exercises/15/homework/03-fpb-deret.cpp`](../exercises/15/homework/03-fpb-deret.cpp). Baca `n` (≤ 200.000) lalu
 `n` bilangan. Cetak FPB dari seluruhnya. Petunjuk: FPB beruntun, dan
 begitu nilainya mencapai 1, jawabannya tidak akan berubah lagi.
 
 ### Soal 4 — Lampu berkedip
 
-Buka <a class="src-link" href="../exercises/15/homework/04-lampu.cpp" target="_blank" rel="noopener"><code>exercises/15/homework/04-lampu.cpp</code></a>. Baca `n` (≤ 15) lalu `n`
+Buka [`exercises/15/homework/04-lampu.cpp`](../exercises/15/homework/04-lampu.cpp). Baca `n` (≤ 15) lalu `n`
 selang waktu kedip (masing-masing ≤ 1.000). Semua lampu berkedip bersamaan
 pada detik ke-0. Cetak detik berikutnya saat semuanya berkedip bersamaan.
 Dijamin jawabannya muat di `long long`.
 
 ### Tantangan — Invers modulo tanpa Fermat
 
-Buka <a class="src-link" href="../exercises/15/homework/05-invers-euclid.cpp" target="_blank" rel="noopener"><code>exercises/15/homework/05-invers-euclid.cpp</code></a>. Baca `a` dan `m`
+Buka [`exercises/15/homework/05-invers-euclid.cpp`](../exercises/15/homework/05-invers-euclid.cpp). Baca `a` dan `m`
 (`m` tidak harus prima). Kalau FPB(a, m) ≠ 1, cetak `TIDAK ADA`. Kalau
 tidak, cetak invers `a` modulo `m` memakai algoritma Euclid diperluas,
 lalu cetak hasil pemeriksaan `a × invers mod m` (harus 1).
@@ -343,7 +343,7 @@ menyelamatkanmu kalau soalnya menuntut Euclid diperluas.
 Ketiga soal berikut tidak pernah menyebut kata FPB atau KPK. Bagian yang
 dilatih justru itu: mengenali alat yang dimaksud dari kalimat ceritanya.
 
-Kerangka ketiganya ada di <a class="src-link" href="../exercises/15/osn/" target="_blank" rel="noopener"><code>exercises/15/osn/</code></a>.
+Kerangka ketiganya ada di [`exercises/15/osn/`](../exercises/15/osn/).
 
 ### Soal 1 — Ubin Persegi Terbesar
 
@@ -374,7 +374,7 @@ terbesar dan banyaknya ubin, dipisahkan satu spasi.
 mungkin adalah 1, 2, 3, dan 6; yang terbesar adalah 6. Dengan ubin
 6 × 6, lantainya terbagi menjadi 2 × 3 = 6 ubin.
 
-Kerangkanya: <a class="src-link" href="../exercises/15/osn/01-ubin-persegi.cpp" target="_blank" rel="noopener"><code>exercises/15/osn/01-ubin-persegi.cpp</code></a>
+Kerangkanya: [`exercises/15/osn/01-ubin-persegi.cpp`](../exercises/15/osn/01-ubin-persegi.cpp)
 
 ### Soal 2 — Kelipatan Bersama
 
@@ -405,7 +405,7 @@ dan `Y`.
 60, 72, 84, dan 96 — ada delapan. Perhatikan batasan `B`: memeriksa setiap
 detik satu per satu tidak mungkin.
 
-Kerangkanya: <a class="src-link" href="../exercises/15/osn/02-kelipatan-bersama.cpp" target="_blank" rel="noopener"><code>exercises/15/osn/02-kelipatan-bersama.cpp</code></a>
+Kerangkanya: [`exercises/15/osn/02-kelipatan-bersama.cpp`](../exercises/15/osn/02-kelipatan-bersama.cpp)
 
 ### Soal 3 — Pembagi Bersama Selisih
 
@@ -439,7 +439,7 @@ khusus di atas.
 **Penjelasan.** Dengan `d` = 6, ketiga bilangan bersisa 5. Tidak ada `d`
 yang lebih besar yang memberi sisa sama untuk ketiganya.
 
-Kerangkanya: <a class="src-link" href="../exercises/15/osn/03-pembagi-selisih.cpp" target="_blank" rel="noopener"><code>exercises/15/osn/03-pembagi-selisih.cpp</code></a>
+Kerangkanya: [`exercises/15/osn/03-pembagi-selisih.cpp`](../exercises/15/osn/03-pembagi-selisih.cpp)
 
 Bingung atau sudah selesai? Buka
 [halaman pembahasan PR](15-fpb-dan-kpk-solutions.html).

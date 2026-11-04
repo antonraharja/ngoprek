@@ -97,7 +97,7 @@ if (a > b)
 :::
 
 ::: try-this
-Open <a class="src-link" href="../exercises/04/01-nilai-huruf.cpp" target="_blank" rel="noopener"><code>exercises/04/01-nilai-huruf.cpp</code></a>. Change `nilai` to exactly 90, 89,
+Open [`exercises/04/01-nilai-huruf.cpp`](../exercises/04/01-nilai-huruf.cpp). Change `nilai` to exactly 90, 89,
 70, and 59, recompiling each time, and make sure the `>=` boundaries behave
 as you expect.
 :::
@@ -186,7 +186,7 @@ data at the boundary. When in doubt, test with the value exactly at the
 boundary — for "at most 10", check `x = 10` and `x = 11`.
 
 ::: try-this
-Open <a class="src-link" href="../exercises/04/04-pola-soal.cpp" target="_blank" rel="noopener"><code>exercises/04/04-pola-soal.cpp</code></a>. It contains several conditions that
+Open [`exercises/04/04-pola-soal.cpp`](../exercises/04/04-pola-soal.cpp). It contains several conditions that
 often appear in problems. Add one new condition: print `BISA` if a number is
 divisible by 3 **and** not divisible by 9.
 :::
@@ -218,7 +218,7 @@ still needs to be recognized, because regency-level OSN problems often
 depends on whether `break` is present or not.
 
 ::: try-this
-Open <a class="src-link" href="../exercises/04/03-switch.cpp" target="_blank" rel="noopener"><code>exercises/04/03-switch.cpp</code></a>. Remove one `break`, recompile, then
+Open [`exercises/04/03-switch.cpp`](../exercises/04/03-switch.cpp). Remove one `break`, recompile, then
 run it with input that hits that `case`. Notice that two lines are printed
 at once.
 :::
@@ -239,7 +239,7 @@ Useful for short cases. For logic with many branches, `if` is still easier
 to read.
 
 ::: try-this
-Open <a class="src-link" href="../exercises/04/02-logika.cpp" target="_blank" rel="noopener"><code>exercises/04/02-logika.cpp</code></a>, then change `umur` and `punya_izin` until
+Open [`exercises/04/02-logika.cpp`](../exercises/04/02-logika.cpp), then change `umur` and `punya_izin` until
 every output line has appeared at least once.
 :::
 
@@ -269,27 +269,27 @@ else cout << "nol\n";
 ::: homework
 ### Problem 1 — Odd or even
 
-Open <a class="src-link" href="../exercises/04/homework/01-ganjil-genap.cpp" target="_blank" rel="noopener"><code>exercises/04/homework/01-ganjil-genap.cpp</code></a>. Read one integer and
+Open [`exercises/04/homework/01-ganjil-genap.cpp`](../exercises/04/homework/01-ganjil-genap.cpp). Read one integer and
 print `genap` ("even") or `ganjil` ("odd"). Also test with negative numbers —
 make sure your answer is still correct for `-4`.
 
 ### Problem 2 — Largest of three
 
-Open <a class="src-link" href="../exercises/04/homework/02-terbesar.cpp" target="_blank" rel="noopener"><code>exercises/04/homework/02-terbesar.cpp</code></a>. Read three integers and
+Open [`exercises/04/homework/02-terbesar.cpp`](../exercises/04/homework/02-terbesar.cpp). Read three integers and
 print the largest. Use only `if` and comparison operators, no `max`, no
 arrays. Make sure your answer is still correct if two of the numbers are
 equal.
 
 ### Problem 3 — Leap year
 
-Open <a class="src-link" href="../exercises/04/homework/03-kabisat.cpp" target="_blank" rel="noopener"><code>exercises/04/homework/03-kabisat.cpp</code></a>. Read a year and print
+Open [`exercises/04/homework/03-kabisat.cpp`](../exercises/04/homework/03-kabisat.cpp). Read a year and print
 `KABISAT` ("leap year") or `BUKAN` ("not"). The rule: divisible by 4,
 **except** when divisible by 100, **except again** when divisible by 400.
 So 2000 is a leap year, 1900 is not.
 
 ### Problem 4 — Triangle type
 
-Open <a class="src-link" href="../exercises/04/homework/04-segitiga.cpp" target="_blank" rel="noopener"><code>exercises/04/homework/04-segitiga.cpp</code></a>. Read three positive
+Open [`exercises/04/homework/04-segitiga.cpp`](../exercises/04/homework/04-segitiga.cpp). Read three positive
 integers as side lengths. Print `BUKAN SEGITIGA` ("not a triangle") if the
 sum of the two shortest sides does not exceed the longest side. If it is a
 triangle, print one of `SAMA SISI` (equilateral), `SAMA KAKI` (isosceles),
@@ -297,7 +297,7 @@ or `SEMBARANG` (scalene).
 
 ### Challenge — Ticket price
 
-Open <a class="src-link" href="../exercises/04/homework/05-tiket.cpp" target="_blank" rel="noopener"><code>exercises/04/homework/05-tiket.cpp</code></a>. Read an age and a student
+Open [`exercises/04/homework/05-tiket.cpp`](../exercises/04/homework/05-tiket.cpp). Read an age and a student
 status (`1` for a student, `0` otherwise). The base price is 50000. The
 discount rules:
 
@@ -405,7 +405,7 @@ The following three problems are pure branching problems: no loops, no
 arrays, but the rules are layered as in real problems. Work through the
 list of rules one by one, and test exactly at the boundaries.
 
-The starter files for all three are in <a class="src-link" href="../exercises/04/osn/" target="_blank" rel="noopener"><code>exercises/04/osn/</code></a>.
+The starter files for all three are in [`exercises/04/osn/`](../exercises/04/osn/).
 
 ### Problem 1 — Parking Fee
 
@@ -436,7 +436,7 @@ first two hours (120 minutes) are charged 5000. The remainder is 1 minute,
 and even one minute counts as a full hour, so 3000 is added. The total is
 8000.
 
-Starter file: <a class="src-link" href="../exercises/04/osn/01-tarif-parkir.cpp" target="_blank" rel="noopener"><code>exercises/04/osn/01-tarif-parkir.cpp</code></a>
+Starter file: [`exercises/04/osn/01-tarif-parkir.cpp`](../exercises/04/osn/01-tarif-parkir.cpp)
 
 ### Problem 2 — Digital Clock
 
@@ -464,7 +464,7 @@ experiment.
 the extra days are ignored. For `T` = 86400, the display goes back to
 `00:00:00`.
 
-Starter file: <a class="src-link" href="../exercises/04/osn/02-jam-digital.cpp" target="_blank" rel="noopener"><code>exercises/04/osn/02-jam-digital.cpp</code></a>
+Starter file: [`exercises/04/osn/02-jam-digital.cpp`](../exercises/04/osn/02-jam-digital.cpp)
 
 ### Problem 3 — Contest Judges
 
@@ -496,7 +496,7 @@ from the second judge, then from the third judge.
 chooses B (9 > 7), the third judge chooses A (10 > 6). A gets two votes,
 B one vote.
 
-Starter file: <a class="src-link" href="../exercises/04/osn/03-juri-lomba.cpp" target="_blank" rel="noopener"><code>exercises/04/osn/03-juri-lomba.cpp</code></a>
+Starter file: [`exercises/04/osn/03-juri-lomba.cpp`](../exercises/04/osn/03-juri-lomba.cpp)
 
 Confused, or already done? Open the
 [homework solutions page](04-percabangan-solutions.html).

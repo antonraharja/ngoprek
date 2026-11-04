@@ -1,7 +1,7 @@
 # 09. Flowcharts and pseudocode — Homework Solutions
 
 Problems 1 and 2 are done on paper. The `.cpp` files for problem 3 through
-the challenge are in <a class="src-link" href="../exercises/09/homework/solutions/" target="_blank" rel="noopener"><code>exercises/09/homework/solutions/</code></a>.
+the challenge are in [`exercises/09/homework/solutions/`](../exercises/09/homework/solutions/).
 
 Open this page **after** trying on your own. For the paper problems, write
 your answer first, then compare — reading someone else's answer feels clear
@@ -238,7 +238,7 @@ step is still missing) or it prints non-prime numbers such as `4` and `9`
 
 ## OSN-style exercises — walkthrough
 
-The answer files are in <a class="src-link" href="../exercises/09/osn/solutions/" target="_blank" rel="noopener"><code>exercises/09/osn/solutions/</code></a>.
+The answer files are in [`exercises/09/osn/solutions/`](../exercises/09/osn/solutions/).
 
 ### Problem 1 — Trace the Pseudocode
 

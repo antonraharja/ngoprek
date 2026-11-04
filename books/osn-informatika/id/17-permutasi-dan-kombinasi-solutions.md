@@ -1,7 +1,7 @@
 # 17. Permutasi dan kombinasi — Pembahasan PR
 
 Soal 1 dikerjakan di kertas. Berkas `.cpp` untuk soal 2 sampai tantangan
-ada di <a class="src-link" href="../exercises/17/homework/solutions/" target="_blank" rel="noopener"><code>exercises/17/homework/solutions/</code></a>.
+ada di [`exercises/17/homework/solutions/`](../exercises/17/homework/solutions/).
 
 Halaman ini dibuka **sesudah** mencoba sendiri. Untuk soal kertas, tulis
 dulu jawabanmu, baru bandingkan — membaca jawaban orang lain terasa jelas
@@ -227,7 +227,7 @@ alih-alih pada algoritma.
 
 ## Latihan bergaya OSN — pembahasan
 
-Berkas jawabannya ada di <a class="src-link" href="../exercises/17/osn/solutions/" target="_blank" rel="noopener"><code>exercises/17/osn/solutions/</code></a>.
+Berkas jawabannya ada di [`exercises/17/osn/solutions/`](../exercises/17/osn/solutions/).
 
 ### Soal 1 — Susunan Huruf
 

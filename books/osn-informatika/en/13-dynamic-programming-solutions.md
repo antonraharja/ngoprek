@@ -1,6 +1,6 @@
 # 13. Dynamic programming — Homework Solutions
 
-The answer `.cpp` files are in <a class="src-link" href="../exercises/13/homework/solutions/" target="_blank" rel="noopener"><code>exercises/13/homework/solutions/</code></a>.
+The answer `.cpp` files are in [`exercises/13/homework/solutions/`](../exercises/13/homework/solutions/).
 
 Open this page **after** trying on your own. Compare your line of reasoning
 with the **How to think about it** section, not the code line by line: two
@@ -274,7 +274,7 @@ the answer becomes 6 and every subtask with repeated data is wrong too.
 
 ## OSN-style exercises — walkthrough
 
-The answer files are in <a class="src-link" href="../exercises/13/osn/solutions/" target="_blank" rel="noopener"><code>exercises/13/osn/solutions/</code></a>.
+The answer files are in [`exercises/13/osn/solutions/`](../exercises/13/osn/solutions/).
 
 ### Problem 1 — Grid Paths with Obstacles
 

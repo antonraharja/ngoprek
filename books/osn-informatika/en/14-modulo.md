@@ -123,7 +123,7 @@ reduced modulo — a wrong answer without any message.
 :::
 
 ::: try-this
-Open <a class="src-link" href="../exercises/14/01-sifat-modulo.cpp" target="_blank" rel="noopener"><code>exercises/14/01-sifat-modulo.cpp</code></a>. That program computes
+Open [`exercises/14/01-sifat-modulo.cpp`](../exercises/14/01-sifat-modulo.cpp). That program computes
 `123456789 × 987654321 mod 1000000007` in two ways: directly and by
 taking the remainder first. Change the type `long long` to `int` in one
 of them and watch the answer break.
@@ -178,7 +178,7 @@ are bit 0 and bit 2, so what gets multiplied into `hasil` is a¹ = 3 and
 a⁴ = 81. The result is 3 × 81 = 243.
 
 ::: try-this
-Open <a class="src-link" href="../exercises/14/02-pangkat-mod.cpp" target="_blank" rel="noopener"><code>exercises/14/02-pangkat-mod.cpp</code></a>. Insert
+Open [`exercises/14/02-pangkat-mod.cpp`](../exercises/14/02-pangkat-mod.cpp). Insert
 `cerr << "b=" << b << " hasil=" << hasil << " a=" << a << "\n";` as the
 **first** line inside the `while`, then run it for `3 5 1000`. Each
 line shows the contents of the three variables before that step is executed;
@@ -229,7 +229,7 @@ This is what lets the combination formula (Chapter 17) be computed modulo
 10⁹ + 7, even though the formula contains division of factorials.
 
 ::: try-this
-Open <a class="src-link" href="../exercises/14/03-fermat.cpp" target="_blank" rel="noopener"><code>exercises/14/03-fermat.cpp</code></a>. That program checks aᵖ⁻¹ mod p for
+Open [`exercises/14/03-fermat.cpp`](../exercises/14/03-fermat.cpp). That program checks aᵖ⁻¹ mod p for
 many values of `a` with `p = 7` and `p = 1,000,000,007`, then uses the inverse
 to divide. Run it, then change `p` to a non-prime number
 (for example 12) and watch the theorem fail.
@@ -255,31 +255,31 @@ result modulo some number, precisely so that it can be computed.
 ::: homework
 ### Problem 1 — Correct modulo
 
-Open <a class="src-link" href="../exercises/14/homework/01-mod-benar.cpp" target="_blank" rel="noopener"><code>exercises/14/homework/01-mod-benar.cpp</code></a>. Read `a` and `m`
+Open [`exercises/14/homework/01-mod-benar.cpp`](../exercises/14/homework/01-mod-benar.cpp). Read `a` and `m`
 (`a` may be negative, `m` positive), print the remainder, which must always be
 between `0` and `m − 1`.
 
 ### Problem 2 — Factorial modulo
 
-Open <a class="src-link" href="../exercises/14/homework/02-faktorial-mod.cpp" target="_blank" rel="noopener"><code>exercises/14/homework/02-faktorial-mod.cpp</code></a>. Read `n` (≤ 1,000,000),
+Open [`exercises/14/homework/02-faktorial-mod.cpp`](../exercises/14/homework/02-faktorial-mod.cpp). Read `n` (≤ 1,000,000),
 print `n! mod 1,000,000,007`.
 
 ### Problem 3 — Fast modular exponentiation
 
-Open <a class="src-link" href="../exercises/14/homework/03-pangkat-mod.cpp" target="_blank" rel="noopener"><code>exercises/14/homework/03-pangkat-mod.cpp</code></a>. Read `a`, `b`, and `m`
+Open [`exercises/14/homework/03-pangkat-mod.cpp`](../exercises/14/homework/03-pangkat-mod.cpp). Read `a`, `b`, and `m`
 (`b` can be up to 10¹⁸), print `aᵇ mod m`. Write the function `pangkat_mod` and
 test it with `2 10 1000` (the answer is 24) and `3 0 7` (the answer is 1).
 
 ### Problem 4 — Divisibility by 9 test
 
-Open <a class="src-link" href="../exercises/14/homework/04-habis-dibagi.cpp" target="_blank" rel="noopener"><code>exercises/14/homework/04-habis-dibagi.cpp</code></a>. Read a very long
+Open [`exercises/14/homework/04-habis-dibagi.cpp`](../exercises/14/homework/04-habis-dibagi.cpp). Read a very long
 number as a `string` (up to 100,000 digits), print `YA` ("yes") or
 `TIDAK` ("no") for whether it is divisible by 9. The number does not fit in `long long`,
 so use the digit-sum property.
 
 ### Challenge — Modular inverse
 
-Open <a class="src-link" href="../exercises/14/homework/05-invers.cpp" target="_blank" rel="noopener"><code>exercises/14/homework/05-invers.cpp</code></a>. Read `x`, `y`, and a prime `p`.
+Open [`exercises/14/homework/05-invers.cpp`](../exercises/14/homework/05-invers.cpp). Read `x`, `y`, and a prime `p`.
 Print `(x / y) mod p` using Fermat's little theorem. Check your answer:
 multiply the result back by `y` modulo `p` — it must come back to
 `x mod p`. Print the result of that check as well.
@@ -364,7 +364,7 @@ The following three problems use three different tools from this chapter: fast
 modular exponentiation, Fermat's little theorem, and the remainder property
 of prefix sums.
 
-Skeletons for all three are in <a class="src-link" href="../exercises/14/osn/" target="_blank" rel="noopener"><code>exercises/14/osn/</code></a>.
+Skeletons for all three are in [`exercises/14/osn/`](../exercises/14/osn/).
 
 ### Problem 1 — Power Series Remainder
 
@@ -392,7 +392,7 @@ by 1,000,000,007.
 the modulus, so the remainder stays 14. Note how large `K` is: computing
 `i`^`K` by multiplying `K` times is clearly impossible.
 
-Skeleton: <a class="src-link" href="../exercises/14/osn/01-deret-pangkat.cpp" target="_blank" rel="noopener"><code>exercises/14/osn/01-deret-pangkat.cpp</code></a>
+Skeleton: [`exercises/14/osn/01-deret-pangkat.cpp`](../exercises/14/osn/01-deret-pangkat.cpp)
 
 ### Problem 2 — Tower of Powers
 
@@ -421,7 +421,7 @@ the modulus.
 be reduced first, and the condition on `A` above is what makes that
 valid.
 
-Skeleton: <a class="src-link" href="../exercises/14/osn/02-pangkat-bertingkat.cpp" target="_blank" rel="noopener"><code>exercises/14/osn/02-pangkat-bertingkat.cpp</code></a>
+Skeleton: [`exercises/14/osn/02-pangkat-bertingkat.cpp`](../exercises/14/osn/02-pangkat-bertingkat.cpp)
 
 ### Problem 3 — Subarrays Divisible by K
 
@@ -453,7 +453,7 @@ The second line contains `N` integers.
 appear in the test files, and `%` in C++ gives a negative remainder for
 negative numbers — that is part of the problem.
 
-Skeleton: <a class="src-link" href="../exercises/14/osn/03-subarray-habis-dibagi.cpp" target="_blank" rel="noopener"><code>exercises/14/osn/03-subarray-habis-dibagi.cpp</code></a>
+Skeleton: [`exercises/14/osn/03-subarray-habis-dibagi.cpp`](../exercises/14/osn/03-subarray-habis-dibagi.cpp)
 
 Stuck or already done? Open the
 [homework solutions page](14-modulo-solutions.html).

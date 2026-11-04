@@ -109,13 +109,13 @@ element with **every other element** does the work jump to n² — and that is
 covered in Chapter 11.
 
 ::: try-this
-Open <a class="src-link" href="../exercises/07/01-array.cpp" target="_blank" rel="noopener"><code>exercises/07/01-array.cpp</code></a>. Add one loop that prints the
+Open [`exercises/07/01-array.cpp`](../exercises/07/01-array.cpp). Add one loop that prints the
 array's contents from back to front, then another that prints only the
 elements with even indices.
 :::
 
 ::: try-this
-Open <a class="src-link" href="../exercises/07/03-pola-array.cpp" target="_blank" rel="noopener"><code>exercises/07/03-pola-array.cpp</code></a>, run it with the input
+Open [`exercises/07/03-pola-array.cpp`](../exercises/07/03-pola-array.cpp), run it with the input
 `5` then `-7 -2 -9 -4 -1`. Change the initial value of `besar` ("largest")
 to `0` and watch the answer become wrong.
 :::
@@ -177,7 +177,7 @@ limits, and a `vector` when the size is only known at run time or when it
 needs to be passed to a function.
 
 ::: try-this
-Open <a class="src-link" href="../exercises/07/02-vector.cpp" target="_blank" rel="noopener"><code>exercises/07/02-vector.cpp</code></a>. Add `v.pop_back();` after
+Open [`exercises/07/02-vector.cpp`](../exercises/07/02-vector.cpp). Add `v.pop_back();` after
 several `push_back` calls, print `v.size()` before and after, then note
 which element disappears.
 :::
@@ -216,7 +216,7 @@ Sorting often turns a problem that looks hard into an easy one:
 `sort` line.
 
 ::: try-this
-Open <a class="src-link" href="../exercises/07/06-urut.cpp" target="_blank" rel="noopener"><code>exercises/07/06-urut.cpp</code></a>. Run it as is, then change one
+Open [`exercises/07/06-urut.cpp`](../exercises/07/06-urut.cpp). Run it as is, then change one
 `sort` call to the descending version with `greater<int>()` and note the
 difference in the output.
 :::
@@ -255,7 +255,7 @@ memory limit of most problems. If the row limit is large while the column
 count is small, write `grid[100005][5]`, not the other way around.
 
 ::: try-this
-Open <a class="src-link" href="../exercises/07/04-dua-dimensi.cpp" target="_blank" rel="noopener"><code>exercises/07/04-dua-dimensi.cpp</code></a>. Add a loop that prints the
+Open [`exercises/07/04-dua-dimensi.cpp`](../exercises/07/04-dua-dimensi.cpp). Add a loop that prints the
 sum of each **column** (not row). Hint: swap the roles of `i` and `j` in
 the nested loop.
 :::
@@ -303,7 +303,7 @@ prime. Checking one at a time with the square-root method takes about
 the difference between several seconds and several milliseconds.
 
 ::: try-this
-Open <a class="src-link" href="../exercises/07/05-saringan.cpp" target="_blank" rel="noopener"><code>exercises/07/05-saringan.cpp</code></a> and run it for `n = 1000000`.
+Open [`exercises/07/05-saringan.cpp`](../exercises/07/05-saringan.cpp) and run it for `n = 1000000`.
 Compare its time with the one-at-a-time check from the Chapter 06 homework.
 :::
 
@@ -312,31 +312,31 @@ Compare its time with the one-at-a-time check from the Chapter 06 homework.
 ::: homework
 ### Problem 1 — Simple statistics
 
-Open <a class="src-link" href="../exercises/07/homework/01-statistik.cpp" target="_blank" rel="noopener"><code>exercises/07/homework/01-statistik.cpp</code></a>. Read `n` then `n`
+Open [`exercises/07/homework/01-statistik.cpp`](../exercises/07/homework/01-statistik.cpp). Read `n` then `n`
 integers. Print three lines: the smallest value, the largest value, and the
 total sum.
 
 ### Problem 2 — Reversing the order
 
-Open <a class="src-link" href="../exercises/07/homework/02-balik-array.cpp" target="_blank" rel="noopener"><code>exercises/07/homework/02-balik-array.cpp</code></a>. Read `n` then `n`
+Open [`exercises/07/homework/02-balik-array.cpp`](../exercises/07/homework/02-balik-array.cpp). Read `n` then `n`
 numbers. Print them all in reverse order, separated by spaces, with no
 space at the end of the line.
 
 ### Problem 3 — Searching for a value
 
-Open <a class="src-link" href="../exercises/07/homework/03-cari.cpp" target="_blank" rel="noopener"><code>exercises/07/homework/03-cari.cpp</code></a>. Read `n`, then `n` numbers,
+Open [`exercises/07/homework/03-cari.cpp`](../exercises/07/homework/03-cari.cpp). Read `n`, then `n` numbers,
 then one number `target`. Print the **first** index where `target` appears
 (indices start at 0), or `-1` if it does not appear.
 
 ### Problem 4 — Sum of each row
 
-Open <a class="src-link" href="../exercises/07/homework/04-matriks.cpp" target="_blank" rel="noopener"><code>exercises/07/homework/04-matriks.cpp</code></a>. Read `b` and `k` (the number
+Open [`exercises/07/homework/04-matriks.cpp`](../exercises/07/homework/04-matriks.cpp). Read `b` and `k` (the number
 of rows and columns), then `b × k` numbers. Print the sum of each row, one
 per output line.
 
 ### Challenge — Sieve of Eratosthenes
 
-Open <a class="src-link" href="../exercises/07/homework/05-saringan.cpp" target="_blank" rel="noopener"><code>exercises/07/homework/05-saringan.cpp</code></a>. Read `n` (up to 1,000,000),
+Open [`exercises/07/homework/05-saringan.cpp`](../exercises/07/homework/05-saringan.cpp). Read `n` (up to 1,000,000),
 and print the number of prime numbers from 1 to `n` using the sieve. For
 `n = 1,000,000` the answer is 78,498, and your program must finish in under
 one second.
@@ -429,7 +429,7 @@ The following three problems cover the three array techniques that appear
 most often in OSN: counting arrays, sorting, and summing over a
 two-dimensional array.
 
-The starter files for all three are in <a class="src-link" href="../exercises/07/osn/" target="_blank" rel="noopener"><code>exercises/07/osn/</code></a>.
+The starter files for all three are in [`exercises/07/osn/`](../exercises/07/osn/).
 
 ### Problem 1 — Score Mode
 
@@ -461,7 +461,7 @@ score, then the number of times it appears.
 each. Note the constraint `Aᵢ` ≤ 1000: there are far fewer distinct values
 than data items, and that is the hint for how to solve it.
 
-Starter file: <a class="src-link" href="../exercises/07/osn/01-modus-nilai.cpp" target="_blank" rel="noopener"><code>exercises/07/osn/01-modus-nilai.cpp</code></a>
+Starter file: [`exercises/07/osn/01-modus-nilai.cpp`](../exercises/07/osn/01-modus-nilai.cpp)
 
 ### Problem 2 — Smallest Difference
 
@@ -492,7 +492,7 @@ contains `N` integers.
 difference of 1, and no pair is closer. If two numbers are exactly equal,
 the answer is 0.
 
-Starter file: <a class="src-link" href="../exercises/07/osn/02-selisih-terkecil.cpp" target="_blank" rel="noopener"><code>exercises/07/osn/02-selisih-terkecil.cpp</code></a>
+Starter file: [`exercises/07/osn/02-selisih-terkecil.cpp`](../exercises/07/osn/02-selisih-terkecil.cpp)
 
 ### Problem 3 — Largest Row and Column
 
@@ -526,7 +526,7 @@ column number, separated by a single space.
 row 4 + 5 + 6 = 15, so the largest row is row 2. The column sums are 5, 7,
 and 9 respectively, so the largest column is column 3.
 
-Starter file: <a class="src-link" href="../exercises/07/osn/03-baris-kolom-terbesar.cpp" target="_blank" rel="noopener"><code>exercises/07/osn/03-baris-kolom-terbesar.cpp</code></a>
+Starter file: [`exercises/07/osn/03-baris-kolom-terbesar.cpp`](../exercises/07/osn/03-baris-kolom-terbesar.cpp)
 
 Stuck or already done? Open the
 [homework solutions page](07-array-dan-vector-solutions.html).

@@ -148,7 +148,7 @@ cout << a << " " << b << "\n"; // 3 4
 ```
 
 ::: try-this
-Buka <a class="src-link" href="../exercises/02/02-baris-dan-spasi.cpp" target="_blank" rel="noopener"><code>exercises/02/02-baris-dan-spasi.cpp</code></a>. Hapus satu `endl`, compile ulang,
+Buka [`exercises/02/02-baris-dan-spasi.cpp`](../exercises/02/02-baris-dan-spasi.cpp). Hapus satu `endl`, compile ulang,
 dan lihat bagaimana dua baris menempel menjadi satu.
 :::
 
@@ -197,7 +197,7 @@ hasil %= MOD;
 ```
 
 ::: try-this
-Buka <a class="src-link" href="../exercises/02/03-komentar.cpp" target="_blank" rel="noopener"><code>exercises/02/03-komentar.cpp</code></a>. Ubah satu baris kode menjadi komentar
+Buka [`exercises/02/03-komentar.cpp`](../exercises/02/03-komentar.cpp). Ubah satu baris kode menjadi komentar
 dengan menambahkan `//` di depannya, compile ulang, lalu perhatikan baris
 mana yang hilang dari keluaran.
 :::
@@ -369,13 +369,13 @@ program yang seharusnya cepat menjadi *Time Limit Exceeded*. Biasakan
 ::: homework
 ### Soal 1 — Biodata
 
-Buka <a class="src-link" href="../exercises/02/homework/01-biodata.cpp" target="_blank" rel="noopener"><code>exercises/02/homework/01-biodata.cpp</code></a>. Cetak empat baris: nama,
+Buka [`exercises/02/homework/01-biodata.cpp`](../exercises/02/homework/01-biodata.cpp). Cetak empat baris: nama,
 kelas, asal sekolah, dan satu kalimat alasan ingin ikut OSN. Pakai satu
 pernyataan `cout` untuk setiap baris.
 
 ### Soal 2 — Kartu nama
 
-Buka <a class="src-link" href="../exercises/02/homework/02-kartu-nama.cpp" target="_blank" rel="noopener"><code>exercises/02/homework/02-kartu-nama.cpp</code></a>. Cetak kotak dari karakter
+Buka [`exercises/02/homework/02-kartu-nama.cpp`](../exercises/02/homework/02-kartu-nama.cpp). Cetak kotak dari karakter
 `+`, `-`, dan `|` dengan namamu di tengah, misalnya:
 
     +----------------+
@@ -386,19 +386,19 @@ Belum boleh memakai perulangan — tulis barisnya satu per satu.
 
 ### Soal 3 — Tabel dengan tab
 
-Buka <a class="src-link" href="../exercises/02/homework/03-tabel-tab.cpp" target="_blank" rel="noopener"><code>exercises/02/homework/03-tabel-tab.cpp</code></a>. Cetak tabel tiga baris
+Buka [`exercises/02/homework/03-tabel-tab.cpp`](../exercises/02/homework/03-tabel-tab.cpp). Cetak tabel tiga baris
 berisi nama dan nilai tiga teman, dipisahkan `\t` sehingga kolomnya rapi.
 
 ### Soal 4 — Perbaiki error
 
-Buka <a class="src-link" href="../exercises/02/homework/04-perbaiki-error.cpp" target="_blank" rel="noopener"><code>exercises/02/homework/04-perbaiki-error.cpp</code></a>. File ini sengaja dibuat
+Buka [`exercises/02/homework/04-perbaiki-error.cpp`](../exercises/02/homework/04-perbaiki-error.cpp). File ini sengaja dibuat
 gagal compile dan berisi tiga kesalahan. Compile, baca pesan pertama,
 perbaiki satu kesalahan, compile lagi — sampai program berjalan dan mencetak
 `Semua error sudah diperbaiki.`
 
 ### Tantangan — Kutipan berlapis
 
-Buka <a class="src-link" href="../exercises/02/homework/05-kutipan.cpp" target="_blank" rel="noopener"><code>exercises/02/homework/05-kutipan.cpp</code></a>. Cetak persis baris berikut,
+Buka [`exercises/02/homework/05-kutipan.cpp`](../exercises/02/homework/05-kutipan.cpp). Cetak persis baris berikut,
 termasuk tanda kutip dan garis miringnya:
 
     Guru berkata: "tulis \n untuk pindah baris"
@@ -413,7 +413,7 @@ mengerjakannya sudah sama persis dengan soal sungguhan: kerjakan di satu
 berkas `.cpp`, jalankan, lalu bandingkan keluarannya dengan contoh sampai
 sama karakter per karakter.
 
-Kerangka ketiganya ada di <a class="src-link" href="../exercises/02/osn/" target="_blank" rel="noopener"><code>exercises/02/osn/</code></a>.
+Kerangka ketiganya ada di [`exercises/02/osn/`](../exercises/02/osn/).
 
 ### Soal 1 — Papan Catur
 
@@ -444,7 +444,7 @@ ke bawah.
 Menulis delapan baris `cout` sudah cukup; yang diuji di sini adalah
 ketelitian, bukan teknik.
 
-Kerangkanya: <a class="src-link" href="../exercises/02/osn/01-papan-catur.cpp" target="_blank" rel="noopener"><code>exercises/02/osn/01-papan-catur.cpp</code></a>
+Kerangkanya: [`exercises/02/osn/01-papan-catur.cpp`](../exercises/02/osn/01-papan-catur.cpp)
 
 ### Soal 2 — Tangga
 
@@ -473,7 +473,7 @@ panjangnya lima karakter. Perhatikan larangan spasi di akhir baris: tangga
 rata kanan tidak memerlukannya, tetapi tangga rata kiri yang "dirapikan"
 dengan spasi di belakang akan ditolak.
 
-Kerangkanya: <a class="src-link" href="../exercises/02/osn/02-tangga.cpp" target="_blank" rel="noopener"><code>exercises/02/osn/02-tangga.cpp</code></a>
+Kerangkanya: [`exercises/02/osn/02-tangga.cpp`](../exercises/02/osn/02-tangga.cpp)
 
 ### Soal 3 — Struk Toko
 
@@ -505,7 +505,7 @@ miring terbalik ditulis `\\`, dan tab ditulis `\t`. Di layar, tab terlihat
 seperti beberapa spasi — tetapi bagi mesin penilai keduanya berbeda, dan
 mengganti tab dengan spasi akan dinilai salah.
 
-Kerangkanya: <a class="src-link" href="../exercises/02/osn/03-struk.cpp" target="_blank" rel="noopener"><code>exercises/02/osn/03-struk.cpp</code></a>
+Kerangkanya: [`exercises/02/osn/03-struk.cpp`](../exercises/02/osn/03-struk.cpp)
 
 Bingung atau sudah selesai? Buka
 [halaman pembahasan PR](02-program-pertama-solutions.html).

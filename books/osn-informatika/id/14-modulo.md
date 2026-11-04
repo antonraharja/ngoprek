@@ -123,7 +123,7 @@ jawaban salah tanpa pesan apa pun.
 :::
 
 ::: try-this
-Buka <a class="src-link" href="../exercises/14/01-sifat-modulo.cpp" target="_blank" rel="noopener"><code>exercises/14/01-sifat-modulo.cpp</code></a>. Program itu menghitung
+Buka [`exercises/14/01-sifat-modulo.cpp`](../exercises/14/01-sifat-modulo.cpp). Program itu menghitung
 `123456789 × 987654321 mod 1000000007` dengan dua cara: langsung dan dengan
 mengambil sisa lebih dulu. Ubah tipe `long long` menjadi `int` pada salah
 satunya dan lihat jawabannya rusak.
@@ -178,7 +178,7 @@ ke-0 dan bit ke-2, sehingga yang dikalikan ke `hasil` adalah a¹ = 3 dan
 a⁴ = 81. Hasilnya 3 × 81 = 243.
 
 ::: try-this
-Buka <a class="src-link" href="../exercises/14/02-pangkat-mod.cpp" target="_blank" rel="noopener"><code>exercises/14/02-pangkat-mod.cpp</code></a>. Sisipkan
+Buka [`exercises/14/02-pangkat-mod.cpp`](../exercises/14/02-pangkat-mod.cpp). Sisipkan
 `cerr << "b=" << b << " hasil=" << hasil << " a=" << a << "\n";` sebagai
 baris **pertama** di dalam `while`, lalu jalankan untuk `3 5 1000`. Setiap
 baris memperlihatkan isi ketiga variabel sebelum langkah itu dikerjakan;
@@ -229,7 +229,7 @@ Ini yang membuat rumus kombinasi (Bab 17) bisa dihitung modulo 10⁹ + 7,
 walaupun rumusnya berisi pembagian faktorial.
 
 ::: try-this
-Buka <a class="src-link" href="../exercises/14/03-fermat.cpp" target="_blank" rel="noopener"><code>exercises/14/03-fermat.cpp</code></a>. Program itu memeriksa aᵖ⁻¹ mod p untuk
+Buka [`exercises/14/03-fermat.cpp`](../exercises/14/03-fermat.cpp). Program itu memeriksa aᵖ⁻¹ mod p untuk
 banyak nilai `a` dengan `p = 7` dan `p = 1.000.000.007`, lalu memakai invers
 untuk membagi. Jalankan, lalu ganti `p` menjadi bilangan bukan prima
 (misalnya 12) dan lihat teoremanya gagal.
@@ -255,31 +255,31 @@ hasilnya modulo suatu bilangan, justru supaya bisa dihitung.
 ::: homework
 ### Soal 1 — Modulo yang benar
 
-Buka <a class="src-link" href="../exercises/14/homework/01-mod-benar.cpp" target="_blank" rel="noopener"><code>exercises/14/homework/01-mod-benar.cpp</code></a>. Baca `a` dan `m`
+Buka [`exercises/14/homework/01-mod-benar.cpp`](../exercises/14/homework/01-mod-benar.cpp). Baca `a` dan `m`
 (`a` bisa negatif, `m` positif), cetak sisa bagi yang selalu berada di
 antara `0` dan `m − 1`.
 
 ### Soal 2 — Faktorial modulo
 
-Buka <a class="src-link" href="../exercises/14/homework/02-faktorial-mod.cpp" target="_blank" rel="noopener"><code>exercises/14/homework/02-faktorial-mod.cpp</code></a>. Baca `n` (≤ 1.000.000),
+Buka [`exercises/14/homework/02-faktorial-mod.cpp`](../exercises/14/homework/02-faktorial-mod.cpp). Baca `n` (≤ 1.000.000),
 cetak `n! mod 1.000.000.007`.
 
 ### Soal 3 — Pangkat modulo cepat
 
-Buka <a class="src-link" href="../exercises/14/homework/03-pangkat-mod.cpp" target="_blank" rel="noopener"><code>exercises/14/homework/03-pangkat-mod.cpp</code></a>. Baca `a`, `b`, dan `m`
+Buka [`exercises/14/homework/03-pangkat-mod.cpp`](../exercises/14/homework/03-pangkat-mod.cpp). Baca `a`, `b`, dan `m`
 (`b` bisa sampai 10¹⁸), cetak `aᵇ mod m`. Tulis fungsi `pangkat_mod` dan
 uji dengan `2 10 1000` (jawabannya 24) dan `3 0 7` (jawabannya 1).
 
 ### Soal 4 — Uji habis dibagi 9
 
-Buka <a class="src-link" href="../exercises/14/homework/04-habis-dibagi.cpp" target="_blank" rel="noopener"><code>exercises/14/homework/04-habis-dibagi.cpp</code></a>. Baca sebuah bilangan
+Buka [`exercises/14/homework/04-habis-dibagi.cpp`](../exercises/14/homework/04-habis-dibagi.cpp). Baca sebuah bilangan
 sangat panjang sebagai `string` (sampai 100.000 digit), cetak `YA` atau
 `TIDAK` apakah ia habis dibagi 9. Bilangannya tidak muat di `long long`,
 jadi pakai sifat jumlah digit.
 
 ### Tantangan — Invers modulo
 
-Buka <a class="src-link" href="../exercises/14/homework/05-invers.cpp" target="_blank" rel="noopener"><code>exercises/14/homework/05-invers.cpp</code></a>. Baca `x`, `y`, dan `p` prima.
+Buka [`exercises/14/homework/05-invers.cpp`](../exercises/14/homework/05-invers.cpp). Baca `x`, `y`, dan `p` prima.
 Cetak `(x / y) mod p` memakai teorema Fermat kecil. Periksa jawabanmu:
 kalikan kembali hasilnya dengan `y` modulo `p` — harus kembali menjadi
 `x mod p`. Cetak juga hasil pemeriksaan itu.
@@ -362,7 +362,7 @@ hitung ulang sebelum mengetik.
 Ketiga soal berikut memakai tiga alat berbeda dari bab ini: pangkat modulo
 cepat, teorema Fermat kecil, dan sifat sisa pada jumlah awalan.
 
-Kerangka ketiganya ada di <a class="src-link" href="../exercises/14/osn/" target="_blank" rel="noopener"><code>exercises/14/osn/</code></a>.
+Kerangka ketiganya ada di [`exercises/14/osn/`](../exercises/14/osn/).
 
 ### Soal 1 — Sisa Deret Pangkat
 
@@ -390,7 +390,7 @@ Hitung 1^`K` + 2^`K` + … + `N`^`K`, lalu keluarkan sisanya jika dibagi
 modulusnya sehingga sisanya tetap 14. Perhatikan besarnya `K`: menghitung
 `i`^`K` dengan mengalikan `K` kali jelas tidak mungkin.
 
-Kerangkanya: <a class="src-link" href="../exercises/14/osn/01-deret-pangkat.cpp" target="_blank" rel="noopener"><code>exercises/14/osn/01-deret-pangkat.cpp</code></a>
+Kerangkanya: [`exercises/14/osn/01-deret-pangkat.cpp`](../exercises/14/osn/01-deret-pangkat.cpp)
 
 ### Soal 2 — Pangkat Bertingkat
 
@@ -419,7 +419,7 @@ besar, `B`^`C` sendiri tidak bisa disimpan di tipe apa pun — misalnya
 diperkecil lebih dulu, dan syarat pada `A` di atas adalah yang membuatnya
 sah.
 
-Kerangkanya: <a class="src-link" href="../exercises/14/osn/02-pangkat-bertingkat.cpp" target="_blank" rel="noopener"><code>exercises/14/osn/02-pangkat-bertingkat.cpp</code></a>
+Kerangkanya: [`exercises/14/osn/02-pangkat-bertingkat.cpp`](../exercises/14/osn/02-pangkat-bertingkat.cpp)
 
 ### Soal 3 — Potongan Habis Dibagi K
 
@@ -451,7 +451,7 @@ Baris kedua berisi `N` bilangan bulat.
 muncul pada berkas uji, dan `%` di C++ memberi sisa negatif untuk bilangan
 negatif — itu bagian dari soalnya.
 
-Kerangkanya: <a class="src-link" href="../exercises/14/osn/03-subarray-habis-dibagi.cpp" target="_blank" rel="noopener"><code>exercises/14/osn/03-subarray-habis-dibagi.cpp</code></a>
+Kerangkanya: [`exercises/14/osn/03-subarray-habis-dibagi.cpp`](../exercises/14/osn/03-subarray-habis-dibagi.cpp)
 
 Bingung atau sudah selesai? Buka
 [halaman pembahasan PR](14-modulo-solutions.html).

@@ -1,7 +1,7 @@
 # 16. The sum and product rules — Homework Solutions
 
 Problem 1 is worked on paper. The `.cpp` files for problem 2 through the
-challenge are in <a class="src-link" href="../exercises/16/homework/solutions/" target="_blank" rel="noopener"><code>exercises/16/homework/solutions/</code></a>.
+challenge are in [`exercises/16/homework/solutions/`](../exercises/16/homework/solutions/).
 
 Open this page **after** trying on your own. For the paper problem, write
 down your answer first, then compare — reading someone else's answer feels
@@ -237,7 +237,7 @@ to be correct because all three are coprime.
 
 ## OSN-style exercises — walkthrough
 
-The answer files are in <a class="src-link" href="../exercises/16/osn/solutions/" target="_blank" rel="noopener"><code>exercises/16/osn/solutions/</code></a>.
+The answer files are in [`exercises/16/osn/solutions/`](../exercises/16/osn/solutions/).
 
 ### Problem 1 — Colored Flag
 

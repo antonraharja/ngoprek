@@ -94,7 +94,7 @@ if (a > b)
 :::
 
 ::: try-this
-Buka <a class="src-link" href="../exercises/04/01-nilai-huruf.cpp" target="_blank" rel="noopener"><code>exercises/04/01-nilai-huruf.cpp</code></a>. Ubah `nilai` menjadi tepat 90, 89,
+Buka [`exercises/04/01-nilai-huruf.cpp`](../exercises/04/01-nilai-huruf.cpp). Ubah `nilai` menjadi tepat 90, 89,
 70, dan 59, compile ulang tiap kali, dan pastikan batas `>=` berperilaku
 seperti dugaanmu.
 :::
@@ -185,7 +185,7 @@ pada data di tepi batas. Kalau ragu, uji dengan nilai tepat di batasnya —
 untuk "paling banyak 10", periksa `x = 10` dan `x = 11`.
 
 ::: try-this
-Buka <a class="src-link" href="../exercises/04/04-pola-soal.cpp" target="_blank" rel="noopener"><code>exercises/04/04-pola-soal.cpp</code></a>. Di dalamnya ada beberapa kondisi yang
+Buka [`exercises/04/04-pola-soal.cpp`](../exercises/04/04-pola-soal.cpp). Di dalamnya ada beberapa kondisi yang
 sering muncul di soal. Tambahkan satu kondisi baru: mencetak `BISA` kalau
 sebuah bilangan habis dibagi 3 **dan** tidak habis dibagi 9.
 :::
@@ -217,7 +217,7 @@ Ia tetap perlu dikenali, karena soal OSN tingkat kabupaten sering
 jawabannya bergantung pada ada atau tidaknya `break`.
 
 ::: try-this
-Buka <a class="src-link" href="../exercises/04/03-switch.cpp" target="_blank" rel="noopener"><code>exercises/04/03-switch.cpp</code></a>. Hapus satu `break`, compile ulang, lalu
+Buka [`exercises/04/03-switch.cpp`](../exercises/04/03-switch.cpp). Hapus satu `break`, compile ulang, lalu
 jalankan dengan masukan yang mengenai `case` itu. Perhatikan dua baris ikut
 tercetak sekaligus.
 :::
@@ -237,7 +237,7 @@ Berguna untuk kasus pendek. Untuk logika bercabang banyak, `if` tetap lebih
 mudah dibaca.
 
 ::: try-this
-Buka <a class="src-link" href="../exercises/04/02-logika.cpp" target="_blank" rel="noopener"><code>exercises/04/02-logika.cpp</code></a>, lalu ubah `umur` dan `punya_izin` sampai
+Buka [`exercises/04/02-logika.cpp`](../exercises/04/02-logika.cpp), lalu ubah `umur` dan `punya_izin` sampai
 setiap baris keluaran pernah muncul.
 :::
 
@@ -267,33 +267,33 @@ else cout << "nol\n";
 ::: homework
 ### Soal 1 — Ganjil atau genap
 
-Buka <a class="src-link" href="../exercises/04/homework/01-ganjil-genap.cpp" target="_blank" rel="noopener"><code>exercises/04/homework/01-ganjil-genap.cpp</code></a>. Baca satu bilangan bulat,
+Buka [`exercises/04/homework/01-ganjil-genap.cpp`](../exercises/04/homework/01-ganjil-genap.cpp). Baca satu bilangan bulat,
 cetak `genap` atau `ganjil`. Uji juga dengan bilangan negatif — pastikan
 jawabanmu tetap benar untuk `-4`.
 
 ### Soal 2 — Terbesar dari tiga
 
-Buka <a class="src-link" href="../exercises/04/homework/02-terbesar.cpp" target="_blank" rel="noopener"><code>exercises/04/homework/02-terbesar.cpp</code></a>. Baca tiga bilangan bulat,
+Buka [`exercises/04/homework/02-terbesar.cpp`](../exercises/04/homework/02-terbesar.cpp). Baca tiga bilangan bulat,
 cetak yang terbesar. Pakai `if` dan operator perbandingan saja, tanpa
 `max`, tanpa array. Pastikan jawabanmu tetap benar jika ada dua angka yang
 sama besar.
 
 ### Soal 3 — Tahun kabisat
 
-Buka <a class="src-link" href="../exercises/04/homework/03-kabisat.cpp" target="_blank" rel="noopener"><code>exercises/04/homework/03-kabisat.cpp</code></a>. Baca satu tahun, cetak
+Buka [`exercises/04/homework/03-kabisat.cpp`](../exercises/04/homework/03-kabisat.cpp). Baca satu tahun, cetak
 `KABISAT` atau `BUKAN`. Aturannya: habis dibagi 4, **kecuali** habis dibagi
 100, **kecuali lagi** habis dibagi 400. Jadi 2000 kabisat, 1900 bukan.
 
 ### Soal 4 — Jenis segitiga
 
-Buka <a class="src-link" href="../exercises/04/homework/04-segitiga.cpp" target="_blank" rel="noopener"><code>exercises/04/homework/04-segitiga.cpp</code></a>. Baca tiga bilangan bulat
+Buka [`exercises/04/homework/04-segitiga.cpp`](../exercises/04/homework/04-segitiga.cpp). Baca tiga bilangan bulat
 positif sebagai panjang sisi. Cetak `BUKAN SEGITIGA` bila jumlah dua sisi
 terpendek tidak melebihi sisi terpanjang. Kalau segitiga, cetak salah satu
 dari `SAMA SISI`, `SAMA KAKI`, atau `SEMBARANG`.
 
 ### Tantangan — Harga tiket
 
-Buka <a class="src-link" href="../exercises/04/homework/05-tiket.cpp" target="_blank" rel="noopener"><code>exercises/04/homework/05-tiket.cpp</code></a>. Baca umur dan status pelajar
+Buka [`exercises/04/homework/05-tiket.cpp`](../exercises/04/homework/05-tiket.cpp). Baca umur dan status pelajar
 (`1` untuk pelajar, `0` bukan). Harga dasar 50000. Aturan diskonnya:
 
 - umur di bawah 5 tahun: gratis,
@@ -400,7 +400,7 @@ Ketiga soal berikut adalah soal percabangan murni: tidak ada perulangan,
 tidak ada array, tetapi aturannya bertumpuk seperti pada soal sungguhan.
 Kerjakan daftar aturannya satu per satu, dan uji tepat di batasnya.
 
-Kerangka ketiganya ada di <a class="src-link" href="../exercises/04/osn/" target="_blank" rel="noopener"><code>exercises/04/osn/</code></a>.
+Kerangka ketiganya ada di [`exercises/04/osn/`](../exercises/04/osn/).
 
 ### Soal 1 — Tarif Parkir
 
@@ -431,7 +431,7 @@ kendaraan masuk dan menit kendaraan keluar, dihitung sejak pukul 00:00.
 pertama (120 menit) dikenakan 5000. Sisanya 1 menit, dan satu menit pun
 dihitung sebagai satu jam penuh, sehingga ditambah 3000. Totalnya 8000.
 
-Kerangkanya: <a class="src-link" href="../exercises/04/osn/01-tarif-parkir.cpp" target="_blank" rel="noopener"><code>exercises/04/osn/01-tarif-parkir.cpp</code></a>
+Kerangkanya: [`exercises/04/osn/01-tarif-parkir.cpp`](../exercises/04/osn/01-tarif-parkir.cpp)
 
 ### Soal 2 — Jam Digital
 
@@ -459,7 +459,7 @@ bahwa `T` boleh lebih dari satu hari: jam digital tidak menunjukkan
 tanggal, jadi kelebihan harinya diabaikan. Untuk `T` = 86400, layarnya
 kembali ke `00:00:00`.
 
-Kerangkanya: <a class="src-link" href="../exercises/04/osn/02-jam-digital.cpp" target="_blank" rel="noopener"><code>exercises/04/osn/02-jam-digital.cpp</code></a>
+Kerangkanya: [`exercises/04/osn/02-jam-digital.cpp`](../exercises/04/osn/02-jam-digital.cpp)
 
 ### Soal 3 — Juri Lomba
 
@@ -491,7 +491,7 @@ kedua, lalu dari juri ketiga.
 (9 > 7), juri ketiga memilih A (10 > 6). A mendapat dua suara, B satu
 suara.
 
-Kerangkanya: <a class="src-link" href="../exercises/04/osn/03-juri-lomba.cpp" target="_blank" rel="noopener"><code>exercises/04/osn/03-juri-lomba.cpp</code></a>
+Kerangkanya: [`exercises/04/osn/03-juri-lomba.cpp`](../exercises/04/osn/03-juri-lomba.cpp)
 
 Bingung atau sudah selesai? Buka
 [halaman pembahasan PR](04-percabangan-solutions.html).

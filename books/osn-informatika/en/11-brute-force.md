@@ -80,7 +80,7 @@ and every element is paired with itself. In a "how many pairs" problem,
 each of those two mistakes changes the answer.
 
 ::: try-this
-Open <a class="src-link" href="../exercises/11/01-semua-pasangan.cpp" target="_blank" rel="noopener"><code>exercises/11/01-semua-pasangan.cpp</code></a>. Change `j = i + 1` to `j = 0`,
+Open [`exercises/11/01-semua-pasangan.cpp`](../exercises/11/01-semua-pasangan.cpp). Change `j = i + 1` to `j = 0`,
 run it on the same data, and compare the count with the earlier one.
 :::
 
@@ -140,7 +140,7 @@ The number of steps is n · 2ⁿ. For `n = 20` that is about 21 million — stil
 safe. For `n = 30` it becomes 32 billion — not safe.
 
 ::: try-this
-Open <a class="src-link" href="../exercises/11/02-himpunan-bagian.cpp" target="_blank" rel="noopener"><code>exercises/11/02-himpunan-bagian.cpp</code></a>. Run it for `n = 4` and
+Open [`exercises/11/02-himpunan-bagian.cpp`](../exercises/11/02-himpunan-bagian.cpp). Run it for `n = 4` and
 see that the output prints all sixteen subsets. Then change `n` to 20 and
 measure the time.
 :::
@@ -196,7 +196,7 @@ for (int i = 0; i < n; i++)
 ```
 
 ::: try-this
-Open <a class="src-link" href="../exercises/11/03-semua-urutan.cpp" target="_blank" rel="noopener"><code>exercises/11/03-semua-urutan.cpp</code></a>. Replace the line that fills `p`
+Open [`exercises/11/03-semua-urutan.cpp`](../exercises/11/03-semua-urutan.cpp). Replace the line that fills `p`
 together with its `sort` line with `p[0] = 2; p[1] = 0; p[2] = 1;`, then
 run it for `n = 3`. Only two orderings are printed, not six:
 `next_permutation` can only step forward from its starting arrangement.
@@ -260,33 +260,33 @@ decide.
 ::: homework
 ### Problem 1 — Pairs summing to k
 
-Open <a class="src-link" href="../exercises/11/homework/01-pasangan.cpp" target="_blank" rel="noopener"><code>exercises/11/homework/01-pasangan.cpp</code></a>. Read `n` (≤ 2,000), `k`,
+Open [`exercises/11/homework/01-pasangan.cpp`](../exercises/11/homework/01-pasangan.cpp). Read `n` (≤ 2,000), `k`,
 then `n` numbers. Print the number of index pairs `(i, j)` with `i < j`
 and `a[i] + a[j] == k`.
 
 ### Problem 2 — Pythagorean triples
 
-Open <a class="src-link" href="../exercises/11/homework/02-tripel.cpp" target="_blank" rel="noopener"><code>exercises/11/homework/02-tripel.cpp</code></a>. Read `n` (≤ 300). Print
+Open [`exercises/11/homework/02-tripel.cpp`](../exercises/11/homework/02-tripel.cpp). Read `n` (≤ 300). Print
 the number of triples `(a, b, c)` with `1 ≤ a < b < c ≤ n` and
 `a² + b² = c²`. First count the steps of three nested loops for
 `n = 300`, write it in a comment, and only then write the code.
 
 ### Problem 3 — Subsets summing to k
 
-Open <a class="src-link" href="../exercises/11/homework/03-himpunan.cpp" target="_blank" rel="noopener"><code>exercises/11/homework/03-himpunan.cpp</code></a>. Read `n` (≤ 20), `k`, then
+Open [`exercises/11/homework/03-himpunan.cpp`](../exercises/11/homework/03-himpunan.cpp). Read `n` (≤ 20), `k`, then
 `n` numbers. Print the number of ways to choose some of the items whose sum
 is exactly `k`. The empty set counts when `k = 0`.
 
 ### Problem 4 — Best ordering
 
-Open <a class="src-link" href="../exercises/11/homework/04-urutan.cpp" target="_blank" rel="noopener"><code>exercises/11/homework/04-urutan.cpp</code></a>. Read `n` (≤ 8) and an
+Open [`exercises/11/homework/04-urutan.cpp`](../exercises/11/homework/04-urutan.cpp). Read `n` (≤ 8) and an
 `n × n` distance matrix. Print the length of the shortest route that visits
 every city exactly once, starting from city 0. Use `next_permutation`
 on cities `1..n-1`.
 
 ### Challenge — Partial scores
 
-Open <a class="src-link" href="../exercises/11/homework/05-subsoal.cpp" target="_blank" rel="noopener"><code>exercises/11/homework/05-subsoal.cpp</code></a>. The problem: *print the
+Open [`exercises/11/homework/05-subsoal.cpp`](../exercises/11/homework/05-subsoal.cpp). The problem: *print the
 largest difference `a[j] − a[i]` with `i < j`* (a kind of "largest profit
 from buying then selling"). Write **two** functions: an O(n²) version that
 checks every pair, and an O(n) version that keeps the smallest value so
@@ -376,7 +376,7 @@ The following three problems are the three most frequent forms of brute
 force: every triple, every subset, and every ordering. Pay attention to the
 constraints — each was chosen so that it fits exactly.
 
-The skeletons for all three are in <a class="src-link" href="../exercises/11/osn/" target="_blank" rel="noopener"><code>exercises/11/osn/</code></a>.
+The skeletons for all three are in [`exercises/11/osn/`](../exercises/11/osn/).
 
 ### Problem 1 — Zero-Sum Triples
 
@@ -408,7 +408,7 @@ holding −1, 0, 1; positions (2, 3, 5) holding 0, 1, −1; and positions
 so two triples with the same values but different positions are counted
 twice.
 
-Skeleton: <a class="src-link" href="../exercises/11/osn/01-tripel-nol.cpp" target="_blank" rel="noopener"><code>exercises/11/osn/01-tripel-nol.cpp</code></a>
+Skeleton: [`exercises/11/osn/01-tripel-nol.cpp`](../exercises/11/osn/01-tripel-nol.cpp)
 
 ### Problem 2 — Closest Subset
 
@@ -442,7 +442,7 @@ The second line contains `N` integers.
 **Explanation.** Possible totals include 0, 3, 4, 7, 12, 15, 16, and so
 on. The closest to 10 is 12, at distance 2; the choice 7 is at distance 3.
 
-Skeleton: <a class="src-link" href="../exercises/11/osn/02-himpunan-terdekat.cpp" target="_blank" rel="noopener"><code>exercises/11/osn/02-himpunan-terdekat.cpp</code></a>
+Skeleton: [`exercises/11/osn/02-himpunan-terdekat.cpp`](../exercises/11/osn/02-himpunan-terdekat.cpp)
 
 ### Problem 3 — Shortest Tour
 
@@ -476,7 +476,7 @@ distance from city `i` to city `j`.
 **Explanation.** One shortest tour is city 1 → 2 → 4 → 3 → 1, with a
 total of 10 + 25 + 30 + 15 = 80.
 
-Skeleton: <a class="src-link" href="../exercises/11/osn/03-tur-terpendek.cpp" target="_blank" rel="noopener"><code>exercises/11/osn/03-tur-terpendek.cpp</code></a>
+Skeleton: [`exercises/11/osn/03-tur-terpendek.cpp`](../exercises/11/osn/03-tur-terpendek.cpp)
 
 Stuck or already done? Open the
 [homework solutions page](11-brute-force-solutions.html).

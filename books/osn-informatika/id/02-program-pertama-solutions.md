@@ -1,6 +1,6 @@
 # 02. Program C++ pertama — Pembahasan PR
 
-Berkas `.cpp` jawabannya ada di <a class="src-link" href="../exercises/02/homework/solutions/" target="_blank" rel="noopener"><code>exercises/02/homework/solutions/</code></a>.
+Berkas `.cpp` jawabannya ada di [`exercises/02/homework/solutions/`](../exercises/02/homework/solutions/).
 
 Halaman ini dibuka **sesudah** mencoba sendiri. Cara memakainya: bandingkan
 jalan pikiranmu dengan bagian **Cara berpikir**, bukan membandingkan kodenya
@@ -207,7 +207,7 @@ masih dibaca sebagai perintah pindah baris, bukan sebagai dua huruf biasa.
 
 ## Latihan bergaya OSN — pembahasan
 
-Berkas jawabannya ada di <a class="src-link" href="../exercises/02/osn/solutions/" target="_blank" rel="noopener"><code>exercises/02/osn/solutions/</code></a>.
+Berkas jawabannya ada di [`exercises/02/osn/solutions/`](../exercises/02/osn/solutions/).
 
 ### Soal 1 — Papan Catur
 

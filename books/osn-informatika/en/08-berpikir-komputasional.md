@@ -111,7 +111,7 @@ only wastes time.
 :::
 
 ::: try-this
-Open <a class="src-link" href="../exercises/08/01-abstraksi.cpp" target="_blank" rel="noopener"><code>exercises/08/01-abstraksi.cpp</code></a>. At the top is a story problem
+Open [`exercises/08/01-abstraksi.cpp`](../exercises/08/01-abstraksi.cpp). At the top is a story problem
 as a comment, and below it the abstracted solution. Cover the code part
 first, write your own "given ... print ..." sentence for that problem, then
 compare it with the `Inti soal` ("core of the problem") line inside the
@@ -213,7 +213,7 @@ Note that all the thinking above happens **before** writing code, and the
 code itself is only ten lines.
 
 ::: try-this
-Open <a class="src-link" href="../exercises/08/02-selisih-terkecil.cpp" target="_blank" rel="noopener"><code>exercises/08/02-selisih-terkecil.cpp</code></a>. It contains two functions:
+Open [`exercises/08/02-selisih-terkecil.cpp`](../exercises/08/02-selisih-terkecil.cpp). It contains two functions:
 the all-pairs method and the sort-first method. Run it for `n = 2000`
 (both are fast), then for `n = 200000` — and watch the first method never
 finish.
@@ -260,14 +260,14 @@ d. "the most contests that can be entered if the schedules may not
 
 ### Problem 4 — Translate into code
 
-Open <a class="src-link" href="../exercises/08/homework/04-penumpang.cpp" target="_blank" rel="noopener"><code>exercises/08/homework/04-penumpang.cpp</code></a>. Solve problem (b):
+Open [`exercises/08/homework/04-penumpang.cpp`](../exercises/08/homework/04-penumpang.cpp). Solve problem (b):
 read `n`, then `n` pairs of numbers `naik[i]` ("get on") and `turun[i]`
 ("get off"), and print the largest number of passengers ever inside the
 bus. Assume that at each stop passengers get off first, then get on.
 
 ### Challenge — Lamps
 
-Open <a class="src-link" href="../exercises/08/homework/05-lampu.cpp" target="_blank" rel="noopener"><code>exercises/08/homework/05-lampu.cpp</code></a>. Solve problem (c) for
+Open [`exercises/08/homework/05-lampu.cpp`](../exercises/08/homework/05-lampu.cpp). Solve problem (c) for
 `n ≤ 1,000,000` the direct way: a `bool` array, nested loops pressing each
 multiple, then count the lamps that are on. Run it for `n = 100`,
 `n = 1000`, and `n = 10000`, write the results as comments, then look at
@@ -369,7 +369,7 @@ The following three problems are deliberately written in a roundabout way,
 like real problems. Before writing code, first rewrite each one as a single
 sentence "given ..., print ...".
 
-The starter files for all three are in <a class="src-link" href="../exercises/08/osn/" target="_blank" rel="noopener"><code>exercises/08/osn/</code></a>.
+The starter files for all three are in [`exercises/08/osn/`](../exercises/08/osn/).
 
 ### Problem 1 — Mango Harvest
 
@@ -411,7 +411,7 @@ third day the contents reach 10, so they are sold and the warehouse is
 empty. On the fourth day 2, on the fifth day 11, sold again. Two selling
 days, and the warehouse ends up empty.
 
-Starter file: <a class="src-link" href="../exercises/08/osn/01-panen-mangga.cpp" target="_blank" rel="noopener"><code>exercises/08/osn/01-panen-mangga.cpp</code></a>
+Starter file: [`exercises/08/osn/01-panen-mangga.cpp`](../exercises/08/osn/01-panen-mangga.cpp)
 
 ### Problem 2 — New Record
 
@@ -451,7 +451,7 @@ order.
 already faster, and the fifth runner with time 10 does not either, because
 it has to be **faster**, not equal.
 
-Starter file: <a class="src-link" href="../exercises/08/osn/02-rekor-baru.cpp" target="_blank" rel="noopener"><code>exercises/08/osn/02-rekor-baru.cpp</code></a>
+Starter file: [`exercises/08/osn/02-rekor-baru.cpp`](../exercises/08/osn/02-rekor-baru.cpp)
 
 ### Problem 3 — Rotating Candy
 
@@ -487,7 +487,7 @@ The seventh candy goes to child 1, and child 1 receives three candies.
 Note the constraint on `M`: the answer must not be found by handing out
 the candies one at a time.
 
-Starter file: <a class="src-link" href="../exercises/08/osn/03-permen-berputar.cpp" target="_blank" rel="noopener"><code>exercises/08/osn/03-permen-berputar.cpp</code></a>
+Starter file: [`exercises/08/osn/03-permen-berputar.cpp`](../exercises/08/osn/03-permen-berputar.cpp)
 
 Stuck or already done? Open the
 [homework solutions page](08-berpikir-komputasional-solutions.html).

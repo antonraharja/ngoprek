@@ -1,7 +1,7 @@
 # 10. Menelusuri dan menghitung langkah — Pembahasan PR
 
 Soal 1 dan 2 dikerjakan di kertas. Berkas `.cpp` untuk soal 3 sampai
-tantangan ada di <a class="src-link" href="../exercises/10/homework/solutions/" target="_blank" rel="noopener"><code>exercises/10/homework/solutions/</code></a>.
+tantangan ada di [`exercises/10/homework/solutions/`](../exercises/10/homework/solutions/).
 
 Halaman ini dibuka **sesudah** mencoba sendiri. Untuk soal kertas, tulis
 dulu jawabanmu, baru bandingkan — membaca jawaban orang lain terasa jelas
@@ -222,7 +222,7 @@ bilangan besar yang berbeda tanpa petunjuk apa pun.
 
 ## Latihan bergaya OSN — pembahasan
 
-Berkas jawabannya ada di <a class="src-link" href="../exercises/10/osn/solutions/" target="_blank" rel="noopener"><code>exercises/10/osn/solutions/</code></a>.
+Berkas jawabannya ada di [`exercises/10/osn/solutions/`](../exercises/10/osn/solutions/).
 
 ### Soal 1 — Subarray Maksimum
 

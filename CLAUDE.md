@@ -61,6 +61,7 @@ The page shell is assembled in Python, not by pandoc:
 Markdown extensions handled by the engine:
 
 - Flowcharts: a fenced ` ```flowchart ` block compiles to inline SVG (no JS). One statement per line: `N <id> <shape> <row> <col> <text>` where shape is `oval | action | decision` and `|` in text is a line break, and `E <from> <to> [label=word] [route=back|down]` for edges. See `render_flowchart` and the `FC_*` constants.
+- Source links: a Markdown link into `../exercises/` or `../projects/` gets `class="src-link"` and opens in a new tab. Do not write these as raw HTML.
 - Tables: every generated `<table>` is wrapped in `<div class="table-wrap">`. Do not hand-wrap tables in Markdown.
 - Callouts: `::: note`, `::: warn`, `::: try-this`, `::: homework`, closed with `:::`. Labels are CSS `::before` content in `style.css`: English by default, with `:lang(id)` rules for Indonesian pages.
 

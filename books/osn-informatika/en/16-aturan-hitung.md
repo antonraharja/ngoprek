@@ -108,7 +108,7 @@ Other forms that also use the complement:
 | "not all of them are equal"      | total − "all equal"                      |
 
 ::: try-this
-Open <a class="src-link" href="../exercises/16/02-komplemen.cpp" target="_blank" rel="noopener"><code>exercises/16/02-komplemen.cpp</code></a>. The program computes the answer above
+Open [`exercises/16/02-komplemen.cpp`](../exercises/16/02-komplemen.cpp). The program computes the answer above
 in two ways: the complement formula and direct enumeration over all 456,976
 passwords. Run it and make sure both agree.
 :::
@@ -155,7 +155,7 @@ Example: from 1 to 100, how many are divisible by 2, 3, or 5?
 with 16 = ⌊100/6⌋, 10 = ⌊100/10⌋, 6 = ⌊100/15⌋, and 3 = ⌊100/30⌋.
 
 ::: try-this
-Open <a class="src-link" href="../exercises/16/01-aturan-dasar.cpp" target="_blank" rel="noopener"><code>exercises/16/01-aturan-dasar.cpp</code></a>. Add direct enumeration
+Open [`exercises/16/01-aturan-dasar.cpp`](../exercises/16/01-aturan-dasar.cpp). Add direct enumeration
 for that last problem — one loop from 1 to 100 with one
 `if` — then make sure the result is also 74.
 :::
@@ -219,13 +219,13 @@ d. A menu has 4 foods, 3 drinks, and 2 desserts. How many different
 
 ### Problem 2 — Check with a program
 
-Open <a class="src-link" href="../exercises/16/homework/02-periksa.cpp" target="_blank" rel="noopener"><code>exercises/16/homework/02-periksa.cpp</code></a>. For each part of problem 1,
+Open [`exercises/16/homework/02-periksa.cpp`](../exercises/16/homework/02-periksa.cpp). For each part of problem 1,
 write direct enumeration with nested loops, then compare it with your paper
 answer. If they differ, find which one is wrong.
 
 ### Problem 3 — Passwords
 
-Open <a class="src-link" href="../exercises/16/homework/03-sandi.cpp" target="_blank" rel="noopener"><code>exercises/16/homework/03-sandi.cpp</code></a>. Read `n` (≤ 10¹⁸) and `k`
+Open [`exercises/16/homework/03-sandi.cpp`](../exercises/16/homework/03-sandi.cpp). Read `n` (≤ 10¹⁸) and `k`
 (≤ 26). Print the number of passwords of length `n` from the first `k`
 letters of the alphabet that contain **at least one** letter `a`, modulo
 1,000,000,007. Use the complement and fast modular exponentiation from
@@ -233,14 +233,14 @@ Chapter 14.
 
 ### Problem 4 — Inclusion-exclusion
 
-Open <a class="src-link" href="../exercises/16/homework/04-inklusi.cpp" target="_blank" rel="noopener"><code>exercises/16/homework/04-inklusi.cpp</code></a>. Read `n`, `p`, and `q`
+Open [`exercises/16/homework/04-inklusi.cpp`](../exercises/16/homework/04-inklusi.cpp). Read `n`, `p`, and `q`
 (`n` ≤ 10¹⁸). Print the number of numbers from 1 to `n` divisible by
 `p` or `q`. Hint: you need the LCM from Chapter 15, and watch out for
 overflow.
 
 ### Challenge — Three sets
 
-Open <a class="src-link" href="../exercises/16/homework/05-tiga-himpunan.cpp" target="_blank" rel="noopener"><code>exercises/16/homework/05-tiga-himpunan.cpp</code></a>. Read `n`, `p`, `q`, and
+Open [`exercises/16/homework/05-tiga-himpunan.cpp`](../exercises/16/homework/05-tiga-himpunan.cpp). Read `n`, `p`, `q`, and
 `r`. Print the number of numbers from 1 to `n` divisible by at least one
 of the three. Write the seven-term inclusion-exclusion formula, then
 test it with direct enumeration for `n ≤ 10,000`.
@@ -326,7 +326,7 @@ exponent becomes zero. Test all three before submitting.
 All three are solved with a formula, not enumeration. Before typing,
 work out `N` = 1 and `N` = 2 by hand, then make sure your formula matches.
 
-The skeletons for all three are in <a class="src-link" href="../exercises/16/osn/" target="_blank" rel="noopener"><code>exercises/16/osn/</code></a>.
+The skeletons for all three are in [`exercises/16/osn/`](../exercises/16/osn/).
 
 ### Problem 1 — Colored Flag
 
@@ -362,7 +362,7 @@ The third stripe may be any color except the color of the second stripe:
 
 Note the case `K` = 1: the only valid flag is a flag with a single stripe.
 
-The skeleton: <a class="src-link" href="../exercises/16/osn/01-bendera-warna.cpp" target="_blank" rel="noopener"><code>exercises/16/osn/01-bendera-warna.cpp</code></a>
+The skeleton: [`exercises/16/osn/01-bendera-warna.cpp`](../exercises/16/osn/01-bendera-warna.cpp)
 
 ### Problem 2 — Password With Two Required Letters
 
@@ -395,7 +395,7 @@ divided by 1,000,000,007.
 **Explanation.** The letters are `a`, `b`, and `c`. Of the nine two-letter
 words, the only ones containing both `a` and `b` are `ab` and `ba`.
 
-The skeleton: <a class="src-link" href="../exercises/16/osn/02-sandi-dua-huruf.cpp" target="_blank" rel="noopener"><code>exercises/16/osn/02-sandi-dua-huruf.cpp</code></a>
+The skeleton: [`exercises/16/osn/02-sandi-dua-huruf.cpp`](../exercises/16/osn/02-sandi-dua-huruf.cpp)
 
 ### Problem 3 — Pairs Summing to a Multiple of K
 
@@ -425,7 +425,7 @@ considered different, and `x` may equal `y`.
 `N²` = 10¹⁸ steps, so what must be grouped is the remainders, not the
 numbers.
 
-The skeleton: <a class="src-link" href="../exercises/16/osn/03-pasangan-kelipatan.cpp" target="_blank" rel="noopener"><code>exercises/16/osn/03-pasangan-kelipatan.cpp</code></a>
+The skeleton: [`exercises/16/osn/03-pasangan-kelipatan.cpp`](../exercises/16/osn/03-pasangan-kelipatan.cpp)
 
 Stuck or already done? Open the
 [homework solutions page](16-aturan-hitung-solutions.html).

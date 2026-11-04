@@ -1,6 +1,6 @@
 # 11. Brute force — Pembahasan PR
 
-Berkas `.cpp` jawabannya ada di <a class="src-link" href="../exercises/11/homework/solutions/" target="_blank" rel="noopener"><code>exercises/11/homework/solutions/</code></a>.
+Berkas `.cpp` jawabannya ada di [`exercises/11/homework/solutions/`](../exercises/11/homework/solutions/).
 
 Halaman ini dibuka **sesudah** mencoba sendiri. Bandingkan jalan pikiranmu
 dengan bagian **Cara berpikir**, bukan kodenya baris per baris: dua kode
@@ -270,7 +270,7 @@ dan tetap bernilai pada subsoal kecil.
 
 ## Latihan bergaya OSN — pembahasan
 
-Berkas jawabannya ada di <a class="src-link" href="../exercises/11/osn/solutions/" target="_blank" rel="noopener"><code>exercises/11/osn/solutions/</code></a>.
+Berkas jawabannya ada di [`exercises/11/osn/solutions/`](../exercises/11/osn/solutions/).
 
 ### Soal 1 — Tripel Berjumlah Nol
 
