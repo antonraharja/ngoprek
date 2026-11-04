@@ -62,7 +62,7 @@ dipercaya.
 - *Pakai sepatu dan jaket* → `put_on_shoes`
 
 **Yang membuatnya bagus.** Setiap nama adalah kata kerja pendek ditambah
-bendanya. Kalau sebuah langkah butuh tiga atau empat kata untuk diberi nama,
+bendanya. Kalau sebuah langkah butuh empat kata atau lebih untuk diberi nama,
 kemungkinan itu sebenarnya lebih dari satu langkah.
 
 ## Tantangan — Pemecahan dua tingkat

@@ -53,7 +53,8 @@ hampir tidak pernah jadi yang kamu inginkan.
 
 ::: try-this
 Buka `exercises/11/01-variables.lua`. Ubah nilai awal `score` dan
-jalankan filenya. Kedua pemanggilan `print` seharusnya ikut berubah.
+jalankan filenya. Hanya `print` pertama yang berubah, karena baris
+`score = 50` mengganti nilainya sebelum `print` kedua.
 :::
 
 ## Tipe Data

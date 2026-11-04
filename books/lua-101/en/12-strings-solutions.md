@@ -85,8 +85,8 @@ print("Code is poetry,\nbugs are typos,\nfix them and ship.")
 **Problem.** Print a title with a dashed border above and below. The
 border length is computed from the title length, not typed out.
 
-**How to think about it.** The border has to be `#title + 4`
-characters long (two dashes on each side of `" TITLE "`). Build a row
+**How to think about it.** The border has to be `#title + 6`
+characters long (a space and two dashes on each side of the title). Build a row
 of dashes that length with `string.rep("-", n)`, and build the middle
 row by gluing dashes, spaces, the title, more spaces, and dashes.
 
@@ -95,7 +95,7 @@ row by gluing dashes, spaces, the title, more spaces, and dashes.
 ```lua
 local title = "INVENTORY"
 
-local border = string.rep("-", #title + 4)
+local border = string.rep("-", #title + 6)
 local middle = "-- " .. title .. " --"
 
 print(border)
@@ -107,11 +107,11 @@ print(border)
 
 The output for `title = "INVENTORY"`:
 
-    -------------
+    ---------------
     -- INVENTORY --
     Inside text goes here
     -- INVENTORY --
-    -------------
+    ---------------
 
 Change `title` to `"SHOP"` and the border shrinks. That is why you use
 `#title` instead of counting dashes by hand.

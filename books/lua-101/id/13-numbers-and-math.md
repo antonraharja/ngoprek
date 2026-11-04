@@ -131,7 +131,7 @@ Jika teks tidak bisa diubah menjadi angka, `tonumber` mengembalikan `nil`:
 print(tonumber("hello"))  -- nil
 ```
 
-Kamu akan sering menggunakan `tonumber` di bab berikutnya, di mana program
+Kamu akan sering menggunakan `tonumber` di Bab 15, di mana program
 membaca masukan dari keyboard. Apa pun yang diketik pengguna datang sebagai
 string, meskipun mereka mengetik angka.
 

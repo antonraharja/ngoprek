@@ -42,15 +42,12 @@ print(string.find("hello world", "world"))   -- 7   11
 print(string.find("hello world", "z"))        -- nil
 ```
 
-Karena ketika tidak ada kecocokan nilainya adalah `nil`, `find` cocok dipadukan dengan `if`:
+Kalau tidak ada kecocokan, nilainya `nil`, jadi mencetak hasilnya sudah menunjukkan
+jawabannya. Bab 16 memakai `find` untuk membuat keputusan dengan `if`.
 
 ```lua
 local sentence = "the password is swordfish"
-if string.find(sentence, "sword") then
-    print("Found it.")
-else
-    print("Not in there.")
-end
+print(string.find(sentence, "sword"))   -- 8   12
 ```
 
 ::: warn
@@ -112,8 +109,8 @@ dan nama belakang. Menggunakan `string.sub`, cetak inisial orang tersebut, seper
 ### Soal 2 — Mengecek Isi
 
 Buka `exercises/14/homework/02-contains.lua`. Sebuah variabel menyimpan sebuah
-kalimat. Gunakan `string.find` di dalam `if` untuk mencetak `yes` jika mengandung
-kata `lua`, dan `no` jika tidak.
+kalimat. Gunakan `string.find` untuk mencetak posisi awal dan akhir kata `lua`.
+Hasilnya `nil` kalau kata itu tidak ada.
 
 ### Soal 3 — Sensor
 

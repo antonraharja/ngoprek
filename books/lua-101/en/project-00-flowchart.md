@@ -15,7 +15,7 @@ Pick one of the following:
   every dog in the house, watering every plant on a shelf).
 
 Draw a flowchart for it on one sheet of paper. It must contain
-**all three** patterns from the previous chapter:
+**all three** patterns from Chapter 03:
 
 - **Sequence:** at least two actions in a row.
 - **Decision:** at least one diamond with a yes-branch and a
@@ -59,8 +59,9 @@ E high ask route=back
 
 Find the three patterns:
 
-- **Sequence:** *pick a random number → set attempts to 0 → ask
-  for a guess → add 1 to attempts* sits at the top of the loop body.
+- **Sequence:** *pick a random number → set attempts to 0* runs
+  before the loop, and *ask for a guess → add 1 to attempts* sits at
+  the top of the loop body.
 - **Decision:** *is the guess too low?* and *is the guess too
   high?* are two decisions. Either branch loops back; the third
   path (neither low nor high) reaches *Done*.

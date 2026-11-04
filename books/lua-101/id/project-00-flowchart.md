@@ -15,7 +15,7 @@ Pilih salah satu dari berikut:
   setiap anjing di rumah jalan-jalan, menyiram setiap tanaman di rak).
 
 Gambar diagram alirnya di selembar kertas. Diagram alir itu harus memuat
-**ketiga** pola dari bab sebelumnya:
+**ketiga** pola dari Bab 03:
 
 - **Urutan (Sequence):** minimal dua aksi berturut-turut.
 - **Keputusan (Decision):** minimal satu berlian dengan cabang ya dan cabang
@@ -59,8 +59,9 @@ E high ask route=back
 
 Temukan ketiga polanya:
 
-- **Urutan:** *pilih angka acak → atur percobaan ke 0 → minta tebakan →
-  tambah 1 ke percobaan* ada di bagian atas isi perulangan.
+- **Urutan:** *pilih angka acak → atur percobaan ke 0* berjalan sebelum
+  perulangan, dan *minta tebakan → tambah 1 ke percobaan* ada di bagian atas
+  isi perulangan.
 - **Keputusan:** *apakah tebakan terlalu kecil?* dan *apakah tebakan terlalu
   besar?* adalah dua keputusan. Salah satu cabangnya kembali ke perulangan;
   jalur ketiga (tidak kecil dan tidak besar) mencapai *Selesai*.

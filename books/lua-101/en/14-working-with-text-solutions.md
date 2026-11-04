@@ -29,27 +29,23 @@ Output:
 
 ## Problem 2 — Contains
 
-**Problem.** Print `yes` or `no` for whether a sentence holds `lua`.
+**Problem.** Print where `lua` starts and ends in a sentence.
 
-**How to think about it.** `string.find` returns `nil` when the word is
-missing, and `nil` is falsy, so it drops into an `if`.
+**How to think about it.** `string.find` returns the start and end
+positions of the word, or `nil` when it is missing. `print` shows them.
 
 **Worked solution.**
 
 ```lua
 local sentence = "i am learning lua this year"
 
-if string.find(sentence, "lua") then
-    print("yes")
-else
-    print("no")
-end
+print(string.find(sentence, "lua"))
 ```
 
 **Common mistakes.**
 
-- Comparing with `== true`. `find` returns a *number* on a match, not
-  `true`. Let the `if` test it; non-nil is truthy.
+- Expecting `true` or `false`. `find` returns *numbers* on a match, not
+  `true`.
 
 ## Problem 3 — Censor
 

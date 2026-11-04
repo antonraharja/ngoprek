@@ -42,7 +42,7 @@ E d done
 
 Kamu sudah menggunakan urutan di diagram alir sikat-gigi di Bab 02.
 Ini adalah pola paling sederhana dan paling mudah ditulis. Ini juga
-satu-satunya pola dalam proyek pertama buku ini — ASCII Name Banner —
+satu-satunya pola dalam proyek kode pertama buku ini — ASCII Name Banner —
 yang tidak lain hanyalah serangkaian panjang pemanggilan `print`.
 
 **Kamu akan menulis ini dalam kode di Bab 7.** Urutan dalam Lua
@@ -177,8 +177,7 @@ jika kamu ingin bermain lebih dari satu ronde.
 
 ## PR
 
-Masih menggunakan kertas — ini PR terakhir di atas kertas sebelum kamu
-menginstal Lua.
+Masih menggunakan kertas — kamu baru menginstal Lua di Bagian 2.
 
 ::: homework
 ### Soal 1 — Kenali polanya

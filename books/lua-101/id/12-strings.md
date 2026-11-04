@@ -192,12 +192,14 @@ yang menjelaskan mengapa satu `print` bisa menghasilkan tiga baris.
 
 Buka `exercises/12/homework/04-title-block.lua`. Sebuah variabel menyimpan
 sebuah judul (string apa saja yang kamu suka). Cetak sebuah blok seperti ini,
-di mana baris tanda hubung atas dan bawah panjangnya menyesuaikan panjang
-judul ditambah dua tanda hubung di setiap sisi:
+di mana baris tanda hubung atas dan bawah sama panjang dengan baris judul,
+yang punya dua tanda hubung dan satu spasi di setiap sisi judul:
 
-    ----- INVENTORY -----
+    ---------------
+    -- INVENTORY --
     Inside text goes here
-    ----- INVENTORY -----
+    -- INVENTORY --
+    ---------------
 
 Gunakan `string.rep` dan `#` untuk mengukur border tanpa menghitung manual.
 Mengubah judul harus otomatis mengubah panjang border.

@@ -29,28 +29,23 @@ Keluaran:
 
 ## Soal 2 — Mengandung
 
-**Soal.** Cetak `yes` atau `no` tergantung apakah sebuah kalimat mengandung kata `lua`.
+**Soal.** Cetak posisi awal dan akhir kata `lua` dalam sebuah kalimat.
 
-**Cara berpikirnya.** `string.find` mengembalikan `nil` kalau kata tidak
-ditemukan, dan `nil` bernilai salah, sehingga akan masuk ke cabang `if`.
+**Cara berpikirnya.** `string.find` mengembalikan posisi awal dan akhir
+kata, atau `nil` kalau kata tidak ditemukan. `print` menampilkannya.
 
 **Solusi lengkap.**
 
 ```lua
 local sentence = "i am learning lua this year"
 
-if string.find(sentence, "lua") then
-    print("yes")
-else
-    print("no")
-end
+print(string.find(sentence, "lua"))
 ```
 
 **Kesalahan umum.**
 
-- Membandingkan dengan `== true`. `find` mengembalikan sebuah *angka* saat
-  ada kecocokan, bukan `true`. Biarkan `if` yang mengujinya; nilai selain nil
-  dianggap benar.
+- Mengharapkan `true` atau `false`. `find` mengembalikan *angka* saat ada
+  kecocokan, bukan `true`.
 
 ## Soal 3 — Sensor
 

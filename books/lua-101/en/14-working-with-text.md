@@ -42,15 +42,12 @@ print(string.find("hello world", "world"))   -- 7   11
 print(string.find("hello world", "z"))        -- nil
 ```
 
-Because a missing match is `nil`, `find` pairs well with `if`:
+A missing match is `nil`, so printing the result shows you the answer.
+Chapter 16 uses `find` to make decisions with `if`.
 
 ```lua
 local sentence = "the password is swordfish"
-if string.find(sentence, "sword") then
-    print("Found it.")
-else
-    print("Not in there.")
-end
+print(string.find(sentence, "sword"))   -- 8   12
 ```
 
 ::: warn
@@ -112,8 +109,8 @@ and last name. Using `string.sub`, print the person's initials, like
 ### Problem 2 — Contains
 
 Open `exercises/14/homework/02-contains.lua`. A variable holds a
-sentence. Use `string.find` inside an `if` to print `yes` if it contains
-the word `lua`, and `no` if it does not.
+sentence. Use `string.find` to print where the word `lua` starts and ends.
+It prints `nil` if the word is not there.
 
 ### Problem 3 — Censor
 

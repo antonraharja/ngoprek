@@ -84,8 +84,8 @@ print("Code is poetry,\nbugs are typos,\nfix them and ship.")
 **Soal.** Cetak sebuah judul dengan border garis putus-putus di atas dan
 bawah. Panjang border dihitung dari panjang judul, bukan diketik manual.
 
-**Cara mikirnya.** Border harus sepanjang `#title + 4`
-karakter (dua tanda hubung di setiap sisi `" TITLE "`). Buat baris tanda hubung
+**Cara mikirnya.** Border harus sepanjang `#title + 6`
+karakter (satu spasi dan dua tanda hubung di setiap sisi judul). Buat baris tanda hubung
 sepanjang itu dengan `string.rep("-", n)`, dan buat baris tengah
 dengan menyambung tanda hubung, spasi, judul, spasi lagi, dan tanda hubung.
 
@@ -94,7 +94,7 @@ dengan menyambung tanda hubung, spasi, judul, spasi lagi, dan tanda hubung.
 ```lua
 local title = "INVENTORY"
 
-local border = string.rep("-", #title + 4)
+local border = string.rep("-", #title + 6)
 local middle = "-- " .. title .. " --"
 
 print(border)
@@ -106,11 +106,11 @@ print(border)
 
 Keluaran untuk `title = "INVENTORY"`:
 
-    -------------
+    ---------------
     -- INVENTORY --
     Inside text goes here
     -- INVENTORY --
-    -------------
+    ---------------
 
 Ganti `title` ke `"SHOP"` dan bordernya mengecil. Makanya kamu pakai
 `#title` dan tidak perlu menghitung tanda hubung secara manual.

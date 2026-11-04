@@ -51,7 +51,8 @@ almost never what you want.
 
 ::: try-this
 Open `exercises/11/01-variables.lua`. Change the starting value of
-`score` and run the file. Both `print` calls should change in step.
+`score` and run the file. Only the first `print` changes, because the
+line `score = 50` replaces the value before the second one.
 :::
 
 ## Types

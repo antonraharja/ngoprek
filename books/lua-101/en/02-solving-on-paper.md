@@ -188,7 +188,7 @@ end, the paths join back up and end with *put it on and leave*.
 
 ### Challenge — A loop with a counter
 
-Draw a flowchart for *push ten press-ups*. It must use a loop — an
+Draw a flowchart for *do ten press-ups*. It must use a loop — an
 arrow pointing back to an earlier step — and stop after exactly ten,
 not nine and not eleven. Hint: you will need a number that goes up by
 one each time and a question that checks whether it has hit ten yet.

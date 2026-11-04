@@ -1,4 +1,4 @@
--- Homework 14, problem 2: print yes/no if the sentence contains "lua".
+-- Homework 14, problem 2: print where "lua" starts and ends in the sentence.
 local sentence = "i am learning lua this year"
 
--- TODO: use string.find inside an if
+-- TODO: use string.find

@@ -128,7 +128,7 @@ If the text cannot become a number, `tonumber` returns `nil`:
 print(tonumber("hello"))  -- nil
 ```
 
-You will use `tonumber` a lot in the next chapter, where the program
+You will use `tonumber` a lot in Chapter 15, where the program
 reads keyboard input. Whatever the user types arrives as a string, even
 if they typed digits.
 

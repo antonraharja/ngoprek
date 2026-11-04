@@ -188,11 +188,14 @@ explaining why one `print` can produce three lines.
 
 Open `exercises/12/homework/04-title-block.lua`. A variable holds a
 title (any string you like). Print a block like this, where the top and
-bottom dash rows match the title's length plus two dashes on each side:
+bottom dash rows match the title row, which has two dashes and a space on
+each side of the title:
 
-    ----- INVENTORY -----
+    ---------------
+    -- INVENTORY --
     Inside text goes here
-    ----- INVENTORY -----
+    -- INVENTORY --
+    ---------------
 
 Use `string.rep` and `#` to size the borders without counting by hand.
 Changing the title should change the border length automatically.

@@ -2,7 +2,7 @@
 
 local title = "INVENTORY"
 
-local border = string.rep("-", #title + 4)
+local border = string.rep("-", #title + 6)
 local middle = "-- " .. title .. " --"
 
 print(border)
