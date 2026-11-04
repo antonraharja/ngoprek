@@ -33,6 +33,8 @@ print(c.get())   # 0
 
 **Cara berpikir.** Terapkan "tetap antara 0 dan max" di dalam `heal`
 dan `damage`, sehingga tidak ada pemanggil yang bisa mendorong health keluar dari rentang.
+Kedua method mengabaikan `n` yang negatif, karena `heal(-500)` kalau tidak akan melewati
+pemeriksaan di `0`.
 
 **Solusi.**
 
@@ -43,11 +45,15 @@ class Health:
         self.current = max
 
     def heal(self, n):
+        if n < 0:
+            return
         self.current = self.current + n
         if self.current > self.max:
             self.current = self.max
 
     def damage(self, n):
+        if n < 0:
+            return
         self.current = self.current - n
         if self.current < 0:
             self.current = 0

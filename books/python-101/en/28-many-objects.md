@@ -77,7 +77,7 @@ tired = 0
 for c in critters:
     if c.is_tired():
         tired = tired + 1
-print(f"{tired} critters need a rest.")   # 1 critters need a rest.
+print(f"Tired critters: {tired}")   # Tired critters: 1
 ```
 
 The `if` calls a *method* (`c.is_tired()`) instead of testing a plain

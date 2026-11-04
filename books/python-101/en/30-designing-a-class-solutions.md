@@ -32,7 +32,8 @@ print(c.get())   # 0
 ## Problem 2 — Clamped health
 
 **How to think about it.** Enforce "stay between 0 and max" inside `heal`
-and `damage`, so no caller can push health out of range.
+and `damage`, so no caller can push health out of range. Both methods ignore
+a negative `n`, because `heal(-500)` would otherwise skip the check at `0`.
 
 **Worked solution.**
 
@@ -43,11 +44,15 @@ class Health:
         self.current = max
 
     def heal(self, n):
+        if n < 0:
+            return
         self.current = self.current + n
         if self.current > self.max:
             self.current = self.max
 
     def damage(self, n):
+        if n < 0:
+            return
         self.current = self.current - n
         if self.current < 0:
             self.current = 0

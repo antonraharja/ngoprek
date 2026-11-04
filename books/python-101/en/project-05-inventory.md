@@ -1,7 +1,7 @@
 # Part 6 mini-project: Inventory System
 
-This project uses chapters 26 and 27: classes, `__init__`, instance
-methods, and inheritance. `Item` and `Inventory` manage a bag of loot.
+This project uses chapters 26 and 27: classes, `__init__`, and instance
+methods. `Item` and `Inventory` manage a bag of loot.
 
 ## What to build
 

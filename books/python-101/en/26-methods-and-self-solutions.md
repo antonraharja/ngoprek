@@ -165,7 +165,6 @@ the list — the right place for stack operations.
 
 ## Done?
 
-The next chapter takes this pattern further. With a proper **class**,
-you stop writing `__init__` boilerplate for every object individually and
-share method definitions across many instances that you create cleanly
-with a constructor call.
+The next chapter takes this pattern further. It shows why instances are
+better than plain dictionaries, and how one **class** can build on another
+with inheritance.

@@ -8,6 +8,9 @@ class Animal:
         print(f"I am {self.name}.")
 
 class Dog(Animal):
+    def __init__(self, name):
+        super().__init__(name)   # run Animal's __init__
+
     def bark(self):
         print(f"{self.name}: Woof!")
 

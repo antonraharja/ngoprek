@@ -1,7 +1,7 @@
 # Mini-proyek Bagian 6: Sistem Inventori
 
-Proyek ini menggunakan bab 26 dan 27: class, `__init__`, instance
-method, dan inheritance. `Item` dan `Inventory` mengelola tas berisi loot.
+Proyek ini menggunakan bab 26 dan 27: class, `__init__`, dan instance
+method. `Item` dan `Inventory` mengelola tas berisi loot.
 
 ## Apa yang dibangun
 

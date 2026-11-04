@@ -163,7 +163,6 @@ tempat yang tepat untuk operasi stack.
 
 ## Selesai?
 
-Bab berikutnya mengembangkan pola ini lebih jauh. Dengan **class** yang
-tepat, kamu berhenti menulis boilerplate `__init__` untuk setiap object
-secara terpisah dan berbagi definisi method di banyak instance yang kamu
-buat dengan bersih menggunakan pemanggilan constructor.
+Bab berikutnya mengembangkan pola ini lebih jauh. Bab itu menunjukkan mengapa
+instance lebih baik daripada dictionary biasa, dan bagaimana satu **class** bisa
+membangun dari class lain dengan inheritance.

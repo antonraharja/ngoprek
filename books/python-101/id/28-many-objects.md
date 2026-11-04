@@ -75,7 +75,7 @@ tired = 0
 for c in critters:
     if c.is_tired():
         tired = tired + 1
-print(f"{tired} critters need a rest.")   # 1 critters need a rest.
+print(f"Tired critters: {tired}")   # Tired critters: 1
 ```
 
 `if` memanggil *method* (`c.is_tired()`) alih-alih menguji field biasa,

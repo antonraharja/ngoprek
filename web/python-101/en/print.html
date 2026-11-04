@@ -7637,11 +7637,9 @@ The default return is <code>None</code>, which silently breaks the
 test.</li>
 </ul>
 <h2 id="done">Done?</h2>
-<p>The next chapter takes this pattern further. With a proper
-<strong>class</strong>, you stop writing <code>__init__</code>
-boilerplate for every object individually and share method definitions
-across many instances that you create cleanly with a constructor
-call.</p>
+<p>The next chapter takes this pattern further. It shows why instances
+are better than plain dictionaries, and how one <strong>class</strong>
+can build on another with inheritance.</p>
 
 </section>
 <section class="chapter" id="ch-27-simple-oop-with-metatables">
@@ -8041,7 +8039,7 @@ class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a hr
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> c <span class="kw">in</span> critters:</span>
 <span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> c.is_tired():</span>
 <span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>        tired <span class="op">=</span> tired <span class="op">+</span> <span class="dv">1</span></span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;</span><span class="sc">{</span>tired<span class="sc">}</span><span class="ss"> critters need a rest.&quot;</span>)   <span class="co"># 1 critters need a rest.</span></span></code></pre></div>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;Tired critters: </span><span class="sc">{</span>tired<span class="sc">}</span><span class="ss">&quot;</span>)   <span class="co"># Tired critters: 1</span></span></code></pre></div>
 <p>The <code>if</code> calls a <em>method</em>
 (<code>c.is_tired()</code>) instead of testing a plain field, but the
 count pattern is unchanged.</p>
@@ -8535,7 +8533,9 @@ class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a hr
 <h2 id="problem-2--clamped-health">Problem 2 — Clamped health</h2>
 <p><strong>How to think about it.</strong> Enforce "stay between 0 and
 max" inside <code>heal</code> and <code>damage</code>, so no caller can
-push health out of range.</p>
+push health out of range. Both methods ignore a negative <code>n</code>,
+because <code>heal(-500)</code> would otherwise skip the check at
+<code>0</code>.</p>
 <p><strong>Worked solution.</strong></p>
 <div class="sourceCode" id="cb2"><pre
 class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Health:</span>
@@ -8544,25 +8544,29 @@ class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a hr
 <span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.current <span class="op">=</span> <span class="bu">max</span></span>
 <span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> heal(<span class="va">self</span>, n):</span>
-<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.current <span class="op">=</span> <span class="va">self</span>.current <span class="op">+</span> n</span>
-<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="va">self</span>.current <span class="op">&gt;</span> <span class="va">self</span>.<span class="bu">max</span>:</span>
-<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>            <span class="va">self</span>.current <span class="op">=</span> <span class="va">self</span>.<span class="bu">max</span></span>
-<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> damage(<span class="va">self</span>, n):</span>
-<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.current <span class="op">=</span> <span class="va">self</span>.current <span class="op">-</span> n</span>
-<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="va">self</span>.current <span class="op">&lt;</span> <span class="dv">0</span>:</span>
-<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>            <span class="va">self</span>.current <span class="op">=</span> <span class="dv">0</span></span>
-<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> get(<span class="va">self</span>):</span>
-<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="va">self</span>.current</span>
-<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>h <span class="op">=</span> Health(<span class="dv">100</span>)</span>
-<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>h.damage(<span class="dv">30</span>)</span>
-<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(h.get())    <span class="co"># 70</span></span>
-<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>h.heal(<span class="dv">1000</span>)</span>
-<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(h.get())    <span class="co"># 100  (capped at max)</span></span>
-<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>h.damage(<span class="dv">9999</span>)</span>
-<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(h.get())    <span class="co"># 0    (floored at 0)</span></span></code></pre></div>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> n <span class="op">&lt;</span> <span class="dv">0</span>:</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.current <span class="op">=</span> <span class="va">self</span>.current <span class="op">+</span> n</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="va">self</span>.current <span class="op">&gt;</span> <span class="va">self</span>.<span class="bu">max</span>:</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>            <span class="va">self</span>.current <span class="op">=</span> <span class="va">self</span>.<span class="bu">max</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> damage(<span class="va">self</span>, n):</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> n <span class="op">&lt;</span> <span class="dv">0</span>:</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span></span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.current <span class="op">=</span> <span class="va">self</span>.current <span class="op">-</span> n</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="va">self</span>.current <span class="op">&lt;</span> <span class="dv">0</span>:</span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>            <span class="va">self</span>.current <span class="op">=</span> <span class="dv">0</span></span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> get(<span class="va">self</span>):</span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="va">self</span>.current</span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>h <span class="op">=</span> Health(<span class="dv">100</span>)</span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>h.damage(<span class="dv">30</span>)</span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(h.get())    <span class="co"># 70</span></span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a>h.heal(<span class="dv">1000</span>)</span>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(h.get())    <span class="co"># 100  (capped at max)</span></span>
+<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a>h.damage(<span class="dv">9999</span>)</span>
+<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(h.get())    <span class="co"># 0    (floored at 0)</span></span></code></pre></div>
 <h2 id="problem-3--light-switch">Problem 3 — Light switch</h2>
 <p><strong>Worked solution.</strong></p>
 <div class="sourceCode" id="cb3"><pre
@@ -8627,8 +8631,8 @@ both built from cooperating objects.</p>
 <h1 id="part-6-mini-project-inventory-system">Part 6 mini-project:
 Inventory System</h1>
 <p>This project uses chapters 26 and 27: classes, <code>__init__</code>,
-instance methods, and inheritance. <code>Item</code> and
-<code>Inventory</code> manage a bag of loot.</p>
+and instance methods. <code>Item</code> and <code>Inventory</code>
+manage a bag of loot.</p>
 <h2 id="what-to-build">What to build</h2>
 <p>Two classes in the same module file:</p>
 <p><strong><code>Item</code></strong> — one collectable thing.</p>
