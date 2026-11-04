@@ -5,6 +5,24 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.3] - 2026-11-05
+
+### Changed
+- Rewrote the exercises for chapters 24 and 31 to 35 and the Coin Collector and
+  Collect-All-Coins projects to match the chapters, which named files that did
+  not exist. Files no page names were removed.
+- Homework 17/03 now tests an average above 20. Homework 14/02 now prints `True`
+  or `False`, and chapter 14 no longer uses `if` before chapter 16.
+- Renamed `04-nil-mystery.py` to `04-none-mystery.py` and `01-sub.py` to
+  `01-slice.py`.
+
+### Fixed
+- Errors in the text and solutions of chapters 02 to 06, 09 to 14, 16 to 18, 21,
+  22, 25, 26, 28 and 30 to 35, and in the Flowchart, Number Guess, Text Adventure,
+  Inventory, Coin Collector and Collect-All-Coins projects.
+- `Health` in the chapter 30 solutions now ignores a negative amount.
+- The chapter 35 countdown now starts at 10.
+
 ## [1.1.2] - 2026-06-04
 
 ### Changed

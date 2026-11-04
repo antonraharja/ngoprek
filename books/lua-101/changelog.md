@@ -5,6 +5,19 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.11.7] - 2026-11-05
+
+### Changed
+- Homework 17/03 now tests an average above 20. Homework 14/02 now prints where
+  the word starts and ends, and chapter 14 no longer uses `if` before chapter 16.
+
+### Fixed
+- Errors in the text and solutions of chapters 02 to 06, 10 to 14, 16 to 19 and
+  28, and in the Flowchart, Number Guess and Text Adventure projects.
+- `Health` in the chapter 30 solutions now ignores a negative amount.
+- Text Adventure exits are now sorted, because `pairs` gave them in a random
+  order.
+
 ## [1.11.6] - 2026-06-04
 
 ### Changed
