@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>11 Variables and types — Go 101</title>
+  <title>11. Variables and types — Go 101</title>
   <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
@@ -81,8 +81,296 @@
   </aside>
   <main>
     <article>
-      <h1>11 Variables and types</h1>
-<p>This page is not yet available.</p>
+      <h1 id="11-variables-and-types">11. Variables and types</h1>
+<p>Chapter 07 wrote text directly inside <code>fmt.Println</code> calls.
+That works, but any information needed in more than one place has to be
+retyped every time. Variables fix that. A <strong>variable</strong> is a
+name that stands in for a value, so you write the value once and reuse
+it.</p>
+<p>Chapters 04 and 10 showed <code>:=</code> and <code>=</code> briefly.
+This chapter explains them fully. As before, short examples show only
+the lines that go inside <code>main</code>.</p>
+<h2 id="declaring-a-variable">Declaring a variable</h2>
+<p>The most common shape of a variable declaration in Go:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>name <span class="op">:=</span> <span class="st">&quot;Keiko&quot;</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Hello, &quot;</span> <span class="op">+</span> name<span class="op">)</span></span></code></pre></div>
+<p>Two things are going on in that first line:</p>
+<ul>
+<li><code>name</code> is the variable's name. You pick it.</li>
+<li><code>:=</code> <strong>declares</strong> a new variable and puts
+the value on the right into it. It does <strong>not</strong> mean "equal
+to" the way <code>=</code> does in maths.</li>
+</ul>
+<p>Now <code>name</code> stands in for the string <code>"Keiko"</code>,
+so the second line prints <code>Hello, Keiko</code>.</p>
+<p>Go has a longer way to write the same declaration, with the keyword
+<code>var</code> and the type written out:</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">var</span> name <span class="dt">string</span> <span class="op">=</span> <span class="st">&quot;Keiko&quot;</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>name<span class="op">)</span></span></code></pre></div>
+<p>Both make the same variable. Most Go code uses <code>:=</code> when
+it has a value to start with, and <code>var</code> when it does not, as
+you will see below.</p>
+<div class="note">
+<p><code>:=</code> only works inside a function. Outside one, Go stops
+with
+<code>syntax error: non-declaration statement outside function body</code>.
+You will learn about functions in Chapter 21. For now, all your
+variables live inside <code>main</code>.</p>
+</div>
+<h2 id="changing-a-variable">Changing a variable</h2>
+<p>A variable's value can change. Use a plain <code>=</code>, which is
+called <strong>assignment</strong>:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>score <span class="op">:=</span> <span class="dv">0</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>score<span class="op">)</span> <span class="co">// prints 0</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>score <span class="op">=</span> <span class="dv">50</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>score<span class="op">)</span> <span class="co">// prints 50</span></span></code></pre></div>
+<p><code>:=</code> makes a new variable and <code>=</code> changes one
+that already exists. Mixing them up gives an error each way. Writing
+<code>score := 50</code> when <code>score</code> already exists
+gives:</p>
+<pre><code>no new variables on left side of :=</code></pre>
+<p>Writing <code>score = 50</code> when <code>score</code> does not
+exist yet gives:</p>
+<pre><code>undefined: score</code></pre>
+<div class="try-this">
+<p>Open <code>exercises/11/01-variables.go</code>. Change the starting
+value of <code>score</code> and run the file. The first
+<code>fmt.Println</code> should change. The second still prints
+<code>50</code>. Why?</p>
+</div>
+<h2 id="types">Types</h2>
+<p>In Go every value has a <strong>type</strong>, and so does every
+variable. The four types you need right now:</p>
+<ul>
+<li><strong>string</strong> — text, written between quotes:
+<code>"hello"</code>, <code>"a"</code>, <code>""</code> (the empty
+string).</li>
+<li><strong>int</strong> — a whole number with no decimal point:
+<code>0</code>, <code>-7</code>, <code>42</code>.</li>
+<li><strong>float64</strong> — a number with a decimal point:
+<code>3.14</code>, <code>0.5</code>, <code>-1.0</code>.</li>
+<li><strong>bool</strong> — exactly two values: <code>true</code> and
+<code>false</code>. No quotes, and all lower case. <code>True</code>
+with a capital is the error <code>undefined: True</code>.</li>
+</ul>
+<p>When you write <code>:=</code>, Go works out the type from the value,
+so <code>level := 7</code> makes an int.</p>
+<p><code>fmt.Printf</code> has a marker that prints the type of a value:
+<strong><code>%T</code></strong>.</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Printf<span class="op">(</span><span class="st">&quot;%T</span><span class="ch">\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="st">&quot;hello&quot;</span><span class="op">)</span> <span class="co">// string</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Printf<span class="op">(</span><span class="st">&quot;%T</span><span class="ch">\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="dv">7</span><span class="op">)</span>       <span class="co">// int</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Printf<span class="op">(</span><span class="st">&quot;%T</span><span class="ch">\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="fl">3.14</span><span class="op">)</span>    <span class="co">// float64</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Printf<span class="op">(</span><span class="st">&quot;%T</span><span class="ch">\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="ot">true</span><span class="op">)</span>    <span class="co">// bool</span></span></code></pre></div>
+<div class="note">
+<p>The name <code>float64</code> comes from "floating point", the way
+computers store numbers with decimals, and 64 is the number of bits each
+one uses. Go has other number types, but <code>int</code> and
+<code>float64</code> are all this book needs for now.</p>
+</div>
+<h2 id="zero-values">Zero values</h2>
+<p>You can declare a variable with <code>var</code> and give it no
+value. Go then fills it with the <strong>zero value</strong> of its
+type:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Type</th>
+<th>Zero value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>int</code></td>
+<td><code>0</code></td>
+</tr>
+<tr class="even">
+<td><code>float64</code></td>
+<td><code>0</code></td>
+</tr>
+<tr class="odd">
+<td><code>bool</code></td>
+<td><code>false</code></td>
+</tr>
+<tr class="even">
+<td><code>string</code></td>
+<td><code>""</code> (the empty string)</td>
+</tr>
+</tbody>
+</table></div>
+<div class="sourceCode" id="cb7"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="kw">var</span> score <span class="dt">int</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="kw">var</span> price <span class="dt">float64</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="kw">var</span> alive <span class="dt">bool</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="kw">var</span> name <span class="dt">string</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>score<span class="op">)</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>price<span class="op">)</span></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>alive<span class="op">)</span></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;[&quot;</span> <span class="op">+</span> name <span class="op">+</span> <span class="st">&quot;]&quot;</span><span class="op">)</span> <span class="co">// the brackets show the empty string</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>0
+0
+false
+[]</code></pre>
+<p>This is in <code>exercises/11/04-zero-values.go</code>. So a Go
+variable always holds a real value of its type, from the moment it is
+declared.</p>
+<h2 id="a-variable-keeps-its-type">A variable keeps its type</h2>
+<p>A variable's value can change, but its type cannot. Once
+<code>score</code> is an int, it can only ever hold ints. The compiler
+checks this before anything runs, and this checking is why Go is called
+<strong>statically typed</strong>.</p>
+<div class="try-this">
+<p>Open <code>exercises/11/05-wrong-type.go</code>. It does not compile.
+The first run prints:</p>
+<pre><code># command-line-arguments
+exercises\11\05-wrong-type.go:11:10: cannot use &quot;fifty&quot; (untyped string constant) as int value in assignment</code></pre>
+<p>Read it in the usual order: line 11, column 10. <code>score</code> is
+an int, and <code>"fifty"</code> is a string. <em>Untyped string
+constant</em> is Go's name for a string written directly in the code.
+Fix the file by assigning a number instead.</p>
+</div>
+<h2 id="variables-must-be-used">Variables must be used</h2>
+<p>Chapter 10 showed this error. Declare a variable and never read it,
+and the program does not compile:</p>
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>name <span class="op">:=</span> <span class="st">&quot;Keiko&quot;</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;hi&quot;</span><span class="op">)</span></span></code></pre></div>
+<pre><code>name declared and not used</code></pre>
+<p>Assigning to a variable does not count as using it. Only reading its
+value does, for example by printing it. If you see this error, either
+use the variable or delete the line.</p>
+<h2 id="constants">Constants</h2>
+<p>A value that must never change can be a <strong>constant</strong>.
+Write <code>const</code> instead of using <code>:=</code>:</p>
+<div class="sourceCode" id="cb12"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> maxLevel <span class="op">=</span> <span class="dv">99</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>maxLevel<span class="op">)</span> <span class="co">// 99</span></span></code></pre></div>
+<p>Assigning to it later is an error:</p>
+<div class="sourceCode" id="cb13"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> maxLevel <span class="op">=</span> <span class="dv">99</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>maxLevel <span class="op">=</span> <span class="dv">100</span></span></code></pre></div>
+<pre><code>cannot assign to maxLevel (neither addressable nor a map index expression)</code></pre>
+<p>The wording is unusual, but the line it names is the one that tries
+to change the constant. Use a constant for a fixed rule of your program,
+such as the highest level, so the name explains the number.</p>
+<h2 id="variable-names">Variable names</h2>
+<p>You pick variable names, but Go has rules about which are
+allowed:</p>
+<ul>
+<li>They can contain letters, digits, and the underscore
+<code>_</code>.</li>
+<li>They cannot <strong>start</strong> with a digit. <code>level1</code>
+is fine; <code>1level</code> is not.</li>
+<li>They are <strong>case sensitive</strong>. <code>Score</code>,
+<code>score</code>, and <code>SCORE</code> are three different
+names.</li>
+<li>They cannot be one of Go's keywords: <code>break</code>,
+<code>case</code>, <code>chan</code>, <code>const</code>,
+<code>continue</code>, <code>default</code>, <code>defer</code>,
+<code>else</code>, <code>fallthrough</code>, <code>for</code>,
+<code>func</code>, <code>go</code>, <code>goto</code>, <code>if</code>,
+<code>import</code>, <code>interface</code>, <code>map</code>,
+<code>package</code>, <code>range</code>, <code>return</code>,
+<code>select</code>, <code>struct</code>, <code>switch</code>,
+<code>type</code>, <code>var</code>. You will meet most of these
+later.</li>
+</ul>
+<p>Beyond the rules, follow these habits from Chapter 05:</p>
+<ul>
+<li><strong>Choose meaningful names.</strong> <code>playerName</code>
+beats <code>n</code>. <code>hitPoints</code> beats <code>hp</code> once
+code gets long, though <code>hp</code> is fine for short programs.</li>
+<li><strong>camelCase</strong> is the standard Go style:
+<code>maxScore</code>, <code>enemyCount</code>. Start with a lower case
+letter, because a capital first letter has a special meaning that
+Chapter 25 explains.</li>
+</ul>
+<h2 id="printing-a-variable">Printing a variable</h2>
+<p><code>fmt.Println</code> does not need quotes around variable names.
+Quotes are only for text you type directly. To combine a label with a
+variable, either pass them as separate arguments or use
+<code>fmt.Printf</code> from Chapter 09:</p>
+<div class="sourceCode" id="cb15"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>level <span class="op">:=</span> <span class="dv">7</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Level:&quot;</span><span class="op">,</span> level<span class="op">)</span>     <span class="co">// Level: 7</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Printf<span class="op">(</span><span class="st">&quot;Level: %d</span><span class="ch">\n</span><span class="st">&quot;</span><span class="op">,</span> level<span class="op">)</span> <span class="co">// Level: 7</span></span></code></pre></div>
+<p><code>%s</code> is for strings and <code>%d</code> is for whole
+numbers. A third marker, <code>%v</code>, prints any value in its usual
+form, which makes it the easy choice for a bool:</p>
+<div class="sourceCode" id="cb16"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>alive <span class="op">:=</span> <span class="ot">true</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Printf<span class="op">(</span><span class="st">&quot;Alive: %v</span><span class="ch">\n</span><span class="st">&quot;</span><span class="op">,</span> alive<span class="op">)</span> <span class="co">// Alive: true</span></span></code></pre></div>
+<div class="note">
+<p><code>fmt.Println("Level:", level)</code> prints a space between each
+argument automatically. <code>fmt.Printf</code> prints exactly what you
+write, so you control every character. Both are correct;
+<code>fmt.Printf</code> gives more control. Chapter 14 covers these
+markers in full.</p>
+</div>
+<h2 id="multiple-assignment">Multiple assignment</h2>
+<p>Go lets you declare several variables and give them several values on
+one line. Names on the left pair with values on the right by
+position:</p>
+<div class="sourceCode" id="cb17"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>name<span class="op">,</span> level <span class="op">:=</span> <span class="st">&quot;Keiko&quot;</span><span class="op">,</span> <span class="dv">7</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>name<span class="op">,</span> level<span class="op">)</span> <span class="co">// Keiko 7</span></span></code></pre></div>
+<p>This groups related declarations neatly. The values can have
+different types, as they do here. It also enables a handy trick —
+swapping two variables in one step:</p>
+<div class="sourceCode" id="cb18"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>a<span class="op">,</span> b <span class="op">:=</span> <span class="dv">1</span><span class="op">,</span> <span class="dv">2</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>a<span class="op">,</span> b <span class="op">=</span> b<span class="op">,</span> a</span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>a<span class="op">,</span> b<span class="op">)</span> <span class="co">// 2 1</span></span></code></pre></div>
+<p>Go reads the whole right side first, then assigns. So
+<code>a, b = b, a</code> takes the <em>current</em> <code>b</code> and
+<code>a</code> and puts them in opposite slots. The second line uses
+<code>=</code>, not <code>:=</code>, because <code>a</code> and
+<code>b</code> already exist.</p>
+<h2 id="homework">Homework</h2>
+<p>Homework starters are in <code>exercises/11/homework/</code>. Each
+one runs as it is and prints a placeholder line. Replace that line with
+your own code. When a starter already has variables, the placeholder
+line prints them too, because Go will not compile a variable nobody
+reads.</p>
+<div class="homework">
+<h3 id="problem-1--player-vitals">Problem 1 — Player vitals</h3>
+<p>Open <code>exercises/11/homework/01-player-vitals.go</code>. Declare
+four variables called <code>name</code>, <code>level</code>,
+<code>hitPoints</code>, and <code>alive</code>, with values of your
+choice. The first must be a string, the next two whole numbers, and the
+fourth a bool. Print each on its own line with a label, like
+<code>Name: Keiko</code>.</p>
+<h3 id="problem-2--type-checker">Problem 2 — Type checker</h3>
+<p>Open <code>exercises/11/homework/02-type-checker.go</code>. Use
+<code>fmt.Printf</code> with <code>%T</code> to print the type of each
+of these five values, one per line:</p>
+<ul>
+<li>the string <code>"world"</code>,</li>
+<li>the whole number <code>42</code>,</li>
+<li>the decimal <code>3.14</code>,</li>
+<li>the bool <code>false</code>,</li>
+<li>the number <code>7.0</code>.</li>
+</ul>
+<p>Before you run it, predict the answer for the last one.</p>
+<h3 id="problem-3--rename-and-reassign">Problem 3 — Rename and
+reassign</h3>
+<p>Open <code>exercises/11/homework/03-rename-and-reassign.go</code>.
+The starter file has three variables <code>a</code>, <code>b</code>, and
+<code>c</code> with random-looking values. Rename them to something
+meaningful for their values, print them with a label, change all three
+to new values of the same types, then print them again.</p>
+<h3 id="challenge--the-zero-value-mystery">Challenge — The zero value
+mystery</h3>
+<p>Open <code>exercises/11/homework/04-zero-value-mystery.go</code>.
+Declare a string variable with <code>var</code> and give it no value.
+Print its value between square brackets and its type with
+<code>%T</code>. Then give it a string value and print both again. Add a
+short comment block (several lines starting with <code>//</code>)
+explaining, in your own words, what a zero value is.</p>
+</div>
+<p>Stuck or finished? Open the <a
+href="11-variables-and-types-solutions.html">homework solutions
+page</a>.</p>
 
     </article>
     <nav class="pager">

@@ -140,7 +140,7 @@ func main() {
 }
 ```
 
-Versi itu berhasil di-compile, dan tidak mencetak apa pun. Variable mengikuti aturan
+Versi itu berhasil di-compile, dan tidak mencetak apa pun. Variabel mengikuti aturan
 yang sama, seperti yang ditunjukkan Bab 10.
 
 ::: note

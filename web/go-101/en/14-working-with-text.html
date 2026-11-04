@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>14 Working with text — Go 101</title>
+  <title>14. Working with text — Go 101</title>
   <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
@@ -81,8 +81,273 @@
   </aside>
   <main>
     <article>
-      <h1>14 Working with text</h1>
-<p>This page is not yet available.</p>
+      <h1 id="14-working-with-text">14. Working with text</h1>
+<p>Chapter 12 covered what Go gives you directly for strings: joining
+with <code>+</code>, length with <code>len</code>, indexing, and
+slicing. This chapter adds the tools for changing case, repeating,
+searching and replacing, which live in the
+<strong><code>strings</code></strong> package. It also covers
+<code>fmt.Sprintf</code> and the <code>fmt</code> markers, and the
+<strong><code>strconv</code></strong> package, which moves between text
+and numbers.</p>
+<h2 id="using-the-strings-package">Using the <code>strings</code>
+package</h2>
+<p>Import <code>strings</code> next to <code>fmt</code>:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">import</span> <span class="op">(</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;fmt&quot;</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;strings&quot;</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="op">)</span></span></code></pre></div>
+<p>Every function in it takes the string to work on as an argument, and
+gives back a <em>new</em> string. The original is never changed, because
+in Go strings cannot be changed.</p>
+<h2 id="changing-case">Changing case</h2>
+<p><code>strings.ToUpper</code> and <code>strings.ToLower</code> give a
+new string in upper or lower case:</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>name <span class="op">:=</span> <span class="st">&quot;Keiko&quot;</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>strings<span class="op">.</span>ToUpper<span class="op">(</span>name<span class="op">))</span> <span class="co">// KEIKO</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>strings<span class="op">.</span>ToLower<span class="op">(</span>name<span class="op">))</span> <span class="co">// keiko</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>name<span class="op">)</span>                  <span class="co">// Keiko  (still the original)</span></span></code></pre></div>
+<h2 id="repeating-a-string">Repeating a string</h2>
+<p><code>strings.Repeat</code> repeats a string that many times:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>strings<span class="op">.</span>Repeat<span class="op">(</span><span class="st">&quot;-&quot;</span><span class="op">,</span> <span class="dv">20</span><span class="op">))</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>strings<span class="op">.</span>Repeat<span class="op">(</span><span class="st">&quot;ab&quot;</span><span class="op">,</span> <span class="dv">3</span><span class="op">))</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>strings<span class="op">.</span>Repeat<span class="op">(</span><span class="st">&quot;=&quot;</span><span class="op">,</span> <span class="dv">4</span><span class="op">)</span> <span class="op">+</span> <span class="st">&quot; TITLE &quot;</span> <span class="op">+</span> strings<span class="op">.</span>Repeat<span class="op">(</span><span class="st">&quot;=&quot;</span><span class="op">,</span> <span class="dv">4</span><span class="op">))</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>--------------------
+ababab
+==== TITLE ====</code></pre>
+<p>It is the right tool for drawing borders or padding text. These
+examples are in <code>exercises/14/02-case-and-repeat.go</code>.</p>
+<h2 id="searching-with-contains-and-index">Searching with
+<code>Contains</code> and <code>Index</code></h2>
+<p>The simplest way to check whether a string contains something is
+<code>strings.Contains</code>, which gives <code>true</code> or
+<code>false</code>:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>strings<span class="op">.</span>Contains<span class="op">(</span><span class="st">&quot;hello world&quot;</span><span class="op">,</span> <span class="st">&quot;world&quot;</span><span class="op">))</span> <span class="co">// true</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>strings<span class="op">.</span>Contains<span class="op">(</span><span class="st">&quot;hello world&quot;</span><span class="op">,</span> <span class="st">&quot;z&quot;</span><span class="op">))</span>     <span class="co">// false</span></span></code></pre></div>
+<p>Because it gives a bool, it pairs naturally with <code>if</code>,
+which Chapter 16 teaches. For now, print the result.</p>
+<p>When you also need to know <em>where</em> the match is, use
+<code>strings.Index</code>. It gives the index of the first match, or
+<code>-1</code> if there is none:</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>strings<span class="op">.</span>Index<span class="op">(</span><span class="st">&quot;hello world&quot;</span><span class="op">,</span> <span class="st">&quot;world&quot;</span><span class="op">))</span> <span class="co">// 6</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>strings<span class="op">.</span>Index<span class="op">(</span><span class="st">&quot;hello world&quot;</span><span class="op">,</span> <span class="st">&quot;z&quot;</span><span class="op">))</span>     <span class="co">// -1</span></span></code></pre></div>
+<div class="note">
+<p>To test for presence, use <code>strings.Contains</code> — it is
+clearer. Use <code>strings.Index</code> when you need the position
+number.</p>
+</div>
+<h2 id="replacing-with-replaceall">Replacing with
+<code>ReplaceAll</code></h2>
+<p><code>strings.ReplaceAll(s, old, new)</code> gives a new string with
+<strong>every</strong> occurrence of <code>old</code> swapped for
+<code>new</code>:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>strings<span class="op">.</span>ReplaceAll<span class="op">(</span><span class="st">&quot;hello&quot;</span><span class="op">,</span> <span class="st">&quot;l&quot;</span><span class="op">,</span> <span class="st">&quot;L&quot;</span><span class="op">))</span> <span class="co">// heLLo</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>strings<span class="op">.</span>ReplaceAll<span class="op">(</span><span class="st">&quot;a-b-c&quot;</span><span class="op">,</span> <span class="st">&quot;-&quot;</span><span class="op">,</span> <span class="st">&quot; &quot;</span><span class="op">))</span> <span class="co">// a b c</span></span></code></pre></div>
+<p>The original string is untouched. If you want to keep the result,
+store it:</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>message <span class="op">:=</span> <span class="st">&quot;meet me at noon&quot;</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>dashed <span class="op">:=</span> strings<span class="op">.</span>ReplaceAll<span class="op">(</span>message<span class="op">,</span> <span class="st">&quot; &quot;</span><span class="op">,</span> <span class="st">&quot;-&quot;</span><span class="op">)</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>dashed<span class="op">)</span> <span class="co">// meet-me-at-noon</span></span></code></pre></div>
+<p><code>strings.Replace</code> does the same but takes a count as a
+fourth argument, the most replacements to make.
+<code>strings.Replace("hello", "l", "L", 1)</code> gives
+<code>heLlo</code>.</p>
+<h2 id="other-useful-functions">Other useful functions</h2>
+<p>The <code>strings</code> package has many functions. A few you will
+reach for often:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Function</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>strings.TrimSpace(s)</code></td>
+<td>Remove leading and trailing whitespace.</td>
+</tr>
+<tr class="even">
+<td><code>strings.Fields(s)</code></td>
+<td>Split on whitespace, into a list of words.</td>
+</tr>
+<tr class="odd">
+<td><code>strings.Split(s, sep)</code></td>
+<td>Split on a specific separator.</td>
+</tr>
+<tr class="even">
+<td><code>strings.HasPrefix(s, t)</code></td>
+<td><code>true</code> if <code>s</code> starts with <code>t</code>.</td>
+</tr>
+<tr class="odd">
+<td><code>strings.HasSuffix(s, t)</code></td>
+<td><code>true</code> if <code>s</code> ends with <code>t</code>.</td>
+</tr>
+</tbody>
+</table></div>
+<div class="sourceCode" id="cb9"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>padded <span class="op">:=</span> <span class="st">&quot;  hello  &quot;</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>strings<span class="op">.</span>TrimSpace<span class="op">(</span>padded<span class="op">))</span> <span class="co">// hello</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>words <span class="op">:=</span> strings<span class="op">.</span>Fields<span class="op">(</span><span class="st">&quot;one two three&quot;</span><span class="op">)</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>words<span class="op">)</span> <span class="co">// [one two three]</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>parts <span class="op">:=</span> strings<span class="op">.</span>Split<span class="op">(</span><span class="st">&quot;a,b,c&quot;</span><span class="op">,</span> <span class="st">&quot;,&quot;</span><span class="op">)</span></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>parts<span class="op">)</span> <span class="co">// [a b c]</span></span></code></pre></div>
+<p><code>strings.Fields</code> and <code>strings.Split</code> give back
+a list of values, also called a <strong>slice</strong>, which Chapter 22
+covers. For now, just print it.</p>
+<h2 id="formatting-with-fmtprintf-and-fmtsprintf">Formatting with
+<code>fmt.Printf</code> and <code>fmt.Sprintf</code></h2>
+<p>When you need numbers or text plugged into specific spots,
+<code>fmt.Printf</code> is the standard approach. You have met some of
+its markers already. Go calls them <strong>verbs</strong>:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Verb</th>
+<th>What it does</th>
+<th>Example output</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>%s</code></td>
+<td>a string</td>
+<td><code>Keiko</code></td>
+</tr>
+<tr class="even">
+<td><code>%d</code></td>
+<td>a whole number</td>
+<td><code>7</code></td>
+</tr>
+<tr class="odd">
+<td><code>%.2f</code></td>
+<td>a float64 with two decimals</td>
+<td><code>3.14</code></td>
+</tr>
+<tr class="even">
+<td><code>%v</code></td>
+<td>any value, in its usual form</td>
+<td><code>Keiko</code> or <code>7</code></td>
+</tr>
+<tr class="odd">
+<td><code>%T</code></td>
+<td>the type of the value</td>
+<td><code>float64</code></td>
+</tr>
+<tr class="even">
+<td><code>%-10s</code></td>
+<td>a string, padded to width 10</td>
+<td><code>Keiko     </code></td>
+</tr>
+<tr class="odd">
+<td><code>%5d</code></td>
+<td>a number, padded to width 5</td>
+<td><code>    7</code></td>
+</tr>
+</tbody>
+</table></div>
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>name <span class="op">:=</span> <span class="st">&quot;Keiko&quot;</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>level <span class="op">:=</span> <span class="dv">7</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>hp <span class="op">:=</span> <span class="dv">95</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Printf<span class="op">(</span><span class="st">&quot;%s (Lv %d) HP %d</span><span class="ch">\n</span><span class="st">&quot;</span><span class="op">,</span> name<span class="op">,</span> level<span class="op">,</span> hp<span class="op">)</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>Keiko (Lv 7) HP 95</code></pre>
+<p><strong><code>fmt.Sprintf</code></strong> takes the same arguments
+but does not print. It gives you the finished string, to store or join
+(the <code>S</code> is for "string"):</p>
+<div class="sourceCode" id="cb12"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>name <span class="op">:=</span> <span class="st">&quot;Keiko&quot;</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>level <span class="op">:=</span> <span class="dv">7</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>line <span class="op">:=</span> fmt<span class="op">.</span>Sprintf<span class="op">(</span><span class="st">&quot;%s is level %d&quot;</span><span class="op">,</span> name<span class="op">,</span> level<span class="op">)</span></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>line<span class="op">)</span> <span class="co">// Keiko is level 7</span></span></code></pre></div>
+<div class="warn">
+<p>A wrong verb is <strong>not</strong> a compile error, so the program
+runs and prints something odd where the value should be.
+<code>fmt.Printf("%d\n", "Keiko")</code> prints
+<code>%!d(string=Keiko)</code>. If you see <code>%!</code> in your
+output, compare the verbs with the values after them.</p>
+</div>
+<div class="try-this">
+<p>Open <code>exercises/14/01-format.go</code>. Change the first
+<code>fmt.Printf</code> so the output reads
+<code>Keiko has 95 HP at level 7</code>.</p>
+</div>
+<h2 id="turning-numbers-into-text-and-text-into-numbers">Turning numbers
+into text and text into numbers</h2>
+<p>The <code>strconv</code> package ("string conversion") moves between
+the two. <code>strconv.Itoa</code> turns an int into a string, which
+lets you use <code>+</code>:</p>
+<div class="sourceCode" id="cb13"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>level <span class="op">:=</span> <span class="dv">7</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Level &quot;</span> <span class="op">+</span> strconv<span class="op">.</span>Itoa<span class="op">(</span>level<span class="op">)</span> <span class="op">+</span> <span class="st">&quot; complete&quot;</span><span class="op">)</span> <span class="co">// Level 7 complete</span></span></code></pre></div>
+<p><code>strconv.Atoi</code> goes the other way, and it gives back
+<strong>two</strong> values: the number, and a report of whether the
+conversion worked. You met two values on one line in Chapter 11. Chapter
+21 explains the report, which is called an error. Until then, throw it
+away by writing <code>_</code>, the <strong>blank identifier</strong>,
+in its place. Unlike a variable, <code>_</code> never has to be
+used:</p>
+<div class="sourceCode" id="cb14"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>n<span class="op">,</span> _ <span class="op">:=</span> strconv<span class="op">.</span>Atoi<span class="op">(</span><span class="st">&quot;42&quot;</span><span class="op">)</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>n <span class="op">+</span> <span class="dv">1</span><span class="op">)</span> <span class="co">// 43</span></span></code></pre></div>
+<p>For a decimal, use <code>strconv.ParseFloat</code>. The second
+argument, <code>64</code>, means you want a float64:</p>
+<div class="sourceCode" id="cb15"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>x<span class="op">,</span> _ <span class="op">:=</span> strconv<span class="op">.</span>ParseFloat<span class="op">(</span><span class="st">&quot;3.14&quot;</span><span class="op">,</span> <span class="dv">64</span><span class="op">)</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>x <span class="op">*</span> <span class="dv">2</span><span class="op">)</span> <span class="co">// 6.28</span></span></code></pre></div>
+<p>If the text cannot become a number, the result is <code>0</code>,
+with no crash:</p>
+<div class="sourceCode" id="cb16"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>n<span class="op">,</span> _ <span class="op">:=</span> strconv<span class="op">.</span>Atoi<span class="op">(</span><span class="st">&quot;hello&quot;</span><span class="op">)</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>n<span class="op">)</span> <span class="co">// 0</span></span></code></pre></div>
+<p>Throwing away the report means your program cannot tell this
+<code>0</code> from a real <code>0</code>. That is acceptable for now,
+and Chapter 21 fixes it.</p>
+<p>You will use these conversions a lot in the next chapter, where the
+program reads keyboard input. Whatever the user types arrives as a
+string, even if they typed digits. All of this is in
+<code>exercises/14/04-text-and-numbers.go</code>.</p>
+<div class="warn">
+<p><code>string(level)</code> looks like the right conversion, but it is
+not. It gives the character stored under that number, not the digits.
+<code>strconv.Itoa</code> is the one that turns <code>7</code> into
+<code>"7"</code>.</p>
+</div>
+<h2 id="homework">Homework</h2>
+<p>Homework files are in <code>exercises/14/homework/</code>.</p>
+<div class="homework">
+<h3 id="problem-1--loud-and-quiet">Problem 1 — Loud and quiet</h3>
+<p>Open <code>exercises/14/homework/01-loud-and-quiet.go</code>. A
+starter variable holds a name. Print it three times: as it is, in upper
+case, then in lower case.</p>
+<h3 id="problem-2--contains">Problem 2 — Contains</h3>
+<p>Open <code>exercises/14/homework/02-contains.go</code>. A variable
+holds a sentence. Use <code>strings.Contains</code> to print whether it
+contains the word <code>go</code>, then whether it contains the word
+<code>cake</code>.</p>
+<h3 id="problem-3--censor">Problem 3 — Censor</h3>
+<p>Open <code>exercises/14/homework/03-censor.go</code>. A variable
+holds a short message. Use <code>strings.ReplaceAll</code> to swap every
+space with a dash <code>-</code>, then print it.</p>
+<h3 id="challenge--title-block">Challenge — Title block</h3>
+<p>Open <code>exercises/14/homework/04-title-block.go</code>. A variable
+holds a title (any string you like). Print a block like this, where the
+top and bottom dash rows match the length of the row with the title:</p>
+<pre><code>---------------
+-- INVENTORY --
+Inside text goes here
+-- INVENTORY --
+---------------</code></pre>
+<p>Use <code>strings.Repeat</code> and <code>len</code> to size the
+borders without counting by hand. Changing the title should change the
+border length automatically.</p>
+</div>
+<p>Stuck or finished? Open the <a
+href="14-working-with-text-solutions.html">homework solutions
+page</a>.</p>
 
     </article>
     <nav class="pager">

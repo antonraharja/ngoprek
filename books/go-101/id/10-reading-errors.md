@@ -117,9 +117,9 @@ func main() {
     # command-line-arguments
     .\hello.go:3:8: "fmt" imported and not used
 
-Variable punya aturan yang sama. Kamu akan mengenal variable dengan benar di Bab 11.
+Variabel punya aturan yang sama. Kamu akan mengenal variabel dengan benar di Bab 11.
 Untuk sekarang, cukup ketahui bahwa `name := "Keiko"` di bawah ini membuat sebuah
-variable, kotak bernama yang menyimpan teks `Keiko`:
+variabel, kotak bernama yang menyimpan teks `Keiko`:
 
 ```go
 package main
@@ -236,7 +236,7 @@ ditutup. Perbaiki agar program mencetak kutipan dalam satu baris.
 
 ### Soal 3 — Perbaiki typo-nya
 
-Buka `exercises/10/homework/03-fix-the-typo.go`. Nama function salah eja,
+Buka `exercises/10/homework/03-fix-the-typo.go`. Nama fungsi salah eja,
 menghasilkan error `undefined:`. Perbaiki.
 
 ### Tantangan — Tiga sekaligus

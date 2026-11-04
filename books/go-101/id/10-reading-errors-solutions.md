@@ -74,7 +74,7 @@ Satu-satunya perubahan adalah penutup `"` yang hilang sebelum `)`.
 
 ## Soal 3 — Perbaiki typo-nya
 
-**Soal.** Nama function yang salah eja menyebabkan error `undefined:`.
+**Soal.** Nama fungsi yang salah eja menyebabkan error `undefined:`.
 
 **Solusi yang dikerjakan.** Starter-nya punya `fmt.Prinln("Fixed!")`. Pesannya
 menyebut pelakunya:
@@ -98,7 +98,7 @@ func main() {
 
 - "Memperbaiki" dengan menciptakan nama lain. `fmt` hanya punya nama-nama yang
   dimilikinya. Ketika pesannya mengatakan `fmt.Prinln`, perbaikannya hampir selalu
-  function yang sebenarnya dieja dengan benar — `fmt.Println`.
+  fungsi yang sebenarnya dieja dengan benar — `fmt.Println`.
 
 ## Tantangan — Tiga sekaligus
 
@@ -172,4 +172,4 @@ Itulah akhir dari Bagian 2. Kamu bisa menginstal Go dan menjalankan program,
 mencetak tepat apa yang kamu inginkan, memberi komentar pada kode, dan membaca
 error Go. Mini-proyek Bagian 2 — Banner Nama — memanfaatkan kemampuan
 `fmt.Println`-mu untuk membangun gambar dari teks. Lalu Bagian 3 menggali
-lebih dalam tentang variable, string, angka, dan input.
+lebih dalam tentang variabel, string, angka, dan input.

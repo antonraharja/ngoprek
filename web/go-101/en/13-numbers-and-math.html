@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>13 Numbers and math — Go 101</title>
+  <title>13. Numbers and math — Go 101</title>
   <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
@@ -81,8 +81,278 @@
   </aside>
   <main>
     <article>
-      <h1>13 Numbers and math</h1>
-<p>This page is not yet available.</p>
+      <h1 id="13-numbers-and-math">13. Numbers and math</h1>
+<p>Go numbers come in two main kinds, do the usual arithmetic, and plug
+into standard library packages for more helpers. This chapter covers
+what you need for game logic: rounding, random numbers, basic maths, and
+moving between the two kinds.</p>
+<h2 id="integers-and-floats">Integers and floats</h2>
+<p>Go has two common number types:</p>
+<ul>
+<li><strong>int.</strong> A whole number with no decimal part:
+<code>0</code>, <code>7</code>, <code>-42</code>.</li>
+<li><strong>float64.</strong> A number with a decimal point:
+<code>3.14</code>, <code>0.5</code>, <code>-1.0</code>.</li>
+</ul>
+<p>In Go you do have to care which is which. <code>7</code> is an int,
+<code>7.0</code> is a float64, and the two kinds do not mix in
+variables, as you will see below.</p>
+<p><code>%T</code> tells you which you have:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Printf<span class="op">(</span><span class="st">&quot;%T</span><span class="ch">\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="dv">7</span><span class="op">)</span>    <span class="co">// int</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Printf<span class="op">(</span><span class="st">&quot;%T</span><span class="ch">\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="fl">7.0</span><span class="op">)</span>  <span class="co">// float64</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Printf<span class="op">(</span><span class="st">&quot;%T</span><span class="ch">\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="fl">3.14</span><span class="op">)</span> <span class="co">// float64</span></span></code></pre></div>
+<h2 id="arithmetic">Arithmetic</h2>
+<p>The familiar operators are all here:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Operator</th>
+<th>Name</th>
+<th>Example</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>+</code></td>
+<td>addition</td>
+<td><code>3 + 2</code></td>
+<td><code>5</code></td>
+</tr>
+<tr class="even">
+<td><code>-</code></td>
+<td>subtraction</td>
+<td><code>7 - 4</code></td>
+<td><code>3</code></td>
+</tr>
+<tr class="odd">
+<td><code>*</code></td>
+<td>multiplication</td>
+<td><code>6 * 7</code></td>
+<td><code>42</code></td>
+</tr>
+<tr class="even">
+<td><code>/</code></td>
+<td>division, whole numbers</td>
+<td><code>7 / 2</code></td>
+<td><code>3</code></td>
+</tr>
+<tr class="odd">
+<td><code>/</code></td>
+<td>division, decimals</td>
+<td><code>7.0 / 2</code></td>
+<td><code>3.5</code></td>
+</tr>
+<tr class="even">
+<td><code>%</code></td>
+<td>modulo (remainder)</td>
+<td><code>7 % 3</code></td>
+<td><code>1</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Two are worth a closer look:</p>
+<p><strong>Division <code>/</code></strong> depends on the type.
+Dividing two whole numbers gives a whole number, and everything after
+the decimal point is dropped: <code>7 / 2</code> is <code>3</code>. It
+drops toward zero, so <code>-7 / 2</code> is <code>-3</code>. With a
+decimal in the calculation, you get a decimal: <code>7.0 / 2</code> is
+<code>3.5</code>.</p>
+<p><strong>Modulo <code>%</code></strong> is the remainder after whole
+number division. <code>7 % 3</code> is <code>1</code> because
+<code>7 = 2 * 3 + 1</code>. It is the standard way to ask "is this
+number even?" — <code>n % 2</code> is <code>0</code> for evens and
+<code>1</code> for positive odds. It only works on whole numbers.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span><span class="dv">7</span> <span class="op">/</span> <span class="dv">2</span><span class="op">)</span>   <span class="co">// 3</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span><span class="fl">7.0</span> <span class="op">/</span> <span class="dv">2</span><span class="op">)</span> <span class="co">// 3.5</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span><span class="dv">7</span> <span class="op">%</span> <span class="dv">2</span><span class="op">)</span>   <span class="co">// 1</span></span></code></pre></div>
+<div class="warn">
+<p>Go has no power operator. <code>^</code> exists, but it does
+something else entirely: <code>2 ^ 8</code> compiles, runs, and gives
+<code>10</code>. To raise a number to a power, use <code>math.Pow</code>
+from the next section.</p>
+</div>
+<div class="try-this">
+<p>Open <code>exercises/13/01-arithmetic.go</code>. Predict each printed
+result before running, then run and check.</p>
+</div>
+<h2 id="the-math-package">The <code>math</code> package</h2>
+<p>Go's <code>math</code> package has the helpers you reach for most.
+Import it next to <code>fmt</code>:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">import</span> <span class="op">(</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;fmt&quot;</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;math&quot;</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="op">)</span></span></code></pre></div>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Function</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>math.Floor(x)</code></td>
+<td>Largest whole value not greater than <code>x</code>.
+<code>Floor(3.7)</code> is <code>3</code>.</td>
+</tr>
+<tr class="even">
+<td><code>math.Ceil(x)</code></td>
+<td>Smallest whole value not less than <code>x</code>.
+<code>Ceil(3.2)</code> is <code>4</code>.</td>
+</tr>
+<tr class="odd">
+<td><code>math.Abs(x)</code></td>
+<td>The absolute value. <code>Abs(-5)</code> is <code>5</code>.</td>
+</tr>
+<tr class="even">
+<td><code>math.Sqrt(x)</code></td>
+<td>Square root.</td>
+</tr>
+<tr class="odd">
+<td><code>math.Pow(x, y)</code></td>
+<td><code>x</code> to the power <code>y</code>. <code>Pow(2, 8)</code>
+is <code>256</code>.</td>
+</tr>
+<tr class="even">
+<td><code>min(a, b)</code></td>
+<td>The smaller of two numbers. Built-in, no import.</td>
+</tr>
+<tr class="odd">
+<td><code>max(a, b)</code></td>
+<td>The larger of two numbers. Built-in, no import.</td>
+</tr>
+<tr class="even">
+<td><code>math.Pi</code></td>
+<td>The constant <code>3.1415...</code> (a value, not a function).</td>
+</tr>
+</tbody>
+</table></div>
+<p>Call them like any other function:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>math<span class="op">.</span>Floor<span class="op">(</span><span class="fl">3.7</span><span class="op">))</span> <span class="co">// 3</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>math<span class="op">.</span>Ceil<span class="op">(</span><span class="fl">3.2</span><span class="op">))</span>  <span class="co">// 4</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>math<span class="op">.</span>Sqrt<span class="op">(</span><span class="dv">16</span><span class="op">))</span>   <span class="co">// 4</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>min<span class="op">(</span><span class="dv">7</span><span class="op">,</span> <span class="dv">3</span><span class="op">))</span>       <span class="co">// 3</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>math<span class="op">.</span>Pi<span class="op">)</span>         <span class="co">// 3.141592653589793</span></span></code></pre></div>
+<div class="note">
+<p>The <code>math</code> functions take and return <code>float64</code>,
+even when the result prints as <code>3</code>. <code>fmt.Println</code>
+leaves off the decimal point when a float64 has nothing after it.
+<code>min</code> and <code>max</code> are built into Go and always
+available; they give back the same type you gave them.</p>
+</div>
+<h2 id="showing-decimals-with-2f">Showing decimals with
+<code>%.2f</code></h2>
+<p><code>fmt.Println</code> prints a float64 however it sees fit. For a
+fixed number of decimals, use the marker <code>%.2f</code> in
+<code>fmt.Printf</code>. The <code>2</code> is the number of decimals to
+show, and the value is rounded to fit:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>price <span class="op">:=</span> <span class="fl">3.14159</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Printf<span class="op">(</span><span class="st">&quot;Price: %.2f</span><span class="ch">\n</span><span class="st">&quot;</span><span class="op">,</span> price<span class="op">)</span> <span class="co">// Price: 3.14</span></span></code></pre></div>
+<p>Use it for anything a person reads.
+<code>fmt.Println(1000000.0)</code> prints <code>1e+06</code>, and
+<code>0.1 + 0.2</code>, when held in variables, prints
+<code>0.30000000000000004</code>, because computers store decimals only
+approximately. <code>%.2f</code> shows these as <code>1000000.00</code>
+and <code>0.30</code>.</p>
+<h2 id="random-numbers">Random numbers</h2>
+<p>Random numbers live in the <code>math/rand</code> package. Import it
+next to <code>fmt</code>, and call it by the last part of its name,
+<code>rand</code>:</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="kw">import</span> <span class="op">(</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;fmt&quot;</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;math/rand&quot;</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="op">)</span></span></code></pre></div>
+<ul>
+<li><code>rand.Float64()</code> gives a float64 from <code>0.0</code> up
+to, but not including, <code>1.0</code>.</li>
+<li><code>rand.Intn(n)</code> gives a whole number from <code>0</code>
+to <code>n-1</code>. To get a six-sided die, add one:
+<code>rand.Intn(6) + 1</code>.</li>
+</ul>
+<div class="sourceCode" id="cb7"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>rand<span class="op">.</span>Float64<span class="op">())</span>     <span class="co">// for example 0.6238...</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>rand<span class="op">.</span>Intn<span class="op">(</span><span class="dv">6</span><span class="op">)</span> <span class="op">+</span> <span class="dv">1</span><span class="op">)</span>   <span class="co">// for example 4</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>rand<span class="op">.</span>Intn<span class="op">(</span><span class="dv">100</span><span class="op">)</span> <span class="op">+</span> <span class="dv">1</span><span class="op">)</span> <span class="co">// for example 73</span></span></code></pre></div>
+<div class="note">
+<p><code>rand.Intn(6)</code> never gives <code>6</code>. Its results are
+<code>0</code>, <code>1</code>, <code>2</code>, <code>3</code>,
+<code>4</code> and <code>5</code>, so the <code>+ 1</code> is what makes
+a die. Forgetting it is a common bug, and an easy one to miss, since the
+results still look random.</p>
+</div>
+<h2 id="mixing-int-and-float64">Mixing int and float64</h2>
+<p>Here Go is stricter than maths. Two variables of different number
+types cannot be combined.</p>
+<div class="try-this">
+<p>Open <code>exercises/13/05-mixed-types.go</code>. It does not
+compile:</p>
+<pre><code># command-line-arguments
+exercises\13\05-mixed-types.go:12:14: invalid operation: level * bonus (mismatched types int and float64)</code></pre>
+<p><code>level</code> is an int and <code>bonus</code> is a float64. Fix
+the line with the conversion explained below.</p>
+</div>
+<p>A <strong>conversion</strong> makes a new value of the type you name.
+Write the type like a function:</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>level <span class="op">:=</span> <span class="dv">7</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>bonus <span class="op">:=</span> <span class="fl">1.5</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span><span class="dt">float64</span><span class="op">(</span>level<span class="op">)</span> <span class="op">*</span> bonus<span class="op">)</span> <span class="co">// 10.5</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>total <span class="op">:=</span> <span class="dv">7</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>count <span class="op">:=</span> <span class="dv">2</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>total <span class="op">/</span> count<span class="op">)</span>                   <span class="co">// 3</span></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span><span class="dt">float64</span><span class="op">(</span>total<span class="op">)</span> <span class="op">/</span> <span class="dt">float64</span><span class="op">(</span>count<span class="op">))</span> <span class="co">// 3.5</span></span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>price <span class="op">:=</span> <span class="fl">3.99</span></span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span><span class="dt">int</span><span class="op">(</span>price<span class="op">))</span> <span class="co">// 3</span></span></code></pre></div>
+<p>Go makes you write this so that nothing changes type by accident. The
+last line shows why that matters: <code>int(price)</code> throws away
+the decimal part. It does not round, so <code>3.99</code> becomes
+<code>3</code>. These lines are in
+<code>exercises/13/04-conversions.go</code>.</p>
+<p>A number written directly in the code, such as <code>2</code> or
+<code>1.5</code>, is more flexible than a variable. Go calls it a
+<strong>constant</strong>, and it takes whatever number type the
+calculation needs as long as its value fits. So <code>bonus * 2</code>
+works although <code>bonus</code> is a float64 and <code>2</code> looks
+like an int. <code>level * 1.5</code> does not work, because
+<code>1.5</code> cannot fit in an int:</p>
+<pre><code>1.5 (untyped float constant) truncated to int</code></pre>
+<h2 id="homework">Homework</h2>
+<p>Homework starters that need another package say so in their top
+comment. Remember that the Go extension for VS Code may add the import
+line for you when you save.</p>
+<div class="homework">
+<h3 id="problem-1--rectangle-area">Problem 1 — Rectangle area</h3>
+<p>Open <code>exercises/13/homework/01-rectangle-area.go</code>. Two
+variables hold a rectangle's <code>width</code> and <code>height</code>.
+Compute the area and print it with a label, for example
+<code>Area: 24</code>.</p>
+<h3 id="problem-2--floor-and-ceil">Problem 2 — Floor and ceil</h3>
+<p>Open <code>exercises/13/homework/02-floor-and-ceil.go</code>. A
+variable holds the float64 <code>3.7</code>. Print it as it is, after
+<code>math.Floor</code>, and after <code>math.Ceil</code>. Add one
+comment line explaining the difference between floor and ceil.</p>
+<h3 id="problem-3--roll-two-dice">Problem 3 — Roll two dice</h3>
+<p>Open <code>exercises/13/homework/03-roll-two-dice.go</code>. "Roll"
+two six-sided dice and print the results like this:</p>
+<pre><code>Die 1: 4
+Die 2: 6
+Total: 10</code></pre>
+<p>Use <code>rand.Intn</code> for the rolls. Roll each die separately so
+the two values are independent.</p>
+<h3 id="challenge--hypotenuse">Challenge — Hypotenuse</h3>
+<p>Open <code>exercises/13/homework/04-hypotenuse.go</code>. Two int
+variables hold the two short sides of a right triangle (<code>a</code>
+and <code>b</code>). Compute and print the hypotenuse <code>c</code>
+using the Pythagorean theorem: <code>c</code> is the square root of
+<code>a*a + b*b</code>.</p>
+<p><code>math.Sqrt</code> takes a float64, so you need a conversion.
+Print all three values labelled. Show the hypotenuse with two decimal
+places using <code>%.2f</code>.</p>
+</div>
+<p>Stuck or finished? Open the <a
+href="13-numbers-and-math-solutions.html">homework solutions
+page</a>.</p>
 
     </article>
     <nav class="pager">

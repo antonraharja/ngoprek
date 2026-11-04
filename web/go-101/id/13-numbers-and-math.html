@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>13 Angka dan matematika — Go 101</title>
+  <title>13. Angka dan matematika — Go 101</title>
   <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
@@ -81,8 +81,281 @@
   </aside>
   <main>
     <article>
-      <h1>13 Angka dan matematika</h1>
-<p>Halaman ini belum tersedia dalam Bahasa Indonesia. Baca versi <a href="../en/13-numbers-and-math.html">English</a>.</p>
+      <h1 id="13-angka-dan-matematika">13. Angka dan matematika</h1>
+<p>Angka di Go terbagi dua jenis utama, bisa melakukan aritmetika biasa,
+dan bisa dipakai bersama package standard library untuk bantuan
+tambahan. Bab ini membahas apa yang kamu butuhkan untuk logika game:
+pembulatan, angka acak, matematika dasar, dan berpindah di antara kedua
+jenis angka.</p>
+<h2 id="integer-dan-float">Integer dan float</h2>
+<p>Go punya dua tipe angka yang umum:</p>
+<ul>
+<li><strong>int.</strong> Bilangan bulat tanpa bagian desimal:
+<code>0</code>, <code>7</code>, <code>-42</code>.</li>
+<li><strong>float64.</strong> Bilangan dengan titik desimal:
+<code>3.14</code>, <code>0.5</code>, <code>-1.0</code>.</li>
+</ul>
+<p>Di Go kamu harus memperhatikan mana yang mana. <code>7</code> adalah
+int, <code>7.0</code> adalah float64, dan kedua jenis ini tidak bisa
+dicampur dalam variabel, seperti yang akan kamu lihat di bawah.</p>
+<p><code>%T</code> memberi tahu mana yang kamu punya:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Printf<span class="op">(</span><span class="st">&quot;%T</span><span class="ch">\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="dv">7</span><span class="op">)</span>    <span class="co">// int</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Printf<span class="op">(</span><span class="st">&quot;%T</span><span class="ch">\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="fl">7.0</span><span class="op">)</span>  <span class="co">// float64</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Printf<span class="op">(</span><span class="st">&quot;%T</span><span class="ch">\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="fl">3.14</span><span class="op">)</span> <span class="co">// float64</span></span></code></pre></div>
+<h2 id="aritmetika">Aritmetika</h2>
+<p>Operator yang sudah kamu kenal semuanya ada di sini:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Operator</th>
+<th>Nama</th>
+<th>Contoh</th>
+<th>Hasil</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>+</code></td>
+<td>penjumlahan</td>
+<td><code>3 + 2</code></td>
+<td><code>5</code></td>
+</tr>
+<tr class="even">
+<td><code>-</code></td>
+<td>pengurangan</td>
+<td><code>7 - 4</code></td>
+<td><code>3</code></td>
+</tr>
+<tr class="odd">
+<td><code>*</code></td>
+<td>perkalian</td>
+<td><code>6 * 7</code></td>
+<td><code>42</code></td>
+</tr>
+<tr class="even">
+<td><code>/</code></td>
+<td>pembagian, bilangan bulat</td>
+<td><code>7 / 2</code></td>
+<td><code>3</code></td>
+</tr>
+<tr class="odd">
+<td><code>/</code></td>
+<td>pembagian, desimal</td>
+<td><code>7.0 / 2</code></td>
+<td><code>3.5</code></td>
+</tr>
+<tr class="even">
+<td><code>%</code></td>
+<td>modulo (sisa bagi)</td>
+<td><code>7 % 3</code></td>
+<td><code>1</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Dua di antaranya perlu dilihat lebih dekat:</p>
+<p><strong>Pembagian <code>/</code></strong> tergantung pada tipenya.
+Membagi dua bilangan bulat menghasilkan bilangan bulat, dan semua yang
+ada setelah titik desimal dibuang: <code>7 / 2</code> adalah
+<code>3</code>. Pembuangannya menuju nol, jadi <code>-7 / 2</code>
+adalah <code>-3</code>. Kalau ada desimal dalam perhitungan, hasilnya
+desimal: <code>7.0 / 2</code> adalah <code>3.5</code>.</p>
+<p><strong>Modulo <code>%</code></strong> adalah sisa setelah pembagian
+bilangan bulat. <code>7 % 3</code> adalah <code>1</code> karena
+<code>7 = 2 * 3 + 1</code>. Ini cara standar untuk bertanya "apakah
+angka ini genap?" — <code>n % 2</code> bernilai <code>0</code> untuk
+bilangan genap dan <code>1</code> untuk bilangan ganjil positif.
+Operator ini hanya berlaku untuk bilangan bulat.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span><span class="dv">7</span> <span class="op">/</span> <span class="dv">2</span><span class="op">)</span>   <span class="co">// 3</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span><span class="fl">7.0</span> <span class="op">/</span> <span class="dv">2</span><span class="op">)</span> <span class="co">// 3.5</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span><span class="dv">7</span> <span class="op">%</span> <span class="dv">2</span><span class="op">)</span>   <span class="co">// 1</span></span></code></pre></div>
+<div class="warn">
+<p>Go tidak punya operator pangkat. <code>^</code> memang ada, tapi
+fungsinya sama sekali lain: <code>2 ^ 8</code> bisa dikompilasi,
+berjalan, dan menghasilkan <code>10</code>. Untuk memangkatkan angka,
+gunakan <code>math.Pow</code> dari bagian berikutnya.</p>
+</div>
+<div class="try-this">
+<p>Buka <code>exercises/13/01-arithmetic.go</code>. Tebak setiap hasil
+yang tercetak sebelum menjalankannya, lalu jalankan dan periksa.</p>
+</div>
+<h2 id="package-math">Package <code>math</code></h2>
+<p>Package <code>math</code> di Go punya alat bantu yang paling sering
+kamu pakai. Impor di samping <code>fmt</code>:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">import</span> <span class="op">(</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;fmt&quot;</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;math&quot;</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="op">)</span></span></code></pre></div>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Fungsi</th>
+<th>Kegunaannya</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>math.Floor(x)</code></td>
+<td>Nilai bulat terbesar yang tidak lebih dari <code>x</code>.
+<code>Floor(3.7)</code> adalah <code>3</code>.</td>
+</tr>
+<tr class="even">
+<td><code>math.Ceil(x)</code></td>
+<td>Nilai bulat terkecil yang tidak kurang dari <code>x</code>.
+<code>Ceil(3.2)</code> adalah <code>4</code>.</td>
+</tr>
+<tr class="odd">
+<td><code>math.Abs(x)</code></td>
+<td>Nilai mutlak. <code>Abs(-5)</code> adalah <code>5</code>.</td>
+</tr>
+<tr class="even">
+<td><code>math.Sqrt(x)</code></td>
+<td>Akar kuadrat.</td>
+</tr>
+<tr class="odd">
+<td><code>math.Pow(x, y)</code></td>
+<td><code>x</code> pangkat <code>y</code>. <code>Pow(2, 8)</code> adalah
+<code>256</code>.</td>
+</tr>
+<tr class="even">
+<td><code>min(a, b)</code></td>
+<td>Yang lebih kecil dari dua angka. Bawaan, tanpa import.</td>
+</tr>
+<tr class="odd">
+<td><code>max(a, b)</code></td>
+<td>Yang lebih besar dari dua angka. Bawaan, tanpa import.</td>
+</tr>
+<tr class="even">
+<td><code>math.Pi</code></td>
+<td>Konstanta <code>3.1415...</code> (sebuah nilai, bukan fungsi).</td>
+</tr>
+</tbody>
+</table></div>
+<p>Panggil seperti fungsi lainnya:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>math<span class="op">.</span>Floor<span class="op">(</span><span class="fl">3.7</span><span class="op">))</span> <span class="co">// 3</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>math<span class="op">.</span>Ceil<span class="op">(</span><span class="fl">3.2</span><span class="op">))</span>  <span class="co">// 4</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>math<span class="op">.</span>Sqrt<span class="op">(</span><span class="dv">16</span><span class="op">))</span>   <span class="co">// 4</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>min<span class="op">(</span><span class="dv">7</span><span class="op">,</span> <span class="dv">3</span><span class="op">))</span>       <span class="co">// 3</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>math<span class="op">.</span>Pi<span class="op">)</span>         <span class="co">// 3.141592653589793</span></span></code></pre></div>
+<div class="note">
+<p>Fungsi-fungsi <code>math</code> menerima dan mengembalikan
+<code>float64</code>, meskipun hasilnya tercetak sebagai <code>3</code>.
+<code>fmt.Println</code> tidak menampilkan titik desimal kalau float64
+tidak punya angka di belakangnya. <code>min</code> dan <code>max</code>
+sudah bawaan Go dan selalu tersedia; keduanya mengembalikan tipe yang
+sama dengan yang kamu berikan.</p>
+</div>
+<h2 id="menampilkan-desimal-dengan-2f">Menampilkan desimal dengan
+<code>%.2f</code></h2>
+<p><code>fmt.Println</code> mencetak float64 dengan caranya sendiri.
+Untuk jumlah desimal yang tetap, gunakan penanda <code>%.2f</code> di
+<code>fmt.Printf</code>. Angka <code>2</code> adalah jumlah desimal yang
+ditampilkan, dan nilainya dibulatkan agar pas:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>price <span class="op">:=</span> <span class="fl">3.14159</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Printf<span class="op">(</span><span class="st">&quot;Price: %.2f</span><span class="ch">\n</span><span class="st">&quot;</span><span class="op">,</span> price<span class="op">)</span> <span class="co">// Price: 3.14</span></span></code></pre></div>
+<p>Gunakan untuk apa pun yang dibaca orang.
+<code>fmt.Println(1000000.0)</code> mencetak <code>1e+06</code>, dan
+<code>0.1 + 0.2</code>, kalau disimpan dalam variabel, mencetak
+<code>0.30000000000000004</code>, karena komputer hanya menyimpan
+desimal secara mendekati. <code>%.2f</code> menampilkannya sebagai
+<code>1000000.00</code> dan <code>0.30</code>.</p>
+<h2 id="angka-acak">Angka acak</h2>
+<p>Angka acak ada di package <code>math/rand</code>. Impor di samping
+<code>fmt</code>, dan panggil dengan bagian terakhir namanya,
+<code>rand</code>:</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="kw">import</span> <span class="op">(</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;fmt&quot;</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;math/rand&quot;</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="op">)</span></span></code></pre></div>
+<ul>
+<li><code>rand.Float64()</code> memberikan float64 dari <code>0.0</code>
+sampai, tapi tidak termasuk, <code>1.0</code>.</li>
+<li><code>rand.Intn(n)</code> memberikan bilangan bulat dari
+<code>0</code> sampai <code>n-1</code>. Untuk dadu enam sisi, tambahkan
+satu: <code>rand.Intn(6) + 1</code>.</li>
+</ul>
+<div class="sourceCode" id="cb7"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>rand<span class="op">.</span>Float64<span class="op">())</span>     <span class="co">// for example 0.6238...</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>rand<span class="op">.</span>Intn<span class="op">(</span><span class="dv">6</span><span class="op">)</span> <span class="op">+</span> <span class="dv">1</span><span class="op">)</span>   <span class="co">// for example 4</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>rand<span class="op">.</span>Intn<span class="op">(</span><span class="dv">100</span><span class="op">)</span> <span class="op">+</span> <span class="dv">1</span><span class="op">)</span> <span class="co">// for example 73</span></span></code></pre></div>
+<div class="note">
+<p><code>rand.Intn(6)</code> tidak pernah memberikan <code>6</code>.
+Hasilnya <code>0</code>, <code>1</code>, <code>2</code>, <code>3</code>,
+<code>4</code>, dan <code>5</code>, jadi <code>+ 1</code> itulah yang
+membuatnya menjadi dadu. Lupa menambahkannya adalah bug yang umum, dan
+mudah terlewat, karena hasilnya tetap terlihat acak.</p>
+</div>
+<h2 id="mencampur-int-dan-float64">Mencampur int dan float64</h2>
+<p>Di sini Go lebih ketat daripada matematika. Dua variabel dengan tipe
+angka yang berbeda tidak bisa digabungkan.</p>
+<div class="try-this">
+<p>Buka <code>exercises/13/05-mixed-types.go</code>. File ini tidak bisa
+dikompilasi:</p>
+<pre><code># command-line-arguments
+exercises\13\05-mixed-types.go:12:14: invalid operation: level * bonus (mismatched types int and float64)</code></pre>
+<p><code>level</code> adalah int dan <code>bonus</code> adalah float64.
+Perbaiki baris itu dengan konversi yang dijelaskan di bawah.</p>
+</div>
+<p><strong>Konversi</strong> membuat nilai baru dengan tipe yang kamu
+sebutkan. Tulis tipenya seperti fungsi:</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>level <span class="op">:=</span> <span class="dv">7</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>bonus <span class="op">:=</span> <span class="fl">1.5</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span><span class="dt">float64</span><span class="op">(</span>level<span class="op">)</span> <span class="op">*</span> bonus<span class="op">)</span> <span class="co">// 10.5</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>total <span class="op">:=</span> <span class="dv">7</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>count <span class="op">:=</span> <span class="dv">2</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>total <span class="op">/</span> count<span class="op">)</span>                   <span class="co">// 3</span></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span><span class="dt">float64</span><span class="op">(</span>total<span class="op">)</span> <span class="op">/</span> <span class="dt">float64</span><span class="op">(</span>count<span class="op">))</span> <span class="co">// 3.5</span></span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>price <span class="op">:=</span> <span class="fl">3.99</span></span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span><span class="dt">int</span><span class="op">(</span>price<span class="op">))</span> <span class="co">// 3</span></span></code></pre></div>
+<p>Go mewajibkan kamu menulis ini supaya tidak ada yang berubah tipe
+tanpa sengaja. Baris terakhir menunjukkan mengapa itu penting:
+<code>int(price)</code> membuang bagian desimalnya. Nilainya tidak
+dibulatkan, jadi <code>3.99</code> menjadi <code>3</code>. Baris-baris
+ini ada di <code>exercises/13/04-conversions.go</code>.</p>
+<p>Angka yang ditulis langsung di dalam kode, seperti <code>2</code>
+atau <code>1.5</code>, lebih fleksibel daripada variabel. Go menyebutnya
+<strong>konstanta</strong>, dan konstanta mengambil tipe angka apa pun
+yang dibutuhkan perhitungan selama nilainya muat. Jadi
+<code>bonus * 2</code> bisa berjalan meskipun <code>bonus</code> adalah
+float64 dan <code>2</code> terlihat seperti int.
+<code>level * 1.5</code> tidak bisa, karena <code>1.5</code> tidak muat
+dalam int:</p>
+<pre><code>1.5 (untyped float constant) truncated to int</code></pre>
+<h2 id="pr">PR</h2>
+<p>Starter PR yang membutuhkan package lain menyebutkannya di komentar
+paling atas. Ingat bahwa ekstensi Go untuk VS Code mungkin menambahkan
+baris import untukmu saat kamu menyimpan file.</p>
+<div class="homework">
+<h3 id="soal-1--luas-persegi-panjang">Soal 1 — Luas persegi panjang</h3>
+<p>Buka <code>exercises/13/homework/01-rectangle-area.go</code>. Dua
+variabel menyimpan <code>width</code> dan <code>height</code> sebuah
+persegi panjang. Hitung luasnya dan cetak dengan label, misalnya
+<code>Area: 24</code>.</p>
+<h3 id="soal-2--floor-dan-ceil">Soal 2 — Floor dan ceil</h3>
+<p>Buka <code>exercises/13/homework/02-floor-and-ceil.go</code>. Sebuah
+variabel menyimpan float64 <code>3.7</code>. Cetak apa adanya, setelah
+<code>math.Floor</code>, dan setelah <code>math.Ceil</code>. Tambahkan
+satu baris komentar yang menjelaskan perbedaan floor dan ceil.</p>
+<h3 id="soal-3--lempar-dua-dadu">Soal 3 — Lempar dua dadu</h3>
+<p>Buka <code>exercises/13/homework/03-roll-two-dice.go</code>. "Lempar"
+dua dadu enam sisi dan cetak hasilnya seperti ini:</p>
+<pre><code>Die 1: 4
+Die 2: 6
+Total: 10</code></pre>
+<p>Gunakan <code>rand.Intn</code> untuk lemparannya. Lempar setiap dadu
+secara terpisah supaya kedua nilainya tidak saling bergantung.</p>
+<h3 id="tantangan--hipotenusa">Tantangan — Hipotenusa</h3>
+<p>Buka <code>exercises/13/homework/04-hypotenuse.go</code>. Dua
+variabel int menyimpan dua sisi pendek segitiga siku-siku
+(<code>a</code> dan <code>b</code>). Hitung dan cetak hipotenusa
+<code>c</code> dengan teorema Pythagoras: <code>c</code> adalah akar
+kuadrat dari <code>a*a + b*b</code>.</p>
+<p><code>math.Sqrt</code> menerima float64, jadi kamu butuh konversi.
+Cetak ketiga nilai dengan label. Tampilkan hipotenusa dengan dua angka
+desimal menggunakan <code>%.2f</code>.</p>
+</div>
+<p>Stuck atau sudah selesai? Buka <a
+href="13-numbers-and-math-solutions.html">halaman solusi PR</a>.</p>
 
     </article>
     <nav class="pager">

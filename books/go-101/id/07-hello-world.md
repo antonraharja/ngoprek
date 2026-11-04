@@ -46,7 +46,7 @@ program Go di bagian buku ini punya tiga bagian yang sama:
   di antara kurung kurawal `{` dan `}`, dari atas ke bawah, lalu program selesai.
 
 Untuk sekarang, anggap ketiga bagian ini sebagai bingkai yang kamu salin ke setiap
-file. Kode buatanmu sendiri ditulis di dalam `main`. Bab 21 menjelaskan function
+file. Kode buatanmu sendiri ditulis di dalam `main`. Bab 21 menjelaskan fungsi
 secara lengkap, dan Bab 25 menjelaskan package dan import.
 
 Baris di dalam `main` dimulai dengan satu tab. Go tidak membutuhkannya, tapi semua
@@ -80,13 +80,13 @@ Itulah sebabnya tidak ada file `.exe` yang muncul di foldermu. Itu juga sebabnya
 
 ## Apa yang dilakukan `fmt.Println`
 
-`fmt.Println` adalah sebuah **function** — sepotong kode yang punya nama dan
+`fmt.Println` adalah sebuah **fungsi** — sepotong kode yang punya nama dan
 melakukan pekerjaan tertentu saat dipanggil. Namanya punya dua bagian: `fmt` adalah
 pustaka tempatnya berada, dan `Println` (singkatan dari "print line") adalah
-function-nya. Pekerjaannya adalah menulis apa pun yang kamu berikan ke terminal,
+fungsinya. Pekerjaannya adalah menulis apa pun yang kamu berikan ke terminal,
 diikuti dengan baris baru.
 
-Tanda kurung `(` dan `)` setelah nama adalah cara kamu meminta function untuk
+Tanda kurung `(` dan `)` setelah nama adalah cara kamu meminta fungsi untuk
 berjalan. Apa pun di antara keduanya adalah yang kamu berikan.
 
 ```go
@@ -95,7 +95,7 @@ fmt.Println("Hello, world!")
 //          this is what we are giving to fmt.Println
 ```
 
-Dalam Go, hal-hal yang kamu berikan ke sebuah function disebut **argument**.
+Dalam Go, hal-hal yang kamu berikan ke sebuah fungsi disebut **argument**.
 Program di atas memberikan satu argument ke `fmt.Println`: string
 `"Hello, world!"`.
 

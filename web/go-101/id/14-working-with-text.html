@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>14 Bekerja dengan teks — Go 101</title>
+  <title>14. Bekerja dengan teks — Go 101</title>
   <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
@@ -81,8 +81,278 @@
   </aside>
   <main>
     <article>
-      <h1>14 Bekerja dengan teks</h1>
-<p>Halaman ini belum tersedia dalam Bahasa Indonesia. Baca versi <a href="../en/14-working-with-text.html">English</a>.</p>
+      <h1 id="14-bekerja-dengan-teks">14. Bekerja dengan teks</h1>
+<p>Bab 12 membahas apa yang disediakan Go secara langsung untuk string:
+menggabungkan dengan <code>+</code>, panjang dengan <code>len</code>,
+indeks, dan slice. Bab ini menambahkan alat untuk mengubah huruf
+besar-kecil, mengulang, mencari, dan mengganti, yang ada di package
+<strong><code>strings</code></strong>. Bab ini juga membahas
+<code>fmt.Sprintf</code> dan penanda-penanda <code>fmt</code>, serta
+package <strong><code>strconv</code></strong>, yang berpindah antara
+teks dan angka.</p>
+<h2 id="memakai-package-strings">Memakai package
+<code>strings</code></h2>
+<p>Impor <code>strings</code> di samping <code>fmt</code>:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">import</span> <span class="op">(</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;fmt&quot;</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;strings&quot;</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="op">)</span></span></code></pre></div>
+<p>Setiap fungsi di dalamnya menerima string yang akan diolah sebagai
+argument, dan mengembalikan string <em>baru</em>. Aslinya tidak pernah
+berubah, karena di Go string tidak bisa diubah.</p>
+<h2 id="mengubah-huruf-besar-dan-kecil">Mengubah huruf besar dan
+kecil</h2>
+<p><code>strings.ToUpper</code> dan <code>strings.ToLower</code>
+memberikan string baru dalam huruf besar atau huruf kecil:</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>name <span class="op">:=</span> <span class="st">&quot;Keiko&quot;</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>strings<span class="op">.</span>ToUpper<span class="op">(</span>name<span class="op">))</span> <span class="co">// KEIKO</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>strings<span class="op">.</span>ToLower<span class="op">(</span>name<span class="op">))</span> <span class="co">// keiko</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>name<span class="op">)</span>                  <span class="co">// Keiko  (still the original)</span></span></code></pre></div>
+<h2 id="mengulang-string">Mengulang string</h2>
+<p><code>strings.Repeat</code> mengulang string sebanyak yang
+diminta:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>strings<span class="op">.</span>Repeat<span class="op">(</span><span class="st">&quot;-&quot;</span><span class="op">,</span> <span class="dv">20</span><span class="op">))</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>strings<span class="op">.</span>Repeat<span class="op">(</span><span class="st">&quot;ab&quot;</span><span class="op">,</span> <span class="dv">3</span><span class="op">))</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>strings<span class="op">.</span>Repeat<span class="op">(</span><span class="st">&quot;=&quot;</span><span class="op">,</span> <span class="dv">4</span><span class="op">)</span> <span class="op">+</span> <span class="st">&quot; TITLE &quot;</span> <span class="op">+</span> strings<span class="op">.</span>Repeat<span class="op">(</span><span class="st">&quot;=&quot;</span><span class="op">,</span> <span class="dv">4</span><span class="op">))</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>--------------------
+ababab
+==== TITLE ====</code></pre>
+<p>Ini alat yang tepat untuk menggambar border atau mengisi teks dengan
+spasi. Contoh-contoh ini ada di
+<code>exercises/14/02-case-and-repeat.go</code>.</p>
+<h2 id="mencari-dengan-contains-dan-index">Mencari dengan
+<code>Contains</code> dan <code>Index</code></h2>
+<p>Cara paling sederhana untuk memeriksa apakah string berisi sesuatu
+adalah <code>strings.Contains</code>, yang memberikan <code>true</code>
+atau <code>false</code>:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>strings<span class="op">.</span>Contains<span class="op">(</span><span class="st">&quot;hello world&quot;</span><span class="op">,</span> <span class="st">&quot;world&quot;</span><span class="op">))</span> <span class="co">// true</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>strings<span class="op">.</span>Contains<span class="op">(</span><span class="st">&quot;hello world&quot;</span><span class="op">,</span> <span class="st">&quot;z&quot;</span><span class="op">))</span>     <span class="co">// false</span></span></code></pre></div>
+<p>Karena hasilnya bool, fungsi ini cocok dipasangkan dengan
+<code>if</code>, yang diajarkan di Bab 16. Untuk sekarang, cetak
+hasilnya.</p>
+<p>Kalau kamu juga perlu tahu <em>di mana</em> kecocokannya, gunakan
+<code>strings.Index</code>. Fungsi ini memberikan indeks kecocokan
+pertama, atau <code>-1</code> kalau tidak ada:</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>strings<span class="op">.</span>Index<span class="op">(</span><span class="st">&quot;hello world&quot;</span><span class="op">,</span> <span class="st">&quot;world&quot;</span><span class="op">))</span> <span class="co">// 6</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>strings<span class="op">.</span>Index<span class="op">(</span><span class="st">&quot;hello world&quot;</span><span class="op">,</span> <span class="st">&quot;z&quot;</span><span class="op">))</span>     <span class="co">// -1</span></span></code></pre></div>
+<div class="note">
+<p>Untuk memeriksa keberadaan, gunakan <code>strings.Contains</code> —
+lebih jelas. Gunakan <code>strings.Index</code> kalau kamu butuh nomor
+posisinya.</p>
+</div>
+<h2 id="mengganti-dengan-replaceall">Mengganti dengan
+<code>ReplaceAll</code></h2>
+<p><code>strings.ReplaceAll(s, old, new)</code> memberikan string baru
+dengan <strong>setiap</strong> kemunculan <code>old</code> diganti
+<code>new</code>:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>strings<span class="op">.</span>ReplaceAll<span class="op">(</span><span class="st">&quot;hello&quot;</span><span class="op">,</span> <span class="st">&quot;l&quot;</span><span class="op">,</span> <span class="st">&quot;L&quot;</span><span class="op">))</span> <span class="co">// heLLo</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>strings<span class="op">.</span>ReplaceAll<span class="op">(</span><span class="st">&quot;a-b-c&quot;</span><span class="op">,</span> <span class="st">&quot;-&quot;</span><span class="op">,</span> <span class="st">&quot; &quot;</span><span class="op">))</span> <span class="co">// a b c</span></span></code></pre></div>
+<p>String aslinya tidak berubah. Kalau ingin menyimpan hasilnya, taruh
+di variabel:</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>message <span class="op">:=</span> <span class="st">&quot;meet me at noon&quot;</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>dashed <span class="op">:=</span> strings<span class="op">.</span>ReplaceAll<span class="op">(</span>message<span class="op">,</span> <span class="st">&quot; &quot;</span><span class="op">,</span> <span class="st">&quot;-&quot;</span><span class="op">)</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>dashed<span class="op">)</span> <span class="co">// meet-me-at-noon</span></span></code></pre></div>
+<p><code>strings.Replace</code> melakukan hal yang sama tapi menerima
+jumlah sebagai argument keempat, yaitu batas penggantian.
+<code>strings.Replace("hello", "l", "L", 1)</code> memberikan
+<code>heLlo</code>.</p>
+<h2 id="fungsi-berguna-lainnya">Fungsi berguna lainnya</h2>
+<p>Package <code>strings</code> punya banyak fungsi. Beberapa yang akan
+sering kamu pakai:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Fungsi</th>
+<th>Kegunaannya</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>strings.TrimSpace(s)</code></td>
+<td>Menghapus spasi di awal dan akhir.</td>
+</tr>
+<tr class="even">
+<td><code>strings.Fields(s)</code></td>
+<td>Memisahkan berdasarkan spasi, menjadi daftar kata.</td>
+</tr>
+<tr class="odd">
+<td><code>strings.Split(s, sep)</code></td>
+<td>Memisahkan berdasarkan pemisah tertentu.</td>
+</tr>
+<tr class="even">
+<td><code>strings.HasPrefix(s, t)</code></td>
+<td><code>true</code> kalau <code>s</code> diawali <code>t</code>.</td>
+</tr>
+<tr class="odd">
+<td><code>strings.HasSuffix(s, t)</code></td>
+<td><code>true</code> kalau <code>s</code> diakhiri <code>t</code>.</td>
+</tr>
+</tbody>
+</table></div>
+<div class="sourceCode" id="cb9"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>padded <span class="op">:=</span> <span class="st">&quot;  hello  &quot;</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>strings<span class="op">.</span>TrimSpace<span class="op">(</span>padded<span class="op">))</span> <span class="co">// hello</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>words <span class="op">:=</span> strings<span class="op">.</span>Fields<span class="op">(</span><span class="st">&quot;one two three&quot;</span><span class="op">)</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>words<span class="op">)</span> <span class="co">// [one two three]</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>parts <span class="op">:=</span> strings<span class="op">.</span>Split<span class="op">(</span><span class="st">&quot;a,b,c&quot;</span><span class="op">,</span> <span class="st">&quot;,&quot;</span><span class="op">)</span></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>parts<span class="op">)</span> <span class="co">// [a b c]</span></span></code></pre></div>
+<p><code>strings.Fields</code> dan <code>strings.Split</code>
+mengembalikan daftar nilai, yang juga disebut <strong>slice</strong>,
+dan dibahas di Bab 22. Untuk sekarang, cetak saja.</p>
+<h2 id="memformat-dengan-fmtprintf-dan-fmtsprintf">Memformat dengan
+<code>fmt.Printf</code> dan <code>fmt.Sprintf</code></h2>
+<p>Kalau kamu perlu memasukkan angka atau teks ke tempat tertentu,
+<code>fmt.Printf</code> adalah cara standarnya. Kamu sudah bertemu
+beberapa penandanya. Go menyebutnya <strong>verb</strong>:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Verb</th>
+<th>Kegunaannya</th>
+<th>Contoh output</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>%s</code></td>
+<td>string</td>
+<td><code>Keiko</code></td>
+</tr>
+<tr class="even">
+<td><code>%d</code></td>
+<td>bilangan bulat</td>
+<td><code>7</code></td>
+</tr>
+<tr class="odd">
+<td><code>%.2f</code></td>
+<td>float64 dengan dua desimal</td>
+<td><code>3.14</code></td>
+</tr>
+<tr class="even">
+<td><code>%v</code></td>
+<td>nilai apa pun, dalam bentuk biasanya</td>
+<td><code>Keiko</code> atau <code>7</code></td>
+</tr>
+<tr class="odd">
+<td><code>%T</code></td>
+<td>tipe nilainya</td>
+<td><code>float64</code></td>
+</tr>
+<tr class="even">
+<td><code>%-10s</code></td>
+<td>string, diisi sampai lebar 10</td>
+<td><code>Keiko     </code></td>
+</tr>
+<tr class="odd">
+<td><code>%5d</code></td>
+<td>angka, diisi sampai lebar 5</td>
+<td><code>    7</code></td>
+</tr>
+</tbody>
+</table></div>
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>name <span class="op">:=</span> <span class="st">&quot;Keiko&quot;</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>level <span class="op">:=</span> <span class="dv">7</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>hp <span class="op">:=</span> <span class="dv">95</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Printf<span class="op">(</span><span class="st">&quot;%s (Lv %d) HP %d</span><span class="ch">\n</span><span class="st">&quot;</span><span class="op">,</span> name<span class="op">,</span> level<span class="op">,</span> hp<span class="op">)</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>Keiko (Lv 7) HP 95</code></pre>
+<p><strong><code>fmt.Sprintf</code></strong> menerima argument yang sama
+tapi tidak mencetak. Fungsi ini memberimu string yang sudah jadi, untuk
+disimpan atau disambung (<code>S</code> berarti "string"):</p>
+<div class="sourceCode" id="cb12"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>name <span class="op">:=</span> <span class="st">&quot;Keiko&quot;</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>level <span class="op">:=</span> <span class="dv">7</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>line <span class="op">:=</span> fmt<span class="op">.</span>Sprintf<span class="op">(</span><span class="st">&quot;%s is level %d&quot;</span><span class="op">,</span> name<span class="op">,</span> level<span class="op">)</span></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>line<span class="op">)</span> <span class="co">// Keiko is level 7</span></span></code></pre></div>
+<div class="warn">
+<p>Verb yang salah <strong>bukan</strong> error kompilasi, jadi program
+tetap berjalan dan mencetak sesuatu yang aneh di tempat nilainya.
+<code>fmt.Printf("%d\n", "Keiko")</code> mencetak
+<code>%!d(string=Keiko)</code>. Kalau kamu melihat <code>%!</code> di
+output, bandingkan verb-nya dengan nilai-nilai sesudahnya.</p>
+</div>
+<div class="try-this">
+<p>Buka <code>exercises/14/01-format.go</code>. Ubah
+<code>fmt.Printf</code> yang pertama supaya outputnya menjadi
+<code>Keiko has 95 HP at level 7</code>.</p>
+</div>
+<h2 id="mengubah-angka-menjadi-teks-dan-teks-menjadi-angka">Mengubah
+angka menjadi teks dan teks menjadi angka</h2>
+<p>Package <code>strconv</code> ("string conversion") berpindah di
+antara keduanya. <code>strconv.Itoa</code> mengubah int menjadi string,
+sehingga kamu bisa memakai <code>+</code>:</p>
+<div class="sourceCode" id="cb13"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>level <span class="op">:=</span> <span class="dv">7</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Level &quot;</span> <span class="op">+</span> strconv<span class="op">.</span>Itoa<span class="op">(</span>level<span class="op">)</span> <span class="op">+</span> <span class="st">&quot; complete&quot;</span><span class="op">)</span> <span class="co">// Level 7 complete</span></span></code></pre></div>
+<p><code>strconv.Atoi</code> melakukan sebaliknya, dan mengembalikan
+<strong>dua</strong> nilai: angkanya, dan laporan apakah konversinya
+berhasil. Kamu sudah bertemu dua nilai dalam satu baris di Bab 11. Bab
+21 menjelaskan laporan itu, yang disebut error. Sampai saat itu, buang
+laporannya dengan menulis <code>_</code>, yaitu <strong>blank
+identifier</strong>, di tempatnya. Berbeda dengan variabel,
+<code>_</code> tidak pernah harus dipakai:</p>
+<div class="sourceCode" id="cb14"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>n<span class="op">,</span> _ <span class="op">:=</span> strconv<span class="op">.</span>Atoi<span class="op">(</span><span class="st">&quot;42&quot;</span><span class="op">)</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>n <span class="op">+</span> <span class="dv">1</span><span class="op">)</span> <span class="co">// 43</span></span></code></pre></div>
+<p>Untuk desimal, gunakan <code>strconv.ParseFloat</code>. Argument
+kedua, <code>64</code>, berarti kamu menginginkan float64:</p>
+<div class="sourceCode" id="cb15"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>x<span class="op">,</span> _ <span class="op">:=</span> strconv<span class="op">.</span>ParseFloat<span class="op">(</span><span class="st">&quot;3.14&quot;</span><span class="op">,</span> <span class="dv">64</span><span class="op">)</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>x <span class="op">*</span> <span class="dv">2</span><span class="op">)</span> <span class="co">// 6.28</span></span></code></pre></div>
+<p>Kalau teksnya tidak bisa menjadi angka, hasilnya <code>0</code>,
+tanpa crash:</p>
+<div class="sourceCode" id="cb16"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>n<span class="op">,</span> _ <span class="op">:=</span> strconv<span class="op">.</span>Atoi<span class="op">(</span><span class="st">&quot;hello&quot;</span><span class="op">)</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>n<span class="op">)</span> <span class="co">// 0</span></span></code></pre></div>
+<p>Dengan membuang laporannya, programmu tidak bisa membedakan
+<code>0</code> ini dengan <code>0</code> yang sungguhan. Untuk sekarang
+itu bisa diterima, dan Bab 21 memperbaikinya.</p>
+<p>Kamu akan sering memakai konversi ini di bab berikutnya, saat program
+membaca input keyboard. Apa pun yang diketik pengguna tiba sebagai
+string, meskipun yang diketik adalah angka. Semua ini ada di
+<code>exercises/14/04-text-and-numbers.go</code>.</p>
+<div class="warn">
+<p><code>string(level)</code> terlihat seperti konversi yang benar,
+padahal bukan. Hasilnya adalah karakter yang tersimpan di bawah angka
+itu, bukan digitnya. <code>strconv.Itoa</code> adalah yang mengubah
+<code>7</code> menjadi <code>"7"</code>.</p>
+</div>
+<h2 id="pr">PR</h2>
+<p>File PR ada di <code>exercises/14/homework/</code>.</p>
+<div class="homework">
+<h3 id="soal-1--keras-dan-pelan">Soal 1 — Keras dan pelan</h3>
+<p>Buka <code>exercises/14/homework/01-loud-and-quiet.go</code>. Sebuah
+variabel starter menyimpan sebuah nama. Cetak tiga kali: apa adanya,
+dalam huruf besar, lalu dalam huruf kecil.</p>
+<h3 id="soal-2--berisi">Soal 2 — Berisi</h3>
+<p>Buka <code>exercises/14/homework/02-contains.go</code>. Sebuah
+variabel menyimpan satu kalimat. Gunakan <code>strings.Contains</code>
+untuk mencetak apakah kalimat itu berisi kata <code>go</code>, lalu
+apakah berisi kata <code>cake</code>.</p>
+<h3 id="soal-3--sensor">Soal 3 — Sensor</h3>
+<p>Buka <code>exercises/14/homework/03-censor.go</code>. Sebuah variabel
+menyimpan pesan pendek. Gunakan <code>strings.ReplaceAll</code> untuk
+mengganti setiap spasi dengan tanda hubung <code>-</code>, lalu
+cetak.</p>
+<h3 id="tantangan--blok-judul">Tantangan — Blok judul</h3>
+<p>Buka <code>exercises/14/homework/04-title-block.go</code>. Sebuah
+variabel menyimpan judul (string apa pun yang kamu suka). Cetak blok
+seperti ini, dengan baris tanda hubung atas dan bawah sama panjang
+dengan baris judul:</p>
+<pre><code>---------------
+-- INVENTORY --
+Inside text goes here
+-- INVENTORY --
+---------------</code></pre>
+<p>Gunakan <code>strings.Repeat</code> dan <code>len</code> untuk
+menentukan ukuran border tanpa menghitung manual. Mengubah judul harus
+mengubah panjang border secara otomatis.</p>
+</div>
+<p>Stuck atau sudah selesai? Buka <a
+href="14-working-with-text-solutions.html">halaman solusi PR</a>.</p>
 
     </article>
     <nav class="pager">

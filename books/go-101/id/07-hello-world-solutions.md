@@ -126,7 +126,7 @@ nama sebelum tanda baca di seluruh file benar:
    missing comma or )` di baris 16.
 3. `fmt.println` seharusnya `fmt.Println` (Go sensitif huruf besar-kecil). Go berkata
    `undefined: fmt.println`.
-4. `fmt.Prinln` bukan function yang nyata. Go berkata `undefined: fmt.Prinln` dalam
+4. `fmt.Prinln` bukan fungsi yang nyata. Go berkata `undefined: fmt.Prinln` dalam
    proses yang sama dengan masalah 3.
 
 Versi yang berfungsi:
@@ -150,7 +150,7 @@ dan baris output terakhir adalah `All good now.`, itu sudah benar.)
 - Memperbaiki baris pertama tapi tidak menjalankan lagi sebelum memeriksa
   yang kedua. Setiap kali dijalankan, kamu melihat apa yang bisa dilihat Go
   *sekarang*, jadi menjalankan setiap kali membuat umpan balik tetap ketat.
-- Memperbaiki `Prinln` dengan menciptakan function lain. `fmt` hanya punya
+- Memperbaiki `Prinln` dengan menciptakan fungsi lain. `fmt` hanya punya
   nama-nama yang dimilikinya. Kalau ragu, ketik nama pelan-pelan dan periksa
   terhadap buku.
 

@@ -52,9 +52,9 @@ Jalankan versimu dengan:
 
 ## Apa yang belum boleh kamu gunakan
 
-- Variable. Ketik setiap string secara lengkap di baris `fmt.Println`-nya sendiri.
+- Variabel. Ketik setiap string secara lengkap di baris `fmt.Println`-nya sendiri.
 - Perulangan. Belum ada `for` untuk mengulang tanda hubung.
-- Function buatanmu sendiri. Hanya `main` dan `fmt.Println` yang dibutuhkan.
+- Fungsi buatanmu sendiri. Hanya `main` dan `fmt.Println` yang dibutuhkan.
 
 Semua ini datang di Bagian 3, Bagian 4, dan Bagian 5, dan akan membuat program ini
 lebih pendek dan lebih mudah diubah. Untuk sekarang, cara panjang adalah cara yang
@@ -64,4 +64,4 @@ benar.
 
 Kalau banner sudah terlihat benar dan komentar di atas menyebutkan untuk siapa banner
 itu, kamu selesai. Lanjut ke
-[Bab 11 — Variable dan tipe](11-variables-and-types.html).
+[Bab 11 — Variabel dan tipe](11-variables-and-types.html).

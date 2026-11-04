@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>15 Getting input — Go 101</title>
+  <title>15. Getting input — Go 101</title>
   <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
@@ -81,8 +81,196 @@
   </aside>
   <main>
     <article>
-      <h1>15 Getting input</h1>
-<p>This page is not yet available.</p>
+      <h1 id="15-getting-input">15. Getting input</h1>
+<p>So far you have written every value yourself: predictable, but not
+interactive. This chapter reads what the user types into the
+terminal.</p>
+<p>Go needs a few more lines for this than for printing, and three more
+packages. This chapter goes through them one at a time.</p>
+<h2 id="reading-one-line">Reading one line</h2>
+<p>Here is the whole program, from
+<code>exercises/15/01-read-name.go</code>:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 15 example: read a name and greet.</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="co">// Run with: go run exercises/15/01-read-name.go</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="kw">package</span> main</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="kw">import</span> <span class="op">(</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;bufio&quot;</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;fmt&quot;</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;os&quot;</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;strings&quot;</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="op">)</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>    reader <span class="op">:=</span> bufio<span class="op">.</span>NewReader<span class="op">(</span>os<span class="op">.</span>Stdin<span class="op">)</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;What is your name?&quot;</span><span class="op">)</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>    text<span class="op">,</span> _ <span class="op">:=</span> reader<span class="op">.</span>ReadString<span class="op">(</span><span class="ch">&#39;\n&#39;</span><span class="op">)</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>    name <span class="op">:=</span> strings<span class="op">.</span>TrimSpace<span class="op">(</span>text<span class="op">)</span></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Hello, &quot;</span> <span class="op">+</span> name<span class="op">)</span></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Run it. It prints the question, waits for your name and
+<strong>Enter</strong>, prints the greeting, then exits. Three lines do
+the new work:</p>
+<ul>
+<li><strong><code>reader := bufio.NewReader(os.Stdin)</code></strong>
+makes a variable that can read from the keyboard. <code>os.Stdin</code>
+("standard input") is what the user types into the terminal, and
+<code>bufio</code> is the package that reads it in convenient pieces. A
+program needs this line once, before its first read.</li>
+<li><strong><code>text, _ := reader.ReadString('\n')</code></strong>
+waits for the user, and reads everything up to and including the end of
+the line. <code>'\n'</code> means "stop at the newline". It has single
+quotes because it is one character and not a string. Like
+<code>strconv.Atoi</code> in Chapter 14, it gives back two values, and
+<code>_</code> throws away the second. Chapter 21 explains it.</li>
+<li><strong><code>name := strings.TrimSpace(text)</code></strong>
+removes the line ending. The next section explains why you cannot skip
+this.</li>
+</ul>
+<div class="try-this">
+<p>Open <code>exercises/15/01-read-name.go</code> and run it twice with
+different names. Watch the greeting change to match.</p>
+</div>
+<h2 id="why-trimspace-is-required">Why <code>TrimSpace</code> is
+required</h2>
+<p><code>ReadString</code> keeps the line ending as part of the text. On
+Windows, pressing Enter puts two characters at the end of the line:
+<code>\r</code> and <code>\n</code>. So when you type
+<code>Keiko</code>, <code>text</code> holds seven bytes, not five.</p>
+<p>The marker <code>%q</code> prints a string with quotes around it and
+its special characters visible.
+<code>exercises/15/05-line-ending.go</code> uses it to show what
+arrives. On Windows, typing <code>7</code> and pressing Enter
+prints:</p>
+<pre><code>Type a number: 7
+&quot;7\r\n&quot;
+&quot;7&quot;
+Without TrimSpace: 0
+With TrimSpace: 7</code></pre>
+<p><code>strings.TrimSpace</code> removes spaces, tabs, and line endings
+from both ends of a string. Without it, two things go wrong:</p>
+<ul>
+<li>Text prints badly. <code>fmt.Println("Hello, " + text + "!")</code>
+puts the <code>!</code> on the line below the name, because the line
+ending is inside <code>text</code>.</li>
+<li>Numbers come out as <code>0</code>. To <code>strconv.Atoi</code>,
+<code>"7\r\n"</code> is not a number, as the last lines of the output
+above show.</li>
+</ul>
+<p>So every read in this book is followed by
+<code>strings.TrimSpace</code>.</p>
+<h2 id="the-prompt-on-the-same-line">The prompt on the same line</h2>
+<p><code>fmt.Println</code> moves to a new line after the question, so
+the user types below it. To keep the cursor on the same line, use
+<code>fmt.Print</code>, which adds no new line, and end the prompt with
+a space. Inside <code>main</code>, with the same imports:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>reader <span class="op">:=</span> bufio<span class="op">.</span>NewReader<span class="op">(</span>os<span class="op">.</span>Stdin<span class="op">)</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Print<span class="op">(</span><span class="st">&quot;What is your name? &quot;</span><span class="op">)</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>text<span class="op">,</span> _ <span class="op">:=</span> reader<span class="op">.</span>ReadString<span class="op">(</span><span class="ch">&#39;\n&#39;</span><span class="op">)</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>name <span class="op">:=</span> strings<span class="op">.</span>TrimSpace<span class="op">(</span>text<span class="op">)</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Hello, &quot;</span> <span class="op">+</span> name<span class="op">)</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>What is your name? Keiko
+Hello, Keiko</code></pre>
+<p>This is <code>exercises/15/02-prompt-same-line.go</code>.</p>
+<h2 id="reading-a-number">Reading a number</h2>
+<p><code>ReadString</code> always gives a <strong>string</strong>, even
+for digits. To do maths, trim it and convert it with
+<code>strconv.Atoi</code> from Chapter 14. Add <code>"strconv"</code> to
+the imports:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>reader <span class="op">:=</span> bufio<span class="op">.</span>NewReader<span class="op">(</span>os<span class="op">.</span>Stdin<span class="op">)</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Print<span class="op">(</span><span class="st">&quot;Enter a number: &quot;</span><span class="op">)</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>text<span class="op">,</span> _ <span class="op">:=</span> reader<span class="op">.</span>ReadString<span class="op">(</span><span class="ch">&#39;\n&#39;</span><span class="op">)</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>number<span class="op">,</span> _ <span class="op">:=</span> strconv<span class="op">.</span>Atoi<span class="op">(</span>strings<span class="op">.</span>TrimSpace<span class="op">(</span>text<span class="op">))</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Printf<span class="op">(</span><span class="st">&quot;Twice that is %d</span><span class="ch">\n</span><span class="st">&quot;</span><span class="op">,</span> number<span class="op">*</span><span class="dv">2</span><span class="op">)</span></span></code></pre></div>
+<p>The conversion line has two calls in one. The inner call runs first
+and gives the trimmed string; the outer one turns it into an int.</p>
+<p>For a decimal, use <code>strconv.ParseFloat</code> the same way:</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>reader <span class="op">:=</span> bufio<span class="op">.</span>NewReader<span class="op">(</span>os<span class="op">.</span>Stdin<span class="op">)</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Print<span class="op">(</span><span class="st">&quot;Enter a decimal: &quot;</span><span class="op">)</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>text<span class="op">,</span> _ <span class="op">:=</span> reader<span class="op">.</span>ReadString<span class="op">(</span><span class="ch">&#39;\n&#39;</span><span class="op">)</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>x<span class="op">,</span> _ <span class="op">:=</span> strconv<span class="op">.</span>ParseFloat<span class="op">(</span>strings<span class="op">.</span>TrimSpace<span class="op">(</span>text<span class="op">),</span> <span class="dv">64</span><span class="op">)</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Printf<span class="op">(</span><span class="st">&quot;Twice that is %.2f</span><span class="ch">\n</span><span class="st">&quot;</span><span class="op">,</span> x<span class="op">*</span><span class="dv">2</span><span class="op">)</span></span></code></pre></div>
+<div class="warn">
+<p>If the user types something that is not a whole number, such as
+<code>abc</code>, <code>1.5</code>, or nothing at all,
+<code>strconv.Atoi</code> gives <code>0</code>. The program does
+<strong>not</strong> crash and prints no message; it carries on with
+<code>0</code>, as though the user had typed it.
+<code>strconv.ParseFloat</code> does the same. The second value that
+<code>_</code> throws away is the only thing that reports the problem.
+You will check it in Chapter 21. For now, type numbers when the program
+asks for them, and if an answer comes out wrong, look at what you typed.
+(One exception: a whole number too large for an int gives the largest
+int, not <code>0</code>.)</p>
+</div>
+<h2 id="reading-several-values">Reading several values</h2>
+<p>To read several values, call <code>ReadString</code> once per value,
+always on the same <code>reader</code>:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>reader <span class="op">:=</span> bufio<span class="op">.</span>NewReader<span class="op">(</span>os<span class="op">.</span>Stdin<span class="op">)</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Print<span class="op">(</span><span class="st">&quot;First number:  &quot;</span><span class="op">)</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>text<span class="op">,</span> _ <span class="op">:=</span> reader<span class="op">.</span>ReadString<span class="op">(</span><span class="ch">&#39;\n&#39;</span><span class="op">)</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>a<span class="op">,</span> _ <span class="op">:=</span> strconv<span class="op">.</span>Atoi<span class="op">(</span>strings<span class="op">.</span>TrimSpace<span class="op">(</span>text<span class="op">))</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Print<span class="op">(</span><span class="st">&quot;Second number: &quot;</span><span class="op">)</span></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>text<span class="op">,</span> _ <span class="op">=</span> reader<span class="op">.</span>ReadString<span class="op">(</span><span class="ch">&#39;\n&#39;</span><span class="op">)</span></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>b<span class="op">,</span> _ <span class="op">:=</span> strconv<span class="op">.</span>Atoi<span class="op">(</span>strings<span class="op">.</span>TrimSpace<span class="op">(</span>text<span class="op">))</span></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Printf<span class="op">(</span><span class="st">&quot;Sum: %d</span><span class="ch">\n</span><span class="st">&quot;</span><span class="op">,</span> a<span class="op">+</span>b<span class="op">)</span></span></code></pre></div>
+<p>Each call pauses and waits separately. The program does not continue
+to the next line until Enter is pressed.</p>
+<p>Look closely at the second read. <code>text</code> already exists, so
+it uses <code>=</code>, and <code>_</code> is not a variable, so it does
+not count as new. Writing <code>:=</code> there stops with
+<code>no new variables on left side of :=</code>. On the line below,
+<code>b, _ :=</code> is fine, because <code>b</code> is new.</p>
+<p>You repeat these lines for each value. Chapter 21 shows how to put
+them in a function of your own and write them once.</p>
+<h2 id="homework">Homework</h2>
+<p>Homework starters import only <code>fmt</code>, and their top comment
+shows the imports you need. Remember that the Go extension for VS Code
+may add them for you when you save.</p>
+<div class="homework">
+<h3 id="problem-1--greet-by-name">Problem 1 — Greet by name</h3>
+<p>Open <code>exercises/15/homework/01-greet-by-name.go</code>. Prompt
+for a first name with <code>fmt.Print</code>, read it, trim it, then
+print <code>Hello, &lt;name&gt;!</code>. The exclamation mark is part of
+the output.</p>
+<h3 id="problem-2--sum-of-two">Problem 2 — Sum of two</h3>
+<p>Open <code>exercises/15/homework/02-sum-of-two.go</code>. Prompt for
+two numbers (separate prompts), convert each with
+<code>strconv.Atoi</code>, then print the sum like this:</p>
+<pre><code>a + b = c</code></pre>
+<p>where <code>a</code>, <code>b</code>, <code>c</code> are the actual
+values.</p>
+<h3 id="problem-3--years-to-retirement">Problem 3 — Years to
+retirement</h3>
+<p>Open <code>exercises/15/homework/03-retirement.go</code>. Ask the
+user's age and compute the years left until 65. Print:</p>
+<pre><code>You have N years until retirement.</code></pre>
+<p>(If someone is over 65, the number is negative. That is fine — no
+need to handle that case yet.)</p>
+<h3 id="challenge--bmi">Challenge — BMI</h3>
+<p>Open <code>exercises/15/homework/04-bmi.go</code>. Ask for height in
+metres (a decimal like <code>1.78</code>) and weight in kilograms (like
+<code>72.5</code>). Use <code>strconv.ParseFloat</code> to convert both.
+Compute Body Mass Index:</p>
+<pre><code>bmi := weight / (height * height)</code></pre>
+<p>Print the result to one decimal place using <code>fmt.Printf</code>
+with <code>%.1f</code>. Label it clearly.</p>
+</div>
+<p>Stuck or finished? Open the <a
+href="15-getting-input-solutions.html">homework solutions page</a>.</p>
 
     </article>
     <nav class="pager">
