@@ -10,8 +10,8 @@ in Python directly from book-src/template.html, which keeps raw HTML
 out of pandoc variables (pandoc HTML-escapes template variables).
 
 Source layout:
-    book-src/en/            English Markdown + SUMMARY.md
-    book-src/id/            Indonesian Markdown + SUMMARY.md
+    book-src/en/            English Markdown + summary.md
+    book-src/id/            Indonesian Markdown + summary.md
     book-src/template.html  shared page shell
     book-src/assets/        shared CSS and other static files
 
@@ -41,7 +41,7 @@ ROOT = Path(__file__).resolve().parent
 SRC = ROOT / "book-src"
 BOOK_OUT = ROOT / "book"
 TEMPLATE = SRC / "template.html"
-VERSION_FILE = ROOT / "VERSION"
+VERSION_FILE = ROOT / "version"
 ASSETS_SRC = SRC / "assets"
 ASSETS_OUT = BOOK_OUT / "assets"
 
@@ -62,7 +62,7 @@ _COPY_IGNORE = shutil.ignore_patterns(
 
 def parse_summary(text):
     """
-    Parses SUMMARY.md into:
+    Parses summary.md into:
         sections: [{"title": str|None, "items": [item, ...]}, ...]
         flat:     ordered [(title, href), ...] for prev/next navigation
     """
@@ -602,7 +602,7 @@ def render_print_toc(sections):
 
 def build_print_html(sections, flat, version, lang_src, lang_out, lang):
     """Write {lang_out}/print.html: cover page, table of contents, and every
-    page in SUMMARY order, each chapter as its own section."""
+    page in summary.md order, each chapter as its own section."""
     today = datetime.date.today().isoformat()
     print_html = lang_out / "print.html"
     chapters = []
@@ -672,7 +672,7 @@ def build_pdf(sections, flat, version, lang_src, lang_out, lang):
     else:
         print(f"[{lang}] built {pdf_out} (no page numbers: gs unavailable or failed)")
     if skipped:
-        print(f"[{lang}] skipped {len(skipped)} placeholder pages listed in SUMMARY")
+        print(f"[{lang}] skipped {len(skipped)} placeholder pages listed in summary.md")
 
 
 def build_root_index():
@@ -708,10 +708,10 @@ def build_root_index():
 def build_lang(lang, template, make_pdf=False):
     lang_src = SRC / lang
     lang_out = BOOK_OUT / lang
-    summary_file = lang_src / "SUMMARY.md"
+    summary_file = lang_src / "summary.md"
 
     if not summary_file.exists():
-        print(f"warning: no SUMMARY.md for lang '{lang}', skipping", file=sys.stderr)
+        print(f"warning: no summary.md for lang '{lang}', skipping", file=sys.stderr)
         return
 
     if lang_out.exists():
