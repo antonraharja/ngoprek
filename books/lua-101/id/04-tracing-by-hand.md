@@ -155,7 +155,7 @@ print(out)
 
 ### Soal 3 — Penukaran
 
-Telusuri ini dengan tabel dua kolom untuk `a` dan `b`. Tuliskan baris keluaran
+Telusuri ini dengan tabel tiga kolom untuk `a`, `b`, dan `temp`. Tuliskan baris keluaran
 akhirnya.
 
 ```lua

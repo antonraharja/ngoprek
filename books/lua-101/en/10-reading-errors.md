@@ -144,6 +144,8 @@ separate mistakes, one of each: an unfinished string, a misspelled
 `print`, and a missing `end`. Fix them one at a time, running after
 each fix, until the file prints:
 
+    Starting up
+    Working
     done
 :::
 

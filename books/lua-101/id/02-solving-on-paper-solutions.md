@@ -51,7 +51,7 @@ E open pick
 E pick q
 E q play label=no
 E play done
-E q open label=yes route=back
+E q pick label=yes route=back
 ```
 
 Cabang `yes` kembali ke *pilih acara*, sehingga program mencoba lagi.

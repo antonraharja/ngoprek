@@ -41,7 +41,7 @@ menginstall software lewat command line. Cara menggunakannya:
         lua -v
 
     Kamu seharusnya melihat baris yang diawali dengan `Lua 5.` diikuti nomor
-    versi. Kalau sudah muncul, Lua sudah terinstall. Lanjut ke langkah 3.
+    versi. Kalau sudah muncul, Lua sudah terinstall. Lanjut ke langkah 2.
 
 ::: warn
 Jika `lua -v` menampilkan `'lua' is not recognised as the name of a cmdlet,

@@ -151,7 +151,7 @@ program mengerjakan pekerjaan yang terlalu besar untuk ditulis satu per satu.
 
 Program sungguhan adalah ketiga pola yang bersarang di dalam satu sama lain:
 urutan yang berisi keputusan, keputusan yang berisi perulangan, perulangan
-yang berisi perulangan lainnya. Permainan Tebak Angka dari Bagian 3
+yang berisi perulangan lainnya. Permainan Tebak Angka dari Bagian 4
 memiliki ketiganya:
 
 - Keseluruhan program adalah sebuah **urutan**: pilih angka, lalu bermain,

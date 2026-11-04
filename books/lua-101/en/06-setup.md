@@ -41,7 +41,7 @@ the command line. To use it:
         lua -v
 
     You should see a line that starts with `Lua 5.` followed by a version
-    number. If you see that, Lua is installed. Skip to step 3.
+    number. If you see that, Lua is installed. Skip to step 2.
 
 ::: warn
 If `lua -v` prints `'lua' is not recognised as the name of a cmdlet,

@@ -152,6 +152,8 @@ kesalahan terpisah, masing-masing satu jenis: unfinished string, `print`
 yang salah eja, dan `end` yang hilang. Perbaiki satu per satu, jalankan
 setelah setiap perbaikan, sampai file mencetak:
 
+    Starting up
+    Working
     done
 :::
 

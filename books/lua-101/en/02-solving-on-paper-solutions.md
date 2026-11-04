@@ -56,7 +56,7 @@ E open pick
 E pick q
 E q play label=no
 E play done
-E q open label=yes route=back
+E q pick label=yes route=back
 ```
 
 The `yes` branch loops back to *pick a show*, so the program tries

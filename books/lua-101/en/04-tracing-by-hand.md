@@ -156,7 +156,7 @@ The `..` glues two pieces of text together. `out` starts empty.
 
 ### Problem 3 — The swap
 
-Trace this with a two-column table for `a` and `b`. Write the final
+Trace this with a three-column table for `a`, `b` and `temp`. Write the final
 output line.
 
 ```lua
