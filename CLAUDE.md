@@ -46,7 +46,6 @@ A build without `--pdf` keeps the existing PDFs and `print.html` in `web/<book>/
 - `<lang>/summary.md`: source of truth for chapter order, part grouping, and the sidebar. A nested Markdown list; `## ` lines become collapsible part sections, list items become chapter links, and indented `-solutions.md` items become children.
 - `<lang>/NN-slug.md`, `NN-slug-solutions.md`, `project-*.md`, `index.md`: pages.
 - `exercises/NN/` (chapter number) with `homework/`, `homework/solutions/`, and for OSN also `osn/` and `osn/solutions/`. `projects/<name>/`.
-- `overrides/` (optional): `style.css` or `book.htaccess` replacing the shared file for that book. Only `osn-informatika` has one.
 
 ## Build pipeline
 
@@ -63,7 +62,7 @@ Markdown extensions handled by the engine:
 
 - Flowcharts: a fenced ` ```flowchart ` block compiles to inline SVG (no JS). One statement per line: `N <id> <shape> <row> <col> <text>` where shape is `oval | action | decision` and `|` in text is a line break, and `E <from> <to> [label=word] [route=back|down]` for edges. See `render_flowchart` and the `FC_*` constants.
 - Tables: every generated `<table>` is wrapped in `<div class="table-wrap">`. Do not hand-wrap tables in Markdown.
-- Callouts: `::: note`, `::: warn`, `::: try-this`, `::: homework`, closed with `:::`. Labels are CSS `::before` content in `style.css`.
+- Callouts: `::: note`, `::: warn`, `::: try-this`, `::: homework`, closed with `:::`. Labels are CSS `::before` content in `style.css`: English by default, with `:lang(id)` rules for Indonesian pages.
 
 ## Output in web/
 

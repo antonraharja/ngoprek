@@ -14,7 +14,6 @@ g++ -std=c++17 -O2 -o halo exercises/02/01-halo.cpp && ./halo   # compile and ru
 ## Content conventions
 
 - **Languages**: `id/` is Indonesian, the original; `en/` is the English translation. Both use the same Indonesian filenames (for example `05-perulangan.md` in `en/` too). When a page changes in `id/`, update the matching page in `en/`.
-- **Callout labels**: Indonesian by default ("Catatan", "Perhatian", "Coba ini"), with `:lang(en)` rules for English pages ("Note", "Watch out", "Try this"). See `overrides/style.css`.
 - **Numbering**: chapters and their exercise folders share a zero-padded number. `id/05-perulangan.md`, `exercises/05/`, and the Bab 05 sidebar entry stay aligned when adding or renumbering.
 - **Pedagogy pattern**: each chapter has "Coba ini" prompts and a "Pekerjaan rumah" section, plus a separate solutions page (`*-solutions.md`) that explains the thinking ("Cara berpikir") before showing code ("Pembahasan") and ends with "Kesalahan umum". Each part ends with a mini-project (`project-*.md` / `projects/`) that uses only concepts taught up to that point.
 - **Shared code**: `exercises/` and `projects/` are shared by both languages and stay in Indonesian (comments, identifiers, output strings). English pages link to the same files; code blocks inside English prose have translated comments only, with identifiers, strings, and output identical to the files.

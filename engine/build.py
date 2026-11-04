@@ -13,7 +13,6 @@ Inputs:
     books/<book>/<lang>/        chapter Markdown + summary.md
     books/<book>/exercises/     copied to the output with generated listings
     books/<book>/projects/      copied to the output with generated listings
-    books/<book>/overrides/     optional per-book style.css and book.htaccess
     formats/html/               page template and web stylesheet
     formats/pdf/                print stylesheet
     site/book.htaccess          Apache rules for each book directory
@@ -54,7 +53,6 @@ SRC = ROOT / "books" / _args.book
 if not re.fullmatch(r"[a-z0-9][a-z0-9-]*", _args.book) or not (SRC / "book.json").is_file():
     sys.exit(f"error: not a book: {_args.book}")
 
-OVERRIDES = SRC / "overrides"
 FORMATS = ROOT / "formats"
 BOOK_OUT = _args.out.resolve() if _args.out else ROOT / "web" / _args.book
 TEMPLATE = FORMATS / "html" / "template.html"
@@ -522,21 +520,13 @@ def copy_source_dirs():
         print(f"copied {src.name}/ -> {dst}/")
 
 
-def _with_override(name, default):
-    """Return the book's overrides/<name> when present, otherwise default."""
-    override = OVERRIDES / name
-    return override if override.exists() else default
-
-
 def copy_assets():
     if ASSETS_OUT.exists():
         shutil.rmtree(ASSETS_OUT)
     ASSETS_OUT.mkdir(parents=True)
-    shutil.copy2(_with_override("style.css", FORMATS / "html" / "style.css"),
-                 ASSETS_OUT / "style.css")
+    shutil.copy2(FORMATS / "html" / "style.css", ASSETS_OUT / "style.css")
     shutil.copy2(FORMATS / "pdf" / "print.css", ASSETS_OUT / "print.css")
-    shutil.copy2(_with_override("book.htaccess", ROOT / "site" / "book.htaccess"),
-                 BOOK_OUT / ".htaccess")
+    shutil.copy2(ROOT / "site" / "book.htaccess", BOOK_OUT / ".htaccess")
 
 
 # ---------------------------------------------------------------------------
