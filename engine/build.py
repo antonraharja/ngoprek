@@ -17,6 +17,7 @@ Inputs:
     formats/pdf/                print stylesheet
     formats/strings.json        interface text per language
     site/book.htaccess          Apache rules for each book directory
+    site/site.json              site settings (PDF name prefix)
 
 Output layout under web/<book>/:
     <lang>/                     built pages
@@ -62,10 +63,12 @@ ASSETS_OUT = BOOK_OUT / "assets"
 
 _config = json.loads((SRC / "book.json").read_text(encoding="utf-8"))
 BOOK_TITLE = _config["title"]
-PDF_BASENAME = _config["pdf_basename"]
 SUPPORTED_LANGS = _config["languages"]
 LANG_NAMES = _config["lang_names"]
 BOOK_SUBTITLE = _config["subtitle"]
+
+_site = json.loads((ROOT / "site" / "site.json").read_text(encoding="utf-8"))
+PDF_BASENAME = f"{_site['pdf_prefix']}-{_args.book}"
 
 STRINGS = json.loads((FORMATS / "strings.json").read_text(encoding="utf-8"))
 _missing = [lang for lang in SUPPORTED_LANGS if lang not in STRINGS]

@@ -52,7 +52,7 @@ done
 
 # Book directories are excluded so --delete only affects site files and
 # directories of books that no longer exist.
-excludes=(--exclude=/book.htaccess)
+excludes=(--exclude=/book.htaccess --exclude=/site.json)
 for b in "${all_books[@]}"; do
 	excludes+=("--exclude=/$b/")
 done

@@ -13,7 +13,7 @@ Source and build for the static website ngoprek.org (learning materials). No pac
 | `formats/html/` | Web view: `template.html`, `style.css` | All books |
 | `formats/pdf/` | PDF: `print.css` | All books |
 | `formats/strings.json` | Interface text per language. A language in `book.json` with no entry here stops the build | All books |
-| `site/` | ngoprek.org only: landing page, `.htaccess`, `book.htaccess`, `.private/` | The website |
+| `site/` | ngoprek.org only: landing page, `.htaccess`, `book.htaccess`, `site.json` (PDF name prefix), `.private/` | The website |
 | `web/` | Generated document root, deployed by `sync.sh`. Do not edit | |
 
 Each book's own `CLAUDE.md` covers its subject, content conventions, and versioning.
@@ -43,7 +43,7 @@ A build without `--pdf` keeps the existing PDFs and `print.html` in `web/<book>/
 
 ## Book layout
 
-- `book.json`: title, PDF basename, language codes, language names, per-language subtitle.
+- `book.json`: title, language codes, language names, per-language subtitle.
 - `<lang>/summary.md`: source of truth for chapter order, part grouping, and the sidebar. A nested Markdown list; `## ` lines become collapsible part sections, list items become chapter links, and indented `-solutions.md` items become children.
 - `<lang>/NN-slug.md`, `NN-slug-solutions.md`, `project-*.md`, `index.md`: pages.
 - `exercises/NN/` (chapter number) with `homework/`, `homework/solutions/`, and for OSN also `osn/` and `osn/solutions/`. `projects/<name>/`.

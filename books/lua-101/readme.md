@@ -8,7 +8,7 @@ A Lua 5.4 book for teenagers that ends with a bridge to Roblox scripting.
     id/          Indonesian Markdown chapters + summary.md
     exercises/   Per-chapter runnable .lua files and solutions
     projects/    Mini-projects at the end of each part
-    book.json    Title, languages, PDF name, subtitles
+    book.json    Title, languages, subtitles
 
 The build is described in the repository root `CLAUDE.md`. To build this book, run `./rebuild.sh lua-101` from the repository root.
 
