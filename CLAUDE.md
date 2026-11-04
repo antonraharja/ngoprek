@@ -12,6 +12,7 @@ Source and build for the static website ngoprek.org (learning materials). No pac
 | `engine/build.py` | The only build script | All books |
 | `formats/html/` | Web view: `template.html`, `style.css` | All books |
 | `formats/pdf/` | PDF: `print.css` | All books |
+| `formats/strings.json` | Interface text per language. A language in `book.json` with no entry here stops the build | All books |
 | `site/` | ngoprek.org only: landing page, `.htaccess`, `book.htaccess`, `.private/` | The website |
 | `web/` | Generated document root, deployed by `sync.sh`. Do not edit | |
 

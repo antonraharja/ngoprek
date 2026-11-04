@@ -15,6 +15,7 @@ Inputs:
     books/<book>/projects/      copied to the output with generated listings
     formats/html/               page template and web stylesheet
     formats/pdf/                print stylesheet
+    formats/strings.json        interface text per language
     site/book.htaccess          Apache rules for each book directory
 
 Output layout under web/<book>/:
@@ -65,6 +66,11 @@ PDF_BASENAME = _config["pdf_basename"]
 SUPPORTED_LANGS = _config["languages"]
 LANG_NAMES = _config["lang_names"]
 BOOK_SUBTITLE = _config["subtitle"]
+
+STRINGS = json.loads((FORMATS / "strings.json").read_text(encoding="utf-8"))
+_missing = [lang for lang in SUPPORTED_LANGS if lang not in STRINGS]
+if _missing:
+    sys.exit(f"error: no entry in formats/strings.json for: {', '.join(_missing)}")
 
 CHROME_CANDIDATES = ["google-chrome", "google-chrome-stable", "chromium",
                      "chromium-browser", "chrome"]
@@ -419,14 +425,7 @@ def render_stub_body(lang, title, href):
     """Body HTML for a page whose source .md does not exist in this language."""
     html_name = md_to_html_name(href)
     h1 = f'<h1>{escape_text(title)}</h1>\n'
-    if lang == "id":
-        msg = (
-            f'<p>Halaman ini belum tersedia dalam Bahasa Indonesia. '
-            f'Baca versi <a href="../en/{html_name}">English</a>.</p>\n'
-        )
-    else:
-        msg = '<p>This page is not yet available.</p>\n'
-    return h1 + msg
+    return h1 + STRINGS[lang]["stub"].format(page=html_name) + "\n"
 
 
 def render_lang_switcher(current_lang, href):
@@ -443,6 +442,9 @@ def render_lang_switcher(current_lang, href):
 def render_page(template, title, sidebar_html, body_html, prev_html, next_html,
                 lang, lang_switcher_html):
     page = template
+    for key, text in STRINGS[lang].items():
+        if key != "stub":
+            page = page.replace(f"$t_{key}$", text)
     page = page.replace("$book_title$", escape_text(BOOK_TITLE))
     page = page.replace("$title$", escape_text(title))
     page = page.replace("$root$", "../")
@@ -610,8 +612,8 @@ def anchor_for(href):
     return "ch-" + re.sub(r"[^a-z0-9]+", "-", md_to_html_name(href)[:-5].lower()).strip("-")
 
 
-def render_print_toc(sections):
-    lines = ['<nav class="print-toc"><h2>Contents</h2><ul>']
+def render_print_toc(sections, lang):
+    lines = ['<nav class="print-toc"><h2>' + escape_text(STRINGS[lang]["contents"]) + '</h2><ul>']
     for section in sections:
         if section["title"]:
             lines.append(f'<li class="toc-part">{escape_text(section["title"])}</li>')
@@ -645,7 +647,7 @@ def build_print_html(sections, flat, version, lang_src, lang_out, lang):
         '<header class="cover">'
         f'<h1>{escape_text(BOOK_TITLE)}</h1>'
         f'<p class="subtitle">{escape_text(BOOK_SUBTITLE[lang])}</p>'
-        f'<p class="meta">Version {escape_text(version)} &middot; {today}</p>'
+        f'<p class="meta">{escape_text(STRINGS[lang]["version"])} {escape_text(version)} &middot; {today}</p>'
         '</header>')
 
     doc = (
@@ -656,7 +658,7 @@ def build_print_html(sections, flat, version, lang_src, lang_out, lang):
         '<link rel="stylesheet" href="../assets/print.css">\n'
         '</head>\n<body>\n<div class="print-doc">\n'
         + cover + "\n"
-        + render_print_toc(sections) + "\n"
+        + render_print_toc(sections, lang) + "\n"
         + "\n".join(chapters)
         + "\n</div>\n</body>\n</html>\n")
 
