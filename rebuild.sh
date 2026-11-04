@@ -52,9 +52,10 @@ done
 
 # Book directories are excluded so --delete only affects site files and
 # directories of books that no longer exist.
-excludes=(--exclude=/book.htaccess --exclude=/site.json)
+excludes=(--exclude=/book.htaccess --exclude=/site.json --exclude=/landing.html --exclude=/index.html)
 for b in "${all_books[@]}"; do
 	excludes+=("--exclude=/$b/")
 done
 echo "[site] copy site/ -> web/"
 rsync -a --delete "${excludes[@]}" "$ROOT/site/" "$WEB_DIR/"
+python3 "$ROOT/engine/build_landing.py"

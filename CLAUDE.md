@@ -9,11 +9,12 @@ Source and build for the static website ngoprek.org (learning materials). No pac
 | Directory | Holds | A change here affects |
 |---|---|---|
 | `books/<book>/` | Content only: Markdown, exercises, projects, `book.json`, `version`, `changelog.md` | That book |
-| `engine/build.py` | The only build script | All books |
+| `engine/build.py` | Builds one book | All books |
+| `engine/build_landing.py` | Generates `web/index.html` from `books/` | The website |
 | `formats/html/` | Web view: `template.html`, `style.css` | All books |
 | `formats/pdf/` | PDF: `print.css` | All books |
 | `formats/strings.json` | Interface text per language. A language in `book.json` with no entry here stops the build | All books |
-| `site/` | ngoprek.org only: landing page, `.htaccess`, `book.htaccess`, `site.json` (PDF name prefix), `.private/` | The website |
+| `site/` | ngoprek.org only: landing page template (`landing.html`), `.htaccess`, `book.htaccess`, `site.json` (PDF name prefix), `.private/` | The website |
 | `web/` | Generated document root, deployed by `sync.sh`. Do not edit | |
 
 Each book's own `CLAUDE.md` covers its subject, content conventions, and versioning.
@@ -68,7 +69,7 @@ Markdown extensions handled by the engine:
 
 ## Output in web/
 
-- `web/index.html`: copied from `site/index.html`, links to each course. Adding a book means adding a link in `site/index.html`.
+- `web/index.html`: generated from `site/landing.html`, with one link per built book in `books/`, sorted by title. Adding a book needs no change here. A book not yet built is left out with a warning.
 - `web/<book>/`: `index.html` (language picker), `<lang>/` pages, `assets/`, `exercises/`, `projects/`, `.htaccess`, `<lang>/print.html`, and `ngoprek.org-<book>-<lang>.pdf`.
 - Only inline JS is used (copy-to-clipboard button for `pre` blocks). No external scripts/CDNs.
 
