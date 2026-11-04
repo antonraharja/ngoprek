@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>10 Reading error messages — Go 101</title>
+  <title>10. Reading error messages — Go 101</title>
   <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
@@ -81,8 +81,212 @@
   </aside>
   <main>
     <article>
-      <h1>10 Reading error messages</h1>
-<p>This page is not yet available.</p>
+      <h1 id="10-reading-error-messages">10. Reading error messages</h1>
+<p>When a program is wrong, Go does not stay silent — it prints an
+<strong>error message</strong> and refuses to run the program. Beginners
+see that text as scary noise and start changing things at random. But it
+is not noise: Go is telling you exactly which line to look at and
+hinting at what is wrong. This chapter teaches you to read it.</p>
+<h2 id="the-shape-of-an-error">The shape of an error</h2>
+<p>Go finds these mistakes while <strong>compiling</strong>, before any
+of your program runs. That is why a program with one mistake on its last
+line prints nothing at all, not even the output of the lines above
+it.</p>
+<p>Almost every Go compile error has the same shape:</p>
+<pre><code># command-line-arguments
+file:line:column: message</code></pre>
+<p>Three parts, and you read them in this order:</p>
+<ol type="1">
+<li><strong>The file name and line number</strong>
+(<code>.\hello.go:6</code>). Look there first. Always. A <code>.\</code>
+at the front means "in this folder".</li>
+<li><strong>The column</strong> (<code>18</code>), how far along the
+line Go noticed the problem, counting characters from the left. A tab
+counts as one character.</li>
+<li><strong>The message</strong> — a short description of what went
+wrong.</li>
+</ol>
+<p>The line <code># command-line-arguments</code> at the top only says
+Go was compiling the file you named. It is not important yet. Go also
+does not quote your code, so open the file and go to that line.</p>
+<h2 id="four-errors-you-will-actually-hit">Four errors you will actually
+hit</h2>
+<p>These four cover most early mistakes. Learn to recognise them by
+sight. For each one, imagine this is <code>hello.go</code> in your
+<code>go-work</code> folder, run with <code>go run hello.go</code>.</p>
+<h3 id="newline-in-string">newline in string</h3>
+<p>You forgot a closing quote.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">package</span> main</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="kw">import</span> <span class="st">&quot;fmt&quot;</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;hi)</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code># command-line-arguments
+.\hello.go:6:18: newline in string
+.\hello.go:6:18: syntax error: unexpected newline in argument list; possibly missing comma or )</code></pre>
+<p><em>"Newline in string"</em> means Go found an opening quote and
+reached the end of the line without finding the closing one. Column 18
+is the end of the line, where Go gave up. The second line is a result of
+the first, so there is one thing to fix: add the missing <code>"</code>
+before the <code>)</code>.</p>
+<h3 id="undefined-name">undefined: name</h3>
+<p>You spelled a name wrong.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">package</span> main</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="kw">import</span> <span class="st">&quot;fmt&quot;</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Prinln<span class="op">(</span><span class="st">&quot;hi&quot;</span><span class="op">)</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code># command-line-arguments
+.\hello.go:6:6: undefined: fmt.Prinln</code></pre>
+<p>Go is saying: <em>you used the name <code>fmt.Prinln</code>, but
+nothing by that name exists.</em> The name after <code>undefined:</code>
+is the misspelled word. Fix: spell <code>fmt.Println</code>.</p>
+<p>The same message appears for a name with no <code>fmt.</code> in
+front, and then the mistake can cause a second error:</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="kw">package</span> main</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="kw">import</span> <span class="st">&quot;fmt&quot;</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>    prnt<span class="op">(</span><span class="st">&quot;hi&quot;</span><span class="op">)</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code># command-line-arguments
+.\hello.go:3:8: &quot;fmt&quot; imported and not used
+.\hello.go:6:2: undefined: prnt</code></pre>
+<p>Go lists errors in line order, not in order of importance. The real
+mistake is on line 6. Once that line says <code>fmt.Println</code>,
+<code>fmt</code> is used again and both errors go away.</p>
+<h3 id="imported-and-not-used-declared-and-not-used">imported and not
+used, declared and not used</h3>
+<p>You brought something into the program and never used it. Many
+languages let this pass. In Go it is an error. Chapter 08 showed the
+import version:</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="kw">package</span> main</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="kw">import</span> <span class="st">&quot;fmt&quot;</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>    <span class="co">// fmt.Println(&quot;hi&quot;)</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code># command-line-arguments
+.\hello.go:3:8: &quot;fmt&quot; imported and not used</code></pre>
+<p>Variables have the same rule. You meet variables properly in Chapter
+11. For now, it is enough to know that <code>name := "Keiko"</code>
+below makes a variable, a named box holding the text
+<code>Keiko</code>:</p>
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="kw">package</span> main</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="kw">import</span> <span class="st">&quot;fmt&quot;</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>    name <span class="op">:=</span> <span class="st">&quot;Keiko&quot;</span></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;hi&quot;</span><span class="op">)</span></span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code># command-line-arguments
+.\hello.go:6:2: name declared and not used</code></pre>
+<p>Go is saying: <em>you made <code>name</code> and never read it.</em>
+Fix: use it, or delete the line. The rule catches real bugs, such as
+making a value and then printing the wrong thing.</p>
+<h3 id="syntax-error-unexpected-semicolon-or-newline-before-">syntax
+error: unexpected semicolon or newline before {</h3>
+<p>You put the opening brace on its own line.</p>
+<div class="sourceCode" id="cb12"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="kw">package</span> main</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="kw">import</span> <span class="st">&quot;fmt&quot;</span></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> main<span class="op">()</span></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a><span class="op">{</span></span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;hi&quot;</span><span class="op">)</span></span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code># command-line-arguments
+.\hello.go:6:1: syntax error: unexpected semicolon or newline before {</code></pre>
+<p>This one looks odd, since you never typed a semicolon. Go treats the
+end of a line such as <code>func main()</code> as the end of a
+statement, as if a semicolon were there, so the <code>{</code> on the
+next line no longer belongs to it. Fix: move the <code>{</code> up, to
+the end of the <code>func main()</code> line.</p>
+<h2 id="the-editrunfix-loop">The edit–run–fix loop</h2>
+<p>The right way to deal with errors is not to spot them all by eye, but
+to run a tight loop:</p>
+<ol type="1">
+<li>Run the file.</li>
+<li>Read the <strong>first</strong> error: line number, then column,
+then message.</li>
+<li>Fix that one thing.</li>
+<li>Run again.</li>
+</ol>
+<p>Repeat until it runs clean. Do not fix three things at once — one
+"fix" might be wrong, and then you cannot tell which change helped. One
+error, one fix, run again.</p>
+<p>Go can report several errors in one run, and that is fine. Fix the
+first and run again, because it may have caused the others. New errors
+can also appear after a fix. Go only checks names once the punctuation
+of the whole file is correct, so <code>undefined:</code> errors often
+show up only after the <code>syntax error:</code> ones are gone. That is
+progress, not a step back.</p>
+<div class="warn">
+<p>A single mistake sometimes produces a confusing message, or one that
+points at the line <em>after</em> the real problem. If the named line
+looks fine, check just above it. The brace error above is an example:
+the message names the line with the <code>{</code>, and the line break
+to remove is at the end of the line above.</p>
+</div>
+<div class="note">
+<p>The messages in this book were copied from Go 1.22. A newer Go may
+word some of them a little differently, but the
+<code>file:line:column: message</code> shape is the same, and you read
+it the same way.</p>
+</div>
+<div class="try-this">
+<p>Open <code>exercises/10/01-three-bugs.go</code>. It does not run. The
+first run prints:</p>
+<pre><code># command-line-arguments
+exercises\10\01-three-bugs.go:10:1: syntax error: unexpected semicolon or newline before {
+exercises\10\01-three-bugs.go:11:25: newline in string</code></pre>
+<p>Use the edit–run–fix loop: read the first error, fix only that, run
+again. Keep going until it prints <code>All fixed!</code>. There are
+three bugs, and the third does not appear until the first two are
+gone.</p>
+</div>
+<h2 id="errors-are-not-failure">Errors are not failure</h2>
+<p>Every programmer reads error messages every day. They are not a sign
+you are bad at this — they are the normal back-and-forth of writing
+code. Reading errors calmly just means you have read a few thousand of
+them. You are on your way.</p>
+<h2 id="homework">Homework</h2>
+<p>Homework files are in <code>exercises/10/homework/</code>. Every
+starter here fails on purpose until you fix it.</p>
+<div class="homework">
+<h3 id="problem-1--name-the-error">Problem 1 — Name the error</h3>
+<p>Open <code>exercises/10/homework/01-name-the-error.go</code>. It
+contains one broken line. Run it, read the message, and (in a comment at
+the bottom) write which of the four errors from this chapter it is. Then
+fix it so it greets Keiko.</p>
+<h3 id="problem-2--fix-the-quote">Problem 2 — Fix the quote</h3>
+<p>Open <code>exercises/10/homework/02-fix-the-quote.go</code>. It has
+an unfinished string. Fix it so the program prints the quote on one
+line.</p>
+<h3 id="problem-3--fix-the-typo">Problem 3 — Fix the typo</h3>
+<p>Open <code>exercises/10/homework/03-fix-the-typo.go</code>. A
+function name is misspelled, giving an <code>undefined:</code> error.
+Fix it.</p>
+<h3 id="challenge--three-in-a-row">Challenge — Three in a row</h3>
+<p>Open <code>exercises/10/homework/04-three-in-a-row.go</code>. It has
+three separate mistakes, one of each: an opening brace on the wrong
+line, an unfinished string, and a misspelled <code>Println</code>. Fix
+them one at a time, running after each fix, until the file prints:</p>
+<pre><code>Starting up
+Working
+done</code></pre>
+</div>
+<p>Stuck or finished? Open the <a
+href="10-reading-errors-solutions.html">homework solutions page</a>.</p>
 
     </article>
     <nav class="pager">

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>09 The print toolkit — Go 101</title>
+  <title>09. The print toolkit — Go 101</title>
   <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
@@ -81,8 +81,161 @@
   </aside>
   <main>
     <article>
-      <h1>09 The print toolkit</h1>
-<p>This page is not yet available.</p>
+      <h1 id="09-the-print-toolkit">09. The print toolkit</h1>
+<p>Since Chapter 07, <code>fmt.Println</code> has been your window into
+a running program. It does more than show one string, and it has two
+relatives, <code>fmt.Print</code> and <code>fmt.Printf</code>. This
+chapter collects the tricks you use from here on: several values at
+once, controlling what goes between them, and blank lines.</p>
+<p>As before, short examples show only the lines that go inside
+<code>main</code>.</p>
+<h2 id="several-values-separated-by-spaces">Several values, separated by
+spaces</h2>
+<p>Separate values with commas to pass <code>fmt.Println</code> more
+than one. It prints them on one line with a <strong>space</strong>
+between each:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Name&quot;</span><span class="op">,</span> <span class="st">&quot;Level&quot;</span><span class="op">,</span> <span class="st">&quot;HP&quot;</span><span class="op">)</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Keiko&quot;</span><span class="op">,</span> <span class="dv">7</span><span class="op">,</span> <span class="dv">95</span><span class="op">)</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>Name Level HP
+Keiko 7 95</code></pre>
+<p>Two things to notice. Values can be different types — strings and
+numbers mixed freely. And numbers need no quotes; <code>7</code> is a
+number, <code>"7"</code> a string.</p>
+<h2 id="controlling-the-separator">Controlling the separator</h2>
+<p><code>fmt.Println</code> always uses a single space between values,
+and there is no setting to change that. To put something else between
+them, glue one string together yourself with <code>+</code> and include
+the separator in it:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Name&quot;</span> <span class="op">+</span> <span class="st">&quot;, &quot;</span> <span class="op">+</span> <span class="st">&quot;Level&quot;</span> <span class="op">+</span> <span class="st">&quot;, &quot;</span> <span class="op">+</span> <span class="st">&quot;HP&quot;</span><span class="op">)</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Keiko&quot;</span> <span class="op">+</span> <span class="st">&quot;, &quot;</span> <span class="op">+</span> <span class="st">&quot;7&quot;</span> <span class="op">+</span> <span class="st">&quot;, &quot;</span> <span class="op">+</span> <span class="st">&quot;95&quot;</span><span class="op">)</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>Name, Level, HP
+Keiko, 7, 95</code></pre>
+<p><code>+</code> only glues strings to strings, which is why the
+numbers are written <code>"7"</code> and <code>"95"</code> here, with
+quotes. Without the quotes, as in <code>"Keiko" + 7</code>, Go stops
+with this error:</p>
+<pre><code>invalid operation: &quot;Keiko&quot; + 7 (mismatched types untyped string and untyped int)</code></pre>
+<p>Glue adds nothing by itself, so each space or comma has to be in one
+of the strings.</p>
+<div class="try-this">
+<p>Open <code>exercises/09/01-comma-vs-glue.go</code>. It prints three
+values twice: once with commas, once glued with <code>+</code>. Run it
+and compare the two outputs. They match, but only because the glued
+version spells out each <code>" "</code>. Remove one of those and run it
+again.</p>
+</div>
+<h2 id="controlling-the-ending">Controlling the ending</h2>
+<p><code>fmt.Println</code> puts a new line at the end. Its relative
+<code>fmt.Print</code> does not. A new line appears only if you write
+one yourself, as <code>\n</code> inside a string:</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Print<span class="op">(</span><span class="st">&quot;Loading&quot;</span><span class="op">)</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Print<span class="op">(</span><span class="st">&quot;... done</span><span class="ch">\n</span><span class="st">&quot;</span><span class="op">)</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>Loading... done</code></pre>
+<p>Both calls land on the same line because the first one did not end
+with a new line.</p>
+<p><code>fmt.Print</code> also treats spaces differently. It adds a
+space between two values only when <strong>neither</strong> of them is a
+string:</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Print<span class="op">(</span><span class="st">&quot;Name&quot;</span><span class="op">,</span> <span class="st">&quot;Level&quot;</span><span class="op">,</span> <span class="st">&quot;HP&quot;</span><span class="op">,</span> <span class="st">&quot;</span><span class="ch">\n</span><span class="st">&quot;</span><span class="op">)</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Print<span class="op">(</span><span class="st">&quot;Keiko&quot;</span><span class="op">,</span> <span class="dv">7</span><span class="op">,</span> <span class="dv">95</span><span class="op">,</span> <span class="st">&quot;</span><span class="ch">\n</span><span class="st">&quot;</span><span class="op">)</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>NameLevelHP
+Keiko7 95</code></pre>
+<p>There is a space between <code>7</code> and <code>95</code>, because
+both are numbers, and none anywhere else.</p>
+<h2 id="fmtprintf-building-a-line-exactly"><code>fmt.Printf</code>:
+building a line exactly</h2>
+<p>For full control of spacing and layout, use
+<strong><code>fmt.Printf</code></strong> (the <code>f</code> is for
+"formatted"). The first argument is a string with markers in it, and the
+values to drop in follow it, in order:</p>
+<ul>
+<li><code>%s</code> marks a place for a string.</li>
+<li><code>%d</code> marks a place for a whole number.</li>
+</ul>
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Printf<span class="op">(</span><span class="st">&quot;%s has %d HP at level %d</span><span class="ch">\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="st">&quot;Keiko&quot;</span><span class="op">,</span> <span class="dv">95</span><span class="op">,</span> <span class="dv">7</span><span class="op">)</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>Keiko has 95 HP at level 7</code></pre>
+<p>With <code>fmt.Printf</code> there is no automatic separator — you
+decide what goes between the pieces, spaces included. It also takes
+numbers directly, without quotes. Like <code>fmt.Print</code>, it adds
+no new line, so end the string with <code>\n</code>.</p>
+<h2 id="commas--or-fmtprintf-which-to-use">Commas, <code>+</code> or
+<code>fmt.Printf</code>: which to use?</h2>
+<p>All are fine. A rough guide:</p>
+<ul>
+<li><strong>Commas</strong>: quickest when space-separated output is
+good enough (debugging, quick checks).</li>
+<li><strong><code>+</code></strong>: for gluing a few strings when you
+want no space, or a different separator.</li>
+<li><strong><code>fmt.Printf</code></strong>: for a polished sentence
+with exact spacing and punctuation, like
+<code>Keiko has 95 HP</code>.</li>
+</ul>
+<div class="sourceCode" id="cb12"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Keiko&quot;</span><span class="op">,</span> <span class="st">&quot;has&quot;</span><span class="op">,</span> <span class="dv">95</span><span class="op">,</span> <span class="st">&quot;HP&quot;</span><span class="op">)</span>     <span class="co">// Keiko has 95 HP</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Printf<span class="op">(</span><span class="st">&quot;%s has %d HP</span><span class="ch">\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="st">&quot;Keiko&quot;</span><span class="op">,</span> <span class="dv">95</span><span class="op">)</span> <span class="co">// Keiko has 95 HP</span></span></code></pre></div>
+<p>The second is more readable when the output needs to look like a
+sentence.</p>
+<h2 id="blank-lines">Blank lines</h2>
+<p><code>fmt.Println()</code> with nothing inside prints an empty line.
+Use it to space out output so it reads more easily:</p>
+<div class="sourceCode" id="cb13"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Chapter 1&quot;</span><span class="op">)</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">()</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Chapter 2&quot;</span><span class="op">)</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>Chapter 1
+
+Chapter 2</code></pre>
+<h2 id="a-number-is-not-its-text">A number is not its text</h2>
+<p>One last thing. These two look the same but are different types:</p>
+<div class="sourceCode" id="cb15"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span><span class="dv">7</span><span class="op">)</span>   <span class="co">// the number seven</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;7&quot;</span><span class="op">)</span> <span class="co">// a string containing the character 7</span></span></code></pre></div>
+<p>Both display <code>7</code>, but one is a number and the other text —
+different <em>types</em>. Go does not bridge the gap for you:
+<code>"7" + 7</code> is the same <code>mismatched types</code> error as
+above. You meet types in the next part. For now, just know a number and
+its text version differ even when they look identical. It matters in the
+input chapter, where what the user types arrives as text.</p>
+<h2 id="homework">Homework</h2>
+<p>Homework files are in <code>exercises/09/homework/</code>. Each
+starter runs as it is and prints a placeholder line. Replace that line
+with your own code.</p>
+<div class="homework">
+<h3 id="problem-1--a-stat-row">Problem 1 — A stat row</h3>
+<p>Open <code>exercises/09/homework/01-stat-row.go</code>. Using a
+<strong>single</strong> <code>fmt.Println</code> with commas, print
+these on one line: the string <code>Keiko</code>, the number
+<code>7</code>, and the number <code>95</code>. Run it and notice the
+spaces between.</p>
+<h3 id="problem-2--a-polished-line">Problem 2 — A polished line</h3>
+<p>Open <code>exercises/09/homework/02-polished-line.go</code>. Print
+this exact line:</p>
+<pre><code>Keiko has 95 HP at level 7</code></pre>
+<p>using <code>fmt.Printf</code>, with <code>%s</code> and
+<code>%d</code> markers for <code>"Keiko"</code>, <code>95</code>, and
+<code>7</code>. The spacing must match exactly.</p>
+<h3 id="problem-3--spaced-out">Problem 3 — Spaced out</h3>
+<p>Open <code>exercises/09/homework/03-spaced-out.go</code>. Print three
+lines of text with one blank line between each, using
+<code>fmt.Println()</code> for the blanks. Five calls total.</p>
+<h3 id="challenge--receipt">Challenge — Receipt</h3>
+<p>Open <code>exercises/09/homework/04-receipt.go</code>. Three items
+have prices: apple costs 3, bread costs 2, milk costs 4. Print a
+receipt: each item on its own line using <code>fmt.Printf</code> with
+<code>"%s: %d\n"</code>, a blank line, then a total line also built with
+<code>fmt.Printf</code>. Have Go compute the total by writing
+<code>3+2+4</code> as the argument; do not type the answer as a
+number.</p>
+</div>
+<p>Stuck or finished? Open the <a
+href="09-print-toolkit-solutions.html">homework solutions page</a>.</p>
 
     </article>
     <nav class="pager">

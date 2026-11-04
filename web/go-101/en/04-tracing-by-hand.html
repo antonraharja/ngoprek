@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>04 Tracing a program by hand — Go 101</title>
+  <title>04. Tracing a program by hand — Go 101</title>
   <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
@@ -81,8 +81,216 @@
   </aside>
   <main>
     <article>
-      <h1>04 Tracing a program by hand</h1>
-<p>This page is not yet available.</p>
+      <h1 id="04-tracing-a-program-by-hand">04. Tracing a program by hand</h1>
+<p>There are two ways to find out what a program does. Run it and watch,
+or <em>be the computer</em>: read it one line at a time, in order,
+working out each line on paper. That second skill is
+<strong>tracing</strong>, the most useful thing in this part of the
+book. A programmer who can trace code can read it, predict it, and find
+the bug — without ever pressing run.</p>
+<h2 id="being-the-computer-slowly">Being the computer, slowly</h2>
+<p>Back in Chapter 01 you learned that a computer does exactly what it
+is told, in order, top to bottom. Tracing is that same job by hand. Line
+by line. Never skip ahead. Never assume. When a line changes a value,
+cross out the old value and write the new one.</p>
+<p>What makes this reliable is a <strong>trace table</strong>: a grid
+with one column per variable and one row for each change. You fill it in
+as you read.</p>
+<h2 id="a-worked-trace">A worked trace</h2>
+<p>Here is a short program. Do not run it. Read it line by line, keeping
+a table.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>a <span class="op">:=</span> <span class="dv">5</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>b <span class="op">:=</span> <span class="dv">3</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>total <span class="op">:=</span> a <span class="op">+</span> b</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>a <span class="op">=</span> a <span class="op">+</span> <span class="dv">1</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>total<span class="op">)</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>a<span class="op">)</span></span></code></pre></div>
+<p>A line with <code>:=</code>, like <code>x := ...</code>, declares a
+new name and puts a value in it. A line with a plain <code>=</code>,
+like <code>x = ...</code>, updates a name that already exists. The
+table, one line at a time:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Line</th>
+<th>a</th>
+<th>b</th>
+<th>total</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>a := 5</code></td>
+<td>5</td>
+<td></td>
+<td></td>
+</tr>
+<tr class="even">
+<td><code>b := 3</code></td>
+<td>5</td>
+<td>3</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td><code>total := a + b</code></td>
+<td>5</td>
+<td>3</td>
+<td>8</td>
+</tr>
+<tr class="even">
+<td><code>a = a + 1</code></td>
+<td>6</td>
+<td>3</td>
+<td>8</td>
+</tr>
+</tbody>
+</table></div>
+<p>At <code>fmt.Println(total)</code>, the table says <code>total</code>
+is 8. At <code>fmt.Println(a)</code>, it says <code>a</code> is 6. So
+the output is:</p>
+<pre><code>8
+6</code></pre>
+<p>The catch: <code>total</code> was worked out <strong>once</strong>,
+on the third line, while <code>a</code> was still 5. Changing
+<code>a</code> afterwards does <strong>not</strong> redo
+<code>total</code>. The table makes that obvious — <code>total</code>
+never changed after the row that set it. Tracing reveals this; guessing
+hides it.</p>
+<h2 id="tracing-a-loop">Tracing a loop</h2>
+<p>A loop runs the same lines several times, so the table gets several
+rows for one variable. Trace this:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>n <span class="op">:=</span> <span class="dv">4</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>result <span class="op">:=</span> <span class="dv">1</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> i <span class="op">:=</span> <span class="dv">1</span><span class="op">;</span> i <span class="op">&lt;=</span> n<span class="op">;</span> i<span class="op">++</span> <span class="op">{</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    result <span class="op">=</span> result <span class="op">*</span> i</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>result<span class="op">)</span></span></code></pre></div>
+<p>The <code>for</code> line has three parts separated by semicolons:
+<code>i := 1</code> runs once at the start, <code>i &lt;= n</code> is
+the question asked before each round, and <code>i++</code> adds 1 to
+<code>i</code> after each round. So the loop runs with <code>i</code> as
+1, then 2, 3, 4. Each time, the body multiplies <code>result</code> by
+the current <code>i</code>:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Round (<code>i</code>)</th>
+<th>result before</th>
+<th>result after</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>1</td>
+<td>2</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>2</td>
+<td>6</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>6</td>
+<td>24</td>
+</tr>
+</tbody>
+</table></div>
+<p>After the loop, <code>result</code> is 24, so the program prints
+<code>24</code>. (You just traced 1×2×3×4. That answer has a name — "4
+factorial" — but you did not need to know that to trace it.)</p>
+<h2 id="tracing-a-decision">Tracing a decision</h2>
+<p>For an <code>if</code>, you do not fill a table — you follow the one
+path whose question is true. Trace this with <code>score</code> of
+72:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>score <span class="op">:=</span> <span class="dv">72</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> score <span class="op">&gt;=</span> <span class="dv">90</span> <span class="op">{</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;A&quot;</span><span class="op">)</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="op">}</span> <span class="cf">else</span> <span class="cf">if</span> score <span class="op">&gt;=</span> <span class="dv">70</span> <span class="op">{</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;B&quot;</span><span class="op">)</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="op">}</span> <span class="cf">else</span> <span class="op">{</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;C&quot;</span><span class="op">)</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Read it aloud: <em>is 72 at least 90? No, skip. Is 72 at least 70?
+Yes — print <code>B</code>, skip the rest.</em> The output is
+<code>B</code>. Only the first true branch runs; the rest are never
+looked at.</p>
+<div class="try-this">
+<p>On paper, change the first line of the loop example to
+<code>n := 5</code>. Add one more row to the trace table and work out
+the new printed value. (You should get a number five times bigger than
+before.)</p>
+</div>
+<h2 id="why-trace-at-all">Why trace at all?</h2>
+<ul>
+<li><strong>It finds bugs before you run.</strong> Most bugs are a line
+that does something slightly different from what you pictured. Tracing
+forces you to read what each line <em>actually</em> says.</li>
+<li><strong>It reads other people's code.</strong> Soon you will paste
+Go examples from the internet. Tracing is how you understand them
+instead of hoping.</li>
+<li><strong>It makes you slow down where it matters.</strong> A trace
+table is boring to fill in, and that is the point — boredom is your
+brain refusing to skip the hard line.</li>
+</ul>
+<h2 id="homework">Homework</h2>
+<p>Paper again. No computer. For each problem, build a trace table (or
+follow the branch) and write down the final output. <em>Only after</em>
+you commit to an answer may you check it, once you reach the chapter
+that lets you run code.</p>
+<div class="homework">
+<h3 id="problem-1--sum-of-a-countdown">Problem 1 — Sum of a
+countdown</h3>
+<p>Trace this program and write the printed value.</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>s <span class="op">:=</span> <span class="dv">0</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> i <span class="op">:=</span> <span class="dv">5</span><span class="op">;</span> i <span class="op">&gt;</span> <span class="dv">0</span><span class="op">;</span> i<span class="op">--</span> <span class="op">{</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    s <span class="op">=</span> s <span class="op">+</span> i</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>s<span class="op">)</span></span></code></pre></div>
+<p>(Hint: the loop counts <em>down</em>. <code>i--</code> takes 1 away
+from <code>i</code> after each round, so <code>i</code> is 5, then 4, 3,
+2, 1.)</p>
+<h3 id="problem-2--building-a-string">Problem 2 — Building a string</h3>
+<p>Trace this and write exactly what is printed.</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>word <span class="op">:=</span> <span class="st">&quot;ha&quot;</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>out <span class="op">:=</span> <span class="st">&quot;&quot;</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> i <span class="op">:=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> <span class="dv">3</span><span class="op">;</span> i<span class="op">++</span> <span class="op">{</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    out <span class="op">=</span> out <span class="op">+</span> word</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>out<span class="op">)</span></span></code></pre></div>
+<p>The <code>+</code> glues two pieces of text together.
+<code>out</code> starts empty.</p>
+<h3 id="problem-3--the-swap">Problem 3 — The swap</h3>
+<p>Trace this with a table for <code>a</code>, <code>b</code> and
+<code>temp</code>. Write the final output line.</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>a <span class="op">:=</span> <span class="dv">2</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>b <span class="op">:=</span> <span class="dv">7</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>temp <span class="op">:=</span> a</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>a <span class="op">=</span> b</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>b <span class="op">=</span> temp</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>a<span class="op">,</span> b<span class="op">)</span></span></code></pre></div>
+<p>Explain in one sentence what job the <code>temp</code> variable is
+doing.</p>
+<h3 id="challenge--spot-the-surprise">Challenge — Spot the surprise</h3>
+<p>Trace this and write the printed value. Most people guess wrong on
+the first read, so go slowly and trust the table.</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>price <span class="op">:=</span> <span class="dv">100</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>discount <span class="op">:=</span> <span class="dv">20</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>final <span class="op">:=</span> price <span class="op">-</span> discount</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>discount <span class="op">=</span> <span class="dv">50</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>final<span class="op">)</span></span></code></pre></div>
+<p>Then write one sentence explaining why changing <code>discount</code>
+on the second-to-last line did or did not affect <code>final</code>.</p>
+</div>
+<p>Stuck or finished? Open the <a
+href="04-tracing-by-hand-solutions.html">homework solutions
+page</a>.</p>
 
     </article>
     <nav class="pager">
