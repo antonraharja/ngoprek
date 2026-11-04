@@ -445,6 +445,8 @@ def render_page(template, title, sidebar_html, body_html, prev_html, next_html,
     for key, text in STRINGS[lang].items():
         if key != "stub":
             page = page.replace(f"$t_{key}$", text)
+    page_title = BOOK_TITLE if title == BOOK_TITLE else f"{title} — {BOOK_TITLE}"
+    page = page.replace("$page_title$", escape_text(page_title))
     page = page.replace("$book_title$", escape_text(BOOK_TITLE))
     page = page.replace("$title$", escape_text(title))
     page = page.replace("$root$", "../")
