@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>20 Loop patterns — Go 101</title>
+  <title>20. Loop patterns — Go 101</title>
   <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
@@ -81,8 +81,252 @@
   </aside>
   <main>
     <article>
-      <h1>20 Loop patterns</h1>
-<p>This page is not yet available.</p>
+      <h1 id="20-loop-patterns">20. Loop patterns</h1>
+<p>Almost every loop is one of a few shapes. Name them and you stop
+inventing each loop from scratch, and reach for the one that fits. This
+chapter covers six, each doing one small job.
+<strong>Accumulate</strong>, <strong>count</strong>,
+<strong>search</strong>, and <strong>flag</strong> use a range of
+numbers here, and the shapes work on anything you can loop over.
+<strong>Input validation</strong> and the <strong>sentinel</strong> read
+from the keyboard.</p>
+<h2 id="1-accumulate-build-up-a-result">1. Accumulate: build up a
+result</h2>
+<p>Hold a variable and change it every round. The running total is the
+classic case:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>sum <span class="op">:=</span> <span class="dv">0</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> i <span class="op">:=</span> <span class="dv">1</span><span class="op">;</span> i <span class="op">&lt;=</span> <span class="dv">10</span><span class="op">;</span> i<span class="op">++</span> <span class="op">{</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    sum <span class="op">+=</span> i</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>sum<span class="op">)</span> <span class="co">// 55</span></span></code></pre></div>
+<p>The shape is always: set a start value <em>before</em> the loop,
+update it <em>inside</em>, use it <em>after</em>. It also builds strings
+(start <code>""</code>, join on each piece with <code>+=</code>) and
+finds a maximum (start low, raise it whenever you see something
+bigger).</p>
+<h2 id="2-count-how-many-match">2. Count: how many match?</h2>
+<p>A counter is an accumulator that goes up by one, but only when a test
+passes. "How many numbers from 1 to 30 divide evenly by 3?"</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>hits <span class="op">:=</span> <span class="dv">0</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> i <span class="op">:=</span> <span class="dv">1</span><span class="op">;</span> i <span class="op">&lt;=</span> <span class="dv">30</span><span class="op">;</span> i<span class="op">++</span> <span class="op">{</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> i<span class="op">%</span><span class="dv">3</span> <span class="op">==</span> <span class="dv">0</span> <span class="op">{</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>        hits<span class="op">++</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>hits<span class="op">)</span> <span class="co">// 10</span></span></code></pre></div>
+<p>The <code>if</code> inside the loop is the test; <code>hits++</code>
+is the tally.</p>
+<h2 id="3-search-find-the-first-match-and-stop">3. Search: find the
+first match and stop</h2>
+<p>When you only need the <em>first</em> value that fits,
+<code>break</code> out the moment you find it. There is no point
+continuing:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>first <span class="op">:=</span> <span class="op">-</span><span class="dv">1</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> i <span class="op">:=</span> <span class="dv">1</span><span class="op">;</span> i <span class="op">&lt;=</span> <span class="dv">100</span><span class="op">;</span> i<span class="op">++</span> <span class="op">{</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> i<span class="op">*</span>i <span class="op">&gt;</span> <span class="dv">50</span> <span class="op">{</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>        first <span class="op">=</span> i</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>        <span class="cf">break</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>first<span class="op">)</span> <span class="co">// 8</span></span></code></pre></div>
+<p>The answer is 8, because 8 × 8 = 64 is the first square over 50.</p>
+<p><code>first</code> needs a starting value, and a Go int always holds
+a number. So pick a number that can never be a real answer.
+<code>-1</code> works here because the search starts at 1, and it is the
+same "not found" answer <code>strings.Index</code> gives in Chapter 14.
+If nothing matched, <code>first</code> stays <code>-1</code>, and you
+can test that with <code>if first == -1</code>.</p>
+<h2 id="4-flag-did-any-round-match">4. Flag: did <em>any</em> round
+match?</h2>
+<p>Sometimes you want a yes or no, not the value: "is any number from 1
+to 20 divisible by 7?" Keep a bool that starts <code>false</code> and
+flips to <code>true</code> the moment you see a match:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>found <span class="op">:=</span> <span class="ot">false</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> i <span class="op">:=</span> <span class="dv">1</span><span class="op">;</span> i <span class="op">&lt;=</span> <span class="dv">20</span><span class="op">;</span> i<span class="op">++</span> <span class="op">{</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> i<span class="op">%</span><span class="dv">7</span> <span class="op">==</span> <span class="dv">0</span> <span class="op">{</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>        found <span class="op">=</span> <span class="ot">true</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>found<span class="op">)</span> <span class="co">// true</span></span></code></pre></div>
+<p>It prints <code>true</code> because 7 and 14 are in range. If you
+only care <em>whether</em> one exists, <code>break</code> when the flag
+flips, which turns it into a search. Flag and search are cousins.</p>
+<div class="try-this">
+<p>Open <code>exercises/20/01-patterns.go</code>. It accumulates the sum
+of 1 to 20. Add the count pattern below it to print how many numbers in
+that range are even.</p>
+</div>
+<h2 id="5-input-validation-ask-until-the-answer-is-good">5. Input
+validation: ask until the answer is good</h2>
+<p>Chapter 18 showed that a bare <code>for</code> with
+<code>break</code> runs at least once. That fits a question: ask, check,
+and ask again if the answer is no good. This is
+<code>exercises/20/02-validate.go</code>, inside <code>main</code>:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>reader <span class="op">:=</span> bufio<span class="op">.</span>NewReader<span class="op">(</span>os<span class="op">.</span>Stdin<span class="op">)</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="kw">var</span> level <span class="dt">int</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">{</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Print<span class="op">(</span><span class="st">&quot;Level (1 to 99): &quot;</span><span class="op">)</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>    text<span class="op">,</span> _ <span class="op">:=</span> reader<span class="op">.</span>ReadString<span class="op">(</span><span class="ch">&#39;\n&#39;</span><span class="op">)</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>    level<span class="op">,</span> _ <span class="op">=</span> strconv<span class="op">.</span>Atoi<span class="op">(</span>strings<span class="op">.</span>TrimSpace<span class="op">(</span>text<span class="op">))</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> level <span class="op">&gt;=</span> <span class="dv">1</span> <span class="op">&amp;&amp;</span> level <span class="op">&lt;=</span> <span class="dv">99</span> <span class="op">{</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>        <span class="cf">break</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;That is not a level from 1 to 99.&quot;</span><span class="op">)</span></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Level set to&quot;</span><span class="op">,</span> level<span class="op">)</span></span></code></pre></div>
+<p>A session:</p>
+<pre><code>Level (1 to 99): abc
+That is not a level from 1 to 99.
+Level (1 to 99): 150
+That is not a level from 1 to 99.
+Level (1 to 99): 12
+Level set to 12</code></pre>
+<p>Three details here:</p>
+<ul>
+<li><code>level</code> is declared <strong>before</strong> the loop, so
+that it still exists after the loop. Inside, <code>level, _ =</code>
+uses plain <code>=</code> to change it.</li>
+<li><code>text, _ :=</code> is fine inside the loop, even though it runs
+many times. Each round is a fresh run of the block, so each one declares
+a new <code>text</code>.</li>
+<li><code>abc</code> is caught, but not because Go reported it.
+<code>strconv.Atoi</code> gave <code>0</code>, as Chapter 15 warned, and
+<code>0</code> is outside the range. So the range does the work of
+catching bad text. If <code>0</code> were a valid answer, this check
+could not tell it from bad text. Chapter 21 shows how to read the error
+report from <code>Atoi</code>, and that fixes it.</li>
+</ul>
+<div class="warn">
+<p>A validation loop only ends with a good answer. If the input runs
+out, for example when it comes from a file and not the keyboard, every
+later read gives <code>""</code>, the number is <code>0</code>, and the
+loop prints its message forever. Stop it with <strong>Ctrl + C</strong>.
+Reading the second value from <code>ReadString</code>, which Chapter 21
+explains, is how a program notices this.</p>
+</div>
+<h2 id="6-sentinel-read-until-a-special-value">6. Sentinel: read until a
+special value</h2>
+<p>Often you do not know how many values are coming. A
+<strong>sentinel</strong> is a special input that means "that is all".
+This program reads scores until the word <code>done</code>, then prints
+their average. This is <code>exercises/20/03-sentinel.go</code>, inside
+<code>main</code>:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>reader <span class="op">:=</span> bufio<span class="op">.</span>NewReader<span class="op">(</span>os<span class="op">.</span>Stdin<span class="op">)</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>total <span class="op">:=</span> <span class="dv">0</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>count <span class="op">:=</span> <span class="dv">0</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">{</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Print<span class="op">(</span><span class="st">&quot;Score from 1 to 100, or done: &quot;</span><span class="op">)</span></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>    text<span class="op">,</span> _ <span class="op">:=</span> reader<span class="op">.</span>ReadString<span class="op">(</span><span class="ch">&#39;\n&#39;</span><span class="op">)</span></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>    answer <span class="op">:=</span> strings<span class="op">.</span>TrimSpace<span class="op">(</span>text<span class="op">)</span></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> answer <span class="op">==</span> <span class="st">&quot;done&quot;</span> <span class="op">{</span></span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>        <span class="cf">break</span></span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a>    score<span class="op">,</span> _ <span class="op">:=</span> strconv<span class="op">.</span>Atoi<span class="op">(</span>answer<span class="op">)</span></span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> score <span class="op">&lt;</span> <span class="dv">1</span> <span class="op">||</span> score <span class="op">&gt;</span> <span class="dv">100</span> <span class="op">{</span></span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a>        fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Skipped.&quot;</span><span class="op">)</span></span>
+<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a>        <span class="cf">continue</span></span>
+<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a>    total <span class="op">+=</span> score</span>
+<span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a>    count<span class="op">++</span></span>
+<span id="cb7-22"><a href="#cb7-22" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb7-23"><a href="#cb7-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-24"><a href="#cb7-24" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> count <span class="op">&gt;</span> <span class="dv">0</span> <span class="op">{</span></span>
+<span id="cb7-25"><a href="#cb7-25" aria-hidden="true" tabindex="-1"></a>    average <span class="op">:=</span> <span class="dt">float64</span><span class="op">(</span>total<span class="op">)</span> <span class="op">/</span> <span class="dt">float64</span><span class="op">(</span>count<span class="op">)</span></span>
+<span id="cb7-26"><a href="#cb7-26" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Printf<span class="op">(</span><span class="st">&quot;%d scores, average %.2f</span><span class="ch">\n</span><span class="st">&quot;</span><span class="op">,</span> count<span class="op">,</span> average<span class="op">)</span></span>
+<span id="cb7-27"><a href="#cb7-27" aria-hidden="true" tabindex="-1"></a><span class="op">}</span> <span class="cf">else</span> <span class="op">{</span></span>
+<span id="cb7-28"><a href="#cb7-28" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;No scores entered.&quot;</span><span class="op">)</span></span>
+<span id="cb7-29"><a href="#cb7-29" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>A session:</p>
+<pre><code>Score from 1 to 100, or done: 80
+Score from 1 to 100, or done: abc
+Skipped.
+Score from 1 to 100, or done: 91
+Score from 1 to 100, or done: 150
+Skipped.
+Score from 1 to 100, or done: 74
+Score from 1 to 100, or done: done
+3 scores, average 81.67</code></pre>
+<p>This one loop uses patterns you already know: it accumulates
+<code>total</code> and counts with <code>count</code>. Three more
+details:</p>
+<ul>
+<li>The sentinel is checked <strong>before</strong> the conversion,
+because it is text. It also avoids a trap: with a number such as
+<code>0</code> as the sentinel, any bad text would end the loop, since
+bad text gives <code>0</code> too.</li>
+<li><code>continue</code> from Chapter 18 skips the rest of the round,
+so a bad score is not added or counted.</li>
+<li><code>count &gt; 0</code> guards the division, as in Chapter
+17.</li>
+</ul>
+<p>The average is where Go's types matter. <code>total</code> and
+<code>count</code> are ints, so <code>total / count</code> is whole
+number division and drops the fraction. Convert both to float64 first,
+as in Chapter 13:</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>total <span class="op">:=</span> <span class="dv">245</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>count <span class="op">:=</span> <span class="dv">3</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>total <span class="op">/</span> count<span class="op">)</span>                          <span class="co">// 81</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Printf<span class="op">(</span><span class="st">&quot;%.2f</span><span class="ch">\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="dt">float64</span><span class="op">(</span>total<span class="op">)/</span><span class="dt">float64</span><span class="op">(</span>count<span class="op">))</span> <span class="co">// 81.67</span></span></code></pre></div>
+<h2 id="mixing-the-patterns">Mixing the patterns</h2>
+<p>Real programs combine these. One pass can <strong>accumulate</strong>
+a total, <strong>count</strong> how many fit a rule, and
+<strong>flag</strong> whether something special appeared, all at
+once:</p>
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>total <span class="op">:=</span> <span class="dv">0</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>evens <span class="op">:=</span> <span class="dv">0</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>hasMultipleOf5 <span class="op">:=</span> <span class="ot">false</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> i <span class="op">:=</span> <span class="dv">1</span><span class="op">;</span> i <span class="op">&lt;=</span> <span class="dv">10</span><span class="op">;</span> i<span class="op">++</span> <span class="op">{</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>    total <span class="op">+=</span> i <span class="co">// accumulate</span></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> i<span class="op">%</span><span class="dv">2</span> <span class="op">==</span> <span class="dv">0</span> <span class="op">{</span></span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>        evens<span class="op">++</span> <span class="co">// count</span></span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> i<span class="op">%</span><span class="dv">5</span> <span class="op">==</span> <span class="dv">0</span> <span class="op">{</span></span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>        hasMultipleOf5 <span class="op">=</span> <span class="ot">true</span> <span class="co">// flag</span></span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;total&quot;</span><span class="op">,</span> total<span class="op">)</span></span>
+<span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;evens&quot;</span><span class="op">,</span> evens<span class="op">)</span></span>
+<span id="cb10-17"><a href="#cb10-17" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;multiple of 5?&quot;</span><span class="op">,</span> hasMultipleOf5<span class="op">)</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>total 55
+evens 5
+multiple of 5? true</code></pre>
+<p>One loop, three patterns, three answers.</p>
+<h2 id="homework">Homework</h2>
+<p>Homework starters are in <code>exercises/20/homework/</code>. Each
+one runs as it is and prints a placeholder line.</p>
+<div class="homework">
+<h3 id="problem-1--factorial">Problem 1 — Factorial</h3>
+<p>Open <code>exercises/20/homework/01-product.go</code>. Using the
+accumulate pattern, multiply the numbers 1 to 5 together and print the
+result. (Hint: a product starts at <code>1</code>, not <code>0</code>,
+since anything times zero is zero.)</p>
+<h3 id="problem-2--count-multiples">Problem 2 — Count multiples</h3>
+<p>Open <code>exercises/20/homework/02-count-multiples.go</code>. Using
+the count pattern, print how many numbers from 1 to 50 divide evenly by
+7.</p>
+<h3 id="problem-3--first-big-square">Problem 3 — First big square</h3>
+<p>Open <code>exercises/20/homework/03-first-big.go</code>. Use the
+search pattern to find and print the first number whose square is over
+200, checking from 1 upward and stopping with <code>break</code>.</p>
+<h3 id="challenge--range-stats-in-one-pass">Challenge — Range stats in
+one pass</h3>
+<p>Open <code>exercises/20/homework/04-stats.go</code>. In one loop over
+1 to 20, work out and print three things: the total (accumulate), how
+many are even (count), and whether any number is divisible by 9
+(flag).</p>
+</div>
+<p>Stuck or finished? Open the <a
+href="20-loop-patterns-solutions.html">homework solutions page</a>.</p>
 
     </article>
     <nav class="pager">

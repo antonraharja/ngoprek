@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>17 Boolean logic in depth — Go 101</title>
+  <title>17. Boolean logic in depth — Go 101</title>
   <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
@@ -81,8 +81,302 @@
   </aside>
   <main>
     <article>
-      <h1>17 Boolean logic in depth</h1>
-<p>This page is not yet available.</p>
+      <h1 id="17-boolean-logic-in-depth">17. Boolean logic in depth</h1>
+<p>Chapter 16 used <code>&amp;&amp;</code>, <code>||</code>, and
+<code>!</code> to join conditions. This chapter looks closer at what
+they do, and at Go's strictest rule about conditions.</p>
+<h2 id="only-a-bool-goes-in-an-if">Only a bool goes in an
+<code>if</code></h2>
+<p>A condition must be a bool: <code>true</code> or <code>false</code>,
+or something that gives one. Nothing else is allowed. A string, a
+number, or an empty value does not count as true or false in Go.</p>
+<div class="try-this">
+<p>Open <code>exercises/17/01-not-a-bool.go</code>. It has two
+<code>if</code> statements, one with a string and one with the number
+<code>1</code>. It does not compile:</p>
+<pre><code># command-line-arguments
+exercises\17\01-not-a-bool.go:13:5: non-boolean condition in if statement
+exercises\17\01-not-a-bool.go:17:5: non-boolean condition in if statement</code></pre>
+<p><em>Non-boolean</em> means "not a bool". Column 5 is where the
+condition starts. Replace the conditions with real comparisons, using
+the next example as a guide.</p>
+</div>
+<p>So write the question out. Asking whether a string has anything in
+it, or whether a number is not zero, takes a comparison:</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>name <span class="op">:=</span> <span class="st">&quot;Keiko&quot;</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>count <span class="op">:=</span> <span class="dv">3</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> name <span class="op">!=</span> <span class="st">&quot;&quot;</span> <span class="op">{</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Hello, &quot;</span> <span class="op">+</span> name<span class="op">)</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> count <span class="op">!=</span> <span class="dv">0</span> <span class="op">{</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;The count is not zero.&quot;</span><span class="op">)</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>Hello, Keiko
+The count is not zero.</code></pre>
+<p>This takes a few more characters, and in return the condition says
+exactly what it tests. <code>name != ""</code> cannot be misread. The
+compiler also catches the mistake for you, before the program runs:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>level <span class="op">:=</span> <span class="dv">1</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> level <span class="op">{</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Has a level.&quot;</span><span class="op">)</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>non-boolean condition in if statement</code></pre>
+<h2 id="comparisons-again">Comparisons, again</h2>
+<p>Each comparison from Chapter 16 gives a bool. Strings can be compared
+too. <code>&lt;</code> and <code>&gt;</code> compare them in dictionary
+order, with one catch: capital letters come before lower case ones.</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;apple&quot;</span> <span class="op">==</span> <span class="st">&quot;apple&quot;</span><span class="op">)</span>  <span class="co">// true</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;apple&quot;</span> <span class="op">!=</span> <span class="st">&quot;banana&quot;</span><span class="op">)</span> <span class="co">// true</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;apple&quot;</span> <span class="op">&lt;</span> <span class="st">&quot;banana&quot;</span><span class="op">)</span>  <span class="co">// true</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Zebra&quot;</span> <span class="op">&lt;</span> <span class="st">&quot;apple&quot;</span><span class="op">)</span>   <span class="co">// true</span></span></code></pre></div>
+<p>Both sides of a comparison must have the same type. Go does not turn
+a number into text for you, or text into a number:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>score <span class="op">:=</span> <span class="dv">73</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> score <span class="op">==</span> <span class="st">&quot;73&quot;</span> <span class="op">{</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Seventy-three.&quot;</span><span class="op">)</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>invalid operation: score == &quot;73&quot; (mismatched types int and untyped string)</code></pre>
+<p>Convert first with <code>strconv</code> from Chapter 14, or compare
+with the number <code>73</code>.</p>
+<h2 id="-and--give-back-a-bool"><code>&amp;&amp;</code> and
+<code>||</code> give back a bool</h2>
+<p><code>&amp;&amp;</code> and <code>||</code> take two bools and give
+one bool. <code>!</code> takes one bool and gives one bool. In full:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th><code>a</code></th>
+<th><code>b</code></th>
+<th><code>a &amp;&amp; b</code></th>
+<th><code>a || b</code></th>
+<th><code>!a</code></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>true</code></td>
+<td><code>true</code></td>
+<td><code>true</code></td>
+<td><code>true</code></td>
+<td><code>false</code></td>
+</tr>
+<tr class="even">
+<td><code>true</code></td>
+<td><code>false</code></td>
+<td><code>false</code></td>
+<td><code>true</code></td>
+<td><code>false</code></td>
+</tr>
+<tr class="odd">
+<td><code>false</code></td>
+<td><code>true</code></td>
+<td><code>false</code></td>
+<td><code>true</code></td>
+<td><code>true</code></td>
+</tr>
+<tr class="even">
+<td><code>false</code></td>
+<td><code>false</code></td>
+<td><code>false</code></td>
+<td><code>false</code></td>
+<td><code>true</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>The output of <code>exercises/17/02-bools.go</code> tries a few of
+these:</p>
+<pre><code>false
+false
+true
+true
+false
+true
+Can enter: true</code></pre>
+<p>Because the answer is a bool, you can store it in a variable with a
+good name, then use the variable as the condition. A bool variable is
+the one thing that can stand in an <code>if</code> alone:</p>
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>level <span class="op">:=</span> <span class="dv">12</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>hasKey <span class="op">:=</span> <span class="ot">true</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>canEnter <span class="op">:=</span> level <span class="op">&gt;=</span> <span class="dv">10</span> <span class="op">&amp;&amp;</span> hasKey</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> canEnter <span class="op">{</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;You can enter the dungeon.&quot;</span><span class="op">)</span></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Can enter:&quot;</span><span class="op">,</span> canEnter<span class="op">)</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>You can enter the dungeon.
+Can enter: true</code></pre>
+<p>When <code>&amp;&amp;</code> and <code>||</code> are mixed,
+<code>&amp;&amp;</code> goes first, the way <code>*</code> goes before
+<code>+</code>. Use parentheses when you want a different order, or when
+they make the line clearer:</p>
+<div class="sourceCode" id="cb12"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span><span class="ot">true</span> <span class="op">||</span> <span class="ot">false</span> <span class="op">&amp;&amp;</span> <span class="ot">false</span><span class="op">)</span>   <span class="co">// true</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">((</span><span class="ot">true</span> <span class="op">||</span> <span class="ot">false</span><span class="op">)</span> <span class="op">&amp;&amp;</span> <span class="ot">false</span><span class="op">)</span> <span class="co">// false</span></span></code></pre></div>
+<h2 id="a-default-value">A default value</h2>
+<p>A common job: use a value if there is one, and otherwise use a
+fallback. <code>||</code> cannot do this, because it only works on
+bools:</p>
+<div class="sourceCode" id="cb13"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>chosen <span class="op">:=</span> <span class="st">&quot;&quot;</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>move <span class="op">:=</span> chosen <span class="op">||</span> <span class="st">&quot;rock&quot;</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>move<span class="op">)</span></span></code></pre></div>
+<pre><code>invalid operation: operator || not defined on chosen (variable of type string)</code></pre>
+<p>Chapter 11 showed that an empty variable is not really empty. It
+holds the zero value of its type, and for a string that is
+<code>""</code>. So "nothing was entered" means the string equals
+<code>""</code>, and an <code>if</code> supplies the fallback:</p>
+<div class="sourceCode" id="cb15"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>typedName <span class="op">:=</span> <span class="st">&quot;&quot;</span> <span class="co">// nothing was entered</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>name <span class="op">:=</span> typedName</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> name <span class="op">==</span> <span class="st">&quot;&quot;</span> <span class="op">{</span></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>    name <span class="op">=</span> <span class="st">&quot;stranger&quot;</span></span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Hello, &quot;</span> <span class="op">+</span> name<span class="op">)</span> <span class="co">// Hello, stranger</span></span></code></pre></div>
+<p>If <code>typedName</code> had held a real value, <code>name</code>
+would keep it instead. Start with the value, then replace it only when
+it is missing. This is three lines long, and you will see it often.</p>
+<div class="note">
+<p>This works when <code>""</code> can never be a real answer. A number
+is harder, since a <code>0</code> may be a real value or may be what
+<code>strconv.Atoi</code> gave for bad text. Chapter 21 shows how to
+tell those apart.</p>
+</div>
+<div class="try-this">
+<p>Open <code>exercises/17/03-default.go</code>. <code>chosen</code> is
+set to <code>""</code>, so <code>move</code> falls back to
+<code>"rock"</code>. Set <code>chosen</code> to a real word and run it
+again.</p>
+</div>
+<h2 id="short-circuit-the-second-side-is-skipped">Short-circuit: the
+second side is skipped</h2>
+<p><code>&amp;&amp;</code> and <code>||</code> stop as soon as the
+answer is certain:</p>
+<ul>
+<li><code>a &amp;&amp; b</code>: if <code>a</code> is false, the answer
+is false, and <code>b</code> is never worked out.</li>
+<li><code>a || b</code>: if <code>a</code> is true, the answer is true,
+and <code>b</code> is never worked out.</li>
+</ul>
+<p>This is called <strong>short-circuit evaluation</strong>. It lets the
+first test <em>guard</em> the second, which runs only after the first
+has passed:</p>
+<div class="sourceCode" id="cb16"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>total <span class="op">:=</span> <span class="dv">90</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>count <span class="op">:=</span> <span class="dv">0</span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a><span class="co">// The average is only worth working out when count is not zero,</span></span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a><span class="co">// so the count check guards the division.</span></span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> count <span class="op">&gt;</span> <span class="dv">0</span> <span class="op">&amp;&amp;</span> total<span class="op">/</span>count <span class="op">&gt;</span> <span class="dv">20</span> <span class="op">{</span></span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;high average&quot;</span><span class="op">)</span></span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a><span class="op">}</span> <span class="cf">else</span> <span class="op">{</span></span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;no average to show&quot;</span><span class="op">)</span></span>
+<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>no average to show</code></pre>
+<p>Because <code>count &gt; 0</code> is false, Go never evaluates
+<code>total/count</code>. It goes straight to the <code>else</code>. The
+guard is needed, because dividing a whole number by zero stops the
+program. Swap the two sides:</p>
+<div class="sourceCode" id="cb18"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>total <span class="op">:=</span> <span class="dv">90</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>count <span class="op">:=</span> <span class="dv">0</span></span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> total<span class="op">/</span>count <span class="op">&gt;</span> <span class="dv">20</span> <span class="op">&amp;&amp;</span> count <span class="op">&gt;</span> <span class="dv">0</span> <span class="op">{</span></span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;high average&quot;</span><span class="op">)</span></span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Now the division runs first, and the program crashes with:</p>
+<pre><code>panic: runtime error: integer divide by zero</code></pre>
+<p>This is the same kind of crash as the slice error in Chapter 12: the
+program compiled, then stopped while running.</p>
+<p><code>||</code> guards in the same way. Here the division is reached
+only when <code>count</code> is not zero:</p>
+<div class="sourceCode" id="cb20"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>total <span class="op">:=</span> <span class="dv">90</span></span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>count <span class="op">:=</span> <span class="dv">0</span></span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> count <span class="op">==</span> <span class="dv">0</span> <span class="op">||</span> total<span class="op">/</span>count <span class="op">&lt;</span> <span class="dv">20</span> <span class="op">{</span></span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;nothing special&quot;</span><span class="op">)</span></span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>nothing special</code></pre>
+<div class="try-this">
+<p>Open <code>exercises/17/04-short-circuit.go</code>. Run it, then swap
+the two sides of <code>&amp;&amp;</code> and run it again to see the
+crash. Finally, put them back and set <code>count</code> to
+<code>3</code>.</p>
+</div>
+<h2 id="-flips-a-bool"><code>!</code> flips a bool</h2>
+<p><code>!</code> turns <code>true</code> into <code>false</code> and
+<code>false</code> into <code>true</code>. It is handy for asking "is
+this <em>missing</em>?" when you have a bool:</p>
+<div class="sourceCode" id="cb22"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(!</span><span class="ot">true</span><span class="op">)</span>  <span class="co">// false</span></span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(!</span><span class="ot">false</span><span class="op">)</span> <span class="co">// true</span></span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>hasKey <span class="op">:=</span> <span class="ot">false</span></span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="op">!</span>hasKey <span class="op">{</span></span>
+<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;You need a key.&quot;</span><span class="op">)</span></span>
+<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>false
+true
+You need a key.</code></pre>
+<p>As with <code>||</code>, it only works on bools. To ask the same
+question about a string, compare it with <code>""</code>:</p>
+<div class="sourceCode" id="cb24"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>key <span class="op">:=</span> <span class="st">&quot;&quot;</span></span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="op">!</span>key <span class="op">{</span></span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;You need a key.&quot;</span><span class="op">)</span></span>
+<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>invalid operation: operator ! not defined on key (variable of type string)</code></pre>
+<div class="sourceCode" id="cb26"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>key <span class="op">:=</span> <span class="st">&quot;&quot;</span></span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> key <span class="op">==</span> <span class="st">&quot;&quot;</span> <span class="op">{</span></span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;You need a key.&quot;</span><span class="op">)</span></span>
+<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>You need a key.</code></pre>
+<h2 id="homework">Homework</h2>
+<p>Homework starters are in <code>exercises/17/homework/</code>. Each
+one runs as it is and prints a placeholder line.</p>
+<div class="homework">
+<h3 id="problem-1--default-colour">Problem 1 — Default colour</h3>
+<p>Open <code>exercises/17/homework/01-default-colour.go</code>.
+<code>fav</code> holds a colour or <code>""</code>. Set
+<code>colour</code> to <code>fav</code>, or to <code>"blue"</code> when
+<code>fav</code> is empty, then print
+<code>Your colour is &lt;colour&gt;</code>. Run it once with
+<code>fav := ""</code> and once with a real colour.</p>
+<h3 id="problem-2--say-what-you-mean">Problem 2 — Say what you mean</h3>
+<p>Open <code>exercises/17/homework/02-explicit-tests.go</code>. Five
+variables hold <code>0</code>, <code>""</code>, <code>false</code>,
+<code>"hi"</code>, and <code>1</code>. For each one, print the value and
+the result of the test that asks whether it differs from its zero value,
+such as <code>count != 0</code>. Use <code>%q</code> for the strings so
+the empty one is visible. Which of the five needs no comparison?</p>
+<h3 id="problem-3--guarded-division">Problem 3 — Guarded division</h3>
+<p>Open <code>exercises/17/homework/03-guarded.go</code>. Two numbers:
+<code>total</code> and <code>count</code> (which might be
+<code>0</code>). Using <code>&amp;&amp;</code>, when <code>count</code>
+is greater than <code>0</code> and <code>total/count</code> is over 20,
+print the average with two decimals, as a float64; otherwise print
+<code>no high average</code>. Test it with <code>count</code> set to
+<code>0</code>, to <code>3</code>, and to <code>10</code>.</p>
+<h3 id="challenge--first-value-that-exists">Challenge — First value that
+exists</h3>
+<p>Open <code>exercises/17/homework/04-first-value.go</code>. Three
+variables <code>a</code>, <code>b</code>, <code>c</code> each hold a
+string or <code>""</code>. Using a <code>switch</code> with no value,
+print the first one that is not empty, or <code>none</code> if all three
+are empty. Try different combinations.</p>
+</div>
+<p>Stuck or finished? Open the <a
+href="17-boolean-logic-solutions.html">homework solutions page</a>.</p>
 
     </article>
     <nav class="pager">

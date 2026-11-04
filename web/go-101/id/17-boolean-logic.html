@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>17 Logika boolean secara mendalam — Go 101</title>
+  <title>17. Logika boolean secara mendalam — Go 101</title>
   <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
@@ -81,8 +81,314 @@
   </aside>
   <main>
     <article>
-      <h1>17 Logika boolean secara mendalam</h1>
-<p>Halaman ini belum tersedia dalam Bahasa Indonesia. Baca versi <a href="../en/17-boolean-logic.html">English</a>.</p>
+      <h1 id="17-logika-boolean-secara-mendalam">17. Logika boolean secara
+mendalam</h1>
+<p>Bab 16 memakai <code>&amp;&amp;</code>, <code>||</code>, dan
+<code>!</code> untuk menggabungkan kondisi. Bab ini melihat lebih dekat
+apa yang dilakukan operator-operator itu, dan aturan Go yang paling
+ketat tentang kondisi.</p>
+<h2 id="hanya-bool-yang-boleh-masuk-ke-if">Hanya bool yang boleh masuk
+ke <code>if</code></h2>
+<p>Kondisi harus berupa bool: <code>true</code> atau <code>false</code>,
+atau sesuatu yang memberikan salah satunya. Selain itu tidak boleh.
+String, angka, atau nilai kosong tidak dianggap benar atau salah di
+Go.</p>
+<div class="try-this">
+<p>Buka <code>exercises/17/01-not-a-bool.go</code>. File ini punya dua
+pernyataan <code>if</code>, satu dengan string dan satu dengan angka
+<code>1</code>. File ini tidak bisa dikompilasi:</p>
+<pre><code># command-line-arguments
+exercises\17\01-not-a-bool.go:13:5: non-boolean condition in if statement
+exercises\17\01-not-a-bool.go:17:5: non-boolean condition in if statement</code></pre>
+<p><em>Non-boolean</em> berarti "bukan bool". Kolom 5 adalah tempat
+kondisi dimulai. Ganti kondisinya dengan perbandingan sungguhan, dengan
+contoh berikutnya sebagai panduan.</p>
+</div>
+<p>Jadi tulis pertanyaannya secara lengkap. Untuk menanyakan apakah
+string berisi sesuatu, atau apakah angka bukan nol, dibutuhkan
+perbandingan:</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>name <span class="op">:=</span> <span class="st">&quot;Keiko&quot;</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>count <span class="op">:=</span> <span class="dv">3</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> name <span class="op">!=</span> <span class="st">&quot;&quot;</span> <span class="op">{</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Hello, &quot;</span> <span class="op">+</span> name<span class="op">)</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> count <span class="op">!=</span> <span class="dv">0</span> <span class="op">{</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;The count is not zero.&quot;</span><span class="op">)</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>Hello, Keiko
+The count is not zero.</code></pre>
+<p>Ini butuh beberapa karakter lebih banyak, dan sebagai gantinya
+kondisi menyatakan dengan tepat apa yang diuji. <code>name != ""</code>
+tidak mungkin salah dibaca. Compiler juga menangkap kesalahannya
+untukmu, sebelum program berjalan:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>level <span class="op">:=</span> <span class="dv">1</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> level <span class="op">{</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Has a level.&quot;</span><span class="op">)</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>non-boolean condition in if statement</code></pre>
+<h2 id="perbandingan-sekali-lagi">Perbandingan, sekali lagi</h2>
+<p>Setiap perbandingan dari Bab 16 memberikan bool. String juga bisa
+dibandingkan. <code>&lt;</code> dan <code>&gt;</code> membandingkannya
+menurut urutan kamus, dengan satu catatan: huruf besar berada sebelum
+huruf kecil.</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;apple&quot;</span> <span class="op">==</span> <span class="st">&quot;apple&quot;</span><span class="op">)</span>  <span class="co">// true</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;apple&quot;</span> <span class="op">!=</span> <span class="st">&quot;banana&quot;</span><span class="op">)</span> <span class="co">// true</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;apple&quot;</span> <span class="op">&lt;</span> <span class="st">&quot;banana&quot;</span><span class="op">)</span>  <span class="co">// true</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Zebra&quot;</span> <span class="op">&lt;</span> <span class="st">&quot;apple&quot;</span><span class="op">)</span>   <span class="co">// true</span></span></code></pre></div>
+<p>Kedua sisi perbandingan harus punya tipe yang sama. Go tidak mengubah
+angka menjadi teks untukmu, atau teks menjadi angka:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>score <span class="op">:=</span> <span class="dv">73</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> score <span class="op">==</span> <span class="st">&quot;73&quot;</span> <span class="op">{</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Seventy-three.&quot;</span><span class="op">)</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>invalid operation: score == &quot;73&quot; (mismatched types int and untyped string)</code></pre>
+<p>Konversi dulu dengan <code>strconv</code> dari Bab 14, atau
+bandingkan dengan angka <code>73</code>.</p>
+<h2 id="-dan--memberikan-bool"><code>&amp;&amp;</code> dan
+<code>||</code> memberikan bool</h2>
+<p><code>&amp;&amp;</code> dan <code>||</code> menerima dua bool dan
+memberikan satu bool. <code>!</code> menerima satu bool dan memberikan
+satu bool. Lengkapnya:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th><code>a</code></th>
+<th><code>b</code></th>
+<th><code>a &amp;&amp; b</code></th>
+<th><code>a || b</code></th>
+<th><code>!a</code></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>true</code></td>
+<td><code>true</code></td>
+<td><code>true</code></td>
+<td><code>true</code></td>
+<td><code>false</code></td>
+</tr>
+<tr class="even">
+<td><code>true</code></td>
+<td><code>false</code></td>
+<td><code>false</code></td>
+<td><code>true</code></td>
+<td><code>false</code></td>
+</tr>
+<tr class="odd">
+<td><code>false</code></td>
+<td><code>true</code></td>
+<td><code>false</code></td>
+<td><code>true</code></td>
+<td><code>true</code></td>
+</tr>
+<tr class="even">
+<td><code>false</code></td>
+<td><code>false</code></td>
+<td><code>false</code></td>
+<td><code>false</code></td>
+<td><code>true</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Output <code>exercises/17/02-bools.go</code> mencoba beberapa di
+antaranya:</p>
+<pre><code>false
+false
+true
+true
+false
+true
+Can enter: true</code></pre>
+<p>Karena jawabannya bool, kamu bisa menyimpannya dalam variabel dengan
+nama yang baik, lalu memakai variabel itu sebagai kondisi. Variabel bool
+adalah satu-satunya hal yang boleh berdiri sendiri di dalam
+<code>if</code>:</p>
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>level <span class="op">:=</span> <span class="dv">12</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>hasKey <span class="op">:=</span> <span class="ot">true</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>canEnter <span class="op">:=</span> level <span class="op">&gt;=</span> <span class="dv">10</span> <span class="op">&amp;&amp;</span> hasKey</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> canEnter <span class="op">{</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;You can enter the dungeon.&quot;</span><span class="op">)</span></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Can enter:&quot;</span><span class="op">,</span> canEnter<span class="op">)</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>You can enter the dungeon.
+Can enter: true</code></pre>
+<p>Ketika <code>&amp;&amp;</code> dan <code>||</code> dicampur,
+<code>&amp;&amp;</code> didahulukan, seperti <code>*</code> didahulukan
+dari <code>+</code>. Pakai tanda kurung kalau kamu ingin urutan lain,
+atau kalau tanda kurung membuat barisnya lebih jelas:</p>
+<div class="sourceCode" id="cb12"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span><span class="ot">true</span> <span class="op">||</span> <span class="ot">false</span> <span class="op">&amp;&amp;</span> <span class="ot">false</span><span class="op">)</span>   <span class="co">// true</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">((</span><span class="ot">true</span> <span class="op">||</span> <span class="ot">false</span><span class="op">)</span> <span class="op">&amp;&amp;</span> <span class="ot">false</span><span class="op">)</span> <span class="co">// false</span></span></code></pre></div>
+<h2 id="nilai-default">Nilai default</h2>
+<p>Pekerjaan yang umum: pakai sebuah nilai kalau ada, dan kalau tidak
+ada, pakai nilai cadangan. <code>||</code> tidak bisa melakukan ini,
+karena hanya bekerja pada bool:</p>
+<div class="sourceCode" id="cb13"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>chosen <span class="op">:=</span> <span class="st">&quot;&quot;</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>move <span class="op">:=</span> chosen <span class="op">||</span> <span class="st">&quot;rock&quot;</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>move<span class="op">)</span></span></code></pre></div>
+<pre><code>invalid operation: operator || not defined on chosen (variable of type string)</code></pre>
+<p>Bab 11 menunjukkan bahwa variabel kosong sebenarnya tidak kosong. Ia
+berisi nilai nol dari tipenya, dan untuk string nilai itu adalah
+<code>""</code>. Jadi "tidak ada yang dimasukkan" berarti stringnya sama
+dengan <code>""</code>, dan sebuah <code>if</code> memberikan nilai
+cadangannya:</p>
+<div class="sourceCode" id="cb15"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>typedName <span class="op">:=</span> <span class="st">&quot;&quot;</span> <span class="co">// nothing was entered</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>name <span class="op">:=</span> typedName</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> name <span class="op">==</span> <span class="st">&quot;&quot;</span> <span class="op">{</span></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>    name <span class="op">=</span> <span class="st">&quot;stranger&quot;</span></span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Hello, &quot;</span> <span class="op">+</span> name<span class="op">)</span> <span class="co">// Hello, stranger</span></span></code></pre></div>
+<p>Kalau <code>typedName</code> berisi nilai sungguhan,
+<code>name</code> akan menyimpannya. Mulai dari nilainya, lalu ganti
+hanya kalau nilainya tidak ada. Panjangnya tiga baris, dan kamu akan
+sering melihatnya.</p>
+<div class="note">
+<p>Ini bekerja kalau <code>""</code> tidak mungkin menjadi jawaban
+sungguhan. Angka lebih sulit, karena <code>0</code> bisa berupa nilai
+sungguhan atau bisa juga hasil <code>strconv.Atoi</code> untuk teks yang
+salah. Bab 21 menunjukkan cara membedakannya.</p>
+</div>
+<div class="try-this">
+<p>Buka <code>exercises/17/03-default.go</code>. <code>chosen</code>
+diisi <code>""</code>, jadi <code>move</code> memakai nilai cadangan
+<code>"rock"</code>. Isi <code>chosen</code> dengan kata sungguhan lalu
+jalankan lagi.</p>
+</div>
+<h2 id="short-circuit-sisi-kedua-dilewati">Short-circuit: sisi kedua
+dilewati</h2>
+<p><code>&amp;&amp;</code> dan <code>||</code> berhenti begitu
+jawabannya pasti:</p>
+<ul>
+<li><code>a &amp;&amp; b</code>: kalau <code>a</code> salah, jawabannya
+salah, dan <code>b</code> tidak pernah dihitung.</li>
+<li><code>a || b</code>: kalau <code>a</code> benar, jawabannya benar,
+dan <code>b</code> tidak pernah dihitung.</li>
+</ul>
+<p>Ini disebut <strong>short-circuit evaluation</strong>. Dengan ini,
+pemeriksaan pertama bisa <em>menjaga</em> pemeriksaan kedua, yang hanya
+berjalan setelah yang pertama lolos:</p>
+<div class="sourceCode" id="cb16"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>total <span class="op">:=</span> <span class="dv">90</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>count <span class="op">:=</span> <span class="dv">0</span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a><span class="co">// The average is only worth working out when count is not zero,</span></span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a><span class="co">// so the count check guards the division.</span></span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> count <span class="op">&gt;</span> <span class="dv">0</span> <span class="op">&amp;&amp;</span> total<span class="op">/</span>count <span class="op">&gt;</span> <span class="dv">20</span> <span class="op">{</span></span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;high average&quot;</span><span class="op">)</span></span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a><span class="op">}</span> <span class="cf">else</span> <span class="op">{</span></span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;no average to show&quot;</span><span class="op">)</span></span>
+<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>no average to show</code></pre>
+<p>Karena <code>count &gt; 0</code> salah, Go tidak pernah menghitung
+<code>total/count</code>. Go langsung menuju <code>else</code>. Penjaga
+ini dibutuhkan, karena membagi bilangan bulat dengan nol menghentikan
+program. Tukar kedua sisinya:</p>
+<div class="sourceCode" id="cb18"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>total <span class="op">:=</span> <span class="dv">90</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>count <span class="op">:=</span> <span class="dv">0</span></span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> total<span class="op">/</span>count <span class="op">&gt;</span> <span class="dv">20</span> <span class="op">&amp;&amp;</span> count <span class="op">&gt;</span> <span class="dv">0</span> <span class="op">{</span></span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;high average&quot;</span><span class="op">)</span></span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Sekarang pembagian berjalan lebih dulu, dan program crash dengan:</p>
+<pre><code>panic: runtime error: integer divide by zero</code></pre>
+<p>Ini jenis crash yang sama dengan error slice di Bab 12: program
+berhasil dikompilasi, lalu berhenti saat berjalan.</p>
+<p><code>||</code> menjaga dengan cara yang sama. Di sini pembagian
+hanya dicapai kalau <code>count</code> bukan nol:</p>
+<div class="sourceCode" id="cb20"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>total <span class="op">:=</span> <span class="dv">90</span></span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>count <span class="op">:=</span> <span class="dv">0</span></span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> count <span class="op">==</span> <span class="dv">0</span> <span class="op">||</span> total<span class="op">/</span>count <span class="op">&lt;</span> <span class="dv">20</span> <span class="op">{</span></span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;nothing special&quot;</span><span class="op">)</span></span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>nothing special</code></pre>
+<div class="try-this">
+<p>Buka <code>exercises/17/04-short-circuit.go</code>. Jalankan, lalu
+tukar kedua sisi <code>&amp;&amp;</code> dan jalankan lagi untuk melihat
+crash-nya. Terakhir, kembalikan urutannya dan isi <code>count</code>
+dengan <code>3</code>.</p>
+</div>
+<h2 id="-membalik-bool"><code>!</code> membalik bool</h2>
+<p><code>!</code> mengubah <code>true</code> menjadi <code>false</code>
+dan <code>false</code> menjadi <code>true</code>. Ini berguna untuk
+bertanya "apakah ini <em>tidak ada</em>?" kalau kamu punya bool:</p>
+<div class="sourceCode" id="cb22"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(!</span><span class="ot">true</span><span class="op">)</span>  <span class="co">// false</span></span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(!</span><span class="ot">false</span><span class="op">)</span> <span class="co">// true</span></span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>hasKey <span class="op">:=</span> <span class="ot">false</span></span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="op">!</span>hasKey <span class="op">{</span></span>
+<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;You need a key.&quot;</span><span class="op">)</span></span>
+<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>false
+true
+You need a key.</code></pre>
+<p>Seperti <code>||</code>, ia hanya bekerja pada bool. Untuk menanyakan
+hal yang sama tentang string, bandingkan dengan <code>""</code>:</p>
+<div class="sourceCode" id="cb24"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>key <span class="op">:=</span> <span class="st">&quot;&quot;</span></span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="op">!</span>key <span class="op">{</span></span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;You need a key.&quot;</span><span class="op">)</span></span>
+<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>invalid operation: operator ! not defined on key (variable of type string)</code></pre>
+<div class="sourceCode" id="cb26"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>key <span class="op">:=</span> <span class="st">&quot;&quot;</span></span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> key <span class="op">==</span> <span class="st">&quot;&quot;</span> <span class="op">{</span></span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;You need a key.&quot;</span><span class="op">)</span></span>
+<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>You need a key.</code></pre>
+<h2 id="pr">PR</h2>
+<p>Starter PR ada di <code>exercises/17/homework/</code>. Setiap starter
+bisa langsung dijalankan dan mencetak satu baris pengganti.</p>
+<div class="homework">
+<h3 id="soal-1--warna-default">Soal 1 — Warna default</h3>
+<p>Buka <code>exercises/17/homework/01-default-colour.go</code>.
+<code>fav</code> berisi sebuah warna atau <code>""</code>. Isi
+<code>colour</code> dengan <code>fav</code>, atau dengan
+<code>"blue"</code> kalau <code>fav</code> kosong, lalu cetak
+<code>Your colour is &lt;colour&gt;</code>. Jalankan sekali dengan
+<code>fav := ""</code> dan sekali dengan warna sungguhan.</p>
+<h3 id="soal-2--tulis-maksudmu">Soal 2 — Tulis maksudmu</h3>
+<p>Buka <code>exercises/17/homework/02-explicit-tests.go</code>. Lima
+variabel berisi <code>0</code>, <code>""</code>, <code>false</code>,
+<code>"hi"</code>, dan <code>1</code>. Untuk masing-masing, cetak
+nilainya dan hasil pemeriksaan yang menanyakan apakah nilainya berbeda
+dari nilai nol tipenya, seperti <code>count != 0</code>. Pakai
+<code>%q</code> untuk string supaya string kosong terlihat. Mana dari
+kelima variabel itu yang tidak butuh perbandingan?</p>
+<h3 id="soal-3--pembagian-yang-dijaga">Soal 3 — Pembagian yang
+dijaga</h3>
+<p>Buka <code>exercises/17/homework/03-guarded.go</code>. Ada dua angka:
+<code>total</code> dan <code>count</code> (yang mungkin <code>0</code>).
+Dengan <code>&amp;&amp;</code>, kalau <code>count</code> lebih dari
+<code>0</code> dan <code>total/count</code> di atas 20, cetak
+rata-ratanya dengan dua angka desimal, sebagai float64; kalau tidak,
+cetak <code>no high average</code>. Uji dengan <code>count</code>
+bernilai <code>0</code>, <code>3</code>, dan <code>10</code>.</p>
+<h3 id="tantangan--nilai-pertama-yang-ada">Tantangan — Nilai pertama
+yang ada</h3>
+<p>Buka <code>exercises/17/homework/04-first-value.go</code>. Tiga
+variabel <code>a</code>, <code>b</code>, <code>c</code> masing-masing
+berisi string atau <code>""</code>. Dengan <code>switch</code> tanpa
+nilai, cetak yang pertama tidak kosong, atau <code>none</code> kalau
+ketiganya kosong. Coba berbagai kombinasi.</p>
+</div>
+<p>Stuck atau sudah selesai? Buka <a
+href="17-boolean-logic-solutions.html">halaman solusi PR</a>.</p>
 
     </article>
     <nav class="pager">

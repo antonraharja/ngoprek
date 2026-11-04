@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>19 Perulangan bersarang — Go 101</title>
+  <title>19. Perulangan bersarang — Go 101</title>
   <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
@@ -81,8 +81,144 @@
   </aside>
   <main>
     <article>
-      <h1>19 Perulangan bersarang</h1>
-<p>Halaman ini belum tersedia dalam Bahasa Indonesia. Baca versi <a href="../en/19-nested-loops.html">English</a>.</p>
+      <h1 id="19-perulangan-bersarang">19. Perulangan bersarang</h1>
+<p>Perulangan mengulang sebuah blok. Bagaimana kalau blok itu berisi
+perulangan <em>lain</em>? Itulah <strong>perulangan bersarang</strong>:
+perulangan dalam berjalan penuh pada <em>setiap</em> putaran perulangan
+luar. Perulangan bersarang membuat kisi, tabel, dan apa pun yang punya
+baris dan kolom.</p>
+<h2 id="perulangan-di-dalam-perulangan">Perulangan di dalam
+perulangan</h2>
+<p>Taruh satu <code>for</code> di dalam <code>for</code> lain.
+Perulangan dalam selesai sebelum perulangan luar bergerak:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> outer <span class="op">:=</span> <span class="dv">1</span><span class="op">;</span> outer <span class="op">&lt;=</span> <span class="dv">3</span><span class="op">;</span> outer<span class="op">++</span> <span class="op">{</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> inner <span class="op">:=</span> <span class="dv">1</span><span class="op">;</span> inner <span class="op">&lt;=</span> <span class="dv">2</span><span class="op">;</span> inner<span class="op">++</span> <span class="op">{</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>        fmt<span class="op">.</span>Println<span class="op">(</span>outer<span class="op">,</span> inner<span class="op">)</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>1 1
+1 2
+2 1
+2 2
+3 1
+3 2</code></pre>
+<p>Ikuti urutannya. Selama <code>outer</code> bernilai <code>1</code>,
+perulangan dalam berjalan (<code>1</code>, <code>2</code>). Lalu
+<code>outer</code> menjadi <code>2</code> dan perulangan dalam berjalan
+lagi. Itu <code>3 × 2 = 6</code> kali jalan.</p>
+<div class="warn">
+<p>Beri kedua variabel perulangan nama yang <strong>berbeda</strong>.
+<code>row</code>/<code>col</code> atau <code>i</code>/<code>j</code>
+adalah pasangan yang umum. Memakai <code>i</code> untuk keduanya bisa
+dikompilasi, tetapi <code>i</code> di dalam adalah variabel baru yang
+menyembunyikan <code>i</code> di luar, sehingga di dalam perulangan
+dalam kamu tidak bisa membaca hitungan luar:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> i <span class="op">:=</span> <span class="dv">1</span><span class="op">;</span> i <span class="op">&lt;=</span> <span class="dv">2</span><span class="op">;</span> i<span class="op">++</span> <span class="op">{</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> i <span class="op">:=</span> <span class="dv">1</span><span class="op">;</span> i <span class="op">&lt;=</span> <span class="dv">2</span><span class="op">;</span> i<span class="op">++</span> <span class="op">{</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>        fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;inner&quot;</span><span class="op">,</span> i<span class="op">)</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;outer&quot;</span><span class="op">,</span> i<span class="op">)</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>inner 1
+inner 2
+outer 1
+inner 1
+inner 2
+outer 2</code></pre>
+</div>
+<h2 id="membangun-satu-baris-sekaligus">Membangun satu baris
+sekaligus</h2>
+<p>Satu nilai per baris jarang cocok untuk kisi. Trik yang biasa:
+perulangan <strong>luar</strong> menangani baris; perulangan
+<strong>dalam</strong> membangun satu string, yang dicetak ketika
+barisnya selesai. <code>+=</code> menambah ke string, dan
+<code>strconv.Itoa</code> dari Bab 14 mengubah setiap angka menjadi
+teks:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> row <span class="op">:=</span> <span class="dv">1</span><span class="op">;</span> row <span class="op">&lt;=</span> <span class="dv">3</span><span class="op">;</span> row<span class="op">++</span> <span class="op">{</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>    line <span class="op">:=</span> <span class="st">&quot;&quot;</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> col <span class="op">:=</span> <span class="dv">1</span><span class="op">;</span> col <span class="op">&lt;=</span> <span class="dv">3</span><span class="op">;</span> col<span class="op">++</span> <span class="op">{</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>        line <span class="op">+=</span> strconv<span class="op">.</span>Itoa<span class="op">(</span>row<span class="op">*</span>col<span class="op">)</span> <span class="op">+</span> <span class="st">&quot;</span><span class="ch">\t</span><span class="st">&quot;</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span>line<span class="op">)</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output (kisi perkalian 3×3):</p>
+<pre><code>1       2       3
+2       4       6
+3       6       9</code></pre>
+<p>Perhatikan <code>line := ""</code> berada <em>di dalam</em>
+perulangan luar tetapi <em>di luar</em> perulangan dalam. Ia diatur
+ulang setiap baris, terisi di perulangan dalam, lalu dicetak.
+<code>"\t"</code> dari Bab 12 menaruh tab setelah setiap angka, yang
+membuat kolomnya sejajar.</p>
+<div class="try-this">
+<p>Buka <code>exercises/19/01-grid.go</code>. File ini mencetak kisi
+3×3. Ubah hanya dua nilai akhirnya untuk membuatnya 5×5.</p>
+</div>
+<h2 id="segitiga-dengan-perulangan-dalam-yang-berubah">Segitiga dengan
+perulangan dalam yang berubah</h2>
+<p>Kondisi perulangan dalam bisa bergantung pada variabel luar. Jalankan
+dari <code>1</code> sampai <code>row</code> dan kamu mendapat
+segitiga:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> row <span class="op">:=</span> <span class="dv">1</span><span class="op">;</span> row <span class="op">&lt;=</span> <span class="dv">4</span><span class="op">;</span> row<span class="op">++</span> <span class="op">{</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>    line <span class="op">:=</span> <span class="st">&quot;&quot;</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> star <span class="op">:=</span> <span class="dv">1</span><span class="op">;</span> star <span class="op">&lt;=</span> row<span class="op">;</span> star<span class="op">++</span> <span class="op">{</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>        line <span class="op">+=</span> <span class="st">&quot;*&quot;</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span>line<span class="op">)</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>*
+**
+***
+****</code></pre>
+<p>Baris 1 menjalankan perulangan dalam sekali; baris 4 menjalankannya
+empat kali. Bentuknya datang dari hitungannya.</p>
+<div class="note">
+<p><code>strings.Repeat("*", row)</code> dari Bab 14 bisa membangun
+setiap baris dalam satu panggilan. Menulis perulangannya sendiri adalah
+latihannya di sini, dan banyak kisi punya baris yang tidak bisa dibangun
+<code>strings.Repeat</code>, seperti kisi perkalian di atas.</p>
+</div>
+<h2 id="berapa-kali-isi-perulangan-berjalan">Berapa kali isi perulangan
+berjalan?</h2>
+<p>Kalikan hitungannya. Perulangan luar 10 di sekitar perulangan dalam
+10 menjalankan isinya <code>10 × 10 = 100</code> kali. Jumlah ini cepat
+membesar: tiga perulangan masing-masing 100 berarti satu juta kali
+jalan. Komputer menangani sejuta langkah sederhana dengan cepat, tetapi
+hitungannya layak diperiksa sebelum kamu menambah satu tingkat lagi.</p>
+<h2 id="pr">PR</h2>
+<p>Starter PR ada di <code>exercises/19/homework/</code>. Setiap starter
+bisa langsung dijalankan dan mencetak satu baris pengganti.</p>
+<div class="homework">
+<h3 id="soal-1--persegi-panjang-dari-tanda-pagar">Soal 1 — Persegi
+panjang dari tanda pagar</h3>
+<p>Buka <code>exercises/19/homework/01-rectangle.go</code>. Dengan
+perulangan bersarang, cetak persegi panjang dari <code>#</code> selebar
+5 dan setinggi 3:</p>
+<pre><code>#####
+#####
+#####</code></pre>
+<h3 id="soal-2--pasangan-koordinat">Soal 2 — Pasangan koordinat</h3>
+<p>Buka <code>exercises/19/homework/02-coords.go</code>. Cetak setiap
+pasangan <code>(x, y)</code> untuk <code>x</code> dan <code>y</code>
+dari 1 sampai 3, satu per baris: <code>(1, 1)</code>,
+<code>(1, 2)</code>, dan seterusnya. Sembilan baris.</p>
+<h3 id="soal-3--tabel-perkalian">Soal 3 — Tabel perkalian</h3>
+<p>Buka <code>exercises/19/homework/03-times-table.go</code>. Cetak kisi
+perkalian lengkap dari <code>1×1</code> sampai <code>5×5</code>: lima
+baris berisi masing-masing lima angka, dengan tab setelah setiap
+angka.</p>
+<h3 id="tantangan--segitiga-siku-siku">Tantangan — Segitiga
+siku-siku</h3>
+<p>Buka <code>exercises/19/homework/04-triangle.go</code>. Cetak
+segitiga siku-siku dari <code>*</code> setinggi 6 baris, dengan baris
+<code>n</code> berisi <code>n</code> bintang. Sebagai tambahan, balik
+segitiganya (6 bintang di baris pertama, 1 di baris terakhir).</p>
+</div>
+<p>Stuck atau sudah selesai? Buka <a
+href="19-nested-loops-solutions.html">halaman solusi PR</a>.</p>
 
     </article>
     <nav class="pager">
