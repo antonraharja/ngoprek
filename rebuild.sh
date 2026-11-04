@@ -1,34 +1,37 @@
 #!/bin/bash
-# Build books in ../books/ and copy each book/ output into web/<book>/.
+# Build books in books/ into web/<book>/, then copy site/ into web/.
 # Usage: ./rebuild.sh [--pdf] [book ...]
-#   no book names: every directory in ../books/ that has build.py
-#   --pdf: pass --pdf to build.py (also regenerates the PDFs)
+#   no book names: every directory in books/ that has book.json
+#   --pdf: also regenerate print.html and the PDFs
 
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")" && pwd)"
-BOOKS_DIR="$ROOT/../books"
+BOOKS_DIR="$ROOT/books"
 WEB_DIR="$ROOT/web"
 
-pdf_flag=""
+pdf_flag=()
 books=()
 for arg in "$@"; do
 	case "$arg" in
-		--pdf) pdf_flag="--pdf" ;;
+		--pdf) pdf_flag=(--pdf) ;;
 		-*) echo "unknown option: $arg" >&2; exit 1 ;;
 		*) books+=("$arg") ;;
 	esac
 done
 
-if [ ${#books[@]} -eq 0 ]; then
-	for d in "$BOOKS_DIR"/*/; do
-		[ -f "$d/build.py" ] && books+=("$(basename "$d")")
-	done
+all_books=()
+for d in "$BOOKS_DIR"/*/; do
+	[ -f "$d/book.json" ] && all_books+=("$(basename "$d")")
+done
+
+if [ ${#all_books[@]} -eq 0 ]; then
+	echo "no books found in $BOOKS_DIR" >&2
+	exit 1
 fi
 
 if [ ${#books[@]} -eq 0 ]; then
-	echo "no books found in $BOOKS_DIR" >&2
-	exit 1
+	books=("${all_books[@]}")
 fi
 
 for b in "${books[@]}"; do
@@ -36,16 +39,22 @@ for b in "${books[@]}"; do
 		echo "invalid book name: $b" >&2
 		exit 1
 	fi
-	if [ ! -f "$BOOKS_DIR/$b/build.py" ]; then
-		echo "not a book (no build.py): $BOOKS_DIR/$b" >&2
+	if [ ! -f "$BOOKS_DIR/$b/book.json" ]; then
+		echo "not a book (no book.json): $BOOKS_DIR/$b" >&2
 		exit 1
 	fi
 done
 
 for b in "${books[@]}"; do
 	echo "[$b] build"
-	(cd "$BOOKS_DIR/$b" && python3 build.py $pdf_flag)
-	echo "[$b] copy book/ -> web/$b/"
-	mkdir -p "$WEB_DIR/$b"
-	rsync -a --delete "$BOOKS_DIR/$b/book/" "$WEB_DIR/$b/"
+	python3 "$ROOT/engine/build.py" "$b" ${pdf_flag[@]+"${pdf_flag[@]}"}
 done
+
+# Book directories are excluded so --delete only affects site files and
+# directories of books that no longer exist.
+excludes=(--exclude=/book.htaccess)
+for b in "${all_books[@]}"; do
+	excludes+=("--exclude=/$b/")
+done
+echo "[site] copy site/ -> web/"
+rsync -a --delete "${excludes[@]}" "$ROOT/site/" "$WEB_DIR/"

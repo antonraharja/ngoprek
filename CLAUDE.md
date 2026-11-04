@@ -4,43 +4,75 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this repo is
 
-Static website for ngoprek.org (learning materials). No package manager, tests, or linter in this repo. `web/` is the document root served by Apache on shared hosting.
+Source and build for the static website ngoprek.org (learning materials). No package manager, tests, or linter. Book content, build code, output formats, and site files are kept apart so that each can change without touching the others.
 
-Each course tree `web/<book>/` is a copy of `../books/<book>/book/`, the build output of a separate book repo with the same name (`lua-101`, `python-101`, `osn-informatika`). Each book repo has `book-src/` (source), `book.json`, `build.py` (generates `book/`, needs pandoc; `--pdf` also needs Chrome/Chromium), `version`, `changelog.md`, and its own `CLAUDE.md`. Content changes (chapters, sidebar, pager, copy-button script, CSS, PDFs, exercises) belong in the book repo; edits made directly under `web/<book>/` are overwritten by the next rebuild.
+| Directory | Holds | A change here affects |
+|---|---|---|
+| `books/<book>/` | Content only: Markdown, exercises, projects, `book.json`, `version`, `changelog.md` | That book |
+| `engine/build.py` | The only build script | All books |
+| `formats/html/` | Web view: `template.html`, `style.css` | All books |
+| `formats/pdf/` | PDF: `print.css` | All books |
+| `site/` | ngoprek.org only: landing page, `.htaccess`, `book.htaccess`, `.private/` | The website |
+| `web/` | Generated document root, deployed by `sync.sh`. Do not edit | |
+
+Each book's own `CLAUDE.md` covers its subject, content conventions, and versioning.
 
 ## Naming
 
-All file and directory names in this repo and in `../books/` are lowercase, including repo directories and docs (`readme.md`, `changelog.md`, `version`, `summary.md`). Exception: `CLAUDE.md`, which Claude Code only loads under that name. A book's directory name in `../books/` is also its path under `web/`.
+All file and directory names are lowercase, including docs (`readme.md`, `changelog.md`, `version`, `summary.md`). Exception: `CLAUDE.md`, which Claude Code only loads under that name. A book's directory name in `books/` is also its path under `web/`.
 
 ## Commands
 
 ```
-./rebuild.sh                 # build every book in ../books/ and copy into web/
-./rebuild.sh lua-101         # build and copy one book (several names allowed)
-./rebuild.sh --pdf lua-101   # also regenerate PDFs (passes --pdf to build.py)
+./rebuild.sh                 # build every book into web/, then copy site/ into web/
+./rebuild.sh lua-101         # build one book (several names allowed), then copy site/
+./rebuild.sh --pdf lua-101   # also regenerate print.html and PDFs
+python3 engine/build.py lua-101 --lang en     # build one language of one book
+python3 engine/build.py lua-101 --out DIR     # write to DIR instead of web/lua-101/
 ./sync.sh                    # deploy web/ to production
 ```
 
-`rebuild.sh` runs `python3 build.py` in `../books/<book>/`, then `rsync -a --delete ../books/<book>/book/ web/<book>/`. Without `--pdf`, the existing PDFs in `book/` are copied unchanged.
+Requirements: Python 3 and pandoc. `--pdf` also needs headless Chrome (any of `google-chrome`, `chromium`, etc.) and optionally Ghostscript (`gs`) for page numbers.
+
+A build without `--pdf` keeps the existing PDFs and `print.html` in `web/<book>/`, so they can fall behind the HTML. Run `--pdf` when releasing.
+
+`rebuild.sh` copies `site/` with `rsync --delete`, excluding book directories. A file removed from `site/`, or the directory of a book removed from `books/`, is deleted from `web/`.
 
 `sync.sh` runs `rsync -avz --delete web/ <target>` (`ngoprek` is an SSH host alias). This publishes to production, including dotfiles (`.htaccess`, `.private/`), and deletes anything in remote `public_html/` not present in `web/`; do not run without explicit user request. Dry run: `rsync -avzn --delete web/ <target>`.
 
-## Layout
+## Book layout
 
-- `web/index.html`: standalone landing page with inline CSS, links to each course. Adding a book means adding a link here.
-- Courses, each a self-contained tree with its own `assets/style.css` and `assets/print.css` (the stylesheets differ per course):
-  - `web/python-101/`, `web/lua-101/`: parallel curricula (same chapter numbering/slugs, projects, and exercise structure; Python vs Lua code).
-  - `web/osn-informatika/`: OSN Informatika prep, C++ code (`.cpp`), Indonesian-derived slugs used in both languages.
-- Per course:
-  - `index.html`: language picker linking `en/` and `id/`, plus `exercises/` and `projects/`.
-  - `en/` and `id/`: chapter pages `NN-slug.html`, matching `NN-slug-solutions.html`, `project-*.html`, `index.html`, and `print.html` (single-page book with cover, version/date, TOC; used for the PDF).
-  - `exercises/NN/` (chapter number) with `homework/`, `homework/solutions/`, and for OSN also `osn/` and `osn/solutions/`. `projects/<name>/` (Python/Lua projects 04 and 05 have `starter/` and `finished/`).
-  - Each directory has a generated `index.html` listing (`dir-listing` / `dir-breadcrumb` / `dir-list` classes); Apache autoindex is not relied on.
-  - `ngoprek.org-<course>-en.pdf` / `-id.pdf`: downloadable books at the course root.
+- `book.json`: title, PDF basename, language codes, language names, per-language subtitle.
+- `<lang>/summary.md`: source of truth for chapter order, part grouping, and the sidebar. A nested Markdown list; `## ` lines become collapsible part sections, list items become chapter links, and indented `-solutions.md` items become children.
+- `<lang>/NN-slug.md`, `NN-slug-solutions.md`, `project-*.md`, `index.md`: pages.
+- `exercises/NN/` (chapter number) with `homework/`, `homework/solutions/`, and for OSN also `osn/` and `osn/solutions/`. `projects/<name>/`.
+- `overrides/` (optional): `style.css` or `book.htaccess` replacing the shared file for that book. Only `osn-informatika` has one.
+
+## Build pipeline
+
+The page shell is assembled in Python, not by pandoc:
+
+- Pandoc converts only the Markdown body of each chapter to an HTML fragment (`--from gfm+definition_lists+fenced_divs+raw_html`). Python injects the sidebar, pager, and head into `formats/html/template.html`, which uses `$title$`, `$sidebar$`, `$body$`, and pandoc-style `$if(prev_url)$...$endif$` placeholders, because pandoc HTML-escapes template variables.
+- Solution pages (`*-solutions.md`) are kept out of the sidebar (`is_solution`) but stay reachable through the in-page link at the end of each chapter and prev/next. When viewing a solution, the sidebar highlights its parent chapter (`highlight_href_for`).
+- Pages listed in `summary.md` but missing on disk become stubs with a warning (placeholders are allowed).
+- `exercises/` and `projects/` are copied to the output with a generated `index.html` per directory (`dir-listing` / `dir-breadcrumb` / `dir-list` classes); Apache autoindex is not relied on.
+- The PDF build concatenates all chapters into `print.html` and uses Chrome's `--print-to-pdf`, so inline SVG flowcharts are preserved. `gs` stamps page numbers.
+- The language switcher links to `../<lang>/<same-name>.html`, so pages must use the same filename in every language.
+
+Markdown extensions handled by the engine:
+
+- Flowcharts: a fenced ` ```flowchart ` block compiles to inline SVG (no JS). One statement per line: `N <id> <shape> <row> <col> <text>` where shape is `oval | action | decision` and `|` in text is a line break, and `E <from> <to> [label=word] [route=back|down]` for edges. See `render_flowchart` and the `FC_*` constants.
+- Tables: every generated `<table>` is wrapped in `<div class="table-wrap">`. Do not hand-wrap tables in Markdown.
+- Callouts: `::: note`, `::: warn`, `::: try-this`, `::: homework`, closed with `:::`. Labels are CSS `::before` content in `style.css`.
+
+## Output in web/
+
+- `web/index.html`: copied from `site/index.html`, links to each course. Adding a book means adding a link in `site/index.html`.
+- `web/<book>/`: `index.html` (language picker), `<lang>/` pages, `assets/`, `exercises/`, `projects/`, `.htaccess`, `<lang>/print.html`, and `ngoprek.org-<book>-<lang>.pdf`.
 - Only inline JS is used (copy-to-clipboard button for `pre` blocks). No external scripts/CDNs.
 
 ## Apache config
 
-- `web/.htaccess` sends no-cache headers and 301-redirects the old URLs (`/lua/101/*`, `/python/101/*`, `/osn/informatika/*`, and `/lua/`, `/python/`, `/osn/`) to `/lua-101/`, `/python-101/`, `/osn-informatika/`.
-- Course `.htaccess` (from each book's `book-src/.htaccess`) set `mod_expires` caching per MIME type; Python/Lua ones also `AddType text/x-lua .lua` and `text/x-python .py` so sources display in the browser.
-- `web/.private/` holds `config.json` (update/download URIs for themes/plugins and a `canary` object) and is blocked from HTTP access with `Deny from all`. Contents are not secret.
+- `site/.htaccess` sends no-cache headers and 301-redirects the old URLs (`/lua/101/*`, `/python/101/*`, `/osn/informatika/*`, and `/lua/`, `/python/`, `/osn/`) to `/lua-101/`, `/python-101/`, `/osn-informatika/`.
+- `site/book.htaccess` becomes each book's `.htaccess`: `mod_expires` caching per MIME type, plus `AddType text/x-lua .lua` and `text/x-python .py` so sources display in the browser.
+- `site/.private/` holds `config.json` (update/download URIs for themes/plugins and a `canary` object) and is blocked from HTTP access with `Deny from all`. Contents are not secret.
