@@ -128,8 +128,8 @@ pemanggil lebih mudah dibaca.
 
 **Kesalahan umum.**
 
-- Menulis `x, y = swap(x, y), 0`. Itu adalah syntax error atau memberikan
-  hasil yang tidak terduga. Untuk membongkar nilai return yang berjumlah banyak,
+- Menulis `x, y = swap(x, y), 0`. Itu berjalan, tapi `x` menjadi tuple
+  dan `y` menjadi `0`. Untuk membongkar nilai return yang berjumlah banyak,
   pemanggilan harus berdiri sendiri di sisi kanan assignment.
 
 ## Selesai?

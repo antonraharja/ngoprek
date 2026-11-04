@@ -1,6 +1,5 @@
 # Chapter 23 example: a dict holding both a list and named keys.
-# Python keeps these as separate structures. The steps list and the
-# extra keys live together in one dict.
+# The steps list and the extra keys live together in one dict.
 
 quest = {
     "steps": [

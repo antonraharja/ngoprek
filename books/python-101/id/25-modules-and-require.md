@@ -24,8 +24,7 @@ Dua hal yang perlu diperhatikan:
 
 - File tidak melakukan pekerjaan saat diimport. Tidak ada yang dicetak,
   tidak ada yang dijalankan. Ia hanya mendefinisikan function.
-- Tidak ada statement return, tidak ada tabel pembungkus, tidak ada
-  upacara. File `.py` adalah module karena keberadaannya.
+- Tidak ada statement return dan tidak ada pengaturan khusus. File `.py` adalah module karena keberadaannya.
 
 ## Menggunakan module dengan `import`
 

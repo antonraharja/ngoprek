@@ -63,7 +63,8 @@ print(f"Total: {sum(scores)}")
 
 **Common mistakes.**
 
-- Forgetting `total = 0` before the loop. `None + 12` is an error.
+- Forgetting `total = 0` before the loop. `total = total + value` then
+  raises a `NameError`, because `total` does not exist yet.
 
 ## Problem 3 — Insert and remove
 
@@ -75,19 +76,19 @@ it after each step. Then the operations are one-liners.
 **Worked solution.**
 
 ```python
-lst = ["apple", "banana", "cherry"]
+fruits = ["apple", "banana", "cherry"]
 
 def show(label):
-    print(f"{label}: {', '.join(lst)}")
+    print(f"{label}: {', '.join(fruits)}")
 
 show("Start          ")
-lst.append("date")
+fruits.append("date")
 show("After append   ")
-lst.insert(0, "apricot")
+fruits.insert(0, "apricot")
 show("After insert@0 ")
-lst.pop()
+fruits.pop()
 show("After pop      ")
-lst.pop(1)
+fruits.pop(1)
 show("After pop@1    ")
 ```
 
@@ -101,7 +102,7 @@ Output:
 
 **Common mistakes.**
 
-- Using `lst[1] = None` instead of `lst.pop(1)`. That leaves `None`
+- Using `fruits[1] = None` instead of `fruits.pop(1)`. That leaves `None`
   in the list rather than removing the slot.
 - Confusing 0-based positions: `insert(0, ...)` inserts at the very
   beginning; `insert(1, ...)` inserts before position 1 (the second
@@ -109,7 +110,7 @@ Output:
 
 ## Challenge — Reverse a list
 
-**Problem.** `reverse(lst)` returns a new list, original unchanged.
+**Problem.** `reverse(fruits)` returns a new list, original unchanged.
 
 **How to think about it.** Build a new list inside the function. Walk
 the original from last to first — either with a reversed `range` or
@@ -118,10 +119,10 @@ with a slice — append each value to the new list, and return it.
 **Worked solution.**
 
 ```python
-def reverse(lst):
+def reverse(fruits):
     result = []
-    for i in range(len(lst) - 1, -1, -1):
-        result.append(lst[i])
+    for i in range(len(fruits) - 1, -1, -1):
+        result.append(fruits[i])
     return result
 
 fruits = ["apple", "banana", "cherry"]
@@ -132,15 +133,15 @@ print(", ".join(reversed_fruits))   # cherry, banana, apple
 print(", ".join(fruits))            # apple, banana, cherry (unchanged)
 ```
 
-Python also has `lst[::-1]` (a reversed slice) and `list(reversed(lst))`
+Python also has `fruits[::-1]` (a reversed slice) and `list(reversed(fruits))`
 as built-in ways to reverse. Once you know those exist, prefer them;
 the manual loop above is for understanding the mechanics.
 
 **Common mistakes.**
 
-- Modifying `lst` in place instead of building a new list. The problem
+- Modifying `fruits` in place instead of building a new list. The problem
   says the original must stay unchanged.
-- Off-by-one in the range: `range(len(lst) - 1, -1, -1)` starts at
+- Off-by-one in the range: `range(len(fruits) - 1, -1, -1)` starts at
   the last valid index and stops just before `-1` (i.e., at `0`).
 
 ## Done?

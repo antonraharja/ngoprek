@@ -20,13 +20,13 @@ rooms = {
     },
     3: {
         "name": "Cave Entrance",
-        "description": "A cool, damp cave mouth opens to the east. A rope lies coiled on the floor.",
+        "description": "A cool, damp cave mouth leads down into the dark.",
         "exits": {"west": 2, "down": 4},
         "items": ["rope"],
     },
     4: {
         "name": "Treasure Chamber",
-        "description": "Crystals glitter on the walls. In the centre, on a stone pedestal, rests a gold coin.",
+        "description": "Crystals glitter on the walls. A stone pedestal stands in the centre.",
         "exits": {"up": 3},
         "items": ["gold coin"],
     },

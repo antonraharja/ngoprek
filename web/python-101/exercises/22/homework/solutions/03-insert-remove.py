@@ -1,16 +1,16 @@
 # Homework 22, problem 3 -- solution.
 
-lst = ["apple", "banana", "cherry"]
+fruits = ["apple", "banana", "cherry"]
 
 def show(label):
-    print(label + ": " + ", ".join(lst))
+    print(label + ": " + ", ".join(fruits))
 
 show("Start          ")
-lst.append("date")
+fruits.append("date")
 show("After append   ")
-lst.insert(0, "apricot")
+fruits.insert(0, "apricot")
 show("After insert@0 ")
-lst.pop()
+fruits.pop()
 show("After remove   ")
-lst.pop(1)
+fruits.pop(1)
 show("After remove@1 ")

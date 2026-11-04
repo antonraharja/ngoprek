@@ -9,6 +9,6 @@
 #
 # Run with: python exercises/22/homework/03-insert-remove.py
 
-list = ["apple", "banana", "cherry"]
+fruits = ["apple", "banana", "cherry"]
 
 # Your code goes here:

@@ -126,8 +126,8 @@ code clearer.
 
 **Common mistakes.**
 
-- Writing `x, y = swap(x, y), 0`. That is a syntax error or gives
-  unexpected results. To unpack a multi-value return, the call must
+- Writing `x, y = swap(x, y), 0`. That runs, but `x` becomes a tuple
+  and `y` becomes `0`. To unpack a multi-value return, the call must
   stand alone on the right-hand side of the assignment.
 
 ## Done?

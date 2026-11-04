@@ -29,7 +29,7 @@ A list with three items has valid positions `0`, `1`, and `2`. Position
 
 ## Length with `len`
 
-`len(t)` returns the number of items in the list:
+`len(fruits)` returns the number of items in the list:
 
 ```python
 fruits = ["apple", "banana", "cherry"]
@@ -37,8 +37,8 @@ print(len(fruits))        # 3
 print(fruits[len(fruits) - 1])   # cherry  (the last one)
 ```
 
-Because the last valid index is always `len(t) - 1`, Python offers a
-shortcut: negative indices count from the end. `t[-1]` is always the
+Because the last valid index is always `len(fruits) - 1`, Python offers a
+shortcut: negative indices count from the end. `fruits[-1]` is always the
 last item:
 
 ```python

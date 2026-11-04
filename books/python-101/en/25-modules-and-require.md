@@ -24,7 +24,7 @@ Two things to notice:
 
 - The file does no work when imported. Nothing prints, nothing runs.
   It only defines functions.
-- There is no return statement, no wrapper table, no ceremony. A
+- There is no return statement and no special setup. A
   `.py` file is a module by virtue of existing.
 
 ## Using a module with `import`

@@ -29,7 +29,7 @@ List dengan tiga item memiliki posisi valid `0`, `1`, dan `2`. Posisi
 
 ## Panjang dengan `len`
 
-`len(t)` mengembalikan jumlah item dalam list:
+`len(fruits)` mengembalikan jumlah item dalam list:
 
 ```python
 fruits = ["apple", "banana", "cherry"]
@@ -37,8 +37,8 @@ print(len(fruits))        # 3
 print(fruits[len(fruits) - 1])   # cherry  (the last one)
 ```
 
-Karena indeks valid terakhir selalu `len(t) - 1`, Python menyediakan
-pintasan: indeks negatif menghitung dari belakang. `t[-1]` selalu merupakan
+Karena indeks valid terakhir selalu `len(fruits) - 1`, Python menyediakan
+pintasan: indeks negatif menghitung dari belakang. `fruits[-1]` selalu merupakan
 item terakhir:
 
 ```python

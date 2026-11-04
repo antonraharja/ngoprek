@@ -21,7 +21,7 @@ Baca seperti ini: *definisikan function `greet` yang tidak menerima argumen
 dan menjalankan isinya ketika dipanggil*. Titik dua membuka isi function;
 indentasi menutupnya. Panggil dengan menulis namanya diikuti `()`.
 
-Python tidak punya kata kunci `local`. Function yang didefinisikan di bagian
+Function yang didefinisikan di bagian
 atas file tersedia di seluruh file tersebut. Taruh di sana kecuali ada alasan
 untuk menyarangnya.
 

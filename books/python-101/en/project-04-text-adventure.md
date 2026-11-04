@@ -32,14 +32,14 @@ Sample session:
     -- Clearing --
     A small clearing of wildflowers.
     Items here: torch
-    Exits: east, south
+    Exits: south, east
     > take torch
     You pick up the torch.
     > go east
     -- Cave Entrance --
-    A cool, damp cave mouth opens to the east. A rope lies coiled on the floor.
+    A cool, damp cave mouth leads down into the dark.
     Items here: rope
-    Exits: down, west
+    Exits: west, down
     > quit
     Goodbye.
 
