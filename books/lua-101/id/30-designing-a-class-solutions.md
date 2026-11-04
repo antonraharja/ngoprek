@@ -28,6 +28,8 @@ print(c:get())   -- 0
 
 **Cara berpikir tentangnya.** Terapkan aturan "tetap di antara 0 dan max" di dalam `heal`
 dan `damage`, sehingga tidak ada pemanggil yang bisa mendorong health keluar dari rentang tersebut.
+Kedua method mengabaikan `n` yang negatif, karena `heal(-500)` kalau tidak akan melewati
+pemeriksaan di `0`.
 
 **Solusi lengkap.**
 

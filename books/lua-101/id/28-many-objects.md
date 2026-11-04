@@ -87,7 +87,7 @@ for _, c in ipairs(critters) do
         tired = tired + 1
     end
 end
-print(tired .. " critters need a rest.")   -- 1 critters need a rest.
+print("Tired critters: " .. tired)   -- Tired critters: 1
 ```
 
 Kondisi `if` memanggil sebuah *method* (`c:isTired()`) alih-alih memeriksa
