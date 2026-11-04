@@ -12,7 +12,7 @@ build script are the whole project.
 
 The book exists in two languages: English (`en`) and Bahasa Indonesia (`id`).
 Each language has its own Markdown source tree under `book-src/<lang>/` and its
-own `SUMMARY.md`. Configuration (title, languages list, PDF name, per-language
+own `summary.md`. Configuration (title, languages list, PDF name, per-language
 subtitles) lives in `book.json`.
 
 ## Commands
@@ -37,12 +37,12 @@ linters, or a package manager.
 `build.py` is the entire renderer. Understanding its flow matters because
 the page shell is assembled in Python, not by pandoc:
 
-- **`book-src/<lang>/SUMMARY.md`** (one per language) is the single source of
+- **`book-src/<lang>/summary.md`** (one per language) is the single source of
   truth for chapter order, part grouping, and the sidebar for that language. It
   is a nested Markdown list; `## ` lines become collapsible `<details>` part
   sections, list items become chapter links, and indented sub-items (the
   `-solutions.md` pages) become children. Editing the table of contents means
-  editing the language's `SUMMARY.md`, not the template.
+  editing the language's `summary.md`, not the template.
 - Pandoc converts **only the Markdown body** of each chapter to an HTML
   fragment (`--from gfm+definition_lists+fenced_divs+raw_html`). The
   surrounding shell — sidebar, prev/next pager, `<head>` — is injected by
@@ -54,7 +54,7 @@ the page shell is assembled in Python, not by pandoc:
   (`is_solution`) but stay reachable via the in-page link at the end of each
   chapter and via prev/next. When viewing a solution, the sidebar highlights
   its parent chapter (`highlight_href_for`).
-- Pages listed in SUMMARY.md but missing on disk are skipped with a
+- Pages listed in summary.md but missing on disk are skipped with a
   warning rather than failing the build (placeholders are allowed).
 - `copy_assets()` wipes and recopies `book/assets/` from `book-src/assets/`
   on every build, so the only stylesheet to edit is
@@ -84,6 +84,7 @@ Chapters use pandoc fenced divs for styled boxes: `::: note`, `::: warn`,
 
 ## Content conventions
 
+- File and directory names are lowercase (repo directory, source, exercises, projects, and docs such as `readme.md`, `changelog.md`, `version`, `summary.md`). Exception: `CLAUDE.md`, which Claude Code only loads under that name.
 - **Numbering**: chapters, their exercise folders, and homework all share a
   zero-padded number. `book-src/07-hello-world.md` ↔ `exercises/07/` ↔ the
   Chapter 7 sidebar entry. Keep them aligned when adding or renumbering.
@@ -102,9 +103,9 @@ Chapters use pandoc fenced divs for styled boxes: `::: note`, `::: warn`,
 
 ## Versioning
 
-`VERSION` holds `1.A.B` (A = major, B = minor; both unbounded positive
-ints, not capped at 9). Keep `VERSION`, the git tag, and the top
-`CHANGELOG.md` entry in sync on every release; the commit subject convention
+`version` holds `1.A.B` (A = major, B = minor; both unbounded positive
+ints, not capped at 9). Keep `version`, the git tag, and the top
+`changelog.md` entry in sync on every release; the commit subject convention
 is a short description ending in `bump to X.Y.Z`.
 
 ## Audience note

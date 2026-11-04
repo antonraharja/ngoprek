@@ -10,8 +10,8 @@ static HTML site; there is nothing to install on the reader's machine.
 
 ## Folder layout
 
-    book-src/en/         English Markdown chapters + SUMMARY.md
-    book-src/id/         Bahasa Indonesia Markdown chapters + SUMMARY.md
+    book-src/en/         English Markdown chapters + summary.md
+    book-src/id/         Bahasa Indonesia Markdown chapters + summary.md
     book-src/exercises/  Per-chapter runnable .py files and solutions
     book-src/projects/   Mini-projects at the end of each part
     book-src/assets/     Shared stylesheet and print CSS (edit here, not in book/)
@@ -67,11 +67,11 @@ Requirements on the build machine:
    repo. Edit them only in `book-src/assets/` — the build overwrites
    `book/assets/` on every run.
 
-4. Create `book-src/<lang>/SUMMARY.md` for each language listed in
+4. Create `book-src/<lang>/summary.md` for each language listed in
    `book.json`. The summary file controls chapter order and the sidebar.
-   See `book-src/en/SUMMARY.md` in this repo for the format.
+   See `book-src/en/summary.md` in this repo for the format.
 
-5. Add chapter Markdown files referenced by `SUMMARY.md`, then run:
+5. Add chapter Markdown files referenced by `summary.md`, then run:
 
        python3 build.py
 
