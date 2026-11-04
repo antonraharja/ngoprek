@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Mini-project: Guestbook — Go 101</title>
+  <title>Part 7 mini-project: Guestbook — Go 101</title>
   <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
@@ -81,8 +81,300 @@
   </aside>
   <main>
     <article>
-      <h1>Mini-project: Guestbook</h1>
-<p>This page is not yet available.</p>
+      <h1 id="part-7-mini-project-guestbook">Part 7 mini-project:
+Guestbook</h1>
+<p>Chapter 01 promised three programs: a number guessing game, a text
+adventure, and a small guestbook web page. You have built the first two.
+This is the third: visitors leave a message, your program saves it, and
+it shows it to the next visitor. It is the first project that you open
+in a browser.</p>
+<h2 id="what-to-build">What to build</h2>
+<p>A server at <code>http://localhost:8080</code> with two routes:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Route</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>GET /</code></td>
+<td>Shows all the messages, oldest first, and a form.</td>
+</tr>
+<tr class="even">
+<td><code>POST /messages</code></td>
+<td>Checks the form, saves the message, and redirects to
+<code>/</code>.</td>
+</tr>
+</tbody>
+</table></div>
+<p>The rules:</p>
+<ul>
+<li>A message has a name and a text. Spaces around them are
+trimmed.</li>
+<li>The name can be at most 40 characters, and the text at most 500.
+Neither can be empty.</li>
+<li>A bad form gets status 400. The page shows the form again, with a
+message saying what is wrong, and with what the visitor typed still in
+the boxes.</li>
+<li>A good form gets status 303, and the browser then asks for
+<code>/</code>.</li>
+<li>Messages are saved to <code>messages.json</code>, and are still
+there after a restart.</li>
+<li><code>&lt;script&gt;</code> in a message shows up as text.</li>
+</ul>
+<p>The finished server, from real runs. These lines are from the page
+after three messages, with the last one an attempt to attack it:</p>
+<pre><code>&lt;p&gt;&lt;strong&gt;Keiko&lt;/strong&gt; wrote:&lt;/p&gt;
+&lt;p class=&quot;text&quot;&gt;Hello there&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Arif&lt;/strong&gt; wrote:&lt;/p&gt;
+&lt;p class=&quot;text&quot;&gt;Nice page&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;&amp;lt;script&amp;gt;alert(&amp;#34;hello&amp;#34;)&amp;lt;/script&amp;gt;&lt;/strong&gt; wrote:&lt;/p&gt;
+&lt;p class=&quot;text&quot;&gt;&amp;lt;script&amp;gt;alert(&amp;#34;hello&amp;#34;)&amp;lt;/script&amp;gt;&lt;/p&gt;</code></pre>
+<p>The responses to a good form and some bad ones:</p>
+<pre><code>curl.exe -i -d &quot;name=Keiko&amp;text=Hello there&quot; http://localhost:8080/messages
+HTTP/1.1 303 See Other
+Location: /
+
+curl.exe -i -d &quot;name=&amp;text=x&quot; http://localhost:8080/messages
+HTTP/1.1 400 Bad Request
+&lt;p class=&quot;error&quot;&gt;Please enter your name.&lt;/p&gt;
+
+curl.exe -i -d &quot;name=Keiko&amp;text=&quot; http://localhost:8080/messages
+HTTP/1.1 400 Bad Request
+&lt;p class=&quot;error&quot;&gt;Please enter a message.&lt;/p&gt;
+
+curl.exe -i http://localhost:8080/messages
+HTTP/1.1 405 Method Not Allowed
+Allow: POST
+
+Method Not Allowed</code></pre>
+<p>A text of 501 characters and a name of 41 characters give these
+lines:</p>
+<pre><code>&lt;p class=&quot;error&quot;&gt;The message can have at most 500 characters.&lt;/p&gt;
+&lt;p class=&quot;error&quot;&gt;The name can have at most 40 characters.&lt;/p&gt;</code></pre>
+<p>A broken <code>messages.json</code> stops the server at the
+start:</p>
+<pre><code>Could not load the messages: messages.json is not valid: invalid character &#39;o&#39; looking for beginning of object key string
+Fix or remove the file, then start the server again.</code></pre>
+<h2 id="file-layout">File layout</h2>
+<p>The project is a module with one package of your own, as in Part 6.
+Both versions are under <code>projects/06-guestbook/</code>:</p>
+<pre><code>starter/
+    go.mod
+    main.go
+    guestbook/
+        guestbook.go
+    templates/
+        home.html
+finished/
+    go.mod
+    main.go
+    guestbook/
+        guestbook.go
+    templates/
+        home.html</code></pre>
+<p>To work on the starter, go into its folder and use
+<code>go run .</code>:</p>
+<pre><code>cd projects/06-guestbook/starter
+go run .</code></pre>
+<p>To run the finished version:</p>
+<pre><code>cd projects/06-guestbook/finished
+go run .</code></pre>
+<p>To go back up to <code>go-work</code> afterwards:</p>
+<pre><code>cd ../../..</code></pre>
+<p>Both paths in the program are relative to the folder it runs from: it
+reads <code>templates/home.html</code>, and it reads and writes
+<code>messages.json</code>. The data file appears next to
+<code>main.go</code> the first time a message is saved. Delete it to
+start with an empty book. Running from any other folder gives this:</p>
+<pre><code>Could not read the template: open templates/home.html: no such file or directory
+Run this program from its own folder, and check the template.</code></pre>
+<p>Naming the file from <code>go-work</code> fails earlier, for the
+reason in Chapter 25. It stops with an error containing
+<code>package guestbookapp/guestbook is not in std</code>.</p>
+<p>The starter runs as it is. <code>main.go</code> is finished, so read
+it first. The page shows the form and a <code>TODO</code> line where the
+messages go. Sending the form gets status 400, with the line
+<code>TODO: NewMessage is not written yet.</code> on the page. The TODOs
+are in <code>guestbook/guestbook.go</code> and
+<code>templates/home.html</code>. Run <code>go vet ./...</code> in the
+same folder to check both packages.</p>
+<h2 id="what-to-build-it-from">What to build it from</h2>
+<p><code>main.go</code> knows about the web and nothing about the rules.
+The package <code>guestbook</code> knows about the rules and the file,
+and nothing about the web. It could be used by a terminal program with
+no change. Here is <code>finished/main.go</code>, which the starter also
+has:</p>
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Guestbook -- main (finished).</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="co">//</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="co">// Run from this folder, because the template and the data file are relative to</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="co">// it:</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a><span class="co">//   cd projects/06-guestbook/finished</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a><span class="co">//   go run .</span></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a><span class="kw">package</span> main</span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a><span class="kw">import</span> <span class="op">(</span></span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;bytes&quot;</span></span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;fmt&quot;</span></span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;html/template&quot;</span></span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;net/http&quot;</span></span>
+<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;guestbookapp/guestbook&quot;</span></span>
+<span id="cb10-17"><a href="#cb10-17" aria-hidden="true" tabindex="-1"></a><span class="op">)</span></span>
+<span id="cb10-18"><a href="#cb10-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-19"><a href="#cb10-19" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> templateFile <span class="op">=</span> <span class="st">&quot;templates/home.html&quot;</span></span>
+<span id="cb10-20"><a href="#cb10-20" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> dataFile <span class="op">=</span> <span class="st">&quot;messages.json&quot;</span></span>
+<span id="cb10-21"><a href="#cb10-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-22"><a href="#cb10-22" aria-hidden="true" tabindex="-1"></a><span class="co">// homeData is everything the template needs.</span></span>
+<span id="cb10-23"><a href="#cb10-23" aria-hidden="true" tabindex="-1"></a><span class="kw">type</span> homeData <span class="kw">struct</span> <span class="op">{</span></span>
+<span id="cb10-24"><a href="#cb10-24" aria-hidden="true" tabindex="-1"></a>    Error    <span class="dt">string</span></span>
+<span id="cb10-25"><a href="#cb10-25" aria-hidden="true" tabindex="-1"></a>    Name     <span class="dt">string</span></span>
+<span id="cb10-26"><a href="#cb10-26" aria-hidden="true" tabindex="-1"></a>    Text     <span class="dt">string</span></span>
+<span id="cb10-27"><a href="#cb10-27" aria-hidden="true" tabindex="-1"></a>    Messages <span class="op">[]</span>guestbook<span class="op">.</span>Message</span>
+<span id="cb10-28"><a href="#cb10-28" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb10-29"><a href="#cb10-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-30"><a href="#cb10-30" aria-hidden="true" tabindex="-1"></a><span class="kw">var</span> homeTemplate <span class="op">*</span>template<span class="op">.</span>Template</span>
+<span id="cb10-31"><a href="#cb10-31" aria-hidden="true" tabindex="-1"></a><span class="kw">var</span> book <span class="op">*</span>guestbook<span class="op">.</span>Book</span>
+<span id="cb10-32"><a href="#cb10-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-33"><a href="#cb10-33" aria-hidden="true" tabindex="-1"></a><span class="co">// showHome builds the page in memory, and sends it only if that worked.</span></span>
+<span id="cb10-34"><a href="#cb10-34" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> showHome<span class="op">(</span>w http<span class="op">.</span>ResponseWriter<span class="op">,</span> status <span class="dt">int</span><span class="op">,</span> data homeData<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb10-35"><a href="#cb10-35" aria-hidden="true" tabindex="-1"></a>    data<span class="op">.</span>Messages <span class="op">=</span> book<span class="op">.</span>Messages<span class="op">()</span></span>
+<span id="cb10-36"><a href="#cb10-36" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-37"><a href="#cb10-37" aria-hidden="true" tabindex="-1"></a>    <span class="kw">var</span> page bytes<span class="op">.</span>Buffer</span>
+<span id="cb10-38"><a href="#cb10-38" aria-hidden="true" tabindex="-1"></a>    err <span class="op">:=</span> homeTemplate<span class="op">.</span>Execute<span class="op">(&amp;</span>page<span class="op">,</span> data<span class="op">)</span></span>
+<span id="cb10-39"><a href="#cb10-39" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> err <span class="op">!=</span> <span class="ot">nil</span> <span class="op">{</span></span>
+<span id="cb10-40"><a href="#cb10-40" aria-hidden="true" tabindex="-1"></a>        fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Template error:&quot;</span><span class="op">,</span> err<span class="op">)</span></span>
+<span id="cb10-41"><a href="#cb10-41" aria-hidden="true" tabindex="-1"></a>        http<span class="op">.</span>Error<span class="op">(</span>w<span class="op">,</span> <span class="st">&quot;The page could not be built.&quot;</span><span class="op">,</span> http<span class="op">.</span>StatusInternalServerError<span class="op">)</span></span>
+<span id="cb10-42"><a href="#cb10-42" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span></span>
+<span id="cb10-43"><a href="#cb10-43" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb10-44"><a href="#cb10-44" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-45"><a href="#cb10-45" aria-hidden="true" tabindex="-1"></a>    w<span class="op">.</span>Header<span class="op">().</span>Set<span class="op">(</span><span class="st">&quot;Content-Type&quot;</span><span class="op">,</span> <span class="st">&quot;text/html; charset=utf-8&quot;</span><span class="op">)</span></span>
+<span id="cb10-46"><a href="#cb10-46" aria-hidden="true" tabindex="-1"></a>    w<span class="op">.</span>WriteHeader<span class="op">(</span>status<span class="op">)</span></span>
+<span id="cb10-47"><a href="#cb10-47" aria-hidden="true" tabindex="-1"></a>    page<span class="op">.</span>WriteTo<span class="op">(</span>w<span class="op">)</span></span>
+<span id="cb10-48"><a href="#cb10-48" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb10-49"><a href="#cb10-49" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-50"><a href="#cb10-50" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> handleHome<span class="op">(</span>w http<span class="op">.</span>ResponseWriter<span class="op">,</span> r <span class="op">*</span>http<span class="op">.</span>Request<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb10-51"><a href="#cb10-51" aria-hidden="true" tabindex="-1"></a>    showHome<span class="op">(</span>w<span class="op">,</span> http<span class="op">.</span>StatusOK<span class="op">,</span> homeData<span class="op">{})</span></span>
+<span id="cb10-52"><a href="#cb10-52" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb10-53"><a href="#cb10-53" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-54"><a href="#cb10-54" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> handleAdd<span class="op">(</span>w http<span class="op">.</span>ResponseWriter<span class="op">,</span> r <span class="op">*</span>http<span class="op">.</span>Request<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb10-55"><a href="#cb10-55" aria-hidden="true" tabindex="-1"></a>    name <span class="op">:=</span> r<span class="op">.</span>FormValue<span class="op">(</span><span class="st">&quot;name&quot;</span><span class="op">)</span></span>
+<span id="cb10-56"><a href="#cb10-56" aria-hidden="true" tabindex="-1"></a>    text <span class="op">:=</span> r<span class="op">.</span>FormValue<span class="op">(</span><span class="st">&quot;text&quot;</span><span class="op">)</span></span>
+<span id="cb10-57"><a href="#cb10-57" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-58"><a href="#cb10-58" aria-hidden="true" tabindex="-1"></a>    message<span class="op">,</span> err <span class="op">:=</span> guestbook<span class="op">.</span>NewMessage<span class="op">(</span>name<span class="op">,</span> text<span class="op">)</span></span>
+<span id="cb10-59"><a href="#cb10-59" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> err <span class="op">!=</span> <span class="ot">nil</span> <span class="op">{</span></span>
+<span id="cb10-60"><a href="#cb10-60" aria-hidden="true" tabindex="-1"></a>        <span class="co">// Show the form again, with what the visitor typed.</span></span>
+<span id="cb10-61"><a href="#cb10-61" aria-hidden="true" tabindex="-1"></a>        data <span class="op">:=</span> homeData<span class="op">{</span>Error<span class="op">:</span> err<span class="op">.</span>Error<span class="op">(),</span> Name<span class="op">:</span> name<span class="op">,</span> Text<span class="op">:</span> text<span class="op">}</span></span>
+<span id="cb10-62"><a href="#cb10-62" aria-hidden="true" tabindex="-1"></a>        showHome<span class="op">(</span>w<span class="op">,</span> http<span class="op">.</span>StatusBadRequest<span class="op">,</span> data<span class="op">)</span></span>
+<span id="cb10-63"><a href="#cb10-63" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span></span>
+<span id="cb10-64"><a href="#cb10-64" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb10-65"><a href="#cb10-65" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-66"><a href="#cb10-66" aria-hidden="true" tabindex="-1"></a>    err <span class="op">=</span> book<span class="op">.</span>Add<span class="op">(</span>message<span class="op">)</span></span>
+<span id="cb10-67"><a href="#cb10-67" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> err <span class="op">!=</span> <span class="ot">nil</span> <span class="op">{</span></span>
+<span id="cb10-68"><a href="#cb10-68" aria-hidden="true" tabindex="-1"></a>        fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Save error:&quot;</span><span class="op">,</span> err<span class="op">)</span></span>
+<span id="cb10-69"><a href="#cb10-69" aria-hidden="true" tabindex="-1"></a>        http<span class="op">.</span>Error<span class="op">(</span>w<span class="op">,</span> <span class="st">&quot;The message could not be saved.&quot;</span><span class="op">,</span> http<span class="op">.</span>StatusInternalServerError<span class="op">)</span></span>
+<span id="cb10-70"><a href="#cb10-70" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span></span>
+<span id="cb10-71"><a href="#cb10-71" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb10-72"><a href="#cb10-72" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-73"><a href="#cb10-73" aria-hidden="true" tabindex="-1"></a>    http<span class="op">.</span>Redirect<span class="op">(</span>w<span class="op">,</span> r<span class="op">,</span> <span class="st">&quot;/&quot;</span><span class="op">,</span> http<span class="op">.</span>StatusSeeOther<span class="op">)</span></span>
+<span id="cb10-74"><a href="#cb10-74" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb10-75"><a href="#cb10-75" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-76"><a href="#cb10-76" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb10-77"><a href="#cb10-77" aria-hidden="true" tabindex="-1"></a>    parsed<span class="op">,</span> err <span class="op">:=</span> template<span class="op">.</span>ParseFiles<span class="op">(</span>templateFile<span class="op">)</span></span>
+<span id="cb10-78"><a href="#cb10-78" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> err <span class="op">!=</span> <span class="ot">nil</span> <span class="op">{</span></span>
+<span id="cb10-79"><a href="#cb10-79" aria-hidden="true" tabindex="-1"></a>        fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Could not read the template:&quot;</span><span class="op">,</span> err<span class="op">)</span></span>
+<span id="cb10-80"><a href="#cb10-80" aria-hidden="true" tabindex="-1"></a>        fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Run this program from its own folder, and check the template.&quot;</span><span class="op">)</span></span>
+<span id="cb10-81"><a href="#cb10-81" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span></span>
+<span id="cb10-82"><a href="#cb10-82" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb10-83"><a href="#cb10-83" aria-hidden="true" tabindex="-1"></a>    homeTemplate <span class="op">=</span> parsed</span>
+<span id="cb10-84"><a href="#cb10-84" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-85"><a href="#cb10-85" aria-hidden="true" tabindex="-1"></a>    opened<span class="op">,</span> err <span class="op">:=</span> guestbook<span class="op">.</span>Open<span class="op">(</span>dataFile<span class="op">)</span></span>
+<span id="cb10-86"><a href="#cb10-86" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> err <span class="op">!=</span> <span class="ot">nil</span> <span class="op">{</span></span>
+<span id="cb10-87"><a href="#cb10-87" aria-hidden="true" tabindex="-1"></a>        fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Could not load the messages:&quot;</span><span class="op">,</span> err<span class="op">)</span></span>
+<span id="cb10-88"><a href="#cb10-88" aria-hidden="true" tabindex="-1"></a>        fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Fix or remove the file, then start the server again.&quot;</span><span class="op">)</span></span>
+<span id="cb10-89"><a href="#cb10-89" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span></span>
+<span id="cb10-90"><a href="#cb10-90" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb10-91"><a href="#cb10-91" aria-hidden="true" tabindex="-1"></a>    book <span class="op">=</span> opened</span>
+<span id="cb10-92"><a href="#cb10-92" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-93"><a href="#cb10-93" aria-hidden="true" tabindex="-1"></a>    http<span class="op">.</span>HandleFunc<span class="op">(</span><span class="st">&quot;GET /{$}&quot;</span><span class="op">,</span> handleHome<span class="op">)</span></span>
+<span id="cb10-94"><a href="#cb10-94" aria-hidden="true" tabindex="-1"></a>    http<span class="op">.</span>HandleFunc<span class="op">(</span><span class="st">&quot;POST /messages&quot;</span><span class="op">,</span> handleAdd<span class="op">)</span></span>
+<span id="cb10-95"><a href="#cb10-95" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-96"><a href="#cb10-96" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Guestbook running at http://localhost:8080&quot;</span><span class="op">)</span></span>
+<span id="cb10-97"><a href="#cb10-97" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Press Ctrl+C to stop it.&quot;</span><span class="op">)</span></span>
+<span id="cb10-98"><a href="#cb10-98" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-99"><a href="#cb10-99" aria-hidden="true" tabindex="-1"></a>    err <span class="op">=</span> http<span class="op">.</span>ListenAndServe<span class="op">(</span><span class="st">&quot;localhost:8080&quot;</span><span class="op">,</span> <span class="ot">nil</span><span class="op">)</span></span>
+<span id="cb10-100"><a href="#cb10-100" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> err <span class="op">!=</span> <span class="ot">nil</span> <span class="op">{</span></span>
+<span id="cb10-101"><a href="#cb10-101" aria-hidden="true" tabindex="-1"></a>        fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Server stopped:&quot;</span><span class="op">,</span> err<span class="op">)</span></span>
+<span id="cb10-102"><a href="#cb10-102" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb10-103"><a href="#cb10-103" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>The package <code>guestbook</code> needs:</p>
+<ul>
+<li><code>Message</code>, a struct with the fields <code>Name</code> and
+<code>Text</code>.</li>
+<li><code>NewMessage(name, text)</code>, which trims, checks, and
+returns a <code>Message</code> and an error. Its error messages are
+written for visitors, because <code>main.go</code> shows them on the
+page.</li>
+<li><code>Book</code>, a struct with a <code>sync.Mutex</code>, the file
+name, and a slice of messages.</li>
+<li><code>Open(filename)</code>, which returns a <code>*Book</code> and
+an error, with a missing file giving an empty book.</li>
+<li><code>(b *Book) Messages()</code>, which returns a copy of the
+messages.</li>
+<li><code>(b *Book) Add(message)</code>, which saves first and keeps the
+new slice only if saving worked.</li>
+</ul>
+<h2 id="hints">Hints</h2>
+<ul>
+<li>The mutex is now a field of <code>Book</code>, next to the data it
+protects, and you write <code>b.mu.Lock()</code>. The methods need
+pointer receivers. With a value receiver, each call would copy the lock,
+and <code>go vet</code> reports
+<code>Messages passes lock by value</code>.</li>
+<li><code>Message</code> has exported fields, which breaks the advice in
+Chapter 30 a little. <code>encoding/json</code> and
+<code>html/template</code> can only see exported fields, so there is no
+choice. <code>Book</code> keeps its fields private, so the slice can be
+reached only through its methods, and that is where the rules are.</li>
+<li><code>NewMessage</code> does not touch the book, so it needs no
+lock. <code>main.go</code> calls it first, which is how it can tell a
+visitor's mistake (400) from a problem with the disk (500).</li>
+<li>Count characters with <code>utf8.RuneCountInString</code>, so that a
+name in another alphabet is not measured in bytes.</li>
+<li>In the template, <code>{{range .Messages}}</code> has
+<code>{{else}}</code> for the empty case. A message in a
+<code>&lt;p&gt;</code> would lose its line endings, so the template's
+small <code>&lt;style&gt;</code> block sets
+<code>white-space: pre-wrap</code> on the class <code>text</code>, which
+keeps them. Everything is in the page itself, with no outside
+stylesheet.</li>
+<li>The form's values go back into the page on an error. That is safe,
+because the template escapes them there too.</li>
+</ul>
+<h2 id="a-bigger-challenge-optional">A bigger challenge (optional)</h2>
+<ul>
+<li><strong>Newest first.</strong> Use <code>slices.Reverse</code> on
+the copy in <code>Messages</code>.</li>
+<li><strong>A limit.</strong> Refuse new messages once the book holds
+1000, since the whole file is rewritten on every save.</li>
+<li><strong>A count.</strong> Show <code>3 messages</code> at the top,
+using <code>{{len .Messages}}</code> in the template.</li>
+<li><strong>A package test by hand.</strong> Write a small terminal
+program that imports <code>guestbook</code>, to show that the package
+does not need the web.</li>
+</ul>
+<p>None of these are required to finish the project.</p>
+<h2 id="done">Done?</h2>
+<p>When a message survives a restart, an empty form gets a useful error,
+reloading the page after sending does not send the message twice, and
+<code>&lt;script&gt;</code> shows up as text, your guestbook is done.
+That is the last of the three programs that Chapter 01 promised. The
+last project is the <a href="project-web-scoreboard.html">Web
+Scoreboard</a>, which brings the whole book together.</p>
 
     </article>
     <nav class="pager">

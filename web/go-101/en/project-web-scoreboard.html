@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Mini-project: Web Scoreboard — Go 101</title>
+  <title>Part 7 mini-project: Web Scoreboard — Go 101</title>
   <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
@@ -81,8 +81,381 @@
   </aside>
   <main>
     <article>
-      <h1>Mini-project: Web Scoreboard</h1>
-<p>This page is not yet available.</p>
+      <h1 id="part-7-mini-project-web-scoreboard">Part 7 mini-project: Web
+Scoreboard</h1>
+<p>This is the last project in the book. It uses a little of everything:
+a type that guards its rules as in Chapter 30, errors as in Chapter 21,
+sorting with a named function as in Chapter 28, forms as in Chapter 33,
+a template as in Chapter 34, and JSON and a mutex as in Chapter 35.
+Nothing in it is new, apart from one small piece of
+<code>fmt.Errorf</code>, which the hints explain.</p>
+<h2 id="what-to-build">What to build</h2>
+<p>A server at <code>http://localhost:8080</code> that keeps a board of
+players and their scores:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Route</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>GET /</code></td>
+<td>Shows the board, highest score first, with the forms.</td>
+</tr>
+<tr class="even">
+<td><code>POST /players</code></td>
+<td>Adds a player with a score of 0, from the form value
+<code>name</code>.</td>
+</tr>
+<tr class="odd">
+<td><code>POST /points</code></td>
+<td>Changes a player's score, from the form values <code>name</code> and
+<code>points</code>.</td>
+</tr>
+</tbody>
+</table></div>
+<p>The rules that must always stay true:</p>
+<ul>
+<li>A name is not empty and has at most 30 characters, and no two
+players share one.</li>
+<li>A score is always from 0 to 1000000.</li>
+<li>One change is from -1000 to 1000, and is not 0.</li>
+<li>Equal scores are shown in order of name.</li>
+</ul>
+<p>When a form succeeds, the reply is status 303 and a redirect to
+<code>/</code>. When it breaks a rule, the board is shown again with a
+message, and with status 400. An unknown player gets status 404. A
+failed save gets status 500, and the board stays as it was.</p>
+<p>From real runs, with three players, here are the names and scores on
+the page:</p>
+<pre><code>&lt;td&gt;Ada&lt;/td&gt;
+&lt;td&gt;90&lt;/td&gt;
+&lt;td&gt;Arif&lt;/td&gt;
+&lt;td&gt;40&lt;/td&gt;
+&lt;td&gt;Keiko&lt;/td&gt;
+&lt;td&gt;40&lt;/td&gt;</code></pre>
+<p>The responses:</p>
+<pre><code>curl.exe -i -d &quot;name=Keiko&quot; http://localhost:8080/players
+HTTP/1.1 400 Bad Request
+&lt;p class=&quot;error&quot;&gt;Keiko is already on the board.&lt;/p&gt;
+
+curl.exe -i -d &quot;name=Keiko&amp;points=abc&quot; http://localhost:8080/points
+HTTP/1.1 400 Bad Request
+&lt;p class=&quot;error&quot;&gt;Points must be a whole number.&lt;/p&gt;
+
+curl.exe -i -d &quot;name=Keiko&amp;points=5000&quot; http://localhost:8080/points
+HTTP/1.1 400 Bad Request
+&lt;p class=&quot;error&quot;&gt;Points must be from -1000 to 1000, and not 0.&lt;/p&gt;
+
+curl.exe -i -d &quot;name=Keiko&amp;points=-50&quot; http://localhost:8080/points
+HTTP/1.1 400 Bad Request
+&lt;p class=&quot;error&quot;&gt;Keiko has 40 points, so cannot lose 50.&lt;/p&gt;
+
+curl.exe -i -d &quot;name=Nobody&amp;points=5&quot; http://localhost:8080/points
+HTTP/1.1 404 Not Found
+&lt;p class=&quot;error&quot;&gt;There is no player with that name.&lt;/p&gt;
+
+curl.exe -i -d &quot;name=Keiko&amp;points=-10&quot; http://localhost:8080/points
+HTTP/1.1 303 See Other
+Location: /</code></pre>
+<p>A name such as <code>&lt;i&gt;x&lt;/i&gt;</code> is shown as
+text:</p>
+<pre><code>&lt;td&gt;&amp;lt;i&amp;gt;x&amp;lt;/i&amp;gt;&lt;/td&gt;
+&lt;input type=&quot;hidden&quot; name=&quot;name&quot; value=&quot;&amp;lt;i&amp;gt;x&amp;lt;/i&amp;gt;&quot;&gt;</code></pre>
+<h2 id="file-layout">File layout</h2>
+<p>Both versions are under <code>projects/web-scoreboard/</code>:</p>
+<pre><code>starter/
+    go.mod
+    main.go
+    scoreboard/
+        scoreboard.go
+    templates/
+        board.html
+finished/
+    go.mod
+    main.go
+    scoreboard/
+        scoreboard.go
+    templates/
+        board.html</code></pre>
+<p>To work on the starter, go into its folder and use
+<code>go run .</code>:</p>
+<pre><code>cd projects/web-scoreboard/starter
+go run .</code></pre>
+<p>To run the finished version:</p>
+<pre><code>cd projects/web-scoreboard/finished
+go run .</code></pre>
+<p>To go back up to <code>go-work</code> afterwards:</p>
+<pre><code>cd ../../..</code></pre>
+<p>The program reads <code>templates/board.html</code>, and reads and
+writes <code>scores.json</code>, both relative to the folder it runs
+from. The data file appears next to <code>main.go</code> the first time
+a player is added. Delete it to start with an empty board.</p>
+<p>The starter runs as it is. <code>main.go</code> is finished. The page
+shows the form and a <code>TODO</code> line, and each form gets status
+400 with a line such as <code>TODO: AddPlayer is not written yet.</code>
+The TODOs are in <code>scoreboard/scoreboard.go</code> and
+<code>templates/board.html</code>.</p>
+<h2 id="what-to-build-it-from">What to build it from</h2>
+<p>Here is <code>finished/main.go</code>, which the starter also
+has:</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Web Scoreboard -- main (finished).</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="co">//</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="co">// Run from this folder, because the template and the data file are relative to</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="co">// it:</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="co">//   cd projects/web-scoreboard/finished</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="co">//   go run .</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a><span class="kw">package</span> main</span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a><span class="kw">import</span> <span class="op">(</span></span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;bytes&quot;</span></span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;errors&quot;</span></span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;fmt&quot;</span></span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;html/template&quot;</span></span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;net/http&quot;</span></span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;strconv&quot;</span></span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;webscoreboard/scoreboard&quot;</span></span>
+<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a><span class="op">)</span></span>
+<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> templateFile <span class="op">=</span> <span class="st">&quot;templates/board.html&quot;</span></span>
+<span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> dataFile <span class="op">=</span> <span class="st">&quot;scores.json&quot;</span></span>
+<span id="cb8-23"><a href="#cb8-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-24"><a href="#cb8-24" aria-hidden="true" tabindex="-1"></a><span class="co">// boardData is everything the template needs.</span></span>
+<span id="cb8-25"><a href="#cb8-25" aria-hidden="true" tabindex="-1"></a><span class="kw">type</span> boardData <span class="kw">struct</span> <span class="op">{</span></span>
+<span id="cb8-26"><a href="#cb8-26" aria-hidden="true" tabindex="-1"></a>    Error   <span class="dt">string</span></span>
+<span id="cb8-27"><a href="#cb8-27" aria-hidden="true" tabindex="-1"></a>    Players <span class="op">[]</span>scoreboard<span class="op">.</span>Player</span>
+<span id="cb8-28"><a href="#cb8-28" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb8-29"><a href="#cb8-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-30"><a href="#cb8-30" aria-hidden="true" tabindex="-1"></a><span class="kw">var</span> boardTemplate <span class="op">*</span>template<span class="op">.</span>Template</span>
+<span id="cb8-31"><a href="#cb8-31" aria-hidden="true" tabindex="-1"></a><span class="kw">var</span> board <span class="op">*</span>scoreboard<span class="op">.</span>Board</span>
+<span id="cb8-32"><a href="#cb8-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-33"><a href="#cb8-33" aria-hidden="true" tabindex="-1"></a><span class="co">// showBoard builds the page in memory, and sends it only if that worked.</span></span>
+<span id="cb8-34"><a href="#cb8-34" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> showBoard<span class="op">(</span>w http<span class="op">.</span>ResponseWriter<span class="op">,</span> status <span class="dt">int</span><span class="op">,</span> message <span class="dt">string</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb8-35"><a href="#cb8-35" aria-hidden="true" tabindex="-1"></a>    data <span class="op">:=</span> boardData<span class="op">{</span>Error<span class="op">:</span> message<span class="op">,</span> Players<span class="op">:</span> board<span class="op">.</span>Players<span class="op">()}</span></span>
+<span id="cb8-36"><a href="#cb8-36" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-37"><a href="#cb8-37" aria-hidden="true" tabindex="-1"></a>    <span class="kw">var</span> page bytes<span class="op">.</span>Buffer</span>
+<span id="cb8-38"><a href="#cb8-38" aria-hidden="true" tabindex="-1"></a>    err <span class="op">:=</span> boardTemplate<span class="op">.</span>Execute<span class="op">(&amp;</span>page<span class="op">,</span> data<span class="op">)</span></span>
+<span id="cb8-39"><a href="#cb8-39" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> err <span class="op">!=</span> <span class="ot">nil</span> <span class="op">{</span></span>
+<span id="cb8-40"><a href="#cb8-40" aria-hidden="true" tabindex="-1"></a>        fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Template error:&quot;</span><span class="op">,</span> err<span class="op">)</span></span>
+<span id="cb8-41"><a href="#cb8-41" aria-hidden="true" tabindex="-1"></a>        http<span class="op">.</span>Error<span class="op">(</span>w<span class="op">,</span> <span class="st">&quot;The page could not be built.&quot;</span><span class="op">,</span> http<span class="op">.</span>StatusInternalServerError<span class="op">)</span></span>
+<span id="cb8-42"><a href="#cb8-42" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span></span>
+<span id="cb8-43"><a href="#cb8-43" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb8-44"><a href="#cb8-44" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-45"><a href="#cb8-45" aria-hidden="true" tabindex="-1"></a>    w<span class="op">.</span>Header<span class="op">().</span>Set<span class="op">(</span><span class="st">&quot;Content-Type&quot;</span><span class="op">,</span> <span class="st">&quot;text/html; charset=utf-8&quot;</span><span class="op">)</span></span>
+<span id="cb8-46"><a href="#cb8-46" aria-hidden="true" tabindex="-1"></a>    w<span class="op">.</span>WriteHeader<span class="op">(</span>status<span class="op">)</span></span>
+<span id="cb8-47"><a href="#cb8-47" aria-hidden="true" tabindex="-1"></a>    page<span class="op">.</span>WriteTo<span class="op">(</span>w<span class="op">)</span></span>
+<span id="cb8-48"><a href="#cb8-48" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb8-49"><a href="#cb8-49" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-50"><a href="#cb8-50" aria-hidden="true" tabindex="-1"></a><span class="co">// finish turns the result of a change into a response: a redirect on success,</span></span>
+<span id="cb8-51"><a href="#cb8-51" aria-hidden="true" tabindex="-1"></a><span class="co">// and otherwise the status that fits the error.</span></span>
+<span id="cb8-52"><a href="#cb8-52" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> finish<span class="op">(</span>w http<span class="op">.</span>ResponseWriter<span class="op">,</span> r <span class="op">*</span>http<span class="op">.</span>Request<span class="op">,</span> err <span class="dt">error</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb8-53"><a href="#cb8-53" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> err <span class="op">==</span> <span class="ot">nil</span> <span class="op">{</span></span>
+<span id="cb8-54"><a href="#cb8-54" aria-hidden="true" tabindex="-1"></a>        http<span class="op">.</span>Redirect<span class="op">(</span>w<span class="op">,</span> r<span class="op">,</span> <span class="st">&quot;/&quot;</span><span class="op">,</span> http<span class="op">.</span>StatusSeeOther<span class="op">)</span></span>
+<span id="cb8-55"><a href="#cb8-55" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span></span>
+<span id="cb8-56"><a href="#cb8-56" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb8-57"><a href="#cb8-57" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> errors<span class="op">.</span>Is<span class="op">(</span>err<span class="op">,</span> scoreboard<span class="op">.</span>ErrNotSaved<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb8-58"><a href="#cb8-58" aria-hidden="true" tabindex="-1"></a>        fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Save error:&quot;</span><span class="op">,</span> err<span class="op">)</span></span>
+<span id="cb8-59"><a href="#cb8-59" aria-hidden="true" tabindex="-1"></a>        http<span class="op">.</span>Error<span class="op">(</span>w<span class="op">,</span> <span class="st">&quot;The change could not be saved.&quot;</span><span class="op">,</span> http<span class="op">.</span>StatusInternalServerError<span class="op">)</span></span>
+<span id="cb8-60"><a href="#cb8-60" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span></span>
+<span id="cb8-61"><a href="#cb8-61" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb8-62"><a href="#cb8-62" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> errors<span class="op">.</span>Is<span class="op">(</span>err<span class="op">,</span> scoreboard<span class="op">.</span>ErrUnknownPlayer<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb8-63"><a href="#cb8-63" aria-hidden="true" tabindex="-1"></a>        showBoard<span class="op">(</span>w<span class="op">,</span> http<span class="op">.</span>StatusNotFound<span class="op">,</span> err<span class="op">.</span>Error<span class="op">())</span></span>
+<span id="cb8-64"><a href="#cb8-64" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span></span>
+<span id="cb8-65"><a href="#cb8-65" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb8-66"><a href="#cb8-66" aria-hidden="true" tabindex="-1"></a>    showBoard<span class="op">(</span>w<span class="op">,</span> http<span class="op">.</span>StatusBadRequest<span class="op">,</span> err<span class="op">.</span>Error<span class="op">())</span></span>
+<span id="cb8-67"><a href="#cb8-67" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb8-68"><a href="#cb8-68" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-69"><a href="#cb8-69" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> handleHome<span class="op">(</span>w http<span class="op">.</span>ResponseWriter<span class="op">,</span> r <span class="op">*</span>http<span class="op">.</span>Request<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb8-70"><a href="#cb8-70" aria-hidden="true" tabindex="-1"></a>    showBoard<span class="op">(</span>w<span class="op">,</span> http<span class="op">.</span>StatusOK<span class="op">,</span> <span class="st">&quot;&quot;</span><span class="op">)</span></span>
+<span id="cb8-71"><a href="#cb8-71" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb8-72"><a href="#cb8-72" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-73"><a href="#cb8-73" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> handleAddPlayer<span class="op">(</span>w http<span class="op">.</span>ResponseWriter<span class="op">,</span> r <span class="op">*</span>http<span class="op">.</span>Request<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb8-74"><a href="#cb8-74" aria-hidden="true" tabindex="-1"></a>    err <span class="op">:=</span> board<span class="op">.</span>AddPlayer<span class="op">(</span>r<span class="op">.</span>FormValue<span class="op">(</span><span class="st">&quot;name&quot;</span><span class="op">))</span></span>
+<span id="cb8-75"><a href="#cb8-75" aria-hidden="true" tabindex="-1"></a>    finish<span class="op">(</span>w<span class="op">,</span> r<span class="op">,</span> err<span class="op">)</span></span>
+<span id="cb8-76"><a href="#cb8-76" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb8-77"><a href="#cb8-77" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-78"><a href="#cb8-78" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> handleAddPoints<span class="op">(</span>w http<span class="op">.</span>ResponseWriter<span class="op">,</span> r <span class="op">*</span>http<span class="op">.</span>Request<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb8-79"><a href="#cb8-79" aria-hidden="true" tabindex="-1"></a>    points<span class="op">,</span> err <span class="op">:=</span> strconv<span class="op">.</span>Atoi<span class="op">(</span>r<span class="op">.</span>FormValue<span class="op">(</span><span class="st">&quot;points&quot;</span><span class="op">))</span></span>
+<span id="cb8-80"><a href="#cb8-80" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> err <span class="op">!=</span> <span class="ot">nil</span> <span class="op">{</span></span>
+<span id="cb8-81"><a href="#cb8-81" aria-hidden="true" tabindex="-1"></a>        showBoard<span class="op">(</span>w<span class="op">,</span> http<span class="op">.</span>StatusBadRequest<span class="op">,</span> <span class="st">&quot;Points must be a whole number.&quot;</span><span class="op">)</span></span>
+<span id="cb8-82"><a href="#cb8-82" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span></span>
+<span id="cb8-83"><a href="#cb8-83" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb8-84"><a href="#cb8-84" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-85"><a href="#cb8-85" aria-hidden="true" tabindex="-1"></a>    err <span class="op">=</span> board<span class="op">.</span>AddPoints<span class="op">(</span>r<span class="op">.</span>FormValue<span class="op">(</span><span class="st">&quot;name&quot;</span><span class="op">),</span> points<span class="op">)</span></span>
+<span id="cb8-86"><a href="#cb8-86" aria-hidden="true" tabindex="-1"></a>    finish<span class="op">(</span>w<span class="op">,</span> r<span class="op">,</span> err<span class="op">)</span></span>
+<span id="cb8-87"><a href="#cb8-87" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb8-88"><a href="#cb8-88" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-89"><a href="#cb8-89" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb8-90"><a href="#cb8-90" aria-hidden="true" tabindex="-1"></a>    parsed<span class="op">,</span> err <span class="op">:=</span> template<span class="op">.</span>ParseFiles<span class="op">(</span>templateFile<span class="op">)</span></span>
+<span id="cb8-91"><a href="#cb8-91" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> err <span class="op">!=</span> <span class="ot">nil</span> <span class="op">{</span></span>
+<span id="cb8-92"><a href="#cb8-92" aria-hidden="true" tabindex="-1"></a>        fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Could not read the template:&quot;</span><span class="op">,</span> err<span class="op">)</span></span>
+<span id="cb8-93"><a href="#cb8-93" aria-hidden="true" tabindex="-1"></a>        fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Run this program from its own folder, and check the template.&quot;</span><span class="op">)</span></span>
+<span id="cb8-94"><a href="#cb8-94" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span></span>
+<span id="cb8-95"><a href="#cb8-95" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb8-96"><a href="#cb8-96" aria-hidden="true" tabindex="-1"></a>    boardTemplate <span class="op">=</span> parsed</span>
+<span id="cb8-97"><a href="#cb8-97" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-98"><a href="#cb8-98" aria-hidden="true" tabindex="-1"></a>    opened<span class="op">,</span> err <span class="op">:=</span> scoreboard<span class="op">.</span>Open<span class="op">(</span>dataFile<span class="op">)</span></span>
+<span id="cb8-99"><a href="#cb8-99" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> err <span class="op">!=</span> <span class="ot">nil</span> <span class="op">{</span></span>
+<span id="cb8-100"><a href="#cb8-100" aria-hidden="true" tabindex="-1"></a>        fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Could not load the scores:&quot;</span><span class="op">,</span> err<span class="op">)</span></span>
+<span id="cb8-101"><a href="#cb8-101" aria-hidden="true" tabindex="-1"></a>        fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Fix or remove the file, then start the server again.&quot;</span><span class="op">)</span></span>
+<span id="cb8-102"><a href="#cb8-102" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span></span>
+<span id="cb8-103"><a href="#cb8-103" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb8-104"><a href="#cb8-104" aria-hidden="true" tabindex="-1"></a>    board <span class="op">=</span> opened</span>
+<span id="cb8-105"><a href="#cb8-105" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-106"><a href="#cb8-106" aria-hidden="true" tabindex="-1"></a>    http<span class="op">.</span>HandleFunc<span class="op">(</span><span class="st">&quot;GET /{$}&quot;</span><span class="op">,</span> handleHome<span class="op">)</span></span>
+<span id="cb8-107"><a href="#cb8-107" aria-hidden="true" tabindex="-1"></a>    http<span class="op">.</span>HandleFunc<span class="op">(</span><span class="st">&quot;POST /players&quot;</span><span class="op">,</span> handleAddPlayer<span class="op">)</span></span>
+<span id="cb8-108"><a href="#cb8-108" aria-hidden="true" tabindex="-1"></a>    http<span class="op">.</span>HandleFunc<span class="op">(</span><span class="st">&quot;POST /points&quot;</span><span class="op">,</span> handleAddPoints<span class="op">)</span></span>
+<span id="cb8-109"><a href="#cb8-109" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-110"><a href="#cb8-110" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Scoreboard running at http://localhost:8080&quot;</span><span class="op">)</span></span>
+<span id="cb8-111"><a href="#cb8-111" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Press Ctrl+C to stop it.&quot;</span><span class="op">)</span></span>
+<span id="cb8-112"><a href="#cb8-112" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-113"><a href="#cb8-113" aria-hidden="true" tabindex="-1"></a>    err <span class="op">=</span> http<span class="op">.</span>ListenAndServe<span class="op">(</span><span class="st">&quot;localhost:8080&quot;</span><span class="op">,</span> <span class="ot">nil</span><span class="op">)</span></span>
+<span id="cb8-114"><a href="#cb8-114" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> err <span class="op">!=</span> <span class="ot">nil</span> <span class="op">{</span></span>
+<span id="cb8-115"><a href="#cb8-115" aria-hidden="true" tabindex="-1"></a>        fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Server stopped:&quot;</span><span class="op">,</span> err<span class="op">)</span></span>
+<span id="cb8-116"><a href="#cb8-116" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb8-117"><a href="#cb8-117" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>The package <code>scoreboard</code> needs:</p>
+<ul>
+<li><code>Player</code>, with the fields <code>Name</code> and
+<code>Score</code>.</li>
+<li><code>Board</code>, with a <code>sync.Mutex</code>, the file name,
+and a slice of players.</li>
+<li><code>Open(filename)</code>, which returns a <code>*Board</code> and
+an error.</li>
+<li><code>byScore(a, b)</code>, a named function that compares two
+players, for <code>slices.SortFunc</code>.</li>
+<li><code>(b *Board) Players()</code>, which returns a sorted copy.</li>
+<li><code>(b *Board) AddPlayer(name)</code> and
+<code>(b *Board) AddPoints(name, points)</code>, which return an
+error.</li>
+<li><code>ErrUnknownPlayer</code> and <code>ErrNotSaved</code>, two
+errors that the handlers look for.</li>
+</ul>
+<h2 id="hints">Hints</h2>
+<ul>
+<li>Answer the three questions from Chapter 30 first. What does a board
+know? What can it do? What must stay true? The third list is already
+written above.</li>
+<li><code>byScore</code> returns <code>b.Score - a.Score</code> for the
+highest first. For equal scores, it returns
+<code>strings.Compare(a.Name, b.Name)</code>, as in Chapter 28.</li>
+<li>Sort a copy. <code>Players</code> must not reorder the board's own
+slice for the sake of one page, and the copy can be used after the lock
+is released.</li>
+<li>Check for a duplicate <strong>inside</strong> the lock. If you
+checked before locking, two requests with the same name could both
+pass.</li>
+<li>Make the changes on a copy, with <code>slices.Clone</code>, and save
+the copy. Keep it only if saving worked. A helper can do these last
+steps for both methods. A helper that needs the lock must not take it
+itself, because the caller already holds it. Say so in its comment.</li>
+<li>A form on each row sends the player's name in a hidden input:
+<code>&lt;input type="hidden" name="name" value="{{.Name}}"&gt;</code>.
+It is sent like any other value, and the visitor can change it, so
+<code>AddPoints</code> still checks that the player exists.</li>
+</ul>
+<p>Handlers need to choose a status for each kind of error, and they
+can't compare the text. So <code>scoreboard.go</code> keeps two
+particular errors in variables, as the to-do list in Chapter 35 did with
+<code>errNoTask</code>:</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="kw">var</span> ErrUnknownPlayer <span class="op">=</span> errors<span class="op">.</span>New<span class="op">(</span><span class="st">&quot;There is no player with that name.&quot;</span><span class="op">)</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="kw">var</span> ErrNotSaved <span class="op">=</span> errors<span class="op">.</span>New<span class="op">(</span><span class="st">&quot;could not save&quot;</span><span class="op">)</span></span></code></pre></div>
+<p><code>errors.Is(err, scoreboard.ErrUnknownPlayer)</code> then finds
+out which one it is. <code>ErrNotSaved</code> should carry the reason
+too. That is the one new piece, <code>%w</code> in
+<code>fmt.Errorf</code>:</p>
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>err <span class="op">:=</span> save<span class="op">(</span>b<span class="op">.</span>filename<span class="op">,</span> updated<span class="op">)</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> err <span class="op">!=</span> <span class="ot">nil</span> <span class="op">{</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> fmt<span class="op">.</span>Errorf<span class="op">(</span><span class="st">&quot;%w: %v&quot;</span><span class="op">,</span> ErrNotSaved<span class="op">,</span> err<span class="op">)</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p><code>%w</code> works like <code>%v</code>, and also lets
+<code>errors.Is</code> find <code>ErrNotSaved</code> inside the new
+error. A real save failure prints this in the terminal, and the visitor
+gets only a short message with status 500:</p>
+<pre><code>Save error: could not save: open scores.json.tmp: permission denied</code></pre>
+<p>On Windows, the end of that message is worded differently.</p>
+<h2 id="a-bigger-challenge-optional">A bigger challenge (optional)</h2>
+<ul>
+<li><strong>Remove a player.</strong> Add
+<code>POST /players/remove</code>, with a small form on each row.</li>
+<li><strong>A player page.</strong> Add
+<code>GET /players/{name}</code>, using <code>r.PathValue</code>, and a
+link from the board. To make a link, write
+<code>&lt;a href="/players/{{.Name}}"&gt;</code>, and test it with a
+name that has a space in it.</li>
+<li><strong>Ranks.</strong> Show <code>1</code>, <code>2</code>,
+<code>3</code> on the rows.
+<code>{{range $i, $player := .Players}}</code> gives the index, and a
+field in a struct can hold the rank.</li>
+<li><strong>A history.</strong> Give each player a list of past changes,
+and show it on the player page.</li>
+</ul>
+<p>None of these are required to finish the project.</p>
+<h2 id="done">Done?</h2>
+<p>When players can be added and scores changed, the order is right, bad
+input gets a useful message with the right status, and the board
+survives a restart, the project is done.</p>
+<p>So is the book.</p>
+<h2 id="what-you-have-learned">What you have learned</h2>
+<p>You started with a list of steps on paper. Since then, you have
+learned:</p>
+<ul>
+<li>To plan a program and trace it by hand, before and after writing
+it.</li>
+<li>To read an error message, and to go to the line it names.</li>
+<li>Variables, types, strings, numbers, and reading input.</li>
+<li>Decisions and loops, and the patterns made from them.</li>
+<li>Functions that return values and errors, and checking every
+error.</li>
+<li>Slices, maps, sorting, and splitting a program into packages.</li>
+<li>Structs, methods, pointers, composition and interfaces.</li>
+<li>Designing a type that protects its own rules.</li>
+<li>Servers: handlers, routes, status codes, forms, templates, saved
+data, and shared data under a lock.</li>
+<li>That input from outside your program is never to be trusted.</li>
+</ul>
+<p>The programs you wrote are small, but they are real programs. The
+same parts make up larger ones.</p>
+<h2 id="what-to-do-next">What to do next</h2>
+<p><strong>Build something of your own.</strong> Nothing teaches as much
+as a program you want to exist, and that no book has planned for you. A
+list of books you have read, a tally for a game with friends, or a small
+quiz would all fit what you know. Start small, and change it when it
+works.</p>
+<p><strong>Learn what a public server needs.</strong> Everything in this
+book listens only on <code>localhost</code>, and that is on purpose.
+Before putting a program on the internet, read about these subjects,
+because this book did not cover them:</p>
+<ul>
+<li>HTTPS, which protects a request on its way across a network.</li>
+<li>Logins and passwords, and how to store them safely.</li>
+<li>Cross-site request forgery, where another site makes a visitor's
+browser send your form.</li>
+<li>Limits on the size and number of requests, and timeouts, which
+<code>http.ListenAndServe</code> does not set.</li>
+</ul>
+<p><strong>Learn the next parts of Go.</strong> In about this order:</p>
+<ul>
+<li><code>go test</code>, for writing tests of your own functions. The
+rules in <code>scoreboard</code> are a good place to start.</li>
+<li>Goroutines and channels, which is how Go runs things at the same
+time. You have seen one side of this, as <code>net/http</code> uses
+goroutines for its requests.</li>
+<li>A database, for when a JSON file is no longer enough. The
+<code>database/sql</code> package is in the standard library, although a
+database driver is not.</li>
+</ul>
+<p><strong>Read the official material.</strong> The Go website at <a
+href="https://go.dev/doc/">https://go.dev/doc/</a> has a tour, tutorials
+and the documentation for every package in the standard library. You can
+read <code>net/http</code> there now, and most of it will make
+sense.</p>
+<p>This is the end of the book.</p>
 
     </article>
     <nav class="pager">

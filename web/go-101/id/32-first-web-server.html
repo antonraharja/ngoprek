@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>32 Server web pertamamu — Go 101</title>
+  <title>32. Server web pertamamu — Go 101</title>
   <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
@@ -81,8 +81,326 @@
   </aside>
   <main>
     <article>
-      <h1>32 Server web pertamamu</h1>
-<p>Halaman ini belum tersedia dalam Bahasa Indonesia. Baca versi <a href="../en/32-first-web-server.html">English</a>.</p>
+      <h1 id="32-server-web-pertamamu">32. Server web pertamamu</h1>
+<p>Server di Bab 31 memberikan jawaban yang sama untuk semua path.
+Server sungguhan punya jawaban berbeda untuk setiap path, dan menolak
+apa yang tidak bisa dia lakukan. Bab ini menambahkan rute, halaman HTML,
+header, dan kode status.</p>
+<h2 id="rute">Rute</h2>
+<p><strong>Rute</strong> menghubungkan pola dengan handler. Ini
+<code>exercises/32/01-routes.go</code>:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 32 example: several routes with Go 1.22 patterns.</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="co">// Run with: go run exercises/32/01-routes.go</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="kw">package</span> main</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="kw">import</span> <span class="op">(</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;fmt&quot;</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;net/http&quot;</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="op">)</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> handleHome<span class="op">(</span>w http<span class="op">.</span>ResponseWriter<span class="op">,</span> r <span class="op">*</span>http<span class="op">.</span>Request<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Fprintln<span class="op">(</span>w<span class="op">,</span> <span class="st">&quot;This is the home page.&quot;</span><span class="op">)</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> handleAbout<span class="op">(</span>w http<span class="op">.</span>ResponseWriter<span class="op">,</span> r <span class="op">*</span>http<span class="op">.</span>Request<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Fprintln<span class="op">(</span>w<span class="op">,</span> <span class="st">&quot;This server was written in Go.&quot;</span><span class="op">)</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>    http<span class="op">.</span>HandleFunc<span class="op">(</span><span class="st">&quot;GET /{$}&quot;</span><span class="op">,</span> handleHome<span class="op">)</span></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>    http<span class="op">.</span>HandleFunc<span class="op">(</span><span class="st">&quot;GET /about&quot;</span><span class="op">,</span> handleAbout<span class="op">)</span></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Server running at http://localhost:8080&quot;</span><span class="op">)</span></span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Press Ctrl+C to stop it.&quot;</span><span class="op">)</span></span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>    err <span class="op">:=</span> http<span class="op">.</span>ListenAndServe<span class="op">(</span><span class="st">&quot;localhost:8080&quot;</span><span class="op">,</span> <span class="ot">nil</span><span class="op">)</span></span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> err <span class="op">!=</span> <span class="ot">nil</span> <span class="op">{</span></span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>        fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Server stopped:&quot;</span><span class="op">,</span> err<span class="op">)</span></span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Jalankan dari <code>go-work</code>. Dengan <code>curl.exe -i</code>,
+kamu bisa memeriksa setiap rute. Mulai dari sini, buku ini hanya
+menampilkan baris pertama dan body, dan melewatkan header yang tidak
+penting untuk contohnya.</p>
+<pre><code>curl.exe -i http://localhost:8080/
+HTTP/1.1 200 OK
+This is the home page.
+
+curl.exe -i http://localhost:8080/about
+HTTP/1.1 200 OK
+This server was written in Go.
+
+curl.exe -i http://localhost:8080/nothing
+HTTP/1.1 404 Not Found
+404 page not found</code></pre>
+<p>Kamu tidak menulis kode apa pun untuk 404 itu. Router mengirimnya
+ketika tidak ada pola yang cocok.</p>
+<h2 id="membaca-pola">Membaca pola</h2>
+<p>Go 1.22 menambahkan metode dan wildcard pada pola.
+<code>"GET /about"</code> punya dua bagian, dengan satu spasi di
+antaranya:</p>
+<ul>
+<li><code>GET</code> berarti rute itu hanya menjawab metode ini. Rute
+itu juga menjawab <code>HEAD</code>, sejenis <code>GET</code> yang hanya
+meminta header.</li>
+<li><code>/about</code> adalah path-nya.</li>
+</ul>
+<p>Kirim metode lain ke path itu, dan Go memberikan status 405 dengan
+sendirinya. <code>-X POST</code> meminta <code>curl.exe</code> memakai
+<code>POST</code>:</p>
+<pre><code>curl.exe -i -X POST http://localhost:8080/about
+HTTP/1.1 405 Method Not Allowed
+Allow: GET, HEAD
+
+Method Not Allowed</code></pre>
+<p><code>Allow</code> adalah header yang mendaftar apa yang seharusnya
+berhasil.</p>
+<p><code>"GET /{$}"</code> tampak aneh, dan ada alasannya. <strong>Pola
+yang berakhir dengan <code>/</code> cocok dengan semua yang ada di
+bawahnya.</strong> Jadi <code>"GET /"</code> saja juga akan menangkap
+<code>/nothing</code>, dan menjawab dengan halaman depan dan status 200.
+<code>{$}</code> berarti "dan berhenti di sini", jadi pola itu cocok
+persis dengan <code>/</code>.</p>
+<p>Ketika lebih dari satu pola cocok, yang paling spesifik yang menang,
+jadi urutan baris <code>http.HandleFunc</code> tidak penting.</p>
+<p>Dua kesalahan ini tidak menghentikan program, jadi sulit
+ditemukan:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Yang kamu tulis</th>
+<th>Yang terjadi</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>"GET/about"</code></td>
+<td>Tanpa spasi, Go membaca <code>GET</code> sebagai nama komputer.
+<code>/about</code> memberikan 404.</td>
+</tr>
+<tr class="even">
+<td><code>"get /about"</code></td>
+<td>Metode membedakan huruf besar dan kecil. Browser mengirim
+<code>GET</code>, dan mendapat 405.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Mendaftarkan pola yang sama dua kali membuat program crash begitu
+dimulai:</p>
+<pre><code>panic: pattern &quot;GET /about&quot; (registered at C:\go-work\exercises\32\01-routes.go:22) conflicts with pattern &quot;GET /about&quot; (registered at C:\go-work\exercises\32\01-routes.go:21):
+GET /about matches the same requests as GET /about</code></pre>
+<div class="try-this">
+<p>Buka <code>exercises/32/01-routes.go</code>. Tambahkan rute
+<code>GET /hours</code> yang menjawab dengan jam bukamu. Lalu coba
+<code>/hours/</code>, dengan garis miring di akhir, dan lihat
+statusnya.</p>
+</div>
+<h2 id="dua-parameter">Dua parameter</h2>
+<p>Handler selalu punya dua parameter yang sama.</p>
+<p><strong><code>r *http.Request</code></strong> adalah apa yang dikirim
+pengunjung. Sejauh ini kamu sudah memakai <code>r.Method</code> dan
+<code>r.URL.Path</code>. Bab 33 membaca sisanya.</p>
+<p><strong><code>w http.ResponseWriter</code></strong> adalah sisimu
+dalam percakapan ini. Dia adalah interface dengan tiga metode:</p>
+<ul>
+<li><code>w.Write</code>, yang mengirim sebagian body.
+<code>fmt.Fprintf</code> memanggilnya untukmu.</li>
+<li><code>w.Header()</code>, yang memberimu header, supaya kamu bisa
+mengaturnya.</li>
+<li><code>w.WriteHeader(code)</code>, yang mengatur status. Kalau tidak
+dipanggil, statusnya 200.</li>
+</ul>
+<p>Urutannya penting, karena response keluar dari atas ke bawah: status,
+header, lalu body. Jadi <strong>atur header dulu, lalu status, lalu
+tulis body.</strong> Begitu body dimulai, sudah terlambat. Memanggil
+<code>WriteHeader</code> sesudah menulis tidak mengubah status, dan Go
+mengeluh di terminal:</p>
+<pre><code>2026/11/05 01:33:24 http: superfluous response.WriteHeader call from main.handleCreated (03-status-codes.go:29)</code></pre>
+<p>Mengatur header sesudah menulis diabaikan begitu saja, tanpa pesan
+apa pun.</p>
+<h2 id="mengirim-html">Mengirim HTML</h2>
+<p>Browser menampilkan teks biasa apa adanya. Untuk mendapatkan judul
+atau tautan, kirim <strong>HTML</strong>, yaitu teks dengan tag di dalam
+kurung sudut. Buku ini hanya mengandaikan sedikit:
+<code>&lt;h1&gt;</code> adalah judul besar, <code>&lt;p&gt;</code>
+adalah paragraf, <code>&lt;a href="..."&gt;</code> adalah tautan, dan
+<code>&lt;ul&gt;</code> serta <code>&lt;li&gt;</code> membuat
+daftar.</p>
+<p>Browser perlu diberi tahu bahwa dia menerima HTML. Itulah gunanya
+header <code>Content-Type</code>. Ini bagian penting dari
+<code>exercises/32/02-html-page.go</code>:</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> homePage <span class="op">=</span> <span class="st">`&lt;!DOCTYPE html&gt;</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="st">&lt;html&gt;</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="st">&lt;head&gt;</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="st">&lt;meta charset=&quot;utf-8&quot;&gt;</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="st">&lt;title&gt;Home&lt;/title&gt;</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a><span class="st">&lt;/head&gt;</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a><span class="st">&lt;body&gt;</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a><span class="st">&lt;h1&gt;Welcome&lt;/h1&gt;</span></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a><span class="st">&lt;p&gt;This page came from a Go string.&lt;/p&gt;</span></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a><span class="st">&lt;p&gt;&lt;a href=&quot;/about&quot;&gt;About this server&lt;/a&gt;&lt;/p&gt;</span></span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a><span class="st">&lt;/body&gt;</span></span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a><span class="st">&lt;/html&gt;</span></span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a><span class="st">`</span></span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> handleHome<span class="op">(</span>w http<span class="op">.</span>ResponseWriter<span class="op">,</span> r <span class="op">*</span>http<span class="op">.</span>Request<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>    w<span class="op">.</span>Header<span class="op">().</span>Set<span class="op">(</span><span class="st">&quot;Content-Type&quot;</span><span class="op">,</span> <span class="st">&quot;text/html; charset=utf-8&quot;</span><span class="op">)</span></span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Fprint<span class="op">(</span>w<span class="op">,</span> homePage<span class="op">)</span></span>
+<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Halamannya berupa raw string di antara backtick, dari Bab 12, supaya
+bisa terdiri dari banyak baris dan memuat <code>"</code>.
+<code>fmt.Fprint</code> menuliskannya tanpa format dan tanpa akhir baris
+tambahan.</p>
+<p><code>charset=utf-8</code> mengatakan bagaimana karakter disimpan,
+supaya teks seperti <code>é</code> tampil dengan benar. Selalu
+sertakan.</p>
+<p>Kalau kamu melewatkan header itu, Go melihat awal body dan menebak.
+Di sini tebakannya benar. Tetapi tebakan bukan sesuatu yang bisa
+diandalkan, jadi aturlah sendiri.</p>
+<div class="try-this">
+<p>Buka <code>exercises/32/02-html-page.go</code>. Jalankan, dan klik
+tautannya. Ubah <code>text/html</code> menjadi <code>text/plain</code>
+di satu handler, lalu mulai ulang. Apa yang ditampilkan browser
+sekarang?</p>
+</div>
+<h2 id="kode-status">Kode status</h2>
+<p><code>exercises/32/03-status-codes.go</code> punya satu handler untuk
+setiap cara mengatur status:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> handleOld<span class="op">(</span>w http<span class="op">.</span>ResponseWriter<span class="op">,</span> r <span class="op">*</span>http<span class="op">.</span>Request<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>    http<span class="op">.</span>NotFound<span class="op">(</span>w<span class="op">,</span> r<span class="op">)</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> handlePrivate<span class="op">(</span>w http<span class="op">.</span>ResponseWriter<span class="op">,</span> r <span class="op">*</span>http<span class="op">.</span>Request<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>    http<span class="op">.</span>Error<span class="op">(</span>w<span class="op">,</span> <span class="st">&quot;You may not see this page.&quot;</span><span class="op">,</span> http<span class="op">.</span>StatusForbidden<span class="op">)</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> handleBroken<span class="op">(</span>w http<span class="op">.</span>ResponseWriter<span class="op">,</span> r <span class="op">*</span>http<span class="op">.</span>Request<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>    http<span class="op">.</span>Error<span class="op">(</span>w<span class="op">,</span> <span class="st">&quot;Something went wrong on the server.&quot;</span><span class="op">,</span> http<span class="op">.</span>StatusInternalServerError<span class="op">)</span></span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> handleCreated<span class="op">(</span>w http<span class="op">.</span>ResponseWriter<span class="op">,</span> r <span class="op">*</span>http<span class="op">.</span>Request<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a>    w<span class="op">.</span>WriteHeader<span class="op">(</span>http<span class="op">.</span>StatusCreated<span class="op">)</span></span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Fprintln<span class="op">(</span>w<span class="op">,</span> <span class="st">&quot;This reply has the status 201 Created.&quot;</span><span class="op">)</span></span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Hasilnya:</p>
+<pre><code>curl.exe -i http://localhost:8080/old
+HTTP/1.1 404 Not Found
+404 page not found
+
+curl.exe -i http://localhost:8080/private
+HTTP/1.1 403 Forbidden
+You may not see this page.
+
+curl.exe -i http://localhost:8080/broken
+HTTP/1.1 500 Internal Server Error
+Something went wrong on the server.
+
+curl.exe -i http://localhost:8080/created
+HTTP/1.1 201 Created
+This reply has the status 201 Created.</code></pre>
+<ul>
+<li><strong><code>http.NotFound(w, r)</code></strong> mengirim 404 yang
+sama dengan router.</li>
+<li><strong><code>http.Error(w, text, code)</code></strong> mengirim
+status dan teksnya sebagai teks biasa. Pakai ini untuk sebagian besar
+error.</li>
+<li><strong><code>http.StatusForbidden</code></strong> dan kerabatnya
+adalah konstanta untuk angka-angka itu. Namanya mengatakan artinya, jadi
+pakailah sebagai ganti <code>403</code>.</li>
+</ul>
+<p>Kedua fungsi itu tidak mengakhiri handlermu. Keduanya menulis
+response, lalu kodemu berlanjut. Jadi <strong>tulis <code>return</code>
+sesudahnya</strong>, kalau masih ada kode yang mengikuti. Bab berikutnya
+menunjukkan apa yang terjadi kalau kamu lupa.</p>
+<h2 id="menyajikan-file-dari-folder">Menyajikan file dari folder</h2>
+<p>Kadang sebuah halaman butuh file apa adanya, seperti stylesheet. Go
+bisa menyajikan seluruh folder dengan dua baris. Contoh ini butuh
+foldernya, jadi dia berupa modul tersendiri, di
+<code>exercises/32/04-static-files/</code>:</p>
+<pre><code>04-static-files/
+    go.mod
+    main.go
+    static/
+        notes.txt
+        style.css</code></pre>
+<p>Dua baris itu, di dalam <code>main</code>:</p>
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>files <span class="op">:=</span> http<span class="op">.</span>FileServer<span class="op">(</span>http<span class="op">.</span>Dir<span class="op">(</span><span class="st">&quot;static&quot;</span><span class="op">))</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>http<span class="op">.</span>Handle<span class="op">(</span><span class="st">&quot;GET /static/&quot;</span><span class="op">,</span> http<span class="op">.</span>StripPrefix<span class="op">(</span><span class="st">&quot;/static/&quot;</span><span class="op">,</span> files<span class="op">))</span></span></code></pre></div>
+<p><code>http.FileServer</code> adalah handler siap pakai yang menjawab
+dengan file dari sebuah folder. <code>http.StripPrefix</code> melepas
+<code>/static/</code> dari path lebih dulu, jadi
+<code>/static/notes.txt</code> mencari <code>notes.txt</code> di dalam
+folder itu. Karena handler ini adalah nilai dengan metode dan bukan
+fungsimu sendiri, dia didaftarkan dengan <code>http.Handle</code> dan
+bukan <code>http.HandleFunc</code>.</p>
+<p>Nama foldernya relatif terhadap tempat program berjalan, jadi
+jalankan dari foldernya sendiri:</p>
+<pre><code>cd exercises/32/04-static-files
+go run .</code></pre>
+<p>Untuk kembali ke <code>go-work</code> sesudahnya:</p>
+<pre><code>cd ../../..</code></pre>
+<p>Buka <code>http://localhost:8080</code>, dan judulnya biru karena
+file itu. Halaman itu menautkan stylesheet-nya lewat path lokal. Semua
+yang dibutuhkan halaman berasal dari servermu sendiri. Request untuk
+file di luar folder itu tidak berhasil:</p>
+<pre><code>curl.exe -i http://localhost:8080/static/notes.txt
+HTTP/1.1 200 OK
+These notes are a file in the static folder.
+
+curl.exe -i http://localhost:8080/main.go
+HTTP/1.1 404 Not Found
+404 page not found</code></pre>
+<div class="warn">
+<p>File server menyajikan semua yang ada di foldernya, dan request untuk
+<code>/static/</code> mendaftar nama-nama file. Taruh hanya file publik
+di sana. Bagian lain buku ini tidak membutuhkan file server.</p>
+</div>
+<h2 id="pr">PR</h2>
+<p>Starter PR ada di <code>exercises/32/homework/</code>. Masing-masing
+bisa langsung dijalankan dan menjawab dengan satu baris pengganti.</p>
+<div class="homework">
+<h3 id="soal-1--tiga-halaman">Soal 1 — Tiga halaman</h3>
+<p>Buka <code>exercises/32/homework/01-three-pages.go</code>. Buat tiga
+rute yang hanya menjawab <code>GET</code>: halaman depan di
+<code>/</code>, halaman di <code>/about</code>, dan halaman di
+<code>/contact</code>. Masing-masing menjawab dengan satu baris teks
+biasa. Path lain harus memberikan 404, termasuk
+<code>/contact/extra</code>.</p>
+<h3 id="soal-2--halaman-html">Soal 2 — Halaman HTML</h3>
+<p>Buka <code>exercises/32/homework/02-html-page.go</code>. Jawab di
+<code>/</code> dengan halaman HTML yang punya judul, satu paragraf, dan
+daftar tiga hal yang kamu sukai. Simpan HTML-nya dalam konstanta, dan
+atur header <code>Content-Type</code>.</p>
+<h3 id="soal-3--kode-status">Soal 3 — Kode status</h3>
+<p>Buka <code>exercises/32/homework/03-status-codes.go</code>. Tambahkan
+tiga rute:</p>
+<ul>
+<li><code>GET /ok</code> menjawab dengan status 200 dan
+<code>All good.</code></li>
+<li><code>GET /gone</code> menjawab dengan
+<code>http.NotFound</code>.</li>
+<li><code>GET /locked</code> menjawab dengan <code>http.Error</code>,
+teks <code>Locked.</code>, dan status 403.</li>
+</ul>
+<p>Periksa status masing-masing dengan <code>curl.exe -i</code>.</p>
+<h3 id="tantangan--situs-kecil">Tantangan — Situs kecil</h3>
+<p>Buka <code>exercises/32/homework/04-small-site.go</code>. Tulis
+fungsi pembantu:</p>
+<div class="sourceCode" id="cb14"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> writePage<span class="op">(</span>w http<span class="op">.</span>ResponseWriter<span class="op">,</span> status <span class="dt">int</span><span class="op">,</span> title <span class="dt">string</span><span class="op">,</span> body <span class="dt">string</span><span class="op">)</span></span></code></pre></div>
+<p>Fungsi itu mengatur <code>Content-Type</code>, mengatur status, dan
+menulis seluruh halaman HTML dengan judul dan body tersebut. Pakai dari
+tiga handler: halaman depan, <code>/about</code>, dan satu halaman
+buatanmu. Setiap halaman punya tautan ke dua halaman lainnya. Lalu buat
+halaman 404-mu sendiri: pola <code>"GET /"</code> menangkap path GET apa
+pun yang tidak cocok dengan rute lain, jadi handler di sana bisa
+memanggil <code>writePage</code> dengan
+<code>http.StatusNotFound</code>.</p>
+</div>
+<p>Stuck atau sudah selesai? Buka <a
+href="32-first-web-server-solutions.html">halaman solusi PR</a>.</p>
 
     </article>
     <nav class="pager">

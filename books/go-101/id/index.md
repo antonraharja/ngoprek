@@ -28,7 +28,7 @@ itu, sehingga pembaca tidak pernah diminta menggunakan fitur yang belum dipelaja
 - **Bagian 6.** Struct dan interface: metode, pointer, komposisi, dan merancang
   tipe sendiri.
 - **Bagian 7.** Jembatan ke web: bagaimana Go yang baru kamu pelajari muncul di
-  dalam server web, ditambah proyek web kecil.
+  dalam server web, ditambah dua proyek web kecil.
 
 ## Struktur setiap bab
 

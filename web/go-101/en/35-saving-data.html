@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>35 Saving data — Go 101</title>
+  <title>35. Saving data — Go 101</title>
   <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
@@ -81,8 +81,528 @@
   </aside>
   <main>
     <article>
-      <h1>35 Saving data</h1>
-<p>This page is not yet available.</p>
+      <h1 id="35-saving-data">35. Saving data</h1>
+<p>The servers so far remember nothing. Each request starts fresh, and a
+form's value is gone when the handler ends. This chapter keeps data in
+memory, runs into a real problem with that, and then saves the data to a
+file so that it survives a restart.</p>
+<h2 id="where-the-data-can-live">Where the data can live</h2>
+<p>A variable inside a handler lasts for one request, as Chapter 21
+explained. To keep data between requests, it must live outside the
+handlers:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">var</span> notes <span class="op">=</span> <span class="op">[]</span>note<span class="op">{}</span></span></code></pre></div>
+<p>Every handler can now see the same slice. That raises a question that
+no earlier program in this book had to ask.</p>
+<h2 id="requests-happen-at-the-same-time">Requests happen at the same
+time</h2>
+<p>Your earlier programs did one thing at a time. A server does not.
+<strong><code>net/http</code> runs each request at the same time as the
+others.</strong> Two visitors who click at the same moment are served at
+the same moment, by the same handler function, using the same
+package-level variables.</p>
+<p>Local variables are safe, because each call gets its own. Shared
+variables are not. Take a counter:</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>visits <span class="op">=</span> visits <span class="op">+</span> <span class="dv">1</span></span></code></pre></div>
+<p>That looks like one step, but the computer reads the value, adds 1,
+and stores it. Here is a trace, as in Chapter 04, of two requests when
+<code>visits</code> starts at 10:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Request A</th>
+<th>Request B</th>
+<th><code>visits</code></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>reads 10</td>
+<td></td>
+<td>10</td>
+</tr>
+<tr class="even">
+<td></td>
+<td>reads 10</td>
+<td>10</td>
+</tr>
+<tr class="odd">
+<td>stores 11</td>
+<td></td>
+<td>11</td>
+</tr>
+<tr class="even">
+<td></td>
+<td>stores 11</td>
+<td>11</td>
+</tr>
+</tbody>
+</table></div>
+<p>Two visits, and the count went up by one. This is called a
+<strong>data race</strong>. It is hard to find, because it happens only
+when the timing is unlucky. With one visitor clicking, you will never
+see it. A test with the protection below removed, sending 300 requests
+with 16 at a time, gave <code>You are visitor number 297.</code> when
+the right answer was 301, and the number differs from run to run. A
+slice is worse than a counter: two <code>append</code> calls can lose a
+message, or the result can be something that neither one wrote.</p>
+<p>The earlier chapters did not need any of this, because their handlers
+only <em>read</em> values that never change. Sharing is safe when
+nothing changes. From this chapter on, handlers change data, so that
+data needs protecting.</p>
+<h2 id="the-mutex-rule">The mutex rule</h2>
+<p>A <strong>mutex</strong> from the <code>sync</code> package is a lock
+that only one request can hold at a time. Anyone else who asks for it
+waits until it is free:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co">// mu protects visits.</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="kw">var</span> mu sync<span class="op">.</span>Mutex</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="kw">var</span> visits <span class="op">=</span> <span class="dv">0</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> nextVisit<span class="op">()</span> <span class="dt">int</span> <span class="op">{</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>    mu<span class="op">.</span>Lock<span class="op">()</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">defer</span> mu<span class="op">.</span>Unlock<span class="op">()</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>    visits <span class="op">=</span> visits <span class="op">+</span> <span class="dv">1</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> visits</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Now the trace above cannot happen, because request B cannot read
+until request A has finished. Here is the rule to follow in this
+book:</p>
+<ol type="1">
+<li>Put the mutex next to the data it protects, with a comment that says
+so.</li>
+<li>Touch the data only in small functions that start with these two
+lines: <code>mu.Lock()</code> and <code>defer mu.Unlock()</code>.</li>
+<li>Handlers call those functions, and never touch the data or the mutex
+themselves.</li>
+</ol>
+<p>The rule covers reading as well as writing, because a read can
+overlap with another request's write. There is much more to say about
+running things at the same time, and a whole subject beyond this book.
+This small rule is enough for every program here.</p>
+<div class="warn">
+<p>A function that holds the lock must not call another function that
+locks the same mutex. The second one waits for the first, and the first
+waits for the second, forever. There is no error message. The request
+just never finishes, and neither does any later request that needs the
+lock. A browser shows a page that keeps loading.</p>
+</div>
+<h2 id="defer">defer</h2>
+<p><code>defer</code> puts off a call until the surrounding function
+ends, however it ends. This is
+<code>exercises/35/01-defer.go</code>:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 35 example: defer runs a call when the function ends.</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="co">// Run with: go run exercises/35/01-defer.go</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="kw">package</span> main</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="kw">import</span> <span class="st">&quot;fmt&quot;</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> check<span class="op">(</span>n <span class="dt">int</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Start&quot;</span><span class="op">)</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">defer</span> fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;End&quot;</span><span class="op">)</span></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> n <span class="op">&lt;</span> <span class="dv">0</span> <span class="op">{</span></span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>        fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Negative, so return early&quot;</span><span class="op">)</span></span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span></span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Not negative&quot;</span><span class="op">)</span></span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a>    check<span class="op">(</span><span class="dv">5</span><span class="op">)</span></span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a>    check<span class="op">(-</span><span class="dv">5</span><span class="op">)</span></span>
+<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>Start
+Not negative
+End
+Start
+Negative, so return early
+End</code></pre>
+<p><code>End</code> prints last both times, even on the early
+<code>return</code>. That is why it suits a lock.
+<code>defer mu.Unlock()</code> sits right after <code>mu.Lock()</code>,
+and the lock is released on every path out of the function. Without it,
+one forgotten <code>Unlock</code> before one early <code>return</code>
+would freeze the server.</p>
+<h2 id="notes-in-memory">Notes in memory</h2>
+<p>Here is a working notes page,
+<code>exercises/35/02-notes-in-memory.go</code>. The part that deals
+with the data:</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co">// mu protects notes. Any code that reads or changes notes must hold mu.</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="kw">var</span> mu sync<span class="op">.</span>Mutex</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="kw">var</span> notes <span class="op">=</span> <span class="op">[]</span>note<span class="op">{}</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="co">// allNotes returns a copy, so that the caller does not need mu to read it.</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> allNotes<span class="op">()</span> <span class="op">[]</span>note <span class="op">{</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>    mu<span class="op">.</span>Lock<span class="op">()</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">defer</span> mu<span class="op">.</span>Unlock<span class="op">()</span></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> slices<span class="op">.</span>Clone<span class="op">(</span>notes<span class="op">)</span></span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> addNote<span class="op">(</span>n note<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>    mu<span class="op">.</span>Lock<span class="op">()</span></span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">defer</span> mu<span class="op">.</span>Unlock<span class="op">()</span></span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>    notes <span class="op">=</span> <span class="bu">append</span><span class="op">(</span>notes<span class="op">,</span> n<span class="op">)</span></span>
+<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p><code>slices.Clone</code> makes a new slice with the same items. The
+handler can then take its time over building the page, using its own
+copy, after the lock has been released.</p>
+<p>The handlers look like those in Chapter 33 and Chapter 34:
+<code>POST /notes</code> reads, checks, calls <code>addNote</code>, and
+redirects. <code>GET /</code> passes <code>allNotes()</code> to the
+template. Text from visitors is shown by <code>html/template</code>, so
+it is escaped. Try it:</p>
+<pre><code>curl.exe -i -d &quot;text=Buy rice&quot; http://localhost:8080/notes
+HTTP/1.1 303 See Other
+Location: /
+
+curl.exe http://localhost:8080/
+&lt;li&gt;Buy rice&lt;/li&gt;
+
+curl.exe -i -d &quot;text=&quot; http://localhost:8080/notes
+HTTP/1.1 400 Bad Request
+The note is empty.</code></pre>
+<p>Now stop the server with <strong>Ctrl + C</strong>, start it again,
+and reload:</p>
+<pre><code>curl.exe http://localhost:8080/
+&lt;li&gt;No notes yet.&lt;/li&gt;</code></pre>
+<p>The notes have gone. A variable lives in the memory of a running
+program, and when the program ends, so does the memory. To keep data, it
+has to go in a file.</p>
+<div class="try-this">
+<p>Run <code>exercises/35/02-notes-in-memory.go</code>, add two notes in
+the browser, and reload. Then restart the server and reload again.</p>
+</div>
+<h2 id="json">JSON</h2>
+<p>A file holds text or bytes, not structs. <strong>JSON</strong> is a
+common text format for data, and <code>encoding/json</code> converts in
+both directions. This is <code>exercises/35/03-json-basics.go</code>,
+which has no server and writes no file:</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 35 example: turning a slice of structs into JSON and back.</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="co">// This program has no server, and writes no file.</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="co">// Run with: go run exercises/35/03-json-basics.go</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="kw">package</span> main</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a><span class="kw">import</span> <span class="op">(</span></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;encoding/json&quot;</span></span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;fmt&quot;</span></span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a><span class="op">)</span></span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a><span class="kw">type</span> note <span class="kw">struct</span> <span class="op">{</span></span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>    Text <span class="dt">string</span></span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a>    notes <span class="op">:=</span> <span class="op">[]</span>note<span class="op">{{</span>Text<span class="op">:</span> <span class="st">&quot;Buy rice&quot;</span><span class="op">},</span> <span class="op">{</span>Text<span class="op">:</span> <span class="st">&quot;Call Arif&quot;</span><span class="op">}}</span></span>
+<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a>    data<span class="op">,</span> err <span class="op">:=</span> json<span class="op">.</span>MarshalIndent<span class="op">(</span>notes<span class="op">,</span> <span class="st">&quot;&quot;</span><span class="op">,</span> <span class="st">&quot;  &quot;</span><span class="op">)</span></span>
+<span id="cb9-20"><a href="#cb9-20" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> err <span class="op">!=</span> <span class="ot">nil</span> <span class="op">{</span></span>
+<span id="cb9-21"><a href="#cb9-21" aria-hidden="true" tabindex="-1"></a>        fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Error:&quot;</span><span class="op">,</span> err<span class="op">)</span></span>
+<span id="cb9-22"><a href="#cb9-22" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span></span>
+<span id="cb9-23"><a href="#cb9-23" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb9-24"><a href="#cb9-24" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span><span class="dt">string</span><span class="op">(</span>data<span class="op">))</span></span>
+<span id="cb9-25"><a href="#cb9-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-26"><a href="#cb9-26" aria-hidden="true" tabindex="-1"></a>    <span class="kw">var</span> loaded <span class="op">[]</span>note</span>
+<span id="cb9-27"><a href="#cb9-27" aria-hidden="true" tabindex="-1"></a>    err <span class="op">=</span> json<span class="op">.</span>Unmarshal<span class="op">(</span>data<span class="op">,</span> <span class="op">&amp;</span>loaded<span class="op">)</span></span>
+<span id="cb9-28"><a href="#cb9-28" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> err <span class="op">!=</span> <span class="ot">nil</span> <span class="op">{</span></span>
+<span id="cb9-29"><a href="#cb9-29" aria-hidden="true" tabindex="-1"></a>        fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Error:&quot;</span><span class="op">,</span> err<span class="op">)</span></span>
+<span id="cb9-30"><a href="#cb9-30" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span></span>
+<span id="cb9-31"><a href="#cb9-31" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb9-32"><a href="#cb9-32" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span>loaded<span class="op">)</span></span>
+<span id="cb9-33"><a href="#cb9-33" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-34"><a href="#cb9-34" aria-hidden="true" tabindex="-1"></a>    err <span class="op">=</span> json<span class="op">.</span>Unmarshal<span class="op">([]</span><span class="dt">byte</span><span class="op">(</span><span class="st">&quot;this is not JSON&quot;</span><span class="op">),</span> <span class="op">&amp;</span>loaded<span class="op">)</span></span>
+<span id="cb9-35"><a href="#cb9-35" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> err <span class="op">!=</span> <span class="ot">nil</span> <span class="op">{</span></span>
+<span id="cb9-36"><a href="#cb9-36" aria-hidden="true" tabindex="-1"></a>        fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Error:&quot;</span><span class="op">,</span> err<span class="op">)</span></span>
+<span id="cb9-37"><a href="#cb9-37" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb9-38"><a href="#cb9-38" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>[
+  {
+    &quot;Text&quot;: &quot;Buy rice&quot;
+  },
+  {
+    &quot;Text&quot;: &quot;Call Arif&quot;
+  }
+]
+[{Buy rice} {Call Arif}]
+Error: invalid character &#39;h&#39; in literal true (expecting &#39;r&#39;)</code></pre>
+<ul>
+<li><strong><code>json.MarshalIndent</code></strong> turns a value into
+JSON, with line breaks and an indent. It returns a <code>[]byte</code>,
+a slice of raw bytes, and an error. <code>string(data)</code> makes it
+printable.</li>
+<li><strong><code>json.Unmarshal</code></strong> goes the other way. It
+takes bytes, and a <strong>pointer</strong> to the variable to fill,
+because it must change your variable, as in Chapter 27.</li>
+<li>It gives an error for text that is not JSON. The strange wording
+comes from the <code>t</code> of <code>this</code>: it hoped for the
+word <code>true</code>.</li>
+</ul>
+<p>Fields must be exported here too. With a field called
+<code>text</code>, the package cannot see it, and it gives no error. It
+writes <code>{}</code> for each note, and your data is lost with no
+warning. So use capital letters on any struct you save.</p>
+<h2 id="reading-and-writing-a-file">Reading and writing a file</h2>
+<p>Two functions from <code>os</code> do the work.
+<code>os.ReadFile</code> returns the whole file as bytes, and an error.
+<code>os.WriteFile</code> writes bytes to a file, replacing what was
+there. Here is <code>exercises/35/04-notes-file.go</code>, again with no
+server. Each run adds one note:</p>
+<div class="sourceCode" id="cb11"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 35 example: loading and saving a JSON file, with no server. Each run</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="co">// adds one note. It reads and writes notes.json in the folder you run it from.</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="co">// Run with: go run exercises/35/04-notes-file.go</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a><span class="kw">package</span> main</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a><span class="kw">import</span> <span class="op">(</span></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;encoding/json&quot;</span></span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;errors&quot;</span></span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;fmt&quot;</span></span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;os&quot;</span></span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a><span class="op">)</span></span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> notesFile <span class="op">=</span> <span class="st">&quot;notes.json&quot;</span></span>
+<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a><span class="kw">type</span> note <span class="kw">struct</span> <span class="op">{</span></span>
+<span id="cb11-17"><a href="#cb11-17" aria-hidden="true" tabindex="-1"></a>    Text <span class="dt">string</span></span>
+<span id="cb11-18"><a href="#cb11-18" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb11-19"><a href="#cb11-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-20"><a href="#cb11-20" aria-hidden="true" tabindex="-1"></a><span class="co">// loadNotes reads the file. A file that does not exist yet means no notes, which</span></span>
+<span id="cb11-21"><a href="#cb11-21" aria-hidden="true" tabindex="-1"></a><span class="co">// is normal on the first run. Any other problem is an error.</span></span>
+<span id="cb11-22"><a href="#cb11-22" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> loadNotes<span class="op">()</span> <span class="op">([]</span>note<span class="op">,</span> <span class="dt">error</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb11-23"><a href="#cb11-23" aria-hidden="true" tabindex="-1"></a>    data<span class="op">,</span> err <span class="op">:=</span> os<span class="op">.</span>ReadFile<span class="op">(</span>notesFile<span class="op">)</span></span>
+<span id="cb11-24"><a href="#cb11-24" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> errors<span class="op">.</span>Is<span class="op">(</span>err<span class="op">,</span> os<span class="op">.</span>ErrNotExist<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb11-25"><a href="#cb11-25" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="op">[]</span>note<span class="op">{},</span> <span class="ot">nil</span></span>
+<span id="cb11-26"><a href="#cb11-26" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb11-27"><a href="#cb11-27" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> err <span class="op">!=</span> <span class="ot">nil</span> <span class="op">{</span></span>
+<span id="cb11-28"><a href="#cb11-28" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="ot">nil</span><span class="op">,</span> err</span>
+<span id="cb11-29"><a href="#cb11-29" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb11-30"><a href="#cb11-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-31"><a href="#cb11-31" aria-hidden="true" tabindex="-1"></a>    <span class="kw">var</span> loaded <span class="op">[]</span>note</span>
+<span id="cb11-32"><a href="#cb11-32" aria-hidden="true" tabindex="-1"></a>    err <span class="op">=</span> json<span class="op">.</span>Unmarshal<span class="op">(</span>data<span class="op">,</span> <span class="op">&amp;</span>loaded<span class="op">)</span></span>
+<span id="cb11-33"><a href="#cb11-33" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> err <span class="op">!=</span> <span class="ot">nil</span> <span class="op">{</span></span>
+<span id="cb11-34"><a href="#cb11-34" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="ot">nil</span><span class="op">,</span> fmt<span class="op">.</span>Errorf<span class="op">(</span><span class="st">&quot;%s is not valid: %v&quot;</span><span class="op">,</span> notesFile<span class="op">,</span> err<span class="op">)</span></span>
+<span id="cb11-35"><a href="#cb11-35" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb11-36"><a href="#cb11-36" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> loaded<span class="op">,</span> <span class="ot">nil</span></span>
+<span id="cb11-37"><a href="#cb11-37" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb11-38"><a href="#cb11-38" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-39"><a href="#cb11-39" aria-hidden="true" tabindex="-1"></a><span class="co">// saveNotes writes a temporary file, then renames it over the real one.</span></span>
+<span id="cb11-40"><a href="#cb11-40" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> saveNotes<span class="op">(</span>list <span class="op">[]</span>note<span class="op">)</span> <span class="dt">error</span> <span class="op">{</span></span>
+<span id="cb11-41"><a href="#cb11-41" aria-hidden="true" tabindex="-1"></a>    data<span class="op">,</span> err <span class="op">:=</span> json<span class="op">.</span>MarshalIndent<span class="op">(</span>list<span class="op">,</span> <span class="st">&quot;&quot;</span><span class="op">,</span> <span class="st">&quot;  &quot;</span><span class="op">)</span></span>
+<span id="cb11-42"><a href="#cb11-42" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> err <span class="op">!=</span> <span class="ot">nil</span> <span class="op">{</span></span>
+<span id="cb11-43"><a href="#cb11-43" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> err</span>
+<span id="cb11-44"><a href="#cb11-44" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb11-45"><a href="#cb11-45" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-46"><a href="#cb11-46" aria-hidden="true" tabindex="-1"></a>    temporary <span class="op">:=</span> notesFile <span class="op">+</span> <span class="st">&quot;.tmp&quot;</span></span>
+<span id="cb11-47"><a href="#cb11-47" aria-hidden="true" tabindex="-1"></a>    err <span class="op">=</span> os<span class="op">.</span>WriteFile<span class="op">(</span>temporary<span class="op">,</span> data<span class="op">,</span> <span class="bn">0644</span><span class="op">)</span></span>
+<span id="cb11-48"><a href="#cb11-48" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> err <span class="op">!=</span> <span class="ot">nil</span> <span class="op">{</span></span>
+<span id="cb11-49"><a href="#cb11-49" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> err</span>
+<span id="cb11-50"><a href="#cb11-50" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb11-51"><a href="#cb11-51" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> os<span class="op">.</span>Rename<span class="op">(</span>temporary<span class="op">,</span> notesFile<span class="op">)</span></span>
+<span id="cb11-52"><a href="#cb11-52" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb11-53"><a href="#cb11-53" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-54"><a href="#cb11-54" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb11-55"><a href="#cb11-55" aria-hidden="true" tabindex="-1"></a>    notes<span class="op">,</span> err <span class="op">:=</span> loadNotes<span class="op">()</span></span>
+<span id="cb11-56"><a href="#cb11-56" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> err <span class="op">!=</span> <span class="ot">nil</span> <span class="op">{</span></span>
+<span id="cb11-57"><a href="#cb11-57" aria-hidden="true" tabindex="-1"></a>        fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Error:&quot;</span><span class="op">,</span> err<span class="op">)</span></span>
+<span id="cb11-58"><a href="#cb11-58" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span></span>
+<span id="cb11-59"><a href="#cb11-59" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb11-60"><a href="#cb11-60" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Notes found:&quot;</span><span class="op">,</span> <span class="bu">len</span><span class="op">(</span>notes<span class="op">))</span></span>
+<span id="cb11-61"><a href="#cb11-61" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-62"><a href="#cb11-62" aria-hidden="true" tabindex="-1"></a>    notes <span class="op">=</span> <span class="bu">append</span><span class="op">(</span>notes<span class="op">,</span> note<span class="op">{</span>Text<span class="op">:</span> <span class="st">&quot;Another note&quot;</span><span class="op">})</span></span>
+<span id="cb11-63"><a href="#cb11-63" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-64"><a href="#cb11-64" aria-hidden="true" tabindex="-1"></a>    err <span class="op">=</span> saveNotes<span class="op">(</span>notes<span class="op">)</span></span>
+<span id="cb11-65"><a href="#cb11-65" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> err <span class="op">!=</span> <span class="ot">nil</span> <span class="op">{</span></span>
+<span id="cb11-66"><a href="#cb11-66" aria-hidden="true" tabindex="-1"></a>        fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Error:&quot;</span><span class="op">,</span> err<span class="op">)</span></span>
+<span id="cb11-67"><a href="#cb11-67" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span></span>
+<span id="cb11-68"><a href="#cb11-68" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb11-69"><a href="#cb11-69" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Notes saved:&quot;</span><span class="op">,</span> <span class="bu">len</span><span class="op">(</span>notes<span class="op">))</span></span>
+<span id="cb11-70"><a href="#cb11-70" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>It reads and writes <code>notes.json</code> <strong>in the folder you
+run it from</strong>, which is <code>go-work</code> if you follow the
+usual command. Two runs:</p>
+<pre><code>go run exercises/35/04-notes-file.go
+Notes found: 0
+Notes saved: 1
+
+go run exercises/35/04-notes-file.go
+Notes found: 1
+Notes saved: 2</code></pre>
+<p>Three parts of this deserve attention.</p>
+<p><strong>A missing file is normal.</strong> On the first run there is
+no file yet, and that is not a failure.
+<code>errors.Is(err, os.ErrNotExist)</code> asks whether this error
+means "the file does not exist". It treats that one case as an empty
+list. Any other error, such as no permission to read the file, is still
+reported.</p>
+<p><strong>A broken file is not normal.</strong> If the file is damaged,
+the program must not carry on with an empty list, because the next save
+would replace all your data with nothing. So it reports the problem and
+stops:</p>
+<pre><code>Error: notes.json is not valid: invalid character &#39;o&#39; looking for beginning of value</code></pre>
+<p><strong>Saving goes through a temporary file.</strong>
+<code>os.WriteFile</code> replaces the old content while it writes. If
+the program crashed partway, or the disk filled up, the real file would
+be left cut short. So <code>saveNotes</code> writes everything to
+<code>notes.json.tmp</code> first, and <code>os.Rename</code> then moves
+it over the real name, in one step. At any moment, the real file is the
+whole old version or the whole new version.</p>
+<p>To be plain about what this does not do: it protects against a crash
+of your program in the middle of a save. It is not a full guarantee
+against a power cut, and it does not stop another program from writing
+the same file. It rewrites the whole file on every save, which gets slow
+with a lot of data. Real systems use a database for this. For a small
+program with one server, it is enough.</p>
+<p>The number <code>0644</code> is the file's permissions, which matter
+on Linux and macOS. Write it as it is. On Windows it has little
+effect.</p>
+<h2 id="notes-that-survive-a-restart">Notes that survive a restart</h2>
+<p><code>exercises/35/05-notes-saved.go</code> puts it all together. It
+is <code>02-notes-in-memory.go</code> with the file functions from
+<code>04-notes-file.go</code>, and <code>addNote</code> now saves:</p>
+<div class="sourceCode" id="cb14"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="co">// addNote saves first, and changes the slice only if saving worked. That way the</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="co">// slice and the file never disagree.</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> addNote<span class="op">(</span>n note<span class="op">)</span> <span class="dt">error</span> <span class="op">{</span></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>    mu<span class="op">.</span>Lock<span class="op">()</span></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">defer</span> mu<span class="op">.</span>Unlock<span class="op">()</span></span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>    updated <span class="op">:=</span> <span class="bu">append</span><span class="op">(</span>slices<span class="op">.</span>Clone<span class="op">(</span>notes<span class="op">),</span> n<span class="op">)</span></span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>    err <span class="op">:=</span> saveNotes<span class="op">(</span>updated<span class="op">)</span></span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> err <span class="op">!=</span> <span class="ot">nil</span> <span class="op">{</span></span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> err</span>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a>    notes <span class="op">=</span> updated</span>
+<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="ot">nil</span></span>
+<span id="cb14-14"><a href="#cb14-14" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>The file is shared too, so saving happens while the lock is held.
+Only one request at a time can write it, and the temporary name cannot
+clash. The handler turns a save failure into a status 500, because this
+is the server's problem and not the visitor's:</p>
+<div class="sourceCode" id="cb15"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>err <span class="op">:=</span> addNote<span class="op">(</span>note<span class="op">{</span>Text<span class="op">:</span> text<span class="op">})</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> err <span class="op">!=</span> <span class="ot">nil</span> <span class="op">{</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Save error:&quot;</span><span class="op">,</span> err<span class="op">)</span></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>    http<span class="op">.</span>Error<span class="op">(</span>w<span class="op">,</span> <span class="st">&quot;The note could not be saved.&quot;</span><span class="op">,</span> http<span class="op">.</span>StatusInternalServerError<span class="op">)</span></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span></span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p><code>main</code> loads the notes before it starts the server:</p>
+<div class="sourceCode" id="cb16"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>    loaded<span class="op">,</span> err <span class="op">:=</span> loadNotes<span class="op">()</span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> err <span class="op">!=</span> <span class="ot">nil</span> <span class="op">{</span></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>        fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Could not load the notes:&quot;</span><span class="op">,</span> err<span class="op">)</span></span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>        fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Fix or remove the file, then start the server again.&quot;</span><span class="op">)</span></span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span></span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a>    notes <span class="op">=</span> loaded</span></code></pre></div>
+<p>Run it from <code>go-work</code>, and add two notes. Stop it, and
+start it again. The notes are still there, and <code>notes.json</code>
+is in your <code>go-work</code> folder:</p>
+<pre><code>[
+  {
+    &quot;Text&quot;: &quot;Buy rice&quot;
+  },
+  {
+    &quot;Text&quot;: &quot;Call Arif&quot;
+  }
+]</code></pre>
+<p>The results when the file is damaged, with
+<code>this is not JSON</code> in it, and when it is empty:</p>
+<pre><code>Could not load the notes: notes.json is not valid: invalid character &#39;h&#39; in literal true (expecting &#39;r&#39;)
+Fix or remove the file, then start the server again.
+
+Could not load the notes: notes.json is not valid: unexpected end of JSON input
+Fix or remove the file, then start the server again.</code></pre>
+<p>Delete <code>notes.json</code> while the server is stopped, and it
+starts with an empty list.</p>
+<p>A note containing <code>&lt;script&gt;</code> is safe in the file
+too. It is stored as text, and it reaches a page only through the
+template. <code>encoding/json</code> also writes <code>&lt;</code> in
+the file as <code>&lt;</code>, and reads it back correctly, so do not be
+surprised if you open the file and see that.</p>
+<div class="note">
+<p>Go can check for data races. <code>go run -race &lt;file&gt;</code>
+runs the program with a detector, which prints
+<code>WARNING: DATA RACE</code> when two requests touch the same data
+with no lock. On Windows it needs a C compiler, which this book does not
+install, so you may get the error
+<code>go: -race requires cgo; enable cgo by setting CGO_ENABLED=1</code>.
+If so, follow the rule above. Every program in this part that shares
+changing data was tested with the detector on Linux, with many requests
+at once, and it reported no races.</p>
+</div>
+<div class="try-this">
+<p>Run <code>exercises/35/05-notes-saved.go</code>, add a note, and stop
+it. Open <code>notes.json</code> in VS Code, add a stray letter at the
+start, and try to start the server. Fix the file and start it again.</p>
+</div>
+<h2 id="homework">Homework</h2>
+<p>Homework starters are in <code>exercises/35/homework/</code>. Each
+one runs as it is, with a placeholder. Any data file is created in the
+folder you run from, which is <code>go-work</code>. Delete it to start
+again.</p>
+<div class="homework">
+<h3 id="problem-1--pets-in-a-file">Problem 1 — Pets in a file</h3>
+<p>Open <code>exercises/35/homework/01-pets-file.go</code>. This program
+has no server. Write <code>loadPets</code> and <code>savePets</code> for
+the file <code>pets.json</code>. A missing file means an empty slice,
+and a broken file is an error. <code>main</code> is finished: each run
+adds one pet, and saves.</p>
+<h3 id="problem-2--a-visit-counter">Problem 2 — A visit counter</h3>
+<p>Open <code>exercises/35/homework/02-visit-counter.go</code>.
+<code>GET /</code> replies with <code>You are visitor number N.</code>,
+and each request adds 1. Protect the count with a
+<code>sync.Mutex</code>. Write a function <code>nextVisit() int</code>
+that does the locking.</p>
+<h3 id="problem-3--a-counter-that-remembers">Problem 3 — A counter that
+remembers</h3>
+<p>Open <code>exercises/35/homework/03-saved-counter.go</code>. Save the
+count to <code>visits.json</code> on every visit, and load it when the
+server starts. A missing file means a count of 0. A broken file stops
+the server at the start, with a clear message. If saving fails, the
+visitor gets status 500, and the count stays as it was.</p>
+<h3 id="challenge--a-to-do-list">Challenge — A to-do list</h3>
+<p>Open <code>exercises/35/homework/04-todo-list.go</code>. Write these
+routes:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Route</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>GET /</code></td>
+<td>Shows the list and a form.</td>
+</tr>
+<tr class="even">
+<td><code>POST /tasks</code></td>
+<td>Adds a task from the form value <code>name</code>.</td>
+</tr>
+<tr class="odd">
+<td><code>POST /delete/{n}</code></td>
+<td>Removes the task at index <code>n</code>, counting from 0.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Both POST routes redirect to <code>/</code> with status 303. An empty
+or long name replies with status 400. An <code>n</code> that is not a
+whole number replies with 400, and an <code>n</code> with no matching
+task replies with 404. Save the list to <code>todo.json</code>, load it
+at the start, and protect it with a mutex. Each task on the page has a
+small form of its own, with its own <code>action</code>, to delete it.
+In a template, <code>{{range $i, $task := .}}</code> gives you the index
+as well as the item.</p>
+</div>
+<p>Stuck or finished? Open the <a
+href="35-saving-data-solutions.html">homework solutions page</a>.</p>
 
     </article>
     <nav class="pager">

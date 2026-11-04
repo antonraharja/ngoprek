@@ -28,7 +28,7 @@ reader is never asked to use a feature they have not seen yet.
 - **Part 6.** Structs and interfaces: methods, pointers, composition, and
   designing your own types.
 - **Part 7.** Bridge to the web: how the Go you just learned shows up
-  inside a web server, plus a small web project.
+  inside a web server, plus two small web projects.
 
 ## How each chapter is laid out
 
