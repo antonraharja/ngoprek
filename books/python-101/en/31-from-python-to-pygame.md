@@ -10,7 +10,7 @@ library for making 2D games and interactive graphical programs.
 pygame is a free, open-source library that wraps the SDL graphics and
 input system. It gives Python programs the ability to:
 
-- Open a resizable window.
+- Open a window.
 - Draw shapes, images, and text.
 - Read keyboard and mouse input.
 - Play sounds.
@@ -176,7 +176,7 @@ The width and height are in pixels. Common sizes: 640x480 (classic),
 ### Problem 1 — Different window size
 
 Open `exercises/31/homework/01-window-size.py`. Change the window to
-1024x768. Add a caption that reads `"Big Window"`. Run it and confirm
+1024x768. Change the caption to `"Big Window"`. Run it and confirm
 the window is noticeably larger.
 
 ### Problem 2 — Background colour

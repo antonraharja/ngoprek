@@ -73,11 +73,9 @@ Check `keys[pygame.K_LEFT]`, `keys[pygame.K_RIGHT]`, `keys[pygame.K_UP]`,
 `keys[pygame.K_DOWN]` to move in each direction.
 :::
 
-## What you cannot use yet
+## What you do not need
 
-Chapters 36 and beyond cover more advanced class design. For this project
-keep everything at the top level or in simple functions — no custom classes
-required.
+You learned classes in Part 6, but this project does not need them. Keep everything at the top level or in simple functions.
 
 ## Optional stretch goals
 

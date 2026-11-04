@@ -1,7 +1,6 @@
 # 31. Dari Python ke pygame — Solusi pekerjaan rumah
 
-Untuk menjalankan salah satu dari ini, buka terminal di folder solusi dan
-jalankan `python` dengan nama file. Jendela terbuka; tutup dengan tombol X.
+Untuk menjalankan salah satu dari ini, buka terminal di folder buku dan jalankan `python` dengan path di bagian atas file. Jendela terbuka; tutup dengan tombol X.
 
 ## Soal 1 — Ukuran jendela berbeda
 

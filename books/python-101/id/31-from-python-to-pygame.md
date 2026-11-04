@@ -11,7 +11,7 @@ interaktif.
 pygame adalah library gratis dan open-source yang membungkus sistem grafis
 dan input SDL. Library ini memberi program Python kemampuan untuk:
 
-- Membuka jendela yang bisa diubah ukurannya.
+- Membuka jendela.
 - Menggambar bentuk, gambar, dan teks.
 - Membaca input keyboard dan mouse.
 - Memainkan suara.
@@ -180,7 +180,7 @@ Lebar dan tinggi dalam piksel. Ukuran umum: 640x480 (klasik), 800x600,
 ### Soal 1 — Ukuran jendela berbeda
 
 Buka `exercises/31/homework/01-window-size.py`. Ubah jendela menjadi
-1024x768. Tambahkan caption yang bertuliskan `"Big Window"`. Jalankan dan
+1024x768. Ubah caption menjadi `"Big Window"`. Jalankan dan
 konfirmasi bahwa jendelanya jauh lebih besar.
 
 ### Soal 2 — Warna latar belakang

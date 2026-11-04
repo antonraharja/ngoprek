@@ -53,13 +53,13 @@ pemeriksaan `if` terpisah.
 
 **Soal.** Hitung mundur dari 10 ke 0 dan tampilkan `"Time's up!"` di akhir.
 
-**Cara memikirkannya.** Tambahkan `1/60` ke akumulator setiap frame. Integer
-yang ditampilkan adalah `10 - int(accumulator)`, dibulatkan ke bawah ke 0.
-Saat akumulator mencapai 10, hitungan mundur selesai.
+**Cara memikirkannya.** Tambahkan `1/60` ke akumulator setiap frame. Integer yang ditampilkan adalah `math.ceil(DURATION - elapsed)`, yang dimulai dari 10 dan baru turun ke angka berikutnya setelah satu detik penuh berlalu. Saat `elapsed` mencapai 10, penghitung ada di 0 dan hitungan mundur selesai.
 
 **Solusi.**
 
 ```python
+import math
+
 import pygame
 
 pygame.init()
@@ -85,7 +85,7 @@ while running:
             elapsed = DURATION
             done = True
 
-    remaining = int(DURATION - elapsed)
+    remaining = math.ceil(DURATION - elapsed)
 
     screen.fill((20, 20, 40))
 
@@ -273,9 +273,7 @@ pygame.quit()
 ```
 
 Musuh bergerak satu langkah menuju pemain setiap frame. Saat musuh bertabrakan
-dengan pemain, ia muncul kembali di posisi acak. `break` setelah mendeteksi
-tabrakan mematikan keluar dari loop musuh lebih awal sehingga hanya satu nyawa
-yang hilang per frame meskipun beberapa musuh tumpang tindih dengan pemain.
+dengan pemain, ia muncul kembali di posisi acak. `break` hanya berjalan pada tabrakan yang mengambil nyawa terakhir. Ini menghentikan loop musuh begitu game berakhir. Beberapa musuh yang menyentuh pemain dalam satu frame masing-masing bisa mengambil satu nyawa sebelum itu.
 
 **Kesalahan umum.**
 

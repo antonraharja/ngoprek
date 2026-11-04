@@ -96,7 +96,7 @@ pygame.quit()
 
 ## Soal 3 — Grid
 
-**Soal.** Grid 4x4 kotak bertepi menggunakan nested loop.
+**Soal.** Grid 4x4 sel bertepi menggunakan nested loop.
 
 **Cara memikirkannya.** Bagi jendela menjadi 4 kolom dan 4 baris yang sama.
 Sudut kiri atas setiap sel berada di `(col * cell_w, row * cell_h)`.
@@ -147,7 +147,7 @@ setiap sel.
 
 ## Tantangan — Papan catur
 
-**Soal.** Papan catur 8x8 di mana `(row + col) % 2 == 0` adalah putih dan
+**Soal.** Papan catur 8x8 di mana `(row + col) % 2 == 0` adalah terang dan
 sisanya gelap.
 
 **Cara memikirkannya.** Struktur yang sama seperti grid, tapi warna isian

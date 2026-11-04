@@ -1,7 +1,6 @@
 # 31. From Python to pygame — Homework solutions
 
-To run any of these, open a terminal in the solutions folder and run
-`python` with the file name. The window opens; close it with the X button.
+To run any of these, open a terminal in the book folder and run `python` with the path at the top of the file. The window opens; close it with the X button.
 
 ## Problem 1 — Different window size
 

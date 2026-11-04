@@ -89,8 +89,8 @@ rect.centery = 300
 `clock.tick(60)` membatasi loop ke 60 frame per detik. Tanpa itu, CPU yang
 cepat menjalankan ribuan frame per detik dan objek terbang melintasi layar
 terlalu cepat. Dengan itu, kecepatan gerakan bisa diprediksi: menambahkan `4`
-ke x setiap frame menggerakkan objek `4 * 60 = 240` piksel per detik, di
-mesin mana pun.
+ke x setiap frame menggerakkan objek `4 * 60 = 240` piksel per detik, di mesin
+mana pun yang mampu mengikuti 60 frame per detik.
 
 ::: note
 Pada mesin yang sangat lambat, `clock.tick(60)` tidak bisa memaksa loop
@@ -147,7 +147,7 @@ if player_rect.colliderect(coin_rect):
 Gunakan ini untuk mendeteksi saat pemain menyentuh koin, musuh, atau objek
 lainnya.
 
-## Contoh lengkap: kotak tombol panah yang memantul
+## Contoh lengkap: kotak tombol panah yang tetap di dalam jendela
 
 ```python
 import pygame
@@ -227,8 +227,7 @@ secara independen. Setiap bola harus berwarna berbeda.
 Buka `exercises/34/homework/03-follow-mouse.py`. Sebuah kotak bergerak
 menuju posisi mouse saat ini setiap frame. Kotak tidak langsung melompat ke
 kursor; ia bergerak sejumlah piksel tetap ke arahnya per frame, berhenti
-saat tiba. Petunjuk: hitung perbedaan x dan y, dan gerakkan sebagian dari
-perbedaan itu.
+saat tiba. Petunjuk: hitung perbedaan x dan y, dan gerakkan `speed` piksel ke arah mouse di setiap sumbu.
 
 ### Tantangan — Kumpulkan target
 

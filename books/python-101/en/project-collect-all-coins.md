@@ -39,14 +39,13 @@ Run with:
 5. Add a frame counter: increment it each frame, divide by `FPS` to get
    elapsed seconds, subtract from 30 to get time remaining.
 6. Draw the timer text each frame.
-7. After the main loop, check whether the list is empty (win) or not
-   (lose) and show the result screen.
+7. After the main loop, check whether the list is empty (win) or not (lose) and show the result screen. If the player closed the window, skip the result screen.
 
 ## Hints
 
 - Spawn coins in a loop:
 
-  ```python
+  ```python  padding = COIN_R
   coins = []
   for _ in range(5):
       x = random.randint(padding, WIDTH - padding)
@@ -56,8 +55,9 @@ Run with:
 
 - Remove a coin on collision inside the game loop:
 
-  ```python
+  ```python  before = len(coins)
   coins = [c for c in coins if not player_rect.colliderect(c)]
+  collected += before - len(coins)
   ```
 
 - Compute time remaining from a frame counter:

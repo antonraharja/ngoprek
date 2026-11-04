@@ -129,9 +129,7 @@ direction.
 fixed step at a time.
 
 **How to think about it.** Compute `dx = mx - rect.centerx` and
-`dy = my - rect.centery`. These are the distances to travel. Each frame,
-move a fraction of that distance (a step smaller than the full gap) or
-stop when close enough.
+`dy = my - rect.centery`. These are the distances to travel. Each frame, move a fixed step toward the mouse on each axis, or stop when close enough.
 
 **Worked solution.**
 

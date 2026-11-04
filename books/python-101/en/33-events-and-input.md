@@ -192,10 +192,7 @@ pygame.quit()
 ::: homework
 ### Problem 1 — Key reporter
 
-Open `exercises/33/homework/01-key-reporter.py`. Show which key is
-currently held on screen. Use `pygame.key.get_pressed()` to detect held
-keys. When no key is held, show `"no key"`. Display the text as a printed
-message to the terminal each frame (text rendering comes in chapter 35).
+Open `exercises/33/homework/01-key-reporter.py`. Show which key is currently held. Use `pygame.key.get_pressed()` to detect held keys. When no key is held, show `"no key"`. Print the message to the terminal each frame (text rendering comes in chapter 35).
 
 ### Problem 2 — Click counter
 

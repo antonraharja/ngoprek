@@ -85,7 +85,7 @@ pygame.draw.rect(screen, (255, 0, 0), (100, 150, 200, 80))
 Draws a red rectangle with its top-left corner at `(100, 150)`, 200
 pixels wide and 80 pixels tall.
 
-Add a fifth argument for the line thickness. Thickness `0` (the
+Add a fourth argument for the line thickness. Thickness `0` (the
 default) fills the shape; any positive value draws only the outline:
 
 ```python
@@ -152,7 +152,7 @@ pygame.draw.rect(screen, (0, 100, 200), (50, 50, 300, 200))
 pygame.draw.circle(screen, (255, 255, 0), (200, 150), 60)
 ```
 
-The yellow circle is partially over the blue rectangle. Swap the two
+The yellow circle is drawn on top of the blue rectangle. Swap the two
 calls and the rectangle covers the circle.
 
 ## Using variables for position and size
@@ -248,16 +248,13 @@ smallest.
 
 ### Problem 3 — Grid
 
-Open `exercises/32/homework/03-grid.py`. Draw a 4x4 grid of squares
-covering the window. Use nested `for` loops to calculate each square's
-position. All squares can be the same colour, but draw their outlines
+Open `exercises/32/homework/03-grid.py`. Draw a 4x4 grid of cells covering the window. Use nested `for` loops to calculate each cell's position. All cells can be the same colour, but draw their outlines
 (use a positive thickness argument) so you can see the grid lines.
 
 ### Challenge — Chessboard
 
 Open `exercises/32/homework/04-chessboard.py`. Draw an 8x8 chessboard.
-Squares at positions where `(row + col) % 2 == 0` are white; the rest
-are dark. Use nested `for` loops. The board should fill the window neatly.
+Squares at positions where `(row + col) % 2 == 0` are light; the rest are dark. Use nested `for` loops. The board should fill the window neatly.
 :::
 
 Stuck or finished? Open the

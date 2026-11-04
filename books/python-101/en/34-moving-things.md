@@ -88,8 +88,7 @@ rect.centery = 300
 `clock.tick(60)` limits the loop to 60 frames per second. Without it,
 a fast CPU runs thousands of frames per second and objects fly across
 the screen far too quickly. With it, movement speed is predictable:
-adding `4` to x each frame moves an object `4 * 60 = 240` pixels per
-second, on any machine.
+adding `4` to x each frame moves an object `4 * 60 = 240` pixels per second, on any machine that can keep up with 60 frames per second.
 
 ::: note
 On a very slow machine `clock.tick(60)` cannot force the loop to run
@@ -145,7 +144,7 @@ if player_rect.colliderect(coin_rect):
 Use this to detect when a player touches a coin, an enemy, or any other
 object.
 
-## Full example: arrow-key square that bounces
+## Full example: arrow-key square that stays in the window
 
 ```python
 import pygame
@@ -223,8 +222,7 @@ walls independently. Each ball should be a different colour.
 Open `exercises/34/homework/03-follow-mouse.py`. A square moves toward
 the current mouse position each frame. It does not jump to the cursor;
 it moves a fixed number of pixels toward it per frame, stopping when
-it arrives. Hint: compute the difference in x and y, and move a fraction
-of that difference.
+it arrives. Hint: compute the difference in x and y, and move `speed` pixels toward the mouse on each axis.
 
 ### Challenge — Collect a target
 

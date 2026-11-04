@@ -6,9 +6,7 @@
 frame; print `"no key"` when nothing is held.
 
 **How to think about it.** Check `pygame.key.get_pressed()` for each
-key you care about. Use a flag variable to know whether any key matched.
-Checking every possible key is impractical, so check the ones that matter
-— arrow keys, spacebar, escape.
+key you care about. Collect the names of the matching keys in a list; an empty list means no key matched. Checking every possible key is impractical, so check the ones that matter — arrow keys and spacebar.
 
 **Worked solution.**
 
@@ -38,8 +36,6 @@ while running:
         held.append("down")
     if keys[pygame.K_SPACE]:
         held.append("space")
-    if keys[pygame.K_ESCAPE]:
-        running = False
 
     if held:
         print(", ".join(held))

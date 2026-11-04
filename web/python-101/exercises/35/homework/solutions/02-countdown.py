@@ -1,6 +1,8 @@
 # Homework 35 solution, problem 2: countdown timer.
 # Run with: python exercises/35/homework/solutions/02-countdown.py
 
+import math
+
 import pygame
 
 pygame.init()
@@ -26,7 +28,7 @@ while running:
             elapsed = DURATION
             done = True
 
-    remaining = int(DURATION - elapsed)
+    remaining = math.ceil(DURATION - elapsed)
 
     screen.fill((20, 20, 40))
 

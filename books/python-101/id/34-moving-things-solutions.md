@@ -128,7 +128,7 @@ langkah tetap dalam satu waktu.
 
 **Cara memikirkannya.** Hitung `dx = mx - rect.centerx` dan
 `dy = my - rect.centery`. Ini adalah jarak yang perlu ditempuh. Setiap frame,
-gerakkan sebagian dari jarak tersebut (langkah lebih kecil dari total jarak)
+gerakkan satu langkah tetap ke arah mouse di setiap sumbu
 atau berhenti saat cukup dekat.
 
 **Solusi.**

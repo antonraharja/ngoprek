@@ -6,9 +6,7 @@
 cetak `"no key"` saat tidak ada yang ditahan.
 
 **Cara memikirkannya.** Periksa `pygame.key.get_pressed()` untuk setiap
-tombol yang kamu pedulikan. Gunakan variable flag untuk mengetahui apakah
-ada tombol yang cocok. Memeriksa setiap tombol yang mungkin tidak praktis,
-jadi periksa yang penting — tombol panah, spasi, escape.
+tombol yang kamu pedulikan. Kumpulkan nama tombol yang cocok dalam sebuah list; list kosong berarti tidak ada tombol yang cocok. Memeriksa setiap tombol yang mungkin tidak praktis, jadi periksa yang penting — tombol panah dan spasi.
 
 **Solusi.**
 
@@ -38,8 +36,6 @@ while running:
         held.append("down")
     if keys[pygame.K_SPACE]:
         held.append("space")
-    if keys[pygame.K_ESCAPE]:
-        running = False
 
     if held:
         print(", ".join(held))

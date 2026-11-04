@@ -26,8 +26,6 @@ while running:
         held.append("down")
     if keys[pygame.K_SPACE]:
         held.append("space")
-    if keys[pygame.K_ESCAPE]:
-        running = False
 
     if held:
         print(", ".join(held))

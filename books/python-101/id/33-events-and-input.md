@@ -191,11 +191,7 @@ pygame.quit()
 ::: homework
 ### Soal 1 — Pelapor tombol
 
-Buka `exercises/33/homework/01-key-reporter.py`. Tampilkan tombol mana
-yang sedang ditahan di layar. Gunakan `pygame.key.get_pressed()` untuk
-mendeteksi tombol yang ditahan. Saat tidak ada tombol yang ditahan, tampilkan
-`"no key"`. Tampilkan teks sebagai pesan yang dicetak ke terminal setiap
-frame (rendering teks ada di bab 35).
+Buka `exercises/33/homework/01-key-reporter.py`. Tampilkan tombol mana yang sedang ditahan. Gunakan `pygame.key.get_pressed()` untuk mendeteksi tombol yang ditahan. Saat tidak ada tombol yang ditahan, tampilkan `"no key"`. Cetak pesannya ke terminal setiap frame (rendering teks ada di bab 35).
 
 ### Soal 2 — Penghitung klik
 

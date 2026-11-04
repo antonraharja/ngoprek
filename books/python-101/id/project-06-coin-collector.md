@@ -73,11 +73,9 @@ Periksa `keys[pygame.K_LEFT]`, `keys[pygame.K_RIGHT]`, `keys[pygame.K_UP]`,
 `keys[pygame.K_DOWN]` untuk bergerak di setiap arah.
 :::
 
-## Yang belum bisa kamu gunakan
+## Yang tidak kamu perlukan
 
-Bab 36 dan seterusnya membahas desain class yang lebih canggih. Untuk proyek
-ini, simpan semua di level atas atau dalam function sederhana — tidak perlu
-class khusus.
+Kamu sudah belajar class di Bagian 6, tapi proyek ini tidak membutuhkannya. Simpan semua di level atas atau dalam function sederhana.
 
 ## Tujuan tambahan opsional
 

@@ -40,14 +40,13 @@ Jalankan dengan:
    mendapatkan detik yang telah berlalu, kurangi dari 30 untuk mendapatkan
    sisa waktu.
 6. Gambar teks timer setiap frame.
-7. Setelah loop utama, periksa apakah list kosong (menang) atau tidak (kalah)
-   dan tampilkan layar hasil.
+7. Setelah loop utama, periksa apakah list kosong (menang) atau tidak (kalah) dan tampilkan layar hasil. Kalau pemain menutup jendela, lewati layar hasil.
 
 ## Petunjuk
 
 - Munculkan koin dalam loop:
 
-  ```python
+  ```python  padding = COIN_R
   coins = []
   for _ in range(5):
       x = random.randint(padding, WIDTH - padding)
@@ -57,8 +56,9 @@ Jalankan dengan:
 
 - Hapus koin saat tabrakan di dalam game loop:
 
-  ```python
+  ```python  before = len(coins)
   coins = [c for c in coins if not player_rect.colliderect(c)]
+  collected += before - len(coins)
   ```
 
 - Hitung sisa waktu dari penghitung frame:

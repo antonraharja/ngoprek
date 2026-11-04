@@ -133,50 +133,54 @@ penekanan, memberikan kontrol per-penekanan.</li>
 <code>"Time's up!"</code> di akhir.</p>
 <p><strong>Cara memikirkannya.</strong> Tambahkan <code>1/60</code> ke
 akumulator setiap frame. Integer yang ditampilkan adalah
-<code>10 - int(accumulator)</code>, dibulatkan ke bawah ke 0. Saat
-akumulator mencapai 10, hitungan mundur selesai.</p>
+<code>math.ceil(DURATION - elapsed)</code>, yang dimulai dari 10 dan
+baru turun ke angka berikutnya setelah satu detik penuh berlalu. Saat
+<code>elapsed</code> mencapai 10, penghitung ada di 0 dan hitungan
+mundur selesai.</p>
 <p><strong>Solusi.</strong></p>
 <div class="sourceCode" id="cb2"><pre
-class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pygame</span>
+class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> math</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>pygame.init()</span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>screen <span class="op">=</span> pygame.display.set_mode((<span class="dv">800</span>, <span class="dv">600</span>))</span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>pygame.display.set_caption(<span class="st">&quot;Countdown&quot;</span>)</span>
-<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>clock  <span class="op">=</span> pygame.time.Clock()</span>
-<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>font   <span class="op">=</span> pygame.font.SysFont(<span class="st">&quot;arial&quot;</span>, <span class="dv">64</span>)</span>
-<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>small  <span class="op">=</span> pygame.font.SysFont(<span class="st">&quot;arial&quot;</span>, <span class="dv">36</span>)</span>
-<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>elapsed <span class="op">=</span> <span class="fl">0.0</span></span>
-<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>DURATION <span class="op">=</span> <span class="fl">10.0</span></span>
-<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>done <span class="op">=</span> <span class="va">False</span></span>
-<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>running <span class="op">=</span> <span class="va">True</span></span>
-<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a><span class="cf">while</span> running:</span>
-<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> event <span class="kw">in</span> pygame.event.get():</span>
-<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> event.<span class="bu">type</span> <span class="op">==</span> pygame.QUIT:</span>
-<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>            running <span class="op">=</span> <span class="va">False</span></span>
-<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="kw">not</span> done:</span>
-<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>        elapsed <span class="op">+=</span> <span class="dv">1</span> <span class="op">/</span> <span class="dv">60</span></span>
-<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> elapsed <span class="op">&gt;=</span> DURATION:</span>
-<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>            elapsed <span class="op">=</span> DURATION</span>
-<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>            done <span class="op">=</span> <span class="va">True</span></span>
-<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a>    remaining <span class="op">=</span> <span class="bu">int</span>(DURATION <span class="op">-</span> elapsed)</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pygame</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>pygame.init()</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>screen <span class="op">=</span> pygame.display.set_mode((<span class="dv">800</span>, <span class="dv">600</span>))</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>pygame.display.set_caption(<span class="st">&quot;Countdown&quot;</span>)</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>clock  <span class="op">=</span> pygame.time.Clock()</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>font   <span class="op">=</span> pygame.font.SysFont(<span class="st">&quot;arial&quot;</span>, <span class="dv">64</span>)</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>small  <span class="op">=</span> pygame.font.SysFont(<span class="st">&quot;arial&quot;</span>, <span class="dv">36</span>)</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>elapsed <span class="op">=</span> <span class="fl">0.0</span></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>DURATION <span class="op">=</span> <span class="fl">10.0</span></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>done <span class="op">=</span> <span class="va">False</span></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>running <span class="op">=</span> <span class="va">True</span></span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a><span class="cf">while</span> running:</span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> event <span class="kw">in</span> pygame.event.get():</span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> event.<span class="bu">type</span> <span class="op">==</span> pygame.QUIT:</span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>            running <span class="op">=</span> <span class="va">False</span></span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="kw">not</span> done:</span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>        elapsed <span class="op">+=</span> <span class="dv">1</span> <span class="op">/</span> <span class="dv">60</span></span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> elapsed <span class="op">&gt;=</span> DURATION:</span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a>            elapsed <span class="op">=</span> DURATION</span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a>            done <span class="op">=</span> <span class="va">True</span></span>
 <span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a>    screen.fill((<span class="dv">20</span>, <span class="dv">20</span>, <span class="dv">40</span>))</span>
+<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a>    remaining <span class="op">=</span> math.ceil(DURATION <span class="op">-</span> elapsed)</span>
 <span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> done:</span>
-<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a>        surf <span class="op">=</span> small.render(<span class="st">&quot;Time&#39;s up!&quot;</span>, <span class="va">True</span>, (<span class="dv">255</span>, <span class="dv">100</span>, <span class="dv">100</span>))</span>
-<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a>        screen.blit(surf, ((<span class="dv">800</span> <span class="op">-</span> surf.get_width()) <span class="op">//</span> <span class="dv">2</span>, <span class="dv">260</span>))</span>
-<span id="cb2-33"><a href="#cb2-33" aria-hidden="true" tabindex="-1"></a>    <span class="cf">else</span>:</span>
-<span id="cb2-34"><a href="#cb2-34" aria-hidden="true" tabindex="-1"></a>        surf <span class="op">=</span> font.render(<span class="bu">str</span>(remaining), <span class="va">True</span>, (<span class="dv">255</span>, <span class="dv">255</span>, <span class="dv">255</span>))</span>
-<span id="cb2-35"><a href="#cb2-35" aria-hidden="true" tabindex="-1"></a>        screen.blit(surf, ((<span class="dv">800</span> <span class="op">-</span> surf.get_width()) <span class="op">//</span> <span class="dv">2</span>, <span class="dv">230</span>))</span>
-<span id="cb2-36"><a href="#cb2-36" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-37"><a href="#cb2-37" aria-hidden="true" tabindex="-1"></a>    pygame.display.flip()</span>
-<span id="cb2-38"><a href="#cb2-38" aria-hidden="true" tabindex="-1"></a>    clock.tick(<span class="dv">60</span>)</span>
-<span id="cb2-39"><a href="#cb2-39" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-40"><a href="#cb2-40" aria-hidden="true" tabindex="-1"></a>pygame.quit()</span></code></pre></div>
+<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a>    screen.fill((<span class="dv">20</span>, <span class="dv">20</span>, <span class="dv">40</span>))</span>
+<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> done:</span>
+<span id="cb2-33"><a href="#cb2-33" aria-hidden="true" tabindex="-1"></a>        surf <span class="op">=</span> small.render(<span class="st">&quot;Time&#39;s up!&quot;</span>, <span class="va">True</span>, (<span class="dv">255</span>, <span class="dv">100</span>, <span class="dv">100</span>))</span>
+<span id="cb2-34"><a href="#cb2-34" aria-hidden="true" tabindex="-1"></a>        screen.blit(surf, ((<span class="dv">800</span> <span class="op">-</span> surf.get_width()) <span class="op">//</span> <span class="dv">2</span>, <span class="dv">260</span>))</span>
+<span id="cb2-35"><a href="#cb2-35" aria-hidden="true" tabindex="-1"></a>    <span class="cf">else</span>:</span>
+<span id="cb2-36"><a href="#cb2-36" aria-hidden="true" tabindex="-1"></a>        surf <span class="op">=</span> font.render(<span class="bu">str</span>(remaining), <span class="va">True</span>, (<span class="dv">255</span>, <span class="dv">255</span>, <span class="dv">255</span>))</span>
+<span id="cb2-37"><a href="#cb2-37" aria-hidden="true" tabindex="-1"></a>        screen.blit(surf, ((<span class="dv">800</span> <span class="op">-</span> surf.get_width()) <span class="op">//</span> <span class="dv">2</span>, <span class="dv">230</span>))</span>
+<span id="cb2-38"><a href="#cb2-38" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-39"><a href="#cb2-39" aria-hidden="true" tabindex="-1"></a>    pygame.display.flip()</span>
+<span id="cb2-40"><a href="#cb2-40" aria-hidden="true" tabindex="-1"></a>    clock.tick(<span class="dv">60</span>)</span>
+<span id="cb2-41"><a href="#cb2-41" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-42"><a href="#cb2-42" aria-hidden="true" tabindex="-1"></a>pygame.quit()</span></code></pre></div>
 <p><code>clock.tick(60)</code> mengembalikan jumlah milidetik sejak
 panggilan terakhir — alternatif yang lebih akurat untuk timing adalah
 <code>clock.tick(60) / 1000.0</code> sebagai delta time. Untuk latihan
@@ -338,9 +342,10 @@ class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a hr
 <span id="cb4-82"><a href="#cb4-82" aria-hidden="true" tabindex="-1"></a>pygame.quit()</span></code></pre></div>
 <p>Musuh bergerak satu langkah menuju pemain setiap frame. Saat musuh
 bertabrakan dengan pemain, ia muncul kembali di posisi acak.
-<code>break</code> setelah mendeteksi tabrakan mematikan keluar dari
-loop musuh lebih awal sehingga hanya satu nyawa yang hilang per frame
-meskipun beberapa musuh tumpang tindih dengan pemain.</p>
+<code>break</code> hanya berjalan pada tabrakan yang mengambil nyawa
+terakhir. Ini menghentikan loop musuh begitu game berakhir. Beberapa
+musuh yang menyentuh pemain dalam satu frame masing-masing bisa
+mengambil satu nyawa sebelum itu.</p>
 <p><strong>Kesalahan umum.</strong></p>
 <ul>
 <li>Memodifikasi list saat mengiterasi di atasnya. Solusi di sini hanya

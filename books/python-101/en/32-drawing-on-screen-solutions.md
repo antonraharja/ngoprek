@@ -94,7 +94,7 @@ pygame.quit()
 
 ## Problem 3 — Grid
 
-**Problem.** A 4x4 grid of outlined squares using nested loops.
+**Problem.** A 4x4 grid of outlined cells using nested loops.
 
 **How to think about it.** Divide the window into 4 equal columns and
 4 equal rows. Each cell's top-left corner is at `(col * cell_w, row * cell_h)`.
@@ -145,7 +145,7 @@ would fill each cell.
 
 ## Challenge — Chessboard
 
-**Problem.** An 8x8 chessboard where `(row + col) % 2 == 0` is white
+**Problem.** An 8x8 chessboard where `(row + col) % 2 == 0` is light
 and the rest is dark.
 
 **How to think about it.** Same structure as the grid, but the fill

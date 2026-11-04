@@ -86,7 +86,7 @@ pygame.draw.rect(screen, (255, 0, 0), (100, 150, 200, 80))
 Menggambar persegi panjang merah dengan sudut kiri atas di `(100, 150)`,
 lebar 200 piksel dan tinggi 80 piksel.
 
-Tambahkan argumen kelima untuk ketebalan garis. Ketebalan `0` (default)
+Tambahkan argumen keempat untuk ketebalan garis. Ketebalan `0` (default)
 mengisi bentuk; nilai positif apa pun hanya menggambar garis tepi:
 
 ```python
@@ -154,7 +154,7 @@ pygame.draw.rect(screen, (0, 100, 200), (50, 50, 300, 200))
 pygame.draw.circle(screen, (255, 255, 0), (200, 150), 60)
 ```
 
-Lingkaran kuning sebagian menutupi persegi panjang biru. Tukar dua panggilan
+Lingkaran kuning digambar di atas persegi panjang biru. Tukar dua panggilan
 tersebut dan persegi panjang akan menutupi lingkaran.
 
 ## Menggunakan variable untuk posisi dan ukuran
@@ -250,16 +250,13 @@ terkecil.
 
 ### Soal 3 — Grid
 
-Buka `exercises/32/homework/03-grid.py`. Gambar grid 4x4 kotak-kotak yang
-menutupi jendela. Gunakan nested `for` loop untuk menghitung posisi setiap
-kotak. Semua kotak bisa berwarna sama, tapi gambar garis tepinya (gunakan
+Buka `exercises/32/homework/03-grid.py`. Gambar grid 4x4 sel yang menutupi jendela. Gunakan nested `for` loop untuk menghitung posisi setiap sel. Semua sel bisa berwarna sama, tapi gambar garis tepinya (gunakan
 argumen ketebalan positif) agar kamu bisa melihat garis gridnya.
 
 ### Tantangan — Papan catur
 
 Buka `exercises/32/homework/04-chessboard.py`. Gambar papan catur 8x8.
-Kotak di posisi di mana `(row + col) % 2 == 0` berwarna putih; sisanya
-gelap. Gunakan nested `for` loop. Papan harus mengisi jendela dengan rapi.
+Kotak di posisi di mana `(row + col) % 2 == 0` berwarna terang; sisanya gelap. Gunakan nested `for` loop. Papan harus mengisi jendela dengan rapi.
 :::
 
 Macet atau sudah selesai? Buka

@@ -55,12 +55,13 @@ needing a separate `if` check.
 end.
 
 **How to think about it.** Add `1/60` to an accumulator each frame.
-The displayed integer is `10 - int(accumulator)`, floored at 0. When
-the accumulator reaches 10 the countdown is done.
+The displayed integer is `math.ceil(DURATION - elapsed)`, which starts at 10 and only rounds down to the next number when a full second has passed. When `elapsed` reaches 10 the counter is at 0 and the countdown is done.
 
 **Worked solution.**
 
 ```python
+import math
+
 import pygame
 
 pygame.init()
@@ -86,7 +87,7 @@ while running:
             elapsed = DURATION
             done = True
 
-    remaining = int(DURATION - elapsed)
+    remaining = math.ceil(DURATION - elapsed)
 
     screen.fill((20, 20, 40))
 
@@ -274,9 +275,7 @@ pygame.quit()
 ```
 
 The enemies move one step toward the player each frame. When an enemy
-collides with the player, it respawns at a random position. The `break`
-after detecting a lethal hit exits the enemy loop early so only one life
-is lost per frame even if multiple enemies overlap the player.
+collides with the player, it respawns at a random position. The `break` runs only on the hit that takes the last life. It stops the enemy loop once the game is over. Several enemies touching the player in one frame can each take a life before that.
 
 **Common mistakes.**
 
