@@ -7,7 +7,7 @@ File solusi `.lua` ada di `exercises/16/homework/solutions/`.
 **Soal.** Baca sebuah angka; cetak `even` atau `odd`.
 
 **Cara berpikirnya.** `n % 2` menghasilkan `0` untuk genap dan `1` untuk ganjil
-(angka negatif menghasilkan `-1` atau `1`, tapi `== 0` tetap berfungsi). Cukup satu `if/else`.
+(angka negatif mengikuti aturan yang sama: `-3 % 2` adalah `1`). Cukup satu `if/else`.
 
 **Solusi yang dikerjakan.**
 

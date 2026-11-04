@@ -105,7 +105,8 @@ print()
 ```
 
 The step needs the right *sign* — positive going up, negative going
-down. A step of `0` makes an infinite loop, and Lua will tell you.
+down. With the wrong sign the loop body never runs. A step of `0` stops
+the program with the error `'for' step is zero`.
 
 ::: try-this
 Open `exercises/18/01-for-table.lua`. It prints the multiplication

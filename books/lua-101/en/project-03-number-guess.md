@@ -75,6 +75,6 @@ Neither is required to consider the project finished.
 ## Done?
 
 When the game runs cleanly start to finish — chooses a target, takes
-guesses, gives feedback, ends with the attempts count — Part 4 is
+guesses, gives feedback, ends with the attempts count — this project is
 done. Move on to
-[Chapter 21 — Functions](21-functions.html).
+[Mini-project: Rock-Paper-Scissors](project-rock-paper-scissors.html).

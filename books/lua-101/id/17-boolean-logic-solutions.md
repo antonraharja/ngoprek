@@ -45,7 +45,8 @@ Dua hal yang mengejutkan adalah `0` dan `""`: keduanya **truthy** di Lua.
 
 ## Soal 3 — Pembagian dengan pengaman
 
-**Soal.** Cetak rata-rata hanya ketika `count` lebih dari nol.
+**Soal.** Cetak rata-rata hanya ketika `count` lebih dari nol dan rata-ratanya
+di atas `20`.
 
 **Solusi.**
 
@@ -53,7 +54,7 @@ Dua hal yang mengejutkan adalah `0` dan `""`: keduanya **truthy** di Lua.
 local total = 90
 local count = 0                  -- try a real number too
 
-if count > 0 and total / count > 0 then
+if count > 0 and total / count > 20 then
     print("Average: " .. (total / count))
 else
     print("no data")
@@ -67,8 +68,8 @@ melakukan short-circuit dan melewati pembagian, mencetak `no data`. Dengan
 **Kesalahan umum.**
 
 - Menulis `if total / count ...` tanpa pengaman `count > 0`. Pembagian
-  kemudian tetap berjalan meski `count` bernilai `0` — dengan pembagian
-  integer itu adalah error. Pengaman mencegah hal itu terjadi.
+  kemudian tetap berjalan meski `count` bernilai `0`, dan rata-ratanya menjadi
+  `inf`. Pengaman mencegah hal itu terjadi.
 
 ## Tantangan — Nilai pertama yang ada
 

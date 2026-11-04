@@ -33,7 +33,7 @@ Contoh sesi permainan:
     You pick up the torch.
     > go east
     -- Cave Entrance --
-    A cool, damp cave mouth opens to the east. A rope lies coiled on the floor.
+    A cool, damp cave mouth leads down into the dark.
     Items here: rope
     Exits: down, west
     > quit

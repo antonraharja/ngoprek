@@ -44,7 +44,8 @@ The two surprises are `0` and `""`: both are **truthy** in Lua.
 
 ## Problem 3 — Guarded division
 
-**Problem.** Print the average only when `count` is above zero.
+**Problem.** Print the average only when `count` is above zero and the
+average is above `20`.
 
 **Worked solution.**
 
@@ -52,7 +53,7 @@ The two surprises are `0` and `""`: both are **truthy** in Lua.
 local total = 90
 local count = 0                  -- try a real number too
 
-if count > 0 and total / count > 0 then
+if count > 0 and total / count > 20 then
     print("Average: " .. (total / count))
 else
     print("no data")
@@ -66,8 +67,8 @@ and skips the division, printing `no data`. With `count = 3` it prints
 **Common mistakes.**
 
 - Writing `if total / count ...` without the `count > 0` guard. The
-  division then runs even when `count` is `0` — with integer division
-  that is an error. The guard prevents it.
+  division then runs even when `count` is `0`, and the average comes out
+  as `inf`. The guard prevents it.
 
 ## Challenge — First value that exists
 

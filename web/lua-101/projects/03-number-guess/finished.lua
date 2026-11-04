@@ -9,9 +9,9 @@ print("I am thinking of a number between 1 and 100.")
 
 local guess
 repeat
-    attempts = attempts + 1
     io.write("Guess: ")
     guess = tonumber(io.read())
+    attempts = attempts + 1
 
     if guess < target then
         print("Too low.")

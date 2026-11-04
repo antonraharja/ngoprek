@@ -19,6 +19,7 @@ local function describe(room)
     for direction, _ in pairs(room.exits) do
         table.insert(exit_names, direction)
     end
+    table.sort(exit_names)
     print("Exits: " .. table.concat(exit_names, ", "))
 end
 

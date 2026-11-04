@@ -31,8 +31,8 @@ Then `outer` becomes `2` and it runs again. That's `3 × 2 = 6` runs.
 
 ::: warn
 Give the two loop variables **different** names. If both were `i`, the
-inner loop would clobber the outer counter. `row`/`col` or `i`/`j` are
-common pairs.
+inner `i` would hide the outer one, so the inner loop could not read the
+outer counter. `row`/`col` or `i`/`j` are common pairs.
 :::
 
 ## Building a row at a time

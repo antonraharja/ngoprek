@@ -126,8 +126,8 @@ falsy→false→true dan truthy→true→... coba saja dan lihat hasilnya.)
 
 Buka `exercises/17/homework/03-guarded.lua`. Dua angka: `total` dan
 `count` (yang mungkin bernilai `0`). Menggunakan `and`, cetak rata-rata
-`total / count` hanya ketika `count` lebih besar dari `0`; jika tidak cetak
-`no data`. Uji dengan `count` disetel ke `0` dan ke angka yang nyata.
+`total / count` hanya ketika `count` lebih besar dari `0` dan rata-ratanya di
+atas `20`; jika tidak cetak `no data`. Uji dengan `count` disetel ke `0` dan ke angka yang nyata.
 
 ### Tantangan — Nilai pertama yang ada
 

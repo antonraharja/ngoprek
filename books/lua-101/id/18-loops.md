@@ -92,7 +92,7 @@ end
 print()
 ```
 
-Langkah harus punya *tanda* yang tepat — positif untuk naik, negatif untuk turun. Langkah `0` menghasilkan perulangan tak terbatas, dan Lua akan memberitahumu.
+Langkah harus punya *tanda* yang tepat — positif untuk naik, negatif untuk turun. Dengan tanda yang salah, isi perulangan tidak pernah berjalan. Langkah `0` menghentikan program dengan error `'for' step is zero`.
 
 ::: try-this
 Buka `exercises/18/01-for-table.lua`. Program ini mencetak tabel perkalian 7, dari `7 * 1` sampai `7 * 10`. Ubah supaya mencetak tabel perkalian angka lain.

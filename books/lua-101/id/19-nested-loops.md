@@ -26,7 +26,9 @@ Keluaran:
 Ikuti urutannya. Selama `outer` bernilai `1`, perulangan dalam berjalan (`1`, `2`). Lalu `outer` menjadi `2` dan perulangan dalam berjalan lagi. Totalnya `3 × 2 = 6` kali jalan.
 
 ::: warn
-Berikan **nama yang berbeda** untuk kedua variabel perulangan. Kalau keduanya bernama `i`, perulangan dalam akan menimpa penghitung perulangan luar. Pasangan `row`/`col` atau `i`/`j` adalah yang paling umum dipakai.
+Berikan dua variabel perulangan **nama yang berbeda**. Kalau keduanya bernama `i`,
+`i` di dalam akan menyembunyikan `i` di luar, sehingga perulangan dalam tidak bisa
+membaca penghitung luar. `row`/`col` atau `i`/`j` adalah pasangan yang umum.
 :::
 
 ## Membangun satu baris sekaligus

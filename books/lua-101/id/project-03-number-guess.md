@@ -75,6 +75,6 @@ Tidak ada yang wajib untuk menganggap proyek ini selesai.
 ## Sudah selesai?
 
 Saat game berjalan lancar dari awal sampai akhir — memilih target, menerima
-tebakan, memberi umpan balik, dan diakhiri dengan jumlah percobaan — Bagian 4
+tebakan, memberi umpan balik, dan diakhiri dengan jumlah percobaan — proyek ini
 sudah tuntas. Lanjut ke
-[Bab 21 — Fungsi](21-functions.html).
+[Mini-proyek: Batu-Gunting-Kertas](project-rock-paper-scissors.html).
