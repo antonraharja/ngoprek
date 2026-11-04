@@ -4,9 +4,8 @@ Buku ini mengajarkan Go, yang juga dikenal sebagai Golang, sebagai bahasa
 pemrograman pertama untuk pemula. Go kecil dan aturannya sedikit, dan
 compiler-nya menunjukkan banyak kesalahan sebelum program dijalankan. Pelajaran
 dibangun dari awal sehingga tidak ada pengetahuan sebelumnya yang dibutuhkan.
-Go banyak dipakai untuk menulis program web: bagian terakhir buku ini
-menunjukkan bagaimana semua yang kamu pelajari berhubungan dengan server web
-kecil, hanya dengan pustaka standar.
+Bagian terakhir buku ini menunjukkan bagaimana semua yang kamu pelajari
+berhubungan dengan server web kecil, hanya dengan pustaka standar.
 
 ## Struktur buku ini
 

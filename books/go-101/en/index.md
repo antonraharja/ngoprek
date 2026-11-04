@@ -3,9 +3,9 @@
 This book teaches Go, also known as Golang, as a first programming language
 for beginner readers. Go is small and has few rules to learn, and its compiler
 points out many mistakes before the program runs. The lessons build from
-nothing, so there is no assumed background. Go is widely used to write
-programs for the web: the final part of the book shows how everything you
-learned maps to a small web server, using only the standard library.
+nothing, so there is no assumed background. The final part of the book shows how
+everything you learned maps to a small web server, using only the standard
+library.
 
 ## How the book is organised
 
