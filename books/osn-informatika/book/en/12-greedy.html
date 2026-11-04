@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>12. Greedy — OSN Informatika</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" hidden>
+<div class="layout">
+  <label for="nav-toggle" class="nav-burger" aria-label="Open menu" title="Menu">
+    <span></span><span></span><span></span>
+  </label>
+  <label for="nav-toggle" class="nav-backdrop" aria-label="Close menu"></label>
+  <aside class="sidebar">
+    <h1><a href="../index.html">OSN Informatika</a></h1>
+    <ul>
+<li><a href="index.html">Introduction</a></li>
+</ul>
+<details class="nav-section"><summary>Part 1 — C++ Programming Basics</summary><ul>
+<li><a href="01-persiapan.html">01 Setup</a></li>
+<li><a href="02-program-pertama.html">02 Your first C++ program</a></li>
+<li><a href="03-variabel-dan-masukan.html">03 Variables, data types, and input</a></li>
+<li><a href="04-percabangan.html">04 Branching</a></li>
+<li><a href="05-perulangan.html">05 Loops</a></li>
+<li><a href="06-fungsi.html">06 Functions</a></li>
+<li><a href="07-array-dan-vector.html">07 Arrays and vector</a></li>
+<li><a href="project-01-statistik-nilai.html">Mini-project: Score Statistics</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 2 — Computational Thinking</summary><ul>
+<li><a href="08-berpikir-komputasional.html">08 What is computational thinking</a></li>
+<li><a href="09-flowchart-dan-pseudocode.html">09 Flowcharts and pseudocode</a></li>
+<li><a href="10-menelusuri-dan-menghitung.html">10 Tracing and counting steps</a></li>
+<li><a href="project-02-flowchart.html">Mini-project: Flowcharting an OSN Problem</a></li>
+</ul></details>
+<details class="nav-section" open><summary>Part 3 — Problem Solving</summary><ul>
+<li><a href="11-brute-force.html">11 Brute force</a></li>
+<li><a href="12-greedy.html" class="current">12 Greedy</a></li>
+<li><a href="13-dynamic-programming.html">13 Dynamic programming</a></li>
+<li><a href="project-03-tiga-pendekatan.html">Mini-project: One Problem, Three Approaches</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 4 — Number Theory</summary><ul>
+<li><a href="14-modulo.html">14 Modulo and its theorems</a></li>
+<li><a href="15-fpb-dan-kpk.html">15 GCD and LCM</a></li>
+<li><a href="project-04-kalkulator-bilangan.html">Mini-project: Number Theory Calculator</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 5 — Combinatorics</summary><ul>
+<li><a href="16-aturan-hitung.html">16 The sum and product rules</a></li>
+<li><a href="17-permutasi-dan-kombinasi.html">17 Permutations and combinations</a></li>
+<li><a href="project-05-penghitung-susunan.html">Mini-project: Arrangement Counter</a></li>
+</ul></details>
+    <div class="lang-switcher"><a href="../id/12-greedy.html">Bahasa Indonesia</a> / <span class="lang-current">English</span></div>
+  </aside>
+  <main>
+    <article>
+      <h1 id="12-greedy">12. Greedy</h1>
+<p><strong>Greedy</strong> means taking the choice that looks most
+profitable right now, and never going back. The algorithm is usually
+short and fast — often just a <code>sort</code> followed by a single
+pass. That is also where the danger lies: a wrong greedy looks just as
+convincing as a correct one.</p>
+<h2 id="general-form">General form</h2>
+<ol type="1">
+<li>Sort the data by some measure.</li>
+<li>Go through it once from the front.</li>
+<li>At each step, take the item if possible.</li>
+</ol>
+<p>The number of steps is O(n log n) because of the <code>sort</code>,
+so greedy suits problems with constraints of <code>n ≤ 200,000</code> or
+more.</p>
+<p>All of the difficulty of greedy is in step 1: <strong>sorted by
+what?</strong></p>
+<p>Sorting measures that are often tried, and the kind of problem each
+one usually fits:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Sorted by</th>
+<th>Kind of problem it usually fits</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>largest value first</td>
+<td>"take as many high-value items as possible"</td>
+</tr>
+<tr class="even">
+<td>smallest value first</td>
+<td>"discard the cheapest", "pay as little as possible"</td>
+</tr>
+<tr class="odd">
+<td>earliest finish time</td>
+<td>activity scheduling</td>
+</tr>
+<tr class="even">
+<td>earliest deadline</td>
+<td>"finish before its deadline"</td>
+</tr>
+<tr class="odd">
+<td>value-per-weight ratio</td>
+<td>load problems where items <strong>may be cut</strong> (not 0/1
+knapsack)</td>
+</tr>
+<tr class="even">
+<td>both ends at once</td>
+<td>pairing the light with the heavy</td>
+</tr>
+</tbody>
+</table></div>
+<p>This list is a list of <strong>guesses</strong>, not a list of
+answers. Every guess must still be tested, and the last part of this
+chapter covers how.</p>
+<h2 id="an-example-that-works-making-change">An example that works:
+making change</h2>
+<blockquote>
+<p>Given the Indonesian currency denominations 100,000, 50,000, 20,000,
+10,000, 5,000, 2,000, and 1,000. What is the fewest number of notes
+needed to pay <code>k</code> rupiah?</p>
+</blockquote>
+<p>Greedy: take as many as possible of the largest denomination, then
+move down.</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> pecahan<span class="op">[]</span> <span class="op">=</span> <span class="op">{</span><span class="dv">100000</span><span class="op">,</span> <span class="dv">50000</span><span class="op">,</span> <span class="dv">20000</span><span class="op">,</span> <span class="dv">10000</span><span class="op">,</span> <span class="dv">5000</span><span class="op">,</span> <span class="dv">2000</span><span class="op">,</span> <span class="dv">1000</span><span class="op">};</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> lembar <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> <span class="dv">7</span><span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    lembar <span class="op">+=</span> k <span class="op">/</span> pecahan<span class="op">[</span>i<span class="op">];</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    k <span class="op">%=</span> pecahan<span class="op">[</span>i<span class="op">];</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>For <code>k = 87,000</code>: 87,000 → one 50,000, remaining 37,000 →
+one 20,000, remaining 17,000 → one 10,000, remaining 7,000 → one 5,000,
+remaining 2,000 → one 2,000. Five notes, and there is no way to do it
+with four.</p>
+<p>Why greedy is correct here: every Indonesian denomination is always
+divisible by, or "close enough" to, the denomination below it, so taking
+one large note can never be beaten by several small notes. That property
+belongs to the <strong>list of denominations</strong>, not to the
+problem "find the fewest notes" — and that is what makes the next
+example fail.</p>
+<div class="try-this">
+<p>Open
+<a class="src-link" href="../exercises/12/01-kembalian.cpp" target="_blank" rel="noopener"><code>exercises/12/01-kembalian.cpp</code></a>.
+Change the list of denominations to <code>{4000, 3000, 1000}</code> and
+<code>i &lt; 7</code> to <code>i &lt; 3</code>, then run it for
+<code>k = 6000</code>. Greedy answers 3 notes (4000 + 1000 + 1000),
+while 2 notes (3000 + 3000) are enough. Restore the list of
+denominations afterwards.</p>
+</div>
+<h2 id="an-example-that-fails-made-up-denominations">An example that
+fails: made-up denominations</h2>
+<p>Change the denominations to 1, 3, and 4, then pay 6.</p>
+<ul>
+<li>Greedy: take 4, remaining 2; take 1, remaining 1; take 1.
+<strong>Three coins.</strong></li>
+<li>Best answer: 3 + 3. <strong>Two coins.</strong></li>
+</ul>
+<p>Greedy is wrong. Nothing can fix it by adding a small rule; a problem
+like this needs dynamic programming (Chapter 13).</p>
+<p>If all values from 1 to 10 are checked, the failures turn out to be
+rare — and that is exactly the danger:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th><code>k</code></th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+<th>5</th>
+<th>6</th>
+<th>7</th>
+<th>8</th>
+<th>9</th>
+<th>10</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>greedy</td>
+<td>1</td>
+<td>2</td>
+<td>1</td>
+<td>1</td>
+<td>2</td>
+<td><strong>3</strong></td>
+<td>2</td>
+<td>2</td>
+<td>3</td>
+<td><strong>4</strong></td>
+</tr>
+<tr class="even">
+<td>best</td>
+<td>1</td>
+<td>2</td>
+<td>1</td>
+<td>1</td>
+<td>2</td>
+<td><strong>2</strong></td>
+<td>2</td>
+<td>2</td>
+<td>3</td>
+<td><strong>3</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>Eight out of ten values match. If you only try <code>k = 1</code> to
+<code>k = 5</code>, greedy looks perfectly correct. This is why greedy
+must not be "tested at a glance": what is needed is an exhaustive check
+over small data, not two or three examples that happen to come to
+mind.</p>
+<div class="warn">
+<p>A greedy that is correct for real currency denominations does
+<strong>not</strong> mean greedy is correct for every set of
+denominations. The correctness of greedy depends on the data, not on the
+shape of the problem. Always test against a reference before trusting
+it.</p>
+</div>
+<div class="try-this">
+<p>Open
+<a class="src-link" href="../exercises/12/02-koin-gagal.cpp" target="_blank" rel="noopener"><code>exercises/12/02-koin-gagal.cpp</code></a>.
+That program compares greedy with an exhaustive search for denominations
+<code>{1, 3, 4}</code>. Run it, then change the denominations to
+<code>{1, 5, 10, 25}</code> (US coins) and see greedy become correct
+again for every value tested.</p>
+</div>
+<h2 id="a-classic-example-activity-scheduling">A classic example:
+activity scheduling</h2>
+<blockquote>
+<p>There are <code>n</code> activities, each with a start time
+<code>s[i]</code> and a finish time <code>f[i]</code>. You can only
+attend one activity at a time. What is the largest number of activities
+you can attend?</p>
+</blockquote>
+<p>Three sorting measures that look reasonable:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Sorted by</th>
+<th>Correct?</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>earliest start time</td>
+<td>no — one long activity can eat up everything</td>
+</tr>
+<tr class="even">
+<td>shortest duration</td>
+<td>no — a short activity can clash with two other activities</td>
+</tr>
+<tr class="odd">
+<td><strong>earliest finish time</strong></td>
+<td><strong>yes</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>The correct reason: the activity that finishes earliest leaves the
+most time for the following activities. Any other solution can have its
+first activity swapped for the earliest-finishing activity without
+making the answer worse.</p>
+<p>Both wrong measures have very small counterexamples:</p>
+<ul>
+<li><strong>Earliest start time.</strong> Activities (0–10), (1–2),
+(3–4). Greedy takes (0–10) and stops there: 1 activity. Best answer
+(1–2) and (3–4): 2 activities.</li>
+<li><strong>Shortest duration.</strong> Activities (1–5), (4–6), (5–9).
+Greedy takes (4–6), which has duration 2, and the other two now clash
+with it: 1 activity. Best answer (1–5) and (5–9): 2 activities.</li>
+</ul>
+<p>Tracing the correct greedy on six activities (1–4), (3–5), (0–6),
+(5–7), (3–8), (8–10) — already sorted by finish time:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Activity</th>
+<th>Start</th>
+<th>Finish</th>
+<th><code>waktu</code> before</th>
+<th>Taken?</th>
+<th><code>waktu</code> after</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>1</td>
+<td>4</td>
+<td>−∞</td>
+<td>yes</td>
+<td>4</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>3</td>
+<td>5</td>
+<td>4</td>
+<td>no</td>
+<td>4</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>0</td>
+<td>6</td>
+<td>4</td>
+<td>no</td>
+<td>4</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>5</td>
+<td>7</td>
+<td>4</td>
+<td>yes</td>
+<td>7</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>3</td>
+<td>8</td>
+<td>7</td>
+<td>no</td>
+<td>7</td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td>8</td>
+<td>10</td>
+<td>7</td>
+<td>yes</td>
+<td>10</td>
+</tr>
+</tbody>
+</table></div>
+<p>The answer is 3 activities. Look at activity 3, the longest one
+(0–6): even though it starts earliest, taking it would actually block
+two other activities.</p>
+<div class="try-this">
+<p>Open
+<a class="src-link" href="../exercises/12/03-jadwal.cpp" target="_blank" rel="noopener"><code>exercises/12/03-jadwal.cpp</code></a>.
+Change the sorting rule to <code>a.mulai &lt; b.mulai</code>, then run
+it with the data (0,10), (1,2), (3,4). The answer changes from 2 to
+1.</p>
+</div>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>sort<span class="op">(</span>keg<span class="op">,</span> keg <span class="op">+</span> n<span class="op">,</span> <span class="op">[](</span>Kegiatan a<span class="op">,</span> Kegiatan b<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> a<span class="op">.</span>selesai <span class="op">&lt;</span> b<span class="op">.</span>selesai<span class="op">;</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="op">});</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> banyak <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> waktu <span class="op">=</span> <span class="op">-</span><span class="dv">1000000000</span><span class="op">;</span>          <span class="co">// when the last activity finished</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> n<span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>keg<span class="op">[</span>i<span class="op">].</span>mulai <span class="op">&gt;=</span> waktu<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>        banyak<span class="op">++;</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>        waktu <span class="op">=</span> keg<span class="op">[</span>i<span class="op">].</span>selesai<span class="op">;</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>The form <code>[](...) { return ...; }</code> is a <em>lambda</em>: a
+small unnamed function passed to <code>sort</code> as the sorting rule.
+For this book it is enough to recognize the pattern — return
+<code>true</code> if <code>a</code> must come before <code>b</code>.</p>
+<div class="note">
+<p>The <code>Kegiatan</code> ("activity") structure is created with
+<code>struct</code>:</p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> Kegiatan <span class="op">{</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> mulai<span class="op">,</span> selesai<span class="op">;</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>Kegiatan keg<span class="op">[</span><span class="dv">100005</span><span class="op">];</span></span></code></pre></div>
+<p><code>struct</code> combines several values into one, so when
+sorting, <code>mulai</code> ("start") and <code>selesai</code>
+("finish") move together. Without it, sorting two separate arrays would
+break their pairing.</p>
+</div>
+<h2 id="example-boat-loading">Example: boat loading</h2>
+<blockquote>
+<p><code>n</code> people are waiting to cross. The weight of person
+<code>i</code> is <code>b[i]</code>. Each boat carries at most two
+people and a total weight of at most <code>k</code>. What is the fewest
+number of boats?</p>
+</blockquote>
+<p>The correct greedy: sort the weights, then pair the
+<strong>lightest</strong> with the <strong>heaviest</strong>. If both
+fit, send them together; if not, the heaviest goes alone.</p>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>sort<span class="op">(</span>b<span class="op">,</span> b <span class="op">+</span> n<span class="op">);</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> kiri <span class="op">=</span> <span class="dv">0</span><span class="op">,</span> kanan <span class="op">=</span> n <span class="op">-</span> <span class="dv">1</span><span class="op">,</span> perahu <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="cf">while</span> <span class="op">(</span>kiri <span class="op">&lt;=</span> kanan<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>b<span class="op">[</span>kiri<span class="op">]</span> <span class="op">+</span> b<span class="op">[</span>kanan<span class="op">]</span> <span class="op">&lt;=</span> k<span class="op">)</span> kiri<span class="op">++;</span>   <span class="co">// the light one comes along</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>    kanan<span class="op">--;</span>                               <span class="co">// the heavy one always goes</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>    perahu<span class="op">++;</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Tracing for weights <code>1 2 3 4 5</code> and
+<code>k = 6</code>:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th><code>kiri</code></th>
+<th><code>kanan</code></th>
+<th><code>b[kiri] + b[kanan]</code></th>
+<th>Fits?</th>
+<th>Boats</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0 (1)</td>
+<td>4 (5)</td>
+<td>6</td>
+<td>yes</td>
+<td>1</td>
+</tr>
+<tr class="even">
+<td>1 (2)</td>
+<td>3 (4)</td>
+<td>6</td>
+<td>yes</td>
+<td>2</td>
+</tr>
+<tr class="odd">
+<td>2 (3)</td>
+<td>2 (3)</td>
+<td>—</td>
+<td>alone</td>
+<td>3</td>
+</tr>
+</tbody>
+</table></div>
+<p>Three boats: {1, 5}, {2, 4}, and {3} alone.</p>
+<p>Why this greedy is correct: the <strong>heaviest</strong> person must
+go; that cannot be avoided. The only question is whether they can have
+company. If even the lightest does not fit with them, nobody fits, so
+they go alone. If the lightest fits, pairing them never hurts — the
+light person is the easiest to pair with anyone, so "saving" them for
+later brings no benefit.</p>
+<p>This "two pointers from opposite ends" pattern appears in many greedy
+problems.</p>
+<div class="try-this">
+<p>Open
+<a class="src-link" href="../exercises/12/04-perahu.cpp" target="_blank" rel="noopener"><code>exercises/12/04-perahu.cpp</code></a>
+and delete the line <code>sort(b, b + n);</code>, then run the sample
+input <code>5 100</code> with weights <code>90 20 30 70 50</code>. The
+answer changes from 3 to 5 boats: without sorting, the "two pointers
+from opposite ends" no longer meet the lightest and heaviest people.</p>
+</div>
+<h2 id="how-to-convince-yourself-a-greedy-is-correct">How to convince
+yourself a greedy is correct</h2>
+<p>Three ways, from the fastest to the most convincing:</p>
+<ol type="1">
+<li><strong>Look for a counterexample.</strong> Try odd small data: two
+equal elements, one very large element, all elements equal. A single
+failing example is enough to throw the plan away.</li>
+<li><strong>Test against a reference.</strong> Write a brute force that
+tries every possibility for <code>n ≤ 8</code>, then compare on
+thousands of random inputs (Chapter 10). This is the most practical way
+during a contest.</li>
+<li><strong>Exchange argument.</strong> Show that any best answer can be
+changed step by step into the greedy answer without making it worse.
+This is a real proof, and it is what was done for activity scheduling
+above.</li>
+</ol>
+<div class="warn">
+<p>In a contest, the correct order is: guess the greedy, <strong>test it
+against a reference</strong>, and only then write the fast version.
+Submitting an untested greedy is the fastest way to lose all the points
+for a problem.</p>
+</div>
+<h2 id="homework">Homework</h2>
+<div class="homework">
+<h3 id="problem-1--making-change">Problem 1 — Making change</h3>
+<p>Open
+<a class="src-link" href="../exercises/12/homework/01-kembalian.cpp" target="_blank" rel="noopener"><code>exercises/12/homework/01-kembalian.cpp</code></a>.
+Read <code>k</code> (a multiple of 1,000, up to 10⁹), print the fewest
+number of notes using the denominations 100,000, 50,000, 20,000, 10,000,
+5,000, 2,000, and 1,000.</p>
+<h3 id="problem-2--activity-scheduling">Problem 2 — Activity
+scheduling</h3>
+<p>Open
+<a class="src-link" href="../exercises/12/homework/02-jadwal.cpp" target="_blank" rel="noopener"><code>exercises/12/homework/02-jadwal.cpp</code></a>.
+Read <code>n</code> (≤ 200,000), then <code>n</code> pairs of
+<code>mulai</code> and <code>selesai</code>. Print the largest number of
+activities that can be attended. An activity that starts exactly when
+another finishes may be taken.</p>
+<h3 id="problem-3--boat-loading">Problem 3 — Boat loading</h3>
+<p>Open
+<a class="src-link" href="../exercises/12/homework/03-perahu.cpp" target="_blank" rel="noopener"><code>exercises/12/homework/03-perahu.cpp</code></a>.
+Read <code>n</code> and <code>k</code>, then <code>n</code> weights.
+Print the fewest number of boats under the rules in this chapter (at
+most two people, total weight at most <code>k</code>). Every person is
+guaranteed to fit alone.</p>
+<h3 id="problem-4--a-greedy-that-fails">Problem 4 — A greedy that
+fails</h3>
+<p>Open
+<a class="src-link" href="../exercises/12/homework/04-greedy-gagal.cpp" target="_blank" rel="noopener"><code>exercises/12/homework/04-greedy-gagal.cpp</code></a>.
+The coin denominations are <code>{1, 3, 4}</code>. Write two functions:
+<code>greedy(k)</code>, which takes the largest coin first, and
+<code>terbaik(k)</code> ("best"), which tries every possibility
+recursively. Print every <code>k</code> from 1 to 30 where the two
+results differ.</p>
+<h3 id="challenge--the-wrong-sorting-measure">Challenge — The wrong
+sorting measure</h3>
+<p>Open
+<a class="src-link" href="../exercises/12/homework/05-uji-greedy.cpp" target="_blank" rel="noopener"><code>exercises/12/homework/05-uji-greedy.cpp</code></a>.
+For the activity scheduling problem, write three functions: a greedy by
+<strong>earliest start time</strong>, a greedy by <strong>shortest
+duration</strong>, and a brute force that tries every subset
+(<code>n ≤ 8</code>). Using random data, find the smallest test case
+that makes each greedy wrong. Write those test cases as comments.</p>
+</div>
+<h2 id="most-common-mistakes">Most common mistakes</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Mistake</th>
+<th>Consequence</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>greedy submitted without testing against a reference</td>
+<td>zero for the whole problem</td>
+</tr>
+<tr class="even">
+<td>tested only with the sample cases in the problem</td>
+<td>sample cases almost always pass</td>
+</tr>
+<tr class="odd">
+<td>two separate arrays sorted independently</td>
+<td>the data pairing breaks; use a <code>struct</code></td>
+</tr>
+<tr class="even">
+<td>sorting by the wrong measure</td>
+<td>correct for only some of the data</td>
+</tr>
+<tr class="odd">
+<td>forgetting to sort at all</td>
+<td>random answers, but not always visibly wrong</td>
+</tr>
+<tr class="even">
+<td>initial bound <code>waktu = 0</code> although the data can be
+negative</td>
+<td>the first activity is skipped</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="osn-tips">OSN tips</h2>
+<p><strong>Greedy almost always means "sort first".</strong> The real
+question is not "is this greedy" but "sorted by what". The four
+orderings below cover most greedy problems at the early levels:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Phrase in the problem</th>
+<th>Sort by</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>as many activities as possible without clashes</td>
+<td>finish time, ascending</td>
+</tr>
+<tr class="even">
+<td>total waiting time as small as possible</td>
+<td>service time, ascending</td>
+</tr>
+<tr class="odd">
+<td>heaviest load as small as possible</td>
+<td>weight, then pair end to end</td>
+</tr>
+<tr class="even">
+<td>as few points/markers as possible for all intervals</td>
+<td>right endpoint, ascending</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Convince yourself with an exchange argument.</strong> Its
+shape is always the same: suppose there is a best answer whose order
+differs from the greedy choice; swap two adjacent parts; show the result
+does not get worse. If that swap can always be done, the greedy choice
+is certainly among the best answers. An argument that short is enough to
+tell a correct greedy apart from a greedy that happens to pass the
+samples.</p>
+<p><strong>Test the greedy with a brute force before
+submitting.</strong> For <code>N</code> ≤ 10, the brute force answer is
+certainly correct. Run both on hundreds of small random inputs and
+compare them with <code>diff</code>. A wrong greedy usually falls on the
+fifth or sixth random input — long before you lose time in the contest
+room.</p>
+<p><strong>If greedy fails, the problem is usually DP.</strong> A
+frequent sign: the current choice affects the choices available later in
+a way that cannot be summarized as a single number. Chapter 13 covers
+the replacement.</p>
+<p><strong>Note the difference between "as many as possible" and "as
+large as possible".</strong> Choosing the <strong>most</strong>
+activities is sorted by finish time; choosing activities with the
+<strong>largest total value</strong> cannot be done greedily and is
+indeed a DP problem. One word in the problem changes the entire
+approach.</p>
+<p><strong>Do not sort data whose order is part of the problem.</strong>
+If the answer requires the original index, store that index together
+with the data before sorting — for example as a <code>pair</code>.
+Losing the original index is a mistake that is only discovered after all
+the code is done.</p>
+<div class="warn">
+<p>A greedy that passes the sample cases is no proof at all. The samples
+in a problem are chosen to explain the rules, not to set traps. OSN
+problems that contain a greedy trap almost always hide it in the test
+files, not in the samples.</p>
+</div>
+<h2 id="summary">Summary</h2>
+<ul>
+<li>Greedy takes the best choice right now and never goes back; its
+standard form is <code>sort</code> followed by one pass, O(n log
+n).</li>
+<li>All of its difficulty lies in one question: sorted by what.</li>
+<li>A greedy that is correct for one set of data can be wrong for
+another — correctness belongs to the data, not to the shape of the
+problem.</li>
+<li>Three ways to check it: look for a small counterexample, test
+against a brute force reference on thousands of random inputs, and an
+exchange argument.</li>
+<li>Standard examples to recognize: making change, activity scheduling
+(sorted by finish time), and boat loading (two pointers from opposite
+ends).</li>
+<li>If greedy is shown to be wrong and no other sorting measure holds
+up, what is needed is dynamic programming in Chapter 13.</li>
+</ul>
+<h2 id="osn-style-exercises">OSN-style exercises</h2>
+<p>All three are solved with one sort followed by one pass. What decides
+right or wrong is <strong>what</strong> is used as the sort key, so
+write down the exchange argument first before typing.</p>
+<p>The skeletons for all three are in
+<a class="src-link" href="../exercises/12/osn/" target="_blank" rel="noopener"><code>exercises/12/osn/</code></a>.</p>
+<h3 id="problem-1--service-queue">Problem 1 — Service Queue</h3>
+<p>A counter can only serve one person at a time. That morning, all
+<code>N</code> customers were already present when the counter opened,
+and customer <code>i</code> needs <code>Tᵢ</code> minutes to be served.
+The clerk may call the customers in any order.</p>
+<p>A customer's waiting time is how long they wait from when the counter
+opens until their service begins — not including their own service time.
+Find the smallest total waiting time that can be achieved.</p>
+<p><strong>Input format.</strong> The first line contains an integer
+<code>N</code>. The second line contains <code>N</code> integers
+<code>T₁ T₂ … T_N</code>.</p>
+<p><strong>Output format.</strong> One line containing the smallest
+total waiting time.</p>
+<p><strong>Constraints.</strong></p>
+<ul>
+<li>1 ≤ <code>N</code> ≤ 200,000</li>
+<li>1 ≤ <code>Tᵢ</code> ≤ 10,000</li>
+</ul>
+<p><strong>Sample input</strong></p>
+<pre><code>3
+5 1 3</code></pre>
+<p><strong>Sample output</strong></p>
+<pre><code>5</code></pre>
+<p><strong>Explanation.</strong> The best order is 1, 3, 5. The first
+customer waits 0 minutes, the second customer 1 minute, the third
+customer 1 + 3 = 4 minutes. The total is 5. The order 5, 3, 1 gives a
+total of 0 + 5 + 8 = 13.</p>
+<p>Skeleton:
+<a class="src-link" href="../exercises/12/osn/01-antrian-layanan.cpp" target="_blank" rel="noopener"><code>exercises/12/osn/01-antrian-layanan.cpp</code></a></p>
+<h3 id="problem-2--checkpoints">Problem 2 — Checkpoints</h3>
+<p>Along a straight road there are <code>N</code> segments that must be
+monitored. Segment <code>i</code> stretches from kilometer
+<code>Lᵢ</code> to kilometer <code>Rᵢ</code>, including both ends.</p>
+<p>The organizers will set up checkpoints at integer kilometer marks. A
+segment is considered monitored if at least one checkpoint stands inside
+that segment. Find the fewest number of checkpoints needed so that every
+segment is monitored.</p>
+<p><strong>Input format.</strong> The first line contains an integer
+<code>N</code>. Each of the next <code>N</code> lines contains two
+integers <code>Lᵢ</code> and <code>Rᵢ</code>.</p>
+<p><strong>Output format.</strong> One line containing the fewest number
+of checkpoints.</p>
+<p><strong>Constraints.</strong></p>
+<ul>
+<li>1 ≤ <code>N</code> ≤ 200,000</li>
+<li>1 ≤ <code>Lᵢ</code> ≤ <code>Rᵢ</code> ≤ 10⁹</li>
+</ul>
+<p><strong>Sample input</strong></p>
+<pre><code>4
+1 3
+2 5
+4 7
+6 9</code></pre>
+<p><strong>Sample output</strong></p>
+<pre><code>2</code></pre>
+<p><strong>Explanation.</strong> One checkpoint at kilometer 3 monitors
+the first and second segments. Another checkpoint at kilometer 7
+monitors the third and fourth segments. Two checkpoints cannot be
+reduced further, because the first and fourth segments share no
+kilometer.</p>
+<p>Skeleton:
+<a class="src-link" href="../exercises/12/osn/02-titik-pemeriksaan.cpp" target="_blank" rel="noopener"><code>exercises/12/osn/02-titik-pemeriksaan.cpp</code></a></p>
+<h3 id="problem-3--load-pairing">Problem 3 — Load Pairing</h3>
+<p>There are 2<code>N</code> items that must be transported with
+<code>N</code> carts. Each cart carries exactly two items. The load of a
+cart is the sum of the weights of the two items in it.</p>
+<p>The organizers want the heaviest cart to be as light as possible.
+Find the load of the heaviest cart in the best arrangement.</p>
+<p><strong>Input format.</strong> The first line contains an integer
+<code>N</code>. The second line contains 2<code>N</code> integers, the
+weight of each item.</p>
+<p><strong>Output format.</strong> One line containing the smallest
+possible load of the heaviest cart.</p>
+<p><strong>Constraints.</strong></p>
+<ul>
+<li>1 ≤ <code>N</code> ≤ 100,000</li>
+<li>1 ≤ weight ≤ 10⁹</li>
+</ul>
+<p><strong>Sample input</strong></p>
+<pre><code>3
+3 5 2 8 1 4</code></pre>
+<p><strong>Sample output</strong></p>
+<pre><code>9</code></pre>
+<p><strong>Explanation.</strong> The best arrangement pairs 1 with 8
+(load 9), 2 with 5 (load 7), and 3 with 4 (load 7). The heaviest cart is
+9. Another arrangement such as (8, 5), (4, 3), (2, 1) gives a heaviest
+cart of 13.</p>
+<p>Skeleton:
+<a class="src-link" href="../exercises/12/osn/03-pasangan-beban.cpp" target="_blank" rel="noopener"><code>exercises/12/osn/03-pasangan-beban.cpp</code></a></p>
+<p>Stuck or already done? Open the <a
+href="12-greedy-solutions.html">homework solutions page</a>.</p>
+
+    </article>
+    <nav class="pager">
+      <a class="prev" href="11-brute-force-solutions.html">11 Homework Solutions</a>
+      <a class="next" href="12-greedy-solutions.html">12 Homework Solutions</a>
+    </nav>
+  </main>
+</div>
+<script>
+document.querySelectorAll('pre').forEach(function(pre) {
+  var wrap = document.createElement('div');
+  wrap.className = 'code-block';
+  pre.parentNode.insertBefore(wrap, pre);
+  wrap.appendChild(pre);
+
+  var btn = document.createElement('button');
+  btn.className = 'copy-btn';
+  btn.textContent = 'Copy';
+  wrap.appendChild(btn);
+
+  btn.addEventListener('click', function() {
+    var code = pre.querySelector('code') || pre;
+    navigator.clipboard.writeText(code.innerText).then(function() {
+      btn.textContent = 'Copied';
+      btn.classList.add('copied');
+      setTimeout(function() {
+        btn.textContent = 'Copy';
+        btn.classList.remove('copied');
+      }, 1500);
+    }).catch(function() {
+      var range = document.createRange();
+      range.selectNodeContents(code);
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    });
+  });
+});
+</script>
+</body>
+</html>

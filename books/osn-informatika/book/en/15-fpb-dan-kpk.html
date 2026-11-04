@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>15. GCD and LCM — OSN Informatika</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" hidden>
+<div class="layout">
+  <label for="nav-toggle" class="nav-burger" aria-label="Open menu" title="Menu">
+    <span></span><span></span><span></span>
+  </label>
+  <label for="nav-toggle" class="nav-backdrop" aria-label="Close menu"></label>
+  <aside class="sidebar">
+    <h1><a href="../index.html">OSN Informatika</a></h1>
+    <ul>
+<li><a href="index.html">Introduction</a></li>
+</ul>
+<details class="nav-section"><summary>Part 1 — C++ Programming Basics</summary><ul>
+<li><a href="01-persiapan.html">01 Setup</a></li>
+<li><a href="02-program-pertama.html">02 Your first C++ program</a></li>
+<li><a href="03-variabel-dan-masukan.html">03 Variables, data types, and input</a></li>
+<li><a href="04-percabangan.html">04 Branching</a></li>
+<li><a href="05-perulangan.html">05 Loops</a></li>
+<li><a href="06-fungsi.html">06 Functions</a></li>
+<li><a href="07-array-dan-vector.html">07 Arrays and vector</a></li>
+<li><a href="project-01-statistik-nilai.html">Mini-project: Score Statistics</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 2 — Computational Thinking</summary><ul>
+<li><a href="08-berpikir-komputasional.html">08 What is computational thinking</a></li>
+<li><a href="09-flowchart-dan-pseudocode.html">09 Flowcharts and pseudocode</a></li>
+<li><a href="10-menelusuri-dan-menghitung.html">10 Tracing and counting steps</a></li>
+<li><a href="project-02-flowchart.html">Mini-project: Flowcharting an OSN Problem</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 3 — Problem Solving</summary><ul>
+<li><a href="11-brute-force.html">11 Brute force</a></li>
+<li><a href="12-greedy.html">12 Greedy</a></li>
+<li><a href="13-dynamic-programming.html">13 Dynamic programming</a></li>
+<li><a href="project-03-tiga-pendekatan.html">Mini-project: One Problem, Three Approaches</a></li>
+</ul></details>
+<details class="nav-section" open><summary>Part 4 — Number Theory</summary><ul>
+<li><a href="14-modulo.html">14 Modulo and its theorems</a></li>
+<li><a href="15-fpb-dan-kpk.html" class="current">15 GCD and LCM</a></li>
+<li><a href="project-04-kalkulator-bilangan.html">Mini-project: Number Theory Calculator</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 5 — Combinatorics</summary><ul>
+<li><a href="16-aturan-hitung.html">16 The sum and product rules</a></li>
+<li><a href="17-permutasi-dan-kombinasi.html">17 Permutations and combinations</a></li>
+<li><a href="project-05-penghitung-susunan.html">Mini-project: Arrangement Counter</a></li>
+</ul></details>
+    <div class="lang-switcher"><a href="../id/15-fpb-dan-kpk.html">Bahasa Indonesia</a> / <span class="lang-current">English</span></div>
+  </aside>
+  <main>
+    <article>
+      <h1 id="15-gcd-and-lcm">15. GCD and LCM</h1>
+<p>The <strong>GCD</strong> (greatest common divisor) and the
+<strong>LCM</strong> (least common multiple) appear in OSN problems in
+many disguises: splitting items evenly, simplifying fractions, finding
+when two events repeat at the same time. This chapter covers how to
+compute them quickly.</p>
+<h2 id="definitions">Definitions</h2>
+<ul>
+<li><strong>GCD(a, b)</strong> is the largest number that divides both
+<code>a</code> and <code>b</code> exactly.</li>
+<li><strong>LCM(a, b)</strong> is the smallest positive number that is
+divisible by both <code>a</code> and <code>b</code>.</li>
+</ul>
+<p>Example for 12 and 18:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Number</th>
+<th>Divisors</th>
+<th>Multiples</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>12</td>
+<td>1, 2, 3, 4, 6, 12</td>
+<td>12, 24, 36, 48, …</td>
+</tr>
+<tr class="even">
+<td>18</td>
+<td>1, 2, 3, 6, 9, 18</td>
+<td>18, 36, 54, …</td>
+</tr>
+</tbody>
+</table></div>
+<p>Greatest common divisor: <strong>6</strong>. Least common multiple:
+<strong>36</strong>.</p>
+<p>The primary-school method — factor into prime numbers, take the
+smallest exponent for the GCD and the largest for the LCM — is correct,
+but slow: for <code>a</code> up to 10¹⁸, the factoring alone already
+takes far too long.</p>
+<h2 id="the-euclidean-algorithm">The Euclidean algorithm</h2>
+<p>The fast method is more than two thousand years old and uses only one
+property:</p>
+<blockquote>
+<p>GCD(a, b) = GCD(b, a mod b), and GCD(a, 0) = a.</p>
+</blockquote>
+<p>The reason: every common divisor of <code>a</code> and <code>b</code>
+also divides <code>a − b</code>, and therefore also divides
+<code>a mod b</code>. So the set of common divisors does not change,
+while the numbers shrink quickly.</p>
+<p>A helpful picture: imagine an <code>a × b</code> rectangle that you
+want to cover with equal square tiles without cutting any. Cut off as
+many <code>b × b</code> squares as possible from one end; the leftover
+piece measures <code>(a mod b) × b</code>. The tiles that can cover the
+original rectangle are exactly the tiles that can cover the leftover —
+because the part that was cut off can certainly be covered. Repeating
+the cutting until nothing is left gives the largest tile size, which is
+the GCD.</p>
+<p>Trace GCD(48, 18):</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th><code>a</code></th>
+<th><code>b</code></th>
+<th><code>a mod b</code></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>48</td>
+<td>18</td>
+<td>12</td>
+</tr>
+<tr class="even">
+<td>18</td>
+<td>12</td>
+<td>6</td>
+</tr>
+<tr class="odd">
+<td>12</td>
+<td>6</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td>0</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div>
+<p>The answer is 6.</p>
+<p><strong>Recursive version:</strong></p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="dt">long</span> <span class="dt">long</span> fpb<span class="op">(</span><span class="dt">long</span> <span class="dt">long</span> a<span class="op">,</span> <span class="dt">long</span> <span class="dt">long</span> b<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>b <span class="op">==</span> <span class="dv">0</span><span class="op">)</span> <span class="cf">return</span> a<span class="op">;</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> fpb<span class="op">(</span>b<span class="op">,</span> a <span class="op">%</span> b<span class="op">);</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p><strong>Loop version:</strong></p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="dt">long</span> <span class="dt">long</span> fpb<span class="op">(</span><span class="dt">long</span> <span class="dt">long</span> a<span class="op">,</span> <span class="dt">long</span> <span class="dt">long</span> b<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> <span class="op">(</span>b <span class="op">!=</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>        <span class="dt">long</span> <span class="dt">long</span> sisa <span class="op">=</span> a <span class="op">%</span> b<span class="op">;</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>        a <span class="op">=</span> b<span class="op">;</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>        b <span class="op">=</span> sisa<span class="op">;</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> a<span class="op">;</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>One more example, GCD(1071, 462):</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th><code>a</code></th>
+<th><code>b</code></th>
+<th><code>a mod b</code></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1071</td>
+<td>462</td>
+<td>147</td>
+</tr>
+<tr class="even">
+<td>462</td>
+<td>147</td>
+<td>21</td>
+</tr>
+<tr class="odd">
+<td>147</td>
+<td>21</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<td>21</td>
+<td>0</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div>
+<p>The answer is 21. Notice how fast the numbers shrink: every two
+steps, the larger number is at least halved.</p>
+<p>The number of steps is O(log min(a, b)) — even for numbers as large
+as 10¹⁸ it is fewer than 90 steps. The most "stubborn" pair is two
+consecutive Fibonacci numbers: for 1,134,903,170 and 701,408,733, the
+algorithm needs 43 steps, and that is already the worst case in the
+billions range. Compare that with the primary-school method, which has
+to factor both numbers first — for numbers that large, the factoring
+alone takes far longer than the entire Euclidean algorithm.</p>
+<div class="note">
+<p>C++ provides <code>__gcd(a, b)</code> (from
+<code>&lt;algorithm&gt;</code>) and <code>gcd(a, b)</code> (from
+<code>&lt;numeric&gt;</code>, since C++17). Both may be used in
+contests. Still understand how it works: problems often ask for
+variations that the library does not provide, such as the extended GCD
+at the end of this chapter.</p>
+</div>
+<div class="try-this">
+<p>Open
+<a class="src-link" href="../exercises/15/01-fpb.cpp" target="_blank" rel="noopener"><code>exercises/15/01-fpb.cpp</code></a>.
+The program prints every step of the Euclidean algorithm. Run it for
+<code>48 18</code>, then for two large consecutive Fibonacci numbers
+such as <code>1134903170 701408733</code> — that is the kind of pair
+that makes Euclid work the longest.</p>
+</div>
+<h2 id="lcm-from-the-gcd">LCM from the GCD</h2>
+<p>The property that connects the two:</p>
+<blockquote>
+<p>GCD(a, b) × LCM(a, b) = a × b</p>
+</blockquote>
+<p>So:</p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="dt">long</span> <span class="dt">long</span> kpk<span class="op">(</span><span class="dt">long</span> <span class="dt">long</span> a<span class="op">,</span> <span class="dt">long</span> <span class="dt">long</span> b<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> a <span class="op">/</span> fpb<span class="op">(</span>a<span class="op">,</span> b<span class="op">)</span> <span class="op">*</span> b<span class="op">;</span>        <span class="co">// divide first, then multiply</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Check with the example 12 and 18: the GCD is 6, and 12 / 6 × 18 = 2 ×
+18 = 36 — it matches the table at the start of the chapter.</p>
+<div class="try-this">
+<p>Open
+<a class="src-link" href="../exercises/15/02-kpk.cpp" target="_blank" rel="noopener"><code>exercises/15/02-kpk.cpp</code></a>.
+Inside <code>kpk_aman</code> ("safe LCM"), change the order of
+operations to <code>a * b / fpb(a, b)</code>, recompile, and watch the
+line <code>KPK besar</code> change from <code>12000000000</code> to
+<code>2776627963</code> — <code>a * b</code> overflows before it can be
+divided.</p>
+</div>
+<div class="warn">
+<p>The order of operations matters. <code>a * b / fpb(a, b)</code> gives
+the same answer mathematically, but <code>a * b</code> can overflow
+before the division. By dividing first, the intermediate result stays
+small. The division is always exact because the GCD always divides
+<code>a</code> exactly.</p>
+</div>
+<h2 id="gcd-and-lcm-of-many-numbers">GCD and LCM of many numbers</h2>
+<p>Both can be computed in sequence:</p>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="dt">long</span> <span class="dt">long</span> g <span class="op">=</span> a<span class="op">[</span><span class="dv">0</span><span class="op">];</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">1</span><span class="op">;</span> i <span class="op">&lt;</span> n<span class="op">;</span> i<span class="op">++)</span> g <span class="op">=</span> fpb<span class="op">(</span>g<span class="op">,</span> a<span class="op">[</span>i<span class="op">]);</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="dt">long</span> <span class="dt">long</span> k <span class="op">=</span> a<span class="op">[</span><span class="dv">0</span><span class="op">];</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">1</span><span class="op">;</span> i <span class="op">&lt;</span> n<span class="op">;</span> i<span class="op">++)</span> k <span class="op">=</span> kpk<span class="op">(</span>k<span class="op">,</span> a<span class="op">[</span>i<span class="op">]);</span></span></code></pre></div>
+<p>The running GCD is safe, and can even stop early: once the value
+reaches 1, the result cannot change anymore.</p>
+<p><strong>The running LCM overflows quickly</strong>: the LCM of 1
+through 20 is already 232,792,560, and the LCM of 1 through 43 already
+exceeds the <code>long long</code> limit. That is why problems usually
+ask for the LCM modulo some number, or restrict the data.</p>
+<h2 id="problem-patterns">Problem patterns</h2>
+<p><strong>Simplifying a fraction.</strong> Divide the numerator and
+denominator by their GCD.</p>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="dt">long</span> <span class="dt">long</span> g <span class="op">=</span> fpb<span class="op">(</span>p<span class="op">,</span> q<span class="op">);</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>cout <span class="op">&lt;&lt;</span> p <span class="op">/</span> g <span class="op">&lt;&lt;</span> <span class="st">&quot;/&quot;</span> <span class="op">&lt;&lt;</span> q <span class="op">/</span> g <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
+<p><strong>Repeating events.</strong> Lamp A blinks every 12 seconds,
+lamp B every 18 seconds. They blink together every LCM(12, 18) = 36
+seconds.</p>
+<p><strong>Splitting evenly.</strong> There are 48 candies and 18
+chocolates, distributed evenly with nothing left over among as many
+children as possible: GCD(48, 18) = 6 children.</p>
+<p><strong>Square tiles.</strong> A 48 × 18 cm floor is covered with
+equal square tiles without cutting any: the largest side is GCD(48, 18)
+= 6 cm.</p>
+<p><strong>Coprime numbers.</strong> <code>a</code> and <code>b</code>
+are called coprime if GCD(a, b) = 1. This is a condition that comes up
+often, for example with the modular inverse.</p>
+<h2 id="the-extended-euclidean-algorithm">The extended Euclidean
+algorithm</h2>
+<p>An advanced version that not only computes the GCD, but also finds
+<code>x</code> and <code>y</code> satisfying:</p>
+<blockquote>
+<p>a·x + b·y = GCD(a, b)</p>
+</blockquote>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="dt">long</span> <span class="dt">long</span> fpb_luas<span class="op">(</span><span class="dt">long</span> <span class="dt">long</span> a<span class="op">,</span> <span class="dt">long</span> <span class="dt">long</span> b<span class="op">,</span> <span class="dt">long</span> <span class="dt">long</span> <span class="op">&amp;</span>x<span class="op">,</span> <span class="dt">long</span> <span class="dt">long</span> <span class="op">&amp;</span>y<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>b <span class="op">==</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>        x <span class="op">=</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>        y <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> a<span class="op">;</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>    <span class="dt">long</span> <span class="dt">long</span> x1<span class="op">,</span> y1<span class="op">;</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>    <span class="dt">long</span> <span class="dt">long</span> g <span class="op">=</span> fpb_luas<span class="op">(</span>b<span class="op">,</span> a <span class="op">%</span> b<span class="op">,</span> x1<span class="op">,</span> y1<span class="op">);</span></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>    x <span class="op">=</span> y1<span class="op">;</span></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>    y <span class="op">=</span> x1 <span class="op">-</span> <span class="op">(</span>a <span class="op">/</span> b<span class="op">)</span> <span class="op">*</span> y1<span class="op">;</span></span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> g<span class="op">;</span></span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>For example, for <code>a = 3</code> and <code>b = 7</code>: the
+algorithm produces <code>x = -2</code> and <code>y = 1</code>, and
+indeed 3 × (−2) + 7 × 1 = 1. Since the term <code>7 · y</code>
+contributes nothing modulo 7, this means 3 × (−2) ≡ 1 (mod 7), so the
+inverse of 3 modulo 7 is −2, which is normalized to
+<code>((-2 % 7) + 7) % 7 = 5</code>. Check: 3 × 5 = 15 = 2 × 7 + 1.
+Correct.</p>
+<p>What it is for: finding the modular inverse when the modulus is
+<strong>not</strong> a prime number, so Fermat's little theorem (Chapter
+14) does not apply. If GCD(a, m) = 1, then from
+<code>a·x + m·y = 1</code> we get <code>a·x ≡ 1 (mod m)</code>, so
+<code>x</code> is the inverse of <code>a</code>.</p>
+<div class="note">
+<p>For OSN at the regency and province levels, the GCD, LCM, and the
+ordinary Euclidean algorithm are enough. Extended Euclid is introduced
+here so you know there is a way out when the modulus is not prime — not
+to be memorized now.</p>
+</div>
+<div class="try-this">
+<p>Open
+<a class="src-link" href="../exercises/15/03-euclid-luas.cpp" target="_blank" rel="noopener"><code>exercises/15/03-euclid-luas.cpp</code></a>.
+The program finds <code>x</code> and <code>y</code> for the pair
+<code>a</code> and <code>b</code> that you enter, then checks that
+<code>a·x + b·y</code> really equals the GCD.</p>
+</div>
+<h2 id="homework">Homework</h2>
+<div class="homework">
+<h3 id="problem-1--gcd-and-lcm">Problem 1 — GCD and LCM</h3>
+<p>Open
+<a class="src-link" href="../exercises/15/homework/01-fpb-kpk.cpp" target="_blank" rel="noopener"><code>exercises/15/homework/01-fpb-kpk.cpp</code></a>.
+Read two positive integers (up to 10¹⁸), print their GCD on the first
+line and their LCM on the second. The LCM is guaranteed to fit in
+<code>long long</code>.</p>
+<h3 id="problem-2--simplify-a-fraction">Problem 2 — Simplify a
+fraction</h3>
+<p>Open
+<a class="src-link" href="../exercises/15/homework/02-pecahan.cpp" target="_blank" rel="noopener"><code>exercises/15/homework/02-pecahan.cpp</code></a>.
+Read the numerator <code>p</code> and denominator <code>q</code> (both
+positive), print the fraction in lowest terms in the form
+<code>p/q</code>.</p>
+<h3 id="problem-3--gcd-of-a-sequence-of-numbers">Problem 3 — GCD of a
+sequence of numbers</h3>
+<p>Open
+<a class="src-link" href="../exercises/15/homework/03-fpb-deret.cpp" target="_blank" rel="noopener"><code>exercises/15/homework/03-fpb-deret.cpp</code></a>.
+Read <code>n</code> (≤ 200,000) then <code>n</code> numbers. Print the
+GCD of all of them. Hint: running GCD, and once the value reaches 1, the
+answer will not change anymore.</p>
+<h3 id="problem-4--blinking-lamps">Problem 4 — Blinking lamps</h3>
+<p>Open
+<a class="src-link" href="../exercises/15/homework/04-lampu.cpp" target="_blank" rel="noopener"><code>exercises/15/homework/04-lampu.cpp</code></a>.
+Read <code>n</code> (≤ 15) then <code>n</code> blink intervals (each ≤
+1,000). All lamps blink together at second 0. Print the next second at
+which they all blink together. The answer is guaranteed to fit in
+<code>long long</code>.</p>
+<h3 id="challenge--modular-inverse-without-fermat">Challenge — Modular
+inverse without Fermat</h3>
+<p>Open
+<a class="src-link" href="../exercises/15/homework/05-invers-euclid.cpp" target="_blank" rel="noopener"><code>exercises/15/homework/05-invers-euclid.cpp</code></a>.
+Read <code>a</code> and <code>m</code> (<code>m</code> need not be
+prime). If GCD(a, m) ≠ 1, print <code>TIDAK ADA</code>. Otherwise, print
+the inverse of <code>a</code> modulo <code>m</code> using the extended
+Euclidean algorithm, then print the result of the check
+<code>a × inverse mod m</code> (must be 1).</p>
+</div>
+<h2 id="most-common-mistakes">Most common mistakes</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>What was written</th>
+<th>Consequence</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>a * b / fpb(a, b)</code></td>
+<td>overflows before dividing; write <code>a / fpb(a, b) * b</code></td>
+</tr>
+<tr class="even">
+<td><code>fpb</code> of type <code>int</code> for 10¹⁸ data</td>
+<td>wrong answer</td>
+</tr>
+<tr class="odd">
+<td>running LCM of many numbers</td>
+<td>overflow; problems usually restrict the data</td>
+</tr>
+<tr class="even">
+<td>forgetting the <code>b == 0</code> case</td>
+<td>infinite recursion</td>
+</tr>
+<tr class="odd">
+<td>GCD used when the LCM is asked for</td>
+<td>"when do they repeat together" is LCM, "what is the largest number
+of groups" is GCD</td>
+</tr>
+<tr class="even">
+<td>Fermat's theorem used when the modulus is not prime</td>
+<td>wrong inverse; use extended Euclid</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="osn-tips">OSN tips</h2>
+<p><strong>Recognize the GCD and LCM cues in the problem
+statement.</strong> These two words rarely appear as-is in OSN problems;
+what appears is the story.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Phrase in the problem</th>
+<th>Tool</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>the largest equal-sized pieces with nothing left over</td>
+<td>GCD</td>
+</tr>
+<tr class="even">
+<td>splitting two collections into equal-sized groups</td>
+<td>GCD</td>
+</tr>
+<tr class="odd">
+<td>a fraction reduced to lowest terms</td>
+<td>GCD</td>
+</tr>
+<tr class="even">
+<td>when two events repeat together again</td>
+<td>LCM</td>
+</tr>
+<tr class="odd">
+<td>the smallest number divisible by all of them</td>
+<td>LCM</td>
+</tr>
+<tr class="even">
+<td>divisible by both X and Y</td>
+<td>LCM</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Write the LCM as <code>a / fpb(a, b) * b</code>, not
+<code>a * b / fpb(a, b)</code>.</strong> Both are mathematically
+correct, but the second form computes <code>a * b</code> first and can
+overflow even when the LCM itself is small. Dividing first always works
+exactly, because the GCD always divides <code>a</code> exactly.</p>
+<p><strong>The LCM can explode, the GCD never does.</strong> The GCD is
+never larger than the smallest number, but the LCM of several numbers
+can grow very fast: the LCM of 1 through 20 alone is already more than 2
+× 10⁸. If a problem asks for the LCM of many numbers without a modulo,
+check the constraints — often what is actually asked is the answer
+modulo something, or the constraints really are small.</p>
+<p><strong>The Euclidean algorithm is very fast, so do not replace
+it.</strong> Finding the GCD by trying every divisor takes up to 10⁹
+steps for numbers that large; Euclid finishes in tens of steps. The
+difference is not an optimization, but the difference between possible
+and impossible.</p>
+<p><strong>The GCD of a sequence of numbers is computed step by
+step.</strong> <code>fpb(a, b, c)</code> equals
+<code>fpb(fpb(a, b), c)</code>, and this property holds for any number
+of values. The correct initial value is <strong>0</strong>, because
+<code>fpb(0, x) = x</code>. Starting from 1 is a mistake that makes
+every answer 1.</p>
+<p><strong>Differences are a hidden hint.</strong> A problem that says
+"all the numbers leave the same remainder when divided by
+<code>d</code>" is really talking about differences: <code>d</code> must
+divide every difference exactly. This change of viewpoint turns a
+problem that looks hard into a single line of GCD.</p>
+<div class="note">
+<p>C++17 already provides <code>gcd(a, b)</code> and
+<code>lcm(a, b)</code> in <code>&lt;numeric&gt;</code>. Both may be used
+in contests that allow C++17, but write the Euclid version yourself at
+least once until you know it by heart — the built-in functions do not
+save you when the problem requires extended Euclid.</p>
+</div>
+<h2 id="summary">Summary</h2>
+<ul>
+<li>GCD(a, b) is the greatest common divisor, LCM(a, b) the least common
+multiple.</li>
+<li>Euclidean algorithm: GCD(a, b) = GCD(b, a mod b), stopping when
+<code>b = 0</code>. It takes O(log min(a, b)) steps.</li>
+<li>The LCM is computed from the GCD: <code>a / fpb(a, b) * b</code> —
+divide first, then multiply, so it does not overflow.</li>
+<li>The running GCD is safe and can stop as soon as it reaches 1; the
+running LCM overflows quickly.</li>
+<li>The problem patterns: simplifying fractions (GCD), events repeating
+together (LCM), splitting evenly into as many groups as possible (GCD),
+the largest square tile (GCD).</li>
+<li>Extended Euclid finds <code>x</code> and <code>y</code> in
+<code>a·x + b·y = GCD(a, b)</code>, and is used for the modular inverse
+when the modulus is not prime.</li>
+</ul>
+<h2 id="osn-style-exercises">OSN-style exercises</h2>
+<p>None of the following three problems mention the words GCD or LCM.
+That is exactly what is being practiced: recognizing the intended tool
+from the wording of the story.</p>
+<p>The skeletons for all three are in
+<a class="src-link" href="../exercises/15/osn/" target="_blank" rel="noopener"><code>exercises/15/osn/</code></a>.</p>
+<h3 id="problem-1--largest-square-tile">Problem 1 — Largest Square
+Tile</h3>
+<p>A rectangular floor measuring <code>P</code> × <code>L</code>
+centimeters is to be covered with square tiles that are all the same
+size. Tiles may not be cut, may not overlap, and the floor must be
+covered completely with nothing left over.</p>
+<p>Determine the largest tile side that satisfies these conditions, and
+how many tiles are used.</p>
+<p><strong>Input format.</strong> One line containing two integers
+<code>P</code> and <code>L</code>.</p>
+<p><strong>Output format.</strong> One line containing two integers: the
+largest tile side and the number of tiles, separated by a single
+space.</p>
+<p><strong>Constraints.</strong> 1 ≤ <code>P</code>, <code>L</code> ≤
+10⁹.</p>
+<p><strong>Sample input</strong></p>
+<pre><code>12 18</code></pre>
+<p><strong>Sample output</strong></p>
+<pre><code>6 6</code></pre>
+<p><strong>Explanation.</strong> The tile side must divide both 12 and
+18 exactly. The possible choices are 1, 2, 3, and 6; the largest is 6.
+With 6 × 6 tiles, the floor is divided into 2 × 3 = 6 tiles.</p>
+<p>The skeleton:
+<a class="src-link" href="../exercises/15/osn/01-ubin-persegi.cpp" target="_blank" rel="noopener"><code>exercises/15/osn/01-ubin-persegi.cpp</code></a></p>
+<h3 id="problem-2--common-multiples">Problem 2 — Common Multiples</h3>
+<p>A factory has two machines. The first machine beeps at every second
+that is a multiple of <code>X</code>, and the second machine at every
+second that is a multiple of <code>Y</code>. Count how many seconds
+between second <code>A</code> and second <code>B</code>, inclusive, both
+machines beep at the same time.</p>
+<p><strong>Input format.</strong> One line containing four integers
+<code>A</code>, <code>B</code>, <code>X</code>, and <code>Y</code>.</p>
+<p><strong>Output format.</strong> One line containing the number of
+such seconds.</p>
+<p><strong>Constraints.</strong></p>
+<ul>
+<li>1 ≤ <code>A</code> ≤ <code>B</code> ≤ 10¹⁸</li>
+<li>1 ≤ <code>X</code>, <code>Y</code> ≤ 10⁹</li>
+</ul>
+<p><strong>Sample input</strong></p>
+<pre><code>1 100 4 6</code></pre>
+<p><strong>Sample output</strong></p>
+<pre><code>8</code></pre>
+<p><strong>Explanation.</strong> Both machines beep together at seconds
+12, 24, 36, 48, 60, 72, 84, and 96 — there are eight. Note the
+constraint on <code>B</code>: checking every second one by one is
+impossible.</p>
+<p>The skeleton:
+<a class="src-link" href="../exercises/15/osn/02-kelipatan-bersama.cpp" target="_blank" rel="noopener"><code>exercises/15/osn/02-kelipatan-bersama.cpp</code></a></p>
+<h3 id="problem-3--common-divisor-of-differences">Problem 3 — Common
+Divisor of Differences</h3>
+<p>You are given <code>N</code> integers. Find the largest positive
+integer <code>d</code> such that all the numbers leave <strong>the same
+remainder</strong> when each is divided by <code>d</code>.</p>
+<p>If all the numbers are exactly equal, <code>d</code> can be any
+value; for that case print <code>0</code>.</p>
+<p><strong>Input format.</strong> The first line contains an integer
+<code>N</code>. The second line contains <code>N</code> integers.</p>
+<p><strong>Output format.</strong> One line containing the largest
+<code>d</code>, or <code>0</code> for the special case above.</p>
+<p><strong>Constraints.</strong></p>
+<ul>
+<li>2 ≤ <code>N</code> ≤ 200,000</li>
+<li>1 ≤ <code>Aᵢ</code> ≤ 10¹⁸</li>
+</ul>
+<p><strong>Sample input</strong></p>
+<pre><code>3
+5 11 17</code></pre>
+<p><strong>Sample output</strong></p>
+<pre><code>6</code></pre>
+<p><strong>Explanation.</strong> With <code>d</code> = 6, all three
+numbers leave remainder 5. There is no larger <code>d</code> that gives
+the same remainder for all three.</p>
+<p>The skeleton:
+<a class="src-link" href="../exercises/15/osn/03-pembagi-selisih.cpp" target="_blank" rel="noopener"><code>exercises/15/osn/03-pembagi-selisih.cpp</code></a></p>
+<p>Stuck or already done? Open the <a
+href="15-fpb-dan-kpk-solutions.html">homework solutions page</a>.</p>
+
+    </article>
+    <nav class="pager">
+      <a class="prev" href="14-modulo-solutions.html">14 Homework Solutions</a>
+      <a class="next" href="15-fpb-dan-kpk-solutions.html">15 Homework Solutions</a>
+    </nav>
+  </main>
+</div>
+<script>
+document.querySelectorAll('pre').forEach(function(pre) {
+  var wrap = document.createElement('div');
+  wrap.className = 'code-block';
+  pre.parentNode.insertBefore(wrap, pre);
+  wrap.appendChild(pre);
+
+  var btn = document.createElement('button');
+  btn.className = 'copy-btn';
+  btn.textContent = 'Copy';
+  wrap.appendChild(btn);
+
+  btn.addEventListener('click', function() {
+    var code = pre.querySelector('code') || pre;
+    navigator.clipboard.writeText(code.innerText).then(function() {
+      btn.textContent = 'Copied';
+      btn.classList.add('copied');
+      setTimeout(function() {
+        btn.textContent = 'Copy';
+        btn.classList.remove('copied');
+      }, 1500);
+    }).catch(function() {
+      var range = document.createRange();
+      range.selectNodeContents(code);
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    });
+  });
+});
+</script>
+</body>
+</html>
