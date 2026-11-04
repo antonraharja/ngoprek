@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Mini-proyek: Petualangan Teks — Go 101</title>
+  <title>Mini-proyek Bagian 5: Petualangan Teks — Go 101</title>
   <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
@@ -81,8 +81,159 @@
   </aside>
   <main>
     <article>
-      <h1>Mini-proyek: Petualangan Teks</h1>
-<p>Halaman ini belum tersedia dalam Bahasa Indonesia. Baca versi <a href="../en/project-04-text-adventure.html">English</a>.</p>
+      <h1 id="mini-proyek-bagian-5-petualangan-teks">Mini-proyek Bagian 5:
+Petualangan Teks</h1>
+<p>Proyek terbesar sejauh ini. Proyek ini memakai semua ide Bagian 5
+(fungsi, slice, map, package) untuk membuat petualangan teks kecil:
+pemain berjalan melewati ruangan sambil mengetik perintah seperti
+<code>go north</code> dan <code>take torch</code>.</p>
+<h2 id="apa-yang-harus-dibuat">Apa yang harus dibuat</h2>
+<p>Sebuah program yang, saat dijalankan:</p>
+<ol type="1">
+<li>Menempatkan pemain di ruangan awal.</li>
+<li>Berulang kali:
+<ul>
+<li>Mencetak deskripsi ruangan saat ini dan barang di dalamnya, saat
+pemain tiba atau melihat sekeliling.</li>
+<li>Meminta perintah.</li>
+<li>Menjalankan perintah itu:
+<ul>
+<li><code>look</code> mendeskripsikan ruangan saat ini sekali lagi.</li>
+<li><code>go &lt;direction&gt;</code> bergerak melalui pintu keluar
+(north, south, east, west, up, down).</li>
+<li><code>take &lt;item&gt;</code> mengambil barang dari lantai.</li>
+<li><code>inv</code> menunjukkan apa yang dibawa pemain.</li>
+<li><code>quit</code> menghentikan game.</li>
+</ul></li>
+</ul></li>
+<li>Menang ketika pemain mengambil <code>gold coin</code>: mencetak
+pesan kemenangan dan keluar.</li>
+</ol>
+<p>Contoh sesi:</p>
+<pre><code>-- Forest Path --
+You are on a moss covered forest path. Birdsong drifts on the air.
+Exits: north
+&gt; go north
+-- Clearing --
+A small clearing of wildflowers.
+Items here: torch
+Exits: east, south
+&gt; take torch
+You pick up the torch.
+&gt; go east
+-- Cave Entrance --
+A cool, damp cave mouth opens below you.
+Items here: rope
+Exits: down, west
+&gt; quit
+Goodbye.</code></pre>
+<p>Kemenangan, dari Cave Entrance:</p>
+<pre><code>&gt; go down
+-- Treasure Chamber --
+Crystals glitter on the walls. In the centre stands a stone pedestal.
+Items here: gold coin
+Exits: up
+&gt; take gold coin
+You pick up the gold coin.
+You found the treasure! You win!</code></pre>
+<h2 id="susunan-file">Susunan file</h2>
+<p>Proyek ini adalah modul dengan dua package. <code>world</code>
+menyimpan ruangan, dan <code>main</code> menyimpan game-nya. Kedua versi
+ada di <code>projects/04-text-adventure/</code>:</p>
+<pre><code>starter/
+    go.mod
+    main.go
+    world/
+        world.go
+finished/
+    go.mod
+    main.go
+    world/
+        world.go</code></pre>
+<p>Untuk memainkan versi jadi, masuk ke foldernya dan pakai
+<code>go run .</code>:</p>
+<pre><code>cd projects/04-text-adventure/finished
+go run .</code></pre>
+<p>Untuk mengerjakan starter:</p>
+<pre><code>cd projects/04-text-adventure/starter
+go run .</code></pre>
+<p>Starter bisa langsung dijalankan. Program ini mencetak baris
+pengganti, dan <code>quit</code> menghentikannya.
+<code>world/world.go</code> di dalamnya sudah jadi, dan semua TODO ada
+di <code>main.go</code>. Jalankan <code>go vet ./...</code> di folder
+yang sama untuk memeriksa kedua package.</p>
+<h2 id="petunjuk">Petunjuk</h2>
+<ul>
+<li>Sebuah ruangan punya nama, deskripsi, pintu keluar, dan barang, yang
+tipenya berbeda-beda, sedangkan satu map menampung satu tipe nilai. Jadi
+<code>world.go</code> punya empat map, masing-masing memakai id ruangan
+(sebuah int) sebagai kunci: <code>world.Names</code>,
+<code>world.Descriptions</code>, <code>world.Exits</code>, dan
+<code>world.Items</code>. Namanya dimulai dengan huruf kapital, karena
+kalau tidak, <code>main</code> tidak bisa memakainya.</li>
+<li><code>world.Exits</code> adalah <code>map[int]map[string]int</code>:
+untuk setiap ruangan, map dari arah ke id ruangan tujuannya.
+<code>world.Items</code> adalah <code>map[int][]string</code>.</li>
+<li>Pemain punya dua data keadaan: <code>currentRoom</code> (sebuah int)
+dan <code>inventory</code> (slice berisi string). Keduanya
+dideklarasikan dengan <code>var</code> di luar <code>main</code>,
+seperti di Bab 21, karena beberapa fungsi membutuhkannya.</li>
+<li><code>parse</code> sudah ditulis untukmu.
+<code>strings.Fields</code> memecah baris menjadi kata, kata pertama
+adalah kata kerja, dan <code>strings.Join</code> menyatukan sisanya,
+karena <code>gold coin</code> terdiri dari dua kata.</li>
+<li><code>go</code> adalah kata kunci Go, jadi fungsi untuk perintah itu
+tidak bisa bernama <code>go</code>. Starter menamainya
+<code>goTo</code>.</li>
+<li>Untuk <code>goTo</code>, pakai bentuk <code>v, ok</code> dari Bab 23
+pada <code>world.Exits[currentRoom][direction]</code>. Id ruangan
+dimulai dari 1, tetapi jangan mengandalkan <code>0</code> sebagai tanda
+"tidak ada pintu keluar": <code>ok</code> adalah cara yang jelas untuk
+mengatakannya.</li>
+<li>Pintu keluar disimpan di map, dan map tidak punya urutan. Kumpulkan
+namanya ke dalam slice dan urutkan sebelum mencetak, seperti di Bab 23,
+atau urutannya akan berubah setiap kali pemain melihat sekeliling.</li>
+<li>Untuk <code>take</code>, <code>slices.Index</code> mencari
+barangnya, dan <code>append(items[:i], items[i+1:]...)</code>
+menghapusnya, seperti di Bab 24. Tugaskan hasilnya kembali ke
+<code>world.Items[currentRoom]</code>, dan <code>append</code> barang
+itu ke <code>inventory</code>.</li>
+<li>Pakai rangkaian <code>if</code> untuk kata kerja. Di dalam
+<code>switch</code>, <code>break</code> tidak akan keluar dari
+perulangan, seperti peringatan Bab 18.</li>
+<li>Pemeriksaan kemenangan setelah <code>take</code> berhasil cukup satu
+<code>if</code>: apakah itu <code>gold coin</code>? Kalau ya, cetak
+pesan kemenangan dan kembalikan <code>true</code>, supaya perulangan
+utama bisa <code>break</code>.</li>
+<li><code>readLine</code> dari Bab 21 sudah ditulis untukmu, jadi game
+berhenti dengan benar kalau input habis.</li>
+</ul>
+<h2 id="apa-yang-belum-boleh-kamu-gunakan">Apa yang belum boleh kamu
+gunakan</h2>
+<ul>
+<li>Struct dan metode (Bab 26). Empat map dengan kunci id ruangan sudah
+cukup, dan fungsi bekerja pada data bersama. Di Bab 26 kamu akan melihat
+bagaimana struct menyatukan nama, deskripsi, pintu keluar, dan barang
+satu ruangan dalam satu nilai.</li>
+<li>Pointer (Bab 27).</li>
+</ul>
+<h2 id="tantangan-lebih-besar-opsional">Tantangan lebih besar
+(opsional)</h2>
+<ul>
+<li>Tambahkan perintah <code>read</code> untuk papan tanda atau
+surat.</li>
+<li>Kunci satu pintu keluar sampai barang tertentu dibawa (misalnya,
+Treasure Chamber hanya bisa dimasuki kalau membawa
+<code>torch</code>).</li>
+<li>Tambahkan musuh yang menghalangi pintu keluar sampai pemain punya
+<code>sword</code>.</li>
+</ul>
+<p>Tidak ada yang wajib supaya proyek ini selesai.</p>
+<h2 id="selesai">Selesai?</h2>
+<p>Ketika kamu bisa berjalan melewati setiap ruangan, mengambil
+barang-barang, dan memicu kemenangan pada gold coin, proyek ini selesai.
+Bagian 5 selesai. Lanjut ke <a href="26-structs-and-methods.html">Bab 26
+— Struct dan metode</a>, awal dari Bagian 6.</p>
 
     </article>
     <nav class="pager">

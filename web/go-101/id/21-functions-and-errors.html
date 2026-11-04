@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>21 Fungsi dan error — Go 101</title>
+  <title>21. Fungsi dan error — Go 101</title>
   <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
@@ -81,8 +81,645 @@
   </aside>
   <main>
     <article>
-      <h1>21 Fungsi dan error</h1>
-<p>Halaman ini belum tersedia dalam Bahasa Indonesia. Baca versi <a href="../en/21-functions-and-errors.html">English</a>.</p>
+      <h1 id="21-fungsi-dan-error">21. Fungsi dan error</h1>
+<p>Kamu sudah memanggil fungsi sejak Bab 07: <code>fmt.Println</code>,
+<code>strings.ToUpper</code>, <code>strconv.Atoi</code>,
+<code>rand.Intn</code>. Sekarang kamu menulis fungsimu sendiri. Fungsi
+memberi nama pada sepotong pekerjaan yang bisa dipakai ulang, yaitu
+langkah bernama dari Bab 05 yang diubah menjadi kode.</p>
+<p>Bab ini juga menepati janji dari Bagian 3. Bab ini menjelaskan nilai
+kedua dari <code>strconv.Atoi</code> dan <code>ReadString</code>, yang
+selama ini kamu buang dengan <code>_</code>.</p>
+<h2 id="mendefinisikan-dan-memanggil">Mendefinisikan dan memanggil</h2>
+<p>Definisi paling sederhana:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> greet<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Hello!&quot;</span><span class="op">)</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    greet<span class="op">()</span> <span class="co">// Hello!</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    greet<span class="op">()</span> <span class="co">// Hello!</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Baca seperti ini: <em>definisikan fungsi <code>greet</code> yang
+tidak menerima apa-apa dan menjalankan isinya saat dipanggil</em>.
+<code>func</code> memulai definisi, <code>()</code> menampung apa yang
+diterimanya, dan isinya berada di antara <code>{</code> dan
+<code>}</code>. Panggil fungsi dengan menulis namanya dan
+<code>()</code>.</p>
+<p>Sekarang kamu bisa melihat apa sebenarnya kerangka dari Bab 07.
+<code>func main() { ... }</code> adalah definisi fungsi biasa, dan
+<code>main</code> adalah fungsi yang dipanggil Go untukmu saat program
+mulai. Fungsi lainnya hanya berjalan kalau ada yang memanggilnya.</p>
+<p>Mulai sekarang, blok kode yang mendefinisikan fungsi juga menampilkan
+<code>main</code>, tetapi tetap tidak menampilkan baris
+<code>package</code> dan <code>import</code>.</p>
+<p>Fungsi ditulis <strong>di luar</strong> <code>main</code>, di tingkat
+paling atas file, dan urutannya tidak penting: <code>main</code> bisa
+memanggil fungsi yang didefinisikan lebih bawah. Fungsi di dalam
+<code>main</code> tidak bisa dikompilasi:</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    <span class="kw">func</span> greet<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>        fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Hello!&quot;</span><span class="op">)</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>    greet<span class="op">()</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>syntax error: unexpected greet, expected (
+syntax error: non-declaration statement outside function body</code></pre>
+<p>Baris kedua hanya akibat dari baris pertama. Pindahkan
+<code>greet</code> keluar dari <code>main</code>, dan keduanya
+hilang.</p>
+<h2 id="parameter">Parameter</h2>
+<p>Fungsi menerima input lewat <strong>parameter</strong> di dalam tanda
+kurung. Setiap parameter punya nama dan tipe:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> greet<span class="op">(</span>name <span class="dt">string</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Printf<span class="op">(</span><span class="st">&quot;Hello, %s!</span><span class="ch">\n</span><span class="st">&quot;</span><span class="op">,</span> name<span class="op">)</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>    greet<span class="op">(</span><span class="st">&quot;Keiko&quot;</span><span class="op">)</span> <span class="co">// Hello, Keiko!</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>    greet<span class="op">(</span><span class="st">&quot;Arif&quot;</span><span class="op">)</span>  <span class="co">// Hello, Arif!</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p><code>name</code> hidup selama satu panggilan, dan pemanggil
+memberikan nilainya, yang disebut <strong>argumen</strong>. Kalau
+parameternya lebih dari satu, pisahkan dengan koma:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> add<span class="op">(</span>a <span class="dt">int</span><span class="op">,</span> b <span class="dt">int</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Printf<span class="op">(</span><span class="st">&quot;%d + %d = %d</span><span class="ch">\n</span><span class="st">&quot;</span><span class="op">,</span> a<span class="op">,</span> b<span class="op">,</span> a<span class="op">+</span>b<span class="op">)</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>    add<span class="op">(</span><span class="dv">3</span><span class="op">,</span> <span class="dv">4</span><span class="op">)</span> <span class="co">// 3 + 4 = 7</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Kalau parameter yang berdampingan punya tipe yang sama, Go
+mengizinkan kamu menulis tipenya sekali saja. Kamu akan melihat ini di
+kode orang lain, dan artinya sama:</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> add<span class="op">(</span>a<span class="op">,</span> b <span class="dt">int</span><span class="op">)</span> <span class="op">{</span></span></code></pre></div>
+<p>Tipe diperiksa sebelum program berjalan. Memberikan tipe yang salah
+berhenti dengan error seperti di Bab 11:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> add<span class="op">(</span>a <span class="dt">int</span><span class="op">,</span> b <span class="dt">int</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Printf<span class="op">(</span><span class="st">&quot;%d + %d = %d</span><span class="ch">\n</span><span class="st">&quot;</span><span class="op">,</span> a<span class="op">,</span> b<span class="op">,</span> a<span class="op">+</span>b<span class="op">)</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>    add<span class="op">(</span><span class="dv">3</span><span class="op">,</span> <span class="st">&quot;four&quot;</span><span class="op">)</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>cannot use &quot;four&quot; (untyped string constant) as int value in argument to add</code></pre>
+<h2 id="setiap-argumen-wajib-ada">Setiap argumen wajib ada</h2>
+<p>Go tidak punya parameter opsional, dan parameter tidak punya nilai
+bawaan. Panggilan harus memberikan persis argumen yang diminta fungsi.
+Terlalu sedikit:</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> greet<span class="op">(</span>name <span class="dt">string</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Printf<span class="op">(</span><span class="st">&quot;Hello, %s!</span><span class="ch">\n</span><span class="st">&quot;</span><span class="op">,</span> name<span class="op">)</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>    greet<span class="op">()</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>not enough arguments in call to greet
+    have ()
+    want (string)</code></pre>
+<p>Terlalu banyak juga berhenti dengan cara yang sama. Pesannya berbunyi
+<code>too many arguments</code>, dengan baris <code>have</code> dan
+<code>want</code> yang sama untuk dibandingkan:</p>
+<pre><code>too many arguments in call to greet
+    have (string, string)
+    want (string)</code></pre>
+<p>Kalau kamu ingin nilai cadangan, tulis sendiri. Parameter adalah
+variabel di dalam fungsi, jadi pemeriksaan dari Bab 17 bisa dipakai
+padanya. Fungsi kedua dengan nama yang jelas lalu bisa memberikan
+nilainya:</p>
+<div class="sourceCode" id="cb12"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> greet<span class="op">(</span>name <span class="dt">string</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> name <span class="op">==</span> <span class="st">&quot;&quot;</span> <span class="op">{</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>        name <span class="op">=</span> <span class="st">&quot;World&quot;</span></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Printf<span class="op">(</span><span class="st">&quot;Hello, %s!</span><span class="ch">\n</span><span class="st">&quot;</span><span class="op">,</span> name<span class="op">)</span></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> greetEveryone<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>    greet<span class="op">(</span><span class="st">&quot;&quot;</span><span class="op">)</span></span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a>    greet<span class="op">(</span><span class="st">&quot;Keiko&quot;</span><span class="op">)</span>  <span class="co">// Hello, Keiko!</span></span>
+<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a>    greetEveryone<span class="op">()</span> <span class="co">// Hello, World!</span></span>
+<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<h2 id="return-mengembalikan-nilai"><code>return</code>: mengembalikan
+nilai</h2>
+<p>Untuk menghasilkan <em>nilai</em> alih-alih mencetak, pakai
+<code>return</code>, dan tulis tipe nilainya setelah tanda kurung:</p>
+<div class="sourceCode" id="cb13"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> square<span class="op">(</span>n <span class="dt">int</span><span class="op">)</span> <span class="dt">int</span> <span class="op">{</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> n <span class="op">*</span> n</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>    result <span class="op">:=</span> square<span class="op">(</span><span class="dv">5</span><span class="op">)</span></span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span>result<span class="op">)</span>        <span class="co">// 25</span></span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span>square<span class="op">(</span><span class="dv">7</span><span class="op">))</span>     <span class="co">// 49</span></span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span>square<span class="op">(</span><span class="dv">3</span><span class="op">)</span> <span class="op">+</span> <span class="dv">1</span><span class="op">)</span> <span class="co">// 10</span></span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p><code>return</code> langsung mengakhiri fungsi dan menyerahkan
+nilainya kepada pemanggil. Fungsi yang menjanjikan nilai harus mencapai
+<code>return</code> di setiap jalur. Kalau tidak:</p>
+<div class="sourceCode" id="cb14"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> isPositive<span class="op">(</span>n <span class="dt">int</span><span class="op">)</span> <span class="dt">bool</span> <span class="op">{</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> n <span class="op">&gt;</span> <span class="dv">0</span> <span class="op">{</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="ot">true</span></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span>isPositive<span class="op">(</span><span class="dv">5</span><span class="op">))</span></span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>missing return</code></pre>
+<p>Go melaporkannya di <code>}</code> penutup, karena di situlah fungsi
+bisa berakhir tanpa nilai.</p>
+<p>Fungsi yang tidak punya tipe setelah tanda kurungnya tidak
+mengembalikan apa-apa, dan Go tidak mengizinkan kamu memakai hasilnya
+sebagai nilai:</p>
+<div class="sourceCode" id="cb16"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> greet<span class="op">(</span>name <span class="dt">string</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Printf<span class="op">(</span><span class="st">&quot;Hello, %s!</span><span class="ch">\n</span><span class="st">&quot;</span><span class="op">,</span> name<span class="op">)</span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>    result <span class="op">:=</span> greet<span class="op">(</span><span class="st">&quot;Keiko&quot;</span><span class="op">)</span></span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span>result<span class="op">)</span></span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>greet(&quot;Keiko&quot;) (no value) used as value</code></pre>
+<div class="try-this">
+<p>Buka <code>exercises/21/01-square.go</code>. Tambahkan fungsi
+<code>cube</code> yang mengembalikan <code>n * n * n</code>, lalu cetak
+<code>cube(3)</code>.</p>
+</div>
+<h2 id="beberapa-nilai-kembalian">Beberapa nilai kembalian</h2>
+<p>Fungsi Go bisa mengembalikan beberapa nilai sekaligus. Tulis tipenya
+di dalam tanda kurung, dan pisahkan nilainya dengan koma di
+<code>return</code>:</p>
+<div class="sourceCode" id="cb18"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> divide<span class="op">(</span>a <span class="dt">int</span><span class="op">,</span> b <span class="dt">int</span><span class="op">)</span> <span class="op">(</span><span class="dt">int</span><span class="op">,</span> <span class="dt">int</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> a <span class="op">/</span> b<span class="op">,</span> a <span class="op">%</span> b</span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a>    quotient<span class="op">,</span> remainder <span class="op">:=</span> divide<span class="op">(</span><span class="dv">17</span><span class="op">,</span> <span class="dv">5</span><span class="op">)</span></span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span>quotient<span class="op">,</span> remainder<span class="op">)</span> <span class="co">// 3 2</span></span>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Kamu sudah menjadi pihak penerima sejak Bab 14, ketika
+<code>strconv.Atoi</code> memberimu dua nilai. Ini penugasan dua
+variabel yang sama dengan yang kamu temui di Bab 11. Kamu harus menerima
+semuanya, karena satu variabel tidak bisa menampung dua nilai:</p>
+<div class="sourceCode" id="cb19"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> divide<span class="op">(</span>a <span class="dt">int</span><span class="op">,</span> b <span class="dt">int</span><span class="op">)</span> <span class="op">(</span><span class="dt">int</span><span class="op">,</span> <span class="dt">int</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> a <span class="op">/</span> b<span class="op">,</span> a <span class="op">%</span> b</span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a>    result <span class="op">:=</span> divide<span class="op">(</span><span class="dv">17</span><span class="op">,</span> <span class="dv">5</span><span class="op">)</span></span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span>result<span class="op">)</span></span>
+<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>assignment mismatch: 1 variable but divide returns 2 values</code></pre>
+<p>Kalau kamu hanya butuh sebagian, tulis <code>_</code> di tempat yang
+lain. Hanya itulah yang selama ini dilakukan <code>_</code> di
+<code>text, _ :=</code>:</p>
+<div class="sourceCode" id="cb21"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> divide<span class="op">(</span>a <span class="dt">int</span><span class="op">,</span> b <span class="dt">int</span><span class="op">)</span> <span class="op">(</span><span class="dt">int</span><span class="op">,</span> <span class="dt">int</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> a <span class="op">/</span> b<span class="op">,</span> a <span class="op">%</span> b</span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a>    _<span class="op">,</span> remainder <span class="op">:=</span> divide<span class="op">(</span><span class="dv">20</span><span class="op">,</span> <span class="dv">6</span><span class="op">)</span></span>
+<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span>remainder<span class="op">)</span> <span class="co">// 2</span></span>
+<span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Ini adalah <code>exercises/21/02-divmod.go</code>.</p>
+<h2 id="return-awal-untuk-pemeriksaan-penjaga"><code>return</code> awal
+untuk pemeriksaan penjaga</h2>
+<p>Karena <code>return</code> langsung mengakhiri fungsi, ini berguna
+untuk menangani kasus mudah lebih dulu:</p>
+<div class="sourceCode" id="cb22"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> absolute<span class="op">(</span>n <span class="dt">int</span><span class="op">)</span> <span class="dt">int</span> <span class="op">{</span></span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> n <span class="op">&gt;=</span> <span class="dv">0</span> <span class="op">{</span></span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> n</span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="op">-</span>n</span>
+<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-8"><a href="#cb22-8" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb22-9"><a href="#cb22-9" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span>absolute<span class="op">(</span><span class="dv">5</span><span class="op">))</span>  <span class="co">// 5</span></span>
+<span id="cb22-10"><a href="#cb22-10" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span>absolute<span class="op">(-</span><span class="dv">7</span><span class="op">))</span> <span class="co">// 7</span></span>
+<span id="cb22-11"><a href="#cb22-11" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p><code>else</code> tidak diperlukan. Kalau cabang pertama cocok,
+fungsi selesai di situ, dan baris setelah <code>if</code> tidak pernah
+berjalan. Ini disebut <strong>penjaga</strong> (<em>guard</em>), atau
+<strong><code>return</code> awal</strong>.</p>
+<h2 id="cakupan-tempat-variabel-hidup">Cakupan: tempat variabel
+hidup</h2>
+<p>Variabel yang dibuat di dalam fungsi hanya hidup selama satu
+panggilan. Begitu fungsi selesai, variabel itu hilang:</p>
+<div class="sourceCode" id="cb23"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> counterStep<span class="op">()</span> <span class="dt">int</span> <span class="op">{</span></span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>    count <span class="op">:=</span> <span class="dv">0</span></span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>    count <span class="op">=</span> count <span class="op">+</span> <span class="dv">1</span></span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> count</span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-7"><a href="#cb23-7" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb23-8"><a href="#cb23-8" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span>counterStep<span class="op">())</span> <span class="co">// 1</span></span>
+<span id="cb23-9"><a href="#cb23-9" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span>counterStep<span class="op">())</span> <span class="co">// 1</span></span>
+<span id="cb23-10"><a href="#cb23-10" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span>counterStep<span class="op">())</span> <span class="co">// 1</span></span>
+<span id="cb23-11"><a href="#cb23-11" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Setiap panggilan mendapat <code>count</code> yang baru. Parameter
+juga begitu: mengubahnya di dalam fungsi tidak mengubah variabel milik
+pemanggil. Fungsi lain juga tidak bisa melihatnya:</p>
+<div class="sourceCode" id="cb24"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> setUp<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>    count <span class="op">:=</span> <span class="dv">0</span></span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a>    count <span class="op">=</span> count <span class="op">+</span> <span class="dv">1</span></span>
+<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb24-5"><a href="#cb24-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-6"><a href="#cb24-6" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb24-7"><a href="#cb24-7" aria-hidden="true" tabindex="-1"></a>    setUp<span class="op">()</span></span>
+<span id="cb24-8"><a href="#cb24-8" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span>count<span class="op">)</span></span>
+<span id="cb24-9"><a href="#cb24-9" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>undefined: count</code></pre>
+<p>Untuk menyimpan nilai antarpanggilan, deklarasikan variabelnya <em>di
+luar</em> semua fungsi. Semua fungsi dalam file itu lalu bisa
+memakainya:</p>
+<div class="sourceCode" id="cb26"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="kw">var</span> steps <span class="op">=</span> <span class="dv">0</span></span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> step<span class="op">()</span> <span class="dt">int</span> <span class="op">{</span></span>
+<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a>    steps <span class="op">=</span> steps <span class="op">+</span> <span class="dv">1</span></span>
+<span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> steps</span>
+<span id="cb26-6"><a href="#cb26-6" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb26-7"><a href="#cb26-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb26-8"><a href="#cb26-8" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb26-9"><a href="#cb26-9" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span>step<span class="op">())</span> <span class="co">// 1</span></span>
+<span id="cb26-10"><a href="#cb26-10" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span>step<span class="op">())</span> <span class="co">// 2</span></span>
+<span id="cb26-11"><a href="#cb26-11" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span>step<span class="op">())</span> <span class="co">// 3</span></span>
+<span id="cb26-12"><a href="#cb26-12" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Bab 11 mengatakan bahwa <code>:=</code> hanya bisa dipakai di dalam
+fungsi, dan di sinilah hal itu berpengaruh. Di luar fungsi, kamu harus
+menulis <code>var</code>.
+<code>exercises/21/04-outside-function.go</code> sengaja memuat
+kesalahan ini, dan menjalankannya berhenti dengan:</p>
+<pre><code># command-line-arguments
+exercises\21\04-outside-function.go:11:1: syntax error: non-declaration statement outside function body</code></pre>
+<p>Pakai variabel di luar fungsi kalau memang perlu. Kebanyakan data
+lebih baik diberikan lewat parameter dan dikembalikan dengan
+<code>return</code>, karena dari panggilannya kamu bisa melihat apa yang
+dibaca dan diubah fungsi. Bab 26 menunjukkan cara yang lebih rapi untuk
+menyatukan data yang berkaitan. Contoh-contoh ini ada di
+<code>exercises/21/03-counter-scope.go</code>.</p>
+<h2 id="error-nilai-kedua">Error: nilai kedua</h2>
+<p><code>strconv.Atoi</code> mengembalikan dua nilai: angkanya, dan
+laporan apakah konversinya berhasil. Laporan itu bertipe
+<strong><code>error</code></strong>. Isinya salah satu dari dua hal:
+<strong><code>nil</code></strong>, kata Go yang berarti "tidak ada
+apa-apa", kalau semuanya baik, atau keterangan tentang masalahnya.
+Simpan di variabel, biasanya bernama <code>err</code>, dan periksa tepat
+di baris berikutnya:</p>
+<div class="sourceCode" id="cb28"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a>number<span class="op">,</span> err <span class="op">:=</span> strconv<span class="op">.</span>Atoi<span class="op">(</span>text<span class="op">)</span></span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> err <span class="op">!=</span> <span class="ot">nil</span> <span class="op">{</span></span>
+<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;That is not a whole number.&quot;</span><span class="op">)</span></span>
+<span id="cb28-4"><a href="#cb28-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span></span>
+<span id="cb28-5"><a href="#cb28-5" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Baca <code>err != nil</code> sebagai "ada error". Ini adalah
+<code>exercises/21/05-check-atoi.go</code>, di dalam
+<code>main</code>:</p>
+<div class="sourceCode" id="cb29"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a>reader <span class="op">:=</span> bufio<span class="op">.</span>NewReader<span class="op">(</span>os<span class="op">.</span>Stdin<span class="op">)</span></span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Print<span class="op">(</span><span class="st">&quot;Enter a whole number: &quot;</span><span class="op">)</span></span>
+<span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a>text<span class="op">,</span> _ <span class="op">:=</span> reader<span class="op">.</span>ReadString<span class="op">(</span><span class="ch">&#39;\n&#39;</span><span class="op">)</span></span>
+<span id="cb29-5"><a href="#cb29-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-6"><a href="#cb29-6" aria-hidden="true" tabindex="-1"></a>number<span class="op">,</span> err <span class="op">:=</span> strconv<span class="op">.</span>Atoi<span class="op">(</span>strings<span class="op">.</span>TrimSpace<span class="op">(</span>text<span class="op">))</span></span>
+<span id="cb29-7"><a href="#cb29-7" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> err <span class="op">!=</span> <span class="ot">nil</span> <span class="op">{</span></span>
+<span id="cb29-8"><a href="#cb29-8" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;That is not a whole number.&quot;</span><span class="op">)</span></span>
+<span id="cb29-9"><a href="#cb29-9" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;The error says:&quot;</span><span class="op">,</span> err<span class="op">)</span></span>
+<span id="cb29-10"><a href="#cb29-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span></span>
+<span id="cb29-11"><a href="#cb29-11" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb29-12"><a href="#cb29-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-13"><a href="#cb29-13" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;You typed the number&quot;</span><span class="op">,</span> number<span class="op">)</span></span></code></pre></div>
+<p><code>return</code> di dalam <code>main</code> mengakhiri program.
+Tiga kali jalan, dengan mengetik <code>0</code>, lalu <code>abc</code>,
+lalu hanya Enter:</p>
+<pre><code>Enter a whole number: 0
+You typed the number 0
+
+Enter a whole number: abc
+That is not a whole number.
+The error says: strconv.Atoi: parsing &quot;abc&quot;: invalid syntax
+
+Enter a whole number:
+That is not a whole number.
+The error says: strconv.Atoi: parsing &quot;&quot;: invalid syntax</code></pre>
+<p>Ini menyelesaikan masalah dari Bab 14 dan 17: <code>0</code>
+sungguhan dan teks yang salah tidak lagi terlihat sama, karena kamu
+bertanya kepada <code>err</code>, bukan kepada angkanya. Kalau
+<code>err</code> bukan <code>nil</code>, angkanya bukan jawaban, jadi
+jangan dipakai.</p>
+<p><code>strconv.ParseFloat</code> bekerja dengan cara yang sama:</p>
+<div class="sourceCode" id="cb31"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a>x<span class="op">,</span> err <span class="op">:=</span> strconv<span class="op">.</span>ParseFloat<span class="op">(</span><span class="st">&quot;abc&quot;</span><span class="op">,</span> <span class="dv">64</span><span class="op">)</span></span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>x<span class="op">)</span>   <span class="co">// 0</span></span>
+<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>err<span class="op">)</span> <span class="co">// strconv.ParseFloat: parsing &quot;abc&quot;: invalid syntax</span></span></code></pre></div>
+<p><code>err</code> juga menangkap pengecualian yang disebut Bab 15,
+yaitu bilangan bulat yang terlalu besar untuk int:</p>
+<div class="sourceCode" id="cb32"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a>n<span class="op">,</span> err <span class="op">:=</span> strconv<span class="op">.</span>Atoi<span class="op">(</span><span class="st">&quot;99999999999999999999&quot;</span><span class="op">)</span></span>
+<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>n<span class="op">)</span>   <span class="co">// 9223372036854775807</span></span>
+<span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>err<span class="op">)</span> <span class="co">// strconv.Atoi: parsing &quot;99999999999999999999&quot;: value out of range</span></span></code></pre></div>
+<p>Go tidak membiarkan kamu melupakan <code>err</code> secara tidak
+sengaja. Variabel yang tidak pernah dipakai membuat program gagal
+dikompilasi, seperti yang ditunjukkan Bab 10, jadi kamu harus memeriksa
+<code>err</code> atau membuangnya dengan sengaja memakai
+<code>_</code>:</p>
+<div class="sourceCode" id="cb33"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a>number<span class="op">,</span> err <span class="op">:=</span> strconv<span class="op">.</span>Atoi<span class="op">(</span><span class="st">&quot;42&quot;</span><span class="op">)</span></span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>number<span class="op">)</span></span></code></pre></div>
+<pre><code>err declared and not used</code></pre>
+<h2 id="mengembalikan-error-buatanmu-sendiri">Mengembalikan error
+buatanmu sendiri</h2>
+<p>Fungsi buatanmu bisa melaporkan masalah dengan cara yang sama.
+Tambahkan <code>error</code> sebagai tipe kembalian terakhir. Saat
+gagal, kembalikan error yang dibuat dengan <code>errors.New</code>, dari
+package <code>errors</code>. Saat berhasil, kembalikan
+<code>nil</code>:</p>
+<div class="sourceCode" id="cb35"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> safeDivide<span class="op">(</span>a <span class="dt">int</span><span class="op">,</span> b <span class="dt">int</span><span class="op">)</span> <span class="op">(</span><span class="dt">int</span><span class="op">,</span> <span class="dt">error</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> b <span class="op">==</span> <span class="dv">0</span> <span class="op">{</span></span>
+<span id="cb35-3"><a href="#cb35-3" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="dv">0</span><span class="op">,</span> errors<span class="op">.</span>New<span class="op">(</span><span class="st">&quot;cannot divide by zero&quot;</span><span class="op">)</span></span>
+<span id="cb35-4"><a href="#cb35-4" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb35-5"><a href="#cb35-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> a <span class="op">/</span> b<span class="op">,</span> <span class="ot">nil</span></span>
+<span id="cb35-6"><a href="#cb35-6" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Kalau nilai harus ada di depan, <code>0</code> mengisi tempatnya saat
+gagal. Untuk memasukkan nilai ke dalam pesan, pakai
+<code>fmt.Errorf</code>, yang menerima verb yang sama dengan
+<code>fmt.Sprintf</code>. Fungsi yang hanya perlu melaporkan masalah
+cukup mengembalikan <code>error</code>:</p>
+<div class="sourceCode" id="cb36"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> checkLevel<span class="op">(</span>level <span class="dt">int</span><span class="op">)</span> <span class="dt">error</span> <span class="op">{</span></span>
+<span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> level <span class="op">&lt;</span> <span class="dv">1</span> <span class="op">||</span> level <span class="op">&gt;</span> <span class="dv">99</span> <span class="op">{</span></span>
+<span id="cb36-3"><a href="#cb36-3" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> fmt<span class="op">.</span>Errorf<span class="op">(</span><span class="st">&quot;level %d is not from 1 to 99&quot;</span><span class="op">,</span> level<span class="op">)</span></span>
+<span id="cb36-4"><a href="#cb36-4" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb36-5"><a href="#cb36-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="ot">nil</span></span>
+<span id="cb36-6"><a href="#cb36-6" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Pemanggil langsung memeriksanya, sama seperti pada
+<code>strconv.Atoi</code>.
+<code>exercises/21/06-your-own-errors.go</code> memanggil keduanya, dan
+mencetak:</p>
+<pre><code>Result: 3
+Error: cannot divide by zero
+&lt;nil&gt;
+level 150 is not from 1 to 99</code></pre>
+<p>Dua baris terakhir menunjukkan dua hal yang bisa ditampung
+<code>error</code>. <code>nil</code> tercetak sebagai
+<code>&lt;nil&gt;</code>.</p>
+<div class="try-this">
+<p>Buka <code>exercises/21/06-your-own-errors.go</code>. Tambahkan
+fungsi <code>checkAge</code> yang mengembalikan error kalau argumennya
+di bawah 0, dan <code>nil</code> kalau tidak. Panggil dari
+<code>main</code> dengan kedua jenis nilai.</p>
+</div>
+<h2 id="mengetahui-bahwa-input-sudah-habis">Mengetahui bahwa input sudah
+habis</h2>
+<p>Bab 20 memperingatkan bahwa perulangan validasi mencetak pesannya
+selamanya kalau input habis. Ini terjadi kalau input berasal dari file,
+bukan dari keyboard. Di keyboard, pada Windows, menekan <strong>Ctrl +
+Z</strong> lalu <strong>Enter</strong> mengakhiri input dengan cara yang
+sama.</p>
+<p>Nilai kedua dari <code>ReadString</code> melaporkan hal ini. Nilainya
+adalah <code>error</code> yang bukan <code>nil</code> kalau tidak ada
+lagi yang bisa dibaca:</p>
+<div class="sourceCode" id="cb38"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a>text<span class="op">,</span> err <span class="op">:=</span> reader<span class="op">.</span>ReadString<span class="op">(</span><span class="ch">&#39;\n&#39;</span><span class="op">)</span></span>
+<span id="cb38-2"><a href="#cb38-2" aria-hidden="true" tabindex="-1"></a>line <span class="op">:=</span> strings<span class="op">.</span>TrimSpace<span class="op">(</span>text<span class="op">)</span></span>
+<span id="cb38-3"><a href="#cb38-3" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> err <span class="op">!=</span> <span class="ot">nil</span> <span class="op">&amp;&amp;</span> line <span class="op">==</span> <span class="st">&quot;&quot;</span> <span class="op">{</span></span>
+<span id="cb38-4"><a href="#cb38-4" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;No more input.&quot;</span><span class="op">)</span></span>
+<span id="cb38-5"><a href="#cb38-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">break</span></span>
+<span id="cb38-6"><a href="#cb38-6" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Pemeriksaannya punya dua bagian karena baris terakhir sebuah file
+mungkin tidak punya akhiran baris. <code>ReadString</code> lalu
+memberimu teks itu <em>dan</em> error sekaligus, dan teksnya masih
+bagus. Hanya error tanpa teks yang berarti input sudah habis.</p>
+<p>Ini adalah <code>exercises/21/07-read-until-end.go</code>, di dalam
+<code>main</code>:</p>
+<div class="sourceCode" id="cb39"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a>reader <span class="op">:=</span> bufio<span class="op">.</span>NewReader<span class="op">(</span>os<span class="op">.</span>Stdin<span class="op">)</span></span>
+<span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb39-3"><a href="#cb39-3" aria-hidden="true" tabindex="-1"></a>total <span class="op">:=</span> <span class="dv">0</span></span>
+<span id="cb39-4"><a href="#cb39-4" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">{</span></span>
+<span id="cb39-5"><a href="#cb39-5" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Print<span class="op">(</span><span class="st">&quot;Number: &quot;</span><span class="op">)</span></span>
+<span id="cb39-6"><a href="#cb39-6" aria-hidden="true" tabindex="-1"></a>    text<span class="op">,</span> err <span class="op">:=</span> reader<span class="op">.</span>ReadString<span class="op">(</span><span class="ch">&#39;\n&#39;</span><span class="op">)</span></span>
+<span id="cb39-7"><a href="#cb39-7" aria-hidden="true" tabindex="-1"></a>    line <span class="op">:=</span> strings<span class="op">.</span>TrimSpace<span class="op">(</span>text<span class="op">)</span></span>
+<span id="cb39-8"><a href="#cb39-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> err <span class="op">!=</span> <span class="ot">nil</span> <span class="op">&amp;&amp;</span> line <span class="op">==</span> <span class="st">&quot;&quot;</span> <span class="op">{</span></span>
+<span id="cb39-9"><a href="#cb39-9" aria-hidden="true" tabindex="-1"></a>        fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;No more input.&quot;</span><span class="op">)</span></span>
+<span id="cb39-10"><a href="#cb39-10" aria-hidden="true" tabindex="-1"></a>        <span class="cf">break</span></span>
+<span id="cb39-11"><a href="#cb39-11" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb39-12"><a href="#cb39-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb39-13"><a href="#cb39-13" aria-hidden="true" tabindex="-1"></a>    number<span class="op">,</span> err <span class="op">:=</span> strconv<span class="op">.</span>Atoi<span class="op">(</span>line<span class="op">)</span></span>
+<span id="cb39-14"><a href="#cb39-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> err <span class="op">!=</span> <span class="ot">nil</span> <span class="op">{</span></span>
+<span id="cb39-15"><a href="#cb39-15" aria-hidden="true" tabindex="-1"></a>        fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Skipped:&quot;</span><span class="op">,</span> line<span class="op">)</span></span>
+<span id="cb39-16"><a href="#cb39-16" aria-hidden="true" tabindex="-1"></a>        <span class="cf">continue</span></span>
+<span id="cb39-17"><a href="#cb39-17" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb39-18"><a href="#cb39-18" aria-hidden="true" tabindex="-1"></a>    total <span class="op">+=</span> number</span>
+<span id="cb39-19"><a href="#cb39-19" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb39-20"><a href="#cb39-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb39-21"><a href="#cb39-21" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Total:&quot;</span><span class="op">,</span> total<span class="op">)</span></span></code></pre></div>
+<p>Contoh sesi, dengan input yang habis setelah <code>7</code>:</p>
+<pre><code>Number: 5
+Number: abc
+Skipped: abc
+Number: 7
+Number: No more input.
+Total: 12</code></pre>
+<p>Perhatikan <code>number, err := strconv.Atoi(line)</code>.
+<code>err</code> sudah ada di putaran ini, tetapi <code>number</code>
+baru, jadi <code>:=</code> boleh dipakai, dan <code>err</code> dipakai
+ulang. Aturannya sama dengan di Bab 15.</p>
+<p>Sekarang perulangan validasi bisa diselesaikan. Bab 20 mengatakan
+bahwa pemeriksaan rentangnya tidak bisa menerima <code>0</code> sebagai
+jawaban yang baik. Dengan <code>err</code>, bisa, dan perulangan
+berhenti kalau input habis. Ini adalah
+<code>exercises/21/09-validate-volume.go</code>, di dalam
+<code>main</code>:</p>
+<div class="sourceCode" id="cb41"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a>reader <span class="op">:=</span> bufio<span class="op">.</span>NewReader<span class="op">(</span>os<span class="op">.</span>Stdin<span class="op">)</span></span>
+<span id="cb41-2"><a href="#cb41-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb41-3"><a href="#cb41-3" aria-hidden="true" tabindex="-1"></a><span class="kw">var</span> volume <span class="dt">int</span></span>
+<span id="cb41-4"><a href="#cb41-4" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">{</span></span>
+<span id="cb41-5"><a href="#cb41-5" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Print<span class="op">(</span><span class="st">&quot;Volume (0 to 10): &quot;</span><span class="op">)</span></span>
+<span id="cb41-6"><a href="#cb41-6" aria-hidden="true" tabindex="-1"></a>    text<span class="op">,</span> err <span class="op">:=</span> reader<span class="op">.</span>ReadString<span class="op">(</span><span class="ch">&#39;\n&#39;</span><span class="op">)</span></span>
+<span id="cb41-7"><a href="#cb41-7" aria-hidden="true" tabindex="-1"></a>    line <span class="op">:=</span> strings<span class="op">.</span>TrimSpace<span class="op">(</span>text<span class="op">)</span></span>
+<span id="cb41-8"><a href="#cb41-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> err <span class="op">!=</span> <span class="ot">nil</span> <span class="op">&amp;&amp;</span> line <span class="op">==</span> <span class="st">&quot;&quot;</span> <span class="op">{</span></span>
+<span id="cb41-9"><a href="#cb41-9" aria-hidden="true" tabindex="-1"></a>        fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;No more input.&quot;</span><span class="op">)</span></span>
+<span id="cb41-10"><a href="#cb41-10" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span></span>
+<span id="cb41-11"><a href="#cb41-11" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb41-12"><a href="#cb41-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb41-13"><a href="#cb41-13" aria-hidden="true" tabindex="-1"></a>    volume<span class="op">,</span> err <span class="op">=</span> strconv<span class="op">.</span>Atoi<span class="op">(</span>line<span class="op">)</span></span>
+<span id="cb41-14"><a href="#cb41-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> err <span class="op">==</span> <span class="ot">nil</span> <span class="op">&amp;&amp;</span> volume <span class="op">&gt;=</span> <span class="dv">0</span> <span class="op">&amp;&amp;</span> volume <span class="op">&lt;=</span> <span class="dv">10</span> <span class="op">{</span></span>
+<span id="cb41-15"><a href="#cb41-15" aria-hidden="true" tabindex="-1"></a>        <span class="cf">break</span></span>
+<span id="cb41-16"><a href="#cb41-16" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb41-17"><a href="#cb41-17" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;That is not a volume from 0 to 10.&quot;</span><span class="op">)</span></span>
+<span id="cb41-18"><a href="#cb41-18" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb41-19"><a href="#cb41-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb41-20"><a href="#cb41-20" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Volume set to&quot;</span><span class="op">,</span> volume<span class="op">)</span></span></code></pre></div>
+<p>Contoh sesi:</p>
+<pre><code>Volume (0 to 10): abc
+That is not a volume from 0 to 10.
+Volume (0 to 10): 150
+That is not a volume from 0 to 10.
+Volume (0 to 10): 0
+Volume set to 0</code></pre>
+<h2 id="memasukkan-baris-pembacaan-ke-dalam-fungsi">Memasukkan baris
+pembacaan ke dalam fungsi</h2>
+<p>Bab 15 mengulang baris pembacaan untuk setiap nilai, dan menjanjikan
+cara yang lebih baik. Inilah caranya, di
+<code>exercises/21/08-read-functions.go</code>:</p>
+<div class="sourceCode" id="cb43"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 21 example: the input-reading lines, in functions of their own.</span></span>
+<span id="cb43-2"><a href="#cb43-2" aria-hidden="true" tabindex="-1"></a><span class="co">// Run with: go run exercises/21/08-read-functions.go</span></span>
+<span id="cb43-3"><a href="#cb43-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb43-4"><a href="#cb43-4" aria-hidden="true" tabindex="-1"></a><span class="kw">package</span> main</span>
+<span id="cb43-5"><a href="#cb43-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb43-6"><a href="#cb43-6" aria-hidden="true" tabindex="-1"></a><span class="kw">import</span> <span class="op">(</span></span>
+<span id="cb43-7"><a href="#cb43-7" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;bufio&quot;</span></span>
+<span id="cb43-8"><a href="#cb43-8" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;fmt&quot;</span></span>
+<span id="cb43-9"><a href="#cb43-9" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;os&quot;</span></span>
+<span id="cb43-10"><a href="#cb43-10" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;strconv&quot;</span></span>
+<span id="cb43-11"><a href="#cb43-11" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;strings&quot;</span></span>
+<span id="cb43-12"><a href="#cb43-12" aria-hidden="true" tabindex="-1"></a><span class="op">)</span></span>
+<span id="cb43-13"><a href="#cb43-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb43-14"><a href="#cb43-14" aria-hidden="true" tabindex="-1"></a><span class="kw">var</span> reader <span class="op">=</span> bufio<span class="op">.</span>NewReader<span class="op">(</span>os<span class="op">.</span>Stdin<span class="op">)</span></span>
+<span id="cb43-15"><a href="#cb43-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb43-16"><a href="#cb43-16" aria-hidden="true" tabindex="-1"></a><span class="co">// readLine prints the prompt and gives back one trimmed line. The error is</span></span>
+<span id="cb43-17"><a href="#cb43-17" aria-hidden="true" tabindex="-1"></a><span class="co">// not nil when there is no more input.</span></span>
+<span id="cb43-18"><a href="#cb43-18" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> readLine<span class="op">(</span>prompt <span class="dt">string</span><span class="op">)</span> <span class="op">(</span><span class="dt">string</span><span class="op">,</span> <span class="dt">error</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb43-19"><a href="#cb43-19" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Print<span class="op">(</span>prompt<span class="op">)</span></span>
+<span id="cb43-20"><a href="#cb43-20" aria-hidden="true" tabindex="-1"></a>    text<span class="op">,</span> err <span class="op">:=</span> reader<span class="op">.</span>ReadString<span class="op">(</span><span class="ch">&#39;\n&#39;</span><span class="op">)</span></span>
+<span id="cb43-21"><a href="#cb43-21" aria-hidden="true" tabindex="-1"></a>    line <span class="op">:=</span> strings<span class="op">.</span>TrimSpace<span class="op">(</span>text<span class="op">)</span></span>
+<span id="cb43-22"><a href="#cb43-22" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> err <span class="op">!=</span> <span class="ot">nil</span> <span class="op">&amp;&amp;</span> line <span class="op">==</span> <span class="st">&quot;&quot;</span> <span class="op">{</span></span>
+<span id="cb43-23"><a href="#cb43-23" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="st">&quot;&quot;</span><span class="op">,</span> err</span>
+<span id="cb43-24"><a href="#cb43-24" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb43-25"><a href="#cb43-25" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> line<span class="op">,</span> <span class="ot">nil</span></span>
+<span id="cb43-26"><a href="#cb43-26" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb43-27"><a href="#cb43-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb43-28"><a href="#cb43-28" aria-hidden="true" tabindex="-1"></a><span class="co">// readInt asks until it gets a whole number. The error is not nil when</span></span>
+<span id="cb43-29"><a href="#cb43-29" aria-hidden="true" tabindex="-1"></a><span class="co">// there is no more input.</span></span>
+<span id="cb43-30"><a href="#cb43-30" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> readInt<span class="op">(</span>prompt <span class="dt">string</span><span class="op">)</span> <span class="op">(</span><span class="dt">int</span><span class="op">,</span> <span class="dt">error</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb43-31"><a href="#cb43-31" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">{</span></span>
+<span id="cb43-32"><a href="#cb43-32" aria-hidden="true" tabindex="-1"></a>        line<span class="op">,</span> err <span class="op">:=</span> readLine<span class="op">(</span>prompt<span class="op">)</span></span>
+<span id="cb43-33"><a href="#cb43-33" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> err <span class="op">!=</span> <span class="ot">nil</span> <span class="op">{</span></span>
+<span id="cb43-34"><a href="#cb43-34" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> <span class="dv">0</span><span class="op">,</span> err</span>
+<span id="cb43-35"><a href="#cb43-35" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb43-36"><a href="#cb43-36" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb43-37"><a href="#cb43-37" aria-hidden="true" tabindex="-1"></a>        number<span class="op">,</span> err <span class="op">:=</span> strconv<span class="op">.</span>Atoi<span class="op">(</span>line<span class="op">)</span></span>
+<span id="cb43-38"><a href="#cb43-38" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> err <span class="op">==</span> <span class="ot">nil</span> <span class="op">{</span></span>
+<span id="cb43-39"><a href="#cb43-39" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> number<span class="op">,</span> <span class="ot">nil</span></span>
+<span id="cb43-40"><a href="#cb43-40" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb43-41"><a href="#cb43-41" aria-hidden="true" tabindex="-1"></a>        fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;That is not a whole number.&quot;</span><span class="op">)</span></span>
+<span id="cb43-42"><a href="#cb43-42" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb43-43"><a href="#cb43-43" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb43-44"><a href="#cb43-44" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb43-45"><a href="#cb43-45" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb43-46"><a href="#cb43-46" aria-hidden="true" tabindex="-1"></a>    a<span class="op">,</span> err <span class="op">:=</span> readInt<span class="op">(</span><span class="st">&quot;First number:  &quot;</span><span class="op">)</span></span>
+<span id="cb43-47"><a href="#cb43-47" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> err <span class="op">!=</span> <span class="ot">nil</span> <span class="op">{</span></span>
+<span id="cb43-48"><a href="#cb43-48" aria-hidden="true" tabindex="-1"></a>        fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;No more input.&quot;</span><span class="op">)</span></span>
+<span id="cb43-49"><a href="#cb43-49" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span></span>
+<span id="cb43-50"><a href="#cb43-50" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb43-51"><a href="#cb43-51" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb43-52"><a href="#cb43-52" aria-hidden="true" tabindex="-1"></a>    b<span class="op">,</span> err <span class="op">:=</span> readInt<span class="op">(</span><span class="st">&quot;Second number: &quot;</span><span class="op">)</span></span>
+<span id="cb43-53"><a href="#cb43-53" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> err <span class="op">!=</span> <span class="ot">nil</span> <span class="op">{</span></span>
+<span id="cb43-54"><a href="#cb43-54" aria-hidden="true" tabindex="-1"></a>        fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;No more input.&quot;</span><span class="op">)</span></span>
+<span id="cb43-55"><a href="#cb43-55" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span></span>
+<span id="cb43-56"><a href="#cb43-56" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb43-57"><a href="#cb43-57" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb43-58"><a href="#cb43-58" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Printf<span class="op">(</span><span class="st">&quot;Sum: %d</span><span class="ch">\n</span><span class="st">&quot;</span><span class="op">,</span> a<span class="op">+</span>b<span class="op">)</span></span>
+<span id="cb43-59"><a href="#cb43-59" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Beberapa hal dari bab ini bertemu di sini:</p>
+<ul>
+<li><code>reader</code> pindah ke luar <code>main</code>, memakai
+<code>var</code>, karena <code>readLine</code> juga membutuhkannya.
+Sebuah program tetap hanya perlu membuat satu.</li>
+<li><code>readLine</code> mengerjakan prompt, pembacaan, pemangkasan,
+dan pemeriksaan. Fungsi ini mengembalikan baris dan error.</li>
+<li><code>readInt</code> memanggil <code>readLine</code>, dan bertanya
+lagi sampai mendapat bilangan bulat. Kalau <code>err</code> bukan
+<code>nil</code>, error itu diteruskan kepada pemanggilnya.</li>
+<li><code>main</code> sekarang hanya menyebutkan apa yang diinginkannya,
+dan memeriksa apakah input sudah habis.</li>
+</ul>
+<p>Contoh sesi, dan satu kali jalan tanpa input sama sekali:</p>
+<pre><code>First number:  3
+Second number: abc
+That is not a whole number.
+Second number: 4
+Sum: 7
+
+First number:  No more input.</code></pre>
+<p>Mini-proyek Bagian 1 menunjukkan fungsi yang bukan bagian dari
+Go:</p>
+<div class="sourceCode" id="cb45"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a>guess <span class="op">:=</span> readGuess<span class="op">()</span></span></code></pre></div>
+<p>Sekarang kamu bisa menulisnya. Isinya satu baris, karena
+<code>return</code> bisa meneruskan semua nilai dari panggilan lain:</p>
+<div class="sourceCode" id="cb46"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> readGuess<span class="op">()</span> <span class="op">(</span><span class="dt">int</span><span class="op">,</span> <span class="dt">error</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb46-2"><a href="#cb46-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> readInt<span class="op">(</span><span class="st">&quot;Guess: &quot;</span><span class="op">)</span></span>
+<span id="cb46-3"><a href="#cb46-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Karena pembacaan bisa gagal, panggilan yang sebenarnya menerima dua
+nilai, dan memeriksa errornya:</p>
+<div class="sourceCode" id="cb47"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a>guess<span class="op">,</span> err <span class="op">:=</span> readGuess<span class="op">()</span></span>
+<span id="cb47-2"><a href="#cb47-2" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> err <span class="op">!=</span> <span class="ot">nil</span> <span class="op">{</span></span>
+<span id="cb47-3"><a href="#cb47-3" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;No more input. The number was&quot;</span><span class="op">,</span> target<span class="op">)</span></span>
+<span id="cb47-4"><a href="#cb47-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span></span>
+<span id="cb47-5"><a href="#cb47-5" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p><code>exercises/21/10-read-guess.go</code> adalah seluruh Game Tebak
+Angka yang ditulis dengan cara ini. Berbeda dari versi di Bagian 4,
+<code>abc</code> tidak lagi dihitung sebagai tebakan.</p>
+<div class="try-this">
+<p>Buka <code>exercises/21/08-read-functions.go</code>. Tambahkan fungsi
+<code>readFloat</code> yang bekerja seperti <code>readInt</code> tetapi
+memakai <code>strconv.ParseFloat</code>, dan pakai untuk menanyakan
+harga.</p>
+</div>
+<h2 id="pr">PR</h2>
+<p>Starter PR ada di <code>exercises/21/homework/</code>. Setiap starter
+bisa langsung dijalankan dan mencetak satu baris pengganti. Tulis
+fungsimu di luar <code>main</code>.</p>
+<div class="homework">
+<h3 id="soal-1--sapa">Soal 1 — Sapa</h3>
+<p>Buka <code>exercises/21/homework/01-greet.go</code>. Tulis fungsi
+<code>greet</code> yang menerima <code>name</code> dan mencetak
+<code>Hello, &lt;name&gt;!</code>. Panggil dengan tiga nama yang
+berbeda.</p>
+<h3 id="soal-2--iseven">Soal 2 — isEven</h3>
+<p>Buka <code>exercises/21/homework/02-is-even.go</code>. Tulis
+<code>isEven</code>, yang menerima int dan
+<strong>mengembalikan</strong> (bukan mencetak) <code>true</code> atau
+<code>false</code> untuk menyatakan apakah angka itu genap. Panggil pada
+beberapa nilai di dalam <code>fmt.Println</code> supaya nilai bool-nya
+terlihat.</p>
+<h3 id="soal-3--clamp">Soal 3 — Clamp</h3>
+<p>Buka <code>exercises/21/homework/03-clamp.go</code>. Tulis
+<code>clamp(x int, lo int, hi int) int</code>, yang mengembalikan
+<code>lo</code> kalau <code>x</code> di bawah <code>lo</code>,
+<code>hi</code> kalau di atas <code>hi</code>, dan <code>x</code> kalau
+tidak keduanya. Uji dengan tiga panggilan yang mencakup setiap
+kasus.</p>
+<h3 id="tantangan--tukar">Tantangan — Tukar</h3>
+<p>Buka <code>exercises/21/homework/04-swap.go</code>. Tulis
+<code>swap(a int, b int) (int, int)</code>, yang mengembalikan kedua
+nilai dengan posisi ditukar. Lalu deklarasikan dua variabel, panggil
+<code>swap</code> pada keduanya, tugaskan hasilnya kembali ke nama yang
+<em>sama</em>, dan cetak sebelum dan sesudahnya.</p>
+</div>
+<p>Stuck atau sudah selesai? Buka <a
+href="21-functions-and-errors-solutions.html">halaman solusi PR</a>.</p>
 
     </article>
     <nav class="pager">

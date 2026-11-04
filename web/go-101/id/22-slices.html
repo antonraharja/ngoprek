@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>22 Slice — Go 101</title>
+  <title>22. Slice — Go 101</title>
   <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
@@ -81,8 +81,336 @@
   </aside>
   <main>
     <article>
-      <h1>22 Slice</h1>
-<p>Halaman ini belum tersedia dalam Bahasa Indonesia. Baca versi <a href="../en/22-slices.html">English</a>.</p>
+      <h1 id="22-slice">22. Slice</h1>
+<p><strong>Slice</strong> menampung deretan nilai yang berurutan, dan
+bisa bertambah panjang atau memendek. Kamu sudah bertemu dengannya di
+Bab 14, ketika <code>strings.Fields</code> dan
+<code>strings.Split</code> memberimu daftar kata. Bab ini menunjukkan
+cara membuat, mengubah, dan menelusurinya.</p>
+<h2 id="membuat-slice">Membuat slice</h2>
+<p>Literal slice adalah tipenya, <code>[]string</code>, diikuti
+nilai-nilainya di dalam kurung kurawal:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>fruits <span class="op">:=</span> <span class="op">[]</span><span class="dt">string</span><span class="op">{</span><span class="st">&quot;apple&quot;</span><span class="op">,</span> <span class="st">&quot;banana&quot;</span><span class="op">,</span> <span class="st">&quot;cherry&quot;</span><span class="op">}</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>fruits<span class="op">[</span><span class="dv">0</span><span class="op">])</span> <span class="co">// apple</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>fruits<span class="op">[</span><span class="dv">1</span><span class="op">])</span> <span class="co">// banana</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>fruits<span class="op">[</span><span class="dv">2</span><span class="op">])</span> <span class="co">// cherry</span></span></code></pre></div>
+<p>Baca <code>[]string</code> sebagai "slice berisi string".
+<code>[]</code> ditulis lebih dulu, lalu tipe setiap item. Semua item
+dalam slice punya satu tipe itu, jadi mencampurnya tidak bisa
+dikompilasi:</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>mixed <span class="op">:=</span> <span class="op">[]</span><span class="dt">int</span><span class="op">{</span><span class="dv">1</span><span class="op">,</span> <span class="st">&quot;two&quot;</span><span class="op">,</span> <span class="dv">3</span><span class="op">}</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>mixed<span class="op">)</span></span></code></pre></div>
+<pre><code>cannot use &quot;two&quot; (untyped string constant) as int value in array or slice literal</code></pre>
+<p><strong>Penting: slice dihitung dari 0.</strong> Item pertama ada di
+posisi <code>0</code>, bukan <code>1</code>, seperti yang sudah kamu
+ketahui dari string di Bab 12. Hampir semua pemula pernah tersandung
+sekali karena hal ini.</p>
+<ul>
+<li><code>fruits[0]</code> adalah <code>"apple"</code>, item
+pertama.</li>
+<li><code>fruits[1]</code> adalah <code>"banana"</code>, item
+kedua.</li>
+<li><code>fruits[2]</code> adalah <code>"cherry"</code>, item
+ketiga.</li>
+</ul>
+<p>Pakai penulisan yang sama untuk mengubah item, dan
+<code>fmt.Println</code> untuk melihat seluruh slice:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>fruits <span class="op">:=</span> <span class="op">[]</span><span class="dt">string</span><span class="op">{</span><span class="st">&quot;apple&quot;</span><span class="op">,</span> <span class="st">&quot;banana&quot;</span><span class="op">,</span> <span class="st">&quot;cherry&quot;</span><span class="op">}</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>fruits<span class="op">[</span><span class="dv">1</span><span class="op">]</span> <span class="op">=</span> <span class="st">&quot;blueberry&quot;</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>fruits<span class="op">)</span> <span class="co">// [apple blueberry cherry]</span></span></code></pre></div>
+<p>Slice dengan tiga item punya posisi yang sah <code>0</code>,
+<code>1</code>, dan <code>2</code>. Posisi <code>3</code> tidak ada, dan
+memintanya membuat program crash saat berjalan:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>fruits <span class="op">:=</span> <span class="op">[]</span><span class="dt">string</span><span class="op">{</span><span class="st">&quot;apple&quot;</span><span class="op">,</span> <span class="st">&quot;banana&quot;</span><span class="op">,</span> <span class="st">&quot;cherry&quot;</span><span class="op">}</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>position <span class="op">:=</span> <span class="dv">3</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>fruits<span class="op">[</span>position<span class="op">])</span></span></code></pre></div>
+<pre><code>panic: runtime error: index out of range [3] with length 3</code></pre>
+<p>Ini jenis crash yang sama dengan di Bab 12 dan 17: program berhasil
+dikompilasi, lalu berhenti.</p>
+<h2 id="panjang-dengan-len">Panjang dengan <code>len</code></h2>
+<p><code>len</code> memberikan jumlah item, seperti pada string:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>fruits <span class="op">:=</span> <span class="op">[]</span><span class="dt">string</span><span class="op">{</span><span class="st">&quot;apple&quot;</span><span class="op">,</span> <span class="st">&quot;banana&quot;</span><span class="op">,</span> <span class="st">&quot;cherry&quot;</span><span class="op">}</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span><span class="bu">len</span><span class="op">(</span>fruits<span class="op">))</span>           <span class="co">// 3</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>fruits<span class="op">[</span><span class="bu">len</span><span class="op">(</span>fruits<span class="op">)-</span><span class="dv">1</span><span class="op">])</span> <span class="co">// cherry</span></span></code></pre></div>
+<p>Posisi sah terakhir selalu <code>len(fruits)-1</code>. Go tidak punya
+posisi negatif, jadi begitulah cara mencapai item terakhir.
+<code>fruits[-1]</code> tidak bisa dikompilasi:</p>
+<pre><code>invalid argument: index -1 (constant of type int) must not be negative</code></pre>
+<p>Slice juga bisa kosong. Menulis <code>[]string{}</code> membuatnya,
+dan kamu akan sering memulai dari sini:</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>empty <span class="op">:=</span> <span class="op">[]</span><span class="dt">string</span><span class="op">{}</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span><span class="bu">len</span><span class="op">(</span>empty<span class="op">))</span> <span class="co">// 0</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>empty<span class="op">)</span>      <span class="co">// []</span></span></code></pre></div>
+<h2 id="perulangan-atas-slice">Perulangan atas slice</h2>
+<p>Bab 18 memakai <code>range</code> untuk menghitung.
+<code>range</code> juga menelusuri slice, satu item setiap kali.</p>
+<h3 id="nilainya-saja">Nilainya saja</h3>
+<p><code>range</code> memberimu dua hal di setiap putaran, posisi dan
+nilai. Kalau kamu hanya ingin nilainya, tulis <code>_</code> di tempat
+posisi:</p>
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> _<span class="op">,</span> fruit <span class="op">:=</span> <span class="kw">range</span> fruits <span class="op">{</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span>fruit<span class="op">)</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>apple
+banana
+cherry</code></pre>
+<p>Perulangan berhenti sendiri setelah item terakhir, dan pada slice
+kosong isinya tidak pernah berjalan. Kamu tidak bisa membiarkan posisi
+tidak terpakai begitu saja, karena setiap variabel yang kamu
+deklarasikan harus dipakai:</p>
+<pre><code>i declared and not used</code></pre>
+<h3 id="posisi-dan-nilai-bersama-sama">Posisi dan nilai
+bersama-sama</h3>
+<p>Kalau kamu juga butuh posisinya, beri nama. Posisi dimulai dari
+<code>0</code>:</p>
+<div class="sourceCode" id="cb13"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> i<span class="op">,</span> fruit <span class="op">:=</span> <span class="kw">range</span> fruits <span class="op">{</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span>i<span class="op">,</span> fruit<span class="op">)</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>0 apple
+1 banana
+2 cherry</code></pre>
+<p>Untuk nomor yang dimulai dari 1, misalnya daftar bernomor untuk
+pengguna, tambahkan 1 saat mencetak:</p>
+<div class="sourceCode" id="cb15"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> i<span class="op">,</span> fruit <span class="op">:=</span> <span class="kw">range</span> fruits <span class="op">{</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Printf<span class="op">(</span><span class="st">&quot;%d. %s</span><span class="ch">\n</span><span class="st">&quot;</span><span class="op">,</span> i<span class="op">+</span><span class="dv">1</span><span class="op">,</span> fruit<span class="op">)</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>1. apple
+2. banana
+3. cherry</code></pre>
+<p>Kalau kamu hanya ingin posisinya, tulis
+<code>for i := range fruits</code>.</p>
+<div class="warn">
+<p>Variabel nilai menyimpan salinan item. Mengubahnya tidak mengubah
+slice. Untuk mengubah item, pakai posisinya:</p>
+<div class="sourceCode" id="cb17"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>scores <span class="op">:=</span> <span class="op">[]</span><span class="dt">int</span><span class="op">{</span><span class="dv">1</span><span class="op">,</span> <span class="dv">2</span><span class="op">,</span> <span class="dv">3</span><span class="op">}</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> _<span class="op">,</span> score <span class="op">:=</span> <span class="kw">range</span> scores <span class="op">{</span></span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>    score <span class="op">=</span> score <span class="op">*</span> <span class="dv">10</span></span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span>score<span class="op">)</span></span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>scores<span class="op">)</span></span>
+<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> i <span class="op">:=</span> <span class="kw">range</span> scores <span class="op">{</span></span>
+<span id="cb17-10"><a href="#cb17-10" aria-hidden="true" tabindex="-1"></a>    scores<span class="op">[</span>i<span class="op">]</span> <span class="op">=</span> scores<span class="op">[</span>i<span class="op">]</span> <span class="op">*</span> <span class="dv">10</span></span>
+<span id="cb17-11"><a href="#cb17-11" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb17-12"><a href="#cb17-12" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>scores<span class="op">)</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>10
+20
+30
+[1 2 3]
+[10 20 30]</code></pre>
+</div>
+<div class="try-this">
+<p>Buka <code>exercises/22/01-slice-loop.go</code>. Tambahkan buah
+keempat dan jalankan lagi. <code>len(fruits)</code> dan perulangannya
+menyesuaikan tanpa perubahan lain.</p>
+</div>
+<h3 id="slice-dari-teks">Slice dari teks</h3>
+<p>Sekarang slice dari Bab 14 berguna. <code>strings.Fields</code>
+memisahkan pada spasi sepanjang apa pun, dan <code>strings.Split</code>
+memisahkan pada teks yang kamu berikan:</p>
+<div class="sourceCode" id="cb19"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>words <span class="op">:=</span> strings<span class="op">.</span>Fields<span class="op">(</span><span class="st">&quot;go north   now&quot;</span><span class="op">)</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span><span class="bu">len</span><span class="op">(</span>words<span class="op">))</span> <span class="co">// 3</span></span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> _<span class="op">,</span> word <span class="op">:=</span> <span class="kw">range</span> words <span class="op">{</span></span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span>word<span class="op">)</span></span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a>parts <span class="op">:=</span> strings<span class="op">.</span>Split<span class="op">(</span><span class="st">&quot;red,green,blue&quot;</span><span class="op">,</span> <span class="st">&quot;,&quot;</span><span class="op">)</span></span>
+<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> i<span class="op">,</span> part <span class="op">:=</span> <span class="kw">range</span> parts <span class="op">{</span></span>
+<span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span>i<span class="op">,</span> part<span class="op">)</span></span>
+<span id="cb19-10"><a href="#cb19-10" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Ini adalah <code>exercises/22/05-from-text.go</code>. Program ini
+mencetak:</p>
+<pre><code>3
+go
+north
+now
+0 red
+1 green
+2 blue</code></pre>
+<h2 id="menambah-dan-menghapus-item">Menambah dan menghapus item</h2>
+<p>Slice tidak bertambah panjang kalau kamu menugaskan nilai melewati
+ujungnya. Coba di <code>exercises/22/04-past-the-end.go</code>, yang
+menugaskan ke <code>fruits[3]</code> pada slice berisi tiga item.
+Program ini berhasil dikompilasi, lalu crash:</p>
+<pre><code>3
+panic: runtime error: index out of range [3] with length 3</code></pre>
+<p>Untuk menambah di akhir, pakai <code>append</code>. Fungsi ini
+menerima slice dan nilai baru, lalu mengembalikan slice yang lebih
+panjang. <strong>Kamu harus menyimpan hasilnya</strong>, biasanya dengan
+menugaskannya kembali ke variabel yang sama:</p>
+<div class="sourceCode" id="cb22"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>fruits <span class="op">:=</span> <span class="op">[]</span><span class="dt">string</span><span class="op">{</span><span class="st">&quot;apple&quot;</span><span class="op">,</span> <span class="st">&quot;banana&quot;</span><span class="op">}</span></span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>fruits <span class="op">=</span> <span class="bu">append</span><span class="op">(</span>fruits<span class="op">,</span> <span class="st">&quot;cherry&quot;</span><span class="op">)</span></span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>fruits<span class="op">[</span><span class="bu">len</span><span class="op">(</span>fruits<span class="op">)-</span><span class="dv">1</span><span class="op">])</span> <span class="co">// cherry</span></span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span><span class="bu">len</span><span class="op">(</span>fruits<span class="op">))</span>           <span class="co">// 3</span></span></code></pre></div>
+<p>Tanpa penugasan, program tidak bisa dikompilasi:</p>
+<div class="sourceCode" id="cb23"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>fruits <span class="op">:=</span> <span class="op">[]</span><span class="dt">string</span><span class="op">{</span><span class="st">&quot;apple&quot;</span><span class="op">,</span> <span class="st">&quot;banana&quot;</span><span class="op">}</span></span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a><span class="bu">append</span><span class="op">(</span>fruits<span class="op">,</span> <span class="st">&quot;cherry&quot;</span><span class="op">)</span></span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>fruits<span class="op">)</span></span></code></pre></div>
+<pre><code>append(fruits, &quot;cherry&quot;) (value of type []string) is not used</code></pre>
+<p>Menugaskan hasilnya ke variabel lain bisa dikompilasi, dan slice
+aslinya tetap seperti semula:</p>
+<div class="sourceCode" id="cb25"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>fruits <span class="op">:=</span> <span class="op">[]</span><span class="dt">string</span><span class="op">{</span><span class="st">&quot;apple&quot;</span><span class="op">,</span> <span class="st">&quot;banana&quot;</span><span class="op">}</span></span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>more <span class="op">:=</span> <span class="bu">append</span><span class="op">(</span>fruits<span class="op">,</span> <span class="st">&quot;cherry&quot;</span><span class="op">)</span></span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>fruits<span class="op">)</span> <span class="co">// [apple banana]</span></span>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>more<span class="op">)</span>   <span class="co">// [apple banana cherry]</span></span></code></pre></div>
+<p>Menambah di depan butuh satu langkah lagi. Buat slice baru berisi
+satu item, lalu tambahkan slice lama kepadanya. <code>...</code> setelah
+slice memberikan item-itemnya satu per satu, seolah-olah kamu
+mengetiknya:</p>
+<div class="sourceCode" id="cb26"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>fruits <span class="op">:=</span> <span class="op">[]</span><span class="dt">string</span><span class="op">{</span><span class="st">&quot;apple&quot;</span><span class="op">,</span> <span class="st">&quot;banana&quot;</span><span class="op">,</span> <span class="st">&quot;cherry&quot;</span><span class="op">}</span></span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a>fruits <span class="op">=</span> <span class="bu">append</span><span class="op">([]</span><span class="dt">string</span><span class="op">{</span><span class="st">&quot;apricot&quot;</span><span class="op">},</span> fruits<span class="op">...)</span></span>
+<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>fruits<span class="op">[</span><span class="dv">0</span><span class="op">])</span> <span class="co">// apricot</span></span>
+<span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>fruits<span class="op">[</span><span class="dv">1</span><span class="op">])</span> <span class="co">// apple</span></span></code></pre></div>
+<p>Untuk menghapus item di ujung, pakai pemotongan dari Bab 12. Cara
+kerjanya pada slice sama dengan pada string, dan sekali lagi kamu
+menugaskan hasilnya kembali:</p>
+<div class="sourceCode" id="cb27"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a>fruits <span class="op">:=</span> <span class="op">[]</span><span class="dt">string</span><span class="op">{</span><span class="st">&quot;apricot&quot;</span><span class="op">,</span> <span class="st">&quot;apple&quot;</span><span class="op">,</span> <span class="st">&quot;banana&quot;</span><span class="op">,</span> <span class="st">&quot;cherry&quot;</span><span class="op">}</span></span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>fruits <span class="op">=</span> fruits<span class="op">[:</span><span class="bu">len</span><span class="op">(</span>fruits<span class="op">)-</span><span class="dv">1</span><span class="op">]</span></span>
+<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>fruits<span class="op">)</span> <span class="co">// [apricot apple banana]</span></span>
+<span id="cb27-5"><a href="#cb27-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-6"><a href="#cb27-6" aria-hidden="true" tabindex="-1"></a>fruits <span class="op">=</span> fruits<span class="op">[</span><span class="dv">1</span><span class="op">:]</span></span>
+<span id="cb27-7"><a href="#cb27-7" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>fruits<span class="op">)</span> <span class="co">// [apple banana]</span></span></code></pre></div>
+<p>Untuk menghapus dari tengah, simpan bagian sebelum item dan tambahkan
+bagian sesudahnya:</p>
+<div class="sourceCode" id="cb28"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a>fruits <span class="op">:=</span> <span class="op">[]</span><span class="dt">string</span><span class="op">{</span><span class="st">&quot;apple&quot;</span><span class="op">,</span> <span class="st">&quot;banana&quot;</span><span class="op">,</span> <span class="st">&quot;cherry&quot;</span><span class="op">,</span> <span class="st">&quot;date&quot;</span><span class="op">}</span></span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a>i <span class="op">:=</span> <span class="dv">1</span></span>
+<span id="cb28-4"><a href="#cb28-4" aria-hidden="true" tabindex="-1"></a>fruits <span class="op">=</span> <span class="bu">append</span><span class="op">(</span>fruits<span class="op">[:</span>i<span class="op">],</span> fruits<span class="op">[</span>i<span class="op">+</span><span class="dv">1</span><span class="op">:]...)</span></span>
+<span id="cb28-5"><a href="#cb28-5" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>fruits<span class="op">)</span> <span class="co">// [apple cherry date]</span></span></code></pre></div>
+<p>Awalnya ini terlihat aneh, jadi baca per bagian.
+<code>fruits[:i]</code> adalah semua yang sebelum posisi <code>i</code>.
+<code>fruits[i+1:]</code> adalah semua yang sesudahnya.
+<code>append</code> menggabungkan keduanya, tanpa posisi <code>i</code>.
+Contoh-contoh ini ada di
+<code>exercises/22/02-insert-remove.go</code>.</p>
+<div class="warn">
+<p>Jangan mengisi item dengan <code>""</code> untuk "menghapusnya",
+seperti <code>fruits[1] = ""</code>. Itu mengganti nilainya tetapi
+mempertahankan posisinya, sehingga ada lubang di slice-mu.
+<code>len</code> tetap menghitungnya.</p>
+</div>
+<h2 id="slice-berbagi-item">Slice berbagi item</h2>
+<p>Slice berperilaku berbeda dari angka dan string dalam satu hal
+penting: menugaskan slice ke variabel lain <strong>tidak</strong>
+menyalin item-itemnya.</p>
+<div class="sourceCode" id="cb29"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a>a <span class="op">:=</span> <span class="op">[]</span><span class="dt">int</span><span class="op">{</span><span class="dv">1</span><span class="op">,</span> <span class="dv">2</span><span class="op">,</span> <span class="dv">3</span><span class="op">}</span></span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a>b <span class="op">:=</span> a</span>
+<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a>b<span class="op">[</span><span class="dv">0</span><span class="op">]</span> <span class="op">=</span> <span class="dv">99</span></span>
+<span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>a<span class="op">[</span><span class="dv">0</span><span class="op">])</span> <span class="co">// 99</span></span></code></pre></div>
+<p><code>a</code> dan <code>b</code> menamai item yang sama. Untuk
+salinan sungguhan, buat slice baru dengan panjang yang tepat memakai
+<code>make</code>, lalu isi dengan <code>copy</code>:</p>
+<div class="sourceCode" id="cb30"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a>a <span class="op">:=</span> <span class="op">[]</span><span class="dt">int</span><span class="op">{</span><span class="dv">99</span><span class="op">,</span> <span class="dv">2</span><span class="op">,</span> <span class="dv">3</span><span class="op">}</span></span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a>c <span class="op">:=</span> <span class="bu">make</span><span class="op">([]</span><span class="dt">int</span><span class="op">,</span> <span class="bu">len</span><span class="op">(</span>a<span class="op">))</span></span>
+<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a><span class="bu">copy</span><span class="op">(</span>c<span class="op">,</span> a<span class="op">)</span></span>
+<span id="cb30-5"><a href="#cb30-5" aria-hidden="true" tabindex="-1"></a>c<span class="op">[</span><span class="dv">0</span><span class="op">]</span> <span class="op">=</span> <span class="dv">0</span></span>
+<span id="cb30-6"><a href="#cb30-6" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>a<span class="op">[</span><span class="dv">0</span><span class="op">])</span> <span class="co">// 99</span></span>
+<span id="cb30-7"><a href="#cb30-7" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>c<span class="op">[</span><span class="dv">0</span><span class="op">])</span> <span class="co">// 0</span></span></code></pre></div>
+<p><code>make([]int, len(a))</code> membuat slice berisi nol sebanyak
+itu. <code>copy</code> lalu menyalin item dari argumen keduanya ke
+argumen pertamanya.</p>
+<p>Berbagi yang sama terjadi kalau kamu memberikan slice ke fungsi.
+Fungsi yang mengubah item juga mengubahnya untuk pemanggil. Parameter
+int tidak berperilaku seperti ini, seperti kata Bab 21:</p>
+<div class="sourceCode" id="cb31"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> doubleAll<span class="op">(</span>numbers <span class="op">[]</span><span class="dt">int</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> i <span class="op">:=</span> <span class="kw">range</span> numbers <span class="op">{</span></span>
+<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a>        numbers<span class="op">[</span>i<span class="op">]</span> <span class="op">=</span> numbers<span class="op">[</span>i<span class="op">]</span> <span class="op">*</span> <span class="dv">2</span></span>
+<span id="cb31-4"><a href="#cb31-4" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb31-5"><a href="#cb31-5" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb31-6"><a href="#cb31-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb31-7"><a href="#cb31-7" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb31-8"><a href="#cb31-8" aria-hidden="true" tabindex="-1"></a>    scores <span class="op">:=</span> <span class="op">[]</span><span class="dt">int</span><span class="op">{</span><span class="dv">10</span><span class="op">,</span> <span class="dv">20</span><span class="op">}</span></span>
+<span id="cb31-9"><a href="#cb31-9" aria-hidden="true" tabindex="-1"></a>    doubleAll<span class="op">(</span>scores<span class="op">)</span></span>
+<span id="cb31-10"><a href="#cb31-10" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span>scores<span class="op">)</span> <span class="co">// [20 40]</span></span>
+<span id="cb31-11"><a href="#cb31-11" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Menambah ke slice berbeda. <code>append</code> di dalam fungsi
+memberikan slice yang lebih panjang ke variabel milik fungsi itu, dan
+pemanggil tidak pernah melihatnya. Jadi fungsi yang memanjangkan slice
+harus mengembalikan hasilnya, dan pemanggil harus menyimpannya, persis
+seperti <code>append</code> sendiri:</p>
+<div class="sourceCode" id="cb32"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> addBonusWrong<span class="op">(</span>numbers <span class="op">[]</span><span class="dt">int</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a>    numbers <span class="op">=</span> <span class="bu">append</span><span class="op">(</span>numbers<span class="op">,</span> <span class="dv">100</span><span class="op">)</span></span>
+<span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb32-4"><a href="#cb32-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb32-5"><a href="#cb32-5" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> addBonus<span class="op">(</span>numbers <span class="op">[]</span><span class="dt">int</span><span class="op">)</span> <span class="op">[]</span><span class="dt">int</span> <span class="op">{</span></span>
+<span id="cb32-6"><a href="#cb32-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">append</span><span class="op">(</span>numbers<span class="op">,</span> <span class="dv">100</span><span class="op">)</span></span>
+<span id="cb32-7"><a href="#cb32-7" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb32-8"><a href="#cb32-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb32-9"><a href="#cb32-9" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb32-10"><a href="#cb32-10" aria-hidden="true" tabindex="-1"></a>    scores <span class="op">:=</span> <span class="op">[]</span><span class="dt">int</span><span class="op">{</span><span class="dv">20</span><span class="op">,</span> <span class="dv">40</span><span class="op">}</span></span>
+<span id="cb32-11"><a href="#cb32-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb32-12"><a href="#cb32-12" aria-hidden="true" tabindex="-1"></a>    addBonusWrong<span class="op">(</span>scores<span class="op">)</span></span>
+<span id="cb32-13"><a href="#cb32-13" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span>scores<span class="op">)</span> <span class="co">// [20 40]</span></span>
+<span id="cb32-14"><a href="#cb32-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb32-15"><a href="#cb32-15" aria-hidden="true" tabindex="-1"></a>    scores <span class="op">=</span> addBonus<span class="op">(</span>scores<span class="op">)</span></span>
+<span id="cb32-16"><a href="#cb32-16" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span>scores<span class="op">)</span> <span class="co">// [20 40 100]</span></span>
+<span id="cb32-17"><a href="#cb32-17" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Ada satu efek lagi yang perlu diketahui. Menghapus dari tengah
+memindahkan item di dalam penyimpanan yang dibagi, jadi variabel lain
+yang berbagi item itu melihat itemnya bergeser:</p>
+<div class="sourceCode" id="cb33"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a>fruits <span class="op">:=</span> <span class="op">[]</span><span class="dt">string</span><span class="op">{</span><span class="st">&quot;apple&quot;</span><span class="op">,</span> <span class="st">&quot;banana&quot;</span><span class="op">,</span> <span class="st">&quot;cherry&quot;</span><span class="op">}</span></span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a>other <span class="op">:=</span> fruits</span>
+<span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-4"><a href="#cb33-4" aria-hidden="true" tabindex="-1"></a>fruits <span class="op">=</span> <span class="bu">append</span><span class="op">(</span>fruits<span class="op">[:</span><span class="dv">1</span><span class="op">],</span> fruits<span class="op">[</span><span class="dv">2</span><span class="op">:]...)</span></span>
+<span id="cb33-5"><a href="#cb33-5" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>fruits<span class="op">)</span> <span class="co">// [apple cherry]</span></span>
+<span id="cb33-6"><a href="#cb33-6" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>other<span class="op">)</span>  <span class="co">// [apple cherry cherry]</span></span></code></pre></div>
+<p>Kalau kamu masih butuh versi lamanya, buat salinan lebih dulu.
+Contoh-contoh ini ada di <code>exercises/22/03-sharing.go</code>.</p>
+<h2 id="pr">PR</h2>
+<p>Starter PR ada di <code>exercises/22/homework/</code>. Setiap starter
+bisa langsung dijalankan dan mencetak satu baris pengganti.</p>
+<div class="homework">
+<h3 id="soal-1--game-favorit">Soal 1 — Game favorit</h3>
+<p>Buka <code>exercises/22/homework/01-favourite-games.go</code>. Buat
+slice berisi lima nama game. Dengan perulangan <code>range</code>, cetak
+masing-masing sebagai <code>1. Minecraft</code>,
+<code>2. Terraria</code>, dan seterusnya.</p>
+<h3 id="soal-2--jumlahkan-slice">Soal 2 — Jumlahkan slice</h3>
+<p>Buka <code>exercises/22/homework/02-sum-list.go</code>. Slice berisi
+angka sudah dideklarasikan di atas. Hitung dan cetak jumlahnya.</p>
+<h3 id="soal-3--sisip-dan-hapus">Soal 3 — Sisip dan hapus</h3>
+<p>Buka <code>exercises/22/homework/03-insert-remove.go</code>. Starter
+ini punya slice pendek. Lakukan empat hal, dan cetak seluruh slice
+setelah setiap langkah:</p>
+<ol type="1">
+<li>Tambahkan item baru di akhir.</li>
+<li>Sisipkan item lain di posisi 0.</li>
+<li>Hapus item terakhir.</li>
+<li>Hapus item di posisi 1.</li>
+</ol>
+<h3 id="tantangan--balik-slice">Tantangan — Balik slice</h3>
+<p>Buka <code>exercises/22/homework/04-reverse.go</code>. Definisikan
+fungsi <code>reverse(items []string) []string</code> yang mengembalikan
+slice <em>baru</em> dengan item terbalik, tanpa mengubah aslinya. Uji
+pada slice berisi string, dan cetak sebelum dan sesudahnya.</p>
+</div>
+<p>Stuck atau sudah selesai? Buka <a
+href="22-slices-solutions.html">halaman solusi PR</a>.</p>
 
     </article>
     <nav class="pager">

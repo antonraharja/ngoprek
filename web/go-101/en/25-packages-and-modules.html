@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>25 Packages and modules — Go 101</title>
+  <title>25. Packages and modules — Go 101</title>
   <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
@@ -81,8 +81,340 @@
   </aside>
   <main>
     <article>
-      <h1>25 Packages and modules</h1>
-<p>This page is not yet available.</p>
+      <h1 id="25-packages-and-modules">25. Packages and modules</h1>
+<p>Every program you have written so far has lived in one file. Real
+programs grow past that. Go splits programs across files using
+<strong>packages</strong>: a package is a folder of <code>.go</code>
+files that belong together, and it can expose functions and variables
+for other packages to use.</p>
+<p>This chapter also answers two old questions: what
+<code>package main</code> really means, and why a capital first letter
+is special.</p>
+<h2 id="a-folder-is-one-package">A folder is one package</h2>
+<p>Every <code>.go</code> file starts with a <code>package</code> line,
+and all the files in one folder must have the same one. They then act as
+one package: a function in one file can call a function in another, with
+no import between them.</p>
+<p>Here is <code>exercises/25/examples/01-one-package/</code>. It has
+three files. <code>greet.go</code>:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 25 example: the second file of package main.</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="kw">package</span> main</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="kw">import</span> <span class="st">&quot;fmt&quot;</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> hello<span class="op">(</span>name <span class="dt">string</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Printf<span class="op">(</span><span class="st">&quot;Hello, %s!</span><span class="ch">\n</span><span class="st">&quot;</span><span class="op">,</span> name<span class="op">)</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> bye<span class="op">(</span>name <span class="dt">string</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Printf<span class="op">(</span><span class="st">&quot;Goodbye, %s.</span><span class="ch">\n</span><span class="st">&quot;</span><span class="op">,</span> name<span class="op">)</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p><code>main.go</code>:</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 25 example: one package, split across two files.</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="co">//</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="co">// Run from this folder:</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="co">//   cd exercises/25/examples/01-one-package</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="co">//   go run .</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="kw">package</span> main</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>    hello<span class="op">(</span><span class="st">&quot;Keiko&quot;</span><span class="op">)</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>    bye<span class="op">(</span><span class="st">&quot;Keiko&quot;</span><span class="op">)</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>The third file, <code>go.mod</code>, is explained below. Three things
+to notice:</p>
+<ul>
+<li><code>main.go</code> calls <code>hello</code> with no import. They
+are in the same package.</li>
+<li><code>main.go</code> has no <code>import "fmt"</code>, because it
+does not use <code>fmt</code>. Imports belong to each file, not to the
+package.</li>
+<li><code>greet.go</code> does no work by itself. It only defines
+functions.</li>
+</ul>
+<p>Up to now you have run one file at a time. To run a whole package,
+<strong>go into its folder</strong> and use <code>go run .</code>, where
+the dot means "the package in this folder". From your
+<code>go-work</code> folder:</p>
+<pre><code>cd exercises/25/examples/01-one-package
+go run .</code></pre>
+<p>Output:</p>
+<pre><code>Hello, Keiko!
+Goodbye, Keiko.</code></pre>
+<p>The rule from Chapter 06 about running everything from
+<code>go-work</code> does not apply here. To go back up to
+<code>go-work</code> afterwards, this folder is four levels down:</p>
+<pre><code>cd ../../../..</code></pre>
+<div class="warn">
+<p><code>go run main.go</code> compiles only the file you name, so it
+cannot see <code>greet.go</code>. Inside that folder, it stops with:</p>
+<pre><code># command-line-arguments
+.\main.go:10:2: undefined: hello
+.\main.go:11:2: undefined: bye</code></pre>
+<p>The functions exist, but Go was not told about their file. Use
+<code>go run .</code>.</p>
+</div>
+<h2 id="what-package-main-really-means">What <code>package main</code>
+really means</h2>
+<p>Chapter 07 said that <code>package main</code> marks a file as a
+program you can run. Now the rest of that sentence makes sense. Go has
+two kinds of package:</p>
+<ul>
+<li><p><strong><code>package main</code></strong> makes a program. It
+must have a <code>func main()</code>, and that is where the program
+starts.</p></li>
+<li><p><strong>Any other package name</strong> makes a library: a
+collection of code for other packages to import. <code>fmt</code> and
+<code>strings</code> are libraries. A library has no
+<code>func main</code>, and you cannot run it. Trying gives:</p>
+<pre><code>package twopackages/greet is not a main package</code></pre></li>
+</ul>
+<p>So the frame you have been copying says: <em>this package is a
+program, and it starts here</em>.</p>
+<h2 id="using-a-package-with-import">Using a package with
+<code>import</code></h2>
+<p>To make a library of your own, put it in its own folder, with its own
+package name. Here is
+<code>exercises/25/examples/02-two-packages/</code>:</p>
+<pre><code>02-two-packages/
+    go.mod
+    main.go
+    greet/
+        greet.go</code></pre>
+<p><code>greet/greet.go</code>:</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 25 example: package greet, in its own folder.</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="kw">package</span> greet</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="kw">import</span> <span class="st">&quot;fmt&quot;</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> Hello<span class="op">(</span>name <span class="dt">string</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Printf<span class="op">(</span><span class="st">&quot;Hello, %s!</span><span class="ch">\n</span><span class="st">&quot;</span><span class="op">,</span> name<span class="op">)</span></span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> Bye<span class="op">(</span>name <span class="dt">string</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Printf<span class="op">(</span><span class="st">&quot;Goodbye, %s.</span><span class="ch">\n</span><span class="st">&quot;</span><span class="op">,</span> name<span class="op">)</span></span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p><code>main.go</code>:</p>
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 25 example: a program that imports a package of your own.</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="co">//</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="co">// Run from this folder:</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="co">//   cd exercises/25/examples/02-two-packages</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a><span class="co">//   go run .</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a><span class="kw">package</span> main</span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a><span class="kw">import</span> <span class="st">&quot;twopackages/greet&quot;</span></span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a>    greet<span class="op">.</span>Hello<span class="op">(</span><span class="st">&quot;Keiko&quot;</span><span class="op">)</span></span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a>    greet<span class="op">.</span>Bye<span class="op">(</span><span class="st">&quot;Keiko&quot;</span><span class="op">)</span></span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Run it from its folder:</p>
+<pre><code>cd exercises/25/examples/02-two-packages
+go run .</code></pre>
+<p>Output:</p>
+<pre><code>Hello, Keiko!
+Goodbye, Keiko.</code></pre>
+<p><code>import "twopackages/greet"</code> does two things:</p>
+<ol type="1">
+<li>It finds the package. <code>twopackages</code> is the name of this
+module, which <code>go.mod</code> sets, and <code>greet</code> is the
+folder inside it.</li>
+<li>It gives you the name <code>greet</code>, so that you can write
+<code>greet.Hello</code>, just as <code>import "fmt"</code> gives you
+<code>fmt.Println</code>.</li>
+</ol>
+<p>The name to use comes from the <code>package</code> line, which by
+convention matches the folder. That is also why
+<code>import "math/rand"</code> gives you <code>rand.Intn</code>: the
+path has two parts, and the package is called <code>rand</code>.</p>
+<div class="note">
+<p>A package is compiled once, however many files import it. If two
+files both import <code>greet</code>, they share the same package, and
+any variable in it. Importing does not run the package's functions. Only
+calling them does.</p>
+</div>
+<p>An import you do not use stops the program, as Chapter 10 showed for
+<code>fmt</code>:</p>
+<pre><code># twopackages
+.\main.go:9:8: &quot;twopackages/greet&quot; imported and not used</code></pre>
+<h2 id="why-a-capital-letter-is-special">Why a capital letter is
+special</h2>
+<p>Chapters 05 and 11 told you to start your names with a lower case
+letter, and promised an explanation. Here it is. <strong>A name that
+starts with a capital letter is exported</strong>: other packages can
+use it. A name that starts with a lower case letter is private to its
+package.</p>
+<p>That is why you have always written <code>fmt.Println</code> with a
+capital <code>P</code>, and why <code>greet.go</code> above has
+<code>Hello</code> and not <code>hello</code>. It is also why the two
+functions in <code>01-one-package</code> can be lower case: they are
+only used inside their own package.</p>
+<p>This is a rule of the language and not a habit. If
+<code>main.go</code> calls <code>greet.hello</code>, Go stops:</p>
+<pre><code># twopackages
+.\main.go:12:8: undefined: greet.hello</code></pre>
+<p>Inside <code>package main</code>, nothing imports your names, so
+lower case is the right choice. That is why this book has used it all
+along. The first letter also applies to variables and constants at the
+top of a package, as you will see in the mini-project.</p>
+<h2 id="short-names-with-import-aliases">Short names with
+<code>import</code> aliases</h2>
+<p>There is no way to import a single function from a package. Every use
+has the package name in front of it, and that tells a reader where it
+came from. But you can give the package a shorter name for one file, by
+writing it before the path:</p>
+<div class="sourceCode" id="cb15"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="kw">import</span> <span class="op">(</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;fmt&quot;</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>    mh <span class="st">&quot;mathmodule/mathhelpers&quot;</span></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a><span class="op">)</span></span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span>mh<span class="op">.</span>Double<span class="op">(</span><span class="dv">7</span><span class="op">))</span></span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span>mh<span class="op">.</span>Triple<span class="op">(</span><span class="dv">7</span><span class="op">))</span></span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>For your own small packages, aliases are optional. Package names are
+short, lower case, and one word, with no <code>_</code>. So a package of
+math helpers is <code>mathhelpers</code>, not
+<code>math_helpers</code>.</p>
+<h2 id="modules-and-gomod">Modules and <code>go.mod</code></h2>
+<p>A <strong>module</strong> is a folder of packages with a
+<code>go.mod</code> file at the top. The file gives the module its name,
+and that name is the start of every import path inside it. Here is
+<code>exercises/25/examples/02-two-packages/go.mod</code>:</p>
+<pre><code>module twopackages
+
+go 1.22</code></pre>
+<p>The last line says which version of Go the code was written for.</p>
+<p>A single file run with <code>go run &lt;file&gt;</code> needs no
+module, as Chapter 06 said, because it imports only the standard
+library. As soon as you import a package of your own, Go needs a
+<code>go.mod</code> to work out what the path means. The folders in this
+chapter already have one. To start your own program, make a folder, go
+into it, and run <code>go mod init</code> with a name of your
+choice:</p>
+<pre><code>mkdir mygame
+cd mygame
+go mod init mygame</code></pre>
+<p>It prints:</p>
+<pre><code>go: creating new go.mod: module mygame</code></pre>
+<p>The <code>go.mod</code> it writes has your installed version on its
+last line. You only do this once per program.</p>
+<p>Where you run things matters:</p>
+<ul>
+<li><p><code>go run .</code> must run in the folder that holds
+<code>package main</code>. In a folder with no <code>go.mod</code> above
+it, it stops with:</p>
+<pre><code>go: go.mod file not found in current directory or any parent directory; see &#39;go help modules&#39;</code></pre></li>
+<li><p>Running
+<code>go run exercises/25/examples/02-two-packages/main.go</code> from
+<code>go-work</code> fails too. Go looks for <code>go.mod</code> in the
+folder you are standing in, finds none, and stops with an error
+containing <code>package twopackages/greet is not in std</code>. So
+<code>cd</code> first.</p></li>
+<li><p><code>go vet ./...</code> checks every package in the module,
+when you run it from the module's top folder. It prints nothing when it
+finds nothing.</p></li>
+</ul>
+<h2 id="private-helpers-inside-a-package">Private helpers inside a
+package</h2>
+<p>A function other packages should not call simply gets a lower case
+name. Here is the package in
+<code>exercises/25/examples/03-private-helper/mathhelpers/mathhelpers.go</code>:</p>
+<div class="sourceCode" id="cb20"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 25 example: package mathhelpers.</span></span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a><span class="kw">package</span> mathhelpers</span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> clamp<span class="op">(</span>x <span class="dt">int</span><span class="op">,</span> lo <span class="dt">int</span><span class="op">,</span> hi <span class="dt">int</span><span class="op">)</span> <span class="dt">int</span> <span class="op">{</span></span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> x <span class="op">&lt;</span> lo <span class="op">{</span></span>
+<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> lo</span>
+<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb20-9"><a href="#cb20-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> x <span class="op">&gt;</span> hi <span class="op">{</span></span>
+<span id="cb20-10"><a href="#cb20-10" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> hi</span>
+<span id="cb20-11"><a href="#cb20-11" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb20-12"><a href="#cb20-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> x</span>
+<span id="cb20-13"><a href="#cb20-13" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb20-14"><a href="#cb20-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-15"><a href="#cb20-15" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> Double<span class="op">(</span>x <span class="dt">int</span><span class="op">)</span> <span class="dt">int</span> <span class="op">{</span></span>
+<span id="cb20-16"><a href="#cb20-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> clamp<span class="op">(</span>x<span class="op">*</span><span class="dv">2</span><span class="op">,</span> <span class="op">-</span><span class="dv">100</span><span class="op">,</span> <span class="dv">100</span><span class="op">)</span></span>
+<span id="cb20-17"><a href="#cb20-17" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p><code>Double</code> is for everyone, and <code>clamp</code> is a
+helper for this package only. Files in the same package can call it, and
+other packages cannot. Go enforces this: calling
+<code>mathhelpers.clamp</code> from <code>main.go</code> stops the
+program:</p>
+<pre><code># privatehelper
+.\main.go:20:26: clamp not exported by package mathhelpers</code></pre>
+<p>Keeping helpers private means you can change them later without
+breaking any other package.</p>
+<div class="try-this">
+<p>Go into <code>exercises/25/examples/03-private-helper</code> and run
+<code>go run .</code>, which prints <code>14</code> and
+<code>100</code>. Then uncomment the last line of <code>main.go</code>
+and run it again to see the error above.</p>
+</div>
+<h2 id="homework">Homework</h2>
+<p>The Part 5 homework has its own module for each problem: a
+<code>go.mod</code>, a finished <code>main.go</code>, and a package in a
+folder for you to complete. Open a terminal, <code>cd</code> into the
+problem's folder, then run <code>go run .</code>. Each one runs as it
+is, but prints placeholders or wrong answers until you finish the
+package. Run <code>go vet ./...</code> there too.</p>
+<div class="homework">
+<h3 id="problem-1--greet-package">Problem 1 — Greet package</h3>
+<p>Folder: <code>exercises/25/homework/01-greet-module/</code>.</p>
+<p>Finish <code>greet/greet.go</code> so that <code>Hello(name)</code>
+prints <code>Hello, &lt;name&gt;!</code> and <code>Bye(name)</code>
+prints <code>Goodbye, &lt;name&gt;.</code>. The <code>main.go</code>
+file is finished and already calls both functions.</p>
+<h3 id="problem-2--math-helpers">Problem 2 — Math helpers</h3>
+<p>Folder: <code>exercises/25/homework/02-math-helpers/</code>.</p>
+<p>Finish the package in <code>mathhelpers/mathhelpers.go</code>:</p>
+<ul>
+<li><code>Double(x)</code> returns <code>x * 2</code>.</li>
+<li><code>Triple(x)</code> returns <code>x * 3</code>.</li>
+</ul>
+<p><code>main.go</code> imports it with the alias <code>mh</code>, calls
+both, and prints the results.</p>
+<h3 id="problem-3--counter">Problem 3 — Counter</h3>
+<p>Folder: <code>exercises/25/homework/03-counter/</code>.</p>
+<p>Finish the package in <code>counter/counter.go</code>. It has three
+functions:</p>
+<ul>
+<li><code>Increment()</code> increases the counter by 1.</li>
+<li><code>Get()</code> returns the current value.</li>
+<li><code>Reset()</code> sets the counter back to 0.</li>
+</ul>
+<p>The counter itself is a variable at the top of the file, outside the
+functions. It must stay between calls (think back to the scope section
+of Chapter 21). Give it a lower case name, so that only the three
+functions can touch it.</p>
+<h3 id="challenge--string-utilities">Challenge — String utilities</h3>
+<p>Folder: <code>exercises/25/homework/04-string-utils/</code>.</p>
+<p>Finish the package in <code>stringutils/stringutils.go</code> with at
+least three functions. Suggestions:</p>
+<ul>
+<li><code>Shout(s)</code> returns <code>s</code> in upper case with
+<code>!</code> added.</li>
+<li><code>Echo(s, n)</code> returns <code>s</code> repeated
+<code>n</code> times with spaces between.</li>
+<li><code>ReverseWords(s)</code> returns the words of <code>s</code> in
+reverse order.</li>
+</ul>
+<p>The last one is a stretch: split the string into words, and reverse
+the slice. If that is too much, swap it for anything else of your own,
+and change <code>main.go</code> to match.</p>
+</div>
+<p>Stuck or finished? Open the <a
+href="25-packages-and-modules-solutions.html">homework solutions
+page</a>.</p>
 
     </article>
     <nav class="pager">

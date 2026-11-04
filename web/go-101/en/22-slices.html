@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>22 Slices — Go 101</title>
+  <title>22. Slices — Go 101</title>
   <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
@@ -81,8 +81,331 @@
   </aside>
   <main>
     <article>
-      <h1>22 Slices</h1>
-<p>This page is not yet available.</p>
+      <h1 id="22-slices">22. Slices</h1>
+<p>A <strong>slice</strong> holds an ordered sequence of values, and it
+can grow and shrink. You met one in Chapter 14, when
+<code>strings.Fields</code> and <code>strings.Split</code> gave you back
+a list of words. This chapter shows how to make them, change them and
+walk through them.</p>
+<h2 id="creating-a-slice">Creating a slice</h2>
+<p>A slice literal is the type, <code>[]string</code>, followed by the
+values in curly braces:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>fruits <span class="op">:=</span> <span class="op">[]</span><span class="dt">string</span><span class="op">{</span><span class="st">&quot;apple&quot;</span><span class="op">,</span> <span class="st">&quot;banana&quot;</span><span class="op">,</span> <span class="st">&quot;cherry&quot;</span><span class="op">}</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>fruits<span class="op">[</span><span class="dv">0</span><span class="op">])</span> <span class="co">// apple</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>fruits<span class="op">[</span><span class="dv">1</span><span class="op">])</span> <span class="co">// banana</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>fruits<span class="op">[</span><span class="dv">2</span><span class="op">])</span> <span class="co">// cherry</span></span></code></pre></div>
+<p>Read <code>[]string</code> as "a slice of strings". The
+<code>[]</code> comes first, then the type of each item. All the items
+in a slice have that one type, so mixing them does not compile:</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>mixed <span class="op">:=</span> <span class="op">[]</span><span class="dt">int</span><span class="op">{</span><span class="dv">1</span><span class="op">,</span> <span class="st">&quot;two&quot;</span><span class="op">,</span> <span class="dv">3</span><span class="op">}</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>mixed<span class="op">)</span></span></code></pre></div>
+<pre><code>cannot use &quot;two&quot; (untyped string constant) as int value in array or slice literal</code></pre>
+<p><strong>Important: slices count from 0.</strong> The first item is at
+position <code>0</code>, not <code>1</code>, which you already know from
+strings in Chapter 12. It trips up nearly every beginner at least
+once.</p>
+<ul>
+<li><code>fruits[0]</code> is <code>"apple"</code>, the first item.</li>
+<li><code>fruits[1]</code> is <code>"banana"</code>, the second
+item.</li>
+<li><code>fruits[2]</code> is <code>"cherry"</code>, the third
+item.</li>
+</ul>
+<p>Use the same notation to change an item, and <code>fmt.Println</code>
+to see a whole slice:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>fruits <span class="op">:=</span> <span class="op">[]</span><span class="dt">string</span><span class="op">{</span><span class="st">&quot;apple&quot;</span><span class="op">,</span> <span class="st">&quot;banana&quot;</span><span class="op">,</span> <span class="st">&quot;cherry&quot;</span><span class="op">}</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>fruits<span class="op">[</span><span class="dv">1</span><span class="op">]</span> <span class="op">=</span> <span class="st">&quot;blueberry&quot;</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>fruits<span class="op">)</span> <span class="co">// [apple blueberry cherry]</span></span></code></pre></div>
+<p>A slice with three items has the valid positions <code>0</code>,
+<code>1</code> and <code>2</code>. Position <code>3</code> does not
+exist, and asking for it crashes the program while it runs:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>fruits <span class="op">:=</span> <span class="op">[]</span><span class="dt">string</span><span class="op">{</span><span class="st">&quot;apple&quot;</span><span class="op">,</span> <span class="st">&quot;banana&quot;</span><span class="op">,</span> <span class="st">&quot;cherry&quot;</span><span class="op">}</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>position <span class="op">:=</span> <span class="dv">3</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>fruits<span class="op">[</span>position<span class="op">])</span></span></code></pre></div>
+<pre><code>panic: runtime error: index out of range [3] with length 3</code></pre>
+<p>This is the same kind of crash as in Chapters 12 and 17: the program
+compiled, then stopped.</p>
+<h2 id="length-with-len">Length with <code>len</code></h2>
+<p><code>len</code> gives the number of items, as it did for
+strings:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>fruits <span class="op">:=</span> <span class="op">[]</span><span class="dt">string</span><span class="op">{</span><span class="st">&quot;apple&quot;</span><span class="op">,</span> <span class="st">&quot;banana&quot;</span><span class="op">,</span> <span class="st">&quot;cherry&quot;</span><span class="op">}</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span><span class="bu">len</span><span class="op">(</span>fruits<span class="op">))</span>           <span class="co">// 3</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>fruits<span class="op">[</span><span class="bu">len</span><span class="op">(</span>fruits<span class="op">)-</span><span class="dv">1</span><span class="op">])</span> <span class="co">// cherry</span></span></code></pre></div>
+<p>The last valid position is always <code>len(fruits)-1</code>. Go has
+no negative positions, so that is how you reach the last item.
+<code>fruits[-1]</code> does not compile:</p>
+<pre><code>invalid argument: index -1 (constant of type int) must not be negative</code></pre>
+<p>A slice can also be empty. Writing <code>[]string{}</code> makes one,
+and you will start from it often:</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>empty <span class="op">:=</span> <span class="op">[]</span><span class="dt">string</span><span class="op">{}</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span><span class="bu">len</span><span class="op">(</span>empty<span class="op">))</span> <span class="co">// 0</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>empty<span class="op">)</span>      <span class="co">// []</span></span></code></pre></div>
+<h2 id="looping-over-a-slice">Looping over a slice</h2>
+<p>Chapter 18 used <code>range</code> to count. It also walks through a
+slice, one item at a time.</p>
+<h3 id="values-only">Values only</h3>
+<p><code>range</code> gives you two things in each round, the position
+and the value. When you only want the value, put <code>_</code> in place
+of the position:</p>
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> _<span class="op">,</span> fruit <span class="op">:=</span> <span class="kw">range</span> fruits <span class="op">{</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span>fruit<span class="op">)</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>apple
+banana
+cherry</code></pre>
+<p>The loop stops by itself after the last item, and on an empty slice
+its body never runs. You cannot simply leave the position unused,
+because every variable you declare must be used:</p>
+<pre><code>i declared and not used</code></pre>
+<h3 id="position-and-value-together">Position and value together</h3>
+<p>When you also need the position, give it a name. It starts at
+<code>0</code>:</p>
+<div class="sourceCode" id="cb13"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> i<span class="op">,</span> fruit <span class="op">:=</span> <span class="kw">range</span> fruits <span class="op">{</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span>i<span class="op">,</span> fruit<span class="op">)</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>0 apple
+1 banana
+2 cherry</code></pre>
+<p>For numbers that start at 1, such as a numbered list for the user,
+add 1 when you print:</p>
+<div class="sourceCode" id="cb15"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> i<span class="op">,</span> fruit <span class="op">:=</span> <span class="kw">range</span> fruits <span class="op">{</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Printf<span class="op">(</span><span class="st">&quot;%d. %s</span><span class="ch">\n</span><span class="st">&quot;</span><span class="op">,</span> i<span class="op">+</span><span class="dv">1</span><span class="op">,</span> fruit<span class="op">)</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>1. apple
+2. banana
+3. cherry</code></pre>
+<p>If you want only the position, write
+<code>for i := range fruits</code>.</p>
+<div class="warn">
+<p>The value variable holds a copy of the item. Changing it does not
+change the slice. To change the items, use the position:</p>
+<div class="sourceCode" id="cb17"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>scores <span class="op">:=</span> <span class="op">[]</span><span class="dt">int</span><span class="op">{</span><span class="dv">1</span><span class="op">,</span> <span class="dv">2</span><span class="op">,</span> <span class="dv">3</span><span class="op">}</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> _<span class="op">,</span> score <span class="op">:=</span> <span class="kw">range</span> scores <span class="op">{</span></span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>    score <span class="op">=</span> score <span class="op">*</span> <span class="dv">10</span></span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span>score<span class="op">)</span></span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>scores<span class="op">)</span></span>
+<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> i <span class="op">:=</span> <span class="kw">range</span> scores <span class="op">{</span></span>
+<span id="cb17-10"><a href="#cb17-10" aria-hidden="true" tabindex="-1"></a>    scores<span class="op">[</span>i<span class="op">]</span> <span class="op">=</span> scores<span class="op">[</span>i<span class="op">]</span> <span class="op">*</span> <span class="dv">10</span></span>
+<span id="cb17-11"><a href="#cb17-11" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb17-12"><a href="#cb17-12" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>scores<span class="op">)</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>10
+20
+30
+[1 2 3]
+[10 20 30]</code></pre>
+</div>
+<div class="try-this">
+<p>Open <code>exercises/22/01-slice-loop.go</code>. Add a fourth fruit
+and run it again. Both <code>len(fruits)</code> and the loop adjust
+without any other change.</p>
+</div>
+<h3 id="slices-from-text">Slices from text</h3>
+<p>Now the slices from Chapter 14 are useful.
+<code>strings.Fields</code> splits on spaces of any length, and
+<code>strings.Split</code> splits on the text you give it:</p>
+<div class="sourceCode" id="cb19"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>words <span class="op">:=</span> strings<span class="op">.</span>Fields<span class="op">(</span><span class="st">&quot;go north   now&quot;</span><span class="op">)</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span><span class="bu">len</span><span class="op">(</span>words<span class="op">))</span> <span class="co">// 3</span></span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> _<span class="op">,</span> word <span class="op">:=</span> <span class="kw">range</span> words <span class="op">{</span></span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span>word<span class="op">)</span></span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a>parts <span class="op">:=</span> strings<span class="op">.</span>Split<span class="op">(</span><span class="st">&quot;red,green,blue&quot;</span><span class="op">,</span> <span class="st">&quot;,&quot;</span><span class="op">)</span></span>
+<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> i<span class="op">,</span> part <span class="op">:=</span> <span class="kw">range</span> parts <span class="op">{</span></span>
+<span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span>i<span class="op">,</span> part<span class="op">)</span></span>
+<span id="cb19-10"><a href="#cb19-10" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>This is <code>exercises/22/05-from-text.go</code>. It prints:</p>
+<pre><code>3
+go
+north
+now
+0 red
+1 green
+2 blue</code></pre>
+<h2 id="adding-and-removing-items">Adding and removing items</h2>
+<p>A slice does not grow when you assign past its end. Try it in
+<code>exercises/22/04-past-the-end.go</code>, which assigns to
+<code>fruits[3]</code> on a slice of three items. It compiles, then
+crashes:</p>
+<pre><code>3
+panic: runtime error: index out of range [3] with length 3</code></pre>
+<p>To add to the end, use <code>append</code>. It takes the slice and
+the new value, and gives back the longer slice. <strong>You must keep
+the result</strong>, usually by assigning it back to the same
+variable:</p>
+<div class="sourceCode" id="cb22"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>fruits <span class="op">:=</span> <span class="op">[]</span><span class="dt">string</span><span class="op">{</span><span class="st">&quot;apple&quot;</span><span class="op">,</span> <span class="st">&quot;banana&quot;</span><span class="op">}</span></span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>fruits <span class="op">=</span> <span class="bu">append</span><span class="op">(</span>fruits<span class="op">,</span> <span class="st">&quot;cherry&quot;</span><span class="op">)</span></span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>fruits<span class="op">[</span><span class="bu">len</span><span class="op">(</span>fruits<span class="op">)-</span><span class="dv">1</span><span class="op">])</span> <span class="co">// cherry</span></span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span><span class="bu">len</span><span class="op">(</span>fruits<span class="op">))</span>           <span class="co">// 3</span></span></code></pre></div>
+<p>Leaving out the assignment does not compile:</p>
+<div class="sourceCode" id="cb23"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>fruits <span class="op">:=</span> <span class="op">[]</span><span class="dt">string</span><span class="op">{</span><span class="st">&quot;apple&quot;</span><span class="op">,</span> <span class="st">&quot;banana&quot;</span><span class="op">}</span></span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a><span class="bu">append</span><span class="op">(</span>fruits<span class="op">,</span> <span class="st">&quot;cherry&quot;</span><span class="op">)</span></span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>fruits<span class="op">)</span></span></code></pre></div>
+<pre><code>append(fruits, &quot;cherry&quot;) (value of type []string) is not used</code></pre>
+<p>Assigning the result to a different variable does compile, and the
+original stays as it was:</p>
+<div class="sourceCode" id="cb25"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>fruits <span class="op">:=</span> <span class="op">[]</span><span class="dt">string</span><span class="op">{</span><span class="st">&quot;apple&quot;</span><span class="op">,</span> <span class="st">&quot;banana&quot;</span><span class="op">}</span></span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>more <span class="op">:=</span> <span class="bu">append</span><span class="op">(</span>fruits<span class="op">,</span> <span class="st">&quot;cherry&quot;</span><span class="op">)</span></span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>fruits<span class="op">)</span> <span class="co">// [apple banana]</span></span>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>more<span class="op">)</span>   <span class="co">// [apple banana cherry]</span></span></code></pre></div>
+<p>Adding at the front takes one more step. Make a new one-item slice,
+and append the old slice to it. <code>...</code> after a slice passes
+its items one by one, as if you had typed them:</p>
+<div class="sourceCode" id="cb26"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>fruits <span class="op">:=</span> <span class="op">[]</span><span class="dt">string</span><span class="op">{</span><span class="st">&quot;apple&quot;</span><span class="op">,</span> <span class="st">&quot;banana&quot;</span><span class="op">,</span> <span class="st">&quot;cherry&quot;</span><span class="op">}</span></span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a>fruits <span class="op">=</span> <span class="bu">append</span><span class="op">([]</span><span class="dt">string</span><span class="op">{</span><span class="st">&quot;apricot&quot;</span><span class="op">},</span> fruits<span class="op">...)</span></span>
+<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>fruits<span class="op">[</span><span class="dv">0</span><span class="op">])</span> <span class="co">// apricot</span></span>
+<span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>fruits<span class="op">[</span><span class="dv">1</span><span class="op">])</span> <span class="co">// apple</span></span></code></pre></div>
+<p>To remove items at the ends, use the slicing from Chapter 12. It
+works on slices the same way it does on strings, and again you assign
+the result back:</p>
+<div class="sourceCode" id="cb27"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a>fruits <span class="op">:=</span> <span class="op">[]</span><span class="dt">string</span><span class="op">{</span><span class="st">&quot;apricot&quot;</span><span class="op">,</span> <span class="st">&quot;apple&quot;</span><span class="op">,</span> <span class="st">&quot;banana&quot;</span><span class="op">,</span> <span class="st">&quot;cherry&quot;</span><span class="op">}</span></span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>fruits <span class="op">=</span> fruits<span class="op">[:</span><span class="bu">len</span><span class="op">(</span>fruits<span class="op">)-</span><span class="dv">1</span><span class="op">]</span></span>
+<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>fruits<span class="op">)</span> <span class="co">// [apricot apple banana]</span></span>
+<span id="cb27-5"><a href="#cb27-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-6"><a href="#cb27-6" aria-hidden="true" tabindex="-1"></a>fruits <span class="op">=</span> fruits<span class="op">[</span><span class="dv">1</span><span class="op">:]</span></span>
+<span id="cb27-7"><a href="#cb27-7" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>fruits<span class="op">)</span> <span class="co">// [apple banana]</span></span></code></pre></div>
+<p>To remove from the middle, keep the part before the item and add the
+part after it:</p>
+<div class="sourceCode" id="cb28"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a>fruits <span class="op">:=</span> <span class="op">[]</span><span class="dt">string</span><span class="op">{</span><span class="st">&quot;apple&quot;</span><span class="op">,</span> <span class="st">&quot;banana&quot;</span><span class="op">,</span> <span class="st">&quot;cherry&quot;</span><span class="op">,</span> <span class="st">&quot;date&quot;</span><span class="op">}</span></span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a>i <span class="op">:=</span> <span class="dv">1</span></span>
+<span id="cb28-4"><a href="#cb28-4" aria-hidden="true" tabindex="-1"></a>fruits <span class="op">=</span> <span class="bu">append</span><span class="op">(</span>fruits<span class="op">[:</span>i<span class="op">],</span> fruits<span class="op">[</span>i<span class="op">+</span><span class="dv">1</span><span class="op">:]...)</span></span>
+<span id="cb28-5"><a href="#cb28-5" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>fruits<span class="op">)</span> <span class="co">// [apple cherry date]</span></span></code></pre></div>
+<p>This looks strange at first, so read it in pieces.
+<code>fruits[:i]</code> is everything before position <code>i</code>.
+<code>fruits[i+1:]</code> is everything after it. <code>append</code>
+joins the two, leaving out position <code>i</code>. These examples are
+in <code>exercises/22/02-insert-remove.go</code>.</p>
+<div class="warn">
+<p>Do not set an item to <code>""</code> to "remove" it, as in
+<code>fruits[1] = ""</code>. That replaces the value but keeps the
+position, leaving a hole in your slice. <code>len</code> still counts
+it.</p>
+</div>
+<h2 id="slices-share-their-items">Slices share their items</h2>
+<p>Slices behave differently from numbers and strings in one important
+way: assigning a slice to another variable does <strong>not</strong>
+make a copy of the items.</p>
+<div class="sourceCode" id="cb29"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a>a <span class="op">:=</span> <span class="op">[]</span><span class="dt">int</span><span class="op">{</span><span class="dv">1</span><span class="op">,</span> <span class="dv">2</span><span class="op">,</span> <span class="dv">3</span><span class="op">}</span></span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a>b <span class="op">:=</span> a</span>
+<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a>b<span class="op">[</span><span class="dv">0</span><span class="op">]</span> <span class="op">=</span> <span class="dv">99</span></span>
+<span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>a<span class="op">[</span><span class="dv">0</span><span class="op">])</span> <span class="co">// 99</span></span></code></pre></div>
+<p>Both <code>a</code> and <code>b</code> name the same items. For a
+real copy, make a new slice of the right length with <code>make</code>,
+then fill it with <code>copy</code>:</p>
+<div class="sourceCode" id="cb30"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a>a <span class="op">:=</span> <span class="op">[]</span><span class="dt">int</span><span class="op">{</span><span class="dv">99</span><span class="op">,</span> <span class="dv">2</span><span class="op">,</span> <span class="dv">3</span><span class="op">}</span></span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a>c <span class="op">:=</span> <span class="bu">make</span><span class="op">([]</span><span class="dt">int</span><span class="op">,</span> <span class="bu">len</span><span class="op">(</span>a<span class="op">))</span></span>
+<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a><span class="bu">copy</span><span class="op">(</span>c<span class="op">,</span> a<span class="op">)</span></span>
+<span id="cb30-5"><a href="#cb30-5" aria-hidden="true" tabindex="-1"></a>c<span class="op">[</span><span class="dv">0</span><span class="op">]</span> <span class="op">=</span> <span class="dv">0</span></span>
+<span id="cb30-6"><a href="#cb30-6" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>a<span class="op">[</span><span class="dv">0</span><span class="op">])</span> <span class="co">// 99</span></span>
+<span id="cb30-7"><a href="#cb30-7" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>c<span class="op">[</span><span class="dv">0</span><span class="op">])</span> <span class="co">// 0</span></span></code></pre></div>
+<p><code>make([]int, len(a))</code> makes a slice of that many zeros.
+<code>copy</code> then copies the items from its second argument into
+its first.</p>
+<p>The same sharing happens when you pass a slice to a function. A
+function that changes the items changes them for the caller too. An int
+parameter does not behave like this, as Chapter 21 said:</p>
+<div class="sourceCode" id="cb31"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> doubleAll<span class="op">(</span>numbers <span class="op">[]</span><span class="dt">int</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> i <span class="op">:=</span> <span class="kw">range</span> numbers <span class="op">{</span></span>
+<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a>        numbers<span class="op">[</span>i<span class="op">]</span> <span class="op">=</span> numbers<span class="op">[</span>i<span class="op">]</span> <span class="op">*</span> <span class="dv">2</span></span>
+<span id="cb31-4"><a href="#cb31-4" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb31-5"><a href="#cb31-5" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb31-6"><a href="#cb31-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb31-7"><a href="#cb31-7" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb31-8"><a href="#cb31-8" aria-hidden="true" tabindex="-1"></a>    scores <span class="op">:=</span> <span class="op">[]</span><span class="dt">int</span><span class="op">{</span><span class="dv">10</span><span class="op">,</span> <span class="dv">20</span><span class="op">}</span></span>
+<span id="cb31-9"><a href="#cb31-9" aria-hidden="true" tabindex="-1"></a>    doubleAll<span class="op">(</span>scores<span class="op">)</span></span>
+<span id="cb31-10"><a href="#cb31-10" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span>scores<span class="op">)</span> <span class="co">// [20 40]</span></span>
+<span id="cb31-11"><a href="#cb31-11" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Adding to the slice is different. The function's <code>append</code>
+gives a longer slice to the function's own variable, and the caller
+never sees it. So a function that grows a slice must return the result,
+and the caller must keep it, exactly like <code>append</code>
+itself:</p>
+<div class="sourceCode" id="cb32"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> addBonusWrong<span class="op">(</span>numbers <span class="op">[]</span><span class="dt">int</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a>    numbers <span class="op">=</span> <span class="bu">append</span><span class="op">(</span>numbers<span class="op">,</span> <span class="dv">100</span><span class="op">)</span></span>
+<span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb32-4"><a href="#cb32-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb32-5"><a href="#cb32-5" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> addBonus<span class="op">(</span>numbers <span class="op">[]</span><span class="dt">int</span><span class="op">)</span> <span class="op">[]</span><span class="dt">int</span> <span class="op">{</span></span>
+<span id="cb32-6"><a href="#cb32-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">append</span><span class="op">(</span>numbers<span class="op">,</span> <span class="dv">100</span><span class="op">)</span></span>
+<span id="cb32-7"><a href="#cb32-7" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb32-8"><a href="#cb32-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb32-9"><a href="#cb32-9" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb32-10"><a href="#cb32-10" aria-hidden="true" tabindex="-1"></a>    scores <span class="op">:=</span> <span class="op">[]</span><span class="dt">int</span><span class="op">{</span><span class="dv">20</span><span class="op">,</span> <span class="dv">40</span><span class="op">}</span></span>
+<span id="cb32-11"><a href="#cb32-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb32-12"><a href="#cb32-12" aria-hidden="true" tabindex="-1"></a>    addBonusWrong<span class="op">(</span>scores<span class="op">)</span></span>
+<span id="cb32-13"><a href="#cb32-13" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span>scores<span class="op">)</span> <span class="co">// [20 40]</span></span>
+<span id="cb32-14"><a href="#cb32-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb32-15"><a href="#cb32-15" aria-hidden="true" tabindex="-1"></a>    scores <span class="op">=</span> addBonus<span class="op">(</span>scores<span class="op">)</span></span>
+<span id="cb32-16"><a href="#cb32-16" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span>scores<span class="op">)</span> <span class="co">// [20 40 100]</span></span>
+<span id="cb32-17"><a href="#cb32-17" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>One more effect is worth knowing. Removing from the middle moves
+items within the shared storage, so another variable sharing them sees
+the items move:</p>
+<div class="sourceCode" id="cb33"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a>fruits <span class="op">:=</span> <span class="op">[]</span><span class="dt">string</span><span class="op">{</span><span class="st">&quot;apple&quot;</span><span class="op">,</span> <span class="st">&quot;banana&quot;</span><span class="op">,</span> <span class="st">&quot;cherry&quot;</span><span class="op">}</span></span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a>other <span class="op">:=</span> fruits</span>
+<span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-4"><a href="#cb33-4" aria-hidden="true" tabindex="-1"></a>fruits <span class="op">=</span> <span class="bu">append</span><span class="op">(</span>fruits<span class="op">[:</span><span class="dv">1</span><span class="op">],</span> fruits<span class="op">[</span><span class="dv">2</span><span class="op">:]...)</span></span>
+<span id="cb33-5"><a href="#cb33-5" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>fruits<span class="op">)</span> <span class="co">// [apple cherry]</span></span>
+<span id="cb33-6"><a href="#cb33-6" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>other<span class="op">)</span>  <span class="co">// [apple cherry cherry]</span></span></code></pre></div>
+<p>If you need the old version afterwards, make a copy first. These
+examples are in <code>exercises/22/03-sharing.go</code>.</p>
+<h2 id="homework">Homework</h2>
+<p>Homework starters are in <code>exercises/22/homework/</code>. Each
+one runs as it is and prints a placeholder line.</p>
+<div class="homework">
+<h3 id="problem-1--favourite-games">Problem 1 — Favourite games</h3>
+<p>Open <code>exercises/22/homework/01-favourite-games.go</code>. Create
+a slice of five game names. With a <code>range</code> loop, print each
+one as <code>1. Minecraft</code>, <code>2. Terraria</code>, and so
+on.</p>
+<h3 id="problem-2--sum-the-slice">Problem 2 — Sum the slice</h3>
+<p>Open <code>exercises/22/homework/02-sum-list.go</code>. A slice of
+numbers is declared at the top. Compute and print its sum.</p>
+<h3 id="problem-3--insert-and-remove">Problem 3 — Insert and remove</h3>
+<p>Open <code>exercises/22/homework/03-insert-remove.go</code>. The
+starter has a short slice. Do four things, printing the full slice after
+each step:</p>
+<ol type="1">
+<li>Append a new item.</li>
+<li>Insert another item at position 0.</li>
+<li>Remove the last item.</li>
+<li>Remove the item at position 1.</li>
+</ol>
+<h3 id="challenge--reverse-a-slice">Challenge — Reverse a slice</h3>
+<p>Open <code>exercises/22/homework/04-reverse.go</code>. Define a
+function <code>reverse(items []string) []string</code> that returns a
+<em>new</em> slice with the items reversed, leaving the original
+unchanged. Test it on a slice of strings and print both before and
+after.</p>
+</div>
+<p>Stuck or finished? Open the <a
+href="22-slices-solutions.html">homework solutions page</a>.</p>
 
     </article>
     <nav class="pager">

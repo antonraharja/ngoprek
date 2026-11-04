@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Mini-project: Text Adventure — Go 101</title>
+  <title>Part 5 mini-project: Text Adventure — Go 101</title>
   <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
@@ -81,8 +81,151 @@
   </aside>
   <main>
     <article>
-      <h1>Mini-project: Text Adventure</h1>
-<p>This page is not yet available.</p>
+      <h1 id="part-5-mini-project-text-adventure">Part 5 mini-project: Text
+Adventure</h1>
+<p>The biggest project yet. It uses every Part 5 idea (functions,
+slices, maps, packages) to build a small text adventure: a player walks
+through rooms typing commands like <code>go north</code> and
+<code>take torch</code>.</p>
+<h2 id="what-to-build">What to build</h2>
+<p>A program that, when run:</p>
+<ol type="1">
+<li>Drops the player into a starting room.</li>
+<li>Loops:
+<ul>
+<li>Prints the current room's description and any items in it, when the
+player arrives or looks.</li>
+<li>Prompts for a command.</li>
+<li>Carries out the command:
+<ul>
+<li><code>look</code> describes the current room again.</li>
+<li><code>go &lt;direction&gt;</code> moves through an exit (north,
+south, east, west, up, down).</li>
+<li><code>take &lt;item&gt;</code> picks an item up off the floor.</li>
+<li><code>inv</code> shows what the player is carrying.</li>
+<li><code>quit</code> stops the game.</li>
+</ul></li>
+</ul></li>
+<li>Wins when the player picks up the <code>gold coin</code>: prints a
+victory message and exits.</li>
+</ol>
+<p>Sample session:</p>
+<pre><code>-- Forest Path --
+You are on a moss covered forest path. Birdsong drifts on the air.
+Exits: north
+&gt; go north
+-- Clearing --
+A small clearing of wildflowers.
+Items here: torch
+Exits: east, south
+&gt; take torch
+You pick up the torch.
+&gt; go east
+-- Cave Entrance --
+A cool, damp cave mouth opens below you.
+Items here: rope
+Exits: down, west
+&gt; quit
+Goodbye.</code></pre>
+<p>A win, from the Cave Entrance:</p>
+<pre><code>&gt; go down
+-- Treasure Chamber --
+Crystals glitter on the walls. In the centre stands a stone pedestal.
+Items here: gold coin
+Exits: up
+&gt; take gold coin
+You pick up the gold coin.
+You found the treasure! You win!</code></pre>
+<h2 id="file-layout">File layout</h2>
+<p>This project is a module with two packages. <code>world</code> holds
+the rooms, and <code>main</code> holds the game. Both versions live
+under <code>projects/04-text-adventure/</code>:</p>
+<pre><code>starter/
+    go.mod
+    main.go
+    world/
+        world.go
+finished/
+    go.mod
+    main.go
+    world/
+        world.go</code></pre>
+<p>To play the finished version, go into its folder and use
+<code>go run .</code>:</p>
+<pre><code>cd projects/04-text-adventure/finished
+go run .</code></pre>
+<p>To work on the starter:</p>
+<pre><code>cd projects/04-text-adventure/starter
+go run .</code></pre>
+<p>The starter runs as it is. It prints placeholder lines, and
+<code>quit</code> stops it. Its <code>world/world.go</code> is already
+finished, and the TODOs are all in <code>main.go</code>. Run
+<code>go vet ./...</code> in the same folder to check both packages.</p>
+<h2 id="hints">Hints</h2>
+<ul>
+<li>A room has a name, a description, exits and items, which are
+different types, and one map holds one value type. So
+<code>world.go</code> has four maps, each using the room id (an int) as
+its key: <code>world.Names</code>, <code>world.Descriptions</code>,
+<code>world.Exits</code> and <code>world.Items</code>. Their names start
+with a capital letter, or <code>main</code> could not use them.</li>
+<li><code>world.Exits</code> is a <code>map[int]map[string]int</code>:
+for each room, a map from a direction to the id of the room it leads to.
+<code>world.Items</code> is a <code>map[int][]string</code>.</li>
+<li>The player has two pieces of state: <code>currentRoom</code> (an
+int) and <code>inventory</code> (a slice of strings). They are declared
+with <code>var</code> outside <code>main</code>, as in Chapter 21,
+because several functions need them.</li>
+<li><code>parse</code> is written for you. <code>strings.Fields</code>
+splits the line into words, the first word is the verb, and
+<code>strings.Join</code> puts the rest back together, because
+<code>gold coin</code> is two words.</li>
+<li><code>go</code> is a Go keyword, so the function for that command
+cannot be called <code>go</code>. The starter calls it
+<code>goTo</code>.</li>
+<li>For <code>goTo</code>, use the <code>v, ok</code> form from Chapter
+23 on <code>world.Exits[currentRoom][direction]</code>. Room ids start
+at 1, but do not rely on a <code>0</code> to mean "no exit":
+<code>ok</code> is the clear way to say it.</li>
+<li>The exits are a map, and a map has no order. Collect their names
+into a slice and sort it before printing, as in Chapter 23, or the exits
+will change order from one look to the next.</li>
+<li>For <code>take</code>, <code>slices.Index</code> finds the item, and
+<code>append(items[:i], items[i+1:]...)</code> removes it, as in Chapter
+24. Assign the result back to <code>world.Items[currentRoom]</code>, and
+<code>append</code> the item to <code>inventory</code>.</li>
+<li>Use an <code>if</code> chain for the verbs. Inside a
+<code>switch</code>, <code>break</code> would not leave the loop, as
+Chapter 18 warned.</li>
+<li>The win check after a successful <code>take</code> is one
+<code>if</code>: was it the <code>gold coin</code>? If so, print the win
+message and return <code>true</code>, so that the main loop can
+<code>break</code>.</li>
+<li><code>readLine</code> from Chapter 21 is written for you, so the
+game stops properly when the input runs out.</li>
+</ul>
+<h2 id="what-you-cannot-use-yet">What you cannot use yet</h2>
+<ul>
+<li>Structs and methods (Chapter 26). Four maps keyed by room id do the
+job, and functions work on the shared data. You will see in Chapter 26
+how a struct puts one room's name, description, exits and items in one
+value.</li>
+<li>Pointers (Chapter 27).</li>
+</ul>
+<h2 id="a-stretch-optional">A stretch (optional)</h2>
+<ul>
+<li>Add a <code>read</code> command for signs or letters.</li>
+<li>Lock one exit until a specific item is carried (for example, the
+Treasure Chamber can only be entered with the <code>torch</code>).</li>
+<li>Add an enemy that blocks an exit until the player has a
+<code>sword</code>.</li>
+</ul>
+<p>None of these are required to finish the project.</p>
+<h2 id="done">Done?</h2>
+<p>When you can walk through every room, pick up the items in order, and
+trigger the win on the gold coin, the project is complete. Part 5 is
+finished. Move on to <a href="26-structs-and-methods.html">Chapter 26 —
+Structs and methods</a>, which starts Part 6.</p>
 
     </article>
     <nav class="pager">
