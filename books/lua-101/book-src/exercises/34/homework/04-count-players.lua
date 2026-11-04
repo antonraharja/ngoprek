@@ -1,0 +1,2 @@
+-- Homework 34, challenge (Roblox): count and print connected players.
+-- TODO

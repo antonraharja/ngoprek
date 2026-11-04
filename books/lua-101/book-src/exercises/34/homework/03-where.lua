@@ -1,0 +1,4 @@
+-- Homework 34, problem 3 (Roblox): answer in a comment below.
+-- Where does coin-spawning code go: a Script in ServerScriptService,
+-- or a LocalScript? Why?
+-- ANSWER:

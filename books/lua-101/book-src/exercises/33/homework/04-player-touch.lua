@@ -1,0 +1,2 @@
+-- Homework 33, challenge (Roblox): only react when a real player touches.
+-- TODO: use Players:GetPlayerFromCharacter and an if guard.

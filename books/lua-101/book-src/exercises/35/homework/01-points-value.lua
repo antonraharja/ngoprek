@@ -1,0 +1,2 @@
+-- Homework 35, problem 1 (Roblox): make an IntValue named Points at 0.
+-- TODO

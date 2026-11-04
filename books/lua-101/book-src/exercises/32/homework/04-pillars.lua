@@ -1,0 +1,1 @@
+-- Homework 32: 04-pillars (Roblox). Write the code, then paste into a Script in Studio. See the chapter.

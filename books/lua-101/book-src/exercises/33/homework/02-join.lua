@@ -1,0 +1,2 @@
+-- Homework 33, problem 2 (Roblox): greet each player on PlayerAdded.
+-- TODO
