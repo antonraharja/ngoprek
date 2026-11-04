@@ -1,9 +1,12 @@
+# Chapter 31 example: the minimal pygame program.
+# Run with: python exercises/31/01-minimal-window.py
+
 import pygame
 
 pygame.init()
-
-screen = pygame.display.set_mode((640, 480))
-pygame.display.set_caption("My First Window")
+screen = pygame.display.set_mode((800, 600))
+pygame.display.set_caption("My Game")
+clock = pygame.time.Clock()
 
 running = True
 while running:
@@ -11,7 +14,8 @@ while running:
         if event.type == pygame.QUIT:
             running = False
 
-    screen.fill((30, 30, 30))
+    screen.fill((0, 0, 0))
     pygame.display.flip()
+    clock.tick(60)
 
 pygame.quit()

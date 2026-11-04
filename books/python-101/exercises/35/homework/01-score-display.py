@@ -1,35 +1,30 @@
+# Homework 35, problem 1: score display.
+#
+# Draw a number on screen that starts at 0. Press the Up arrow to increase
+# it, the Down arrow to decrease it (minimum 0). The number must update
+# immediately on screen.
+#
+# Run with: python exercises/35/homework/01-score-display.py
+
 import pygame
 
-# Homework: display a score on screen using pygame text.
-# 1. Create a font object with pygame.font.SysFont(None, 48).
-# 2. Create a score variable starting at 0.
-# 3. Each frame, render a string like "Score: 0" and blit it near the top-left.
-# Hint: f"Score: {score}" builds the string.
-#       font.render(text, True, color) builds the surface.
-#       screen.blit(surface, (x, y)) draws it.
-
 pygame.init()
-
-screen = pygame.display.set_mode((640, 480))
+screen = pygame.display.set_mode((800, 600))
 pygame.display.set_caption("Score Display")
 clock = pygame.time.Clock()
+font   = pygame.font.SysFont("arial", 48)
 
-BG    = (20, 20, 20)
-WHITE = (255, 255, 255)
-
-# TODO: create a font object
-# TODO: create a score variable
+value = 0
 
 running = True
 while running:
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             running = False
+        # TODO: on KEYDOWN, change value with K_UP and K_DOWN
 
-    screen.fill(BG)
-
-    # TODO: render the score string and blit it to the screen
-
+    screen.fill((20, 20, 40))
+    # TODO: render value and blit it on screen
     pygame.display.flip()
     clock.tick(60)
 
