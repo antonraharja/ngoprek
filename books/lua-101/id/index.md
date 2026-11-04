@@ -1,4 +1,4 @@
-# Belajar Lua 101
+# Lua 101
 
 Buku ini mengajarkan Lua sebagai bahasa pemrograman pertama untuk pembaca pemula.
 Lua itu kecil, mudah dibaca, dan toleran terhadap kesalahan — cocok untuk kamu yang
