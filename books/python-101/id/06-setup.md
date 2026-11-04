@@ -42,7 +42,7 @@ command line. Cara pakainya:
         python --version
 
     Kamu harusnya melihat baris yang dimulai dengan `Python 3.` diikuti nomor
-    versi. Kalau sudah muncul, Python sudah terinstall. Lewati ke langkah 3.
+    versi. Kalau sudah muncul, Python sudah terinstall. Lewati ke langkah 2.
 
 ::: warn
 Kalau `python --version` menampilkan `'python' is not recognised as the name of a

@@ -78,7 +78,7 @@ print("done")
 ```
 
 The starter had a missing closing quote on line one, `prnt` on line
-two, and an unexpected indent on line three. Fixed in three passes,
+two, and a missing colon on line three. Fixed in three passes,
 it prints:
 
     Starting up

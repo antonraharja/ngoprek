@@ -79,7 +79,7 @@ print("done")
 ```
 
 Starter-nya punya tanda kutip penutup yang hilang di baris satu, `prnt` di
-baris dua, dan indentasi tak terduga di baris tiga. Diperbaiki dalam tiga
+baris dua, dan titik dua yang hilang di baris tiga. Diperbaiki dalam tiga
 langkah, program mencetak:
 
     Starting up

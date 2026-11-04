@@ -81,8 +81,8 @@ di antara bagian-bagian, termasuk spasi. F-string juga menangani angka secara
 langsung; tidak perlu konversi.
 
 ::: try-this
-Buka `exercises/09/01-comma-vs-fstring.py`. Program ini mencetak tiga nilai
-dua kali: sekali dengan koma, sekali dengan f-string. Jalankan dan bandingkan
+Buka `exercises/09/01-comma-vs-glue.py`. Program ini mencetak tiga nilai
+dua kali: sekali dengan koma, sekali digabung dengan `+`. Jalankan dan bandingkan
 dua outputnya.
 :::
 

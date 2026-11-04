@@ -43,7 +43,7 @@ the command line. To use it:
         python --version
 
     You should see a line that starts with `Python 3.` followed by a
-    version number. If you see that, Python is installed. Skip to step 3.
+    version number. If you see that, Python is installed. Skip to step 2.
 
 ::: warn
 If `python --version` prints `'python' is not recognised as the name of a

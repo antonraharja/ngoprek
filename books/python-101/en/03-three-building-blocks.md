@@ -147,7 +147,7 @@ programs do work too big to write out by hand.
 
 A real program is the three patterns nested inside each other:
 sequences holding decisions, decisions holding loops, loops holding
-other loops. The Number Guessing Game from Part 3 has all three:
+other loops. The Number Guessing Game from Part 4 has all three:
 
 - The whole program is a **sequence**: pick a number, then play,
   then announce the winner.

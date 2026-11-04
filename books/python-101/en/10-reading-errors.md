@@ -160,9 +160,11 @@ misspelled, giving a `NameError`. Fix it.
 
 Open `exercises/10/homework/04-three-in-a-row.py`. It has three
 separate mistakes, one of each: an unterminated string, a misspelled
-`print`, and an unexpected indent. Fix them one at a time, running after
-each fix, until the file prints:
+`print`, and a missing colon after `if`. Fix them one at a time, running
+after each fix, until the file prints:
 
+    Starting up
+    Working
     done
 :::
 

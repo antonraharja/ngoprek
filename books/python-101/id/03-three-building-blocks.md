@@ -145,7 +145,7 @@ program melakukan pekerjaan yang terlalu besar untuk ditulis dengan tangan.
 
 Program nyata adalah tiga pola yang bersarang di dalam satu sama lain:
 sequence yang memegang decision, decision yang memegang loop, loop yang memegang
-loop lainnya. Number Guessing Game dari Bagian 3 punya ketiganya:
+loop lainnya. Number Guessing Game dari Bagian 4 punya ketiganya:
 
 - Seluruh program adalah sebuah **sequence**: pilih angka, lalu bermain,
   lalu umumkan pemenangnya.

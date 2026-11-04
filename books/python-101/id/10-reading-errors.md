@@ -162,9 +162,11 @@ menghasilkan `NameError`. Perbaiki.
 
 Buka `exercises/10/homework/04-three-in-a-row.py`. File ini punya tiga
 kesalahan terpisah, masing-masing satu: string yang tidak ditutup, `print`
-yang salah eja, dan indentasi tak terduga. Perbaiki satu per satu, jalankan
-setelah setiap perbaikan, sampai file mencetak:
+yang salah eja, dan titik dua yang hilang setelah `if`. Perbaiki satu per satu,
+jalankan setelah setiap perbaikan, sampai file mencetak:
 
+    Starting up
+    Working
     done
 :::
 

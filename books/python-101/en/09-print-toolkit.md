@@ -80,8 +80,8 @@ between the pieces, spaces included. F-strings also handle numbers
 directly; no conversion needed.
 
 ::: try-this
-Open `exercises/09/01-comma-vs-fstring.py`. It prints three values twice:
-once with commas, once with an f-string. Run it and compare the two
+Open `exercises/09/01-comma-vs-glue.py`. It prints three values twice:
+once with commas, once glued with `+`. Run it and compare the two
 outputs.
 :::
 
