@@ -71,8 +71,7 @@ for i in range(10, 0, -1):     # 10, 9, 8, ... 1
 print()
 ```
 
-The step needs the right *sign* — positive going up, negative going
-down. A step of `0` raises a `ValueError`.
+The step needs the right *sign* — positive going up, negative going down. With the wrong sign the range is empty, so the loop body never runs. A step of `0` raises a `ValueError`.
 
 ::: note
 `print(i, end=" ")` tells Python to print a space after each value

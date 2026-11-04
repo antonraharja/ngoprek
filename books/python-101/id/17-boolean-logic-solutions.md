@@ -44,7 +44,7 @@ Dalam Python, `0` dan `""` adalah **falsy**.
 
 ## Soal 3 — Pembagian terjaga
 
-**Soal.** Cetak rata-rata hanya ketika `count` di atas nol.
+**Soal.** Cetak rata-rata hanya ketika `count` di atas nol dan rata-ratanya di atas `20`.
 
 **Solusi.**
 
@@ -52,7 +52,7 @@ Dalam Python, `0` dan `""` adalah **falsy**.
 total = 90
 count = 0                    # try a real number too
 
-if count > 0 and total / count > 0:
+if count > 0 and total / count > 20:
     print("Average: " + str(total / count))
 else:
     print("no data")

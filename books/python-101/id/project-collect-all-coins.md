@@ -46,7 +46,8 @@ Jalankan dengan:
 
 - Munculkan koin dalam loop:
 
-  ```python  padding = COIN_R
+  ```python
+  padding = COIN_R
   coins = []
   for _ in range(5):
       x = random.randint(padding, WIDTH - padding)
@@ -56,7 +57,8 @@ Jalankan dengan:
 
 - Hapus koin saat tabrakan di dalam game loop:
 
-  ```python  before = len(coins)
+  ```python
+  before = len(coins)
   coins = [c for c in coins if not player_rect.colliderect(c)]
   collected += before - len(coins)
   ```

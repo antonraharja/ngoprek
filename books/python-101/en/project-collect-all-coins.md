@@ -45,7 +45,8 @@ Run with:
 
 - Spawn coins in a loop:
 
-  ```python  padding = COIN_R
+  ```python
+  padding = COIN_R
   coins = []
   for _ in range(5):
       x = random.randint(padding, WIDTH - padding)
@@ -55,7 +56,8 @@ Run with:
 
 - Remove a coin on collision inside the game loop:
 
-  ```python  before = len(coins)
+  ```python
+  before = len(coins)
   coins = [c for c in coins if not player_rect.colliderect(c)]
   collected += before - len(coins)
   ```

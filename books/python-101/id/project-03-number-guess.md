@@ -75,6 +75,4 @@ Tidak ada yang diwajibkan untuk menganggap proyek selesai.
 ## Selesai?
 
 Ketika game berjalan bersih dari awal sampai akhir — memilih target, menerima
-tebakan, memberikan umpan balik, berakhir dengan hitungan percobaan — Bagian 4
-selesai. Lanjut ke
-[Bab 21 — Function](21-functions.html).
+tebakan, memberikan umpan balik, berakhir dengan hitungan percobaan — proyek ini selesai. Lanjut ke [Mini-proyek: Batu-Gunting-Kertas](project-rock-paper-scissors.html).

@@ -140,9 +140,7 @@ ones.
 ### Problem 3 — Guarded division
 
 Open `exercises/17/homework/03-guarded.py`. Two numbers: `total` and
-`count` (which might be `0`). Using `and`, print the average
-`total / count` only when `count` is greater than `0`; otherwise print
-`no data`. Test it with `count` set to `0` and to a real number.
+`count` (which might be `0`). Using `and`, print the average `total / count` only when `count` is greater than `0` and the average is above `20`; otherwise print `no data`. Test it with `count` set to `0` and to a real number.
 
 ### Challenge — First value that exists
 

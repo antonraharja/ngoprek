@@ -44,7 +44,7 @@ In Python, `0` and `""` are **falsy**.
 
 ## Problem 3 — Guarded division
 
-**Problem.** Print the average only when `count` is above zero.
+**Problem.** Print the average only when `count` is above zero and the average is above `20`.
 
 **Worked solution.**
 
@@ -52,7 +52,7 @@ In Python, `0` and `""` are **falsy**.
 total = 90
 count = 0                    # try a real number too
 
-if count > 0 and total / count > 0:
+if count > 0 and total / count > 20:
     print("Average: " + str(total / count))
 else:
     print("no data")

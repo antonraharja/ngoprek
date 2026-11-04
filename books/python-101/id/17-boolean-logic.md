@@ -146,9 +146,7 @@ Fungsi `bool()` memberikan `True` untuk nilai truthy dan `False` untuk yang fals
 ### Soal 3 — Pembagian terjaga
 
 Buka `exercises/17/homework/03-guarded.py`. Dua angka: `total` dan
-`count` (yang mungkin `0`). Menggunakan `and`, cetak rata-rata
-`total / count` hanya ketika `count` lebih besar dari `0`; jika tidak,
-cetak `no data`. Uji dengan `count` disetel ke `0` dan ke angka nyata.
+`count` (yang mungkin `0`). Menggunakan `and`, cetak rata-rata `total / count` hanya ketika `count` lebih besar dari `0` dan rata-ratanya di atas `20`; jika tidak, cetak `no data`. Uji dengan `count` disetel ke `0` dan ke angka nyata.
 
 ### Tantangan — Nilai pertama yang ada
 

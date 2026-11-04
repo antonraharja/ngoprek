@@ -16,8 +16,8 @@ import random
 print("I am thinking of a number between 1 and 100.")
 
 # TODO: write a while True loop that:
-#   1. increases attempts by 1,
-#   2. prompts for a guess and reads it via int(input()),
+#   1. prompts for a guess and reads it via int(input()),
+#   2. increases attempts by 1,
 #   3. uses if/elif/else to print "Too low.", "Too high.", or
 #      "Correct! You got it in N attempts.",
 #   4. exits with break when guess equals the target.

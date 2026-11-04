@@ -73,8 +73,7 @@ for i in range(10, 0, -1):     # 10, 9, 8, ... 1
 print()
 ```
 
-Langkah membutuhkan *tanda* yang tepat — positif ke atas, negatif ke bawah.
-Langkah `0` menimbulkan `ValueError`.
+Langkah membutuhkan *tanda* yang tepat — positif ke atas, negatif ke bawah. Dengan tanda yang salah, range-nya kosong sehingga isi loop tidak pernah berjalan. Langkah `0` menimbulkan `ValueError`.
 
 ::: note
 `print(i, end=" ")` memberitahu Python untuk mencetak spasi setelah setiap

@@ -7,7 +7,7 @@ File solusi `.py` ada di `exercises/16/homework/solutions/`.
 **Soal.** Baca sebuah angka; cetak `even` atau `odd`.
 
 **Cara memikirkannya.** `n % 2` adalah `0` untuk genap dan `1` untuk ganjil
-(bilangan negatif memberikan `-1` atau `1`, tapi `== 0` tetap berfungsi).
+(bilangan negatif mengikuti aturan yang sama: `-3 % 2` adalah `1`).
 Satu `if/else`.
 
 **Solusi.**

@@ -7,7 +7,7 @@ The `.py` solution files are in `exercises/16/homework/solutions/`.
 **Problem.** Read a number; print `even` or `odd`.
 
 **How to think about it.** `n % 2` is `0` for even and `1` for odd
-(negatives give `-1` or `1`, but `== 0` still works). One `if/else`.
+(negative numbers follow the same rule: `-3 % 2` is `1`). One `if/else`.
 
 **Worked solution.**
 
