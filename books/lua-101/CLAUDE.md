@@ -38,13 +38,13 @@ assembled in Python, not by pandoc:
 
 - The book is bilingual. Source Markdown lives in `book-src/en/` (English)
   and `book-src/id/` (Indonesian). Each language directory has its own
-  `SUMMARY.md` and produces output under `book/en/` and `book/id/`
+  `summary.md` and produces output under `book/en/` and `book/id/`
   respectively. `book/index.html` is a language-picker landing page.
-- **`book-src/{lang}/SUMMARY.md`** is the single source of truth for chapter
+- **`book-src/{lang}/summary.md`** is the single source of truth for chapter
   order, part grouping, and the sidebar for that language. It is a nested
   Markdown list; `## ` lines become collapsible part sections, list items
   become chapter links, and indented sub-items (the `-solutions.md` pages)
-  become children. Editing the table of contents means editing SUMMARY.md,
+  become children. Editing the table of contents means editing summary.md,
   not the template.
 - Pandoc converts **only the Markdown body** of each chapter to an HTML
   fragment (`--from gfm+definition_lists+fenced_divs+raw_html`). The
@@ -57,7 +57,7 @@ assembled in Python, not by pandoc:
   sidebar (`is_solution`) but stay reachable via the in-page link at the
   end of each chapter and via prev/next. When viewing a solution, the
   sidebar highlights its parent chapter (`highlight_href_for`).
-- Pages listed in SUMMARY.md but missing on disk are skipped with a
+- Pages listed in summary.md but missing on disk are skipped with a
   warning rather than failing the build (placeholders are allowed).
 - `copy_assets()` wipes and recopies `book/assets/` from `book-src/assets/`
   on every build, so the only stylesheet to edit is
@@ -86,6 +86,7 @@ Chapters use pandoc fenced divs for styled boxes: `::: note`, `::: warn`,
 
 ## Content conventions
 
+- File and directory names are lowercase (repo directory, source, exercises, projects, and docs such as `readme.md`, `changelog.md`, `version`, `summary.md`). Exception: `CLAUDE.md`, which Claude Code only loads under that name.
 - **Numbering**: chapters, their exercise folders, and homework all share a
   zero-padded number. `book-src/07-hello-world.md` ↔ `exercises/07/` ↔ the
   Chapter 7 sidebar entry. Keep them aligned when adding or renumbering.
@@ -105,9 +106,9 @@ Chapters use pandoc fenced divs for styled boxes: `::: note`, `::: warn`,
 
 ## Versioning
 
-`VERSION` holds `1.A.B` (A = major, B = minor; both unbounded positive
-ints, not capped at 9). Keep `VERSION`, the git tag, and the top
-`CHANGELOG.md` entry in sync on every release; the commit subject convention
+`version` holds `1.A.B` (A = major, B = minor; both unbounded positive
+ints, not capped at 9). Keep `version`, the git tag, and the top
+`changelog.md` entry in sync on every release; the commit subject convention
 is a short description ending in `bump to X.Y.Z`.
 
 ## Audience note

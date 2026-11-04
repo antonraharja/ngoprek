@@ -31,7 +31,7 @@ Two short script files are in `projects/06-touch-coin/`:
 - `coin-touched.lua` — goes inside a `Script` under the Coin Part.
   It handles the touch.
 
-That folder also has a `README.md` reminding you of the Studio steps
+That folder also has a `readme.md` reminding you of the Studio steps
 below.
 
 ## Studio setup, step by step

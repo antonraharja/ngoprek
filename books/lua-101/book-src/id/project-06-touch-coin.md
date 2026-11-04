@@ -31,7 +31,7 @@ Dua file script pendek ada di `projects/06-touch-coin/`:
 - `coin-touched.lua` — diletakkan di dalam sebuah `Script` di bawah Coin Part.
   Script ini menangani sentuhan.
 
-Folder tersebut juga memiliki `README.md` yang mengingatkanmu tentang
+Folder tersebut juga memiliki `readme.md` yang mengingatkanmu tentang
 langkah-langkah Studio di bawah ini.
 
 ## Pengaturan Studio, langkah demi langkah

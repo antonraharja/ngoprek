@@ -67,11 +67,11 @@ Requirements on the build machine:
 
 4. Create `book-src/template.html` (already copied in step 1).
 
-5. Create `book-src/<lang>/SUMMARY.md` for each language listed in
+5. Create `book-src/<lang>/summary.md` for each language listed in
    `book.json`. The summary file controls chapter order and the sidebar.
-   See `book-src/en/SUMMARY.md` in this repo for the format.
+   See `book-src/en/summary.md` in this repo for the format.
 
-6. Add chapter Markdown files referenced by `SUMMARY.md`, then run:
+6. Add chapter Markdown files referenced by `summary.md`, then run:
 
        python3 build.py
 
