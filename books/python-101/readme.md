@@ -10,7 +10,7 @@ A Python 3 programming book for teenagers that ends with a bridge to making game
     projects/    Mini-projects at the end of each part
     book.json    Title, languages, subtitles
 
-The build is described in the repository root `CLAUDE.md`. To build this book, run `./rebuild.sh python-101` from the repository root.
+The build is described in the repository root `CLAUDE.md`. To build this book, run `./book.sh rebuild python-101` from the repository root.
 
 ## Running the exercises
 

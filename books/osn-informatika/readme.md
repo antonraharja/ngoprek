@@ -10,7 +10,7 @@ An Indonesian-language book that prepares students for OSN Informatika (the Indo
     projects/    Mini-projects at the end of each part
     book.json    Title, languages, subtitles
 
-The build is described in the repository root `CLAUDE.md`. To build this book, run `./rebuild.sh osn-informatika` from the repository root.
+The build is described in the repository root `CLAUDE.md`. To build this book, run `./book.sh rebuild osn-informatika` from the repository root.
 
 ## Running the exercises
 

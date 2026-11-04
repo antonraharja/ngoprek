@@ -7,7 +7,7 @@ Guidance for this book's content. The build, formats, and site are described in 
 A Lua 5.4 programming book for teenagers (the author's kids, learning to script Roblox), plus the runnable exercise code that goes with it.
 
 ```bash
-../../rebuild.sh lua-101       # build this book
+../../book.sh rebuild lua-101       # build this book
 lua exercises/07/01-hello.lua  # run an exercise script
 ```
 

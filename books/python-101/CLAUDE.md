@@ -7,7 +7,7 @@ Guidance for this book's content. The build, formats, and site are described in 
 A Python 3 programming book for teenagers (the author's kids, learning to build games with pygame), plus the runnable exercise code that goes with it.
 
 ```bash
-../../rebuild.sh python-101        # build this book
+../../book.sh rebuild python-101        # build this book
 python3 exercises/07/01-hello.py   # run an exercise script
 ```
 

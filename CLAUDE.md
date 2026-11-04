@@ -15,7 +15,7 @@ Source and build for the static website ngoprek.org (learning materials). No pac
 | `formats/pdf/` | PDF: `print.css` | All books |
 | `formats/strings.json` | Interface text per language. A language in `book.json` with no entry here stops the build | All books |
 | `site/` | ngoprek.org only: landing page template (`landing.html`), `.htaccess`, `book.htaccess`, `site.json` (PDF name prefix), `.private/` | The website |
-| `web/` | Generated document root, deployed by `sync.sh`. Do not edit | |
+| `web/` | Generated document root, deployed by `book.sh sync`. Do not edit | |
 
 Each book's own `CLAUDE.md` covers its subject, content conventions, and versioning.
 
@@ -25,22 +25,30 @@ All file and directory names are lowercase, including docs (`readme.md`, `change
 
 ## Commands
 
+`book.sh` runs everything. Run it with no arguments for usage.
+
 ```
-./rebuild.sh                 # build every book into web/, then copy site/ into web/
-./rebuild.sh lua-101         # build one book (several names allowed), then copy site/
-./rebuild.sh --pdf lua-101   # also regenerate print.html and PDFs
+./book.sh add rust-101 --title "Rust 101" --version 1.0.0 --lang en "One-line description"   # create and build a book
+./book.sh remove rust-101        # remove a book from books/, web/ and the landing page
+./book.sh rebuild                # build every book into web/, then update site files
+./book.sh rebuild lua-101        # build one book (several names allowed), then update site files
+./book.sh rebuild --pdf lua-101  # also regenerate print.html and PDFs
+./book.sh rebuild --site         # only update site files and the landing page
+./book.sh sync --dry-run         # preview a deploy
+./book.sh sync                   # deploy web/ to production
 python3 engine/build.py lua-101 --lang en     # build one language of one book
 python3 engine/build.py lua-101 --out DIR     # write to DIR instead of web/lua-101/
-./sync.sh                    # deploy web/ to production
 ```
+
+`add`, `remove` and `rebuild` do not commit or deploy. For `add`, pass `--lang <code> <subtitle>` once per language; each language needs an entry in `formats/strings.json`. `remove` asks for the book name to be typed, and refuses a book with uncommitted changes or the last remaining book.
 
 Requirements: Python 3 and pandoc. `--pdf` also needs headless Chrome (any of `google-chrome`, `chromium`, etc.) and optionally Ghostscript (`gs`) for page numbers.
 
 A build without `--pdf` keeps the existing PDFs and `print.html` in `web/<book>/`, so they can fall behind the HTML. Run `--pdf` when releasing.
 
-`rebuild.sh` copies `site/` with `rsync --delete`, excluding book directories. A file removed from `site/`, or the directory of a book removed from `books/`, is deleted from `web/`.
+`rebuild` copies `site/` with `rsync --delete`, excluding book directories. A file removed from `site/`, or the directory of a book removed from `books/`, is deleted from `web/`.
 
-`sync.sh` runs `rsync -avz --delete web/ <target>` (`ngoprek` is an SSH host alias). This publishes to production, including dotfiles (`.htaccess`, `.private/`), and deletes anything in remote `public_html/` not present in `web/`; do not run without explicit user request. Dry run: `rsync -avzn --delete web/ <target>`.
+`sync` runs `rsync -avz --delete web/ <target>` (`ngoprek` is an SSH host alias). This publishes to production, including dotfiles (`.htaccess`, `.private/`), and deletes anything in remote `public_html/` not present in `web/`; do not run without explicit user request.
 
 ## Book layout
 

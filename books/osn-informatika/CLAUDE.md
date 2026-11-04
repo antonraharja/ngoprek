@@ -7,7 +7,7 @@ Guidance for this book's content. The build, formats, and site are described in 
 An Indonesian-language OSN Informatika (Indonesian national informatics olympiad) preparation book, plus the runnable C++ exercise code that goes with it.
 
 ```bash
-../../rebuild.sh osn-informatika                       # build this book
+../../book.sh rebuild osn-informatika                       # build this book
 g++ -std=c++17 -O2 -o halo exercises/02/01-halo.cpp && ./halo   # compile and run an exercise
 ```
 
