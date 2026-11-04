@@ -1,7 +1,7 @@
 # Part 2 mini-project: ASCII Name Banner -- starter.
 #
 # Finish this file so it prints a rectangular banner. See the chapter
-# page (book/project-01-name-banner.html) for the full spec.
+# page (project-01-name-banner.html) for the full spec.
 #
 # Run with: python projects/01-name-banner/starter.py
 

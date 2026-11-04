@@ -10,5 +10,5 @@ They do not run with the `lua` command; they go into Roblox Studio.
 - `coin-touched.lua` — paste into a `Script` that is a **child** of
   the Coin Part in `Workspace`. Handles the touch.
 
-See `book/project-06-touch-coin.html` for the full step-by-step
+See `project-06-touch-coin.html` for the full step-by-step
 Studio walkthrough.
