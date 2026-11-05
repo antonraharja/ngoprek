@@ -55,14 +55,19 @@ dari Python.
 
 Kalau `winget` tidak berhasil, install Python secara manual:
 
-1. Buka <https://www.python.org/downloads/> dan klik tombol kuning
-   **Download Python 3** (versi terbaru dipilih otomatis).
-2. Jalankan installer yang sudah diunduh.
-3. Di layar pertama, centang kotak yang menambahkan Python ke `PATH` (berlabel
-   **Add python.exe to PATH** atau serupa) sebelum mengklik **Install Now**. Langkah ini mudah terlewat tapi sangat penting.
-4. Klik **Install Now** dan tunggu sampai selesai.
-5. Buka jendela PowerShell baru dan jalankan `python --version`. Kamu harusnya
-   melihat versi Python.
+1. Buka <https://www.python.org/downloads/> dan klik **Download Python
+   install manager**. Jangan pakai tautan standalone installer di bawahnya,
+   karena installer itu sedang dihentikan.
+2. Jalankan file yang sudah diunduh, lalu klik **Install**.
+3. Buka jendela PowerShell baru dan jalankan `python --version`. Pada
+   percobaan pertama, install manager mengunduh Python terbaru, jadi ini bisa
+   memakan waktu beberapa menit. Kalau ditanya apakah sebuah folder perlu
+   ditambahkan ke `PATH`, jawab ya.
+4. Kamu harusnya melihat versi Python.
+
+Kalau `python` masih tidak ditemukan, tekan **tombol Windows**, buka **Manage
+app execution aliases**, dan pastikan alias **Python (default)** aktif. Lalu
+buka jendela PowerShell baru dan coba lagi.
 
 ## 2. Install editor kode
 

@@ -24,14 +24,14 @@ class — dan pygame menyediakan jendela serta alat untuk mengisinya.
 
 Buka terminal (Command Prompt atau PowerShell di Windows) dan jalankan:
 
-    pip install pygame
+    python -m pip install pygame
 
 Kalau gagal dengan error "permission denied", coba:
 
-    pip install pygame --user
+    python -m pip install pygame --user
 
 Kalau pip gagal saat mem-build pygame, berarti versi Python kamu lebih baru
-daripada yang didukung pygame. Jalankan `pip install pygame-ce` sebagai
+daripada yang didukung pygame. Jalankan `python -m pip install pygame-ce` sebagai
 gantinya. Itu adalah fork yang masih dirawat, dan program tetap memakai
 `import pygame`.
 

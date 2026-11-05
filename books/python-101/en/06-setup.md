@@ -56,14 +56,18 @@ shortcut, not from Python.
 
 If `winget` did not work, install Python manually:
 
-1. Go to <https://www.python.org/downloads/> and click the yellow
-   **Download Python 3** button (it picks the latest version for you).
-2. Run the downloaded installer.
-3. On the first screen, tick the box that adds Python to `PATH` (labelled
-   **Add python.exe to PATH** or similar) before clicking **Install Now**. This step is easy to miss and important to get right.
-4. Click **Install Now** and let it finish.
-5. Open a new PowerShell window and run `python --version`. You should
-   see the Python version.
+1. Go to <https://www.python.org/downloads/> and click **Download Python
+   install manager**. Do not use the standalone installer link below it,
+   which is being phased out.
+2. Run the downloaded file and click **Install**.
+3. Open a new PowerShell window and run `python --version`. The first time,
+   the install manager downloads the latest Python, so this can take a few
+   minutes. If it asks whether to add a folder to `PATH`, answer yes.
+4. You should see the Python version.
+
+If `python` is still not found, press the **Windows key**, open **Manage app
+execution aliases**, and check that the **Python (default)** alias is on. Then
+open a new PowerShell window and try again.
 
 ## 2. Install a code editor
 

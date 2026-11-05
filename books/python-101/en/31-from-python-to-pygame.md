@@ -23,14 +23,14 @@ classes — and pygame supplies the window and the tools to fill it.
 
 Open a terminal (Command Prompt or PowerShell on Windows) and run:
 
-    pip install pygame
+    python -m pip install pygame
 
 If that fails with a "permission denied" error, try:
 
-    pip install pygame --user
+    python -m pip install pygame --user
 
 If pip fails while building pygame, your Python is newer than pygame
-supports. Run `pip install pygame-ce` instead. It is a maintained fork
+supports. Run `python -m pip install pygame-ce` instead. It is a maintained fork
 and programs still use `import pygame`.
 
 Once installed, test it:
