@@ -47,6 +47,7 @@ import sys
 import zipfile
 from html.parser import HTMLParser
 from pathlib import Path
+from urllib.parse import urljoin
 
 _parser = argparse.ArgumentParser(description="Build one book.")
 _parser.add_argument("book", help="directory name under books/")
@@ -408,6 +409,43 @@ def mark_source_links(html_text):
         r'<a class="src-link" href="\1" target="_blank" rel="noopener">', html_text)
 
 
+# Inline code naming a file or directory in exercises/ or projects/.
+_SRC_PATH = re.compile(r"(?<![\w./-])(?:exercises|projects)/[\w.+/-]*")
+_SKIP_FOR_PATH_LINKS = re.compile(r"(<pre\b.*?</pre>|<a\b.*?</a>)", re.DOTALL)
+_INLINE_CODE = re.compile(r"<code>([^<]*)</code>")
+
+
+def _src_anchor(path, inner):
+    return (f'<a class="src-link" href="../{path}" target="_blank" '
+            f'rel="noopener">{inner}</a>')
+
+
+def _link_inline_code(match):
+    text = match.group(1)
+    found = _SRC_PATH.findall(text)
+    if not found:
+        return match.group(0)
+    resolved = {}
+    for path in found:
+        resolved[path] = ".." not in path.split("/") and (SRC / path).exists()
+        if not resolved[path]:
+            print(f"warning: no such source path: {path}", file=sys.stderr)
+    if text in resolved:
+        return _src_anchor(text, match.group(0)) if resolved[text] else match.group(0)
+    linked = _SRC_PATH.sub(
+        lambda m: _src_anchor(m.group(0), m.group(0)) if resolved[m.group(0)] else m.group(0),
+        text)
+    return f"<code>{linked}</code>"
+
+
+def link_source_paths(html_text):
+    """Inline code naming an existing exercises/ or projects/ path becomes a
+    source link. Code blocks stay as they are, and so does code already in a link."""
+    parts = _SKIP_FOR_PATH_LINKS.split(html_text)
+    parts[::2] = [_INLINE_CODE.sub(_link_inline_code, part) for part in parts[::2]]
+    return "".join(parts)
+
+
 def pandoc_body(md_path):
     """Convert a single markdown file to an HTML body fragment."""
     text = preprocess_flowcharts(Path(md_path).read_text(encoding="utf-8"))
@@ -422,7 +460,7 @@ def pandoc_body(md_path):
         print(f"pandoc failed for {md_path}:", file=sys.stderr)
         print(result.stderr, file=sys.stderr)
         sys.exit(1)
-    return mark_source_links(wrap_tables(result.stdout))
+    return link_source_paths(mark_source_links(wrap_tables(result.stdout)))
 
 
 def render_pager(flat, idx):
@@ -835,6 +873,17 @@ def render_print_toc(sections, lang):
     return "\n".join(lines)
 
 
+# Only real <a> tags: code samples can contain href="..." with unescaped quotes.
+_RELATIVE_HREF = re.compile(r'(<a\b[^>]*?\bhref=")(?![a-zA-Z][a-zA-Z0-9+.-]*:|#)([^"]+)"')
+
+
+def absolute_links(body_html, lang):
+    """print.html also feeds the PDF, where a relative link would turn into a
+    file:// URL on the build machine. Links there point at the live site."""
+    base = book_url(f"{lang}/")
+    return _RELATIVE_HREF.sub(lambda m: f'{m.group(1)}{urljoin(base, m.group(2))}"', body_html)
+
+
 def build_print_html(sections, flat, version, lang_src, lang_out, lang):
     """Write {lang_out}/print.html: cover page, table of contents, and every
     page in summary.md order, each chapter as its own section."""
@@ -847,7 +896,7 @@ def build_print_html(sections, flat, version, lang_src, lang_out, lang):
         if not md_path.exists():
             skipped.append(href)
             continue
-        body_html = pandoc_body(md_path)
+        body_html = absolute_links(pandoc_body(md_path), lang)
         chapters.append(
             f'<section class="chapter" id="{anchor_for(href)}">\n{body_html}\n</section>')
 

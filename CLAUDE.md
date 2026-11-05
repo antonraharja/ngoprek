@@ -66,13 +66,13 @@ The page shell is assembled in Python, not by pandoc:
 - Pages listed in `summary.md` but missing on disk become stubs with a warning (placeholders are allowed).
 - `exercises/` and `projects/` are also packed into `<book>-files.zip`, linked from the book root page. Entries are sorted with a fixed timestamp, so unchanged sources give an identical file.
 - `exercises/` and `projects/` are copied to the output with a generated `index.html` per directory (`dir-listing` / `dir-breadcrumb` / `dir-list` classes); Apache autoindex is not relied on.
-- The PDF build concatenates all chapters into `print.html` and uses Chrome's `--print-to-pdf`, so inline SVG flowcharts are preserved. `gs` stamps page numbers.
+- The PDF build concatenates all chapters into `print.html` and uses Chrome's `--print-to-pdf`, so inline SVG flowcharts are preserved. `gs` stamps page numbers. Relative links in `print.html` are rewritten to the live site (`absolute_links`), so the PDF has no `file://` links.
 - The language switcher links to `../<lang>/<same-name>.html`, so pages must use the same filename in every language.
 
 Markdown extensions handled by the engine:
 
 - Flowcharts: a fenced ` ```flowchart ` block compiles to inline SVG (no JS). One statement per line: `N <id> <shape> <row> <col> <text>` where shape is `oval | action | decision` and `|` in text is a line break, and `E <from> <to> [label=word] [route=back|down]` for edges. See `render_flowchart` and the `FC_*` constants.
-- Source links: a Markdown link into `../exercises/` or `../projects/` gets `class="src-link"` and opens in a new tab. Do not write these as raw HTML.
+- Source links: a Markdown link into `../exercises/` or `../projects/` gets `class="src-link"` and opens in a new tab. Do not write these as raw HTML. Inline code naming an existing path, such as `` `exercises/07/01-hello.lua` `` or a command containing one, is linked the same way (`link_source_paths`). A path that does not exist stays plain and prints a build warning. Code blocks are not linked.
 - Tables: every generated `<table>` is wrapped in `<div class="table-wrap">`. Do not hand-wrap tables in Markdown.
 - Callouts: `::: note`, `::: warn`, `::: try-this`, `::: homework`, closed with `:::`. Labels are CSS `::before` content in `style.css`: English by default, with `:lang(id)` rules for Indonesian pages.
 
@@ -97,5 +97,5 @@ Markdown extensions handled by the engine:
 ## Apache config
 
 - `site/.htaccess` sends no-cache headers, 301-redirects `www.` hosts to the bare domain, and 301-redirects the old URLs (`/lua/101/*`, `/python/101/*`, `/osn/informatika/*`, and `/lua/`, `/python/`, `/osn/`) to `/lua-101/`, `/python-101/`, `/osn-informatika/`.
-- `site/book.htaccess` becomes each book's `.htaccess`: `mod_expires` caching per MIME type, `X-Robots-Tag: noindex` for `print.html`, plus `AddType` lines for `.lua`, `.py` and `.go` so sources display in the browser.
+- `site/book.htaccess` becomes each book's `.htaccess`: `mod_expires` caching per MIME type, `X-Robots-Tag: noindex` for `print.html`, plus `AddType` serving source files (`.lua`, `.py`, `.go`, `.cpp`, `.mod`, `.txt`) as UTF-8 `text/plain`, so they display in the browser instead of downloading.
 - `site/.private/` holds `config.json` (update/download URIs for themes/plugins and a `canary` object) and is blocked from HTTP access with `Deny from all`. Contents are not secret.
