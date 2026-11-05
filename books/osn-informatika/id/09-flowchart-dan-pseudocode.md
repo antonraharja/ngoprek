@@ -218,7 +218,6 @@ Terjemahannya nyaris baris per baris:
 | `UNTUK i DARI 2 SAMPAI n`  | `for (int i = 1; i < n; i++)`        |
 | `JIKA a[i] > besar`        | `if (a[i] > besar)`                  |
 | `SELAMA sisa > 0`          | `while (sisa > 0)`                   |
-| `a[i]`                     | `a[i - 1]` bila pseudocode mulai dari 1 |
 
 Perhatikan pergeseran indeks: pseudocode di buku ini menulis array mulai
 dari 1 (seperti soal OSN), sedangkan C++ mulai dari 0. Salah satu sumber
@@ -316,8 +315,9 @@ komentar, baru terjemahkan ke kode dan jalankan untuk memeriksa.
 
 Buka [`exercises/09/homework/05-flowchart-salah.cpp`](../exercises/09/homework/05-flowchart-salah.cpp). Flowchart dalam
 komentar seharusnya mencetak bilangan prima dari 2 sampai `n`, tetapi ada
-tiga kesalahan: satu cabang belah ketupat tidak diberi label, satu langkah
-penambahan terlewat, dan satu panah balik menuju kotak yang keliru.
+tiga kesalahan: satu cabang belah ketupat tidak diberi label, langkah
+penambahan pada perulangan dalam terlewat, dan panah balik perulangan luar
+menuju kotak yang keliru tanpa menambah `x`.
 Temukan ketiganya, tulis perbaikannya sebagai komentar, lalu tulis kode
 yang benar.
 :::

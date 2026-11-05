@@ -138,8 +138,8 @@ unnoticed.
 **Common mistakes.**
 
 - Checking only `tahun % 4 == 0`, so 1900 is answered as a leap year.
-- Putting the `% 100` check before the `% 400` check in the `||` form, so
-  the year 2000 is answered as not a leap year.
+- In the `if / else if` form, checking `% 100` before `% 400` and answering
+  `BUKAN` right away, so the year 2000 is answered as not a leap year.
 
 ## Problem 4 — Triangle type
 
@@ -249,8 +249,9 @@ discount.
 
 - Using `else if` so that a senior student still pays 40000.
 - Computing the discount with `DASAR * 0.8` and then printing it as a
-  `double`, so the output is `40000.0` and the judge rejects it. Multiply
-  first, then divide (`DASAR * 80 / 100`) so it stays an integer.
+  `double`. In this problem the output is still `40000`, but a `double` of
+  1000000 prints as `1e+06` and the judge rejects it. Multiply first, then
+  divide (`DASAR * 80 / 100`) so it stays an integer.
 
 
 ## OSN-style exercises — walkthrough

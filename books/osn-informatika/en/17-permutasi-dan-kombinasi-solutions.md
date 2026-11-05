@@ -113,7 +113,7 @@ long long kombinasi(int n, int r) {
 Check: C(10, 3) = 120, C(30, 15) = 155,117,520 (same as the Pascal result),
 C(1,000,000, 500,000) mod p = 996,692,777.
 
-**Tests.**
+**Tests.** Each row is preceded by `1` as `q`.
 
 | `n` and `r`         | Output         | Note                          |
 |---------------------|----------------|-------------------------------|
@@ -377,7 +377,7 @@ cout << fakt[atasN] * pangkat(bawah, MOD - 2) % MOD << "\n";
 | `5 2`            | `6`        | the sample                           |
 | `4 3`            | `0`        | impossible, three participants four chairs |
 | `5 0`            | `1`        | no participants: exactly one way     |
-| `1000000 1000`   | `18842136` | upper bound                          |
+| `1000000 1000`   | `18842136` | largest `N`                          |
 
 The case `5 0` is often missed. Choosing zero chairs is one way, not zero
 ways, and the formula indeed gives `C(6, 0)` = 1.

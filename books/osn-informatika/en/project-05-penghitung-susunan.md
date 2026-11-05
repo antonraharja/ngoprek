@@ -18,8 +18,8 @@ permutations and combinations (Chapter 17), and modular power and inverse (Chapt
 >
 > All answers are printed modulo 1,000,000,007.
 >
-> **Constraints.** `q ≤ 100,000`. For types 1, 2, and 4: the values go up to
-> 1,000,000. For type 3: `s` contains only uppercase letters `A`–`Z`, and the total length
+> **Constraints.** `q ≤ 100,000`. For types 1 and 2: the values go up to
+> 1,000,000. For type 4: `b` and `k` go up to 500,000. For type 3: `s` contains only uppercase letters `A`–`Z`, and the total length
 > of all words in one input file is at most 1,000,000.
 > If `r > n`, the answer is 0.
 
@@ -90,7 +90,7 @@ at the start so that every question becomes O(1). Try it once you are done.
 Compile and run:
 
     g++ -std=c++17 -O2 -o susunan projects/05-penghitung-susunan/starter.cpp
-    ./susunan < projects/05-penghitung-susunan/contoh-masukan.txt
+    Get-Content projects/05-penghitung-susunan/contoh-masukan.txt | ./susunan
 
 ## Done?
 

@@ -5,7 +5,7 @@
 // pembagian, bukan 10^6.
 //
 // Compile:  g++ -std=c++17 -O2 -o kalkulator projects/04-kalkulator-bilangan/finished.cpp
-// Jalankan: ./kalkulator < projects/04-kalkulator-bilangan/contoh-masukan.txt
+// Jalankan: Get-Content projects/04-kalkulator-bilangan/contoh-masukan.txt | ./kalkulator
 
 #include <iostream>
 #include <vector>

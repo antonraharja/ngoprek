@@ -160,7 +160,7 @@ Periksa: `100 3 5` memberi 47; `1000 4 6` memberi 333.
 |--------------------------------|-------------------------|----------------------------|
 | `100 3 5`                      | `47`                    | contoh di Bab 16           |
 | `1000 4 6`                     | `333`                   | sama dengan soal 1c        |
-| `1000000000000000000 2 3`      | `666666666666666667`    | menguji luapan             |
+| `1000000000000000000 999999999999999999 999999999999999998` | `2` | menguji luapan |
 
 Baris kedua adalah pemeriksaan silang yang bagus: jawabannya harus sama
 dengan hitungan tanganmu di soal 1c. Baris ketiga adalah alasan KPK dihitung
@@ -212,8 +212,8 @@ sekaligus:
 
 | Masukan          | Keluaran           |
 |------------------|--------------------|
-| `100 2 3 5`      | `74` dan `74`      |
-| `1000 4 6 10`    | `366` dan `366`    |
+| `100 2 3 5`      | `74` lalu `cacah langsung: 74`   |
+| `1000 4 6 10`    | `366` lalu `cacah langsung: 366` |
 
 Kasus kedua sengaja memakai tiga bilangan yang **tidak** saling prima:
 irisan 4 dan 6 adalah kelipatan 12 (bukan 24), irisan 4 dan 10 adalah
@@ -224,7 +224,7 @@ memakai hasil kali alih-alih KPK akan meleset di sini, sementara pada
 **Kesalahan umum.**
 
 - Menukar tanda pada suku bertiga. Kalau `+` diganti `−`, bilangan yang
-  habis dibagi ketiganya menjadi tidak terhitung sama sekali.
+  habis dibagi ketiganya terhitung −1 kali.
 - Menghitung KPK bertiga sebagai `p * q * r`.
 - Lupa menguji rumusnya dengan pencacahan langsung. Rumus tujuh suku mudah
   salah ketik, dan pencacahan `n ≤ 10.000` menangkapnya dalam sedetik.

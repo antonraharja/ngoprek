@@ -11,7 +11,7 @@
 // Bilangannya bisa negatif -- perhatikan sifat % di C++.
 //
 // Compile:  g++ -std=c++17 -O2 -o potongan exercises/14/osn/03-subarray-habis-dibagi.cpp
-// Jalankan: printf "5 3\n1 2 3 4 1\n" | ./potongan
+// Jalankan: Get-Content masukan.txt | ./potongan   (masukan.txt berisi contoh masukan di atas)
 
 #include <iostream>
 #include <vector>

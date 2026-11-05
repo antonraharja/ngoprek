@@ -120,7 +120,8 @@ name without interfering with each other. `int i` inside `f` and `int i`
 inside `main` are two completely different boxes.
 
 The opposite is a **global variable**: a variable written outside every
-function, so it can be read and changed from anywhere.
+function, so it can be read and changed from anywhere. The example below uses
+an array, a row of boxes of the same type that Chapter 07 covers.
 
 ```cpp
 const int MAKS = 100005;
@@ -239,10 +240,18 @@ half is "combining the answers".
 
 ::: try-this
 Open [`exercises/06/03-rekursi.cpp`](../exercises/06/03-rekursi.cpp). Add
-`cerr << "masuk n=" << n << "\n";` at the start of the function and
-`cerr << "keluar n=" << n << "\n";` right before `return`, then run it
-for `n = 4`. The order of the messages ("masuk" = enter, "keluar" = exit)
-is the picture of the stack above.
+`cerr << "masuk n=" << n << "\n";` at the start of `faktorial`, then replace
+the rest of the function so the result is stored before the exit message
+prints:
+
+```cpp
+long long hasil = (n <= 1) ? 1 : n * faktorial(n - 1);
+cerr << "keluar n=" << n << "\n";
+return hasil;
+```
+
+Run it for `n = 4`. The order of the messages ("masuk" = enter, "keluar" =
+exit) is the picture of the stack above.
 :::
 
 ::: warn
@@ -352,8 +361,8 @@ read `n` and print how many prime numbers there are from 1 to `n`. Test with
 Open [`exercises/06/homework/03-pangkat.cpp`](../exercises/06/homework/03-pangkat.cpp). Write the function
 `long long pangkat(long long a, int b)` recursively: `a` raised to the power
 `b`, with the base case `b == 0` giving 1. Read `a` and `b`, print the
-result. Keep `b` no greater than 60 so the result still fits in
-`long long`.
+result. Make sure aᵇ does not exceed 9 × 10¹⁸ so the result still fits in
+`long long`, for example `a = 2` with `b` ≤ 60.
 
 ### Problem 4 — Reversing a number
 
@@ -366,7 +375,8 @@ number is a **palindrome**, then print `YA` ("yes") or `TIDAK` ("no").
 
 Open [`exercises/06/homework/05-fib-ingat.cpp`](../exercises/06/homework/05-fib-ingat.cpp). The recursive `fib` function is slow
 because it recomputes the same things. Add a global array
-`long long ingat[100]` ("remember") filled with `-1`, then: before computing,
+`long long ingat[100]` ("remember") filled with `-1` (an array is a row of
+boxes, `ingat[i]` is box `i`, and Chapter 07 covers it), then: before computing,
 check whether the answer is already in `ingat`; after computing, store it
 there. Compare the time of `fib(45)` before and after. This technique is
 called *memoization*, and it is half of the content of Chapter 13.
@@ -420,7 +430,7 @@ Chapter 07 on, but the habit is formed now.
 |------------------------|----------------|----------------------------------|
 | `max(a, b)`, `min(a, b)` | `<algorithm>` | the larger/smaller of two values |
 | `abs(x)`               | `<cstdlib>`    | absolute value of an integer     |
-| `swap(a, b)`           | `<algorithm>`  | swaps the contents of two variables |
+| `swap(a, b)`           | `<utility>`    | swaps the contents of two variables |
 
 ::: warn
 A local variable inside a function is **not** reset to zero automatically if

@@ -19,7 +19,7 @@ dalam tiga tahap:
 |-------------------|----------------|---------------------|---------------------------------------|
 | prapengolahan     | `halo.cpp`     | teks yang sudah digabung | `iostream: No such file` (salah tulis `#include`) |
 | kompilasi         | teks tadi      | kode mesin per file | `expected ';'`, `not declared in this scope` |
-| penautan (*link*) | kode mesin     | `halo.exe`          | `undefined reference to 'main'`       |
+| penautan (*link*) | kode mesin     | `halo.exe`          | `undefined reference to 'main'` atau `'WinMain'` |
 
 Tahap pertama menyalin isi berkas yang ditulis pada `#include` ke dalam
 kodemu. Tahap kedua menerjemahkan hasilnya menjadi instruksi prosesor.
@@ -260,7 +260,7 @@ sama-sama bekerja. Setiap kali kode diubah, **compile ulang** dulu —
 menjalankan `./halo` saja akan memakai hasil compile yang lama.
 :::
 
-Arti dua tanda tambahan pada perintah compile:
+Arti tanda tambahan pada perintah compile:
 
 | Bagian        | Arti                                                        |
 |---------------|-------------------------------------------------------------|
@@ -333,8 +333,8 @@ Dua pilihan yang umum dipakai pelajar Indonesia:
 - **Codeforces** (<https://codeforces.com>) — berbahasa Inggris, soalnya
   sangat banyak dan ada kontes rutin.
 
-Buat akun di salah satunya sekarang. Mulai Bagian 2, beberapa PR meminta kamu
-mengirim jawaban ke sana, bukan sekadar menjalankannya di komputer sendiri.
+Buat akun di salah satunya sekarang. Soal 1 PR Bab 03 cocok untuk percobaan
+pengiriman jawaban yang pertama.
 
 ::: note
 Program untuk penilai daring **membaca dari masukan standar dan menulis ke
@@ -351,7 +351,7 @@ kecuali soal memintanya. Bab 03 membahas aturan ini secara rinci.
 | `g++` dikenali di PowerShell, tetapi tidak di terminal VS Code | VS Code sudah terbuka saat compiler dipasang; tutup semua jendela VS Code lalu buka lagi |
 | `'cl' is not recognized`                      | terminal bukan Developer PowerShell for VS, atau VS Code tidak dibuka dari sana |
 | `cl` memberi peringatan `C4530` tentang *exception handler* | tanda `/EHsc` lupa ditulis |
-| `undefined reference to 'main'`               | fungsi `main` salah tulis, atau file yang di-compile bukan file yang dimaksud |
+| `undefined reference to 'main'` atau `'WinMain'` | fungsi `main` salah tulis, atau file yang di-compile bukan file yang dimaksud |
 | `No such file or directory` saat compile      | nama file salah, atau terminal berada di folder lain |
 | `./halo` tidak dikenali                       | compile gagal sehingga `halo.exe` belum ada       |
 | `Permission denied` saat compile              | `halo.exe` yang lama masih berjalan di jendela lain |
@@ -382,8 +382,10 @@ tingkat sekolah ke tingkat kabupaten/kota, lalu provinsi, lalu nasional.
 Peraturan tiap tingkat — jumlah soal, lama pengerjaan, bahasa pemrograman
 yang boleh dipakai — ditetapkan ulang setiap tahun oleh penyelenggara, jadi
 angka pastinya harus dibaca dari pengumuman resmi tahun berjalan, bukan dari
-cerita kakak kelas. Yang tidak berubah adalah bentuk soalnya: program yang
-membaca masukan standar, menulis keluaran standar, dan dinilai otomatis.
+cerita kakak kelas. Yang tidak berubah adalah bentuk soal pemrogramannya:
+program yang membaca masukan standar, menulis keluaran standar, dan dinilai
+otomatis. Tingkat awal juga bisa memuat soal analitik di kertas, misalnya
+menelusuri pseudocode (Bab 09).
 
 **Penilaian dilakukan mesin, bukan manusia.** Programmu dijalankan terhadap
 sekumpulan berkas uji yang tidak kamu lihat. Hasilnya berupa vonis:

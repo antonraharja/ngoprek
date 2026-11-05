@@ -306,7 +306,7 @@ what is actually asked is the answer modulo something, or the constraints
 really are small.
 
 **The Euclidean algorithm is very fast, so do not replace it.** Finding the
-GCD by trying every divisor takes up to 10⁹ steps for numbers that large;
+GCD by trying every divisor takes up to 10⁹ steps for numbers as large as 10⁹;
 Euclid finishes in tens of steps. The difference is not an optimization,
 but the difference between possible and impossible.
 

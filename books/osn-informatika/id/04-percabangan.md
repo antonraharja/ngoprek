@@ -374,8 +374,8 @@ teks soal, jangan diketik ulang dari ingatan.
 
 ::: warn
 `if (x = 5)` bukan perbandingan, melainkan penugasan yang selalu bernilai
-benar. Compiler sering hanya memberi peringatan, bukan error, sehingga
-programnya tetap jadi dan tetap salah. Kalau sebuah cabang selalu dimasuki
+benar. Compiler paling banyak memberi peringatan (itu pun hanya dengan
+`-Wall`), bukan error, sehingga programnya tetap jadi dan tetap salah. Kalau sebuah cabang selalu dimasuki
 padahal seharusnya tidak, periksa jumlah tanda `=` lebih dulu.
 :::
 

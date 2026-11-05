@@ -57,7 +57,7 @@ know exactly which stage caused it.
 
 Stage 3 is where two mistakes from Chapter 03 meet at once: integer
 division, and `setprecision` without `fixed`. If your output is `76` or
-`7.66e+01`, check both.
+`77`, check both.
 
 ## Edge cases you must test
 
@@ -69,8 +69,7 @@ division, and `setprecision` without `fixed`. If your output is `76` or
 
 Each of the three tests something different. The first: `n = 1`, where the lowest
 and highest score are the same data item. The second: a score of `0` must be
-classified as `E`, and the initial value for "lowest" must not be `0`. The
-third: **"above the average" means greater than, not greater than or
+classified as `E`. The third: **"above the average" means greater than, not greater than or
 equal to** — if all scores are the same, the answer is `0`, not `4`.
 
 ## If you are still stuck
@@ -112,7 +111,7 @@ PowerShell does not recognize the `<` sign. There, use this form:
     Get-Content projects/01-statistik-nilai/contoh-masukan.txt | ./statistik
 
 Or run `cmd` first, and then the `<` form works as
-usual. The `<` form is used throughout the book because it is what is written in
+usual. The `<` form is still worth knowing because it is what is written in
 almost all contest problems and documentation.
 :::
 
@@ -127,13 +126,13 @@ almost all contest problems and documentation.
   `'E'`, then count the results with five counters or an array
   of size 5.
 - Do not print any lead-in sentence.
+- `sort` may be used, but it is not needed: all the answers can be
+  obtained with ordinary passes.
 
 ## What you cannot use yet
 
 - `map`, `set`, or other data structures that have not been taught. An array is
   enough.
-- `sort`. It may be used, but it is not needed: all the answers can be
-  obtained with ordinary passes.
 
 ## Done?
 
@@ -157,8 +156,8 @@ If everything works and you want more practice:
   for even and odd `n`.
 - Print the **mode**, the score that appears most often. Because the scores
   are only `0..100`, one array of size 101 is enough — and that is the
-  "array as a marker" pattern from Chapter 07.
-- Measure your program's time with `clock()` for `n = 100,000`, then compare
+  "counting array" pattern from Chapter 07.
+- Measure your program's time with `clock()` (Chapter 10) for `n = 100,000`, then compare
   it with your own estimate of the number of steps.
 
 Continue to [Chapter 08 — What is computational thinking](08-berpikir-komputasional.html),

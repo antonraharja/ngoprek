@@ -379,8 +379,8 @@ the problem text; do not retype them from memory.
 
 ::: warn
 `if (x = 5)` is not a comparison but an assignment that is always true. The
-compiler often gives only a warning, not an error, so the program still
-builds and is still wrong. If a branch is always entered when it should not
+compiler gives at most a warning (and only with `-Wall`), not an error, so
+the program still builds and is still wrong. If a branch is always entered when it should not
 be, check the number of `=` signs first.
 :::
 

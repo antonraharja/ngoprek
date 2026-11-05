@@ -18,8 +18,8 @@ permutasi dan kombinasi (Bab 17), serta pangkat dan invers modulo (Bab 14).
 >
 > Semua jawaban dicetak modulo 1.000.000.007.
 >
-> **Batasan.** `q ≤ 100.000`. Untuk jenis 1, 2, dan 4: nilainya sampai
-> 1.000.000. Untuk jenis 3: `s` hanya berisi huruf besar `A`–`Z`, panjang
+> **Batasan.** `q ≤ 100.000`. Untuk jenis 1 dan 2: nilainya sampai
+> 1.000.000. Untuk jenis 4: `b` dan `k` sampai 500.000. Untuk jenis 3: `s` hanya berisi huruf besar `A`–`Z`, panjang
 > total seluruh kata pada satu berkas masukan tidak lebih dari 1.000.000.
 > Kalau `r > n`, jawabannya 0.
 
@@ -90,7 +90,7 @@ di awal sehingga setiap pertanyaan menjadi O(1). Coba kalau sudah selesai.
 Compile dan jalankan:
 
     g++ -std=c++17 -O2 -o susunan projects/05-penghitung-susunan/starter.cpp
-    ./susunan < projects/05-penghitung-susunan/contoh-masukan.txt
+    Get-Content projects/05-penghitung-susunan/contoh-masukan.txt | ./susunan
 
 ## Sudah selesai?
 

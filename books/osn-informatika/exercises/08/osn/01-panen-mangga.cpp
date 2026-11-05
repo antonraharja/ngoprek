@@ -12,7 +12,7 @@
 // Contoh keluaran: 2 0
 //
 // Compile:  g++ -std=c++17 -O2 -o mangga exercises/08/osn/01-panen-mangga.cpp
-// Jalankan: printf "5 10\n3 4 5 2 9\n" | ./mangga
+// Jalankan: echo "5 10 3 4 5 2 9" | ./mangga
 
 #include <iostream>
 using namespace std;

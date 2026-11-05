@@ -110,7 +110,7 @@ long long pangkat_mod(long long a, long long b, long long m) {
         a = a * a % m;
         b /= 2;
     }
-    return hasil;
+    return hasil % m;
 }
 ```
 
@@ -135,8 +135,9 @@ are performed.
   finish.
 - Writing `int` for `a` or `hasil`. `a * a` with `a` close to 10⁹
   needs `long long`.
-- Forgetting that for `m = 1` the answer is always 0; the formula above already
-  handles it because `hasil * a % 1` is always 0.
+- Forgetting that for `m = 1` the answer is always 0. When `b = 0` the loop
+  does not run and `hasil` is still 1, which is why the last line writes
+  `return hasil % m`.
 
 ## Problem 4 — Divisibility by 9 test
 
@@ -325,7 +326,7 @@ as a parameter.
 |-------------|-------------|-------------------------------------|
 | `2 3 2`     | `512`       | sample test, the result is still small |
 | `5 1 1`     | `5`         | exponent equal to 1                 |
-| `2 10 9`    | `140625001` | exponent 10⁹, forces the use of Fermat |
+| `2 10 10`   | `291251492` | exponent 10¹⁰, above `p` − 1, forces the use of Fermat |
 
 **Common mistakes.**
 

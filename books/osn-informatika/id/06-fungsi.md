@@ -120,7 +120,8 @@ yang sama tanpa saling mengganggu. `int i` di dalam `f` dan `int i` di
 dalam `main` adalah dua kotak yang sama sekali berbeda.
 
 Kebalikannya adalah **variabel global**: variabel yang ditulis di luar semua
-fungsi, sehingga bisa dibaca dan diubah dari mana saja.
+fungsi, sehingga bisa dibaca dan diubah dari mana saja. Contoh berikut memakai
+array, yaitu deretan kotak bertipe sama yang dibahas di Bab 07.
 
 ```cpp
 const int MAKS = 100005;
@@ -240,9 +241,16 @@ lebih kecil", setengah bagian bawah adalah "menggabungkan jawabannya".
 
 ::: try-this
 Buka [`exercises/06/03-rekursi.cpp`](../exercises/06/03-rekursi.cpp). Tambahkan
-`cerr << "masuk n=" << n << "\n";` di awal fungsi dan
-`cerr << "keluar n=" << n << "\n";` tepat sebelum `return`, lalu jalankan
-untuk `n = 4`. Urutan pesannya adalah gambar tumpukan di atas.
+`cerr << "masuk n=" << n << "\n";` di awal `faktorial`, lalu ganti sisa isi
+fungsinya supaya hasilnya disimpan sebelum pesan keluar dicetak:
+
+```cpp
+long long hasil = (n <= 1) ? 1 : n * faktorial(n - 1);
+cerr << "keluar n=" << n << "\n";
+return hasil;
+```
+
+Jalankan untuk `n = 4`. Urutan pesannya adalah gambar tumpukan di atas.
 :::
 
 ::: warn
@@ -353,8 +361,8 @@ jawabannya 25.
 Buka [`exercises/06/homework/03-pangkat.cpp`](../exercises/06/homework/03-pangkat.cpp). Tulis fungsi
 `long long pangkat(long long a, int b)` secara rekursif: `a` dipangkatkan
 `b`, dengan kasus dasar `b == 0` bernilai 1. Baca `a` dan `b`, cetak
-hasilnya. Jaga agar `b` tidak lebih dari 60 supaya hasilnya masih muat di
-`long long`.
+hasilnya. Pastikan aᵇ tidak melebihi 9 × 10¹⁸ supaya hasilnya masih muat di
+`long long`, misalnya `a = 2` dengan `b` ≤ 60.
 
 ### Soal 4 — Membalik bilangan
 
@@ -367,7 +375,8 @@ apakah sebuah bilangan **palindrom**, lalu cetak `YA` atau `TIDAK`.
 
 Buka [`exercises/06/homework/05-fib-ingat.cpp`](../exercises/06/homework/05-fib-ingat.cpp). Fungsi `fib` rekursif lambat
 karena menghitung ulang hal yang sama. Tambahkan sebuah array global
-`long long ingat[100]` berisi `-1`, lalu: sebelum menghitung, periksa apakah
+`long long ingat[100]` berisi `-1` (array adalah deretan kotak, `ingat[i]`
+adalah kotak ke-`i`, dan Bab 07 membahasnya), lalu: sebelum menghitung, periksa apakah
 jawabannya sudah ada di `ingat`; sesudah menghitung, simpan ke sana.
 Bandingkan waktu `fib(45)` sebelum dan sesudahnya. Cara ini bernama
 *memoization*, dan merupakan setengah dari isi Bab 13.
@@ -421,7 +430,7 @@ mulai Bab 07, tetapi kebiasaannya dibentuk sekarang.
 |------------------------|----------------|----------------------------------|
 | `max(a, b)`, `min(a, b)` | `<algorithm>` | nilai terbesar/terkecil dari dua |
 | `abs(x)`               | `<cstdlib>`    | nilai mutlak bilangan bulat      |
-| `swap(a, b)`           | `<algorithm>`  | menukar isi dua variabel         |
+| `swap(a, b)`           | `<utility>`    | menukar isi dua variabel         |
 
 ::: warn
 Variabel lokal di dalam fungsi **tidak** dikembalikan ke nol dengan

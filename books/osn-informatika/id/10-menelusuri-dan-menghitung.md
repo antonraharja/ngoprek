@@ -34,7 +34,7 @@ Tabelnya:
 | 4       | 5   | 16      | 30       | tidak     |
 | cetak   | —   | —       | 30       | —         |
 
-Perhatikan: nilai `i` pada kolom pertama adalah nilai **sesudah** baris
+Perhatikan: nilai pada kolom `i` adalah nilai **sesudah** baris
 `i <- i + 1` dijalankan. Tetapkan aturanmu sendiri lalu pakai terus, supaya
 tabelnya tidak membingungkan diri sendiri.
 
@@ -98,9 +98,9 @@ itu berarti `n = 1`, `n = 2`, dan `n = 200.000`.
 
 ::: try-this
 Buka [`exercises/10/02-kasus-tepi.cpp`](../exercises/10/02-kasus-tepi.cpp). Program itu mencari selisih terbesar
-antara dua elemen dan berjalan benar untuk contoh biasa, tetapi salah untuk
-`n = 1` dan untuk data yang semuanya negatif. Jalankan kedua kasus itu, lalu
-perbaiki.
+antara dua elemen dan berjalan benar untuk data yang memuat nilai negatif dan
+positif sekaligus, tetapi salah untuk `n = 1` dan untuk data yang semuanya
+positif atau semuanya negatif. Jalankan kasus-kasus itu, lalu perbaiki.
 :::
 
 ## Menghitung jumlah langkah
@@ -249,7 +249,7 @@ satu pun baris algoritma. Untuk soal dengan masukan ratusan ribu angka,
 biasakan menulis kedua baris itu.
 
 ::: warn
-Sesudah `cin.tie(nullptr)`, jangan lagi mencampur `cin`/`cout` dengan
+Sesudah `ios::sync_with_stdio(false)`, jangan lagi mencampur `cin`/`cout` dengan
 `scanf`/`printf` dalam satu program: urutan keluarannya bisa tertukar.
 Pilih salah satu dan pakai terus.
 :::
@@ -359,11 +359,11 @@ memakai patokan 10⁸ operasi sederhana per detik.
 
 | Batasan `N`   | Jumlah langkah yang muat | Bentuk penyelesaiannya               |
 |---------------|--------------------------|--------------------------------------|
-| ≤ 20          | 2^N                      | coba semua kemungkinan               |
+| ≤ 25          | 2^N                      | coba semua kemungkinan               |
 | ≤ 500         | N³                       | tiga perulangan bersarang            |
 | ≤ 5.000       | N²                       | dua perulangan bersarang             |
 | ≤ 200.000     | N log N                  | urutkan, atau satu perulangan + pencarian biner |
-| ≤ 1.000.000   | N                        | satu perulangan saja                 |
+| ≤ 10.000.000  | N                        | satu perulangan saja                 |
 | ≤ 10¹⁸        | log N                    | rumus, atau perulangan atas digit    |
 
 Batasan `N` ≤ 200.000 yang muncul berulang-ulang di soal OSN adalah isyarat
@@ -381,7 +381,7 @@ perbaiki. Yang tidak boleh adalah kehabisan waktu tanpa mengirim apa pun.
 
 **Jawaban lambat juga alat penguji.** Cara membandingkannya otomatis dibahas
 di bab ini: jalankan versi lambat dan versi cepat pada masukan acak yang
-sama, dan bandingkan keluarannya dengan `diff`. Kalau berbeda, kamu punya
+sama, dan bandingkan keluarannya. Kalau berbeda, kamu punya
 contoh kecil yang salah — jauh lebih berguna daripada vonis *Wrong Answer*
 tanpa keterangan.
 

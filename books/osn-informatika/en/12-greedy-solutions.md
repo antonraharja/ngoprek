@@ -77,7 +77,8 @@ start time, so that the first activity is always taken.
 
 ```cpp
 sort(keg, keg + n, [](Kegiatan a, Kegiatan b) {
-    return a.selesai < b.selesai;
+    if (a.selesai != b.selesai) return a.selesai < b.selesai;
+    return a.mulai < b.mulai;      // zero-duration activities: finish times tie
 });
 
 int banyak = 0, waktu = -1000000000;
@@ -96,11 +97,14 @@ for (int i = 0; i < n; i++) {
 | `1` / `5 5`                                              | `1`      |
 | `3` / `0 10` / `1 2` / `3 4`                             | `2`      |
 | `6` / `1 4` / `3 5` / `0 6` / `5 7` / `3 8` / `8 10`     | `3`      |
+| `2` / `1 1` / `0 1`                                      | `2`      |
 
 The second case is the counterexample for the "earliest start time"
 greedy, which would answer `1`. If your answer here is `1`, the sorting
 measure is still wrong. The first case tests a zero-duration activity — it
-is still one valid activity.
+is still one valid activity. The last case tests a tie in finish time: if
+`1 1` is taken first, `0 1` is rejected, so the one that starts earlier must
+come first.
 
 **Common mistakes.**
 
@@ -143,7 +147,7 @@ while (kiri <= kanan) {
 | `5 6` / `1 2 3 4 5`          | `3`      | {1,5}, {2,4}, {3}         |
 | `5 100` / `90 20 30 70 50`   | `3`      | {20,70}, {30,50}, {90}    |
 
-Note that both end with one person leaving alone. That is expected: what
+Note that all three end with one person leaving alone. That is expected: what
 decides it is not the number of people, but whether the lightest still
 fits together with the heaviest.
 
@@ -172,7 +176,7 @@ rest. This is a brute force, and it is fast enough up to `k = 30`.
     k = 18: greedy 6, terbaik 5
     ...
 
-The pattern is clear: every `k` of the form `4m + 2` makes greedy wrong,
+The pattern is clear: every `k` of the form `4m + 2` with `m` ≥ 1 makes greedy wrong,
 because greedy takes 4-coins until 2 remains, then is forced to use two
 1-coins, while two 3-coins would be more economical.
 
@@ -231,7 +235,8 @@ is being tested is the **sorting measure**, not the way of checking.
 The counterexample finder generates random activities with `n` between 2
 and 5, then compares each greedy with a brute force over all 2ⁿ subsets.
 
-**Counterexamples found.**
+**Counterexamples found.** The `rand()` sequence can differ between systems,
+so the cases you find may differ.
 
 *Greedy by earliest start time* fails on five activities:
 
@@ -365,6 +370,8 @@ for (int i = 0; i < n; i++) {
 }
 ```
 
+A `pair` holds two values, read with `.first` and `.second`, and `sort`
+compares `.first` first, then `.second` on a tie.
 Storing the pairs as `(kanan, kiri)` (right, left) makes a plain `sort`
 order them by right endpoint directly, with no need to write a comparison
 function.
@@ -379,8 +386,9 @@ function.
 
 The second case tests the ordering: if sorted by left endpoint, the
 interval `1 10` is processed first and its checkpoint stands at kilometer
-10, so the other two intervals each need their own checkpoint — the answer
-becomes 3.
+10. The loop above then treats `2 3` and `5 6` as already covered and
+answers 1; if both endpoints are checked, those two intervals each need
+their own checkpoint and the answer becomes 3. Both are wrong.
 
 **Common mistakes.**
 
@@ -436,8 +444,6 @@ is not yet understood.
   sample that gives 13, not 9.
 - Summing all the loads and then dividing. The question asks for the
   heaviest load, not the average.
-- Using `int`: two weights of 10⁹ sum to 2 × 10⁹, which already exceeds the
-  `int` limit.
 
 ## If you are still stuck
 

@@ -69,7 +69,7 @@ Penilai daring membaca angka ini — program yang berakhir dengan kode selain
 `0` dinilai *Runtime Error* walaupun keluarannya sudah benar.
 
 ::: note
-Kerangka lima baris ini sama untuk hampir setiap soal OSN. Ketik ulang dari
+Kerangka enam baris ini sama untuk hampir setiap soal OSN. Ketik ulang dari
 awal setiap kali berlatih, jangan disalin-tempel, sampai jari hafal. Peserta
 yang harus berpikir dulu untuk menulis kerangkanya kehilangan waktu di menit
 pertama lomba, saat pikiran justru masih paling segar.
@@ -113,7 +113,7 @@ cout << "baris dua\n";
 
 Perbedaannya: `endl` juga memaksa keluaran langsung ditulis (*flush*),
 sedangkan `"\n"` tidak. Untuk soal dengan keluaran sangat banyak, `"\n"`
-lebih cepat. Buku ini memakai `"\n"` mulai Bagian 3.
+lebih cepat. Buku ini lebih sering memakai `"\n"` mulai Bab 03.
 
 Tanpa `endl` atau `"\n"`, keluaran menempel jadi satu baris:
 
@@ -223,16 +223,16 @@ int main() {
 Pesannya kira-kira:
 
     error.cpp: In function 'int main()':
-    error.cpp:5:28: error: expected ';' before 'return'
+    error.cpp:5:27: error: expected ';' before 'return'
         5 |     cout << "Halo" << endl
-          |                            ^
-          |                            ;
+          |                           ^
+          |                           ;
         6 |     return 0;
           |     ~~~~~~
 
 Cara membacanya:
 
-1. `error.cpp:5:28` — file `error.cpp`, baris 5, kolom 28.
+1. `error.cpp:5:27` — file `error.cpp`, baris 5, kolom 27.
 2. `expected ';' before 'return'` — compiler ingin titik koma sebelum
    `return`.
 3. Tanda `^` menunjuk posisinya.
@@ -300,7 +300,9 @@ membingungkan.
 | Yang tertulis                       | Akibatnya                                   |
 |-------------------------------------|---------------------------------------------|
 | titik koma hilang                   | `expected ';' before ...` di baris berikutnya |
-| `Cout`, `Main`, `Int`               | `was not declared in this scope`            |
+| `Cout`                              | `was not declared in this scope`            |
+| `Int main()`                        | `'Int' does not name a type`                |
+| `int Main()`                        | gagal saat penautan: `undefined reference to 'main'` atau `'WinMain'` |
 | `#include <iostream>;`              | titik koma tidak perlu pada baris `#include` |
 | kutip pembuka tanpa kutip penutup   | `missing terminating " character`           |
 | `{` tanpa `}`                       | `expected '}' at end of input`              |
@@ -323,8 +325,19 @@ berkas keluaran.
 
 **Periksa keluaranmu dengan mata mesin.** Di terminal Linux, `./program |
 cat -A` menampilkan tab sebagai `^I` dan akhir baris sebagai `$`, sehingga
-spasi tersembunyi kelihatan. Cara yang lebih baik lagi: simpan keluaran yang
-diharapkan ke berkas, lalu bandingkan otomatis.
+spasi tersembunyi kelihatan. Di PowerShell, perintah ini menampilkan hal yang
+sama:
+
+    ./program | ForEach-Object { ($_ -replace "`t", "^I") + '$' }
+
+Cara yang lebih baik lagi: simpan keluaran yang diharapkan ke berkas, lalu
+bandingkan otomatis. Di PowerShell:
+
+    ./program | Out-File -Encoding ascii keluaran-saya.txt
+    fc.exe keluaran-saya.txt keluaran-benar.txt
+
+Kalau `fc.exe` melaporkan tidak ada perbedaan (`no differences encountered`),
+kedua berkas identik. Di terminal Linux:
 
     ./program > keluaran-saya.txt
     diff keluaran-saya.txt keluaran-benar.txt
@@ -376,7 +389,7 @@ pernyataan `cout` untuk setiap baris.
 ### Soal 2 — Kartu nama
 
 Buka [`exercises/02/homework/02-kartu-nama.cpp`](../exercises/02/homework/02-kartu-nama.cpp). Cetak kotak dari karakter
-`+`, `-`, dan `|` dengan namamu di tengah, misalnya:
+`+`, `-`, dan `|` dengan namamu di dalam kotak, misalnya:
 
     +----------------+
     |   Budi Santoso |

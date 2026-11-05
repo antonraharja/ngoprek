@@ -89,7 +89,7 @@ int x = 2147483647;      // nilai int terbesar
 cout << x + 1 << "\n";   // -2147483648
 ```
 
-Dua contoh yang paling sering merusak jawaban di lomba:
+Tiga contoh yang paling sering merusak jawaban di lomba:
 
 | Perhitungan            | Jawaban benar | Hasil bila disimpan di `int` |
 |------------------------|---------------|------------------------------|
@@ -241,8 +241,8 @@ yang dijalankan harus tepat sebanyak angka yang tersedia. Kelebihan satu
 
 ::: warn
 `cin >> x` dengan `x` bertipe `int` akan **gagal** kalau yang tersedia di
-antrean bukan angka. Saat gagal, `x` tidak terisi dan seluruh pembacaan
-berikutnya ikut gagal — biasanya terlihat sebagai program yang mencetak
+antrean bukan angka. Saat gagal, `x` menjadi 0, seluruh pembacaan berikutnya
+ikut gagal, dan variabelnya tidak terisi — biasanya terlihat sebagai program yang mencetak
 angka sampah atau tidak mencetak apa pun. Kalau keluaranmu aneh sejak awal,
 periksa dulu apakah urutan pembacaannya cocok dengan format masukan soal.
 :::
@@ -376,7 +376,7 @@ bagian atas file.
 |---------------------------------------|--------------------------------------------------|
 | `int` untuk hasil yang melebihi 2 × 10⁹ | jawaban negatif tanpa pesan error apa pun      |
 | `long long x = a * b;` dengan `a`, `b` bertipe `int` | meluap sebelum disalin; beri *cast* |
-| `int rata = jumlah / n;`              | pecahannya terbuang; pakai `(double)jumlah / n`  |
+| `int rata = jumlah / n;`              | pecahannya terbuang; pakai `double rata = (double)jumlah / n;` |
 | `if (a == b)` pada dua `double`       | hampir selalu salah; bandingkan selisihnya       |
 | `cout << "Masukkan n: ";`             | keluaran tambahan membuat penilai menyatakan salah |
 | `getline` langsung sesudah `cin >> n` | terbaca baris kosong; panggil `cin.ignore()` dulu |
@@ -443,8 +443,8 @@ menentukan `setprecision`.
 - `cin >>` melewati semua spasi dan pindah baris, lalu membaca satu nilai.
 - Program untuk penilai membaca dari masukan standar dan mencetak **hanya**
   jawaban yang diminta.
-- `fixed` dan `setprecision(k)` dari `<iomanip>` menetapkan banyaknya digit
-  di belakang koma.
+- `fixed` dan `setprecision(k)` (yang terakhir dari `<iomanip>`) menetapkan
+  banyaknya digit di belakang koma.
 
 ## Latihan bergaya OSN
 

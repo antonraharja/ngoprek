@@ -70,7 +70,7 @@ Before writing code, first answer these in a comment at the top of the file:
 | `4` / `1 2 3 4`        | 1                  |
 | `4` / `4 3 2 1`        | 4                  |
 
-The last row explains why the problem uses the words "greater than or equal
+The second row explains why the problem uses the words "greater than or equal
 to": a building of the same height still blocks.
 
 ## Files
@@ -82,7 +82,7 @@ to": a building of the same height still blocks.
 Compile and run:
 
     g++ -std=c++17 -O2 -o gedung projects/02-flowchart/starter.cpp
-    ./gedung < projects/02-flowchart/contoh-masukan.txt
+    Get-Content projects/02-flowchart/contoh-masukan.txt | ./gedung
 
 ## Done?
 

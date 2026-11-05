@@ -53,8 +53,8 @@ pernah berjalan.
   2 × 10⁹ (misalnya semua elemen sama dan `k` pas). Untuk `n = 2.000`
   maksimalnya sekitar 2 juta, jadi `int` cukup di sini — tetapi periksa
   batasnya setiap kali.
-- Menjumlahkan `a[i] + a[j]` dalam `int` ketika elemennya mendekati 10⁹.
-  Dua elemen sebesar itu sudah melewati batas.
+- Menjumlahkan elemen dalam `int` tanpa memeriksa batasnya. Dua elemen 10⁹
+  berjumlah 2 × 10⁹, masih muat; tiga elemen sudah melewati batas.
 
 ## Soal 2 — Tripel Pythagoras
 
@@ -250,7 +250,8 @@ Untuk `n = 200.000`, versi O(n²) memerlukan sekitar 16 kali lipat dari 0,57
 detik — sekitar 9 detik, jauh melewati batas waktu. Versi O(n) tetap
 sepersekian milidetik. Inilah bentuk nyata tabel batasan Bab 10.
 
-**Uji.** Program jawabannya mencetak sendiri hasil perbandingannya:
+**Uji.** Program jawabannya mencetak sendiri hasil perbandingannya (deret
+`rand()` bisa berbeda antar-sistem, jadi angkamu bisa berbeda):
 
     2000 uji cocok
     lambat: 999886 (0.580913 detik)
@@ -320,8 +321,8 @@ ulang.
 - Memulai `j` dan `k` dari 0, sehingga tripel terhitung berkali-kali.
 - Memakai `int` untuk data.
 - Memakai pencacah `int` untuk hasil — pada `N` = 500 dengan data yang
-  seluruhnya nol, jawabannya lebih dari 20 juta, masih muat di `int`, tetapi
-  jarak amannya tipis.
+  seluruhnya nol, jawabannya lebih dari 20 juta, masih jauh di bawah batas
+  `int`, tetapi periksa batasnya setiap kali.
 
 ### Soal 2 — Himpunan Bagian Terdekat
 
@@ -370,7 +371,7 @@ jadi semuanya `long long`.
 | Masukan                | Keluaran | Yang diperiksa                    |
 |------------------------|----------|-----------------------------------|
 | `4 10` / `3 34 4 12`   | `12`     | contoh soal                       |
-| `3 0` / `5 6 7`        | `0`      | himpunan bagian kosong yang menang |
+| `3 1` / `5 6 7`        | `0`      | himpunan bagian kosong yang menang |
 | `2 7` / `3 11`         | `3`      | seri, harus pilih yang lebih kecil |
 
 Kasus ketiga: 3 berjarak 4 dari 7, dan 11 juga berjarak 4. Jawabannya 3.

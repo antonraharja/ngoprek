@@ -11,7 +11,7 @@
 // Contoh keluaran: 9
 //
 // Compile:  g++ -std=c++17 -O2 -o beban exercises/12/osn/03-pasangan-beban.cpp
-// Jalankan: printf "3\n3 5 2 8 1 4\n" | ./beban
+// Jalankan: Get-Content masukan.txt | ./beban   (masukan.txt berisi contoh masukan di atas)
 
 #include <iostream>
 #include <vector>

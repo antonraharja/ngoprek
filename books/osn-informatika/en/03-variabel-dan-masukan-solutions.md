@@ -58,7 +58,7 @@ states a limit even slightly higher, the answer must use `long long`.
 **How to think about it.** The trap is integer division. `(80 + 85 + 91) / 3`
 gives `85`, not `85.33`, because all the numbers are integers. Divide by
 `3.0` so that C++ computes with fractions. To control the number of
-decimals, use `fixed` and `setprecision(2)` from `<iomanip>`.
+decimals, use `fixed` and `setprecision(2)` (the latter from `<iomanip>`).
 
 **Walkthrough.**
 
@@ -291,8 +291,8 @@ cout << fixed << setprecision(2) << akhir << "\n";
 ```
 
 `fixed` means "write in ordinary decimal form, not scientific notation", and
-`setprecision(2)` means "two digits after the decimal point". Both come from
-`<iomanip>`, which must be included.
+`setprecision(2)` means "two digits after the decimal point". `setprecision`
+comes from `<iomanip>`, which must be included.
 
 **Tests.**
 

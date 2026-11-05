@@ -19,7 +19,7 @@ in three stages:
 |-------------------|----------------|---------------------|---------------------------------------|
 | preprocessing     | `halo.cpp`     | merged text         | `iostream: No such file` (misspelled `#include`) |
 | compilation       | that text      | machine code per file | `expected ';'`, `not declared in this scope` |
-| linking (*link*)  | machine code   | `halo.exe`          | `undefined reference to 'main'`       |
+| linking (*link*)  | machine code   | `halo.exe`          | `undefined reference to 'main'` or `'WinMain'` |
 
 The first stage copies the contents of the files named in `#include` into
 your code. The second stage translates the result into processor instructions.
@@ -336,8 +336,8 @@ Two options commonly used by Indonesian students:
 - **Codeforces** (<https://codeforces.com>) — in English, with a very large number of
   problems and regular contests.
 
-Create an account on one of them now. Starting from Part 2, some homework asks you to
-submit answers there, not just run them on your own computer.
+Create an account on one of them now. Problem 1 of the Chapter 03 homework is a
+good first submission.
 
 ::: note
 Programs for an online judge **read from standard input and write to
@@ -354,7 +354,7 @@ standard output** — there must be no prompts like `Masukkan angka: `
 | `g++` works in PowerShell but not in the VS Code terminal | VS Code was already open when the compiler was installed; close all VS Code windows and open it again |
 | `'cl' is not recognized`                      | the terminal is not Developer PowerShell for VS, or VS Code was not opened from it |
 | `cl` gives warning `C4530` about an *exception handler* | the `/EHsc` flag was left out |
-| `undefined reference to 'main'`               | the `main` function is misspelled, or the file being compiled is not the intended one |
+| `undefined reference to 'main'` or `'WinMain'` | the `main` function is misspelled, or the file being compiled is not the intended one |
 | `No such file or directory` when compiling    | wrong file name, or the terminal is in a different folder |
 | `./halo` is not recognized                    | the compile failed, so `halo.exe` does not exist yet |
 | `Permission denied` when compiling            | the old `halo.exe` is still running in another window |
@@ -385,8 +385,9 @@ school level to the regency/city level, then the province, then the national lev
 The rules of each level — number of problems, time allowed, programming languages
 permitted — are set again every year by the organizers, so
 the exact figures must be read from the official announcement for the current year, not from
-stories told by older students. What does not change is the shape of the problems: a program that
-reads standard input, writes standard output, and is judged automatically.
+stories told by older students. What does not change is the shape of the programming problems: a program that
+reads standard input, writes standard output, and is judged automatically. Early rounds may also
+have analytic questions on paper, such as tracing pseudocode (Chapter 09).
 
 **Judging is done by a machine, not a human.** Your program is run against
 a set of test files that you do not see. The result is a verdict:

@@ -11,7 +11,7 @@
 // N sampai 500. Hitung dulu berapa tripel yang harus diperiksa.
 //
 // Compile:  g++ -std=c++17 -O2 -o tripel exercises/11/osn/01-tripel-nol.cpp
-// Jalankan: printf "6\n-1 0 1 2 -1 -4\n" | ./tripel
+// Jalankan: Get-Content masukan.txt | ./tripel   (masukan.txt berisi contoh masukan di atas)
 
 #include <iostream>
 #include <vector>

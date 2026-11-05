@@ -130,7 +130,7 @@ sering menghemat hampir seluruh perulangan.
 beruntun. Nilai awal `1` tepat di sini, karena KPK(1, x) = x.
 
 Perhatikan bahaya luapan: KPK beruntun membesar dengan cepat. Soal ini
-membatasi `n ≤ 15` dan nilai ≤ 1.000 justru supaya jawabannya tetap muat.
+menjamin jawabannya muat; batas `n ≤ 15` dan nilai ≤ 1.000 saja tidak cukup.
 
 **Pembahasan.**
 
@@ -240,8 +240,8 @@ long long banyak = (p / sisi) * (l / sisi);
 cout << sisi << " " << banyak << "\n";
 ```
 
-Batas atas banyaknya ubin adalah `P × L` = 10¹⁸, yang terjadi ketika FPB-nya
-1. Itu muat di `long long` tetapi tidak di `int`.
+Banyaknya ubin paling besar mendekati 10¹⁸, ketika FPB-nya 1. Itu muat di
+`long long` tetapi tidak di `int`.
 
 **Uji.**
 
@@ -257,8 +257,6 @@ Batas atas banyaknya ubin adalah `P × L` = 10¹⁸, yang terjadi ketika FPB-nya
   yang tidak membagi habis 18.
 - Mencari FPB dengan mencoba semua pembagi dari 1 sampai `P`. Untuk
   `P` = 10⁹ itu 10⁹ putaran per kasus.
-- Menghitung banyak ubin sebagai `p * l / (sisi * sisi)`. Hasilnya sama,
-  tetapi `p * l` meluap lebih dulu untuk nilai besar.
 
 ### Soal 2 — Kelipatan Bersama
 

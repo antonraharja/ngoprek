@@ -138,7 +138,8 @@ isi bus di akhir akan menjawab `0`.
 
 **Kesalahan umum.**
 
-- Menaikkan dulu baru menurunkan, sehingga rekornya terlalu besar.
+- Memeriksa rekor sesudah menaikkan tetapi sebelum menurunkan, sehingga
+  rekornya terlalu besar.
 - Mencetak `di_dalam` di akhir, bukan `terbanyak`.
 
 ## Tantangan — Lampu
@@ -229,7 +230,8 @@ sekali lalu tidak diperlukan lagi. Kesadaran ini mengubah soal dari "array
 200.000 elemen" menjadi "dua variabel".
 
 Periksa tipenya: tepat sebelum dikosongkan, isi gudang paling besar
-`K − 1 + Aᵢ`, yang bisa mendekati 2 × 10⁹ — melewati `int`.
+`K − 1 + Aᵢ`, yaitu 1.999.999.999. Itu masih muat di `int`, tetapi nyaris, jadi
+`long long` dipakai supaya tidak ada keraguan.
 
 **Pembahasan.**
 
@@ -266,7 +268,6 @@ tetap harus dicetak.
 - Memakai `>` alih-alih `>=`. Kalimat soal berbunyi "mencapai `K` buah atau
   lebih".
 - Lupa mengosongkan gudang setelah penjualan.
-- Memakai `int` untuk simpanan.
 
 ### Soal 2 — Rekor Baru
 

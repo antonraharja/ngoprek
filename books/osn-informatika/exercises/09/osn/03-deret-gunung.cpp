@@ -13,7 +13,7 @@
 // Tulis pseudocode-nya lebih dulu di kertas, baru terjemahkan.
 //
 // Compile:  g++ -std=c++17 -O2 -o gunung exercises/09/osn/03-deret-gunung.cpp
-// Jalankan: printf "5\n1 3 7 4 2\n" | ./gunung
+// Jalankan: echo "5 1 3 7 4 2" | ./gunung
 
 #include <iostream>
 #include <vector>

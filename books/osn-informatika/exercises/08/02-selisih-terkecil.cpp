@@ -8,7 +8,7 @@
 //
 // Compile:  g++ -std=c++17 -O2 -o selisih exercises/08/02-selisih-terkecil.cpp
 // Jalankan: ./selisih
-// Contoh masukan: 2000   (lalu coba 200000; cara 1 tidak akan selesai)
+// Contoh masukan: 2000   (lalu coba 200000; cara 1 butuh belasan detik)
 
 #include <iostream>
 #include <algorithm>

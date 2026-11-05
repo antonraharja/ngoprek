@@ -218,14 +218,15 @@ Periksa: `n = 1000000` memberi 78498, `n = 2` memberi 1, `n = 1` memberi 0.
 Baris terakhir sekaligus menguji kecepatan. Memeriksa setiap bilangan satu
 per satu dengan cara akar memerlukan sekitar 67,7 juta langkah, sedangkan
 saringan hanya beberapa juta — pada pengukuran, 0,108 detik berbanding
-0,001 detik, sekitar tujuh puluh kali lebih cepat.
+0,001 detik, sekitar seratus kali lebih cepat.
 
 **Kesalahan umum.**
 
 - Menaruh array `bool coret[1000001]` di dalam `main`. Array sebesar itu di
   memori tumpukan membuat program berhenti mendadak; letakkan sebagai
   variabel global.
-- Lupa mencoret `0` dan `1`, sehingga cacahnya bertambah dua.
+- Lupa mencoret `0` dan `1` lalu mencacah mulai dari 0, sehingga cacahnya
+  bertambah dua.
 - Memakai perulangan dalam yang dimulai dari `2 * i`. Hasilnya tetap benar,
   hanya lebih lambat.
 

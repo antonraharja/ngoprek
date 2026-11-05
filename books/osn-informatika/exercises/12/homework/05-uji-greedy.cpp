@@ -5,7 +5,7 @@
 //   greedy_durasi() : urut menurut durasi terpendek
 //   brute_force()   : coba semua himpunan bagian (n <= 8)
 //
-// Cari dengan data acak contoh kasus terkecil yang membuat masing-masing
+// Cari dengan data acak contoh kasus kecil yang membuat masing-masing
 // greedy salah, lalu tulis di sini:
 //   greedy_mulai salah pada:
 //   greedy_durasi salah pada:

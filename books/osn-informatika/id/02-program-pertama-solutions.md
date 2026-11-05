@@ -40,8 +40,8 @@ masing-masing berisi satu keterangan. Periksa satu hal yang mudah terlewat:
 tidak ada baris kosong di antaranya, dan tidak ada spasi di akhir baris.
 
 ::: note
-`endl` dipakai di bab ini karena baru itu yang dikenalkan. Mulai Bagian 3
-buku ini beralih ke `"\n"` yang lebih cepat. Untuk soal sekecil ini
+`endl` dipakai di soal ini. Mulai Bab 03 buku ini lebih sering memakai
+`"\n"` yang lebih cepat. Untuk soal sekecil ini
 keduanya sama saja — yang penting konsisten dalam satu program.
 :::
 
@@ -53,7 +53,7 @@ keduanya sama saja — yang penting konsisten dalam satu program.
 
 ## Soal 2 — Kartu nama
 
-**Soal.** Cetak kotak dari `+`, `-`, dan `|` dengan nama di tengah.
+**Soal.** Cetak kotak dari `+`, `-`, dan `|` dengan nama di dalam kotak.
 
 **Cara berpikir.** Gambarnya tiga baris, jadi kodenya tiga `cout`. Yang
 penting: **panjang baris atas, tengah, dan bawah harus sama**, kalau tidak
@@ -92,8 +92,8 @@ betapa mudahnya setelah Bab 05.
 **Soal.** Cetak tabel nama dan nilai tiga teman dengan pemisah `\t`.
 
 **Cara berpikir.** `\t` melompat ke posisi tab berikutnya, bukan menambah
-jumlah spasi tetap. Karena itu kolom terlihat rapi selama nama-namanya sama
-panjang atau selisihnya tidak lebih dari satu lompatan tab.
+jumlah spasi tetap. Karena itu kolom terlihat rapi selama semua nama berakhir
+di antara dua posisi tab yang sama, misalnya semuanya kurang dari 8 karakter.
 
 **Pembahasan.**
 
@@ -203,7 +203,7 @@ masih dibaca sebagai perintah pindah baris, bukan sebagai dua huruf biasa.
 
 - Menulis `\n` alih-alih `\\n`, sehingga kalimat terpotong jadi dua baris.
 - Lupa `\` pada tanda kutip, sehingga compiler mengira teksnya sudah selesai
-  dan mengeluh `expected ';'`.
+  dan mengeluh `stray '\' in program`.
 
 ## Latihan bergaya OSN — pembahasan
 
@@ -229,7 +229,12 @@ cout << ".#.#.#.#\n";
 ```
 
 **Uji.** Jumlah barisnya harus tepat delapan dan setiap baris tepat delapan
-karakter. Cara cepat memeriksanya di terminal:
+karakter. Cara cepat memeriksanya di PowerShell:
+
+    (./catur).Count
+    ./catur | ForEach-Object { $_.Length }
+
+Di terminal Linux:
 
     ./catur | wc -l
     ./catur | awk '{ print length($0) }'
@@ -257,7 +262,11 @@ cout << " ####\n";
 cout << "#####\n";
 ```
 
-**Uji.** Semua baris harus berpanjang lima:
+**Uji.** Semua baris harus berpanjang lima. Di PowerShell:
+
+    ./tangga | ForEach-Object { $_.Length }
+
+Di terminal Linux:
 
     ./tangga | awk '{ print length($0) }'
 
@@ -286,7 +295,11 @@ cout << "Pensil\t3\t6000\n";
 cout << "Buku\t2\t14000\n";
 ```
 
-**Uji.** Tab tidak terlihat di layar, jadi periksa dengan `cat -A`:
+**Uji.** Tab tidak terlihat di layar, jadi tampilkan sebagai `^I`. Di PowerShell:
+
+    ./struk | ForEach-Object { ($_ -replace "`t", "^I") + '$' }
+
+Di terminal Linux:
 
     ./struk | cat -A
 
@@ -296,8 +309,9 @@ pertama harus terbaca `Toko^I"Sumber Rejeki"$`.
 **Kesalahan umum.**
 
 - Mengganti tab dengan beberapa spasi karena di layar tampak sama.
-- Menulis `C:\struk` di dalam kode: `\s` bukan escape yang dikenal, dan
-  compiler mengeluh `unknown escape sequence`.
+- Menulis `C:\struk` di dalam kode: `\s` bukan escape yang dikenal. g++ hanya
+  memberi peringatan `unknown escape sequence`, programnya tetap jalan, dan
+  keluarannya salah karena garis miringnya hilang.
 - Lupa satu `\` pada tanda kutip penutup, sehingga seluruh baris sesudahnya
   dianggap bagian dari teks.
 

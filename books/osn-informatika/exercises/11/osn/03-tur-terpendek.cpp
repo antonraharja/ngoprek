@@ -15,7 +15,7 @@
 // N sampai 8. Pakai next_permutation dari <algorithm>.
 //
 // Compile:  g++ -std=c++17 -O2 -o tur exercises/11/osn/03-tur-terpendek.cpp
-// Jalankan: ./tur < masukan.txt
+// Jalankan: Get-Content masukan.txt | ./tur   (masukan.txt berisi contoh masukan di atas)
 
 #include <iostream>
 #include <vector>

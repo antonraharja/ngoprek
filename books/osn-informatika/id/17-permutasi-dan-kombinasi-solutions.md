@@ -112,7 +112,7 @@ long long kombinasi(int n, int r) {
 Periksa: C(10, 3) = 120, C(30, 15) = 155.117.520 (sama dengan hasil Pascal),
 C(1.000.000, 500.000) mod p = 996.692.777.
 
-**Uji.**
+**Uji.** Setiap baris didahului `1` sebagai `q`.
 
 | `n` dan `r`         | Keluaran       | Catatan                       |
 |---------------------|----------------|-------------------------------|
@@ -371,7 +371,7 @@ cout << fakt[atasN] * pangkat(bawah, MOD - 2) % MOD << "\n";
 | `5 2`            | `6`        | contoh soal                          |
 | `4 3`            | `0`        | tidak mungkin, tiga peserta empat kursi |
 | `5 0`            | `1`        | tidak ada peserta: tepat satu cara   |
-| `1000000 1000`   | `18842136` | batas atas                           |
+| `1000000 1000`   | `18842136` | `N` terbesar                         |
 
 Kasus `5 0` sering terlewat. Memilih nol kursi adalah satu cara, bukan nol
 cara, dan rumusnya memang memberi `C(6, 0)` = 1.

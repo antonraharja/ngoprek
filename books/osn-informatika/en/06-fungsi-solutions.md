@@ -86,8 +86,8 @@ cout << banyak << "\n";
 ```
 
 Keep its limit in mind: this approach checks every number one by one, at a
-cost of about `n √n` steps. For `n = 1,000,000` it still runs in a few
-seconds; beyond that you need the *sieve of Eratosthenes*, which uses an
+cost of about `n √n` steps. For `n = 1,000,000` it still finishes in about
+0.1 seconds; beyond that you need the *sieve of Eratosthenes*, which uses an
 array and is covered in Chapter 07.
 
 **Tests.**
@@ -284,7 +284,7 @@ second as a single line.
 
 The outer loop stops when `n < 10`. Do not use "repeat twice" or a fixed
 number of iterations: for `N` up to 10¹⁸, the digit sum is at most
-19 × 9 = 171, then 1 + 7 + 1 = 9 — so at most three iterations, but writing
+18 × 9 = 162, then 1 + 6 + 2 = 9 — so at most three iterations, but writing
 it as a condition is much safer than counting it yourself.
 
 **Walkthrough.**
@@ -400,6 +400,12 @@ Check two things: the number of move lines must be exactly 2^`N` − 1, and
 the largest disk may move only once, exactly in the middle of the list.
 For `N` = 15, the output is 32,768 lines — one count line plus 32,767
 moves.
+
+In PowerShell:
+
+    (echo 15 | ./hanoi).Count
+
+In a Linux terminal:
 
     echo 15 | ./hanoi | wc -l
 

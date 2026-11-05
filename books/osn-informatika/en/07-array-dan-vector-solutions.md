@@ -224,13 +224,14 @@ Check: `n = 1000000` gives 78498, `n = 2` gives 1, `n = 1` gives 0.
 The last row also tests speed. Checking each number one at a time with the
 square-root method takes about 67.7 million steps, whereas the sieve takes
 only a few million — measured, 0.108 seconds versus 0.001 seconds, about
-seventy times faster.
+a hundred times faster.
 
 **Common mistakes.**
 
 - Placing the array `bool coret[1000001]` inside `main`. An array that large
   on the stack makes the program crash; declare it as a global variable.
-- Forgetting to cross out `0` and `1`, so the count is two too high.
+- Forgetting to cross out `0` and `1` and then counting from 0, so the count
+  is two too high.
 - Using an inner loop that starts from `2 * i`. The result is still
   correct, just slower.
 

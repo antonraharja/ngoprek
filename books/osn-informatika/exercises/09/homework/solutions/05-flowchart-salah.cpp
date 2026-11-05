@@ -16,12 +16,17 @@ int main() {
     int n;
     cin >> n;
 
+    bool pertama = true;
     for (int x = 2; x <= n; x++) {
         bool prima = true;
         for (int d = 2; d * d <= x; d++) {
             if (x % d == 0) prima = false;
         }
-        if (prima) cout << x << " ";
+        if (prima) {
+            if (!pertama) cout << " ";
+            cout << x;
+            pertama = false;
+        }
     }
     cout << "\n";
     return 0;

@@ -7,7 +7,8 @@ storing its answer to be reused.
 Two conditions a problem must meet to be solvable with DP:
 
 1. **Overlapping subproblems.** The same subproblem appears many times —
-   like `fib(43)`, which was computed hundreds of millions of times in Chapter 06.
+   like `fib(3)`, which is computed hundreds of millions of times while
+   computing `fib(45)` in Chapter 06.
 2. **Optimal substructure.** The best answer to the large problem is built
    from the best answers to its subproblems.
 
@@ -120,7 +121,7 @@ look different actually have the same state.
 
 ::: try-this
 Open [`exercises/13/01-tangga.cpp`](../exercises/13/01-tangga.cpp) and change it so a move may be 1, 2,
-or 3 steps. Only the transition line changes.
+or 3 steps. Change the transition line, add `dp[2] = 2`, and start `i` from 3.
 :::
 
 ## Example 2: fewest coins
@@ -172,7 +173,7 @@ The number of steps is `k × m`: one state per value, and each state checks
 ::: try-this
 Open [`exercises/13/02-koin.cpp`](../exercises/13/02-koin.cpp). Add a loop that prints all
 of `dp[0..k]`, run it for coins `1 3 4` and `k = 10`, then compare against
-the first row of the table above. Note that `dp[10] = 3`, whereas greedy
+the `dp[v]` row of the table above. Note that `dp[10] = 3`, whereas greedy
 answers 4.
 :::
 
@@ -317,6 +318,7 @@ the answer must be 2.
 Open [`exercises/13/homework/03-cara-koin.cpp`](../exercises/13/homework/03-cara-koin.cpp). With the same input
 as problem 2, print the **number of ways** to make value `k`, where the
 order of picking does not count as different (`3 + 1` is the same as `1 + 3`).
+Print the remainder modulo 1,000,000,007.
 Hint: the outer loop goes over the coins, the inner loop goes over the
 values. If the order is reversed, what gets counted is distinct orderings.
 

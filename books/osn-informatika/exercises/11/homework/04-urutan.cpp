@@ -10,7 +10,7 @@
 //                  10 0 35 25
 //                  15 35 0 30
 //                  20 25 30 0
-// Contoh keluaran: 55
+// Contoh keluaran: 65
 //
 // Compile:  g++ -std=c++17 -O2 -o urutanpr exercises/11/homework/04-urutan.cpp
 // Jalankan: ./urutanpr

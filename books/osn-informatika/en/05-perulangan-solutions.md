@@ -58,7 +58,8 @@ and comes with no error message at all.
 
 **Common mistakes.**
 
-- Using `int total`. The result is a negative number with no error message.
+- Using `int total`. The result is a wrong number with no error message,
+  either positive or negative.
 - Using the formula but forgetting the *cast*, so the result is still wrong.
 
 ## Problem 2 — Digit sum
@@ -69,7 +70,7 @@ and comes with no error message at all.
 accumulator, drop that digit with `/ 10`, repeat while the number is still
 greater than zero. Because the limit is 10¹⁸, the number read must be
 `long long`; the sum accumulator may be `int` because its maximum is only
-19 × 9 = 171.
+18 × 9 = 162.
 
 **Walkthrough.**
 
@@ -100,8 +101,8 @@ were read, not just some.
 
 **Common mistakes.**
 
-- Reading into an `int` for 10¹⁸ input. `cin` will fail and `n` holds an
-  unpredictable value.
+- Reading into an `int` for 10¹⁸ input. `cin` will fail and `n` holds
+  2147483647.
 - Writing `while (n >= 0)`, which never stops because `0 / 10` is still
   `0`.
 

@@ -19,10 +19,11 @@ name "queries".
 > | 5     | `p q`            | the fraction `p/q` in simplest form, format `p/q` |
 > | 6     | `x y p`          | (x / y) mod p, with `p` prime                 |
 >
-> **Constraints.** `q ≤ 100,000`. For types 1, 2, 3, and 5, the values go up to
-> 10¹⁸ (the LCM is guaranteed to fit in `long long`). For type 4, `n ≤ 10¹²` and
-> the number of type 4 questions is at most 1,000. For type 6, `p`
-> is prime and `y` is not divisible by `p`.
+> **Constraints.** `q ≤ 100,000`. For types 1, 2, and 5, the values go up to
+> 10¹⁸ (the LCM is guaranteed to fit in `long long`). For type 3, `a` and `b` go
+> up to 10¹⁸ and `m` ≤ 10⁹ + 7. For type 4, `n ≤ 10¹²` and
+> the number of type 4 questions is at most 1,000. For type 6, `x` and `y` go up
+> to 10¹⁸, `p` is prime and ≤ 10⁹ + 7, and `y` is not divisible by `p`.
 >
 > Time limit 2 seconds.
 
@@ -69,7 +70,7 @@ Before writing, check whether the plan fits:
 | 3, 6    | O(log 10¹⁸) ≈ 60      | 100,000         | 6 million steps  |
 | 4       | O(√n) = 10⁶           | 1,000           | **10⁹ steps**    |
 
-The last row is the trap. The first five types are cheap because all of them
+The last row is the trap. The other five types are cheap because all of them
 have logarithmic cost; the prime-test type alone already eats up the whole time
 limit.
 
@@ -116,7 +117,7 @@ with the sieve is enough.
 Compile and run:
 
     g++ -std=c++17 -O2 -o kalkulator projects/04-kalkulator-bilangan/starter.cpp
-    ./kalkulator < projects/04-kalkulator-bilangan/contoh-masukan.txt
+    Get-Content projects/04-kalkulator-bilangan/contoh-masukan.txt | ./kalkulator
 
 ## Done?
 

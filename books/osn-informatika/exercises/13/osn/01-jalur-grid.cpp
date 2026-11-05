@@ -12,7 +12,7 @@
 // Contoh keluaran: 2
 //
 // Compile:  g++ -std=c++17 -O2 -o jalur exercises/13/osn/01-jalur-grid.cpp
-// Jalankan: ./jalur < masukan.txt
+// Jalankan: Get-Content masukan.txt | ./jalur   (masukan.txt berisi contoh masukan di atas)
 
 #include <iostream>
 #include <vector>

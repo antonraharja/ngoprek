@@ -18,7 +18,7 @@ penyelesaian yang lebih pintar.
 Langkah 2 dan 3 tidak boleh dilewati. Brute force yang tidak dihitung dulu
 adalah penyebab paling umum jawaban *Time Limit Exceeded*.
 
-Banyaknya kemungkinan untuk keempat bentuk yang dibahas bab ini:
+Banyaknya kemungkinan untuk bentuk-bentuk yang dibahas bab ini:
 
 | Yang dicoba          | Banyaknya kemungkinan | Aman sampai kira-kira |
 |----------------------|-----------------------|------------------------|

@@ -34,7 +34,7 @@ The table:
 | 4       | 5   | 16      | 30       | no        |
 | print   | —   | —       | 30       | —         |
 
-Note: the value of `i` in the first column is the value **after** the line
+Note: the value in the `i` column is the value **after** the line
 `i <- i + 1` has run. Fix your own convention and then stick with it, so the
 table does not confuse you.
 
@@ -99,9 +99,9 @@ then try values **exactly at the bound** and **one inside the bound**. For
 
 ::: try-this
 Open [`exercises/10/02-kasus-tepi.cpp`](../exercises/10/02-kasus-tepi.cpp). The program finds the largest
-difference between two elements and runs correctly on ordinary samples, but
-is wrong for `n = 1` and for data that is entirely negative. Run both of
-those cases, then fix it.
+difference between two elements and runs correctly on data containing both
+negative and positive values, but is wrong for `n = 1` and for data that is
+entirely positive or entirely negative. Run those cases, then fix it.
 :::
 
 ## Counting steps
@@ -251,7 +251,7 @@ single line of the algorithm. For problems with hundreds of thousands of
 input numbers, make a habit of writing both lines.
 
 ::: warn
-After `cin.tie(nullptr)`, do not mix `cin`/`cout` with `scanf`/`printf` in
+After `ios::sync_with_stdio(false)`, do not mix `cin`/`cout` with `scanf`/`printf` in
 one program: the output order can get swapped. Pick one and stick with it.
 :::
 
@@ -359,11 +359,11 @@ The numbers use the benchmark of 10⁸ simple operations per second.
 
 | Constraint `N` | Number of steps that fits | Shape of the solution               |
 |---------------|--------------------------|--------------------------------------|
-| ≤ 20          | 2^N                      | try all possibilities                |
+| ≤ 25          | 2^N                      | try all possibilities                |
 | ≤ 500         | N³                       | three nested loops                   |
 | ≤ 5,000       | N²                       | two nested loops                     |
 | ≤ 200,000     | N log N                  | sort, or one loop + binary search    |
-| ≤ 1,000,000   | N                        | a single loop only                   |
+| ≤ 10,000,000  | N                        | a single loop only                   |
 | ≤ 10¹⁸        | log N                    | formula, or a loop over the digits   |
 
 The constraint `N` ≤ 200,000 that appears again and again in OSN problems
@@ -382,7 +382,7 @@ out of time without submitting anything.
 
 **A slow answer is also a testing tool.** How to compare automatically is
 covered in this chapter: run the slow version and the fast version on the
-same random input, and compare the outputs with `diff`. If they differ, you
+same random input, and compare the outputs. If they differ, you
 have a small failing example — far more useful than an unexplained *Wrong
 Answer* verdict.
 

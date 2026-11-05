@@ -100,9 +100,9 @@ reference before trusting it.
 
 ::: try-this
 Open [`exercises/12/02-koin-gagal.cpp`](../exercises/12/02-koin-gagal.cpp). That program compares greedy
-with an exhaustive search for denominations `{1, 3, 4}`. Run it, then
-change the denominations to `{1, 5, 10, 25}` (US coins) and see greedy
-become correct again for every value tested.
+with an exhaustive search for denominations `{1, 3, 4}` and `{1, 5, 10, 25}`
+(US coins). Run it and see greedy fail on the first, but stay correct for
+every value tested on the second.
 :::
 
 ## A classic example: activity scheduling
@@ -151,14 +151,15 @@ even though it starts earliest, taking it would actually block two other
 activities.
 
 ::: try-this
-Open [`exercises/12/03-jadwal.cpp`](../exercises/12/03-jadwal.cpp). Change the sorting rule to
-`a.mulai < b.mulai`, then run it with the data (0,10), (1,2), (3,4).
+Open [`exercises/12/03-jadwal.cpp`](../exercises/12/03-jadwal.cpp). Replace the whole body of the sorting rule with
+`return a.mulai < b.mulai;`, then run it with the data (0,10), (1,2), (3,4).
 The answer changes from 2 to 1.
 :::
 
 ```cpp
 sort(keg, keg + n, [](Kegiatan a, Kegiatan b) {
-    return a.selesai < b.selesai;
+    if (a.selesai != b.selesai) return a.selesai < b.selesai;
+    return a.mulai < b.mulai;      // zero-duration activities: finish times tie
 });
 
 int banyak = 0;
@@ -292,7 +293,7 @@ recursively. Print every `k` from 1 to 30 where the two results differ.
 Open [`exercises/12/homework/05-uji-greedy.cpp`](../exercises/12/homework/05-uji-greedy.cpp). For the activity
 scheduling problem, write three functions: a greedy by **earliest start
 time**, a greedy by **shortest duration**, and a brute force that tries
-every subset (`n ≤ 8`). Using random data, find the smallest test case that
+every subset (`n ≤ 8`). Using random data, find a small test case that
 makes each greedy wrong. Write those test cases as comments.
 :::
 

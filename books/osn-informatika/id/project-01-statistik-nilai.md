@@ -57,7 +57,7 @@ tahu persis tahap mana penyebabnya.
 
 Tahap 3 adalah tempat dua kesalahan Bab 03 bertemu sekaligus: pembagian
 bulat, dan `setprecision` tanpa `fixed`. Kalau keluaranmu `76` atau
-`7.66e+01`, periksa keduanya.
+`77`, periksa keduanya.
 
 ## Kasus tepi yang wajib diuji
 
@@ -69,8 +69,7 @@ bulat, dan `setprecision` tanpa `fixed`. Kalau keluaranmu `76` atau
 
 Ketiganya menguji hal yang berbeda. Yang pertama: `n = 1`, saat nilai
 terendah dan tertinggi adalah data yang sama. Yang kedua: nilai `0` harus
-digolongkan `E`, dan nilai awal untuk "terendah" tidak boleh `0`. Yang
-ketiga: **"di atas rata-rata" berarti lebih besar, bukan lebih besar atau
+digolongkan `E`. Yang ketiga: **"di atas rata-rata" berarti lebih besar, bukan lebih besar atau
 sama dengan** — kalau semua nilainya sama, jawabannya `0`, bukan `4`.
 
 ## Kalau macet
@@ -112,7 +111,7 @@ PowerShell tidak mengenal tanda `<`. Di sana pakai bentuk ini:
     Get-Content projects/01-statistik-nilai/contoh-masukan.txt | ./statistik
 
 Atau jalankan `cmd` lebih dulu, lalu bentuk dengan `<` bekerja seperti
-biasa. Bentuk `<` dipakai di seluruh buku karena itulah yang tertulis di
+biasa. Bentuk `<` tetap perlu dikenali karena itulah yang tertulis di
 hampir semua soal dan dokumentasi lomba.
 :::
 
@@ -127,13 +126,13 @@ hampir semua soal dan dokumentasi lomba.
   `'E'`, lalu cacah hasilnya dengan lima penghitung atau sebuah array
   berukuran 5.
 - Jangan mencetak kalimat pengantar apa pun.
+- `sort` boleh dipakai, tetapi tidak dibutuhkan: semua jawabannya bisa
+  diperoleh dengan penelusuran biasa.
 
 ## Yang belum bisa dipakai
 
 - `map`, `set`, atau struktur data lain yang belum diajarkan. Array sudah
   cukup.
-- `sort`. Boleh dipakai, tetapi tidak dibutuhkan: semua jawabannya bisa
-  diperoleh dengan penelusuran biasa.
 
 ## Sudah selesai?
 
@@ -157,8 +156,8 @@ Kalau semuanya sudah jalan dan ingin menambah latihan:
   untuk `n` genap dan ganjil.
 - Cetak **modus**, yaitu nilai yang paling sering muncul. Karena nilainya
   hanya `0..100`, satu array berukuran 101 sudah cukup — dan itu pola
-  "array sebagai penanda" dari Bab 07.
-- Ukur waktu programmu dengan `clock()` untuk `n = 100.000`, lalu bandingkan
+  "array pencacah" dari Bab 07.
+- Ukur waktu programmu dengan `clock()` (Bab 10) untuk `n = 100.000`, lalu bandingkan
   dengan perkiraan jumlah langkahmu sendiri.
 
 Lanjut ke [Bab 08 — Apa itu berpikir komputasional](08-berpikir-komputasional.html),

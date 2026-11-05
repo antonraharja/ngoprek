@@ -5,7 +5,7 @@
 //
 // Compile:  g++ -std=c++17 -O2 -o tepi exercises/10/02-kasus-tepi.cpp
 // Jalankan: ./tepi
-// Coba: "5 / 3 9 2 9 1" (benar), lalu "1 / 7", lalu "3 / -9 -2 -5"
+// Coba: "5 / -3 9 2 9 0" (benar), lalu "1 / 7", "3 / -9 -2 -5", dan "5 / 3 9 2 9 1"
 
 #include <iostream>
 using namespace std;

@@ -125,8 +125,8 @@ reduced modulo — a wrong answer without any message.
 ::: try-this
 Open [`exercises/14/01-sifat-modulo.cpp`](../exercises/14/01-sifat-modulo.cpp). That program computes
 `123456789 × 987654321 mod 1000000007` in two ways: directly and by
-taking the remainder first. Change the type `long long` to `int` in one
-of them and watch the answer break.
+taking the remainder first, then prints `versi rusak`, whose multiplication
+overflows. Change both `a` and `b` to `int` and watch `cara 1` break too.
 :::
 
 ## Fast modular exponentiation
@@ -182,7 +182,8 @@ Open [`exercises/14/02-pangkat-mod.cpp`](../exercises/14/02-pangkat-mod.cpp). In
 `cerr << "b=" << b << " hasil=" << hasil << " a=" << a << "\n";` as the
 **first** line inside the `while`, then run it for `3 5 1000`. Each
 line shows the contents of the three variables before that step is executed;
-compare them with the `b` and `hasil` columns in the table above.
+compare them with the `b` and `hasil` columns in the table above. Ignore the
+lines after the first three: they come from computing 2 to the power 10¹⁸ in `main`.
 :::
 
 ## Fermat's little theorem
@@ -202,9 +203,9 @@ modulo `p − 1`:
 ::: warn
 The condition "`a` is not divisible by `p`" is mandatory. For `p = 7` and `a = 7`,
 7⁶ mod 7 is 0, not 1. In combination problems (Chapter 17), this condition
-is automatically satisfied because `MOD` = 10⁹ + 7 is much larger than all
-the factorials used — but as soon as `p` is small, the condition must be
-checked.
+is automatically satisfied because every `n` is smaller than `MOD` = 10⁹ + 7,
+so `n!` has no factor `MOD` — but as soon as `p` is small, the condition must
+be checked.
 :::
 
 **2. Modular division.** Multiply both sides by a⁻¹:
@@ -230,9 +231,9 @@ This is what lets the combination formula (Chapter 17) be computed modulo
 
 ::: try-this
 Open [`exercises/14/03-fermat.cpp`](../exercises/14/03-fermat.cpp). That program checks aᵖ⁻¹ mod p for
-many values of `a` with `p = 7` and `p = 1,000,000,007`, then uses the inverse
-to divide. Run it, then change `p` to a non-prime number
-(for example 12) and watch the theorem fail.
+several values of `a` with `p = 7` and with `q = 12` (not prime), then uses the
+inverse to divide. Run it, then compare the two groups of output and watch
+the theorem fail for `q = 12`.
 :::
 
 ## Problem patterns that use modulo

@@ -196,6 +196,8 @@ sort(v.begin(), v.end());        // vector
 For descending order:
 
 ```cpp
+#include <functional>
+
 sort(v.begin(), v.end(), greater<int>());
 ```
 
@@ -300,7 +302,7 @@ skipped entirely, because their multiples have also been crossed out.
 After it runs, `coret[x] == false` (`coret` = "crossed out") means `x` is
 prime. Checking one at a time with the square-root method takes about
 `n √n` steps; the sieve only about `n log log n` — for `n = 10⁶`, that is
-the difference between several seconds and several milliseconds.
+the difference between about 0.1 seconds and about 1 millisecond.
 
 ::: try-this
 Open [`exercises/07/05-saringan.cpp`](../exercises/07/05-saringan.cpp) and run it for `n = 1000000`.
@@ -351,7 +353,6 @@ one second.
 | `int a[1000000];` inside `main`            | stack memory runs out, the program crashes |
 | `besar = 0` for data that can be negative  | wrong answer                           |
 | `i < v.size() - 1` on an empty `vector`    | loops millions of times; use `(int)v.size()` |
-| forgetting `sort` before `next_permutation` | some arrangements never appear        |
 | `sort(a, a + n)` written as `sort(a, a + n - 1)` | the last element is not sorted   |
 
 ## OSN tips

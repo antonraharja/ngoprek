@@ -125,8 +125,8 @@ jawaban salah tanpa pesan apa pun.
 ::: try-this
 Buka [`exercises/14/01-sifat-modulo.cpp`](../exercises/14/01-sifat-modulo.cpp). Program itu menghitung
 `123456789 × 987654321 mod 1000000007` dengan dua cara: langsung dan dengan
-mengambil sisa lebih dulu. Ubah tipe `long long` menjadi `int` pada salah
-satunya dan lihat jawabannya rusak.
+mengambil sisa lebih dulu, lalu mencetak `versi rusak` yang perkaliannya
+meluap. Ubah `a` dan `b` sekaligus menjadi `int` dan lihat `cara 1` ikut rusak.
 :::
 
 ## Pangkat modulo cepat
@@ -182,7 +182,8 @@ Buka [`exercises/14/02-pangkat-mod.cpp`](../exercises/14/02-pangkat-mod.cpp). Si
 `cerr << "b=" << b << " hasil=" << hasil << " a=" << a << "\n";` sebagai
 baris **pertama** di dalam `while`, lalu jalankan untuk `3 5 1000`. Setiap
 baris memperlihatkan isi ketiga variabel sebelum langkah itu dikerjakan;
-cocokkan dengan kolom `b` dan `hasil` pada tabel di atas.
+cocokkan dengan kolom `b` dan `hasil` pada tabel di atas. Abaikan baris
+sesudah tiga baris pertama: itu dari perhitungan 2 pangkat 10¹⁸ di `main`.
 :::
 
 ## Teorema Fermat kecil
@@ -202,9 +203,9 @@ modulo `p − 1`:
 ::: warn
 Syarat "`a` tidak habis dibagi `p`" itu wajib. Untuk `p = 7` dan `a = 7`,
 7⁶ mod 7 bernilai 0, bukan 1. Pada soal kombinasi (Bab 17), syarat ini
-otomatis terpenuhi karena `MOD` = 10⁹ + 7 jauh lebih besar daripada seluruh
-faktorial yang dipakai — tetapi begitu `p` kecil, syaratnya harus
-diperiksa.
+otomatis terpenuhi karena semua `n` lebih kecil daripada `MOD` = 10⁹ + 7,
+sehingga `n!` tidak memuat faktor `MOD` — tetapi begitu `p` kecil, syaratnya
+harus diperiksa.
 :::
 
 **2. Pembagian modulo.** Kalikan kedua sisi dengan a⁻¹:
@@ -230,9 +231,9 @@ walaupun rumusnya berisi pembagian faktorial.
 
 ::: try-this
 Buka [`exercises/14/03-fermat.cpp`](../exercises/14/03-fermat.cpp). Program itu memeriksa aᵖ⁻¹ mod p untuk
-banyak nilai `a` dengan `p = 7` dan `p = 1.000.000.007`, lalu memakai invers
-untuk membagi. Jalankan, lalu ganti `p` menjadi bilangan bukan prima
-(misalnya 12) dan lihat teoremanya gagal.
+beberapa nilai `a` dengan `p = 7` dan dengan `q = 12` (bukan prima), lalu
+memakai invers untuk membagi. Jalankan, lalu bandingkan kedua kelompok
+keluarannya dan lihat teoremanya gagal pada `q = 12`.
 :::
 
 ## Pola soal yang memakai modulo

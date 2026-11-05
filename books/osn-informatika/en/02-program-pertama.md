@@ -69,7 +69,7 @@ Online judges read this number — a program that ends with a code other than
 `0` is judged *Runtime Error* even if its output is already correct.
 
 ::: note
-This five-line skeleton is the same for almost every OSN problem. Retype it from
+This six-line skeleton is the same for almost every OSN problem. Retype it from
 scratch every time you practice, do not copy-paste it, until your fingers know it by heart. Participants
 who have to think before writing the skeleton lose time in the first minute
 of the contest, exactly when the mind is at its freshest.
@@ -113,7 +113,7 @@ cout << "baris dua\n";
 
 The difference: `endl` also forces the output to be written immediately (*flush*),
 while `"\n"` does not. For problems with a very large amount of output, `"\n"`
-is faster. This book uses `"\n"` from Part 3 onward.
+is faster. This book mostly uses `"\n"` from Chapter 03 onward.
 
 Without `endl` or `"\n"`, the output sticks together on one line:
 
@@ -223,16 +223,16 @@ int main() {
 The message looks roughly like this:
 
     error.cpp: In function 'int main()':
-    error.cpp:5:28: error: expected ';' before 'return'
+    error.cpp:5:27: error: expected ';' before 'return'
         5 |     cout << "Halo" << endl
-          |                            ^
-          |                            ;
+          |                           ^
+          |                           ;
         6 |     return 0;
           |     ~~~~~~
 
 How to read it:
 
-1. `error.cpp:5:28` — file `error.cpp`, line 5, column 28.
+1. `error.cpp:5:27` — file `error.cpp`, line 5, column 27.
 2. `expected ';' before 'return'` — the compiler wants a semicolon before
    `return`.
 3. The `^` sign points at the position.
@@ -300,7 +300,9 @@ messages.
 | What was written                    | What happens                                |
 |-------------------------------------|---------------------------------------------|
 | missing semicolon                   | `expected ';' before ...` on the next line  |
-| `Cout`, `Main`, `Int`               | `was not declared in this scope`            |
+| `Cout`                              | `was not declared in this scope`            |
+| `Int main()`                        | `'Int' does not name a type`                |
+| `int Main()`                        | fails at linking: `undefined reference to 'main'` or `'WinMain'` |
 | `#include <iostream>;`              | no semicolon is needed on an `#include` line |
 | opening quote with no closing quote | `missing terminating " character`           |
 | `{` without `}`                     | `expected '}' at end of input`              |
@@ -323,8 +325,19 @@ output file.
 
 **Check your output with a machine's eyes.** In a Linux terminal, `./program |
 cat -A` shows tabs as `^I` and line ends as `$`, so
-hidden spaces become visible. An even better way: save the expected output
-to a file, then compare automatically.
+hidden spaces become visible. In PowerShell, this command shows the same
+thing:
+
+    ./program | ForEach-Object { ($_ -replace "`t", "^I") + '$' }
+
+An even better way: save the expected output to a file, then compare
+automatically. In PowerShell:
+
+    ./program | Out-File -Encoding ascii keluaran-saya.txt
+    fc.exe keluaran-saya.txt keluaran-benar.txt
+
+If `fc.exe` reports no differences (`no differences encountered`), the two
+files are identical. In a Linux terminal:
 
     ./program > keluaran-saya.txt
     diff keluaran-saya.txt keluaran-benar.txt
@@ -376,7 +389,7 @@ grade, school, and one sentence on why you want to take part in OSN. Use one
 ### Problem 2 — Name card
 
 Open [`exercises/02/homework/02-kartu-nama.cpp`](../exercises/02/homework/02-kartu-nama.cpp). Print a box made of the characters
-`+`, `-`, and `|` with your name in the middle, for example:
+`+`, `-`, and `|` with your name inside the box, for example:
 
     +----------------+
     |   Budi Santoso |

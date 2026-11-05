@@ -35,12 +35,12 @@ Penjelasan: petik pohon 1, 3, dan 5 → 5 + 8 + 9 = 22.
 Tiga fungsi di dalam satu berkas, ditambah pengukuran dan perbandingan.
 
 1. **`brute(n)`** — telusuri semua 2ⁿ cara memilih pohon, buang yang
-   bersebelahan, ambil jumlah terbesar. Hanya dipakai untuk `n ≤ 20`.
+   bersebelahan, ambil jumlah terbesar. Hanya dipakai untuk `n` kecil.
 2. **`greedy(n)`** — berulang kali ambil pohon berbuah terbanyak yang masih
    boleh dipetik, lalu tandai kedua tetangganya sebagai terlarang.
    **Pendekatan ini salah.** Tugasmu menemukan contoh kasus yang
    membuktikannya.
-3. **`dp(n)`** — dynamic programming, O(n).
+3. **`dp_mangga(n)`** — dynamic programming, O(n).
 
 Lalu, di `main`:
 
@@ -94,7 +94,7 @@ Tulis sebagai komentar di bagian atas berkasmu:
 Compile dan jalankan:
 
     g++ -std=c++17 -O2 -o mangga projects/03-tiga-pendekatan/starter.cpp
-    ./mangga < projects/03-tiga-pendekatan/contoh-masukan.txt
+    Get-Content projects/03-tiga-pendekatan/contoh-masukan.txt | ./mangga
 
 ## Sudah selesai?
 

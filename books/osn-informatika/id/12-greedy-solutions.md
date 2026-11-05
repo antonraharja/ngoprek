@@ -74,7 +74,8 @@ supaya kegiatan pertama pasti terambil.
 
 ```cpp
 sort(keg, keg + n, [](Kegiatan a, Kegiatan b) {
-    return a.selesai < b.selesai;
+    if (a.selesai != b.selesai) return a.selesai < b.selesai;
+    return a.mulai < b.mulai;      // kegiatan berdurasi nol: seri selesai
 });
 
 int banyak = 0, waktu = -1000000000;
@@ -93,11 +94,14 @@ for (int i = 0; i < n; i++) {
 | `1` / `5 5`                                              | `1`      |
 | `3` / `0 10` / `1 2` / `3 4`                             | `2`      |
 | `6` / `1 4` / `3 5` / `0 6` / `5 7` / `3 8` / `8 10`     | `3`      |
+| `2` / `1 1` / `0 1`                                      | `2`      |
 
 Kasus kedua adalah contoh penyangkal untuk greedy "waktu mulai paling awal",
 yang akan menjawab `1`. Kalau jawabanmu `1` di sini, berarti ukuran
 pengurutannya masih salah. Kasus pertama menguji kegiatan berdurasi nol —
-ia tetap satu kegiatan yang sah.
+ia tetap satu kegiatan yang sah. Kasus terakhir menguji seri waktu selesai:
+kalau `1 1` diambil lebih dulu, `0 1` tertolak, jadi yang mulai lebih awal
+harus didahulukan.
 
 **Kesalahan umum.**
 
@@ -115,7 +119,7 @@ Pertanyaannya hanya: siapa yang bisa menemaninya? Kalau ada yang bisa, yang
 paling menguntungkan adalah yang **paling ringan** — karena kalau yang
 paling ringan pun tidak muat, tidak ada yang muat.
 
-Dari situ muncul pola dua penunjuk: `kanan` selalu maju mundur satu langkah
+Dari situ muncul pola dua penunjuk: `kanan` selalu mundur satu langkah
 (orang terberat selalu berangkat), dan `kiri` hanya maju kalau ia ikut naik.
 
 **Pembahasan.**
@@ -139,7 +143,7 @@ while (kiri <= kanan) {
 | `5 6` / `1 2 3 4 5`          | `3`      | {1,5}, {2,4}, {3}         |
 | `5 100` / `90 20 30 70 50`   | `3`      | {20,70}, {30,50}, {90}    |
 
-Perhatikan bahwa keduanya berakhir dengan satu orang berangkat sendiri.
+Perhatikan bahwa ketiganya berakhir dengan satu orang berangkat sendiri.
 Itu wajar: yang menentukan bukan banyaknya orang, melainkan apakah yang
 paling ringan masih muat bersama yang paling berat.
 
@@ -166,7 +170,7 @@ cepat sampai `k = 30`. (Bab 13 memperbaikinya menjadi dynamic programming.)
     k = 18: greedy 6, terbaik 5
     ...
 
-Polanya jelas: setiap `k` berbentuk `4m + 2` membuat greedy salah, karena
+Polanya jelas: setiap `k` berbentuk `4m + 2` dengan `m` ≥ 1 membuat greedy salah, karena
 greedy mengambil koin 4 sampai tersisa 2, lalu terpaksa memakai dua koin 1,
 padahal dua koin 3 lebih hemat.
 
@@ -226,7 +230,8 @@ Pencari contoh penyangkal membangkitkan kegiatan acak dengan `n` antara 2
 dan 5, lalu membandingkan tiap greedy dengan brute force atas semua 2ⁿ
 himpunan bagian.
 
-**Contoh penyangkal yang ditemukan.**
+**Contoh penyangkal yang ditemukan.** Deret `rand()` bisa berbeda antar-sistem,
+jadi contoh yang kamu temukan bisa berbeda.
 
 *Greedy menurut waktu mulai paling awal* gagal pada lima kegiatan:
 
@@ -356,7 +361,9 @@ for (int i = 0; i < n; i++) {
 }
 ```
 
-Menyimpan pasangan sebagai `(kanan, kiri)` membuat `sort` biasa langsung
+`pair` menyimpan dua nilai sekaligus, yang dibaca dengan `.first` dan
+`.second`, dan `sort` membandingkan `.first` lebih dulu, lalu `.second` kalau
+seri. Menyimpan pasangan sebagai `(kanan, kiri)` membuat `sort` biasa langsung
 mengurutkan menurut ujung kanan, tanpa perlu menulis fungsi pembanding.
 
 **Uji.**
@@ -368,9 +375,10 @@ mengurutkan menurut ujung kanan, tanpa perlu menulis fungsi pembanding.
 | `2` / `1 1` / `2 2`                     | `2`      | selang sepanjang satu titik |
 
 Kasus kedua adalah penguji urutan: kalau diurutkan menurut ujung kiri,
-selang `1 10` diproses lebih dulu dan posnya berdiri di kilometer 10,
-sehingga dua selang sisanya masing-masing perlu pos sendiri — jawabannya
-menjadi 3.
+selang `1 10` diproses lebih dulu dan posnya berdiri di kilometer 10.
+Perulangan di atas lalu menganggap `2 3` dan `5 6` sudah terawasi dan
+menjawab 1; kalau kedua ujungnya diperiksa, dua selang itu masing-masing
+perlu pos sendiri dan jawabannya menjadi 3. Keduanya salah.
 
 **Kesalahan umum.**
 
@@ -387,7 +395,7 @@ menjadi 3.
 dengan yang terbesar, terkecil kedua dengan terbesar kedua, dan seterusnya.
 
 **Argumen penukaran.** Perhatikan barang terberat, sebut `B`. Ia pasti
-berpasangan dengan seseorang, dan beban gerobaknya adalah `B` ditambah berat
+berpasangan dengan barang lain, dan beban gerobaknya adalah `B` ditambah berat
 pasangannya. Karena `B` tidak bisa dihindari, satu-satunya yang bisa
 dikecilkan adalah berat pasangannya — jadi pasangan terbaik untuk `B` adalah
 barang paling ringan. Sesudah keduanya diambil, sisanya adalah soal yang
@@ -426,8 +434,6 @@ bahwa struktur pasangannya belum dimengerti.
   terkecil kedua. Untuk contoh soal itu menghasilkan 13, bukan 9.
 - Menjumlahkan seluruh beban lalu membaginya. Yang ditanya beban terberat,
   bukan rata-rata.
-- Memakai `int`: dua berat 10⁹ berjumlah 2 × 10⁹, sudah melewati batas
-  `int`.
 
 ## Kalau masih tersendat
 

@@ -40,8 +40,8 @@ each containing one detail. Check one thing that is easy to miss:
 there are no blank lines between them, and no spaces at the end of a line.
 
 ::: note
-`endl` is used in this chapter because it is the only thing introduced so far. From Part 3
-this book switches to the faster `"\n"`. For a problem this small
+`endl` is used in this problem. From Chapter 03 this book mostly uses the
+faster `"\n"`. For a problem this small
 the two are the same — what matters is being consistent within one program.
 :::
 
@@ -53,7 +53,7 @@ the two are the same — what matters is being consistent within one program.
 
 ## Problem 2 — Name card
 
-**Problem.** Print a box of `+`, `-`, and `|` with a name in the middle.
+**Problem.** Print a box of `+`, `-`, and `|` with a name inside the box.
 
 **How to think about it.** The picture has three lines, so the code has three `cout`s. The
 important part: **the top, middle, and bottom lines must have the same length**, otherwise
@@ -92,8 +92,8 @@ how easy it is after Chapter 05.
 **Problem.** Print a table of the names and scores of three friends with `\t` as the separator.
 
 **How to think about it.** `\t` jumps to the next tab position, rather than adding a
-fixed number of spaces. That is why the columns look aligned as long as the names are the same
-length or differ by no more than one tab jump.
+fixed number of spaces. That is why the columns look aligned as long as all the names end
+between the same two tab positions, for example all shorter than 8 characters.
 
 **Walkthrough.**
 
@@ -203,7 +203,7 @@ is still being read as a line break command, not as two ordinary characters.
 
 - Writing `\n` instead of `\\n`, so the sentence is cut into two lines.
 - Forgetting the `\` on a quote, so the compiler thinks the text has ended
-  and complains `expected ';'`.
+  and complains `stray '\' in program`.
 
 ## OSN-style exercises — walkthrough
 
@@ -229,7 +229,12 @@ cout << ".#.#.#.#\n";
 ```
 
 **Tests.** There must be exactly eight lines and each line exactly eight
-characters. A quick way to check this in the terminal:
+characters. A quick way to check this in PowerShell:
+
+    (./catur).Count
+    ./catur | ForEach-Object { $_.Length }
+
+In a Linux terminal:
 
     ./catur | wc -l
     ./catur | awk '{ print length($0) }'
@@ -257,7 +262,11 @@ cout << " ####\n";
 cout << "#####\n";
 ```
 
-**Tests.** Every line must have length five:
+**Tests.** Every line must have length five. In PowerShell:
+
+    ./tangga | ForEach-Object { $_.Length }
+
+In a Linux terminal:
 
     ./tangga | awk '{ print length($0) }'
 
@@ -286,7 +295,11 @@ cout << "Pensil\t3\t6000\n";
 cout << "Buku\t2\t14000\n";
 ```
 
-**Tests.** Tabs are not visible on screen, so check with `cat -A`:
+**Tests.** Tabs are not visible on screen, so show them as `^I`. In PowerShell:
+
+    ./struk | ForEach-Object { ($_ -replace "`t", "^I") + '$' }
+
+In a Linux terminal:
 
     ./struk | cat -A
 
@@ -296,8 +309,9 @@ must read `Toko^I"Sumber Rejeki"$`.
 **Common mistakes.**
 
 - Replacing the tab with several spaces because they look the same on screen.
-- Writing `C:\struk` in the code: `\s` is not a recognized escape, and
-  the compiler complains `unknown escape sequence`.
+- Writing `C:\struk` in the code: `\s` is not a recognized escape. g++ only
+  gives the warning `unknown escape sequence`, the program still runs, and
+  the output is wrong because the backslash is gone.
 - Forgetting one `\` on the closing quote, so the whole rest of the line
   is treated as part of the text.
 

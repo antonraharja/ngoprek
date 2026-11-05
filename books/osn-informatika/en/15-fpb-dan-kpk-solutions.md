@@ -135,8 +135,8 @@ computed in sequence. The initial value `1` is right here, because
 LCM(1, x) = x.
 
 Watch out for overflow: the running LCM grows quickly. This problem
-restricts `n ≤ 15` and values ≤ 1,000 precisely so that the answer still
-fits.
+guarantees that the answer fits; the limits `n ≤ 15` and values ≤ 1,000 alone
+are not enough.
 
 **Walkthrough.**
 
@@ -247,8 +247,8 @@ long long banyak = (p / sisi) * (l / sisi);
 cout << sisi << " " << banyak << "\n";
 ```
 
-The upper bound on the number of tiles is `P × L` = 10¹⁸, which happens
-when the GCD is 1. That fits in `long long` but not in `int`.
+The largest number of tiles approaches 10¹⁸, when the GCD is 1. That fits in
+`long long` but not in `int`.
 
 **Tests.**
 
@@ -264,8 +264,6 @@ when the GCD is 1. That fits in `long long` but not in `int`.
   which does not divide 18 exactly.
 - Finding the GCD by trying every divisor from 1 to `P`. For
   `P` = 10⁹ that is 10⁹ iterations per case.
-- Computing the number of tiles as `p * l / (sisi * sisi)`. The result is
-  the same, but `p * l` overflows first for large values.
 
 ### Problem 2 — Common Multiples
 

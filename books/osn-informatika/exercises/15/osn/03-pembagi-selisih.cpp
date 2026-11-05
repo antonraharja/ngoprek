@@ -9,7 +9,7 @@
 // Contoh keluaran: 6
 //
 // Compile:  g++ -std=c++17 -O2 -o selisih exercises/15/osn/03-pembagi-selisih.cpp
-// Jalankan: printf "3\n5 11 17\n" | ./selisih
+// Jalankan: Get-Content masukan.txt | ./selisih   (masukan.txt berisi contoh masukan di atas)
 
 #include <iostream>
 #include <vector>

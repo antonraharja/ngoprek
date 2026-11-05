@@ -13,7 +13,7 @@
 // N sampai 20 -- itu petunjuk bentuk penyelesaiannya.
 //
 // Compile:  g++ -std=c++17 -O2 -o himpunan exercises/11/osn/02-himpunan-terdekat.cpp
-// Jalankan: printf "4 10\n3 34 4 12\n" | ./himpunan
+// Jalankan: Get-Content masukan.txt | ./himpunan   (masukan.txt berisi contoh masukan di atas)
 
 #include <iostream>
 #include <vector>

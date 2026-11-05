@@ -194,6 +194,8 @@ sort(v.begin(), v.end());        // vector
 Untuk urutan menurun:
 
 ```cpp
+#include <functional>
+
 sort(v.begin(), v.end(), greater<int>());
 ```
 
@@ -297,8 +299,8 @@ seluruhnya, karena kelipatannya pun sudah tercoret.
 
 Sesudah dijalankan, `coret[x] == false` berarti `x` prima. Memeriksa satu
 per satu dengan cara akar memerlukan sekitar `n √n` langkah; saringan hanya
-sekitar `n log log n` — untuk `n = 10⁶`, itu perbedaan antara beberapa detik
-dan beberapa milidetik.
+sekitar `n log log n` — untuk `n = 10⁶`, itu perbedaan antara sekitar 0,1 detik
+dan sekitar 1 milidetik.
 
 ::: try-this
 Buka [`exercises/07/05-saringan.cpp`](../exercises/07/05-saringan.cpp) dan jalankan untuk `n = 1000000`.
@@ -349,7 +351,6 @@ satu detik.
 | `int a[1000000];` di dalam `main`          | memori tumpukan habis, program berhenti mendadak |
 | `besar = 0` untuk data yang bisa negatif   | jawaban salah                          |
 | `i < v.size() - 1` pada `vector` kosong    | berputar jutaan kali; pakai `(int)v.size()` |
-| lupa `sort` sebelum `next_permutation`     | sebagian susunan tidak pernah muncul   |
 | `sort(a, a + n)` ditulis `sort(a, a + n - 1)` | elemen terakhir tidak ikut terurut  |
 
 ## Tips OSN

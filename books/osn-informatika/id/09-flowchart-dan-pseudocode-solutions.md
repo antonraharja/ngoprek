@@ -206,12 +206,17 @@ E k d route=back
 **Pembahasan (kode).**
 
 ```cpp
+bool pertama = true;
 for (int x = 2; x <= n; x++) {
     bool prima = true;
     for (int d = 2; d * d <= x; d++) {
         if (x % d == 0) prima = false;
     }
-    if (prima) cout << x << " ";
+    if (prima) {
+        if (!pertama) cout << " ";
+        cout << x;
+        pertama = false;
+    }
 }
 cout << "\n";
 ```
@@ -225,8 +230,8 @@ cout << "\n";
 
 Kalau flowchart-nya diperbaiki dengan benar, keluarannya persis daftar itu.
 Dua gejala kalau salah satu perbaikan terlewat: program menggantung (langkah
-`d = d + 1` masih hilang) atau mencetak bilangan bukan prima seperti `4`
-dan `9` (panah baliknya masih menuju kotak yang keliru).
+`d = d + 1` masih hilang) atau mencetak bilangan yang sama terus-menerus
+(panah baliknya masih menuju kotak yang keliru).
 
 **Kesalahan umum.**
 

@@ -185,16 +185,17 @@ for (int uji = 1; uji <= 1000; uji++) {
     int a[10];
     for (int i = 0; i < n; i++) a[i] = rand() % 21 - 10;
 
-    if (lambat(a, n) != cepat(a, n)) {
-        cout << "berbeda: n = " << n << "\n";
+    if (lambat(a, n) != cepat_bug(a, n)) {
+        cout << "versi lama gagal pada uji ke-" << uji << ", n = " << n << "\n";
         for (int i = 0; i < n; i++) cout << a[i] << " ";
-        cout << "\n";
+        cout << "\nlambat = " << lambat(a, n)
+             << ", cepat_bug = " << cepat_bug(a, n) << "\n";
         break;
     }
 }
 ```
 
-The fix is one character: `i < n - 1` becomes `i < n`.
+The fix is in one place: `i < n - 1` becomes `i < n`.
 
 **Tests.** The answer program prints:
 
@@ -202,6 +203,9 @@ The fix is one character: `i < n - 1` becomes `i < n`.
     4 4 0 -4
     lambat = 8, cepat_bug = 4
     versi perbaikan cocok pada 1000 uji
+
+This output is from one run on Linux. `rand()` on Windows uses a different
+sequence, so your case and test number may differ.
 
 Note how small the counterexample is: four numbers. That is exactly the
 purpose of a reference tester — not just telling you there is a bug, but
@@ -239,14 +243,14 @@ The actual numbers, measured with `clock()` on the author's machine (g++ 13,
 
 | `N`     | Time of the `N²` version |
 |---------|--------------------------|
-| 10,000  | 0.05 seconds             |
-| 20,000  | 0.19 seconds             |
-| 40,000  | 0.76 seconds             |
-| 80,000  | 3.08 seconds             |
-| 200,000 | 11.30 seconds            |
+| 10,000  | 0.02 seconds             |
+| 20,000  | 0.09 seconds             |
+| 40,000  | 0.38 seconds             |
+| 80,000  | 1.51 seconds             |
+| 200,000 | 9.58 seconds             |
 
 Note the pattern: `N` doubles, the time quadruples. That is the signature
-of `N²`. The single-pass version below solves `N` = 200,000 in 0.0003
+of `N²`. The single-pass version below solves `N` = 200,000 in 0.0002
 seconds on the same machine.
 
 **How to think about it.** The key is one question: *what is the largest sum

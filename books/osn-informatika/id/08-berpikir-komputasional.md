@@ -175,7 +175,7 @@ memikirkan idenya sama sekali.
 ::: warn
 Batasan adalah petunjuk yang paling sering diabaikan pemula. Kalau soal
 menulis `n ≤ 100.000` dan rencanamu memakai perulangan bersarang (n²), itu
-sepuluh miliar langkah — tidak akan selesai. Batasan memberi tahu jenis
+sepuluh miliar langkah — tidak akan selesai dalam batas waktu. Batasan memberi tahu jenis
 penyelesaian yang dicari **sebelum** kamu menulis satu baris pun. Bab 10
 membahas cara menghitungnya.
 :::
@@ -212,8 +212,8 @@ dan kodenya sendiri hanya sepuluh baris.
 ::: try-this
 Buka [`exercises/08/02-selisih-terkecil.cpp`](../exercises/08/02-selisih-terkecil.cpp). Di dalamnya ada dua fungsi:
 cara semua pasangan dan cara urutkan-dulu. Jalankan untuk `n = 2000`
-(keduanya cepat), lalu untuk `n = 200000` — dan lihat cara pertama tidak
-selesai-selesai.
+(keduanya cepat), lalu untuk `n = 200000` — dan lihat cara pertama memerlukan
+belasan detik, jauh melewati batas waktu.
 :::
 
 ## Pekerjaan rumah
@@ -336,7 +336,7 @@ ketiganya secara terpisah:
 **Kalau buntu, kerjakan versi kecilnya dulu.** Menulis jawaban lambat yang
 pasti benar untuk `N` kecil memberi dua hal sekaligus: nilai dari subsoal
 berbatas kecil, dan alat untuk memeriksa jawaban cepat yang ditulis
-kemudian. Cara membandingkan keduanya secara otomatis dibahas di Bab 11.
+kemudian. Cara membandingkan keduanya secara otomatis dibahas di Bab 10.
 
 ::: note
 Kebiasaan yang layak dipaksakan: tulis kalimat "diberikan ..., cetak ..."

@@ -177,7 +177,7 @@ thinking about the idea at all.
 ::: warn
 Constraints are the hint beginners ignore most often. If a problem says
 `n ≤ 100,000` and your plan uses nested loops (n²), that is ten billion
-steps — it will not finish. The constraints tell you what kind of solution
+steps — it will not finish within the time limit. The constraints tell you what kind of solution
 is wanted **before** you write a single line. Chapter 10 covers how to
 count it.
 :::
@@ -215,8 +215,8 @@ code itself is only ten lines.
 ::: try-this
 Open [`exercises/08/02-selisih-terkecil.cpp`](../exercises/08/02-selisih-terkecil.cpp). It contains two functions:
 the all-pairs method and the sort-first method. Run it for `n = 2000`
-(both are fast), then for `n = 200000` — and watch the first method never
-finish.
+(both are fast), then for `n = 200000` — and watch the first method take more
+than ten seconds, far past the time limit.
 :::
 
 ## Homework
@@ -339,7 +339,7 @@ three separately:
 that is certainly correct for small `N` gives two things at once: points
 from the subtasks with small constraints, and a tool for checking the fast
 answer written later. How to compare the two automatically is covered in
-Chapter 11.
+Chapter 10.
 
 ::: note
 A habit worth forcing: write the sentence "given ..., print ..." as a

@@ -20,7 +20,7 @@ int main() {
 
     cout << dp[n] << "\n";
 
-    // Coba ini: izinkan langkah 3 anak tangga juga. Hanya baris
-    // transisinya yang berubah (hati-hati dengan i < 3).
+    // Coba ini: izinkan langkah 3 anak tangga juga. Ubah baris transisinya,
+    // tambahkan dp[2] = 2, dan mulai i dari 3.
     return 0;
 }

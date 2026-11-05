@@ -57,7 +57,8 @@ benar, dan tidak disertai pesan error apa pun.
 
 **Kesalahan umum.**
 
-- Memakai `int total`. Hasilnya angka negatif tanpa pesan error.
+- Memakai `int total`. Hasilnya angka salah tanpa pesan error, bisa positif
+  maupun negatif.
 - Memakai rumus tetapi lupa *cast*, sehingga hasilnya tetap salah.
 
 ## Soal 2 — Jumlah digit
@@ -68,7 +69,7 @@ benar, dan tidak disertai pesan error apa pun.
 penampung, buang digit itu dengan `/ 10`, ulangi selama bilangannya masih
 lebih dari nol. Karena batasnya 10¹⁸, bilangan yang dibaca harus
 `long long`; penampung jumlahnya boleh `int` karena maksimalnya hanya
-19 × 9 = 171.
+18 × 9 = 162.
 
 **Pembahasan.**
 
@@ -99,8 +100,8 @@ terbaca, bukan sebagian.
 
 **Kesalahan umum.**
 
-- Membaca ke `int` untuk masukan 10¹⁸. `cin` akan gagal dan `n` berisi nilai
-  tak terduga.
+- Membaca ke `int` untuk masukan 10¹⁸. `cin` akan gagal dan `n` berisi
+  2147483647.
 - Menulis `while (n >= 0)`, yang tidak pernah berhenti karena `0 / 10`
   tetap `0`.
 

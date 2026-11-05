@@ -207,12 +207,17 @@ E k d route=back
 **Walkthrough (code).**
 
 ```cpp
+bool pertama = true;
 for (int x = 2; x <= n; x++) {
     bool prima = true;
     for (int d = 2; d * d <= x; d++) {
         if (x % d == 0) prima = false;
     }
-    if (prima) cout << x << " ";
+    if (prima) {
+        if (!pertama) cout << " ";
+        cout << x;
+        pertama = false;
+    }
 }
 cout << "\n";
 ```
@@ -226,7 +231,7 @@ cout << "\n";
 
 If the flowchart is fixed correctly, the output is exactly that list. Two
 symptoms if one of the fixes is missed: the program hangs (the `d = d + 1`
-step is still missing) or it prints non-prime numbers such as `4` and `9`
+step is still missing) or it prints the same number over and over
 (the back arrow still points to the wrong box).
 
 **Common mistakes.**

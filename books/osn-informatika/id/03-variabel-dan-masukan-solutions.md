@@ -58,7 +58,7 @@ menyebut batas lebih tinggi sedikit saja, jawabannya harus `long long`.
 **Cara berpikir.** Jebakannya pembagian bulat. `(80 + 85 + 91) / 3` memberi
 `85`, bukan `85.33`, karena semua bilangannya bulat. Bagi dengan `3.0` supaya
 C++ menghitung secara pecahan. Untuk mengatur jumlah desimal, pakai `fixed`
-dan `setprecision(2)` dari `<iomanip>`.
+dan `setprecision(2)` (yang terakhir dari `<iomanip>`).
 
 **Pembahasan.**
 
@@ -288,8 +288,8 @@ cout << fixed << setprecision(2) << akhir << "\n";
 ```
 
 `fixed` berarti "tulis dalam bentuk desimal biasa, bukan notasi ilmiah", dan
-`setprecision(2)` berarti "dua digit di belakang koma". Keduanya dari
-`<iomanip>` dan harus disertakan.
+`setprecision(2)` berarti "dua digit di belakang koma". `setprecision` berasal
+dari `<iomanip>`, yang harus disertakan.
 
 **Uji.**
 

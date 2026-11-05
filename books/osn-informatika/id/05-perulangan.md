@@ -406,9 +406,9 @@ bentuk penyelesaian yang muat:
 
 | Batasan `N`  | Perulangan yang masih muat dalam 1 detik |
 |--------------|------------------------------------------|
-| ≤ 1.000      | dua tingkat bersarang (`N²` = 10⁶)       |
-| ≤ 100.000    | satu tingkat, atau `N log N`             |
-| ≤ 1.000.000  | satu tingkat saja                        |
+| ≤ 5.000      | dua tingkat bersarang (`N²` = 2,5 × 10⁷) |
+| ≤ 200.000    | satu tingkat, atau `N log N`             |
+| ≤ 10.000.000 | satu tingkat saja                        |
 | ≤ 10¹⁸       | tidak boleh ada perulangan atas `N`      |
 
 Batasan 10¹⁸ adalah isyarat yang jelas: yang diminta rumus atau pengulangan
@@ -425,7 +425,7 @@ error.** Kalau jawabanmu benar di komputer sendiri tetapi kena TLE di semua
 berkas uji, curigai syarat berhenti yang tidak pernah tercapai — misalnya
 `while (n != 1)` untuk `n` yang bisa bernilai 0.
 
-**Keluaran banyak baris lebih baik dikumpulkan.** Untuk soal yang mencetak
+**Keluaran banyak baris: pakai `"\n"`.** Untuk soal yang mencetak
 ratusan ribu baris, mencetak dengan `endl` di setiap perulangan membuat
 program berkali-kali lipat lebih lambat. Pakai `"\n"`.
 

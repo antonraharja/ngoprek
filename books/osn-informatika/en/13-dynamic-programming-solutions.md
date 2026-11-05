@@ -60,8 +60,6 @@ end.
 
 **Common mistakes.**
 
-- Writing `if (n >= 2) dp[2] = 2;` without the `n >= 1` and `n >= 2` guards,
-  then reading a `dp[n]` that holds garbage for small `n`.
 - Forgetting `% MOD` inside the loop, so it overflows even though the
   answer is reduced modulo at the end.
 - Using `int` for `dp`. The sum of three values close to 10⁹ exceeds the

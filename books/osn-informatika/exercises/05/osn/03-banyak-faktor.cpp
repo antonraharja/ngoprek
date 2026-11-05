@@ -12,7 +12,7 @@
 //                  2
 //
 // Compile:  g++ -std=c++17 -O2 -o faktor exercises/05/osn/03-banyak-faktor.cpp
-// Jalankan: printf "3\n12\n1\n97\n" | ./faktor
+// Jalankan: echo "3 12 1 97" | ./faktor
 
 #include <iostream>
 using namespace std;

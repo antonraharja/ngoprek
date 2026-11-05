@@ -216,7 +216,6 @@ The translation is almost line by line:
 | `FOR i FROM 2 TO n`        | `for (int i = 1; i < n; i++)`        |
 | `IF a[i] > besar`          | `if (a[i] > besar)`                  |
 | `WHILE sisa > 0`           | `while (sisa > 0)`                   |
-| `a[i]`                     | `a[i - 1]` if the pseudocode starts at 1 |
 
 Watch the index shift: pseudocode in this book writes arrays starting at 1
 (like OSN problems), while C++ starts at 0. This is one of the most common
@@ -314,8 +313,9 @@ a comment, then translate it to code and run it to check.
 
 Open [`exercises/09/homework/05-flowchart-salah.cpp`](../exercises/09/homework/05-flowchart-salah.cpp). The flowchart in
 the comment is supposed to print the prime numbers from 2 to `n`, but it has
-three mistakes: one diamond branch is unlabeled, one increment step is
-missing, and one back arrow points to the wrong box. Find all three, write
+three mistakes: one diamond branch is unlabeled, the increment step of the
+inner loop is missing, and the back arrow of the outer loop points to the
+wrong box without increasing `x`. Find all three, write
 the fixes as comments, then write the correct code.
 :::
 

@@ -110,7 +110,7 @@ long long pangkat_mod(long long a, long long b, long long m) {
         a = a * a % m;
         b /= 2;
     }
-    return hasil;
+    return hasil % m;
 }
 ```
 
@@ -135,8 +135,9 @@ yang dikerjakan.
   selesai.
 - Menulis `int` untuk `a` atau `hasil`. `a * a` dengan `a` mendekati 10⁹
   membutuhkan `long long`.
-- Lupa bahwa untuk `m = 1` jawabannya selalu 0; rumus di atas sudah
-  menanganinya karena `hasil * a % 1` selalu 0.
+- Lupa bahwa untuk `m = 1` jawabannya selalu 0. Saat `b = 0` perulangannya
+  tidak berjalan dan `hasil` masih 1, karena itu baris terakhir menulis
+  `return hasil % m`.
 
 ## Soal 4 — Uji habis dibagi 9
 
@@ -325,7 +326,7 @@ sebagai parameter.
 |-------------|-------------|-------------------------------------|
 | `2 3 2`     | `512`       | contoh soal, hasilnya masih kecil   |
 | `5 1 1`     | `5`         | eksponen bernilai 1                 |
-| `2 10 9`    | `140625001` | eksponen 10⁹, memaksa pemakaian Fermat |
+| `2 10 10`   | `291251492` | eksponen 10¹⁰, melebihi `p` − 1, memaksa pemakaian Fermat |
 
 **Kesalahan umum.**
 

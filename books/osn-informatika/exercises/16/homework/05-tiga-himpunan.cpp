@@ -9,6 +9,7 @@
 //
 // Contoh masukan:  100 2 3 5
 // Contoh keluaran: 74
+//                  cacah langsung: 74
 //
 // Compile:  g++ -std=c++17 -O2 -o tigahimpunan exercises/16/homework/05-tiga-himpunan.cpp
 // Jalankan: ./tigahimpunan

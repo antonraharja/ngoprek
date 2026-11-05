@@ -60,8 +60,6 @@ akhir.
 
 **Kesalahan umum.**
 
-- Menulis `if (n >= 2) dp[2] = 2;` tanpa penjaga `n >= 1` dan `n >= 2`,
-  lalu membaca `dp[n]` yang berisi sampah untuk `n` kecil.
 - Lupa `% MOD` di dalam perulangan, sehingga meluap walaupun jawabannya
   akhirnya di-modulo.
 - Memakai `int` untuk `dp`. Penjumlahan tiga nilai hampir 10⁹ melewati batas

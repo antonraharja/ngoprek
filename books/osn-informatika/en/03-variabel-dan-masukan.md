@@ -88,7 +88,7 @@ int x = 2147483647;      // largest int value
 cout << x + 1 << "\n";   // -2147483648
 ```
 
-The two examples that most often ruin answers in contests:
+The three examples that most often ruin answers in contests:
 
 | Computation            | Correct answer | Result when stored in `int` |
 |------------------------|---------------|------------------------------|
@@ -242,8 +242,8 @@ One extra `cin >>` makes the program wait for input that will never come.
 
 ::: warn
 `cin >> x` with `x` of type `int` will **fail** if what is available in the
-queue is not a number. When it fails, `x` is not filled and all subsequent
-reads fail as well — usually this shows up as a program that prints garbage
+queue is not a number. When it fails, `x` becomes 0, all subsequent reads
+fail as well, and their variables are not filled — usually this shows up as a program that prints garbage
 numbers or prints nothing at all. If your output is strange from the start,
 first check whether the reading order matches the problem's input format.
 :::
@@ -380,7 +380,7 @@ after the fix as a comment at the top of the file.
 |---------------------------------------|--------------------------------------------------|
 | `int` for a result exceeding 2 × 10⁹  | negative answer without any error message        |
 | `long long x = a * b;` with `a`, `b` of type `int` | overflows before being copied; add a *cast* |
-| `int rata = jumlah / n;`              | fraction discarded; use `(double)jumlah / n`     |
+| `int rata = jumlah / n;`              | fraction discarded; use `double rata = (double)jumlah / n;` |
 | `if (a == b)` on two `double` values  | almost always wrong; compare the difference      |
 | `cout << "Masukkan n: ";`             | extra output makes the judge mark it wrong       |
 | `getline` right after `cin >> n`      | reads an empty line; call `cin.ignore()` first   |
@@ -448,8 +448,8 @@ section to the end before deciding on `setprecision`.
 - `cin >>` skips all spaces and newlines, then reads one value.
 - A program for the judge reads from standard input and prints **only** the
   requested answer.
-- `fixed` and `setprecision(k)` from `<iomanip>` set the number of digits
-  after the decimal point.
+- `fixed` and `setprecision(k)` (the latter from `<iomanip>`) set the number
+  of digits after the decimal point.
 
 ## OSN-style exercises
 

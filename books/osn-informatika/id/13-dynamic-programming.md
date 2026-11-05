@@ -7,7 +7,8 @@ sekali**, dan menyimpan jawabannya untuk dipakai lagi.
 Dua syarat sebuah soal bisa diselesaikan dengan DP:
 
 1. **Submasalah tumpang tindih.** Submasalah yang sama muncul berkali-kali —
-   seperti `fib(43)` yang dihitung ratusan juta kali di Bab 06.
+   seperti `fib(3)` yang dihitung ratusan juta kali saat menghitung `fib(45)`
+   di Bab 06.
 2. **Substruktur optimal.** Jawaban terbaik untuk soal besar tersusun dari
    jawaban terbaik submasalahnya.
 
@@ -119,7 +120,8 @@ berbeda sebenarnya berkeadaan sama.
 
 ::: try-this
 Buka [`exercises/13/01-tangga.cpp`](../exercises/13/01-tangga.cpp) dan ubah agar langkahnya boleh 1, 2,
-atau 3 anak tangga. Hanya baris transisinya yang berubah.
+atau 3 anak tangga. Ubah baris transisinya, tambahkan `dp[2] = 2`, dan mulai
+`i` dari 3.
 :::
 
 ## Contoh 2: koin paling sedikit
@@ -172,7 +174,7 @@ memeriksa `m` koin. Untuk `k = 10⁶` dan `m = 10` itu 10 juta — cepat.
 ::: try-this
 Buka [`exercises/13/02-koin.cpp`](../exercises/13/02-koin.cpp). Tambahkan perulangan yang mencetak seluruh
 isi `dp[0..k]`, jalankan untuk koin `1 3 4` dan `k = 10`, lalu cocokkan
-baris pertama tabel di atas. Perhatikan `dp[10] = 3`, sedangkan greedy
+baris `dp[v]` pada tabel di atas. Perhatikan `dp[10] = 3`, sedangkan greedy
 menjawab 4.
 :::
 
@@ -316,6 +318,7 @@ jawabannya harus 2.
 Buka [`exercises/13/homework/03-cara-koin.cpp`](../exercises/13/homework/03-cara-koin.cpp). Dengan masukan yang sama
 seperti soal 2, cetak **banyaknya cara** membentuk nilai `k`, dengan
 urutan pengambilan tidak dianggap berbeda (`3 + 1` sama dengan `1 + 3`).
+Cetak sisa baginya terhadap 1.000.000.007.
 Petunjuk: perulangan luar menelusuri koin, perulangan dalam menelusuri
 nilai. Kalau urutannya dibalik, yang terhitung adalah urutan yang berbeda.
 

@@ -138,7 +138,8 @@ occupancy at the end will answer `0`.
 
 **Common mistakes.**
 
-- Letting passengers on first and then off, so the record is too large.
+- Checking the record after passengers get on but before they get off, so
+  the record is too large.
 - Printing `di_dalam` at the end instead of `terbanyak`.
 
 ## Challenge — Lamps
@@ -231,7 +232,8 @@ turns the problem from "an array of 200,000 elements" into "two
 variables".
 
 Check the type: just before being emptied, the warehouse holds at most
-`K − 1 + Aᵢ`, which can approach 2 × 10⁹ — beyond `int`.
+`K − 1 + Aᵢ`, which is 1,999,999,999. That still fits in `int`, but barely, so
+`long long` is used to remove any doubt.
 
 **Walkthrough.**
 
@@ -268,7 +270,6 @@ never sold must still be printed.
 - Using `>` instead of `>=`. The problem statement says "reaches `K`
   fruits or more".
 - Forgetting to empty the warehouse after a sale.
-- Using `int` for `simpanan` ("stock").
 
 ### Problem 2 — New Record
 

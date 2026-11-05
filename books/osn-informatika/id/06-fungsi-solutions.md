@@ -82,8 +82,8 @@ cout << banyak << "\n";
 ```
 
 Perlu diingat batasnya: cara ini memeriksa setiap bilangan satu per satu,
-dengan biaya sekitar `n √n` langkah. Untuk `n = 1.000.000` masih jalan
-beberapa detik; di atas itu dibutuhkan *saringan Eratosthenes*, yang memakai
+dengan biaya sekitar `n √n` langkah. Untuk `n = 1.000.000` masih selesai
+dalam sekitar 0,1 detik; di atas itu dibutuhkan *saringan Eratosthenes*, yang memakai
 array dan dibahas di Bab 07.
 
 **Uji.**
@@ -280,7 +280,7 @@ membuat yang kedua tinggal satu baris.
 
 Perulangan luarnya berhenti saat `n < 10`. Jangan memakai "ulangi dua kali"
 atau jumlah putaran tetap: untuk `N` sampai 10¹⁸, jumlah digitnya paling
-besar 19 × 9 = 171, lalu 1 + 7 + 1 = 9 — jadi paling banyak tiga putaran,
+besar 18 × 9 = 162, lalu 1 + 6 + 2 = 9 — jadi paling banyak tiga putaran,
 tetapi menuliskannya sebagai syarat jauh lebih aman daripada menghitungnya
 sendiri.
 
@@ -396,6 +396,12 @@ Periksa dua hal: banyaknya baris perpindahan harus tepat 2^`N` − 1, dan
 cakram terbesar hanya boleh bergerak satu kali, tepat di tengah daftar.
 Untuk `N` = 15, keluarannya 32.768 baris — satu baris jumlah ditambah
 32.767 perpindahan.
+
+Di PowerShell:
+
+    (echo 15 | ./hanoi).Count
+
+Di terminal Linux:
 
     echo 15 | ./hanoi | wc -l
 

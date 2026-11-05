@@ -302,7 +302,7 @@ memang kecil.
 
 **Algoritma Euclid sangat cepat, jadi jangan diganti.** Mencari FPB dengan
 mencoba semua pembagi memerlukan sampai 10⁹ langkah untuk bilangan sebesar
-itu; Euclid menyelesaikannya dalam puluhan langkah. Perbedaannya bukan
+10⁹; Euclid menyelesaikannya dalam puluhan langkah. Perbedaannya bukan
 optimasi, melainkan mungkin dan tidak mungkin.
 
 **FPB sederet bilangan dihitung bertahap.** `fpb(a, b, c)` sama dengan

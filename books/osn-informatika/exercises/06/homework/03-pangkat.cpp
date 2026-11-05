@@ -2,7 +2,7 @@
 //
 // Tulis fungsi long long pangkat(long long a, int b) secara rekursif.
 // Kasus dasar: b == 0 bernilai 1.
-// Baca a dan b (b tidak lebih dari 60), cetak hasilnya.
+// Baca a dan b (hasilnya dijamin muat di long long), cetak hasilnya.
 //
 // Contoh masukan:  2 10
 // Contoh keluaran: 1024

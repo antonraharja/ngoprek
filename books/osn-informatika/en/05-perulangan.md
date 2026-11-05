@@ -410,9 +410,9 @@ tell you the shape of solution that fits:
 
 | Constraint `N` | Loops that still fit in 1 second        |
 |--------------|------------------------------------------|
-| ≤ 1,000      | two nested levels (`N²` = 10⁶)           |
-| ≤ 100,000    | one level, or `N log N`                  |
-| ≤ 1,000,000  | one level only                           |
+| ≤ 5,000      | two nested levels (`N²` = 2.5 × 10⁷)     |
+| ≤ 200,000    | one level, or `N log N`                  |
+| ≤ 10,000,000 | one level only                           |
 | ≤ 10¹⁸       | no loop over `N` at all                  |
 
 A constraint of 10¹⁸ is a clear signal: what is wanted is a formula or a
@@ -428,7 +428,7 @@ error.** If your answer is correct on your own computer but gets TLE on all
 test files, suspect a stopping condition that is never reached — for
 example `while (n != 1)` for an `n` that can be 0.
 
-**Output with many lines is better collected.** For problems that print
+**Output with many lines: use `"\n"`.** For problems that print
 hundreds of thousands of lines, printing with `endl` in every iteration
 makes the program many times slower. Use `"\n"`.
 

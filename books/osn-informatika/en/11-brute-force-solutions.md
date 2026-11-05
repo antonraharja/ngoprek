@@ -51,8 +51,8 @@ The third row tests `n = 1`, where the inner loop never runs.
   2 × 10⁹ (for example, all elements equal and `k` matching). For
   `n = 2,000` the maximum is about 2 million, so `int` is enough here — but
   check the bound every time.
-- Summing `a[i] + a[j]` in `int` when the elements approach 10⁹. Two
-  elements that large already exceed the limit.
+- Summing elements in `int` without checking the limit. Two elements of 10⁹
+  sum to 2 × 10⁹, which still fits; three elements exceed the limit.
 
 ## Problem 2 — Pythagorean triples
 
@@ -248,7 +248,8 @@ about 9 seconds, far past the time limit. The O(n) version stays at a
 fraction of a millisecond. This is the constraints table from Chapter 10 in
 concrete form.
 
-**Tests.** The answer program prints its own comparison results:
+**Tests.** The answer program prints its own comparison results (the `rand()`
+sequence can differ between systems, so your numbers may differ):
 
     2000 uji cocok
     lambat: 999886 (0.580913 detik)
@@ -318,8 +319,8 @@ allowed to be reused.
 - Starting `j` and `k` from 0, so triples get counted many times.
 - Using `int` for the data.
 - Using an `int` counter for the result — for `N` = 500 with all-zero data,
-  the answer is over 20 million, which still fits in `int`, but the safety
-  margin is thin.
+  the answer is over 20 million, still far below the `int` limit, but check
+  the bound every time.
 
 ### Problem 2 — Closest Subset
 
@@ -367,7 +368,7 @@ The sum of 20 elements of value 10⁹ reaches 2 × 10¹⁰, and `S` itself can b
 | Input                  | Output   | What is checked                   |
 |------------------------|----------|-----------------------------------|
 | `4 10` / `3 34 4 12`   | `12`     | the sample                        |
-| `3 0` / `5 6 7`        | `0`      | the empty subset wins             |
+| `3 1` / `5 6 7`        | `0`      | the empty subset wins             |
 | `2 7` / `3 11`         | `3`      | a tie, must choose the smaller one |
 
 Third case: 3 is at distance 4 from 7, and 11 is also at distance 4. The

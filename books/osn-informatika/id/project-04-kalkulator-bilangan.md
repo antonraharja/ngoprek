@@ -19,10 +19,11 @@ nama "kueri".
 > | 5     | `p q`            | pecahan `p/q` paling sederhana, format `p/q`  |
 > | 6     | `x y p`          | (x / y) mod p, dengan `p` prima               |
 >
-> **Batasan.** `q ≤ 100.000`. Untuk jenis 1, 2, 3, dan 5, nilainya sampai
-> 10¹⁸ (KPK dijamin muat di `long long`). Untuk jenis 4, `n ≤ 10¹²` dan
-> banyaknya pertanyaan jenis 4 tidak lebih dari 1.000. Untuk jenis 6, `p`
-> prima dan `y` tidak habis dibagi `p`.
+> **Batasan.** `q ≤ 100.000`. Untuk jenis 1, 2, dan 5, nilainya sampai
+> 10¹⁸ (KPK dijamin muat di `long long`). Untuk jenis 3, `a` dan `b` sampai
+> 10¹⁸ dan `m` ≤ 10⁹ + 7. Untuk jenis 4, `n ≤ 10¹²` dan
+> banyaknya pertanyaan jenis 4 tidak lebih dari 1.000. Untuk jenis 6, `x` dan
+> `y` sampai 10¹⁸, `p` prima dan ≤ 10⁹ + 7, dan `y` tidak habis dibagi `p`.
 >
 > Batas waktu 2 detik.
 
@@ -69,7 +70,7 @@ Sebelum menulis, periksa apakah rencananya masuk:
 | 3, 6    | O(log 10¹⁸) ≈ 60      | 100.000         | 6 juta langkah   |
 | 4       | O(√n) = 10⁶           | 1.000           | **10⁹ langkah**  |
 
-Baris terakhir adalah jebakannya. Lima jenis pertama murah karena semuanya
+Baris terakhir adalah jebakannya. Lima jenis lainnya murah karena semuanya
 berbiaya logaritmik; satu jenis uji prima saja sudah menelan seluruh batas
 waktu.
 
@@ -116,7 +117,7 @@ dengan saringan sudah cukup.
 Compile dan jalankan:
 
     g++ -std=c++17 -O2 -o kalkulator projects/04-kalkulator-bilangan/starter.cpp
-    ./kalkulator < projects/04-kalkulator-bilangan/contoh-masukan.txt
+    Get-Content projects/04-kalkulator-bilangan/contoh-masukan.txt | ./kalkulator
 
 ## Sudah selesai?
 

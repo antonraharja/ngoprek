@@ -96,9 +96,9 @@ pada bentuk soalnya. Selalu uji dengan pembanding sebelum percaya.
 
 ::: try-this
 Buka [`exercises/12/02-koin-gagal.cpp`](../exercises/12/02-koin-gagal.cpp). Program itu membandingkan greedy
-dengan pencarian menyeluruh untuk pecahan `{1, 3, 4}`. Jalankan, lalu ubah
-pecahannya menjadi `{1, 5, 10, 25}` (koin Amerika) dan lihat greedy kembali
-benar untuk semua nilai yang diuji.
+dengan pencarian menyeluruh untuk pecahan `{1, 3, 4}` dan `{1, 5, 10, 25}`
+(koin Amerika). Jalankan dan lihat greedy gagal pada yang pertama, tetapi
+benar untuk semua nilai yang diuji pada yang kedua.
 :::
 
 ## Contoh klasik: penjadwalan kegiatan
@@ -147,14 +147,15 @@ Jawabannya 3 kegiatan. Perhatikan kegiatan ke-3 yang paling panjang
 dua kegiatan lain.
 
 ::: try-this
-Buka [`exercises/12/03-jadwal.cpp`](../exercises/12/03-jadwal.cpp). Ubah aturan pengurutannya menjadi
-`a.mulai < b.mulai`, lalu jalankan dengan data (0,10), (1,2), (3,4).
+Buka [`exercises/12/03-jadwal.cpp`](../exercises/12/03-jadwal.cpp). Ganti seluruh isi aturan pengurutannya menjadi
+`return a.mulai < b.mulai;`, lalu jalankan dengan data (0,10), (1,2), (3,4).
 Jawabannya berubah dari 2 menjadi 1.
 :::
 
 ```cpp
 sort(keg, keg + n, [](Kegiatan a, Kegiatan b) {
-    return a.selesai < b.selesai;
+    if (a.selesai != b.selesai) return a.selesai < b.selesai;
+    return a.mulai < b.mulai;      // kegiatan berdurasi nol: seri selesai
 });
 
 int banyak = 0;
@@ -289,7 +290,7 @@ rekursif. Cetak semua `k` dari 1 sampai 30 yang hasil keduanya berbeda.
 Buka [`exercises/12/homework/05-uji-greedy.cpp`](../exercises/12/homework/05-uji-greedy.cpp). Untuk soal penjadwalan
 kegiatan, tulis tiga fungsi: greedy menurut **waktu mulai paling awal**,
 greedy menurut **durasi terpendek**, dan brute force yang mencoba semua
-himpunan bagian (`n ≤ 8`). Cari, dengan data acak, contoh kasus terkecil
+himpunan bagian (`n ≤ 8`). Cari, dengan data acak, contoh kasus kecil
 yang membuat masing-masing greedy salah. Tulis contoh kasus itu sebagai
 komentar.
 :::

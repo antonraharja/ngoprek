@@ -164,7 +164,7 @@ Check: `100 3 5` gives 47; `1000 4 6` gives 333.
 |--------------------------------|-------------------------|----------------------------|
 | `100 3 5`                      | `47`                    | example in Chapter 16      |
 | `1000 4 6`                     | `333`                   | same as problem 1c         |
-| `1000000000000000000 2 3`      | `666666666666666667`    | tests overflow             |
+| `1000000000000000000 999999999999999999 999999999999999998` | `2` | tests overflow |
 
 The second row is a good cross-check: the answer must equal your hand
 computation in problem 1c. The third row is the reason the LCM is computed
@@ -216,8 +216,8 @@ together:
 
 | Input            | Output             |
 |------------------|--------------------|
-| `100 2 3 5`      | `74` and `74`      |
-| `1000 4 6 10`    | `366` and `366`    |
+| `100 2 3 5`      | `74` then `cacah langsung: 74`   |
+| `1000 4 6 10`    | `366` then `cacah langsung: 366` |
 
 The second case deliberately uses three numbers that are **not** coprime:
 the intersection of 4 and 6 is the multiples of 12 (not 24), the
@@ -229,7 +229,7 @@ to be correct because all three are coprime.
 **Common mistakes.**
 
 - Swapping the sign on the triple term. If `+` is replaced with `−`, the
-  numbers divisible by all three are not counted at all.
+  numbers divisible by all three are counted −1 times.
 - Computing the triple LCM as `p * q * r`.
 - Forgetting to test the formula with direct enumeration. A seven-term
   formula is easy to mistype, and enumeration for `n ≤ 10,000` catches it

@@ -183,16 +183,17 @@ for (int uji = 1; uji <= 1000; uji++) {
     int a[10];
     for (int i = 0; i < n; i++) a[i] = rand() % 21 - 10;
 
-    if (lambat(a, n) != cepat(a, n)) {
-        cout << "berbeda: n = " << n << "\n";
+    if (lambat(a, n) != cepat_bug(a, n)) {
+        cout << "versi lama gagal pada uji ke-" << uji << ", n = " << n << "\n";
         for (int i = 0; i < n; i++) cout << a[i] << " ";
-        cout << "\n";
+        cout << "\nlambat = " << lambat(a, n)
+             << ", cepat_bug = " << cepat_bug(a, n) << "\n";
         break;
     }
 }
 ```
 
-Perbaikannya satu karakter: `i < n - 1` menjadi `i < n`.
+Perbaikannya satu tempat: `i < n - 1` menjadi `i < n`.
 
 **Uji.** Program jawabannya mencetak:
 
@@ -200,6 +201,9 @@ Perbaikannya satu karakter: `i < n - 1` menjadi `i < n`.
     4 4 0 -4
     lambat = 8, cepat_bug = 4
     versi perbaikan cocok pada 1000 uji
+
+Keluaran ini dari satu kali jalan di Linux. `rand()` di Windows memakai deret
+lain, jadi kasus dan nomor ujimu bisa berbeda.
 
 Perhatikan betapa kecil kasus penyangkalnya: empat angka. Itu memang tujuan
 penguji pembanding — bukan sekadar memberi tahu bahwa ada bug, melainkan
@@ -237,15 +241,15 @@ Angka sesungguhnya, diukur dengan `clock()` pada mesin penulis (g++ 13,
 
 | `N`     | Waktu versi `N²` |
 |---------|------------------|
-| 10.000  | 0,05 detik       |
-| 20.000  | 0,19 detik       |
-| 40.000  | 0,76 detik       |
-| 80.000  | 3,08 detik       |
-| 200.000 | 11,30 detik      |
+| 10.000  | 0,02 detik       |
+| 20.000  | 0,09 detik       |
+| 40.000  | 0,38 detik       |
+| 80.000  | 1,51 detik       |
+| 200.000 | 9,58 detik       |
 
 Perhatikan polanya: `N` dilipatduakan, waktunya melipat empat. Itu tanda
 khas `N²`. Versi satu kali baca di bawah menyelesaikan `N` = 200.000 dalam
-0,0003 detik pada mesin yang sama.
+0,0002 detik pada mesin yang sama.
 
 **Cara berpikir.** Kuncinya satu pertanyaan: *berapa jumlah terbesar dari
 potongan yang berakhir tepat di posisi `i`?* Jawabannya hanya dua

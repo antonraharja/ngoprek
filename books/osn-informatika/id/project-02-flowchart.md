@@ -70,7 +70,7 @@ Sebelum menulis kode, jawab dulu di komentar bagian atas berkas:
 | `4` / `1 2 3 4`        | 1                  |
 | `4` / `4 3 2 1`        | 4                  |
 
-Baris terakhir menjelaskan kenapa soal memakai kata "lebih dari atau sama
+Baris kedua menjelaskan kenapa soal memakai kata "lebih dari atau sama
 dengan": gedung yang tingginya sama tetap menghalangi.
 
 ## File
@@ -82,7 +82,7 @@ dengan": gedung yang tingginya sama tetap menghalangi.
 Compile dan jalankan:
 
     g++ -std=c++17 -O2 -o gedung projects/02-flowchart/starter.cpp
-    ./gedung < projects/02-flowchart/contoh-masukan.txt
+    Get-Content projects/02-flowchart/contoh-masukan.txt | ./gedung
 
 ## Sudah selesai?
 

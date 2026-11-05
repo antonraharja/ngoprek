@@ -35,12 +35,12 @@ Explanation: pick trees 1, 3, and 5 → 5 + 8 + 9 = 22.
 Three functions in one file, plus measurement and comparison.
 
 1. **`brute(n)`** — go through all 2ⁿ ways of choosing trees, discard those that are
-   adjacent, take the largest sum. Used only for `n ≤ 20`.
+   adjacent, take the largest sum. Used only for small `n`.
 2. **`greedy(n)`** — repeatedly take the tree with the most fruit that may still
    be picked, then mark both of its neighbors as forbidden.
    **This approach is wrong.** Your task is to find a test case that
    proves it.
-3. **`dp(n)`** — dynamic programming, O(n).
+3. **`dp_mangga(n)`** — dynamic programming, O(n).
 
 Then, in `main`:
 
@@ -94,7 +94,7 @@ Write these as a comment at the top of your file:
 Compile and run:
 
     g++ -std=c++17 -O2 -o mangga projects/03-tiga-pendekatan/starter.cpp
-    ./mangga < projects/03-tiga-pendekatan/contoh-masukan.txt
+    Get-Content projects/03-tiga-pendekatan/contoh-masukan.txt | ./mangga
 
 ## Done?
 

@@ -136,8 +136,8 @@ tidak diuji, kesalahan urutan pemeriksaan bisa lolos tanpa terlihat.
 **Kesalahan umum.**
 
 - Hanya memeriksa `tahun % 4 == 0`, sehingga 1900 dijawab kabisat.
-- Menaruh pemeriksaan `% 100` sebelum `% 400` pada bentuk `||`, sehingga
-  tahun 2000 dijawab bukan kabisat.
+- Pada bentuk `if / else if`, memeriksa `% 100` sebelum `% 400` lalu langsung
+  menjawab `BUKAN`, sehingga tahun 2000 dijawab bukan kabisat.
 
 ## Soal 4 — Jenis segitiga
 
@@ -243,8 +243,9 @@ diskon 20 persen.
 **Kesalahan umum.**
 
 - Memakai `else if` sehingga pelajar lansia tetap membayar 40000.
-- Menghitung diskon dengan `DASAR * 0.8` lalu mencetaknya sebagai `double`,
-  sehingga keluarannya `40000.0` dan ditolak penilai. Kalikan dulu baru bagi
+- Menghitung diskon dengan `DASAR * 0.8` lalu mencetaknya sebagai `double`.
+  Di soal ini keluarannya masih `40000`, tetapi `double` bernilai 1000000
+  tercetak `1e+06` dan ditolak penilai. Kalikan dulu baru bagi
   (`DASAR * 80 / 100`) agar tetap bilangan bulat.
 
 
