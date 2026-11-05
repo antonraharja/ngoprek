@@ -32,13 +32,18 @@ def landing_subtitle(config):
 
 
 def seo_head():
-    name, description = SITE["site_name"], SITE["description"]
+    name, description, author = SITE["site_name"], SITE["description"], SITE["author"]
     url = f"{BASE_URL}/"
     data = {"@context": "https://schema.org", "@type": "WebSite", "name": name,
-            "url": url, "description": description}
+            "url": url, "description": description,
+            "author": {"@type": "Person", "name": author}}
     ld = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
     return "\n".join([
         f'<meta name="description" content="{html.escape(description)}">',
+        f'<meta name="author" content="{html.escape(author)}">',
+        '<link rel="icon" href="/favicon.ico" sizes="48x48">',
+        '<link rel="icon" href="/favicon.svg" type="image/svg+xml">',
+        '<link rel="apple-touch-icon" href="/apple-touch-icon.png">',
         f'<link rel="canonical" href="{html.escape(url)}">',
         f'<meta property="og:site_name" content="{html.escape(name)}">',
         '<meta property="og:type" content="website">',

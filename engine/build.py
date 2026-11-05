@@ -38,6 +38,7 @@ Usage:
 import argparse
 import datetime
 import fnmatch
+import hashlib
 import html as _html
 import json
 import re
@@ -81,6 +82,7 @@ _site = json.loads((ROOT / "site" / "site.json").read_text(encoding="utf-8"))
 PDF_BASENAME = f"{_site['pdf_prefix']}-{_args.book}"
 BASE_URL = _site["base_url"].rstrip("/")
 SITE_NAME = _site["site_name"]
+AUTHOR = _site["author"]
 BOOK_KEYWORDS = _config.get("keywords", {})
 
 STRINGS = json.loads((FORMATS / "strings.json").read_text(encoding="utf-8"))
@@ -500,6 +502,21 @@ DESCRIPTION_MIN = 70
 DESCRIPTION_MAX = 155
 PARAGRAPH_MIN = 40
 ROBOTS_NOINDEX = '<meta name="robots" content="noindex, follow">'
+FAVICON_TAGS = [
+    '<link rel="icon" href="/favicon.ico" sizes="48x48">',
+    '<link rel="icon" href="/favicon.svg" type="image/svg+xml">',
+    '<link rel="apple-touch-icon" href="/apple-touch-icon.png">',
+]
+
+
+def asset_version(path):
+    """Content hash for a stylesheet URL, so browsers caching the old file
+    fetch a changed one immediately."""
+    return hashlib.sha256(path.read_bytes()).hexdigest()[:10]
+
+
+CSS_VERSION = asset_version(FORMATS / "html" / "style.css")
+PRINT_CSS_VERSION = asset_version(FORMATS / "pdf" / "print.css")
 
 
 class _TopLevelParagraphs(HTMLParser):
@@ -582,7 +599,8 @@ def book_url(path=""):
 
 def seo_common(title, description, url, og_type, locale_lang):
     """Tags shared by every indexable book page."""
-    tags = [f'<meta name="description" content="{attr(description)}">']
+    tags = [f'<meta name="description" content="{attr(description)}">',
+            f'<meta name="author" content="{attr(AUTHOR)}">']
     keywords = BOOK_KEYWORDS.get(locale_lang)
     if keywords:
         tags.append(f'<meta name="keywords" content="{attr(", ".join(keywords))}">')
@@ -606,6 +624,7 @@ def render_seo_head(lang, href, page_title, description):
     full_title = BOOK_TITLE if page_title == BOOK_TITLE else f"{page_title} — {BOOK_TITLE}"
     tags = seo_common(full_title, description, url, "website" if is_root else "article", lang)
     tags.append('<meta name="twitter:card" content="summary">')
+    tags += FAVICON_TAGS
 
     locale = STRINGS[lang].get("og_locale")
     if locale:
@@ -631,14 +650,16 @@ def render_seo_head(lang, href, page_title, description):
             {"@type": "ListItem", "position": i, "name": name, "item": item}
             for i, (name, item) in enumerate(crumbs, 1)],
     }]
-    book = {"@type": "Book", "name": BOOK_TITLE, "url": book_home, "inLanguage": lang}
+    author = {"@type": "Person", "name": AUTHOR}
+    book = {"@type": "Book", "name": BOOK_TITLE, "url": book_home, "inLanguage": lang,
+            "author": author}
     if is_root:
         version = VERSION_FILE.read_text(encoding="utf-8").strip()
         graph.append({**book, "description": BOOK_SUBTITLE[lang],
                       "bookFormat": "https://schema.org/EBook", "version": version})
     else:
         graph.append({"@type": "TechArticle", "headline": page_title, "description": description,
-                      "url": url, "inLanguage": lang, "isPartOf": book})
+                      "url": url, "inLanguage": lang, "author": author, "isPartOf": book})
     tags.append(json_ld({"@graph": graph}))
     return "\n".join("  " + t for t in tags)
 
@@ -647,6 +668,7 @@ def render_picker_seo_head():
     lang = SUPPORTED_LANGS[0]
     tags = seo_common(BOOK_TITLE, BOOK_SUBTITLE[lang], book_url(), "website", lang)
     tags.append('<meta name="twitter:card" content="summary">')
+    tags += FAVICON_TAGS
     for code in SUPPORTED_LANGS:
         tags.append(f'<link rel="alternate" hreflang="{code}" '
                     f'href="{attr(book_url(f"{code}/index.html"))}">')
@@ -663,6 +685,7 @@ def render_page(template, title, sidebar_html, body_html, prev_html, next_html,
     page_title = BOOK_TITLE if title == BOOK_TITLE else f"{title} — {BOOK_TITLE}"
     page = page.replace("$page_title$", escape_text(page_title))
     page = page.replace("$seo_head$", seo_html)
+    page = page.replace("$css_version$", CSS_VERSION)
     page = page.replace("$book_title$", escape_text(BOOK_TITLE))
     page = page.replace("$title$", escape_text(title))
     page = page.replace("$root$", "../")
@@ -723,7 +746,8 @@ def _dir_index_html(dir_path, rel_parts, depth):
         f'<meta name="viewport" content="width=device-width, initial-scale=1">\n'
         f'<title>{escape_text(title)} — {escape_text(BOOK_TITLE)}</title>\n'
         f'{ROBOTS_NOINDEX}\n'
-        f'<link rel="stylesheet" href="{assets}style.css">\n'
+        + "".join(tag + "\n" for tag in FAVICON_TAGS) +
+        f'<link rel="stylesheet" href="{assets}style.css?v={CSS_VERSION}">\n'
         f'</head>\n<body>\n'
         f'<div class="dir-listing">\n'
         f'<nav class="dir-breadcrumb">{" / ".join(crumb)}</nav>\n'
@@ -911,8 +935,8 @@ def build_print_html(sections, flat, version, lang_src, lang_out, lang):
         f'<!DOCTYPE html>\n<html lang="{lang}">\n<head>\n'
         '<meta charset="utf-8">\n'
         f'<title>{escape_text(BOOK_TITLE)}</title>\n'
-        '<link rel="stylesheet" href="../assets/style.css">\n'
-        '<link rel="stylesheet" href="../assets/print.css">\n'
+        f'<link rel="stylesheet" href="../assets/style.css?v={CSS_VERSION}">\n'
+        f'<link rel="stylesheet" href="../assets/print.css?v={PRINT_CSS_VERSION}">\n'
         '</head>\n<body>\n<div class="print-doc">\n'
         + cover + "\n"
         + render_print_toc(sections, lang) + "\n"
@@ -969,7 +993,7 @@ def build_root_index():
         '<meta name="viewport" content="width=device-width, initial-scale=1">',
         f'<title>{escape_text(BOOK_TITLE)}</title>',
         *render_picker_seo_head(),
-        '<link rel="stylesheet" href="assets/style.css">',
+        f'<link rel="stylesheet" href="assets/style.css?v={CSS_VERSION}">',
         '</head>',
         '<body>',
         '<div class="lang-landing">',
