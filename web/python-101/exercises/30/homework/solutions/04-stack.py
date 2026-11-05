@@ -6,9 +6,9 @@ class Stack:
         self.items.append(v)
 
     def pop(self):
-        if self.items:
-            return self.items.pop()
-        return None
+        if len(self.items) == 0:
+            return None
+        return self.items.pop()
 
     def size(self):
         return len(self.items)

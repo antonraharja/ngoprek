@@ -5,13 +5,13 @@ class Calculator:
         self.value = 0
 
     def add(self, n):
-        self.value += n
+        self.value = self.value + n
 
     def sub(self, n):
-        self.value -= n
+        self.value = self.value - n
 
     def mul(self, n):
-        self.value *= n
+        self.value = self.value * n
 
     def show(self):
         print(f"Value: {self.value}")

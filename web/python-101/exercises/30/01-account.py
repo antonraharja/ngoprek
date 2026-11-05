@@ -1,4 +1,4 @@
-# Chapter 30 example: a BankAccount whose methods guard the balance.
+# Chapter 30 example: an Account whose methods guard the balance.
 class Account:
     def __init__(self, owner):
         self.owner = owner

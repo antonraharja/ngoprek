@@ -20,11 +20,10 @@ def describe(room):
 def go(direction):
     global current_room_id
     room = world.rooms[current_room_id]
-    next_id = room["exits"].get(direction)
-    if next_id is None:
+    if direction not in room["exits"]:
         print("You cannot go that way.")
         return
-    current_room_id = next_id
+    current_room_id = room["exits"][direction]
     describe(world.rooms[current_room_id])
 
 def take(item_name):
@@ -60,6 +59,7 @@ def parse(line):
 describe(world.rooms[current_room_id])
 
 while True:
+    # try/except stops the game cleanly if input ends.
     try:
         line = input("> ")
     except EOFError:
@@ -67,6 +67,7 @@ while True:
 
     verb, arg = parse(line)
 
+    # is None checks for the value None.
     if verb is None:
         # empty line, do nothing
         pass

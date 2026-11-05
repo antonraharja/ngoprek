@@ -12,7 +12,7 @@
 // Contoh keluaran: 5
 //
 // Compile:  g++ -std=c++17 -O2 -o antrian exercises/12/osn/01-antrian-layanan.cpp
-// Jalankan: printf "3\n5 1 3\n" | ./antrian
+// Jalankan: Get-Content masukan.txt | ./antrian   (masukan.txt berisi contoh masukan di atas)
 
 #include <iostream>
 #include <vector>

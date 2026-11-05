@@ -4,8 +4,7 @@ def shout(s):
     return s.upper() + "!"
 
 def echo(s, n):
-    parts = [s] * n
-    return " ".join(parts)
+    return " ".join([s] * n)
 
 def reverse_words(s):
     words = s.split()

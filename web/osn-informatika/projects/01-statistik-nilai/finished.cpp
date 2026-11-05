@@ -1,7 +1,7 @@
 // Mini-proyek Bagian 1: Statistik Nilai -- versi selesai.
 //
 // Compile:  g++ -std=c++17 -O2 -o statistik projects/01-statistik-nilai/finished.cpp
-// Jalankan: ./statistik < projects/01-statistik-nilai/contoh-masukan.txt
+// Jalankan: Get-Content projects/01-statistik-nilai/contoh-masukan.txt | ./statistik
 
 #include <iostream>
 #include <iomanip>

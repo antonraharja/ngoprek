@@ -6,8 +6,7 @@
 # Run with: python projects/02-character-sheet/starter.py
 
 # TODO: prompt for name (text)
-# print("Name:  ", end="")
-# name = input()
+# name = input("Name:  ")
 
 # TODO: prompt for class (text)
 

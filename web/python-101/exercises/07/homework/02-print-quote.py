@@ -7,8 +7,7 @@
 #                                               - Alan Kay
 #
 # Use any quote and author you like. Mind the quote marks inside
-# the string: the chapter explains a trick using single quotes
-# on the outside.
+# the string: try single quotes on the outside.
 #
 # Run with: python exercises/07/homework/02-print-quote.py
 

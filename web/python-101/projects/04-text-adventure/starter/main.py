@@ -19,6 +19,7 @@ inventory = []
 #   Exits: <comma-separated exit names>
 def describe(room):
     # your code here
+    # (pass means do nothing; replace it with your code)
     pass
 
 # TODO: write `go(direction)` that looks up the exit on the current
@@ -59,6 +60,7 @@ def parse(line):
 describe(world.rooms[current_room_id])
 
 while True:
+    # try/except stops the game cleanly if input ends.
     try:
         line = input("> ")
     except EOFError:

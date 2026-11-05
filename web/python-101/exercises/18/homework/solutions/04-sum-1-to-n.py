@@ -6,5 +6,5 @@ total = 0
 for i in range(1, n + 1):
     total = total + i
 
-print("Sum from 1 to " + str(n) + " is " + str(total))
-print("Formula gives " + str(n * (n + 1) // 2))
+print(f"Sum from 1 to {n} is {total}")
+print("Formula gives", n * (n + 1) // 2)

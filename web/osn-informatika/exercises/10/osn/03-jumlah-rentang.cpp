@@ -16,7 +16,7 @@
 // N dan Q sampai 200.000. Menjumlahkan ulang tiap pertanyaan terlalu lambat.
 //
 // Compile:  g++ -std=c++17 -O2 -o rentang exercises/10/osn/03-jumlah-rentang.cpp
-// Jalankan: printf "5 3\n1 2 3 4 5\n1 5\n2 3\n4 4\n" | ./rentang
+// Jalankan: echo "5 3 1 2 3 4 5 1 5 2 3 4 4" | ./rentang
 
 #include <iostream>
 #include <vector>

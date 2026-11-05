@@ -5,7 +5,7 @@
 //   Untuk n = 1.000.000, masuk satu detik?
 //
 // Compile:  g++ -std=c++17 -O2 -o gedung projects/02-flowchart/starter.cpp
-// Jalankan: ./gedung < projects/02-flowchart/contoh-masukan.txt
+// Jalankan: Get-Content projects/02-flowchart/contoh-masukan.txt | ./gedung
 
 #include <iostream>
 using namespace std;

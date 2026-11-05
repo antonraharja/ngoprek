@@ -9,7 +9,7 @@ inventory = {
 }
 
 total = 0
-for weight in inventory.values():
-    total += weight
+for _, weight in inventory.items():
+    total = total + weight
 
 print(f"Total weight: {total:.2f}")

@@ -1,7 +1,7 @@
 // Mini-proyek Bagian 5: Penghitung Susunan -- versi selesai.
 //
 // Compile:  g++ -std=c++17 -O2 -o susunan projects/05-penghitung-susunan/finished.cpp
-// Jalankan: ./susunan < projects/05-penghitung-susunan/contoh-masukan.txt
+// Jalankan: Get-Content projects/05-penghitung-susunan/contoh-masukan.txt | ./susunan
 //
 // Penguji menulis ke cerr, jadi keluaran yang dinilai tetap bersih.
 

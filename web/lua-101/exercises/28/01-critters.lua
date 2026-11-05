@@ -8,6 +8,9 @@ function Critter:play()
     self.energy = self.energy - 1
     print(self.name .. " plays. Energy: " .. self.energy)
 end
+function Critter:isTired()
+    return self.energy <= 0
+end
 
 local critters = {
     Critter.new("Spark", 3),

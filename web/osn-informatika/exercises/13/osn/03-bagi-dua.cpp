@@ -9,7 +9,7 @@
 // Contoh keluaran: YA
 //
 // Compile:  g++ -std=c++17 -O2 -o bagi exercises/13/osn/03-bagi-dua.cpp
-// Jalankan: printf "4\n1 5 11 5\n" | ./bagi
+// Jalankan: Get-Content masukan.txt | ./bagi   (masukan.txt berisi contoh masukan di atas)
 
 #include <iostream>
 #include <vector>

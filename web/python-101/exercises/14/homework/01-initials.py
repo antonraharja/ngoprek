@@ -2,4 +2,4 @@
 first = "Keiko"
 last = "Raharja"
 
-# TODO: print the two initials with dots, using string slicing
+# TODO: print the two initials with dots, using string indexing

@@ -4,7 +4,7 @@ _count = 0
 
 def increment():
     global _count
-    _count += 1
+    _count = _count + 1
 
 def get():
     return _count

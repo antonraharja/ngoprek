@@ -5,10 +5,8 @@ package guestbook
 
 import "errors"
 
-const (
-	MaxNameLength = 40
-	MaxTextLength = 500
-)
+const MaxNameLength = 40
+const MaxTextLength = 500
 
 // Message is one entry. The fields are exported because encoding/json and
 // html/template can only see exported fields.

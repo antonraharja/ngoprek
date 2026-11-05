@@ -11,7 +11,7 @@
 // N bisa sampai 200.000, jadi jangan membandingkan setiap pasangan.
 //
 // Compile:  g++ -std=c++17 -O2 -o modus exercises/07/osn/01-modus-nilai.cpp
-// Jalankan: printf "7\n3 1 3 2 1 3 2\n" | ./modus
+// Jalankan: echo "7 3 1 3 2 1 3 2" | ./modus
 
 #include <iostream>
 using namespace std;

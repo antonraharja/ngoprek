@@ -84,7 +84,7 @@ int main() {
 
     bool ketemu_mulai = false, ketemu_durasi = false;
 
-    for (int uji = 1; uji <= 20000 && !(ketemu_mulai && ketemu_durasi); uji++) {
+    for (int uji = 1; uji <= 20000; uji++) {
         int n = rand() % 4 + 2;              // n antara 2 dan 5
         Kegiatan asli[10];
         for (int i = 0; i < n; i++) {

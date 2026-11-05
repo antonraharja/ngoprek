@@ -11,7 +11,7 @@
 // Nilai A_i paling besar 10^6 -- perhatikan petunjuk itu.
 //
 // Compile:  g++ -std=c++17 -O2 -o pasangan exercises/10/osn/02-pasangan-berjumlah.cpp
-// Jalankan: printf "5 7\n1 6 3 4 2\n" | ./pasangan
+// Jalankan: echo "5 7 1 6 3 4 2" | ./pasangan
 
 #include <iostream>
 using namespace std;

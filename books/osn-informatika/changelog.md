@@ -5,6 +5,18 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.2] - 2026-11-05
+
+### Added
+- `osn-informatika-files.zip` with all exercises and projects, linked from the
+  book's root page. Bab 01 has a step to download and unpack it.
+
+### Fixed
+- Errors from a full review of the book: solutions, stated answers, overflow and
+  complexity claims, and input limits in projects 04 and 05. The activity
+  scheduling solution now handles zero-length activities.
+- Commands that did not work in PowerShell. Not run on Windows.
+
 ## [1.2.1] - 2026-09-24
 
 ### Changed

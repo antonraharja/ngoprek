@@ -1,14 +1,14 @@
 class Health:
-    def __init__(self, max_hp):
-        self.max_hp = max_hp
-        self.current = max_hp
+    def __init__(self, max):
+        self.max = max
+        self.current = max
 
     def heal(self, n):
         if n < 0:
             return
         self.current = self.current + n
-        if self.current > self.max_hp:
-            self.current = self.max_hp
+        if self.current > self.max:
+            self.current = self.max
 
     def damage(self, n):
         if n < 0:

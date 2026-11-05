@@ -1,6 +1,6 @@
 // PR Bab 02, soal 2: Kartu nama.
 //
-// Cetak kotak dari karakter +, -, dan | dengan namamu di tengah:
+// Cetak kotak dari karakter +, -, dan | dengan namamu di dalam kotak:
 //
 //     +----------------+
 //     |   Budi Santoso |

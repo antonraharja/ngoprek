@@ -4,6 +4,7 @@
 -- coin is collected.
 local Players = game:GetService("Players")
 
+-- WaitForChild pauses this script until the Coins folder exists.
 local coinsFolder = workspace:WaitForChild("Coins")
 local total = #coinsFolder:GetChildren()
 local collected = 0
@@ -15,24 +16,32 @@ for _, coin in ipairs(coinsFolder:GetChildren()) do
             return
         end
 
-        local player = Players:GetPlayerFromCharacter(otherPart.Parent)
+        local character = otherPart.Parent
+        if character == nil then
+            return
+        end
+
+        local player = Players:GetPlayerFromCharacter(character)
         if player == nil then
             return
         end
 
         local leaderstats = player:FindFirstChild("leaderstats")
-        if leaderstats then
-            local score = leaderstats:FindFirstChild("Coins")
-            if score then
-                score.Value = score.Value + 1
-            end
+        if leaderstats == nil then
+            return
         end
 
+        local score = leaderstats:FindFirstChild("Coins")
+        if score == nil then
+            return
+        end
+
+        score.Value = score.Value + 1
         coin:Destroy()
         collected = collected + 1
 
         if collected >= total then
-            print(player.Name .. " collected all the coins! You win!")
+            print("All coins collected! The last one went to " .. player.Name .. ".")
         end
     end)
 end

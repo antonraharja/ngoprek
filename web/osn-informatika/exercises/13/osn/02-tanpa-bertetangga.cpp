@@ -11,7 +11,7 @@
 // N sampai 200.000 -- perhatikan juga pemakaian memorinya.
 //
 // Compile:  g++ -std=c++17 -O2 -o tetangga exercises/13/osn/02-tanpa-bertetangga.cpp
-// Jalankan: printf "6\n3 2 7 10 12 5\n" | ./tetangga
+// Jalankan: Get-Content masukan.txt | ./tetangga   (masukan.txt berisi contoh masukan di atas)
 
 #include <iostream>
 using namespace std;

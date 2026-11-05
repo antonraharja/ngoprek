@@ -17,7 +17,7 @@
 // Tulis penjumlahan faktornya sebagai fungsi tersendiri.
 //
 // Compile:  g++ -std=c++17 -O2 -o sempurna exercises/06/osn/03-bilangan-sempurna.cpp
-// Jalankan: printf "3\n6\n12\n8\n" | ./sempurna
+// Jalankan: echo "3 6 12 8" | ./sempurna
 
 #include <iostream>
 using namespace std;

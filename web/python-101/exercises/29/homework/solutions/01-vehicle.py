@@ -3,11 +3,12 @@ class Vehicle:
         self.name = name
 
     def describe(self):
-        print(self.name + " is a vehicle.")
+        print(f"{self.name} is a vehicle.")
 
 
 class Car(Vehicle):
-    pass
+    def __init__(self, name):
+        super().__init__(name)
 
 
 Car("Beetle").describe()

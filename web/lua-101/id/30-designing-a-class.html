@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>30. Merancang class yang baik — Lua 101</title>
+  <title>30. Merancang class kecil — Lua 101</title>
   <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
@@ -20,9 +20,9 @@
 </ul>
 <details class="nav-section"><summary>Bagian 1 — Sebelum menulis kode</summary><ul>
 <li><a href="01-what-is-programming.html">01 Apa itu pemrograman?</a></li>
-<li><a href="02-solving-on-paper.html">02 Memecahkan masalah di kertas</a></li>
+<li><a href="02-solving-on-paper.html">02 Menyelesaikan masalah di atas kertas</a></li>
 <li><a href="03-three-building-blocks.html">03 Tiga blok pembangun</a></li>
-<li><a href="04-tracing-by-hand.html">04 Melacak program secara manual</a></li>
+<li><a href="04-tracing-by-hand.html">04 Penelusuran program secara manual</a></li>
 <li><a href="05-naming-and-decomposition.html">05 Penamaan dan dekomposisi</a></li>
 <li><a href="project-00-flowchart.html">Mini-proyek: Diagram Alir</a></li>
 </ul></details>
@@ -39,7 +39,7 @@
 <li><a href="12-strings.html">12 String</a></li>
 <li><a href="13-numbers-and-math.html">13 Angka dan matematika</a></li>
 <li><a href="14-working-with-text.html">14 Bekerja dengan teks</a></li>
-<li><a href="15-getting-input.html">15 Mendapatkan input</a></li>
+<li><a href="15-getting-input.html">15 Menerima masukan</a></li>
 <li><a href="project-02-character-sheet.html">Mini-proyek: Lembar Karakter</a></li>
 </ul></details>
 <details class="nav-section"><summary>Bagian 4 — Keputusan dan pengulangan</summary><ul>
@@ -71,9 +71,9 @@
 <details class="nav-section"><summary>Bagian 7 — Jembatan ke Roblox</summary><ul>
 <li><a href="31-from-lua-to-luau.html">31 Dari Lua ke Luau</a></li>
 <li><a href="32-instances-and-explorer.html">32 Instance dan Explorer</a></li>
-<li><a href="33-events-and-connections.html">33 Event dan koneksi</a></li>
-<li><a href="34-services-and-data-model.html">34 Layanan dan model data</a></li>
-<li><a href="35-leaderstats-and-values.html">35 leaderstats dan objek nilai</a></li>
+<li><a href="33-events-and-connections.html">33 Event dan Koneksi</a></li>
+<li><a href="34-services-and-data-model.html">34 Services dan Data Model</a></li>
+<li><a href="35-leaderstats-and-values.html">35 leaderstats dan value objects</a></li>
 <li><a href="project-06-touch-coin.html">Mini-proyek: Sentuh Koin</a></li>
 <li><a href="project-collect-all-coins.html">Mini-proyek: Kumpulkan Semua Koin</a></li>
 </ul></details>
@@ -81,7 +81,7 @@
   </aside>
   <main>
     <article>
-      <h1 id="30-merancang-class-yang-baik">30. Merancang class yang baik</h1>
+      <h1 id="30-merancang-class-kecil">30. Merancang class kecil</h1>
 <p>Kamu sudah bisa membuat class, membuat instance, dan menggunakan
 pewarisan. Bab terakhir dari Bagian 6 ini bukan tentang sintaks baru —
 ini tentang <em>selera desain</em>: merancang class yang nyaman dan aman
@@ -93,8 +93,8 @@ method menjaga data</h2>
 hanya melalui method-method miliknya sendiri. Kode dari luar cukup
 meminta objek untuk melakukan sesuatu; ia tidak perlu langsung
 mengacak-acak field-nya.</p>
-<p>Berikut contoh class <code>BankAccount</code>. Saldo tidak boleh
-pernah negatif, dan kamu tidak bisa menyetor jumlah negatif.
+<p>Berikut contoh class <code>Account</code>. Saldo tidak boleh pernah
+negatif, dan kamu tidak bisa menyetor jumlah negatif.
 <em>Method</em>-lah yang menegakkan aturan-aturan tersebut:</p>
 <div class="sourceCode" id="cb1"><pre
 class="sourceCode lua"><code class="sourceCode lua"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">local</span> <span class="cn">A</span><span class="va">ccount</span> <span class="op">=</span> <span class="op">{}</span></span>
@@ -130,10 +130,11 @@ class="sourceCode lua"><code class="sourceCode lua"><span id="cb2-1"><a href="#c
 <span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span><span class="op">(</span><span class="va">acc</span><span class="op">:</span>withdraw<span class="op">(</span><span class="dv">1000</span><span class="op">))</span>   <span class="co">-- false  (ditolak: saldo tidak cukup)</span></span>
 <span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span><span class="op">(</span><span class="va">acc</span><span class="op">:</span>getBalance<span class="op">())</span>     <span class="co">-- 70     (tidak berubah)</span></span></code></pre></div>
-<p>Akun ini tidak bisa mencapai kondisi yang tidak masuk akal: setiap
-perubahan melewati method yang memeriksa dulu. Kalau kode dari luar bisa
-menulis <code>acc.balance = -500</code> langsung, jaminan itu hilang.
-Jadi kesepakatannya: <em>bicara dengan objek melalui
+<p>Kalau dipakai seperti ini, akun tidak pernah mencapai kondisi yang
+tidak masuk akal: setiap perubahan melewati method yang memeriksa dulu.
+Lua tidak mencegah kode dari luar menulis
+<code>acc.balance = -500</code> langsung, dan itu akan merusak jaminan
+tersebut. Jadi kesepakatannya: <em>bicara dengan objek melalui
 method-nya</em>.</p>
 <h2 id="antarmuka-publik-yang-bersih">Antarmuka publik yang bersih</h2>
 <p>Bayangkan sebuah class punya dua sisi:</p>
@@ -159,10 +160,10 @@ sesuatu, jadi beri nama dengan kata benda: <code>balance</code>,
 terbaca seperti instruksi — karena memang begitu.</p>
 <div class="try-this">
 <p>Buka <code>exercises/30/01-account.lua</code>. Di sana ada class
-<code>BankAccount</code>. Tambahkan method
-<code>:canAfford(amount)</code> yang mengembalikan <code>true</code>
-jika saldo minimal sebesar <code>amount</code>, tanpa mengubahnya.
-Gunakan method itu sebelum melakukan penarikan.</p>
+<code>Account</code>. Tambahkan method <code>:canAfford(amount)</code>
+yang mengembalikan <code>true</code> jika saldo minimal sebesar
+<code>amount</code>, tanpa mengubahnya. Gunakan method itu sebelum
+melakukan penarikan.</p>
 </div>
 <h2 id="tiga-pertanyaan-untuk-setiap-class">Tiga pertanyaan untuk setiap
 class</h2>
@@ -195,7 +196,7 @@ menaikkan health tapi tidak pernah melebihi <code>max</code>;
 <code>0</code>; <code>:get()</code> membacanya. Aturan yang harus
 dijaga: health selalu berada antara <code>0</code> dan
 <code>max</code>.</p>
-<h3 id="soal-3--saklar-lampu">Soal 3 — Saklar lampu</h3>
+<h3 id="soal-3--sakelar-lampu">Soal 3 — Sakelar lampu</h3>
 <p>Buka <code>exercises/30/homework/03-switch.lua</code>. Rancang sebuah
 <code>Switch</code> yang bisa menyala atau mati. <code>:toggle()</code>
 membalik kondisinya, <code>:isOn()</code> melaporkan kondisinya. Mulai

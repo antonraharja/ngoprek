@@ -4,7 +4,7 @@ class Animal:
         self.name = name
 
     def describe(self):
-        print(self.name + " is an animal.")
+        print(f"{self.name} is an animal.")
 
 
 class Dog(Animal):

@@ -4,7 +4,7 @@
 //   contoh kasus terkecil yang membuat greedy salah: n = 3, data "2 3 2"
 //     greedy mengambil 3 lalu terkunci; jawaban benar 2 + 2 = 4
 //     (penguji acak di bawah menemukan contoh lain: 7 4 3 8 7 0 9 ->
-//      greedy 24, benar 26)
+//      greedy 24, benar 26; deret rand() bisa berbeda antar-sistem)
 //   waktu brute untuk n = 22: sekitar 0,003 detik -- pemeriksaan bit
 //     membuang sebagian besar mask sebelum dijumlahkan
 //   waktu dp untuk n = 22: di bawah 0,000001 detik
@@ -13,7 +13,7 @@
 //   poin kalau hanya dp yang dikirim: 100
 //
 // Compile:  g++ -std=c++17 -O2 -o mangga projects/03-tiga-pendekatan/finished.cpp
-// Jalankan: ./mangga < projects/03-tiga-pendekatan/contoh-masukan.txt
+// Jalankan: Get-Content projects/03-tiga-pendekatan/contoh-masukan.txt | ./mangga
 
 #include <iostream>
 #include <cstdlib>

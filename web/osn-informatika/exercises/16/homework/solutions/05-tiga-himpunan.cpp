@@ -17,7 +17,7 @@ long long fpb(long long a, long long b) {
     return a;
 }
 
-// KPK yang berhenti di BESAR kalau hasilnya melampaui n, supaya tidak meluap
+// KPK yang mengembalikan batas + 1 kalau hasilnya melampaui batas, supaya tidak meluap
 long long kpk_terbatas(long long a, long long b, long long batas) {
     long long g = fpb(a, b);
     long long calon = a / g;

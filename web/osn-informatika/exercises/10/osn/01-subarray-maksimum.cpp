@@ -11,7 +11,7 @@
 // menulis kode.
 //
 // Compile:  g++ -std=c++17 -O2 -o subarray exercises/10/osn/01-subarray-maksimum.cpp
-// Jalankan: printf "8\n-2 1 -3 4 -1 2 1 -5\n" | ./subarray
+// Jalankan: echo "8 -2 1 -3 4 -1 2 1 -5" | ./subarray
 
 #include <iostream>
 using namespace std;

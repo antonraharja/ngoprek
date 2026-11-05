@@ -11,7 +11,7 @@
 // Contoh keluaran: 2 3
 //
 // Compile:  g++ -std=c++17 -O2 -o matriks exercises/07/osn/03-baris-kolom-terbesar.cpp
-// Jalankan: printf "2 3\n1 2 3\n4 5 6\n" | ./matriks
+// Jalankan: echo "2 3 1 2 3 4 5 6" | ./matriks
 
 #include <iostream>
 #include <vector>

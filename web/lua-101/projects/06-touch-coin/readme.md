@@ -1,6 +1,6 @@
 # Touch-to-Collect Coin
 
-This folder contains two Luau scripts for the Part 6 mini-project.
+This folder contains two Luau scripts for the Part 7 mini-project.
 They do not run with the `lua` command; they go into Roblox Studio.
 
 ## Files

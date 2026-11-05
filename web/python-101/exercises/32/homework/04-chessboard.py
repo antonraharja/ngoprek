@@ -1,7 +1,7 @@
 # Homework 32, challenge: chessboard.
 #
 # Draw an 8x8 chessboard. Squares at positions where (row + col) % 2 == 0
-# are white; the rest are dark. Use nested for loops. The board should fill
+# are light; the rest are dark. Use nested for loops. The board should fill
 # the window neatly.
 #
 # Run with: python exercises/32/homework/04-chessboard.py

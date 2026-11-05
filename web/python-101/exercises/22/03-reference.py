@@ -1,4 +1,4 @@
-# Chapter 22 example: lists are passed by reference.
+# Chapter 22 example: assigning a list does not copy it.
 
 a = [1, 2, 3]
 b = a

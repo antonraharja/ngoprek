@@ -9,4 +9,4 @@ while True:
         break
     i = i + 1
 
-print("Stopped at i = " + str(i) + " with total = " + str(total))
+print("Stopped at i =", i, "with total =", total)

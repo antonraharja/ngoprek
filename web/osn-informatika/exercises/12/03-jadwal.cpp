@@ -25,7 +25,8 @@ int main() {
     for (int i = 0; i < n; i++) cin >> keg[i].mulai >> keg[i].selesai;
 
     sort(keg, keg + n, [](Kegiatan a, Kegiatan b) {
-        return a.selesai < b.selesai;
+        if (a.selesai != b.selesai) return a.selesai < b.selesai;
+        return a.mulai < b.mulai;      // kegiatan berdurasi nol: seri selesai
     });
 
     int banyak = 0;

@@ -74,7 +74,7 @@
 <li><a href="33-events-and-connections.html">33 Events and connections</a></li>
 <li><a href="34-services-and-data-model.html" class="current">34 Services and the data model</a></li>
 <li><a href="35-leaderstats-and-values.html">35 leaderstats and value objects</a></li>
-<li><a href="project-06-touch-coin.html">Mini-project: Touch Coin</a></li>
+<li><a href="project-06-touch-coin.html">Mini-project: Touch-to-Collect Coin</a></li>
 <li><a href="project-collect-all-coins.html">Mini-project: Collect-All-Coins</a></li>
 </ul></details>
     <div class="lang-switcher"><span class="lang-current">English</span> / <a href="../id/34-services-and-data-model.html">Bahasa Indonesia</a></div>
@@ -143,17 +143,18 @@ so <code>workspace</code> means the same as
 <code>game:GetService("Workspace")</code>.</p>
 <h2 id="where-code-lives-server-and-client">Where code lives: server and
 client</h2>
-<p>Roblox runs your experience in two places at once, and <em>where</em>
-a script sits decides <em>where</em> it runs:</p>
+<p>Roblox runs your experience in two places at once, and a script's
+kind and where it sits decide <em>where</em> it runs:</p>
 <ul>
 <li>A <strong><code>Script</code></strong> in
-<strong><code>ServerScriptService</code></strong> runs on the
-<strong>server</strong> — the shared computer hosting the game for
-everyone. Use it for anything that affects the whole world: spawning
-coins, keeping score.</li>
-<li>A <strong><code>LocalScript</code></strong> runs on a <strong>single
-player's</strong> device. Use it for what only that player sees: their
-screen, camera, and buttons.</li>
+<strong><code>ServerScriptService</code></strong>, or under a Part in
+<code>Workspace</code>, runs on the <strong>server</strong> — the shared
+computer hosting the game for everyone. Use it for anything that affects
+the whole world: spawning coins, keeping score.</li>
+<li>A <strong><code>LocalScript</code></strong> in a place like
+<code>StarterPlayerScripts</code> or <code>StarterGui</code> runs on a
+<strong>single player's</strong> device. Use it for what only that
+player sees: their screen, camera, and buttons.</li>
 <li>A <strong><code>ModuleScript</code></strong> is the shared module
 from Chapter 25. It runs nowhere by itself; other scripts
 <code>require</code> it.</li>
@@ -166,18 +167,24 @@ few patterns you'll reuse:</p>
 <div class="sourceCode" id="cb2"><pre
 class="sourceCode lua"><code class="sourceCode lua"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">local</span> <span class="cn">P</span><span class="va">layers</span> <span class="op">=</span> <span class="va">game</span><span class="op">:</span>GetService<span class="op">(</span><span class="st">&quot;Players&quot;</span><span class="op">)</span></span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="co">-- every player currently connected, as a list</span></span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="cn">_</span><span class="op">,</span> <span class="va">player</span> <span class="kw">in</span> <span class="fu">ipairs</span><span class="op">(</span><span class="cn">P</span><span class="va">layers</span><span class="op">:</span>GetPlayers<span class="op">())</span> <span class="cf">do</span></span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>    <span class="fu">print</span><span class="op">(</span><span class="va">player</span><span class="op">.</span><span class="cn">N</span><span class="va">ame</span><span class="op">)</span></span>
-<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="cf">end</span></span></code></pre></div>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="va">task</span><span class="op">.</span>wait<span class="op">(</span><span class="dv">5</span><span class="op">)</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="co">-- every player currently connected, as a list</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="cn">_</span><span class="op">,</span> <span class="va">player</span> <span class="kw">in</span> <span class="fu">ipairs</span><span class="op">(</span><span class="cn">P</span><span class="va">layers</span><span class="op">:</span>GetPlayers<span class="op">())</span> <span class="cf">do</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>    <span class="fu">print</span><span class="op">(</span><span class="va">player</span><span class="op">.</span><span class="cn">N</span><span class="va">ame</span><span class="op">)</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="cf">end</span></span></code></pre></div>
+<p><code>task.wait(5)</code> gives your test character time to join,
+because a Script starts before you are in the game and the list would
+otherwise be empty. This example is in
+<code>exercises/34/01-services.lua</code>.</p>
 <div class="sourceCode" id="cb3"><pre
 class="sourceCode lua"><code class="sourceCode lua"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co">-- a shared value other scripts can read, kept in ReplicatedStorage</span></span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="kw">local</span> <span class="cn">R</span><span class="va">eplicatedStorage</span> <span class="op">=</span> <span class="va">game</span><span class="op">:</span>GetService<span class="op">(</span><span class="st">&quot;ReplicatedStorage&quot;</span><span class="op">)</span></span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="kw">local</span> <span class="va">roundTime</span> <span class="op">=</span> <span class="cn">R</span><span class="va">eplicatedStorage</span><span class="op">:</span>FindFirstChild<span class="op">(</span><span class="st">&quot;RoundTime&quot;</span><span class="op">)</span></span></code></pre></div>
 <p><code>Players:GetPlayers()</code> returns a list you loop with
-<code>ipairs</code>, like any list from Chapter 22. Underneath, the tree
-is the same nested tables from Chapter 23 — services are just the top
-branches.</p>
+<code>ipairs</code>, like any list from Chapter 22. The tree has the
+shape of the nested tables from Chapter 23, with services as the top
+branches, but its Instances are Roblox objects, not tables.</p>
 <h2 id="homework">Homework</h2>
 <p>Written exercises. Paste into a <code>Script</code> in
 <code>ServerScriptService</code> to try.</p>
@@ -188,7 +195,8 @@ top of a script, get the <code>Players</code> and
 <code>ReplicatedStorage</code> services into two locals with
 <code>GetService</code>.</p>
 <h3 id="problem-2--list-the-players">Problem 2 — List the players</h3>
-<p>Open <code>exercises/34/homework/02-list-players.lua</code>. With
+<p>Open <code>exercises/34/homework/02-list-players.lua</code>. Start
+with <code>task.wait(5)</code>, then with
 <code>Players:GetPlayers()</code> and an <code>ipairs</code> loop, print
 the <code>Name</code> of every connected player.</p>
 <h3 id="problem-3--server-or-client">Problem 3 — Server or client?</h3>
@@ -197,7 +205,8 @@ answer: for code that spawns a coin for everyone, would you use a
 <code>Script</code> in <code>ServerScriptService</code> or a
 <code>LocalScript</code>? Why?</p>
 <h3 id="challenge--count-the-players">Challenge — Count the players</h3>
-<p>Open <code>exercises/34/homework/04-count-players.lua</code>. With
+<p>Open <code>exercises/34/homework/04-count-players.lua</code>. Start
+with <code>task.wait(5)</code>, then with
 <code>Players:GetPlayers()</code> and the count pattern from Chapter 20,
 print how many players are currently connected.</p>
 </div>

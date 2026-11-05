@@ -1,6 +1,6 @@
 // PR Bab 12, soal 4 -- pembahasan.
 //
-// Keluaran: k = 6, 9, 12, ... adalah nilai yang membuat greedy salah.
+// Keluaran: k = 6, 10, 14, ... adalah nilai yang membuat greedy salah.
 
 #include <iostream>
 using namespace std;

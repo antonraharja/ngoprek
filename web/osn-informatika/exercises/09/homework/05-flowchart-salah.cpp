@@ -1,8 +1,9 @@
 // PR Bab 09, tantangan: Perbaiki flowchart yang salah.
 //
 // Flowchart ini seharusnya mencetak semua bilangan prima dari 2 sampai n.
-// Ada tiga kesalahan: satu cabang belah ketupat tidak diberi label, satu
-// langkah penambahan terlewat, dan satu panah balik menuju kotak keliru.
+// Ada tiga kesalahan: satu cabang belah ketupat tidak diberi label, langkah
+// penambahan pada perulangan dalam terlewat, dan panah balik perulangan luar
+// menuju kotak keliru tanpa menambah x.
 //
 //        ( Mulai )
 //            |

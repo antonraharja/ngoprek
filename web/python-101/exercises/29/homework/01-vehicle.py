@@ -3,7 +3,7 @@ class Vehicle:
         self.name = name
 
     def describe(self):
-        print(self.name + " is a vehicle.")
+        print(f"{self.name} is a vehicle.")
 
 
 class Car(Vehicle):

@@ -5,6 +5,21 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.11.8] - 2026-11-05
+
+### Added
+- `lua-101-files.zip` with all exercises and projects, linked from the book's
+  root page.
+- Chapter 31 lists the language differences between Lua and Luau.
+
+### Fixed
+- Errors from a full review of the book: wrong statements about Lua, stated
+  errors and output, solutions that did not solve the task, and links.
+- Part 7: coin shape and position, snippets that needed objects not yet created,
+  player-list exercises that printed nothing, and Roblox statements. Not run in
+  Roblox Studio.
+- Indonesian flowchart labels, which were in English, and Indonesian comments.
+
 ## [1.11.7] - 2026-11-05
 
 ### Changed

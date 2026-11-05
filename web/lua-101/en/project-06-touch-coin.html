@@ -74,7 +74,7 @@
 <li><a href="33-events-and-connections.html">33 Events and connections</a></li>
 <li><a href="34-services-and-data-model.html">34 Services and the data model</a></li>
 <li><a href="35-leaderstats-and-values.html">35 leaderstats and value objects</a></li>
-<li><a href="project-06-touch-coin.html" class="current">Mini-project: Touch Coin</a></li>
+<li><a href="project-06-touch-coin.html" class="current">Mini-project: Touch-to-Collect Coin</a></li>
 <li><a href="project-collect-all-coins.html">Mini-project: Collect-All-Coins</a></li>
 </ul></details>
     <div class="lang-switcher"><span class="lang-current">English</span> / <a href="../id/project-06-touch-coin.html">Bahasa Indonesia</a></div>
@@ -83,13 +83,12 @@
     <article>
       <h1 id="part-7-mini-project-touch-to-collect-coin">Part 7 mini-project:
 Touch-to-Collect Coin</h1>
-<p>The last project of the book is a real Roblox Studio scene: a coin
-that gives the player a point when touched, then disappears. It uses
-tables, methods, events, and one of the Roblox-specific globals from
-chapter 31.</p>
-<p>This is the first thing in the book that runs <strong>inside Roblox
-Studio</strong>, not the terminal. If you have not installed Studio, go
-back to the end of chapter 31 and do that first.</p>
+<p>This project is a real Roblox Studio scene: a coin that gives the
+player a point when touched, then disappears. It uses the Instances,
+events, services, and leaderstats from chapters 31-35.</p>
+<p>It runs <strong>inside Roblox Studio</strong>, not the terminal. If
+you have not installed Studio, go back to <strong>Installing Roblox
+Studio</strong> in chapter 31 and do that first.</p>
 <h2 id="what-to-build">What to build</h2>
 <p>When the experience starts:</p>
 <ol type="1">
@@ -114,15 +113,15 @@ player.</li>
 <li><code>coin-touched.lua</code> — goes inside a <code>Script</code>
 under the Coin Part. It handles the touch.</li>
 </ul>
-<p>That folder also has a <code>readme.md</code> reminding you of the
-Studio steps below.</p>
+<p>That folder also has a <code>readme.md</code> saying where each
+script goes.</p>
 <h2 id="studio-setup-step-by-step">Studio setup, step by step</h2>
 <ol type="1">
 <li><strong>Open Studio.</strong> Use the <strong>Baseplate</strong>
 template. A flat grey plate appears.</li>
 <li><strong>Insert the Coin Part.</strong>
 <ul>
-<li>In the <strong>Explorer</strong> panel (top right), right-click
+<li>In the <strong>Explorer</strong> panel, right-click
 <strong>Workspace</strong> and choose <strong>Insert Object</strong>
 -&gt; <strong>Part</strong>.</li>
 <li>Rename the new Part to <code>Coin</code> by selecting it and
@@ -133,10 +132,11 @@ Explorer.</li>
 <li><code>Anchored</code> = <code>true</code> (so it does not fall)</li>
 <li><code>Shape</code> = <code>Cylinder</code> (optional; makes it look
 like a coin)</li>
-<li><code>Size</code> = <code>2, 0.4, 2</code></li>
+<li><code>Size</code> = <code>0.4, 2, 2</code> (a cylinder's length runs
+along <code>x</code>)</li>
 <li><code>BrickColor</code> = <code>Bright yellow</code></li>
-<li><code>Position</code> = roughly <code>0, 5, 0</code> (or wherever
-the player can reach it from the spawn point)</li>
+<li><code>Position</code> = roughly <code>15, 3, 0</code> (or anywhere
+off the spawn point that the player can reach)</li>
 </ul></li>
 </ul></li>
 <li><strong>Add a Script to the Coin.</strong>
@@ -171,14 +171,14 @@ window).</li>
 chapters</h2>
 <ul>
 <li><strong><code>coin-touched.lua</code></strong> uses an event handler
-— <code>:Connect</code> on <code>Touched</code> — just like chapter 31.
-Finding a Player from a touching Part is two lines: a function call and
-an <code>if</code>.</li>
+— <code>:Connect</code> on <code>Touched</code> — with the debounce and
+player lookup from chapter 33. It adds to the <code>Coins</code> value
+the way chapter 35 shows.</li>
 <li><strong><code>player-setup.lua</code></strong> uses
 <code>Instance.new</code> (chapter 31), property assignment
-(<code>folder.Name = "leaderstats"</code>), and the
-<code>PlayerAdded</code> event. It builds a small object tree inside
-each player.</li>
+(<code>leaderstats.Name = "leaderstats"</code>), and the
+<code>PlayerAdded</code> event (chapter 33). It builds the
+<code>leaderstats</code> tree from chapter 35 inside each player.</li>
 </ul>
 <p>Underneath it is standard Lua: <code>if</code>, function calls, dot
 lookups, colon-syntax methods. The Roblox-specific bits are the names
@@ -191,13 +191,18 @@ wiring (events). Everything else is like the rest of the book.</p>
 choose <strong>Duplicate</strong>, and move the copy elsewhere. Each
 Coin has its own Script, so it just works.</li>
 <li><strong>Respawn.</strong> Instead of destroying the Coin, hide it
-(<code>coin.Transparency = 1</code>, <code>coin.CanTouch = false</code>)
-for five seconds, then bring it back
-(<code>coin.Transparency = 0</code>, <code>coin.CanTouch = true</code>).
-Use <code>task.wait(5)</code> inside the touch handler.</li>
-<li><strong>A goal.</strong> When a player reaches 5 coins, show a chat
-message like <code>&lt;name&gt; reached 5 coins!</code> with
-<code>game.StarterGui:SetCore("ChatMakeSystemMessage", { Text = ... })</code>.</li>
+(<code>coin.Transparency = 1</code>,
+<code>coin.CanCollide = false</code>,
+<code>coin.CanTouch = false</code>) for five seconds, then bring it back
+(<code>coin.Transparency = 0</code>,
+<code>coin.CanCollide = true</code>, <code>coin.CanTouch = true</code>)
+and set <code>collected = false</code> so the next touch counts. Use
+<code>task.wait(5)</code> inside the touch handler.</li>
+<li><strong>A goal.</strong> When a player reaches 5 coins, print a
+message like <code>&lt;name&gt; reached 5 coins!</code> to the Output
+panel. Check <code>coins.Value</code> right after adding the coin. Use
+<strong>Multiple coins</strong> or <strong>Respawn</strong> so there are
+enough coins to reach 5.</li>
 </ul>
 <p>None of these are required to finish the project.</p>
 <h2 id="done">Done?</h2>

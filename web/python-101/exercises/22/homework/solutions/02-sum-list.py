@@ -6,4 +6,4 @@ total = 0
 for value in scores:
     total = total + value
 
-print("Total:", total)
+print(f"Total: {total}")

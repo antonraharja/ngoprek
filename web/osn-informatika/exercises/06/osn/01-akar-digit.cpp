@@ -13,7 +13,7 @@
 // Tulis penjumlahan digitnya sebagai fungsi tersendiri.
 //
 // Compile:  g++ -std=c++17 -O2 -o akar exercises/06/osn/01-akar-digit.cpp
-// Jalankan: printf "1\n9875\n" | ./akar
+// Jalankan: echo "1 9875" | ./akar
 
 #include <iostream>
 using namespace std;

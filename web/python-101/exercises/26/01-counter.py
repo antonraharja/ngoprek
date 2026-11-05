@@ -5,7 +5,7 @@ class Counter:
         self.count = 0
 
     def step(self):
-        self.count += 1
+        self.count = self.count + 1
 
 counter = Counter()
 counter.step()

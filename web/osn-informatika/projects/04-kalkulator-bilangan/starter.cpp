@@ -1,7 +1,7 @@
 // Mini-proyek Bagian 4: Kalkulator Teori Bilangan -- starter.
 //
 // Compile:  g++ -std=c++17 -O2 -o kalkulator projects/04-kalkulator-bilangan/starter.cpp
-// Jalankan: ./kalkulator < projects/04-kalkulator-bilangan/contoh-masukan.txt
+// Jalankan: Get-Content projects/04-kalkulator-bilangan/contoh-masukan.txt | ./kalkulator
 
 #include <iostream>
 using namespace std;

@@ -9,7 +9,7 @@
 //   poin kalau hanya dp yang dikirim:
 //
 // Compile:  g++ -std=c++17 -O2 -o mangga projects/03-tiga-pendekatan/starter.cpp
-// Jalankan: ./mangga < projects/03-tiga-pendekatan/contoh-masukan.txt
+// Jalankan: Get-Content projects/03-tiga-pendekatan/contoh-masukan.txt | ./mangga
 
 #include <iostream>
 #include <cstdlib>

@@ -12,7 +12,7 @@
 // Contoh keluaran: 2
 //
 // Compile:  g++ -std=c++17 -O2 -o titik exercises/12/osn/02-titik-pemeriksaan.cpp
-// Jalankan: ./titik < masukan.txt
+// Jalankan: Get-Content masukan.txt | ./titik   (masukan.txt berisi contoh masukan di atas)
 
 #include <iostream>
 #include <vector>

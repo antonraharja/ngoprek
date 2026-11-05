@@ -10,9 +10,8 @@ attempts = 0
 print("I am thinking of a number between 1 and 100.")
 
 while True:
-    print("Guess: ", end="")
-    guess = int(input())
-    attempts += 1
+    guess = int(input("Guess: "))
+    attempts = attempts + 1
 
     if guess < target:
         print("Too low.")
