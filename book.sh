@@ -16,13 +16,13 @@ Usage:
       Create a book with an empty first page per language, and build it.
   ./book.sh remove <book>
       Remove a book from books/, web/ and the landing page. Asks for confirmation.
-  ./book.sh rebuild [--pdf] [book ...]
+  ./book.sh rebuild [--pdf DIR] [book ...]
       Build the named books, or all of them, then update site files in web/.
-      --pdf also regenerates print.html and the PDFs.
+      --pdf also regenerates print.html, and writes the PDFs to DIR, outside web/.
   ./book.sh rebuild --site
       Only update site files and the landing page.
   ./book.sh sync [--dry-run]
-      Deploy web/ to production. Deletes remote files not present in web/.
+      Make production match web/. Deletes remote files not present in web/.
 
 add, remove and rebuild do not commit or deploy.
 USAGE
@@ -58,13 +58,17 @@ update_site() {
 }
 
 cmd_rebuild() {
-	local pdf_flag=() site_only="" books=() arg b
-	for arg in "$@"; do
-		case "$arg" in
-			--pdf) pdf_flag=(--pdf) ;;
-			--site) site_only=1 ;;
-			-*) die "unknown option: $arg" ;;
-			*) books+=("$arg") ;;
+	local pdf_flag=() site_only="" books=() b
+	while [ $# -gt 0 ]; do
+		case "$1" in
+			--pdf)
+				[ $# -ge 2 ] || die "--pdf needs an output directory"
+				pdf_flag=(--pdf "$2")
+				shift 2
+				;;
+			--site) site_only=1; shift ;;
+			-*) die "unknown option: $1" ;;
+			*) books+=("$1"); shift ;;
 		esac
 	done
 
@@ -147,7 +151,7 @@ PY
 	done
 
 	cmd_rebuild "$name"
-	echo "added $name: edit books/$name/<lang>/summary.md and add chapters, then run ./book.sh rebuild --pdf $name"
+	echo "added $name: edit books/$name/<lang>/summary.md and add chapters, then run ./book.sh rebuild $name"
 }
 
 cmd_remove() {

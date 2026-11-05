@@ -30,7 +30,8 @@ PDFs and print.html are only replaced by --pdf; other builds keep them.
 Usage:
     python3 engine/build.py <book>              rebuild all languages
     python3 engine/build.py <book> --lang en    rebuild English only
-    python3 engine/build.py <book> --pdf        also rebuild PDF per language
+    python3 engine/build.py <book> --pdf DIR    also rebuild print.html, and write one PDF
+                                                per language to DIR (outside web/)
     python3 engine/build.py <book> --out DIR    write to DIR, not web/<book>/
 """
 
@@ -50,7 +51,8 @@ from pathlib import Path
 _parser = argparse.ArgumentParser(description="Build one book.")
 _parser.add_argument("book", help="directory name under books/")
 _parser.add_argument("--lang", help="build only this language")
-_parser.add_argument("--pdf", action="store_true", help="also build print.html and PDFs")
+_parser.add_argument("--pdf", type=Path, metavar="DIR",
+                     help="also build print.html, and write PDFs to DIR (outside web/)")
 _parser.add_argument("--out", type=Path, help="output directory (default: web/<book>/)")
 _args = _parser.parse_args()
 
@@ -61,6 +63,9 @@ if not re.fullmatch(r"[a-z0-9][a-z0-9-]*", _args.book) or not (SRC / "book.json"
 
 FORMATS = ROOT / "formats"
 BOOK_OUT = _args.out.resolve() if _args.out else ROOT / "web" / _args.book
+PDF_DIR = _args.pdf.resolve() if _args.pdf else None
+if PDF_DIR and PDF_DIR.is_relative_to(ROOT / "web"):
+    sys.exit(f"error: PDFs must not go in web/, which is deployed as is: {PDF_DIR}")
 TEMPLATE = FORMATS / "html" / "template.html"
 VERSION_FILE = SRC / "version"
 ASSETS_OUT = BOOK_OUT / "assets"
@@ -881,7 +886,8 @@ def build_pdf(sections, flat, version, lang_src, lang_out, lang):
         sections, flat, version, lang_src, lang_out, lang)
     print(f"[{lang}] wrote {print_html} ({n_chapters} chapters)")
 
-    pdf_out = BOOK_OUT / f"{PDF_BASENAME}-{lang}.pdf"
+    PDF_DIR.mkdir(parents=True, exist_ok=True)
+    pdf_out = PDF_DIR / f"{PDF_BASENAME}-{lang}.pdf"
     cmd = [
         chrome,
         "--headless",
@@ -1019,4 +1025,4 @@ def main(make_pdf=False, langs=None):
 
 
 if __name__ == "__main__":
-    main(make_pdf=_args.pdf, langs=[_args.lang] if _args.lang else None)
+    main(make_pdf=bool(PDF_DIR), langs=[_args.lang] if _args.lang else None)
