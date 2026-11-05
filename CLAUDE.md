@@ -97,5 +97,5 @@ Markdown extensions handled by the engine:
 ## Apache config
 
 - `site/.htaccess` sends no-cache headers, 301-redirects `www.` hosts to the bare domain, and 301-redirects the old URLs (`/lua/101/*`, `/python/101/*`, `/osn/informatika/*`, and `/lua/`, `/python/`, `/osn/`) to `/lua-101/`, `/python-101/`, `/osn-informatika/`.
-- `site/book.htaccess` becomes each book's `.htaccess`: `mod_expires` caching per MIME type, `X-Robots-Tag: noindex` for `print.html`, plus `AddType` serving source files (`.lua`, `.py`, `.go`, `.cpp`, `.mod`, `.txt`) as UTF-8 `text/plain`, so they display in the browser instead of downloading.
+- `site/book.htaccess` becomes each book's `.htaccess`: `mod_expires` caching per MIME type, `X-Robots-Tag: noindex` for `print.html`, plus `AddType` and a `Content-Type` header serving source files (`.lua`, `.py`, `.go`, `.cpp`, `.mod`, `.txt`) as UTF-8 `text/plain`, so they display in the browser instead of downloading. The header is needed because the host ignores the charset in `AddType` and `AddCharset`.
 - `site/.private/` holds `config.json` (update/download URIs for themes/plugins and a `canary` object) and is blocked from HTTP access with `Deny from all`. Contents are not secret.
