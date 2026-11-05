@@ -274,6 +274,20 @@ The meaning of the extra flags in the compile command:
 The `c++17` standard is chosen because it is used in many programming contests, including
 the online judge we will use.
 
+## Download the exercise files
+
+From Chapter 02 on, the compile commands use files from the `exercises/` and
+`projects/` folders. Get both at once:
+
+1. Download [`osn-informatika-files.zip`](../osn-informatika-files.zip) and save
+   it in the `osn` folder.
+2. In the VS Code terminal, which is already in the `osn` folder, type:
+
+        Expand-Archive osn-informatika-files.zip -DestinationPath .
+
+The `osn` folder now holds `exercises/` and `projects/`. Run every command in
+this book from the `osn` folder.
+
 ## Everyday workflow
 
 Throughout this book you will repeat the same four-step loop.

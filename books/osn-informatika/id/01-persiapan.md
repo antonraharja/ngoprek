@@ -271,6 +271,20 @@ Arti tanda tambahan pada perintah compile:
 Standar `c++17` dipilih karena dipakai di banyak lomba pemrograman, termasuk
 penilai daring yang akan kita pakai.
 
+## Unduh file latihan
+
+Mulai Bab 02, perintah compile memakai file dari folder `exercises/` dan
+`projects/`. Ambil keduanya sekaligus:
+
+1. Unduh [`osn-informatika-files.zip`](../osn-informatika-files.zip) dan simpan
+   di folder `osn`.
+2. Di terminal VS Code, yang sudah berada di folder `osn`, ketik:
+
+        Expand-Archive osn-informatika-files.zip -DestinationPath .
+
+Sekarang folder `osn` berisi `exercises/` dan `projects/`. Jalankan semua
+perintah di buku ini dari folder `osn`.
+
 ## Alur kerja sehari-hari
 
 Sepanjang buku ini kamu akan mengulang lingkaran empat langkah yang sama.

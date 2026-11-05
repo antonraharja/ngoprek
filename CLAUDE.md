@@ -64,6 +64,7 @@ The page shell is assembled in Python, not by pandoc:
 - Pandoc converts only the Markdown body of each chapter to an HTML fragment (`--from gfm+definition_lists+fenced_divs+raw_html`). Python injects the sidebar, pager, and head into `formats/html/template.html`, which uses `$title$`, `$sidebar$`, `$body$`, and pandoc-style `$if(prev_url)$...$endif$` placeholders, because pandoc HTML-escapes template variables.
 - Solution pages (`*-solutions.md`) are kept out of the sidebar (`is_solution`) but stay reachable through the in-page link at the end of each chapter and prev/next. When viewing a solution, the sidebar highlights its parent chapter (`highlight_href_for`).
 - Pages listed in `summary.md` but missing on disk become stubs with a warning (placeholders are allowed).
+- `exercises/` and `projects/` are also packed into `<book>-files.zip`, linked from the book root page. Entries are sorted with a fixed timestamp, so unchanged sources give an identical file.
 - `exercises/` and `projects/` are copied to the output with a generated `index.html` per directory (`dir-listing` / `dir-breadcrumb` / `dir-list` classes); Apache autoindex is not relied on.
 - The PDF build concatenates all chapters into `print.html` and uses Chrome's `--print-to-pdf`, so inline SVG flowcharts are preserved. `gs` stamps page numbers.
 - The language switcher links to `../<lang>/<same-name>.html`, so pages must use the same filename in every language.
@@ -78,7 +79,7 @@ Markdown extensions handled by the engine:
 ## Output in web/
 
 - `web/index.html`: generated from `site/landing.html`, with one link per built book in `books/`, sorted by title. Adding a book needs no change here. A book not yet built is left out with a warning.
-- `web/<book>/`: `index.html` (language picker), `<lang>/` pages, `assets/`, `exercises/`, `projects/`, `.htaccess`, `<lang>/print.html`, and `ngoprek.org-<book>-<lang>.pdf`.
+- `web/<book>/`: `index.html` (language picker), `<lang>/` pages, `assets/`, `exercises/`, `projects/`, `<book>-files.zip`, `.htaccess`, `<lang>/print.html`, and `ngoprek.org-<book>-<lang>.pdf`.
 - Only inline JS is used (copy-to-clipboard button for `pre` blocks). No external scripts/CDNs.
 
 ## Apache config

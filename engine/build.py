@@ -23,6 +23,7 @@ Output layout under web/<book>/:
     <lang>/                     built pages
     assets/                     stylesheets
     index.html                  language picker
+    <book>-files.zip            exercises/ and projects/ for download
 
 PDFs and print.html are only replaced by --pdf; other builds keep them.
 
@@ -35,12 +36,14 @@ Usage:
 
 import argparse
 import datetime
+import fnmatch
 import html as _html
 import json
 import re
 import shutil
 import subprocess
 import sys
+import zipfile
 from pathlib import Path
 
 _parser = argparse.ArgumentParser(description="Build one book.")
@@ -79,8 +82,9 @@ CHROME_CANDIDATES = ["google-chrome", "google-chrome-stable", "chromium",
                      "chromium-browser", "chrome"]
 
 SOURCE_DIRS = ["exercises", "projects"]
-_COPY_IGNORE = shutil.ignore_patterns(
-    "__pycache__", "*.pyc", "*.pyo", "*.swp", "*.swo", ".DS_Store")
+_IGNORE_PATTERNS = ("__pycache__", "*.pyc", "*.pyo", "*.swp", "*.swo", ".DS_Store")
+_COPY_IGNORE = shutil.ignore_patterns(*_IGNORE_PATTERNS)
+ARCHIVE_NAME = f"{_args.book}-files.zip"
 
 
 def parse_summary(text):
@@ -538,6 +542,30 @@ def copy_source_dirs():
         print(f"copied {src.name}/ -> {dst}/")
 
 
+def build_source_archive():
+    """Write exercises/ and projects/ to one zip. Entries are sorted and carry a
+    fixed timestamp, so unchanged sources give an identical file."""
+    out = BOOK_OUT / ARCHIVE_NAME
+    files = []
+    for name in SOURCE_DIRS:
+        for path in sorted((SRC / name).rglob("*")):
+            rel = path.relative_to(SRC)
+            ignored = any(fnmatch.fnmatch(part, pat)
+                          for part in rel.parts for pat in _IGNORE_PATTERNS)
+            if path.is_file() and not ignored:
+                files.append((rel.as_posix(), path))
+    if not files:
+        out.unlink(missing_ok=True)
+        return
+    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as archive:
+        for arcname, path in files:
+            info = zipfile.ZipInfo(arcname, date_time=(1980, 1, 1, 0, 0, 0))
+            info.compress_type = zipfile.ZIP_DEFLATED
+            info.external_attr = 0o644 << 16
+            archive.writestr(info, path.read_bytes())
+    print(f"wrote {out} ({len(files)} files)")
+
+
 def copy_assets():
     if ASSETS_OUT.exists():
         shutil.rmtree(ASSETS_OUT)
@@ -730,6 +758,7 @@ def build_root_index():
         lines.append('<ul class="dir-extras">')
         for name, label in extras:
             lines.append(f'<li><a href="{name}/">{label}</a></li>')
+        lines.append(f'<li><a href="{ARCHIVE_NAME}">{ARCHIVE_NAME}</a></li>')
         lines.append('</ul>')
     lines += ['</div>', '</body>', '</html>']
     out = BOOK_OUT / "index.html"
@@ -800,6 +829,7 @@ def main(make_pdf=False, langs=None):
     BOOK_OUT.mkdir(parents=True, exist_ok=True)
     copy_assets()
     copy_source_dirs()
+    build_source_archive()
 
     template = TEMPLATE.read_text(encoding="utf-8")
 
