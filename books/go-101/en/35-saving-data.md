@@ -451,7 +451,7 @@ The results when the file is damaged, with `this is not JSON` in it, and when it
 Delete `notes.json` while the server is stopped, and it starts with an empty list.
 
 A note containing `<script>` is safe in the file too. It is stored as text, and it reaches a
-page only through the template. `encoding/json` also writes `<` in the file as `<`, and
+page only through the template. `encoding/json` also writes `<` in the file as `\u003c`, and
 reads it back correctly, so do not be surprised if you open the file and see that.
 
 ::: note

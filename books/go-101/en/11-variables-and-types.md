@@ -96,6 +96,8 @@ fmt.Printf("%T\n", 3.14)    // float64
 fmt.Printf("%T\n", true)    // bool
 ```
 
+This is `exercises/11/02-types.go`.
+
 ::: note
 The name `float64` comes from "floating point", the way computers store
 numbers with decimals, and 64 is the number of bits each one uses. Go has
@@ -267,7 +269,8 @@ fmt.Println(a, b) // 2 1
 
 Go reads the whole right side first, then assigns. So `a, b = b, a` takes
 the *current* `b` and `a` and puts them in opposite slots. The second line
-uses `=`, not `:=`, because `a` and `b` already exist.
+uses `=`, not `:=`, because `a` and `b` already exist. These examples are in
+`exercises/11/03-multi-assignment.go`.
 
 ## Homework
 

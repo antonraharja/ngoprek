@@ -13,16 +13,16 @@ kode menjelaskan pilihan yang mungkin dipertanyakan pembaca.
 **Solusi yang dikerjakan.**
 
 ```go
-// Prints a tiny scoreboard line for one player.
-// Used to check the score formula by eye.
+// Mencetak satu baris papan skor kecil untuk satu pemain.
+// Dipakai untuk memeriksa rumus skor dengan mata.
 
 package main
 
 import "fmt"
 
 func main() {
-	fmt.Println("Player: Keiko") // the scoreboard only tracks one player for now
-	// Everyone starts the round with 50. The 25 is the reward for a no-damage run.
+	fmt.Println("Player: Keiko") // untuk sekarang papan skor hanya mencatat satu pemain
+	// Semua orang memulai ronde dengan 50. Angka 25 adalah hadiah karena tidak terkena damage.
 	fmt.Println("Score:", 50+25)
 }
 ```
@@ -34,7 +34,7 @@ Output, sama seperti sebelumnya:
 
 **Kesalahan umum.**
 
-- `// add 50 and 25` di atas baris cetak hanya mengulangnya. Jelaskan
+- `// tambah 50 dan 25` di atas baris cetak hanya mengulangnya. Jelaskan
   *mengapa* 25 adalah bonusnya, bukan *bahwa* itu ditambahkan.
 
 ## Soal 2 — Temukan bug dengan mengomentari
@@ -121,8 +121,8 @@ package main
 import "fmt"
 
 func main() {
-	fmt.Println("Lives:", 3)   // standard start; three tries per game
-	fmt.Println("Lives:", 3-1) // player walked into the lava
+	fmt.Println("Lives:", 3)   // awal standar; tiga kesempatan per permainan
+	fmt.Println("Lives:", 3-1) // pemain berjalan masuk ke lava
 }
 ```
 

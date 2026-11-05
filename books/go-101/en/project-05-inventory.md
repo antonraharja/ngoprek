@@ -100,8 +100,10 @@ same folder to check both packages.
   why `Name()` exists, and why `main` writes `removed.Name()`.
 - `Item` values do not change, but `Inventory` values do, so `Add` and `Remove`
   need pointer receivers. The rules from Chapter 27 then give pointer receivers
-  to the rest. The slice holds `*Item`, so that `Remove` can return `nil` when
-  there is no match.
+  to the rest of `Inventory`. No `Item` method changes it, so rule 3 would allow
+  value receivers there. It has pointer receivers to match `NewItem`, which
+  returns a `*Item`. The slice holds `*Item`, so that `Remove` can return `nil`
+  when there is no match.
 - `Remove` walks `inv.items` with `range`, looking for a matching `name`, then
   removes it with the `append` line from Chapter 22. Assign the result back to
   `inv.items`.

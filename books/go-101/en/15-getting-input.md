@@ -121,7 +121,8 @@ fmt.Printf("Twice that is %d\n", number*2)
 ```
 
 The conversion line has two calls in one. The inner call runs first and
-gives the trimmed string; the outer one turns it into an int.
+gives the trimmed string; the outer one turns it into an int. This is
+`exercises/15/03-read-number.go`.
 
 For a decimal, use `strconv.ParseFloat` the same way:
 
@@ -166,7 +167,8 @@ fmt.Printf("Sum: %d\n", a+b)
 ```
 
 Each call pauses and waits separately. The program does not continue
-to the next line until Enter is pressed.
+to the next line until Enter is pressed. This is
+`exercises/15/04-read-two.go`.
 
 Look closely at the second read. `text` already exists, so it uses `=`, and
 `_` is not a variable, so it does not count as new. Writing `:=` there stops

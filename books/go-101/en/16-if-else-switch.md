@@ -54,7 +54,8 @@ Read it left to right: *if the age is at least 18, print the message*. Here
 Three rules of the shape:
 
 - There are **no parentheses** around the condition. You may type them, and
-  Go accepts them, but `gofmt` removes them when you format the file.
+  Go accepts them, but the VS Code extension removes them when you save (it
+  runs a tool called `gofmt`).
 - The **braces are required**, even around a single line. Leave them out and
   Go stops with `syntax error: unexpected newline, expected { after if clause`.
 - The opening `{` goes on the **same line** as `if`. You saw why in

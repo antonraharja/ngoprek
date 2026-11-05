@@ -44,7 +44,7 @@ ada. Tabelnya, satu baris demi satu baris:
 | `a = a + 1`       | 6 | 3 | 8     |
 
 Pada `fmt.Println(total)`, tabel menunjukkan `total` bernilai 8. Pada
-`fmt.Println(a)`, tabel menunjukkan `a` bernilai 6. Jadi keluarannya:
+`fmt.Println(a)`, tabel menunjukkan `a` bernilai 6. Jadi outputnya:
 
     8
     6
@@ -102,7 +102,7 @@ if score >= 90 {
 ```
 
 Baca dengan suara keras: *apakah 72 setidaknya 90? Tidak, lewati. Apakah 72
-setidaknya 70? Ya, cetak `B`, lewati sisanya.* Keluarannya `B`. Hanya cabang
+setidaknya 70? Ya, cetak `B`, lewati sisanya.* Outputnya `B`. Hanya cabang
 pertama yang benar yang berjalan; sisanya tidak pernah diperiksa.
 
 ::: try-this
@@ -125,7 +125,7 @@ seharusnya mendapat angka lima kali lebih besar dari sebelumnya.)
 ## PR
 
 Kertas lagi. Tanpa komputer. Untuk setiap soal, buat tabel penelusuran (atau ikuti
-cabangnya) dan tuliskan keluaran akhirnya. Periksa jawabanmu *hanya setelah* kamu
+cabangnya) dan tuliskan output akhirnya. Periksa jawabanmu *hanya setelah* kamu
 memutuskan jawaban, dan setelah sampai di bab yang memungkinkan kamu menjalankan
 kode.
 
@@ -162,7 +162,7 @@ Tanda `+` menyambung dua potong teks. `out` awalnya kosong.
 
 ### Soal 3 — Pertukaran
 
-Telusuri ini dengan tabel untuk `a`, `b`, dan `temp`. Tuliskan baris keluaran
+Telusuri ini dengan tabel untuk `a`, `b`, dan `temp`. Tuliskan baris output
 akhirnya.
 
 ```go

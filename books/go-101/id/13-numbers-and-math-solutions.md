@@ -60,7 +60,7 @@ func main() {
 	fmt.Println(math.Floor(x))
 	fmt.Println(math.Ceil(x))
 
-	// Floor rounds DOWN to a whole number; Ceil rounds UP.
+	// Floor membulatkan KE BAWAH ke bilangan bulat; Ceil membulatkan KE ATAS.
 }
 ```
 

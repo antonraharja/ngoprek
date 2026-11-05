@@ -113,7 +113,7 @@ Spasi tidak bisa muncul begitu saja di URL, jadi ditulis sebagai `%20` atau `+`:
 mengodekan URL untukmu ketika kamu mengetiknya.
 
 `handleHello` mengatur `Content-Type` menjadi `text/plain` dengan sengaja. Namanya berasal dari
-pengunjung, dan ini berarti jawabannya tidak boleh dibaca sebagai HTML. Bagian tentang keluaran yang
+pengunjung, dan ini berarti jawabannya tidak boleh dibaca sebagai HTML. Bagian tentang output yang
 tidak aman menjelaskan alasannya.
 
 ::: try-this
@@ -342,7 +342,8 @@ Dan metode yang salah:
 
 ::: note
 Go juga membatasi berapa banyak yang dibaca. `r.FormValue` membaca paling banyak 10 MB dari body formulir
-biasa, lalu pemeriksaan panjang bekerja pada apa yang dibacanya. Itu cukup untuk contoh-contoh ini. Batas
+biasa. Body yang lebih besar ditolak: `r.FormValue` mengembalikan string kosong, jadi handler ini menjawab
+`The message is empty.` Itu cukup untuk contoh-contoh ini. Batas
 dalam pemeriksaanmu sendirilah yang dilihat pengunjung.
 :::
 

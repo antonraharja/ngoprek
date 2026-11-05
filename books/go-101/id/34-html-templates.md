@@ -78,7 +78,8 @@ template kosong dengan sebuah nama, yang muncul di pesan error-nya. `Parse` memb
 template dan error. `template.Must` menerima keduanya, dan membuat program crash kalau error-nya bukan `nil`.
 Crash terdengar kasar, tetapi ini berjalan sekali, ketika program dimulai, pada teks yang kamu tulis. Kesalahan
 di sana tidak mungkin disebabkan pengunjung, dan lebih baik segera ditemukan. Jadi variabel di luar `main` bisa
-menyimpan hasilnya. Misalnya, `}` yang hilang pada `{{.Name}` langsung menghentikan program:
+menyimpan hasilnya. Misalnya, `}` yang hilang di baris `<h1>`, seperti pada `{{.Name}`, langsung
+menghentikan program:
 
     panic: template: player:8: bad character U+007D '}'
 
@@ -201,7 +202,7 @@ Kedua rute di program ini memakai template yang sama. Baris kosong dilewatkan di
     <li>Nothing here yet.</li>
     </ul>
 
-Dalam keluaran yang sebenarnya, akhir baris template di sekitar `{{range}}` meninggalkan baris kosong di HTML.
+Dalam output yang sebenarnya, akhir baris template di sekitar `{{range}}` meninggalkan baris kosong di HTML.
 Browser mengabaikannya, jadi tidak ada ruginya.
 
 ::: try-this

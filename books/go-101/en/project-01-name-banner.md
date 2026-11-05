@@ -23,7 +23,7 @@ Requirements:
 - One `fmt.Println` call per line of output.
 - Top and bottom borders use `+` at the corners, `-` along the edges.
 - Side borders use `|`.
-- Put **your own name** (or a kid's name) in the middle, centred by
+- Put **your own name** in the middle, centred by
   eye. Pixel-perfect centring is not required.
 - Add a block of `//` comment lines at the top with two things: who
   it is for, and the date.

@@ -14,11 +14,9 @@ import (
 	"unicode/utf8"
 )
 
-const (
-	MaxNameLength = 30
-	MaxChange     = 1000
-	MaxScore      = 1000000
-)
+const MaxNameLength = 30
+const MaxChange = 1000
+const MaxScore = 1000000
 
 // ErrUnknownPlayer means that no player has the name asked for.
 var ErrUnknownPlayer = errors.New("There is no player with that name.")

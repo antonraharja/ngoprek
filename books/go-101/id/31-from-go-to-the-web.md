@@ -237,7 +237,7 @@ terminal kedua dan ketik:
 
     curl.exe -i http://localhost:8080/
 
-`-i` menyertakan status dan header. Dengan `01-smallest-server.go`, keluarannya:
+`-i` menyertakan status dan header. Dengan `01-smallest-server.go`, outputnya:
 
     HTTP/1.1 200 OK
     Date: Wed, 04 Nov 2026 18:24:43 GMT
@@ -275,8 +275,8 @@ tempat:
 
 ## PR
 
-Starter PR ada di `exercises/31/homework/`. Masing-masing bisa langsung dijalankan dan menjawab dengan
-satu baris pengganti. Ingat untuk menghentikan setiap server dengan **Ctrl + C** sebelum memulai yang
+Starter PR ada di `exercises/31/homework/`. Masing-masing bisa langsung dijalankan. Tiga yang pertama
+menjawab dengan satu baris pengganti, dan tantangannya dimulai sebagai server yang sudah berfungsi. Ingat untuk menghentikan setiap server dengan **Ctrl + C** sebelum memulai yang
 berikutnya.
 
 ::: homework

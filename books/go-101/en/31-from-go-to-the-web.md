@@ -290,9 +290,10 @@ place:
 
 ## Homework
 
-Homework starters are in `exercises/31/homework/`. Each one runs as it is and
-replies with a placeholder line. Remember to stop each server with **Ctrl + C**
-before starting the next one.
+Homework starters are in `exercises/31/homework/`. Each one runs as it is. The
+first three reply with a placeholder line, and the challenge starts as a working
+server. Remember to stop each server with **Ctrl + C** before starting the next
+one.
 
 ::: homework
 ### Problem 1 — Your own reply

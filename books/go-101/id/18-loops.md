@@ -7,7 +7,7 @@ berhenti lebih awal dan `continue` untuk melewati satu putaran. Semuanya dibahas
 
 ## `for` dengan kondisi: ulangi selama benar
 
-Bentuk yang paling umum hanya punya kondisi. Go memeriksanya, menjalankan blok kalau
+Bentuk yang paling dasar hanya punya kondisi. Go memeriksanya, menjalankan blok kalau
 benar, lalu memeriksa lagi, berulang sampai kondisinya salah.
 
 ```go
@@ -32,7 +32,7 @@ Ini adalah `exercises/18/02-countdown.go`.
 
 ::: warn
 Di dalam isi perulangan, ubah nilai yang dipakai kondisi, atau perulangan tidak pernah
-berakhir. **Perulangan tak terbatas** mengunci terminal. Hentikan dengan **Ctrl + C**.
+berakhir. **Perulangan tanpa akhir** mengunci terminal. Hentikan dengan **Ctrl + C**.
 :::
 
 ## Cara lebih pendek untuk mengubah variabel
@@ -229,7 +229,7 @@ dan langsung menuju putaran berikutnya:
 ```go
 for i := 1; i <= 10; i++ {
 	if i%2 == 0 {
-		continue // skip even numbers
+		continue // lewati bilangan genap
 	}
 	fmt.Println(i)
 }
@@ -274,7 +274,7 @@ Output:
 Bentuk kedua menghilangkan variabelnya, untuk saat kamu tidak butuh hitungannya. Bentuk
 ini butuh Go 1.22 atau lebih baru, yang kamu dapatkan dari pemasangan di Bab 06. Ini
 adalah `exercises/18/07-range-number.go`. Bab 22 memakai `range` untuk menelusuri slice.
-Bagian selanjutnya memakai bentuk tiga bagian, karena bentuk itu bisa mulai dari mana saja
+Sisa bagian ini memakai bentuk tiga bagian, karena bentuk itu bisa mulai dari mana saja
 dan memakai langkah apa saja.
 
 ## PR

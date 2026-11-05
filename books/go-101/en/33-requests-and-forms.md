@@ -345,8 +345,8 @@ And the wrong method:
 
 ::: note
 Go also limits how much it reads. `r.FormValue` reads at most 10 MB from the body of
-a normal form, and the length check then works on what it read. That is enough for
-these examples. The limit in your own check is the one that the visitor sees.
+a normal form. A larger body is refused: `r.FormValue` returns an empty string, so this
+handler replies `The message is empty.` That is enough for these examples. The limit in your own check is the one that the visitor sees.
 :::
 
 ## Redirect after POST

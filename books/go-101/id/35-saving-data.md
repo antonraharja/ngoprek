@@ -433,7 +433,7 @@ Hasilnya ketika filenya rusak, berisi `this is not JSON`, dan ketika kosong:
 Hapus `notes.json` selagi server berhenti, dan server dimulai dengan daftar kosong.
 
 Catatan yang memuat `<script>` juga aman di dalam file. Isinya disimpan sebagai teks, dan hanya sampai ke halaman lewat template. `encoding/json`
-juga menulis `<` di file sebagai `<`, dan membacanya kembali dengan benar, jadi jangan heran kalau kamu membuka file dan melihat itu.
+juga menulis `<` di file sebagai `\u003c`, dan membacanya kembali dengan benar, jadi jangan heran kalau kamu membuka file dan melihat itu.
 
 ::: note
 Go bisa memeriksa data race. `go run -race <file>` menjalankan program dengan pendeteksi, yang mencetak `WARNING: DATA RACE` ketika dua request

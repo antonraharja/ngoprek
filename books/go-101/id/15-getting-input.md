@@ -121,6 +121,7 @@ fmt.Printf("Twice that is %d\n", number*2)
 
 Baris konversi berisi dua panggilan sekaligus. Panggilan di dalam berjalan lebih dulu
 dan memberikan string yang sudah dirapikan; panggilan di luar mengubahnya menjadi int.
+Ini adalah `exercises/15/03-read-number.go`.
 
 Untuk desimal, gunakan `strconv.ParseFloat` dengan cara yang sama:
 
@@ -165,7 +166,7 @@ fmt.Printf("Sum: %d\n", a+b)
 ```
 
 Setiap panggilan berhenti dan menunggu sendiri-sendiri. Program tidak lanjut ke baris
-berikutnya sampai Enter ditekan.
+berikutnya sampai Enter ditekan. Ini adalah `exercises/15/04-read-two.go`.
 
 Perhatikan pembacaan kedua. `text` sudah ada, jadi baris itu memakai `=`, dan `_` bukan
 variabel, jadi tidak dihitung sebagai baru. Menulis `:=` di sana berhenti dengan

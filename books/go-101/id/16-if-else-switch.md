@@ -22,7 +22,7 @@ memberikan sebuah bool.
 ```go
 fmt.Println(7 == 7)     // true
 fmt.Println(7 == 8)     // false
-fmt.Println("a" == "A") // false (case matters)
+fmt.Println("a" == "A") // false (huruf besar-kecil berpengaruh)
 fmt.Println(7 != 8)     // true
 fmt.Println(3 < 5)      // true
 fmt.Println(3 >= 3)     // true
@@ -54,7 +54,8 @@ bernilai 16, jadi program tidak mencetak apa-apa.
 Ada tiga aturan bentuknya:
 
 - **Tidak ada tanda kurung** di sekitar kondisi. Kamu boleh mengetiknya, dan Go
-  menerimanya, tetapi `gofmt` menghapusnya saat kamu merapikan file.
+  menerimanya, tetapi ekstensi VS Code menghapusnya saat kamu menyimpan file (ekstensi
+  itu menjalankan alat bernama `gofmt`).
 - **Kurung kurawal wajib ada**, bahkan untuk satu baris. Kalau dihilangkan, Go berhenti
   dengan `syntax error: unexpected newline, expected { after if clause`.
 - `{` pembuka berada di **baris yang sama** dengan `if`. Kamu sudah melihat alasannya di

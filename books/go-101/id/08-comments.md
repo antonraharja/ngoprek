@@ -1,7 +1,7 @@
 # 08. Komentar dan catatan untuk dirimu sendiri
 
 Kamu sudah mengenal komentar sebentar di Bab 07: teks yang diabaikan Go saat
-meng-compile file. Komentar memungkinkanmu meninggalkan catatan untuk programmer
+mengompilasi file. Komentar memungkinkanmu meninggalkan catatan untuk programmer
 yang paling pelupa yang pernah kamu kenal — dirimu sendiri, minggu depan.
 Komentar yang baik mengubah dinding kode menjadi sesuatu yang bisa kamu baca
 kembali.
@@ -15,8 +15,8 @@ Sebuah **komentar satu baris** dimulai dengan `//`. Semua dari sana hingga
 akhir baris diabaikan:
 
 ```go
-// This whole line is a note for a human.
-fmt.Println("Hi") // A note can also sit after some code.
+// Seluruh baris ini adalah catatan untuk manusia.
+fmt.Println("Hi") // Catatan juga bisa berada setelah kode.
 ```
 
 Untuk **blok catatan multi-baris**, gunakan beberapa baris `//` berturut-turut,
@@ -48,8 +48,8 @@ Kesalahan paling umum pada pemula adalah komentar yang hanya mengulang
 kode:
 
 ```go
-fmt.Println("Score:", 0)  // print the score, 0
-fmt.Println("Bonus:", 10) // print the bonus, 10
+fmt.Println("Score:", 0)  // cetak skor, 0
+fmt.Println("Bonus:", 10) // cetak bonus, 10
 ```
 
 Komentar itu tidak menambahkan apa pun — kodenya sudah mengatakan *apa* yang
@@ -57,8 +57,8 @@ dilakukannya. Komentar yang berguna menjelaskan *mengapa*, atau memperingatkan
 tentang sesuatu yang mengejutkan:
 
 ```go
-fmt.Println("Score:", 0)  // players always start a round on zero
-fmt.Println("Bonus:", 10) // bonus for finishing under par
+fmt.Println("Score:", 0)  // pemain selalu memulai ronde dari nol
+fmt.Println("Bonus:", 10) // bonus karena selesai di bawah par
 ```
 
 Aturan yang bagus: kalau komentar dan kode mengatakan hal yang sama, hapus
@@ -102,10 +102,10 @@ Go berhenti dengan `comment not terminated`. Simpan penutup `*/` di barisnya sen
 di akhir.
 :::
 
-## Saat mengomentari kode membuat program gagal di-compile
+## Saat mengomentari kode membuat program gagal dikompilasi
 
 Ini aturan yang tidak dimiliki banyak bahasa lain: **Go menolak
-meng-compile file yang meng-import sebuah package tapi tidak memakainya.**
+mengompilasi file yang meng-import sebuah package tapi tidak memakainya.**
 
 Jadi mengomentari kode bisa menimbulkan error. Misalkan `hello.go` di folder
 `go-work` kamu punya satu `fmt.Println` dan kamu mengomentarinya:
@@ -140,7 +140,7 @@ func main() {
 }
 ```
 
-Versi itu berhasil di-compile, dan tidak mencetak apa pun. Variabel mengikuti aturan
+Versi itu berhasil dikompilasi, dan tidak mencetak apa pun. Variabel mengikuti aturan
 yang sama, seperti yang ditunjukkan Bab 10.
 
 ::: note
@@ -175,7 +175,7 @@ func main() {
 
 ## PR
 
-File PR ada di `exercises/08/homework/`. Setiap file harus tetap bisa di-compile
+File PR ada di `exercises/08/homework/`. Setiap file harus tetap bisa dikompilasi
 setelah kamu ubah, jadi biarkan setidaknya satu baris yang memakai `fmt` tetap aktif.
 
 ::: homework

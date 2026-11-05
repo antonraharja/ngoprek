@@ -16,7 +16,7 @@ package main
 import "fmt"
 
 func main() {
-	fav := "" // try a real colour too
+	fav := "" // coba juga warna sungguhan
 
 	colour := fav
 	if colour == "" {
@@ -103,7 +103,7 @@ import "fmt"
 
 func main() {
 	total := 90
-	count := 0 // try 3 and 10 too
+	count := 0 // coba juga 3 dan 10
 
 	if count > 0 && total/count > 20 {
 		average := float64(total) / float64(count)

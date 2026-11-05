@@ -2,7 +2,7 @@
 
 Sebelum menulis Go, ada tiga hal yang perlu ada di komputer:
 
-1. Toolchain Go (program yang meng-compile dan menjalankan file `.go`).
+1. Toolchain Go (program yang mengompilasi dan menjalankan file `.go`).
 2. Sebuah editor kode.
 3. Terminal untuk mengetik perintah.
 
@@ -153,7 +153,7 @@ yaitu tempat terminal VS Code dimulai.
 
 ::: note
 Setiap file adalah program lengkap dengan `func main`-nya sendiri. `go run`
-dengan nama file hanya meng-compile file itu, jadi ini tidak menimbulkan masalah.
+dengan nama file hanya mengompilasi file itu, jadi ini tidak menimbulkan masalah.
 Tapi VS Code melihat seluruh folder, jadi `main` mungkin diberi garis bawah merah
 dengan pesan `main redeclared in this block`. Untuk latihan-latihan ini kamu bisa
 mengabaikannya. Kalau `go run` berhasil, file-nya baik-baik saja.

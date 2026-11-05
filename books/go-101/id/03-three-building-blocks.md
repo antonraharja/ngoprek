@@ -150,7 +150,7 @@ for i := 1; i <= 10; i++ {
 }
 ```
 
-Sepuluh baris keluaran dari tiga baris kode. Perulangan adalah cara program
+Sepuluh baris output dari tiga baris kode. Perulangan adalah cara program
 mengerjakan pekerjaan yang terlalu besar untuk ditulis satu per satu. `for` adalah
 satu-satunya kata kunci perulangan di Go; tidak ada `while`.
 

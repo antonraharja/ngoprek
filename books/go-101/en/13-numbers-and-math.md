@@ -98,6 +98,9 @@ fmt.Println(min(7, 3))       // 3
 fmt.Println(math.Pi)         // 3.141592653589793
 ```
 
+These calls, and the rest of the table, are in
+`exercises/13/02-math-package.go`.
+
 ::: note
 The `math` functions take and return `float64`, even when the result prints
 as `3`. `fmt.Println` leaves off the decimal point when a float64 has
@@ -143,6 +146,8 @@ fmt.Println(rand.Float64())     // for example 0.6238...
 fmt.Println(rand.Intn(6) + 1)   // for example 4
 fmt.Println(rand.Intn(100) + 1) // for example 73
 ```
+
+These lines are in `exercises/13/03-random.go`.
 
 ::: note
 `rand.Intn(6)` never gives `6`. Its results are `0`, `1`, `2`, `3`, `4` and

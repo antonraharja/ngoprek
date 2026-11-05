@@ -5,7 +5,7 @@ Go juga punya package **`slices`**, dengan fungsi untuk pekerjaan umum: mengurut
 membalik, mencari. Pelajari ini, dan kamu jarang perlu menulis perulangannya sendiri.
 
 Tambahkan `"slices"` ke import-mu. Package ini butuh Go 1.21 atau lebih baru, yang sudah
-kamu dapatkan dari Bab 06. Semua alat di bab ini juga ada di
+kamu dapatkan dari Bab 06. Sebagian besar alat di bab ini juga ada di
 `exercises/24/02-slice-tools.go`.
 
 ## Mengurutkan slice: `slices.Sort`

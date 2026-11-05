@@ -17,8 +17,8 @@ import (
 )
 ```
 
-Setiap fungsi di dalamnya menerima string yang akan diolah sebagai argument, dan
-mengembalikan string *baru*. Aslinya tidak pernah berubah, karena di Go string tidak
+Fungsi di dalamnya menerima string yang akan diolah sebagai argument. Fungsi yang
+menghasilkan teks mengembalikan string *baru*. Aslinya tidak pernah berubah, karena di Go string tidak
 bisa diubah.
 
 ## Mengubah huruf besar dan kecil
@@ -30,7 +30,7 @@ huruf kecil:
 name := "Keiko"
 fmt.Println(strings.ToUpper(name)) // KEIKO
 fmt.Println(strings.ToLower(name)) // keiko
-fmt.Println(name)                  // Keiko  (still the original)
+fmt.Println(name)                  // Keiko  (masih yang asli)
 ```
 
 ## Mengulang string
@@ -96,6 +96,8 @@ dashed := strings.ReplaceAll(message, " ", "-")
 fmt.Println(dashed) // meet-me-at-noon
 ```
 
+Contoh mencari dan mengganti ini ada di `exercises/14/03-search-and-replace.go`.
+
 `strings.Replace` melakukan hal yang sama tapi menerima jumlah sebagai argument
 keempat, yaitu batas penggantian. `strings.Replace("hello", "l", "L", 1)` memberikan
 `heLlo`.
@@ -106,8 +108,8 @@ Package `strings` punya banyak fungsi. Beberapa yang akan sering kamu pakai:
 
 | Fungsi                  | Kegunaannya                                 |
 |-------------------------|---------------------------------------------|
-| `strings.TrimSpace(s)`  | Menghapus spasi di awal dan akhir.          |
-| `strings.Fields(s)`     | Memisahkan berdasarkan spasi, menjadi daftar kata. |
+| `strings.TrimSpace(s)`  | Menghapus spasi, tab, dan akhiran baris di awal dan akhir. |
+| `strings.Fields(s)`     | Memisahkan berdasarkan spasi, tab, atau baris baru, menjadi daftar kata. |
 | `strings.Split(s, sep)` | Memisahkan berdasarkan pemisah tertentu.    |
 | `strings.HasPrefix(s, t)` | `true` kalau `s` diawali `t`.             |
 | `strings.HasSuffix(s, t)` | `true` kalau `s` diakhiri `t`.            |

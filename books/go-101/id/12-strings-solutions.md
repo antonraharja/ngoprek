@@ -90,8 +90,8 @@ import "fmt"
 
 func main() {
 	fmt.Println("Code is poetry,\nbugs are typos,\nfix them and ship.")
-	// One call still produced three lines because the string itself contains
-	// two \n characters, and each one starts a new line in the terminal.
+	// Satu panggilan tetap menghasilkan tiga baris karena string itu sendiri berisi
+	// dua karakter \n, dan masing-masing memulai baris baru di terminal.
 }
 ```
 

@@ -57,7 +57,7 @@ Output:
   antara penanda adalah bagian dari string — taruh tepat di tempat yang kamu inginkan.
 - Lupa `\n`. Barisnya tercetak, tapi apa pun yang muncul berikutnya di terminal
   menempel di ujungnya.
-- Memakai penanda yang salah. `%d` butuh bilangan bulat. Go tetap meng-compile
+- Memakai penanda yang salah. `%d` butuh bilangan bulat. Go tetap mengompilasi
   `fmt.Printf("%d\n", "Keiko")`, dan hasil cetaknya `%!d(string=Keiko)`.
 
 ## Soal 3 — Berikan jarak

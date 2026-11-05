@@ -81,7 +81,8 @@ Three things are new.
 both, and crashes the program if the error is not `nil`. Crashing sounds rude, but this
 runs once, when the program starts, on text you wrote. A mistake there can never be
 caused by a visitor, and it is better found at once. So a variable outside `main` can
-hold the result. For example, a missing `}` in `{{.Name}` stops the program straight away:
+hold the result. For example, a missing `}` on the `<h1>` line, as in `{{.Name}`, stops the
+program straight away:
 
     panic: template: player:8: bad character U+007D '}'
 

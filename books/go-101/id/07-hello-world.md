@@ -64,16 +64,16 @@ bagian-bagian lainnya.
 
 ## Apa yang dilakukan `go run`
 
-Go adalah bahasa yang di-**compile**. Komputer tidak bisa langsung menjalankan teks
+Go adalah bahasa yang **dikompilasi**. Komputer tidak bisa langsung menjalankan teks
 di dalam file `.go`, jadi sebuah program bernama **compiler** lebih dulu menerjemahkan
 seluruh file ke bentuk yang bisa dijalankan komputer.
 
 `go run` melakukan kedua langkah dengan satu perintah:
 
-1. Meng-compile file. Kalau compiler menemukan kesalahan di mana pun dalam file,
+1. Mengompilasi file. Kalau compiler menemukan kesalahan di mana pun dalam file,
    compiler mencetak error dan berhenti. Tidak ada yang dijalankan, bahkan baris
    di atas kesalahan itu.
-2. Menjalankan program hasil compile, lalu membuang salinan hasil compile itu.
+2. Menjalankan program hasil kompilasi, lalu membuang salinan hasil kompilasi itu.
 
 Itulah sebabnya tidak ada file `.exe` yang muncul di foldermu. Itu juga sebabnya
 `go run` bisa butuh waktu sebentar saat pertama kali dipakai.
@@ -92,7 +92,7 @@ berjalan. Apa pun di antara keduanya adalah yang kamu berikan.
 ```go
 fmt.Println("Hello, world!")
 //          ^^^^^^^^^^^^^^^
-//          this is what we are giving to fmt.Println
+//          inilah yang kita berikan ke fmt.Println
 ```
 
 Dalam Go, hal-hal yang kamu berikan ke sebuah fungsi disebut **argument**.
@@ -157,23 +157,23 @@ meskipun tidak ada tanda kutip di sekitarnya.
 
 ## Komentar
 
-Sebuah **komentar** adalah teks yang diabaikan Go saat meng-compile program.
+Sebuah **komentar** adalah teks yang diabaikan Go saat mengompilasi program.
 Komentar dibuat untuk manusia yang membaca kode. Komentar satu baris dimulai
 dengan `//`:
 
 ```go
-// This line is a comment. Go does not run it.
-fmt.Println("Hello, world!") // A comment can also sit at the end of a line.
+// Baris ini adalah komentar. Go tidak menjalankannya.
+fmt.Println("Hello, world!") // Komentar juga bisa berada di akhir baris.
 ```
 
 Untuk menulis blok catatan yang lebih panjang, gunakan beberapa baris `//`
 berturut-turut:
 
 ```go
-// Anything in here is ignored.
-// Useful for long explanations
-// or for temporarily turning off
-// a block of code.
+// Apa pun di sini diabaikan.
+// Berguna untuk penjelasan panjang
+// atau untuk mematikan sementara
+// satu blok kode.
 fmt.Println("Still runs.")
 ```
 
@@ -199,7 +199,7 @@ seperti ini:
     exercises\07\01-hello.go:9:29: syntax error: unexpected newline in argument list; possibly missing comma or )
 
 Baris pertama, `# command-line-arguments`, hanya menyatakan bahwa Go sedang
-meng-compile file yang kamu sebutkan. Kamu mengetik path dengan garis miring biasa,
+mengompilasi file yang kamu sebutkan. Kamu mengetik path dengan garis miring biasa,
 dan Go mencetaknya dengan backslash karena begitulah cara Windows menulis path.
 File-nya tetap sama.
 
@@ -249,7 +249,7 @@ menghasilkan output yang diharapkan.
 Sebagian besar starter sudah punya ketiga bagian tadi dan satu baris pengganti,
 `fmt.Println("TODO: replace this line")`. File seperti itu bisa langsung dijalankan
 dan mencetak baris tersebut. Ganti baris itu dengan kodemu sendiri. Baris pengganti
-itu ada karena Go menolak meng-compile file yang meng-import `fmt` tanpa memakainya.
+itu ada karena Go menolak mengompilasi file yang meng-import `fmt` tanpa memakainya.
 Bab 08 menjelaskan hal ini.
 
 ::: homework

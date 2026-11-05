@@ -246,7 +246,7 @@ Contoh-contoh ini ada di `exercises/23/02-nested.go`.
 
 ## Map dan slice bersama-sama
 
-Sebuah misi punya nama, hadiah, dan daftar langkah. Itu tiga tipe yang berbeda, dan satu
+Sebuah quest punya nama, hadiah, dan daftar langkah. Itu tiga tipe yang berbeda, dan satu
 map tidak bisa menampungnya. Cara yang bisa dipakai pada tahap ini adalah dua map dengan
 kunci yang sama, satu map untuk setiap jenis informasi:
 
@@ -271,7 +271,7 @@ fmt.Println(len(questSteps[name])) // 3
 
 Ini adalah `exercises/23/03-mixed.go`. Mini-proyek Bagian 5 membangun seluruh dunia
 game-nya dengan cara ini. Cara ini berjalan, tetapi tidak ada yang menjaga kedua map tetap
-selaras. Kalau kamu menambahkan misi ke satu map dan lupa pada yang lain, Go tidak akan
+selaras. Kalau kamu menambahkan quest ke satu map dan lupa pada yang lain, Go tidak akan
 memberi tahu. Bab 26 memperbaikinya.
 
 ## PR

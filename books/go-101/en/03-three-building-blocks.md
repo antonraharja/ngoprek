@@ -136,7 +136,7 @@ ends. That is a bug called an **infinite loop**, and it is the most
 common bug in early programs. If your program seems frozen, you
 probably wrote one. (Use **Ctrl + C** in the terminal to stop it.)
 
-You used repetition in the press-ups challenge in Chapter 02. Real
+You used repetition in the push-ups challenge in Chapter 02. Real
 programs use loops to *go through every item in a list, draw every
 frame of an animation, ask the user again until they type a valid
 answer*.

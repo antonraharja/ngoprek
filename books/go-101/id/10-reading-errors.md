@@ -8,11 +8,11 @@ salah. Bab ini mengajarkan cara membacanya.
 
 ## Bentuk sebuah error
 
-Go menemukan kesalahan-kesalahan ini saat **meng-compile**, sebelum bagian mana pun
+Go menemukan kesalahan-kesalahan ini saat **mengompilasi**, sebelum bagian mana pun
 dari programmu berjalan. Itulah sebabnya program dengan satu kesalahan di baris
 terakhirnya tidak mencetak apa pun, bahkan output dari baris-baris di atasnya.
 
-Hampir setiap error compile Go punya bentuk yang sama:
+Hampir setiap error kompilasi Go punya bentuk yang sama:
 
     # command-line-arguments
     file:line:column: message
@@ -26,7 +26,7 @@ Tiga bagian, dan kamu membacanya dalam urutan ini:
 3. **Pesan** — deskripsi singkat tentang apa yang salah.
 
 Baris `# command-line-arguments` di bagian atas hanya menyatakan bahwa Go sedang
-meng-compile file yang kamu sebutkan. Baris itu belum penting untuk sekarang. Go juga
+mengompilasi file yang kamu sebutkan. Baris itu belum penting untuk sekarang. Go juga
 tidak mengutip kodemu, jadi buka file-nya dan pergi ke baris itu.
 
 ## Empat error yang paling sering kamu temui

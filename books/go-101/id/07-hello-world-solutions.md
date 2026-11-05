@@ -166,8 +166,8 @@ lalu ubah setiap baris menjadi panggilan `fmt.Println`.
 **Solusi yang dikerjakan.**
 
 ```go
-// A small story about a player who walks into a cave, finds a locked
-// chest, and remembers a riddle that lets her open it.
+// Cerita kecil tentang pemain yang masuk ke gua, menemukan peti terkunci,
+// dan mengingat teka-teki yang membuatnya bisa membuka peti itu.
 
 package main
 

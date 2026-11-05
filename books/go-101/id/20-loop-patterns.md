@@ -225,12 +225,12 @@ evens := 0
 hasMultipleOf5 := false
 
 for i := 1; i <= 10; i++ {
-	total += i // accumulate
+	total += i // akumulasi
 	if i%2 == 0 {
-		evens++ // count
+		evens++ // hitung
 	}
 	if i%5 == 0 {
-		hasMultipleOf5 = true // flag
+		hasMultipleOf5 = true // tanda
 	}
 }
 

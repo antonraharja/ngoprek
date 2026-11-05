@@ -1,7 +1,7 @@
 # 04. Menelusuri program secara manual — Solusi PR
 
 Ini soal-soal di atas kertas, jadi "solusinya" adalah penelusuran yang sudah
-selesai beserta keluarannya. Bandingkan tabelmu dengan yang ini. Keluaran yang
+selesai beserta outputnya. Bandingkan tabelmu dengan yang ini. Output yang
 salah hampir selalu berasal dari satu baris dengan nilai baru di kolom yang salah,
 atau satu putaran perulangan yang terlewat.
 
@@ -24,7 +24,7 @@ perulangan berhenti.
 | 2             | 12        | 14        |
 | 1             | 14        | 15        |
 
-**Keluaran:** `15`. (Itu hanyalah 5 + 4 + 3 + 2 + 1.)
+**Output:** `15`. (Itu hanyalah 5 + 4 + 3 + 2 + 1.)
 
 ## Soal 2 — Membangun string
 
@@ -41,14 +41,14 @@ di akhir isi `out`.
 | 1             | `ha`        | `haha`      |
 | 2             | `haha`      | `hahaha`    |
 
-**Keluaran:** `hahaha`.
+**Output:** `hahaha`.
 
 **Kesalahan umum.** Menulis `ha ha ha` dengan spasi. Programnya tidak memberi spasi:
 `+` menyambung potongan-potongan itu tanpa apa pun di antaranya.
 
 ## Soal 3 — Pertukaran
 
-**Soal.** Telusuri pertukaran tiga baris dan tuliskan keluaran akhirnya.
+**Soal.** Telusuri pertukaran tiga baris dan tuliskan output akhirnya.
 
 **Cara berpikir.** `temp` menyimpan salinan `a` supaya nilai lamanya tidak hilang
 ketika `a` ditimpa di baris berikutnya.
@@ -63,7 +63,7 @@ ketika `a` ditimpa di baris berikutnya.
 | `a = b`       | 7 | 7 | 2    |
 | `b = temp`    | 7 | 2 | 2    |
 
-**Keluaran:** `7 2` (dua nilai dicetak dengan spasi di antaranya).
+**Output:** `7 2` (dua nilai dicetak dengan spasi di antaranya).
 
 **Tugas `temp`.** Ia adalah tempat penyimpanan sementara. Tanpanya, `a = b` menimpa
 `a` sebelum nilai lama `a` sampai ke `b`, sehingga keduanya menjadi 7.
@@ -84,7 +84,7 @@ ketika `a` ditimpa di baris berikutnya.
 | `final := price - discount` | 100   | 20       | 80    |
 | `discount = 50`             | 100   | 50       | 80    |
 
-**Keluaran:** `80`.
+**Output:** `80`.
 
 **Mengapa.** `final` diisi sekali, ketika `discount` bernilai 20, sehingga menjadi 80
 dan tetap begitu. `discount = 50` hanya mengubah `discount`. Variabel tidak mengingat

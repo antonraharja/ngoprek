@@ -184,7 +184,7 @@ fmt.Println(word) // Dragon
 
 Some characters are awkward in a string because they collide with
 Go's punctuation. The fix is an **escape sequence** — a backslash
-`\` followed by a letter, which Go replaces with the special
+`\` followed by a character, which Go replaces with the special
 character:
 
 | Sequence | What it becomes               |

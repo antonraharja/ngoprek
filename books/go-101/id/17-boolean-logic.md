@@ -105,8 +105,8 @@ Output `exercises/17/02-bools.go` mencoba beberapa di antaranya:
     Can enter: true
 
 Karena jawabannya bool, kamu bisa menyimpannya dalam variabel dengan nama yang baik, lalu
-memakai variabel itu sebagai kondisi. Variabel bool adalah satu-satunya hal yang boleh
-berdiri sendiri di dalam `if`:
+memakai variabel itu sebagai kondisi. Variabel bool boleh berdiri sendiri di dalam
+`if`, tanpa perbandingan:
 
 ```go
 level := 12
@@ -151,7 +151,7 @@ tipenya, dan untuk string nilai itu adalah `""`. Jadi "tidak ada yang dimasukkan
 stringnya sama dengan `""`, dan sebuah `if` memberikan nilai cadangannya:
 
 ```go
-typedName := "" // nothing was entered
+typedName := "" // tidak ada yang dimasukkan
 
 name := typedName
 if name == "" {
@@ -189,8 +189,8 @@ pemeriksaan kedua, yang hanya berjalan setelah yang pertama lolos:
 total := 90
 count := 0
 
-// The average is only worth working out when count is not zero,
-// so the count check guards the division.
+// Rata-rata hanya perlu dihitung kalau count bukan nol,
+// jadi pemeriksaan count menjaga pembagian.
 if count > 0 && total/count > 20 {
 	fmt.Println("high average")
 } else {

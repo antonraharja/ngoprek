@@ -75,8 +75,8 @@ bisa diprediksi.
 
 ## Tantangan — Lembar sandwich
 
-**Soal.** Tulis enam langkah untuk sandwich yang tetap berhasil walaupun orang
-dewasa mencoba mengambil setiap jalan pintas.
+**Soal.** Tulis enam langkah untuk sandwich yang tetap berhasil walaupun ada orang
+yang mengikuti setiap langkah dengan cara paling konyol.
 
 **Cara berpikir.** Setiap kata yang bisa dibaca dengan dua cara adalah bug.
 *Roti* bisa roti apa saja, *oleskan* bisa setebal apa saja, *sandwich* bisa

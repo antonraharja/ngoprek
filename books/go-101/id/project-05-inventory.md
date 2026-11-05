@@ -98,8 +98,10 @@ yang sama untuk memeriksa kedua package.
   sebabnya `Name()` ada, dan mengapa `main` menulis `removed.Name()`.
 - Nilai `Item` tidak berubah, tetapi nilai `Inventory` berubah, jadi `Add` dan `Remove`
   butuh receiver pointer. Aturan dari Bab 27 lalu memberi receiver pointer pada metode
-  lainnya. Slice-nya menyimpan `*Item`, supaya `Remove` bisa mengembalikan `nil` ketika
-  tidak ada yang cocok.
+  `Inventory` lainnya. Tidak ada metode `Item` yang mengubahnya, jadi aturan 3 membolehkan
+  receiver nilai di sana. `Item` memakai receiver pointer supaya sesuai dengan `NewItem`,
+  yang mengembalikan `*Item`. Slice-nya menyimpan `*Item`, supaya `Remove` bisa
+  mengembalikan `nil` ketika tidak ada yang cocok.
 - `Remove` menelusuri `inv.items` dengan `range`, mencari `name` yang cocok, lalu
   menghapusnya dengan baris `append` dari Bab 22. Tugaskan hasilnya kembali ke
   `inv.items`.

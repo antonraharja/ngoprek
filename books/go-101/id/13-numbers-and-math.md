@@ -99,6 +99,9 @@ fmt.Println(min(7, 3))       // 3
 fmt.Println(math.Pi)         // 3.141592653589793
 ```
 
+Panggilan-panggilan ini, dan sisa isi tabel, ada di
+`exercises/13/02-math-package.go`.
+
 ::: note
 Fungsi-fungsi `math` menerima dan mengembalikan `float64`, meskipun hasilnya tercetak
 sebagai `3`. `fmt.Println` tidak menampilkan titik desimal kalau float64 tidak punya
@@ -139,10 +142,12 @@ import (
   sisi, tambahkan satu: `rand.Intn(6) + 1`.
 
 ```go
-fmt.Println(rand.Float64())     // for example 0.6238...
-fmt.Println(rand.Intn(6) + 1)   // for example 4
-fmt.Println(rand.Intn(100) + 1) // for example 73
+fmt.Println(rand.Float64())     // misalnya 0.6238...
+fmt.Println(rand.Intn(6) + 1)   // misalnya 4
+fmt.Println(rand.Intn(100) + 1) // misalnya 73
 ```
+
+Baris-baris ini ada di `exercises/13/03-random.go`.
 
 ::: note
 `rand.Intn(6)` tidak pernah memberikan `6`. Hasilnya `0`, `1`, `2`, `3`, `4`, dan `5`,

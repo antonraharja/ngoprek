@@ -17,8 +17,8 @@ import (
 )
 ```
 
-Every function in it takes the string to work on as an argument, and gives
-back a *new* string. The original is never changed, because in Go strings
+Functions in it take the string to work on as an argument. Those that
+produce text give back a *new* string. The original is never changed, because in Go strings
 cannot be changed.
 
 ## Changing case
@@ -95,6 +95,9 @@ message := "meet me at noon"
 dashed := strings.ReplaceAll(message, " ", "-")
 fmt.Println(dashed) // meet-me-at-noon
 ```
+
+The searching and replacing examples are in
+`exercises/14/03-search-and-replace.go`.
 
 `strings.Replace` does the same but takes a count as a fourth argument, the
 most replacements to make. `strings.Replace("hello", "l", "L", 1)` gives

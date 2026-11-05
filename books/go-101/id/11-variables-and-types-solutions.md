@@ -164,10 +164,10 @@ kamu cetak, dan membuat string kosong terlihat.
 **Solusi yang dikerjakan.**
 
 ```go
-// A zero value is what a Go variable holds when you declare it without
-// giving it a value. Every type has one: 0 for numbers, false for bool,
-// and the empty string for string. So a variable always holds a real value
-// of its type. The type stays the same for the whole program.
+// Nilai nol adalah isi variabel Go ketika kamu mendeklarasikannya tanpa
+// memberinya nilai. Setiap tipe punya nilai nol: 0 untuk angka, false untuk bool,
+// dan string kosong untuk string. Jadi variabel selalu menyimpan nilai sungguhan
+// dari tipenya. Tipenya tetap sama selama program berjalan.
 
 package main
 

@@ -6,7 +6,7 @@ sorting, reversing, searching. Learn these and you rarely need to write the loop
 yourself.
 
 Add `"slices"` to your imports. This package needs Go 1.21 or newer, which the
-setup in Chapter 06 gives you. All the tools in this chapter are also in
+setup in Chapter 06 gives you. Most of the tools in this chapter are also in
 `exercises/24/02-slice-tools.go`.
 
 ## Sorting a slice: `slices.Sort`

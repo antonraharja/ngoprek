@@ -54,9 +54,9 @@ Nilai variabel bisa berubah. Gunakan `=` biasa, yang disebut **assignment**
 
 ```go
 score := 0
-fmt.Println(score) // prints 0
+fmt.Println(score) // mencetak 0
 score = 50
-fmt.Println(score) // prints 50
+fmt.Println(score) // mencetak 50
 ```
 
 `:=` membuat variabel baru dan `=` mengubah variabel yang sudah ada. Kalau
@@ -99,6 +99,8 @@ fmt.Printf("%T\n", 3.14)    // float64
 fmt.Printf("%T\n", true)    // bool
 ```
 
+Ini adalah `exercises/11/02-types.go`.
+
 ::: note
 Nama `float64` berasal dari "floating point", cara komputer menyimpan bilangan
 desimal, dan 64 adalah jumlah bit yang dipakai setiap nilainya. Go punya tipe angka
@@ -126,7 +128,7 @@ var name string
 fmt.Println(score)
 fmt.Println(price)
 fmt.Println(alive)
-fmt.Println("[" + name + "]") // the brackets show the empty string
+fmt.Println("[" + name + "]") // kurung siku memperlihatkan string kosong
 ```
 
 Output:
@@ -269,7 +271,8 @@ fmt.Println(a, b) // 2 1
 
 Go membaca seluruh sisi kanan dulu, baru memberikan nilainya. Jadi `a, b = b, a`
 mengambil `b` dan `a` yang *sekarang* dan menaruhnya di tempat yang berlawanan. Baris
-kedua memakai `=`, bukan `:=`, karena `a` dan `b` sudah ada.
+kedua memakai `=`, bukan `:=`, karena `a` dan `b` sudah ada. Contoh-contoh ini ada di
+`exercises/11/03-multi-assignment.go`.
 
 ## PR
 

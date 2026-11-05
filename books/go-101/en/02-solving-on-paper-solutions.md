@@ -110,7 +110,7 @@ it on and leave*.
 
 ## Challenge — A loop with a counter
 
-**Problem.** Stop exactly after ten press-ups. Needs a counter and a
+**Problem.** Stop exactly after ten push-ups. Needs a counter and a
 question.
 
 **How to think about it.** A loop that runs *N* times has this shape:
@@ -128,7 +128,7 @@ N s oval 0 1 Start
 N set action 1 1 Set counter to 0
 N q decision 2 1 Is counter equal to 10?
 N done oval 2 2 Done
-N do action 3 1 Do one press-up
+N do action 3 1 Do one push-up
 N add action 4 1 Add 1 to the counter
 E s set
 E set q
@@ -138,8 +138,8 @@ E do add
 E add q route=back
 ```
 
-Trace it: counter starts at 0. Is it 10? No. Press-up 1, counter
-becomes 1. Is it 10? No. Press-up 2, counter becomes 2. ... When it
+Trace it: counter starts at 0. Is it 10? No. Push-up 1, counter
+becomes 1. Is it 10? No. Push-up 2, counter becomes 2. ... When it
 hits 10 the answer is yes and we stop at exactly ten.
 
 This is the pattern of a `for i := 0; i < 10; i++ {` loop you will
@@ -151,11 +151,11 @@ is that picture written down.
 **Common mistakes.**
 
 - Forgetting the *add 1 to the counter* box. The counter stays at 0
-  forever and you do press-ups for the rest of your life — an
+  forever and you do push-ups for the rest of your life — an
   **infinite loop**, a real bug in real code.
 - Checking *is the counter greater than 10* and stopping there. It
   can work, but it is easy to be off by one. *Equal to 10*, with the
-  add 1 *after* the press-up, is cleanest.
+  add 1 *after* the push-up, is cleanest.
 
 ## Done?
 

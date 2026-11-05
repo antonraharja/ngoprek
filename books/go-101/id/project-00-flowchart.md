@@ -34,11 +34,11 @@ N seta action 2 1 Atur percobaan ke 0
 N ask action 3 1 Minta tebakan pemain
 N addr action 4 1 Tambah 1 ke percobaan
 N qlow decision 5 1 Tebakan terlalu rendah?
-N low action 5 2 Katakan|"terlalu rendah"
-N qhigh decision 6 1 Tebakan terlalu tinggi?
-N high action 6 2 Katakan|"terlalu tinggi"
-N correct action 7 1 Katakan "benar!" dan|tampilkan percobaan
-N done oval 8 1 Selesai
+N low action 6 2 Katakan|"terlalu rendah"
+N qhigh decision 7 1 Tebakan terlalu tinggi?
+N high action 8 2 Katakan|"terlalu tinggi"
+N correct action 9 1 Katakan "benar!" dan|tampilkan percobaan
+N done oval 10 1 Selesai
 E start pick
 E pick seta
 E seta ask
@@ -71,11 +71,11 @@ for {
     guess := readGuess()
     attempts++
     if guess < target {
-        fmt.Println("Terlalu rendah.")
+        fmt.Println("Too low.")
     } else if guess > target {
-        fmt.Println("Terlalu tinggi.")
+        fmt.Println("Too high.")
     } else {
-        fmt.Println("Benar! Kamu berhasil dalam", attempts, "percobaan.")
+        fmt.Println("Correct! You got it in", attempts, "attempts.")
         break
     }
 }

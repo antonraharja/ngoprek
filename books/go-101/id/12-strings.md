@@ -184,7 +184,7 @@ fmt.Println(word) // Dragon
 
 Beberapa karakter sulit ditulis dalam string karena bentrok dengan tanda baca Go.
 Solusinya adalah **escape sequence** — garis miring terbalik `\` diikuti sebuah
-huruf, yang diganti Go dengan karakter khusus:
+karakter, yang diganti Go dengan karakter khusus:
 
 | Urutan   | Hasilnya                               |
 |----------|----------------------------------------|

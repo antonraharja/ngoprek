@@ -132,7 +132,7 @@ package main
 import "fmt"
 
 func main() {
-	// growing
+	// membesar
 	for row := 1; row <= 6; row++ {
 		line := ""
 		for star := 1; star <= row; star++ {
@@ -141,7 +141,7 @@ func main() {
 		fmt.Println(line)
 	}
 
-	// shrinking
+	// mengecil
 	for row := 6; row >= 1; row-- {
 		line := ""
 		for star := 1; star <= row; star++ {

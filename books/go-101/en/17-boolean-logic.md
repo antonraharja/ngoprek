@@ -105,8 +105,8 @@ The output of `exercises/17/02-bools.go` tries a few of these:
     Can enter: true
 
 Because the answer is a bool, you can store it in a variable with a good
-name, then use the variable as the condition. A bool variable is the one
-thing that can stand in an `if` alone:
+name, then use the variable as the condition. A bool variable can stand
+in an `if` alone, with no comparison:
 
 ```go
 level := 12

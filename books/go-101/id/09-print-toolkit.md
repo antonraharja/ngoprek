@@ -157,8 +157,8 @@ Output:
 Satu hal terakhir. Keduanya terlihat sama tapi adalah tipe yang berbeda:
 
 ```go
-fmt.Println(7)   // the number seven
-fmt.Println("7") // a string containing the character 7
+fmt.Println(7)   // angka tujuh
+fmt.Println("7") // string yang berisi karakter 7
 ```
 
 Keduanya menampilkan `7`, tapi yang satu adalah angka dan yang lain teks —

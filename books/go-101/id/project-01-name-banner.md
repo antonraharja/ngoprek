@@ -23,7 +23,7 @@ Persyaratan:
 - Satu panggilan `fmt.Println` per baris output.
 - Border atas dan bawah menggunakan `+` di sudut, `-` di sepanjang tepinya.
 - Border samping menggunakan `|`.
-- Taruh **namamu sendiri** (atau nama anak) di tengah, dipusatkan dengan
+- Taruh **namamu sendiri** di tengah, dipusatkan dengan
   perkiraan mata. Penempatan tepat di tengah secara piksel tidak diperlukan.
 - Tambahkan blok baris komentar `//` di bagian atas dengan dua hal:
   untuk siapa banner ini, dan tanggalnya.

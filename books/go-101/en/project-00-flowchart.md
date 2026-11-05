@@ -39,11 +39,11 @@ N seta action 2 1 Set attempts to 0
 N ask action 3 1 Ask the player for a guess
 N addr action 4 1 Add 1 to attempts
 N qlow decision 5 1 Is the guess too low?
-N low action 5 2 Say "too low"
-N qhigh decision 6 1 Is the guess too high?
-N high action 6 2 Say "too high"
-N correct action 7 1 Say "correct!" and|show attempts
-N done oval 8 1 Done
+N low action 6 2 Say "too low"
+N qhigh decision 7 1 Is the guess too high?
+N high action 8 2 Say "too high"
+N correct action 9 1 Say "correct!" and|show attempts
+N done oval 10 1 Done
 E start pick
 E pick seta
 E seta ask
