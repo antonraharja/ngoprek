@@ -49,7 +49,8 @@ The only change is the missing closing `"` before the `)`.
 **Problem.** A misspelled function name causes a `NameError`.
 
 **Worked solution.** The starter has `prnt("Fixed!")`. The message
-names the culprit: `name 'prnt' is not defined`. Fix the spelling:
+names the culprit: `name 'prnt' is not defined. Did you mean: 'print'?`.
+Fix the spelling:
 
 ```python
 print("Fixed!")
@@ -65,8 +66,10 @@ print("Fixed!")
 
 **Problem.** Three mistakes, one of each kind, fixed one at a time.
 
-**How to think about it.** Run. The first error is whichever comes first
-in the file. Fix it. Run again — the next error shows. Fix it. Run again
+**How to think about it.** Run. Python checks the whole file for syntax
+errors before running anything, so the quote and the colon are reported
+first, and `prnt` only after them, even though `prnt` is above the colon.
+Fix the first error. Run again — the next error shows. Fix it. Run again
 for the last one. The loop, working as intended.
 
 **Worked solution.**
@@ -74,12 +77,12 @@ for the last one. The loop, working as intended.
 ```python
 print("Starting up")
 print("Working")
-print("done")
+if True:
+    print("done")
 ```
 
-The starter had a missing closing quote on line one, `prnt` on line
-two, and a missing colon on line three. Fixed in three passes,
-it prints:
+The starter had a missing closing quote on line 4, `prnt` on line 5,
+and a missing colon on line 6. Fixed in three passes, it prints:
 
     Starting up
     Working

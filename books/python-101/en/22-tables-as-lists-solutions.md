@@ -100,6 +100,9 @@ Output:
     After pop      : apricot, apple, banana, cherry
     After pop@1    : apricot, banana, cherry
 
+`', '.join(fruits)` glues the items into one string with `', '` between
+them. Chapter 24 covers it.
+
 **Common mistakes.**
 
 - Using `fruits[1] = None` instead of `fruits.pop(1)`. That leaves `None`
@@ -110,7 +113,7 @@ Output:
 
 ## Challenge — Reverse a list
 
-**Problem.** `reverse(fruits)` returns a new list, original unchanged.
+**Problem.** `reverse(lst)` returns a new list, original unchanged.
 
 **How to think about it.** Build a new list inside the function. Walk
 the original from last to first — either with a reversed `range` or
@@ -119,18 +122,18 @@ with a slice — append each value to the new list, and return it.
 **Worked solution.**
 
 ```python
-def reverse(fruits):
+def reverse(lst):
     result = []
-    for i in range(len(fruits) - 1, -1, -1):
-        result.append(fruits[i])
+    for i in range(len(lst) - 1, -1, -1):
+        result.append(lst[i])
     return result
 
 fruits = ["apple", "banana", "cherry"]
-print(", ".join(fruits))            # apple, banana, cherry
+print("Before: " + ", ".join(fruits))            # Before: apple, banana, cherry
 
 reversed_fruits = reverse(fruits)
-print(", ".join(reversed_fruits))   # cherry, banana, apple
-print(", ".join(fruits))            # apple, banana, cherry (unchanged)
+print("After:  " + ", ".join(reversed_fruits))   # After:  cherry, banana, apple
+print("Orig:   " + ", ".join(fruits))            # Orig:   apple, banana, cherry
 ```
 
 Python also has `fruits[::-1]` (a reversed slice) and `list(reversed(fruits))`
@@ -139,9 +142,9 @@ the manual loop above is for understanding the mechanics.
 
 **Common mistakes.**
 
-- Modifying `fruits` in place instead of building a new list. The problem
+- Modifying `lst` in place instead of building a new list. The problem
   says the original must stay unchanged.
-- Off-by-one in the range: `range(len(fruits) - 1, -1, -1)` starts at
+- Off-by-one in the range: `range(len(lst) - 1, -1, -1)` starts at
   the last valid index and stops just before `-1` (i.e., at `0`).
 
 ## Done?

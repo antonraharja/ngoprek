@@ -102,6 +102,6 @@ print(f"BMI: {bmi:.1f}")
 
 ## Selesai?
 
-Semua bab Bagian 3 sudah selesai. Mini-project —
-[Character Sheet](project-02-character-sheet.html) — menggunakan semua hal
+Semua bab Bagian 3 sudah selesai. Mini-proyek —
+[Lembar Karakter](project-02-character-sheet.html) — menggunakan semua hal
 dari bab 11 sampai 15.

@@ -30,7 +30,9 @@ other decorations.
         coin_collector.py
 
 Everything fits in one file. There is no starter skeleton for this
-project — write it from scratch using the hints below.
+project — write it from scratch using the hints below. The file in
+`projects/` is a finished version to compare against. Write your own under
+the same name in your `python-work` folder.
 
 Run with:
 
@@ -61,7 +63,8 @@ Each step is testable on its own before moving to the next.
   `player_rect.colliderect(coin_rect)`, or use
   `player_rect.collidepoint(coin_x, coin_y)`.
 - Spawn a new coin with
-  `random.randint(padding, screen_width - padding)` for both x and y,
+  `random.randint(padding, screen_width - padding)` for x and
+  `random.randint(padding, screen_height - padding)` for y,
   where `padding` keeps the coin away from the edge (use the coin radius
   as the padding).
 - Render score text with `font.render(f"Score: {score}", True, WHITE)`

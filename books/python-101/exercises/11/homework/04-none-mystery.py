@@ -1,6 +1,6 @@
 # Homework 11, challenge: The None mystery.
 #
-# 1. Declare a variable WITHOUT giving it a value (assign None to it).
+# 1. Assign None to a variable.
 # 2. Print its type. (It will be NoneType.)
 # 3. Give it any value of any type.
 # 4. Print its type again.

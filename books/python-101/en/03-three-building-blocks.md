@@ -83,7 +83,7 @@ one decision and it can take different paths on different days.
 You used decisions in the what-to-watch and what-to-wear homework.
 Real programs use them for every kind of "if". *If the player's
 score is more than 100, give them a bonus. If the file does not
-exist, create it. If the touch came from a Player, give them a coin.*
+exist, create it. If the player reaches a coin, add 1 to the score.*
 
 **You will write this in code in Chapter 16.** A decision in Python
 looks like this:

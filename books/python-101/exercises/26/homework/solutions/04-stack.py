@@ -11,9 +11,9 @@ class Stack:
         return self.items.pop()
 
     def peek(self):
-        if self.items:
-            return self.items[-1]
-        return None
+        if len(self.items) == 0:
+            return None
+        return self.items[-1]
 
     def size(self):
         return len(self.items)

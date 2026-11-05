@@ -1,10 +1,9 @@
 # Homework 23, problem 3 -- solution.
 
 def lookup(d, key):
-    value = d.get(key)
-    if value is None:
-        return "(not found)"
-    return value
+    if key in d:
+        return d[key]
+    return "(not found)"
 
 player = {"name": "Keiko", "level": 7}
 

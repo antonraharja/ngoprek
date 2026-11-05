@@ -1,4 +1,4 @@
-# 09. Toolkit print
+# 09. Perintah cetak
 
 Sejak Bab 07, `print` adalah jendela kamu ke dalam program yang sedang
 berjalan. `print` bisa melakukan lebih dari sekadar menampilkan satu string.
@@ -127,13 +127,13 @@ Output:
 Satu hal terakhir. Keduanya terlihat sama tapi adalah tipe yang berbeda:
 
 ```python
-print(7)        # the number seven
-print("7")      # a string containing the character 7
+print(7)        # angka tujuh
+print("7")      # string yang berisi karakter 7
 ```
 
 Keduanya menampilkan `7`, tapi yang satu adalah angka dan yang lain teks —
-*tipe* yang berbeda. Python kadang bisa menjembatani perbedaan ini, tapi
-jangan andalkan itu. Kamu akan mengenal tipe di bagian berikutnya. Untuk
+*tipe* yang berbeda. Python tidak mau mencampurnya: `"7" + 1` adalah error.
+Kamu akan mengenal tipe di bagian berikutnya. Untuk
 sekarang, ketahui saja bahwa angka dan versi teksnya berbeda meskipun terlihat
 sama. Ini penting di bab input, di mana apa yang diketik pengguna tiba sebagai
 teks.

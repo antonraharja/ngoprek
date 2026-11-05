@@ -1,4 +1,4 @@
-# 12. Strings — Solusi pekerjaan rumah
+# 12. String — Solusi pekerjaan rumah
 
 File solusi `.py` ada di `exercises/12/homework/solutions/`.
 
@@ -70,9 +70,9 @@ dan string ini sudah mengandung karakter baris baru.
 
 ```python
 print("Code is poetry,\nbugs are typos,\nfix them and ship.")
-# One print call still produced three lines because the string itself
-# contained two \n characters, each of which Python replaces with a
-# newline before sending to the terminal.
+# Satu pemanggilan print tetap menghasilkan tiga baris karena string itu
+# sendiri berisi dua karakter \n, yang masing-masing diganti Python dengan
+# baris baru sebelum dikirim ke terminal.
 ```
 
 **Kesalahan umum.**
@@ -119,10 +119,10 @@ menggunakan `len(title)` alih-alih menghitung tanda hubung manual.
 
 - Hardcode jumlah tanda hubung. Tantangannya adalah menghitung panjang
   dari `len(title)`.
-- Lupa tanda kurung: `"-" * len(title) + 4` menambahkan integer `4` ke
-  sebuah string, yang menghasilkan `TypeError`. Tulis `"-" * (len(title) + 4)`.
+- Lupa tanda kurung: `"-" * len(title) + 6` menambahkan integer `6` ke
+  sebuah string, yang menghasilkan `TypeError`. Tulis `"-" * (len(title) + 6)`.
 
 ## Selesai?
 
-Selanjutnya adalah **Angka dan matematika**, lalu **Mendapatkan input**,
-lalu mini-project Bagian 3.
+Selanjutnya adalah **Angka dan matematika**, lalu **Bekerja dengan teks**,
+lalu **Mendapatkan input**, lalu mini-proyek Bagian 3.

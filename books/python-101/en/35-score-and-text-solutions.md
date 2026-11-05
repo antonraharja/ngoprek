@@ -113,7 +113,8 @@ with `1/60` is sufficient.
 
 - Computing `remaining` as `DURATION - elapsed` as a float and
   displaying it. The timer shows fractional seconds, which looks
-  unpolished. `int(...)` truncates to whole seconds.
+  unpolished. `math.ceil(...)` rounds up to whole seconds, so the display
+  starts at 10.
 
 ## Problem 3 — Collect and score
 

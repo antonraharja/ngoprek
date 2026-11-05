@@ -76,8 +76,8 @@ more predictable.
 
 ## Challenge — The sandwich sheet
 
-**Problem.** Write six steps for a sandwich that survive an adult
-trying to take every shortcut.
+**Problem.** Write six steps for a sandwich that survive someone
+taking every step the silliest possible way.
 
 **How to think about it.** Every word that could be read two ways is
 a bug. *Bread* could be any bread, *spread* any thickness,

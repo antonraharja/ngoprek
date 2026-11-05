@@ -1,10 +1,10 @@
-# Mini-project Bagian 3: Character Sheet
+# Mini-proyek Bagian 3: Lembar Karakter
 
 Project ini menyatukan semua Bagian 3: variable, string, angka, dan
 input keyboard.
 
 Program ini meminta beberapa pertanyaan tentang karakter game pengguna,
-lalu mencetak character sheet yang terformat dengan setiap jawaban ditambah
+lalu mencetak lembar karakter yang terformat dengan setiap jawaban ditambah
 satu nilai yang dihitung sendiri oleh program.
 
 ## Apa yang perlu dibangun
@@ -21,7 +21,7 @@ Sebuah program yang, ketika dijalankan:
 
         power = hp + mp * 2 + level * 10
 
-3. Mencetak character sheet dalam bentuk kira-kira seperti ini:
+3. Mencetak lembar karakter dalam bentuk kira-kira seperti ini:
 
         +--------------------------------------+
         | CHARACTER SHEET                      |
@@ -58,11 +58,11 @@ Jalankan dengan:
   lebih bersih daripada menggabungkan string dengan `+`.
 - Untuk border, `"-" * 38` atau sejenisnya menghemat kamu dari mengetik
   tanda hubung secara manual.
+- `class` adalah reserved word (Bab 11), jadi tidak bisa dipakai sebagai nama
+  variable. Pakai nama seperti `char_class`.
 
 ## Yang belum bisa kamu gunakan
 
-- `if` untuk memvalidasi input. Jika pengguna mengetik `"abc"` untuk HP,
-  program akan error. Itu tidak masalah untuk sekarang.
 - Loop. Tulis setiap prompt secara eksplisit.
 - Function buatanmu sendiri. Built-in (`input`, `print`, `int`, `str`)
   semuanya boleh digunakan.
@@ -71,5 +71,4 @@ Jalankan dengan:
 
 Jika sheet menampilkan setiap nilai dengan label dan baris Power adalah
 jumlah yang benar, kamu sudah selesai. Lanjutkan ke
-[Bab 16 — if / elif / else](16-if-elseif-else.html), di mana validasi
-input menjadi mungkin.
+[Bab 16 — if / elif / else](16-if-elseif-else.html).

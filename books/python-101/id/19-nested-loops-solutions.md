@@ -53,11 +53,11 @@ for row in range(1, 6):
 
 Output:
 
-    1   2   3   4   5
-    2   4   6   8   10
-    3   6   9   12  15
-    4   8   12  16  20
-    5   10  15  20  25
+    1       2       3       4       5
+    2       4       6       8       10
+    3       6       9       12      15
+    4       8       12      16      20
+    5       10      15      20      25
 
 ## Tantangan — Segitiga siku-siku
 
@@ -67,14 +67,14 @@ terbalik.
 **Solusi.**
 
 ```python
-# growing
+# membesar
 for row in range(1, 7):
     line = ""
     for star in range(1, row + 1):
         line = line + "*"
     print(line)
 
-# shrinking
+# mengecil
 for row in range(6, 0, -1):
     line = ""
     for star in range(1, row + 1):

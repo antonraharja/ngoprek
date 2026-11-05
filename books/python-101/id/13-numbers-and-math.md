@@ -117,9 +117,9 @@ import random
 ```python
 import random
 
-print(random.random())          # e.g. 0.6238...
-print(random.randint(1, 6))     # e.g. 4
-print(random.randint(1, 100))   # e.g. 73
+print(random.random())          # misalnya 0.6238...
+print(random.randint(1, 6))     # misalnya 4
+print(random.randint(1, 100))   # misalnya 73
 ```
 
 ::: note
@@ -147,7 +147,7 @@ print(x * 2)            # 6.28
 Jika teksnya tidak bisa menjadi angka, Python memunculkan `ValueError`:
 
 ```python
-int("hello")   # ValueError: invalid literal for int()
+int("hello")   # ValueError: invalid literal for int() with base 10: 'hello'
 ```
 
 Kamu akan banyak menggunakan konversi ini di Bab 15, di mana

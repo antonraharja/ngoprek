@@ -20,9 +20,9 @@ Read it as: *define a function `greet` that takes no arguments
 and runs the body when called*. The colon opens the body; indentation
 closes it. Call it by writing its name with `()`.
 
-Functions defined at the top of a file
-are available throughout that file. Keep them there unless you have a
-reason to nest them.
+Python runs a file from top to bottom, so a function must be defined
+before the line that calls it runs. Put functions at the top of the file
+unless you have a reason to nest them.
 
 ## Parameters
 

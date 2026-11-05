@@ -1,4 +1,4 @@
-# Chapter 13 example: random in its three forms.
+# Chapter 13 example: random with two functions.
 
 import random
 

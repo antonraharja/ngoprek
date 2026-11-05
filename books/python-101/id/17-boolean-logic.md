@@ -13,18 +13,18 @@ dianggap benar. Python menyebut yang itu sebagai **falsy** dan sisanya **truthy*
 
 ```python
 if 0:
-    print("zero is truthy")     # does NOT print — 0 is falsy in Python
+    print("zero is truthy")     # TIDAK dicetak — 0 adalah falsy
 if "":
-    print("empty is truthy")    # does NOT print — "" is falsy in Python
+    print("empty is truthy")    # TIDAK dicetak — "" adalah falsy
 if None:
-    print("never")              # does not print
+    print("never")              # tidak dicetak
 if 1:
-    print("one is truthy")      # prints
+    print("one is truthy")      # dicetak
 if "hi":
-    print("non-empty is truthy")# prints
+    print("non-empty is truthy")# dicetak
 ```
 
-Dalam Python, `0` dan `""` adalah falsy. Ingat ini setiap kali kamu menguji
+Ingat ini setiap kali kamu menguji
 sebuah nilai secara langsung.
 
 ## `and` dan `or` mengembalikan sebuah *nilai*
@@ -39,10 +39,10 @@ dua sisinya**, tidak berubah.
   ia mengembalikan `b`.
 
 ```python
-print(5 and 10)          # 10    (5 is truthy, so the second value)
-print(None and 10)       # None  (first is falsy, returned as-is)
-print(False or "hi")     # hi    (first falsy, so the second)
-print("yes" or "no")     # yes   (first truthy, returned at once)
+print(5 and 10)          # 10    (5 truthy, jadi nilai kedua)
+print(None and 10)       # None  (yang pertama falsy, dikembalikan apa adanya)
+print(False or "hi")     # hi    (yang pertama falsy, jadi yang kedua)
+print("yes" or "no")     # yes   (yang pertama truthy, langsung dikembalikan)
 ```
 
 Digunakan dalam sebuah `if`, ini berperilaku seperti logika benar/salah biasa —
@@ -56,7 +56,7 @@ nilai cadangan untuk sebuah nilai yang mungkin `None`. Bayangkan sebuah nama
 yang mungkin tidak ada:
 
 ```python
-typed_name = None                  # nothing was entered
+typed_name = None                  # tidak ada yang dimasukkan
 name = typed_name or "stranger"
 print("Hello, " + name)            # Hello, stranger
 ```
@@ -66,16 +66,16 @@ Baris `x or default` ini adalah cara umum Python untuk jatuh kembali ke nilai
 default — kamu akan melihatnya ketika sebuah nilai mungkin tidak ada.
 
 ::: note
-Python 3.8 menambahkan operator walrus `:=` dan ada juga pola
+Ada juga pola
 `value if value is not None else default`, tapi `x or default` lebih pendek
 dan layak diketahui untuk kasus sederhana di mana nilai falsy apa pun harus
 memicu cadangan.
 :::
 
 ::: try-this
-Buka `exercises/17/01-default.py`. `chosen` disetel ke `None`. Gunakan
-`chosen or "rock"` untuk jatuh kembali ke `"rock"`, lalu cetak hasilnya.
-Setel `chosen` ke kata nyata dan jalankan lagi.
+Buka `exercises/17/01-default.py`. `chosen` disetel ke `None`, jadi
+`chosen or "rock"` jatuh kembali ke `"rock"`. Jalankan, lalu
+setel `chosen` ke kata nyata dan jalankan lagi.
 :::
 
 ## Short-circuit: sisi kedua dilewati
@@ -92,8 +92,8 @@ setelah yang pertama lolos:
 ```python
 total = 90
 count = 0
-# the average is only worth working out when count is not zero,
-# so the count check guards the division
+# rata-rata hanya perlu dihitung kalau count bukan nol,
+# jadi pemeriksaan count menjaga pembagiannya
 if count > 0 and total / count > 20:
     print("high average")
 else:
@@ -111,9 +111,9 @@ sesuatu-yang-menggunakan-x` sering muncul.
 
 ```python
 print(not None)     # True
-print(not 0)        # True   (0 is falsy, so "not 0" is True)
+print(not 0)        # True   (0 falsy, jadi "not 0" adalah True)
 print(not False)    # True
-print(not 1)        # False  (1 is truthy)
+print(not 1)        # False  (1 truthy)
 ```
 
 Berguna untuk bertanya "apakah ini *tidak ada*?":

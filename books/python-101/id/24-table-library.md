@@ -18,7 +18,8 @@ scores.sort()
 print(scores)   # [7, 12, 24, 30]
 ```
 
-Ia juga mengurutkan teks secara alfabet:
+Ia juga mengurutkan teks secara alfabet. Huruf kapital diurutkan sebelum huruf
+kecil, jadi jaga agar penulisannya konsisten:
 
 ```python
 names = ["Cara", "Ada", "Ben"]
@@ -33,7 +34,7 @@ membiarkan yang asli tidak berubah:
 scores = [30, 12, 7, 24]
 ascending = sorted(scores)
 print(ascending)   # [7, 12, 24, 30]
-print(scores)      # [30, 12, 7, 24]  (unchanged)
+print(scores)      # [30, 12, 7, 24]  (tidak berubah)
 ```
 
 ### Mengurutkan dengan caramu sendiri
@@ -49,7 +50,7 @@ print(scores)   # [30, 24, 12, 7]
 
 ```python
 words = ["banana", "fig", "apple", "kiwi"]
-words.sort(key=len)           # sort by string length
+words.sort(key=len)           # urutkan berdasarkan panjang string
 print(words)   # ['fig', 'kiwi', 'apple', 'banana']
 ```
 
@@ -75,7 +76,7 @@ slice `items[::-1]` atau `list(reversed(items))`:
 items = ["a", "b", "c"]
 flipped = items[::-1]
 print(flipped)   # ['c', 'b', 'a']
-print(items)     # ['a', 'b', 'c']  (unchanged)
+print(items)     # ['a', 'b', 'c']  (tidak berubah)
 ```
 
 ## Menggabungkan list menjadi teks
@@ -97,6 +98,9 @@ scores = [7, 12, 24, 30]
 print(" ".join(str(n) for n in scores))   # 7 12 24 30
 ```
 
+`str(n) for n in scores` mengonversi setiap angka satu per satu. Bentuknya sama
+dengan list comprehension di bagian akhir bab ini.
+
 ## Menyalin list: `.copy()`
 
 `.copy()` mengembalikan salinan dangkal — list baru dengan item yang sama:
@@ -105,7 +109,7 @@ print(" ".join(str(n) for n in scores))   # 7 12 24 30
 original = [1, 2, 3]
 copy = original.copy()
 copy[0] = 99
-print(original)   # [1, 2, 3]  (unchanged)
+print(original)   # [1, 2, 3]  (tidak berubah)
 print(copy)       # [99, 2, 3]
 ```
 
@@ -156,7 +160,7 @@ evens = [x for x in nums if x % 2 == 0]
 print(evens)   # [2, 4]
 ```
 
-Ini cara kompak untuk mengungkapkan apa yang seharusnya berupa loop dengan
+Ini cara kompak untuk mengungkapkan apa yang biasanya ditulis sebagai loop dengan
 `.append`. Kamu tidak perlu segera menggunakan comprehension; bentuk loop
 sama-sama benar. Gunakan mana yang menurutmu lebih jelas.
 

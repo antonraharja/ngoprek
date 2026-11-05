@@ -23,10 +23,9 @@ command line. Cara pakainya:
 
         winget search Python.Python
 
-    Akan muncul tabel yang menampilkan paket dengan nama atau deskripsi
-    yang mengandung "Python". Cari paket bernama **Python 3** yang diterbitkan
-    oleh **Python Software Foundation**. Salin nilai di kolom **Id** untuk baris
-    itu (biasanya terlihat seperti `Python.Python.3` atau `Python.Python.3.13`).
+    Akan muncul tabel yang menampilkan paket yang cocok. Cari baris yang
+    **Id**-nya berbentuk `Python.Python.3.x` dengan angka tertinggi, misalnya
+    `Python.Python.3.13`. Salin nilai di kolom **Id** untuk baris itu.
 
 3. Install dengan:
 
@@ -45,9 +44,11 @@ command line. Cara pakainya:
     versi. Kalau sudah muncul, Python sudah terinstall. Lewati ke langkah 2.
 
 ::: warn
-Kalau `python --version` menampilkan `'python' is not recognised as the name of a
-cmdlet, function, script file, or operable program`, berarti installer tidak
-menambahkan Python ke `PATH`. Gunakan Cara B.
+Kalau `python --version` menampilkan error yang berisi `The term 'python' is not
+recognized`, berarti installer tidak menambahkan Python ke `PATH`. Gunakan Cara B.
+Lakukan hal yang sama kalau muncul `Python was not found; run without arguments to
+install from the Microsoft Store`: pesan itu berasal dari shortcut Windows, bukan
+dari Python.
 :::
 
 ### Cara B: unduh dari python.org
@@ -57,8 +58,8 @@ Kalau `winget` tidak berhasil, install Python secara manual:
 1. Buka <https://www.python.org/downloads/> dan klik tombol kuning
    **Download Python 3** (versi terbaru dipilih otomatis).
 2. Jalankan installer yang sudah diunduh.
-3. Di layar pertama, centang **Add Python to PATH** sebelum mengklik
-   **Install Now**. Langkah ini mudah terlewat tapi sangat penting.
+3. Di layar pertama, centang kotak yang menambahkan Python ke `PATH` (berlabel
+   **Add python.exe to PATH** atau serupa) sebelum mengklik **Install Now**. Langkah ini mudah terlewat tapi sangat penting.
 4. Klik **Install Now** dan tunggu sampai selesai.
 5. Buka jendela PowerShell baru dan jalankan `python --version`. Kamu harusnya
    melihat versi Python.
@@ -117,12 +118,12 @@ Kalau sudah muncul, seluruh persiapan berfungsi. Lanjut ke Bab 7.
 
 Semua file latihan tersedia di bagian **Exercises** buku ini — kamu bisa
 melihatnya secara online atau mengunduh file mana pun untuk dijalankan secara
-lokal.
+lokal. Untuk membukanya, klik judul buku di bagian atas sidebar, lalu **Exercises**.
 
 Setiap bab yang punya kode mendapat folder tersendiri di bawah `exercises/`,
 **diberi nomor sesuai bab**: kode Bab 7 ada di `exercises/07/`, Bab 20 ada di
 `exercises/20/`, dan seterusnya. (Bagian 1 semuanya di atas kertas, jadi kode
-dimulai dari Bab 7.) Mini-project ada terpisah di `projects/`.
+dimulai dari Bab 7.) Mini-proyek ada terpisah di `projects/`.
 
 Folder setiap bab menyimpan tiga jenis file:
 

@@ -18,7 +18,8 @@ scores.sort()
 print(scores)   # [7, 12, 24, 30]
 ```
 
-It sorts text alphabetically too:
+It sorts text alphabetically too. Capital letters sort before lowercase, so
+keep the case consistent:
 
 ```python
 names = ["Cara", "Ada", "Ben"]
@@ -96,6 +97,9 @@ For a list of numbers, convert them first:
 scores = [7, 12, 24, 30]
 print(" ".join(str(n) for n in scores))   # 7 12 24 30
 ```
+
+`str(n) for n in scores` converts each number in turn. It has the same form
+as the list comprehensions later in this chapter.
 
 ## Copying a list: `.copy()`
 

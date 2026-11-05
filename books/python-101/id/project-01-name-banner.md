@@ -1,4 +1,4 @@
-# Mini-project Bagian 2: ASCII Name Banner
+# Mini-proyek Bagian 2: Banner Nama
 
 Proyek pertamamu yang sesungguhnya, menggunakan hanya apa yang sudah kamu
 pelajari sejauh ini: `print` dan comment. Tujuannya: cetak banner ASCII art
@@ -55,7 +55,7 @@ Jalankan versimu dengan:
 - Loop. Tidak ada `for` untuk mengulang tanda hubung.
 - Function milikmu sendiri. Hanya `print` bawaan yang diizinkan.
 
-Ini akan hadir di Bagian 3 dan Bagian 4 dan akan membuat program ini lebih
+Ini akan hadir di Bagian 3 sampai 5 dan akan membuat program ini lebih
 pendek dan lebih mudah diubah. Untuk sekarang, cara yang panjang adalah cara
 yang benar.
 
@@ -63,4 +63,4 @@ yang benar.
 
 Ketika banner terlihat benar dan comment di bagian atas menyebutkan untuk siapa
 banner itu, kamu sudah selesai. Lanjut ke
-[Bab 11 — Variable dan tipe](11-variables-and-types.html).
+[Bab 11 — Variabel dan tipe](11-variables-and-types.html).

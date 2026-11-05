@@ -115,8 +115,8 @@ This is exactly how game engines and web APIs pass data around.
 
 ## Dictionaries and lists together
 
-A list of dictionaries is a common pattern — a leaderboard, an item
-database, a save file:
+A dictionary holding a list is a common pattern, and so is the reverse,
+a list of dictionaries — a leaderboard, an item database, a save file:
 
 ```python
 quest = {

@@ -1,7 +1,7 @@
 # 26. Methods and self
 
 You have called methods on objects many times —
-`"hello".upper()`, `my_list.append(x)`, `math.floor(n)`. This chapter
+`"hello".upper()`, `my_list.append(x)`, `my_dict.items()`. This chapter
 shows how to define your own methods that *belong to* a particular
 object, and what `self` is. Understanding `self` once explains a lot of
 Python code.
@@ -49,6 +49,10 @@ counter.step()
 print(counter.count)   # 3
 ```
 
+`class Counter:` defines a new kind of object. `counter = Counter()` creates
+one, and Python runs `__init__` automatically on the new object to set up its
+fields. Chapter 27 covers this in depth.
+
 `counter.step()` is exactly the same as calling `Counter.step(counter)` —
 Python fills in `self` automatically from the object before the dot.
 
@@ -71,7 +75,7 @@ calling `s.upper()` passes `s` as `self` to the string's `upper` method:
 name = "keiko"
 
 print(name.upper())    # KEIKO
-print(len(name))       # 5
+print(name.count("k"))   # 2
 ```
 
 Every method you call on a list, string, or dictionary works this way.
@@ -117,10 +121,10 @@ class Counter:
         self.count = 0
 
     def step():         # missing self
-        self.count += 1
+        self.count = self.count + 1
 
 c = Counter()
-c.step()   # TypeError: step() takes 0 positional arguments but 1 was given
+c.step()   # TypeError: Counter.step() takes 0 positional arguments but 1 was given
 ```
 
 The fix is always to add `self` as the first parameter of every method.
@@ -149,7 +153,7 @@ each prints its own name.
 
 ### Problem 3 — Calculator object
 
-Open `exercises/26/homework/03-calculator.py`. Build a `Calc` class
+Open `exercises/26/homework/03-calculator.py`. Build a `Calculator` class
 with:
 
 - `self.value` — starts at `0`.
@@ -158,7 +162,7 @@ with:
 - `mul(n)` — multiplies.
 - `show()` — prints the current value with a label.
 
-Chain a few calls and confirm the value updates as expected.
+Make a few calls in a row and confirm the value updates as expected.
 
 ### Challenge — Stack
 

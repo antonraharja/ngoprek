@@ -85,7 +85,7 @@ field, but the count pattern is unchanged.
 
 ## Adding and removing objects
 
-`list.append()` and `list.pop()` (Chapter 24) work on a list of objects
+`list.append()` and `list.pop()` (Chapter 22) work on a list of objects
 just like a list of numbers:
 
 ```python
@@ -93,7 +93,7 @@ critters.append(Critter("Zip", 5))   # a new critter joins
 critters.pop(0)                      # the first one leaves
 ```
 
-Objects are values like any other — added, removed, sorted, and counted.
+Objects are values like any other — added, removed, and counted.
 
 ## Homework
 
@@ -115,8 +115,8 @@ to add up everyone's HP and print the team total.
 ### Problem 3 — Who is hurt?
 
 Open `exercises/28/homework/03-who-is-hurt.py`. Each hero has an `hp`
-and a `max_hp`. Loop over the party and print every hero whose `hp` is
-below `max_hp`.
+and a `max_hp`. Damage one hero first so there is someone to report. Then
+loop over the party and print every hero whose `hp` is below `max_hp`.
 
 ### Challenge — Strongest hero
 

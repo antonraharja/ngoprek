@@ -25,7 +25,7 @@ perbaikan:
 ```python
 player_name = "Keiko"
 print("Hello, " + player_name)
-# error type: NameError
+# tipe error: NameError
 ```
 
 ## Soal 2 — Perbaiki tanda kutipnya
@@ -50,7 +50,8 @@ Satu-satunya perubahan adalah penutup `"` yang hilang sebelum `)`.
 **Soal.** Nama function yang salah eja menyebabkan `NameError`.
 
 **Solusi yang dikerjakan.** Starter-nya punya `prnt("Fixed!")`. Pesannya
-menyebut pelakunya: `name 'prnt' is not defined`. Perbaiki ejaannya:
+menyebut pelakunya: `name 'prnt' is not defined. Did you mean: 'print'?`.
+Perbaiki ejaannya:
 
 ```python
 print("Fixed!")
@@ -66,8 +67,10 @@ print("Fixed!")
 
 **Soal.** Tiga kesalahan, masing-masing satu jenis, diperbaiki satu per satu.
 
-**Cara memikirkannya.** Jalankan. Error pertama adalah yang pertama muncul
-dalam file. Perbaiki. Jalankan lagi — error berikutnya muncul. Perbaiki.
+**Cara memikirkannya.** Jalankan. Python memeriksa seluruh file untuk error
+sintaks sebelum menjalankan apa pun, jadi tanda kutip dan titik dua dilaporkan
+lebih dulu, dan `prnt` baru sesudahnya, walaupun `prnt` ada di atas titik dua.
+Perbaiki error pertama. Jalankan lagi — error berikutnya muncul. Perbaiki.
 Jalankan lagi untuk yang terakhir. Loop, bekerja sebagaimana mestinya.
 
 **Solusi yang dikerjakan.**
@@ -75,11 +78,12 @@ Jalankan lagi untuk yang terakhir. Loop, bekerja sebagaimana mestinya.
 ```python
 print("Starting up")
 print("Working")
-print("done")
+if True:
+    print("done")
 ```
 
-Starter-nya punya tanda kutip penutup yang hilang di baris satu, `prnt` di
-baris dua, dan titik dua yang hilang di baris tiga. Diperbaiki dalam tiga
+Starter-nya punya tanda kutip penutup yang hilang di baris 4, `prnt` di
+baris 5, dan titik dua yang hilang di baris 6. Diperbaiki dalam tiga
 langkah, program mencetak:
 
     Starting up
@@ -96,6 +100,6 @@ langkah, program mencetak:
 
 Itulah akhir dari Bagian 2. Kamu bisa menginstall dan menjalankan Python,
 mencetak tepat apa yang kamu inginkan, memberi comment pada kode, dan membaca
-error Python. Mini-project Bagian 2 — ASCII Name Banner — memanfaatkan
+error Python. Mini-proyek Bagian 2 — Banner Nama — memanfaatkan
 kemampuan `print`-mu untuk membangun gambar dari teks. Lalu Bagian 3 menggali
 lebih dalam tentang variable, string, angka, dan input.

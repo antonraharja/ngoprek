@@ -19,15 +19,14 @@ Run it. It prints the question on the same line as the cursor, waits
 for your name and Enter, prints the greeting, then exits.
 
 ::: try-this
-Open `exercises/15/01-read-name.py` and run it twice with different
+Open `exercises/15/02-prompt-same-line.py` and run it twice with different
 names. Watch the greeting change to match.
 :::
 
 ## The prompt is on the same line
 
 Python's `input()` puts the
-prompt and the user's cursor on the same line automatically. You do not
-need a separate function for this. The text you pass to `input()` is
+prompt and the user's cursor on the same line automatically. The text you pass to `input()` is
 the prompt:
 
 ```python
@@ -63,9 +62,8 @@ into an integer.
 
 ::: warn
 If the user types something that is not a number, `int()` raises a
-`ValueError` and the program crashes. You will fix this in a later
-chapter using `try`/`except`. For now, just type numbers when the
-program asks for them.
+`ValueError` and the program crashes. Handling that is beyond this
+book, so just type numbers when the program asks for them.
 :::
 
 ## Reading several values

@@ -46,7 +46,7 @@ if age >= 18:
 Read it left to right: *if the age is at least 18, print the message*.
 The colon at the end of the `if` line is required. The body must be
 **indented** — four spaces is the standard. Python uses the indentation
-itself to know where the block ends. There is no `end` keyword.
+itself to know where the block ends.
 
 ## `else` for the other case
 
@@ -124,8 +124,7 @@ value. Python's rule:
   *falsy* — `if` skips the block.
 - **Everything else** is *truthy*.
 
-In Python, `0` and `""` **are**
-falsy. Checking whether a variable has a value:
+Checking whether a variable has a value:
 
 ```python
 name = input()
@@ -137,7 +136,7 @@ else:
 
 ::: try-this
 Open `exercises/16/02-truthy.py` and run it. Compare the output to
-what you expected. In Python, `0` and `""` are falsy — keep that in mind.
+what you expected.
 :::
 
 ## Homework
@@ -148,7 +147,7 @@ what you expected. In Python, `0` and `""` are falsy — keep that in mind.
 Open `exercises/16/homework/01-even-or-odd.py`. Prompt for a number.
 Print `even` or `odd` based on whether `n % 2` is `0`.
 
-### Problem 2 — Roblox level gate
+### Problem 2 — Level gate
 
 Open `exercises/16/homework/02-level-gate.py`. Two variables sit at
 the top: `level` (a number) and `has_key` (a boolean). Print

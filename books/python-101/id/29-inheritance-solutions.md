@@ -20,7 +20,7 @@ class Car(Vehicle):
     def __init__(self, name):
         super().__init__(name)
 
-Car("Beetle").describe()   # Beetle is a vehicle.  (inherited)
+Car("Beetle").describe()   # Beetle is a vehicle.  (diwarisi)
 ```
 
 ## Soal 2 — Override

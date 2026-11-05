@@ -31,7 +31,7 @@ while hero.is_alive() and goblin.is_alive():
     hero.hit(goblin)
     if goblin.is_alive():
         goblin.hit(hero)
-    round += 1
+    round = round + 1
 
 if hero.is_alive():
     print(hero.name + " wins!")

@@ -73,11 +73,11 @@ examples you might find interesting:
 - A game where the computer picks a secret number and you try to
   guess it.
 - A text adventure where you walk through rooms and pick up items.
-- A small Roblox experience where coins appear in the world and
-  disappear when you walk into them.
+- A small pygame game where coins appear on the screen and disappear
+  when your character reaches them.
 
 You will build all three in this book. The first two run in a normal
-terminal window; the third runs inside Roblox Studio.
+terminal window; the third runs in a pygame window.
 
 ## What this chapter wanted you to take away
 

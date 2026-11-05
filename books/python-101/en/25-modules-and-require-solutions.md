@@ -34,11 +34,8 @@ greet.bye("Keiko")
 
 **Common mistakes.**
 
-- Adding `if __name__ == "__main__":` guards in the module and calling
-  the functions there. The module should only define functions; the
-  caller does the calling.
-- Running from the wrong directory. `cd` into the folder first, or
-  Python will not find `greet.py`.
+- Saving `greet.py` in a different folder from `main.py`. Python looks
+  in the script's folder, so the two files must sit together.
 
 ## Problem 2 — Math helpers
 
@@ -119,9 +116,11 @@ print(counter.get())     # 0
 - Declaring `count` *inside* `increment`. Every call resets it to `0`,
   then bumps it to `1`. Persistent state must live at module level,
   outside the function.
-- Forgetting `global _count` inside `increment` and `reset`. Without
-  it, Python creates a local variable that shadows the module-level
-  one; the module-level value never changes.
+- Forgetting `global _count`. In `increment` the line
+  `_count = _count + 1` then raises `UnboundLocalError`, because Python
+  treats `_count` as a local that has no value yet. In `reset` there is
+  no error, but the assignment creates a local and the module-level
+  value never changes.
 
 ## Challenge — String utilities
 

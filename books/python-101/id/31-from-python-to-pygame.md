@@ -30,6 +30,11 @@ Kalau gagal dengan error "permission denied", coba:
 
     pip install pygame --user
 
+Kalau pip gagal saat mem-build pygame, berarti versi Python kamu lebih baru
+daripada yang didukung pygame. Jalankan `pip install pygame-ce` sebagai
+gantinya. Itu adalah fork yang masih dirawat, dan program tetap memakai
+`import pygame`.
+
 Setelah terinstal, coba uji:
 
 ```python
@@ -167,8 +172,8 @@ Untuk mendapatkan ukuran jendela yang berbeda, ubah tuple yang dilewatkan
 ke `set_mode`:
 
 ```python
-screen = pygame.display.set_mode((1024, 768))   # larger
-screen = pygame.display.set_mode((400, 300))    # smaller
+screen = pygame.display.set_mode((1024, 768))   # lebih besar
+screen = pygame.display.set_mode((400, 300))    # lebih kecil
 ```
 
 Lebar dan tinggi dalam piksel. Ukuran umum: 640x480 (klasik), 800x600,

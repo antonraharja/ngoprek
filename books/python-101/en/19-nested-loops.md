@@ -49,9 +49,9 @@ for row in range(1, 4):
 
 Output (a 3×3 multiplication grid):
 
-    1   2   3
-    2   4   6
-    3   6   9
+    1       2       3
+    2       4       6
+    3       6       9
 
 Notice `line = ""` sits *inside* the outer loop but *outside* the
 inner one. It resets each row, fills up in the inner loop, then prints.

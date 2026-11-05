@@ -27,7 +27,7 @@ else:
   `==`.
 - Melupakan `int()`. `n % 2` pada sebuah string adalah kesalahan.
 
-## Soal 2 — Gerbang level Roblox
+## Soal 2 — Gerbang level
 
 **Soal.** Pesan berbeda tergantung pada persyaratan mana yang gagal dipenuhi
 pemain.
@@ -142,5 +142,5 @@ Untuk `a = 12`, `b = 12`, `c = 5`:
 ## Selesai?
 
 Bab berikutnya, **Boolean logic secara mendalam**, menggali apa yang sebenarnya
-dilakukan `and`, `or`, dan `not`. Setelah itu datang **loop** — cara lain
-untuk membuat program melakukan sesuatu yang berbeda setiap kali dijalankan.
+dilakukan `and`, `or`, dan `not`. Setelah itu datang **loop** — cara
+untuk membuat program mengulang pekerjaan.

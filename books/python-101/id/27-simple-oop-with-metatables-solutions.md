@@ -132,7 +132,7 @@ print(r2.perimeter())   # 24
 **Solusi.**
 
 ```python
-# Base class
+# Class dasar
 class Animal:
     def __init__(self, name):
         self.name = name
@@ -140,7 +140,7 @@ class Animal:
     def describe(self):
         print(f"I am {self.name}.")
 
-# Dog inherits Animal
+# Dog mewarisi Animal
 class Dog(Animal):
     def __init__(self, name):
         super().__init__(name)
@@ -148,7 +148,7 @@ class Dog(Animal):
     def bark(self):
         print(f"{self.name}: Woof!")
 
-# Cat inherits Animal
+# Cat mewarisi Animal
 class Cat(Animal):
     def __init__(self, name):
         super().__init__(name)

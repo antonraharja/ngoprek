@@ -34,11 +34,8 @@ greet.bye("Keiko")
 
 **Kesalahan umum.**
 
-- Menambahkan guard `if __name__ == "__main__":` di module dan memanggil
-  function di sana. Module hanya boleh mendefinisikan function; si pemanggil
-  yang melakukan pemanggilan.
-- Menjalankan dari direktori yang salah. `cd` ke folder terlebih dahulu,
-  atau Python tidak akan menemukan `greet.py`.
+- Menyimpan `greet.py` di folder yang berbeda dari `main.py`. Python mencari
+  di folder skrip, jadi kedua file harus berada bersama.
 
 ## Soal 2 — Math helpers
 
@@ -119,9 +116,11 @@ print(counter.get())     # 0
 - Mendeklarasikan `count` *di dalam* `increment`. Setiap pemanggilan
   mengatur ulangnya ke `0`, lalu menaikkannya ke `1`. State yang persisten
   harus berada di level module, di luar function.
-- Lupa `global _count` di dalam `increment` dan `reset`. Tanpanya,
-  Python membuat variable lokal yang membayangi yang di level module;
-  nilai level module tidak pernah berubah.
+- Lupa `global _count`. Di `increment`, baris `_count = _count + 1` lalu
+  memunculkan `UnboundLocalError`, karena Python menganggap `_count` sebagai
+  variable lokal yang belum punya nilai. Di `reset` tidak ada error, tapi
+  assignment-nya membuat variable lokal dan nilai level module tidak pernah
+  berubah.
 
 ## Tantangan — String utilities
 
@@ -168,6 +167,6 @@ list kata. `[s] * n` membuat list berisi `n` salinan dari `s`.
 
 ## Selesai?
 
-Part 5 selesai begitu keempat program pekerjaan rumah berjalan. Mini-project
-Part 5 — sebuah [Petualangan Teks](project-04-text-adventure.html) —
+Bagian 5 selesai begitu keempat program pekerjaan rumah berjalan. Mini-proyek
+Bagian 5 — sebuah [Petualangan Teks](project-04-text-adventure.html) —
 menggabungkan function, list, dictionary, dan module menjadi dunia game kecil.

@@ -148,7 +148,7 @@ Output (sesuai urutan penyisipan):
 ## Selesai?
 
 Berikutnya, **List methods** memberikan alat siap pakai untuk mengurutkan,
-membalik, dan mentransformasi list, dan bab terakhir Part 5
+membalik, dan mentransformasi list, dan bab terakhir Bagian 5
 memisahkan kode ke beberapa file menggunakan **module**. Setelah itu,
-mini-project Part 5 — Petualangan Teks — menggabungkan dictionary,
+mini-proyek Bagian 5 — Petualangan Teks — menggabungkan dictionary,
 function, dan module menjadi dunia game kecil.

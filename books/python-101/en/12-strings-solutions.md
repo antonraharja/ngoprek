@@ -122,10 +122,10 @@ Change `title` to `"SHOP"` and the border shrinks. That is why you use
 
 - Hard-coding the number of dashes. The challenge is to compute the
   length from `len(title)`.
-- Forgetting the parentheses: `"-" * len(title) + 4` adds the integer
-  `4` to a string, which is a `TypeError`. Write `"-" * (len(title) + 4)`.
+- Forgetting the parentheses: `"-" * len(title) + 6` adds the integer
+  `6` to a string, which is a `TypeError`. Write `"-" * (len(title) + 6)`.
 
 ## Done?
 
-Next is **Numbers and math**, then **Getting input**, then the Part 3
-mini-project.
+Next is **Numbers and math**, then **Working with text**, then **Getting
+input**, then the Part 3 mini-project.

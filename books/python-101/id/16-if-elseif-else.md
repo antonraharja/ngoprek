@@ -21,7 +21,7 @@ nilai dan mengembalikan sebuah boolean.
 ```python
 print(7 == 7)     # True
 print(7 == 8)     # False
-print("a" == "A") # False  (case matters)
+print("a" == "A") # False  (huruf besar-kecil berpengaruh)
 print(7 != 8)     # True
 print(3 < 5)      # True
 print(3 >= 3)     # True
@@ -46,7 +46,7 @@ if age >= 18:
 Baca dari kiri ke kanan: *jika umur minimal 18, cetak pesannya*. Titik dua di
 akhir baris `if` wajib ada. Isi blok harus **diindentasi** — empat spasi adalah
 standarnya. Python menggunakan indentasi itu sendiri untuk mengetahui di mana
-blok berakhir. Tidak ada kata kunci `end`.
+blok berakhir.
 
 ## `else` untuk kasus lainnya
 
@@ -125,8 +125,7 @@ apa pun. Aturan Python:
   *falsy* — `if` melewati blok tersebut.
 - **Semua yang lain** adalah *truthy*.
 
-Dalam Python, `0` dan `""` **adalah** falsy. Memeriksa apakah sebuah variable
-memiliki nilai:
+Memeriksa apakah sebuah variable memiliki nilai:
 
 ```python
 name = input()
@@ -138,7 +137,7 @@ else:
 
 ::: try-this
 Buka `exercises/16/02-truthy.py` dan jalankan. Bandingkan outputnya dengan
-apa yang kamu harapkan. Dalam Python, `0` dan `""` adalah falsy — ingat itu.
+apa yang kamu harapkan.
 :::
 
 ## Pekerjaan Rumah
@@ -149,7 +148,7 @@ apa yang kamu harapkan. Dalam Python, `0` dan `""` adalah falsy — ingat itu.
 Buka `exercises/16/homework/01-even-or-odd.py`. Minta pengguna memasukkan
 sebuah angka. Cetak `even` atau `odd` berdasarkan apakah `n % 2` bernilai `0`.
 
-### Soal 2 — Gerbang level Roblox
+### Soal 2 — Gerbang level
 
 Buka `exercises/16/homework/02-level-gate.py`. Dua variable ada di bagian atas:
 `level` (sebuah angka) dan `has_key` (sebuah boolean). Cetak

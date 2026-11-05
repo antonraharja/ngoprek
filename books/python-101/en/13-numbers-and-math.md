@@ -144,7 +144,7 @@ print(x * 2)            # 6.28
 If the text cannot become a number, Python raises a `ValueError`:
 
 ```python
-int("hello")   # ValueError: invalid literal for int()
+int("hello")   # ValueError: invalid literal for int() with base 10: 'hello'
 ```
 
 You will use these conversions a lot in Chapter 15, where the

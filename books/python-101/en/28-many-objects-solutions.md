@@ -1,7 +1,8 @@
 # 28. Many objects together — Homework solutions
 
 Solution files are in `exercises/28/homework/solutions/`. All four use
-the same small `Hero` class from each starter file's top.
+the same small `Hero` class from each starter file's top. Problems 2 to 4
+reuse the `party` list from Problem 1.
 
 ## Problem 1 — A party of heroes
 
@@ -49,6 +50,7 @@ plain number.
 **Worked solution.**
 
 ```python
+party[1].hp = 30   # Ben took some damage
 for h in party:
     if h.hp < h.max_hp:
         print(f"{h.name} is hurt.")

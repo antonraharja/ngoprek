@@ -85,6 +85,7 @@ the reason instead.
 ```python
 lives = 3      # set lives to 3
 lives = lives - 1    # subtract 1 from lives
+print("Lives: " + str(lives))
 ```
 
 After:
@@ -92,6 +93,7 @@ After:
 ```python
 lives = 3      # standard start; three tries per game
 lives = lives - 1    # player walked into the lava
+print("Lives: " + str(lives))
 ```
 
 **Common mistakes.**

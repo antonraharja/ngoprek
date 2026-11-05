@@ -26,7 +26,7 @@ else:
   `==`.
 - Forgetting `int()`. `n % 2` on a string is an error.
 
-## Problem 2 — Roblox level gate
+## Problem 2 — Level gate
 
 **Problem.** Different messages depending on which of two
 requirements the player fails.
@@ -143,5 +143,5 @@ For `a = 12`, `b = 12`, `c = 5`:
 ## Done?
 
 The next chapter, **Boolean logic in depth**, digs into what `and`,
-`or`, and `not` actually do. After that come **loops** — the other way
-to make a program do something different each run.
+`or`, and `not` actually do. After that come **loops** — the way
+to make a program repeat work.

@@ -61,11 +61,12 @@ prnt("hi")
     Traceback (most recent call last):
       File "hello.py", line 1, in <module>
         prnt("hi")
-    NameError: name 'prnt' is not defined
+        ^^^^
+    NameError: name 'prnt' is not defined. Did you mean: 'print'?
 
 Python berkata: *kamu menggunakan nama `prnt`, tapi tidak ada yang bernama itu.*
-Nama dalam tanda kutip (`'prnt'`) adalah kata yang salah eja. Perbaikan:
-tulis `print`.
+Nama dalam tanda kutip (`'prnt'`) adalah kata yang salah eja, dan
+akhir pesannya menyarankan perbaikannya: tulis `print`.
 
 ### IndentationError: unexpected indent
 
@@ -78,7 +79,6 @@ print("hello")
 
       File "hello.py", line 2
         print("world")
-        ^
     IndentationError: unexpected indent
 
 Python menggunakan indentasi untuk memahami struktur kode. Indentasi ekstra

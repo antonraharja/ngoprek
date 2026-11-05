@@ -6,25 +6,25 @@ yang paling pelupa yang pernah kamu kenal — dirimu sendiri, minggu depan.
 Comment yang baik mengubah dinding kode menjadi sesuatu yang bisa kamu baca
 kembali.
 
-## Dua jenis comment
+## Comment dan blok catatan
 
 Sebuah **comment satu baris** dimulai dengan `#`. Semua dari sana hingga
 akhir baris diabaikan:
 
 ```python
-# This whole line is a note for a human.
-print("Hi")          # A note can also sit after some code.
+# Seluruh baris ini adalah catatan untuk manusia.
+print("Hi")          # Catatan juga bisa ditaruh setelah kode.
 ```
 
 Untuk **blok catatan multi-baris**, gunakan beberapa baris `#` berturut-turut,
 atau gunakan **string triple-quoted** (`"""` atau `'''`). String triple-quoted
-yang tidak ditetapkan ke apa pun diabaikan oleh Python saat runtime, membuatnya
-berguna sebagai blok comment:
+bukan comment sungguhan. Itu adalah string yang tidak dipakai apa pun, jadi tidak
+berpengaruh saat runtime, sehingga berguna sebagai blok comment:
 
 ```python
 """
-This is a longer note. It can run for several lines.
-Python ignores it because nothing uses the value.
+Ini adalah catatan yang lebih panjang. Bisa beberapa baris.
+Python mengabaikannya karena tidak ada yang memakai nilainya.
 """
 print("Still runs.")
 ```
@@ -46,8 +46,8 @@ Kesalahan paling umum pada pemula adalah comment yang hanya mengulang
 kode:
 
 ```python
-score = 0       # set score to 0
-score = score + 10  # add 10 to score
+score = 0       # setel score ke 0
+score = score + 10  # tambah 10 ke score
 ```
 
 Comment itu tidak menambahkan apa pun — kodenya sudah mengatakan *apa* yang
@@ -55,8 +55,8 @@ dilakukannya. Comment yang berguna menjelaskan *mengapa*, atau memperingatkan
 tentang sesuatu yang mengejutkan:
 
 ```python
-score = 0       # players always start a round on zero
-score = score + 10  # bonus for finishing under par
+score = 0       # pemain selalu memulai ronde dari nol
+score = score + 10  # bonus karena selesai di bawah par
 ```
 
 Aturan yang bagus: kalau comment dan kode mengatakan hal yang sama, hapus
@@ -107,9 +107,9 @@ kepada dirimu sekarang.
 
 ```python
 """
-Greeting program.
-Asks for nothing; just prints a friendly welcome banner.
-Written while learning Chapter 08.
+Program sapaan.
+Tidak meminta apa pun; hanya mencetak banner sambutan yang ramah.
+Ditulis saat mempelajari Bab 08.
 """
 
 print("Welcome!")

@@ -106,5 +106,5 @@ Output:
 
 Kamu sekarang punya alat list Python paling berguna: `.sort()`, `sorted()`,
 `.reverse()`, `join`, `.copy()`, `.index()`, `.count()`, dan sedikit
-rasa list comprehension. Bab terakhir Part 5 — **Module dan
+rasa list comprehension. Bab terakhir Bagian 5 — **Module dan
 import** — menunjukkan cara memisahkan program ke beberapa file.

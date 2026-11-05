@@ -32,15 +32,13 @@ prints `Your colour is red`.
 **Worked solution.**
 
 ```python
-print(0, bool(0))         # 0      False
-print("", bool(""))       #        False
-print(None, bool(None))   # None   False
-print(False, bool(False)) # False  False
-print("hi", bool("hi"))   # hi     True
-print(1, bool(1))         # 1      True
+print(0, bool(0))         # 0 False
+print("", bool(""))       #  False
+print(None, bool(None))   # None False
+print(False, bool(False)) # False False
+print("hi", bool("hi"))   # hi True
+print(1, bool(1))         # 1 True
 ```
-
-In Python, `0` and `""` are **falsy**.
 
 ## Problem 3 — Guarded division
 

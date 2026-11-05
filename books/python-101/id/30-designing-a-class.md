@@ -11,7 +11,7 @@ Enkapsulasi berarti menjaga data object tetap valid dengan mengubahnya hanya
 melalui method-nya sendiri. Dunia luar meminta object untuk melakukan sesuatu;
 ia tidak pernah langsung mengacak field-fieldnya.
 
-Berikut adalah `BankAccount`. Saldo tidak boleh pernah negatif, dan kamu
+Berikut adalah `Account`. Saldo tidak boleh pernah negatif, dan kamu
 tidak bisa mendepositkan jumlah negatif. *Method-method* yang menegakkan aturan tersebut:
 
 ```python
@@ -27,8 +27,8 @@ class Account:
     def withdraw(self, amount):
         if amount > 0 and amount <= self.balance:
             self.balance = self.balance - amount
-            return True        # success
-        return False           # not enough money, or a silly amount
+            return True        # berhasil
+        return False           # uang tidak cukup, atau jumlahnya tidak masuk akal
 
     def get_balance(self):
         return self.balance
@@ -42,13 +42,13 @@ acc.deposit(100)
 acc.withdraw(30)
 print(acc.get_balance())     # 70
 
-print(acc.withdraw(1000))    # False  (refused: not enough)
-print(acc.get_balance())     # 70     (unchanged)
+print(acc.withdraw(1000))    # False  (ditolak: tidak cukup)
+print(acc.get_balance())     # 70     (tidak berubah)
 ```
 
-Akun tidak pernah bisa mencapai state yang mustahil: setiap perubahan melewati
-method yang memeriksa terlebih dahulu. Jika kode luar bisa menulis
-`acc.balance = -500` secara langsung, jaminan itu hilang. Jadi kesepakatannya adalah:
+Akun tidak bisa mencapai state yang mustahil selama setiap perubahan melewati
+method yang memeriksa terlebih dahulu. Python tidak mencegah kode luar menulis
+`acc.balance = -500`, dan itu merusak jaminan tersebut. Jadi kesepakatannya adalah:
 *bicara dengan object melalui method-nya*.
 
 ## Permukaan publik yang bersih

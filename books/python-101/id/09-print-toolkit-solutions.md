@@ -1,4 +1,4 @@
-# 09. Toolkit print — Solusi pekerjaan rumah
+# 09. Perintah cetak — Solusi pekerjaan rumah
 
 File solusi `.py` ada di `exercises/09/homework/solutions/`.
 

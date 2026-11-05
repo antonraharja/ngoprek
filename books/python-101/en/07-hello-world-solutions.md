@@ -72,7 +72,7 @@ right side of the quote.
 
 - Writing `print(""The best way..."")`. The first `""` is an empty
   string, then `The` is read as a variable name, and Python complains.
-- Using **smart quotes** (`" "`) instead of straight quotes (`"`). Word
+- Using **smart quotes** (`“ ”`) instead of straight quotes (`"`). Word
   processors insert these; code editors do not. VS Code is fine, but
   double-check text copied from a website.
 

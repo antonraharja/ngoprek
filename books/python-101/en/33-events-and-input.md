@@ -88,6 +88,8 @@ if keys[pygame.K_RIGHT]:
     x += 5
 ```
 
+`x -= 5` is short for `x = x - 5`; `x += 5` is short for `x = x + 5`.
+
 `pygame.key.get_pressed()` returns a sequence where each position is
 `True` if that key is currently held and `False` otherwise. Call it
 once per frame in the **update state** section of the loop (not inside

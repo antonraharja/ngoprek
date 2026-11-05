@@ -1,6 +1,6 @@
-# Mini-project Part 5: Petualangan Teks
+# Mini-proyek Bagian 5: Petualangan Teks
 
-Proyek terbesar sejauh ini. Ia menggunakan semua ide Part 5 — function,
+Proyek terbesar sejauh ini. Ia menggunakan semua ide Bagian 5 — function,
 list, dictionary, module — untuk membangun petualangan teks kecil: seorang
 player berjalan melalui ruangan dengan mengetik perintah seperti `go north`
 dan `take torch`.
@@ -9,14 +9,14 @@ dan `take torch`.
 
 Sebuah program yang, ketika dijalankan:
 
-1. Menempatkan player di ruangan awal.
+1. Menempatkan player di ruangan awal dan mencetak deskripsinya beserta item
+   yang ada di dalamnya.
 2. Melakukan loop:
-    - Mencetak deskripsi ruangan saat ini beserta item yang ada di dalamnya.
     - Meminta perintah.
     - Menjalankan perintah tersebut:
         - `look` — deskripsikan ruangan saat ini lagi.
         - `go <direction>` — bergerak melalui sebuah exit (north, south,
-          east, west, up, down).
+          east, west, up, down) dan deskripsikan ruangan baru.
         - `take <item>` — ambil item dari lantai.
         - `inv` — tampilkan apa yang dibawa player.
         - `quit` — hentikan game.
@@ -45,9 +45,8 @@ Contoh sesi:
 
 ## Susunan file
 
-**Dua** file Python berada berdampingan. Karena `main.py` memuat
-`world.py` dengan `import world`, `cd` ke folder mereka sebelum menjalankan.
-Untuk memainkan versi yang sudah jadi:
+**Dua** file Python berada berdampingan. Kedua file harus tetap berada di
+folder yang sama. Untuk memainkan versi yang sudah jadi:
 
     cd projects/04-text-adventure/finished
     python main.py
@@ -83,7 +82,9 @@ Untuk mengerjakan versi starter:
 
       words = command.split()
       verb = words[0]
-      arg = words[1] if len(words) > 1 else ""
+      arg = " ".join(words[1:])
+
+  Ini menjaga item dua kata seperti `gold coin` tetap utuh.
 
 - Pengecekan menang setelah `take` yang berhasil adalah satu `if`: apakah
   itu `gold coin`? Jika ya, cetak pesan menang dan `break` keluar dari
@@ -93,8 +94,8 @@ Untuk mengerjakan versi starter:
 
 ## Yang belum bisa kamu gunakan
 
-- Class dan `self` (bab 26). Function menerima data yang mereka kerjakan
-  sebagai argumen biasa — `take(item, room, inventory)`, bukan
+- Class dan `self` (bab 26). Function biasa bekerja dengan variable level
+  module untuk ruangan dan inventory — `take(item_name)`, bukan
   `room.take(item)`.
 - Inheritance (bab 27). Dict biasa dan function sudah cukup.
 

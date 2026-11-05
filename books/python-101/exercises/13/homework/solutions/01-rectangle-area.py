@@ -4,4 +4,4 @@ width = 6
 height = 4
 
 area = width * height
-print("Area:", area)
+print(f"Area: {area}")

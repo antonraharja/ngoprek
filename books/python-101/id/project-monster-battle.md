@@ -47,7 +47,7 @@ Jalankan dengan:
 
 - Kerusakan acak berarti setiap jalannya berbeda — tapi selalu berakhir, karena
   setiap pukulan menurunkan HP dan HP tidak pernah naik kembali.
-- Biarkan monster kedua balas memukul hanya `if other.is_alive()`, agar yang
+- Biarkan monster kedua balas memukul hanya `if goblin.is_alive()`, agar yang
   baru saja pingsan tidak mendapat serangan gratis.
 - Batasi HP dengan `if other.hp < 0: other.hp = 0` agar HP yang tercetak
   tidak pernah negatif.
@@ -65,4 +65,4 @@ Keduanya tidak diwajibkan untuk menyelesaikan proyek.
 
 Ketika dua monster bertarung sampai akhir dan pemenang yang tepat diumumkan,
 Bagian 6 selesai. Lanjutkan ke
-[Bab 31 — Pengantar pygame](31-intro-pygame.html), awal dari Bagian 7.
+[Bab 31 — Dari Python ke pygame](31-from-python-to-pygame.html), awal dari Bagian 7.

@@ -100,6 +100,9 @@ Output:
     After pop      : apricot, apple, banana, cherry
     After pop@1    : apricot, banana, cherry
 
+`', '.join(fruits)` menyatukan item-item menjadi satu string dengan `', '` di
+antaranya. Bab 24 membahasnya.
+
 **Kesalahan umum.**
 
 - Menggunakan `fruits[1] = None` alih-alih `fruits.pop(1)`. Itu meninggalkan
@@ -109,7 +112,7 @@ Output:
 
 ## Tantangan — Balik list
 
-**Soal.** `reverse(fruits)` mengembalikan list baru, aslinya tidak berubah.
+**Soal.** `reverse(lst)` mengembalikan list baru, aslinya tidak berubah.
 
 **Cara berpikir.** Bangun list baru di dalam function. Telusuri aslinya
 dari belakang ke depan — baik dengan `range` yang dibalik atau dengan
@@ -118,18 +121,18 @@ slice — tambahkan setiap nilai ke list baru, dan kembalikan.
 **Solusi.**
 
 ```python
-def reverse(fruits):
+def reverse(lst):
     result = []
-    for i in range(len(fruits) - 1, -1, -1):
-        result.append(fruits[i])
+    for i in range(len(lst) - 1, -1, -1):
+        result.append(lst[i])
     return result
 
 fruits = ["apple", "banana", "cherry"]
-print(", ".join(fruits))            # apple, banana, cherry
+print("Before: " + ", ".join(fruits))            # Before: apple, banana, cherry
 
 reversed_fruits = reverse(fruits)
-print(", ".join(reversed_fruits))   # cherry, banana, apple
-print(", ".join(fruits))            # apple, banana, cherry (unchanged)
+print("After:  " + ", ".join(reversed_fruits))   # After:  cherry, banana, apple
+print("Orig:   " + ", ".join(fruits))            # Orig:   apple, banana, cherry
 ```
 
 Python juga punya `fruits[::-1]` (slice yang dibalik) dan `list(reversed(fruits))`
@@ -138,9 +141,9 @@ loop manual di atas untuk memahami mekanismenya.
 
 **Kesalahan umum.**
 
-- Memodifikasi `fruits` di tempat alih-alih membangun list baru. Soal
+- Memodifikasi `lst` di tempat alih-alih membangun list baru. Soal
   meminta aslinya tetap tidak berubah.
-- Off-by-one pada range: `range(len(fruits) - 1, -1, -1)` dimulai dari
+- Off-by-one pada range: `range(len(lst) - 1, -1, -1)` dimulai dari
   indeks valid terakhir dan berhenti tepat sebelum `-1` (yaitu di `0`).
 
 ## Selesai?

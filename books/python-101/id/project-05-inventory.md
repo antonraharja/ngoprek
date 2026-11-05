@@ -32,7 +32,6 @@ Dua class dalam satu file modul:
 3. Menampilkan daftar inventori.
 4. Menghapus satu item berdasarkan nama.
 5. Menampilkan daftar lagi.
-6. Mencetak total berat dan nilai sebagai ringkasan.
 
 Contoh output:
 
@@ -83,4 +82,4 @@ module, list, dict, class, method.
 ## Selesai?
 
 Ketika skenario berjalan bersih dari `main.py`, kamu sudah selesai. Selanjutnya:
-[Bab 31 — Dari Python ke platform lain](31-next-steps.html).
+[Mini-proyek: Pertempuran Monster](project-monster-battle.html).

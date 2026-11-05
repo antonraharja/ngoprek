@@ -147,10 +147,10 @@ awal. Tidak ada konsep lapisan z — hanya urutan pemanggilan.
 ```python
 screen.fill((0, 0, 0))
 
-# Draw the background rectangle first
+# Gambar persegi panjang latar belakang dulu
 pygame.draw.rect(screen, (0, 100, 200), (50, 50, 300, 200))
 
-# Draw the circle on top of it
+# Gambar lingkaran di atasnya
 pygame.draw.circle(screen, (255, 255, 0), (200, 150), 60)
 ```
 
@@ -210,19 +210,19 @@ while running:
         if event.type == pygame.QUIT:
             running = False
 
-    # Clear
+    # Bersihkan
     screen.fill(SKY)
 
-    # Ground
+    # Tanah
     pygame.draw.rect(screen, GROUND, (0, 450, 800, 150))
 
-    # House body
+    # Badan rumah
     pygame.draw.rect(screen, BROWN, (300, 280, 200, 170))
 
-    # Roof (triangle)
+    # Atap (segitiga)
     pygame.draw.polygon(screen, RED, [(280, 280), (400, 160), (520, 280)])
 
-    # Sun
+    # Matahari
     pygame.draw.circle(screen, YELLOW, (700, 80), 50)
 
     pygame.display.flip()

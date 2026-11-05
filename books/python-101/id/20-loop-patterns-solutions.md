@@ -73,7 +73,7 @@ for i in range(1, 21):
 
 print("total", total)              # 210
 print("evens", evens)              # 10
-print("divisible by 9", has_nine)  # True   (9 and 18)
+print("divisible by 9", has_nine)  # True   (9 dan 18)
 ```
 
 **Kesalahan umum.**
@@ -87,5 +87,5 @@ print("divisible by 9", has_nine)  # True   (9 and 18)
 Itu mengakhiri Bagian 4. Kamu bisa membuat cabang dengan `if`, bernalar tentang
 kebenaran dengan `and`/`or`/`not`, mengulang dengan setiap jenis loop, menyarangkan
 loop untuk grid, dan memilih pola loop yang tepat langsung. Bagian 4 memiliki
-**dua** proyek mini untuk menyatukan semuanya: Permainan Tebak Angka dan
-Rock-Paper-Scissors.
+**dua** mini-proyek untuk menyatukan semuanya: Permainan Tebak Angka dan
+Batu-Gunting-Kertas.

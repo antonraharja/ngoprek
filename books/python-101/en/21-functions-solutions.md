@@ -132,6 +132,6 @@ code clearer.
 
 ## Done?
 
-The next two chapters cover **lists** and **dictionaries**, Python's
-built-in data structures. Then **modules** for splitting code across
+The next three chapters cover **lists**, **dictionaries** and
+**list methods**. Then **modules** for splitting code across
 files, and the Part 5 mini-project: a text adventure.

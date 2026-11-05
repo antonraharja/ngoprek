@@ -1,7 +1,8 @@
 # 28. Banyak object bersama — Solusi pekerjaan rumah
 
 File solusi ada di `exercises/28/homework/solutions/`. Keempat soal menggunakan
-class `Hero` kecil yang sama dari bagian atas masing-masing file starter.
+class `Hero` kecil yang sama dari bagian atas masing-masing file starter. Soal 2
+sampai 4 memakai ulang list `party` dari Soal 1.
 
 ## Soal 1 — Regu pahlawan
 
@@ -48,6 +49,7 @@ Pola akumulasi dari Bab 20, membaca sebuah *field* alih-alih angka biasa.
 **Solusi.**
 
 ```python
+party[1].hp = 30   # Ben menerima kerusakan
 for h in party:
     if h.hp < h.max_hp:
         print(f"{h.name} is hurt.")

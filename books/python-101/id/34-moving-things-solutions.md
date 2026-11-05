@@ -217,7 +217,7 @@ while running:
     if keys[pygame.K_DOWN]:
         player.y += speed
 
-    # clamp
+    # batasi di dalam jendela
     player.clamp_ip(pygame.Rect(0, 0, W, H))
 
     if player.colliderect(target):

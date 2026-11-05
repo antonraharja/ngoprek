@@ -64,7 +64,7 @@ backwards:
 ```python
 for i in range(0, 101, 10):    # 0, 10, 20, ... 100
     print(i, end=" ")
-print()                        # a blank line at the end
+print()                        # end the line
 
 for i in range(10, 0, -1):     # 10, 9, 8, ... 1
     print(i, end=" ")

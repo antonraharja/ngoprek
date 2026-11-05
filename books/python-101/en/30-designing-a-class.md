@@ -11,7 +11,7 @@ Encapsulation means keeping an object's data valid by changing it only
 through its own methods. The outside world asks the object to do things;
 it never reaches in to scramble the fields.
 
-Here is a `BankAccount`. The balance should never go negative, and you
+Here is an `Account`. The balance should never go negative, and you
 cannot deposit a negative amount. The *methods* enforce those rules:
 
 ```python
@@ -46,10 +46,10 @@ print(acc.withdraw(1000))    # False  (refused: not enough)
 print(acc.get_balance())     # 70     (unchanged)
 ```
 
-The account can never reach an impossible state: every change goes
-through a method that checks first. If outside code could write
-`acc.balance = -500` directly, that guarantee is gone. So the deal is:
-*talk to the object through its methods*.
+The account cannot reach an impossible state as long as every change goes
+through a method that checks first. Python does not stop outside code
+writing `acc.balance = -500`, and doing so breaks that guarantee. So the
+deal is: *talk to the object through its methods*.
 
 ## A clean public surface
 

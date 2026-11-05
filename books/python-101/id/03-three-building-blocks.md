@@ -27,12 +27,12 @@ Sequence adalah daftar aksi yang berurutan. Flowchart adalah
 garis lurus ke bawah halaman; setiap kotak terjadi sekali.
 
 ```flowchart
-N start oval 0 0 Start
-N a action 1 0 Put bread in toaster
-N b action 2 0 Push the lever down
-N c action 3 0 Wait two minutes
-N d action 4 0 Take the bread out
-N done oval 5 0 Done
+N start oval 0 0 Mulai
+N a action 1 0 Masukkan roti ke pemanggang
+N b action 2 0 Tekan tuas ke bawah
+N c action 3 0 Tunggu dua menit
+N d action 4 0 Keluarkan rotinya
+N done oval 5 0 Selesai
 E start a
 E a b
 E b c
@@ -42,7 +42,7 @@ E d done
 
 Kamu menggunakan sequence dalam flowchart sikat gigi di Bab 02.
 Ini adalah pola paling sederhana dan paling mudah untuk ditulis. Ini juga
-satu-satunya pola dalam proyek kode pertama buku ini — ASCII Name Banner —
+satu-satunya pola dalam proyek kode pertama buku ini — Banner Nama —
 yang tidak lain hanyalah sequence panjang panggilan `print`.
 
 **Kamu akan menulis ini dalam kode di Bab 7.** Sequence dalam Python
@@ -62,15 +62,15 @@ tergantung pada jawabannya. Flowchart menggunakan berlian dengan dua
 panah keluar darinya.
 
 ```flowchart
-N start oval 0 1 Start
-N q decision 1 1 Is the door locked?
-N key action 2 0 Find the key
-N open action 2 2 Open it
-N unlock action 3 0 Unlock it
-N walk oval 4 1 Walk in
+N start oval 0 1 Mulai
+N q decision 1 1 Apakah pintu terkunci?
+N key action 2 0 Cari kuncinya
+N open action 2 2 Buka pintunya
+N unlock action 3 0 Buka kuncinya
+N walk oval 4 1 Berjalan masuk
 E start q
-E q key label=yes
-E q open label=no
+E q key label=ya
+E q open label=tidak
 E key unlock
 E unlock walk
 E open walk
@@ -83,7 +83,7 @@ satu decision dan program bisa mengambil jalur yang berbeda di hari yang berbeda
 Kamu menggunakan decision dalam pekerjaan rumah apa-yang-akan-ditonton dan apa-yang-akan-dipakai.
 Program nyata menggunakannya untuk setiap jenis "if". *Jika skor pemain
 lebih dari 100, beri mereka bonus. Jika file tidak
-ada, buat. Jika sentuhan berasal dari Pemain, beri mereka koin.*
+ada, buat. Jika pemain mencapai koin, tambah 1 ke skor.*
 
 **Kamu akan menulis ini dalam kode di Bab 16.** Decision dalam Python
 terlihat seperti ini:
@@ -103,16 +103,16 @@ kondisi mengatakan berhenti. Flowchart menggunakan panah yang menunjuk *kembali*
 langkah yang sudah kamu lewati.
 
 ```flowchart
-N start oval 0 1 Start
-N setc action 1 1 Set count to 0
-N q decision 2 1 Is count 10?
-N done oval 2 2 Done
-N push action 3 1 Do one push-up
-N addc action 4 1 Add 1 to count
+N start oval 0 1 Mulai
+N setc action 1 1 Set count ke 0
+N q decision 2 1 Apakah count 10?
+N done oval 2 2 Selesai
+N push action 3 1 Lakukan satu push-up
+N addc action 4 1 Tambah 1 ke count
 E start setc
 E setc q
-E q done label=yes
-E q push label=no
+E q done label=ya
+E q push label=tidak
 E push addc
 E addc q route=back
 ```
@@ -145,7 +145,7 @@ program melakukan pekerjaan yang terlalu besar untuk ditulis dengan tangan.
 
 Program nyata adalah tiga pola yang bersarang di dalam satu sama lain:
 sequence yang memegang decision, decision yang memegang loop, loop yang memegang
-loop lainnya. Number Guessing Game dari Bagian 4 punya ketiganya:
+loop lainnya. Permainan Tebak Angka dari Bagian 4 punya ketiganya:
 
 - Seluruh program adalah sebuah **sequence**: pilih angka, lalu bermain,
   lalu umumkan pemenangnya.

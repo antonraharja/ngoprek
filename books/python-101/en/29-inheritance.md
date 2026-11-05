@@ -30,6 +30,11 @@ class Dog(Animal):
         super().__init__(name)   # run Animal's __init__
 ```
 
+If the child has no `__init__` of its own, Python uses the parent's, so the
+call is only needed when the child defines `__init__`. `pass` means do
+nothing. Python needs at least one line in a body, so a `class Car(Vehicle):`
+whose body is just `pass` is a class that adds nothing to its parent.
+
 `Dog` has no `describe` of its own, but it inherits from `Animal`, so
 a `Dog` instance finds it there:
 
@@ -128,9 +133,9 @@ Homework files are in `exercises/29/homework/`.
 ::: homework
 ### Problem 1 — Vehicle and Car
 
-Open `exercises/29/homework/01-vehicle.py`. Build a base `Vehicle`
-class with `__init__(name)` and a `describe()` that prints `<name> is a
-vehicle.`. Then build a `Car` that inherits from it. Make a car and call
+Open `exercises/29/homework/01-vehicle.py`. A base `Vehicle` class with
+`__init__(name)` and a `describe()` that prints `<name> is a vehicle.` is
+provided, along with a `Car` that inherits from it. Make a car and call
 `describe()` — it should use the inherited method.
 
 ### Problem 2 — Override

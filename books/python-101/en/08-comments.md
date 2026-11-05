@@ -5,7 +5,7 @@ the file. They let you leave notes for the most forgetful programmer
 you will ever work with — yourself, next week. Good comments turn a
 wall of code back into something you can read.
 
-## The two kinds of comment
+## Comments and blocks of notes
 
 A **single-line comment** starts with `#`. Everything from there to the
 end of the line is ignored:
@@ -17,8 +17,8 @@ print("Hi")          # A note can also sit after some code.
 
 For a **multi-line block of notes**, use several `#` lines in a row, or
 use a **triple-quoted string** (`"""` or `'''`). A triple-quoted string
-that is not assigned to anything is ignored by Python at runtime, making
-it useful as a comment block:
+is not a real comment. It is a string that nothing uses, so it has no
+effect at runtime, which makes it useful as a comment block:
 
 ```python
 """

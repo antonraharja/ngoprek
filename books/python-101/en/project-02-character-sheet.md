@@ -59,11 +59,11 @@ Run with:
   cleaner than joining strings with `+`.
 - For the borders, `"-" * 38` or similar saves you typing dashes by
   hand.
+- `class` is a reserved word (Chapter 11), so it cannot be a variable
+  name. Use something like `char_class`.
 
 ## What you cannot use yet
 
-- `if` to validate input. If the user types `"abc"` for HP, the
-  program errors. That is fine for now.
 - Loops. Write every prompt out explicitly.
 - Your own functions. Built-ins (`input`, `print`, `int`, `str`)
   are all fair game.
@@ -72,5 +72,4 @@ Run with:
 
 If the sheet shows every value with a label and the Power line is
 the correct sum, you are done. Move on to
-[Chapter 16 — if / elif / else](16-if-elseif-else.html), where
-input validation becomes possible.
+[Chapter 16 — if / elif / else](16-if-elseif-else.html).

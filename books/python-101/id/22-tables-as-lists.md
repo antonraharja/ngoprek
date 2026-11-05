@@ -34,7 +34,7 @@ List dengan tiga item memiliki posisi valid `0`, `1`, dan `2`. Posisi
 ```python
 fruits = ["apple", "banana", "cherry"]
 print(len(fruits))        # 3
-print(fruits[len(fruits) - 1])   # cherry  (the last one)
+print(fruits[len(fruits) - 1])   # cherry  (yang terakhir)
 ```
 
 Karena indeks valid terakhir selalu `len(fruits) - 1`, Python menyediakan
@@ -107,7 +107,7 @@ Tambahkan ke akhir dengan `.append`:
 ```python
 fruits = ["apple", "banana"]
 
-fruits.append("cherry")    # add to the end
+fruits.append("cherry")    # tambah ke akhir
 print(fruits[-1])           # cherry
 ```
 
@@ -116,17 +116,17 @@ berikutnya ke kanan. Ingat: posisi berbasis 0, jadi posisi `0` adalah
 awal sekali:
 
 ```python
-fruits.insert(0, "apricot")   # new first item
+fruits.insert(0, "apricot")   # item pertama yang baru
 print(fruits[0])               # apricot
-print(fruits[1])               # apple  (shifted from 0 to 1)
+print(fruits[1])               # apple  (bergeser dari 0 ke 1)
 ```
 
 `.pop()` menghapus dan mengembalikan item terakhir. `.pop(i)` menghapus
 posisi `i`:
 
 ```python
-fruits.pop()     # removes the last item
-fruits.pop(0)    # removes the first item
+fruits.pop()     # menghapus item terakhir
+fruits.pop(0)    # menghapus item pertama
 ```
 
 ::: warn
@@ -136,16 +136,17 @@ lubang di list kamu. Gunakan `.pop(i)` atau `del fruits[i]` untuk menghapus
 slot secara bersih.
 :::
 
-## List diteruskan by reference
+## Menugaskan list tidak menyalinnya
 
-List berperilaku berbeda dari angka dan string dalam satu hal penting:
-menugaskan list ke variable lain **tidak** membuat salinan.
+Menugaskan nilai ke variable lain **tidak pernah** membuat salinan. Pada angka
+dan string hal ini tidak terlihat, karena keduanya tidak bisa diubah di tempat.
+List bisa, jadi di sini terlihat:
 
 ```python
 a = [1, 2, 3]
-b = a       # b refers to the SAME list
+b = a       # b merujuk ke list yang SAMA
 b[0] = 99
-print(a[0])   # 99   (the change shows through a too)
+print(a[0])   # 99   (perubahannya juga terlihat lewat a)
 ```
 
 Baik `a` maupun `b` merujuk ke satu list yang sama. Untuk salinan nyata,
@@ -154,7 +155,7 @@ gunakan `.copy()` atau slice `a[:]`:
 ```python
 c = a.copy()
 c[0] = 0
-print(a[0])   # 99   (a is unchanged)
+print(a[0])   # 99   (a tidak berubah)
 ```
 
 ## Pekerjaan Rumah

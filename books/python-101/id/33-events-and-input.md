@@ -61,7 +61,7 @@ mengalihkan menu:
 ```python
 if event.type == pygame.KEYDOWN:
     if event.key == pygame.K_SPACE:
-        jump()         # called once, not 60 times per second
+        jump()         # dipanggil sekali, bukan 60 kali per detik
     if event.key == pygame.K_ESCAPE:
         running = False
 ```
@@ -87,6 +87,8 @@ if keys[pygame.K_LEFT]:
 if keys[pygame.K_RIGHT]:
     x += 5
 ```
+
+`x -= 5` adalah singkatan dari `x = x - 5`; `x += 5` adalah singkatan dari `x = x + 5`.
 
 `pygame.key.get_pressed()` mengembalikan sebuah sequence di mana setiap
 posisi adalah `True` jika tombol itu sedang ditahan dan `False` jika tidak.
@@ -126,7 +128,7 @@ mx, my = pygame.mouse.get_pos()
 Ini berguna untuk menggambar sesuatu yang mengikuti kursor:
 
 ```python
-# In the draw section:
+# Di bagian gambar:
 mx, my = pygame.mouse.get_pos()
 pygame.draw.circle(screen, (255, 255, 0), (mx, my), 10)
 ```
@@ -150,21 +152,21 @@ color = (255, 50, 50)
 
 running = True
 while running:
-    # 1. Events
+    # 1. Event
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             running = False
         if event.type == pygame.KEYDOWN:
             if event.key == pygame.K_SPACE:
-                color = (50, 50, 255)   # turn blue on spacebar
+                color = (50, 50, 255)   # jadi biru saat spasi ditekan
         if event.type == pygame.KEYUP:
             if event.key == pygame.K_SPACE:
-                color = (255, 50, 50)   # back to red when released
+                color = (255, 50, 50)   # kembali merah saat dilepas
         if event.type == pygame.MOUSEBUTTONDOWN:
             if event.button == 1:
                 print(f"clicked at {event.pos}")
 
-    # 2. Update
+    # 2. Perbarui
     keys = pygame.key.get_pressed()
     if keys[pygame.K_LEFT]:
         x -= 4
@@ -175,7 +177,7 @@ while running:
     if keys[pygame.K_DOWN]:
         y += 4
 
-    # 3. Draw
+    # 3. Gambar
     screen.fill((30, 30, 30))
     pygame.draw.rect(screen, color, (x, y, size, size))
 

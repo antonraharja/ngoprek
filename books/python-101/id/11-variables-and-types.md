@@ -1,4 +1,4 @@
-# 11. Variables dan tipe data
+# 11. Variabel dan tipe
 
 Bab 7 menulis teks langsung di dalam pemanggilan `print`. Itu bisa dipakai, tapi
 kalau ada informasi yang perlu dipakai di lebih dari satu tempat, kamu harus
@@ -26,10 +26,10 @@ Sekarang `name` mewakili string `"Keiko"`, jadi `print(name)` mencetak
 `Keiko`.
 
 ::: note
-Python tidak punya keyword `local`. Setiap variable yang kamu deklarasikan
+Setiap variable yang kamu deklarasikan
 di dalam sebuah function milik function itu, dan variable di tingkat atas
 sebuah file milik file itu. Kamu akan belajar tentang function di bab
-berikutnya; untuk sekarang, semua variable kamu hidup di tingkat atas.
+selanjutnya, di Bagian 5; untuk sekarang, semua variable kamu hidup di tingkat atas.
 :::
 
 ## Mengubah sebuah variable
@@ -38,9 +38,9 @@ Nilai sebuah variable bisa berubah. Pakai `=` lagi:
 
 ```python
 score = 0
-print(score)   # prints 0
+print(score)   # mencetak 0
 score = 50
-print(score)   # prints 50
+print(score)   # mencetak 50
 ```
 
 ::: try-this

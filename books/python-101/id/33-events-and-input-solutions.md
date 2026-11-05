@@ -44,7 +44,7 @@ while running:
 
     screen.fill((30, 30, 30))
     pygame.display.flip()
-    clock.tick(10)   # slow tick so terminal output is readable
+    clock.tick(10)   # tick lambat agar output terminal bisa dibaca
 
 pygame.quit()
 ```
@@ -96,8 +96,8 @@ pygame.quit()
 
 **Kesalahan umum.**
 
-- Memeriksa `event.button == 1` di dalam `MOUSEBUTTONDOWN` penting karena
-  tombol `3` (klik kanan) juga akan memicu `MOUSEBUTTONDOWN`.
+- Tidak memeriksa `event.button == 1`. Klik kanan juga memicu
+  `MOUSEBUTTONDOWN`, dan akan ikut terhitung.
 
 ## Soal 3 — Penggerak panah
 

@@ -96,8 +96,8 @@ pygame.quit()
 
 **Common mistakes.**
 
-- Checking `event.button == 1` inside `MOUSEBUTTONDOWN` is important
-  because button `3` (right-click) would also trigger `MOUSEBUTTONDOWN`.
+- Leaving out the `event.button == 1` check. Right-click also fires
+  `MOUSEBUTTONDOWN`, and would count.
 
 ## Problem 3 — Arrow mover
 

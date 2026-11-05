@@ -24,7 +24,9 @@ Saat program berjalan:
     projects/collect-all-coins/
         collect_all_coins.py
 
-Satu file, tidak ada kerangka awal. Tulis dari awal.
+Satu file, tidak ada kerangka awal. Tulis dari awal. File di `projects/` adalah
+versi jadi untuk dibandingkan. Tulis versimu sendiri dengan nama yang sama di
+folder `python-work`.
 
 Jalankan dengan:
 

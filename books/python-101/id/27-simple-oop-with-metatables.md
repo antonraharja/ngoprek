@@ -1,11 +1,8 @@
 # 27. OOP sederhana dengan class
 
-Bab 26 meletakkan beberapa method pada satu object yang dibuat secara manual. Itu
-berhasil untuk satu object, tapi membuang tenaga untuk **banyak** object dengan
-bentuk yang sama. Bayangkan 100 anjing — menyalin `bark` ke masing-masing secara
-terpisah tidak praktis. Bab ini menunjukkan **class** Python sebagai cetak biru:
-kamu mendefinisikannya sekali, lalu memanggilnya seperti function untuk membuat
-sebanyak mungkin instance yang kamu inginkan.
+Bab 26 memakai class untuk memberi method pada sebuah object. Bab ini membahas
+**class** itu sendiri: cetak biru yang kamu definisikan sekali, lalu kamu panggil
+seperti function untuk membuat instance sebanyak yang kamu inginkan.
 
 ## Class dengan `__init__` dan method
 
@@ -88,7 +85,7 @@ c = Character("Keiko", 100)
 c.take_damage(30)
 print(c.hp)            # 70
 c.heal(50)
-print(c.hp)            # 100  (capped at max_hp)
+print(c.hp)            # 100  (dibatasi di max_hp)
 print(c.is_alive())    # True
 ```
 
@@ -110,14 +107,14 @@ class Animal:
 
 class Dog(Animal):
     def __init__(self, name):
-        super().__init__(name)   # run Animal's __init__
+        super().__init__(name)   # jalankan __init__ milik Animal
 
     def bark(self):
         print(f"{self.name}: Woof!")
 
 rex = Dog("Rex")
-rex.describe()    # I am Rex.   (inherited from Animal)
-rex.bark()        # Rex: Woof!  (defined on Dog)
+rex.describe()    # I am Rex.   (diwarisi dari Animal)
+rex.bark()        # Rex: Woof!  (didefinisikan di Dog)
 ```
 
 `class Dog(Animal):` menyatakan bahwa Dog mewarisi dari Animal. `super().__init__(name)`
@@ -150,7 +147,7 @@ cetak laporan setelah setiap aksi.
 ### Soal 3 — Class Rectangle
 
 Buka `exercises/27/homework/03-rectangle.py`. Buat class `Rectangle`
-dengan `__init__(width, height)`, `area()`, dan `perimeter()`.
+dengan `__init__(w, h)`, `area()`, dan `perimeter()`.
 Uji dengan dua persegi panjang berukuran berbeda.
 
 ### Tantangan — Animal dan Dog

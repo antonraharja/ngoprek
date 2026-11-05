@@ -83,15 +83,15 @@ tapi pola penghitungan tidak berubah.
 
 ## Menambah dan menghapus object
 
-`list.append()` dan `list.pop()` (Bab 24) bekerja pada list dari object
+`list.append()` dan `list.pop()` (Bab 22) bekerja pada list dari object
 sama seperti pada list dari angka:
 
 ```python
-critters.append(Critter("Zip", 5))   # a new critter joins
-critters.pop(0)                      # the first one leaves
+critters.append(Critter("Zip", 5))   # critter baru bergabung
+critters.pop(0)                      # yang pertama keluar
 ```
 
-Object adalah nilai seperti lainnya — bisa ditambah, dihapus, diurutkan, dan dihitung.
+Object adalah nilai seperti lainnya — bisa ditambah, dihapus, dan dihitung.
 
 ## Pekerjaan Rumah
 
@@ -113,7 +113,8 @@ untuk menjumlahkan HP semua orang dan cetak total tim.
 ### Soal 3 — Siapa yang terluka?
 
 Buka `exercises/28/homework/03-who-is-hurt.py`. Setiap pahlawan memiliki
-`hp` dan `max_hp`. Loop ke seluruh regu dan cetak setiap pahlawan yang `hp`-nya
+`hp` dan `max_hp`. Beri kerusakan pada satu pahlawan dulu agar ada yang bisa
+dilaporkan. Lalu loop ke seluruh regu dan cetak setiap pahlawan yang `hp`-nya
 di bawah `max_hp`.
 
 ### Tantangan — Pahlawan terkuat

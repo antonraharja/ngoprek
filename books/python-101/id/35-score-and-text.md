@@ -10,10 +10,10 @@ membangun kondisi menang/kalah sederhana.
 Sebelum merender teks apa pun, buat objek font. Dua cara:
 
 ```python
-# Use a system font by name (Arial is available on Windows/Mac/most Linux)
+# Pakai font sistem berdasarkan nama (Arial tersedia di Windows/Mac/kebanyakan Linux)
 font = pygame.font.SysFont("arial", 32)
 
-# Use pygame's built-in default font (no name needed, always available)
+# Pakai font default bawaan pygame (tidak perlu nama, selalu tersedia)
 font = pygame.font.Font(None, 32)
 ```
 
@@ -76,11 +76,11 @@ while running:
             running = False
         if event.type == pygame.KEYDOWN:
             if event.key == pygame.K_SPACE:
-                score += 1   # increase score on spacebar
+                score += 1   # tambah skor saat spasi ditekan
 
     screen.fill((20, 20, 40))
 
-    # Render and blit the score each frame
+    # Render dan blit skor setiap frame
     score_surf = font.render(f"Score: {score}", True, (255, 255, 255))
     screen.blit(score_surf, (10, 10))
 
@@ -152,6 +152,9 @@ while running:
 pygame.quit()
 ```
 
+`player.clamp_ip(pygame.Rect(0, 0, W, H))` memindahkan pemain kembali ke dalam
+persegi panjang jendela jika ia melewati tepi.
+
 ## Kondisi menang dan kalah
 
 Kondisi menang memeriksa apakah pemain telah mencapai tujuan. Saat kondisi
@@ -160,7 +163,7 @@ terpenuhi, hentikan pembaruan game dan tampilkan pesan.
 ```python
 WIN_SCORE = 10
 
-# In the update section:
+# Di bagian perbarui:
 if score >= WIN_SCORE:
     game_over = True
     message = "You win!"
@@ -183,13 +186,13 @@ while running:
                 running = False
 
     if not game_over:
-        # ... movement and collision ...
+        # ... gerakan dan tabrakan ...
         if score >= WIN_SCORE:
             game_over = True
             message   = "You win! Press Escape to exit."
 
     screen.fill((20, 20, 40))
-    # ... draw player, coins, score ...
+    # ... gambar pemain, koin, skor ...
 
     if game_over:
         msg_surf = font.render(message, True, (255, 220, 0))

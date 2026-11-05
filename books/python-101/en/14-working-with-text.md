@@ -19,13 +19,15 @@ print("hello"[2:])    # llo   (from index 2 to the end)
 print("hello"[-2:])   # lo    (last 2 characters)
 ```
 
-Three things to notice:
+Four things to notice:
 
 - Indexes start at **0**, not 1. The first character is at index `0`,
   the second at `1`, and so on.
 - Leaving out `stop` means "to the end of the string".
 - A **negative** index counts from the end: `-1` is the last
   character, `-2` the second-to-last, and so on.
+- A single index with no colon, like `s[0]` or `s[-1]`, gives one
+  character. That is called **indexing**.
 
 Like every string operation, slicing returns a *new* string and leaves
 the original alone.
@@ -38,7 +40,7 @@ This will feel wrong at first; it becomes natural quickly.
 
 ::: try-this
 Open `exercises/14/01-slice.py`. A variable holds a word. Using
-slicing, print just its first letter, then just its last.
+indexing, print just its first letter, then just its last.
 :::
 
 ## Searching with `in` and `.find()`
@@ -51,8 +53,7 @@ print("world" in "hello world")   # True
 print("z" in "hello world")       # False
 ```
 
-Because it returns a boolean, you can print the answer directly. Chapter 16
-uses it to make decisions with `if`.
+Because it returns a boolean, you can print the answer directly.
 
 ```python
 sentence = "the password is swordfish"
@@ -69,7 +70,7 @@ print("hello world".find("z"))        # -1
 
 ::: note
 Python's `.find()` returns `-1` on a
-missing match, not `None`. To test for presence, use `in` — it is
+missing match. To test for presence, use `in` — it is
 clearer. Use `.find()` when you need the position number.
 :::
 
@@ -122,7 +123,7 @@ Homework files are in `exercises/14/homework/`.
 ### Problem 1 — Initials
 
 Open `exercises/14/homework/01-initials.py`. Two variables hold a first
-and last name. Using slicing (`s[0]`), print the person's initials,
+and last name. Using indexing (`s[0]`), print the person's initials,
 like `K.R.` for "Keiko Raharja".
 
 ### Problem 2 — Contains

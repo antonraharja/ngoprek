@@ -1,7 +1,7 @@
 # 26. Method dan self
 
 Kamu sudah sering memanggil method pada object —
-`"hello".upper()`, `my_list.append(x)`, `math.floor(n)`. Bab ini
+`"hello".upper()`, `my_list.append(x)`, `my_dict.items()`. Bab ini
 menunjukkan cara mendefinisikan method sendiri yang *melekat pada* suatu
 object tertentu, dan apa itu `self`. Memahami `self` sekali saja akan
 menjelaskan banyak kode Python.
@@ -50,6 +50,10 @@ counter.step()
 print(counter.count)   # 3
 ```
 
+`class Counter:` mendefinisikan jenis object baru. `counter = Counter()` membuat
+satu object, dan Python otomatis menjalankan `__init__` pada object baru itu untuk
+menyiapkan field-fieldnya. Bab 27 membahas ini lebih dalam.
+
 `counter.step()` persis sama dengan memanggil `Counter.step(counter)` —
 Python mengisi `self` secara otomatis dari object sebelum tanda titik.
 
@@ -72,7 +76,7 @@ memanggil `s.upper()` meneruskan `s` sebagai `self` ke method `upper` milik stri
 name = "keiko"
 
 print(name.upper())    # KEIKO
-print(len(name))       # 5
+print(name.count("k"))   # 2
 ```
 
 Setiap method yang kamu panggil pada list, string, atau dictionary bekerja dengan
@@ -117,11 +121,11 @@ class Counter:
     def __init__(self):
         self.count = 0
 
-    def step():         # missing self
-        self.count += 1
+    def step():         # self tidak ada
+        self.count = self.count + 1
 
 c = Counter()
-c.step()   # TypeError: step() takes 0 positional arguments but 1 was given
+c.step()   # TypeError: Counter.step() takes 0 positional arguments but 1 was given
 ```
 
 Solusinya selalu menambahkan `self` sebagai parameter pertama dari setiap method.
@@ -150,7 +154,7 @@ masing-masing mencetak namanya sendiri.
 
 ### Soal 3 — Object kalkulator
 
-Buka `exercises/26/homework/03-calculator.py`. Buat class `Calc`
+Buka `exercises/26/homework/03-calculator.py`. Buat class `Calculator`
 dengan:
 
 - `self.value` — dimulai dari `0`.
@@ -159,7 +163,7 @@ dengan:
 - `mul(n)` — mengalikan.
 - `show()` — mencetak nilai saat ini dengan label.
 
-Rangkai beberapa pemanggilan dan pastikan nilainya berubah sesuai harapan.
+Lakukan beberapa pemanggilan berturut-turut dan pastikan nilainya berubah sesuai harapan.
 
 ### Tantangan — Stack
 

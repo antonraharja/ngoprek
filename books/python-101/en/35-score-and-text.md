@@ -152,6 +152,9 @@ while running:
 pygame.quit()
 ```
 
+`player.clamp_ip(pygame.Rect(0, 0, W, H))` moves the player back inside the
+window rectangle if it has gone past an edge.
+
 ## Win and lose conditions
 
 A win condition checks whether the player has reached a goal. When the

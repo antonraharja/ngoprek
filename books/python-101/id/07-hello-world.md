@@ -7,7 +7,8 @@ Bab ini menulis program itu, sengaja membuatnya error, lalu memperbaikinya.
 
 ## Program lengkapnya
 
-Buka `exercises/07/01-hello.py` di VS Code. File tersebut berisi satu baris:
+Buka `exercises/07/01-hello.py` di VS Code. Di bawah baris comment-nya, file
+tersebut berisi satu baris kode:
 
 ```python
 print("Hello, world!")
@@ -35,7 +36,7 @@ berjalan. Apa pun di antara keduanya adalah yang kamu berikan.
 ```python
 print("Hello, world!")
 #     ^^^^^^^^^^^^^^^
-#     this is what we are giving to print
+#     inilah yang kita berikan ke print
 ```
 
 Dalam Python, hal-hal yang kamu berikan ke sebuah function disebut
@@ -109,18 +110,18 @@ Comment dibuat untuk manusia yang membaca kode. Comment satu baris dimulai
 dengan `#`:
 
 ```python
-# This line is a comment. Python does not run it.
-print("Hello, world!")  # A comment can also sit at the end of a line.
+# Baris ini adalah comment. Python tidak menjalankannya.
+print("Hello, world!")  # Comment juga bisa ditaruh di akhir baris.
 ```
 
 Python tidak punya sintaks comment multi-baris khusus. Untuk menulis blok
 catatan yang lebih panjang, gunakan saja beberapa baris `#` berturut-turut:
 
 ```python
-# Anything in here is ignored.
-# Useful for long explanations
-# or for temporarily turning off
-# a block of code.
+# Apa pun di sini diabaikan.
+# Berguna untuk penjelasan panjang
+# atau untuk mematikan sementara
+# sebuah blok kode.
 print("Still runs.")
 ```
 
@@ -139,14 +140,15 @@ print("Hello, world!)
 Simpan dan jalankan. Python menolak menjalankan file dan mencetak error
 seperti ini:
 
-      File "exercises/07/01-hello.py", line 1
+      File "exercises/07/01-hello.py", line 4
         print("Hello, world!)
               ^
-    SyntaxError: unterminated string literal (detected at line 1)
+    SyntaxError: unterminated string literal (detected at line 4)
 
 Baca error dalam urutan ini:
 
-1. **Nama file dan nomor baris** (`line 1`). Di sinilah masalahnya. Lihat
+1. **Nama file dan nomor baris** (`line 4`, karena baris comment di bagian
+   atas file juga dihitung). Di sinilah masalahnya. Lihat
    sini dulu.
 2. **Tipe error** (`SyntaxError`). Ini adalah kategori masalahnya.
 3. **Pesan singkat** (`unterminated string literal`). Ini adalah *apa* yang
@@ -166,7 +168,7 @@ jawabannya. Perhatikan saja.)*
 ## Catatan tentang spasi dan huruf besar-kecil
 
 Python **memperhatikan** indentasi (spasi di awal baris). Kamu akan belajar
-alasannya di bab berikutnya. Untuk sekarang, jangan tambahkan spasi di awal
+alasannya di Bab 16. Untuk sekarang, jangan tambahkan spasi di awal
 baris mana pun kecuali buku ini memintamu.
 
 Python **memperhatikan** huruf besar dan kecil. `print` adalah kata yang

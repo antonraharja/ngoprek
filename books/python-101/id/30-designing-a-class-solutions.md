@@ -65,9 +65,9 @@ h = Health(100)
 h.damage(30)
 print(h.get())    # 70
 h.heal(1000)
-print(h.get())    # 100  (capped at max)
+print(h.get())    # 100  (dibatasi di max)
 h.damage(9999)
-print(h.get())    # 0    (floored at 0)
+print(h.get())    # 0    (tidak turun di bawah 0)
 ```
 
 ## Soal 3 — Saklar lampu
@@ -125,7 +125,7 @@ s.push("b")
 print(s.size())   # 2
 print(s.pop())    # b
 print(s.pop())    # a
-print(s.pop())    # None   (empty, but no crash)
+print(s.pop())    # None   (kosong, tapi tidak crash)
 print(s.size())   # 0
 ```
 

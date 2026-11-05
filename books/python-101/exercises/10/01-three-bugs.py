@@ -2,4 +2,4 @@
 # running after each fix, until it prints exactly:
 #   All fixed!
 if True
-  prnt("All fixed!")
+  prnt("All fixed!)

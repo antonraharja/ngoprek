@@ -14,10 +14,10 @@ variable tersebut untuk memposisikan bentuk:
 x = 100
 y = 100
 
-# In the game loop update section:
-x += 3   # move 3 pixels right every frame
+# Di bagian perbarui pada game loop:
+x += 3   # geser 3 piksel ke kanan setiap frame
 
-# In the draw section:
+# Di bagian gambar:
 pygame.draw.rect(screen, (255, 100, 0), (x, y, 40, 40))
 ```
 
@@ -35,7 +35,7 @@ y  = 100
 dx = 3
 dy = 2
 
-# Update section each frame:
+# Bagian perbarui setiap frame:
 x += dx
 y += dy
 ```
@@ -58,6 +58,9 @@ Atribut yang berguna:
 |-----------------|------------------------------------------|
 | `rect.x`        | Posisi x tepi kiri                       |
 | `rect.y`        | Posisi y tepi atas                       |
+| `rect.left`     | Sama dengan `rect.x`                     |
+| `rect.top`      | Sama dengan `rect.y`                     |
+| `rect.center`   | Tuple `(centerx, centery)`               |
 | `rect.width`    | Lebar dalam piksel                       |
 | `rect.height`   | Tinggi dalam piksel                      |
 | `rect.centerx`  | Koordinat x pusat                        |
@@ -81,7 +84,7 @@ pusatnya berada di posisi tersebut:
 ```python
 rect.centerx = 400
 rect.centery = 300
-# rect is now centred in an 800x600 window
+# rect sekarang berada di tengah jendela 800x600
 ```
 
 ## Mengontrol frame rate
@@ -162,12 +165,12 @@ speed = 4
 
 running = True
 while running:
-    # 1. Events
+    # 1. Event
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             running = False
 
-    # 2. Update
+    # 2. Perbarui
     keys = pygame.key.get_pressed()
     if keys[pygame.K_LEFT]:
         rect.x -= speed
@@ -178,7 +181,7 @@ while running:
     if keys[pygame.K_DOWN]:
         rect.y += speed
 
-    # Clamp to window edges
+    # Batasi pada tepi jendela
     if rect.left < 0:
         rect.left = 0
     if rect.right > 800:
@@ -188,7 +191,7 @@ while running:
     if rect.bottom > 600:
         rect.bottom = 600
 
-    # 3. Draw
+    # 3. Gambar
     screen.fill((30, 30, 30))
     pygame.draw.rect(screen, (255, 100, 50), rect)
 

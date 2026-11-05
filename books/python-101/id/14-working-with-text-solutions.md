@@ -62,10 +62,6 @@ dashed = message.replace(" ", "-")
 print(dashed)   # meet-me-at-noon
 ```
 
-`.replace()` Python hanya mengembalikan string baru,
-bukan nilai hitungan kedua. Tidak perlu langkah ekstra untuk menyimpan
-hanya stringnya.
-
 **Kesalahan umum.**
 
 - Mengharapkan `.replace()` mengubah `message` secara langsung. Method

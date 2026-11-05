@@ -25,7 +25,7 @@ Now `name` stands in for the string `"Keiko"`, so `print(name)` prints
 `Keiko`.
 
 ::: note
-Python has no `local` keyword. Every variable you declare inside a
+Every variable you declare inside a
 function belongs to that function, and variables at the top level of a
 file belong to that file. You will learn about functions in a later
 chapter; for now, all your variables live at the top level.

@@ -60,11 +60,12 @@ prnt("hi")
     Traceback (most recent call last):
       File "hello.py", line 1, in <module>
         prnt("hi")
-    NameError: name 'prnt' is not defined
+        ^^^^
+    NameError: name 'prnt' is not defined. Did you mean: 'print'?
 
 Python is saying: *you used the name `prnt`, but nothing by that name
-exists.* The name in quotes (`'prnt'`) is the misspelled word. Fix:
-spell `print`.
+exists.* The name in quotes (`'prnt'`) is the misspelled word, and
+the end of the message suggests the fix: spell `print`.
 
 ### IndentationError: unexpected indent
 
@@ -77,7 +78,6 @@ print("hello")
 
       File "hello.py", line 2
         print("world")
-        ^
     IndentationError: unexpected indent
 
 Python uses indentation to understand the structure of code. An extra

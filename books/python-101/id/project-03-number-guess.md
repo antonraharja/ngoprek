@@ -1,4 +1,4 @@
-# Proyek mini Bagian 4: Permainan Tebak Angka
+# Mini-proyek Bagian 4: Permainan Tebak Angka
 
 Proyek ini menggabungkan setiap ide dari Bagian 3 dan 4: variable, input,
 perbandingan, percabangan, looping. Hasilnya adalah sebuah game kecil yang

@@ -27,15 +27,21 @@ menjalankan constructor parent:
 ```python
 class Dog(Animal):
     def __init__(self, name):
-        super().__init__(name)   # run Animal's __init__
+        super().__init__(name)   # jalankan __init__ milik Animal
 ```
+
+Kalau class anak tidak punya `__init__` sendiri, Python memakai milik parent,
+jadi pemanggilan ini hanya diperlukan saat anak mendefinisikan `__init__`.
+`pass` berarti tidak melakukan apa-apa. Python butuh setidaknya satu baris di
+dalam body, jadi `class Car(Vehicle):` yang body-nya hanya `pass` adalah class
+yang tidak menambahkan apa pun pada parent-nya.
 
 `Dog` tidak memiliki `describe`-nya sendiri, tapi ia mewarisi dari `Animal`, sehingga
 instance `Dog` menemukannya di sana:
 
 ```python
 rex = Dog("Rex")
-rex.describe()    # Rex is an animal.   (inherited from Animal)
+rex.describe()    # Rex is an animal.   (diwarisi dari Animal)
 ```
 
 Python mencari `describe` di `rex`, tidak menemukannya, lalu memeriksa
@@ -72,7 +78,7 @@ class Dog(Animal):
         print(f"{self.name} is a dog.")
 
 rex = Dog("Rex")
-rex.describe()    # Rex is a dog.   (Dog's version, not Animal's)
+rex.describe()    # Rex is a dog.   (versi Dog, bukan milik Animal)
 ```
 
 Sekarang Python menemukan `describe` di `Dog` dan tidak pernah melihat ke `Animal`.
@@ -89,8 +95,8 @@ class Dog(Animal):
         super().__init__(name)
 
     def describe(self):
-        super().describe()                   # do the Animal part first
-        print("  ...specifically, a dog.")   # then the Dog part
+        super().describe()                   # kerjakan bagian Animal dulu
+        print("  ...specifically, a dog.")   # lalu bagian Dog
 
 rex = Dog("Rex")
 rex.describe()
@@ -116,7 +122,7 @@ class itu atau subclass mana pun:
 ```python
 rex = Dog("Rex")
 print(isinstance(rex, Dog))      # True
-print(isinstance(rex, Animal))   # True  (Dog is a subclass of Animal)
+print(isinstance(rex, Animal))   # True  (Dog adalah subclass dari Animal)
 ```
 
 Ini memungkinkanmu menulis kode yang berperilaku berbeda tergantung pada jenis
@@ -129,9 +135,9 @@ File pekerjaan rumah ada di `exercises/29/homework/`.
 ::: homework
 ### Soal 1 — Vehicle dan Car
 
-Buka `exercises/29/homework/01-vehicle.py`. Buat class dasar `Vehicle`
-dengan `__init__(name)` dan `describe()` yang mencetak `<name> is a
-vehicle.`. Kemudian buat `Car` yang mewarisi darinya. Buat sebuah car dan panggil
+Buka `exercises/29/homework/01-vehicle.py`. Class dasar `Vehicle` dengan
+`__init__(name)` dan `describe()` yang mencetak `<name> is a vehicle.` sudah
+disediakan, begitu juga `Car` yang mewarisi darinya. Buat sebuah car dan panggil
 `describe()` — ia harus menggunakan method yang diwariskan.
 
 ### Soal 2 — Override

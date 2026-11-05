@@ -61,9 +61,6 @@ dashed = message.replace(" ", "-")
 print(dashed)   # meet-me-at-noon
 ```
 
-Python's `.replace()` returns only the new string,
-not a second count value. No extra step needed to keep just the string.
-
 **Common mistakes.**
 
 - Expecting `.replace()` to modify `message` in place. String methods

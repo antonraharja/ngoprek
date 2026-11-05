@@ -1,11 +1,8 @@
 # 27. Simple OOP with classes
 
-Chapter 26 put a few methods on one object created by hand. That works
-for one object, but wastes effort for **many** objects of the same
-shape. Imagine 100 dogs — copying `bark` onto each one separately is
-impractical. This chapter shows the Python **class** as a blueprint: you
-define it once, then call it like a function to create as many instances
-as you want.
+Chapter 26 used classes to give an object methods. This chapter looks at
+the **class** itself: a blueprint you define once, then call like a
+function to create as many instances as you want.
 
 ## A class with `__init__` and methods
 
@@ -153,7 +150,7 @@ print the report after each action.
 ### Problem 3 — Rectangle class
 
 Open `exercises/27/homework/03-rectangle.py`. Build a `Rectangle`
-class with `__init__(width, height)`, `area()`, and `perimeter()`.
+class with `__init__(w, h)`, `area()`, and `perimeter()`.
 Test it with two rectangles of different sizes.
 
 ### Challenge — Animal and Dog

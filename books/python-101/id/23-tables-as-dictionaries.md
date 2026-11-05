@@ -43,9 +43,9 @@ Menugaskan ke key yang belum ada akan membuatnya; menugaskan ke key yang
 sudah ada akan menggantinya; `del` menghapusnya:
 
 ```python
-player["mana"] = 30       # new key
-player["hp"] = 100        # replace existing
-del player["alive"]       # delete
+player["mana"] = 30       # key baru
+player["hp"] = 100        # ganti yang sudah ada
+del player["alive"]       # hapus
 ```
 
 Setelah tiga baris tersebut, `player` menyimpan `"name"`, `"level"`,
@@ -92,7 +92,7 @@ Pengecekan `in` menghindari itu. Alternatifnya, `.get(key)` mengembalikan
 
 ```python
 print(player.get("email"))          # None
-print(player.get("email", "n/a"))   # n/a  (default if missing)
+print(player.get("email", "n/a"))   # n/a  (default jika key tidak ada)
 ```
 
 ## Dictionary bersarang
@@ -115,8 +115,8 @@ Inilah persis cara game engine dan API web mengirimkan data.
 
 ## Dictionary dan list bersama
 
-List of dictionary adalah pola umum — leaderboard, database item,
-file save:
+Dictionary yang berisi list adalah pola umum, begitu juga kebalikannya, list
+of dictionary — leaderboard, database item, file save:
 
 ```python
 quest = {

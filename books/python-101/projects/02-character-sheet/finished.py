@@ -2,20 +2,15 @@
 #
 # Run with: python projects/02-character-sheet/finished.py
 
-print("Name:  ", end="")
-name = input()
+name = input("Name:  ")
 
-print("Class: ", end="")
-class_ = input()
+char_class = input("Class: ")
 
-print("Level: ", end="")
-level = int(input())
+level = int(input("Level: "))
 
-print("HP:    ", end="")
-hp = int(input())
+hp = int(input("HP:    "))
 
-print("MP:    ", end="")
-mp = int(input())
+mp = int(input("MP:    "))
 
 power = hp + mp * 2 + level * 10
 
@@ -25,7 +20,7 @@ print(border)
 print("| CHARACTER SHEET" + " " * 22 + "|")
 print(border)
 print(f"| Name : {name}")
-print(f"| Class: {class_}")
+print(f"| Class: {char_class}")
 print(f"| Level: {level}")
 print(f"| HP   : {hp}")
 print(f"| MP   : {mp}")

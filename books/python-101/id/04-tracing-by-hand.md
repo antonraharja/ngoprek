@@ -1,4 +1,4 @@
-# 04. Menelusuri program dengan tangan
+# 04. Menelusuri program secara manual
 
 Ada dua cara untuk mengetahui apa yang dilakukan suatu program. Jalankan dan amati, atau
 *jadilah komputer*: baca satu baris dalam satu waktu, berurutan, mengerjakan setiap
@@ -108,7 +108,7 @@ Tambahkan satu baris lagi ke trace table dan hitung nilai cetak yang baru.
 - **Ia menemukan bug sebelum kamu menjalankan.** Sebagian besar bug adalah baris yang melakukan
   sesuatu yang sedikit berbeda dari yang kamu bayangkan. Tracing memaksamu
   membaca apa yang sebenarnya dikatakan setiap baris.
-- **Ia membaca kode orang lain.** Segera kamu akan menempelkan contoh Roblox
+- **Ia membaca kode orang lain.** Segera kamu akan membaca contoh Python
   dari internet. Tracing adalah cara kamu memahaminya daripada berharap.
 - **Ia membuatmu melambat di mana penting.** Trace table membosankan untuk
   diisi, dan itulah intinya — kebosanan adalah otakmu yang menolak untuk melewati

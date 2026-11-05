@@ -1,7 +1,7 @@
 # Homework 32, problem 3: grid.
 #
-# Draw a 4x4 grid of squares covering the window. Use nested for loops to
-# calculate each square's position. All squares can be the same colour,
+# Draw a 4x4 grid of cells covering the window. Use nested for loops to
+# calculate each cell's position. All cells can be the same colour,
 # but draw their outlines (use a positive thickness argument) so you can
 # see the grid lines.
 #

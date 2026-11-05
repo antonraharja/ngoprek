@@ -5,4 +5,4 @@ n = int(text)
 print(n + 1)               # 43
 
 print(float("3.14"))       # 3.14
-print(int("hello"))        # raises ValueError (no equivalent of nil; use try/except to handle)
+print(int("hello"))        # raises ValueError

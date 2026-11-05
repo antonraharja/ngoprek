@@ -1,4 +1,4 @@
-# Proyek mini Bagian 4: Rock-Paper-Scissors
+# Mini-proyek Bagian 4: Batu-Gunting-Kertas
 
 Proyek Bagian 4 kedua adalah permainan klasik. Kamu mengetik rock, paper, atau
 scissors; komputer memilih secara acak; program memutuskan siapa yang menang.

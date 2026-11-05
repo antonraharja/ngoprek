@@ -9,14 +9,14 @@ player walks through rooms typing commands like `go north` and
 
 A program that, when run:
 
-1. Drops the player into a starting room.
+1. Drops the player into a starting room and prints its description and
+   any items in it.
 2. Loops:
-    - Prints the current room's description and any items in it.
     - Prompts for a command.
     - Carries out the command:
         - `look` — describe the current room again.
         - `go <direction>` — move through an exit (north, south,
-          east, west, up, down).
+          east, west, up, down) and describe the new room.
         - `take <item>` — pick an item up off the floor.
         - `inv` — show what the player is carrying.
         - `quit` — stop the game.
@@ -45,9 +45,8 @@ Sample session:
 
 ## File layout
 
-**Two** Python files sit side by side. Since `main.py` loads
-`world.py` with `import world`, `cd` into their folder before running.
-To play the finished version:
+**Two** Python files sit side by side. The two files must stay in the
+same folder. To play the finished version:
 
     cd projects/04-text-adventure/finished
     python main.py
@@ -83,7 +82,9 @@ To work on the starter:
 
       words = command.split()
       verb = words[0]
-      arg = words[1] if len(words) > 1 else ""
+      arg = " ".join(words[1:])
+
+  This keeps two-word items such as `gold coin` whole.
 
 - The win check after a successful `take` is one `if`: was it the
   `gold coin`? If so, print the win message and `break` out of the
@@ -93,8 +94,8 @@ To work on the starter:
 
 ## What you cannot use yet
 
-- Classes and `self` (chapter 26). Functions take the data they
-  work on as a plain argument — `take(item, room, inventory)`, not
+- Classes and `self` (chapter 26). Plain functions work on module-level
+  variables for the room and inventory — `take(item_name)`, not
   `room.take(item)`.
 - Inheritance (chapter 27). Plain dicts and functions are enough.
 

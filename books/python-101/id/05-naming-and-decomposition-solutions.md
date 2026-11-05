@@ -85,6 +85,6 @@ bagian-bagian yang lebih kecil.
 
 Itulah akhir dari Bagian 1. Kamu sudah belajar apa itu program, cara merencanakannya
 di atas kertas, tiga pola yang dibangun setiap program darinya, cara
-menelusuri kode dengan tangan, dan cara memberi nama dan memecah masalah. Proyek mini Bagian 1
+menelusuri kode dengan tangan, dan cara memberi nama dan memecah masalah. Mini-proyek Bagian 1
 mengikat keterampilan perencanaan ini menjadi satu flowchart. Setelah itu, kamu
 akhirnya menginstal Python dan menulis kode nyata.

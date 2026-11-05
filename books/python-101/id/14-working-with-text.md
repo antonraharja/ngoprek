@@ -16,17 +16,19 @@ karakter terakhir:
 
 ```python
 print("hello"[0:3])   # hel
-print("hello"[2:])    # llo   (from index 2 to the end)
-print("hello"[-2:])   # lo    (last 2 characters)
+print("hello"[2:])    # llo   (dari indeks 2 sampai akhir)
+print("hello"[-2:])   # lo    (2 karakter terakhir)
 ```
 
-Tiga hal yang perlu diperhatikan:
+Empat hal yang perlu diperhatikan:
 
 - Indeks dimulai dari **0**, bukan 1. Karakter pertama berada di indeks `0`,
   kedua di `1`, dan seterusnya.
 - Menghilangkan `stop` berarti "sampai akhir string".
 - Indeks **negatif** menghitung dari akhir: `-1` adalah karakter terakhir,
   `-2` adalah kedua dari akhir, dan seterusnya.
+- Satu indeks tanpa titik dua, seperti `s[0]` atau `s[-1]`, memberikan satu
+  karakter. Itu disebut **indexing**.
 
 Seperti semua operasi string, slicing mengembalikan string *baru* dan
 membiarkan yang asli tidak berubah.
@@ -39,7 +41,7 @@ pertama, gunakan `s[0]`, bukan `s[1]`. Meminta `s[1]` memberikan karakter
 
 ::: try-this
 Buka `exercises/14/01-slice.py`. Sebuah variable menyimpan sebuah kata.
-Menggunakan slicing, cetak hanya huruf pertamanya, lalu hanya huruf
+Menggunakan indexing, cetak hanya huruf pertamanya, lalu hanya huruf
 terakhirnya.
 :::
 
@@ -53,8 +55,7 @@ print("world" in "hello world")   # True
 print("z" in "hello world")       # False
 ```
 
-Karena mengembalikan boolean, kamu bisa langsung mencetak jawabannya. Bab 16
-memakainya untuk membuat keputusan dengan `if`.
+Karena mengembalikan boolean, kamu bisa langsung mencetak jawabannya.
 
 ```python
 sentence = "the password is swordfish"
@@ -71,7 +72,7 @@ print("hello world".find("z"))        # -1
 
 ::: note
 `.find()` Python mengembalikan `-1` ketika tidak ada
-kecocokan, bukan `None`. Untuk menguji keberadaan, gunakan `in` — lebih
+kecocokan. Untuk menguji keberadaan, gunakan `in` — lebih
 jelas. Gunakan `.find()` ketika kamu butuh nomor posisinya.
 :::
 
@@ -125,7 +126,7 @@ File pekerjaan rumah ada di `exercises/14/homework/`.
 ### Soal 1 — Inisial
 
 Buka `exercises/14/homework/01-initials.py`. Dua variable menyimpan nama
-depan dan nama belakang. Menggunakan slicing (`s[0]`), cetak inisial
+depan dan nama belakang. Menggunakan indexing (`s[0]`), cetak inisial
 orangnya, seperti `K.R.` untuk "Keiko Raharja".
 
 ### Soal 2 — Mengandung

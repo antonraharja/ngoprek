@@ -50,9 +50,9 @@ for row in range(1, 4):
 
 Output (grid perkalian 3×3):
 
-    1   2   3
-    2   4   6
-    3   6   9
+    1       2       3
+    2       4       6
+    3       6       9
 
 Perhatikan `line = ""` berada *di dalam* loop luar tapi *di luar* loop dalam.
 Ia mereset setiap baris, terisi di loop dalam, lalu dicetak.

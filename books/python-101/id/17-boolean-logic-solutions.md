@@ -9,7 +9,7 @@ File solusi `.py` ada di `exercises/17/homework/solutions/`.
 **Solusi.**
 
 ```python
-fav = None                   # try a real colour here too
+fav = None                   # coba juga warna nyata di sini
 colour = fav or "blue"
 print("Your colour is " + colour)
 ```
@@ -32,15 +32,13 @@ ia mencetak `Your colour is red`.
 **Solusi.**
 
 ```python
-print(0, bool(0))         # 0      False
-print("", bool(""))       #        False
-print(None, bool(None))   # None   False
-print(False, bool(False)) # False  False
-print("hi", bool("hi"))   # hi     True
-print(1, bool(1))         # 1      True
+print(0, bool(0))         # 0 False
+print("", bool(""))       #  False
+print(None, bool(None))   # None False
+print(False, bool(False)) # False False
+print("hi", bool("hi"))   # hi True
+print(1, bool(1))         # 1 True
 ```
-
-Dalam Python, `0` dan `""` adalah **falsy**.
 
 ## Soal 3 — Pembagian terjaga
 
@@ -50,7 +48,7 @@ Dalam Python, `0` dan `""` adalah **falsy**.
 
 ```python
 total = 90
-count = 0                    # try a real number too
+count = 0                    # coba juga angka nyata
 
 if count > 0 and total / count > 20:
     print("Average: " + str(total / count))

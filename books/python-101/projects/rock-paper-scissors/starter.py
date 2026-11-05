@@ -3,8 +3,7 @@
 
 import random
 
-print("Choose rock, paper, or scissors: ", end="")
-player = input()
+player = input("Choose rock, paper, or scissors: ")
 
 # TODO 1: pick the computer's move at random (1..3) and turn the number
 #         into "rock", "paper", or "scissors" with if / elif / else.

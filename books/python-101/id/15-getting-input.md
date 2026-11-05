@@ -19,15 +19,14 @@ Jalankan. Ia mencetak pertanyaan di baris yang sama dengan kursor, menunggu
 namamu dan Enter, mencetak salam, lalu keluar.
 
 ::: try-this
-Buka `exercises/15/01-read-name.py` dan jalankan dua kali dengan nama yang
+Buka `exercises/15/02-prompt-same-line.py` dan jalankan dua kali dengan nama yang
 berbeda. Perhatikan sapaan berubah mengikutinya.
 :::
 
 ## Prompt berada di baris yang sama
 
 `input()` Python meletakkan
-prompt dan kursor pengguna di baris yang sama secara otomatis. Kamu tidak
-perlu fungsi terpisah untuk ini. Teks yang kamu lewatkan ke `input()` adalah
+prompt dan kursor pengguna di baris yang sama secara otomatis. Teks yang kamu lewatkan ke `input()` adalah
 promptnya:
 
 ```python
@@ -64,9 +63,8 @@ yang luar mengubahnya menjadi integer.
 
 ::: warn
 Jika pengguna mengetik sesuatu yang bukan angka, `int()` memunculkan
-`ValueError` dan program crash. Kamu akan memperbaiki ini di bab selanjutnya
-menggunakan `try`/`except`. Untuk sekarang, cukup ketik angka ketika
-program memintanya.
+`ValueError` dan program crash. Menangani hal itu di luar cakupan buku ini,
+jadi cukup ketik angka ketika program memintanya.
 :::
 
 ## Membaca beberapa nilai

@@ -1,7 +1,7 @@
 # Python 101
 
 This book teaches Python as a first programming language for beginner readers.
-Python is small, readable, and forgiving — a good fit for someone who has
+Python is readable and forgiving — a good fit for someone who has
 never written code before. The lessons build from nothing, so there is
 no assumed background. If you enjoy games, especially building your own,
 the language is also directly useful: the final part of the book shows how

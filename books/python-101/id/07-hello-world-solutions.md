@@ -72,7 +72,7 @@ kutipan.
 
 - Menulis `print(""The best way..."")`. `""` pertama adalah string kosong,
   kemudian `The` dibaca sebagai nama variable, dan Python mengeluh.
-- Menggunakan **smart quotes** (`" "`) bukan tanda kutip lurus (`"`). Program
+- Menggunakan **smart quotes** (`“ ”`) bukan tanda kutip lurus (`"`). Program
   pengolah kata memasukkan ini; editor kode tidak. VS Code aman, tapi
   periksa ulang teks yang disalin dari website.
 
@@ -133,8 +133,8 @@ lalu ubah setiap baris menjadi panggilan `print`.
 **Solusi yang dikerjakan.**
 
 ```python
-# A small story about a player who finds a chest in a cave,
-# realises it is locked, and figures out how to open it.
+# Cerita kecil tentang pemain yang menemukan peti di dalam gua,
+# sadar peti itu terkunci, dan menemukan cara membukanya.
 
 print("A lone player walked into the cave and saw a chest.")
 print("The chest was locked, and the key was nowhere in sight.")
@@ -152,6 +152,6 @@ print("She remembered the riddle on the wall and spoke the password.")
 
 Kalau setiap soal berjalan dengan bersih, kamu sudah menyelesaikan bab
 pertamamu. Tiga bab berikutnya melengkapi dasar-dasar terminal: **comment**
-untuk meninggalkan catatan, **toolkit print** untuk menampilkan hal-hal persis
+untuk meninggalkan catatan, **perintah cetak** untuk menampilkan hal-hal persis
 seperti yang kamu inginkan, dan **membaca pesan error** untuk saat ada yang
 salah.

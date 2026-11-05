@@ -131,7 +131,7 @@ print("7")      # a string containing the character 7
 ```
 
 Both display `7`, but one is a number and the other text — different
-*types*. Python can sometimes bridge the gap, but do not count on it.
+*types*. Python will not mix them: `"7" + 1` is an error.
 You meet types in the next part. For now, just know a number and its text
 version differ even when they look identical. It matters in the input
 chapter, where what the user types arrives as text.

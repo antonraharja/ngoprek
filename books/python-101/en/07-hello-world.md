@@ -7,7 +7,8 @@ breaks it to see an error, then fixes it.
 
 ## The whole program
 
-Open `exercises/07/01-hello.py` in VS Code. The file contains one line:
+Open `exercises/07/01-hello.py` in VS Code. Below its comment lines, the
+file contains one line of code:
 
 ```python
 print("Hello, world!")
@@ -138,14 +139,15 @@ print("Hello, world!)
 Save and run it. Python refuses to run the file and prints an error like
 this:
 
-      File "exercises/07/01-hello.py", line 1
+      File "exercises/07/01-hello.py", line 4
         print("Hello, world!)
               ^
-    SyntaxError: unterminated string literal (detected at line 1)
+    SyntaxError: unterminated string literal (detected at line 4)
 
 Read errors in this order:
 
-1. **The file name and line number** (`line 1`). This is *where* the
+1. **The file name and line number** (`line 4`, because comment lines at
+   the top of the file count too). This is *where* the
    problem is. Look here first.
 2. **The error type** (`SyntaxError`). This is the category of problem.
 3. **The short message** (`unterminated string literal`). This is *what*

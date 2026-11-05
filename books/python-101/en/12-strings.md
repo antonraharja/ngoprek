@@ -23,7 +23,7 @@ to strings. Adding a number to a string is an error:
 
 ```python
 level = 7
-# print("Level " + level)   # TypeError: can only concatenate str to str
+# print("Level " + level)   # TypeError: can only concatenate str (not "int") to str
 ```
 
 The fix is to wrap the number in `str()`, or use an **f-string**, which

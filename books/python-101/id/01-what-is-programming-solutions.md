@@ -75,8 +75,8 @@ lebih dapat diprediksi.
 
 ## Tantangan — Lembar sandwich
 
-**Soal.** Tulis enam langkah untuk sandwich yang tahan terhadap orang dewasa yang
-mencoba mengambil setiap jalan pintas.
+**Soal.** Tulis enam langkah untuk sandwich yang tahan terhadap orang yang
+mengambil setiap langkah dengan cara paling konyol.
 
 **Cara berpikir.** Setiap kata yang bisa dibaca dua cara adalah
 bug. *Roti* bisa roti apa saja, *oleskan* ketebalan berapa saja,
@@ -84,7 +84,7 @@ bug. *Roti* bisa roti apa saja, *oleskan* ketebalan berapa saja,
 
 **Contoh jawaban.**
 
-    1. Ambil dua lembar roti putih dari loaf di meja dapur.
+    1. Ambil dua lembar roti putih dari roti tawar di meja dapur.
     2. Letakkan kedua lembar secara datar, berdampingan, di atas piring bersih.
     3. Menggunakan pisau mentega, oleskan satu sendok makan selai kacang
        di seluruh permukaan atas lembar KIRI.
@@ -95,7 +95,7 @@ bug. *Roti* bisa roti apa saja, *oleskan* ketebalan berapa saja,
     6. Letakkan sandwich yang sudah jadi di atas serbet bersih dan berikan kepada saya.
 
 Berikan ini ke seseorang dan mereka masih akan melanggarnya ("kamu tidak bilang
-counter yang mana"). Tersenyumlah dan tambahkan langkah yang hilang. Kode seperti itu:
+meja yang mana"). Tersenyumlah dan tambahkan langkah yang hilang. Kode seperti itu:
 versi pertama hampir tidak pernah cukup ketat.
 
 ## Selesai?

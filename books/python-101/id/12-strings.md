@@ -1,4 +1,4 @@
-# 12. Strings
+# 12. String
 
 String adalah nilai yang paling sering kamu cetak. Python punya banyak alat
 untuk string yang sudah terpasang langsung pada objek string: menggabungkan,
@@ -23,7 +23,7 @@ Menambahkan angka ke string adalah error:
 
 ```python
 level = 7
-# print("Level " + level)   # TypeError: can only concatenate str to str
+# print("Level " + level)   # TypeError: can only concatenate str (not "int") to str
 ```
 
 Solusinya adalah membungkus angka dengan `str()`, atau menggunakan **f-string**,
@@ -68,7 +68,7 @@ yang sederhana adalah `.upper()` dan `.lower()`. Keduanya mengembalikan string
 name = "Keiko"
 print(name.upper())   # KEIKO
 print(name.lower())   # keiko
-print(name)            # Keiko  (still the original)
+print(name)            # Keiko  (masih yang asli)
 ```
 
 ## Mengulang sebuah string

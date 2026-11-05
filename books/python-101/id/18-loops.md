@@ -27,7 +27,7 @@ Urutan eksekusi:
    dan `print("Blast off!")` berjalan sekali.
 
 ::: warn
-Di dalam isi loop, ubah nilai yang bergantung pada kondisi, atau loop tidak
+Di dalam isi loop, ubah nilai yang menjadi dasar kondisi, atau loop tidak
 akan pernah berakhir. **Infinite loop** mengunci terminal. Hentikan dengan
 **Ctrl + C**.
 :::
@@ -66,7 +66,7 @@ menghitung mundur:
 ```python
 for i in range(0, 101, 10):    # 0, 10, 20, ... 100
     print(i, end=" ")
-print()                        # a blank line at the end
+print()                        # akhiri baris
 
 for i in range(10, 0, -1):     # 10, 9, 8, ... 1
     print(i, end=" ")
@@ -109,7 +109,7 @@ Terkadang kamu perlu isi loop berjalan setidaknya sekali sebelum memeriksa
 kondisi. Gunakan `while True:` dan `break` di akhir:
 
 ```python
-# runs at least once, stops when count > 5
+# berjalan setidaknya sekali, berhenti ketika count > 5
 count = 1
 while True:
     print(count)

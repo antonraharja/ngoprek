@@ -1,6 +1,6 @@
 # 31. From Python to pygame — Homework solutions
 
-To run any of these, open a terminal in the book folder and run `python` with the path at the top of the file. The window opens; close it with the X button.
+To run any of these, open a terminal in your `python-work` folder and run `python` with the path at the top of the file. The window opens; close it with the X button.
 
 ## Problem 1 — Different window size
 
@@ -157,14 +157,13 @@ while running:
 pygame.quit()
 ```
 
-`max(100, width - 50)` prevents the size from going below 100. The
-return value of `set_mode` is a new Surface for the new size, so
-reassigning `screen` keeps the variable pointing to the right canvas.
+`max(100, width - 50)` prevents the size from going below 100. `set_mode`
+returns the display Surface, so reassigning `screen` keeps the code clear.
 
 **Common mistakes.**
 
-- Not reassigning `screen`. After `set_mode`, the old `screen` Surface
-  is no longer valid. Always use the return value.
+- Not using the return value. It happens to work on pygame 2, but use
+  it anyway so the code does not depend on that.
 - Using `pygame.KEYUP` instead of `pygame.KEYDOWN`. `KEYDOWN` fires
   once when the key is pressed; `KEYUP` fires once when released. Either
   works here, but `KEYDOWN` is the natural choice for a one-shot action.

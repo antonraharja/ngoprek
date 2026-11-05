@@ -1,4 +1,4 @@
-# 11. Variables dan tipe data — Solusi pekerjaan rumah
+# 11. Variabel dan tipe — Solusi pekerjaan rumah
 
 File solusi `.py` ada di
 `exercises/11/homework/solutions/`. Penjelasan di bawah menjabarkan cara
@@ -40,7 +40,7 @@ print("Alive:", alive)
 **Kesalahan umum.**
 
 - Memberi tanda kutip pada `True` atau `False`. Itu menjadikannya string,
-  sehingga uji `type()` pada soal berikutnya melaporkan `str` bukan `bool`.
+  sehingga pemeriksaan `type()` melaporkan `str` bukan `bool`.
 - Menulis `true` atau `false` dengan huruf kecil. Python akan memunculkan
   `NameError` karena `true` bukan nama yang dikenal.
 
@@ -129,10 +129,10 @@ tipenya lagi.
 **Solusi yang dikerjakan.**
 
 ```python
-# None is Python's way of saying "there is no value here at all".
-# It is not the same as 0 or "" or False. It is the absence of a value.
-# A variable can be assigned None explicitly to show it has no
-# meaningful value yet.
+# None adalah cara Python mengatakan "sama sekali tidak ada nilai di sini".
+# None tidak sama dengan 0 atau "" atau False. None adalah ketiadaan nilai.
+# Sebuah variable bisa diberi None secara eksplisit untuk menunjukkan
+# bahwa variable itu belum punya nilai yang bermakna.
 
 treasure = None
 print("Before assignment:", type(treasure).__name__)   # NoneType
@@ -151,5 +151,5 @@ print("After assignment: ", type(treasure).__name__)   # str
 
 ## Selesai?
 
-Selanjutnya — **Strings** — menggali lebih dalam tipe yang paling banyak
-kamu gunakan. Lalu angka, input keyboard, dan mini-project Bagian 3.
+Selanjutnya — **String** — menggali lebih dalam tipe yang paling banyak
+kamu gunakan. Lalu angka, bekerja dengan teks, input keyboard, dan mini-proyek Bagian 3.

@@ -23,11 +23,10 @@ the command line. To use it:
 
         winget search Python.Python
 
-    A table appears listing packages whose name or description contains
-    "Python". Look for a package called **Python 3** published by
-    **Python Software Foundation**. Copy the value in the **Id** column
-    for that row (it will look something like `Python.Python.3` or
-    `Python.Python.3.13`).
+    A table appears listing packages that match. Look for the row whose
+    **Id** has the form `Python.Python.3.x` with the highest number, such
+    as `Python.Python.3.13`. Copy the value in the **Id** column for that
+    row.
 
 3. Install it with:
 
@@ -46,9 +45,11 @@ the command line. To use it:
     version number. If you see that, Python is installed. Skip to step 2.
 
 ::: warn
-If `python --version` prints `'python' is not recognised as the name of a
-cmdlet, function, script file, or operable program`, the installer did not
-add Python to `PATH`. Use Method B instead.
+If `python --version` prints an error containing `The term 'python' is not
+recognized`, the installer did not add Python to `PATH`. Use Method B instead.
+Do the same if it prints `Python was not found; run without arguments to
+install from the Microsoft Store`: that message comes from a Windows
+shortcut, not from Python.
 :::
 
 ### Method B: download from python.org
@@ -58,8 +59,8 @@ If `winget` did not work, install Python manually:
 1. Go to <https://www.python.org/downloads/> and click the yellow
    **Download Python 3** button (it picks the latest version for you).
 2. Run the downloaded installer.
-3. On the first screen, tick **Add Python to PATH** before clicking
-   **Install Now**. This step is easy to miss and important to get right.
+3. On the first screen, tick the box that adds Python to `PATH` (labelled
+   **Add python.exe to PATH** or similar) before clicking **Install Now**. This step is easy to miss and important to get right.
 4. Click **Install Now** and let it finish.
 5. Open a new PowerShell window and run `python --version`. You should
    see the Python version.
@@ -117,7 +118,8 @@ If you do, the whole setup is working. Move on to Chapter 7.
 ## How the example code is organised
 
 All exercise files are in the **Exercises** section of this book —
-browse them online or download any file to run it locally.
+browse them online or download any file to run it locally. To reach it,
+click the book title at the top of the sidebar, then **Exercises**.
 
 Every chapter with code gets a matching folder under `exercises/`,
 **numbered to match the chapter**: Chapter 7's code is in

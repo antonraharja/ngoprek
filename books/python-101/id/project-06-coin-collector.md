@@ -30,7 +30,9 @@ dekorasi lain.
         coin_collector.py
 
 Semuanya muat dalam satu file. Tidak ada kerangka awal untuk proyek ini —
-tulis dari awal menggunakan petunjuk di bawah.
+tulis dari awal menggunakan petunjuk di bawah. File di `projects/` adalah versi
+jadi untuk dibandingkan. Tulis versimu sendiri dengan nama yang sama di folder
+`python-work`.
 
 Jalankan dengan:
 
@@ -62,7 +64,8 @@ Setiap langkah bisa diuji sendiri sebelum melanjutkan ke berikutnya.
   `player_rect.colliderect(coin_rect)`, atau gunakan
   `player_rect.collidepoint(coin_x, coin_y)`.
 - Munculkan koin baru dengan
-  `random.randint(padding, screen_width - padding)` untuk x dan y, di mana
+  `random.randint(padding, screen_width - padding)` untuk x dan
+  `random.randint(padding, screen_height - padding)` untuk y, di mana
   `padding` menjaga koin dari tepi (gunakan radius koin sebagai padding).
 - Render teks skor dengan `font.render(f"Score: {score}", True, WHITE)`
   dan `screen.blit` di `(10, 10)`.

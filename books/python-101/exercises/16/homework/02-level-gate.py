@@ -1,4 +1,4 @@
-# Homework 16, problem 2: Roblox level gate.
+# Homework 16, problem 2: Level gate.
 #
 # Given the two variables below, print the correct one of:
 #   "You can enter the dungeon."         -- if level >= 10 AND has_key

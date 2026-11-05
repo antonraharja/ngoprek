@@ -77,13 +77,13 @@ lassie.bark()   # Lassie: Woof!
 
 ## Soal 3 — Object kalkulator
 
-**Soal.** Object `Calc` dengan method aritmetika yang memperbarui nilai
+**Soal.** Object `Calculator` dengan method aritmetika yang memperbarui nilai
 internal.
 
 **Solusi.**
 
 ```python
-class Calc:
+class Calculator:
     def __init__(self):
         self.value = 0
 
@@ -99,7 +99,7 @@ class Calc:
     def show(self):
         print(f"Value: {self.value}")
 
-calc = Calc()
+calc = Calculator()
 calc.add(10)
 calc.show()    # Value: 10
 calc.mul(3)

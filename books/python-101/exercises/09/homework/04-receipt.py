@@ -3,6 +3,5 @@
 apple = 3
 bread = 2
 milk = 4
-total = apple + bread + milk
 
 # TODO

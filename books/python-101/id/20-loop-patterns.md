@@ -13,10 +13,10 @@ Simpan sebuah variable dan ubah setiap giliran. Total berjalan adalah kasus
 klasik:
 
 ```python
-sum = 0
+total = 0
 for i in range(1, 11):
-    sum = sum + i
-print(sum)       # 55
+    total = total + i
+print(total)     # 55
 ```
 
 Bentuknya selalu: setel nilai awal *sebelum* loop, perbarui *di dalam*,
@@ -50,7 +50,7 @@ for i in range(1, 101):
     if i * i > 50:
         first = i
         break
-print(first)     # 8   (because 8 × 8 = 64, the first square over 50)
+print(first)     # 8   (karena 8 × 8 = 64, kuadrat pertama di atas 50)
 ```
 
 `first` dimulai sebagai `None`. Jika tidak ada yang cocok, ia tetap `None` —
@@ -67,7 +67,7 @@ found = False
 for i in range(1, 21):
     if i % 7 == 0:
         found = True
-print(found)     # True   (7 and 14 are in range)
+print(found)     # True   (7 dan 14 ada dalam rentang)
 ```
 
 Jika kamu hanya peduli *apakah* ada yang ada, `break` ketika penanda berubah —
@@ -88,8 +88,8 @@ ke iterasi berikutnya:
 ```python
 for i in range(1, 11):
     if i % 2 == 0:
-        continue       # skip even numbers
-    print(i)           # only odd numbers print: 1, 3, 5, 7, 9
+        continue       # lewati angka genap
+    print(i)           # hanya angka ganjil yang dicetak: 1, 3, 5, 7, 9
 ```
 
 `continue` berguna ketika kamu ingin melewati nilai tertentu tanpa menyarangkan
@@ -108,11 +108,11 @@ evens = 0
 has_multiple_of_5 = False
 
 for i in range(1, 11):
-    total = total + i                        # accumulate
+    total = total + i                        # akumulasi
     if i % 2 == 0:
-        evens = evens + 1                    # count
+        evens = evens + 1                    # penghitungan
     if i % 5 == 0:
-        has_multiple_of_5 = True             # flag
+        has_multiple_of_5 = True             # penanda
 
 print("total", total)                        # 55
 print("evens", evens)                        # 5

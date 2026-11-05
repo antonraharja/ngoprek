@@ -1,6 +1,6 @@
-# Proyek mini Bagian 1: Flowchart untuk program nyata
+# Mini-proyek Bagian 1: Flowchart untuk program nyata
 
-Proyek mini pertama tidak punya kode. Ini adalah flowchart, digambar di atas
+Mini-proyek pertama tidak punya kode. Ini adalah flowchart, digambar di atas
 kertas, untuk program nyata — bukti bahwa kamu bisa merencanakan seluruh program
 sebelum menulisnya, menggunakan tiga pola dari Bab 03.
 
@@ -24,32 +24,33 @@ Gambar flowchart untuknya di satu lembar kertas. Harus mengandung
 Itulah seluruh spesifikasi. Tidak ada file starter — hanya kertas, sebuah
 pensil, dan penghapus.
 
-## Contoh yang dikerjakan: Number Guessing Game
+## Contoh yang dikerjakan: Permainan Tebak Angka
 
-Number Guessing Game dari Bagian 4 (yang akan kamu kode di
-Bab 18) punya ketiga pola. Flowchart-nya terlihat seperti ini:
+Permainan Tebak Angka dari Bagian 4 (yang akan kamu kode di
+[mini-proyek Bagian 4](project-03-number-guess.html)) punya ketiga pola.
+Flowchart-nya terlihat seperti ini:
 
 ```flowchart
-N start oval 0 1 Start
-N pick action 1 1 Pick a random number|1 to 100
-N seta action 2 1 Set attempts to 0
-N ask action 3 1 Ask the player for a guess
-N addr action 4 1 Add 1 to attempts
-N qlow decision 5 1 Is the guess too low?
-N low action 5 2 Say "too low"
-N qhigh decision 6 1 Is the guess too high?
-N high action 6 2 Say "too high"
-N correct action 7 1 Say "correct!" and|show attempts
-N done oval 8 1 Done
+N start oval 0 1 Mulai
+N pick action 1 1 Pilih angka acak|1 sampai 100
+N seta action 2 1 Atur attempts ke 0
+N ask action 3 1 Minta pemain untuk tebakan
+N addr action 4 1 Tambah 1 ke attempts
+N qlow decision 5 1 Apakah tebakan|terlalu rendah?
+N low action 6 2 Katakan "too low"
+N qhigh decision 7 1 Apakah tebakan|terlalu tinggi?
+N high action 8 2 Katakan "too high"
+N correct action 9 1 Katakan "correct!" dan|tampilkan attempts
+N done oval 10 1 Selesai
 E start pick
 E pick seta
 E seta ask
 E ask addr
 E addr qlow
-E qlow low label=yes
-E qlow qhigh label=no
-E qhigh high label=yes
-E qhigh correct label=no
+E qlow low label=ya
+E qlow qhigh label=tidak
+E qhigh high label=ya
+E qhigh correct label=tidak
 E correct done
 E low ask route=back
 E high ask route=back
@@ -67,11 +68,11 @@ Temukan tiga polanya:
   *Katakan "too low"* dan *Katakan "too high"* ke atas ke *Minta pemain untuk
   tebakan*, adalah sebuah loop. Kasus *correct!* adalah keluarannya.
 
-Ketika kamu membaca kode Bab 18, kamu akan mengenali bentuk yang persis ini:
+Ketika kamu membaca kode proyek itu, kamu akan mengenali bentuk yang persis ini:
 
     while True:
-        attempts += 1
         guess = int(input("Guess: "))
+        attempts = attempts + 1
         if guess < target:
             print("Too low.")
         elif guess > target:
@@ -93,7 +94,7 @@ mungkin sudah baik. Jika melewati langkah, jarimu tersangkut tepat di sana.
 
 Periksa juga:
 
-- Apakah setiap panah akhirnya mencapai ujung (kotak `( Selesai )` atau `( End )`)?
+- Apakah setiap panah akhirnya mencapai ujung (oval Selesai atau Akhir)?
 - Apakah setiap berlian punya **dua** panah yang keluar (satu ya, satu
   tidak)?
 - Apakah pertanyaan loop menyertakan sesuatu yang berubah di dalam
@@ -107,6 +108,6 @@ tiga pola, kamu selesai. Tunjukkan ke seseorang jika mau —
 menjelaskan flowchart-mu sendiri adalah tes yang bagus apakah kamu
 memahaminya.
 
-Bab berikutnya — [Bab 06 — Setup](06-setup.html) — menginstal
+Bab berikutnya — [Bab 06 — Persiapan](06-setup.html) — menginstal
 Python dan editor kode di mesin Windows-mu. Setelah itu, kamu
 mulai mengubah flowchart menjadi kode nyata.

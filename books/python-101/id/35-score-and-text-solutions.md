@@ -111,7 +111,8 @@ sudah cukup.
 
 - Menghitung `remaining` sebagai `DURATION - elapsed` sebagai float dan
   menampilkannya. Timer menampilkan detik pecahan, yang terlihat tidak rapi.
-  `int(...)` memotong ke detik penuh.
+  `math.ceil(...)` membulatkan ke atas ke detik penuh, sehingga tampilan
+  dimulai dari 10.
 
 ## Soal 3 — Kumpulkan dan skor
 

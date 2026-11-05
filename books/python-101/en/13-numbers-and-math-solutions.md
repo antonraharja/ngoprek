@@ -31,7 +31,8 @@ three lines, plus a comment explaining the difference.
 
 **How to think about it.** `floor` rounds *down*; `ceil` rounds *up*.
 Both return integers. For positive numbers, `floor` drops the decimals;
-`ceil` adds one unless the number is already whole.
+`ceil` drops the decimals and then adds one, unless the number is
+already whole.
 
 **Worked solution.**
 

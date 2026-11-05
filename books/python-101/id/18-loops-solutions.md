@@ -120,6 +120,6 @@ Seperti yang diharapkan.
 
 Kamu sekarang bisa mengulangi pekerjaan dengan setiap jenis loop. Selanjutnya,
 **Nested loop** bersarang loop untuk membangun grid, dan **Pola loop** menamai
-pekerjaan yang paling sering dilakukan loop. Kemudian proyek mini Bagian 4 —
+pekerjaan yang paling sering dilakukan loop. Kemudian mini-proyek Bagian 4 —
 [Permainan Tebak Angka](project-03-number-guess.html) dan
-Rock-Paper-Scissors — menggabungkan keputusan dan pengulangan.
+Batu-Gunting-Kertas — menggabungkan keputusan dan pengulangan.

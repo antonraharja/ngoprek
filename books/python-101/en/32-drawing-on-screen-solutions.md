@@ -46,8 +46,8 @@ each stripe as `stripe_height * stripe_index`.
 **Common mistakes.**
 
 - Hard-coding pixel positions like `0, 200, 400` instead of computing
-  from `600 // 3`. If the window size changes, hard-coded positions
-  break; computed positions adapt.
+  from `600 // 3`. Computing from one number means one edit if the
+  height changes.
 
 ## Problem 2 — Target
 

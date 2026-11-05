@@ -57,6 +57,9 @@ Useful attributes:
 |-----------------|------------------------------------------|
 | `rect.x`        | Left edge x position                     |
 | `rect.y`        | Top edge y position                      |
+| `rect.left`     | Same as `rect.x`                         |
+| `rect.top`      | Same as `rect.y`                         |
+| `rect.center`   | `(centerx, centery)` tuple               |
 | `rect.width`    | Width in pixels                          |
 | `rect.height`   | Height in pixels                         |
 | `rect.centerx`  | x coordinate of the centre              |

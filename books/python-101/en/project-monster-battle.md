@@ -50,7 +50,7 @@ Run with:
 
 - Random damage means each run plays out differently — but it always
   ends, because each hit lowers HP and HP never goes back up.
-- Have the second monster hit back only `if other.is_alive()`, so one
+- Have the second monster hit back only `if goblin.is_alive()`, so one
   that just fainted gets no free swing.
 - Clamp HP with `if other.hp < 0: other.hp = 0` so the printed HP
   never goes negative.
@@ -68,5 +68,5 @@ Neither is required to finish the project.
 
 When two monsters fight to a finish and the right winner is announced,
 Part 6 is complete. Move on to
-[Chapter 31 — Introduction to pygame](31-intro-pygame.html), the start
+[Chapter 31 — From Python to pygame](31-from-python-to-pygame.html), the start
 of Part 7.

@@ -73,11 +73,11 @@ contoh yang mungkin kamu anggap menarik:
 - Sebuah game di mana komputer memilih angka rahasia dan kamu mencoba
   menebaknya.
 - Sebuah petualangan teks di mana kamu berjalan melewati ruangan dan memungut benda.
-- Sebuah pengalaman Roblox kecil di mana koin muncul di dunia dan
-  menghilang saat kamu berjalan mendekat.
+- Sebuah game pygame kecil di mana koin muncul di layar dan menghilang
+  saat karaktermu mencapainya.
 
 Kamu akan membangun ketiganya di buku ini. Yang pertama dua berjalan di jendela
-terminal biasa; yang ketiga berjalan di dalam Roblox Studio.
+terminal biasa; yang ketiga berjalan di jendela pygame.
 
 ## Yang ingin disampaikan bab ini
 

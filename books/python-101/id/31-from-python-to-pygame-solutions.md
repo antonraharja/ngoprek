@@ -1,6 +1,6 @@
 # 31. Dari Python ke pygame — Solusi pekerjaan rumah
 
-Untuk menjalankan salah satu dari ini, buka terminal di folder buku dan jalankan `python` dengan path di bagian atas file. Jendela terbuka; tutup dengan tombol X.
+Untuk menjalankan salah satu dari ini, buka terminal di folder `python-work` dan jalankan `python` dengan path di bagian atas file. Jendela terbuka; tutup dengan tombol X.
 
 ## Soal 1 — Ukuran jendela berbeda
 
@@ -62,7 +62,7 @@ while running:
         if event.type == pygame.QUIT:
             running = False
 
-    screen.fill((30, 30, 80))   # dark navy
+    screen.fill((30, 30, 80))   # biru tua gelap
     pygame.display.flip()
     clock.tick(60)
 
@@ -102,11 +102,11 @@ while running:
         if event.type == pygame.QUIT:
             running = False
 
-    screen.fill((255, 0, 0))   # paint red...
-    screen.fill((0, 0, 255))   # ...then overwrite with blue
-    # Result: the window is blue.
-    # The red fill is never shown because flip() has not been called yet.
-    # The second fill replaces every pixel the first fill set.
+    screen.fill((255, 0, 0))   # lukis merah...
+    screen.fill((0, 0, 255))   # ...lalu timpa dengan biru
+    # Hasil: jendelanya biru.
+    # Fill merah tidak pernah terlihat karena flip() belum dipanggil.
+    # Fill kedua mengganti setiap piksel yang diatur fill pertama.
     pygame.display.flip()
     clock.tick(60)
 
@@ -157,14 +157,14 @@ while running:
 pygame.quit()
 ```
 
-`max(100, width - 50)` mencegah ukuran turun di bawah 100. Nilai balik
-`set_mode` adalah Surface baru untuk ukuran baru, jadi menetapkan ulang
-`screen` membuat variable tetap menunjuk ke kanvas yang tepat.
+`max(100, width - 50)` mencegah ukuran turun di bawah 100. `set_mode`
+mengembalikan Surface layar, jadi menetapkan ulang `screen` membuat kodenya
+tetap jelas.
 
 **Kesalahan umum.**
 
-- Tidak menetapkan ulang `screen`. Setelah `set_mode`, Surface `screen` lama
-  tidak lagi valid. Selalu gunakan nilai baliknya.
+- Tidak memakai nilai baliknya. Kebetulan tetap berjalan di pygame 2, tapi
+  tetap pakai agar kodenya tidak bergantung pada hal itu.
 - Menggunakan `pygame.KEYUP` alih-alih `pygame.KEYDOWN`. `KEYDOWN` terpicu
   sekali saat tombol ditekan; `KEYUP` terpicu sekali saat dilepas. Keduanya
   bisa dipakai di sini, tapi `KEYDOWN` adalah pilihan yang lebih tepat untuk

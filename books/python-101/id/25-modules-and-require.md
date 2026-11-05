@@ -24,7 +24,7 @@ Dua hal yang perlu diperhatikan:
 
 - File tidak melakukan pekerjaan saat diimport. Tidak ada yang dicetak,
   tidak ada yang dijalankan. Ia hanya mendefinisikan function.
-- Tidak ada statement return dan tidak ada pengaturan khusus. File `.py` adalah module karena keberadaannya.
+- Tidak perlu pengaturan khusus. File `.py` adalah module karena keberadaannya.
 
 ## Menggunakan module dengan `import`
 
@@ -60,7 +60,7 @@ langsung:
 ```python
 from greet import hello
 
-hello("Keiko")   # no "greet." prefix needed
+hello("Keiko")   # tidak perlu awalan "greet."
 ```
 
 Untuk mengimport beberapa nama sekaligus:
@@ -92,17 +92,17 @@ alias bersifat opsional.
 
 ## Di mana Python mencari
 
-Python mencari di direktori kerja saat ini terlebih dahulu, lalu daftar
-path library standar dan paket yang terinstal. Layout paling sederhana adalah
+Python mencari lebih dulu di folder tempat skrip yang kamu jalankan berada,
+lalu di daftar path library standar dan paket yang terinstal. Layout paling sederhana adalah
 menaruh `main.py` dan `greet.py` di **folder yang sama**, lalu jalankan
 dari folder itu:
 
     cd exercises/25/examples
     python main.py
 
-Jika kamu berada di root repo dan menjalankan `python exercises/25/examples/main.py`,
-Python mungkin tidak menemukan `greet.py` karena pencariannya dimulai dari
-direktori skrip. Jalankan dari folder yang sama untuk membuatnya sederhana.
+Karena pencarian dimulai dari folder skrip,
+`python exercises/25/examples/main.py` yang dijalankan dari folder `python-work`
+juga menemukan `greet.py`. Yang penting, kedua file berada di folder yang sama.
 
 ## Helper privat di dalam module
 
@@ -130,7 +130,7 @@ underscore adalah konvensi kuat yang mengatakan jangan dilakukan.
 
 ## Pekerjaan Rumah
 
-Pekerjaan rumah Part 5 menggunakan **dua** file per soal: sebuah file module
+Pekerjaan rumah Bagian 5 menggunakan **dua** file per soal: sebuah file module
 dan `main.py` yang menggunakannya. Setiap soal ada di sub-foldernya sendiri
 agar dua file itu berada bersama. Buka terminal, `cd` ke folder itu,
 lalu jalankan `python main.py`.

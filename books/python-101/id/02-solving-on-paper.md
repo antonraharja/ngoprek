@@ -45,9 +45,9 @@ Di layar, keempat bentuk terlihat seperti ini — **awal/akhir** oval bulat, seb
 menghubungkan mereka:
 
 ```flowchart
-N a oval 0 0 Start or end
-N b action 1 0 An action
-N c decision 2 0 A question?
+N a oval 0 0 Awal atau akhir
+N b action 1 0 Sebuah aksi
+N c decision 2 0 Sebuah pertanyaan?
 E a b
 E b c
 ```
@@ -60,13 +60,13 @@ dengan tangan. Keduanya boleh.
 Sebuah flowchart untuk "membuat sandwich selai kacang dan selai buah":
 
 ```flowchart
-N s oval 0 0 Start
-N a action 1 0 Take two slices of bread
-N b action 2 0 Lay them flat on a plate
-N c action 3 0 Spread peanut butter|on slice 1
-N d action 4 0 Spread jam on slice 2
-N e action 5 0 Put slice 2 on top|of slice 1
-N f oval 6 0 Done
+N s oval 0 0 Mulai
+N a action 1 0 Ambil dua lembar roti
+N b action 2 0 Letakkan datar di atas piring
+N c action 3 0 Oleskan selai kacang|di atas irisan 1
+N d action 4 0 Oleskan selai di atas irisan 2
+N e action 5 0 Letakkan irisan 2|di atas irisan 1
+N f oval 6 0 Selesai
 E s a
 E a b
 E b c
@@ -94,20 +94,20 @@ terdengar seperti ada yang hilang, kemungkinan memang ada yang hilang.
 ## Flowchart dengan pertanyaan
 
 Pertanyaan ya/tidak menggunakan berlian. Dua panah keluar darinya — satu berlabel
-`yes`, satu `no` — mengarah ke aksi yang berbeda, dan setelahnya kedua
+`ya`, satu `tidak` — mengarah ke aksi yang berbeda, dan setelahnya kedua
 jalur biasanya bergabung kembali.
 
 Sebuah flowchart untuk "haruskah saya membawa payung?":
 
 ```flowchart
-N s oval 0 1 Start
-N q decision 1 1 Is it raining?
-N up action 2 0 Pick up umbrella
-N lv action 2 2 Leave umbrella
-N w oval 3 1 Walk to school
+N s oval 0 1 Mulai
+N q decision 1 1 Apakah hujan?
+N up action 2 0 Ambil payung
+N lv action 2 2 Tinggalkan payung
+N w oval 3 1 Berjalan ke sekolah
 E s q
-E q up label=yes
-E q lv label=no
+E q up label=ya
+E q lv label=tidak
 E up w
 E lv w
 ```
@@ -130,13 +130,13 @@ langkah yang sudah kamu lewati.
 Sebuah flowchart untuk "cuci piring kotor":
 
 ```flowchart
-N s oval 0 1 Start
-N q decision 1 1 Are there dirty dishes?
-N d oval 1 2 Done
-N w action 2 1 Wash one dish
+N s oval 0 1 Mulai
+N q decision 1 1 Apakah ada|piring kotor?
+N d oval 1 2 Selesai
+N w action 2 1 Cuci satu piring
 E s q
-E q d label=no
-E q w label=yes
+E q d label=tidak
+E q w label=ya
 E w q route=back
 ```
 

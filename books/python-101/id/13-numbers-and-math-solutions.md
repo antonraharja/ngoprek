@@ -31,7 +31,8 @@ tiga baris, ditambah komentar yang menjelaskan perbedaannya.
 
 **Cara berpikir.** `floor` membulatkan ke *bawah*; `ceil` membulatkan ke
 *atas*. Keduanya mengembalikan integer. Untuk angka positif, `floor`
-membuang desimalnya; `ceil` menambah satu kecuali angkanya sudah bulat.
+membuang desimalnya; `ceil` membuang desimalnya lalu menambah satu, kecuali
+angkanya sudah bulat.
 
 **Solusi yang dikerjakan.**
 
@@ -44,8 +45,8 @@ print(x)              # 3.7
 print(math.floor(x))  # 3
 print(math.ceil(x))   # 4
 
-# floor rounds DOWN to the next integer; ceil rounds UP. For 3.7
-# they sit on either side: 3 and 4.
+# floor membulatkan ke BAWAH ke integer berikutnya; ceil ke ATAS. Untuk 3.7
+# keduanya ada di kedua sisinya: 3 dan 4.
 ```
 
 **Kesalahan umum.**
@@ -124,7 +125,7 @@ Untuk `a = 3`, `b = 4` outputnya adalah:
 
 ## Selesai?
 
-Dua bab lagi sebelum mini-project: **Bekerja dengan teks** memungkinkan
+Dua bab lagi sebelum mini-proyek: **Bekerja dengan teks** memungkinkan
 kamu memotong, mencari, dan mengganti di dalam string, dan **Mendapatkan
-input** mengubah keyboard menjadi nilai. Lalu project character sheet
+input** mengubah keyboard menjadi nilai. Lalu proyek Lembar Karakter
 menyatukan Bagian 3.

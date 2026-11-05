@@ -29,6 +29,10 @@ If that fails with a "permission denied" error, try:
 
     pip install pygame --user
 
+If pip fails while building pygame, your Python is newer than pygame
+supports. Run `pip install pygame-ce` instead. It is a maintained fork
+and programs still use `import pygame`.
+
 Once installed, test it:
 
 ```python

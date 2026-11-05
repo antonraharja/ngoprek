@@ -14,12 +14,12 @@ menjelaskan pilihan yang mungkin dipertanyakan pembaca.
 
 ```python
 """
-Prints a tiny scoreboard line for one player.
-Used to check the score formula by eye.
+Mencetak satu baris papan skor kecil untuk satu pemain.
+Dipakai untuk memeriksa rumus skor dengan mata.
 """
 
-base = 50        # everyone starts the round with 50
-bonus = 25       # reward for a no-damage run
+base = 50        # semua orang memulai ronde dengan 50
+bonus = 25       # hadiah karena selesai tanpa kena serangan
 print("Score: " + str(base + bonus))
 ```
 
@@ -81,15 +81,17 @@ alasannya sebagai gantinya.
 **Solusi yang dikerjakan.** Sebelum:
 
 ```python
-lives = 3      # set lives to 3
-lives = lives - 1    # subtract 1 from lives
+lives = 3      # setel lives ke 3
+lives = lives - 1    # kurangi lives dengan 1
+print("Lives: " + str(lives))
 ```
 
 Sesudah:
 
 ```python
-lives = 3      # standard start; three tries per game
-lives = lives - 1    # player walked into the lava
+lives = 3      # awal standar; tiga kesempatan per game
+lives = lives - 1    # pemain masuk ke lava
+print("Lives: " + str(lives))
 ```
 
 **Kesalahan umum.**
@@ -100,5 +102,5 @@ lives = lives - 1    # player walked into the lava
 ## Selesai?
 
 Kamu sekarang bisa meninggalkan catatan yang membantu, bukan mengacaukan,
-dan mematikan kode tanpa menghapusnya. Selanjutnya adalah **Toolkit print**,
+dan mematikan kode tanpa menghapusnya. Selanjutnya adalah **Perintah cetak**,
 lebih dalam tentang menampilkan hal-hal di layar.

@@ -10,7 +10,7 @@ class Dog:
             print(f"{self.name} is hoarse.")
             return
         print(f"{self.name}: Woof!")
-        self.barks_left -= 1
+        self.barks_left = self.barks_left - 1
 
 dog = Dog("Rex", 3)
 dog.bark()

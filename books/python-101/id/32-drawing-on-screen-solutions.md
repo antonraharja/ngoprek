@@ -47,8 +47,8 @@ garis sebagai `stripe_height * stripe_index`.
 **Kesalahan umum.**
 
 - Menulis posisi piksel secara langsung seperti `0, 200, 400` alih-alih
-  menghitungnya dari `600 // 3`. Jika ukuran jendela berubah, posisi yang
-  ditulis langsung akan rusak; posisi yang dihitung akan menyesuaikan.
+  menghitungnya dari `600 // 3`. Menghitung dari satu angka berarti cukup satu
+  perubahan jika tingginya berubah.
 
 ## Soal 2 — Sasaran
 
@@ -68,7 +68,7 @@ screen = pygame.display.set_mode((800, 600))
 pygame.display.set_caption("Target")
 clock = pygame.time.Clock()
 
-cx, cy = 400, 300   # centre
+cx, cy = 400, 300   # pusat
 
 running = True
 while running:

@@ -134,6 +134,6 @@ pemanggil lebih mudah dibaca.
 
 ## Selesai?
 
-Dua bab berikutnya membahas **list** dan **dictionary**, struktur data
-bawaan Python. Lalu **module** untuk memisahkan kode ke beberapa file,
-dan mini-project Part 5: petualangan teks.
+Tiga bab berikutnya membahas **list**, **dictionary**, dan
+**list methods**. Lalu **module** untuk memisahkan kode ke beberapa file,
+dan mini-proyek Bagian 5: petualangan teks.

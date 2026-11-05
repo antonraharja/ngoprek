@@ -136,10 +136,11 @@ in your list. Use `.pop(i)` or `del fruits[i]` to remove a slot
 cleanly.
 :::
 
-## Lists are passed by reference
+## Assigning a list does not copy it
 
-Lists behave differently from numbers and strings in one important
-way: assigning a list to another variable does **not** make a copy.
+Assigning a value to another variable **never** makes a copy. With
+numbers and strings you cannot tell, because they cannot be changed in
+place. A list can, so it shows:
 
 ```python
 a = [1, 2, 3]

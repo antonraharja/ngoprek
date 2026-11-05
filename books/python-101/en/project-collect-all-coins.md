@@ -24,7 +24,9 @@ When the program runs:
     projects/collect-all-coins/
         collect_all_coins.py
 
-One file, no starter skeleton. Write it from scratch.
+One file, no starter skeleton. Write it from scratch. The file in `projects/`
+is a finished version to compare against. Write your own under the same name
+in your `python-work` folder.
 
 Run with:
 

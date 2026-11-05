@@ -108,7 +108,7 @@ Add one more row to the trace table and work out the new printed value.
 - **It finds bugs before you run.** Most bugs are a line that does
   something slightly different from what you pictured. Tracing forces you
   to read what each line *actually* says.
-- **It reads other people's code.** Soon you will paste Roblox examples
+- **It reads other people's code.** Soon you will read Python examples
   from the internet. Tracing is how you understand them instead of hoping.
 - **It makes you slow down where it matters.** A trace table is boring to
   fill in, and that is the point — boredom is your brain refusing to skip

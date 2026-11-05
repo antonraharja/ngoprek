@@ -13,17 +13,17 @@ Definisi paling sederhana:
 def greet():
     print("Hello!")
 
-greet()   # prints Hello!
-greet()   # prints Hello! again
+greet()   # mencetak Hello!
+greet()   # mencetak Hello! lagi
 ```
 
 Baca seperti ini: *definisikan function `greet` yang tidak menerima argumen
 dan menjalankan isinya ketika dipanggil*. Titik dua membuka isi function;
 indentasi menutupnya. Panggil dengan menulis namanya diikuti `()`.
 
-Function yang didefinisikan di bagian
-atas file tersedia di seluruh file tersebut. Taruh di sana kecuali ada alasan
-untuk menyarangnya.
+Python menjalankan file dari atas ke bawah, jadi function harus sudah
+didefinisikan sebelum baris yang memanggilnya berjalan. Taruh function di
+bagian atas file kecuali ada alasan untuk menyarangnya.
 
 ## Parameter
 
@@ -147,7 +147,7 @@ def counter_step():
     return count
 
 print(counter_step())   # 1
-print(counter_step())   # 1   (not 2)
+print(counter_step())   # 1   (bukan 2)
 print(counter_step())   # 1
 ```
 

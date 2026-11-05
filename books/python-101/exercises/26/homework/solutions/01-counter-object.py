@@ -5,7 +5,7 @@ class Counter:
         self.count = 0
 
     def inc(self):
-        self.count += 1
+        self.count = self.count + 1
 
     def get(self):
         return self.count

@@ -39,8 +39,8 @@ print("Alive:", alive)
 
 **Common mistakes.**
 
-- Quoting `True` or `False`. That makes them strings, so the next
-  problem's `type()` test reports `str` instead of `bool`.
+- Quoting `True` or `False`. That makes them strings, so a
+  `type()` check reports `str` instead of `bool`.
 - Writing `true` or `false` in lowercase. Python will raise a
   `NameError` because `true` is not a recognised name.
 
@@ -152,4 +152,4 @@ print("After assignment: ", type(treasure).__name__)   # str
 ## Done?
 
 Next — **Strings** — digs into the type you have used most. Then
-numbers, keyboard input, and the Part 3 mini-project.
+numbers, working with text, keyboard input, and the Part 3 mini-project.

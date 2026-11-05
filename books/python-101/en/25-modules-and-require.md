@@ -24,7 +24,7 @@ Two things to notice:
 
 - The file does no work when imported. Nothing prints, nothing runs.
   It only defines functions.
-- There is no return statement and no special setup. A
+- No special setup is needed. A
   `.py` file is a module by virtue of existing.
 
 ## Using a module with `import`
@@ -92,17 +92,18 @@ aliases are optional.
 
 ## Where Python looks
 
-Python looks in the current working directory first, then a list of
-standard library and installed-package paths. The simplest layout is
+Python looks first in the folder that holds the script you ran, then in a
+list of standard library and installed-package paths. The simplest layout is
 to put `main.py` and `greet.py` in the **same** folder, then run from
 that folder:
 
     cd exercises/25/examples
     python main.py
 
-If you stay at the repo root and run `python exercises/25/examples/main.py`,
-Python may not find `greet.py` because the search starts from the
-script's directory. Run from the same folder to keep it simple.
+Because the search starts from the script's folder,
+`python exercises/25/examples/main.py` run from your `python-work` folder
+also finds `greet.py`. What matters is that the two files sit in the same
+folder.
 
 ## Private helpers inside a module
 

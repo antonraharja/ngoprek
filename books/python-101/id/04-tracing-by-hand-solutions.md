@@ -1,4 +1,4 @@
-# 04. Menelusuri program dengan tangan — Solusi pekerjaan rumah
+# 04. Menelusuri program secara manual — Solusi pekerjaan rumah
 
 Ini adalah soal-soal di atas kertas, jadi "solusi" adalah tracing yang selesai dan
 keluarannya. Bandingkan tabelmu dengan yang ini. Keluaran yang salah hampir selalu

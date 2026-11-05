@@ -12,9 +12,9 @@ else is true. Python calls those **falsy** and the rest **truthy**.
 
 ```python
 if 0:
-    print("zero is truthy")     # does NOT print — 0 is falsy in Python
+    print("zero is truthy")     # does NOT print — 0 is falsy
 if "":
-    print("empty is truthy")    # does NOT print — "" is falsy in Python
+    print("empty is truthy")    # does NOT print — "" is falsy
 if None:
     print("never")              # does not print
 if 1:
@@ -23,7 +23,7 @@ if "hi":
     print("non-empty is truthy")# prints
 ```
 
-In Python, `0` and `""` are falsy. Keep this in mind whenever you test a value directly.
+Keep this in mind whenever you test a value directly.
 
 ## `and` and `or` hand back a *value*
 
@@ -60,15 +60,15 @@ This `x or default` line is a common Python way to fall back to a
 default — you will see it when a value might be missing.
 
 ::: note
-Python 3.8 added the walrus operator `:=` and there is also the pattern
+There is also the pattern
 `value if value is not None else default`, but `x or default` is shorter
 and worth knowing for simple cases where any falsy value should trigger
 the fallback.
 :::
 
 ::: try-this
-Open `exercises/17/01-default.py`. `chosen` is set to `None`. Use
-`chosen or "rock"` to fall back to `"rock"`, then print it. Set
+Open `exercises/17/01-default.py`. `chosen` is set to `None`, so
+`chosen or "rock"` falls back to `"rock"`. Run it, then set
 `chosen` to a real word and run again.
 :::
 

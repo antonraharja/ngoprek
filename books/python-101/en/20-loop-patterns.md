@@ -12,10 +12,10 @@ Hold a variable and change it every turn. The running total is the
 classic case:
 
 ```python
-sum = 0
+total = 0
 for i in range(1, 11):
-    sum = sum + i
-print(sum)       # 55
+    total = total + i
+print(total)     # 55
 ```
 
 The shape is always: set a start value *before* the loop, update it

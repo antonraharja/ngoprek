@@ -32,7 +32,6 @@ Two classes in the same module file:
 3. Lists the inventory.
 4. Removes one item by name.
 5. Lists again.
-6. Prints total weight and value as a summary.
 
 A sample run:
 
@@ -83,4 +82,4 @@ modules, lists, dicts, classes, methods.
 ## Done?
 
 When the scenario runs cleanly from `main.py`, you're done. Next:
-[Chapter 31 — From Python to other platforms](31-next-steps.html).
+[Mini-project: Monster Battle](project-monster-battle.html).

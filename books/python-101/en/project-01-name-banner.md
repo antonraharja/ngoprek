@@ -55,7 +55,7 @@ Run your version with:
 - Loops. There is no `for` to repeat the dashes.
 - Functions of your own. Only the built-in `print` is allowed.
 
-These arrive in Part 3 and Part 4 and will make this program shorter
+These arrive in Parts 3 to 5 and will make this program shorter
 and easier to change. For now, the long way is the right way.
 
 ## Done?
