@@ -488,7 +488,10 @@ def _dir_index_html(dir_path, rel_parts, depth):
     files = [e for e in entries if e.is_file() and not e.name.startswith(".")
              and e.name != "index.html" and e.suffix not in (".pyc", ".pyo", ".swp", ".swo")]
 
-    crumb = [f'<a href="{book_home}">{escape_text(BOOK_TITLE)}</a>']
+    site_home = "../" * (depth + 1) + "index.html"
+    all_books = STRINGS[SUPPORTED_LANGS[0]]["all_books"]
+    crumb = [f'<a href="{site_home}">{escape_text(all_books)}</a>',
+             f'<a href="{book_home}">{escape_text(BOOK_TITLE)}</a>']
     for i, part in enumerate(rel_parts):
         if i < len(rel_parts) - 1:
             up = "../" * (len(rel_parts) - 1 - i) + "index.html"
@@ -760,6 +763,8 @@ def build_root_index():
             lines.append(f'<li><a href="{name}/">{label}</a></li>')
         lines.append(f'<li><a href="{ARCHIVE_NAME}">{ARCHIVE_NAME}</a></li>')
         lines.append('</ul>')
+    all_books = STRINGS[SUPPORTED_LANGS[0]]["all_books"]
+    lines.append(f'<p class="home-link"><a href="../index.html">{escape_text(all_books)}</a></p>')
     lines += ['</div>', '</body>', '</html>']
     out = BOOK_OUT / "index.html"
     out.write_text("\n".join(lines) + "\n", encoding="utf-8")
