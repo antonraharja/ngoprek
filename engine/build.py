@@ -44,6 +44,7 @@ import shutil
 import subprocess
 import sys
 import zipfile
+from html.parser import HTMLParser
 from pathlib import Path
 
 _parser = argparse.ArgumentParser(description="Build one book.")
@@ -72,6 +73,9 @@ BOOK_SUBTITLE = _config["subtitle"]
 
 _site = json.loads((ROOT / "site" / "site.json").read_text(encoding="utf-8"))
 PDF_BASENAME = f"{_site['pdf_prefix']}-{_args.book}"
+BASE_URL = _site["base_url"].rstrip("/")
+SITE_NAME = _site["site_name"]
+BOOK_KEYWORDS = _config.get("keywords", {})
 
 STRINGS = json.loads((FORMATS / "strings.json").read_text(encoding="utf-8"))
 _missing = [lang for lang in SUPPORTED_LANGS if lang not in STRINGS]
@@ -446,14 +450,176 @@ def render_lang_switcher(current_lang, href):
     return '<div class="lang-switcher">' + ' / '.join(parts) + '</div>'
 
 
+# ---------------------------------------------------------------------------
+# Search and social metadata in <head>.
+# ---------------------------------------------------------------------------
+DESCRIPTION_MIN = 70
+DESCRIPTION_MAX = 155
+PARAGRAPH_MIN = 40
+ROBOTS_NOINDEX = '<meta name="robots" content="noindex, follow">'
+
+
+class _TopLevelParagraphs(HTMLParser):
+    """Collects the text of <p> elements outside callouts, code, lists, etc."""
+    SKIP = {"div", "pre", "table", "ul", "ol", "dl", "blockquote", "svg", "figure"}
+
+    def __init__(self):
+        super().__init__()
+        self.paragraphs = []
+        self._skip = 0
+        self._current = None
+
+    def handle_starttag(self, tag, attrs):
+        if tag in self.SKIP:
+            self._skip += 1
+        elif tag == "p" and not self._skip:
+            self._current = []
+
+    def handle_endtag(self, tag):
+        if tag in self.SKIP:
+            self._skip -= 1
+        elif tag == "p" and self._current is not None:
+            self.paragraphs.append(" ".join("".join(self._current).split()))
+            self._current = None
+
+    def handle_data(self, data):
+        if self._current is not None and not self._skip:
+            self._current.append(data)
+
+
+def last_sentence_end(text):
+    return max(text.rfind(". "), text.rfind("? "), text.rfind("! "))
+
+
+def shorten_description(text, limit):
+    if text.endswith(":") and last_sentence_end(text) > 0:
+        text = text[:last_sentence_end(text) + 1]
+    if len(text) <= limit:
+        return text
+    cut = text[:limit]
+    if last_sentence_end(cut) + 1 >= DESCRIPTION_MIN:
+        return cut[:last_sentence_end(cut) + 1]
+    return cut[:limit - 3].rsplit(" ", 1)[0] + "..."
+
+
+def page_description(body_html, lang, href, title):
+    """Book title plus the page's opening paragraphs, so chapters shared between
+    books still get distinct descriptions. Solution pages open with labels such
+    as "Sample answer.", so they use their title instead."""
+    prefix = f"{BOOK_TITLE}: "
+    if is_solution(href):
+        return prefix + title
+    parser = _TopLevelParagraphs()
+    parser.feed(body_html)
+    text = ""
+    for paragraph in parser.paragraphs:
+        if len(paragraph) < PARAGRAPH_MIN:
+            continue
+        text = f"{text} {paragraph}".strip()
+        if len(text) >= DESCRIPTION_MIN:
+            break
+    if not text:
+        return BOOK_SUBTITLE[lang]
+    return prefix + shorten_description(text, DESCRIPTION_MAX - len(prefix))
+
+
+def attr(s):
+    return _html.escape(s, quote=True)
+
+
+def json_ld(data):
+    text = json.dumps({"@context": "https://schema.org", **data}, ensure_ascii=False)
+    text = text.replace("</", "<\\/")
+    return f'<script type="application/ld+json">{text}</script>'
+
+
+def book_url(path=""):
+    return f"{BASE_URL}/{_args.book}/{path}"
+
+
+def seo_common(title, description, url, og_type, locale_lang):
+    """Tags shared by every indexable book page."""
+    tags = [f'<meta name="description" content="{attr(description)}">']
+    keywords = BOOK_KEYWORDS.get(locale_lang)
+    if keywords:
+        tags.append(f'<meta name="keywords" content="{attr(", ".join(keywords))}">')
+    tags += [
+        f'<link rel="canonical" href="{attr(url)}">',
+        f'<meta property="og:site_name" content="{attr(SITE_NAME)}">',
+        f'<meta property="og:type" content="{og_type}">',
+        f'<meta property="og:title" content="{attr(title)}">',
+        f'<meta property="og:description" content="{attr(description)}">',
+        f'<meta property="og:url" content="{attr(url)}">',
+    ]
+    return tags
+
+
+def render_seo_head(lang, href, page_title, description):
+    html_name = md_to_html_name(href)
+    url = book_url(f"{lang}/{html_name}")
+    is_root = html_name == "index.html"
+    book_home = book_url(f"{lang}/index.html")
+
+    full_title = BOOK_TITLE if page_title == BOOK_TITLE else f"{page_title} — {BOOK_TITLE}"
+    tags = seo_common(full_title, description, url, "website" if is_root else "article", lang)
+    tags.append('<meta name="twitter:card" content="summary">')
+
+    locale = STRINGS[lang].get("og_locale")
+    if locale:
+        tags.append(f'<meta property="og:locale" content="{locale}">')
+    translated = [l for l in SUPPORTED_LANGS if (SRC / l / href).exists()]
+    for other in translated:
+        other_locale = STRINGS[other].get("og_locale")
+        if other != lang and other_locale:
+            tags.append(f'<meta property="og:locale:alternate" content="{other_locale}">')
+    if len(translated) > 1:
+        for other in translated:
+            tags.append(f'<link rel="alternate" hreflang="{other}" '
+                        f'href="{attr(book_url(f"{other}/{html_name}"))}">')
+        default = book_url() if is_root else book_url(f"{translated[0]}/{html_name}")
+        tags.append(f'<link rel="alternate" hreflang="x-default" href="{attr(default)}">')
+
+    crumbs = [(SITE_NAME, f"{BASE_URL}/"), (BOOK_TITLE, book_home)]
+    if not is_root:
+        crumbs.append((page_title, url))
+    graph = [{
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+            {"@type": "ListItem", "position": i, "name": name, "item": item}
+            for i, (name, item) in enumerate(crumbs, 1)],
+    }]
+    book = {"@type": "Book", "name": BOOK_TITLE, "url": book_home, "inLanguage": lang}
+    if is_root:
+        version = VERSION_FILE.read_text(encoding="utf-8").strip()
+        graph.append({**book, "description": BOOK_SUBTITLE[lang],
+                      "bookFormat": "https://schema.org/EBook", "version": version})
+    else:
+        graph.append({"@type": "TechArticle", "headline": page_title, "description": description,
+                      "url": url, "inLanguage": lang, "isPartOf": book})
+    tags.append(json_ld({"@graph": graph}))
+    return "\n".join("  " + t for t in tags)
+
+
+def render_picker_seo_head():
+    lang = SUPPORTED_LANGS[0]
+    tags = seo_common(BOOK_TITLE, BOOK_SUBTITLE[lang], book_url(), "website", lang)
+    tags.append('<meta name="twitter:card" content="summary">')
+    for code in SUPPORTED_LANGS:
+        tags.append(f'<link rel="alternate" hreflang="{code}" '
+                    f'href="{attr(book_url(f"{code}/index.html"))}">')
+    tags.append(f'<link rel="alternate" hreflang="x-default" href="{attr(book_url())}">')
+    return tags
+
+
 def render_page(template, title, sidebar_html, body_html, prev_html, next_html,
-                lang, lang_switcher_html):
+                lang, lang_switcher_html, seo_html):
     page = template
     for key, text in STRINGS[lang].items():
         if key != "stub":
             page = page.replace(f"$t_{key}$", text)
     page_title = BOOK_TITLE if title == BOOK_TITLE else f"{title} — {BOOK_TITLE}"
     page = page.replace("$page_title$", escape_text(page_title))
+    page = page.replace("$seo_head$", seo_html)
     page = page.replace("$book_title$", escape_text(BOOK_TITLE))
     page = page.replace("$title$", escape_text(title))
     page = page.replace("$root$", "../")
@@ -513,6 +679,7 @@ def _dir_index_html(dir_path, rel_parts, depth):
         f'<meta charset="utf-8">\n'
         f'<meta name="viewport" content="width=device-width, initial-scale=1">\n'
         f'<title>{escape_text(title)} — {escape_text(BOOK_TITLE)}</title>\n'
+        f'{ROBOTS_NOINDEX}\n'
         f'<link rel="stylesheet" href="{assets}style.css">\n'
         f'</head>\n<body>\n'
         f'<div class="dir-listing">\n'
@@ -741,16 +908,18 @@ def build_pdf(sections, flat, version, lang_src, lang_out, lang):
 def build_root_index():
     lines = [
         '<!DOCTYPE html>',
-        '<html lang="en">',
+        f'<html lang="{SUPPORTED_LANGS[0]}">',
         '<head>',
         '<meta charset="utf-8">',
         '<meta name="viewport" content="width=device-width, initial-scale=1">',
         f'<title>{escape_text(BOOK_TITLE)}</title>',
+        *render_picker_seo_head(),
         '<link rel="stylesheet" href="assets/style.css">',
         '</head>',
         '<body>',
         '<div class="lang-landing">',
         f'<h1>{escape_text(BOOK_TITLE)}</h1>',
+        f'<p class="book-subtitle">{escape_text(BOOK_SUBTITLE[SUPPORTED_LANGS[0]])}</p>',
         '<ul>',
     ]
     for lang in SUPPORTED_LANGS:
@@ -808,8 +977,13 @@ def build_lang(lang, template, make_pdf=False):
         sidebar_html = render_sidebar(sections, highlight_href_for(href))
         prev_html, next_html = render_pager(flat, idx)
         lang_switcher_html = render_lang_switcher(lang, href)
+        if md_path.exists():
+            seo_html = render_seo_head(lang, href, page_title,
+                                       page_description(body_html, lang, href, page_title))
+        else:
+            seo_html = "  " + ROBOTS_NOINDEX
         page = render_page(template, page_title, sidebar_html, body_html,
-                           prev_html, next_html, lang, lang_switcher_html)
+                           prev_html, next_html, lang, lang_switcher_html, seo_html)
         out_path = lang_out / md_to_html_name(href)
         out_path.write_text(page, encoding="utf-8")
         built += 1
