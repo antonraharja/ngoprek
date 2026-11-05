@@ -41,12 +41,13 @@ the command line. To use it:
         lua -v
 
     You should see a line that starts with `Lua 5.` followed by a version
-    number. If you see that, Lua is installed. Skip to step 2.
+    number. This book uses Lua 5.4: if the number is lower, use Method B
+    instead. Otherwise Lua is installed. Skip to step 2.
 
 ::: warn
-If `lua -v` prints `'lua' is not recognised as the name of a cmdlet,
-function, script file, or operable program`, the installer did not add
-Lua to `PATH`. Use Method B instead.
+If `lua -v` prints an error saying the term `lua` is not recognized as the
+name of a cmdlet, function, or program, the installer did not add Lua to
+`PATH`. Use Method B instead.
 :::
 
 ### Method B: portable Lua from LuaBinaries
@@ -148,8 +149,8 @@ the same path inside your `lua-work` folder.
 ## What this chapter did not cover
 
 - **Roblox Studio.** Roblox uses its own Lua, called Luau, and its
-  scripts run inside Studio, not in the terminal. The final chapter
-  covers Studio. For now, everything runs with the regular `lua`
+  scripts run inside Studio, not in the terminal. The final part of
+  the book covers Studio. For now, everything runs with the regular `lua`
   interpreter.
 - **Other editors.** Others work fine (Notepad++, Sublime Text,
   ZeroBrane Studio), but the book assumes VS Code from here on. With a

@@ -45,8 +45,10 @@ print(a .. " + " .. b .. " = " .. c)
 
 **Common mistakes.**
 
-- Skipping `tonumber`. The values stay strings, so `a + b` fails with
-  *attempt to perform arithmetic on a string value*.
+- Skipping `tonumber`. Digits still add, because Lua converts numeric text
+  in arithmetic, but typed letters such as `abc` stop the program with
+  `attempt to add a 'string' with a 'string'`. `tonumber` makes the
+  conversion explicit and returns `nil` on bad input.
 - Wrapping `tonumber` around the *prompt*, not the *answer*.
   `tonumber("First number: ")` is `nil`, so the bug shows up a line later.
 

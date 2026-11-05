@@ -42,8 +42,8 @@ Run with:
 
 - `math.random(1, 3)` gives `1`, `2`, or `3`. Turn it into a word with
   `if`/`elseif`/`else`.
-- Check for an invalid choice first: if the typed word is none of the
-  three, say so and stop. `player ~= "rock" and player ~= "paper" and
+- Check for an invalid choice first: make it the first branch of the
+  result `if` chain, so the other branches are skipped. `player ~= "rock" and player ~= "paper" and
   player ~= "scissors"` is true only when none match.
 - The win test is three cases joined with `or`, each an `and` of the two
   moves, like `player == "rock" and computer == "scissors"`.

@@ -11,7 +11,7 @@ Encapsulation means keeping an object's data valid by changing it only
 through its own methods. The outside world asks the object to do things;
 it never reaches in to scramble the fields.
 
-Here is a `BankAccount`. The balance should never go negative, and you
+Here is an `Account`. The balance should never go negative, and you
 cannot deposit a negative amount. The *methods* enforce those rules:
 
 ```lua
@@ -53,10 +53,10 @@ print(acc:withdraw(1000))   -- false  (refused: not enough)
 print(acc:getBalance())     -- 70     (unchanged)
 ```
 
-The account can never reach an impossible state: every change goes
-through a method that checks first. If outside code could write
-`acc.balance = -500` directly, that guarantee is gone. So the deal is:
-*talk to the object through its methods*.
+Used this way, the account never reaches an impossible state: every
+change goes through a method that checks first. Lua does not stop outside
+code from writing `acc.balance = -500` directly, and that would break the
+guarantee. So the deal is: *talk to the object through its methods*.
 
 ## A clean public surface
 
@@ -79,7 +79,7 @@ nouns: `balance`, `name`, `hp`. `acc:withdraw(30)` should read like an
 instruction — it is one.
 
 ::: try-this
-Open `exercises/30/01-account.lua`. It has the `BankAccount` class. Add
+Open `exercises/30/01-account.lua`. It has the `Account` class. Add
 a `:canAfford(amount)` method that returns `true` if the balance is at
 least `amount`, without touching it. Use it before a withdraw.
 :::

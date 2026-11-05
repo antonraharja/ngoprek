@@ -1,7 +1,8 @@
 -- Homework 31, problem 1 -- sample answers.
 --
--- (The two snippets are unchanged. The answers are inside the
--- multi-line comment at the bottom.)
+-- (Only the plain Lua snippet is repeated here; the Luau snippet is in
+-- the starter file. The answers are inside the multi-line comment at
+-- the bottom.)
 
 local function greet(name)
     print("Hello, " .. name)
@@ -18,8 +19,9 @@ Sample differences (any three or more):
    The Luau version receives the name from a Roblox event
    (Players.PlayerAdded).
 2. The Lua version calls greet(input) directly. The Luau version
-   passes greet into :Connect, so the engine calls it later when
-   the event fires -- once per joining player.
+   passes a function to :Connect. The engine calls that function
+   when the event fires -- once per joining player -- and it calls
+   greet.
 3. The Luau version uses game:GetService("Players") to find the
    Players service. Standalone Lua has no `game` and no services.
 4. The Luau version reads `player.Name` -- a property of an

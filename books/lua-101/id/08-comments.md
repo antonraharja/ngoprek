@@ -44,8 +44,8 @@ Kesalahan paling umum bagi pemula adalah komentar yang hanya mengulang
 kode itu sendiri:
 
 ```lua
-local score = 0     -- set score to 0
-score = score + 10  -- add 10 to score
+local score = 0     -- set score ke 0
+score = score + 10  -- tambah 10 ke score
 ```
 
 Komentar seperti itu tidak berguna — kode sudah menjelaskan sendiri *apa*
@@ -53,8 +53,8 @@ yang dilakukannya. Komentar yang berguna menjelaskan *mengapa*, atau
 memberi peringatan tentang sesuatu yang tidak terduga:
 
 ```lua
-local score = 0       -- players always start a round on zero
-score = score + 10    -- bonus for finishing under par
+local score = 0       -- pemain selalu memulai ronde dari nol
+score = score + 10    -- bonus karena selesai di bawah target
 ```
 
 Aturan yang bagus: kalau komentar dan kode mengatakan hal yang sama,
@@ -106,9 +106,9 @@ berterima kasih pada dirimu sekarang.
 
 ```lua
 --[[
-  Greeting program.
-  Asks for nothing; just prints a friendly welcome banner.
-  Written while learning Chapter 08.
+  Program sapaan.
+  Tidak meminta apa pun; hanya mencetak banner sambutan yang ramah.
+  Ditulis saat mempelajari Bab 08.
 ]]
 
 print("Welcome!")

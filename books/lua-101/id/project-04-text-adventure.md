@@ -1,4 +1,4 @@
-# Mini-proyek Bagian 5: Text Adventure
+# Mini-proyek Bagian 5: Petualangan Teks
 
 Ini adalah proyek terbesar sejauh ini. Proyek ini menggunakan semua konsep dari Bagian 5 — fungsi, list, dictionary, modul — untuk membangun sebuah text adventure sederhana: pemain menjelajahi ruangan dengan mengetik perintah seperti `go north` dan `take torch`.
 
@@ -6,14 +6,14 @@ Ini adalah proyek terbesar sejauh ini. Proyek ini menggunakan semua konsep dari 
 
 Sebuah program yang, ketika dijalankan:
 
-1. Menempatkan pemain di ruangan awal.
+1. Menempatkan pemain di ruangan awal dan mencetak deskripsinya beserta
+   benda-benda yang ada di dalamnya.
 2. Melakukan perulangan:
-    - Mencetak deskripsi ruangan saat ini beserta benda-benda yang ada di dalamnya.
     - Meminta perintah dari pemain.
     - Menjalankan perintah tersebut:
         - `look` — deskripsikan ruangan saat ini lagi.
         - `go <direction>` — bergerak melalui pintu keluar (north, south,
-          east, west, up, down).
+          east, west, up, down) dan deskripsikan ruangan yang baru.
         - `take <item>` — ambil benda yang ada di lantai.
         - `inv` — tampilkan apa yang sedang dibawa pemain.
         - `quit` — hentikan permainan.
@@ -83,14 +83,17 @@ Untuk mengerjakan versi starter:
       local verb = words[1]
       local arg = words[2]
 
+  Fungsi `parse` di starter juga menggabungkan kata-kata sisanya, sehingga
+  `gold coin` tetap menjadi satu argumen.
+
 - Pengecekan kemenangan setelah `take` berhasil hanya butuh satu `if`: apakah
   itemnya adalah `gold coin`? Jika ya, cetak pesan menang dan `break` keluar dari
   perulangan utama.
 
 ## Yang belum boleh kamu gunakan
 
-- Method dan `self` (bab 26). Fungsi menerima tabel yang dikerjakannya sebagai
-  argumen biasa — `take(item, room, inventory)`, bukan `room:take(item)`.
+- Method dan `self` (bab 26). Pakai fungsi biasa seperti `take(item_name)`,
+  bukan `room:take(item)`.
 - Metatabel (bab 27). Tabel dan fungsi biasa sudah cukup.
 - Roblox API. Masih menggunakan Lua terminal biasa.
 
@@ -108,5 +111,5 @@ Semua ini tidak wajib untuk menyelesaikan proyek.
 Ketika kamu bisa menjelajahi semua ruangan, mengambil item satu per satu,
 dan memicu kemenangan dengan gold coin, proyek ini dianggap selesai.
 Lanjutkan ke
-[Bab 26 — Methods and self](26-methods-and-self.html), bab pertama yang
+[Bab 26 — Method dan self](26-methods-and-self.html), bab pertama yang
 menggunakan sintaks gaya Roblox secara langsung.

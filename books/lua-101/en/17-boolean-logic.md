@@ -41,22 +41,23 @@ Used in an `if`, this behaves like plain true/false logic — but the
 ## The default-value trick: `x or default`
 
 Because `or` returns its first truthy side, you can supply a fallback
-for a value that might be `nil`. Picture a name that may be empty:
+for a value that might be `nil`. Picture a name that may be `nil`:
 
 ```lua
-local typed_name = nil                 -- nothing was entered
+local typed_name = nil                 -- no value
 local name = typed_name or "stranger"
 print("Hello, " .. name)               -- Hello, stranger
 ```
 
-If `typed_name` had held a real value, `name` would keep it instead.
+If `typed_name` had held a real value, `name` would keep it instead. An
+empty string `""` counts as a real value here, because it is truthy.
 This `x or default` line is the standard Lua way to fall back to a
 default — you will see it everywhere a value might be missing.
 
 ::: try-this
-Open `exercises/17/01-default.lua`. `chosen` is set to `nil`. Use
-`chosen or "rock"` to fall back to `"rock"`, then print it. Set `chosen`
-to a real word and run again.
+Open `exercises/17/01-default.lua`. `chosen` is set to `nil`, and
+`chosen or "rock"` falls back to `"rock"`. Run it, set `chosen` to a real
+word, and run again.
 :::
 
 ## Short-circuit: the second side is skipped
@@ -122,7 +123,7 @@ and once with a real colour.
 Open `exercises/17/homework/02-truthy.lua`. For each of these values,
 print the value and whether it is truthy, using `not not value` to turn
 it into a real boolean: `0`, `""`, `nil`, `false`, `"hi"`. (Two `not`s
-flip falsy→false→true and truthy→true→... try it and see.)
+flip falsy→true→false and truthy→false→true. Try it and see.)
 
 ### Problem 3 — Guarded division
 

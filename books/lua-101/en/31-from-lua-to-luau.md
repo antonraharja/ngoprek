@@ -11,7 +11,8 @@ new ideas come from.
 Almost everything you have learned carries over to Luau unchanged:
 
 - Types: nil, boolean, number, string, table, function.
-- All the operators: arithmetic, comparison, logical, `..`, `#`.
+- The operators you have used: arithmetic, comparison, logical, `..`,
+  `#`.
 - `local`, `if`, `elseif`, `else`, `end`, `while`, `repeat`, `for`,
   `break`, `return`.
 - Functions, multiple return values, methods, the `self` parameter,
@@ -22,9 +23,31 @@ Almost everything you have learned carries over to Luau unchanged:
 - Most of the `string` library (`string.format`, `string.upper`,
   `string.gmatch`, etc.) and the `math` library.
 
-If you can write the Part 6 inventory project in plain Lua, that same
-code (minus the `io.*` calls and terminal `print`) drops straight
-into a Luau script.
+The classes from the Part 6 inventory project carry over as they are.
+The way its files connect does not: `require("inventory")` in `main.lua`
+looks for a file, and Roblox keeps code in script objects. The module
+goes in a `ModuleScript`, usually loaded with
+`require(script.Parent.Inventory)`. `print` still works; its text
+appears in the Output panel.
+
+## Luau vs Lua: language differences
+
+Luau is not Lua 5.4. These language details differ, and Roblox tutorials
+use the additions.
+
+Luau adds:
+
+- Compound assignment: `score += 1` means `score = score + 1`.
+- `continue`, which skips to the next pass of a loop.
+- Optional type annotations: `local score: number = 0`.
+- String interpolation with backticks: `` `Score: {score}` ``.
+
+Luau does not have:
+
+- Separate integers and floats (Chapter 13). There is one number type,
+  so `print(10 / 2)` prints `5`, not `5.0`, and `math.type` does not
+  exist.
+- `goto`, which Chapter 11 lists as a Lua reserved word.
 
 ## What is different
 
@@ -47,7 +70,8 @@ There are three kinds of script object:
 - **`ModuleScript`** — like a plain Lua module from chapter 25.
   Returns a table; other scripts `require` it.
 
-The book's mini-project uses one `Script` (server) and nothing else.
+Each of the two Part 7 mini-projects uses two server `Script`s and
+nothing else.
 
 ### 2. Built-in objects
 
@@ -61,7 +85,6 @@ Luau in Roblox gives you names plain Lua does not have:
 | `script`         | The script you are inside (your own object).     |
 | `Instance.new(class)` | Create a new Instance of the given class.   |
 | `task.wait(seconds)`  | Pause this script for the given duration.   |
-| `task.spawn(fn)` | Run `fn` in a new coroutine.                     |
 
 You create objects with `Instance.new`:
 
@@ -158,10 +181,11 @@ To run anything in Part 7, you need Roblox Studio, a free download:
 3. Click **Start Creating** — Studio downloads and installs.
 4. Open Studio and pick the **Baseplate** template.
 
-A flat grey plate opens. The left panel is the **Explorer** (the
-tree of Instances), the right panel shows the **Properties** of the
-selected item, and the bottom is the **Output** panel — where
-`print` ends up.
+A flat grey plate opens. The **Explorer** panel shows the tree of
+Instances, the **Properties** panel shows the properties of the
+selected item, and the **Output** panel is where `print` ends up. If
+a panel is missing, open it from the **View** tab or the **Window**
+menu; the name depends on the Studio version.
 
 The next four chapters dig into Studio — Instances, events, services,
 leaderstats — then the Part 7 mini-projects pull them together into

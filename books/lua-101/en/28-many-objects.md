@@ -103,7 +103,7 @@ table.insert(critters, Critter.new("Zip", 5))   -- a new critter joins
 table.remove(critters, 1)                        -- the first one leaves
 ```
 
-Objects are values like any other — added, removed, sorted, and counted.
+Objects are values like any other — added, removed, and counted.
 
 ## Homework
 
@@ -125,8 +125,9 @@ to add up everyone's HP and print the team total.
 ### Problem 3 — Who is hurt?
 
 Open `exercises/28/homework/03-who-is-hurt.lua`. Each hero has an `hp`
-and a `max_hp`. Loop over the party and print every hero whose `hp` is
-below `max_hp`.
+and a `max_hp`. First lower one hero's `hp`, for example
+`party[2].hp = 30`. Then loop over the party and print every hero whose
+`hp` is below `max_hp`.
 
 ### Challenge — Strongest hero
 

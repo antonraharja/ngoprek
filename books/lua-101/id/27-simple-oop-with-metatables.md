@@ -7,8 +7,9 @@ masing-masing satu per satu itu konyol. Bab ini memperkenalkan
 **metatable**, lalu menggunakannya untuk membuat satu tabel method yang
 dipakai bersama oleh semua instance.
 
-Di sinilah kode bergaya Roblox mulai terasa familiar. `Part`, `Player`,
-dan `Tool` di Roblox semuanya mengikuti pola ini.
+Di sinilah kode bergaya Roblox mulai terasa familiar. Objek Roblox seperti
+`Part`, `Player`, dan `Tool` dipakai dengan cara yang sama: field dengan `.`
+dan method dengan `:`.
 
 ## Class dengan `.new` dan `:method`
 
@@ -122,7 +123,7 @@ print(c:isAlive())     -- true
 ```
 
 Setiap `Character.new(...)` menghasilkan instance baru dengan `name`,
-`hp`, dan `max_hp` miliknya sendiri. Keempat method tinggal di
+`hp`, dan `max_hp` miliknya sendiri. Ketiga method dan `new` tinggal di
 `Character`; setiap instance menjangkaunya melalui `__index`.
 
 ## Pewarisan dengan dua lompatan `__index`

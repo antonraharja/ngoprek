@@ -1,4 +1,4 @@
-# 32. Instances dan Explorer — Solusi PR
+# 32. Instance dan Explorer — Solusi PR
 
 Cuplikan kode Roblox. Tempel salah satunya ke dalam `Script` di `ServerScriptService` lalu
 tekan **Play**. File `.lua`-nya ada di
@@ -36,7 +36,8 @@ part.Parent = workspace    -- Parent ditulis TERAKHIR: Part baru muncul
                            -- atur semua properti sebelum baris ini.
 ```
 
-Dengan `Parent` di paling akhir, Part muncul dengan ukuran dan warna yang tepat, tanpa kedipan.
+Dengan `Parent` di paling akhir, Part langsung aktif dengan ukuran dan warna akhirnya,
+jadi tidak ada perubahan susulan yang harus dikirim ke pemain.
 
 ## Soal 3 — Pencarian yang aman
 
@@ -65,7 +66,7 @@ for i = 1, 5 do
     pillar.Name = "Pillar" .. i
     pillar.Size = Vector3.new(2, 10, 2)
     pillar.Anchored = true
-    pillar.Position = Vector3.new(i * 6, 5, 0)   -- spaced along x
+    pillar.Position = Vector3.new(i * 6, 5, 0)   -- berjarak di sepanjang x
     pillar.BrickColor = BrickColor.new("Dark stone grey")
     pillar.Parent = workspace
 end
@@ -78,4 +79,4 @@ pakai untuk mencetak — di sini ia membangun lima Instance.
 ## Selesai?
 
 Kamu sudah bisa membuat, mengubah, menemukan, dan menghapus Instance dari kode. Selanjutnya:
-**Events dan connections** — bagaimana kode kamu bereaksi terhadap berbagai kejadian di dunia game.
+**Event dan Koneksi** — bagaimana kode kamu bereaksi terhadap berbagai kejadian di dunia game.

@@ -21,7 +21,7 @@ nilai dan mengembalikan boolean.
 ```lua
 print(7 == 7)     -- true
 print(7 == 8)     -- false
-print("a" == "A") -- false  (case matters)
+print("a" == "A") -- false  (huruf besar-kecil berpengaruh)
 print(7 ~= 8)     -- true
 print(3 < 5)      -- true
 print(3 >= 3)     -- true
@@ -131,8 +131,8 @@ Ini mengejutkan banyak orang, terutama bahwa `0` bersifat truthy. Ini berguna un
 memeriksa apakah sebuah variabel memiliki nilai:
 
 ```lua
-local name = io.read()    -- could be nil if input is empty in some cases
-if name then
+local name = io.read()    -- nil hanya jika input sudah berakhir; baris kosong adalah ""
+if name and name ~= "" then
     print("Hello, " .. name)
 else
     print("No name was entered.")

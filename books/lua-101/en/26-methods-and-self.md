@@ -67,9 +67,9 @@ print(counter.count)   -- 3
 ```
 
 Inside the body, `self` is just a normal parameter name. Write
-`self.x` to read a field, `self.x = ...` to change one. The name
-`self` is a convention, not a rule — it is just the implicit parameter
-the colon definition creates.
+`self.x` to read a field, `self.x = ...` to change one. A colon
+definition always names the parameter `self`. Only in the long form,
+`function counter.step(c)`, can you choose the name.
 
 ::: try-this
 Open `exercises/26/01-counter.lua`. It already has `counter:step`. Add
@@ -79,8 +79,8 @@ the bottom of the file.
 
 ## Built-in colon calls
 
-Many built-in functions accept either dot or colon syntax. The two
-forms are interchangeable:
+String functions accept either dot or colon syntax. For strings, the
+two forms are interchangeable:
 
 ```lua
 local name = "keiko"
@@ -92,7 +92,8 @@ print(name:upper())         -- KEIKO     -- same
 `name:upper()` passes `name` as the first argument to `string.upper`.
 This works because strings carry an implicit link to the `string`
 table, so any string method can be called as `s:method()`. You will
-see this everywhere in real Lua code.
+see this everywhere in real Lua code. This does not apply to `table`
+or `math`: `t:insert(x)` is an error, so write `table.insert(t, x)`.
 
 ## A small game object
 
@@ -122,7 +123,7 @@ dog:bark()       -- Rex is hoarse.
 
 The `dog` table holds the state; the method changes it on every call.
 This is the bit of object orientation you need for the next chapter,
-and the same pattern you see in Roblox: an `Instance` (a table) with
+and the same pattern you see in Roblox: an `Instance` (a Roblox object, not a table) with
 methods like `:Destroy()`, `:GetChildren()`, `:Clone()`.
 
 ## Common mistake: mixing the two forms
@@ -175,7 +176,7 @@ with:
 - `calc:mul(n)` — multiplies.
 - `calc:show()` — prints the current value with a label.
 
-Chain a few calls and confirm the value updates as expected.
+Make a few calls in a row and confirm the value updates as expected.
 
 ### Challenge — Stack
 
@@ -189,7 +190,7 @@ behaves like a stack:
   empty).
 - `stack:size()` — returns how many items are stored.
 
-Use `table.insert` and `table.remove` without the second argument —
+Use `table.insert` and `table.remove` without a position argument —
 that pushes and pops at the end of the list, the standard stack
 behaviour.
 :::

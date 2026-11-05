@@ -67,7 +67,7 @@ If the basic version works, try one of these:
 
 - After three wrong guesses, print a hint saying whether the target
   is even or odd.
-- Track the highest and lowest guess so far, and print the bracket
+- Track the highest too-low guess and the lowest too-high guess, and print the bracket
   each round, like `(known range: 32 to 49)`.
 
 Neither is required to consider the project finished.

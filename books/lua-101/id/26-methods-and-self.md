@@ -68,8 +68,8 @@ print(counter.count)   -- 3
 
 Di dalam tubuh fungsi, `self` hanyalah nama parameter biasa. Tulis
 `self.x` untuk membaca sebuah field, `self.x = ...` untuk mengubahnya.
-Nama `self` adalah konvensi, bukan aturan — itu hanya parameter implisit
-yang dibuat oleh definisi dengan titik dua.
+Definisi dengan titik dua selalu menamai parameternya `self`. Hanya pada
+bentuk panjang, `function counter.step(c)`, kamu bisa memilih namanya.
 
 ::: try-this
 Buka `exercises/26/01-counter.lua`. File itu sudah punya `counter:step`. Tambahkan
@@ -79,8 +79,8 @@ dari bagian bawah file.
 
 ## Pemanggilan titik dua bawaan
 
-Banyak fungsi bawaan menerima sintaks titik maupun titik dua. Kedua bentuk
-ini bisa dipertukarkan:
+Fungsi string menerima sintaks titik maupun titik dua. Untuk string, kedua
+bentuk ini bisa dipertukarkan:
 
 ```lua
 local name = "keiko"
@@ -92,7 +92,9 @@ print(name:upper())         -- KEIKO     -- same
 `name:upper()` mengoper `name` sebagai argumen pertama ke `string.upper`.
 Ini berfungsi karena string membawa tautan implisit ke tabel `string`,
 sehingga method string apa pun bisa dipanggil sebagai `s:method()`. Kamu
-akan melihat ini di mana-mana dalam kode Lua sungguhan.
+akan melihat ini di mana-mana dalam kode Lua sungguhan. Ini tidak berlaku
+untuk `table` atau `math`: `t:insert(x)` menghasilkan error, jadi tulis
+`table.insert(t, x)`.
 
 ## Objek game sederhana
 
@@ -123,7 +125,7 @@ dog:bark()       -- Rex is hoarse.
 Tabel `dog` menyimpan state; method mengubahnya di setiap pemanggilan.
 Ini adalah bagian dari pemrograman berorientasi objek yang kamu butuhkan
 untuk bab berikutnya, dan pola yang sama yang kamu lihat di Roblox:
-sebuah `Instance` (sebuah tabel) dengan method seperti `:Destroy()`,
+sebuah `Instance` (objek Roblox, bukan tabel) dengan method seperti `:Destroy()`,
 `:GetChildren()`, `:Clone()`.
 
 ## Kesalahan umum: mencampur dua bentuk
@@ -175,7 +177,7 @@ Buka `exercises/26/homework/03-calculator.lua`. Buat tabel `calc` dengan:
 - `calc:mul(n)` — mengalikan.
 - `calc:show()` — mencetak nilai saat ini dengan label.
 
-Rangkaikan beberapa pemanggilan dan pastikan nilainya diperbarui sesuai
+Panggil beberapa method berurutan dan pastikan nilainya diperbarui sesuai
 harapan.
 
 ### Tantangan — Stack
@@ -190,7 +192,7 @@ berperilaku seperti stack:
   kosong).
 - `stack:size()` — mengembalikan jumlah item yang tersimpan.
 
-Gunakan `table.insert` dan `table.remove` tanpa argumen kedua —
+Gunakan `table.insert` dan `table.remove` tanpa argumen posisi —
 itu akan push dan pop di akhir list, perilaku stack yang standar.
 :::
 

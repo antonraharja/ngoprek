@@ -22,7 +22,7 @@ Keluaran:
 - Membuat baris secara manual dengan perulangan dan `..`. Bisa berhasil, tapi
   `table.concat` adalah alat satu baris yang tepat untuk ini.
 
-## Soal 2 — Dari besar ke kecil
+## Soal 2 — Dari tinggi ke rendah
 
 **Soal.** Urutkan angka dari yang terbesar ke terkecil, lalu cetak semuanya.
 

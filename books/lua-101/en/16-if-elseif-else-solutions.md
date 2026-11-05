@@ -26,7 +26,8 @@ end
 
 - Writing `if n % 2 = 0`. Single `=` is assignment; the check needs
   `==`.
-- Forgetting `tonumber`. `n % 2` on a string is an error.
+- Forgetting `tonumber`. `n % 2` works only while the text is numeric;
+  letters stop the program with an error.
 
 ## Problem 2 — Roblox level gate
 

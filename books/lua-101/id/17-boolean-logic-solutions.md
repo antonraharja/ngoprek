@@ -9,7 +9,7 @@ File solusi `.lua` ada di `exercises/17/homework/solutions/`.
 **Solusi.**
 
 ```lua
-local fav = nil                  -- try a real colour here too
+local fav = nil                  -- coba juga warna yang nyata di sini
 local colour = fav or "blue"
 print("Your colour is " .. colour)
 ```
@@ -52,7 +52,7 @@ di atas `20`.
 
 ```lua
 local total = 90
-local count = 0                  -- try a real number too
+local count = 0                  -- coba juga angka yang nyata
 
 if count > 0 and total / count > 20 then
     print("Average: " .. (total / count))

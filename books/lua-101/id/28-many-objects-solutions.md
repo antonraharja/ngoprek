@@ -1,9 +1,9 @@
-# 28. Banyak objek sekaligus — Solusi PR
+# 28. Banyak objek bersama — Solusi PR
 
 File solusi ada di `exercises/28/homework/solutions/`. Keempat soal menggunakan
 class `Hero` kecil yang sama dari bagian atas masing-masing file starter.
 
-## Soal 1 — Regu para pahlawan
+## Soal 1 — Sekelompok pahlawan
 
 **Soal.** Buat daftar tiga pahlawan lalu cetak masing-masing.
 
@@ -50,6 +50,7 @@ Ini adalah pola akumulasi dari Bab 20, hanya saja sekarang kita membaca sebuah *
 **Solusi.**
 
 ```lua
+party[2].hp = 30   -- Ben menerima kerusakan
 for _, h in ipairs(party) do
     if h.hp < h.max_hp then
         print(h.name .. " is hurt.")
@@ -85,4 +86,4 @@ print("Strongest: " .. strongest.name)   -- Strongest: Cara
 
 ## Selesai?
 
-Kamu sekarang bisa mengelola seluruh koleksi objek menggunakan perulangan yang sudah kamu kuasai. Selanjutnya, **Pewarisan lebih dalam** memungkinkan satu class dibangun di atas class lain, sehingga perilaku yang sama cukup ditulis sekali saja.
+Kamu sekarang bisa mengelola seluruh koleksi objek menggunakan perulangan yang sudah kamu kuasai. Selanjutnya, **Pewarisan secara mendalam** memungkinkan satu class dibangun di atas class lain, sehingga perilaku yang sama cukup ditulis sekali saja.

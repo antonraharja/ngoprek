@@ -3,7 +3,7 @@
 Kamu sudah membangun tabel secara manual dan menelusurinya dengan `ipairs` dan
 `pairs`. Lua juga menyertakan sebuah **library tabel** kecil — fungsi-fungsi
 siap pakai untuk pekerjaan list yang kamu lakukan berulang kali: menambah,
-menghapus, menggabungkan ke string, dan mengurutkan. Kuasai keempat fungsi ini
+menghapus, menggabungkan ke string, dan mengurutkan. Kuasai fungsi-fungsi ini
 dan kamu tidak perlu membuatnya sendiri dari nol.
 
 Bab ini menggunakan bentuk *list* dari tabel yang dibahas di Bab 22.
@@ -106,7 +106,7 @@ print(math.max(table.unpack(nums)))   -- 9
 File PR ada di `exercises/24/homework/`.
 
 ::: homework
-### Soal 1 — Antrean belanja
+### Soal 1 — Daftar belanja
 
 Buka `exercises/24/homework/01-shopping-line.lua`. Sudah ada sebuah list nama
 item. Cetak semuanya dalam satu baris dipisahkan koma, menggunakan
@@ -129,7 +129,7 @@ satu per baris (`1. Ada`, `2. Ben`, ...).
 Buka `exercises/24/homework/04-top-three.lua`. Sudah ada sebuah list skor.
 Urutkan dari yang tertinggi, lalu cetak hanya tiga teratas dalam satu baris
 dipisahkan `" "`. Gunakan `table.sort` dan `table.concat`, ditambah perulangan
-kecil atau slice untuk mengambil tiga yang pertama saja.
+kecil, atau list baru yang dibuat dari tiga posisi pertama.
 :::
 
 Buntu atau sudah selesai? Buka

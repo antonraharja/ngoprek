@@ -31,14 +31,14 @@
 **Contoh jawaban.**
 
 ```flowchart
-N s oval 0 0 Start
-N a action 1 0 Take a slice of bread|from the loaf
-N b action 2 0 Put the slice in the toaster
-N c action 3 0 Push the toaster lever down
-N d action 4 0 Wait until the toast pops up
-N e action 5 0 Take the toast out
-N f action 6 0 Spread butter on the toast
-N g oval 7 0 Done
+N s oval 0 0 Mulai
+N a action 1 0 Ambil selembar roti|dari bungkusnya
+N b action 2 0 Masukkan roti ke pemanggang
+N c action 3 0 Tekan tuas pemanggang ke bawah
+N d action 4 0 Tunggu sampai roti melompat naik
+N e action 5 0 Keluarkan roti panggang
+N f action 6 0 Oleskan mentega pada roti
+N g oval 7 0 Selesai
 E s a
 E a b
 E b c
@@ -51,7 +51,7 @@ E f g
 **Kesalahan umum.**
 
 - Menyelipkan pertanyaan. *Apakah rotinya sudah cukup kecokelatan?* adalah
-  bentuk berlian, dan soal ini bilang tidak ada berlian. Percayakan kepada
+  bentuk belah ketupat, dan soal ini bilang tidak ada belah ketupat. Percayakan kepada
   pemanggang roti untuk pop sendiri.
 
 ## Soal 3 — Urutan dan keputusan
@@ -59,21 +59,21 @@ E f g
 **Contoh jawaban.**
 
 ```flowchart
-N s oval 0 1 Start
-N a action 1 1 Brush teeth
-N b action 2 1 Put on pyjamas
-N c action 3 1 Climb into bed
-N q decision 4 1 Is it a school night?
-N alarm action 5 0 Set the alarm
-N light action 6 1 Turn out the light
-N sleep oval 7 1 Sleep
+N s oval 0 1 Mulai
+N a action 1 1 Sikat gigi
+N b action 2 1 Pakai piyama
+N c action 3 1 Naik ke tempat tidur
+N q decision 4 1 Apakah ini|malam sekolah?
+N alarm action 5 0 Atur alarm
+N light action 6 1 Matikan lampu
+N sleep oval 7 1 Tidur
 E s a
 E a b
 E b c
 E c q
-E q alarm label=yes
+E q alarm label=ya
 E alarm light
-E q light label=no
+E q light label=tidak
 E light sleep
 ```
 
@@ -90,34 +90,34 @@ E light sleep
 memanggil hewan peliharaan, dan sebuah **keputusan** di bawah soal hadiah.
 
 ```flowchart
-N s oval 0 1 Start
-N f1 action 1 1 Fill the food bowl
-N f2 action 2 1 Fill the water bowl
-N setc action 3 1 Set call count to 0
-N q1 decision 4 1 Has the pet arrived?
-N showed action 4 2 Pet showed up
-N q2 decision 5 1 Is call count 5?
-N gaveup action 5 3 Gave up
-N call action 6 1 Call the pet
-N addc action 7 1 Add 1 to call count
-N q3 decision 8 1 Did the pet show up?
-N treat action 9 0 Give the pet a treat
-N away action 9 2 Put the food away
-N done oval 10 1 Done
+N s oval 0 1 Mulai
+N f1 action 1 1 Isi mangkuk makanan
+N f2 action 2 1 Isi mangkuk air
+N setc action 3 1 Set call count ke 0
+N q1 decision 4 1 Apakah hewan|sudah datang?
+N showed action 4 2 Hewan datang
+N q2 decision 5 1 Apakah call count 5?
+N gaveup action 5 3 Menyerah
+N call action 6 1 Panggil hewan peliharaan
+N addc action 7 1 Tambah 1 ke call count
+N q3 decision 8 1 Apakah hewan|datang?
+N treat action 9 0 Beri hadiah
+N away action 9 2 Simpan makanan
+N done oval 10 1 Selesai
 E s f1
 E f1 f2
 E f2 setc
 E setc q1
-E q1 showed label=yes
-E q1 q2 label=no
-E q2 gaveup label=yes
-E q2 call label=no
+E q1 showed label=ya
+E q1 q2 label=tidak
+E q2 gaveup label=ya
+E q2 call label=tidak
 E call addc
 E addc q1 route=back
 E showed q3 route=down
 E gaveup q3 route=down
-E q3 treat label=yes
-E q3 away label=no
+E q3 treat label=ya
+E q3 away label=tidak
 E treat done
 E away done
 ```

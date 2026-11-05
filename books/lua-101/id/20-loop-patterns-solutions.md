@@ -74,7 +74,7 @@ end
 
 print("total", total)        -- 210
 print("evens", evens)        -- 10
-print("divisible by 9", has_nine)  -- true   (9 and 18)
+print("divisible by 9", has_nine)  -- true   (9 dan 18)
 ```
 
 **Kesalahan umum.**
@@ -83,4 +83,4 @@ print("divisible by 9", has_nine)  -- true   (9 and 18)
 
 ## Selesai?
 
-Begitulah akhir dari Bagian 4. Sekarang kamu sudah bisa bercabang dengan `if`, bernalar tentang nilai kebenaran menggunakan `and`/`or`/`not`, mengulang dengan berbagai jenis perulangan, menyarangkan perulangan untuk grid, dan memilih pola perulangan yang tepat sekilas pandang. Bagian 4 punya **dua** mini-proyek untuk merangkum semuanya: Number Guessing Game dan Rock-Paper-Scissors.
+Begitulah akhir dari Bagian 4. Sekarang kamu sudah bisa bercabang dengan `if`, bernalar tentang nilai kebenaran menggunakan `and`/`or`/`not`, mengulang dengan berbagai jenis perulangan, menyarangkan perulangan untuk grid, dan memilih pola perulangan yang tepat sekilas pandang. Bagian 4 punya **dua** mini-proyek untuk merangkum semuanya: Game Tebak Angka dan Batu-Gunting-Kertas.

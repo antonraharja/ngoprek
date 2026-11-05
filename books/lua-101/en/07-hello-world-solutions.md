@@ -144,8 +144,8 @@ print("She remembered the riddle on the wall and spoke the password.")
 
 **Common mistakes.**
 
-- Forgetting the closing `]]`. Then everything after `--[[` counts as
-  comment, including your `print` calls, and the program prints nothing.
+- Forgetting the closing `]]`. Lua stops with `unfinished long comment`
+  and runs nothing, including your `print` calls.
 - Putting `--[[` in the middle of a code line. It works, but it is
   confusing. Keep multi-line comments on their own lines for now.
 

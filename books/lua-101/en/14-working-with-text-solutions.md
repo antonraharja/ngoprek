@@ -75,7 +75,7 @@ print(dashed)         -- meet-me-at-noon
 - Surprise at the trailing number. `gsub` returns the string *and* the
   count; capture it to keep just the string.
 
-## Challenge — Last word length
+## Challenge — Last three letters and length
 
 **Problem.** Print the last three characters with a negative index, and
 the length with `#`.

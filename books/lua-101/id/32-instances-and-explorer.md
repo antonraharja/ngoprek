@@ -7,7 +7,7 @@ Bab ini akan membahas lebih dalam: apa itu Instance, cara melihatnya di
 
 ## Explorer adalah pohonnya
 
-Buka Studio dengan template **Baseplate**. Panel **Explorer** (kanan atas)
+Buka Studio dengan template **Baseplate**. Panel **Explorer**
 menampilkan experience sebagai pohon yang bisa dibuka-tutup:
 
     game
@@ -39,15 +39,15 @@ part.Parent = workspace
 
 Buat sebuah Part, atur nama, ukuran, dan posisinya, kunci supaya tidak jatuh karena
 gravitasi, lalu tempatkan di `workspace`. Mengatur `Parent` membuatnya muncul di
-dunia dan di Explorer.
+dunia dan di Explorer. Contoh ini ada di `exercises/32/01-make-part.lua`.
 
 `Vector3.new(x, y, z)` adalah nilai 3D untuk ukuran dan posisi: `x` adalah
 kiri/kanan, `y` atas/bawah, `z` depan/belakang.
 
 ::: warn
 Atur properti-propertinya **sebelum** `Parent`. Begitu diberi parent, Part langsung
-aktif; mengatur ukuran dan warna terlebih dahulu mencegah kedipan di mana tampilannya
-terlihat salah sesaat.
+aktif, sehingga setiap perubahan setelahnya harus dikirim ke semua pemain dan diproses
+oleh engine. Mengatur semuanya terlebih dahulu menghindari pekerjaan tambahan itu.
 :::
 
 ## Properti yang perlu diketahui

@@ -51,6 +51,8 @@ end
 ```
 
 Setiap `FindFirstChild` dijaga dengan `if`, sehingga folder atau nilai yang tidak ada tidak akan menyebabkan crash.
+Untuk mencobanya, tempel kode ini di dalam handler `PlayerAdded` dari Soal 2, setelah
+baris terakhir setup, yang menyediakan `player` dan `Wins`.
 
 ## Tantangan — Dua statistik
 
@@ -85,6 +87,6 @@ Itulah seluruh isi buku ini. Kamu sudah bisa menginstal Lua, menulis dan
 menjalankan program, membuat keputusan dan perulangan, membangun data dengan
 tabel, mengorganisir kode dengan fungsi, modul, dan class, serta membawa
 semuanya ke Roblox Studio melalui Instance, event, service, dan leaderstats.
-Dua mini-proyek terakhir — Touch-to-Collect Coin dan Collect-All-Coins —
+Dua mini-proyek terakhir — Sentuh Koin dan Kumpulkan Semua Koin —
 membawa sisi Roblox ke dalam scene yang bisa dimainkan. Semoga sukses dengan
 game-nya; terminal selalu siap kapan pun kamu butuhkan.

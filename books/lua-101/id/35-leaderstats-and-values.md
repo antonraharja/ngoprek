@@ -25,7 +25,7 @@ lewat `.Value`:
 local coins = Instance.new("IntValue")
 coins.Name = "Coins"
 coins.Value = 0
--- later:
+-- nanti:
 coins.Value = coins.Value + 1
 ```
 
@@ -38,8 +38,8 @@ pada leaderboard**, dengan `Name` masing-masing objek menjadi judul kolom.
 Jadi skor "Coins" per pemain artinya:
 
     Player
-     └─ leaderstats   (a Folder)
-         └─ Coins     (an IntValue, starting at 0)
+     └─ leaderstats   (sebuah Folder)
+         └─ Coins     (sebuah IntValue, mulai dari 0)
 
 ## Membangunnya saat pemain bergabung
 
@@ -51,11 +51,11 @@ local Players = game:GetService("Players")
 
 Players.PlayerAdded:Connect(function(player)
     local leaderstats = Instance.new("Folder")
-    leaderstats.Name = "leaderstats"      -- the exact name matters
+    leaderstats.Name = "leaderstats"      -- nama persisnya penting
     leaderstats.Parent = player
 
     local coins = Instance.new("IntValue")
-    coins.Name = "Coins"                  -- becomes the column heading
+    coins.Name = "Coins"                  -- menjadi judul kolom
     coins.Value = 0
     coins.Parent = leaderstats
 end)
@@ -63,11 +63,12 @@ end)
 
 Dua nama itulah yang melakukan semua pekerjaan: folder harus bernama
 `leaderstats`, dan nama value object menjadi kolom. Tulis keduanya dengan
-benar dan papan skor akan muncul sendiri.
+benar dan papan skor akan muncul sendiri. Contoh ini ada di
+`exercises/35/01-leaderstats.lua`.
 
 ## Mengubah skor
 
-Setelah value object ada, menambah skor cukup satu baris. Dari handler
+Setelah value object ada, menambah skor butuh tiga baris. Dari handler
 sentuhan koin, cari `Coins` milik pemain dan tambahkan:
 
 ```lua
@@ -77,12 +78,12 @@ coins.Value = coins.Value + 1
 ```
 
 `FindFirstChild` (Bab 32) adalah cara aman untuk masuk ke dalam pohon
-Instance: ia mengembalikan `nil` alih-alih error ketika sesuatu tidak ada,
-jadi periksa dulu sebelum dipakai.
+Instance: ia mengembalikan `nil` alih-alih error ketika sesuatu tidak ada.
+Versi pendek ini tidak memakai pengecekan `if`; Soal 3 menambahkannya.
 
 ::: note
-Inilah mekanisme di balik mini-proyek terakhir: Touch-to-Collect Coin
-menyiapkan `leaderstats` dan menambahkan koin saat disentuh; Collect-All-Coins
+Inilah mekanisme di balik mini-proyek terakhir: Sentuh Koin
+menyiapkan `leaderstats` dan menambahkan koin saat disentuh; Kumpulkan Semua Koin
 melakukan hal yang sama untuk banyak koin sekaligus.
 :::
 

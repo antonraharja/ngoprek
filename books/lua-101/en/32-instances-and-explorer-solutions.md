@@ -36,7 +36,8 @@ part.Parent = workspace    -- Parent goes LAST: the Part only becomes
                            -- set every property before this line.
 ```
 
-With `Parent` last, the Part appears the right size and colour, no flicker.
+With `Parent` last, the Part goes live with its final size and colour,
+so no later change has to be sent to players.
 
 ## Problem 3 — Safe find
 

@@ -12,8 +12,9 @@ Lua has two kinds of number:
 - **Float.** A number with a decimal point: `3.14`, `0.5`, `-1.0`.
 
 Most of the time you do not have to care which is which. `7` is an
-integer, `7.0` is a float, and Lua mixes them freely. Two integers
-produce an integer; anything with a float produces a float.
+integer, `7.0` is a float, and Lua mixes them freely. On two integers,
+`+`, `-`, `*`, `//` and `%` produce an integer, while `/` and `^` always
+produce a float; anything with a float produces a float.
 
 `type()` reports both as `"number"`. To tell them apart, use
 `math.type()`:

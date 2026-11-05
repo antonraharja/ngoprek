@@ -142,6 +142,6 @@ yang membuat kode pemanggil lebih jelas.
 
 ## Selesai?
 
-Dua bab berikutnya membahas **tabel**, struktur di balik segalanya mulai
+Tiga bab berikutnya membahas **tabel**, struktur di balik segalanya mulai
 dari daftar hingga pohon objek Roblox. Lalu **modul** untuk memisahkan
 kode ke beberapa file, dan mini-proyek Bagian 5: petualangan berbasis teks.

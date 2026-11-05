@@ -33,7 +33,6 @@ Two classes in the same module file:
 3. Lists the inventory.
 4. Removes one item by name.
 5. Lists again.
-6. Prints total weight and value as a summary.
 
 A sample run:
 
@@ -87,5 +86,5 @@ modules, tables, methods, metatables.
 ## Done?
 
 When the scenario runs cleanly from `main.lua`, you're done. Next:
-[Chapter 31 — From Lua to Luau](31-from-lua-to-luau.html), the
-bridge to Roblox Studio.
+[Mini-project: Monster Battle](project-monster-battle.html), the
+second Part 6 project.

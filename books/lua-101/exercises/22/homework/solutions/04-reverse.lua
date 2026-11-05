@@ -9,8 +9,8 @@ local function reverse(list)
 end
 
 local fruits = {"apple", "banana", "cherry"}
-print("Before: " .. table.concat(fruits, ", "))
+print(table.concat(fruits, ", "))            -- apple, banana, cherry
 
 local reversed = reverse(fruits)
-print("After:  " .. table.concat(reversed, ", "))
-print("Orig:   " .. table.concat(fruits, ", "))
+print(table.concat(reversed, ", "))          -- cherry, banana, apple
+print(table.concat(fruits, ", "))            -- apple, banana, cherry (unchanged)

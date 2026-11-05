@@ -1,7 +1,7 @@
 # 10. Membaca pesan error — Solusi PR
 
 File solusi `.lua` ada di `exercises/10/homework/solutions/`.
-PR-PR ini melatih *perulangan*: jalankan, baca error pertama, perbaiki satu
+PR-PR ini melatih *siklus*: jalankan, baca error pertama, perbaiki satu
 hal, jalankan lagi.
 
 ## Soal 1 — Beri nama errornya
@@ -24,7 +24,7 @@ nil value* — variabelnya tidak punya nilai, jadi nilainya adalah `nil`. Perbai
 ```lua
 local player_name = "Keiko"
 print("Hello, " .. player_name)
--- error type: attempt to concatenate a nil value
+-- jenis error: attempt to concatenate a nil value
 ```
 
 ## Soal 2 — Perbaiki tanda kutipnya
@@ -66,10 +66,11 @@ print("Fixed!")
 
 **Soal.** Tiga kesalahan, masing-masing satu jenis, diperbaiki satu per satu.
 
-**Cara pikirnya.** Jalankan. Error pertama adalah unfinished string atau
-`print` yang salah ketik, mana pun yang muncul lebih dulu. Perbaiki. Jalankan
-lagi — error berikutnya muncul. Perbaiki. Jalankan lagi untuk `end` yang hilang.
-Perulangannya, bekerja sesuai tujuan.
+**Cara pikirnya.** Jalankan. Error pertama adalah unfinished string. Perbaiki.
+Jalankan lagi — error berikutnya adalah `end` yang hilang, karena Lua memeriksa
+seluruh file untuk kesalahan seperti ini sebelum menjalankan apa pun. Perbaiki.
+Jalankan lagi untuk `print` yang salah ketik, yang baru gagal saat baris itu
+dijalankan. Siklusnya, bekerja sesuai tujuan.
 
 **Solusi.**
 

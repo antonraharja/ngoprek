@@ -1,4 +1,4 @@
-# 04. Menelusuri program dengan tangan — Solusi PR
+# 04. Penelusuran program secara manual — Solusi PR
 
 Ini adalah soal-soal di kertas, jadi "solusi" yang dimaksud adalah tabel penelusuran yang sudah selesai beserta keluarannya. Bandingkan tabelmu dengan yang ada di sini. Keluaran yang salah hampir selalu berasal dari satu baris di mana nilai baru ditulis di kolom yang keliru, atau satu putaran perulangan yang terlewat.
 

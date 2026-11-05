@@ -1,7 +1,7 @@
 # Mini-proyek Bagian 4: Batu-Gunting-Kertas
 
-Proyek kedua di Bagian 4 ini adalah permainan klasik. Kamu ketik batu, gunting, atau
-kertas; komputer memilih secara acak; program menentukan siapa yang menang. Ini
+Proyek kedua di Bagian 4 ini adalah permainan klasik. Kamu ketik `rock`, `paper`, atau
+`scissors`; komputer memilih secara acak; program menentukan siapa yang menang. Ini
 menggabungkan angka acak, `if`/`elseif`/`else`, dan `and`/`or` — program pertamamu
 yang dimainkan *melawan* komputer.
 
@@ -42,8 +42,8 @@ Jalankan dengan:
 
 - `math.random(1, 3)` menghasilkan `1`, `2`, atau `3`. Ubah menjadi kata dengan
   `if`/`elseif`/`else`.
-- Periksa pilihan yang tidak valid terlebih dahulu: jika kata yang diketik bukan salah
-  satu dari ketiganya, beri tahu pemain dan hentikan program. `player ~= "rock" and player ~= "paper" and
+- Periksa pilihan yang tidak valid terlebih dahulu: jadikan cabang pertama dari
+  rantai `if` untuk hasil, sehingga cabang lainnya dilewati. `player ~= "rock" and player ~= "paper" and
   player ~= "scissors"` bernilai true hanya jika tidak ada yang cocok.
 - Tes kemenangan adalah tiga kasus yang digabung dengan `or`, masing-masing merupakan `and` dari dua
   gerakan, seperti `player == "rock" and computer == "scissors"`.

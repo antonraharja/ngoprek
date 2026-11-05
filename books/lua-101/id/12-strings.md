@@ -57,7 +57,7 @@ Library string Lua ada di tabel `string`. Dua fungsi sederhananya adalah
 local name = "Keiko"
 print(string.upper(name))   -- KEIKO
 print(string.lower(name))   -- keiko
-print(name)                  -- Keiko  (still the original)
+print(name)                  -- Keiko  (tetap yang asli)
 ```
 
 ## Mengulang string
@@ -108,7 +108,7 @@ keluarannya menjadi `Keiko has 95 HP at level 7`.
 
 Beberapa karakter sulit ditulis di dalam string karena bentrok dengan
 tanda baca Lua. Solusinya adalah **escape sequence** — backslash `\`
-diikuti sebuah huruf, yang oleh Lua diganti dengan karakter khusus tersebut:
+diikuti sebuah karakter, yang oleh Lua diganti dengan karakter khusus tersebut:
 
 | Sequence | Artinya                              |
 |----------|--------------------------------------|

@@ -72,7 +72,8 @@ print(square(3) + 1)       -- 10
 ```
 
 `return` ends the function at once and hands the value back. A function
-with no `return` returns `nil`.
+with no `return` returns no value; `local x = f()` then gives `x` the
+value `nil`.
 
 ::: try-this
 Open `exercises/21/01-square.lua`. Add a function `cube(n)` that
@@ -92,12 +93,13 @@ local q, r = divmod(17, 5)
 print(q, r)   -- 3  2
 ```
 
-This is one of Lua's nicest features. It returns in chapter 22 with
+This is one of Lua's nicest features. It returns in chapter 24 with
 `table.unpack`, and you saw it in chapter 11 as `a, b = b, a` — the
 swap trick from the other side.
 
-Where only one value is expected (inside a `..`, or as an argument),
-only the first is kept; the rest are discarded.
+A call that is not the last item in a list of arguments or values, or
+that is inside a `..`, keeps only its first value. As the last argument,
+as in `print(divmod(17, 5))`, all values are passed on.
 
 ## Early `return` for guard checks
 

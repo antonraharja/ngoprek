@@ -1,6 +1,8 @@
-# 33. Events dan connections — Solusi PR
+# 33. Event dan Koneksi — Solusi PR
 
-Cuplikan kode Roblox — tempel ke dalam `Script` di Studio untuk mencobanya. File
+Cuplikan kode Roblox — tempel ke dalam `Script` di Studio untuk mencobanya. Cuplikan
+yang memakai `part` butuh sebuah Part bernama `Coin` di Workspace dan, kalau cuplikannya
+belum memuatnya, baris `local part = workspace.Coin` di atasnya. File
 `.lua` ada di `exercises/33/homework/solutions/`.
 
 ## Soal 1 — Touched printer
@@ -35,6 +37,7 @@ end)
 **Solusi.**
 
 ```lua
+local part = workspace.Coin
 local collected = false
 
 part.Touched:Connect(function(otherPart)
@@ -62,6 +65,8 @@ local Players = game:GetService("Players")
 
 part.Touched:Connect(function(otherPart)
     local character = otherPart.Parent
+    if character == nil then return end
+
     local player = Players:GetPlayerFromCharacter(character)
     if player then
         print(player.Name .. " scored")
@@ -71,11 +76,13 @@ end)
 
 `GetPlayerFromCharacter` mengembalikan `nil` untuk apa pun yang bukan bagian dari
 karakter pemain, sehingga penjaga `if player` mengabaikan benda-benda lain dan
-hanya bereaksi terhadap pemain.
+hanya bereaksi terhadap pemain. Fungsi ini juga mengembalikan `nil` ketika topi atau
+aksesori lain yang menyentuh, karena `Parent` dari Part itu adalah aksesorinya, bukan
+karakternya.
 
 ## Selesai?
 
 Kodemu sekarang bisa bereaksi terhadap dunia — sentuhan, pemain yang bergabung, dan masih banyak lagi — dengan
-debounce untuk menjaganya tetap terkendali. Selanjutnya, **Services dan data model** memetakan
+debounce untuk menjaganya tetap terkendali. Selanjutnya, **Services dan Data Model** memetakan
 container-container besar yang bisa diakses oleh skripmu: `Workspace`, `Players`, dan
 seterusnya.

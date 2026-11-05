@@ -50,9 +50,9 @@ menyesuaikan keluaran yang diminta. Sesuaikan spasinya sesuai keinginan.
 
 **Kesalahan umum.**
 
-- Memakai `%d` untuk string atau `%s` untuk angka. Placeholder yang
-  salah menghasilkan error seperti *bad argument to format*. Pasangkan `%s` dengan
-  string dan `%d` dengan bilangan bulat.
+- Memakai `%d` untuk teks yang bukan angka. Lua berhenti dengan error seperti
+  `bad argument #2 to 'format' (number expected, got string)`. (`%s` juga
+  menerima angka.) Pasangkan `%s` dengan string dan `%d` dengan bilangan bulat.
 - Lupa mengoper cukup argumen. Tiga placeholder butuh tiga nilai.
 
 ## Soal 3 — Puisi tiga baris dalam satu print
@@ -69,9 +69,9 @@ dan string ini sudah mengandung karakter baris baru.
 
 ```lua
 print("Code is poetry,\nbugs are typos,\nfix them and ship.")
--- One print call still produced three lines because the string itself
--- contained two `\n` characters, each of which Lua replaces with a
--- newline before sending to the terminal.
+-- Satu pemanggilan print tetap menghasilkan tiga baris karena string itu
+-- sendiri berisi dua karakter `\n`, yang masing-masing diganti Lua dengan
+-- baris baru sebelum dikirim ke terminal.
 ```
 
 **Kesalahan umum.**
@@ -119,10 +119,10 @@ Ganti `title` ke `"SHOP"` dan bordernya mengecil. Makanya kamu pakai
 
 - Hard-coding jumlah tanda hubung. Tantangannya adalah menghitung
   panjangnya dari `#title`.
-- Bingung antara `#title + 4` (panjang border dalam karakter) dengan
+- Bingung antara `#title + 6` (panjang border dalam karakter) dengan
   isi string. Yang pertama adalah angka yang dioper ke `string.rep`;
   yang kedua adalah teks sebenarnya.
 
 ## Sudah selesai?
 
-Berikutnya adalah **Angka dan matematika**, lalu **Menerima input**, kemudian mini-proyek Bagian 3.
+Berikutnya adalah **Angka dan matematika**, lalu **Bekerja dengan teks**, lalu **Menerima masukan**, kemudian mini-proyek Bagian 3.

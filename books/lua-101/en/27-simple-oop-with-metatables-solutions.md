@@ -208,11 +208,12 @@ metatable to the more specific class. The lookup chain is now
 
 **Common mistakes.**
 
-- Forgetting `Dog.__index = Dog`. Then methods on `Dog` aren't
-  reachable from instances; lookups skip straight to `Animal`, because
-  that is what the *metatable of `Dog`* (not `Dog` itself) points at.
-  Two `__index` lines, on two different objects, doing two different
-  jobs.
+- Forgetting `Dog.__index = Dog`. An instance's metatable is `Dog`, and
+  without this field the lookup stops at the instance: `rex:bark()` and
+  `rex:describe()` both fail with *attempt to call a nil value*. The
+  other `__index`, on the *metatable of `Dog`*, only takes effect once a
+  lookup reaches `Dog`. Two `__index` lines, on two different objects,
+  doing two different jobs.
 
 ## Done?
 

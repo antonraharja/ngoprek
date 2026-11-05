@@ -1,7 +1,7 @@
 # 10. Reading error messages
 
 When a program is wrong, Lua does not stay silent — it prints an
-**error message** and stops. Beginners see that red text as scary noise
+**error message** and stops. Beginners see that text as scary noise
 and start changing things at random. But it is not noise: Lua is
 telling you exactly which line to look at and hinting at what is wrong.
 This chapter teaches you to read it.
@@ -60,7 +60,7 @@ You glued `..` onto something that has no value.
 print("score: " .. nil)
 ```
 
-    lua: hello.lua:2: attempt to concatenate a nil value
+    lua: hello.lua:1: attempt to concatenate a nil value
 
 Something on one side of `..` is `nil` — often a variable you never
 gave a value, or whose name is misspelled. Fix: make sure both sides
@@ -71,7 +71,7 @@ hold a string or number.
 You opened an `if`, `for`, `while`, or `function` and never closed it.
 
 ```lua
-if x > 3 then
+if 5 > 3 then
   print("big")
 ```
 

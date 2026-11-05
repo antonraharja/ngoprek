@@ -126,10 +126,10 @@ cetak `type(x)` lagi.
 
 ```lua
 --[[
-  nil is Lua's word for "there is no value here at all".
-  It is not the same as 0 or "" or false. It is the absence
-  of a value. A variable that has been declared but never
-  assigned holds nil.
+  nil adalah kata Lua untuk "tidak ada nilai sama sekali di sini".
+  Ini tidak sama dengan 0, "", atau false. Ini berarti nilainya
+  tidak ada. Variabel yang sudah dideklarasikan tapi belum
+  pernah diberi nilai berisi nil.
 ]]
 
 local treasure

@@ -180,8 +180,8 @@ of the list — the right place for stack operations.
 - Using `table.insert(self.items, 1, v)` and `table.remove(self.items, 1)`.
   That inserts at the *front* — a queue, not a stack — and costs more
   because every other item shifts.
-- Forgetting to return from `pop` and `peek`. The default return is
-  `nil`, which silently breaks the test.
+- Forgetting to return from `pop` and `peek`. The caller then gets no
+  value, which silently breaks the test.
 
 ## Done?
 

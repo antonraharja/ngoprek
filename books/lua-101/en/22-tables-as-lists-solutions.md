@@ -31,8 +31,6 @@ Output:
 
 - Indexing from 0: `for i = 0, #games do print(games[i]) end`. The
   first pass prints `nil`; position 0 has no value.
-- Using `pairs` instead of `ipairs`. Both work on a list, but
-  `pairs` does not guarantee order, so prefer `ipairs`.
 
 ## Problem 2 — Sum the list
 
@@ -96,7 +94,7 @@ table.remove(list, 2)
 show("After remove@2 ")
 ```
 
-A trimmed sample of the output:
+Output:
 
     Start          : apple, banana, cherry
     After append   : apple, banana, cherry, date
@@ -137,7 +135,7 @@ print(table.concat(fruits, ", "))            -- apple, banana, cherry (unchanged
 ```
 
 `table.concat(list, sep)` joins a list of strings with a separator.
-No chapter covered it, but it is the natural tool for *displaying* a
+Chapter 24 covers it properly, but it is the natural tool for *displaying* a
 list as one line.
 
 **Common mistakes.**

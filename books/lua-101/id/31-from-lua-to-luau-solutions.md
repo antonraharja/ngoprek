@@ -1,16 +1,19 @@
 # 31. Dari Lua ke Luau — Solusi PR
 
 Soal-soal ini tidak bisa dijalankan di terminal — semuanya adalah potongan kode Roblox.
-Untuk mencobanya, tempel masing-masing ke dalam `Script` di Roblox Studio lalu tekan
-**Play**.
+Soal 1 adalah jawaban tertulis. Untuk mencoba yang lain, tempel salah satunya ke dalam
+`Script` di Roblox Studio lalu tekan **Play**. Soal 3 juga butuh sebuah Part bernama
+`Coin` di Workspace dan baris `local part = workspace.Coin` di atas potongan kodenya.
+Tantangan butuh sebuah Part bernama `BlinkPart` di Workspace.
 
 ## Soal 1 — Temukan perbedaannya
 
 **Contoh jawaban (minimal tiga dari):**
 
 - Lua menggunakan `io.read` untuk input; Luau membaca dari event dalam dunia game.
-- Lua memanggil `greet` secara langsung; Luau menghubungkannya ke sebuah event
-  (`Players.PlayerAdded:Connect(...)`) dan membiarkan engine yang memanggilnya.
+- Lua memanggil `greet` secara langsung; Luau menghubungkan sebuah fungsi ke sebuah event
+  (`Players.PlayerAdded:Connect(...)`), engine memanggil fungsi itu, lalu fungsi itu
+  memanggil `greet`.
 - `print(...)` di Lua menulis ke terminal; di Roblox ia menulis ke
   panel Output di dalam Studio.
 - Luau membaca `player.Name` — sebuah properti dari sebuah Instance. Lua biasa
@@ -34,9 +37,9 @@ part.Anchored = true
 part.Parent = workspace
 ```
 
-Urutan itu penting: atur semua properti *sebelum* `Parent`. Sebuah Part akan muncul
-begitu ia di-parent ke `workspace`, jadi mengatur properti terlebih dahulu mencegah
-kilatan singkat dengan ukuran atau warna yang salah.
+Atur semua properti *sebelum* `Parent`. Sebuah Part langsung aktif begitu ia di-parent
+ke `workspace`, dan setiap perubahan setelah itu harus dikirim ke semua pemain, jadi
+mengatur properti terlebih dahulu menghemat pekerjaan itu.
 
 **Kesalahan umum.**
 
@@ -67,16 +70,13 @@ Tiga hal yang perlu diperhatikan:
 
 - Menulis `part.Touched(function ...)` tanpa `:Connect`. Itu adalah error —
   `Touched` adalah sebuah event, bukan fungsi yang bisa dipanggil langsung.
-- Menggunakan `Touched:Wait()` alih-alih `:Connect`. `:Wait()` hanya menangkap
-  *satu* sentuhan, lalu berhenti. Untuk event yang harus terus aktif,
-  gunakan `:Connect`.
 
 ## Tantangan — Part berkedip
 
 **Solusi lengkap.**
 
 ```lua
-local part = workspace.BlinkPart      -- assume a Part named BlinkPart
+local part = workspace.BlinkPart      -- anggap ada Part bernama BlinkPart
 
 local red = BrickColor.new("Bright red")
 local blue = BrickColor.new("Bright blue")
@@ -109,8 +109,8 @@ yang bersih.
 
 ## Selesai?
 
-Empat bab berikutnya akan membahas Roblox lebih dalam — **Instances dan Explorer**,
-**Events dan koneksi**, **Services dan data model**,
+Empat bab berikutnya akan membahas Roblox lebih dalam — **Instance dan Explorer**,
+**Event dan Koneksi**, **Services dan Data Model**,
 serta **leaderstats dan value objects** — kemudian dua mini-proyek di Bagian 7,
-yaitu Touch-to-Collect Coin dan Collect-All-Coins, akan mewujudkan semuanya
+yaitu Sentuh Koin dan Kumpulkan Semua Koin, akan mewujudkan semuanya
 dalam scene Studio yang sesungguhnya.

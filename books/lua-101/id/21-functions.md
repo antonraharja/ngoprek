@@ -76,7 +76,8 @@ print(square(3) + 1)       -- 10
 ```
 
 `return` langsung mengakhiri fungsi dan mengembalikan nilainya. Fungsi
-tanpa `return` mengembalikan `nil`.
+tanpa `return` tidak mengembalikan nilai apa pun; `local x = f()` lalu
+membuat `x` bernilai `nil`.
 
 ::: try-this
 Buka `exercises/21/01-square.lua`. Tambahkan fungsi `cube(n)` yang
@@ -97,11 +98,12 @@ print(q, r)   -- 3  2
 ```
 
 Ini salah satu fitur Lua yang paling keren. Fitur ini akan muncul lagi
-di bab 22 bersama `table.unpack`, dan kamu sudah melihatnya di bab 11
+di bab 24 bersama `table.unpack`, dan kamu sudah melihatnya di bab 11
 sebagai `a, b = b, a` — trik tukar nilai dari sisi yang berbeda.
 
-Ketika hanya satu nilai yang diharapkan (di dalam `..`, atau sebagai
-argumen), hanya nilai pertama yang dipakai; sisanya dibuang.
+Pemanggilan yang bukan item terakhir dalam daftar argumen atau nilai, atau
+yang berada di dalam `..`, hanya memakai nilai pertamanya. Sebagai argumen
+terakhir, seperti pada `print(divmod(17, 5))`, semua nilai diteruskan.
 
 ## `return` dini untuk pengecekan awal
 

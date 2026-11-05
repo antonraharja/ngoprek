@@ -39,14 +39,16 @@ means the same as `game:GetService("Workspace")`.
 
 ## Where code lives: server and client
 
-Roblox runs your experience in two places at once, and *where* a script
-sits decides *where* it runs:
+Roblox runs your experience in two places at once, and a script's kind
+and where it sits decide *where* it runs:
 
-- A **`Script`** in **`ServerScriptService`** runs on the **server** —
-  the shared computer hosting the game for everyone. Use it for anything
-  that affects the whole world: spawning coins, keeping score.
-- A **`LocalScript`** runs on a **single player's** device. Use it for
-  what only that player sees: their screen, camera, and buttons.
+- A **`Script`** in **`ServerScriptService`**, or under a Part in
+  `Workspace`, runs on the **server** — the shared computer hosting the
+  game for everyone. Use it for anything that affects the whole world:
+  spawning coins, keeping score.
+- A **`LocalScript`** in a place like `StarterPlayerScripts` or
+  `StarterGui` runs on a **single player's** device. Use it for what only
+  that player sees: their screen, camera, and buttons.
 - A **`ModuleScript`** is the shared module from Chapter 25. It runs
   nowhere by itself; other scripts `require` it.
 
@@ -61,11 +63,17 @@ you'll reuse:
 ```lua
 local Players = game:GetService("Players")
 
+task.wait(5)
+
 -- every player currently connected, as a list
 for _, player in ipairs(Players:GetPlayers()) do
     print(player.Name)
 end
 ```
+
+`task.wait(5)` gives your test character time to join, because a Script
+starts before you are in the game and the list would otherwise be empty.
+This example is in `exercises/34/01-services.lua`.
 
 ```lua
 -- a shared value other scripts can read, kept in ReplicatedStorage
@@ -74,8 +82,9 @@ local roundTime = ReplicatedStorage:FindFirstChild("RoundTime")
 ```
 
 `Players:GetPlayers()` returns a list you loop with `ipairs`, like any
-list from Chapter 22. Underneath, the tree is the same nested tables
-from Chapter 23 — services are just the top branches.
+list from Chapter 22. The tree has the shape of the nested tables from
+Chapter 23, with services as the top branches, but its Instances are
+Roblox objects, not tables.
 
 ## Homework
 
@@ -90,9 +99,9 @@ locals with `GetService`.
 
 ### Problem 2 — List the players
 
-Open `exercises/34/homework/02-list-players.lua`. With
-`Players:GetPlayers()` and an `ipairs` loop, print the `Name` of every
-connected player.
+Open `exercises/34/homework/02-list-players.lua`. Start with `task.wait(5)`,
+then with `Players:GetPlayers()` and an `ipairs` loop, print the `Name`
+of every connected player.
 
 ### Problem 3 — Server or client?
 
@@ -102,9 +111,9 @@ code that spawns a coin for everyone, would you use a `Script` in
 
 ### Challenge — Count the players
 
-Open `exercises/34/homework/04-count-players.lua`. With
-`Players:GetPlayers()` and the count pattern from Chapter 20, print how
-many players are currently connected.
+Open `exercises/34/homework/04-count-players.lua`. Start with
+`task.wait(5)`, then with `Players:GetPlayers()` and the count pattern
+from Chapter 20, print how many players are currently connected.
 :::
 
 Stuck or finished? Open the

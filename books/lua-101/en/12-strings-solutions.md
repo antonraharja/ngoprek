@@ -50,9 +50,9 @@ match the requested output. Adjust the spaces to taste.
 
 **Common mistakes.**
 
-- Using `%d` for a string or `%s` for a number. The wrong placeholder
-  produces an error like *bad argument to format*. Pair `%s` with
-  strings and `%d` with whole numbers.
+- Using `%d` for text that is not a number. Lua stops with an error like
+  `bad argument #2 to 'format' (number expected, got string)`. (`%s`
+  accepts numbers too.) Pair `%s` with strings and `%d` with whole numbers.
 - Forgetting to pass enough arguments. Three placeholders need three
   values.
 
@@ -120,11 +120,11 @@ Change `title` to `"SHOP"` and the border shrinks. That is why you use
 
 - Hard-coding the number of dashes. The challenge is to compute the
   length from `#title`.
-- Confusing `#title + 4` (the border length in characters) with the
+- Confusing `#title + 6` (the border length in characters) with the
   string content. The first is a number passed to `string.rep`; the
   second is the actual text.
 
 ## Done?
 
-Next is **Numbers and math**, then **Getting input**, then the Part 3
+Next is **Numbers and math**, then **Working with text**, then **Getting input**, then the Part 3
 mini-project.

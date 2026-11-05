@@ -51,6 +51,8 @@ end
 ```
 
 Each `FindFirstChild` is guarded with `if`, so a missing folder or value never crashes.
+To try it, paste it inside the Problem 2 `PlayerAdded` handler, after the
+last line of the setup, which gives it `player` and `Wins`.
 
 ## Challenge — Two stats
 

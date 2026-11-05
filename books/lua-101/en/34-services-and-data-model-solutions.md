@@ -22,13 +22,15 @@ script.
 ```lua
 local Players = game:GetService("Players")
 
+task.wait(5)
+
 for _, player in ipairs(Players:GetPlayers()) do
     print(player.Name)
 end
 ```
 
-`GetPlayers` returns a normal list, so the Chapter 22 `ipairs` loop
-walks it.
+`task.wait(5)` gives your test character time to join. `GetPlayers`
+returns a normal list, so the Chapter 22 `ipairs` loop walks it.
 
 ## Problem 3 — Server or client?
 
@@ -43,6 +45,8 @@ nobody else would see it.
 
 ```lua
 local Players = game:GetService("Players")
+
+task.wait(5)
 
 local count = 0
 for _, player in ipairs(Players:GetPlayers()) do

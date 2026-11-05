@@ -13,12 +13,12 @@ keluaran.
 
 ```lua
 --[[
-  Prints a tiny scoreboard line for one player.
-  Used to check the score formula by eye.
+  Mencetak satu baris papan skor kecil untuk satu pemain.
+  Dipakai untuk memeriksa rumus skor secara kasat mata.
 ]]
 
-local base = 50        -- everyone starts the round with 50
-local bonus = 25       -- reward for a no-damage run
+local base = 50        -- semua pemain memulai ronde dengan 50
+local bonus = 25       -- hadiah karena selesai tanpa terkena serangan
 print("Score: " .. (base + bonus))
 ```
 
@@ -65,7 +65,7 @@ Keluaran:
 
 **Kesalahan umum.**
 
-- Lupa menutup dengan `]]`, yang menyebabkan sisa file ikut termatikan, termasuk `print("last")`.
+- Lupa menutup dengan `]]`. Lua berhenti dengan `unfinished long comment`, jadi tidak ada yang tercetak, termasuk `print("first")`.
 
 ## Tantangan — Mengapa, bukan apa
 
@@ -76,15 +76,17 @@ Keluaran:
 **Solusi.** Sebelum:
 
 ```lua
-local lives = 3      -- set lives to 3
-lives = lives - 1    -- subtract 1 from lives
+local lives = 3      -- set lives ke 3
+lives = lives - 1    -- kurangi lives dengan 1
+print("Lives: " .. lives)
 ```
 
 Sesudah:
 
 ```lua
-local lives = 3      -- standard start; three tries per game
-lives = lives - 1    -- player walked into the lava
+local lives = 3      -- awal standar; tiga kesempatan per permainan
+lives = lives - 1    -- pemain masuk ke lava
+print("Lives: " .. lives)
 ```
 
 **Kesalahan umum.**

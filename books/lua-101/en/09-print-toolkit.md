@@ -126,7 +126,7 @@ calls total.
 Open `exercises/09/homework/04-receipt.lua`. Three items with prices sit
 in variables. Print a receipt: each item on its own line as
 `name .. ": " .. price`, a blank line, then a total line built with `..`.
-You worked the total out earlier.
+The starter already computes `total`.
 :::
 
 Stuck or finished? Open the

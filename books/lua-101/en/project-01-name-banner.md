@@ -23,7 +23,7 @@ Requirements:
 - One `print` call per line of output.
 - Top and bottom borders use `+` at the corners, `-` along the edges.
 - Side borders use `|`.
-- Put **your own name** (or a kid's name) in the middle, centred by
+- Put **your own name** in the middle, centred by
   eye. Pixel-perfect centring is not required.
 - Add a `--[[ ]]` multi-line comment at the top with two things: who
   it is for, and the date.
@@ -55,8 +55,8 @@ Run your version with:
 - Loops. There is no `for` to repeat the dashes.
 - Functions of your own. Only the built-in `print` is allowed.
 
-These arrive in Part 3 and Part 4 and will make this program shorter
-and easier to change. For now, the long way is the right way.
+Variables arrive in Part 3, loops in Part 4, and your own functions in
+Part 5. They will make this program shorter and easier to change. For now, the long way is the right way.
 
 ## Done?
 

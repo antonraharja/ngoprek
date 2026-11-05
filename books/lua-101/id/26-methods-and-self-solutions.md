@@ -182,8 +182,8 @@ list — posisi yang tepat untuk operasi stack.
 - Menggunakan `table.insert(self.items, 1, v)` dan `table.remove(self.items, 1)`.
   Cara itu menyisipkan di *depan* — itu queue, bukan stack — dan lebih
   lambat karena setiap item lain harus bergeser.
-- Lupa mengembalikan nilai dari `pop` dan `peek`. Nilai kembalian default-nya
-  adalah `nil`, yang akan membuat pengujian gagal tanpa pesan error.
+- Lupa mengembalikan nilai dari `pop` dan `peek`. Pemanggil lalu tidak mendapat
+  nilai apa pun, yang akan membuat pengujian gagal tanpa pesan error.
 
 ## Selesai?
 

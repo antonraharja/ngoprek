@@ -23,7 +23,7 @@ Persyaratan:
 - Satu pemanggilan `print` per baris keluaran.
 - Border atas dan bawah menggunakan `+` di sudut-sudutnya, `-` di sepanjang tepinya.
 - Border samping menggunakan `|`.
-- Letakkan **namamu sendiri** (atau nama anak) di tengah, diratakan
+- Letakkan **namamu sendiri** di tengah, diratakan
   secara kasat mata. Perataan yang sempurna secara piksel tidak diperlukan.
 - Tambahkan komentar multi-baris `--[[ ]]` di bagian atas dengan dua hal: untuk
   siapa program ini dibuat, dan tanggalnya.
@@ -54,8 +54,8 @@ Jalankan versimu dengan:
 - Perulangan. Tidak ada `for` untuk mengulang strip.
 - Fungsi buatanmu sendiri. Hanya `print` bawaan yang diizinkan.
 
-Ini semua akan hadir di Bagian 3 dan Bagian 4 dan akan membuat program ini lebih pendek
-dan lebih mudah diubah. Untuk sekarang, cara yang panjang adalah cara yang benar.
+Variabel hadir di Bagian 3, perulangan di Bagian 4, dan fungsi buatanmu sendiri di
+Bagian 5. Semuanya akan membuat program ini lebih pendek dan lebih mudah diubah. Untuk sekarang, cara yang panjang adalah cara yang benar.
 
 ## Sudah selesai?
 

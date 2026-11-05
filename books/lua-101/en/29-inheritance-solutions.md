@@ -64,7 +64,7 @@ Car.new("Beetle"):describe()
 **Common mistakes.**
 
 - Calling the parent with `self:describe()` inside `describe` calls *this
-  same method* again and loops forever. Use the dot form on the parent
+  same method* again until Lua stops with a *stack overflow* error. Use the dot form on the parent
   class: `Vehicle.describe(self)`.
 
 ## Challenge — Two children

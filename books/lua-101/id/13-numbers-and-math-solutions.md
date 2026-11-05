@@ -109,7 +109,7 @@ Untuk `a = 3`, `b = 4` keluarannya adalah:
 
 **Kesalahan umum.**
 
-- Menulis `math.sqrt(a^2 + b^2)` dan mendapat `5.0` alih-alih `5.00`.
+- Mencetak `c` langsung dan mendapat `5.0` alih-alih `5.00`.
   Matematikanya sudah benar; pemformatan yang mengontrol jumlah desimal. `%.2f` selalu
   menampilkan dua angka desimal.
 - Lupa bahwa `^` membuat semuanya jadi float: `2 ^ 2` hasilnya `4.0`, bukan
@@ -118,5 +118,5 @@ Untuk `a = 3`, `b = 4` keluarannya adalah:
 ## Selesai?
 
 Dua bab lagi sebelum mini-proyek: **Bekerja dengan teks** memungkinkan
-kamu memotong, mencari, dan mengganti isi string, dan **Menerima input**
+kamu memotong, mencari, dan mengganti isi string, dan **Menerima masukan**
 mengubah keyboard menjadi nilai. Lalu proyek karakter akan menyatukan Bagian 3.

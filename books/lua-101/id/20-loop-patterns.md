@@ -44,7 +44,7 @@ for i = 1, 100 do
         break
     end
 end
-print(first)     -- 8   (because 8 × 8 = 64, the first square over 50)
+print(first)     -- 8   (karena 8 × 8 = 64, kuadrat pertama di atas 50)
 ```
 
 `first` dimulai sebagai `nil`. Kalau tidak ada yang cocok, nilainya tetap `nil` — jawaban "tidak ditemukan" yang praktis dan bisa kamu tes dengan `if`.
@@ -60,7 +60,7 @@ for i = 1, 20 do
         found = true
     end
 end
-print(found)     -- true   (7 and 14 are in range)
+print(found)     -- true   (7 dan 14 ada dalam rentang)
 ```
 
 Kalau kamu hanya peduli *apakah* ada yang cocok, tambahkan `break` saat penanda berubah — itu mengubahnya menjadi pencarian. Penanda dan pencarian adalah sepupu.
@@ -80,9 +80,9 @@ local evens = 0
 local has_multiple_of_5 = false
 
 for i = 1, 10 do
-    total = total + i                       -- accumulate
-    if i % 2 == 0 then evens = evens + 1 end -- count
-    if i % 5 == 0 then has_multiple_of_5 = true end  -- flag
+    total = total + i                       -- akumulasi
+    if i % 2 == 0 then evens = evens + 1 end -- penghitungan
+    if i % 5 == 0 then has_multiple_of_5 = true end  -- penanda
 end
 
 print("total", total)              -- 55

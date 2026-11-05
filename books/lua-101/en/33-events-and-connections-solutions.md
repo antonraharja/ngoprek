@@ -1,6 +1,8 @@
 # 33. Events and connections — Homework solutions
 
-Roblox snippets — paste into a `Script` in Studio to try them. The
+Roblox snippets — paste into a `Script` in Studio to try them. Snippets
+that use `part` need a Part named `Coin` in Workspace and, if the snippet
+does not have it, the line `local part = workspace.Coin` above it. The
 `.lua` files are in `exercises/33/homework/solutions/`.
 
 ## Problem 1 — Touched printer
@@ -35,6 +37,7 @@ end)
 **Worked solution.**
 
 ```lua
+local part = workspace.Coin
 local collected = false
 
 part.Touched:Connect(function(otherPart)
@@ -62,6 +65,8 @@ local Players = game:GetService("Players")
 
 part.Touched:Connect(function(otherPart)
     local character = otherPart.Parent
+    if character == nil then return end
+
     local player = Players:GetPlayerFromCharacter(character)
     if player then
         print(player.Name .. " scored")
@@ -71,7 +76,9 @@ end)
 
 `GetPlayerFromCharacter` returns `nil` for anything not part of a
 player's character, so the `if player` guard ignores stray bricks and
-reacts only to players.
+reacts only to players. It also returns `nil` when a hat or other
+accessory does the touching, because that Part's `Parent` is the
+accessory and not the character.
 
 ## Done?
 

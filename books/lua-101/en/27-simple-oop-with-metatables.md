@@ -6,8 +6,9 @@ Imagine 100 dogs — copying `bark` onto each one is silly. This chapter
 introduces the **metatable**, then uses it to write one method table
 that every instance shares.
 
-This is also where Roblox-style code starts to look familiar. A Roblox
-`Part`, `Player`, and `Tool` all follow this pattern.
+This is also where Roblox-style code starts to look familiar. Roblox
+objects such as `Part`, `Player`, and `Tool` are used the same way:
+fields with `.` and methods with `:`.
 
 ## A class with `.new` and `:method`
 
@@ -119,7 +120,7 @@ print(c:isAlive())     -- true
 ```
 
 Each `Character.new(...)` produces a fresh instance with its own
-`name`, `hp`, and `max_hp`. The four methods live on `Character`;
+`name`, `hp`, and `max_hp`. The three methods and `new` live on `Character`;
 every instance reaches them through `__index`.
 
 ## Inheritance with two `__index` hops
@@ -166,7 +167,7 @@ misses; checks `Animal`, finds it.
 
 That is enough inheritance for most purposes. Metatables can do more
 (operator overloading, custom comparison, callable tables), but these
-patterns cover everything Part 6's mini-project and the Roblox bridge
+patterns cover everything Part 6's mini-projects and the Roblox bridge
 need.
 
 ## Homework

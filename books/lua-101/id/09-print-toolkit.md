@@ -73,8 +73,8 @@ Keluaran:
 Satu hal lagi. Dua ini terlihat sama tapi bertipe berbeda:
 
 ```lua
-print(7)        -- the number seven
-print("7")      -- a string containing the character 7
+print(7)        -- angka tujuh
+print("7")      -- string yang berisi karakter 7
 ```
 
 Keduanya menampilkan `7`, tapi yang satu adalah angka dan yang lain teks — *tipe* yang berbeda. Lua kadang bisa menjembatani perbedaan ini, tapi jangan bergantung padanya. Kamu akan bertemu tipe-tipe di bagian berikutnya. Untuk sekarang, cukup tahu bahwa angka dan versi teksnya berbeda meskipun tampilannya sama. Ini penting di bab input, di mana apa yang diketik pengguna masuk sebagai teks.
@@ -102,7 +102,7 @@ Buka `exercises/09/homework/03-spaced-out.lua`. Cetak tiga baris teks dengan sat
 
 ### Tantangan — Struk belanja
 
-Buka `exercises/09/homework/04-receipt.lua`. Tiga item dengan harganya tersimpan dalam variabel. Cetak sebuah struk: setiap item di barisnya sendiri sebagai `name .. ": " .. price`, satu baris kosong, lalu baris total yang dibangun dengan `..`. Kamu sudah menghitung totalnya sebelumnya.
+Buka `exercises/09/homework/04-receipt.lua`. Tiga item dengan harganya tersimpan dalam variabel. Cetak sebuah struk: setiap item di barisnya sendiri sebagai `name .. ": " .. price`, satu baris kosong, lalu baris total yang dibangun dengan `..`. File starter sudah menghitung `total`.
 :::
 
 Mentok atau sudah selesai? Buka

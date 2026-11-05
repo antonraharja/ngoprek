@@ -33,8 +33,8 @@ Three things to notice:
 - `return M` at the end is how the module *exposes* its table to
   whoever loads it.
 
-The file does no other work when loaded. Nothing prints, nothing
-runs. It just defines functions and hands a table back to the caller.
+The file does no other work when loaded. Nothing prints and none of
+its functions are called yet. It just defines functions and hands a table back to the caller.
 
 ## Using a module with `require`
 
@@ -74,10 +74,10 @@ then `cd` into it before running `main.lua`:
     cd exercises/25/examples
     lua main.lua
 
-If you stay at the repo root and try
-`lua exercises/25/examples/main.lua`, `require("greet")` may fail to
-find `greet.lua`, because the current directory is the repo root, not
-the example folder.
+If you stay in your `lua-work` folder and run
+`lua exercises/25/examples/main.lua`, `require("greet")` fails with
+*module 'greet' not found*, because the current directory is `lua-work`,
+not the example folder.
 
 In Roblox, `require` works differently — it loads a `ModuleScript` from
 the game's data tree instead of a file on disk. The **shape** of the
@@ -112,7 +112,7 @@ how you build a clean, small public surface.
 
 ## Homework
 
-The Part 5 homework uses **two** files per problem: a module file and
+This chapter's homework uses **two** files per problem: a module file and
 a `main.lua` that uses it. Each problem lives in its own sub-folder so
 the two files sit together. Open a terminal, `cd` into that folder,
 then run `lua main.lua`.

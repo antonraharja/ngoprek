@@ -1,6 +1,6 @@
-# Mini-proyek Bagian 7: Collect-All-Coins
+# Mini-proyek Bagian 7: Kumpulkan Semua Koin
 
-Mini-proyek terakhir buku ini dibangun di atas koin Touch-to-Collect. Kamu
+Mini-proyek terakhir buku ini dibangun di atas proyek Sentuh Koin. Kamu
 menyebar beberapa koin, menghitung berapa banyak yang dipungut seorang pemain,
 dan mengumumkan kemenangan pada koin terakhir. Proyek ini menggunakan semua
 materi dari Bagian 7 — Instances, events, services, leaderstats — ditambah
@@ -36,7 +36,7 @@ Dua script ada di `projects/collect-all-coins/`:
 3. **Tambahkan beberapa koin.**
     - Klik kanan folder **Coins** → **Insert Object** → **Part**.
     - Untuk Part tersebut, atur di **Properties**: `Anchored` = `true`,
-      `Shape` = `Cylinder` (opsional), `Size` = `2, 0.4, 2`,
+      `Shape` = `Cylinder` (opsional), `Size` = `0.4, 2, 2`,
       `BrickColor` = `Bright yellow`, dan `Position` yang bisa dijangkau
       pemain.
     - **Duplikat** (klik kanan → **Duplicate**) beberapa kali dan sebarkan
@@ -54,6 +54,8 @@ Dua script ada di `projects/collect-all-coins/`:
 
 ## Cara kerja kodenya
 
+- `workspace:WaitForChild("Coins")` menjeda script sampai folder `Coins`
+  ada, lalu mengembalikannya.
 - `coins-manager.lua` menghitung koin dengan `#coinsFolder:GetChildren()`
   — panjang list dari Bab 22.
 - Ia melakukan perulangan (Bab 28) dan menghubungkan setiap event `Touched`
@@ -82,5 +84,5 @@ terpicu pada koin terakhir — proyek, sekaligus buku ini, sudah selesai.
 
 Kamu mulai dari kata-kata di atas kertas dan berakhir dengan scene Roblox
 yang bisa dimainkan. Setiap tutorial Roblox mulai dari sini akan terasa
-seperti bab berikutnya: bahasa yang sama, pola yang sama, hanya lebih banyak
+seperti bab berikutnya: pola yang sama, dalam Luau, dengan lebih banyak
 services, events, dan Instances. Pergi buat sesuatu.

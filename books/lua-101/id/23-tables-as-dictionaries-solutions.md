@@ -144,7 +144,7 @@ Keluaran (urutan bisa berbeda):
 
 ## Selesai?
 
-Selanjutnya, **The table library** memberikan alat siap pakai untuk mengurutkan
+Selanjutnya, **Library tabel** memberikan alat siap pakai untuk mengurutkan
 dan menggabungkan daftar, dan bab terakhir Bagian 5 memecah kode ke beberapa
-file menggunakan **modul**. Setelah itu, mini-proyek Bagian 5 — Text
-Adventure — menggabungkan tabel, fungsi, dan modul menjadi sebuah game kecil.
+file menggunakan **modul**. Setelah itu, mini-proyek Bagian 5 — Petualangan
+Teks — menggabungkan tabel, fungsi, dan modul menjadi sebuah game kecil.

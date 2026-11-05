@@ -1,4 +1,4 @@
-# 22. Tabel sebagai list — Solusi PR
+# 22. Tabel sebagai daftar — Solusi PR
 
 File solusi `.lua` ada di `exercises/22/homework/solutions/`.
 
@@ -31,8 +31,6 @@ Keluaran:
 
 - Indeks dimulai dari 0: `for i = 0, #games do print(games[i]) end`. Putaran
   pertama mencetak `nil` karena posisi 0 tidak memiliki nilai.
-- Memakai `pairs` alih-alih `ipairs`. Keduanya memang bisa dipakai pada list,
-  tapi `pairs` tidak menjamin urutan, jadi lebih baik pakai `ipairs`.
 
 ## Soal 2 — Jumlahkan isi list
 
@@ -96,7 +94,7 @@ table.remove(list, 2)
 show("After remove@2 ")
 ```
 
-Contoh keluaran yang disingkat:
+Keluaran:
 
     Start          : apple, banana, cherry
     After append   : apple, banana, cherry, date
@@ -137,7 +135,7 @@ print(table.concat(fruits, ", "))            -- apple, banana, cherry (unchanged
 ```
 
 `table.concat(list, sep)` menggabungkan list berisi string dengan pemisah.
-Tidak ada bab yang membahasnya sebelumnya, tapi ini alat yang paling pas untuk
+Bab 24 membahasnya lebih lengkap, tapi ini alat yang paling pas untuk
 *menampilkan* isi list dalam satu baris.
 
 **Kesalahan umum.**

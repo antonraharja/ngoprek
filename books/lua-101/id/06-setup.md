@@ -41,11 +41,12 @@ menginstall software lewat command line. Cara menggunakannya:
         lua -v
 
     Kamu seharusnya melihat baris yang diawali dengan `Lua 5.` diikuti nomor
-    versi. Kalau sudah muncul, Lua sudah terinstall. Lanjut ke langkah 2.
+    versi. Buku ini memakai Lua 5.4: kalau nomornya lebih rendah, gunakan Cara B.
+    Selain itu, Lua sudah terinstall. Lanjut ke langkah 2.
 
 ::: warn
-Jika `lua -v` menampilkan `'lua' is not recognised as the name of a cmdlet,
-function, script file, or operable program`, berarti installer tidak menambahkan
+Jika `lua -v` menampilkan error yang menyebut `lua` is not recognized (tidak
+dikenali sebagai cmdlet, fungsi, atau program), berarti installer tidak menambahkan
 Lua ke `PATH`. Gunakan Cara B sebagai gantinya.
 :::
 
@@ -134,7 +135,7 @@ Setiap folder bab berisi tiga jenis file:
 
 - **File contoh** di tingkat teratas, seperti
   `exercises/08/01-comment-styles.lua`. Ini adalah program-program kecil yang
-  diminta untuk dijalankan oleh kotak **Try this** di bab tersebut.
+  diminta untuk dijalankan oleh kotak **Coba ini** di bab tersebut.
 - **Folder `homework/`** berisi file starter untuk setiap soal PR, seperti
   `exercises/08/homework/01-annotate.lua`.
 - **Folder `homework/solutions/`** berisi jawaban lengkap untuk setiap soal PR.
@@ -148,8 +149,8 @@ dalam folder `lua-work` kamu.
 ## Yang tidak dibahas di bab ini
 
 - **Roblox Studio.** Roblox menggunakan Lua versinya sendiri, yang disebut
-  Luau, dan skrip-skripnya berjalan di dalam Studio, bukan di terminal. Bab
-  terakhir akan membahas Studio. Untuk sekarang, semuanya dijalankan dengan
+  Luau, dan skrip-skripnya berjalan di dalam Studio, bukan di terminal. Bagian
+  terakhir buku ini akan membahas Studio. Untuk sekarang, semuanya dijalankan dengan
   interpreter `lua` biasa.
 - **Editor lain.** Editor lain juga bisa dipakai (Notepad++, Sublime Text,
   ZeroBrane Studio), tapi buku ini mengasumsikan VS Code mulai dari sini.

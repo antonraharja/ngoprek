@@ -107,7 +107,7 @@ output reads `Keiko has 95 HP at level 7`.
 
 Some characters are awkward in a string because they collide with
 Lua's punctuation. The fix is an **escape sequence** — a backslash `\`
-followed by a letter, which Lua replaces with the special character:
+followed by a character, which Lua replaces with the special character:
 
 | Sequence | What it becomes               |
 |----------|-------------------------------|

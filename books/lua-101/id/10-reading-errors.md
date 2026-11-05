@@ -1,7 +1,7 @@
 # 10. Membaca pesan error
 
 Ketika sebuah program salah, Lua tidak diam saja — ia mencetak sebuah
-**pesan error** dan berhenti. Pemula melihat teks merah itu sebagai
+**pesan error** dan berhenti. Pemula melihat teks itu sebagai
 sesuatu yang menakutkan dan langsung mulai mengubah-ubah sesuatu secara
 asal. Tapi itu bukan sekadar teks acak: Lua sedang memberi tahu kamu
 tepat di baris mana yang harus dilihat, dan memberi petunjuk apa yang
@@ -63,7 +63,7 @@ Kamu menyambungkan `..` ke sesuatu yang tidak punya nilai.
 print("score: " .. nil)
 ```
 
-    lua: hello.lua:2: attempt to concatenate a nil value
+    lua: hello.lua:1: attempt to concatenate a nil value
 
 Sesuatu di salah satu sisi `..` bernilai `nil` — sering kali variabel
 yang belum pernah diberi nilai, atau namanya salah eja. Cara memperbaiki:
@@ -75,7 +75,7 @@ Kamu membuka sebuah `if`, `for`, `while`, atau `function` tapi tidak
 pernah menutupnya.
 
 ```lua
-if x > 3 then
+if 5 > 3 then
   print("big")
 ```
 

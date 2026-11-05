@@ -61,12 +61,12 @@ end)
 
 Two names do all the work: the folder must be `leaderstats`, and the
 value object's name becomes the column. Get them right and the board
-appears.
+appears. This example is in `exercises/35/01-leaderstats.lua`.
 
 ## Changing a score
 
-Once the value object exists, scoring is one line. From a coin's touch
-handler, find the player's `Coins` and add:
+Once the value object exists, scoring takes three lines. From a coin's
+touch handler, find the player's `Coins` and add:
 
 ```lua
 local leaderstats = player:FindFirstChild("leaderstats")
@@ -75,7 +75,8 @@ coins.Value = coins.Value + 1
 ```
 
 `FindFirstChild` (Chapter 32) is the safe way into the tree: it returns
-`nil` instead of erroring when something is missing, so check it first.
+`nil` instead of erroring when something is missing. This short version
+leaves out the `if` checks; Problem 3 adds them.
 
 ::: note
 This is the machinery behind the final mini-projects: Touch-to-Collect

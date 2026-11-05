@@ -1,4 +1,4 @@
-# 28. Banyak objek sekaligus
+# 28. Banyak objek bersama
 
 Bab 26 dan 27 membuat satu objek dalam satu waktu. Class justru paling berguna
 saat ada *banyak* objek dari jenis yang sama diperlakukan sebagai kelompok:
@@ -103,8 +103,7 @@ table.insert(critters, Critter.new("Zip", 5))   -- a new critter joins
 table.remove(critters, 1)                        -- the first one leaves
 ```
 
-Objek adalah nilai seperti nilai lainnya — bisa ditambah, dihapus, diurutkan,
-dan dihitung.
+Objek adalah nilai seperti nilai lainnya — bisa ditambah, dihapus, dan dihitung.
 
 ## PR
 
@@ -126,8 +125,9 @@ menjumlahkan HP semua orang dan cetak total tim tersebut.
 ### Soal 3 — Siapa yang terluka?
 
 Buka `exercises/28/homework/03-who-is-hurt.lua`. Setiap pahlawan memiliki `hp`
-dan `max_hp`. Lakukan perulangan pada kelompok tersebut dan cetak setiap
-pahlawan yang `hp`-nya berada di bawah `max_hp`.
+dan `max_hp`. Pertama, turunkan `hp` salah satu pahlawan, misalnya
+`party[2].hp = 30`. Lalu lakukan perulangan pada kelompok tersebut dan cetak
+setiap pahlawan yang `hp`-nya berada di bawah `max_hp`.
 
 ### Tantangan — Pahlawan terkuat
 

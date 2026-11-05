@@ -32,7 +32,6 @@ Dua class dalam satu file modul:
 3. Menampilkan daftar inventaris.
 4. Menghapus satu item berdasarkan nama.
 5. Menampilkan daftar lagi.
-6. Mencetak total berat dan nilai sebagai ringkasan.
 
 Contoh keluaran:
 
@@ -84,4 +83,4 @@ Apa pun dari Bagian 2-6: variabel, alur kontrol, fungsi, modul, tabel, method, m
 ## Sudah selesai?
 
 Kalau skenario berjalan lancar dari `main.lua`, kamu sudah selesai. Selanjutnya:
-[Bab 31 — From Lua to Luau](31-from-lua-to-luau.html), jembatan menuju Roblox Studio.
+[Mini-proyek: Pertempuran Monster](project-monster-battle.html), proyek kedua di Bagian 6.

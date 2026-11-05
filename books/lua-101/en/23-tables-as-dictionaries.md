@@ -80,7 +80,8 @@ else
 end
 ```
 
-This works because `nil` is falsy and any non-nil value is truthy.
+This works because only `nil` and `false` are falsy; every other value
+is truthy. A key that holds `false` also takes the `else` branch.
 
 ## Nested tables
 
@@ -98,9 +99,10 @@ print(player.position.x)          -- 0
 print(player.inventory[1])        -- sword
 ```
 
-In Roblox, the in-game world is one big nested table of this shape.
-`game.Players.Keiko.Character` is just a chain of dot lookups walking
-the tree, so this chapter's skills apply directly.
+In Roblox, the in-game world is a tree of this shape, made of Roblox
+objects rather than tables. `game.Players.Keiko.Character` is just a
+chain of dot lookups walking the tree, so this chapter's skills apply
+directly.
 
 ## Lists and dictionaries together
 

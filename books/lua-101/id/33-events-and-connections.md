@@ -32,9 +32,12 @@ Event `Touched` memberimu sebuah Part, yang biasanya merupakan bagian dari karak
 
 ```lua
 local Players = game:GetService("Players")
+local part = workspace.Coin
 
 part.Touched:Connect(function(otherPart)
     local character = otherPart.Parent
+    if character == nil then return end   -- Part yang menyentuh baru saja dihapus
+
     local player = Players:GetPlayerFromCharacter(character)
     if player then
         print(player.Name .. " touched the coin.")
@@ -42,17 +45,18 @@ part.Touched:Connect(function(otherPart)
 end)
 ```
 
-`GetPlayerFromCharacter` mengembalikan `nil` ketika yang menyentuh bukan pemain (misalnya bata yang jatuh), jadi pengecekan `if player` menjaga kode berikutnya tetap aman.
+`otherPart.Parent` bernilai `nil` kalau Part yang menyentuh baru saja dihapus, jadi pengecekan pertama berhenti di situ. `GetPlayerFromCharacter` mengembalikan `nil` ketika yang menyentuh bukan pemain (misalnya bata yang jatuh), jadi pengecekan `if player` menjaga kode berikutnya tetap aman. Contoh ini ada di `exercises/33/01-touched.lua`, dan butuh sebuah Part bernama `Coin` di Workspace.
 
 ## Debounce: mencegah event terpicu terlalu cepat
 
 `Touched` bisa terpicu berkali-kali dalam satu detik saat karakter berdiri di atas sebuah Part. Kalau handler-mu memberi koin atau poin, kamu tidak mau itu berjalan puluhan kali per sentuhan. Solusinya adalah **debounce**: sebuah tanda yang bilang "sudah ditangani".
 
 ```lua
+local part = workspace.Coin
 local collected = false
 
 part.Touched:Connect(function(otherPart)
-    if collected then return end   -- already done; ignore extra touches
+    if collected then return end   -- sudah selesai; abaikan sentuhan berikutnya
     collected = true
     print("Collected!")
     part:Destroy()

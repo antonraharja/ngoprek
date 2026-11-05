@@ -1,13 +1,12 @@
-# Mini-proyek Bagian 7: Koin Sentuh untuk Dikumpulkan
+# Mini-proyek Bagian 7: Sentuh Koin
 
-Proyek terakhir dalam buku ini adalah sebuah scene Roblox Studio yang
-nyata: sebuah koin yang memberi poin kepada pemain saat disentuh, lalu
-menghilang. Proyek ini menggunakan tabel, method, event, dan salah
-satu global khusus Roblox dari bab 31.
+Proyek ini adalah sebuah scene Roblox Studio yang nyata: sebuah koin
+yang memberi poin kepada pemain saat disentuh, lalu menghilang. Proyek
+ini menggunakan Instance, event, service, dan leaderstats dari bab 31-35.
 
-Ini adalah hal pertama dalam buku yang berjalan **di dalam Roblox
-Studio**, bukan di terminal. Kalau kamu belum memasang Studio, kembali
-ke akhir bab 31 dan lakukan itu dulu.
+Proyek ini berjalan **di dalam Roblox Studio**, bukan di terminal. Kalau
+kamu belum memasang Studio, kembali ke bagian **Menginstall Roblox
+Studio** di bab 31 dan lakukan itu dulu.
 
 ## Yang harus dibuat
 
@@ -31,25 +30,25 @@ Dua file script pendek ada di `projects/06-touch-coin/`:
 - `coin-touched.lua` — diletakkan di dalam sebuah `Script` di bawah Coin Part.
   Script ini menangani sentuhan.
 
-Folder tersebut juga memiliki `readme.md` yang mengingatkanmu tentang
-langkah-langkah Studio di bawah ini.
+Folder tersebut juga memiliki `readme.md` yang menjelaskan di mana setiap
+script diletakkan.
 
 ## Pengaturan Studio, langkah demi langkah
 
 1. **Buka Studio.** Gunakan template **Baseplate**. Sebuah papan abu-abu
    datar akan muncul.
 2. **Sisipkan Coin Part.**
-    - Di panel **Explorer** (kanan atas), klik kanan
+    - Di panel **Explorer**, klik kanan
       **Workspace** dan pilih **Insert Object** -> **Part**.
     - Ganti nama Part baru menjadi `Coin` dengan memilihnya lalu menekan
       **F2**, atau dengan mengklik dua kali namanya di Explorer.
     - Di panel **Properties**, atur:
         - `Anchored` = `true` (agar tidak jatuh)
         - `Shape` = `Cylinder` (opsional; membuat tampilannya seperti koin)
-        - `Size` = `2, 0.4, 2`
+        - `Size` = `0.4, 2, 2` (panjang silinder mengikuti sumbu `x`)
         - `BrickColor` = `Bright yellow`
-        - `Position` = kira-kira `0, 5, 0` (atau di tempat yang bisa
-          dijangkau pemain dari titik spawn)
+        - `Position` = kira-kira `15, 3, 0` (atau di mana saja di luar titik
+          spawn yang bisa dijangkau pemain)
 3. **Tambahkan Script ke Coin.**
     - Klik kanan **Coin** di Explorer -> **Insert Object** ->
       **Script**.
@@ -70,11 +69,12 @@ langkah-langkah Studio di bawah ini.
 ## Hubungan kode dengan bab-bab
 
 - **`coin-touched.lua`** menggunakan event handler — `:Connect` pada
-  `Touched` — persis seperti bab 31. Menemukan Player dari Part yang
-  menyentuh butuh dua baris: sebuah pemanggilan fungsi dan sebuah `if`.
+  `Touched` — dengan debounce dan pencarian pemain dari bab 33. Script ini
+  menambah nilai `Coins` seperti yang ditunjukkan bab 35.
 - **`player-setup.lua`** menggunakan `Instance.new` (bab 31), pemberian
-  nilai properti (`folder.Name = "leaderstats"`), dan event `PlayerAdded`.
-  Script ini membangun pohon objek kecil di dalam setiap pemain.
+  nilai properti (`leaderstats.Name = "leaderstats"`), dan event
+  `PlayerAdded` (bab 33). Script ini membangun pohon `leaderstats` dari
+  bab 35 di dalam setiap pemain.
 
 Di baliknya semuanya adalah Lua standar: `if`, pemanggilan fungsi,
 pencarian dengan titik, method dengan sintaks titik dua. Bagian yang
@@ -89,13 +89,15 @@ Jika versi dasarnya sudah berhasil, coba salah satu dari ini:
   **Duplicate**, dan pindahkan salinannya ke tempat lain. Setiap Coin
   memiliki Script-nya sendiri, jadi langsung berfungsi saja.
 - **Respawn.** Daripada menghancurkan Coin, sembunyikan dulu
-  (`coin.Transparency = 1`, `coin.CanTouch = false`) selama lima
-  detik, lalu tampilkan kembali (`coin.Transparency = 0`,
-  `coin.CanTouch = true`). Gunakan `task.wait(5)` di dalam touch
-  handler.
-- **Target.** Ketika pemain mencapai 5 koin, tampilkan pesan chat
-  seperti `<name> reached 5 coins!` dengan
-  `game.StarterGui:SetCore("ChatMakeSystemMessage", { Text = ... })`.
+  (`coin.Transparency = 1`, `coin.CanCollide = false`,
+  `coin.CanTouch = false`) selama lima detik, lalu tampilkan kembali
+  (`coin.Transparency = 0`, `coin.CanCollide = true`,
+  `coin.CanTouch = true`) dan atur `collected = false` supaya sentuhan
+  berikutnya terhitung. Gunakan `task.wait(5)` di dalam touch handler.
+- **Target.** Ketika pemain mencapai 5 koin, cetak pesan seperti
+  `<name> reached 5 coins!` ke panel Output. Periksa `coins.Value`
+  tepat setelah menambah koin. Gunakan **Banyak koin** atau **Respawn**
+  supaya koinnya cukup untuk mencapai 5.
 
 Tidak satu pun dari ini wajib untuk menyelesaikan proyek.
 
@@ -103,5 +105,5 @@ Tidak satu pun dari ini wajib untuk menyelesaikan proyek.
 
 Ketika tes Play menunjukkan koin menghilang dan leaderboard naik
 sebesar 1, proyek sudah selesai. Proyek terakhir —
-[Collect-All-Coins](project-collect-all-coins.html) — mengembangkan ini
+[Kumpulkan Semua Koin](project-collect-all-coins.html) — mengembangkan ini
 menjadi game kecil dengan beberapa koin dan kondisi menang.

@@ -60,14 +60,13 @@ local n = tonumber(text)
 print("Twice that is " .. (n * 2))
 ```
 
-The parentheses around `n * 2` make the multiplication happen *before*
-`..` joins it onto the string. Without them, Lua tries to glue `2` onto
-the string first and gets confused.
+The parentheses around `n * 2` are not required, because `*` runs before
+`..`, but they make the order clear.
 
 ::: warn
 If the user types something that is not a number, `tonumber` returns
-`nil`, and maths on `nil` (`nil * 2`) is an error. You will fix this in
-chapter 16 with an `if` check. For now, just type numbers.
+`nil`, and maths on `nil` (`nil * 2`) is an error. Chapter 16 introduces
+`if`, which is what such a check needs. For now, just type numbers.
 :::
 
 ## Reading several values

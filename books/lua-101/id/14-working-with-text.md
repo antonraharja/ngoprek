@@ -43,7 +43,7 @@ print(string.find("hello world", "z"))        -- nil
 ```
 
 Kalau tidak ada kecocokan, nilainya `nil`, jadi mencetak hasilnya sudah menunjukkan
-jawabannya. Bab 16 memakai `find` untuk membuat keputusan dengan `if`.
+jawabannya.
 
 ```lua
 local sentence = "the password is swordfish"
@@ -73,7 +73,7 @@ print(count)   -- 2
 Jika kamu hanya ingin string barunya saja, abaikan hitungannya:
 
 ```lua
-local clean = string.gsub("a-b-c", "-", " ")
+local clean = string.gsub("a_b_c", "_", " ")
 print(clean)   -- a b c
 ```
 
@@ -91,9 +91,8 @@ print(name:sub(1, 1))     -- K   (sama dengan string.sub(name, 1, 1))
 print(name:upper())       -- KEIKO
 ```
 
-Bentuk titik dua ini akan sering kamu temukan di kode Lua dan Roblox sungguhan. Kamu
-sudah mengenalnya secara singkat di Bab 12; sekarang muncul lagi, karena method string
-adalah tempat paling sering bentuk ini digunakan.
+Bentuk titik dua ini akan sering kamu temukan di kode Lua dan Roblox sungguhan, dan
+method string adalah tempat paling sering bentuk ini digunakan.
 
 ## PR
 
@@ -118,7 +117,7 @@ Buka `exercises/14/homework/03-censor.lua`. Sebuah variabel menyimpan sebuah
 pesan pendek. Gunakan `string.gsub` untuk mengganti setiap spasi dengan tanda hubung `-`, lalu
 cetak hasilnya.
 
-### Tantangan — Panjang Kata Terakhir
+### Tantangan — Tiga huruf terakhir dan panjang
 
 Buka `exercises/14/homework/04-last-letter.lua`. Sebuah variabel menyimpan sebuah
 kata. Menggunakan posisi negatif di `string.sub`, cetak tiga karakter terakhirnya,

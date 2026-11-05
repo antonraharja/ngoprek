@@ -7,8 +7,8 @@ This chapter zooms in: what an Instance is, how to see it in the
 
 ## The Explorer is the tree
 
-Open Studio with the **Baseplate** template. The **Explorer** panel (top
-right) shows the experience as an expandable tree:
+Open Studio with the **Baseplate** template. The **Explorer** panel
+shows the experience as an expandable tree:
 
     game
      ├─ Workspace
@@ -38,14 +38,16 @@ part.Parent = workspace
 
 Make a Part, set its name, size, and position, anchor it against gravity,
 then place it in `workspace`. Setting `Parent` makes it appear in the
-world and the Explorer.
+world and the Explorer. This example is in
+`exercises/32/01-make-part.lua`.
 
 `Vector3.new(x, y, z)` is a 3D value for sizes and positions: `x` is
 left/right, `y` up/down, `z` forward/back.
 
 ::: warn
-Set the properties **before** `Parent`. Once parented a Part is live;
-setting size and colour first avoids a flicker where it looks wrong.
+Set the properties **before** `Parent`. Once parented a Part is live,
+so each later change has to be sent to every player and processed by
+the engine. Setting everything first avoids that extra work.
 :::
 
 ## Properties worth knowing

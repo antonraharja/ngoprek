@@ -42,9 +42,9 @@ Nilai sebuah variabel bisa diubah. Gunakan `=` lagi, **tanpa** `local`:
 
 ```lua
 local score = 0
-print(score)   -- prints 0
+print(score)   -- mencetak 0
 score = 50
-print(score)   -- prints 50
+print(score)   -- mencetak 50
 ```
 
 `local` hanya dipakai pada *penyebutan pertama* sebuah nama. Mengulangnya

@@ -145,7 +145,7 @@ print(counter.get())     -- 0
 
 **Cara memikirkannya.** Pilih tiga fungsi. Contoh ini menunjukkan `shout`,
 `echo`, dan `reverse_words`. Fungsi ketiga memecah string berdasarkan spasi dengan
-menelusuri karakter per karakter; kalau terasa terlalu rumit, ganti dengan sesuatu
+menelusuri string tersebut; kalau terasa terlalu rumit, ganti dengan sesuatu
 yang lebih sederhana, seperti `M.exclaim(s) -> s .. "!"`.
 
 **Solusi lengkap.** `string_utils.lua`:
@@ -199,5 +199,5 @@ menggeser kata-kata sebelumnya, sehingga daftar akhirnya menjadi terbalik.
 ## Selesai?
 
 Bagian 5 dinyatakan selesai setelah keempat program PR berhasil dijalankan. Mini-proyek Bagian 5
-— sebuah [Text Adventure](project-04-text-adventure.html) — menggabungkan fungsi, tabel,
+— sebuah [Petualangan Teks](project-04-text-adventure.html) — menggabungkan fungsi, tabel,
 dan modul menjadi sebuah dunia permainan kecil.

@@ -75,7 +75,7 @@ print(dashed)         -- meet-me-at-noon
 - Terkejut dengan angka di belakang. `gsub` mengembalikan string *dan*
   jumlah penggantian; tangkap ke variabel agar hanya mendapat stringnya.
 
-## Tantangan — Panjang kata terakhir
+## Tantangan — Tiga huruf terakhir dan panjang
 
 **Soal.** Cetak tiga karakter terakhir dengan indeks negatif, dan
 panjangnya dengan `#`.
@@ -100,5 +100,5 @@ Karena `-3` dihitung dari akhir, ini memberikan tiga huruf terakhir dari
 ## Selesai?
 
 Sekarang kamu sudah bisa memotong, mencari, dan mengganti teks. Bab terakhir
-Bagian 3 — **Mendapatkan input** — memungkinkan pengguna mengetik nilai,
+Bagian 3 — **Menerima masukan** — memungkinkan pengguna mengetik nilai,
 yang masuk sebagai string untuk dipotong dan diperiksa.

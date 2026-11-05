@@ -141,7 +141,7 @@ code clearer.
 
 ## Done?
 
-The next two chapters cover **tables**, the structure behind
+The next three chapters cover **tables**, the structure behind
 everything from lists to Roblox object trees. Then **modules** for
 splitting code across files, and the Part 5 mini-project: a text
 adventure.

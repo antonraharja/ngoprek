@@ -114,10 +114,9 @@ File PR ada di `exercises/29/homework/`.
 ::: homework
 ### Soal 1 — Vehicle dan Car
 
-Buka `exercises/29/homework/01-vehicle.lua`. Buat class dasar `Vehicle`
-dengan `.new(name)` dan `:describe()` yang mencetak `<name> is a
-vehicle.`. Kemudian buat `Car` yang mewarisi darinya. Buat sebuah mobil dan
-panggil `:describe()` — harusnya menggunakan method yang diwarisi.
+Buka `exercises/29/homework/01-vehicle.lua`. `Vehicle` dan `Car` sudah
+disediakan. Buat sebuah mobil dan panggil `:describe()` — harusnya
+menggunakan method yang diwarisi.
 
 ### Soal 2 — Override
 

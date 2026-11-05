@@ -51,6 +51,7 @@ plain number.
 **Worked solution.**
 
 ```lua
+party[2].hp = 30   -- Ben took some damage
 for _, h in ipairs(party) do
     if h.hp < h.max_hp then
         print(h.name .. " is hurt.")

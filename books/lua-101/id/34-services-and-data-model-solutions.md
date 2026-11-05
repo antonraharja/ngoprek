@@ -1,4 +1,4 @@
-# 34. Services dan data model — Solusi PR
+# 34. Services dan Data Model — Solusi PR
 
 Cuplikan Roblox. File `.lua` ada di
 `exercises/34/homework/solutions/`.
@@ -22,13 +22,16 @@ membuka hampir setiap script Roblox.
 ```lua
 local Players = game:GetService("Players")
 
+task.wait(5)
+
 for _, player in ipairs(Players:GetPlayers()) do
     print(player.Name)
 end
 ```
 
-`GetPlayers` mengembalikan list biasa, jadi perulangan `ipairs` dari Bab 22
-bisa langsung dipakai.
+`task.wait(5)` memberi waktu bagi karakter ujimu untuk bergabung. `GetPlayers`
+mengembalikan list biasa, jadi perulangan `ipairs` dari Bab 22 bisa langsung
+dipakai.
 
 ## Soal 3 — Server atau client?
 
@@ -43,6 +46,8 @@ satu pemain saja, jadi pemain lain tidak akan melihatnya.
 
 ```lua
 local Players = game:GetService("Players")
+
+task.wait(5)
 
 local count = 0
 for _, player in ipairs(Players:GetPlayers()) do

@@ -33,8 +33,8 @@ Tiga hal yang perlu diperhatikan:
 - `return M` di bagian akhir adalah cara modul *mengekspos* tabelnya kepada
   siapa pun yang memuatnya.
 
-File ini tidak melakukan pekerjaan lain saat dimuat. Tidak ada yang dicetak,
-tidak ada yang dijalankan. File ini hanya mendefinisikan fungsi-fungsi dan
+File ini tidak melakukan pekerjaan lain saat dimuat. Tidak ada yang dicetak
+dan belum ada fungsinya yang dipanggil. File ini hanya mendefinisikan fungsi-fungsi dan
 mengembalikan sebuah tabel ke pemanggil.
 
 ## Menggunakan modul dengan `require`
@@ -76,10 +76,10 @@ sistem. Layout paling sederhana — dan satu-satunya yang kamu butuhkan sekarang
     cd exercises/25/examples
     lua main.lua
 
-Jika kamu tetap di root repo dan mencoba
-`lua exercises/25/examples/main.lua`, `require("greet")` mungkin gagal
-menemukan `greet.lua`, karena direktori saat ini adalah root repo, bukan
-folder contoh.
+Jika kamu tetap di folder `lua-work` dan menjalankan
+`lua exercises/25/examples/main.lua`, `require("greet")` gagal dengan pesan
+*module 'greet' not found*, karena direktori saat ini adalah `lua-work`,
+bukan folder contoh.
 
 Di Roblox, `require` bekerja berbeda — ia memuat `ModuleScript` dari
 data tree game, bukan file di disk. **Bentuk** modul
@@ -114,7 +114,7 @@ bisa. Itulah cara membangun permukaan publik yang bersih dan kecil.
 
 ## PR
 
-PR Bagian 5 menggunakan **dua** file per soal: sebuah file modul dan
+PR bab ini menggunakan **dua** file per soal: sebuah file modul dan
 `main.lua` yang menggunakannya. Setiap soal berada di sub-foldernya sendiri
 agar kedua file berada bersama. Buka terminal, `cd` ke folder itu, lalu
 jalankan `lua main.lua`.

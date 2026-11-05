@@ -81,7 +81,8 @@ else
 end
 ```
 
-Ini berhasil karena `nil` bernilai falsy dan nilai apa pun selain nil bernilai truthy.
+Ini berhasil karena hanya `nil` dan `false` yang bernilai falsy; nilai lainnya
+bernilai truthy. Kunci yang menyimpan `false` juga masuk ke cabang `else`.
 
 ## Tabel bersarang
 
@@ -99,8 +100,8 @@ print(player.position.x)          -- 0
 print(player.inventory[1])        -- sword
 ```
 
-Di Roblox, dunia dalam game adalah satu tabel bersarang besar dengan bentuk seperti ini.
-`game.Players.Keiko.Character` hanyalah rangkaian dot lookup yang menelusuri
+Di Roblox, dunia dalam game adalah sebuah pohon dengan bentuk seperti ini, yang terdiri
+dari objek Roblox, bukan tabel. `game.Players.Keiko.Character` hanyalah rangkaian dot lookup yang menelusuri
 pohon itu, jadi kemampuan dari bab ini langsung bisa dipakai.
 
 ## List dan kamus sekaligus

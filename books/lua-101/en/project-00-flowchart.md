@@ -28,8 +28,8 @@ pencil, and an eraser.
 
 ## Worked example: Number Guessing Game
 
-The Number Guessing Game from Part 4 (which you will code in
-Chapter 18) has all three patterns. Its flowchart looks like this:
+The Number Guessing Game (which you will code as the Part 4
+mini-project) has all three patterns. Its flowchart looks like this:
 
 ```flowchart
 N start oval 0 1 Start
@@ -69,13 +69,13 @@ Find the three patterns:
   *Say "too low"* and *Say "too high"* up to *Ask the player for
   a guess*, is a loop. The *correct!* case is the exit.
 
-When you read the Chapter 18 code, you will recognise this exact
+When you write that mini-project, you will recognise this exact
 shape:
 
     repeat
-        attempts = attempts + 1
         io.write("Guess: ")
         guess = tonumber(io.read())
+        attempts = attempts + 1
         if guess < target then
             print("Too low.")
         elseif guess > target then
@@ -98,8 +98,7 @@ probably good. If it skips a step, your finger snags right there.
 
 Also check:
 
-- Does every arrow eventually reach an end (a `( Done )` or `( End )`
-  box)?
+- Does every arrow eventually reach an end oval, such as *Done*?
 - Does every diamond have **two** arrows leaving it (one yes, one
   no)?
 - Does the loop's question include something that changes inside

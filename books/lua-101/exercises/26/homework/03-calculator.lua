@@ -7,7 +7,7 @@
 --   calc:mul(n)        -- multiplies by n
 --   calc:show()        -- prints "Value: <value>"
 --
--- Chain a few calls and confirm the value updates.
+-- Make a few calls in a row and confirm the value updates.
 --
 -- Run with: lua exercises/26/homework/03-calculator.lua
 

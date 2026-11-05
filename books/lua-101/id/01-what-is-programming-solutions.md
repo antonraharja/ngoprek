@@ -14,7 +14,7 @@ preferensi.
 
 **Contoh jawaban.**
 
-- **Langkah 1: "Rebus sejumlah air."** *Sejumlah* tidak jelas. Berapa banyak? Satu
+- **Langkah 1: "Didihkan air secukupnya."** *Secukupnya* tidak jelas. Berapa banyak? Satu
   gelas? Satu liter?
 - **Langkah 4: "Buat kekuatannya pas."** *Pas* tidak jelas. Berapa lama kantong
   teh dibiarkan? Tiga puluh detik? Tiga menit?
@@ -28,7 +28,7 @@ teh yang mana*, *cangkir yang mana* — dan itu tidak salah.
 
 ## Soal 2 — Jadilah komputer
 
-**Soal.** Ubah "Rapikan kamarmu" menjadi 5-10 langkah yang spesifik.
+**Soal.** Ubah "Bereskan kamarmu" menjadi 5-10 langkah yang spesifik.
 
 **Cara memikirkannya.** Kamu mengubah satu tujuan yang kabur menjadi banyak
 langkah kecil yang jelas. Setelah setiap langkah, tanyakan *bisakah komputer

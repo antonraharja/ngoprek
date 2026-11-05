@@ -26,7 +26,8 @@ end
 
 - Menulis `if n % 2 = 0`. Tanda `=` tunggal adalah penugasan (assignment); untuk
   mengecek perlu `==`.
-- Lupa `tonumber`. `n % 2` pada string akan menghasilkan error.
+- Lupa `tonumber`. `n % 2` hanya berhasil selama teksnya berisi angka;
+  huruf menghentikan program dengan error.
 
 ## Soal 2 — Gerbang level Roblox
 

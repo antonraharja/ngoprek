@@ -67,7 +67,7 @@ Kalau versi dasarnya sudah jalan, coba salah satu ini:
 
 - Setelah tiga tebakan salah, cetak petunjuk yang menyebutkan apakah
   targetnya genap atau ganjil.
-- Lacak tebakan tertinggi dan terendah sejauh ini, lalu cetak rentangnya
+- Lacak tebakan terlalu kecil yang tertinggi dan tebakan terlalu besar yang terendah, lalu cetak rentangnya
   di setiap ronde, seperti `(known range: 32 to 49)`.
 
 Tidak ada yang wajib untuk menganggap proyek ini selesai.

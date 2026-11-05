@@ -132,8 +132,8 @@ This surprises people, especially `0` being truthy. It is handy for
 checking whether a variable has a value:
 
 ```lua
-local name = io.read()    -- could be nil if input is empty in some cases
-if name then
+local name = io.read()    -- nil only if input has ended; an empty line is ""
+if name and name ~= "" then
     print("Hello, " .. name)
 else
     print("No name was entered.")

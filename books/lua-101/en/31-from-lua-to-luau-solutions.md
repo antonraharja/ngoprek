@@ -1,16 +1,20 @@
 # 31. From Lua to Luau — Homework solutions
 
 These problems do not run in a terminal — they are Roblox snippets.
-To try them, paste each into a `Script` in Roblox Studio and press
-**Play**.
+Problem 1 is a written answer. To try the others, paste one into a
+`Script` in Roblox Studio and press **Play**. Problem 3 also needs a
+Part named `Coin` in Workspace and the line
+`local part = workspace.Coin` above the snippet. The challenge needs a
+Part named `BlinkPart` in Workspace.
 
 ## Problem 1 — Spot the difference
 
 **Sample answers (at least three of):**
 
 - Lua uses `io.read` for input; Luau reads from in-world events.
-- Lua calls `greet` directly; Luau connects it to an event
-  (`Players.PlayerAdded:Connect(...)`) and lets the engine call it.
+- Lua calls `greet` directly; Luau connects a function to an event
+  (`Players.PlayerAdded:Connect(...)`), the engine calls that function,
+  and it calls `greet`.
 - Lua's `print(...)` writes to the terminal; in Roblox it writes to
   the Output panel inside Studio.
 - Luau reads `player.Name` — a property of an Instance. Plain Lua
@@ -34,9 +38,9 @@ part.Anchored = true
 part.Parent = workspace
 ```
 
-Order matters: set every property *before* `Parent`. A Part appears
-the moment it is parented to `workspace`, so setting properties
-first avoids a flash at the wrong size or colour.
+Set every property *before* `Parent`. A Part goes live the moment it
+is parented to `workspace`, and each change after that has to be sent
+to every player, so setting properties first saves that work.
 
 **Common mistakes.**
 
@@ -68,9 +72,6 @@ Three things to notice:
 
 - Writing `part.Touched(function ...)` without `:Connect`. That is
   an error — `Touched` is an event, not a function you call.
-- Using `Touched:Wait()` instead of `:Connect`. `:Wait()` catches
-  only *one* touch, then stops. For an event that should keep
-  firing, use `:Connect`.
 
 ## Challenge — Blinking part
 

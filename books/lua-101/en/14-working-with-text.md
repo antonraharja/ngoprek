@@ -43,7 +43,6 @@ print(string.find("hello world", "z"))        -- nil
 ```
 
 A missing match is `nil`, so printing the result shows you the answer.
-Chapter 16 uses `find` to make decisions with `if`.
 
 ```lua
 local sentence = "the password is swordfish"
@@ -73,7 +72,7 @@ print(count)   -- 2
 If you only want the new string, ignore the count:
 
 ```lua
-local clean = string.gsub("a-b-c", "-", " ")
+local clean = string.gsub("a_b_c", "_", " ")
 print(clean)   -- a b c
 ```
 
@@ -91,9 +90,8 @@ print(name:sub(1, 1))     -- K   (same as string.sub(name, 1, 1))
 print(name:upper())       -- KEIKO
 ```
 
-You will see this colon form everywhere in real Lua and Roblox code. You
-met it briefly in Chapter 12; here it is again, since string methods are
-where it shows up most.
+You will see this colon form everywhere in real Lua and Roblox code, and
+string methods are where it shows up most.
 
 ## Homework
 
@@ -118,7 +116,7 @@ Open `exercises/14/homework/03-censor.lua`. A variable holds a short
 message. Use `string.gsub` to replace every space with a dash `-`, then
 print it.
 
-### Challenge — Last word length
+### Challenge — Last three letters and length
 
 Open `exercises/14/homework/04-last-letter.lua`. A variable holds a
 word. Using a negative position in `string.sub`, print its last three

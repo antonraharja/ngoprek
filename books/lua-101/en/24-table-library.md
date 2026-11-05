@@ -3,8 +3,7 @@
 You have built tables by hand and walked them with `ipairs` and
 `pairs`. Lua also ships a small **table library** — ready-made functions
 for the list jobs you do over and over: adding, removing, joining into a
-string, and sorting. Learn these four and you never have to reinvent
-them.
+string, and sorting. Learn these and you never have to reinvent them.
 
 This chapter uses the *list* shape of tables from Chapter 22.
 
@@ -129,7 +128,7 @@ leaderboard, one per line (`1. Ada`, `2. Ben`, ...).
 Open `exercises/24/homework/04-top-three.lua`. A list of scores is
 provided. Sort it highest-first, then print only the top three on one
 line separated by `" "`. Use `table.sort` and `table.concat`, plus a
-small loop or slice to take just the first three.
+small loop, or a new list built from the first three positions.
 :::
 
 Stuck or finished? Open the

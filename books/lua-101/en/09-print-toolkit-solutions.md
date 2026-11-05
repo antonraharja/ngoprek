@@ -102,5 +102,5 @@ Output:
 ## Done?
 
 You can now show values exactly how you want. The last chapter of this
-part — **Reading error messages** — covers the red text Lua prints when
+part — **Reading error messages** — covers the error text Lua prints when
 something breaks.

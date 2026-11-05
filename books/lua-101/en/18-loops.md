@@ -96,7 +96,7 @@ each round. The default is `1`; change it to skip or count backwards:
 for i = 0, 100, 10 do      -- 0, 10, 20, ... 100
     io.write(i .. " ")
 end
-print()                    -- a blank line at the end
+print()                    -- end the line
 
 for i = 10, 1, -1 do       -- 10, 9, 8, ... 1
     io.write(i .. " ")

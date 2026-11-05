@@ -1,4 +1,4 @@
-# Mini-proyek Bagian 6: Monster Battle
+# Mini-proyek Bagian 6: Pertempuran Monster
 
 Proyek kedua di Bagian 6 ini adalah pertarungan berbasis giliran yang sederhana: dua instance dari class yang sama, masing-masing punya HP sendiri, saling serang bergantian sampai salah satu jatuh. Proyek ini menggabungkan class, method, perulangan `while`, dan sedikit keacakan.
 
@@ -41,7 +41,7 @@ Jalankan dengan:
 ## Petunjuk
 
 - Kerusakan acak berarti setiap jalannya program akan berbeda — tapi selalu berakhir, karena setiap serangan menurunkan HP dan HP tidak pernah naik kembali.
-- Biarkan monster kedua membalas hanya `if other:isAlive()`, supaya yang baru saja pingsan tidak dapat serangan gratis.
+- Biarkan monster kedua membalas hanya `if goblin:isAlive()`, supaya yang baru saja pingsan tidak dapat serangan gratis.
 - Klem HP dengan `if other.hp < 0 then other.hp = 0 end` agar HP yang tercetak tidak pernah negatif.
 
 ## Tantangan lebih besar (opsional)
@@ -54,4 +54,4 @@ Keduanya tidak wajib untuk menyelesaikan proyek ini.
 ## Sudah selesai?
 
 Ketika dua monster bertarung sampai tuntas dan pemenang yang tepat diumumkan, Bagian 6 sudah selesai. Lanjut ke
-[Bab 31 — From Lua to Luau](31-from-lua-to-luau.html), jembatan menuju Roblox.
+[Bab 31 — Dari Lua ke Luau](31-from-lua-to-luau.html), jembatan menuju Roblox.

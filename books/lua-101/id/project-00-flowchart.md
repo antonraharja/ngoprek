@@ -18,7 +18,7 @@ Gambar diagram alirnya di selembar kertas. Diagram alir itu harus memuat
 **ketiga** pola dari Bab 03:
 
 - **Urutan (Sequence):** minimal dua aksi berturut-turut.
-- **Keputusan (Decision):** minimal satu berlian dengan cabang ya dan cabang
+- **Keputusan (Decision):** minimal satu belah ketupat dengan cabang ya dan cabang
   tidak.
 - **Pengulangan (Repetition):** minimal satu panah yang menunjuk kembali ke
   langkah sebelumnya.
@@ -28,30 +28,30 @@ penghapus.
 
 ## Contoh yang sudah dikerjakan: Game Tebak Angka
 
-Game Tebak Angka dari Bagian 4 (yang akan kamu koding di Bab 18) memiliki
+Game Tebak Angka (yang akan kamu koding sebagai mini-proyek Bagian 4) memiliki
 ketiga pola tersebut. Diagram alirnya terlihat seperti ini:
 
 ```flowchart
-N start oval 0 1 Start
-N pick action 1 1 Pick a random number|1 to 100
-N seta action 2 1 Set attempts to 0
-N ask action 3 1 Ask the player for a guess
-N addr action 4 1 Add 1 to attempts
-N qlow decision 5 1 Is the guess too low?
-N low action 5 2 Say "too low"
-N qhigh decision 6 1 Is the guess too high?
-N high action 6 2 Say "too high"
-N correct action 7 1 Say "correct!" and|show attempts
-N done oval 8 1 Done
+N start oval 0 1 Mulai
+N pick action 1 1 Pilih angka acak|1 sampai 100
+N seta action 2 1 Atur attempts ke 0
+N ask action 3 1 Minta pemain untuk tebakan
+N addr action 4 1 Tambah 1 ke attempts
+N qlow decision 5 1 Apakah tebakan|terlalu rendah?
+N low action 5 2 Katakan "too low"
+N qhigh decision 6 1 Apakah tebakan|terlalu tinggi?
+N high action 6 2 Katakan "too high"
+N correct action 7 1 Katakan "correct!" dan|tampilkan attempts
+N done oval 8 1 Selesai
 E start pick
 E pick seta
 E seta ask
 E ask addr
 E addr qlow
-E qlow low label=yes
-E qlow qhigh label=no
-E qhigh high label=yes
-E qhigh correct label=no
+E qlow low label=ya
+E qlow qhigh label=tidak
+E qhigh high label=ya
+E qhigh correct label=tidak
 E correct done
 E low ask route=back
 E high ask route=back
@@ -69,13 +69,13 @@ Temukan ketiga polanya:
   "terlalu kecil"* dan *Katakan "terlalu besar"* menuju *Minta tebakan dari
   pemain*, adalah sebuah perulangan. Kasus *benar!* adalah jalan keluarnya.
 
-Ketika kamu membaca kode Bab 18 nanti, kamu akan mengenali bentuk yang persis
+Ketika kamu menulis mini-proyek itu nanti, kamu akan mengenali bentuk yang persis
 sama ini:
 
     repeat
-        attempts = attempts + 1
         io.write("Guess: ")
         guess = tonumber(io.read())
+        attempts = attempts + 1
         if guess < target then
             print("Too low.")
         elseif guess > target then
@@ -99,9 +99,8 @@ tersangkut tepat di situ.
 
 Periksa juga:
 
-- Apakah setiap panah akhirnya mencapai titik akhir (kotak `( Done )` atau
-  `( End )`)?
-- Apakah setiap berlian punya **dua** panah yang keluar darinya (satu ya, satu
+- Apakah setiap panah akhirnya mencapai oval akhir, seperti *Selesai*?
+- Apakah setiap belah ketupat punya **dua** panah yang keluar darinya (satu ya, satu
   tidak)?
 - Apakah pertanyaan di perulangan mencakup sesuatu yang berubah di dalam isi
   perulangan? Kalau pertanyaannya tidak pernah mendapat jawaban baru,

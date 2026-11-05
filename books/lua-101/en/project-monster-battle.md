@@ -50,7 +50,7 @@ Run with:
 
 - Random damage means each run plays out differently — but it always
   ends, because each hit lowers HP and HP never goes back up.
-- Have the second monster hit back only `if other:isAlive()`, so one that
+- Have the second monster hit back only `if goblin:isAlive()`, so one that
   just fainted gets no free swing.
 - Clamp HP with `if other.hp < 0 then other.hp = 0 end` so the printed HP
   never goes negative.

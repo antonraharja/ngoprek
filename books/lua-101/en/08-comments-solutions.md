@@ -70,8 +70,8 @@ Output:
 
 **Common mistakes.**
 
-- Forgetting the closing `]]`, which switches off the rest of the file,
-  `print("last")` included.
+- Forgetting the closing `]]`. Lua stops with `unfinished long comment`,
+  so nothing prints, `print("first")` included.
 
 ## Challenge — Why, not what
 
@@ -86,6 +86,7 @@ the reason instead.
 ```lua
 local lives = 3      -- set lives to 3
 lives = lives - 1    -- subtract 1 from lives
+print("Lives: " .. lives)
 ```
 
 After:
@@ -93,6 +94,7 @@ After:
 ```lua
 local lives = 3      -- standard start; three tries per game
 lives = lives - 1    -- player walked into the lava
+print("Lives: " .. lives)
 ```
 
 **Common mistakes.**

@@ -9,14 +9,14 @@ player walks through rooms typing commands like `go north` and
 
 A program that, when run:
 
-1. Drops the player into a starting room.
+1. Drops the player into a starting room and prints its description
+   and any items in it.
 2. Loops:
-    - Prints the current room's description and any items in it.
     - Prompts for a command.
     - Carries out the command:
         - `look` — describe the current room again.
         - `go <direction>` — move through an exit (north, south,
-          east, west, up, down).
+          east, west, up, down) and describe the new room.
         - `take <item>` — pick an item up off the floor.
         - `inv` — show what the player is carrying.
         - `quit` — stop the game.
@@ -88,15 +88,17 @@ To work on the starter:
       local verb = words[1]
       local arg = words[2]
 
+  The starter's `parse` also joins the remaining words, so `gold coin`
+  stays one argument.
+
 - The win check after a successful `take` is one `if`: was it the
   `gold coin`? If so, print the win message and `break` out of the
   main loop.
 
 ## What you cannot use yet
 
-- Methods and `self` (chapter 26). Functions take the table they
-  work on as a plain argument — `take(item, room, inventory)`, not
-  `room:take(item)`.
+- Methods and `self` (chapter 26). Use plain functions such as
+  `take(item_name)`, not `room:take(item)`.
 - Metatables (chapter 27). Plain tables and functions are enough.
 - Roblox APIs. Still pure terminal Lua.
 

@@ -11,7 +11,8 @@ apa yang berubah, dan dari mana ide-ide barunya berasal.
 Hampir semua yang sudah kamu pelajari terbawa ke Luau tanpa perubahan:
 
 - Tipe: nil, boolean, number, string, tabel, fungsi.
-- Semua operator: aritmatika, perbandingan, logika, `..`, `#`.
+- Operator yang sudah kamu pakai: aritmatika, perbandingan, logika,
+  `..`, `#`.
 - `local`, `if`, `elseif`, `else`, `end`, `while`, `repeat`, `for`,
   `break`, `return`.
 - Fungsi, beberapa nilai kembalian, method, parameter `self`,
@@ -22,9 +23,31 @@ Hampir semua yang sudah kamu pelajari terbawa ke Luau tanpa perubahan:
 - Sebagian besar library `string` (`string.format`, `string.upper`,
   `string.gmatch`, dll.) dan library `math`.
 
-Kalau kamu bisa menulis proyek inventori di Bagian 6 dalam Lua biasa,
-kode yang sama itu (minus pemanggilan `io.*` dan `print` ke terminal)
-bisa langsung ditempel ke dalam skrip Luau.
+Class dari proyek inventori di Bagian 6 bisa dipakai apa adanya. Yang
+berubah adalah cara file-filenya terhubung: `require("inventory")` di
+`main.lua` mencari sebuah file, sedangkan Roblox menyimpan kode di objek
+skrip. Modulnya ditaruh di `ModuleScript`, dan biasanya dimuat dengan
+`require(script.Parent.Inventory)`. `print` tetap berfungsi; teksnya
+muncul di panel Output.
+
+## Luau vs Lua: perbedaan bahasa
+
+Luau bukan Lua 5.4. Beberapa detail bahasanya berbeda, dan tutorial
+Roblox memakai tambahan-tambahannya.
+
+Luau menambahkan:
+
+- Penugasan gabungan: `score += 1` artinya `score = score + 1`.
+- `continue`, yang langsung melompat ke putaran perulangan berikutnya.
+- Anotasi tipe yang sifatnya opsional: `local score: number = 0`.
+- Interpolasi string dengan backtick: `` `Score: {score}` ``.
+
+Luau tidak punya:
+
+- Integer dan float yang terpisah (Bab 13). Hanya ada satu tipe angka,
+  jadi `print(10 / 2)` mencetak `5`, bukan `5.0`, dan `math.type` tidak
+  ada.
+- `goto`, yang di Bab 11 tercantum sebagai kata kunci Lua.
 
 ## Yang berbeda
 
@@ -47,8 +70,8 @@ Ada tiga jenis objek skrip:
 - **`ModuleScript`** — seperti modul Lua biasa dari bab 25.
   Mengembalikan tabel; skrip lain me-`require`-nya.
 
-Mini-proyek di buku ini menggunakan satu `Script` (server) dan tidak ada
-yang lain.
+Masing-masing dari dua mini-proyek Bagian 7 menggunakan dua `Script`
+server dan tidak ada yang lain.
 
 ### 2. Objek bawaan
 
@@ -62,7 +85,6 @@ Luau di Roblox memberi kamu nama-nama yang tidak ada di Lua biasa:
 | `script`         | Skrip tempat kamu berada (objekmu sendiri).                 |
 | `Instance.new(class)` | Membuat Instance baru dari class yang diberikan.       |
 | `task.wait(seconds)`  | Menjeda skrip ini selama durasi yang diberikan.        |
-| `task.spawn(fn)` | Menjalankan `fn` di coroutine baru.                         |
 
 Kamu membuat objek dengan `Instance.new`:
 
@@ -162,10 +184,11 @@ diunduh gratis:
 3. Klik **Start Creating** — Studio akan diunduh dan diinstall.
 4. Buka Studio dan pilih template **Baseplate**.
 
-Sebuah papan abu-abu datar akan terbuka. Panel kiri adalah **Explorer**
-(pohon Instance), panel kanan menampilkan **Properties** dari item yang
-dipilih, dan bagian bawah adalah panel **Output** — tempat keluaran
-`print` muncul.
+Sebuah papan abu-abu datar akan terbuka. Panel **Explorer** menampilkan
+pohon Instance, panel **Properties** menampilkan properti dari item yang
+dipilih, dan panel **Output** adalah tempat keluaran `print` muncul. Kalau
+ada panel yang tidak terlihat, buka dari tab **View** atau menu **Window**;
+namanya tergantung versi Studio.
 
 Empat bab berikutnya menggali lebih dalam tentang Studio — Instance, event,
 service, leaderstats — lalu mini-proyek Bagian 7 menyatukannya menjadi

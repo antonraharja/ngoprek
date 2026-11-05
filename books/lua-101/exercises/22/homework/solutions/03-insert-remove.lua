@@ -3,7 +3,12 @@
 local list = {"apple", "banana", "cherry"}
 
 local function show(label)
-    print(label .. ": " .. table.concat(list, ", "))
+    io.write(label .. ": ")
+    for i, v in ipairs(list) do
+        io.write(v)
+        if i < #list then io.write(", ") end
+    end
+    print()
 end
 
 show("Start          ")

@@ -1,4 +1,4 @@
-# 15. Menerima Masukan
+# 15. Menerima masukan
 
 Sejauh ini kamu menulis semua nilai sendiri: bisa diprediksi, tapi tidak interaktif. Bab ini memperkenalkan `io.read`, yang menunggu pengguna mengetik sesuatu di terminal.
 
@@ -52,10 +52,10 @@ local n = tonumber(text)
 print("Twice that is " .. (n * 2))
 ```
 
-Tanda kurung di sekitar `n * 2` memastikan perkalian terjadi *sebelum* `..` menggabungkannya ke string. Tanpa tanda kurung itu, Lua mencoba menempelkan `2` ke string lebih dulu dan jadi bingung.
+Tanda kurung di sekitar `n * 2` tidak wajib, karena `*` dijalankan sebelum `..`, tapi membuat urutannya lebih jelas.
 
 ::: warn
-Jika pengguna mengetik sesuatu yang bukan angka, `tonumber` mengembalikan `nil`, dan operasi matematika pada `nil` (`nil * 2`) akan menghasilkan error. Kamu akan memperbaiki ini di bab 16 dengan pemeriksaan `if`. Untuk sekarang, cukup ketik angka saja.
+Jika pengguna mengetik sesuatu yang bukan angka, `tonumber` mengembalikan `nil`, dan operasi matematika pada `nil` (`nil * 2`) akan menghasilkan error. Bab 16 memperkenalkan `if`, yang dibutuhkan untuk pemeriksaan seperti itu. Untuk sekarang, cukup ketik angka saja.
 :::
 
 ## Membaca beberapa nilai

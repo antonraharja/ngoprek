@@ -1,4 +1,4 @@
-# 30. Merancang class yang baik
+# 30. Merancang class kecil
 
 Kamu sudah bisa membuat class, membuat instance, dan menggunakan pewarisan. Bab terakhir dari Bagian 6 ini bukan tentang sintaks baru — ini tentang *selera desain*: merancang class yang nyaman dan aman digunakan. Ide besarnya, **enkapsulasi**, lebih sederhana dari kedengarannya.
 
@@ -6,7 +6,7 @@ Kamu sudah bisa membuat class, membuat instance, dan menggunakan pewarisan. Bab 
 
 Enkapsulasi artinya menjaga data objek tetap valid dengan mengubahnya hanya melalui method-method miliknya sendiri. Kode dari luar cukup meminta objek untuk melakukan sesuatu; ia tidak perlu langsung mengacak-acak field-nya.
 
-Berikut contoh class `BankAccount`. Saldo tidak boleh pernah negatif, dan kamu tidak bisa menyetor jumlah negatif. *Method*-lah yang menegakkan aturan-aturan tersebut:
+Berikut contoh class `Account`. Saldo tidak boleh pernah negatif, dan kamu tidak bisa menyetor jumlah negatif. *Method*-lah yang menegakkan aturan-aturan tersebut:
 
 ```lua
 local Account = {}
@@ -47,7 +47,7 @@ print(acc:withdraw(1000))   -- false  (ditolak: saldo tidak cukup)
 print(acc:getBalance())     -- 70     (tidak berubah)
 ```
 
-Akun ini tidak bisa mencapai kondisi yang tidak masuk akal: setiap perubahan melewati method yang memeriksa dulu. Kalau kode dari luar bisa menulis `acc.balance = -500` langsung, jaminan itu hilang. Jadi kesepakatannya: *bicara dengan objek melalui method-nya*.
+Kalau dipakai seperti ini, akun tidak pernah mencapai kondisi yang tidak masuk akal: setiap perubahan melewati method yang memeriksa dulu. Lua tidak mencegah kode dari luar menulis `acc.balance = -500` langsung, dan itu akan merusak jaminan tersebut. Jadi kesepakatannya: *bicara dengan objek melalui method-nya*.
 
 ## Antarmuka publik yang bersih
 
@@ -63,7 +63,7 @@ Class yang baik menjaga sisi luar tetap kecil dan jelas. Pengguna class `Account
 Method *melakukan* sesuatu, jadi beri nama dengan kata kerja: `deposit`, `withdraw`, `move`, `attack`, `reset`. Field *menyimpan* sesuatu, jadi beri nama dengan kata benda: `balance`, `name`, `hp`. `acc:withdraw(30)` harus terbaca seperti instruksi — karena memang begitu.
 
 ::: try-this
-Buka `exercises/30/01-account.lua`. Di sana ada class `BankAccount`. Tambahkan method `:canAfford(amount)` yang mengembalikan `true` jika saldo minimal sebesar `amount`, tanpa mengubahnya. Gunakan method itu sebelum melakukan penarikan.
+Buka `exercises/30/01-account.lua`. Di sana ada class `Account`. Tambahkan method `:canAfford(amount)` yang mengembalikan `true` jika saldo minimal sebesar `amount`, tanpa mengubahnya. Gunakan method itu sebelum melakukan penarikan.
 :::
 
 ## Tiga pertanyaan untuk setiap class
@@ -89,7 +89,7 @@ Buka `exercises/30/homework/01-counter.lua`. Rancang sebuah `Counter` yang dimul
 
 Buka `exercises/30/homework/02-health.lua`. Rancang class `Health` dengan nilai `max`. `:heal(n)` menaikkan health tapi tidak pernah melebihi `max`; `:damage(n)` menurunkannya tapi tidak pernah di bawah `0`; `:get()` membacanya. Aturan yang harus dijaga: health selalu berada antara `0` dan `max`.
 
-### Soal 3 — Saklar lampu
+### Soal 3 — Sakelar lampu
 
 Buka `exercises/30/homework/03-switch.lua`. Rancang sebuah `Switch` yang bisa menyala atau mati. `:toggle()` membalik kondisinya, `:isOn()` melaporkan kondisinya. Mulai dalam kondisi mati, toggle beberapa kali, dan cetak kondisinya setelah setiap toggle.
 

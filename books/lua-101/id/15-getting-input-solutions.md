@@ -1,4 +1,4 @@
-# 15. Mendapatkan input — Solusi PR
+# 15. Menerima masukan — Solusi PR
 
 File solusi `.lua` ada di `exercises/15/homework/solutions/`.
 
@@ -40,7 +40,7 @@ print(a .. " + " .. b .. " = " .. c)
 
 **Kesalahan umum.**
 
-- Melewati `tonumber`. Nilainya tetap berupa string, jadi `a + b` gagal dengan error *attempt to perform arithmetic on a string value*.
+- Melewati `tonumber`. Digit tetap bisa dijumlahkan, karena Lua mengubah teks berisi angka saat operasi aritmatika, tapi huruf seperti `abc` menghentikan program dengan `attempt to add a 'string' with a 'string'`. `tonumber` membuat konversinya jelas dan mengembalikan `nil` untuk masukan yang salah.
 - Membungkus `tonumber` di sekitar *prompt*, bukan *jawabannya*. `tonumber("First number: ")` menghasilkan `nil`, sehingga bugnya baru muncul satu baris kemudian.
 
 ## Soal 3 — Tahun menuju pensiun

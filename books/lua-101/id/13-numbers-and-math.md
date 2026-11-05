@@ -13,8 +13,9 @@ Lua memiliki dua jenis angka:
 - **Float.** Bilangan dengan titik desimal: `3.14`, `0.5`, `-1.0`.
 
 Sebagian besar waktu kamu tidak perlu pusing membedakannya. `7` adalah integer,
-`7.0` adalah float, dan Lua mencampurnya dengan bebas. Dua integer menghasilkan
-integer; apa pun yang melibatkan float akan menghasilkan float.
+`7.0` adalah float, dan Lua mencampurnya dengan bebas. Pada dua integer,
+`+`, `-`, `*`, `//`, dan `%` menghasilkan integer, sedangkan `/` dan `^` selalu
+menghasilkan float; apa pun yang melibatkan float akan menghasilkan float.
 
 `type()` melaporkan keduanya sebagai `"number"`. Untuk membedakannya, gunakan
 `math.type()`:
@@ -102,9 +103,9 @@ print(math.pi)            -- 3.1415926535898
   ujung termasuk. `math.random(1, 100)` menghasilkan angka 1 sampai 100.
 
 ```lua
-print(math.random())        -- e.g. 0.6238...
-print(math.random(6))       -- e.g. 4
-print(math.random(1, 100))  -- e.g. 73
+print(math.random())        -- misalnya 0.6238...
+print(math.random(6))       -- misalnya 4
+print(math.random(1, 100))  -- misalnya 73
 ```
 
 ::: note

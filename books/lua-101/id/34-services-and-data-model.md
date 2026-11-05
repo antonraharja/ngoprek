@@ -42,16 +42,16 @@ dengan huruf kecil, jadi `workspace` artinya sama dengan
 
 ## Di mana kode tinggal: server dan client
 
-Roblox menjalankan experience-mu di dua tempat sekaligus, dan *di mana* sebuah
-script berada menentukan *di mana* ia dijalankan:
+Roblox menjalankan experience-mu di dua tempat sekaligus, dan jenis sebuah
+script serta letaknya menentukan *di mana* ia dijalankan:
 
-- Sebuah **`Script`** di dalam **`ServerScriptService`** berjalan di
-  **server** — komputer bersama yang meng-host permainan untuk semua orang.
-  Gunakan ini untuk hal-hal yang mempengaruhi seluruh dunia: memunculkan koin,
-  menyimpan skor.
-- Sebuah **`LocalScript`** berjalan di perangkat **satu pemain** saja.
-  Gunakan ini untuk hal yang hanya dilihat pemain itu: layar mereka, kamera,
-  dan tombol-tombol.
+- Sebuah **`Script`** di dalam **`ServerScriptService`**, atau di bawah sebuah
+  Part di `Workspace`, berjalan di **server** — komputer bersama yang meng-host
+  permainan untuk semua orang. Gunakan ini untuk hal-hal yang mempengaruhi
+  seluruh dunia: memunculkan koin, menyimpan skor.
+- Sebuah **`LocalScript`** di tempat seperti `StarterPlayerScripts` atau
+  `StarterGui` berjalan di perangkat **satu pemain** saja. Gunakan ini untuk
+  hal yang hanya dilihat pemain itu: layar mereka, kamera, dan tombol-tombol.
 - Sebuah **`ModuleScript`** adalah modul bersama dari Bab 25. Ia tidak
   berjalan sendiri; script lain me-`require`-nya.
 
@@ -66,22 +66,28 @@ pola yang akan sering kamu gunakan:
 ```lua
 local Players = game:GetService("Players")
 
--- every player currently connected, as a list
+task.wait(5)
+
+-- setiap pemain yang sedang terhubung, sebagai list
 for _, player in ipairs(Players:GetPlayers()) do
     print(player.Name)
 end
 ```
 
+`task.wait(5)` memberi waktu bagi karakter ujimu untuk bergabung, karena sebuah
+Script mulai berjalan sebelum kamu masuk ke game dan tanpa itu list-nya masih
+kosong. Contoh ini ada di `exercises/34/01-services.lua`.
+
 ```lua
--- a shared value other scripts can read, kept in ReplicatedStorage
+-- nilai bersama yang bisa dibaca script lain, disimpan di ReplicatedStorage
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local roundTime = ReplicatedStorage:FindFirstChild("RoundTime")
 ```
 
 `Players:GetPlayers()` mengembalikan sebuah list yang bisa kamu iterasi dengan
-`ipairs`, seperti list mana pun dari Bab 22. Di baliknya, pohon ini adalah
-tabel-tabel bersarang yang sama dari Bab 23 — services hanyalah cabang-cabang
-teratas.
+`ipairs`, seperti list mana pun dari Bab 22. Pohon ini berbentuk seperti
+tabel-tabel bersarang dari Bab 23, dengan services sebagai cabang-cabang
+teratasnya, tapi Instance-nya adalah objek Roblox, bukan tabel.
 
 ## PR
 
@@ -97,9 +103,9 @@ lokal menggunakan `GetService`.
 
 ### Soal 2 — Daftarkan para pemain
 
-Buka `exercises/34/homework/02-list-players.lua`. Dengan
-`Players:GetPlayers()` dan perulangan `ipairs`, cetak `Name` dari setiap
-pemain yang terhubung.
+Buka `exercises/34/homework/02-list-players.lua`. Mulai dengan `task.wait(5)`,
+lalu dengan `Players:GetPlayers()` dan perulangan `ipairs`, cetak `Name` dari
+setiap pemain yang terhubung.
 
 ### Soal 3 — Server atau client?
 
@@ -109,9 +115,9 @@ menggunakan `Script` di `ServerScriptService` atau `LocalScript`? Mengapa?
 
 ### Tantangan — Hitung para pemain
 
-Buka `exercises/34/homework/04-count-players.lua`. Dengan
-`Players:GetPlayers()` dan pola penghitungan dari Bab 20, cetak berapa banyak
-pemain yang sedang terhubung.
+Buka `exercises/34/homework/04-count-players.lua`. Mulai dengan `task.wait(5)`,
+lalu dengan `Players:GetPlayers()` dan pola penghitungan dari Bab 20, cetak
+berapa banyak pemain yang sedang terhubung.
 :::
 
 Buntu atau sudah selesai? Buka

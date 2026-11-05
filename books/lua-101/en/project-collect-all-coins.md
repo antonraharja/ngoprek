@@ -33,7 +33,7 @@ Two scripts are in `projects/collect-all-coins/`:
 3. **Add some coins.**
     - Right-click the **Coins** folder → **Insert Object** → **Part**.
     - For that Part set, in **Properties**: `Anchored` = `true`,
-      `Shape` = `Cylinder` (optional), `Size` = `2, 0.4, 2`,
+      `Shape` = `Cylinder` (optional), `Size` = `0.4, 2, 2`,
       `BrickColor` = `Bright yellow`, and a `Position` the player can
       reach.
     - **Duplicate** it (right-click → **Duplicate**) a few times and
@@ -51,6 +51,8 @@ Two scripts are in `projects/collect-all-coins/`:
 
 ## How the code works
 
+- `workspace:WaitForChild("Coins")` pauses the script until the `Coins`
+  folder exists, then returns it.
 - `coins-manager.lua` counts the coins with `#coinsFolder:GetChildren()`
   — the list length from Chapter 22.
 - It loops over them (Chapter 28) and connects each `Touched` event
@@ -76,6 +78,6 @@ When the coins can be collected, the leaderboard counts them, and the win
 fires on the last one — the project, and the book, are done.
 
 You started with words on paper and ended with a playable Roblox scene.
-Every Roblox tutorial from here reads like the next chapter: same
-language, same patterns, just more services, events, Instances. Go make
+Every Roblox tutorial from here reads like the next chapter: the same
+patterns, in Luau, with more services, events, Instances. Go make
 something.

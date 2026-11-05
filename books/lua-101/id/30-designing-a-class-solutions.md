@@ -1,4 +1,4 @@
-# 30. Merancang sebuah class kecil — Solusi PR
+# 30. Merancang class kecil — Solusi PR
 
 File solusi `.lua` ada di `exercises/30/homework/solutions/`.
 
@@ -81,9 +81,9 @@ s:toggle(); print(s:isOn())   -- false
 `self.on = not self.on` membalik nilai boolean setiap kali dipanggil — seluruh logika sakelar dalam
 satu baris.
 
-## Tantangan — Stack dengan pengaman
+## Tantangan — Stack dengan penjaga
 
-**Masalah.** `:pop()` pada stack kosong mengembalikan `nil` alih-alih
+**Soal.** `:pop()` pada stack kosong mengembalikan `nil` alih-alih
 crash.
 
 **Solusi lengkap.**
@@ -109,11 +109,11 @@ print(s:size())   -- 0
 ```
 
 `table.remove` pada list kosong mengembalikan `nil` alih-alih error, jadi
-pengamannya sudah ada di dalamnya — tapi pahami *kenapa* ini aman.
+penjaganya sudah ada di dalamnya — tapi pahami *kenapa* ini aman.
 
 ## Selesai?
 
 Ini adalah akhir dari Bagian 6. Kamu sudah bisa membuat class, membuat banyak objek, melakukan pewarisan,
 meng-override method, dan merancang antarmuka publik yang bersih dan aman. Bagian 6 memiliki **dua**
-mini-proyek: Sistem Inventaris dan Pertarungan Monster, keduanya dibangun dari
+mini-proyek: Sistem Inventaris dan Pertempuran Monster, keduanya dibangun dari
 objek-objek yang bekerja sama.

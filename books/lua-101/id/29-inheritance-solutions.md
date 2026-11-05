@@ -1,4 +1,4 @@
-# 29. Pewarisan lebih dalam — Solusi PR
+# 29. Pewarisan secara mendalam — Solusi PR
 
 File `.lua` solusi: `exercises/29/homework/solutions/`.
 
@@ -44,7 +44,7 @@ Car.new("Beetle"):describe()     -- Beetle is a car.
 
 Sebuah `Vehicle` menemukan versi aslinya; sebuah `Car` menemukan miliknya sendiri lebih dulu.
 
-## Soal 3 — Memperluas method induk
+## Soal 3 — Perluas induk
 
 **Soal.** `Car:describe()` menjalankan versi milik induknya, lalu menambahkan satu baris lagi.
 
@@ -63,9 +63,9 @@ Car.new("Beetle"):describe()
 
 **Kesalahan umum.**
 
-- Memanggil induk dengan `self:describe()` di dalam `describe` akan memanggil *method yang sama* lagi dan berulang selamanya. Gunakan bentuk titik pada class induk: `Vehicle.describe(self)`.
+- Memanggil induk dengan `self:describe()` di dalam `describe` akan memanggil *method yang sama* lagi sampai Lua berhenti dengan error *stack overflow*. Gunakan bentuk titik pada class induk: `Vehicle.describe(self)`.
 
-## Tantangan — Dua class turunan
+## Tantangan — Dua anak
 
 **Soal.** `Bird` dan `Fish` keduanya mewarisi `Animal` dan meng-override `move`.
 
@@ -106,4 +106,4 @@ Menempatkan setup pewarisan dari Animal di satu fungsi pembantu membuat kedua cl
 
 ## Selesai?
 
-Kamu sudah bisa berbagi perilaku dengan sebuah base class dan mengkhususkannya di class turunan — mewarisi, meng-override, dan memperluas. Bab terakhir dari Bagian 6 — **Merancang sebuah class yang kecil** — membahas cara membuat sebuah class yang nyaman digunakan.
+Kamu sudah bisa berbagi perilaku dengan sebuah base class dan mengkhususkannya di class turunan — mewarisi, meng-override, dan memperluas. Bab terakhir dari Bagian 6 — **Merancang class kecil** — membahas cara membuat sebuah class yang nyaman digunakan.

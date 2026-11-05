@@ -27,12 +27,12 @@ Urutan adalah daftar aksi yang dikerjakan secara berurutan. Diagram alirnya
 adalah garis lurus ke bawah; setiap kotak dikerjakan satu kali.
 
 ```flowchart
-N start oval 0 0 Start
-N a action 1 0 Put bread in toaster
-N b action 2 0 Push the lever down
-N c action 3 0 Wait two minutes
-N d action 4 0 Take the bread out
-N done oval 5 0 Done
+N start oval 0 0 Mulai
+N a action 1 0 Masukkan roti ke pemanggang
+N b action 2 0 Tekan tuas ke bawah
+N c action 3 0 Tunggu dua menit
+N d action 4 0 Keluarkan rotinya
+N done oval 5 0 Selesai
 E start a
 E a b
 E b c
@@ -58,19 +58,19 @@ Itu secara harfiah adalah diagram alir urutan yang ditulis.
 ## 2. Keputusan
 
 Keputusan mengajukan pertanyaan ya/tidak dan menjalankan aksi yang
-berbeda tergantung jawabannya. Diagram alir menggunakan bentuk berlian
+berbeda tergantung jawabannya. Diagram alir menggunakan bentuk belah ketupat
 dengan dua panah yang keluar darinya.
 
 ```flowchart
-N start oval 0 1 Start
-N q decision 1 1 Is the door locked?
-N key action 2 0 Find the key
-N open action 2 2 Open it
-N unlock action 3 0 Unlock it
-N walk oval 4 1 Walk in
+N start oval 0 1 Mulai
+N q decision 1 1 Apakah pintu terkunci?
+N key action 2 0 Cari kuncinya
+N open action 2 2 Buka pintunya
+N unlock action 3 0 Buka kuncinya
+N walk oval 4 1 Berjalan masuk
 E start q
-E q key label=yes
-E q open label=no
+E q key label=ya
+E q open label=tidak
 E key unlock
 E unlock walk
 E open walk
@@ -105,16 +105,16 @@ sebuah kondisi mengatakan berhenti. Diagram alir menggunakan panah
 yang menunjuk *kembali* ke langkah yang sudah kamu lewati.
 
 ```flowchart
-N start oval 0 1 Start
-N setc action 1 1 Set count to 0
-N q decision 2 1 Is count 10?
-N done oval 2 2 Done
-N push action 3 1 Do one push-up
-N addc action 4 1 Add 1 to count
+N start oval 0 1 Mulai
+N setc action 1 1 Set count ke 0
+N q decision 2 1 Apakah count 10?
+N done oval 2 2 Selesai
+N push action 3 1 Lakukan satu push-up
+N addc action 4 1 Tambah 1 ke count
 E start setc
 E setc q
-E q done label=yes
-E q push label=no
+E q done label=ya
+E q push label=tidak
 E push addc
 E addc q route=back
 ```
@@ -194,7 +194,7 @@ utama. (Beberapa menggunakan lebih dari satu — tuliskan yang paling penting.)
 ### Soal 2 — Urutan saja
 
 Gambar sebuah diagram alir untuk *membuat sepotong roti panggang* menggunakan
-**hanya** urutan (tidak ada berlian, tidak ada perulangan). Lima sampai tujuh kotak.
+**hanya** urutan (tidak ada belah ketupat, tidak ada perulangan). Lima sampai tujuh kotak.
 
 ### Soal 3 — Urutan dan keputusan
 

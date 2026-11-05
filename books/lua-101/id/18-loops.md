@@ -56,7 +56,7 @@ Perulangan ketiga adalah **`for`** numerik — alat yang tepat untuk menjalankan
 
 ```lua
 for i = start, stop do
-    -- body
+    -- isi perulangan
 end
 ```
 
@@ -84,7 +84,7 @@ Nilai ketiga setelah `stop` adalah **langkah** — seberapa banyak `i` berubah s
 for i = 0, 100, 10 do      -- 0, 10, 20, ... 100
     io.write(i .. " ")
 end
-print()                    -- a blank line at the end
+print()                    -- akhiri baris
 
 for i = 10, 1, -1 do       -- 10, 9, 8, ... 1
     io.write(i .. " ")

@@ -113,10 +113,9 @@ Homework files are in `exercises/29/homework/`.
 ::: homework
 ### Problem 1 — Vehicle and Car
 
-Open `exercises/29/homework/01-vehicle.lua`. Build a base `Vehicle`
-class with `.new(name)` and a `:describe()` that prints `<name> is a
-vehicle.`. Then build a `Car` that inherits from it. Make a car and call
-`:describe()` — it should use the inherited method.
+Open `exercises/29/homework/01-vehicle.lua`. `Vehicle` and `Car` are
+provided. Make a car and call `:describe()` — it should use the
+inherited method.
 
 ### Problem 2 — Override
 

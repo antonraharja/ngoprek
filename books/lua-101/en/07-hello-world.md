@@ -7,7 +7,9 @@ breaks it to see an error, then fixes it.
 
 ## The whole program
 
-Open `exercises/07/01-hello.lua` in VS Code. The file contains one line:
+Open `exercises/07/01-hello.lua` in VS Code. Below two comment lines and a
+blank line (comments are explained later in this chapter), the file contains
+one line of code:
 
 ```lua
 print("Hello, world!")
@@ -61,6 +63,9 @@ print('Hello, world!')
 The quotes are not part of the string. They mark *where the string
 starts* and *where it ends*. When the string prints, only what is between
 the quotes appears.
+
+A string in single quotes can contain double quotes as ordinary text:
+`print('"hi"')` prints `"hi"`, quotes included.
 
 ## Printing more than one thing
 
@@ -126,14 +131,11 @@ print("Hello, world!)
 Save and run it. Lua refuses to run the file and prints an error like
 this:
 
-    lua: exercises/07/01-hello.lua:1: unfinished string near
-    '"Hello, world!)'
-    stack traceback:
-            [C]: in ?
+    lua: exercises/07/01-hello.lua:4: unfinished string near '"Hello, world!)'
 
 Read errors in this order:
 
-1. **The file name and line number** (`01-hello.lua:1`). This is *where*
+1. **The file name and line number** (`01-hello.lua:4`). This is *where*
    the problem is. Look here first.
 2. **The short message** (`unfinished string near ...`). This is *what*
    went wrong. "Unfinished string" means Lua saw the opening quote and

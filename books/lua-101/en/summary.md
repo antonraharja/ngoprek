@@ -92,5 +92,5 @@
     - [34 Homework solutions](34-services-and-data-model-solutions.md)
 - [35 leaderstats and value objects](35-leaderstats-and-values.md)
     - [35 Homework solutions](35-leaderstats-and-values-solutions.md)
-- [Mini-project: Touch Coin](project-06-touch-coin.md)
+- [Mini-project: Touch-to-Collect Coin](project-06-touch-coin.md)
 - [Mini-project: Collect-All-Coins](project-collect-all-coins.md)

@@ -101,5 +101,5 @@ Keluaran:
 ## Selesai?
 
 Sekarang kamu sudah bisa menampilkan nilai persis seperti yang kamu inginkan. Bab terakhir
-bagian ini — **Membaca pesan error** — membahas teks merah yang dicetak Lua saat
+bagian ini — **Membaca pesan error** — membahas teks error yang dicetak Lua saat
 ada yang salah.

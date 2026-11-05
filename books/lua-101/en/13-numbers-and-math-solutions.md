@@ -110,7 +110,7 @@ For `a = 3`, `b = 4` the output is:
 
 **Common mistakes.**
 
-- Writing `math.sqrt(a^2 + b^2)` and getting `5.0` instead of `5.00`.
+- Printing `c` directly and getting `5.0` instead of `5.00`.
   The maths is correct; formatting controls the decimals. `%.2f` always
   shows two.
 - Forgetting that `^` makes everything a float: `2 ^ 2` is `4.0`, not

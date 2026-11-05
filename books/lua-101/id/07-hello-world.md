@@ -4,7 +4,7 @@ Program pertama yang jadi tradisi di setiap bahasa pemrograman adalah mencetak `
 
 ## Program lengkapnya
 
-Buka `exercises/07/01-hello.lua` di VS Code. File ini berisi satu baris:
+Buka `exercises/07/01-hello.lua` di VS Code. Di bawah dua baris komentar dan satu baris kosong (komentar dijelaskan nanti di bab ini), file ini berisi satu baris kode:
 
 ```lua
 print("Hello, world!")
@@ -29,7 +29,7 @@ Tanda kurung `(` dan `)` setelah nama fungsi adalah cara kamu meminta fungsi itu
 ```lua
 print("Hello, world!")
 --    ^^^^^^^^^^^^^^^
---    this is what we are giving to print
+--    inilah yang kita berikan ke print
 ```
 
 Dalam Lua, hal-hal yang kamu berikan ke sebuah fungsi disebut **argumen**. Program di atas memberikan satu argumen ke `print`: string `"Hello, world!"`.
@@ -48,6 +48,8 @@ print('Hello, world!')
 ```
 
 Tanda kutip bukan bagian dari string. Tanda itu menandai *di mana string dimulai* dan *di mana string berakhir*. Saat string dicetak, hanya yang ada di antara tanda kutip yang muncul.
+
+String dalam tanda kutip tunggal boleh berisi tanda kutip ganda sebagai teks biasa: `print('"hi"')` mencetak `"hi"`, lengkap dengan tanda kutipnya.
 
 ## Mencetak lebih dari satu hal
 
@@ -76,18 +78,18 @@ Buat `print` menampilkan **tiga** hal dalam satu baris: kata `lua`, angka `5`, d
 **Komentar** adalah teks yang diabaikan Lua ketika menjalankan program. Komentar ditujukan untuk manusia yang membaca kode. Komentar satu baris dimulai dengan `--`:
 
 ```lua
--- This line is a comment. Lua does not run it.
-print("Hello, world!")  -- A comment can also sit at the end of a line.
+-- Baris ini adalah komentar. Lua tidak menjalankannya.
+print("Hello, world!")  -- Komentar juga bisa diletakkan di akhir baris.
 ```
 
 Komentar yang mencakup banyak baris dimulai dengan `--[[` dan diakhiri dengan `]]`:
 
 ```lua
 --[[
-  Anything in here is ignored.
-  Useful for long explanations
-  or for temporarily turning off
-  a block of code.
+  Apa pun di sini diabaikan.
+  Berguna untuk penjelasan panjang
+  atau untuk mematikan sementara
+  sebuah blok kode.
 ]]
 print("Still runs.")
 ```
@@ -104,14 +106,11 @@ print("Hello, world!)
 
 Simpan dan jalankan. Lua menolak menjalankan file dan mencetak error seperti ini:
 
-    lua: exercises/07/01-hello.lua:1: unfinished string near
-    '"Hello, world!)'
-    stack traceback:
-            [C]: in ?
+    lua: exercises/07/01-hello.lua:4: unfinished string near '"Hello, world!)'
 
 Baca error dalam urutan ini:
 
-1. **Nama file dan nomor baris** (`01-hello.lua:1`). Ini adalah *di mana* masalahnya berada. Lihat sini dulu.
+1. **Nama file dan nomor baris** (`01-hello.lua:4`). Ini adalah *di mana* masalahnya berada. Lihat sini dulu.
 2. **Pesan singkat** (`unfinished string near ...`). Ini adalah *apa* yang salah. "Unfinished string" berarti Lua melihat tanda kutip pembuka dan mulai membuat string, tapi tidak pernah menemukan tanda kutip penutup.
 3. **Potongan kode setelah `near`** menunjukkan kode yang membingungkan Lua.
 

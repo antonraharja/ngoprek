@@ -10,9 +10,9 @@ kosong `""`, dan `0.0`. Lua menyebut keduanya sebagai **falsy**, dan sisanya
 **truthy**.
 
 ```lua
-if 0 then print("zero is truthy") end       -- prints
-if "" then print("empty is truthy") end     -- prints
-if nil then print("never") end              -- does not print
+if 0 then print("zero is truthy") end       -- dicetak
+if "" then print("empty is truthy") end     -- dicetak
+if nil then print("never") end              -- tidak dicetak
 ```
 
 Ini mengejutkan orang yang terbiasa dengan bahasa lain, di mana `0` sering dianggap salah.
@@ -27,10 +27,10 @@ Ini yang jarang diceritakan ke pemula: `and` dan `or` tidak mengembalikan
 - `a or b` → jika `a` truthy, maka mengembalikan `a`; jika tidak, mengembalikan `b`.
 
 ```lua
-print(5 and 10)          -- 10   (5 is truthy, so the second value)
-print(nil and 10)        -- nil  (first is falsy, returned as-is)
-print(false or "hi")     -- hi   (first falsy, so the second)
-print("yes" or "no")     -- yes  (first truthy, returned at once)
+print(5 and 10)          -- 10   (5 truthy, jadi nilai kedua)
+print(nil and 10)        -- nil  (yang pertama falsy, dikembalikan apa adanya)
+print(false or "hi")     -- hi   (yang pertama falsy, jadi yang kedua)
+print("yes" or "no")     -- yes  (yang pertama truthy, langsung dikembalikan)
 ```
 
 Kalau dipakai dalam `if`, ini berperilaku seperti logika true/false biasa — tapi
@@ -39,22 +39,23 @@ Kalau dipakai dalam `if`, ini berperilaku seperti logika true/false biasa — ta
 ## Trik nilai default: `x or default`
 
 Karena `or` mengembalikan sisi pertama yang truthy, kamu bisa menyediakan nilai cadangan
-untuk sebuah nilai yang mungkin `nil`. Bayangkan sebuah nama yang mungkin kosong:
+untuk sebuah nilai yang mungkin `nil`. Bayangkan sebuah nama yang mungkin `nil`:
 
 ```lua
-local typed_name = nil                 -- nothing was entered
+local typed_name = nil                 -- tidak ada nilai
 local name = typed_name or "stranger"
 print("Hello, " .. name)               -- Hello, stranger
 ```
 
 Kalau `typed_name` berisi nilai yang sebenarnya, `name` akan tetap memakai nilai itu.
+String kosong `""` juga terhitung nilai di sini, karena bersifat truthy.
 Baris `x or default` ini adalah cara standar Lua untuk kembali ke nilai
 default — kamu akan melihatnya di mana saja ketika sebuah nilai mungkin tidak ada.
 
 ::: try-this
-Buka `exercises/17/01-default.lua`. `chosen` disetel ke `nil`. Gunakan
-`chosen or "rock"` untuk kembali ke `"rock"`, lalu cetak hasilnya. Setel `chosen`
-ke sebuah kata yang nyata dan jalankan lagi.
+Buka `exercises/17/01-default.lua`. `chosen` disetel ke `nil`, dan
+`chosen or "rock"` kembali ke `"rock"`. Jalankan, setel `chosen` ke sebuah kata
+yang nyata, lalu jalankan lagi.
 :::
 
 ## Short-circuit: sisi kedua dilewati
@@ -70,8 +71,8 @@ yang pertama berhasil:
 ```lua
 local total = 90
 local count = 0
--- the average is only worth working out when count is not zero,
--- so the count check guards the division
+-- rata-rata baru layak dihitung kalau count bukan nol,
+-- jadi pengecekan count menjaga pembagiannya
 if count > 0 and total / count > 20 then
     print("high average")
 else
@@ -90,7 +91,7 @@ sesuatu-yang-memakai-x` muncul terus-menerus.
 
 ```lua
 print(not nil)      -- true
-print(not 0)        -- false   (0 is truthy, so "not 0" is false)
+print(not 0)        -- false   (0 truthy, jadi "not 0" bernilai false)
 print(not false)    -- true
 ```
 
@@ -120,7 +121,7 @@ dan sekali dengan warna yang nyata.
 Buka `exercises/17/homework/02-truthy.lua`. Untuk setiap nilai berikut,
 cetak nilainya dan apakah nilai itu truthy, menggunakan `not not value` untuk mengubahnya
 menjadi boolean yang sesungguhnya: `0`, `""`, `nil`, `false`, `"hi"`. (Dua `not` membalik
-falsy→false→true dan truthy→true→... coba saja dan lihat hasilnya.)
+falsy→true→false dan truthy→false→true. Coba saja dan lihat hasilnya.)
 
 ### Soal 3 — Pembagian terjaga
 

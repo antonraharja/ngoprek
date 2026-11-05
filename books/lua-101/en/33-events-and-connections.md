@@ -45,9 +45,12 @@ ask the Players service:
 
 ```lua
 local Players = game:GetService("Players")
+local part = workspace.Coin
 
 part.Touched:Connect(function(otherPart)
     local character = otherPart.Parent
+    if character == nil then return end   -- the touching part was just removed
+
     local player = Players:GetPlayerFromCharacter(character)
     if player then
         print(player.Name .. " touched the coin.")
@@ -55,8 +58,11 @@ part.Touched:Connect(function(otherPart)
 end)
 ```
 
-`GetPlayerFromCharacter` returns `nil` when the toucher was not a player (a
-falling brick, say), so the `if player` guard keeps the rest safe.
+`otherPart.Parent` is `nil` if the touching Part has just been removed, so
+the first guard stops there. `GetPlayerFromCharacter` returns `nil` when the
+toucher was not a player (a falling brick, say), so the `if player` guard
+keeps the rest safe. This example is in `exercises/33/01-touched.lua`, and
+it needs a Part named `Coin` in Workspace.
 
 ## Debounce: stop an event firing too fast
 
@@ -66,6 +72,7 @@ of times per touch. The fix is a **debounce**: a flag saying "already
 handling this".
 
 ```lua
+local part = workspace.Coin
 local collected = false
 
 part.Touched:Connect(function(otherPart)

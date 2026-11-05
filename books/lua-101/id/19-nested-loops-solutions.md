@@ -73,7 +73,7 @@ dibalik.
 **Solusi.**
 
 ```lua
--- growing
+-- membesar
 for row = 1, 6 do
     local line = ""
     for star = 1, row do
@@ -82,7 +82,7 @@ for row = 1, 6 do
     print(line)
 end
 
--- shrinking
+-- mengecil
 for row = 6, 1, -1 do
     local line = ""
     for star = 1, row do

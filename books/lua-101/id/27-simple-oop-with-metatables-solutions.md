@@ -208,16 +208,17 @@ menjadi `instance` -> `Dog` -> `Animal` (atau `instance` -> `Cat` -> `Animal`).
 
 **Kesalahan umum.**
 
-- Lupa menulis `Dog.__index = Dog`. Kalau tidak ada, method yang didefinisikan
-  di `Dog` tidak bisa dijangkau dari instance-nya; pencarian langsung melompat ke
-  `Animal`, karena itulah yang ditunjuk oleh *metatable milik `Dog`* (bukan `Dog` itu
-  sendiri). Ada dua baris `__index`, pada dua objek berbeda, yang mengerjakan dua
-  hal berbeda.
+- Lupa menulis `Dog.__index = Dog`. Metatable sebuah instance adalah `Dog`, dan
+  tanpa field ini pencarian berhenti di instance: `rex:bark()` dan
+  `rex:describe()` sama-sama gagal dengan error *attempt to call a nil value*.
+  `__index` yang satunya, pada *metatable milik `Dog`*, baru berlaku setelah
+  pencarian sampai ke `Dog`. Ada dua baris `__index`, pada dua objek berbeda,
+  yang mengerjakan dua hal berbeda.
 
 ## Selesai?
 
 Class berbasis metatable (Point, Character, Rectangle) dan rantai pewarisan kecil
 (Animal -> Dog/Cat) kini sudah masuk ke kotak perkakas kamu. Tiga bab berikutnya
-membangun di atas fondasi ini: **Banyak objek sekaligus** mengelola kumpulan instance,
-**Pewarisan lebih dalam** membuat satu class khusus dari class lain, dan
+membangun di atas fondasi ini: **Banyak objek bersama** mengelola kumpulan instance,
+**Pewarisan secara mendalam** membuat satu class khusus dari class lain, dan
 **Merancang class kecil** membahas cara membuat class yang enak dipakai.

@@ -142,8 +142,8 @@ pemanggilan `print`.
 
 ```lua
 --[[
-  A small story about a player who finds a chest in a cave,
-  realises it is locked, and figures out how to open it.
+  Cerita kecil tentang pemain yang menemukan peti di dalam gua,
+  menyadari peti itu terkunci, lalu menemukan cara membukanya.
 ]]
 
 print("A lone player walked into the cave and saw a chest.")
@@ -153,9 +153,8 @@ print("She remembered the riddle on the wall and spoke the password.")
 
 **Kesalahan umum.**
 
-- Lupa penutup `]]`. Kalau begitu, semua yang ada setelah `--[[`
-  dianggap sebagai komentar, termasuk pemanggilan `print`-mu, dan
-  program tidak mencetak apa pun.
+- Lupa penutup `]]`. Lua berhenti dengan `unfinished long comment` dan
+  tidak menjalankan apa pun, termasuk pemanggilan `print`-mu.
 - Menaruh `--[[` di tengah baris kode. Bisa jalan, tapi membingungkan.
   Untuk sekarang, taruh komentar multi-baris di barisnya sendiri.
 

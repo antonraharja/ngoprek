@@ -67,9 +67,10 @@ print("Fixed!")
 **Problem.** Three mistakes, one of each kind, fixed one at a time.
 
 **How to think about it.** Run. The first error is the unfinished
-string or the misspelled `print`, whichever comes first. Fix it. Run
-again — the next error shows. Fix it. Run again for the missing `end`.
-The loop, working as intended.
+string. Fix it. Run again — the next error is the missing `end`, because
+Lua checks the whole file for these before running any of it. Fix it.
+Run again for the misspelled `print`, which only fails when that line
+runs. The loop, working as intended.
 
 **Worked solution.**
 
