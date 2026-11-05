@@ -125,6 +125,13 @@ If you do, the whole setup is working. Move on to Chapter 7.
 All exercise files are in the **Exercises** section of this book —
 browse them online or download any file to run it locally.
 
+To get every file at once, download [`lua-101-files.zip`](../lua-101-files.zip), save it in your
+`lua-work` folder, and type this in the VS Code terminal:
+
+    Expand-Archive lua-101-files.zip -DestinationPath .
+
+Your `lua-work` folder now holds `exercises/` and `projects/`.
+
 Every chapter with code gets a matching folder under `exercises/`,
 **numbered to match the chapter**: Chapter 7's code is in
 `exercises/07/`, Chapter 20's is in `exercises/20/`, and so on. (Part 1

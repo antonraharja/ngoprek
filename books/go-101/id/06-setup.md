@@ -130,6 +130,13 @@ Semua file latihan tersedia di bagian **Exercises** buku ini — kamu bisa
 melihatnya secara online atau mengunduh file mana pun untuk dijalankan secara
 lokal.
 
+Untuk mengambil semua file sekaligus, unduh [`go-101-files.zip`](../go-101-files.zip), simpan di
+folder `go-work`, lalu ketik ini di terminal VS Code:
+
+    Expand-Archive go-101-files.zip -DestinationPath .
+
+Sekarang folder `go-work` berisi `exercises/` dan `projects/`.
+
 Setiap bab yang punya kode mendapat folder tersendiri di bawah `exercises/`,
 **diberi nomor sesuai bab**: kode Bab 7 ada di `exercises/07/`, Bab 20 ada di
 `exercises/20/`, dan seterusnya. (Bagian 1 semuanya di atas kertas, jadi kode

@@ -125,6 +125,13 @@ Semua file latihan tersedia di bagian **Exercises** buku ini — kamu bisa
 melihatnya secara online atau mengunduh file mana pun untuk dijalankan secara
 lokal.
 
+Untuk mengambil semua file sekaligus, unduh [`lua-101-files.zip`](../lua-101-files.zip), simpan di
+folder `lua-work`, lalu ketik ini di terminal VS Code:
+
+    Expand-Archive lua-101-files.zip -DestinationPath .
+
+Sekarang folder `lua-work` berisi `exercises/` dan `projects/`.
+
 Setiap bab yang punya kode mendapat folder tersendiri di dalam `exercises/`,
 **dengan nomor yang sesuai dengan nomor babnya**: kode Bab 7 ada di
 `exercises/07/`, kode Bab 20 ada di `exercises/20/`, dan seterusnya. (Bagian 1

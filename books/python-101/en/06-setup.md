@@ -125,6 +125,13 @@ All exercise files are in the **Exercises** section of this book —
 browse them online or download any file to run it locally. To reach it,
 click the book title at the top of the sidebar, then **Exercises**.
 
+To get every file at once, download [`python-101-files.zip`](../python-101-files.zip), save it in your
+`python-work` folder, and type this in the VS Code terminal:
+
+    Expand-Archive python-101-files.zip -DestinationPath .
+
+Your `python-work` folder now holds `exercises/` and `projects/`.
+
 Every chapter with code gets a matching folder under `exercises/`,
 **numbered to match the chapter**: Chapter 7's code is in
 `exercises/07/`, Chapter 20's is in `exercises/20/`, and so on. (Part 1
