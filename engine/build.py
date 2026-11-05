@@ -83,6 +83,7 @@ PDF_BASENAME = f"{_site['pdf_prefix']}-{_args.book}"
 BASE_URL = _site["base_url"].rstrip("/")
 SITE_NAME = _site["site_name"]
 AUTHOR = _site["author"]
+SHARE_IMAGE_ALT = _site["share_image_alt"]
 BOOK_KEYWORDS = _config.get("keywords", {})
 
 STRINGS = json.loads((FORMATS / "strings.json").read_text(encoding="utf-8"))
@@ -517,6 +518,8 @@ def asset_version(path):
 
 CSS_VERSION = asset_version(FORMATS / "html" / "style.css")
 PRINT_CSS_VERSION = asset_version(FORMATS / "pdf" / "print.css")
+SHARE_IMAGE_URL = (f"{BASE_URL}/{_site['share_image']}"
+                   f"?v={asset_version(ROOT / 'site' / _site['share_image'])}")
 
 
 class _TopLevelParagraphs(HTMLParser):
@@ -611,6 +614,11 @@ def seo_common(title, description, url, og_type, locale_lang):
         f'<meta property="og:title" content="{attr(title)}">',
         f'<meta property="og:description" content="{attr(description)}">',
         f'<meta property="og:url" content="{attr(url)}">',
+        f'<meta property="og:image" content="{attr(SHARE_IMAGE_URL)}">',
+        '<meta property="og:image:width" content="1200">',
+        '<meta property="og:image:height" content="630">',
+        f'<meta property="og:image:alt" content="{attr(SHARE_IMAGE_ALT)}">',
+        '<meta name="twitter:card" content="summary_large_image">',
     ]
     return tags
 
@@ -623,7 +631,6 @@ def render_seo_head(lang, href, page_title, description):
 
     full_title = BOOK_TITLE if page_title == BOOK_TITLE else f"{page_title} — {BOOK_TITLE}"
     tags = seo_common(full_title, description, url, "website" if is_root else "article", lang)
-    tags.append('<meta name="twitter:card" content="summary">')
     tags += FAVICON_TAGS
 
     locale = STRINGS[lang].get("og_locale")
@@ -667,7 +674,6 @@ def render_seo_head(lang, href, page_title, description):
 def render_picker_seo_head():
     lang = SUPPORTED_LANGS[0]
     tags = seo_common(BOOK_TITLE, BOOK_SUBTITLE[lang], book_url(), "website", lang)
-    tags.append('<meta name="twitter:card" content="summary">')
     tags += FAVICON_TAGS
     for code in SUPPORTED_LANGS:
         tags.append(f'<link rel="alternate" hreflang="{code}" '

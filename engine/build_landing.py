@@ -9,6 +9,7 @@ Books not yet built into web/ are left out with a warning, so the output never
 links to a missing directory. Pages marked noindex are left out of the sitemap.
 """
 
+import hashlib
 import html
 import json
 import subprocess
@@ -34,6 +35,9 @@ def landing_subtitle(config):
 def seo_head():
     name, description, author = SITE["site_name"], SITE["description"], SITE["author"]
     url = f"{BASE_URL}/"
+    image_bytes = (ROOT / "site" / SITE["share_image"]).read_bytes()
+    image_url = (f"{BASE_URL}/{SITE['share_image']}"
+                 f"?v={hashlib.sha256(image_bytes).hexdigest()[:10]}")
     data = {"@context": "https://schema.org", "@type": "WebSite", "name": name,
             "url": url, "description": description,
             "author": {"@type": "Person", "name": author}}
@@ -50,7 +54,11 @@ def seo_head():
         f'<meta property="og:title" content="{html.escape(name)}">',
         f'<meta property="og:description" content="{html.escape(description)}">',
         f'<meta property="og:url" content="{html.escape(url)}">',
-        '<meta name="twitter:card" content="summary">',
+        f'<meta property="og:image" content="{html.escape(image_url)}">',
+        '<meta property="og:image:width" content="1200">',
+        '<meta property="og:image:height" content="630">',
+        f'<meta property="og:image:alt" content="{html.escape(SITE["share_image_alt"])}">',
+        '<meta name="twitter:card" content="summary_large_image">',
         f'<script type="application/ld+json">{ld}</script>',
     ])
 

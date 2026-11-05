@@ -14,7 +14,7 @@ Source and build for the static website ngoprek.org (learning materials). No pac
 | `formats/html/` | Web view: `template.html`, `style.css` | All books |
 | `formats/pdf/` | PDF: `print.css` | All books |
 | `formats/strings.json` | Interface text per language. A language in `book.json` with no entry here stops the build | All books |
-| `site/` | ngoprek.org only: landing page template (`landing.html`), `.htaccess`, `book.htaccess`, `site.json` (PDF name prefix, `base_url`, `site_name`, site `description`, `author`), `favicon.svg`, `favicon.ico`, `apple-touch-icon.png`, `.private/` | The website |
+| `site/` | ngoprek.org only: landing page template (`landing.html`), `.htaccess`, `book.htaccess`, `site.json` (PDF name prefix, `base_url`, `site_name`, site `description`, `author`, `share_image`, `share_image_alt`), `404.html`, `og-image.png` (1200x630), `favicon.svg`, `favicon.ico`, `apple-touch-icon.png`, `.private/` | The website |
 | `web/` | Generated document root, deployed by `book.sh sync`. Do not edit | |
 
 Each book's own `CLAUDE.md` covers its subject, content conventions, and versioning.
@@ -82,7 +82,7 @@ Markdown extensions handled by the engine:
 
 - Description: the book title plus the page's opening paragraphs, up to 155 characters. Solution pages use the book title plus the page title. A page with no usable paragraph uses the book subtitle.
 - Keywords: per book and language, from `book.json`. Author: from `site/site.json`, in a meta tag and JSON-LD.
-- Canonical URL, `hreflang` alternates (only for languages where the source page exists), Open Graph and Twitter tags, and JSON-LD (`Book` on a language's `index.html`, `TechArticle` on other pages, plus `BreadcrumbList`).
+- Canonical URL, `hreflang` alternates (only for languages where the source page exists), Open Graph and Twitter tags with the site's share image (its URL carries a content hash, `?v=`), and JSON-LD (`Book` on a language's `index.html`, `TechArticle` on other pages, plus `BreadcrumbList`).
 - `noindex, follow`: stubs and `exercises/`, `projects/` listings get a meta tag; `print.html` gets an `X-Robots-Tag` header from `site/book.htaccess`.
 
 `web/sitemap.xml` lists the landing page, book pages and every indexable language page. `lastmod` is the date of the source Markdown's last commit, so rebuild after committing content to update it.
@@ -96,6 +96,6 @@ Markdown extensions handled by the engine:
 
 ## Apache config
 
-- `site/.htaccess` sets browser cache lifetimes for root files, 301-redirects `www.` hosts to the bare domain, and 301-redirects the old URLs (`/lua/101/*`, `/python/101/*`, `/osn/informatika/*`, and `/lua/`, `/python/`, `/osn/`) to `/lua-101/`, `/python-101/`, `/osn-informatika/`.
+- `site/.htaccess` serves `/404.html` for missing pages, sets browser cache lifetimes for root files, 301-redirects `www.` hosts to the bare domain, and 301-redirects the old URLs (`/lua/101/*`, `/python/101/*`, `/osn/informatika/*`, and `/lua/`, `/python/`, `/osn/`) to `/lua-101/`, `/python-101/`, `/osn-informatika/`.
 - `site/book.htaccess` becomes each book's `.htaccess`: `mod_expires` caching per MIME type (HTML 1 hour, CSS 1 week; stylesheet URLs carry a content hash, `?v=`, so a changed stylesheet is fetched immediately), `X-Robots-Tag: noindex` for `print.html`, plus `AddType` and a `Content-Type` header serving source files (`.lua`, `.py`, `.go`, `.cpp`, `.mod`, `.txt`) as UTF-8 `text/plain`, so they display in the browser instead of downloading. The header is needed because the host ignores the charset in `AddType` and `AddCharset`.
 - `site/.private/` holds `config.json` (update/download URIs for themes/plugins and a `canary` object) and is blocked from HTTP access with `Deny from all`. Contents are not secret.

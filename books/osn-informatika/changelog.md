@@ -5,6 +5,26 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.3] - 2026-11-05
+
+### Added
+- "All books" link to the landing page on chapter pages, the language picker and
+  file listings.
+- The remaining inline paths to `exercises/` and `projects/` link to their folder
+  and open in a new tab.
+- Search and sharing metadata on each page.
+
+### Changed
+- Source files are served as UTF-8 plain text, so they display in the browser.
+- Links in `print.html` point to the live site.
+
+### Removed
+- PDFs are no longer published on the website.
+
+### Fixed
+- Sidebar: long headings and chapter links wrap, the language switcher stays on
+  one line, and the mobile menu button no longer covers scrolled links.
+
 ## [1.2.2] - 2026-11-05
 
 ### Added
