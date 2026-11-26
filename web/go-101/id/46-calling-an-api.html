@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>46. Memanggil API — Go 101</title>
+  <meta name="description" content="Go 101: Bab sebelumnya membangun server yang berbicara dengan JSON, dan kamu berbicara dengannya lewat curl.exe.">
+  <meta name="author" content="Anton Raharja via Claude">
+  <meta name="keywords" content="go, golang, belajar go, tutorial go, belajar pemrograman, pemrograman untuk pemula, latihan go, server web go, alat baris perintah go, konkurensi go, api json go, testing go">
+  <link rel="canonical" href="https://ngoprek.org/go-101/id/46-calling-an-api.html">
+  <meta property="og:site_name" content="Ngoprek/Learn">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="46. Memanggil API — Go 101">
+  <meta property="og:description" content="Go 101: Bab sebelumnya membangun server yang berbicara dengan JSON, dan kamu berbicara dengannya lewat curl.exe.">
+  <meta property="og:url" content="https://ngoprek.org/go-101/id/46-calling-an-api.html">
+  <meta property="og:image" content="https://ngoprek.org/og-image.png?v=74f27f6198">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ngoprek/Learn: programming and informatics learning books, in English and Bahasa Indonesia">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta property="og:locale" content="id_ID">
+  <meta property="og:locale:alternate" content="en_US">
+  <link rel="alternate" hreflang="en" href="https://ngoprek.org/go-101/en/46-calling-an-api.html">
+  <link rel="alternate" hreflang="id" href="https://ngoprek.org/go-101/id/46-calling-an-api.html">
+  <link rel="alternate" hreflang="x-default" href="https://ngoprek.org/go-101/en/46-calling-an-api.html">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ngoprek/Learn", "item": "https://ngoprek.org/"}, {"@type": "ListItem", "position": 2, "name": "Go 101", "item": "https://ngoprek.org/go-101/id/index.html"}, {"@type": "ListItem", "position": 3, "name": "46. Memanggil API", "item": "https://ngoprek.org/go-101/id/46-calling-an-api.html"}]}, {"@type": "TechArticle", "headline": "46. Memanggil API", "description": "Go 101: Bab sebelumnya membangun server yang berbicara dengan JSON, dan kamu berbicara dengannya lewat curl.exe.", "url": "https://ngoprek.org/go-101/id/46-calling-an-api.html", "inLanguage": "id", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "isPartOf": {"@type": "Book", "name": "Go 101", "url": "https://ngoprek.org/go-101/id/index.html", "inLanguage": "id", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}}}]}</script>
+  <link rel="stylesheet" href="../assets/style.css?v=149ce8c4f9">
+</head>
+<body>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" hidden>
+<div class="layout">
+  <label for="nav-toggle" class="nav-burger" aria-label="Buka menu" title="Menu">
+    <span></span><span></span><span></span>
+  </label>
+  <label for="nav-toggle" class="nav-backdrop" aria-label="Tutup menu"></label>
+  <aside class="sidebar">
+    <a class="home-link" href="../../index.html">Semua buku</a>
+    <p class="book-title"><a href="../index.html">Go 101</a></p>
+    <ul>
+<li><a href="index.html">Pengantar</a></li>
+</ul>
+<details class="nav-section"><summary>Bagian 1 — Sebelum menulis kode</summary><ul>
+<li><a href="01-what-is-programming.html">01 Apa itu pemrograman?</a></li>
+<li><a href="02-solving-on-paper.html">02 Memecahkan masalah di atas kertas</a></li>
+<li><a href="03-three-building-blocks.html">03 Tiga blok bangunan</a></li>
+<li><a href="04-tracing-by-hand.html">04 Menelusuri program secara manual</a></li>
+<li><a href="05-naming-and-decomposition.html">05 Penamaan dan dekomposisi</a></li>
+<li><a href="project-00-flowchart.html">Mini-proyek: Diagram Alir</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 2 — Memulai</summary><ul>
+<li><a href="06-setup.html">06 Persiapan</a></li>
+<li><a href="07-hello-world.html">07 Halo, Dunia</a></li>
+<li><a href="08-comments.html">08 Komentar dan catatan</a></li>
+<li><a href="09-print-toolkit.html">09 Perintah cetak</a></li>
+<li><a href="10-reading-errors.html">10 Membaca pesan error</a></li>
+<li><a href="project-01-name-banner.html">Mini-proyek: Banner Nama</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 3 — Dasar-dasar</summary><ul>
+<li><a href="11-variables-and-types.html">11 Variabel dan tipe</a></li>
+<li><a href="12-strings.html">12 String</a></li>
+<li><a href="13-numbers-and-math.html">13 Angka dan matematika</a></li>
+<li><a href="14-working-with-text.html">14 Bekerja dengan teks</a></li>
+<li><a href="15-getting-input.html">15 Mendapatkan input</a></li>
+<li><a href="project-02-character-sheet.html">Mini-proyek: Lembar Karakter</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 4 — Keputusan dan pengulangan</summary><ul>
+<li><a href="16-if-else-switch.html">16 if, else, dan switch</a></li>
+<li><a href="17-boolean-logic.html">17 Logika boolean secara mendalam</a></li>
+<li><a href="18-loops.html">18 Loop</a></li>
+<li><a href="19-nested-loops.html">19 Nested loop</a></li>
+<li><a href="20-loop-patterns.html">20 Pola loop</a></li>
+<li><a href="project-03-number-guess.html">Mini-proyek: Tebak Angka</a></li>
+<li><a href="project-rock-paper-scissors.html">Mini-proyek: Batu-Gunting-Kertas</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 5 — Data dan kode yang dapat digunakan ulang</summary><ul>
+<li><a href="21-functions-and-errors.html">21 Fungsi dan error</a></li>
+<li><a href="22-slices.html">22 Slice</a></li>
+<li><a href="23-maps.html">23 Map</a></li>
+<li><a href="24-working-with-slices.html">24 Bekerja dengan slice</a></li>
+<li><a href="25-packages-and-modules.html">25 Package dan module</a></li>
+<li><a href="project-04-text-adventure.html">Mini-proyek: Petualangan Teks</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 6 — Struct dan interface</summary><ul>
+<li><a href="26-structs-and-methods.html">26 Struct dan method</a></li>
+<li><a href="27-pointers.html">27 Pointer</a></li>
+<li><a href="28-many-structs.html">28 Banyak struct bersama</a></li>
+<li><a href="29-composition-and-interfaces.html">29 Komposisi dan interface</a></li>
+<li><a href="30-designing-a-type.html">30 Merancang tipe kecil</a></li>
+<li><a href="project-05-inventory.html">Mini-proyek: Inventaris</a></li>
+<li><a href="project-monster-battle.html">Mini-proyek: Pertempuran Monster</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 7 — Program baris perintah</summary><ul>
+<li><a href="31-files-and-defer.html">31 File dan defer</a></li>
+<li><a href="32-command-line-arguments.html">32 Argumen baris perintah</a></li>
+<li><a href="33-errors-in-depth.html">33 Error secara mendalam</a></li>
+<li><a href="34-testing.html">34 Testing dengan go test</a></li>
+<li><a href="35-time-and-dates.html">35 Waktu dan tanggal</a></li>
+<li><a href="project-06-todo-cli.html">Mini-proyek: Alat Daftar Tugas</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 8 — Mengerjakan banyak hal sekaligus</summary><ul>
+<li><a href="36-goroutines.html">36 Goroutine</a></li>
+<li><a href="37-channels.html">37 Channel</a></li>
+<li><a href="38-sharing-data.html">38 Berbagi data dengan aman</a></li>
+<li><a href="39-select-and-context.html">39 select, timeout, dan context</a></li>
+<li><a href="project-07-duplicate-finder.html">Mini-proyek: Pencari Duplikat</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 9 — Web</summary><ul>
+<li><a href="40-from-go-to-the-web.html">40 Dari Go ke web</a></li>
+<li><a href="41-first-web-server.html">41 Server web pertamamu</a></li>
+<li><a href="42-requests-and-forms.html">42 Request dan form</a></li>
+<li><a href="43-html-templates.html">43 Template HTML</a></li>
+<li><a href="44-saving-data.html">44 Menyimpan data</a></li>
+<li><a href="project-08-guestbook.html">Mini-proyek: Buku Tamu</a></li>
+<li><a href="project-web-scoreboard.html">Mini-proyek: Papan Skor Web</a></li>
+</ul></details>
+<details class="nav-section" open><summary>Bagian 10 — Aplikasi sungguhan</summary><ul>
+<li><a href="45-json-api.html">45 Membangun API JSON</a></li>
+<li><a href="46-calling-an-api.html" class="current">46 Memanggil API</a></li>
+<li><a href="47-logging-config-shipping.html">47 Logging, konfigurasi, dan release</a></li>
+<li><a href="48-structuring-a-program.html">48 Menyusun program yang lebih besar</a></li>
+<li><a href="project-09-expense-tracker.html">Proyek akhir: Pencatat Pengeluaran</a></li>
+</ul></details>
+    <div class="lang-switcher"><a href="../en/46-calling-an-api.html">English</a> / <span class="lang-current">Bahasa Indonesia</span></div>
+  </aside>
+  <main>
+    <article>
+      <h1 id="46-memanggil-api">46. Memanggil API</h1>
+<p>Bab sebelumnya membangun server yang berbicara dengan JSON, dan kamu
+berbicara dengannya lewat <code>curl.exe</code>. Bab ini menulis sisi
+lainnya dengan Go: program yang mengirim request, membaca jawabannya,
+dan tetap bisa mengatasi keadaan ketika ada yang salah. Server-nya
+lambat, server-nya mati, server-nya menolak. Client yang baik menangani
+ketiganya.</p>
+<p>Setiap contoh berbicara dengan API item dari Bab 45, jadi jalankan
+server itu lebih dulu, di terminalnya sendiri, dan biarkan tetap
+berjalan:</p>
+<pre><code>cd exercises/45/03-items-api
+go run .</code></pre>
+<p>Lalu buka terminal kedua, yang dimulai di <code>go-work</code>, dan
+jalankan contoh-contohnya di sana. Output di bawah ini menganggap masih
+ada dua item yang tersisa di akhir Bab 45: Rice, dengan ID 1, dan Green
+tea, dengan ID 2. Kalau kamu menambah lebih banyak, kamu akan melihat
+lebih banyak.</p>
+<h2 id="client-dengan-timeout">Client dengan timeout</h2>
+<p>Package <code>net/http</code> punya client selain server.
+<strong><code>http.Client</code></strong> adalah struct, dan ada satu
+pengaturan yang lebih penting daripada yang lain:</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>client <span class="op">:=</span> <span class="op">&amp;</span>http<span class="op">.</span>Client<span class="op">{</span>Timeout<span class="op">:</span> <span class="dv">10</span> <span class="op">*</span> time<span class="op">.</span>Second<span class="op">}</span></span></code></pre></div>
+<p><code>Timeout</code> adalah waktu paling lama yang boleh dipakai satu
+request, dari saat dikirim sampai selesai membaca akhir jawabannya.
+Kalau server butuh waktu lebih lama, request-nya gagal dengan error.</p>
+<p>Ada juga client siap pakai, <code>http.DefaultClient</code>, dan
+jalan pintas seperti <code>http.Get(url)</code> yang memakainya.
+<code>Timeout</code>-nya 0, yang berarti <strong>tidak ada batas sama
+sekali</strong>. Server yang menerima koneksi lalu tidak pernah menjawab
+akan membuat programmu menunggu selamanya. Jadi buat client-mu sendiri
+dengan timeout, sekali saja, dan pakai untuk setiap request. Satu client
+boleh dipakai oleh banyak goroutine pada saat yang sama.</p>
+<h2 id="meminta-daftar">Meminta daftar</h2>
+<p>Ini <a class="src-link" href="../exercises/46/01-list-items.go" target="_blank" rel="noopener"><code>exercises/46/01-list-items.go</code></a>:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co">// item has only the fields this program uses. The server also sends &quot;id&quot;,</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="co">// and the decoder skips it.</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="kw">type</span> item <span class="kw">struct</span> <span class="op">{</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    Name     <span class="dt">string</span> <span class="st">`json:&quot;name&quot;`</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    Quantity <span class="dt">int</span>    <span class="st">`json:&quot;quantity&quot;`</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> listItems<span class="op">(</span>ctx context<span class="op">.</span>Context<span class="op">,</span> client <span class="op">*</span>http<span class="op">.</span>Client<span class="op">,</span> server <span class="dt">string</span><span class="op">)</span> <span class="op">([]</span>item<span class="op">,</span> <span class="dt">error</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>    request<span class="op">,</span> err <span class="op">:=</span> http<span class="op">.</span>NewRequestWithContext<span class="op">(</span>ctx<span class="op">,</span> <span class="st">&quot;GET&quot;</span><span class="op">,</span> server<span class="op">+</span><span class="st">&quot;/api/items&quot;</span><span class="op">,</span> <span class="ot">nil</span><span class="op">)</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> err <span class="op">!=</span> <span class="ot">nil</span> <span class="op">{</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="ot">nil</span><span class="op">,</span> fmt<span class="op">.</span>Errorf<span class="op">(</span><span class="st">&quot;list items: %w&quot;</span><span class="op">,</span> err<span class="op">)</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>    response<span class="op">,</span> err <span class="op">:=</span> client<span class="op">.</span>Do<span class="op">(</span>request<span class="op">)</span></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> err <span class="op">!=</span> <span class="ot">nil</span> <span class="op">{</span></span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="ot">nil</span><span class="op">,</span> fmt<span class="op">.</span>Errorf<span class="op">(</span><span class="st">&quot;list items: %w&quot;</span><span class="op">,</span> err<span class="op">)</span></span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>    <span class="cf">defer</span> response<span class="op">.</span>Body<span class="op">.</span>Close<span class="op">()</span></span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> response<span class="op">.</span>StatusCode <span class="op">!=</span> http<span class="op">.</span>StatusOK <span class="op">{</span></span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="ot">nil</span><span class="op">,</span> fmt<span class="op">.</span>Errorf<span class="op">(</span><span class="st">&quot;list items: the server replied %s&quot;</span><span class="op">,</span> response<span class="op">.</span>Status<span class="op">)</span></span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a>    <span class="kw">var</span> items <span class="op">[]</span>item</span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a>    err <span class="op">=</span> json<span class="op">.</span>NewDecoder<span class="op">(</span>response<span class="op">.</span>Body<span class="op">).</span>Decode<span class="op">(&amp;</span>items<span class="op">)</span></span>
+<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> err <span class="op">!=</span> <span class="ot">nil</span> <span class="op">{</span></span>
+<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="ot">nil</span><span class="op">,</span> fmt<span class="op">.</span>Errorf<span class="op">(</span><span class="st">&quot;list items: %w&quot;</span><span class="op">,</span> err<span class="op">)</span></span>
+<span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb3-29"><a href="#cb3-29" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> items<span class="op">,</span> <span class="ot">nil</span></span>
+<span id="cb3-30"><a href="#cb3-30" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p><code>main</code> membaca flag <code>-server</code>, seperti di Bab
+32, membuat client, dan mencetak item-itemnya:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>client <span class="op">:=</span> <span class="op">&amp;</span>http<span class="op">.</span>Client<span class="op">{</span>Timeout<span class="op">:</span> <span class="dv">10</span> <span class="op">*</span> time<span class="op">.</span>Second<span class="op">}</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>items<span class="op">,</span> err <span class="op">:=</span> listItems<span class="op">(</span>context<span class="op">.</span>Background<span class="op">(),</span> client<span class="op">,</span> <span class="op">*</span>server<span class="op">)</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> err <span class="op">!=</span> <span class="ot">nil</span> <span class="op">{</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Fprintln<span class="op">(</span>os<span class="op">.</span>Stderr<span class="op">,</span> <span class="st">&quot;Error:&quot;</span><span class="op">,</span> err<span class="op">)</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>    os<span class="op">.</span>Exit<span class="op">(</span><span class="dv">1</span><span class="op">)</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Items:&quot;</span><span class="op">,</span> <span class="bu">len</span><span class="op">(</span>items<span class="op">))</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> _<span class="op">,</span> it <span class="op">:=</span> <span class="kw">range</span> items <span class="op">{</span></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Printf<span class="op">(</span><span class="st">&quot;  %-12s %3d</span><span class="ch">\n</span><span class="st">&quot;</span><span class="op">,</span> it<span class="op">.</span>Name<span class="op">,</span> it<span class="op">.</span>Quantity<span class="op">)</span></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>Items: 2
+  Rice           2
+  Green tea      1</code></pre>
+<p><code>listItems</code> punya lima langkah, dan setiap fungsi client
+di bab ini mengikutinya:</p>
+<ol type="1">
+<li><strong>Buat request-nya.</strong>
+<code>http.NewRequestWithContext</code> menerima context, method, URL,
+dan body. <code>GET</code> tidak punya body, jadi body-nya
+<code>nil</code>. Context-nya adalah context dari Bab 39: batalkan, dan
+request-nya berhenti. <code>context.Background()</code> adalah context
+yang tidak pernah dibatalkan, jadi di sini hanya timeout milik client
+yang berlaku.</li>
+<li><strong>Kirim.</strong> <code>client.Do(request)</code> mengirim
+request dan menunggu jawabannya. Fungsi ini mengembalikan error hanya
+ketika sama sekali tidak ada jawaban: server-nya mati, alamatnya salah,
+atau waktunya habis.</li>
+<li><strong>Tutup body-nya.</strong> <code>response.Body</code> adalah
+reader, seperti <code>r.Body</code> di server. Body itu menahan sebuah
+koneksi jaringan tetap terbuka sampai ditutup.
+<code>defer response.Body.Close()</code> ditulis tepat setelah
+pemeriksaan error, seperti <code>defer f.Close()</code> di Bab 31.</li>
+<li><strong>Periksa status.</strong> 404 atau 500 <em>bukan</em> error
+bagi <code>client.Do</code>: server-nya memang menjawab. Hanya kamu yang
+tahu status mana yang kamu harapkan. <code>response.Status</code> adalah
+baris status lengkap, seperti <code>404 Not Found</code>, dan
+<code>response.StatusCode</code> adalah angkanya.</li>
+<li><strong>Decode.</strong>
+<code>json.NewDecoder(response.Body).Decode(&amp;items)</code> membaca
+JSON langsung dari body.</li>
+</ol>
+<p><code>item</code> di sini tidak punya field <code>ID</code>, tetapi
+server tetap mengirim <code>"id"</code>. Decoder melewati field yang
+tidak punya tempat, dan memang itulah yang sebaiknya dilakukan client:
+server bisa saja menambah field nanti, dan client lama sebaiknya tetap
+berjalan. Server di Bab 45 ketat dengan
+<code>DisallowUnknownFields</code>, karena kesalahan orang asing di sana
+akan masuk ke datanya. Jadilah ketat dalam apa yang kamu terima sebagai
+server, dan longgar dalam apa yang kamu baca sebagai client.</p>
+<p>Hentikan server dengan Ctrl+C, lalu jalankan programnya lagi. Di
+Windows kamu mendapat sesuatu seperti ini:</p>
+<pre><code>Error: list items: Get &quot;http://localhost:8080/api/items&quot;: dial tcp [::1]:8080: connectex: No connection could be made because the target machine actively refused it.</code></pre>
+<p>Error-nya menyebut langkahnya (<code>list items</code>), method dan
+URL-nya, dan apa yang salah: tidak ada yang mendengarkan di port itu.
+Alamat persis di bagian tengahnya bisa berbeda. Jalankan server-nya lagi
+sebelum lanjut.</p>
+<div class="warn">
+<p>Melupakan <code>defer response.Body.Close()</code> tidak memberikan
+error, dan program pendek seperti ini tetap berjalan. Program yang
+membuat banyak request pelan-pelan kehabisan koneksi dan memori, lalu
+gagal dengan cara-cara yang aneh. Tutup setiap body, bahkan ketika kamu
+tidak membacanya.</p>
+</div>
+<h2 id="membangun-url-dengan-aman">Membangun URL dengan aman</h2>
+<p>Server-nya bisa mencari: <code>/api/items?q=tea</code>. Menempelkan
+kata pencarian ke URL dengan <code>+</code> langsung rusak begitu
+kata-katanya mengandung spasi, <code>&amp;</code>, atau <code>#</code>,
+karena karakter-karakter itu punya arti di dalam URL. Package
+<strong><code>net/url</code></strong> membangun URL dengan benar. Ini
+<a class="src-link" href="../exercises/46/02-search.go" target="_blank" rel="noopener"><code>exercises/46/02-search.go</code></a>:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co">// searchURL returns server + /api/items?q=search, with the search encoded.</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> searchURL<span class="op">(</span>server <span class="dt">string</span><span class="op">,</span> search <span class="dt">string</span><span class="op">)</span> <span class="op">(</span><span class="dt">string</span><span class="op">,</span> <span class="dt">error</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    u<span class="op">,</span> err <span class="op">:=</span> url<span class="op">.</span>Parse<span class="op">(</span>server<span class="op">)</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> err <span class="op">!=</span> <span class="ot">nil</span> <span class="op">{</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="st">&quot;&quot;</span><span class="op">,</span> fmt<span class="op">.</span>Errorf<span class="op">(</span><span class="st">&quot;the server address %q is not valid: %w&quot;</span><span class="op">,</span> server<span class="op">,</span> err<span class="op">)</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>    u <span class="op">=</span> u<span class="op">.</span>JoinPath<span class="op">(</span><span class="st">&quot;api&quot;</span><span class="op">,</span> <span class="st">&quot;items&quot;</span><span class="op">)</span></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>    query <span class="op">:=</span> url<span class="op">.</span>Values<span class="op">{}</span></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>    query<span class="op">.</span>Set<span class="op">(</span><span class="st">&quot;q&quot;</span><span class="op">,</span> search<span class="op">)</span></span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>    u<span class="op">.</span>RawQuery <span class="op">=</span> query<span class="op">.</span>Encode<span class="op">()</span></span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> u<span class="op">.</span>String<span class="op">(),</span> <span class="ot">nil</span></span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<ul>
+<li><strong><code>url.Parse</code></strong> memecah alamat menjadi
+bagian-bagiannya, seperti host, path, dan query, lalu memberikan
+<code>*url.URL</code>.</li>
+<li><strong><code>u.JoinPath("api", "items")</code></strong> menambah
+bagian ke path, dengan tepat satu <code>/</code> di antaranya, entah
+alamat server diakhiri <code>/</code> atau tidak.</li>
+<li><strong><code>url.Values</code></strong> adalah map dari nama ke
+nilai, tipe yang sama dengan <code>r.URL.Query()</code> di server pada
+Bab 42. <code>Set</code> memasukkan satu nilai.</li>
+<li><strong><code>query.Encode()</code></strong> mengubahnya menjadi
+teks query, dan meng-escape apa pun yang perlu di-escape.</li>
+<li><strong><code>u.String()</code></strong> menyatukan lagi
+bagian-bagiannya menjadi satu alamat.</li>
+</ul>
+<p><code>main</code> menggabungkan kata-kata di command line dengan
+spasi lalu mencarinya:</p>
+<pre><code>go run exercises/46/02-search.go green tea
+Asking for http://localhost:8080/api/items?q=green+tea
+2: Green tea</code></pre>
+<p>Di dalam query, spasi ditulis sebagai <code>+</code>. Server
+mengubahnya kembali menjadi spasi, menemukan item-nya, dan program
+mencetak ID dan namanya. Pencarian yang tidak menemukan apa-apa mencetak
+<code>Nothing found.</code>, karena server mengirim <code>[]</code>.</p>
+<div class="try-this">
+<p>Jalankan <a class="src-link" href="../exercises/46/02-search.go" target="_blank" rel="noopener"><code>exercises/46/02-search.go</code></a> dengan kata-kata
+<code>salt &amp; pepper</code>, di dalam tanda kutip ganda supaya
+PowerShell meneruskannya apa adanya. Lihat alamat yang dicetaknya:
+<code>&amp;</code> berubah menjadi apa? Lalu ubah <code>searchURL</code>
+supaya membangun alamatnya hanya dengan <code>+</code>, dan jalankan
+lagi.</p>
+</div>
+<h2 id="mengirim-json">Mengirim JSON</h2>
+<p>Membuat item butuh <code>POST</code> dengan body JSON. Ini fungsi
+yang melakukan pekerjaannya di
+<a class="src-link" href="../exercises/46/03-add-item.go" target="_blank" rel="noopener"><code>exercises/46/03-add-item.go</code></a>:</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> addItem<span class="op">(</span>ctx context<span class="op">.</span>Context<span class="op">,</span> client <span class="op">*</span>http<span class="op">.</span>Client<span class="op">,</span> server <span class="dt">string</span><span class="op">,</span> input itemInput<span class="op">)</span> <span class="op">(</span>item<span class="op">,</span> <span class="dt">error</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>    body<span class="op">,</span> err <span class="op">:=</span> json<span class="op">.</span>Marshal<span class="op">(</span>input<span class="op">)</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> err <span class="op">!=</span> <span class="ot">nil</span> <span class="op">{</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> item<span class="op">{},</span> fmt<span class="op">.</span>Errorf<span class="op">(</span><span class="st">&quot;add item: %w&quot;</span><span class="op">,</span> err<span class="op">)</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>    request<span class="op">,</span> err <span class="op">:=</span> http<span class="op">.</span>NewRequestWithContext<span class="op">(</span>ctx<span class="op">,</span> <span class="st">&quot;POST&quot;</span><span class="op">,</span> server<span class="op">+</span><span class="st">&quot;/api/items&quot;</span><span class="op">,</span> bytes<span class="op">.</span>NewReader<span class="op">(</span>body<span class="op">))</span></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> err <span class="op">!=</span> <span class="ot">nil</span> <span class="op">{</span></span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> item<span class="op">{},</span> fmt<span class="op">.</span>Errorf<span class="op">(</span><span class="st">&quot;add item: %w&quot;</span><span class="op">,</span> err<span class="op">)</span></span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>    request<span class="op">.</span>Header<span class="op">.</span>Set<span class="op">(</span><span class="st">&quot;Content-Type&quot;</span><span class="op">,</span> <span class="st">&quot;application/json&quot;</span><span class="op">)</span></span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>    response<span class="op">,</span> err <span class="op">:=</span> client<span class="op">.</span>Do<span class="op">(</span>request<span class="op">)</span></span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> err <span class="op">!=</span> <span class="ot">nil</span> <span class="op">{</span></span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> item<span class="op">{},</span> fmt<span class="op">.</span>Errorf<span class="op">(</span><span class="st">&quot;add item: %w&quot;</span><span class="op">,</span> err<span class="op">)</span></span>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a>    <span class="cf">defer</span> response<span class="op">.</span>Body<span class="op">.</span>Close<span class="op">()</span></span>
+<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> response<span class="op">.</span>StatusCode <span class="op">!=</span> http<span class="op">.</span>StatusCreated <span class="op">{</span></span>
+<span id="cb9-20"><a href="#cb9-20" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> item<span class="op">{},</span> fmt<span class="op">.</span>Errorf<span class="op">(</span><span class="st">&quot;add item: %w&quot;</span><span class="op">,</span> readAPIError<span class="op">(</span>response<span class="op">))</span></span>
+<span id="cb9-21"><a href="#cb9-21" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb9-22"><a href="#cb9-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-23"><a href="#cb9-23" aria-hidden="true" tabindex="-1"></a>    <span class="kw">var</span> created item</span>
+<span id="cb9-24"><a href="#cb9-24" aria-hidden="true" tabindex="-1"></a>    err <span class="op">=</span> json<span class="op">.</span>NewDecoder<span class="op">(</span>response<span class="op">.</span>Body<span class="op">).</span>Decode<span class="op">(&amp;</span>created<span class="op">)</span></span>
+<span id="cb9-25"><a href="#cb9-25" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> err <span class="op">!=</span> <span class="ot">nil</span> <span class="op">{</span></span>
+<span id="cb9-26"><a href="#cb9-26" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> item<span class="op">{},</span> fmt<span class="op">.</span>Errorf<span class="op">(</span><span class="st">&quot;add item: %w&quot;</span><span class="op">,</span> err<span class="op">)</span></span>
+<span id="cb9-27"><a href="#cb9-27" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb9-28"><a href="#cb9-28" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> created<span class="op">,</span> <span class="ot">nil</span></span>
+<span id="cb9-29"><a href="#cb9-29" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Lima langkahnya sama, dengan tiga perubahan:</p>
+<ul>
+<li><strong>Body-nya.</strong> <code>json.Marshal</code> mengubah input
+menjadi byte. Body request harus berupa reader, dan
+<strong><code>bytes.NewReader</code></strong> membuatnya dari
+<code>[]byte</code>, seperti <code>strings.NewReader</code> membuatnya
+dari string.</li>
+<li><strong>Header-nya.</strong> <code>request.Header.Set</code>
+mengatakan bahwa body-nya JSON. Ini <code>Content-Type</code> yang sama
+dengan yang dikirim <code>curl.exe -H</code> di Bab 45.</li>
+<li><strong>Status-nya.</strong> Keberhasilan berarti 201 Created, bukan
+200.</li>
+</ul>
+<p>Ketika server menolak, dia mengirim <code>{"error": "..."}</code>.
+Pesan itu jauh lebih berguna daripada <code>400 Bad Request</code> saja,
+jadi program membacanya ke dalam error dengan tipenya sendiri:</p>
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co">// apiError is a reply from the server that was not a success.</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="kw">type</span> apiError <span class="kw">struct</span> <span class="op">{</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>    Status  <span class="dt">int</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>    Message <span class="dt">string</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> <span class="op">(</span>e <span class="op">*</span>apiError<span class="op">)</span> Error<span class="op">()</span> <span class="dt">string</span> <span class="op">{</span></span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> fmt<span class="op">.</span>Sprintf<span class="op">(</span><span class="st">&quot;the server replied %d: %s&quot;</span><span class="op">,</span> e<span class="op">.</span>Status<span class="op">,</span> e<span class="op">.</span>Message<span class="op">)</span></span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a><span class="co">// readAPIError turns an error response into an *apiError. If the body is not</span></span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a><span class="co">// the JSON the server usually sends, the status text is used instead.</span></span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> readAPIError<span class="op">(</span>response <span class="op">*</span>http<span class="op">.</span>Response<span class="op">)</span> <span class="dt">error</span> <span class="op">{</span></span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a>    <span class="kw">var</span> reply errorReply</span>
+<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a>    err <span class="op">:=</span> json<span class="op">.</span>NewDecoder<span class="op">(</span>response<span class="op">.</span>Body<span class="op">).</span>Decode<span class="op">(&amp;</span>reply<span class="op">)</span></span>
+<span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> err <span class="op">!=</span> <span class="ot">nil</span> <span class="op">||</span> reply<span class="op">.</span>Error <span class="op">==</span> <span class="st">&quot;&quot;</span> <span class="op">{</span></span>
+<span id="cb10-17"><a href="#cb10-17" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="op">&amp;</span>apiError<span class="op">{</span>Status<span class="op">:</span> response<span class="op">.</span>StatusCode<span class="op">,</span> Message<span class="op">:</span> http<span class="op">.</span>StatusText<span class="op">(</span>response<span class="op">.</span>StatusCode<span class="op">)}</span></span>
+<span id="cb10-18"><a href="#cb10-18" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb10-19"><a href="#cb10-19" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="op">&amp;</span>apiError<span class="op">{</span>Status<span class="op">:</span> response<span class="op">.</span>StatusCode<span class="op">,</span> Message<span class="op">:</span> reply<span class="op">.</span>Error<span class="op">}</span></span>
+<span id="cb10-20"><a href="#cb10-20" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p><code>error</code> adalah interface dengan satu method,
+<code>Error() string</code>. Seperti interface mana pun dari Bab 29,
+interface ini dipenuhi oleh tipe apa saja yang punya method itu, jadi
+<code>*apiError</code> adalah sebuah error, dan dia membawa status
+sebagai angka. Tidak setiap jawaban error berupa JSON: 405 dari router
+di Bab 45 berupa teks biasa. Dalam kasus itu <code>Decode</code> gagal,
+dan <code>readAPIError</code> beralih ke
+<strong><code>http.StatusText</code></strong>, yang memberikan teks
+standar untuk sebuah status, seperti
+<code>Method Not Allowed</code>.</p>
+<p><code>addItem</code> membungkus <code>*apiError</code> dengan
+<code>%w</code>, supaya <code>main</code> bisa menemukannya lagi dengan
+<code>errors.As</code>, dari Bab 45, dan memperlakukan penolakan secara
+berbeda dari kegagalan jaringan:</p>
+<div class="sourceCode" id="cb11"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>created<span class="op">,</span> err <span class="op">:=</span> addItem<span class="op">(</span>context<span class="op">.</span>Background<span class="op">(),</span> client<span class="op">,</span> <span class="op">*</span>server<span class="op">,</span> input<span class="op">)</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="kw">var</span> refused <span class="op">*</span>apiError</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> errors<span class="op">.</span>As<span class="op">(</span>err<span class="op">,</span> <span class="op">&amp;</span>refused<span class="op">)</span> <span class="op">&amp;&amp;</span> refused<span class="op">.</span>Status <span class="op">==</span> http<span class="op">.</span>StatusBadRequest <span class="op">{</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Fprintln<span class="op">(</span>os<span class="op">.</span>Stderr<span class="op">,</span> <span class="st">&quot;The server did not accept the item:&quot;</span><span class="op">,</span> refused<span class="op">.</span>Message<span class="op">)</span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>    os<span class="op">.</span>Exit<span class="op">(</span><span class="dv">1</span><span class="op">)</span></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> err <span class="op">!=</span> <span class="ot">nil</span> <span class="op">{</span></span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Fprintln<span class="op">(</span>os<span class="op">.</span>Stderr<span class="op">,</span> <span class="st">&quot;Error:&quot;</span><span class="op">,</span> err<span class="op">)</span></span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>    os<span class="op">.</span>Exit<span class="op">(</span><span class="dv">1</span><span class="op">)</span></span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Printf<span class="op">(</span><span class="st">&quot;Added %s (quantity %d) with id %d.</span><span class="ch">\n</span><span class="st">&quot;</span><span class="op">,</span> created<span class="op">.</span>Name<span class="op">,</span> created<span class="op">.</span>Quantity<span class="op">,</span> created<span class="op">.</span>ID<span class="op">)</span></span></code></pre></div>
+<p>Tiga kali jalan, dua yang terakhir dengan input yang buruk. Tanpa
+<code>-name</code>, namanya kosong:</p>
+<pre><code>go run exercises/46/03-add-item.go -name Soap -quantity 3
+Added Soap (quantity 3) with id 4.
+
+go run exercises/46/03-add-item.go -quantity 3
+The server did not accept the item: the name is empty
+exit status 1
+
+go run exercises/46/03-add-item.go -name Salt -quantity 5000
+The server did not accept the item: the quantity must be from 1 to 1000
+exit status 1</code></pre>
+<p>Soap mendapat ID 4, karena 3 sudah dipakai di Bab 45 dan tidak pernah
+dibagikan lagi. Client tidak memeriksa nama atau jumlahnya sendiri.
+Server tetap memeriksanya, dan client meneruskan pesannya. Memeriksa di
+kedua tempat berarti harus menjaga dua salinan aturan supaya selalu
+sama.</p>
+<h2 id="banyak-request-sekaligus">Banyak request sekaligus</h2>
+<p>Sebuah request menghabiskan hampir seluruh waktunya untuk menunggu
+jaringan. Menunggu adalah hal yang dikuasai goroutine, seperti yang
+ditunjukkan Bagian 8. Ini <a class="src-link" href="../exercises/46/04-check-urls.go" target="_blank" rel="noopener"><code>exercises/46/04-check-urls.go</code></a>,
+yang meminta beberapa URL pada saat yang sama dan melaporkan hasil
+masing-masing:</p>
+<div class="sourceCode" id="cb13"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> check<span class="op">(</span>client <span class="op">*</span>http<span class="op">.</span>Client<span class="op">,</span> url <span class="dt">string</span><span class="op">)</span> result <span class="op">{</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>    start <span class="op">:=</span> time<span class="op">.</span>Now<span class="op">()</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>    response<span class="op">,</span> err <span class="op">:=</span> client<span class="op">.</span>Get<span class="op">(</span>url<span class="op">)</span></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> err <span class="op">!=</span> <span class="ot">nil</span> <span class="op">{</span></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> result<span class="op">{</span>url<span class="op">:</span> url<span class="op">,</span> err<span class="op">:</span> err<span class="op">,</span> elapsed<span class="op">:</span> time<span class="op">.</span>Since<span class="op">(</span>start<span class="op">)}</span></span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">defer</span> response<span class="op">.</span>Body<span class="op">.</span>Close<span class="op">()</span></span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> result<span class="op">{</span>url<span class="op">:</span> url<span class="op">,</span> status<span class="op">:</span> response<span class="op">.</span>Status<span class="op">,</span> elapsed<span class="op">:</span> time<span class="op">.</span>Since<span class="op">(</span>start<span class="op">)}</span></span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p><code>client.Get(url)</code> adalah jalan pintas untuk
+<code>GET</code> tanpa context, yang memakai client <em>milikmu</em>
+beserta timeout-nya. <code>main</code> menjalankan satu goroutine per
+URL dengan <code>wg.Go</code>, dari Bab 36. Setiap goroutine hanya
+menulis ke tempatnya sendiri di slice <code>results</code>, jadi tidak
+butuh mutex, dan hasilnya keluar sesuai urutan URL, tidak peduli mana
+yang selesai lebih dulu:</p>
+<div class="sourceCode" id="cb14"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>client <span class="op">:=</span> <span class="op">&amp;</span>http<span class="op">.</span>Client<span class="op">{</span>Timeout<span class="op">:</span> <span class="dv">5</span> <span class="op">*</span> time<span class="op">.</span>Second<span class="op">}</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>results <span class="op">:=</span> <span class="bu">make</span><span class="op">([]</span>result<span class="op">,</span> <span class="bu">len</span><span class="op">(</span>urls<span class="op">))</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>start <span class="op">:=</span> time<span class="op">.</span>Now<span class="op">()</span></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a><span class="kw">var</span> wg sync<span class="op">.</span>WaitGroup</span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> i<span class="op">,</span> url <span class="op">:=</span> <span class="kw">range</span> urls <span class="op">{</span></span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>    wg<span class="op">.</span>Go<span class="op">(</span><span class="kw">func</span><span class="op">()</span> <span class="op">{</span></span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>        <span class="co">// Each goroutine writes only its own place in the slice.</span></span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>        results<span class="op">[</span>i<span class="op">]</span> <span class="op">=</span> check<span class="op">(</span>client<span class="op">,</span> url<span class="op">)</span></span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a>    <span class="op">})</span></span>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a>wg<span class="op">.</span>Wait<span class="op">()</span></span></code></pre></div>
+<p>Tanpa argumen, program ini memeriksa lima URL di komputermu sendiri.
+Output-nya terlihat seperti ini, dengan waktu yang berbeda di setiap
+kali jalan:</p>
+<pre><code>200 OK           http://localhost:8080/api/items (2ms)
+200 OK           http://localhost:8080/api/items/1 (2ms)
+404 Not Found    http://localhost:8080/api/items/999 (2ms)
+404 Not Found    http://localhost:8080/nothing (2ms)
+FAILED http://localhost:9999/
+       Get &quot;http://localhost:9999/&quot;: dial tcp [::1]:9999: connectex: No connection could be made because the target machine actively refused it.
+All done in 2.03s</code></pre>
+<p>Tidak ada yang mendengarkan di port 9999, jadi request itu gagal. Di
+Windows, koneksi yang ditolak bisa butuh sekitar dua detik sampai
+dilaporkan, dan seluruh program berjalan kira-kira selama satu request
+lambat itu, bukan jumlah dari kelimanya. Kalau dijalankan satu per satu,
+URL-URL yang lambat akan terus bertambah waktunya.</p>
+<p>Kamu juga bisa memberikan URL-mu sendiri, seperti
+<code>https://go.dev</code>, kalau sedang online. Program yang memeriksa
+ratusan URL sebaiknya tidak memulai ratusan request sekaligus: pakai
+worker pool dari Bab 38 untuk membatasi berapa banyak yang berjalan pada
+saat yang sama.</p>
+<h2 id="tipe-client">Tipe client</h2>
+<p>Fungsi-fungsi sejauh ini mengulang langkah yang sama, dengan alamat
+server dan client yang diberikan setiap kali.
+<a class="src-link" href="../exercises/46/05-items-client/" target="_blank" rel="noopener"><code>exercises/46/05-items-client/</code></a> adalah folder dengan
+<code>go.mod</code> sendiri, dan menyatukan semuanya ke dalam satu tipe,
+di <code>client.go</code>:</p>
+<div class="sourceCode" id="cb16"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="co">// apiClient talks to the items server at baseURL.</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="kw">type</span> apiClient <span class="kw">struct</span> <span class="op">{</span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>    baseURL    <span class="dt">string</span></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>    httpClient <span class="op">*</span>http<span class="op">.</span>Client</span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> newAPIClient<span class="op">(</span>baseURL <span class="dt">string</span><span class="op">)</span> <span class="op">*</span>apiClient <span class="op">{</span></span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="op">&amp;</span>apiClient<span class="op">{</span></span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a>        baseURL<span class="op">:</span>    strings<span class="op">.</span>TrimSuffix<span class="op">(</span>baseURL<span class="op">,</span> <span class="st">&quot;/&quot;</span><span class="op">),</span></span>
+<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a>        httpClient<span class="op">:</span> <span class="op">&amp;</span>http<span class="op">.</span>Client<span class="op">{</span>Timeout<span class="op">:</span> <span class="dv">10</span> <span class="op">*</span> time<span class="op">.</span>Second<span class="op">},</span></span>
+<span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb16-12"><a href="#cb16-12" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Satu method, <code>do</code>, memuat kelima langkah itu sekali saja.
+Method ini menerima method dan path, input yang dikirim sebagai JSON
+(atau <code>nil</code> kalau tidak ada), status yang diharapkan, dan
+pointer untuk tempat men-decode jawabannya (atau <code>nil</code>):</p>
+<div class="sourceCode" id="cb17"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> <span class="op">(</span>c <span class="op">*</span>apiClient<span class="op">)</span> do<span class="op">(</span>ctx context<span class="op">.</span>Context<span class="op">,</span> method <span class="dt">string</span><span class="op">,</span> path <span class="dt">string</span><span class="op">,</span> input <span class="dt">any</span><span class="op">,</span> want <span class="dt">int</span><span class="op">,</span> output <span class="dt">any</span><span class="op">)</span> <span class="dt">error</span> <span class="op">{</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>    <span class="kw">var</span> body io<span class="op">.</span>Reader</span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> input <span class="op">!=</span> <span class="ot">nil</span> <span class="op">{</span></span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>        data<span class="op">,</span> err <span class="op">:=</span> json<span class="op">.</span>Marshal<span class="op">(</span>input<span class="op">)</span></span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> err <span class="op">!=</span> <span class="ot">nil</span> <span class="op">{</span></span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> err</span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a>        body <span class="op">=</span> bytes<span class="op">.</span>NewReader<span class="op">(</span>data<span class="op">)</span></span>
+<span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb17-10"><a href="#cb17-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-11"><a href="#cb17-11" aria-hidden="true" tabindex="-1"></a>    request<span class="op">,</span> err <span class="op">:=</span> http<span class="op">.</span>NewRequestWithContext<span class="op">(</span>ctx<span class="op">,</span> method<span class="op">,</span> c<span class="op">.</span>baseURL<span class="op">+</span>path<span class="op">,</span> body<span class="op">)</span></span>
+<span id="cb17-12"><a href="#cb17-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> err <span class="op">!=</span> <span class="ot">nil</span> <span class="op">{</span></span>
+<span id="cb17-13"><a href="#cb17-13" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> err</span>
+<span id="cb17-14"><a href="#cb17-14" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb17-15"><a href="#cb17-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> input <span class="op">!=</span> <span class="ot">nil</span> <span class="op">{</span></span>
+<span id="cb17-16"><a href="#cb17-16" aria-hidden="true" tabindex="-1"></a>        request<span class="op">.</span>Header<span class="op">.</span>Set<span class="op">(</span><span class="st">&quot;Content-Type&quot;</span><span class="op">,</span> <span class="st">&quot;application/json&quot;</span><span class="op">)</span></span>
+<span id="cb17-17"><a href="#cb17-17" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb17-18"><a href="#cb17-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-19"><a href="#cb17-19" aria-hidden="true" tabindex="-1"></a>    response<span class="op">,</span> err <span class="op">:=</span> c<span class="op">.</span>httpClient<span class="op">.</span>Do<span class="op">(</span>request<span class="op">)</span></span>
+<span id="cb17-20"><a href="#cb17-20" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> err <span class="op">!=</span> <span class="ot">nil</span> <span class="op">{</span></span>
+<span id="cb17-21"><a href="#cb17-21" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> err</span>
+<span id="cb17-22"><a href="#cb17-22" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb17-23"><a href="#cb17-23" aria-hidden="true" tabindex="-1"></a>    <span class="cf">defer</span> response<span class="op">.</span>Body<span class="op">.</span>Close<span class="op">()</span></span>
+<span id="cb17-24"><a href="#cb17-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-25"><a href="#cb17-25" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> response<span class="op">.</span>StatusCode <span class="op">!=</span> want <span class="op">{</span></span>
+<span id="cb17-26"><a href="#cb17-26" aria-hidden="true" tabindex="-1"></a>        <span class="kw">var</span> reply errorReply</span>
+<span id="cb17-27"><a href="#cb17-27" aria-hidden="true" tabindex="-1"></a>        err <span class="op">:=</span> json<span class="op">.</span>NewDecoder<span class="op">(</span>response<span class="op">.</span>Body<span class="op">).</span>Decode<span class="op">(&amp;</span>reply<span class="op">)</span></span>
+<span id="cb17-28"><a href="#cb17-28" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> err <span class="op">!=</span> <span class="ot">nil</span> <span class="op">||</span> reply<span class="op">.</span>Error <span class="op">==</span> <span class="st">&quot;&quot;</span> <span class="op">{</span></span>
+<span id="cb17-29"><a href="#cb17-29" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> <span class="op">&amp;</span>apiError<span class="op">{</span>Status<span class="op">:</span> response<span class="op">.</span>StatusCode<span class="op">,</span> Message<span class="op">:</span> http<span class="op">.</span>StatusText<span class="op">(</span>response<span class="op">.</span>StatusCode<span class="op">)}</span></span>
+<span id="cb17-30"><a href="#cb17-30" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb17-31"><a href="#cb17-31" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="op">&amp;</span>apiError<span class="op">{</span>Status<span class="op">:</span> response<span class="op">.</span>StatusCode<span class="op">,</span> Message<span class="op">:</span> reply<span class="op">.</span>Error<span class="op">}</span></span>
+<span id="cb17-32"><a href="#cb17-32" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb17-33"><a href="#cb17-33" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-34"><a href="#cb17-34" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> output <span class="op">!=</span> <span class="ot">nil</span> <span class="op">{</span></span>
+<span id="cb17-35"><a href="#cb17-35" aria-hidden="true" tabindex="-1"></a>        err <span class="op">=</span> json<span class="op">.</span>NewDecoder<span class="op">(</span>response<span class="op">.</span>Body<span class="op">).</span>Decode<span class="op">(</span>output<span class="op">)</span></span>
+<span id="cb17-36"><a href="#cb17-36" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> err <span class="op">!=</span> <span class="ot">nil</span> <span class="op">{</span></span>
+<span id="cb17-37"><a href="#cb17-37" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> fmt<span class="op">.</span>Errorf<span class="op">(</span><span class="st">&quot;the reply is not valid JSON: %w&quot;</span><span class="op">,</span> err<span class="op">)</span></span>
+<span id="cb17-38"><a href="#cb17-38" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb17-39"><a href="#cb17-39" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb17-40"><a href="#cb17-40" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="ot">nil</span></span>
+<span id="cb17-41"><a href="#cb17-41" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p><code>body</code> dideklarasikan sebagai <code>io.Reader</code> dan
+dibiarkan <code>nil</code> ketika tidak ada input, supaya
+<code>GET</code> tidak mengirim body. Setiap method publik sekarang
+hanya beberapa baris, dan hanya mengatakan apa yang khusus darinya:</p>
+<div class="sourceCode" id="cb18"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="co">// List returns every item.</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> <span class="op">(</span>c <span class="op">*</span>apiClient<span class="op">)</span> List<span class="op">(</span>ctx context<span class="op">.</span>Context<span class="op">)</span> <span class="op">([]</span>item<span class="op">,</span> <span class="dt">error</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>    <span class="kw">var</span> items <span class="op">[]</span>item</span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>    err <span class="op">:=</span> c<span class="op">.</span>do<span class="op">(</span>ctx<span class="op">,</span> <span class="st">&quot;GET&quot;</span><span class="op">,</span> <span class="st">&quot;/api/items&quot;</span><span class="op">,</span> <span class="ot">nil</span><span class="op">,</span> http<span class="op">.</span>StatusOK<span class="op">,</span> <span class="op">&amp;</span>items<span class="op">)</span></span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> err <span class="op">!=</span> <span class="ot">nil</span> <span class="op">{</span></span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="ot">nil</span><span class="op">,</span> fmt<span class="op">.</span>Errorf<span class="op">(</span><span class="st">&quot;list items: %w&quot;</span><span class="op">,</span> err<span class="op">)</span></span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> items<span class="op">,</span> <span class="ot">nil</span></span>
+<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb18-10"><a href="#cb18-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-11"><a href="#cb18-11" aria-hidden="true" tabindex="-1"></a><span class="co">// Delete removes the item with this ID.</span></span>
+<span id="cb18-12"><a href="#cb18-12" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> <span class="op">(</span>c <span class="op">*</span>apiClient<span class="op">)</span> Delete<span class="op">(</span>ctx context<span class="op">.</span>Context<span class="op">,</span> id <span class="dt">int</span><span class="op">)</span> <span class="dt">error</span> <span class="op">{</span></span>
+<span id="cb18-13"><a href="#cb18-13" aria-hidden="true" tabindex="-1"></a>    path <span class="op">:=</span> fmt<span class="op">.</span>Sprintf<span class="op">(</span><span class="st">&quot;/api/items/%d&quot;</span><span class="op">,</span> id<span class="op">)</span></span>
+<span id="cb18-14"><a href="#cb18-14" aria-hidden="true" tabindex="-1"></a>    err <span class="op">:=</span> c<span class="op">.</span>do<span class="op">(</span>ctx<span class="op">,</span> <span class="st">&quot;DELETE&quot;</span><span class="op">,</span> path<span class="op">,</span> <span class="ot">nil</span><span class="op">,</span> http<span class="op">.</span>StatusNoContent<span class="op">,</span> <span class="ot">nil</span><span class="op">)</span></span>
+<span id="cb18-15"><a href="#cb18-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> err <span class="op">!=</span> <span class="ot">nil</span> <span class="op">{</span></span>
+<span id="cb18-16"><a href="#cb18-16" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> fmt<span class="op">.</span>Errorf<span class="op">(</span><span class="st">&quot;delete item %d: %w&quot;</span><span class="op">,</span> id<span class="op">,</span> err<span class="op">)</span></span>
+<span id="cb18-17"><a href="#cb18-17" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb18-18"><a href="#cb18-18" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="ot">nil</span></span>
+<span id="cb18-19"><a href="#cb18-19" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p><code>Add</code> sama saja, dengan <code>"POST"</code>, sebuah
+<code>itemInput</code>, dan <code>http.StatusCreated</code>.
+<code>main.go</code> mengubah client ini menjadi alat command line
+dengan tiga perintah, <code>list</code>, <code>add</code>, dan
+<code>delete</code>, dengan gaya Bab 32. Context-nya berasal dari
+<code>signal.NotifyContext</code>, seperti di Bab 39, jadi Ctrl+C
+membatalkan request yang masih menunggu. Jalankan dari foldernya:</p>
+<pre><code>cd exercises/46/05-items-client
+go run . list
+  1  Rice                   2
+  2  Green tea              1
+  4  Soap                   3
+
+go run . delete 9
+Error: delete item 9: the server replied 404: no item has the id 9
+exit status 1
+
+go run . add Milk
+Usage:
+  go run . [-server URL] list
+  go run . [-server URL] add NAME QUANTITY
+  go run . [-server URL] delete ID
+  -server string
+        address of the items server (default &quot;http://localhost:8080&quot;)
+exit status 2</code></pre>
+<p>Pesan dari server sendiri sampai ke pengguna, dibungkus dengan
+keterangan tentang apa yang sedang dilakukan client.</p>
+<h2 id="mengetes-client-dengan-httptestnewserver">Mengetes client dengan
+httptest.NewServer</h2>
+<p>Untuk mengetes client, kamu butuh server, dan server yang asli bukan
+pilihan yang bagus: datanya berubah-ubah, dan mungkin saja server itu
+tidak sedang berjalan. Bab 45 memakai <code>httptest.NewRecorder</code>
+untuk mengetes handler tanpa jaringan. Untuk client,
+<strong><code>httptest.NewServer</code></strong> melakukan kebalikannya:
+fungsi ini menjalankan server sungguhan, di port yang kosong di
+komputermu sendiri, dengan handler yang kamu tulis di dalam test. Ini
+sebagian dari
+<a class="src-link" href="../exercises/46/05-items-client/client_test.go" target="_blank" rel="noopener"><code>exercises/46/05-items-client/client_test.go</code></a>:</p>
+<div class="sourceCode" id="cb20"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> TestList<span class="op">(</span>t <span class="op">*</span>testing<span class="op">.</span>T<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>    server <span class="op">:=</span> httptest<span class="op">.</span>NewServer<span class="op">(</span>http<span class="op">.</span>HandlerFunc<span class="op">(</span><span class="kw">func</span><span class="op">(</span>w http<span class="op">.</span>ResponseWriter<span class="op">,</span> r <span class="op">*</span>http<span class="op">.</span>Request<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> r<span class="op">.</span>Method <span class="op">!=</span> <span class="st">&quot;GET&quot;</span> <span class="op">||</span> r<span class="op">.</span>URL<span class="op">.</span>Path <span class="op">!=</span> <span class="st">&quot;/api/items&quot;</span> <span class="op">{</span></span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a>            t<span class="op">.</span>Errorf<span class="op">(</span><span class="st">&quot;got %s %s, want GET /api/items&quot;</span><span class="op">,</span> r<span class="op">.</span>Method<span class="op">,</span> r<span class="op">.</span>URL<span class="op">.</span>Path<span class="op">)</span></span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a>        w<span class="op">.</span>Header<span class="op">().</span>Set<span class="op">(</span><span class="st">&quot;Content-Type&quot;</span><span class="op">,</span> <span class="st">&quot;application/json&quot;</span><span class="op">)</span></span>
+<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a>        fmt<span class="op">.</span>Fprintln<span class="op">(</span>w<span class="op">,</span> <span class="st">`[{&quot;id&quot;: 1, &quot;name&quot;: &quot;Rice&quot;, &quot;quantity&quot;: 2}, {&quot;id&quot;: 4, &quot;name&quot;: &quot;Tea&quot;, &quot;quantity&quot;: 1}]`</span><span class="op">)</span></span>
+<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a>    <span class="op">}))</span></span>
+<span id="cb20-9"><a href="#cb20-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">defer</span> server<span class="op">.</span>Close<span class="op">()</span></span>
+<span id="cb20-10"><a href="#cb20-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-11"><a href="#cb20-11" aria-hidden="true" tabindex="-1"></a>    items<span class="op">,</span> err <span class="op">:=</span> newAPIClient<span class="op">(</span>server<span class="op">.</span>URL<span class="op">).</span>List<span class="op">(</span>context<span class="op">.</span>Background<span class="op">())</span></span>
+<span id="cb20-12"><a href="#cb20-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> err <span class="op">!=</span> <span class="ot">nil</span> <span class="op">{</span></span>
+<span id="cb20-13"><a href="#cb20-13" aria-hidden="true" tabindex="-1"></a>        t<span class="op">.</span>Fatalf<span class="op">(</span><span class="st">&quot;List: %v&quot;</span><span class="op">,</span> err<span class="op">)</span></span>
+<span id="cb20-14"><a href="#cb20-14" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb20-15"><a href="#cb20-15" aria-hidden="true" tabindex="-1"></a>    want <span class="op">:=</span> <span class="op">[]</span>item<span class="op">{{</span>ID<span class="op">:</span> <span class="dv">1</span><span class="op">,</span> Name<span class="op">:</span> <span class="st">&quot;Rice&quot;</span><span class="op">,</span> Quantity<span class="op">:</span> <span class="dv">2</span><span class="op">},</span> <span class="op">{</span>ID<span class="op">:</span> <span class="dv">4</span><span class="op">,</span> Name<span class="op">:</span> <span class="st">&quot;Tea&quot;</span><span class="op">,</span> Quantity<span class="op">:</span> <span class="dv">1</span><span class="op">}}</span></span>
+<span id="cb20-16"><a href="#cb20-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="bu">len</span><span class="op">(</span>items<span class="op">)</span> <span class="op">!=</span> <span class="bu">len</span><span class="op">(</span>want<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb20-17"><a href="#cb20-17" aria-hidden="true" tabindex="-1"></a>        t<span class="op">.</span>Fatalf<span class="op">(</span><span class="st">&quot;got %d items, want %d&quot;</span><span class="op">,</span> <span class="bu">len</span><span class="op">(</span>items<span class="op">),</span> <span class="bu">len</span><span class="op">(</span>want<span class="op">))</span></span>
+<span id="cb20-18"><a href="#cb20-18" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb20-19"><a href="#cb20-19" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> i <span class="op">:=</span> <span class="kw">range</span> want <span class="op">{</span></span>
+<span id="cb20-20"><a href="#cb20-20" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> items<span class="op">[</span>i<span class="op">]</span> <span class="op">!=</span> want<span class="op">[</span>i<span class="op">]</span> <span class="op">{</span></span>
+<span id="cb20-21"><a href="#cb20-21" aria-hidden="true" tabindex="-1"></a>            t<span class="op">.</span>Errorf<span class="op">(</span><span class="st">&quot;item %d = %+v, want %+v&quot;</span><span class="op">,</span> i<span class="op">,</span> items<span class="op">[</span>i<span class="op">],</span> want<span class="op">[</span>i<span class="op">])</span></span>
+<span id="cb20-22"><a href="#cb20-22" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb20-23"><a href="#cb20-23" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb20-24"><a href="#cb20-24" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<ul>
+<li><strong><code>http.HandlerFunc(...)</code></strong> mengubah
+function literal menjadi handler. Fake server ini punya satu handler
+untuk setiap path, dan handler itu memeriksa bahwa client meminta method
+dan path yang benar.</li>
+<li><strong><code>server.URL</code></strong> adalah alamat fake server,
+seperti <code>http://127.0.0.1:52817</code>. Port-nya berbeda setiap
+kali, dan itulah sebabnya client menerima alamatnya sebagai parameter,
+bukannya menulis <code>localhost:8080</code> langsung di dalamnya.</li>
+<li><strong><code>defer server.Close()</code></strong> menghentikan
+server di akhir test.</li>
+</ul>
+<p>Fake server juga bisa sengaja berbuat salah, sesuatu yang sulit
+diatur dengan server sungguhan. <code>TestErrorReplies</code> adalah
+tabel jawaban error: error JSON dengan 400, satu lagi dengan 404, dan
+teks biasa dengan 500. Masing-masing harus kembali sebagai
+<code>*apiError</code> dengan status dan pesan yang benar.
+<code>TestBadJSONReply</code> mengirim HTML di tempat yang seharusnya
+JSON. Dan <code>TestTimeout</code> membuat server lebih lambat daripada
+waktu yang mau ditunggu client:</p>
+<div class="sourceCode" id="cb21"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> TestTimeout<span class="op">(</span>t <span class="op">*</span>testing<span class="op">.</span>T<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>    server <span class="op">:=</span> httptest<span class="op">.</span>NewServer<span class="op">(</span>http<span class="op">.</span>HandlerFunc<span class="op">(</span><span class="kw">func</span><span class="op">(</span>w http<span class="op">.</span>ResponseWriter<span class="op">,</span> r <span class="op">*</span>http<span class="op">.</span>Request<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>        time<span class="op">.</span>Sleep<span class="op">(</span><span class="dv">500</span> <span class="op">*</span> time<span class="op">.</span>Millisecond<span class="op">)</span></span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>        fmt<span class="op">.</span>Fprintln<span class="op">(</span>w<span class="op">,</span> <span class="st">&quot;[]&quot;</span><span class="op">)</span></span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a>    <span class="op">}))</span></span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">defer</span> server<span class="op">.</span>Close<span class="op">()</span></span>
+<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a>    client <span class="op">:=</span> newAPIClient<span class="op">(</span>server<span class="op">.</span>URL<span class="op">)</span></span>
+<span id="cb21-9"><a href="#cb21-9" aria-hidden="true" tabindex="-1"></a>    client<span class="op">.</span>httpClient<span class="op">.</span>Timeout <span class="op">=</span> <span class="dv">50</span> <span class="op">*</span> time<span class="op">.</span>Millisecond</span>
+<span id="cb21-10"><a href="#cb21-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-11"><a href="#cb21-11" aria-hidden="true" tabindex="-1"></a>    _<span class="op">,</span> err <span class="op">:=</span> client<span class="op">.</span>List<span class="op">(</span>context<span class="op">.</span>Background<span class="op">())</span></span>
+<span id="cb21-12"><a href="#cb21-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">!</span>errors<span class="op">.</span>Is<span class="op">(</span>err<span class="op">,</span> context<span class="op">.</span>DeadlineExceeded<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb21-13"><a href="#cb21-13" aria-hidden="true" tabindex="-1"></a>        t<span class="op">.</span>Errorf<span class="op">(</span><span class="st">&quot;error = %v, want a timeout&quot;</span><span class="op">,</span> err<span class="op">)</span></span>
+<span id="cb21-14"><a href="#cb21-14" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb21-15"><a href="#cb21-15" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Test ini ada di package yang sama, jadi bisa mengubah field
+<code>httpClient</code> yang tidak diekspor dan memendekkan timeout-nya
+menjadi 50 milidetik. Error timeout dari <code>http.Client</code> cocok
+dengan <code>context.DeadlineExceeded</code>, error yang sama dengan
+yang diberikan context dari Bab 39 ketika waktunya habis, jadi
+<code>errors.Is</code> menemukannya menembus semua lapisan
+pembungkus.</p>
+<p>Jalankan test dari folder itu. Server dari Bab 45 tidak perlu
+berjalan:</p>
+<pre><code>go test -v</code></pre>
+<p>Setiap test lolos. <code>TestTimeout</code> butuh sekitar setengah
+detik, bukan 50 milidetik: <code>server.Close</code> menunggu handler
+yang sedang tidur selesai sebelum kembali.</p>
+<div class="try-this">
+<p>Di <a class="src-link" href="../exercises/46/05-items-client/client_test.go" target="_blank" rel="noopener"><code>exercises/46/05-items-client/client_test.go</code></a>, buat
+fake server di <code>TestAddSendsJSON</code> menjawab dengan
+<code>http.StatusOK</code>, bukan <code>http.StatusCreated</code>, lalu
+jalankan test-nya. Apa kata pesan kegagalannya? Lalu, di
+<code>client.go</code>, ubah pemeriksaan di <code>do</code> dari
+<code>response.StatusCode != want</code> menjadi
+<code>response.StatusCode &lt; 200 || response.StatusCode &gt; 299</code>,
+dan jalankan lagi. Mana yang lebih baik: client yang ketat atau yang
+longgar? Kembalikan keduanya.</p>
+</div>
+<h2 id="pr">PR</h2>
+<p>Starter PR ada di <a class="src-link" href="../exercises/46/homework/" target="_blank" rel="noopener"><code>exercises/46/homework/</code></a>. Masing-masing
+bisa langsung dijalankan dan menampilkan pengganti. Soal 1 dan 2
+berbicara dengan server PR-mu dari Bab 45: jalankan solusinya di
+<a class="src-link" href="../exercises/45/homework/solutions/" target="_blank" rel="noopener"><code>exercises/45/homework/solutions/</code></a> di terminal lain lebih
+dulu. Soal 3 dan tantangannya memakai API item dari Bab 45.</p>
+<div class="homework">
+<h3 id="soal-1--client-untuk-api-quote">Soal 1 — Client untuk API
+quote</h3>
+<p>Buka <a class="src-link" href="../exercises/46/homework/01-quote-client.go" target="_blank" rel="noopener"><code>exercises/46/homework/01-quote-client.go</code></a>. Tulis
+<code>getQuote</code>, yang meminta <code>GET /api/quotes/{id}</code> ke
+server quote dan men-decode quote-nya. Status apa pun selain 200 adalah
+error yang menyebut status itu. <code>main</code> sudah selesai: dia
+membaca <code>-id</code> dan mencetak quote-nya.</p>
+<h3 id="soal-2--client-suhu">Soal 2 — Client suhu</h3>
+<p>Buka <a class="src-link" href="../exercises/46/homework/02-convert-client.go" target="_blank" rel="noopener"><code>exercises/46/homework/02-convert-client.go</code></a>. Tulis
+<code>toFahrenheit</code>, yang mengirim <code>{"celsius": C}</code> ke
+<code>POST /api/convert</code> dan mengembalikan nilai Fahrenheit-nya.
+Ketika statusnya bukan 200, kembalikan error dengan status dan pesan
+dari server. <code>main</code> sudah selesai: dia mengonversi lima suhu,
+dan yang terakhir ditolak.</p>
+<h3 id="soal-3--banyak-pencarian-sekaligus">Soal 3 — Banyak pencarian
+sekaligus</h3>
+<p>Buka <a class="src-link" href="../exercises/46/homework/03-many-searches.go" target="_blank" rel="noopener"><code>exercises/46/homework/03-many-searches.go</code></a>. Tulis
+<code>searchURL</code> dengan <code>url.Values</code>, dan
+<code>countMatches</code>, yang mengembalikan berapa banyak item yang
+ditemukan sebuah pencarian. Lalu ubah loop di <code>main</code> supaya
+kelima pencarian berjalan pada saat yang sama, masing-masing satu
+goroutine.</p>
+<h3 id="tantangan--satu-item-di-test">Tantangan — Satu item,
+di-test</h3>
+<p>Buka folder <a class="src-link" href="../exercises/46/homework/04-get-item" target="_blank" rel="noopener"><code>exercises/46/homework/04-get-item</code></a>, salinan
+client dari bab tadi. Tambahkan method <code>Get</code> ke client,
+perintah <code>get ID</code> yang mencetak
+<code>4: Soap, quantity 3</code>, dan dua test dengan
+<code>httptest.NewServer</code>: satu di mana fake server mengirim
+sebuah item, dan satu di mana fake server menjawab 404 dengan pesan
+error.</p>
+</div>
+<p>Stuck atau sudah selesai? Buka <a
+href="46-calling-an-api-solutions.html">halaman solusi PR</a>.</p>
+
+    </article>
+    <nav class="pager">
+      <a class="prev" href="45-json-api-solutions.html">45 Solusi PR</a>
+      <a class="next" href="46-calling-an-api-solutions.html">46 Solusi PR</a>
+    </nav>
+  </main>
+</div>
+<script>
+document.querySelectorAll('pre').forEach(function(pre) {
+  var wrap = document.createElement('div');
+  wrap.className = 'code-block';
+  pre.parentNode.insertBefore(wrap, pre);
+  wrap.appendChild(pre);
+
+  var btn = document.createElement('button');
+  btn.className = 'copy-btn';
+  btn.textContent = 'Salin';
+  wrap.appendChild(btn);
+
+  btn.addEventListener('click', function() {
+    var code = pre.querySelector('code') || pre;
+    navigator.clipboard.writeText(code.innerText).then(function() {
+      btn.textContent = 'Disalin';
+      btn.classList.add('copied');
+      setTimeout(function() {
+        btn.textContent = 'Salin';
+        btn.classList.remove('copied');
+      }, 1500);
+    }).catch(function() {
+      var range = document.createRange();
+      range.selectNodeContents(code);
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    });
+  });
+});
+</script>
+</body>
+</html>

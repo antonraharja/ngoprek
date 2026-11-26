@@ -61,7 +61,7 @@ func finish(w http.ResponseWriter, r *http.Request, err error) {
 		return
 	}
 	if errors.Is(err, scoreboard.ErrUnknownPlayer) {
-		showBoard(w, http.StatusNotFound, err.Error())
+		showBoard(w, http.StatusNotFound, "There is no player with that name.")
 		return
 	}
 	showBoard(w, http.StatusBadRequest, err.Error())

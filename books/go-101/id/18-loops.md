@@ -1,8 +1,8 @@
-# 18. Perulangan
+# 18. Loop
 
-Cara lain untuk berhenti mengulang tulisan sendiri adalah **perulangan**: blok kode yang
+Cara lain untuk berhenti mengulang tulisan sendiri adalah **loop**: blok kode yang
 berjalan berulang-ulang. Bab 03 dan 04 menunjukkan bahwa Go hanya punya satu kata kunci
-perulangan, yaitu `for`. `for` hadir dalam beberapa bentuk, ditambah `break` untuk
+loop, yaitu `for`. `for` hadir dalam beberapa bentuk, ditambah `break` untuk
 berhenti lebih awal dan `continue` untuk melewati satu putaran. Semuanya dibahas di sini.
 
 ## `for` dengan kondisi: ulangi selama benar
@@ -24,20 +24,20 @@ Urutan jalannya:
 1. Periksa `count > 0`. Nilainya `10`, jadi benar.
 2. Cetak `10`, ubah `count` menjadi `9`.
 3. Kembali ke langkah 1. `count` bernilai `9`, masih benar. Cetak, kurangi satu.
-4. Ulangi sampai `count` bernilai `0`. Kondisinya gagal, perulangan keluar, dan
+4. Ulangi sampai `count` bernilai `0`. Kondisinya gagal, loop keluar, dan
    `fmt.Println("Blast off!")` berjalan sekali.
 
 Aturan dari `if` berlaku di sini: tanpa tanda kurung, dan `{` tetap di baris yang sama.
 Ini adalah `exercises/18/02-countdown.go`.
 
 ::: warn
-Di dalam isi perulangan, ubah nilai yang dipakai kondisi, atau perulangan tidak pernah
-berakhir. **Perulangan tanpa akhir** mengunci terminal. Hentikan dengan **Ctrl + C**.
+Di dalam isi loop, ubah nilai yang dipakai kondisi, atau loop tidak pernah
+berakhir. **Infinite loop** mengunci terminal. Hentikan dengan **Ctrl + C**.
 :::
 
 ## Cara lebih pendek untuk mengubah variabel
 
-Perulangan terus-menerus mengubah variabel, jadi Go punya bentuk pendek. `i++` menambah 1
+Loop terus-menerus mengubah variabel, jadi Go punya bentuk pendek. `i++` menambah 1
 ke `i`, yang sudah kamu lihat sejak Bab 04. `i--` mengurangi 1. `+=`, `-=`, dan `*=`
 menerapkan operasi pada variabel itu sendiri, jadi `total += 5` berarti `total = total +
 5`. `+=` juga menyambung string:
@@ -90,10 +90,10 @@ Ketiga bagian dipisahkan titik koma:
 - `i++` berjalan setelah setiap putaran.
 
 Perhatikan nilai akhirnya. `i <= 5` menyertakan 5, dan `i < 5` berhenti di 4. Selisih satu
-seperti ini adalah bug perulangan yang paling umum, jadi baca kondisinya dengan teliti.
-Untuk perulangan dari 1 sampai 10, tulis `i <= 10`.
+seperti ini adalah bug loop yang paling umum, jadi baca kondisinya dengan teliti.
+Untuk loop dari 1 sampai 10, tulis `i <= 10`.
 
-Variabel yang dideklarasikan di bagian pertama hanya ada di dalam perulangan. Memakainya
+Variabel yang dideklarasikan di bagian pertama hanya ada di dalam loop. Memakainya
 sesudah itu berhenti dengan:
 
 ```go
@@ -105,7 +105,7 @@ fmt.Println(i)
 
     undefined: i
 
-Kalau kamu butuh penghitungnya setelah perulangan, deklarasikan sebelum perulangan,
+Kalau kamu butuh penghitungnya setelah loop, deklarasikan sebelum loop,
 seperti pada bentuk dengan kondisi.
 
 ### Langkah
@@ -132,7 +132,7 @@ Output:
 
 Arahnya harus cocok dengan kondisinya. `for i := 10; i > 0; i++` mulai di atas nol dan
 terus naik, dan `i += 0` sama sekali tidak mengubah `i`. Go menerima keduanya, dan
-perulangannya tidak berakhir saat yang kamu maksud.
+loop-nya tidak berakhir saat yang kamu maksud.
 
 ::: note
 `fmt.Print(i, " ")` mencetak nilai dan spasi, tanpa baris baru. `fmt.Println()` kosong di
@@ -146,8 +146,8 @@ sampai `7 * 10`. Ubah supaya mencetak tabel angka lain.
 
 ## `for` kosong dengan `break`
 
-Perulangan apa pun bisa dihentikan lebih awal dengan `break`, yang langsung melompat ke
-kode sesudah perulangan. `for` tanpa apa-apa di belakangnya tidak punya jalan keluar
+Loop apa pun bisa dihentikan lebih awal dengan `break`, yang langsung melompat ke
+kode sesudah loop. `for` tanpa apa-apa di belakangnya tidak punya jalan keluar
 bawaan, dan satu-satunya jalan keluar adalah `break`:
 
 ```go
@@ -169,7 +169,7 @@ Pakai `for` kosong ketika pemeriksaan keluar tidak muat dalam satu kondisi di ba
 Ini adalah `exercises/18/05-break.go`.
 
 ::: warn
-Di dalam `switch`, `break` keluar dari `switch`, bukan dari perulangan di sekitarnya:
+Di dalam `switch`, `break` keluar dari `switch`, bukan dari loop di sekitarnya:
 
 ```go
 for i := 1; i <= 3; i++ {
@@ -189,13 +189,13 @@ Output:
     after the switch, i is 2
     after the switch, i is 3
 
-Perulangannya berjalan terus. Kalau perulangan harus berakhir dari dalam sebuah keputusan,
+Loop-nya berjalan terus. Kalau loop harus berakhir dari dalam sebuah keputusan,
 pakai rantai `if` untuk keputusan itu.
 :::
 
 ## Berjalan setidaknya sekali
 
-Terkadang isi perulangan harus berjalan setidaknya sekali sebelum pemeriksaan. Pakai `for`
+Terkadang isi loop harus berjalan setidaknya sekali sebelum pemeriksaan. Pakai `for`
 kosong dengan `break` di akhir:
 
 ```go
@@ -223,7 +223,7 @@ kepada pengguna: kamu harus bertanya sekali sebelum bisa memeriksa jawabannya. I
 
 ## `continue`: lompat ke putaran berikutnya
 
-Kalau `break` keluar dari perulangan sepenuhnya, `continue` melewati sisa putaran saat ini
+Kalau `break` keluar dari loop sepenuhnya, `continue` melewati sisa putaran saat ini
 dan langsung menuju putaran berikutnya:
 
 ```go
@@ -244,7 +244,7 @@ Output:
     9
 
 Pada `for` tiga bagian, `i++` tetap berjalan setelah `continue`. Pada bentuk dengan
-kondisi, pastikan variabelnya sudah berubah sebelum `continue`, atau perulangan tidak
+kondisi, pastikan variabelnya sudah berubah sebelum `continue`, atau loop tidak
 pernah berakhir. Hasil yang sama selalu bisa ditulis tanpa `continue`, tetapi `continue`
 bisa membuat maksudnya lebih jelas. Ini adalah `exercises/18/06-continue.go`.
 
@@ -300,19 +300,19 @@ tabel perkalian 7, dari `7 * 1` sampai `7 * 12`, dalam bentuk ini:
 
 ### Soal 3 — Berhenti di ambang batas
 
-Buka `exercises/18/homework/03-stop-at-threshold.go`. Lakukan perulangan dari 1, tambahkan
+Buka `exercises/18/homework/03-stop-at-threshold.go`. Lakukan loop dari 1, tambahkan
 setiap angka ke total berjalan. Berhenti begitu total melebihi 100, lalu cetak total dan
 nilai penghitung saat itu.
 
 ### Tantangan — Jumlah 1..N
 
 Buka `exercises/18/homework/04-sum-1-to-n.go`. Minta bilangan bulat positif `n`. Hitung `1
-+ 2 + 3 + ... + n` dengan perulangan `for` dan total berjalan. Cetak:
++ 2 + 3 + ... + n` dengan loop `for` dan total berjalan. Cetak:
 
     Sum from 1 to N is S
 
 Lalu cetak rumus `n * (n + 1) / 2` di baris berikutnya, yang memberikan jawaban yang sama
-tanpa perulangan. Keduanya harus cocok.
+tanpa loop. Keduanya harus cocok.
 :::
 
 Stuck atau sudah selesai? Buka [halaman solusi PR](18-loops-solutions.html).

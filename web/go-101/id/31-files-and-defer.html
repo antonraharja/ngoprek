@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>31. File dan defer — Go 101</title>
+  <meta name="description" content="Go 101: Bagian 6 berakhir dengan dua monster yang bertarung di terminal. Semua yang diketahui program-program itu hilang begitu mereka berhenti.">
+  <meta name="author" content="Anton Raharja via Claude">
+  <meta name="keywords" content="go, golang, belajar go, tutorial go, belajar pemrograman, pemrograman untuk pemula, latihan go, server web go, alat baris perintah go, konkurensi go, api json go, testing go">
+  <link rel="canonical" href="https://ngoprek.org/go-101/id/31-files-and-defer.html">
+  <meta property="og:site_name" content="Ngoprek/Learn">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="31. File dan defer — Go 101">
+  <meta property="og:description" content="Go 101: Bagian 6 berakhir dengan dua monster yang bertarung di terminal. Semua yang diketahui program-program itu hilang begitu mereka berhenti.">
+  <meta property="og:url" content="https://ngoprek.org/go-101/id/31-files-and-defer.html">
+  <meta property="og:image" content="https://ngoprek.org/og-image.png?v=74f27f6198">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ngoprek/Learn: programming and informatics learning books, in English and Bahasa Indonesia">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta property="og:locale" content="id_ID">
+  <meta property="og:locale:alternate" content="en_US">
+  <link rel="alternate" hreflang="en" href="https://ngoprek.org/go-101/en/31-files-and-defer.html">
+  <link rel="alternate" hreflang="id" href="https://ngoprek.org/go-101/id/31-files-and-defer.html">
+  <link rel="alternate" hreflang="x-default" href="https://ngoprek.org/go-101/en/31-files-and-defer.html">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ngoprek/Learn", "item": "https://ngoprek.org/"}, {"@type": "ListItem", "position": 2, "name": "Go 101", "item": "https://ngoprek.org/go-101/id/index.html"}, {"@type": "ListItem", "position": 3, "name": "31. File dan defer", "item": "https://ngoprek.org/go-101/id/31-files-and-defer.html"}]}, {"@type": "TechArticle", "headline": "31. File dan defer", "description": "Go 101: Bagian 6 berakhir dengan dua monster yang bertarung di terminal. Semua yang diketahui program-program itu hilang begitu mereka berhenti.", "url": "https://ngoprek.org/go-101/id/31-files-and-defer.html", "inLanguage": "id", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "isPartOf": {"@type": "Book", "name": "Go 101", "url": "https://ngoprek.org/go-101/id/index.html", "inLanguage": "id", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}}}]}</script>
+  <link rel="stylesheet" href="../assets/style.css?v=149ce8c4f9">
+</head>
+<body>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" hidden>
+<div class="layout">
+  <label for="nav-toggle" class="nav-burger" aria-label="Buka menu" title="Menu">
+    <span></span><span></span><span></span>
+  </label>
+  <label for="nav-toggle" class="nav-backdrop" aria-label="Tutup menu"></label>
+  <aside class="sidebar">
+    <a class="home-link" href="../../index.html">Semua buku</a>
+    <p class="book-title"><a href="../index.html">Go 101</a></p>
+    <ul>
+<li><a href="index.html">Pengantar</a></li>
+</ul>
+<details class="nav-section"><summary>Bagian 1 — Sebelum menulis kode</summary><ul>
+<li><a href="01-what-is-programming.html">01 Apa itu pemrograman?</a></li>
+<li><a href="02-solving-on-paper.html">02 Memecahkan masalah di atas kertas</a></li>
+<li><a href="03-three-building-blocks.html">03 Tiga blok bangunan</a></li>
+<li><a href="04-tracing-by-hand.html">04 Menelusuri program secara manual</a></li>
+<li><a href="05-naming-and-decomposition.html">05 Penamaan dan dekomposisi</a></li>
+<li><a href="project-00-flowchart.html">Mini-proyek: Diagram Alir</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 2 — Memulai</summary><ul>
+<li><a href="06-setup.html">06 Persiapan</a></li>
+<li><a href="07-hello-world.html">07 Halo, Dunia</a></li>
+<li><a href="08-comments.html">08 Komentar dan catatan</a></li>
+<li><a href="09-print-toolkit.html">09 Perintah cetak</a></li>
+<li><a href="10-reading-errors.html">10 Membaca pesan error</a></li>
+<li><a href="project-01-name-banner.html">Mini-proyek: Banner Nama</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 3 — Dasar-dasar</summary><ul>
+<li><a href="11-variables-and-types.html">11 Variabel dan tipe</a></li>
+<li><a href="12-strings.html">12 String</a></li>
+<li><a href="13-numbers-and-math.html">13 Angka dan matematika</a></li>
+<li><a href="14-working-with-text.html">14 Bekerja dengan teks</a></li>
+<li><a href="15-getting-input.html">15 Mendapatkan input</a></li>
+<li><a href="project-02-character-sheet.html">Mini-proyek: Lembar Karakter</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 4 — Keputusan dan pengulangan</summary><ul>
+<li><a href="16-if-else-switch.html">16 if, else, dan switch</a></li>
+<li><a href="17-boolean-logic.html">17 Logika boolean secara mendalam</a></li>
+<li><a href="18-loops.html">18 Loop</a></li>
+<li><a href="19-nested-loops.html">19 Nested loop</a></li>
+<li><a href="20-loop-patterns.html">20 Pola loop</a></li>
+<li><a href="project-03-number-guess.html">Mini-proyek: Tebak Angka</a></li>
+<li><a href="project-rock-paper-scissors.html">Mini-proyek: Batu-Gunting-Kertas</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 5 — Data dan kode yang dapat digunakan ulang</summary><ul>
+<li><a href="21-functions-and-errors.html">21 Fungsi dan error</a></li>
+<li><a href="22-slices.html">22 Slice</a></li>
+<li><a href="23-maps.html">23 Map</a></li>
+<li><a href="24-working-with-slices.html">24 Bekerja dengan slice</a></li>
+<li><a href="25-packages-and-modules.html">25 Package dan module</a></li>
+<li><a href="project-04-text-adventure.html">Mini-proyek: Petualangan Teks</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 6 — Struct dan interface</summary><ul>
+<li><a href="26-structs-and-methods.html">26 Struct dan method</a></li>
+<li><a href="27-pointers.html">27 Pointer</a></li>
+<li><a href="28-many-structs.html">28 Banyak struct bersama</a></li>
+<li><a href="29-composition-and-interfaces.html">29 Komposisi dan interface</a></li>
+<li><a href="30-designing-a-type.html">30 Merancang tipe kecil</a></li>
+<li><a href="project-05-inventory.html">Mini-proyek: Inventaris</a></li>
+<li><a href="project-monster-battle.html">Mini-proyek: Pertempuran Monster</a></li>
+</ul></details>
+<details class="nav-section" open><summary>Bagian 7 — Program baris perintah</summary><ul>
+<li><a href="31-files-and-defer.html" class="current">31 File dan defer</a></li>
+<li><a href="32-command-line-arguments.html">32 Argumen baris perintah</a></li>
+<li><a href="33-errors-in-depth.html">33 Error secara mendalam</a></li>
+<li><a href="34-testing.html">34 Testing dengan go test</a></li>
+<li><a href="35-time-and-dates.html">35 Waktu dan tanggal</a></li>
+<li><a href="project-06-todo-cli.html">Mini-proyek: Alat Daftar Tugas</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 8 — Mengerjakan banyak hal sekaligus</summary><ul>
+<li><a href="36-goroutines.html">36 Goroutine</a></li>
+<li><a href="37-channels.html">37 Channel</a></li>
+<li><a href="38-sharing-data.html">38 Berbagi data dengan aman</a></li>
+<li><a href="39-select-and-context.html">39 select, timeout, dan context</a></li>
+<li><a href="project-07-duplicate-finder.html">Mini-proyek: Pencari Duplikat</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 9 — Web</summary><ul>
+<li><a href="40-from-go-to-the-web.html">40 Dari Go ke web</a></li>
+<li><a href="41-first-web-server.html">41 Server web pertamamu</a></li>
+<li><a href="42-requests-and-forms.html">42 Request dan form</a></li>
+<li><a href="43-html-templates.html">43 Template HTML</a></li>
+<li><a href="44-saving-data.html">44 Menyimpan data</a></li>
+<li><a href="project-08-guestbook.html">Mini-proyek: Buku Tamu</a></li>
+<li><a href="project-web-scoreboard.html">Mini-proyek: Papan Skor Web</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 10 — Aplikasi sungguhan</summary><ul>
+<li><a href="45-json-api.html">45 Membangun API JSON</a></li>
+<li><a href="46-calling-an-api.html">46 Memanggil API</a></li>
+<li><a href="47-logging-config-shipping.html">47 Logging, konfigurasi, dan release</a></li>
+<li><a href="48-structuring-a-program.html">48 Menyusun program yang lebih besar</a></li>
+<li><a href="project-09-expense-tracker.html">Proyek akhir: Pencatat Pengeluaran</a></li>
+</ul></details>
+    <div class="lang-switcher"><a href="../en/31-files-and-defer.html">English</a> / <span class="lang-current">Bahasa Indonesia</span></div>
+  </aside>
+  <main>
+    <article>
+      <h1 id="31-file-dan-defer">31. File dan defer</h1>
+<p>Bagian 6 berakhir dengan dua monster yang bertarung di terminal.
+Semua yang diketahui program-program itu hilang begitu mereka berhenti.
+Bagian 7 membahas alat-alat kecil yang benar-benar dipakai orang setiap
+hari: program yang membaca file, mengubah atau menghitung isinya,
+menulis hasilnya ke file lain, dan menerima perintah dari baris
+perintah. Di akhir bagian ini kamu akan sudah membuat alat daftar tugas
+yang dijalankan sebagai <code>.\todo.exe add "buy milk"</code>, lengkap
+dengan test yang memeriksa bahwa alat itu bekerja.</p>
+<p>Bab ini membahas file: membacanya, menulisnya, menambah isinya, dan
+menemukannya di dalam folder. Bab ini dimulai dengan <code>defer</code>,
+fitur kecil Go yang membuat bekerja dengan file menjadi aman.</p>
+<h2 id="defer">defer</h2>
+<p><code>defer</code> menunda sebuah pemanggilan sampai fungsi tempatnya
+berada selesai, bagaimanapun cara fungsi itu selesai. Ini
+<a class="src-link" href="../exercises/31/01-defer.go" target="_blank" rel="noopener"><code>exercises/31/01-defer.go</code></a>:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> check<span class="op">(</span>n <span class="dt">int</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Start&quot;</span><span class="op">)</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">defer</span> fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;End&quot;</span><span class="op">)</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> n <span class="op">&lt;</span> <span class="dv">0</span> <span class="op">{</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>        fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Negative, so return early&quot;</span><span class="op">)</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Not negative&quot;</span><span class="op">)</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>    check<span class="op">(</span><span class="dv">5</span><span class="op">)</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>    check<span class="op">(-</span><span class="dv">5</span><span class="op">)</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>Start
+Not negative
+End
+Start
+Negative, so return early
+End</code></pre>
+<p><code>End</code> tercetak paling akhir pada kedua kali, bahkan
+setelah <code>return</code> yang lebih awal. Baris <code>defer</code>
+dijalankan ketika Go mencapainya, tetapi pemanggilan yang dipegangnya
+menunggu sampai fungsinya selesai.</p>
+<p>Sebuah fungsi bisa menunda beberapa pemanggilan. Pemanggilan itu
+berjalan dengan urutan terbalik dari urutan penundaannya, yang terakhir
+lebih dulu, seperti tumpukan piring yang piring teratasnya kamu ambil
+lebih dulu:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> stack<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">defer</span> fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Deferred first&quot;</span><span class="op">)</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">defer</span> fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Deferred second&quot;</span><span class="op">)</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">defer</span> fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Deferred third&quot;</span><span class="op">)</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;The body is done&quot;</span><span class="op">)</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>The body is done
+Deferred third
+Deferred second
+Deferred first</code></pre>
+<p>Ada satu detail yang bisa mengejutkan. <em>Argumen</em> dari
+pemanggilan yang ditunda dihitung di baris <code>defer</code>, bukan di
+akhir:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> valueNow<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>    x <span class="op">:=</span> <span class="dv">1</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">defer</span> fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Deferred x:&quot;</span><span class="op">,</span> x<span class="op">)</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    x <span class="op">=</span> <span class="dv">2</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;x at the end:&quot;</span><span class="op">,</span> x<span class="op">)</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>x at the end: 2
+Deferred x: 1</code></pre>
+<p>Mengapa ini penting untuk file? File yang dibuka harus
+<strong>ditutup</strong> ketika kamu selesai memakainya, supaya sistem
+operasi bisa melepaskannya. Fungsi yang membuka file sering punya
+beberapa jalan keluar: error di sini, <code>return</code> lebih awal di
+sana. Menulis pemanggilan penutup sebelum setiap <code>return</code>
+gampang salah. Dengan <code>defer f.Close()</code> tepat setelah file
+dibuka, setiap jalan keluar menutupnya.</p>
+<h2 id="membaca-seluruh-file">Membaca seluruh file</h2>
+<p><code>os.ReadFile</code> membaca seluruh file dalam satu pemanggilan.
+Ini <a class="src-link" href="../exercises/31/02-read-file.go" target="_blank" rel="noopener"><code>exercises/31/02-read-file.go</code></a>, di dalam
+<code>main</code>:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>data<span class="op">,</span> err <span class="op">:=</span> os<span class="op">.</span>ReadFile<span class="op">(</span><span class="st">&quot;exercises/31/poem.txt&quot;</span><span class="op">)</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> err <span class="op">!=</span> <span class="ot">nil</span> <span class="op">{</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Error:&quot;</span><span class="op">,</span> err<span class="op">)</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Bytes read:&quot;</span><span class="op">,</span> <span class="bu">len</span><span class="op">(</span>data<span class="op">))</span></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Print<span class="op">(</span><span class="dt">string</span><span class="op">(</span>data<span class="op">))</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>Bytes read: 199
+The kettle sings before the sun,
+the cat is waiting by the door.
+A program starts when it is run,
+and stops when there is nothing more.
+
+Save your work before you go:
+a file remembers what you know.</code></pre>
+<p><code>os.ReadFile</code> mengembalikan dua nilai, seperti
+<code>strconv.Atoi</code>: isinya dan sebuah error. Isinya bertipe
+<code>[]byte</code>, sebuah slice berisi <strong>byte</strong>. Bab 12
+menunjukkan bahwa string terdiri dari byte. File juga terdiri dari byte,
+dan isinya tidak harus teks: foto juga sebuah file. Karena itu Go
+memberikan byte mentahnya, dan <code>string(data)</code> mengubahnya
+menjadi string yang bisa kamu cetak dan cari. Puisi itu berukuran 199
+byte, termasuk akhir barisnya.</p>
+<p>Ubah namanya menjadi <code>poem.tx</code> dan jalankan lagi. Di
+Windows kamu mendapat:</p>
+<pre><code>Error: open exercises/31/poem.tx: The system cannot find the file specified.</code></pre>
+<p>Error itu mengatakan apa yang dicoba Go (<code>open</code>), file
+mana, dan apa yang salah. Di Linux atau macOS, bagian terakhirnya
+berbunyi <code>no such file or directory</code>. Bagaimanapun juga,
+program tidak crash: dia memeriksa <code>err</code> dan berhenti dengan
+sopan.</p>
+<p><code>os.ReadFile</code> adalah cara paling sederhana untuk membaca
+file, dan cara yang tepat untuk file kecil. Fungsi ini menyimpan seluruh
+file di memori sekaligus, jadi untuk file berukuran beberapa gigabyte,
+bacalah baris demi baris, seperti yang ditunjukkan di bawah.</p>
+<h2 id="menulis-seluruh-file">Menulis seluruh file</h2>
+<p><code>os.WriteFile</code> adalah arah sebaliknya. Fungsi ini membuat
+file kalau belum ada, dan <strong>mengganti</strong> seluruh isinya
+kalau sudah ada. Ini <a class="src-link" href="../exercises/31/03-write-file.go" target="_blank" rel="noopener"><code>exercises/31/03-write-file.go</code></a>, di
+dalam <code>main</code>:</p>
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>text <span class="op">:=</span> <span class="st">&quot;Hello from Go!</span><span class="ch">\n</span><span class="st">This file was written by a program.</span><span class="ch">\n</span><span class="st">&quot;</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>err <span class="op">:=</span> os<span class="op">.</span>WriteFile<span class="op">(</span><span class="st">&quot;greeting.txt&quot;</span><span class="op">,</span> <span class="op">[]</span><span class="dt">byte</span><span class="op">(</span>text<span class="op">),</span> <span class="bn">0644</span><span class="op">)</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> err <span class="op">!=</span> <span class="ot">nil</span> <span class="op">{</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Error:&quot;</span><span class="op">,</span> err<span class="op">)</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Wrote greeting.txt&quot;</span><span class="op">)</span></span></code></pre></div>
+<p>Lalu program membaca file itu kembali dan mencetaknya:</p>
+<pre><code>Wrote greeting.txt
+Hello from Go!
+This file was written by a program.</code></pre>
+<p>Tiga hal yang perlu diperhatikan:</p>
+<ul>
+<li><code>[]byte(text)</code> mengubah string menjadi byte, karena
+itulah yang diterima <code>os.WriteFile</code>. Ini kebalikan dari
+<code>string(data)</code>.</li>
+<li><code>0644</code> adalah <strong>izin</strong> (permission) file:
+siapa yang boleh membaca dan menulisnya. Izin ini penting di Linux dan
+macOS, tempat <code>0644</code> berarti "aku bisa membaca dan
+menulisnya, orang lain hanya bisa membacanya". Di Windows izin ini
+hampir tidak berpengaruh. Tulis <code>0644</code> untuk file biasa, lalu
+lanjutkan.</li>
+<li>Fungsi ini hanya mengembalikan <code>error</code>, karena tidak ada
+hal lain yang perlu dikembalikan.</li>
+</ul>
+<p>Lihat folder <code>go-work</code>-mu: <code>greeting.txt</code> ada
+di sana. Buka di VS Code, dan kamu akan melihat bahwa itu file teks
+biasa.</p>
+<div class="try-this">
+<p>Ubah teks di <a class="src-link" href="../exercises/31/03-write-file.go" target="_blank" rel="noopener"><code>exercises/31/03-write-file.go</code></a> lalu jalankan
+lagi. Buka <code>greeting.txt</code>: teks lama sudah hilang, diganti
+yang baru.</p>
+</div>
+<h2 id="membaca-baris-demi-baris">Membaca baris demi baris</h2>
+<p>Sebagian besar file teks adalah daftar baris, dan sebagian besar
+program ingin membacanya satu per satu. Itu butuh tiga langkah: buka
+file, bungkus dengan <strong>scanner</strong> yang memecahnya menjadi
+baris, lalu lakukan loop. Ini
+<a class="src-link" href="../exercises/31/04-line-numbers.go" target="_blank" rel="noopener"><code>exercises/31/04-line-numbers.go</code></a>:</p>
+<div class="sourceCode" id="cb12"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> printNumbered<span class="op">(</span>name <span class="dt">string</span><span class="op">)</span> <span class="dt">error</span> <span class="op">{</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>    f<span class="op">,</span> err <span class="op">:=</span> os<span class="op">.</span>Open<span class="op">(</span>name<span class="op">)</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> err <span class="op">!=</span> <span class="ot">nil</span> <span class="op">{</span></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> err</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">defer</span> f<span class="op">.</span>Close<span class="op">()</span></span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>    scanner <span class="op">:=</span> bufio<span class="op">.</span>NewScanner<span class="op">(</span>f<span class="op">)</span></span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>    number <span class="op">:=</span> <span class="dv">0</span></span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> scanner<span class="op">.</span>Scan<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>        number<span class="op">++</span></span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a>        fmt<span class="op">.</span>Printf<span class="op">(</span><span class="st">&quot;%2d  %s</span><span class="ch">\n</span><span class="st">&quot;</span><span class="op">,</span> number<span class="op">,</span> scanner<span class="op">.</span>Text<span class="op">())</span></span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> scanner<span class="op">.</span>Err<span class="op">()</span></span>
+<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb12-16"><a href="#cb12-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-17"><a href="#cb12-17" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb12-18"><a href="#cb12-18" aria-hidden="true" tabindex="-1"></a>    err <span class="op">:=</span> printNumbered<span class="op">(</span><span class="st">&quot;exercises/31/poem.txt&quot;</span><span class="op">)</span></span>
+<span id="cb12-19"><a href="#cb12-19" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> err <span class="op">!=</span> <span class="ot">nil</span> <span class="op">{</span></span>
+<span id="cb12-20"><a href="#cb12-20" aria-hidden="true" tabindex="-1"></a>        fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Error:&quot;</span><span class="op">,</span> err<span class="op">)</span></span>
+<span id="cb12-21"><a href="#cb12-21" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb12-22"><a href="#cb12-22" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code> 1  The kettle sings before the sun,
+ 2  the cat is waiting by the door.
+ 3  A program starts when it is run,
+ 4  and stops when there is nothing more.
+ 5
+ 6  Save your work before you go:
+ 7  a file remembers what you know.</code></pre>
+<p>Langkah demi langkah:</p>
+<ul>
+<li><strong><code>os.Open(name)</code></strong> membuka file untuk
+dibaca. Fungsi ini mengembalikan file yang terbuka, <code>f</code>, dan
+sebuah error. Saat membuka itulah file yang tidak ada ketahuan.</li>
+<li><strong><code>defer f.Close()</code></strong> datang tepat setelah
+pemeriksaan error. Bukan sebelumnya: kalau membuka gagal, tidak ada file
+yang perlu ditutup.</li>
+<li><strong><code>bufio.NewScanner(f)</code></strong> membuat scanner,
+dari package <code>bufio</code> yang sama dengan reader di Bab 15.</li>
+<li><strong><code>scanner.Scan()</code></strong> membaca baris
+berikutnya dan mengembalikan <code>true</code>, atau mengembalikan
+<code>false</code> kalau sudah tidak ada lagi. Itu membuatnya cocok
+sekali sebagai kondisi <code>for</code>.</li>
+<li><strong><code>scanner.Text()</code></strong> memberikan baris yang
+baru saja dibaca, tanpa akhir barisnya. Akhir baris Windows
+(<code>\r\n</code>) dan Linux (<code>\n</code>) sama-sama dibuang.</li>
+<li><strong><code>scanner.Err()</code></strong> diperiksa setelah loop.
+<code>Scan</code> mengembalikan <code>false</code> baik di akhir file
+maupun ketika ada yang salah, dan <code>Err</code> membedakan keduanya:
+nilainya <code>nil</code> pada akhir yang normal.</li>
+</ul>
+<p>Satu contoh "ada yang salah": scanner menolak satu baris yang lebih
+panjang dari 64 KB, dan <code>scanner.Err()</code> lalu melaporkan
+<code>bufio.Scanner: token too long</code>. File teks biasa tidak pernah
+mendekati batas itu, tetapi kalau pemeriksaan <code>Err</code> dilewati,
+program akan diam-diam berhenti di tengah jalan dan melaporkan
+sukses.</p>
+<p>Scanner membaca sedikit demi sedikit, jadi cara ini berjalan untuk
+file sebesar apa pun.</p>
+<div class="try-this">
+<p>Ubah <a class="src-link" href="../exercises/31/04-line-numbers.go" target="_blank" rel="noopener"><code>exercises/31/04-line-numbers.go</code></a> supaya baris kosong
+dilewati dan tidak diberi nomor.</p>
+</div>
+<h2 id="menulis-sepotong-demi-sepotong">Menulis sepotong demi
+sepotong</h2>
+<p>Untuk menulis file dalam banyak potongan kecil, misalnya satu baris
+per putaran loop, pakai <code>os.Create</code> dan
+<code>bufio.Writer</code>. Ini
+<a class="src-link" href="../exercises/31/05-write-table.go" target="_blank" rel="noopener"><code>exercises/31/05-write-table.go</code></a>:</p>
+<div class="sourceCode" id="cb14"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> writeTable<span class="op">(</span>name <span class="dt">string</span><span class="op">,</span> n <span class="dt">int</span><span class="op">)</span> <span class="dt">error</span> <span class="op">{</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>    f<span class="op">,</span> err <span class="op">:=</span> os<span class="op">.</span>Create<span class="op">(</span>name<span class="op">)</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> err <span class="op">!=</span> <span class="ot">nil</span> <span class="op">{</span></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> err</span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">defer</span> f<span class="op">.</span>Close<span class="op">()</span></span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>    w <span class="op">:=</span> bufio<span class="op">.</span>NewWriter<span class="op">(</span>f<span class="op">)</span></span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> i <span class="op">:=</span> <span class="dv">1</span><span class="op">;</span> i <span class="op">&lt;=</span> <span class="dv">10</span><span class="op">;</span> i<span class="op">++</span> <span class="op">{</span></span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a>        fmt<span class="op">.</span>Fprintf<span class="op">(</span>w<span class="op">,</span> <span class="st">&quot;%2d x %d = %3d</span><span class="ch">\n</span><span class="st">&quot;</span><span class="op">,</span> i<span class="op">,</span> n<span class="op">,</span> i<span class="op">*</span>n<span class="op">)</span></span>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a>    err <span class="op">=</span> w<span class="op">.</span>Flush<span class="op">()</span></span>
+<span id="cb14-14"><a href="#cb14-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> err <span class="op">!=</span> <span class="ot">nil</span> <span class="op">{</span></span>
+<span id="cb14-15"><a href="#cb14-15" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> err</span>
+<span id="cb14-16"><a href="#cb14-16" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb14-17"><a href="#cb14-17" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> f<span class="op">.</span>Close<span class="op">()</span></span>
+<span id="cb14-18"><a href="#cb14-18" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p><code>main</code> memanggil <code>writeTable("table.txt", 7)</code>,
+dan <code>table.txt</code> lalu berisi:</p>
+<pre><code> 1 x 7 =   7
+ 2 x 7 =  14
+ 3 x 7 =  21
+...
+10 x 7 =  70</code></pre>
+<ul>
+<li><strong><code>os.Create(name)</code></strong> membuka file untuk
+ditulis. Seperti <code>os.WriteFile</code>, fungsi ini membuat file,
+atau mengosongkannya kalau sudah ada.</li>
+<li><strong><code>bufio.NewWriter(f)</code></strong> mengumpulkan apa
+yang kamu tulis di memori dan mengirimkannya ke file dalam potongan
+besar, jauh lebih cepat daripada banyak penulisan kecil.</li>
+<li><strong><code>fmt.Fprintf(w, ...)</code></strong> adalah
+<code>fmt.Printf</code> dengan satu argumen tambahan di depan: tempat
+menulis. <code>fmt.Fprintln</code> dan <code>fmt.Fprint</code> bekerja
+dengan cara yang sama. Huruf <code>F</code> berarti "file".</li>
+<li><strong><code>w.Flush()</code></strong> mengirim apa pun yang masih
+menunggu di memori ke file.</li>
+</ul>
+<div class="warn">
+<p>Lupakan <code>w.Flush()</code>, dan program berjalan tanpa error,
+tetapi filenya kosong, atau bagian akhirnya hilang. Writer masih
+memegang teksnya ketika program berakhir. Selalu lakukan flush, dan
+periksa error-nya.</p>
+</div>
+<p>Tinggal dua pertanyaan tentang error. Pertama, error dari
+<code>fmt.Fprintf</code> tidak diperiksa di dalam loop.
+<code>bufio.Writer</code> mengingat error pertama yang ditemuinya dan
+menolak menulis setelah itu, lalu <code>Flush</code> mengembalikan error
+tersebut. Jadi memeriksa <code>Flush</code> sudah mencakup seluruh
+loop.</p>
+<p>Kedua, file ditutup dua kali: <code>return f.Close()</code> di akhir,
+dan <code>f.Close()</code> yang ditunda. Saat menulis, menutup file bisa
+gagal, misalnya pada disk yang penuh, dan error itu berarti datanya
+mungkin tidak tersimpan. Jadi di jalur sukses kamu menutup file sendiri
+dan mengembalikan error-nya. <code>Close</code> yang ditunda adalah
+jaring pengaman untuk <code>return</code> yang lebih awal. Ketika dia
+berjalan setelah file sudah ditutup, dia mengembalikan error yang tidak
+dilihat siapa pun, dan itu tidak masalah: hasil yang sebenarnya sudah
+dikembalikan.</p>
+<p>Untuk membaca, <code>defer f.Close()</code> biasa sudah cukup. Tidak
+ada yang kamu baca yang bisa hilang saat menutup.</p>
+<h2 id="menambah-ke-akhir-file">Menambah ke akhir file</h2>
+<p><code>os.Create</code> dan <code>os.WriteFile</code> sama-sama
+membuang isi file sebelumnya. Untuk menambahkan baris ke akhir file,
+untuk log atau buku harian, pakai <code>os.OpenFile</code>. Ini
+<a class="src-link" href="../exercises/31/06-append-log.go" target="_blank" rel="noopener"><code>exercises/31/06-append-log.go</code></a>:</p>
+<div class="sourceCode" id="cb16"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> appendLine<span class="op">(</span>name <span class="dt">string</span><span class="op">,</span> line <span class="dt">string</span><span class="op">)</span> <span class="dt">error</span> <span class="op">{</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>    f<span class="op">,</span> err <span class="op">:=</span> os<span class="op">.</span>OpenFile<span class="op">(</span>name<span class="op">,</span> os<span class="op">.</span>O_APPEND<span class="op">|</span>os<span class="op">.</span>O_CREATE<span class="op">|</span>os<span class="op">.</span>O_WRONLY<span class="op">,</span> <span class="bn">0644</span><span class="op">)</span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> err <span class="op">!=</span> <span class="ot">nil</span> <span class="op">{</span></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> err</span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">defer</span> f<span class="op">.</span>Close<span class="op">()</span></span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a>    _<span class="op">,</span> err <span class="op">=</span> fmt<span class="op">.</span>Fprintln<span class="op">(</span>f<span class="op">,</span> line<span class="op">)</span></span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> err <span class="op">!=</span> <span class="ot">nil</span> <span class="op">{</span></span>
+<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> err</span>
+<span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb16-12"><a href="#cb16-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> f<span class="op">.</span>Close<span class="op">()</span></span>
+<span id="cb16-13"><a href="#cb16-13" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p><code>os.OpenFile</code> menerima nama, sekumpulan
+<strong>flag</strong> yang mengatakan bagaimana file dibuka, dan
+izinnya. Flag-flag itu digabung dengan <code>|</code>:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Flag</th>
+<th>Arti</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>os.O_APPEND</code></td>
+<td>Tulis di akhir, setelah isi yang sudah ada.</td>
+</tr>
+<tr>
+<td><code>os.O_CREATE</code></td>
+<td>Buat file kalau belum ada.</td>
+</tr>
+<tr>
+<td><code>os.O_WRONLY</code></td>
+<td>Buka hanya untuk ditulis.</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>fmt.Fprintln</code> menulis langsung ke file di sini, tanpa
+<code>bufio.Writer</code>, karena hanya ada satu baris. Fungsi ini
+mengembalikan dua nilai: jumlah byte yang ditulis, yang tidak
+diperlukan, dan sebuah error.</p>
+<p><code>main</code> menambahkan <code>The program ran.</code> ke
+<code>log.txt</code>, lalu mencetak filenya. Jalankan tiga kali, dan
+jalannya yang terakhir mencetak:</p>
+<pre><code>The program ran.
+The program ran.
+The program ran.</code></pre>
+<h2 id="ketika-file-tidak-ada">Ketika file tidak ada</h2>
+<p>Kadang file yang tidak ada sama sekali bukan masalah. File pengaturan
+yang belum dibuat pengguna hanya berarti "pakai nilai bawaan". Ini
+<a class="src-link" href="../exercises/31/07-missing-file.go" target="_blank" rel="noopener"><code>exercises/31/07-missing-file.go</code></a>:</p>
+<div class="sourceCode" id="cb18"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="co">// loadName returns the name in name.txt, or &quot;World&quot; if there is no such file.</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> loadName<span class="op">()</span> <span class="op">(</span><span class="dt">string</span><span class="op">,</span> <span class="dt">error</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>    data<span class="op">,</span> err <span class="op">:=</span> os<span class="op">.</span>ReadFile<span class="op">(</span><span class="st">&quot;name.txt&quot;</span><span class="op">)</span></span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> errors<span class="op">.</span>Is<span class="op">(</span>err<span class="op">,</span> os<span class="op">.</span>ErrNotExist<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="st">&quot;World&quot;</span><span class="op">,</span> <span class="ot">nil</span></span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> err <span class="op">!=</span> <span class="ot">nil</span> <span class="op">{</span></span>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="st">&quot;&quot;</span><span class="op">,</span> err</span>
+<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb18-10"><a href="#cb18-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> strings<span class="op">.</span>TrimSpace<span class="op">(</span><span class="dt">string</span><span class="op">(</span>data<span class="op">)),</span> <span class="ot">nil</span></span>
+<span id="cb18-11"><a href="#cb18-11" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p><code>errors.Is(err, os.ErrNotExist)</code> bertanya: apakah error
+ini berarti "file tidak ada"? Kalau ya, fungsi mengembalikan nilai
+bawaan tanpa error. Masalah lain, seperti tidak diizinkan membaca file,
+tetap dikembalikan sebagai error. Jalankan, dan program mencetak
+<code>Hello, World!</code>. Buat file <code>name.txt</code> di
+<code>go-work</code> yang berisi namamu, lalu jalankan lagi.</p>
+<p>Mengapa <code>errors.Is</code> dan bukan perbandingan dengan
+<code>==</code>? Error dari <code>os.ReadFile</code> menyimpan lebih
+dari sekadar "tidak ada": dia juga menyimpan operasinya dan nama
+filenya. Bab 33 menjelaskan bagaimana error bisa membawa error lain di
+dalamnya, dan bagaimana <code>errors.Is</code> melihat ke dalam. Untuk
+sekarang, pakai baris itu apa adanya.</p>
+<h2 id="tempat-file-ditemukan">Tempat file ditemukan</h2>
+<p><code>"greeting.txt"</code> dan <code>"<a class="src-link" href="../exercises/31/poem.txt" target="_blank" rel="noopener">exercises/31/poem.txt</a>"</code>
+adalah <strong>path relatif</strong>. Path ini tidak dimulai dari puncak
+sebuah drive, seperti <code>C:\</code>. Go mencarinya mulai dari
+<strong>direktori kerja</strong> (working directory): folder tempat
+terminal berada ketika kamu menjalankan program. Kamu menjalankan setiap
+program dari <code>C:\go-work</code>, jadi <code>greeting.txt</code>
+berarti <code>C:\go-work\greeting.txt</code>, dan
+<a class="src-link" href="../exercises/31/poem.txt" target="_blank" rel="noopener"><code>exercises/31/poem.txt</code></a> berarti
+<code>C:\go-work\exercises\31\poem.txt</code>.</p>
+<p>Artinya, <em>program yang sama</em> menemukan file yang berbeda
+tergantung dari mana kamu menjalankannya. Kalau kamu
+<code>cd exercises</code> dulu lalu menjalankan
+<code>go run 31/02-read-file.go</code>, program mencari
+<code>C:\go-work\exercises\exercises\31\poem.txt</code>, yang tidak ada.
+Ketika program tidak bisa menemukan file yang bisa kamu lihat, periksa
+dulu folder tempat kamu menjalankannya.</p>
+<p>Untuk menyusun path dari beberapa bagian, pakai
+<code>filepath.Join</code> dari package <code>path/filepath</code>.
+Fungsi ini menaruh pemisah yang tepat di antara bagian-bagiannya:
+<code>\</code> di Windows dan <code>/</code> di Linux dan macOS. Go juga
+menerima <code>/</code> di Windows, itulah sebabnya
+<code>"<a class="src-link" href="../exercises/31/poem.txt" target="_blank" rel="noopener">exercises/31/poem.txt</a>"</code> berjalan di atas, tetapi
+<code>filepath.Join</code> memberikan bentuk yang diharapkan pengguna.
+Ini <a class="src-link" href="../exercises/31/08-paths.go" target="_blank" rel="noopener"><code>exercises/31/08-paths.go</code></a>, di dalam
+<code>main</code>:</p>
+<div class="sourceCode" id="cb19"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>dir<span class="op">,</span> err <span class="op">:=</span> os<span class="op">.</span>Getwd<span class="op">()</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> err <span class="op">!=</span> <span class="ot">nil</span> <span class="op">{</span></span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Error:&quot;</span><span class="op">,</span> err<span class="op">)</span></span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span></span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Working directory:&quot;</span><span class="op">,</span> dir<span class="op">)</span></span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a>path <span class="op">:=</span> filepath<span class="op">.</span>Join<span class="op">(</span><span class="st">&quot;exercises&quot;</span><span class="op">,</span> <span class="st">&quot;31&quot;</span><span class="op">,</span> <span class="st">&quot;poem.txt&quot;</span><span class="op">)</span></span>
+<span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Path:&quot;</span><span class="op">,</span> path<span class="op">)</span></span>
+<span id="cb19-10"><a href="#cb19-10" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Base:&quot;</span><span class="op">,</span> filepath<span class="op">.</span>Base<span class="op">(</span>path<span class="op">))</span></span>
+<span id="cb19-11"><a href="#cb19-11" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Dir: &quot;</span><span class="op">,</span> filepath<span class="op">.</span>Dir<span class="op">(</span>path<span class="op">))</span></span>
+<span id="cb19-12"><a href="#cb19-12" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Ext: &quot;</span><span class="op">,</span> filepath<span class="op">.</span>Ext<span class="op">(</span>path<span class="op">))</span></span>
+<span id="cb19-13"><a href="#cb19-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-14"><a href="#cb19-14" aria-hidden="true" tabindex="-1"></a>data<span class="op">,</span> err <span class="op">:=</span> os<span class="op">.</span>ReadFile<span class="op">(</span>path<span class="op">)</span></span>
+<span id="cb19-15"><a href="#cb19-15" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> err <span class="op">!=</span> <span class="ot">nil</span> <span class="op">{</span></span>
+<span id="cb19-16"><a href="#cb19-16" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Error:&quot;</span><span class="op">,</span> err<span class="op">)</span></span>
+<span id="cb19-17"><a href="#cb19-17" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span></span>
+<span id="cb19-18"><a href="#cb19-18" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb19-19"><a href="#cb19-19" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Bytes:&quot;</span><span class="op">,</span> <span class="bu">len</span><span class="op">(</span>data<span class="op">))</span></span></code></pre></div>
+<p>Output di Windows:</p>
+<pre><code>Working directory: C:\go-work
+Path: exercises\31\poem.txt
+Base: poem.txt
+Dir:  exercises\31
+Ext:  .txt
+Bytes: 199</code></pre>
+<p><code>os.Getwd</code> ("get working directory") memberi tahu di mana
+program sedang berjalan. <code>filepath.Base</code> memberikan bagian
+terakhir dari path, <code>filepath.Dir</code> semua yang ada sebelumnya,
+dan <code>filepath.Ext</code> ekstensinya, beserta titiknya.</p>
+<h2 id="melihat-isi-folder">Melihat isi folder</h2>
+<p><code>os.ReadDir</code> mendaftar apa yang ada di dalam satu folder.
+Ini <a class="src-link" href="../exercises/31/09-list-folder.go" target="_blank" rel="noopener"><code>exercises/31/09-list-folder.go</code></a>, di dalam
+<code>main</code>:</p>
+<div class="sourceCode" id="cb21"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>folder <span class="op">:=</span> filepath<span class="op">.</span>Join<span class="op">(</span><span class="st">&quot;exercises&quot;</span><span class="op">,</span> <span class="st">&quot;31&quot;</span><span class="op">,</span> <span class="st">&quot;sample&quot;</span><span class="op">)</span></span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>entries<span class="op">,</span> err <span class="op">:=</span> os<span class="op">.</span>ReadDir<span class="op">(</span>folder<span class="op">)</span></span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> err <span class="op">!=</span> <span class="ot">nil</span> <span class="op">{</span></span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Error:&quot;</span><span class="op">,</span> err<span class="op">)</span></span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span></span>
+<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-9"><a href="#cb21-9" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> _<span class="op">,</span> entry <span class="op">:=</span> <span class="kw">range</span> entries <span class="op">{</span></span>
+<span id="cb21-10"><a href="#cb21-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> entry<span class="op">.</span>IsDir<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb21-11"><a href="#cb21-11" aria-hidden="true" tabindex="-1"></a>        fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;[folder]&quot;</span><span class="op">,</span> entry<span class="op">.</span>Name<span class="op">())</span></span>
+<span id="cb21-12"><a href="#cb21-12" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span> <span class="cf">else</span> <span class="op">{</span></span>
+<span id="cb21-13"><a href="#cb21-13" aria-hidden="true" tabindex="-1"></a>        fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;        &quot;</span><span class="op">,</span> entry<span class="op">.</span>Name<span class="op">())</span></span>
+<span id="cb21-14"><a href="#cb21-14" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb21-15"><a href="#cb21-15" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>         readme.txt
+[folder] recipes
+         shopping.txt</code></pre>
+<p>Entri-entrinya kembali dalam urutan nama. Masing-masing punya method
+<code>Name</code> dan method <code>IsDir</code>, yang mengatakan apakah
+entri itu sebuah folder. <code>os.ReadDir</code> tidak melihat <em>ke
+dalam</em> <code>recipes</code>. Untuk itu, kamu menjelajah (walk).</p>
+<h2 id="menjelajahi-pohon-folder">Menjelajahi pohon folder</h2>
+<p><code>filepath.WalkDir</code> mengunjungi sebuah folder, setiap file
+di dalamnya, setiap folder di dalamnya, setiap file di folder-folder
+itu, dan seterusnya, sampai paling bawah. Untuk masing-masing, dia
+memanggil fungsi yang kamu berikan. Ini
+<a class="src-link" href="../exercises/31/10-walk.go" target="_blank" rel="noopener"><code>exercises/31/10-walk.go</code></a>, di dalam <code>main</code>:</p>
+<div class="sourceCode" id="cb23"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>root <span class="op">:=</span> filepath<span class="op">.</span>Join<span class="op">(</span><span class="st">&quot;exercises&quot;</span><span class="op">,</span> <span class="st">&quot;31&quot;</span><span class="op">,</span> <span class="st">&quot;sample&quot;</span><span class="op">)</span></span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>files <span class="op">:=</span> <span class="dv">0</span></span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a><span class="kw">var</span> total <span class="dt">int64</span></span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a>err <span class="op">:=</span> filepath<span class="op">.</span>WalkDir<span class="op">(</span>root<span class="op">,</span> <span class="kw">func</span><span class="op">(</span>path <span class="dt">string</span><span class="op">,</span> d fs<span class="op">.</span>DirEntry<span class="op">,</span> err <span class="dt">error</span><span class="op">)</span> <span class="dt">error</span> <span class="op">{</span></span>
+<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> err <span class="op">!=</span> <span class="ot">nil</span> <span class="op">{</span></span>
+<span id="cb23-7"><a href="#cb23-7" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> err</span>
+<span id="cb23-8"><a href="#cb23-8" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb23-9"><a href="#cb23-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> d<span class="op">.</span>IsDir<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb23-10"><a href="#cb23-10" aria-hidden="true" tabindex="-1"></a>        fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;[folder]&quot;</span><span class="op">,</span> path<span class="op">)</span></span>
+<span id="cb23-11"><a href="#cb23-11" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="ot">nil</span></span>
+<span id="cb23-12"><a href="#cb23-12" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb23-13"><a href="#cb23-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-14"><a href="#cb23-14" aria-hidden="true" tabindex="-1"></a>    info<span class="op">,</span> err <span class="op">:=</span> d<span class="op">.</span>Info<span class="op">()</span></span>
+<span id="cb23-15"><a href="#cb23-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> err <span class="op">!=</span> <span class="ot">nil</span> <span class="op">{</span></span>
+<span id="cb23-16"><a href="#cb23-16" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> err</span>
+<span id="cb23-17"><a href="#cb23-17" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb23-18"><a href="#cb23-18" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Printf<span class="op">(</span><span class="st">&quot;%8d %s</span><span class="ch">\n</span><span class="st">&quot;</span><span class="op">,</span> info<span class="op">.</span>Size<span class="op">(),</span> path<span class="op">)</span></span>
+<span id="cb23-19"><a href="#cb23-19" aria-hidden="true" tabindex="-1"></a>    files<span class="op">++</span></span>
+<span id="cb23-20"><a href="#cb23-20" aria-hidden="true" tabindex="-1"></a>    total <span class="op">+=</span> info<span class="op">.</span>Size<span class="op">()</span></span>
+<span id="cb23-21"><a href="#cb23-21" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="ot">nil</span></span>
+<span id="cb23-22"><a href="#cb23-22" aria-hidden="true" tabindex="-1"></a><span class="op">})</span></span>
+<span id="cb23-23"><a href="#cb23-23" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> err <span class="op">!=</span> <span class="ot">nil</span> <span class="op">{</span></span>
+<span id="cb23-24"><a href="#cb23-24" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Error:&quot;</span><span class="op">,</span> err<span class="op">)</span></span>
+<span id="cb23-25"><a href="#cb23-25" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span></span>
+<span id="cb23-26"><a href="#cb23-26" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb23-27"><a href="#cb23-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-28"><a href="#cb23-28" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Printf<span class="op">(</span><span class="st">&quot;%d files, %d bytes</span><span class="ch">\n</span><span class="st">&quot;</span><span class="op">,</span> files<span class="op">,</span> total<span class="op">)</span></span></code></pre></div>
+<p>Output di Windows:</p>
+<pre><code>[folder] exercises\31\sample
+      85 exercises\31\sample\readme.txt
+[folder] exercises\31\sample\recipes
+      80 exercises\31\sample\recipes\rice.txt
+      39 exercises\31\sample\recipes\soup.txt
+      14 exercises\31\sample\shopping.txt
+4 files, 218 bytes</code></pre>
+<p>Ada sesuatu yang baru di tengah kode ini. Bab 24 memberikan fungsi
+bernama ke <code>slices.SortFunc</code>. Di sini fungsinya ditulis tepat
+di tempat yang membutuhkannya, dengan <code>func</code> dan tanpa nama.
+Ini disebut <strong>function literal</strong>. Dia adalah fungsi utuh,
+dengan parameter, badan, dan <code>return</code>, yang dipakai sebagai
+nilai. Function literal bisa memakai variabel dari fungsi di sekitarnya,
+jadi dia bisa menambah <code>files</code> dan <code>total</code>, yang
+milik <code>main</code>. Fungsi bernama di tingkat atas tidak bisa.</p>
+<p><code>WalkDir</code> memanggil fungsimu sekali untuk setiap file dan
+folder, dengan tiga argumen:</p>
+<ul>
+<li><code>path</code>: path dari file atau folder ini, dimulai dengan
+<code>root</code>.</li>
+<li><code>d</code>: sebuah <code>fs.DirEntry</code>, jenis entri yang
+sama dengan yang diberikan <code>os.ReadDir</code>, dari package
+<code>io/fs</code>. Dia punya <code>Name</code>, <code>IsDir</code>, dan
+<code>Info</code>.</li>
+<li><code>err</code>: tidak <code>nil</code> kalau <code>WalkDir</code>
+tidak bisa membaca entri ini, misalnya folder yang tidak boleh kamu
+buka.</li>
+</ul>
+<p>Apa yang dikembalikan fungsimu memberi tahu <code>WalkDir</code> apa
+yang harus dilakukan berikutnya. <code>nil</code> berarti "lanjutkan".
+Sebuah error langsung menghentikan penjelajahan, dan
+<code>WalkDir</code> mengembalikan error yang sama itu ke
+<code>main</code>.</p>
+<p><code>d.Info()</code> memberikan detail lebih tentang file, termasuk
+<code>Size()</code>, ukurannya dalam byte. Ukuran itu bertipe
+<code>int64</code>, bilangan bulat yang bisa menyimpan nilai jauh lebih
+besar daripada yang pernah kamu hitung dengan tangan, karena file bisa
+sangat besar. <code>total</code> dideklarasikan sebagai
+<code>int64</code> supaya keduanya bisa dijumlahkan; Go tidak mencampur
+tipe angka, seperti yang ditunjukkan Bab 13.</p>
+<div class="try-this">
+<p>Ubah <a class="src-link" href="../exercises/31/10-walk.go" target="_blank" rel="noopener"><code>exercises/31/10-walk.go</code></a> supaya menjelajahi
+<code>"exercises"</code>, dan hanya mencetak file yang namanya
+berakhiran <code>.go</code>. <code>strings.HasSuffix</code> dari Bab 14
+akan membantu.</p>
+</div>
+<h2 id="pr">PR</h2>
+<p>Starter PR ada di <a class="src-link" href="../exercises/31/homework/" target="_blank" rel="noopener"><code>exercises/31/homework/</code></a>. Masing-masing
+bisa langsung dijalankan, dengan isian pengganti. File yang ditulis
+program-program ini dibuat di <code>go-work</code>. Hapus file-file itu
+untuk mulai lagi.</p>
+<div class="homework">
+<h3 id="soal-1--file-daftar-belanja">Soal 1 — File daftar belanja</h3>
+<p>Buka <a class="src-link" href="../exercises/31/homework/01-shopping-list.go" target="_blank" rel="noopener"><code>exercises/31/homework/01-shopping-list.go</code></a>. Tulis
+<code>writeList</code>, yang membuat file dan menulis satu barang per
+baris, bernomor mulai dari 1, seperti <code>1. rice</code>. Pakai
+<code>os.Create</code>, <code>bufio.Writer</code>, dan
+<code>fmt.Fprintf</code>. <code>main</code> sudah selesai: dia menulis
+<code>shopping.txt</code>, lalu membacanya kembali dan mencetaknya.</p>
+<h3 id="soal-2--baris-terpanjang">Soal 2 — Baris terpanjang</h3>
+<p>Buka <a class="src-link" href="../exercises/31/homework/02-longest-line.go" target="_blank" rel="noopener"><code>exercises/31/homework/02-longest-line.go</code></a>. Tulis
+<code>longestLine</code>, yang membaca file baris demi baris dan
+mengembalikan nomor dan teks dari baris terpanjangnya. Tutup file dengan
+<code>defer</code>, dan periksa <code>scanner.Err()</code>. Untuk puisi
+itu, jawabannya baris 4.</p>
+<h3 id="soal-3--penghitung-jalan">Soal 3 — Penghitung jalan</h3>
+<p>Buka <a class="src-link" href="../exercises/31/homework/03-run-counter.go" target="_blank" rel="noopener"><code>exercises/31/homework/03-run-counter.go</code></a>. Tulis
+<code>countLines</code>, yang menghitung baris dalam sebuah file, dengan
+file yang tidak ada dianggap punya 0 baris dan bukan error. Lalu tulis
+<code>appendLine</code>, yang menambahkan satu baris ke akhir file.
+<code>main</code> sudah selesai: setiap kali dijalankan, dia mencetak
+<code>This is run N.</code> dan menambahkan <code>Run N</code> ke
+<code>runs.txt</code>.</p>
+<h3 id="tantangan--laporan-folder">Tantangan — Laporan folder</h3>
+<p>Buka <a class="src-link" href="../exercises/31/homework/04-folder-report.go" target="_blank" rel="noopener"><code>exercises/31/homework/04-folder-report.go</code></a>. Jelajahi
+<a class="src-link" href="../exercises/31/sample" target="_blank" rel="noopener"><code>exercises/31/sample</code></a> dengan <code>filepath.WalkDir</code>.
+Hitung file-nya (bukan folder-nya), jumlahkan ukurannya, dan temukan
+file terbesar. Cetak ketiga hasilnya.</p>
+</div>
+<p>Stuck atau sudah selesai? Buka <a
+href="31-files-and-defer-solutions.html">halaman solusi PR</a>.</p>
+
+    </article>
+    <nav class="pager">
+      <a class="prev" href="project-monster-battle.html">Mini-proyek: Pertempuran Monster</a>
+      <a class="next" href="31-files-and-defer-solutions.html">31 Solusi PR</a>
+    </nav>
+  </main>
+</div>
+<script>
+document.querySelectorAll('pre').forEach(function(pre) {
+  var wrap = document.createElement('div');
+  wrap.className = 'code-block';
+  pre.parentNode.insertBefore(wrap, pre);
+  wrap.appendChild(pre);
+
+  var btn = document.createElement('button');
+  btn.className = 'copy-btn';
+  btn.textContent = 'Salin';
+  wrap.appendChild(btn);
+
+  btn.addEventListener('click', function() {
+    var code = pre.querySelector('code') || pre;
+    navigator.clipboard.writeText(code.innerText).then(function() {
+      btn.textContent = 'Disalin';
+      btn.classList.add('copied');
+      setTimeout(function() {
+        btn.textContent = 'Salin';
+        btn.classList.remove('copied');
+      }, 1500);
+    }).catch(function() {
+      var range = document.createRange();
+      range.selectNodeContents(code);
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    });
+  });
+});
+</script>
+</body>
+</html>

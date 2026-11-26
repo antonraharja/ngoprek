@@ -5,7 +5,7 @@ tangan memakai bentuk yang sama: oval, persegi panjang, belah ketupat, panah.
 
 ## Soal 1 — Sikat gigi
 
-**Soal.** Diagram alir garis lurus tanpa pertanyaan dan tanpa perulangan.
+**Soal.** Diagram alir garis lurus tanpa pertanyaan dan tanpa loop.
 
 **Contoh jawaban.**
 
@@ -63,7 +63,7 @@ Cabang `ya` kembali ke *pilih acara*, sehingga program mencoba lagi.
 
 **Kesalahan umum.**
 
-- Kembali ke *buka aplikasi*. Aplikasinya sudah terbuka. Perulangan seharusnya
+- Kembali ke *buka aplikasi*. Aplikasinya sudah terbuka. Loop seharusnya
   kembali ke langkah pertama yang *berubah*: memilih acara, bukan membuka
   aplikasi.
 
@@ -106,12 +106,12 @@ di *pakai dan berangkat*.
   bahwa setiap panah akhirnya mencapai ujung.
 
 
-## Tantangan — Perulangan dengan penghitung
+## Tantangan — Loop dengan penghitung
 
 **Soal.** Berhenti tepat setelah sepuluh push-up. Butuh penghitung dan
 pertanyaan.
 
-**Cara berpikir.** Perulangan yang berjalan *N* kali punya bentuk ini:
+**Cara berpikir.** Loop yang berjalan *N* kali punya bentuk ini:
 
 1. Atur penghitung ke 0.
 2. Apakah penghitung sudah mencapai N? Kalau ya, berhenti.
@@ -140,7 +140,7 @@ Telusuri: penghitung mulai dari 0. Apakah 10? Tidak. Push-up ke-1, penghitung
 menjadi 1. Apakah 10? Tidak. Push-up ke-2, penghitung menjadi 2. ... Saat
 penghitung mencapai 10, jawabannya ya dan kita berhenti tepat di sepuluh.
 
-Ini adalah pola perulangan `for i := 0; i < 10; i++ {` yang akan kamu tulis di
+Ini adalah pola loop `for i := 0; i < 10; i++ {` yang akan kamu tulis di
 Bab 18. `i := 0` adalah kotak yang mengatur penghitung, `i < 10` adalah
 pertanyaannya (terus berjalan selama penghitung belum mencapai 10), dan `i++`
 adalah kotak yang menambah 1. Diagram alir adalah gambarnya; kode Go adalah
@@ -149,7 +149,7 @@ gambar itu yang dituliskan.
 **Kesalahan umum.**
 
 - Lupa kotak *tambah 1 ke penghitung*. Penghitung tetap 0 selamanya dan kamu
-  push-up seumur hidup. Inilah **perulangan tanpa akhir** (*infinite loop*), bug
+  push-up seumur hidup. Inilah **infinite loop**, bug
   nyata dalam kode nyata.
 - Memeriksa *apakah penghitung lebih besar dari 10* lalu berhenti di sana. Itu
   bisa berhasil, tetapi mudah meleset satu. *Sama dengan 10*, dengan tambah 1

@@ -3,13 +3,15 @@
 This book teaches Go, also known as Golang, as a first programming language
 for beginner readers. Go is small and has few rules to learn, and its compiler
 points out many mistakes before the program runs. The lessons build from
-nothing, so there is no assumed background. The final part of the book shows how
-everything you learned maps to a small web server, using only the standard
-library.
+nothing, so there is no assumed background. By the end, you can write small,
+useful programs of your own: command-line tools that work with files, programs
+that do several things at the same time, and web apps and JSON services, tested
+and built into a program you can give to someone else. Everything uses only the
+standard library.
 
 ## How the book is organised
 
-The book is split into seven parts. Each part ends with a small
+The book is split into ten parts. Each part ends with a small
 project that only uses the things taught up to that point, so the
 reader is never asked to use a feature they have not seen yet.
 
@@ -27,8 +29,16 @@ reader is never asked to use a feature they have not seen yet.
   splitting code into packages.
 - **Part 6.** Structs and interfaces: methods, pointers, composition, and
   designing your own types.
-- **Part 7.** Bridge to the web: how the Go you just learned shows up
-  inside a web server, plus two small web projects.
+- **Part 7.** Command-line tools: files, `defer`, command-line arguments
+  and flags, errors in depth, testing with `go test`, time and dates, and a
+  to-do tool.
+- **Part 8.** Doing things at the same time: goroutines, channels, sharing
+  data safely, timeouts and `context`, and a duplicate file finder.
+- **Part 9.** The web: servers, routes, forms, HTML templates, saving data,
+  and two small web projects.
+- **Part 10.** Real apps: building and calling JSON APIs, logging,
+  configuration, shipping a program as a `.exe`, structuring a larger
+  program, and a final project that puts it all together.
 
 ## How each chapter is laid out
 

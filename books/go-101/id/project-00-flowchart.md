@@ -55,13 +55,13 @@ E high ask route=back
 
 Temukan ketiga polanya:
 
-- **Urutan:** *pilih angka acak → atur percobaan ke 0* berada sebelum perulangan, dan *minta
-  tebakan → tambah 1 ke percobaan* berada di bagian atas isi perulangan.
+- **Urutan:** *pilih angka acak → atur percobaan ke 0* berada sebelum loop, dan *minta
+  tebakan → tambah 1 ke percobaan* berada di bagian atas isi loop.
 - **Keputusan:** *tebakan terlalu rendah?* dan *tebakan terlalu tinggi?* adalah dua keputusan.
   Kedua cabang ya kembali ke atas; jalur ketiga (tidak rendah dan tidak tinggi) sampai ke
   *Selesai*.
 - **Pengulangan:** panah panjang di sebelah kiri, yang kembali dari *Katakan "terlalu rendah"*
-  dan *Katakan "terlalu tinggi"* ke atas menuju *Minta tebakan pemain*, adalah perulangan.
+  dan *Katakan "terlalu tinggi"* ke atas menuju *Minta tebakan pemain*, adalah loop.
   Kasus *benar!* adalah jalan keluarnya.
 
 Saat membaca kode proyek itu nanti, kamu akan mengenali bentuk ini:
@@ -83,8 +83,8 @@ for {
 
 `readGuess()` bukan bagian dari Go. Ia mewakili beberapa baris untuk membaca angka dari
 keyboard, yang diajarkan di Bab 15. `for` tanpa apa pun di belakangnya berulang terus, dan
-`break` keluar dari perulangan; keduanya bersama-sama adalah panah perulangan. `if/else
-if/else` adalah dua keputusan itu. Dua baris di atasnya adalah urutan dalam isi perulangan.
+`break` keluar dari loop; keduanya bersama-sama adalah panah loop. `if/else
+if/else` adalah dua keputusan itu. Dua baris di atasnya adalah urutan dalam isi loop.
 Diagram alir menjadi kode, nyaris langkah demi langkah.
 
 ## Cara memeriksa diagram alirmu
@@ -98,14 +98,14 @@ Periksa juga:
 
 - Apakah setiap panah akhirnya sampai ke ujung (kotak `( Selesai )`)?
 - Apakah setiap belah ketupat punya **dua** panah yang keluar (satu ya, satu tidak)?
-- Apakah pertanyaan perulangan memuat sesuatu yang berubah di dalam isi perulangan? Kalau
-  pertanyaannya tidak pernah mendapat jawaban baru, perulangan itu tidak pernah berakhir.
+- Apakah pertanyaan loop memuat sesuatu yang berubah di dalam isi loop? Kalau
+  pertanyaannya tidak pernah mendapat jawaban baru, loop itu tidak pernah berakhir.
 
 ## Selesai?
 
-Kalau diagram alirmu lulus uji *baca dengan suara keras* dan punya ketiga pola, kamu selesai.
+Kalau diagram alirmu lulus test *baca dengan suara keras* dan punya ketiga pola, kamu selesai.
 Tunjukkan kepada seseorang kalau mau; menjelaskan diagram alirmu sendiri adalah cara yang baik
-untuk menguji apakah kamu memahaminya.
+untuk mengetes apakah kamu memahaminya.
 
 Bab berikutnya, [Bab 06 — Persiapan](06-setup.html), menginstal Go dan editor kode di komputer
 Windows-mu. Setelah itu, kamu mulai mengubah diagram alir menjadi kode sungguhan.

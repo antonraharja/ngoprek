@@ -1,8 +1,8 @@
 # 27. Pointer
 
-Bab 26 berakhir dengan sebuah masalah. Metode dengan receiver nilai mendapat salinan, jadi
+Bab 26 berakhir dengan sebuah masalah. Method dengan receiver nilai mendapat salinan, jadi
 tidak bisa mengubah aslinya, dan menugaskan kembali setelah setiap pemanggilan mudah
-terlupa. Bab ini memperkenalkan **pointer**, yang memungkinkan fungsi atau metode mencapai
+terlupa. Bab ini memperkenalkan **pointer**, yang memungkinkan fungsi atau method mencapai
 nilai aslinya.
 
 ## Apa itu pointer
@@ -73,7 +73,7 @@ func main() {
 
 ## Receiver pointer
 
-Receiver metode adalah parameter, jadi receiver juga bisa berupa pointer. **Receiver
+Receiver method adalah parameter, jadi receiver juga bisa berupa pointer. **Receiver
 pointer** punya `*` di depan tipenya. Ini penghitung dari Bab 26, tanpa menugaskan
 kembali:
 
@@ -105,7 +105,7 @@ func main() {
 Baca `(c *counter)` sebagai *`step` menerima pointer ke sebuah counter*. Dua hal yang
 perlu diperhatikan:
 
-- Di dalam metode, kamu menulis `c.count`, bukan `(*c).count`. Ketika nilai di depan titik
+- Di dalam method, kamu menulis `c.count`, bukan `(*c).count`. Ketika nilai di depan titik
   adalah pointer ke struct, Go mengikuti pointer itu untukmu.
 - Pemanggilannya `c.step()`, padahal `c` adalah counter dan `step` meminta pointer. Ketika
   sebuah variabel menyimpan nilainya, Go mengambil lokasinya untukmu, seolah-olah kamu
@@ -133,7 +133,7 @@ func main() {
 
 ## Titik yang bisa berpindah
 
-Sebuah titik punya `x` dan `y`, dan metode yang mengukur jarak ke titik lain:
+Sebuah titik punya `x` dan `y`, dan method yang mengukur jarak ke titik lain:
 
 ```go
 // Chapter 27 example: a point with a pointer receiver.
@@ -167,7 +167,7 @@ func main() {
 }
 ```
 
-`a.distance(b)` memanggil metode dengan `a` sebagai receiver dan `b` sebagai argumen.
+`a.distance(b)` memanggil method dengan `a` sebagai receiver dan `b` sebagai argumen.
 Hasil cetaknya `5`, karena hasilnya float64 tanpa angka di belakang koma.
 
 `distance` tidak mengubah apa pun, jadi receiver nilai juga bisa. Tetapi titik yang
@@ -175,7 +175,7 @@ berpindah butuh receiver pointer, dan programmer Go tidak mencampur keduanya pad
 tipe. Bagian terakhir bab ini kembali membahas hal ini.
 
 ::: try-this
-Buka `exercises/27/03-point.go`. Tambahkan metode `move(dx float64, dy float64)` dengan
+Buka `exercises/27/03-point.go`. Tambahkan method `move(dx float64, dy float64)` dengan
 receiver pointer, yang menambahkan `dx` ke `p.x` dan `dy` ke `p.y`. Panggil pada `a`, lalu
 cetak `a.distance(b)` lagi.
 :::
@@ -292,7 +292,7 @@ Program ini mencetak `true`, lalu:
 Beberapa baris lagi menyusul setelah baris ini. Di antaranya, Go memberikan file dan baris
 tempat crash terjadi. Ini crash yang paling sering akan kamu temui di Go. Artinya, ada
 pointer yang bernilai `nil` di baris yang disebutkannya. *Dereference* pointer berarti
-mengikutinya. Crash yang sama terjadi di dalam metode, pada baris pertama yang membaca
+mengikutinya. Crash yang sama terjadi di dalam method, pada baris pertama yang membaca
 field lewat receiver nil.
 
 `nil` juga berguna, karena bisa berarti "tidak ada jawaban". Fungsi yang mengembalikan
@@ -353,7 +353,7 @@ komentarnya, seperti `stronger`. Siapa pun yang memanggilnya harus memeriksa.
 ## Pointer yang sudah pernah kamu pakai
 
 `bufio.NewReader` mengembalikan `*bufio.Reader`, sebuah pointer. Reader harus mengingat
-sudah membaca sampai mana, jadi metode-metodenya punya receiver pointer. Ketika sebuah
+sudah membaca sampai mana, jadi semua method-nya punya receiver pointer. Ketika sebuah
 fungsi membutuhkan reader sebagai parameter, itulah tipe yang ditulis:
 
 ```go
@@ -387,10 +387,10 @@ dan yang ini menunjukkan dari pemanggilannya apa yang dipakai fungsi.
 
 Untuk tipe yang kamu tulis di buku ini, tiga aturan sudah cukup:
 
-1. Kalau metode harus mengubah nilainya, metode itu butuh receiver pointer.
-2. Kalau suatu tipe punya satu metode seperti itu, beri semua metodenya receiver pointer,
+1. Kalau method harus mengubah nilainya, method itu butuh receiver pointer.
+2. Kalau suatu tipe punya satu method seperti itu, beri semua method-nya receiver pointer,
    supaya tidak ada yang perlu mengingat mana yang mana.
-3. Kalau tidak ada metode yang mengubah nilainya, dan field-nya hanya sedikit dan kecil,
+3. Kalau tidak ada method yang mengubah nilainya, dan field-nya hanya sedikit dan kecil,
    seperti persegi panjang, pakai receiver nilai.
 
 Kalau ragu, pakai receiver pointer. Sebagian besar struct yang punya keadaan akhirnya
@@ -399,33 +399,33 @@ memakainya.
 ## PR
 
 Starter PR ada di `exercises/27/homework/`. Setiap starter bisa langsung dijalankan dan
-mencetak satu baris pengganti. Definisikan tipe dan metodemu di luar `main`.
+mencetak satu baris pengganti. Definisikan tipe dan method-mu di luar `main`.
 
 ::: homework
 ### Soal 1 — Titik dengan move
 
 Buka `exercises/27/homework/01-point.go`. Buat struct `point` seperti di atas, ditambah
-metode `move(dx, dy)` yang menambah posisinya. Buat dua titik, cetak jarak di antara
+method `move(dx, dy)` yang menambah posisinya. Buat dua titik, cetak jarak di antara
 keduanya, pindahkan salah satunya, cetak posisinya, lalu cetak jaraknya lagi.
 
 ### Soal 2 — Karakter
 
 Buka `exercises/27/homework/02-character.go`. Buat struct `character` dengan
 `newCharacter(name, hp)`, `takeDamage(amount)`, `heal(amount)`, dan `isAlive()`. Tambahkan
-metode `report()` yang mencetak baris seperti `Keiko: 70 / 100 HP (alive: true)`. Jalankan
+method `report()` yang mencetak baris seperti `Keiko: 70 / 100 HP (alive: true)`. Jalankan
 pertarungan kecil: report, serangan 30, report, serangan 80, report, sembuh 20, report.
 
 ### Soal 3 — Persegi panjang
 
 Buka `exercises/27/homework/03-rectangle.go`. Buat struct `rectangle` dengan field `w` dan
-`h`, serta metode `area()` dan `perimeter()`. Tentukan apakah receiver-nya sebaiknya nilai
-atau pointer. Uji dengan dua persegi panjang yang berbeda ukuran.
+`h`, serta method `area()` dan `perimeter()`. Tentukan apakah receiver-nya sebaiknya nilai
+atau pointer. Test dengan dua persegi panjang yang ukurannya berbeda.
 
 ### Tantangan — Anjing dan temannya
 
 Buka `exercises/27/homework/04-dog-friend.go`. Buat struct `dog` dengan field `name`, dan
 field `friend` bertipe `*dog`. Friend yang nil berarti anjing itu tidak punya teman. Tulis
-`newDog(name)`, yang mengembalikan `*dog`, dan metode `describe()` yang mencetak
+`newDog(name)`, yang mengembalikan `*dog`, dan method `describe()` yang mencetak
 `<name> has no friend.` atau `<name> is friends with <friend's name>.`
 
 Buat dua anjing, dan panggil `describe()` pada keduanya. Jadikan yang satu teman yang

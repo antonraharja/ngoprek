@@ -4,10 +4,10 @@ File solusi `.go` ada di `exercises/23/homework/solutions/`.
 
 ## Soal 1 — Catatan pemain
 
-**Soal.** Buat map pemain, dan cetak setiap kunci dan nilai secara terurut.
+**Soal.** Buat map pemain, dan cetak setiap key dan nilai secara terurut.
 
-**Cara berpikir.** Literal dengan empat kunci. Lalu tiga langkah dari bab tadi: kumpulkan
-kunci, urutkan, ulangi.
+**Cara berpikir.** Literal dengan empat key. Lalu tiga langkah dari bab tadi: kumpulkan
+key, urutkan, ulangi.
 
 **Solusi yang dikerjakan.**
 
@@ -61,7 +61,7 @@ Tanpa pengurutan, baris-barisnya akan keluar dengan urutan berbeda di setiap kal
 
 **Soal.** Jumlahkan nilai-nilai dalam map.
 
-**Cara berpikir.** Simpan total berjalan, seperti di Bab 22. Kuncinya tidak dibutuhkan,
+**Cara berpikir.** Simpan total berjalan, seperti di Bab 22. Key-nya tidak dibutuhkan,
 jadi tulis `_`. Urutan tidak berpengaruh pada jumlah, jadi tidak perlu diurutkan.
 
 **Solusi yang dikerjakan.**
@@ -99,7 +99,7 @@ tipenya int, dan `total += weight` berhenti dengan error `mismatched types`.
 **Kesalahan umum.**
 
 - Menulis `for weight := range inventory`. Dengan satu variabel, `range` pada map
-  memberikan *kunci*, bukan nilai. `weight` akan berisi `"sword"`, dan `total += weight`
+  memberikan *key*, bukan nilai. `weight` akan berisi `"sword"`, dan `total += weight`
   tidak bisa dikompilasi.
 
 ## Soal 3 — Pencarian aman
@@ -148,7 +148,7 @@ func lookup(player map[string]string, key string) string {
 }
 ```
 
-Kunci yang tidak ada memberikan `""`, jadi ini terlihat berjalan. Tetapi kunci yang ada
+Key yang tidak ada memberikan `""`, jadi ini terlihat berjalan. Tetapi key yang ada
 dan memang berisi `""` dilaporkan tidak ditemukan. Hanya `ok` yang bisa membedakan
 keduanya.
 
@@ -157,7 +157,7 @@ keduanya.
 **Soal.** Hitung kemunculan setiap kata dalam slice.
 
 **Cara berpikir.** Telusuri slice sekali. Untuk setiap kata, tambahkan 1 ke jumlahnya.
-Saat sebuah kata pertama kali terlihat, kata itu belum ada di map, dan kunci yang tidak
+Saat sebuah kata pertama kali terlihat, kata itu belum ada di map, dan key yang tidak
 ada memberikan `0`. Jadi `0` ditambah 1 menjadi `1`, dan tidak perlu kasus khusus:
 
 ```go
@@ -167,7 +167,7 @@ for _, word := range words {
 }
 ```
 
-Lalu urutkan kuncinya untuk dicetak.
+Lalu urutkan key-nya untuk dicetak.
 
 **Solusi yang dikerjakan.**
 

@@ -1,4 +1,4 @@
-# 25. Package dan modul — Solusi PR
+# 25. Package dan module — Solusi PR
 
 Setiap soal punya foldernya sendiri di `exercises/25/homework/solutions/`. Untuk
 menjalankannya, masuk ke foldernya:
@@ -53,7 +53,7 @@ Output:
   `undefined: greet.Hello`.
 - Menjalankan dari folder yang salah. `cd` dulu ke folder yang berisi `go.mod` dan
   `main.go`.
-- Menjalankan `go run greet/greet.go`. Pustaka tidak bisa dijalankan. Go berhenti dengan
+- Menjalankan `go run greet/greet.go`. Library tidak bisa dijalankan. Go berhenti dengan
   `package command-line-arguments is not a main package`.
 
 ## Soal 2 — Pembantu matematika
@@ -213,7 +213,7 @@ func main() {
 }
 ```
 
-`for range n` adalah perulangan "lakukan ini n kali" dari Bab 18. Bentuk ini butuh Go
+`for range n` adalah loop "lakukan ini n kali" dari Bab 18. Bentuk ini butuh Go
 1.22, dan `go.mod` menyatakannya di baris terakhir.
 
 **Kesalahan umum.**

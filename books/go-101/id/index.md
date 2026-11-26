@@ -4,12 +4,15 @@ Buku ini mengajarkan Go, yang juga dikenal sebagai Golang, sebagai bahasa
 pemrograman pertama untuk pemula. Go kecil dan aturannya sedikit, dan
 compiler-nya menunjukkan banyak kesalahan sebelum program dijalankan. Pelajaran
 dibangun dari awal sehingga tidak ada pengetahuan sebelumnya yang dibutuhkan.
-Bagian terakhir buku ini menunjukkan bagaimana semua yang kamu pelajari
-berhubungan dengan server web kecil, hanya dengan pustaka standar.
+Di akhir buku, kamu bisa menulis program kecil yang berguna buatanmu sendiri:
+alat baris perintah yang bekerja dengan file, program yang mengerjakan beberapa
+hal sekaligus, serta aplikasi web dan layanan JSON, lengkap dengan test dan
+dibangun menjadi program yang bisa kamu berikan ke orang lain. Semuanya hanya
+memakai standard library.
 
 ## Struktur buku ini
 
-Buku ini dibagi menjadi tujuh bagian. Setiap bagian diakhiri dengan sebuah
+Buku ini dibagi menjadi sepuluh bagian. Setiap bagian diakhiri dengan sebuah
 proyek kecil yang hanya menggunakan hal-hal yang telah diajarkan hingga saat
 itu, sehingga pembaca tidak pernah diminta menggunakan fitur yang belum dipelajari.
 
@@ -24,10 +27,18 @@ itu, sehingga pembaca tidak pernah diminta menggunakan fitur yang belum dipelaja
   yang nyata.
 - **Bagian 5.** Data dan kode yang dapat digunakan ulang: fungsi, error, slice,
   map, memisahkan kode ke beberapa package.
-- **Bagian 6.** Struct dan interface: metode, pointer, komposisi, dan merancang
+- **Bagian 6.** Struct dan interface: method, pointer, komposisi, dan merancang
   tipe sendiri.
-- **Bagian 7.** Jembatan ke web: bagaimana Go yang baru kamu pelajari muncul di
-  dalam server web, ditambah dua proyek web kecil.
+- **Bagian 7.** Program baris perintah: file, `defer`, argumen dan flag baris
+  perintah, error secara mendalam, testing dengan `go test`, waktu dan
+  tanggal, serta alat daftar tugas.
+- **Bagian 8.** Mengerjakan banyak hal sekaligus: goroutine, channel, berbagi
+  data dengan aman, timeout dan `context`, serta pencari file duplikat.
+- **Bagian 9.** Web: server, route, form, template HTML, menyimpan data,
+  dan dua proyek web kecil.
+- **Bagian 10.** Aplikasi sungguhan: membangun dan memanggil API JSON,
+  logging, konfigurasi, release program sebagai `.exe`, menyusun program yang
+  lebih besar, dan proyek akhir yang menggabungkan semuanya.
 
 ## Struktur setiap bab
 

@@ -169,8 +169,8 @@ that. If `go run` works, the file is fine.
 
 ## What this chapter did not cover
 
-- **The web.** The final part of the book builds a small web server. For
-  now, everything runs as plain text programs in the terminal.
+- **The web.** Parts 9 and 10 of the book build web servers and small web
+  apps. For now, everything runs as plain text programs in the terminal.
 - **Modules.** Many Go guides start with `go mod init`. A single-file
   program run with `go run <file>` does not need it. Chapter 25 explains
   packages and modules.

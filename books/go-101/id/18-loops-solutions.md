@@ -1,4 +1,4 @@
-# 18. Perulangan — Solusi PR
+# 18. Loop — Solusi PR
 
 File solusi `.go` ada di `exercises/18/homework/solutions/`.
 
@@ -6,8 +6,8 @@ File solusi `.go` ada di `exercises/18/homework/solutions/`.
 
 **Soal.** Cetak 1 sampai 20 dengan `for` yang hanya punya kondisi.
 
-**Cara berpikir.** Bentuk ini butuh nilai awal sebelum perulangan, kondisi berhenti, dan
-perubahan di dalam isi perulangan. Mulai dari 1, berhenti setelah 20, tambah 1 setiap
+**Cara berpikir.** Bentuk ini butuh nilai awal sebelum loop, kondisi berhenti, dan
+perubahan di dalam isi loop. Mulai dari 1, berhenti setelah 20, tambah 1 setiap
 putaran.
 
 **Solusi yang dikerjakan.**
@@ -28,7 +28,7 @@ func main() {
 
 **Kesalahan umum.**
 
-- Lupa `i++`. Kondisinya tetap benar selamanya, jadi perulangan tidak pernah berakhir.
+- Lupa `i++`. Kondisinya tetap benar selamanya, jadi loop tidak pernah berakhir.
   Tekan **Ctrl + C** untuk menghentikannya.
 - Memakai `i < 20`, lalu kehilangan 20. `<=` menyertakan titik akhirnya.
 
@@ -66,7 +66,7 @@ penghitung dan totalnya.
 **Cara berpikir.** Dua variabel: penghitung yang naik 1 setiap putaran, dan total yang
 naik sebesar penghitung. Pemeriksaan keluar, `total > 100`, masuk ke dalam sebagai `if`
 dengan `break`, yang cocok dengan `for` kosong. Kedua variabel dideklarasikan sebelum
-perulangan, karena baris terakhir mencetaknya sesudah perulangan.
+loop, karena baris terakhir mencetaknya sesudah loop.
 
 **Solusi yang dikerjakan.**
 
@@ -101,16 +101,16 @@ Jumlah `1+2+...+14 = 105` adalah total pertama di atas 100, jadi outputnya:
   yang sekarang. Urutkan dengan sengaja.
 - Menaruh `break` setelah `i++`. Maka `i` yang tercetak satu lebih besar dari nilai yang
   membuat total melewati 100. Keduanya bisa jalan; yang penting disengaja.
-- Menulis `for i := 1; ; i++` lalu mencetak `i` setelah perulangan. Variabel yang
-  dideklarasikan di baris `for` tidak ada setelah perulangan, dan Go berhenti dengan
+- Menulis `for i := 1; ; i++` lalu mencetak `i` setelah loop. Variabel yang
+  dideklarasikan di baris `for` tidak ada setelah loop, dan Go berhenti dengan
   `undefined: i`.
 
 ## Tantangan — Jumlah 1..N
 
-**Soal.** Baca `n`, jumlahkan 1..n dengan perulangan `for`, bandingkan dengan rumus `n *
+**Soal.** Baca `n`, jumlahkan 1..n dengan loop `for`, bandingkan dengan rumus `n *
 (n + 1) / 2`.
 
-**Cara berpikir.** Perulangan `for` dari 1 sampai dan termasuk `n` menambahkan setiap
+**Cara berpikir.** Loop `for` dari 1 sampai dan termasuk `n` menambahkan setiap
 penghitung ke total. Rumus untuk `n` bilangan bulat positif pertama adalah `n * (n + 1) /
 2`. Cetak keduanya, pastikan cocok.
 
@@ -152,7 +152,7 @@ Output, dengan mengetik `10`:
 
 Kedua angka adalah int, jadi `/` adalah pembagian bilangan bulat. Di sini itu aman, karena
 `n * (n + 1)` selalu genap. Mengetik teks memberikan `0`, seperti peringatan Bab 15, dan
-perulangannya sama sekali tidak berjalan:
+loop-nya sama sekali tidak berjalan:
 
     Enter a positive whole number n: abc
     Sum from 1 to 0 is 0
@@ -162,8 +162,8 @@ perulangannya sama sekali tidak berjalan:
 
 - Menulis `i < n`. Itu berhenti di `n - 1` dan memberikan jawaban yang salah. Pakai `i <=
   n` untuk menyertakan `n`.
-- Lupa mengisi `total` dengan `0` sebelum perulangan. Mendeklarasikannya di dalam
-  perulangan juga salah, karena ia mulai lagi dari `0` setiap putaran dan tidak ada
+- Lupa mengisi `total` dengan `0` sebelum loop. Mendeklarasikannya di dalam
+  loop juga salah, karena ia mulai lagi dari `0` setiap putaran dan tidak ada
   setelahnya.
 - Menulis rumus tanpa tanda kurung. Urutan operasi itu penting, dan `1/2` bernilai `0`
   pada pembagian bilangan bulat:
@@ -176,8 +176,8 @@ fmt.Println(n*n + 1/2) // 100
 ## Selesai?
 
 Sekarang kamu bisa mengulang pekerjaan dengan setiap bentuk `for`. Berikutnya,
-**Perulangan bersarang** menyusun perulangan untuk membuat kisi, dan **Pola perulangan**
-menamai pekerjaan yang paling sering dilakukan perulangan. Lalu mini-proyek Bagian 4,
+**Nested loop** menyusun loop untuk membuat kisi, dan **Pola loop**
+menamai pekerjaan yang paling sering dilakukan loop. Lalu mini-proyek Bagian 4,
 [Game Tebak Angka](project-03-number-guess.html) dan
 [Batu-Gunting-Kertas](project-rock-paper-scissors.html), menggabungkan keputusan dan
 pengulangan.

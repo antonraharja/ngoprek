@@ -55,7 +55,7 @@ Kemenangan, dari Cave Entrance:
 
 ## Susunan file
 
-Proyek ini adalah modul dengan dua package. `world` menyimpan ruangan, dan `main`
+Proyek ini adalah module dengan dua package. `world` menyimpan ruangan, dan `main`
 menyimpan game-nya. Kedua versi ada di `projects/04-text-adventure/`:
 
     starter/
@@ -87,7 +87,7 @@ Jalankan `go vet ./...` di folder yang sama untuk memeriksa kedua package.
 
 - Sebuah ruangan punya nama, deskripsi, pintu keluar, dan barang, yang tipenya
   berbeda-beda, sedangkan satu map menampung satu tipe nilai. Jadi `world.go` punya empat
-  map, masing-masing memakai id ruangan (sebuah int) sebagai kunci: `world.Names`,
+  map, masing-masing memakai id ruangan (sebuah int) sebagai key: `world.Names`,
   `world.Descriptions`, `world.Exits`, dan `world.Items`. Namanya dimulai dengan huruf
   kapital, karena kalau tidak, `main` tidak bisa memakainya.
 - `world.Exits` adalah `map[int]map[string]int`: untuk setiap ruangan, map dari arah ke id
@@ -111,16 +111,16 @@ Jalankan `go vet ./...` di folder yang sama untuk memeriksa kedua package.
   menghapusnya, seperti di Bab 24. Tugaskan hasilnya kembali ke
   `world.Items[currentRoom]`, dan `append` barang itu ke `inventory`.
 - Pakai rangkaian `if` untuk kata kerja. Di dalam `switch`, `break` tidak akan keluar dari
-  perulangan, seperti peringatan Bab 18.
+  loop, seperti peringatan Bab 18.
 - Pemeriksaan kemenangan setelah `take` berhasil cukup satu `if`: apakah itu `gold coin`?
-  Kalau ya, cetak pesan kemenangan dan kembalikan `true`, supaya perulangan utama bisa
+  Kalau ya, cetak pesan kemenangan dan kembalikan `true`, supaya loop utama bisa
   `break`.
 - `readLine` dari Bab 21 sudah ditulis untukmu, jadi game berhenti dengan benar kalau
   input habis.
 
 ## Apa yang belum boleh kamu gunakan
 
-- Struct dan metode (Bab 26). Empat map dengan kunci id ruangan sudah cukup, dan fungsi
+- Struct dan method (Bab 26). Empat map dengan key id ruangan sudah cukup, dan fungsi
   bekerja pada data bersama. Di Bab 26 kamu akan melihat bagaimana struct menyatukan nama,
   deskripsi, pintu keluar, dan barang satu ruangan dalam satu nilai.
 - Pointer (Bab 27).
@@ -138,4 +138,4 @@ Tidak ada yang wajib supaya proyek ini selesai.
 
 Ketika kamu bisa berjalan melewati setiap ruangan, mengambil barang-barang, dan memicu
 kemenangan pada gold coin, proyek ini selesai. Bagian 5 selesai. Lanjut ke [Bab 26 —
-Struct dan metode](26-structs-and-methods.html), awal dari Bagian 6.
+Struct dan method](26-structs-and-methods.html), awal dari Bagian 6.

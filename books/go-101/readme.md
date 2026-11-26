@@ -1,6 +1,6 @@
 # Go 101
 
-A Go programming book for new programmers that ends with a bridge to web servers.
+A Go programming book for new programmers, from first steps to small useful apps: command-line tools, concurrency, web servers and JSON APIs.
 
 ## Folder layout
 

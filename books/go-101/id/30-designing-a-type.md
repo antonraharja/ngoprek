@@ -1,18 +1,18 @@
 # 30. Merancang tipe kecil
 
-Kamu bisa mendefinisikan struct, memberinya metode, membuatnya banyak, dan meng-embed-nya.
+Kamu bisa mendefinisikan struct, memberinya method, membuatnya banyak, dan meng-embed-nya.
 Bab terakhir Bagian 6 ini hanya punya sedikit sintaks baru. Bab ini membahas pertimbangan:
 merancang tipe yang enak dan aman dipakai. Gagasan besarnya, **enkapsulasi**, lebih
 sederhana daripada kedengarannya.
 
-## Enkapsulasi: biarkan metode menjaga data
+## Enkapsulasi: biarkan method menjaga data
 
 Enkapsulasi berarti menjaga data sebuah tipe tetap valid dengan mengubahnya hanya lewat
-metodenya sendiri. Kode lain meminta nilai itu melakukan sesuatu, dan tidak pernah masuk
+method-nya sendiri. Kode lain meminta nilai itu melakukan sesuatu, dan tidak pernah masuk
 untuk mengacak field-nya.
 
 Ini sebuah rekening bank. Saldonya tidak boleh negatif, dan kamu tidak bisa menyetor
-jumlah negatif. *Metode-metodenya* menegakkan aturan itu, dan melaporkan penolakan dengan
+jumlah negatif. *Method-nya* menegakkan aturan itu, dan melaporkan penolakan dengan
 `error`, seperti di Bab 21. Ini `exercises/30/01-account.go`:
 
 ```go
@@ -74,14 +74,14 @@ func main() {
 }
 ```
 
-Penarikan yang ditolak tidak mengubah apa pun. Karena setiap perubahan melewati metode
+Penarikan yang ditolak tidak mengubah apa pun. Karena setiap perubahan melewati method
 yang memeriksa lebih dulu, rekening tidak pernah bisa mencapai keadaan yang mustahil.
-Memeriksa sebelum mengubah apa pun itu penting: metode yang mengembalikan error sebaiknya
+Memeriksa sebelum mengubah apa pun itu penting: method yang mengembalikan error sebaiknya
 membiarkan nilainya seperti semula.
 
 ::: try-this
-Buka `exercises/30/01-account.go`. Tambahkan metode `canAfford(amount int) bool` yang
-mengembalikan `true` kalau saldonya minimal `amount`, tanpa mengubahnya. Pakai metode itu
+Buka `exercises/30/01-account.go`. Tambahkan method `canAfford(amount int) bool` yang
+mengembalikan `true` kalau saldonya minimal `amount`, tanpa mengubahnya. Pakai method itu
 sebelum menarik uang.
 :::
 
@@ -101,7 +101,7 @@ func main() {
 
 Aturannya hanya bertahan kalau semua orang mengingatnya. Supaya Go yang menegakkannya,
 pindahkan tipe itu ke package-nya sendiri. Field tetap huruf kecil, sedangkan tipe dan
-metodenya memakai huruf kapital. Ini `exercises/30/02-account-package/`:
+method-nya memakai huruf kapital. Ini `exercises/30/02-account-package/`:
 
     02-account-package/
         go.mod
@@ -198,13 +198,13 @@ Perhatikan apa lagi yang berubah:
   `New` kalau package itu dinamai sesuai tipe utamanya.
 - `checkAmount` berhuruf kecil. Ini fungsi pembantu, seperti di Bab 25, dan package lain
   tidak bisa memanggilnya.
-- Field bisa dibaca lewat `Owner()` dan `Balance()`. Sesuai kebiasaan, metode yang membaca
+- Field bisa dibaca lewat `Owner()` dan `Balance()`. Sesuai kebiasaan, method yang membaca
   field dinamai `Balance`, bukan `GetBalance`.
 
 ::: note
 Package lain masih bisa menulis `var acc bank.Account` atau `bank.Account{}`, karena
 tipenya diekspor, dan melewati `NewAccount`. Hasilnya rekening tanpa pemilik dengan
-saldo 0. Aturan saldo tetap berlaku, karena field-nya bernilai nol dan metodenya tetap
+saldo 0. Aturan saldo tetap berlaku, karena field-nya bernilai nol dan method-nya tetap
 memeriksa. Saat merancang tipe, pastikan nilai nolnya aman, atau katakan di komentar bahwa
 nilainya harus dibuat dengan `New`.
 :::
@@ -331,20 +331,20 @@ Ketika input habis, program mencetak `No more input.`, lalu berhenti.
 Anggap sebuah tipe punya dua sisi:
 
 - **Sisi dalam**: field dan fungsi pembantunya. Ini detail yang bisa berubah.
-- **Sisi luar**: metode yang diekspor dan dipanggil kode lain. Ini sekumpulan aksi yang
+- **Sisi luar**: method yang diekspor dan dipanggil kode lain. Ini sekumpulan aksi yang
   kecil dan jelas: `Deposit`, `Withdraw`, `Balance`.
 
 Tipe yang baik menjaga sisi luarnya tetap kecil dan jelas. Pengguna `bank.Account` hanya
 butuh beberapa kata kerja, dan tidak pernah perlu tahu bahwa saldo tinggal di field
-bernama `balance`. Simpan dalam sen besok, dan selama metodenya berperilaku sama, tidak
+bernama `balance`. Simpan dalam sen besok, dan selama method-nya berperilaku sama, tidak
 ada yang rusak. Nama yang diekspor dan tidak diekspor di Go menarik garis ini untukmu.
 
-## Beri nama metode sebagai aksi
+## Beri nama method sebagai aksi
 
-Metode *melakukan* sesuatu, jadi beri nama dengan kata kerja: `Deposit`, `Withdraw`,
+Method *melakukan* sesuatu, jadi beri nama dengan kata kerja: `Deposit`, `Withdraw`,
 `move`, `attack`, `reset`. Field *menyimpan* sesuatu, jadi beri nama dengan kata benda:
 `balance`, `name`, `hp`. `acc.Withdraw(30)` seharusnya terbaca seperti perintah, karena
-memang begitu. Pengecualiannya adalah metode yang hanya melaporkan sebuah nilai, yang
+memang begitu. Pengecualiannya adalah method yang hanya melaporkan sebuah nilai, yang
 dinamai sesuai nilai itu, seperti `Balance`.
 
 ## Tiga pertanyaan untuk tipe apa pun
@@ -352,18 +352,18 @@ dinamai sesuai nilai itu, seperti `Balance`.
 Saat merancang tipe, tanyakan:
 
 1. **Apa yang dia *ketahui*?** Field-nya. Rekening mengetahui saldonya.
-2. **Apa yang bisa dia *lakukan*?** Metodenya. Setor, tarik, periksa.
-3. **Apa yang harus selalu benar?** Aturan yang dilindungi metodenya. Saldo tidak pernah
+2. **Apa yang bisa dia *lakukan*?** Method-nya. Setor, tarik, periksa.
+3. **Apa yang harus selalu benar?** Aturan yang dilindungi method-nya. Saldo tidak pernah
    negatif.
 
-Untuk tipe yang punya aturan, taruh di package-nya sendiri, dan buat `New` serta metodenya
+Untuk tipe yang punya aturan, taruh di package-nya sendiri, dan buat `New` serta method-nya
 mengembalikan error ketika diminta melanggar aturan. Jawab tiga pertanyaan itu, dan
 tipenya hampir menulis dirinya sendiri.
 
 ## PR
 
 Starter PR ada di `exercises/30/homework/`. Tiga starter pertama bisa langsung dijalankan
-dan mencetak satu baris pengganti. Tantangannya berupa modul, jadi `cd` ke foldernya dan
+dan mencetak satu baris pengganti. Tantangannya berupa module, jadi `cd` ke foldernya dan
 pakai `go run .`, seperti di Bab 25.
 
 ::: homework
@@ -371,7 +371,7 @@ pakai `go run .`, seperti di Bab 25.
 
 Buka `exercises/30/homework/01-counter.go`. Rancang `counter` yang dimulai dari `0`,
 dengan `increment()`, `get()`, dan `reset()`. Kode lain sebaiknya mengubah hitungan hanya
-lewat metode-metode itu. Tunjukkan penghitung itu menghitung, membaca, dan mengatur ulang.
+lewat ketiga method itu. Tunjukkan penghitung itu menghitung, membaca, dan mengatur ulang.
 
 ### Soal 2 — Kesehatan yang dibatasi
 

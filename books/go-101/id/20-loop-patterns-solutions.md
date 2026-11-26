@@ -1,4 +1,4 @@
-# 20. Pola perulangan — Solusi PR
+# 20. Pola loop — Solusi PR
 
 File solusi `.go` ada di `exercises/20/homework/solutions/`.
 
@@ -62,7 +62,7 @@ Output, menghitung 7, 14, 21, 28, 35, 42, dan 49:
 **Soal.** Temukan angka pertama yang kuadratnya di atas 200.
 
 **Cara berpikir.** Pola cari. `first` mulai dari `-1`, nilai yang tidak mungkin menjadi
-jawaban, dan perulangan berhenti pada kecocokan pertama.
+jawaban, dan loop berhenti pada kecocokan pertama.
 
 **Solusi yang dikerjakan.**
 
@@ -89,16 +89,16 @@ func main() {
 
 **Kesalahan umum.**
 
-- Lupa `break`, sehingga perulangan terus berjalan dan `first` berakhir pada kecocokan
+- Lupa `break`, sehingga loop terus berjalan dan `first` berakhir pada kecocokan
   terakhir, bukan pertama.
-- Mendeklarasikan `first` di dalam perulangan. Variabelnya lalu tidak ada setelah
-  perulangan, dan Go berhenti dengan `undefined: first`.
+- Mendeklarasikan `first` di dalam loop. Variabelnya lalu tidak ada setelah
+  loop, dan Go berhenti dengan `undefined: first`.
 
 ## Tantangan — Statistik rentang dalam satu jalan
 
-**Soal.** Total, jumlah angka genap, dan tanda habis dibagi 9 dari satu perulangan.
+**Soal.** Total, jumlah angka genap, dan tanda habis dibagi 9 dari satu loop.
 
-**Cara berpikir.** Tiga variabel sebelum perulangan, satu baris atau satu `if` untuk
+**Cara berpikir.** Tiga variabel sebelum loop, satu baris atau satu `if` untuk
 masing-masing di dalamnya, dan tiga cetakan sesudahnya.
 
 **Solusi yang dikerjakan.**
@@ -137,7 +137,7 @@ Output, dengan tanda berubah di 9 dan tetap `true` sampai 18:
 
 **Kesalahan umum.**
 
-- Menulis tiga perulangan terpisah atas rentang yang sama. Satu kali jalan mengerjakan
+- Menulis tiga loop terpisah atas rentang yang sama. Satu kali jalan mengerjakan
   ketiganya, itulah gunanya mengenali pola.
 - Memakai `else if` di antara kedua pemeriksaan. Sebuah angka bisa genap dan habis dibagi
   9 sekaligus, seperti 18, jadi keduanya harus berupa dua `if` terpisah.
@@ -146,7 +146,7 @@ Output, dengan tanda berubah di 9 dan tetap `true` sampai 18:
 
 Bab-bab Bagian 4 sudah selesai. Kamu bisa membuat cabang dengan `if` dan `switch`,
 bernalar tentang benar dan salah dengan `&&`, `||`, dan `!`, mengulang dengan setiap
-bentuk `for`, menyusun perulangan bersarang untuk kisi, dan memilih pola perulangan yang
+bentuk `for`, menyusun nested loop untuk kisi, dan memilih pola loop yang
 tepat. Bagian 4 punya **dua** mini-proyek untuk menyatukannya: [Game Tebak
 Angka](project-03-number-guess.html) dan
 [Batu-Gunting-Kertas](project-rock-paper-scissors.html).

@@ -1,6 +1,6 @@
 # Mini-proyek Bagian 6: Inventaris
 
-Proyek ini memakai bab-bab Bagian 6: struct, metode, pointer, slice, map, dan package
+Proyek ini memakai bab-bab Bagian 6: struct, method, pointer, slice, map, dan package
 dengan nama yang diekspor. `Item` dan `Inventory` mengelola sekantong barang.
 
 ## Apa yang harus dibuat
@@ -20,7 +20,7 @@ Dua tipe dalam satu package, `inventory`.
 - `New()` mengembalikan inventaris kosong, sebagai `*Inventory`.
 - Satu field yang tidak diekspor: `items`, slice berisi `*Item`.
 - `Add(item)` menambahkan sebuah item.
-- `Remove(name)` menghapus item pertama dengan nama itu, dan mengembalikannya. Metode ini
+- `Remove(name)` menghapus item pertama dengan nama itu, dan mengembalikannya. Method ini
   mengembalikan `nil` kalau tidak ada yang cocok.
 - `List()` mencetak `Describe()` setiap item di barisnya sendiri, lalu satu baris total.
 - `TotalWeight()` mengembalikan jumlah semua berat.
@@ -62,7 +62,7 @@ Program yang sudah selesai mencetak:
 
 ## Susunan file
 
-Proyek ini adalah modul dengan dua package, seperti di Bagian 5. Kedua versi ada di
+Proyek ini adalah module dengan dua package, seperti di Bagian 5. Kedua versi ada di
 `projects/05-inventory/`:
 
     starter/
@@ -92,13 +92,13 @@ yang sama untuk memeriksa kedua package.
 
 ## Petunjuk
 
-- `inventory` adalah nama package sekaligus nama folder. Modulnya bernama
+- `inventory` adalah nama package sekaligus nama folder. Module-nya bernama
   `inventorysystem`, jadi baris import-nya `"inventorysystem/inventory"`.
 - Field-nya berhuruf kecil, jadi `main` tidak bisa mengubah berat sebuah item. Itulah
   sebabnya `Name()` ada, dan mengapa `main` menulis `removed.Name()`.
 - Nilai `Item` tidak berubah, tetapi nilai `Inventory` berubah, jadi `Add` dan `Remove`
-  butuh receiver pointer. Aturan dari Bab 27 lalu memberi receiver pointer pada metode
-  `Inventory` lainnya. Tidak ada metode `Item` yang mengubahnya, jadi aturan 3 membolehkan
+  butuh receiver pointer. Aturan dari Bab 27 lalu memberi receiver pointer pada method
+  `Inventory` lainnya. Tidak ada method `Item` yang mengubahnya, jadi aturan 3 membolehkan
   receiver nilai di sana. `Item` memakai receiver pointer supaya sesuai dengan `NewItem`,
   yang mengembalikan `*Item`. Slice-nya menyimpan `*Item`, supaya `Remove` bisa
   mengembalikan `nil` ketika tidak ada yang cocok.
@@ -108,13 +108,13 @@ yang sama untuk memeriksa kedua package.
 - Pakai `fmt.Printf` untuk baris total: `"  Totals: %.2fkg, %dg\n"`.
 - `Describe` mengembalikan string, bukan mencetaknya, supaya `List` yang mengatur tampilan
   setiap baris. `fmt.Sprintf` membangunnya.
-- `counts[item.name]++` berhasil pada kunci yang belum ada, karena nilai nol int adalah
+- `counts[item.name]++` berhasil pada key yang belum ada, karena nilai nol int adalah
   `0`, seperti penghitung kata di Bab 23.
 
 ## Yang boleh dipakai
 
 Apa saja dari Bagian 2 sampai 6: variabel, alur kendali, fungsi, error, package, slice,
-map, struct, metode, dan pointer.
+map, struct, method, dan pointer.
 
 ## Selesai?
 

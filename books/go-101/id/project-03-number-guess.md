@@ -1,7 +1,7 @@
 # Mini-proyek Bagian 4: Game Tebak Angka
 
 Proyek ini menggabungkan semua ide dari Bagian 3 dan 4: variabel, input, perbandingan,
-percabangan, perulangan. Hasilnya adalah game kecil yang benar-benar interaktif. Ini juga
+percabangan, loop. Hasilnya adalah game kecil yang benar-benar interaktif. Ini juga
 program yang diagram alirnya kamu lihat di [mini-proyek Bagian
 1](project-00-flowchart.html), dan kodenya mengikuti diagram alir itu langkah demi
 langkah.
@@ -47,19 +47,19 @@ Jalankan dengan:
 ## Petunjuk
 
 - Tambahkan `"math/rand"` ke import, lalu `rand.Intn(100) + 1` memilih target. Panggil
-  **sekali**, sebelum perulangan. Di dalam perulangan, targetnya tetap sama.
-- `for` kosong dengan `break` cocok di sini: isi perulangan bertanya sekali, lalu rantai
+  **sekali**, sebelum loop. Di dalam loop, targetnya tetap sama.
+- `for` kosong dengan `break` cocok di sini: isi loop bertanya sekali, lalu rantai
   `if` keluar ketika pemain menang. Mini-proyek Bagian 1 menunjukkan bentuk yang persis
   seperti ini.
 - Gunakan `if`, `else if`, `else` untuk ketiga jawaban, bukan `switch`. Di dalam `switch`,
   `break` hanya keluar dari `switch`, seperti peringatan Bab 18, dan game tidak akan
   pernah berakhir.
-- Penghitung percobaan adalah variabel yang diisi `0` sebelum perulangan dan dinaikkan
-  dengan `attempts++` di dalam isi perulangan.
+- Penghitung percobaan adalah variabel yang diisi `0` sebelum loop dan dinaikkan
+  dengan `attempts++` di dalam isi loop.
 - `readGuess()` di mini-proyek Bagian 1 mewakili baris-baris pembacaan dari Bab 15. Kamu
-  belum punya fungsi buatanmu sendiri, jadi tulis baris-baris itu di dalam perulangan:
+  belum punya fungsi buatanmu sendiri, jadi tulis baris-baris itu di dalam loop:
   `fmt.Print`, `reader.ReadString`, `strings.TrimSpace`, dan `strconv.Atoi`. Buat `reader`
-  sekali, sebelum perulangan.
+  sekali, sebelum loop.
 
 ## Bagaimana dengan input yang salah?
 

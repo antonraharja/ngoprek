@@ -44,7 +44,7 @@ Output:
 **Soal.** Jumlahkan semua angka dalam slice, dan cetak totalnya.
 
 **Cara berpikir.** Pola akumulasi dari Bab 20: simpan total berjalan, dan perbarui di
-dalam perulangan. Posisi tidak dibutuhkan, jadi tulis `_`.
+dalam loop. Posisi tidak dibutuhkan, jadi tulis `_`.
 
 **Solusi yang dikerjakan.**
 
@@ -71,7 +71,7 @@ Output:
 
 **Kesalahan umum.**
 
-- Lupa menulis `total := 0` sebelum perulangan. Go berhenti dengan `undefined: total`.
+- Lupa menulis `total := 0` sebelum loop. Go berhenti dengan `undefined: total`.
 
 ## Soal 3 — Sisip dan hapus
 
@@ -134,7 +134,7 @@ Output:
 
 **Cara berpikir.** Buat slice baru di dalam fungsi. Telusuri aslinya dari terakhir ke
 pertama dengan `for` tiga bagian, tambahkan setiap nilai ke slice baru, lalu kembalikan.
-Slice kosong tidak butuh kasus khusus, karena isi perulangannya tidak pernah berjalan.
+Slice kosong tidak butuh kasus khusus, karena isi loop-nya tidak pernah berjalan.
 
 **Solusi yang dikerjakan.**
 
@@ -163,8 +163,8 @@ func main() {
 }
 ```
 
-Bab 24 menunjukkan `slices.Reverse`, yang mengerjakan tugas ini di pustaka standar.
-Perulangan di atas gunanya untuk memahami cara kerjanya.
+Bab 24 menunjukkan `slices.Reverse`, yang mengerjakan tugas ini di standard library.
+Loop di atas gunanya untuk memahami cara kerjanya.
 
 **Kesalahan umum.**
 
@@ -188,7 +188,7 @@ func main() {
 }
 ```
 
-- Memulai perulangan dari `len(items)`. Posisi itu tidak ada, dan program crash dengan
+- Memulai loop dari `len(items)`. Posisi itu tidak ada, dan program crash dengan
   `panic: runtime error: index out of range [3] with length 3`. Mulai dari
   `len(items) - 1`, dan lanjutkan selama `i >= 0`.
 

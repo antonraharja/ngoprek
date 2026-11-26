@@ -1,9 +1,9 @@
-# Part 7 mini-project: Web Scoreboard
+# Part 9 mini-project: Web Scoreboard
 
-This is the last project in the book. It uses a little of everything: a type that guards its rules
-as in Chapter 30, errors as in Chapter 21, sorting with a named function as in Chapter 28, forms as in
-Chapter 33, a template as in Chapter 34, and JSON and a mutex as in Chapter 35. Nothing in it is new,
-apart from one small piece of `fmt.Errorf`, which the hints explain.
+This is the last project of Part 9. It uses a little of everything: a type that guards its rules
+as in Chapter 30, errors as in Chapter 21, sorting with a named function as in Chapter 28, wrapped
+errors as in Chapter 33, forms as in Chapter 42, a template as in Chapter 43, and JSON and a mutex as
+in Chapter 44. Nothing in it is new.
 
 ## What to build
 
@@ -174,7 +174,7 @@ func finish(w http.ResponseWriter, r *http.Request, err error) {
 		return
 	}
 	if errors.Is(err, scoreboard.ErrUnknownPlayer) {
-		showBoard(w, http.StatusNotFound, err.Error())
+		showBoard(w, http.StatusNotFound, "There is no player with that name.")
 		return
 	}
 	showBoard(w, http.StatusBadRequest, err.Error())
@@ -259,16 +259,19 @@ The package `scoreboard` needs:
   visitor can change it, so `AddPoints` still checks that the player exists.
 
 Handlers need to choose a status for each kind of error, and they can't compare the text. So
-`scoreboard.go` keeps two particular errors in variables, as the to-do list in Chapter 35 did with
-`errNoTask`:
+`scoreboard.go` keeps two sentinel errors, as in Chapter 33 and as the to-do list in Chapter 44 did
+with `errNoTask`:
 
 ```go
-var ErrUnknownPlayer = errors.New("There is no player with that name.")
+var ErrUnknownPlayer = errors.New("unknown player")
 var ErrNotSaved = errors.New("could not save")
 ```
 
-`errors.Is(err, scoreboard.ErrUnknownPlayer)` then finds out which one it is. `ErrNotSaved` should
-carry the reason too. That is the one new piece, `%w` in `fmt.Errorf`:
+`errors.Is(err, scoreboard.ErrUnknownPlayer)` then finds out which one it is. Their text is for the
+programmer, as Chapter 33 says, so the handler shows the visitor its own message for each one. The
+other errors, such as `Please enter a name.`, are written for the visitor and shown as they are.
+`ErrNotSaved` should
+carry the reason too, so wrap it with `%w`:
 
 ```go
 err := save(b.filename, updated)
@@ -277,7 +280,7 @@ if err != nil {
 }
 ```
 
-`%w` works like `%v`, and also lets `errors.Is` find `ErrNotSaved` inside the new error. A real save
+`errors.Is` still finds `ErrNotSaved` inside the new error. A real save
 failure prints this in the terminal, and the visitor gets only a short message with status 500:
 
     Save error: could not save: open scores.json.tmp: permission denied
@@ -292,59 +295,13 @@ On Windows, the end of that message is worded differently.
 - **Ranks.** Show `1`, `2`, `3` on the rows. `{{range $i, $player := .Players}}` gives the index, and
   a field in a struct can hold the rank.
 - **A history.** Give each player a list of past changes, and show it on the player page.
+- **Tests.** Write `scoreboard/scoreboard_test.go`, as in Chapter 34, with table-driven tests for
+  `AddPoints` and a board file in `t.TempDir()`.
 
 None of these are required to finish the project.
 
 ## Done?
 
 When players can be added and scores changed, the order is right, bad input gets a useful message with
-the right status, and the board survives a restart, the project is done.
-
-So is the book.
-
-## What you have learned
-
-You started with a list of steps on paper. Since then, you have learned:
-
-- To plan a program and trace it by hand, before and after writing it.
-- To read an error message, and to go to the line it names.
-- Variables, types, strings, numbers, and reading input.
-- Decisions and loops, and the patterns made from them.
-- Functions that return values and errors, and checking every error.
-- Slices, maps, sorting, and splitting a program into packages.
-- Structs, methods, pointers, composition and interfaces.
-- Designing a type that protects its own rules.
-- Servers: handlers, routes, status codes, forms, templates, saved data, and shared data under a lock.
-- That input from outside your program is never to be trusted.
-
-The programs you wrote are small, but they are real programs. The same parts make up larger ones.
-
-## What to do next
-
-**Build something of your own.** Nothing teaches as much as a program you want to exist, and that no
-book has planned for you. A list of books you have read, a tally for a game with friends, or a small
-quiz would all fit what you know. Start small, and change it when it works.
-
-**Learn what a public server needs.** Everything in this book listens only on `localhost`, and
-that is on purpose. Before putting a program on the internet, read about these subjects, because this
-book did not cover them:
-
-- HTTPS, which protects a request on its way across a network.
-- Logins and passwords, and how to store them safely.
-- Cross-site request forgery, where another site makes a visitor's browser send your form.
-- Limits on the size and number of requests, and timeouts, which `http.ListenAndServe` does not set.
-
-**Learn the next parts of Go.** In about this order:
-
-- `go test`, for writing tests of your own functions. The rules in `scoreboard` are a good place to
-  start.
-- Goroutines and channels, which is how Go runs things at the same time. You have seen one side of
-  this, as `net/http` uses goroutines for its requests.
-- A database, for when a JSON file is no longer enough. The `database/sql` package is in the
-  standard library, although a database driver is not.
-
-**Read the official material.** The Go website at <https://go.dev/doc/> has a tour, tutorials and the
-documentation for every package in the standard library. You can read `net/http` there now, and most
-of it will make sense.
-
-This is the end of the book.
+the right status, and the board survives a restart, Part 9 is complete. Move on to
+[Chapter 45 — Building a JSON API](45-json-api.html), the start of Part 10.

@@ -58,7 +58,7 @@ func main() {
 **Soal.** Karakter dengan serangan, penyembuhan, dan baris laporan.
 
 **Cara berpikir.** Ada dua aturan untuk `hp`: tidak pernah di bawah 0, dan tidak pernah di
-atas `maxHP`. Masing-masing punya satu tempat, yaitu sebuah `if` di akhir metode yang
+atas `maxHP`. Masing-masing punya satu tempat, yaitu sebuah `if` di akhir method yang
 mengubah `hp`. `report` memanggil `isAlive` pada receiver yang sama.
 
 **Solusi yang dikerjakan.**
@@ -133,7 +133,7 @@ Output:
 
 **Soal.** Persegi panjang dengan `area` dan `perimeter`.
 
-**Cara berpikir.** Tidak ada metode yang mengubah persegi panjangnya, dan field-nya hanya
+**Cara berpikir.** Tidak ada method yang mengubah persegi panjangnya, dan field-nya hanya
 dua dan kecil. Aturan 3 dari bab tadi berlaku, jadi receiver nilai cocok. Receiver pointer
 juga bisa, dan output-nya akan sama.
 
@@ -244,6 +244,6 @@ tetap.
 
 ## Selesai?
 
-Sekarang kamu bisa mengubah nilai lewat pointer, dan memilih receiver untuk sebuah metode.
+Sekarang kamu bisa mengubah nilai lewat pointer, dan memilih receiver untuk sebuah method.
 Berikutnya, **Banyak struct bersama** menempatkan struct di dalam slice dan map, tempat
 salinan dari Bab 26 kembali sebagai jebakan.

@@ -8,7 +8,7 @@ kecil dan fungsi `newHero` yang sama dari bagian atas setiap starter.
 **Soal.** Buat slice berisi tiga pahlawan dan cetak masing-masing.
 
 **Cara berpikir.** `newHero` mengembalikan `hero`, jadi literalnya berisi tiga
-pemanggilan. Perulangannya hanya membaca, jadi salinan dari `range` tidak masalah.
+pemanggilan. Loop-nya hanya membaca, jadi salinan dari `range` tidak masalah.
 
 **Solusi yang dikerjakan.**
 
@@ -51,7 +51,7 @@ Output:
 **Soal.** Jumlahkan HP semua pahlawan.
 
 **Cara berpikir.** Pola akumulasi dari Bab 20, dengan membaca *field*, bukan angka biasa.
-Perulangan ini juga hanya membaca.
+Loop ini juga hanya membaca.
 
 **Solusi yang dikerjakan.**
 
@@ -185,6 +185,6 @@ func main() {
 
 ## Selesai?
 
-Sekarang kamu bisa mengelola seluruh kumpulan struct dengan perulangan yang sudah kamu
+Sekarang kamu bisa mengelola seluruh kumpulan struct dengan loop yang sudah kamu
 kenal, dan kamu tahu di mana `range` memberimu salinan. Berikutnya, **Komposisi dan
 interface** menunjukkan cara menulis perilaku bersama cukup sekali.

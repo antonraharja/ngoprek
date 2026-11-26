@@ -43,7 +43,7 @@ Output:
     The count is not zero.
 
 Ini butuh beberapa karakter lebih banyak, dan sebagai gantinya kondisi menyatakan dengan
-tepat apa yang diuji. `name != ""` tidak mungkin salah dibaca. Compiler juga menangkap
+tepat apa yang di-test. `name != ""` tidak mungkin salah dibaca. Compiler juga menangkap
 kesalahannya untukmu, sebelum program berjalan:
 
 ```go
@@ -312,7 +312,7 @@ butuh perbandingan?
 Buka `exercises/17/homework/03-guarded.go`. Ada dua angka: `total` dan `count` (yang
 mungkin `0`). Dengan `&&`, kalau `count` lebih dari `0` dan `total/count` di atas 20,
 cetak rata-ratanya dengan dua angka desimal, sebagai float64; kalau tidak, cetak `no high
-average`. Uji dengan `count` bernilai `0`, `3`, dan `10`.
+average`. Test dengan `count` bernilai `0`, `3`, dan `10`.
 
 ### Tantangan — Nilai pertama yang ada
 

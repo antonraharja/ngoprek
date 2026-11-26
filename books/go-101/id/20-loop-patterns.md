@@ -1,7 +1,7 @@
-# 20. Pola perulangan
+# 20. Pola loop
 
-Hampir setiap perulangan adalah salah satu dari beberapa bentuk. Beri nama bentuk-bentuk
-itu dan kamu berhenti menciptakan setiap perulangan dari nol, lalu mengambil yang cocok.
+Hampir setiap loop adalah salah satu dari beberapa bentuk. Beri nama bentuk-bentuk
+itu dan kamu berhenti menciptakan setiap loop dari nol, lalu mengambil yang cocok.
 Bab ini membahas enam, masing-masing melakukan satu pekerjaan kecil. **Akumulasi**,
 **hitung**, **cari**, dan **tanda** memakai rentang angka di sini, dan bentuknya bekerja
 pada apa pun yang bisa kamu telusuri. **Validasi input** dan **sentinel** membaca dari
@@ -19,7 +19,7 @@ for i := 1; i <= 10; i++ {
 fmt.Println(sum) // 55
 ```
 
-Bentuknya selalu: atur nilai awal *sebelum* perulangan, ubah *di dalam*, pakai
+Bentuknya selalu: atur nilai awal *sebelum* loop, ubah *di dalam*, pakai
 *sesudahnya*. Bentuk ini juga membangun string (mulai dari `""`, sambung setiap potongan
 dengan `+=`) dan mencari nilai terbesar (mulai dari nilai rendah, naikkan setiap kali
 melihat yang lebih besar).
@@ -39,7 +39,7 @@ for i := 1; i <= 30; i++ {
 fmt.Println(hits) // 10
 ```
 
-`if` di dalam perulangan adalah pemeriksaannya; `hits++` adalah penghitungannya.
+`if` di dalam loop adalah pemeriksaannya; `hits++` adalah penghitungannya.
 
 ## 3. Cari: temukan yang pertama cocok lalu berhenti
 
@@ -62,7 +62,7 @@ Jawabannya 8, karena 8 × 8 = 64 adalah kuadrat pertama di atas 50.
 `first` butuh nilai awal, dan int di Go selalu berisi angka. Jadi pilih angka yang tidak
 mungkin menjadi jawaban sungguhan. `-1` bisa dipakai di sini karena pencarian mulai dari
 1, dan itu jawaban "tidak ditemukan" yang sama dengan yang diberikan `strings.Index` di
-Bab 14. Kalau tidak ada yang cocok, `first` tetap `-1`, dan kamu bisa mengujinya dengan
+Bab 14. Kalau tidak ada yang cocok, `first` tetap `-1`, dan kamu bisa mengetesnya dengan
 `if first == -1`.
 
 ## 4. Tanda: apakah ada putaran yang cocok?
@@ -124,9 +124,9 @@ Contoh sesi:
 
 Ada tiga hal di sini:
 
-- `level` dideklarasikan **sebelum** perulangan, supaya masih ada setelah perulangan. Di
+- `level` dideklarasikan **sebelum** loop, supaya masih ada setelah loop. Di
   dalamnya, `level, _ =` memakai `=` biasa untuk mengubahnya.
-- `text, _ :=` boleh di dalam perulangan, walaupun berjalan berkali-kali. Setiap putaran
+- `text, _ :=` boleh di dalam loop, walaupun berjalan berkali-kali. Setiap putaran
   adalah jalannya blok yang baru, jadi setiap putaran mendeklarasikan `text` yang baru.
 - `abc` tertangkap, tetapi bukan karena Go melaporkannya. `strconv.Atoi` memberikan `0`,
   seperti peringatan Bab 15, dan `0` berada di luar rentang. Jadi rentanglah yang
@@ -135,9 +135,9 @@ Ada tiga hal di sini:
   `Atoi`, dan itu memperbaikinya.
 
 ::: warn
-Perulangan validasi hanya berakhir dengan jawaban yang baik. Kalau input habis, misalnya
+Loop validasi hanya berakhir dengan jawaban yang baik. Kalau input habis, misalnya
 ketika input datang dari file dan bukan dari keyboard, setiap pembacaan berikutnya
-memberikan `""`, angkanya `0`, dan perulangan mencetak pesannya selamanya. Hentikan dengan
+memberikan `""`, angkanya `0`, dan loop mencetak pesannya selamanya. Hentikan dengan
 **Ctrl + C**. Membaca nilai kedua dari `ReadString`, yang dijelaskan Bab 21, adalah cara
 program mengetahui hal ini.
 :::
@@ -192,12 +192,12 @@ Contoh sesi:
     Score from 1 to 100, or done: done
     3 scores, average 81.67
 
-Perulangan ini memakai pola yang sudah kamu kenal: mengakumulasi `total` dan menghitung
+Loop ini memakai pola yang sudah kamu kenal: mengakumulasi `total` dan menghitung
 dengan `count`. Tiga hal lagi:
 
 - Sentinel diperiksa **sebelum** konversi, karena ia berupa teks. Ini juga menghindari
   jebakan: dengan angka seperti `0` sebagai sentinel, teks yang salah akan mengakhiri
-  perulangan, karena teks yang salah juga memberikan `0`.
+  loop, karena teks yang salah juga memberikan `0`.
 - `continue` dari Bab 18 melewati sisa putaran, jadi nilai yang salah tidak ditambahkan
   atau dihitung.
 - `count > 0` menjaga pembagian, seperti di Bab 17.
@@ -245,7 +245,7 @@ Output:
     evens 5
     multiple of 5? true
 
-Satu perulangan, tiga pola, tiga jawaban.
+Satu loop, tiga pola, tiga jawaban.
 
 ## PR
 
@@ -272,7 +272,7 @@ berhenti dengan `break`.
 
 ### Tantangan — Statistik rentang dalam satu jalan
 
-Buka `exercises/20/homework/04-stats.go`. Dalam satu perulangan atas 1 sampai 20, hitung
+Buka `exercises/20/homework/04-stats.go`. Dalam satu loop atas 1 sampai 20, hitung
 dan cetak tiga hal: total (akumulasi), berapa yang genap (hitung), dan apakah ada angka
 yang habis dibagi 9 (tanda).
 :::

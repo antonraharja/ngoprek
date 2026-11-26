@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Expenses</title>
+<style>
+body { font-family: sans-serif; max-width: 50em; margin: 1em auto; padding: 0 1em; }
+table { border-collapse: collapse; }
+th, td { padding: 0.2em 0.8em; text-align: left; }
+.amount { text-align: right; }
+.error { color: darkred; }
+form.inline { display: inline; }
+</style>
+</head>
+<body>
+<h1>Expenses</h1>
+
+<form action="/" method="get">
+<p><label>Month: <input type="month" name="month" value="{{.Month}}"></label>
+<button type="submit">Show</button>
+<a href="/">All months</a></p>
+{{if .MonthError}}
+<p class="error">{{.MonthError}}</p>
+{{end}}
+</form>
+
+<h2>{{if .Month}}Expenses in {{.Month}}{{else}}All expenses{{end}}</h2>
+{{if .Rows}}
+<table>
+<tr><th>ID</th><th>Date</th><th>Category</th><th class="amount">Amount</th><th>Note</th><th></th></tr>
+{{range .Rows}}
+<tr>
+<td>{{.ID}}</td><td>{{.Date}}</td><td>{{.Category}}</td><td class="amount">{{.Amount}}</td><td>{{.Note}}</td>
+<td><form class="inline" action="/expenses/{{.ID}}/delete" method="post"><button type="submit">Delete</button></form></td>
+</tr>
+{{end}}
+</table>
+
+<h2>Totals</h2>
+<table>
+{{range .ByCategory}}
+<tr><td>{{.Name}}</td><td class="amount">{{.Amount}}</td></tr>
+{{end}}
+<tr><th>Total</th><th class="amount">{{.Total}}</th></tr>
+</table>
+{{else if .Month}}
+<p>No expenses in {{.Month}}.</p>
+{{else}}
+<p>No expenses yet.</p>
+{{end}}
+
+<h2>Add an expense</h2>
+{{if .Error}}
+<p class="error">{{.Error}}</p>
+{{end}}
+<form action="/expenses" method="post">
+<p><label>Date:<br><input type="date" name="date" value="{{.Form.Date}}"></label></p>
+<p><label>Category:<br><input type="text" name="category" value="{{.Form.Category}}"></label></p>
+<p><label>Amount:<br><input type="text" name="amount" value="{{.Form.Amount}}"></label></p>
+<p><label>Note:<br><input type="text" name="note" value="{{.Form.Note}}"></label></p>
+<p><button type="submit">Add</button></p>
+</form>
+
+<p><small>Expense Tracker {{.Version}}</small></p>
+</body>
+</html>

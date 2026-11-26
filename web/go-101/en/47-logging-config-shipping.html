@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>47. Logging, configuration and shipping — Go 101</title>
+  <meta name="description" content="Go 101: The servers and clients so far have run on your own computer, started with go run, watched by you.">
+  <meta name="author" content="Anton Raharja via Claude">
+  <meta name="keywords" content="go, golang, learn go, go tutorial, programming for beginners, go exercises, go web server, go command-line tool, go concurrency, go json api, go testing">
+  <link rel="canonical" href="https://ngoprek.org/go-101/en/47-logging-config-shipping.html">
+  <meta property="og:site_name" content="Ngoprek/Learn">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="47. Logging, configuration and shipping — Go 101">
+  <meta property="og:description" content="Go 101: The servers and clients so far have run on your own computer, started with go run, watched by you.">
+  <meta property="og:url" content="https://ngoprek.org/go-101/en/47-logging-config-shipping.html">
+  <meta property="og:image" content="https://ngoprek.org/og-image.png?v=74f27f6198">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ngoprek/Learn: programming and informatics learning books, in English and Bahasa Indonesia">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="id_ID">
+  <link rel="alternate" hreflang="en" href="https://ngoprek.org/go-101/en/47-logging-config-shipping.html">
+  <link rel="alternate" hreflang="id" href="https://ngoprek.org/go-101/id/47-logging-config-shipping.html">
+  <link rel="alternate" hreflang="x-default" href="https://ngoprek.org/go-101/en/47-logging-config-shipping.html">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ngoprek/Learn", "item": "https://ngoprek.org/"}, {"@type": "ListItem", "position": 2, "name": "Go 101", "item": "https://ngoprek.org/go-101/en/index.html"}, {"@type": "ListItem", "position": 3, "name": "47. Logging, configuration and shipping", "item": "https://ngoprek.org/go-101/en/47-logging-config-shipping.html"}]}, {"@type": "TechArticle", "headline": "47. Logging, configuration and shipping", "description": "Go 101: The servers and clients so far have run on your own computer, started with go run, watched by you.", "url": "https://ngoprek.org/go-101/en/47-logging-config-shipping.html", "inLanguage": "en", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "isPartOf": {"@type": "Book", "name": "Go 101", "url": "https://ngoprek.org/go-101/en/index.html", "inLanguage": "en", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}}}]}</script>
+  <link rel="stylesheet" href="../assets/style.css?v=149ce8c4f9">
+</head>
+<body>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" hidden>
+<div class="layout">
+  <label for="nav-toggle" class="nav-burger" aria-label="Open menu" title="Menu">
+    <span></span><span></span><span></span>
+  </label>
+  <label for="nav-toggle" class="nav-backdrop" aria-label="Close menu"></label>
+  <aside class="sidebar">
+    <a class="home-link" href="../../index.html">All books</a>
+    <p class="book-title"><a href="../index.html">Go 101</a></p>
+    <ul>
+<li><a href="index.html">Introduction</a></li>
+</ul>
+<details class="nav-section"><summary>Part 1 — Before you write code</summary><ul>
+<li><a href="01-what-is-programming.html">01 What is programming?</a></li>
+<li><a href="02-solving-on-paper.html">02 Solving problems on paper</a></li>
+<li><a href="03-three-building-blocks.html">03 The three building blocks</a></li>
+<li><a href="04-tracing-by-hand.html">04 Tracing a program by hand</a></li>
+<li><a href="05-naming-and-decomposition.html">05 Naming and decomposition</a></li>
+<li><a href="project-00-flowchart.html">Mini-project: Flowchart</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 2 — Getting started</summary><ul>
+<li><a href="06-setup.html">06 Setup</a></li>
+<li><a href="07-hello-world.html">07 Hello, World</a></li>
+<li><a href="08-comments.html">08 Comments and notes</a></li>
+<li><a href="09-print-toolkit.html">09 The print toolkit</a></li>
+<li><a href="10-reading-errors.html">10 Reading error messages</a></li>
+<li><a href="project-01-name-banner.html">Mini-project: Name Banner</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 3 — The basics</summary><ul>
+<li><a href="11-variables-and-types.html">11 Variables and types</a></li>
+<li><a href="12-strings.html">12 Strings</a></li>
+<li><a href="13-numbers-and-math.html">13 Numbers and math</a></li>
+<li><a href="14-working-with-text.html">14 Working with text</a></li>
+<li><a href="15-getting-input.html">15 Getting input</a></li>
+<li><a href="project-02-character-sheet.html">Mini-project: Character Sheet</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 4 — Decisions and repeating</summary><ul>
+<li><a href="16-if-else-switch.html">16 if, else and switch</a></li>
+<li><a href="17-boolean-logic.html">17 Boolean logic in depth</a></li>
+<li><a href="18-loops.html">18 Loops</a></li>
+<li><a href="19-nested-loops.html">19 Nested loops</a></li>
+<li><a href="20-loop-patterns.html">20 Loop patterns</a></li>
+<li><a href="project-03-number-guess.html">Mini-project: Number Guess</a></li>
+<li><a href="project-rock-paper-scissors.html">Mini-project: Rock-Paper-Scissors</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 5 — Data and reusable code</summary><ul>
+<li><a href="21-functions-and-errors.html">21 Functions and errors</a></li>
+<li><a href="22-slices.html">22 Slices</a></li>
+<li><a href="23-maps.html">23 Maps</a></li>
+<li><a href="24-working-with-slices.html">24 Working with slices</a></li>
+<li><a href="25-packages-and-modules.html">25 Packages and modules</a></li>
+<li><a href="project-04-text-adventure.html">Mini-project: Text Adventure</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 6 — Structs and interfaces</summary><ul>
+<li><a href="26-structs-and-methods.html">26 Structs and methods</a></li>
+<li><a href="27-pointers.html">27 Pointers</a></li>
+<li><a href="28-many-structs.html">28 Many structs together</a></li>
+<li><a href="29-composition-and-interfaces.html">29 Composition and interfaces</a></li>
+<li><a href="30-designing-a-type.html">30 Designing a small type</a></li>
+<li><a href="project-05-inventory.html">Mini-project: Inventory</a></li>
+<li><a href="project-monster-battle.html">Mini-project: Monster Battle</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 7 — Command-line tools</summary><ul>
+<li><a href="31-files-and-defer.html">31 Files and defer</a></li>
+<li><a href="32-command-line-arguments.html">32 Command-line arguments</a></li>
+<li><a href="33-errors-in-depth.html">33 Errors in depth</a></li>
+<li><a href="34-testing.html">34 Testing with go test</a></li>
+<li><a href="35-time-and-dates.html">35 Time and dates</a></li>
+<li><a href="project-06-todo-cli.html">Mini-project: To-do Tool</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 8 — Doing things at the same time</summary><ul>
+<li><a href="36-goroutines.html">36 Goroutines</a></li>
+<li><a href="37-channels.html">37 Channels</a></li>
+<li><a href="38-sharing-data.html">38 Sharing data safely</a></li>
+<li><a href="39-select-and-context.html">39 select, timeouts and context</a></li>
+<li><a href="project-07-duplicate-finder.html">Mini-project: Duplicate Finder</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 9 — The web</summary><ul>
+<li><a href="40-from-go-to-the-web.html">40 From Go to the web</a></li>
+<li><a href="41-first-web-server.html">41 Your first web server</a></li>
+<li><a href="42-requests-and-forms.html">42 Requests and forms</a></li>
+<li><a href="43-html-templates.html">43 HTML templates</a></li>
+<li><a href="44-saving-data.html">44 Saving data</a></li>
+<li><a href="project-08-guestbook.html">Mini-project: Guestbook</a></li>
+<li><a href="project-web-scoreboard.html">Mini-project: Web Scoreboard</a></li>
+</ul></details>
+<details class="nav-section" open><summary>Part 10 — Real apps</summary><ul>
+<li><a href="45-json-api.html">45 Building a JSON API</a></li>
+<li><a href="46-calling-an-api.html">46 Calling an API</a></li>
+<li><a href="47-logging-config-shipping.html" class="current">47 Logging, configuration and shipping</a></li>
+<li><a href="48-structuring-a-program.html">48 Structuring a larger program</a></li>
+<li><a href="project-09-expense-tracker.html">Final project: Expense Tracker</a></li>
+</ul></details>
+    <div class="lang-switcher"><span class="lang-current">English</span> / <a href="../id/47-logging-config-shipping.html">Bahasa Indonesia</a></div>
+  </aside>
+  <main>
+    <article>
+      <h1 id="47-logging-configuration-and-shipping">47. Logging,
+configuration and shipping</h1>
+<p>The servers and clients so far have run on your own computer, started
+with <code>go run</code>, watched by you. A program that you hand to
+someone else, or leave running for days, needs a few more things. It
+should write a clear record of what it did. It should take its settings
+without anyone changing the code. It should protect itself from slow
+clients, and stop without cutting off a visitor halfway through a
+request. And it should be one file that you can copy anywhere, with its
+version number inside.</p>
+<p>This chapter adds those things one at a time, then puts them all into
+the notes server from Part 9. Chapter 32 promised the last part:
+building properly, with version numbers, smaller files, and builds for
+Linux.</p>
+<h2 id="logging-with-logslog">Logging with log/slog</h2>
+<p>So far, servers have reported what happened with
+<code>fmt.Println</code>. That works while you are watching. Once nobody
+is watching, the messages are a <strong>log</strong>: a record that
+someone reads later, often while looking for one problem among thousands
+of lines. A useful log line says <em>when</em> something happened,
+<em>how serious</em> it was, and the details as clear pairs. The
+standard package <strong><code>log/slog</code></strong> writes lines
+like that. This is <a class="src-link" href="../exercises/47/01-slog-basics.go" target="_blank" rel="noopener"><code>exercises/47/01-slog-basics.go</code></a>, inside
+<code>main</code>:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>slog<span class="op">.</span>Info<span class="op">(</span><span class="st">&quot;server starting&quot;</span><span class="op">,</span> <span class="st">&quot;addr&quot;</span><span class="op">,</span> <span class="st">&quot;localhost:8080&quot;</span><span class="op">)</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>slog<span class="op">.</span>Warn<span class="op">(</span><span class="st">&quot;notes file is large&quot;</span><span class="op">,</span> <span class="st">&quot;file&quot;</span><span class="op">,</span> <span class="st">&quot;notes.json&quot;</span><span class="op">,</span> <span class="st">&quot;notes&quot;</span><span class="op">,</span> <span class="dv">950</span><span class="op">)</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>slog<span class="op">.</span>Error<span class="op">(</span><span class="st">&quot;could not save&quot;</span><span class="op">,</span> <span class="st">&quot;err&quot;</span><span class="op">,</span> errors<span class="op">.</span>New<span class="op">(</span><span class="st">&quot;disk full&quot;</span><span class="op">))</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>slog<span class="op">.</span>Debug<span class="op">(</span><span class="st">&quot;this line is hidden&quot;</span><span class="op">,</span> <span class="st">&quot;reason&quot;</span><span class="op">,</span> <span class="st">&quot;the level is too low&quot;</span><span class="op">)</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>2026/11/26 10:15:04 INFO server starting addr=localhost:8080
+2026/11/26 10:15:04 WARN notes file is large file=notes.json notes=950
+2026/11/26 10:15:04 ERROR could not save err=&quot;disk full&quot;</code></pre>
+<p>The date and time will be yours. Each call has three parts:</p>
+<ul>
+<li><strong>The level</strong>, from the function's name. There are
+four: <code>Debug</code> for details that help only while hunting a bug,
+<code>Info</code> for normal events, <code>Warn</code> for something odd
+that the program survived, and <code>Error</code> for something that
+failed.</li>
+<li><strong>The message</strong>, a short, fixed text. It says
+<em>what</em> happened, and stays the same every time, so that you can
+search for it.</li>
+<li><strong>Key-value pairs</strong>, which say <em>which</em> and
+<em>how much</em>. <code>"addr", "localhost:8080"</code> becomes
+<code>addr=localhost:8080</code>. The keys are strings, and the values
+can be anything: a number, a string, an error. A value with a space in
+it gets quotes, as in <code>err="disk full"</code>.</li>
+</ul>
+<p>The <code>Debug</code> line is missing. A logger has a
+<strong>level</strong>, and it drops every line below it. The level
+starts at <code>Info</code>, so debug lines stay hidden until you ask
+for them.</p>
+<p>Logs go to <strong>standard error</strong>, not standard output.
+Chapter 32 explained why the two are kept apart: the results of a
+program go to stdout, and messages about it go to stderr. To keep the
+log of a run in a file, send stderr there with <code>2&gt;</code>:</p>
+<pre><code>go run exercises/47/01-slog-basics.go 2&gt; log.txt</code></pre>
+<p>Nothing appears on the screen, and <code>log.txt</code> holds the
+three lines.</p>
+<h2 id="text-json-and-a-level-of-your-own">Text, JSON, and a level of
+your own</h2>
+<p><code>slog.Info</code> and the others use a ready-made default
+logger. To choose the format and the level yourself, make a logger with
+<code>slog.New</code> and a <strong>handler</strong>. The handler
+decides how each line is written, and where to. This is
+<a class="src-link" href="../exercises/47/02-handlers.go" target="_blank" rel="noopener"><code>exercises/47/02-handlers.go</code></a>, inside <code>main</code>:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co">// key=value text, one line per entry.</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>text <span class="op">:=</span> slog<span class="op">.</span>New<span class="op">(</span>slog<span class="op">.</span>NewTextHandler<span class="op">(</span>os<span class="op">.</span>Stderr<span class="op">,</span> <span class="ot">nil</span><span class="op">))</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>text<span class="op">.</span>Info<span class="op">(</span><span class="st">&quot;note added&quot;</span><span class="op">,</span> <span class="st">&quot;id&quot;</span><span class="op">,</span> <span class="dv">3</span><span class="op">,</span> <span class="st">&quot;length&quot;</span><span class="op">,</span> <span class="dv">12</span><span class="op">)</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="co">// The same entry as JSON, for programs that read logs.</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>asJSON <span class="op">:=</span> slog<span class="op">.</span>New<span class="op">(</span>slog<span class="op">.</span>NewJSONHandler<span class="op">(</span>os<span class="op">.</span>Stderr<span class="op">,</span> <span class="ot">nil</span><span class="op">))</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>asJSON<span class="op">.</span>Info<span class="op">(</span><span class="st">&quot;note added&quot;</span><span class="op">,</span> <span class="st">&quot;id&quot;</span><span class="op">,</span> <span class="dv">3</span><span class="op">,</span> <span class="st">&quot;length&quot;</span><span class="op">,</span> <span class="dv">12</span><span class="op">)</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a><span class="co">// Debug entries appear only when the level is set to Debug.</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>options <span class="op">:=</span> <span class="op">&amp;</span>slog<span class="op">.</span>HandlerOptions<span class="op">{</span>Level<span class="op">:</span> slog<span class="op">.</span>LevelDebug<span class="op">}</span></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>debug <span class="op">:=</span> slog<span class="op">.</span>New<span class="op">(</span>slog<span class="op">.</span>NewTextHandler<span class="op">(</span>os<span class="op">.</span>Stderr<span class="op">,</span> options<span class="op">))</span></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>debug<span class="op">.</span>Debug<span class="op">(</span><span class="st">&quot;config loaded&quot;</span><span class="op">,</span> <span class="st">&quot;file&quot;</span><span class="op">,</span> <span class="st">&quot;notes.json&quot;</span><span class="op">)</span></span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a><span class="co">// With returns a logger that adds the same pairs to every entry.</span></span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>request <span class="op">:=</span> text<span class="op">.</span>With<span class="op">(</span><span class="st">&quot;method&quot;</span><span class="op">,</span> <span class="st">&quot;POST&quot;</span><span class="op">,</span> <span class="st">&quot;path&quot;</span><span class="op">,</span> <span class="st">&quot;/notes&quot;</span><span class="op">)</span></span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>request<span class="op">.</span>Info<span class="op">(</span><span class="st">&quot;request started&quot;</span><span class="op">)</span></span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>request<span class="op">.</span>Warn<span class="op">(</span><span class="st">&quot;the note is empty&quot;</span><span class="op">)</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>time=2026-11-26T10:15:04.512+07:00 level=INFO msg=&quot;note added&quot; id=3 length=12
+{&quot;time&quot;:&quot;2026-11-26T10:15:04.5127316+07:00&quot;,&quot;level&quot;:&quot;INFO&quot;,&quot;msg&quot;:&quot;note added&quot;,&quot;id&quot;:3,&quot;length&quot;:12}
+time=2026-11-26T10:15:04.512+07:00 level=DEBUG msg=&quot;config loaded&quot; file=notes.json
+time=2026-11-26T10:15:04.512+07:00 level=INFO msg=&quot;request started&quot; method=POST path=/notes
+time=2026-11-26T10:15:04.512+07:00 level=WARN msg=&quot;the note is empty&quot; method=POST path=/notes</code></pre>
+<p>The time and the time zone at the end of it will be yours.</p>
+<ul>
+<li><strong><code>slog.NewTextHandler(os.Stderr, nil)</code></strong>
+writes <code>key=value</code> text to standard error. Even the time, the
+level and the message are pairs now, which makes every part easy to
+search for.</li>
+<li><strong><code>slog.NewJSONHandler</code></strong> writes each entry
+as one JSON object. People read text more easily, but many hosting
+services collect logs and search them by field, and they read JSON. The
+same calls give either format: only the handler changes.</li>
+<li><strong><code>slog.HandlerOptions</code></strong> holds the
+handler's settings. <code>nil</code> means the defaults.
+<code>Level: slog.LevelDebug</code> lets debug lines through. The four
+levels are <code>slog.LevelDebug</code>, <code>slog.LevelInfo</code>,
+<code>slog.LevelWarn</code> and <code>slog.LevelError</code>.</li>
+<li><strong><code>With</code></strong> returns a new logger that adds
+the same pairs to every line. A handler can make one at the start of a
+request, and every line it logs after that says which request it belongs
+to.</li>
+</ul>
+<p><code>slog.SetDefault(logger)</code> makes your logger the default
+one, so that <code>slog.Info</code> and the others use it from then on.
+The notes server at the end of this chapter does that.</p>
+<div class="try-this">
+<p>Change the level in <a class="src-link" href="../exercises/47/02-handlers.go" target="_blank" rel="noopener"><code>exercises/47/02-handlers.go</code></a> to
+<code>slog.LevelWarn</code>. Which lines disappear? Then add
+<code>options</code> to the JSON handler as well.</p>
+</div>
+<h2 id="settings-from-flags-and-environment-variables">Settings from
+flags and environment variables</h2>
+<p>The notes server needs settings: the address to listen on, the file
+to keep the notes in, and the log level and format. Chapter 32 gave
+programs flags. There is a second common way to pass settings:
+<strong>environment variables</strong>. Every program starts with a list
+of named text values from the terminal that started it.
+<code>PATH</code>, which tells Windows where to look for programs, is
+one of them.</p>
+<p>In PowerShell, you set one for the current window with
+<code>$env:</code>:</p>
+<pre><code>$env:NOTES_ADDR = &quot;localhost:9090&quot;</code></pre>
+<p>Every program started from this window now sees
+<code>NOTES_ADDR</code>. Close the window, and it is gone. To remove it
+sooner:</p>
+<pre><code>Remove-Item Env:NOTES_ADDR</code></pre>
+<p>Hosting services and tools that start servers often pass settings
+this way, because it needs no change to the command that starts the
+program. Flags are handier when you type the command yourself. A good
+program accepts both, with a clear order: <strong>a flag beats an
+environment variable, which beats the default.</strong> This is
+<a class="src-link" href="../exercises/47/03-config.go" target="_blank" rel="noopener"><code>exercises/47/03-config.go</code></a>:</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co">// config holds every setting the program reads at the start.</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="kw">type</span> config <span class="kw">struct</span> <span class="op">{</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>    addr      <span class="dt">string</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>    dataFile  <span class="dt">string</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>    logLevel  <span class="dt">string</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>    logFormat <span class="dt">string</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a><span class="co">// envOr returns the environment variable called name, or fallback when it is</span></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a><span class="co">// not set.</span></span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> envOr<span class="op">(</span>name<span class="op">,</span> fallback <span class="dt">string</span><span class="op">)</span> <span class="dt">string</span> <span class="op">{</span></span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>    value<span class="op">,</span> ok <span class="op">:=</span> os<span class="op">.</span>LookupEnv<span class="op">(</span>name<span class="op">)</span></span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">!</span>ok <span class="op">{</span></span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> fallback</span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> value</span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p><code>os.LookupEnv</code> returns the value and a bool that says
+whether the variable is set, like <code>hp, ok := stats["hp"]</code> for
+a map in Chapter 23. There is also <code>os.Getenv</code>, which returns
+only the value, and <code>""</code> when the variable is not set. That
+cannot tell "not set" apart from "set to nothing", so
+<code>LookupEnv</code> is the better choice here.</p>
+<p><code>loadConfig</code> gives each flag the environment variable, or
+else the default, as its default value:</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> loadConfig<span class="op">()</span> <span class="op">(</span>config<span class="op">,</span> <span class="dt">error</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>    <span class="kw">var</span> cfg config</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>    flag<span class="op">.</span>StringVar<span class="op">(&amp;</span>cfg<span class="op">.</span>addr<span class="op">,</span> <span class="st">&quot;addr&quot;</span><span class="op">,</span> envOr<span class="op">(</span><span class="st">&quot;NOTES_ADDR&quot;</span><span class="op">,</span> <span class="st">&quot;localhost:8080&quot;</span><span class="op">),</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;address to listen on (env NOTES_ADDR)&quot;</span><span class="op">)</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>    flag<span class="op">.</span>StringVar<span class="op">(&amp;</span>cfg<span class="op">.</span>dataFile<span class="op">,</span> <span class="st">&quot;file&quot;</span><span class="op">,</span> envOr<span class="op">(</span><span class="st">&quot;NOTES_FILE&quot;</span><span class="op">,</span> <span class="st">&quot;notes.json&quot;</span><span class="op">),</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;file to keep the notes in (env NOTES_FILE)&quot;</span><span class="op">)</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>    flag<span class="op">.</span>StringVar<span class="op">(&amp;</span>cfg<span class="op">.</span>logLevel<span class="op">,</span> <span class="st">&quot;log-level&quot;</span><span class="op">,</span> envOr<span class="op">(</span><span class="st">&quot;NOTES_LOG_LEVEL&quot;</span><span class="op">,</span> <span class="st">&quot;info&quot;</span><span class="op">),</span></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;debug, info, warn or error (env NOTES_LOG_LEVEL)&quot;</span><span class="op">)</span></span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>    flag<span class="op">.</span>StringVar<span class="op">(&amp;</span>cfg<span class="op">.</span>logFormat<span class="op">,</span> <span class="st">&quot;log-format&quot;</span><span class="op">,</span> envOr<span class="op">(</span><span class="st">&quot;NOTES_LOG_FORMAT&quot;</span><span class="op">,</span> <span class="st">&quot;text&quot;</span><span class="op">),</span></span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;text or json (env NOTES_LOG_FORMAT)&quot;</span><span class="op">)</span></span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>    flag<span class="op">.</span>Parse<span class="op">()</span></span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>    _<span class="op">,</span> err <span class="op">:=</span> parseLevel<span class="op">(</span>cfg<span class="op">.</span>logLevel<span class="op">)</span></span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> err <span class="op">!=</span> <span class="ot">nil</span> <span class="op">{</span></span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> config<span class="op">{},</span> err</span>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> cfg<span class="op">.</span>logFormat <span class="op">!=</span> <span class="st">&quot;text&quot;</span> <span class="op">&amp;&amp;</span> cfg<span class="op">.</span>logFormat <span class="op">!=</span> <span class="st">&quot;json&quot;</span> <span class="op">{</span></span>
+<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> config<span class="op">{},</span> fmt<span class="op">.</span>Errorf<span class="op">(</span><span class="st">&quot;log format must be text or json, not %q&quot;</span><span class="op">,</span> cfg<span class="op">.</span>logFormat<span class="op">)</span></span>
+<span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb9-20"><a href="#cb9-20" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> cfg<span class="op">.</span>addr <span class="op">==</span> <span class="st">&quot;&quot;</span> <span class="op">{</span></span>
+<span id="cb9-21"><a href="#cb9-21" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> config<span class="op">{},</span> fmt<span class="op">.</span>Errorf<span class="op">(</span><span class="st">&quot;the address is empty&quot;</span><span class="op">)</span></span>
+<span id="cb9-22"><a href="#cb9-22" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb9-23"><a href="#cb9-23" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> cfg<span class="op">,</span> <span class="ot">nil</span></span>
+<span id="cb9-24"><a href="#cb9-24" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>That one trick gives the right order. With no flag, the flag keeps
+its default, which already holds the environment variable if there is
+one. With a flag, the typed value replaces it.</p>
+<p><code>flag.StringVar</code> is a form of <code>flag.String</code>
+that you have not seen. Instead of returning a pointer, it takes the
+address of a variable to fill, here a field of <code>cfg</code>. All the
+settings then end up in one struct, which is easy to pass around.</p>
+<p><code>parseLevel</code> turns <code>"debug"</code>,
+<code>"info"</code>, <code>"warn"</code> or <code>"error"</code> into a
+<code>slog.Level</code>, with a <code>switch</code>, and returns an
+error for anything else. Every setting is checked here, at the start,
+before the program does anything. A typing mistake stops the program at
+once with a clear message, not an hour later in the middle of the
+night.</p>
+<p>Three runs, in one PowerShell window:</p>
+<pre><code>go run exercises/47/03-config.go
+addr:       localhost:8080
+file:       notes.json
+log level:  info
+log format: text
+
+$env:NOTES_ADDR = &quot;localhost:9090&quot;
+go run exercises/47/03-config.go
+addr:       localhost:9090
+file:       notes.json
+log level:  info
+log format: text
+
+go run exercises/47/03-config.go -addr localhost:7070 -log-level loud
+Error: log level must be debug, info, warn or error, not &quot;loud&quot;
+exit status 1</code></pre>
+<p><code>-h</code> lists the flags, and each default shows the
+environment variable when it is set. The help text names the variables,
+so users can find them:</p>
+<pre><code>  -addr string
+        address to listen on (env NOTES_ADDR) (default &quot;localhost:9090&quot;)</code></pre>
+<p>Run <code>Remove-Item Env:NOTES_ADDR</code> when you are done, or the
+next examples will listen on port 9090.</p>
+<div class="warn">
+<p>Never put a password or a secret key in the code, or in a default
+value. Anyone with the <code>.exe</code> can find it. Settings like that
+come from an environment variable or a file that only the right people
+can read.</p>
+</div>
+<h2 id="time-limits-for-a-server">Time limits for a server</h2>
+<p><code>http.ListenAndServe</code> from Chapter 40 waits for each
+client as long as the client likes. A client that opens a connection and
+then sends one byte a minute keeps it open for hours. A few hundred of
+those, and the server has no room left for real visitors. For a server
+that others can reach, make an <code>http.Server</code> of your own,
+with time limits. This is
+<a class="src-link" href="../exercises/47/04-server-timeouts.go" target="_blank" rel="noopener"><code>exercises/47/04-server-timeouts.go</code></a>, inside
+<code>main</code>:</p>
+<div class="sourceCode" id="cb12"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>mux <span class="op">:=</span> http<span class="op">.</span>NewServeMux<span class="op">()</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>mux<span class="op">.</span>HandleFunc<span class="op">(</span><span class="st">&quot;GET /{$}&quot;</span><span class="op">,</span> handleHome<span class="op">)</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>srv <span class="op">:=</span> <span class="op">&amp;</span>http<span class="op">.</span>Server<span class="op">{</span></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>    Addr<span class="op">:</span>              <span class="st">&quot;localhost:8080&quot;</span><span class="op">,</span></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>    Handler<span class="op">:</span>           mux<span class="op">,</span></span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>    ReadHeaderTimeout<span class="op">:</span> <span class="dv">5</span> <span class="op">*</span> time<span class="op">.</span>Second<span class="op">,</span></span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>    ReadTimeout<span class="op">:</span>       <span class="dv">10</span> <span class="op">*</span> time<span class="op">.</span>Second<span class="op">,</span></span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>    WriteTimeout<span class="op">:</span>      <span class="dv">10</span> <span class="op">*</span> time<span class="op">.</span>Second<span class="op">,</span></span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>    IdleTimeout<span class="op">:</span>       <span class="dv">60</span> <span class="op">*</span> time<span class="op">.</span>Second<span class="op">,</span></span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a>slog<span class="op">.</span>Info<span class="op">(</span><span class="st">&quot;server starting&quot;</span><span class="op">,</span> <span class="st">&quot;addr&quot;</span><span class="op">,</span> srv<span class="op">.</span>Addr<span class="op">)</span></span>
+<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a>err <span class="op">:=</span> srv<span class="op">.</span>ListenAndServe<span class="op">()</span></span>
+<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a>slog<span class="op">.</span>Error<span class="op">(</span><span class="st">&quot;server stopped&quot;</span><span class="op">,</span> <span class="st">&quot;err&quot;</span><span class="op">,</span> err<span class="op">)</span></span>
+<span id="cb12-16"><a href="#cb12-16" aria-hidden="true" tabindex="-1"></a>os<span class="op">.</span>Exit<span class="op">(</span><span class="dv">1</span><span class="op">)</span></span></code></pre></div>
+<p><code>http.Server</code> is a struct, and
+<code>http.ListenAndServe</code> makes one with no limits behind your
+back. Here you fill in the fields yourself. <code>Handler</code> is the
+router, made with <code>http.NewServeMux</code> as in Chapter 45. The
+limits are <code>time.Duration</code> values from Chapter 35:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>How long the client gets</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ReadHeaderTimeout</code></td>
+<td>To send the first line and the headers of a request.</td>
+</tr>
+<tr>
+<td><code>ReadTimeout</code></td>
+<td>To send the whole request, body included.</td>
+</tr>
+<tr>
+<td><code>WriteTimeout</code></td>
+<td>For the server to read the request, run the handler and send the
+reply.</td>
+</tr>
+<tr>
+<td><code>IdleTimeout</code></td>
+<td>To send the next request on a connection it keeps open.</td>
+</tr>
+</tbody>
+</table></div>
+<p>The numbers above suit a small app with forms and a JSON API. A
+handler that needs more than ten seconds would be cut off by
+<code>WriteTimeout</code>, so a server that uploads large files needs
+larger numbers. <code>srv.ListenAndServe()</code> starts it, and like
+the function of the same name, it only returns when something has gone
+wrong.</p>
+<p>Run it and open <code>http://localhost:8080</code>:</p>
+<pre><code>2026/11/26 10:15:04 INFO server starting addr=localhost:8080</code></pre>
+<p>If the port is taken, the error is logged and the program exits with
+code 1:</p>
+<pre><code>2026/11/26 10:15:04 ERROR server stopped err=&quot;listen tcp 127.0.0.1:8080: bind: address already in use&quot;
+exit status 1</code></pre>
+<p>On Windows, the end of the message after <code>bind:</code> is worded
+differently, as in Chapter 40.</p>
+<h2 id="stopping-cleanly">Stopping cleanly</h2>
+<p>Press Ctrl+C, and the server above dies at once. A visitor whose
+request was running gets no reply, and a save that was halfway done is
+cut off. A clean stop, often called a <strong>graceful
+shutdown</strong>, has three steps: stop taking new requests, let the
+running ones finish, then exit. <code>http.Server</code> has a method
+for it, <code>Shutdown</code>, and Chapter 39 showed how to notice
+Ctrl+C with <code>signal.NotifyContext</code>. This is
+<a class="src-link" href="../exercises/47/05-graceful-shutdown.go" target="_blank" rel="noopener"><code>exercises/47/05-graceful-shutdown.go</code></a>. It has a handler that
+takes five seconds:</p>
+<div class="sourceCode" id="cb15"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="co">// handleSlow pretends to do 5 seconds of work.</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> handleSlow<span class="op">(</span>w http<span class="op">.</span>ResponseWriter<span class="op">,</span> r <span class="op">*</span>http<span class="op">.</span>Request<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>    time<span class="op">.</span>Sleep<span class="op">(</span><span class="dv">5</span> <span class="op">*</span> time<span class="op">.</span>Second<span class="op">)</span></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Fprintln<span class="op">(</span>w<span class="op">,</span> <span class="st">&quot;Done, after 5 seconds.&quot;</span><span class="op">)</span></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>The work is in <code>run</code>, which returns an error. After making
+the router and the server, as above, it does this:</p>
+<div class="sourceCode" id="cb16"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>ctx<span class="op">,</span> stop <span class="op">:=</span> signal<span class="op">.</span>NotifyContext<span class="op">(</span>context<span class="op">.</span>Background<span class="op">(),</span> os<span class="op">.</span>Interrupt<span class="op">)</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="cf">defer</span> stop<span class="op">()</span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a><span class="co">// ListenAndServe runs in its own goroutine, so that this one can wait.</span></span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>serverErr <span class="op">:=</span> <span class="bu">make</span><span class="op">(</span><span class="kw">chan</span> <span class="dt">error</span><span class="op">,</span> <span class="dv">1</span><span class="op">)</span></span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a><span class="cf">go</span> <span class="kw">func</span><span class="op">()</span> <span class="op">{</span></span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>    serverErr <span class="op">&lt;-</span> srv<span class="op">.</span>ListenAndServe<span class="op">()</span></span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a><span class="op">}()</span></span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a>logger<span class="op">.</span>Info<span class="op">(</span><span class="st">&quot;server starting&quot;</span><span class="op">,</span> <span class="st">&quot;addr&quot;</span><span class="op">,</span> srv<span class="op">.</span>Addr<span class="op">)</span></span>
+<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a><span class="cf">select</span> <span class="op">{</span></span>
+<span id="cb16-12"><a href="#cb16-12" aria-hidden="true" tabindex="-1"></a><span class="cf">case</span> err <span class="op">:=</span> <span class="op">&lt;-</span>serverErr<span class="op">:</span></span>
+<span id="cb16-13"><a href="#cb16-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> err</span>
+<span id="cb16-14"><a href="#cb16-14" aria-hidden="true" tabindex="-1"></a><span class="cf">case</span> <span class="op">&lt;-</span>ctx<span class="op">.</span>Done<span class="op">():</span></span>
+<span id="cb16-15"><a href="#cb16-15" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb16-16"><a href="#cb16-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-17"><a href="#cb16-17" aria-hidden="true" tabindex="-1"></a><span class="co">// A second Ctrl+C now ends the program at once.</span></span>
+<span id="cb16-18"><a href="#cb16-18" aria-hidden="true" tabindex="-1"></a>stop<span class="op">()</span></span>
+<span id="cb16-19"><a href="#cb16-19" aria-hidden="true" tabindex="-1"></a>logger<span class="op">.</span>Info<span class="op">(</span><span class="st">&quot;shutting down&quot;</span><span class="op">,</span> <span class="st">&quot;wait&quot;</span><span class="op">,</span> <span class="st">&quot;up to 10s&quot;</span><span class="op">)</span></span>
+<span id="cb16-20"><a href="#cb16-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-21"><a href="#cb16-21" aria-hidden="true" tabindex="-1"></a>shutdownCtx<span class="op">,</span> cancel <span class="op">:=</span> context<span class="op">.</span>WithTimeout<span class="op">(</span>context<span class="op">.</span>Background<span class="op">(),</span> <span class="dv">10</span><span class="op">*</span>time<span class="op">.</span>Second<span class="op">)</span></span>
+<span id="cb16-22"><a href="#cb16-22" aria-hidden="true" tabindex="-1"></a><span class="cf">defer</span> cancel<span class="op">()</span></span>
+<span id="cb16-23"><a href="#cb16-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-24"><a href="#cb16-24" aria-hidden="true" tabindex="-1"></a>err <span class="op">:=</span> srv<span class="op">.</span>Shutdown<span class="op">(</span>shutdownCtx<span class="op">)</span></span>
+<span id="cb16-25"><a href="#cb16-25" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> err <span class="op">!=</span> <span class="ot">nil</span> <span class="op">{</span></span>
+<span id="cb16-26"><a href="#cb16-26" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> fmt<span class="op">.</span>Errorf<span class="op">(</span><span class="st">&quot;shutdown: %w&quot;</span><span class="op">,</span> err<span class="op">)</span></span>
+<span id="cb16-27"><a href="#cb16-27" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb16-28"><a href="#cb16-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-29"><a href="#cb16-29" aria-hidden="true" tabindex="-1"></a><span class="co">// After Shutdown, ListenAndServe returns http.ErrServerClosed. That is the</span></span>
+<span id="cb16-30"><a href="#cb16-30" aria-hidden="true" tabindex="-1"></a><span class="co">// normal way for it to end.</span></span>
+<span id="cb16-31"><a href="#cb16-31" aria-hidden="true" tabindex="-1"></a>err <span class="op">=</span> <span class="op">&lt;-</span>serverErr</span>
+<span id="cb16-32"><a href="#cb16-32" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="op">!</span>errors<span class="op">.</span>Is<span class="op">(</span>err<span class="op">,</span> http<span class="op">.</span>ErrServerClosed<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb16-33"><a href="#cb16-33" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> err</span>
+<span id="cb16-34"><a href="#cb16-34" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb16-35"><a href="#cb16-35" aria-hidden="true" tabindex="-1"></a>logger<span class="op">.</span>Info<span class="op">(</span><span class="st">&quot;server stopped&quot;</span><span class="op">)</span></span>
+<span id="cb16-36"><a href="#cb16-36" aria-hidden="true" tabindex="-1"></a><span class="cf">return</span> <span class="ot">nil</span></span></code></pre></div>
+<p>Step by step:</p>
+<ul>
+<li><strong><code>ListenAndServe</code> runs in a goroutine</strong>, as
+in Chapter 36, because it does not return while the server runs. Its
+result goes into the channel <code>serverErr</code>. The channel has
+room for one value, so the goroutine never waits for someone to receive
+it.</li>
+<li><strong>The <code>select</code></strong> from Chapter 39 waits for
+whichever comes first. If the server could not start, for example
+because the port is taken, its error arrives on <code>serverErr</code>,
+and <code>run</code> returns it. If Ctrl+C is pressed, <code>ctx</code>
+is cancelled, and the code goes on.</li>
+<li><strong><code>stop()</code></strong> stops catching Ctrl+C, so that
+a second press ends the program at once, for someone who does not want
+to wait.</li>
+<li><strong><code>srv.Shutdown(shutdownCtx)</code></strong> closes the
+door: the server stops listening, so no new connection gets in. Then it
+waits until every running request has its reply. The context from
+<code>context.WithTimeout</code> limits that wait to ten seconds. If a
+request is still running then, <code>Shutdown</code> gives up and
+returns an error.</li>
+<li><strong><code>&lt;-serverErr</code></strong> collects the result of
+<code>ListenAndServe</code>. Once <code>Shutdown</code> is called, it
+returns <code>http.ErrServerClosed</code>. That error means "stopped as
+asked", so <code>run</code> checks for it with <code>errors.Is</code>
+from Chapter 33, and does not report it as a failure.</li>
+</ul>
+<p><code>main</code> makes a text logger, calls <code>run</code>, and
+exits with code 1 if it gets an error back.</p>
+<p>To see it work, start the server, and in a second terminal ask for
+the slow page:</p>
+<pre><code>curl.exe http://localhost:8080/slow</code></pre>
+<p>While <code>curl.exe</code> waits, press Ctrl+C in the server's
+terminal. The server logs:</p>
+<pre><code>time=2026-11-26T10:15:04.512+07:00 level=INFO msg=&quot;server starting&quot; addr=localhost:8080
+time=2026-11-26T10:15:09.031+07:00 level=INFO msg=&quot;shutting down&quot; wait=&quot;up to 10s&quot;
+time=2026-11-26T10:15:12.640+07:00 level=INFO msg=&quot;server stopped&quot;</code></pre>
+<p>and <code>curl.exe</code> still gets its reply:</p>
+<pre><code>Done, after 5 seconds.</code></pre>
+<p><code>server stopped</code> comes a few seconds after
+<code>shutting down</code>: that is the server waiting for the slow
+request. Try the same with
+<a class="src-link" href="../exercises/47/04-server-timeouts.go" target="_blank" rel="noopener"><code>exercises/47/04-server-timeouts.go</code></a>, which has no
+<code>/slow</code>, but would cut any running request off:
+<code>curl.exe</code> gets no reply, and prints an error instead.</p>
+<h2 id="files-inside-the-program-embed">Files inside the program:
+embed</h2>
+<p>Chapter 43 read templates from a folder with
+<code>template.ParseFiles</code>, and the Part 9 projects said "run this
+program from its own folder". The path <code>templates/home.html</code>
+is relative, so a program started anywhere else cannot find its
+templates. A program that you hand to someone must not depend on
+that.</p>
+<p>The package <strong><code>embed</code></strong> puts files
+<em>inside</em> the program when it is built. This is
+<a class="src-link" href="../exercises/47/06-embed/main.go" target="_blank" rel="noopener"><code>exercises/47/06-embed/main.go</code></a>, a module with a
+<code>templates</code> folder and a <code>static</code> folder next to
+it:</p>
+<div class="sourceCode" id="cb20"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="co">// files holds the folders templates and static, read when the program is</span></span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a><span class="co">// built. The comment must sit right above the variable, with no space after //.</span></span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a><span class="co">//</span></span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a><span class="co">//go:embed templates static</span></span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a><span class="kw">var</span> files embed<span class="op">.</span>FS</span></code></pre></div>
+<p>The line <code>//go:embed templates static</code> looks like a
+comment, but it is a <strong>directive</strong>: an instruction to
+<code>go build</code>. It says "put the folders <code>templates</code>
+and <code>static</code> into the variable below". The variable has the
+type <code>embed.FS</code>, a small read-only file system that lives in
+memory. The rules are strict:</p>
+<ul>
+<li>The directive sits right above a package-level variable, and is
+written <code>//go:embed</code>, with no space after <code>//</code>.
+With a space, it is only a comment, and the variable stays empty.</li>
+<li>The file must <code>import "embed"</code>.</li>
+<li>The names are relative to the folder of the <code>.go</code> file,
+and cannot go up with <code>..</code>. Several names are separated by
+spaces. A name can also be a single file, or a pattern like
+<code>templates/*.html</code>.</li>
+</ul>
+<p>Two functions from earlier chapters have a form that reads from such
+a file system:</p>
+<div class="sourceCode" id="cb21"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>parsed<span class="op">,</span> err <span class="op">:=</span> template<span class="op">.</span>ParseFS<span class="op">(</span>files<span class="op">,</span> <span class="st">&quot;templates/*.html&quot;</span><span class="op">)</span></span></code></pre></div>
+<div class="sourceCode" id="cb22"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="co">// The paths inside files start with static/, the same as the URLs.</span></span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>mux<span class="op">.</span>Handle<span class="op">(</span><span class="st">&quot;GET /static/&quot;</span><span class="op">,</span> http<span class="op">.</span>FileServerFS<span class="op">(</span>files<span class="op">))</span></span></code></pre></div>
+<ul>
+<li><strong><code>template.ParseFS</code></strong> is
+<code>template.ParseFiles</code> for an <code>embed.FS</code>, and it
+takes patterns like <code>templates/*.html</code>.</li>
+<li><strong><code>http.FileServerFS</code></strong> makes a handler that
+serves files from it. A request for <code>/static/style.css</code> gets
+the file <code>static/style.css</code> inside <code>files</code>.</li>
+</ul>
+<p>Run it from its folder:</p>
+<pre><code>cd exercises/47/06-embed
+go run .</code></pre>
+<p>The page at <code>http://localhost:8080</code> is green: its
+stylesheet came from inside the program. Now build it into
+<code>go-work</code>, which is three folders up, and run it from
+there:</p>
+<pre><code>go build -o ..\..\..\embeddemo.exe .
+cd ..\..\..
+.\embeddemo.exe</code></pre>
+<p>The page is the same, although there is no <code>templates</code>
+folder in <code>go-work</code>. The files were read once, when the
+program was built. That is also the one thing to remember: after you
+change a template, build again. <code>go run .</code> builds every time,
+so it always shows the latest files.</p>
+<div class="try-this">
+<p>Change the text in
+<a class="src-link" href="../exercises/47/06-embed/templates/home.html" target="_blank" rel="noopener"><code>exercises/47/06-embed/templates/home.html</code></a>. Run the old
+<code>embeddemo.exe</code> again, and the page has not changed. Build it
+again, and it has.</p>
+</div>
+<h2 id="checking-with-go-vet">Checking with go vet</h2>
+<p>Some mistakes compile and run, but are still wrong. This is
+<a class="src-link" href="../exercises/47/07-vet-finds.go" target="_blank" rel="noopener"><code>exercises/47/07-vet-finds.go</code></a>, inside <code>main</code>:</p>
+<div class="sourceCode" id="cb25"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>count <span class="op">:=</span> <span class="dv">3</span></span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Printf<span class="op">(</span><span class="st">&quot;Saved %d notes to %s</span><span class="ch">\n</span><span class="st">&quot;</span><span class="op">,</span> count<span class="op">)</span></span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>slog<span class="op">.</span>Info<span class="op">(</span><span class="st">&quot;saved&quot;</span><span class="op">,</span> <span class="st">&quot;count&quot;</span><span class="op">,</span> count<span class="op">,</span> <span class="st">&quot;file&quot;</span><span class="op">)</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>Saved 3 notes to %!s(MISSING)
+2026/11/26 10:15:04 INFO saved count=3 !BADKEY=file</code></pre>
+<p><code>%s</code> has no value to fill it, and <code>"file"</code> is a
+key with no value, so <code>slog</code> marks it <code>!BADKEY</code>.
+Neither stops the program. In a log that nobody reads until something
+breaks, mistakes like these stay hidden for months.</p>
+<p><strong><code>go vet</code></strong> looks for this kind of mistake
+without running the program:</p>
+<pre><code>go vet exercises/47/07-vet-finds.go</code></pre>
+<p>After a line or two starting with <code>#</code>, which name the
+package, it reports both:</p>
+<pre><code>exercises\47\07-vet-finds.go:15:2: fmt.Printf format %s reads arg #2, but call has 1 arg
+exercises\47\07-vet-finds.go:16:2: call to slog.Info missing a final value</code></pre>
+<p>In a module, run <code>go vet ./...</code> from the top folder, as in
+Chapter 25. It checks every package, and prints nothing when it finds
+nothing. Make it a habit before every build that you hand to
+someone.</p>
+<h2 id="building-to-ship">Building to ship</h2>
+<p>Chapter 32 built a <code>.exe</code> with <code>go build -o</code>.
+Three more things make it ready to hand over.</p>
+<h3 id="a-version-number">A version number</h3>
+<p>When someone reports a problem, the first question is "which version
+do you have?". The program should be able to answer. Give
+<code>package main</code> a variable:</p>
+<div class="sourceCode" id="cb29"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="co">// version is replaced when building with -ldflags &quot;-X main.version=...&quot;.</span></span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a><span class="kw">var</span> version <span class="op">=</span> <span class="st">&quot;dev&quot;</span></span></code></pre></div>
+<p>and set it when building:</p>
+<pre><code>go build -ldflags &quot;-X main.version=1.0.0&quot; -o notes.exe .</code></pre>
+<p><code>-ldflags</code> passes settings to the <strong>linker</strong>,
+the last step of <code>go build</code>, which joins everything into one
+file. <code>-X main.version=1.0.0</code> tells it to put
+<code>"1.0.0"</code> in the variable <code>version</code> of package
+<code>main</code>. A plain <code>go run</code> or <code>go build</code>
+leaves it as <code>"dev"</code>, so a copy built by hand is never
+mistaken for a real release.</p>
+<p><code>-X</code> only works on a package-level <code>string</code>
+variable, not on a constant. If the name is wrong, for example
+<code>main.Version</code> with a capital letter, nothing is replaced and
+nothing is reported: the program just says <code>dev</code>. Check the
+result.</p>
+<h3 id="a-smaller-file">A smaller file</h3>
+<p>The linker also puts in a table of names and extra information for
+debuggers. A program you ship does not need them. <code>-s</code> leaves
+the table out, and <code>-w</code> the debugger information. Several
+linker settings go into one <code>-ldflags</code>, separated by
+spaces:</p>
+<pre><code>go build -ldflags &quot;-s -w -X main.version=1.0.0&quot; -o notes.exe .</code></pre>
+<p>The <code>.exe</code> is noticeably smaller, often by a quarter or
+more. If the program crashes, the message still names the functions, so
+you lose nothing you would use.</p>
+<h3 id="building-for-linux">Building for Linux</h3>
+<p>Many servers run Linux, not Windows. Go can build a program for
+another system from your own computer. This is called
+<strong>cross-compiling</strong>. Two settings choose the target:
+<strong><code>GOOS</code></strong>, the operating system, and
+<strong><code>GOARCH</code></strong>, the kind of processor.
+<code>go env</code> shows what they are now:</p>
+<pre><code>go env GOOS GOARCH
+windows
+amd64</code></pre>
+<p>They are environment variables, so you set them with
+<code>$env:</code>, build, and remove them again:</p>
+<pre><code>$env:GOOS = &quot;linux&quot;
+$env:GOARCH = &quot;amd64&quot;
+go build -ldflags &quot;-s -w -X main.version=1.0.0&quot; -o notes-linux .
+Remove-Item Env:GOOS, Env:GOARCH</code></pre>
+<p><code>notes-linux</code> is a Linux program. It has no
+<code>.exe</code> at the end, because Linux does not use one, and it
+cannot run on Windows. Copy it to a Linux computer, and it runs there
+with no Go installed. Common targets:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th><code>GOOS</code></th>
+<th><code>GOARCH</code></th>
+<th>For</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>windows</code></td>
+<td><code>amd64</code></td>
+<td>Most Windows PCs.</td>
+</tr>
+<tr>
+<td><code>linux</code></td>
+<td><code>amd64</code></td>
+<td>Most Linux servers.</td>
+</tr>
+<tr>
+<td><code>linux</code></td>
+<td><code>arm64</code></td>
+<td>A Raspberry Pi with a 64-bit system, and some servers.</td>
+</tr>
+<tr>
+<td><code>darwin</code></td>
+<td><code>arm64</code></td>
+<td>A Mac with an Apple chip.</td>
+</tr>
+</tbody>
+</table></div>
+<div class="warn">
+<p>Do not forget <code>Remove-Item</code>. While <code>GOOS</code> is
+<code>linux</code>, every <code>go build</code> in that window makes
+Linux programs, and <code>go run</code> fails because Windows cannot
+start them.</p>
+</div>
+<p>Cross-compiling just works because the programs in this book are pure
+Go, using only the standard library. Embedded files come along too.</p>
+<h2 id="putting-it-together-the-notes-server">Putting it together: the
+notes server</h2>
+<p><a class="src-link" href="../exercises/47/08-notes-server/" target="_blank" rel="noopener"><code>exercises/47/08-notes-server/</code></a> is the notes server from
+Chapter 44 with a JSON list from Chapter 45, and everything from this
+chapter. It is one long <code>main.go</code>, in sections:</p>
+<ul>
+<li><strong>Settings</strong>: <code>loadConfig</code> as above, plus a
+<code>-version</code> flag, and <code>newLogger</code>, which makes a
+text or JSON logger at the chosen level.</li>
+<li><strong>Notes and the file they live in</strong>: the
+<code>noteStore</code> with its mutex.</li>
+<li><strong>Web</strong>: the handlers, and <code>logRequests</code>,
+which logs every request at the debug level.</li>
+<li><strong>Starting and stopping</strong>: <code>run</code>, with the
+time limits and the clean stop.</li>
+</ul>
+<p>The template and the stylesheet are embedded. <code>main</code> is
+short:</p>
+<div class="sourceCode" id="cb34"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a>    cfg<span class="op">,</span> err <span class="op">:=</span> loadConfig<span class="op">()</span></span>
+<span id="cb34-3"><a href="#cb34-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> err <span class="op">!=</span> <span class="ot">nil</span> <span class="op">{</span></span>
+<span id="cb34-4"><a href="#cb34-4" aria-hidden="true" tabindex="-1"></a>        fmt<span class="op">.</span>Fprintln<span class="op">(</span>os<span class="op">.</span>Stderr<span class="op">,</span> <span class="st">&quot;Error:&quot;</span><span class="op">,</span> err<span class="op">)</span></span>
+<span id="cb34-5"><a href="#cb34-5" aria-hidden="true" tabindex="-1"></a>        os<span class="op">.</span>Exit<span class="op">(</span><span class="dv">1</span><span class="op">)</span></span>
+<span id="cb34-6"><a href="#cb34-6" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb34-7"><a href="#cb34-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> cfg<span class="op">.</span>showVersion <span class="op">{</span></span>
+<span id="cb34-8"><a href="#cb34-8" aria-hidden="true" tabindex="-1"></a>        fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;notes&quot;</span><span class="op">,</span> version<span class="op">)</span></span>
+<span id="cb34-9"><a href="#cb34-9" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span></span>
+<span id="cb34-10"><a href="#cb34-10" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb34-11"><a href="#cb34-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb34-12"><a href="#cb34-12" aria-hidden="true" tabindex="-1"></a>    logger<span class="op">,</span> err <span class="op">:=</span> newLogger<span class="op">(</span>cfg<span class="op">)</span></span>
+<span id="cb34-13"><a href="#cb34-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> err <span class="op">!=</span> <span class="ot">nil</span> <span class="op">{</span></span>
+<span id="cb34-14"><a href="#cb34-14" aria-hidden="true" tabindex="-1"></a>        fmt<span class="op">.</span>Fprintln<span class="op">(</span>os<span class="op">.</span>Stderr<span class="op">,</span> <span class="st">&quot;Error:&quot;</span><span class="op">,</span> err<span class="op">)</span></span>
+<span id="cb34-15"><a href="#cb34-15" aria-hidden="true" tabindex="-1"></a>        os<span class="op">.</span>Exit<span class="op">(</span><span class="dv">1</span><span class="op">)</span></span>
+<span id="cb34-16"><a href="#cb34-16" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb34-17"><a href="#cb34-17" aria-hidden="true" tabindex="-1"></a>    slog<span class="op">.</span>SetDefault<span class="op">(</span>logger<span class="op">)</span></span>
+<span id="cb34-18"><a href="#cb34-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb34-19"><a href="#cb34-19" aria-hidden="true" tabindex="-1"></a>    err <span class="op">=</span> run<span class="op">(</span>cfg<span class="op">)</span></span>
+<span id="cb34-20"><a href="#cb34-20" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> err <span class="op">!=</span> <span class="ot">nil</span> <span class="op">{</span></span>
+<span id="cb34-21"><a href="#cb34-21" aria-hidden="true" tabindex="-1"></a>        slog<span class="op">.</span>Error<span class="op">(</span><span class="st">&quot;server failed&quot;</span><span class="op">,</span> <span class="st">&quot;err&quot;</span><span class="op">,</span> err<span class="op">)</span></span>
+<span id="cb34-22"><a href="#cb34-22" aria-hidden="true" tabindex="-1"></a>        os<span class="op">.</span>Exit<span class="op">(</span><span class="dv">1</span><span class="op">)</span></span>
+<span id="cb34-23"><a href="#cb34-23" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb34-24"><a href="#cb34-24" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Errors in the settings are printed with <code>fmt</code>, because the
+logger does not exist yet. From then on, everything goes through
+<code>slog</code>. Check it, build it and run it:</p>
+<pre><code>cd exercises/47/08-notes-server
+go vet ./...
+go build -ldflags &quot;-s -w -X main.version=1.0.0&quot; -o notes.exe .
+.\notes.exe -version
+notes 1.0.0
+
+.\notes.exe -log-level debug
+time=2026-11-26T10:20:31.118+07:00 level=INFO msg=&quot;server starting&quot; addr=localhost:8080 file=notes.json notes=0 version=1.0.0</code></pre>
+<p>Open <code>http://localhost:8080</code> and add a note. With the
+debug level, every request gets a line, including the stylesheet and the
+browser's request for an icon:</p>
+<pre><code>time=2026-11-26T10:20:44.902+07:00 level=INFO msg=&quot;note added&quot; id=1
+time=2026-11-26T10:20:44.903+07:00 level=DEBUG msg=request method=POST path=/notes took=1.2073ms
+time=2026-11-26T10:20:44.910+07:00 level=DEBUG msg=request method=GET path=/ took=503.1µs</code></pre>
+<p>Press Ctrl+C, and it logs <code>shutting down</code> and
+<code>server stopped</code>. <code>notes.exe</code> is the only file it
+needs: copy it to any folder and start it there, and
+<code>notes.json</code> appears in that folder. Go back up to
+<code>go-work</code> with <code>cd ../../..</code> when you are
+done.</p>
+<p>All of <code>main.go</code> lives in one package, <code>main</code>,
+and it is getting long. The next chapter splits a program like this into
+packages, each with one job.</p>
+<div class="try-this">
+<p>Start <code>notes.exe</code> with <code>-log-format json</code>. Then
+set <code>$env:NOTES_LOG_LEVEL = "warn"</code> and start it again: the
+start line is gone, because it is at the info level. Remove the variable
+afterwards.</p>
+</div>
+<h2 id="homework">Homework</h2>
+<p>Homework starters are in <a class="src-link" href="../exercises/47/homework/" target="_blank" rel="noopener"><code>exercises/47/homework/</code></a>. Each
+one runs as it is. Problems 1 to 3 are single files, run from
+<code>go-work</code>. The challenge is a folder with its own
+<code>go.mod</code>, so <code>cd</code> into it and use
+<code>go run .</code>.</p>
+<div class="homework">
+<h3 id="problem-1--log-it">Problem 1 — Log it</h3>
+<p>Open <a class="src-link" href="../exercises/47/homework/01-log-it.go" target="_blank" rel="noopener"><code>exercises/47/homework/01-log-it.go</code></a>. It checks
+temperature readings and reports with <code>fmt.Println</code>. Change
+it to <code>log/slog</code>: a normal reading at the info level, a
+reading above 30 at the warn level, and one below -40, a broken sensor,
+at the error level, each with <code>sensor</code> and
+<code>celsius</code>. Log <code>checking</code> at the debug level
+before each check. A <code>-json</code> flag picks the JSON handler, and
+a <code>-debug</code> flag shows the debug lines. The summary line stays
+on standard output.</p>
+<h3 id="problem-2--settings-from-the-environment">Problem 2 — Settings
+from the environment</h3>
+<p>Open <a class="src-link" href="../exercises/47/homework/02-greeter-config.go" target="_blank" rel="noopener"><code>exercises/47/homework/02-greeter-config.go</code></a>. Give it
+two settings, each with a flag, an environment variable and a default:
+<code>-name</code> (<code>GREET_NAME</code>, default
+<code>friend</code>) and <code>-times</code> (<code>GREET_TIMES</code>,
+default 1, from 1 to 10). A <code>GREET_TIMES</code> that is not a whole
+number, or a <code>-times</code> outside 1 to 10, is an error: print it
+to standard error and exit with code 1.</p>
+<h3 id="problem-3--stop-cleanly">Problem 3 — Stop cleanly</h3>
+<p>Open <a class="src-link" href="../exercises/47/homework/03-clean-stop.go" target="_blank" rel="noopener"><code>exercises/47/homework/03-clean-stop.go</code></a>. Give the
+server its own <code>ServeMux</code> and an <code>http.Server</code>
+with the four time limits, log with <code>slog</code> instead of
+<code>fmt.Println</code>, and make Ctrl+C let a running
+<code>/wait</code> request finish. Do the work in
+<code>run(logger) error</code>, and exit with code 1 from
+<code>main</code> if <code>run</code> returns an error.</p>
+<h3 id="challenge--ship-it">Challenge — Ship it</h3>
+<p>Open the folder <a class="src-link" href="../exercises/47/homework/04-ship-it" target="_blank" rel="noopener"><code>exercises/47/homework/04-ship-it</code></a>. The
+server reads its template from the disk, and its address is fixed. Embed
+the template, take the address from <code>-addr</code>, or
+<code>HELLO_ADDR</code>, or <code>localhost:8080</code>, show a version
+on the page, and make <code>-version</code> print
+<code>hello &lt;version&gt;</code>. Then build <code>hello.exe</code>
+with version <code>1.0.0</code> into <code>go-work</code> and run it
+from there, and build a Linux version too.</p>
+</div>
+<p>Stuck or done? Open the <a
+href="47-logging-config-shipping-solutions.html">homework solutions
+page</a>.</p>
+
+    </article>
+    <nav class="pager">
+      <a class="prev" href="46-calling-an-api-solutions.html">46 Homework solutions</a>
+      <a class="next" href="47-logging-config-shipping-solutions.html">47 Homework solutions</a>
+    </nav>
+  </main>
+</div>
+<script>
+document.querySelectorAll('pre').forEach(function(pre) {
+  var wrap = document.createElement('div');
+  wrap.className = 'code-block';
+  pre.parentNode.insertBefore(wrap, pre);
+  wrap.appendChild(pre);
+
+  var btn = document.createElement('button');
+  btn.className = 'copy-btn';
+  btn.textContent = 'Copy';
+  wrap.appendChild(btn);
+
+  btn.addEventListener('click', function() {
+    var code = pre.querySelector('code') || pre;
+    navigator.clipboard.writeText(code.innerText).then(function() {
+      btn.textContent = 'Copied';
+      btn.classList.add('copied');
+      setTimeout(function() {
+        btn.textContent = 'Copy';
+        btn.classList.remove('copied');
+      }, 1500);
+    }).catch(function() {
+      var range = document.createRange();
+      range.selectNodeContents(code);
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    });
+  });
+});
+</script>
+</body>
+</html>

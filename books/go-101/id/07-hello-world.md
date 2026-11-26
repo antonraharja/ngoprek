@@ -39,9 +39,9 @@ manusia yang diabaikan Go. Baris-baris setelahnya adalah programnya, dan setiap
 program Go di bagian buku ini punya tiga bagian yang sama:
 
 - **`package main`** menyatakan bahwa file ini adalah program yang bisa dijalankan,
-  bukan pustaka untuk dipakai program lain.
-- **`import "fmt"`** memasukkan `fmt`, bagian dari pustaka standar Go yang mencetak
-  teks. Go hanya mengenal pustaka yang diminta oleh sebuah file.
+  bukan library untuk dipakai program lain.
+- **`import "fmt"`** memasukkan `fmt`, bagian dari standard library Go yang mencetak
+  teks. Go hanya mengenal library yang diminta oleh sebuah file.
 - **`func main() { ... }`** adalah tempat program dimulai. Go menjalankan baris-baris
   di antara kurung kurawal `{` dan `}`, dari atas ke bawah, lalu program selesai.
 
@@ -82,7 +82,7 @@ Itulah sebabnya tidak ada file `.exe` yang muncul di foldermu. Itu juga sebabnya
 
 `fmt.Println` adalah sebuah **fungsi** — sepotong kode yang punya nama dan
 melakukan pekerjaan tertentu saat dipanggil. Namanya punya dua bagian: `fmt` adalah
-pustaka tempatnya berada, dan `Println` (singkatan dari "print line") adalah
+library tempatnya berada, dan `Println` (singkatan dari "print line") adalah
 fungsinya. Pekerjaannya adalah menulis apa pun yang kamu berikan ke terminal,
 diikuti dengan baris baru.
 
@@ -263,16 +263,16 @@ menampilkan, dalam tiga baris terpisah:
 - nama depanmu,
 - nama game favoritmu.
 
-### Soal 2 — Cetak sebuah kutipan
+### Soal 2 — Cetak sebuah quote
 
-Buka `exercises/07/homework/02-print-quote.go`. Cetak sebuah kutipan terkenal
+Buka `exercises/07/homework/02-print-quote.go`. Cetak sebuah quote terkenal
 di baris pertama dan nama pengarangnya di baris kedua dalam format ini:
 
     "The best way to predict the future is to invent it."
                                                 — Alan Kay
 
 (Tanda strip sebelum nama pengarang bisa berupa tanda hubung biasa `-`. Spasi
-yang tepat tidak harus persis, asalkan kutipan ada di satu baris dan pengarang
+yang tepat tidak harus persis, asalkan quote ada di satu baris dan pengarang
 ada di baris berikutnya.)
 
 ### Soal 3 — Perbaiki error-nya

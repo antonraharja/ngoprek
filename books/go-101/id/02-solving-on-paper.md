@@ -82,7 +82,7 @@ Semuanya berupa satu garis lurus ke bawah halaman.
 
 ## Membaca diagram alir dengan suara keras
 
-Cara menguji yang bagus adalah membaca diagram alir dengan suara keras sambil
+Cara test yang bagus adalah membaca diagram alir dengan suara keras sambil
 menelusurkan jari di sepanjang panah. Untuk diagram alir sandwich:
 
 > *Mulai. Ambil dua lembar roti. Lalu letakkan mendatar di piring. Lalu oleskan
@@ -123,11 +123,11 @@ satu belah ketupat. Pertanyaannya "apakah di luar dingin?". Dua hasilnya adalah
 pintu".
 :::
 
-## Diagram alir dengan perulangan
+## Diagram alir dengan loop
 
 Pola ketiga adalah **melakukan hal yang sama berulang-ulang** sampai sesuatu
 berubah. Di diagram alir, itu berupa panah yang menunjuk *kembali* ke langkah
-yang sudah kamu lewati. Bentuk ini disebut **perulangan** (*loop*).
+yang sudah kamu lewati. Bentuk ini disebut **loop**.
 
 Diagram alir untuk "mencuci piring kotor":
 
@@ -147,9 +147,9 @@ Baca dengan suara keras:
 > *Mulai. Masih ada piring kotor? Kalau tidak, selesai. Kalau ya, cuci satu
 > piring. Lalu kembali ke atas dan tanyakan lagi.*
 
-Setiap perulangan punya dua bagian: **pertanyaan** (kapan kita berhenti?) dan
+Setiap loop punya dua bagian: **pertanyaan** (kapan kita berhenti?) dan
 **aksi** (apa yang kita kerjakan setiap kali?). Kalau kamu tidak bisa
-mengucapkan keduanya, perulangan itu belum selesai dirancang.
+mengucapkan keduanya, loop itu belum selesai dirancang.
 
 ## Kapan TIDAK memakai diagram alir
 
@@ -169,7 +169,7 @@ lama kalau perlu.
 ### Soal 1 — Sikat gigi
 
 Gambar diagram alir untuk rutinitas sikat gigi pagi. Pakai hanya aksi (persegi
-panjang), tanpa pertanyaan dan tanpa perulangan. Lima sampai tujuh langkah sudah
+panjang), tanpa pertanyaan dan tanpa loop. Lima sampai tujuh langkah sudah
 pas. Mulai dari *ambil sikat gigi* dan akhiri dengan *kembalikan sikat gigi*.
 
 ### Soal 2 — Mau menonton apa
@@ -185,9 +185,9 @@ belah ketupat. Pertanyaan yang disarankan: *apakah dingin?* dan *apakah hujan?*.
 Setiap pertanyaan menuju aksi yang berbeda (atau sepasang aksi). Di akhir,
 jalur-jalur itu bergabung kembali dan berakhir dengan *pakai dan berangkat*.
 
-### Tantangan — Perulangan dengan penghitung
+### Tantangan — Loop dengan penghitung
 
-Gambar diagram alir untuk *melakukan sepuluh push-up*. Harus ada perulangan,
+Gambar diagram alir untuk *melakukan sepuluh push-up*. Harus ada loop,
 yaitu panah yang menunjuk kembali ke langkah sebelumnya, dan harus berhenti
 setelah tepat sepuluh, bukan sembilan dan bukan sebelas. Petunjuk: kamu butuh
 angka yang naik satu setiap kali dan pertanyaan yang memeriksa apakah angka itu

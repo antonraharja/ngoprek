@@ -1,9 +1,9 @@
-# 26. Struct dan metode
+# 26. Struct dan method
 
 Sejauh ini, nilai-nilai yang saling berkaitan hidup terpisah: hadiah quest di satu map dan
 langkah-langkahnya di map lain, ruangan dan inventaris pemain di dua variabel di luar
 `main`. Bab ini memperkenalkan **struct**, yang menyimpan nilai-nilai yang berkaitan di
-satu tempat, dan **metode**, yaitu fungsi yang menjadi milik sebuah tipe. Bagian 6
+satu tempat, dan **method**, yaitu fungsi yang menjadi milik sebuah tipe. Bagian 6
 dibangun di atas dua gagasan ini.
 
 ## Menyimpan data yang berkaitan bersama-sama
@@ -92,7 +92,7 @@ literal seperti itu, jadi buku ini selalu menulis namanya.
 
 ## Satu map, bukan dua
 
-Dengan struct, dua map dari Bab 23 menjadi satu. Kuncinya menemukan quest, dan quest
+Dengan struct, dua map dari Bab 23 menjadi satu. Key-nya menemukan quest, dan quest
 menyimpan semua hal tentang dirinya:
 
 ```go
@@ -192,11 +192,11 @@ tidak bisa dilakukan oleh satu variabel di luar fungsi. Ini berhasil, tetapi `st
 nama yang terlalu umum, dan setiap pemanggilan harus memberikan penghitungnya secara
 eksplisit.
 
-## Metode dan receiver
+## Method dan receiver
 
-**Metode** adalah fungsi yang menjadi milik sebuah tipe. Go tidak punya class: kamu
-mendefinisikan tipenya, lalu menulis metode-metodenya sebagai fungsi terpisah, di
-sampingnya. Yang membuat sebuah fungsi menjadi metode adalah satu parameter tambahan, yang
+**Method** adalah fungsi yang menjadi milik sebuah tipe. Go tidak punya class: kamu
+mendefinisikan tipenya, lalu menulis method-nya sebagai fungsi terpisah, di
+sampingnya. Yang membuat sebuah fungsi menjadi method adalah satu parameter tambahan, yang
 ditulis dalam kurungnya sendiri *sebelum* nama fungsi:
 
 ```go
@@ -215,11 +215,11 @@ func main() {
 ```
 
 Parameter tambahan itu, `(c counter)`, disebut **receiver**. Receiver adalah nilai di
-depan titik ketika metode dipanggil. Pada `c.show()`, Go memberikan nilai `c` kepada
+depan titik ketika method dipanggil. Pada `c.show()`, Go memberikan nilai `c` kepada
 `show`, dan di dalam badannya nilai itu bernama `c`, sama seperti parameter apa pun punya
 nama. Nama receiver biasanya satu atau dua huruf pertama dari nama tipenya.
 
-Di dalam badan metode, receiver adalah variabel biasa: `c.count` membaca sebuah field. Dua
+Di dalam badan method, receiver adalah variabel biasa: `c.count` membaca sebuah field. Dua
 nilai dari satu tipe menjawab untuk dirinya masing-masing, karena setiap pemanggilan
 menerima nilainya sendiri:
 
@@ -240,14 +240,14 @@ func main() {
 }
 ```
 
-Metode juga memungkinkan tipe yang berbeda memakai nama yang sama: `dog` dan `door` boleh
-sama-sama punya metode `open`, karena tipe di depan titik menunjukkan mana yang kamu
+Method juga memungkinkan tipe yang berbeda memakai nama yang sama: `dog` dan `door` boleh
+sama-sama punya method `open`, karena tipe di depan titik menunjukkan mana yang kamu
 maksud.
 
-## Metode mendapat salinan
+## Method mendapat salinan
 
-Receiver pada `(c counter)` adalah **receiver nilai**: metode mendapat salinan struct,
-sama seperti fungsi mendapat salinan parameter int, seperti kata Bab 21. Jadi metode
+Receiver pada `(c counter)` adalah **receiver nilai**: method mendapat salinan struct,
+sama seperti fungsi mendapat salinan parameter int, seperti kata Bab 21. Jadi method
 seperti ini tidak bisa mengubah aslinya:
 
 ```go
@@ -310,26 +310,26 @@ func main() {
 Program ini mencetak `Count: 3`.
 
 ::: try-this
-Buka `exercises/26/03-counter.go`. Tambahkan metode `reset` yang mengembalikan penghitung
+Buka `exercises/26/03-counter.go`. Tambahkan method `reset` yang mengembalikan penghitung
 dengan `count` bernilai `0`. Tugaskan hasilnya kembali ke `c`, lalu panggil `c.show()`
 lagi.
 :::
 
 Menugaskan kembali memang berhasil, tetapi mudah terlupa. Go menghentikanmu kalau kamu
-membuang hasil `append`, tetapi tidak kalau kamu membuang hasil metodemu sendiri.
+membuang hasil `append`, tetapi tidak kalau kamu membuang hasil method-mu sendiri.
 `c.step()` di satu baris tersendiri bisa dikompilasi, dan tidak melakukan apa-apa pada
 `c`. Bab 27 menghilangkan masalah ini dengan **receiver pointer**, yang memungkinkan
-metode mengubah aslinya.
+method mengubah aslinya.
 
-## Metode yang sudah pernah kamu panggil
+## Method yang sudah pernah kamu panggil
 
 Sejak Bab 15 kamu sudah memanggil `reader.ReadString('\n')`. `reader` adalah sebuah nilai,
-dan `ReadString` adalah metode padanya. Itulah sebabnya dia ingat sudah membaca sampai
+dan `ReadString` adalah method padanya. Itulah sebabnya dia ingat sudah membaca sampai
 mana dari satu pemanggilan ke pemanggilan berikutnya.
 
-Tidak semua yang memakai titik adalah metode. Pada `strings.ToUpper(name)`, bagian di
+Tidak semua yang memakai titik adalah method. Pada `strings.ToUpper(name)`, bagian di
 depan titik adalah package, dan `ToUpper` adalah fungsi biasa di dalamnya. String-nya
-masuk sebagai argumen. String sama sekali tidak punya metode, jadi kode ini tidak bisa
+masuk sebagai argumen. String sama sekali tidak punya method, jadi kode ini tidak bisa
 dikompilasi:
 
 ```go
@@ -339,7 +339,7 @@ fmt.Println(name.ToUpper())
 
     name.ToUpper undefined (type string has no field or method ToUpper)
 
-`error` punya metode. `err.Error()` memberikan pesannya sebagai string. Ini isi `main` di
+`error` punya method. `err.Error()` memberikan pesannya sebagai string. Ini isi `main` di
 `exercises/26/04-method-or-function.go`:
 
 ```go
@@ -357,7 +357,7 @@ Bab 29 menunjukkan mengapa `fmt.Println(err)` mencetak pesan yang sama.
 
 ## Nilai kecil untuk game
 
-Struct dan metode paling berguna ketika beberapa keadaan berjalan bersama. Ini seekor
+Struct dan method paling berguna ketika beberapa keadaan berjalan bersama. Ini seekor
 anjing dengan nama dan sisa jumlah gonggongan:
 
 ```go
@@ -403,7 +403,7 @@ Output:
     Rex: Woof!
     Rex is hoarse.
 
-Struct menyimpan keadaannya, dan metode bekerja padanya. Tipe dengan datanya dan metode
+Struct menyimpan keadaannya, dan method bekerja padanya. Tipe dengan datanya dan method
 yang bekerja pada data itu adalah bentuk yang dipakai di sepanjang bagian ini.
 
 Perhatikan `newDog`. Go tidak punya fungsi khusus yang berjalan saat kamu membuat sebuah
@@ -439,21 +439,21 @@ Menjalankannya berhenti dengan:
     exercises\26\06-missing-receiver.go:23:8: c.step undefined (type counter has no field or method step)
 
 Dua error pertama mengatakan bahwa `step` tidak punya `c`. Yang terakhir mengatakan bahwa
-`counter` tidak punya metode `step`, karena `step` tidak terhubung dengannya. Perbaikannya
+`counter` tidak punya method `step`, karena `step` tidak terhubung dengannya. Perbaikannya
 adalah menambahkan receiver: `func (c counter) step() counter {`.
 
 ## PR
 
 Starter PR ada di `exercises/26/homework/`. Setiap starter bisa langsung dijalankan dan
-mencetak satu baris pengganti. Definisikan tipe dan metodemu di luar `main`. Semua metode
-di PR ini memakai receiver nilai, jadi metode yang mengubah sesuatu mengembalikan salinan
+mencetak satu baris pengganti. Definisikan tipe dan method-mu di luar `main`. Semua method
+di PR ini memakai receiver nilai, jadi method yang mengubah sesuatu mengembalikan salinan
 yang sudah diubah.
 
 ::: homework
 ### Soal 1 — Penghitung
 
 Buka `exercises/26/homework/01-counter-object.go`. Buat struct `counter` dengan satu field
-dan tiga metode:
+dan tiga method:
 
 - `count`: field int, yang dimulai dari nilai nolnya.
 - `inc()`: mengembalikan penghitung dengan `count` bertambah 1.
@@ -464,7 +464,7 @@ Panggil secara berurutan, dan cetak nilainya di setiap langkah.
 
 ### Soal 2 — Anjing yang menggonggong
 
-Buka `exercises/26/homework/02-dog.go`. Buat struct `dog` dengan field `name` dan metode
+Buka `exercises/26/homework/02-dog.go`. Buat struct `dog` dengan field `name` dan method
 `bark()` yang mencetak `<name>: Woof!`. Buat anjing kedua dengan nama yang berbeda.
 Panggil `bark()` pada keduanya, dan pastikan masing-masing mencetak namanya sendiri.
 

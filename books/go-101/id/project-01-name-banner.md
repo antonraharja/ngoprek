@@ -53,7 +53,7 @@ Jalankan versimu dengan:
 ## Apa yang belum boleh kamu gunakan
 
 - Variabel. Ketik setiap string secara lengkap di baris `fmt.Println`-nya sendiri.
-- Perulangan. Belum ada `for` untuk mengulang tanda hubung.
+- Loop. Belum ada `for` untuk mengulang tanda hubung.
 - Fungsi buatanmu sendiri. Hanya `main` dan `fmt.Println` yang dibutuhkan.
 
 Semua ini datang di Bagian 3, Bagian 4, dan Bagian 5, dan akan membuat program ini

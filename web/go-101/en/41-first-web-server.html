@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>41. Your first web server — Go 101</title>
+  <meta name="description" content="Go 101: The server in Chapter 40 gave the same answer to every path. A real one has a different answer for each path, and refuses what it cannot do.">
+  <meta name="author" content="Anton Raharja via Claude">
+  <meta name="keywords" content="go, golang, learn go, go tutorial, programming for beginners, go exercises, go web server, go command-line tool, go concurrency, go json api, go testing">
+  <link rel="canonical" href="https://ngoprek.org/go-101/en/41-first-web-server.html">
+  <meta property="og:site_name" content="Ngoprek/Learn">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="41. Your first web server — Go 101">
+  <meta property="og:description" content="Go 101: The server in Chapter 40 gave the same answer to every path. A real one has a different answer for each path, and refuses what it cannot do.">
+  <meta property="og:url" content="https://ngoprek.org/go-101/en/41-first-web-server.html">
+  <meta property="og:image" content="https://ngoprek.org/og-image.png?v=74f27f6198">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ngoprek/Learn: programming and informatics learning books, in English and Bahasa Indonesia">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="id_ID">
+  <link rel="alternate" hreflang="en" href="https://ngoprek.org/go-101/en/41-first-web-server.html">
+  <link rel="alternate" hreflang="id" href="https://ngoprek.org/go-101/id/41-first-web-server.html">
+  <link rel="alternate" hreflang="x-default" href="https://ngoprek.org/go-101/en/41-first-web-server.html">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ngoprek/Learn", "item": "https://ngoprek.org/"}, {"@type": "ListItem", "position": 2, "name": "Go 101", "item": "https://ngoprek.org/go-101/en/index.html"}, {"@type": "ListItem", "position": 3, "name": "41. Your first web server", "item": "https://ngoprek.org/go-101/en/41-first-web-server.html"}]}, {"@type": "TechArticle", "headline": "41. Your first web server", "description": "Go 101: The server in Chapter 40 gave the same answer to every path. A real one has a different answer for each path, and refuses what it cannot do.", "url": "https://ngoprek.org/go-101/en/41-first-web-server.html", "inLanguage": "en", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "isPartOf": {"@type": "Book", "name": "Go 101", "url": "https://ngoprek.org/go-101/en/index.html", "inLanguage": "en", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}}}]}</script>
+  <link rel="stylesheet" href="../assets/style.css?v=149ce8c4f9">
+</head>
+<body>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" hidden>
+<div class="layout">
+  <label for="nav-toggle" class="nav-burger" aria-label="Open menu" title="Menu">
+    <span></span><span></span><span></span>
+  </label>
+  <label for="nav-toggle" class="nav-backdrop" aria-label="Close menu"></label>
+  <aside class="sidebar">
+    <a class="home-link" href="../../index.html">All books</a>
+    <p class="book-title"><a href="../index.html">Go 101</a></p>
+    <ul>
+<li><a href="index.html">Introduction</a></li>
+</ul>
+<details class="nav-section"><summary>Part 1 — Before you write code</summary><ul>
+<li><a href="01-what-is-programming.html">01 What is programming?</a></li>
+<li><a href="02-solving-on-paper.html">02 Solving problems on paper</a></li>
+<li><a href="03-three-building-blocks.html">03 The three building blocks</a></li>
+<li><a href="04-tracing-by-hand.html">04 Tracing a program by hand</a></li>
+<li><a href="05-naming-and-decomposition.html">05 Naming and decomposition</a></li>
+<li><a href="project-00-flowchart.html">Mini-project: Flowchart</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 2 — Getting started</summary><ul>
+<li><a href="06-setup.html">06 Setup</a></li>
+<li><a href="07-hello-world.html">07 Hello, World</a></li>
+<li><a href="08-comments.html">08 Comments and notes</a></li>
+<li><a href="09-print-toolkit.html">09 The print toolkit</a></li>
+<li><a href="10-reading-errors.html">10 Reading error messages</a></li>
+<li><a href="project-01-name-banner.html">Mini-project: Name Banner</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 3 — The basics</summary><ul>
+<li><a href="11-variables-and-types.html">11 Variables and types</a></li>
+<li><a href="12-strings.html">12 Strings</a></li>
+<li><a href="13-numbers-and-math.html">13 Numbers and math</a></li>
+<li><a href="14-working-with-text.html">14 Working with text</a></li>
+<li><a href="15-getting-input.html">15 Getting input</a></li>
+<li><a href="project-02-character-sheet.html">Mini-project: Character Sheet</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 4 — Decisions and repeating</summary><ul>
+<li><a href="16-if-else-switch.html">16 if, else and switch</a></li>
+<li><a href="17-boolean-logic.html">17 Boolean logic in depth</a></li>
+<li><a href="18-loops.html">18 Loops</a></li>
+<li><a href="19-nested-loops.html">19 Nested loops</a></li>
+<li><a href="20-loop-patterns.html">20 Loop patterns</a></li>
+<li><a href="project-03-number-guess.html">Mini-project: Number Guess</a></li>
+<li><a href="project-rock-paper-scissors.html">Mini-project: Rock-Paper-Scissors</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 5 — Data and reusable code</summary><ul>
+<li><a href="21-functions-and-errors.html">21 Functions and errors</a></li>
+<li><a href="22-slices.html">22 Slices</a></li>
+<li><a href="23-maps.html">23 Maps</a></li>
+<li><a href="24-working-with-slices.html">24 Working with slices</a></li>
+<li><a href="25-packages-and-modules.html">25 Packages and modules</a></li>
+<li><a href="project-04-text-adventure.html">Mini-project: Text Adventure</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 6 — Structs and interfaces</summary><ul>
+<li><a href="26-structs-and-methods.html">26 Structs and methods</a></li>
+<li><a href="27-pointers.html">27 Pointers</a></li>
+<li><a href="28-many-structs.html">28 Many structs together</a></li>
+<li><a href="29-composition-and-interfaces.html">29 Composition and interfaces</a></li>
+<li><a href="30-designing-a-type.html">30 Designing a small type</a></li>
+<li><a href="project-05-inventory.html">Mini-project: Inventory</a></li>
+<li><a href="project-monster-battle.html">Mini-project: Monster Battle</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 7 — Command-line tools</summary><ul>
+<li><a href="31-files-and-defer.html">31 Files and defer</a></li>
+<li><a href="32-command-line-arguments.html">32 Command-line arguments</a></li>
+<li><a href="33-errors-in-depth.html">33 Errors in depth</a></li>
+<li><a href="34-testing.html">34 Testing with go test</a></li>
+<li><a href="35-time-and-dates.html">35 Time and dates</a></li>
+<li><a href="project-06-todo-cli.html">Mini-project: To-do Tool</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 8 — Doing things at the same time</summary><ul>
+<li><a href="36-goroutines.html">36 Goroutines</a></li>
+<li><a href="37-channels.html">37 Channels</a></li>
+<li><a href="38-sharing-data.html">38 Sharing data safely</a></li>
+<li><a href="39-select-and-context.html">39 select, timeouts and context</a></li>
+<li><a href="project-07-duplicate-finder.html">Mini-project: Duplicate Finder</a></li>
+</ul></details>
+<details class="nav-section" open><summary>Part 9 — The web</summary><ul>
+<li><a href="40-from-go-to-the-web.html">40 From Go to the web</a></li>
+<li><a href="41-first-web-server.html" class="current">41 Your first web server</a></li>
+<li><a href="42-requests-and-forms.html">42 Requests and forms</a></li>
+<li><a href="43-html-templates.html">43 HTML templates</a></li>
+<li><a href="44-saving-data.html">44 Saving data</a></li>
+<li><a href="project-08-guestbook.html">Mini-project: Guestbook</a></li>
+<li><a href="project-web-scoreboard.html">Mini-project: Web Scoreboard</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 10 — Real apps</summary><ul>
+<li><a href="45-json-api.html">45 Building a JSON API</a></li>
+<li><a href="46-calling-an-api.html">46 Calling an API</a></li>
+<li><a href="47-logging-config-shipping.html">47 Logging, configuration and shipping</a></li>
+<li><a href="48-structuring-a-program.html">48 Structuring a larger program</a></li>
+<li><a href="project-09-expense-tracker.html">Final project: Expense Tracker</a></li>
+</ul></details>
+    <div class="lang-switcher"><span class="lang-current">English</span> / <a href="../id/41-first-web-server.html">Bahasa Indonesia</a></div>
+  </aside>
+  <main>
+    <article>
+      <h1 id="41-your-first-web-server">41. Your first web server</h1>
+<p>The server in Chapter 40 gave the same answer to every path. A real
+one has a different answer for each path, and refuses what it cannot do.
+This chapter adds routes, HTML pages, headers and status codes.</p>
+<h2 id="routes">Routes</h2>
+<p>A <strong>route</strong> connects a pattern to a handler. Here is
+<a class="src-link" href="../exercises/41/01-routes.go" target="_blank" rel="noopener"><code>exercises/41/01-routes.go</code></a>:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 41 example: several routes with Go 1.22 patterns.</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="co">// Run with: go run exercises/41/01-routes.go</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="kw">package</span> main</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="kw">import</span> <span class="op">(</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;fmt&quot;</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;net/http&quot;</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="op">)</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> handleHome<span class="op">(</span>w http<span class="op">.</span>ResponseWriter<span class="op">,</span> r <span class="op">*</span>http<span class="op">.</span>Request<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Fprintln<span class="op">(</span>w<span class="op">,</span> <span class="st">&quot;This is the home page.&quot;</span><span class="op">)</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> handleAbout<span class="op">(</span>w http<span class="op">.</span>ResponseWriter<span class="op">,</span> r <span class="op">*</span>http<span class="op">.</span>Request<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Fprintln<span class="op">(</span>w<span class="op">,</span> <span class="st">&quot;This server was written in Go.&quot;</span><span class="op">)</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>    http<span class="op">.</span>HandleFunc<span class="op">(</span><span class="st">&quot;GET /{$}&quot;</span><span class="op">,</span> handleHome<span class="op">)</span></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>    http<span class="op">.</span>HandleFunc<span class="op">(</span><span class="st">&quot;GET /about&quot;</span><span class="op">,</span> handleAbout<span class="op">)</span></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Server running at http://localhost:8080&quot;</span><span class="op">)</span></span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Press Ctrl+C to stop it.&quot;</span><span class="op">)</span></span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>    err <span class="op">:=</span> http<span class="op">.</span>ListenAndServe<span class="op">(</span><span class="st">&quot;localhost:8080&quot;</span><span class="op">,</span> <span class="ot">nil</span><span class="op">)</span></span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> err <span class="op">!=</span> <span class="ot">nil</span> <span class="op">{</span></span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>        fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Server stopped:&quot;</span><span class="op">,</span> err<span class="op">)</span></span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Run it from <code>go-work</code>. With <code>curl.exe -i</code>, you
+can check each route. This book shows only the first line and the body
+from here on, and leaves out headers that do not matter to the
+example.</p>
+<pre><code>curl.exe -i http://localhost:8080/
+HTTP/1.1 200 OK
+This is the home page.
+
+curl.exe -i http://localhost:8080/about
+HTTP/1.1 200 OK
+This server was written in Go.
+
+curl.exe -i http://localhost:8080/nothing
+HTTP/1.1 404 Not Found
+404 page not found</code></pre>
+<p>You wrote no code for that 404. The router sends it when no pattern
+matches.</p>
+<h2 id="reading-a-pattern">Reading a pattern</h2>
+<p>Go 1.22 added methods and wildcards to patterns.
+<code>"GET /about"</code> has two parts, with one space between
+them:</p>
+<ul>
+<li><code>GET</code> says that the route answers only this method. It
+answers <code>HEAD</code> too, a kind of <code>GET</code> that asks for
+the headers only.</li>
+<li><code>/about</code> is the path.</li>
+</ul>
+<p>Send another method to that path, and Go gives the status 405 by
+itself. <code>-X POST</code> asks <code>curl.exe</code> to use
+<code>POST</code>:</p>
+<pre><code>curl.exe -i -X POST http://localhost:8080/about
+HTTP/1.1 405 Method Not Allowed
+Allow: GET, HEAD
+
+Method Not Allowed</code></pre>
+<p><code>Allow</code> is a header that lists what would have worked.</p>
+<p><code>"GET /{$}"</code> looks strange, and it is there for a reason.
+<strong>A pattern that ends in <code>/</code> matches everything below
+it.</strong> So <code>"GET /"</code> alone would catch
+<code>/nothing</code> too, and reply with the home page and status 200.
+The <code>{$}</code> means "and stop here", so the pattern matches
+<code>/</code> exactly.</p>
+<p>When more than one pattern matches, the most specific one wins, so
+the order of the <code>http.HandleFunc</code> lines does not matter.</p>
+<p>These two mistakes do not stop the program, so they are hard to
+spot:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>You wrote</th>
+<th>What happens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>"GET/about"</code></td>
+<td>With no space, Go reads <code>GET</code> as a computer name.
+<code>/about</code> gives 404.</td>
+</tr>
+<tr>
+<td><code>"get /about"</code></td>
+<td>Methods are case sensitive. A browser sends <code>GET</code>, and
+gets 405.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Registering the same pattern twice crashes the program as soon as it
+starts:</p>
+<pre><code>panic: pattern &quot;GET /about&quot; (registered at C:\go-work\exercises\41\01-routes.go:22) conflicts with pattern &quot;GET /about&quot; (registered at C:\go-work\exercises\41\01-routes.go:21):
+GET /about matches the same requests as GET /about</code></pre>
+<div class="try-this">
+<p>Open <a class="src-link" href="../exercises/41/01-routes.go" target="_blank" rel="noopener"><code>exercises/41/01-routes.go</code></a>. Add a route
+<code>GET /hours</code> that replies with your opening hours. Then try
+<code>/hours/</code>, with a slash at the end, and see the status.</p>
+</div>
+<h2 id="the-two-parameters">The two parameters</h2>
+<p>A handler always has the same two parameters.</p>
+<p><strong><code>r *http.Request</code></strong> is what the visitor
+sent. So far you have used <code>r.Method</code> and
+<code>r.URL.Path</code>. Chapter 42 reads the rest.</p>
+<p><strong><code>w http.ResponseWriter</code></strong> is your side of
+the conversation. It is an interface with three methods:</p>
+<ul>
+<li><code>w.Write</code>, which sends part of the body.
+<code>fmt.Fprintf</code> calls it for you.</li>
+<li><code>w.Header()</code>, which gives you the headers, so that you
+can set them.</li>
+<li><code>w.WriteHeader(code)</code>, which sets the status. If you do
+not call it, the status is 200.</li>
+</ul>
+<p>The order matters, because a response goes out from the top down:
+status, headers, then body. So <strong>first set the headers, then the
+status, then write the body.</strong> Once the body has started, it is
+too late. Calling <code>WriteHeader</code> after writing does not change
+the status, and Go complains in the terminal:</p>
+<pre><code>2026/11/05 01:33:24 http: superfluous response.WriteHeader call from main.handleCreated (03-status-codes.go:29)</code></pre>
+<p>Setting a header after writing is simply ignored, with no message at
+all.</p>
+<h2 id="sending-html">Sending HTML</h2>
+<p>A browser shows plain text as it is. To get a heading or a link, send
+<strong>HTML</strong>, which is text with tags in angle brackets. This
+book assumes only a little of it: <code>&lt;h1&gt;</code> is a big
+heading, <code>&lt;p&gt;</code> is a paragraph,
+<code>&lt;a href="..."&gt;</code> is a link, and <code>&lt;ul&gt;</code>
+and <code>&lt;li&gt;</code> make a list.</p>
+<p>The browser has to be told that it is getting HTML. That is what the
+<code>Content-Type</code> header does. Here is the important part of
+<a class="src-link" href="../exercises/41/02-html-page.go" target="_blank" rel="noopener"><code>exercises/41/02-html-page.go</code></a>:</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> homePage <span class="op">=</span> <span class="st">`&lt;!DOCTYPE html&gt;</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="st">&lt;html&gt;</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="st">&lt;head&gt;</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="st">&lt;meta charset=&quot;utf-8&quot;&gt;</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="st">&lt;title&gt;Home&lt;/title&gt;</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a><span class="st">&lt;/head&gt;</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a><span class="st">&lt;body&gt;</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a><span class="st">&lt;h1&gt;Welcome&lt;/h1&gt;</span></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a><span class="st">&lt;p&gt;This page came from a Go string.&lt;/p&gt;</span></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a><span class="st">&lt;p&gt;&lt;a href=&quot;/about&quot;&gt;About this server&lt;/a&gt;&lt;/p&gt;</span></span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a><span class="st">&lt;/body&gt;</span></span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a><span class="st">&lt;/html&gt;</span></span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a><span class="st">`</span></span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> handleHome<span class="op">(</span>w http<span class="op">.</span>ResponseWriter<span class="op">,</span> r <span class="op">*</span>http<span class="op">.</span>Request<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>    w<span class="op">.</span>Header<span class="op">().</span>Set<span class="op">(</span><span class="st">&quot;Content-Type&quot;</span><span class="op">,</span> <span class="st">&quot;text/html; charset=utf-8&quot;</span><span class="op">)</span></span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Fprint<span class="op">(</span>w<span class="op">,</span> homePage<span class="op">)</span></span>
+<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>The page is a raw string in backticks, from Chapter 12, so that it
+can span lines and contain <code>"</code>. <code>fmt.Fprint</code>
+writes it with no format and no extra line ending.</p>
+<p><code>charset=utf-8</code> says how the characters are stored, so
+that text such as <code>é</code> shows correctly. Always include it.</p>
+<p>If you leave out the header, Go looks at the start of the body and
+guesses. Here it would guess right. But a guess is not something to rely
+on, so set it yourself.</p>
+<div class="try-this">
+<p>Open <a class="src-link" href="../exercises/41/02-html-page.go" target="_blank" rel="noopener"><code>exercises/41/02-html-page.go</code></a>. Run it, and click the
+link. Change <code>text/html</code> to <code>text/plain</code> in one
+handler, and restart. What does the browser show now?</p>
+</div>
+<h2 id="status-codes">Status codes</h2>
+<p><a class="src-link" href="../exercises/41/03-status-codes.go" target="_blank" rel="noopener"><code>exercises/41/03-status-codes.go</code></a> has one handler for each
+way of setting a status:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> handleOld<span class="op">(</span>w http<span class="op">.</span>ResponseWriter<span class="op">,</span> r <span class="op">*</span>http<span class="op">.</span>Request<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>    http<span class="op">.</span>NotFound<span class="op">(</span>w<span class="op">,</span> r<span class="op">)</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> handlePrivate<span class="op">(</span>w http<span class="op">.</span>ResponseWriter<span class="op">,</span> r <span class="op">*</span>http<span class="op">.</span>Request<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>    http<span class="op">.</span>Error<span class="op">(</span>w<span class="op">,</span> <span class="st">&quot;You may not see this page.&quot;</span><span class="op">,</span> http<span class="op">.</span>StatusForbidden<span class="op">)</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> handleBroken<span class="op">(</span>w http<span class="op">.</span>ResponseWriter<span class="op">,</span> r <span class="op">*</span>http<span class="op">.</span>Request<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>    http<span class="op">.</span>Error<span class="op">(</span>w<span class="op">,</span> <span class="st">&quot;Something went wrong on the server.&quot;</span><span class="op">,</span> http<span class="op">.</span>StatusInternalServerError<span class="op">)</span></span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> handleCreated<span class="op">(</span>w http<span class="op">.</span>ResponseWriter<span class="op">,</span> r <span class="op">*</span>http<span class="op">.</span>Request<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a>    w<span class="op">.</span>WriteHeader<span class="op">(</span>http<span class="op">.</span>StatusCreated<span class="op">)</span></span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Fprintln<span class="op">(</span>w<span class="op">,</span> <span class="st">&quot;This reply has the status 201 Created.&quot;</span><span class="op">)</span></span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>The results:</p>
+<pre><code>curl.exe -i http://localhost:8080/old
+HTTP/1.1 404 Not Found
+404 page not found
+
+curl.exe -i http://localhost:8080/private
+HTTP/1.1 403 Forbidden
+You may not see this page.
+
+curl.exe -i http://localhost:8080/broken
+HTTP/1.1 500 Internal Server Error
+Something went wrong on the server.
+
+curl.exe -i http://localhost:8080/created
+HTTP/1.1 201 Created
+This reply has the status 201 Created.</code></pre>
+<ul>
+<li><strong><code>http.NotFound(w, r)</code></strong> sends the same 404
+as the router.</li>
+<li><strong><code>http.Error(w, text, code)</code></strong> sends the
+status and the text as plain text. Use it for most errors.</li>
+<li><strong><code>http.StatusForbidden</code></strong> and its relatives
+are constants for the numbers. They say what they mean, so use them in
+place of <code>403</code>.</li>
+</ul>
+<p>Neither function ends your handler. They write a response, and then
+your code carries on. So <strong>write <code>return</code> after
+them</strong>, when anything follows. The next chapter shows what
+happens if you forget.</p>
+<h2 id="serving-files-from-a-folder">Serving files from a folder</h2>
+<p>Sometimes a page needs a file exactly as it is, such as a stylesheet.
+Go can serve a whole folder with two lines. This example needs its
+folder, so it is a module of its own, in
+<a class="src-link" href="../exercises/41/04-static-files/" target="_blank" rel="noopener"><code>exercises/41/04-static-files/</code></a>:</p>
+<pre><code>04-static-files/
+    go.mod
+    main.go
+    static/
+        notes.txt
+        style.css</code></pre>
+<p>The two lines, inside <code>main</code>:</p>
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>files <span class="op">:=</span> http<span class="op">.</span>FileServer<span class="op">(</span>http<span class="op">.</span>Dir<span class="op">(</span><span class="st">&quot;static&quot;</span><span class="op">))</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>http<span class="op">.</span>Handle<span class="op">(</span><span class="st">&quot;GET /static/&quot;</span><span class="op">,</span> http<span class="op">.</span>StripPrefix<span class="op">(</span><span class="st">&quot;/static/&quot;</span><span class="op">,</span> files<span class="op">))</span></span></code></pre></div>
+<p><code>http.FileServer</code> is a ready-made handler that answers
+with files from a folder. <code>http.StripPrefix</code> takes
+<code>/static/</code> off the path first, so
+<code>/static/notes.txt</code> looks for <code>notes.txt</code> inside
+the folder. Because this handler is a value with a method and not a
+function of yours, it goes in with <code>http.Handle</code> and not
+<code>http.HandleFunc</code>.</p>
+<p>The folder name is relative to where the program runs, so run it from
+its own folder:</p>
+<pre><code>cd exercises/41/04-static-files
+go run .</code></pre>
+<p>To go back up to <code>go-work</code> afterwards:</p>
+<pre><code>cd ../../..</code></pre>
+<p>Open <code>http://localhost:8080</code>, and the heading is blue
+because of the file. The page links to its stylesheet by a local path.
+Everything the page needs comes from your own server. Requests for files
+outside the folder do not work:</p>
+<pre><code>curl.exe -i http://localhost:8080/static/notes.txt
+HTTP/1.1 200 OK
+These notes are a file in the static folder.
+
+curl.exe -i http://localhost:8080/main.go
+HTTP/1.1 404 Not Found
+404 page not found</code></pre>
+<div class="warn">
+<p>A file server serves everything in its folder, and a request for
+<code>/static/</code> lists the file names. Put only public files in it.
+The rest of this part does not need a file server.</p>
+</div>
+<h2 id="homework">Homework</h2>
+<p>Homework starters are in <a class="src-link" href="../exercises/41/homework/" target="_blank" rel="noopener"><code>exercises/41/homework/</code></a>. Each
+one runs as it is and replies with a placeholder line.</p>
+<div class="homework">
+<h3 id="problem-1--three-pages">Problem 1 — Three pages</h3>
+<p>Open <a class="src-link" href="../exercises/41/homework/01-three-pages.go" target="_blank" rel="noopener"><code>exercises/41/homework/01-three-pages.go</code></a>. Make three
+routes that answer only <code>GET</code>: the home page at
+<code>/</code>, a page at <code>/about</code>, and a page at
+<code>/contact</code>. Each one replies with one line of plain text. Any
+other path must give 404, including <code>/contact/extra</code>.</p>
+<h3 id="problem-2--an-html-page">Problem 2 — An HTML page</h3>
+<p>Open <a class="src-link" href="../exercises/41/homework/02-html-page.go" target="_blank" rel="noopener"><code>exercises/41/homework/02-html-page.go</code></a>. Reply at
+<code>/</code> with an HTML page that has a heading, a paragraph, and a
+list of three things you like. Keep the HTML in a constant, and set the
+<code>Content-Type</code> header.</p>
+<h3 id="problem-3--status-codes">Problem 3 — Status codes</h3>
+<p>Open <a class="src-link" href="../exercises/41/homework/03-status-codes.go" target="_blank" rel="noopener"><code>exercises/41/homework/03-status-codes.go</code></a>. Add three
+routes:</p>
+<ul>
+<li><code>GET /ok</code> replies with status 200 and
+<code>All good.</code></li>
+<li><code>GET /gone</code> replies with <code>http.NotFound</code>.</li>
+<li><code>GET /locked</code> replies with <code>http.Error</code>, the
+text <code>Locked.</code> and status 403.</li>
+</ul>
+<p>Check the status of each one with <code>curl.exe -i</code>.</p>
+<h3 id="challenge--a-small-site">Challenge — A small site</h3>
+<p>Open <a class="src-link" href="../exercises/41/homework/04-small-site.go" target="_blank" rel="noopener"><code>exercises/41/homework/04-small-site.go</code></a>. Write a
+helper function:</p>
+<div class="sourceCode" id="cb14"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> writePage<span class="op">(</span>w http<span class="op">.</span>ResponseWriter<span class="op">,</span> status <span class="dt">int</span><span class="op">,</span> title <span class="dt">string</span><span class="op">,</span> body <span class="dt">string</span><span class="op">)</span></span></code></pre></div>
+<p>It sets the <code>Content-Type</code>, sets the status, and writes a
+whole HTML page with that title and body. Use it from three handlers:
+the home page, <code>/about</code>, and a page of your own. Every page
+has links to the other two. Then make your own 404 page: the pattern
+<code>"GET /"</code> catches any GET path that no other route matches,
+so a handler there can call <code>writePage</code> with
+<code>http.StatusNotFound</code>.</p>
+</div>
+<p>Stuck or finished? Open the <a
+href="41-first-web-server-solutions.html">homework solutions
+page</a>.</p>
+
+    </article>
+    <nav class="pager">
+      <a class="prev" href="40-from-go-to-the-web-solutions.html">40 Homework solutions</a>
+      <a class="next" href="41-first-web-server-solutions.html">41 Homework solutions</a>
+    </nav>
+  </main>
+</div>
+<script>
+document.querySelectorAll('pre').forEach(function(pre) {
+  var wrap = document.createElement('div');
+  wrap.className = 'code-block';
+  pre.parentNode.insertBefore(wrap, pre);
+  wrap.appendChild(pre);
+
+  var btn = document.createElement('button');
+  btn.className = 'copy-btn';
+  btn.textContent = 'Copy';
+  wrap.appendChild(btn);
+
+  btn.addEventListener('click', function() {
+    var code = pre.querySelector('code') || pre;
+    navigator.clipboard.writeText(code.innerText).then(function() {
+      btn.textContent = 'Copied';
+      btn.classList.add('copied');
+      setTimeout(function() {
+        btn.textContent = 'Copy';
+        btn.classList.remove('copied');
+      }, 1500);
+    }).catch(function() {
+      var range = document.createRange();
+      range.selectNodeContents(code);
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    });
+  });
+});
+</script>
+</body>
+</html>

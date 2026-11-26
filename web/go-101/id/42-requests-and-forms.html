@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>42. Request dan form — Go 101</title>
+  <meta name="description" content="Go 101: Sejauh ini, request hanya memilih halaman. Sekarang pengunjung mengirim data kepadamu, di alamat atau di form.">
+  <meta name="author" content="Anton Raharja via Claude">
+  <meta name="keywords" content="go, golang, belajar go, tutorial go, belajar pemrograman, pemrograman untuk pemula, latihan go, server web go, alat baris perintah go, konkurensi go, api json go, testing go">
+  <link rel="canonical" href="https://ngoprek.org/go-101/id/42-requests-and-forms.html">
+  <meta property="og:site_name" content="Ngoprek/Learn">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="42. Request dan form — Go 101">
+  <meta property="og:description" content="Go 101: Sejauh ini, request hanya memilih halaman. Sekarang pengunjung mengirim data kepadamu, di alamat atau di form.">
+  <meta property="og:url" content="https://ngoprek.org/go-101/id/42-requests-and-forms.html">
+  <meta property="og:image" content="https://ngoprek.org/og-image.png?v=74f27f6198">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ngoprek/Learn: programming and informatics learning books, in English and Bahasa Indonesia">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta property="og:locale" content="id_ID">
+  <meta property="og:locale:alternate" content="en_US">
+  <link rel="alternate" hreflang="en" href="https://ngoprek.org/go-101/en/42-requests-and-forms.html">
+  <link rel="alternate" hreflang="id" href="https://ngoprek.org/go-101/id/42-requests-and-forms.html">
+  <link rel="alternate" hreflang="x-default" href="https://ngoprek.org/go-101/en/42-requests-and-forms.html">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ngoprek/Learn", "item": "https://ngoprek.org/"}, {"@type": "ListItem", "position": 2, "name": "Go 101", "item": "https://ngoprek.org/go-101/id/index.html"}, {"@type": "ListItem", "position": 3, "name": "42. Request dan form", "item": "https://ngoprek.org/go-101/id/42-requests-and-forms.html"}]}, {"@type": "TechArticle", "headline": "42. Request dan form", "description": "Go 101: Sejauh ini, request hanya memilih halaman. Sekarang pengunjung mengirim data kepadamu, di alamat atau di form.", "url": "https://ngoprek.org/go-101/id/42-requests-and-forms.html", "inLanguage": "id", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "isPartOf": {"@type": "Book", "name": "Go 101", "url": "https://ngoprek.org/go-101/id/index.html", "inLanguage": "id", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}}}]}</script>
+  <link rel="stylesheet" href="../assets/style.css?v=149ce8c4f9">
+</head>
+<body>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" hidden>
+<div class="layout">
+  <label for="nav-toggle" class="nav-burger" aria-label="Buka menu" title="Menu">
+    <span></span><span></span><span></span>
+  </label>
+  <label for="nav-toggle" class="nav-backdrop" aria-label="Tutup menu"></label>
+  <aside class="sidebar">
+    <a class="home-link" href="../../index.html">Semua buku</a>
+    <p class="book-title"><a href="../index.html">Go 101</a></p>
+    <ul>
+<li><a href="index.html">Pengantar</a></li>
+</ul>
+<details class="nav-section"><summary>Bagian 1 — Sebelum menulis kode</summary><ul>
+<li><a href="01-what-is-programming.html">01 Apa itu pemrograman?</a></li>
+<li><a href="02-solving-on-paper.html">02 Memecahkan masalah di atas kertas</a></li>
+<li><a href="03-three-building-blocks.html">03 Tiga blok bangunan</a></li>
+<li><a href="04-tracing-by-hand.html">04 Menelusuri program secara manual</a></li>
+<li><a href="05-naming-and-decomposition.html">05 Penamaan dan dekomposisi</a></li>
+<li><a href="project-00-flowchart.html">Mini-proyek: Diagram Alir</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 2 — Memulai</summary><ul>
+<li><a href="06-setup.html">06 Persiapan</a></li>
+<li><a href="07-hello-world.html">07 Halo, Dunia</a></li>
+<li><a href="08-comments.html">08 Komentar dan catatan</a></li>
+<li><a href="09-print-toolkit.html">09 Perintah cetak</a></li>
+<li><a href="10-reading-errors.html">10 Membaca pesan error</a></li>
+<li><a href="project-01-name-banner.html">Mini-proyek: Banner Nama</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 3 — Dasar-dasar</summary><ul>
+<li><a href="11-variables-and-types.html">11 Variabel dan tipe</a></li>
+<li><a href="12-strings.html">12 String</a></li>
+<li><a href="13-numbers-and-math.html">13 Angka dan matematika</a></li>
+<li><a href="14-working-with-text.html">14 Bekerja dengan teks</a></li>
+<li><a href="15-getting-input.html">15 Mendapatkan input</a></li>
+<li><a href="project-02-character-sheet.html">Mini-proyek: Lembar Karakter</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 4 — Keputusan dan pengulangan</summary><ul>
+<li><a href="16-if-else-switch.html">16 if, else, dan switch</a></li>
+<li><a href="17-boolean-logic.html">17 Logika boolean secara mendalam</a></li>
+<li><a href="18-loops.html">18 Loop</a></li>
+<li><a href="19-nested-loops.html">19 Nested loop</a></li>
+<li><a href="20-loop-patterns.html">20 Pola loop</a></li>
+<li><a href="project-03-number-guess.html">Mini-proyek: Tebak Angka</a></li>
+<li><a href="project-rock-paper-scissors.html">Mini-proyek: Batu-Gunting-Kertas</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 5 — Data dan kode yang dapat digunakan ulang</summary><ul>
+<li><a href="21-functions-and-errors.html">21 Fungsi dan error</a></li>
+<li><a href="22-slices.html">22 Slice</a></li>
+<li><a href="23-maps.html">23 Map</a></li>
+<li><a href="24-working-with-slices.html">24 Bekerja dengan slice</a></li>
+<li><a href="25-packages-and-modules.html">25 Package dan module</a></li>
+<li><a href="project-04-text-adventure.html">Mini-proyek: Petualangan Teks</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 6 — Struct dan interface</summary><ul>
+<li><a href="26-structs-and-methods.html">26 Struct dan method</a></li>
+<li><a href="27-pointers.html">27 Pointer</a></li>
+<li><a href="28-many-structs.html">28 Banyak struct bersama</a></li>
+<li><a href="29-composition-and-interfaces.html">29 Komposisi dan interface</a></li>
+<li><a href="30-designing-a-type.html">30 Merancang tipe kecil</a></li>
+<li><a href="project-05-inventory.html">Mini-proyek: Inventaris</a></li>
+<li><a href="project-monster-battle.html">Mini-proyek: Pertempuran Monster</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 7 — Program baris perintah</summary><ul>
+<li><a href="31-files-and-defer.html">31 File dan defer</a></li>
+<li><a href="32-command-line-arguments.html">32 Argumen baris perintah</a></li>
+<li><a href="33-errors-in-depth.html">33 Error secara mendalam</a></li>
+<li><a href="34-testing.html">34 Testing dengan go test</a></li>
+<li><a href="35-time-and-dates.html">35 Waktu dan tanggal</a></li>
+<li><a href="project-06-todo-cli.html">Mini-proyek: Alat Daftar Tugas</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 8 — Mengerjakan banyak hal sekaligus</summary><ul>
+<li><a href="36-goroutines.html">36 Goroutine</a></li>
+<li><a href="37-channels.html">37 Channel</a></li>
+<li><a href="38-sharing-data.html">38 Berbagi data dengan aman</a></li>
+<li><a href="39-select-and-context.html">39 select, timeout, dan context</a></li>
+<li><a href="project-07-duplicate-finder.html">Mini-proyek: Pencari Duplikat</a></li>
+</ul></details>
+<details class="nav-section" open><summary>Bagian 9 — Web</summary><ul>
+<li><a href="40-from-go-to-the-web.html">40 Dari Go ke web</a></li>
+<li><a href="41-first-web-server.html">41 Server web pertamamu</a></li>
+<li><a href="42-requests-and-forms.html" class="current">42 Request dan form</a></li>
+<li><a href="43-html-templates.html">43 Template HTML</a></li>
+<li><a href="44-saving-data.html">44 Menyimpan data</a></li>
+<li><a href="project-08-guestbook.html">Mini-proyek: Buku Tamu</a></li>
+<li><a href="project-web-scoreboard.html">Mini-proyek: Papan Skor Web</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 10 — Aplikasi sungguhan</summary><ul>
+<li><a href="45-json-api.html">45 Membangun API JSON</a></li>
+<li><a href="46-calling-an-api.html">46 Memanggil API</a></li>
+<li><a href="47-logging-config-shipping.html">47 Logging, konfigurasi, dan release</a></li>
+<li><a href="48-structuring-a-program.html">48 Menyusun program yang lebih besar</a></li>
+<li><a href="project-09-expense-tracker.html">Proyek akhir: Pencatat Pengeluaran</a></li>
+</ul></details>
+    <div class="lang-switcher"><a href="../en/42-requests-and-forms.html">English</a> / <span class="lang-current">Bahasa Indonesia</span></div>
+  </aside>
+  <main>
+    <article>
+      <h1 id="42-request-dan-form">42. Request dan form</h1>
+<p>Sejauh ini, request hanya memilih halaman. Sekarang pengunjung
+mengirim data kepadamu, di alamat atau di form. Bab ini membaca data
+itu, memeriksanya, dan menjawab dengan status yang tepat. Bab ini juga
+menunjukkan satu kesalahan yang tidak boleh dilakukan programmer
+web.</p>
+<h2 id="semua-input-tidak-bisa-dipercaya">Semua input tidak bisa
+dipercaya</h2>
+<p>Semua isi request datang dari luar programmu. Pengunjung bisa
+mengetik apa saja ke form, mengubah alamat dengan tangan, atau mengirim
+request tanpa browser sama sekali, seperti yang sudah kamu lakukan
+dengan <code>curl.exe</code>. Batasan di HTML-mu, seperti daftar
+pilihan, tidak membatasi apa yang bisa sampai.</p>
+<p>Jadi setiap handler mengikuti langkah yang sama:</p>
+<ol type="1">
+<li>Baca nilainya. Nilai itu selalu berupa string.</li>
+<li>Periksa. Kalau salah, jawab dengan status error dan
+<code>return</code>.</li>
+<li>Kerjakan tugasnya.</li>
+</ol>
+<p>Ini validasi dari Bab 20, dengan status code sebagai ganti bertanya
+lagi.</p>
+<h2 id="query-string">Query string</h2>
+<p>Bagian URL sesudah <code>?</code> adalah <strong>query
+string</strong>. Isinya nama dan nilai:</p>
+<pre><code>http://localhost:8080/add?a=2&amp;b=3</code></pre>
+<p><code>a</code> bernilai <code>2</code>, dan <code>b</code> bernilai
+<code>3</code>, dengan <code>&amp;</code> di antaranya.
+<code>r.URL.Query()</code> memisahkannya, dan <code>.Get</code> membaca
+satu nilai. Ini <a class="src-link" href="../exercises/42/01-query-string.go" target="_blank" rel="noopener"><code>exercises/42/01-query-string.go</code></a>:</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 42 example: reading values from the query string.</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="co">// Run with: go run exercises/42/01-query-string.go</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="kw">package</span> main</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="kw">import</span> <span class="op">(</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;fmt&quot;</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;net/http&quot;</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;strconv&quot;</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="op">)</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> handleHello<span class="op">(</span>w http<span class="op">.</span>ResponseWriter<span class="op">,</span> r <span class="op">*</span>http<span class="op">.</span>Request<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>    name <span class="op">:=</span> r<span class="op">.</span>URL<span class="op">.</span>Query<span class="op">().</span>Get<span class="op">(</span><span class="st">&quot;name&quot;</span><span class="op">)</span></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> name <span class="op">==</span> <span class="st">&quot;&quot;</span> <span class="op">{</span></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>        http<span class="op">.</span>Error<span class="op">(</span>w<span class="op">,</span> <span class="st">&quot;Please give a name, as in /hello?name=Keiko&quot;</span><span class="op">,</span> http<span class="op">.</span>StatusBadRequest<span class="op">)</span></span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span></span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>    w<span class="op">.</span>Header<span class="op">().</span>Set<span class="op">(</span><span class="st">&quot;Content-Type&quot;</span><span class="op">,</span> <span class="st">&quot;text/plain; charset=utf-8&quot;</span><span class="op">)</span></span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Fprintf<span class="op">(</span>w<span class="op">,</span> <span class="st">&quot;Hello, %s!</span><span class="ch">\n</span><span class="st">&quot;</span><span class="op">,</span> name<span class="op">)</span></span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> handleAdd<span class="op">(</span>w http<span class="op">.</span>ResponseWriter<span class="op">,</span> r <span class="op">*</span>http<span class="op">.</span>Request<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>    query <span class="op">:=</span> r<span class="op">.</span>URL<span class="op">.</span>Query<span class="op">()</span></span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a>    a<span class="op">,</span> err <span class="op">:=</span> strconv<span class="op">.</span>Atoi<span class="op">(</span>query<span class="op">.</span>Get<span class="op">(</span><span class="st">&quot;a&quot;</span><span class="op">))</span></span>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> err <span class="op">!=</span> <span class="ot">nil</span> <span class="op">{</span></span>
+<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a>        http<span class="op">.</span>Error<span class="op">(</span>w<span class="op">,</span> <span class="st">&quot;a must be a whole number.&quot;</span><span class="op">,</span> http<span class="op">.</span>StatusBadRequest<span class="op">)</span></span>
+<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span></span>
+<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a>    b<span class="op">,</span> err <span class="op">:=</span> strconv<span class="op">.</span>Atoi<span class="op">(</span>query<span class="op">.</span>Get<span class="op">(</span><span class="st">&quot;b&quot;</span><span class="op">))</span></span>
+<span id="cb2-33"><a href="#cb2-33" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> err <span class="op">!=</span> <span class="ot">nil</span> <span class="op">{</span></span>
+<span id="cb2-34"><a href="#cb2-34" aria-hidden="true" tabindex="-1"></a>        http<span class="op">.</span>Error<span class="op">(</span>w<span class="op">,</span> <span class="st">&quot;b must be a whole number.&quot;</span><span class="op">,</span> http<span class="op">.</span>StatusBadRequest<span class="op">)</span></span>
+<span id="cb2-35"><a href="#cb2-35" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span></span>
+<span id="cb2-36"><a href="#cb2-36" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb2-37"><a href="#cb2-37" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-38"><a href="#cb2-38" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Fprintf<span class="op">(</span>w<span class="op">,</span> <span class="st">&quot;%d + %d = %d</span><span class="ch">\n</span><span class="st">&quot;</span><span class="op">,</span> a<span class="op">,</span> b<span class="op">,</span> a<span class="op">+</span>b<span class="op">)</span></span>
+<span id="cb2-39"><a href="#cb2-39" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb2-40"><a href="#cb2-40" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-41"><a href="#cb2-41" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb2-42"><a href="#cb2-42" aria-hidden="true" tabindex="-1"></a>    http<span class="op">.</span>HandleFunc<span class="op">(</span><span class="st">&quot;GET /hello&quot;</span><span class="op">,</span> handleHello<span class="op">)</span></span>
+<span id="cb2-43"><a href="#cb2-43" aria-hidden="true" tabindex="-1"></a>    http<span class="op">.</span>HandleFunc<span class="op">(</span><span class="st">&quot;GET /add&quot;</span><span class="op">,</span> handleAdd<span class="op">)</span></span>
+<span id="cb2-44"><a href="#cb2-44" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-45"><a href="#cb2-45" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Server running at http://localhost:8080&quot;</span><span class="op">)</span></span>
+<span id="cb2-46"><a href="#cb2-46" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Press Ctrl+C to stop it.&quot;</span><span class="op">)</span></span>
+<span id="cb2-47"><a href="#cb2-47" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-48"><a href="#cb2-48" aria-hidden="true" tabindex="-1"></a>    err <span class="op">:=</span> http<span class="op">.</span>ListenAndServe<span class="op">(</span><span class="st">&quot;localhost:8080&quot;</span><span class="op">,</span> <span class="ot">nil</span><span class="op">)</span></span>
+<span id="cb2-49"><a href="#cb2-49" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> err <span class="op">!=</span> <span class="ot">nil</span> <span class="op">{</span></span>
+<span id="cb2-50"><a href="#cb2-50" aria-hidden="true" tabindex="-1"></a>        fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Server stopped:&quot;</span><span class="op">,</span> err<span class="op">)</span></span>
+<span id="cb2-51"><a href="#cb2-51" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb2-52"><a href="#cb2-52" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p><code>Get</code> mengembalikan string kosong untuk nama yang tidak
+ada, sama seperti untuk nilai kosong, jadi pemeriksaan pada
+<code>name</code> mencakup keduanya. Angka butuh
+<code>strconv.Atoi</code> dan pemeriksaan error-nya, seperti di Bab 21,
+dan teks yang buruk menjadi status 400. Pengunjung yang membuat
+kesalahan, jadi kodenya 4xx. Hasilnya:</p>
+<pre><code>curl.exe -i &quot;http://localhost:8080/hello?name=Keiko&quot;
+HTTP/1.1 200 OK
+Hello, Keiko!
+
+curl.exe -i http://localhost:8080/hello
+HTTP/1.1 400 Bad Request
+Please give a name, as in /hello?name=Keiko
+
+curl.exe -i &quot;http://localhost:8080/add?a=2&amp;b=3&quot;
+HTTP/1.1 200 OK
+2 + 3 = 5
+
+curl.exe -i &quot;http://localhost:8080/add?a=abc&amp;b=3&quot;
+HTTP/1.1 400 Bad Request
+a must be a whole number.</code></pre>
+<div class="warn">
+<p>Di PowerShell, beri tanda kutip ganda pada URL yang memuat
+<code>&amp;</code>. Tanpa itu, PowerShell berhenti dengan error tentang
+<code>&amp;</code>, bahkan sebelum <code>curl.exe</code> berjalan.</p>
+</div>
+<p>Spasi tidak bisa muncul begitu saja di URL, jadi ditulis sebagai
+<code>%20</code> atau <code>+</code>:
+<code>/hello?name=Keiko%20Ito</code> memberikan
+<code>Hello, Keiko Ito!</code>. <code>Get</code> menerjemahkannya
+untukmu. Browser mengodekan URL untukmu ketika kamu mengetiknya.</p>
+<p><code>handleHello</code> mengatur <code>Content-Type</code> menjadi
+<code>text/plain</code> dengan sengaja. Namanya berasal dari pengunjung,
+dan ini berarti jawabannya tidak boleh dibaca sebagai HTML. Bagian
+tentang output yang tidak aman menjelaskan alasannya.</p>
+<div class="try-this">
+<p>Jalankan <a class="src-link" href="../exercises/42/01-query-string.go" target="_blank" rel="noopener"><code>exercises/42/01-query-string.go</code></a>, dan buka
+<code>http://localhost:8080/add?a=9223372036854775807&amp;b=1</code>.
+Jawabannya negatif. Atoi menerima kedua angka, dan jumlahnya tidak muat
+dalam int. Bagaimana kamu menolak angka yang terlalu besar?</p>
+</div>
+<h2 id="nilai-di-path">Nilai di path</h2>
+<p>Pola bisa punya <strong>wildcard</strong> bernama di dalam kurung
+kurawal, yang cocok dengan satu bagian path. <code>r.PathValue</code>
+membacanya. Ini <a class="src-link" href="../exercises/42/02-path-values.go" target="_blank" rel="noopener"><code>exercises/42/02-path-values.go</code></a>, bagian
+handler dan di bawahnya:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> handlePlayer<span class="op">(</span>w http<span class="op">.</span>ResponseWriter<span class="op">,</span> r <span class="op">*</span>http<span class="op">.</span>Request<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>    name <span class="op">:=</span> r<span class="op">.</span>PathValue<span class="op">(</span><span class="st">&quot;name&quot;</span><span class="op">)</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>    w<span class="op">.</span>Header<span class="op">().</span>Set<span class="op">(</span><span class="st">&quot;Content-Type&quot;</span><span class="op">,</span> <span class="st">&quot;text/plain; charset=utf-8&quot;</span><span class="op">)</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Fprintf<span class="op">(</span>w<span class="op">,</span> <span class="st">&quot;This is the page of %s.</span><span class="ch">\n</span><span class="st">&quot;</span><span class="op">,</span> name<span class="op">)</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> handleSquare<span class="op">(</span>w http<span class="op">.</span>ResponseWriter<span class="op">,</span> r <span class="op">*</span>http<span class="op">.</span>Request<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>    n<span class="op">,</span> err <span class="op">:=</span> strconv<span class="op">.</span>Atoi<span class="op">(</span>r<span class="op">.</span>PathValue<span class="op">(</span><span class="st">&quot;n&quot;</span><span class="op">))</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> err <span class="op">!=</span> <span class="ot">nil</span> <span class="op">{</span></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>        http<span class="op">.</span>Error<span class="op">(</span>w<span class="op">,</span> <span class="st">&quot;The path must end in a whole number.&quot;</span><span class="op">,</span> http<span class="op">.</span>StatusBadRequest<span class="op">)</span></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span></span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> n <span class="op">&lt;</span> <span class="op">-</span><span class="dv">1000</span> <span class="op">||</span> n <span class="op">&gt;</span> <span class="dv">1000</span> <span class="op">{</span></span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>        http<span class="op">.</span>Error<span class="op">(</span>w<span class="op">,</span> <span class="st">&quot;The number must be from -1000 to 1000.&quot;</span><span class="op">,</span> http<span class="op">.</span>StatusBadRequest<span class="op">)</span></span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span></span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Fprintf<span class="op">(</span>w<span class="op">,</span> <span class="st">&quot;%d squared is %d</span><span class="ch">\n</span><span class="st">&quot;</span><span class="op">,</span> n<span class="op">,</span> n<span class="op">*</span>n<span class="op">)</span></span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a>    http<span class="op">.</span>HandleFunc<span class="op">(</span><span class="st">&quot;GET /players/{name}&quot;</span><span class="op">,</span> handlePlayer<span class="op">)</span></span>
+<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a>    http<span class="op">.</span>HandleFunc<span class="op">(</span><span class="st">&quot;GET /square/{n}&quot;</span><span class="op">,</span> handleSquare<span class="op">)</span></span></code></pre></div>
+<p>Hasilnya:</p>
+<pre><code>curl.exe -i http://localhost:8080/players/Keiko
+HTTP/1.1 200 OK
+This is the page of Keiko.
+
+curl.exe -i http://localhost:8080/players/a/b
+HTTP/1.1 404 Not Found
+404 page not found
+
+curl.exe -i http://localhost:8080/square/12
+HTTP/1.1 200 OK
+12 squared is 144
+
+curl.exe -i http://localhost:8080/square/abc
+HTTP/1.1 400 Bad Request
+The path must end in a whole number.
+
+curl.exe -i http://localhost:8080/square/99999
+HTTP/1.1 400 Bad Request
+The number must be from -1000 to 1000.</code></pre>
+<p>Pemeriksaan rentang menghentikan overflow yang kamu lihat di kotak
+Coba ini. <code>{name}</code> hanya cocok dengan satu bagian, jadi
+<code>/players/a/b</code> tidak cocok, begitu juga
+<code>/players/</code>.</p>
+<p>Pakai path untuk <em>hal yang mana</em> yang kamu inginkan, dan query
+string untuk <em>bagaimana</em> kamu menginginkannya.</p>
+<h2 id="form">Form</h2>
+<p><strong>Form</strong> HTML memungkinkan pengunjung mengetik nilai,
+dan mengubahnya menjadi request:</p>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode html"><code class="sourceCode html"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;</span><span class="kw">form</span><span class="ot"> action</span><span class="op">=</span><span class="st">&quot;/message&quot;</span><span class="ot"> method</span><span class="op">=</span><span class="st">&quot;post&quot;</span><span class="dt">&gt;</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;</span><span class="kw">p</span><span class="dt">&gt;&lt;</span><span class="kw">label</span><span class="dt">&gt;</span>Message: <span class="dt">&lt;</span><span class="kw">input</span><span class="ot"> type</span><span class="op">=</span><span class="st">&quot;text&quot;</span><span class="ot"> name</span><span class="op">=</span><span class="st">&quot;message&quot;</span><span class="dt">&gt;&lt;/</span><span class="kw">label</span><span class="dt">&gt;&lt;/</span><span class="kw">p</span><span class="dt">&gt;</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;</span><span class="kw">p</span><span class="dt">&gt;&lt;</span><span class="kw">button</span><span class="ot"> type</span><span class="op">=</span><span class="st">&quot;submit&quot;</span><span class="dt">&gt;</span>Send<span class="dt">&lt;/</span><span class="kw">button</span><span class="dt">&gt;&lt;/</span><span class="kw">p</span><span class="dt">&gt;</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;/</span><span class="kw">form</span><span class="dt">&gt;</span></span></code></pre></div>
+<ul>
+<li><code>action</code> adalah path tujuan request.</li>
+<li><code>method</code> adalah <code>get</code> atau
+<code>post</code>.</li>
+<li><code>name</code> pada setiap input adalah nama nilainya. Pengunjung
+tidak pernah melihatnya, dan handlermu memintanya dengan nama ini.</li>
+</ul>
+<h2 id="get-atau-post">GET atau POST</h2>
+<p>Method mengatakan untuk apa request itu:</p>
+<ul>
+<li><strong>GET</strong> meminta sesuatu, dan tidak mengubah apa-apa.
+Form dengan <code>method="get"</code> menaruh nilainya di query string,
+tempat nilai itu bisa dilihat, disimpan sebagai bookmark, dan dimuat
+ulang. Kotak pencarian adalah contoh yang baik.</li>
+<li><strong>POST</strong> mengirim sesuatu yang mengubah hal lain,
+seperti menambah pesan. Nilainya ada di body request. Browser bertanya
+dulu sebelum mengirimnya dua kali.</li>
+</ul>
+<p>Browser dan program lain boleh mengulang GET kapan saja, dan boleh
+mengambil tautan sebelum kamu mengkliknya. Jadi apa pun yang mengubah
+data harus berupa POST.</p>
+<h2 id="membaca-form">Membaca form</h2>
+<p><code>r.FormValue("message")</code> membaca nilai dari form. Dia
+melihat ke body POST dan ke query string, jadi berlaku untuk keduanya.
+Seperti <code>Get</code>, dia mengembalikan string kosong untuk nilai
+yang tidak ada. Ini <a class="src-link" href="../exercises/42/03-form-post.go" target="_blank" rel="noopener"><code>exercises/42/03-form-post.go</code></a>:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 42 example: a form, POST, validation, and a redirect.</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="co">// Run with: go run exercises/42/03-form-post.go</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="kw">package</span> main</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="kw">import</span> <span class="op">(</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;fmt&quot;</span></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;net/http&quot;</span></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;strings&quot;</span></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;unicode/utf8&quot;</span></span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a><span class="op">)</span></span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> maxMessageLength <span class="op">=</span> <span class="dv">100</span></span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> formPage <span class="op">=</span> <span class="st">`&lt;!DOCTYPE html&gt;</span></span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a><span class="st">&lt;html&gt;</span></span>
+<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a><span class="st">&lt;head&gt;</span></span>
+<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a><span class="st">&lt;meta charset=&quot;utf-8&quot;&gt;</span></span>
+<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a><span class="st">&lt;title&gt;Send a message&lt;/title&gt;</span></span>
+<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a><span class="st">&lt;/head&gt;</span></span>
+<span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a><span class="st">&lt;body&gt;</span></span>
+<span id="cb7-22"><a href="#cb7-22" aria-hidden="true" tabindex="-1"></a><span class="st">&lt;h1&gt;Send a message&lt;/h1&gt;</span></span>
+<span id="cb7-23"><a href="#cb7-23" aria-hidden="true" tabindex="-1"></a><span class="st">&lt;form action=&quot;/message&quot; method=&quot;post&quot;&gt;</span></span>
+<span id="cb7-24"><a href="#cb7-24" aria-hidden="true" tabindex="-1"></a><span class="st">&lt;p&gt;&lt;label&gt;Message: &lt;input type=&quot;text&quot; name=&quot;message&quot;&gt;&lt;/label&gt;&lt;/p&gt;</span></span>
+<span id="cb7-25"><a href="#cb7-25" aria-hidden="true" tabindex="-1"></a><span class="st">&lt;p&gt;&lt;button type=&quot;submit&quot;&gt;Send&lt;/button&gt;&lt;/p&gt;</span></span>
+<span id="cb7-26"><a href="#cb7-26" aria-hidden="true" tabindex="-1"></a><span class="st">&lt;/form&gt;</span></span>
+<span id="cb7-27"><a href="#cb7-27" aria-hidden="true" tabindex="-1"></a><span class="st">&lt;/body&gt;</span></span>
+<span id="cb7-28"><a href="#cb7-28" aria-hidden="true" tabindex="-1"></a><span class="st">&lt;/html&gt;</span></span>
+<span id="cb7-29"><a href="#cb7-29" aria-hidden="true" tabindex="-1"></a><span class="st">`</span></span>
+<span id="cb7-30"><a href="#cb7-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-31"><a href="#cb7-31" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> thanksPage <span class="op">=</span> <span class="st">`&lt;!DOCTYPE html&gt;</span></span>
+<span id="cb7-32"><a href="#cb7-32" aria-hidden="true" tabindex="-1"></a><span class="st">&lt;html&gt;</span></span>
+<span id="cb7-33"><a href="#cb7-33" aria-hidden="true" tabindex="-1"></a><span class="st">&lt;head&gt;</span></span>
+<span id="cb7-34"><a href="#cb7-34" aria-hidden="true" tabindex="-1"></a><span class="st">&lt;meta charset=&quot;utf-8&quot;&gt;</span></span>
+<span id="cb7-35"><a href="#cb7-35" aria-hidden="true" tabindex="-1"></a><span class="st">&lt;title&gt;Thank you&lt;/title&gt;</span></span>
+<span id="cb7-36"><a href="#cb7-36" aria-hidden="true" tabindex="-1"></a><span class="st">&lt;/head&gt;</span></span>
+<span id="cb7-37"><a href="#cb7-37" aria-hidden="true" tabindex="-1"></a><span class="st">&lt;body&gt;</span></span>
+<span id="cb7-38"><a href="#cb7-38" aria-hidden="true" tabindex="-1"></a><span class="st">&lt;h1&gt;Thank you&lt;/h1&gt;</span></span>
+<span id="cb7-39"><a href="#cb7-39" aria-hidden="true" tabindex="-1"></a><span class="st">&lt;p&gt;The message arrived. Look at the terminal.&lt;/p&gt;</span></span>
+<span id="cb7-40"><a href="#cb7-40" aria-hidden="true" tabindex="-1"></a><span class="st">&lt;p&gt;&lt;a href=&quot;/&quot;&gt;Send another&lt;/a&gt;&lt;/p&gt;</span></span>
+<span id="cb7-41"><a href="#cb7-41" aria-hidden="true" tabindex="-1"></a><span class="st">&lt;/body&gt;</span></span>
+<span id="cb7-42"><a href="#cb7-42" aria-hidden="true" tabindex="-1"></a><span class="st">&lt;/html&gt;</span></span>
+<span id="cb7-43"><a href="#cb7-43" aria-hidden="true" tabindex="-1"></a><span class="st">`</span></span>
+<span id="cb7-44"><a href="#cb7-44" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-45"><a href="#cb7-45" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> handleForm<span class="op">(</span>w http<span class="op">.</span>ResponseWriter<span class="op">,</span> r <span class="op">*</span>http<span class="op">.</span>Request<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb7-46"><a href="#cb7-46" aria-hidden="true" tabindex="-1"></a>    w<span class="op">.</span>Header<span class="op">().</span>Set<span class="op">(</span><span class="st">&quot;Content-Type&quot;</span><span class="op">,</span> <span class="st">&quot;text/html; charset=utf-8&quot;</span><span class="op">)</span></span>
+<span id="cb7-47"><a href="#cb7-47" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Fprint<span class="op">(</span>w<span class="op">,</span> formPage<span class="op">)</span></span>
+<span id="cb7-48"><a href="#cb7-48" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb7-49"><a href="#cb7-49" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-50"><a href="#cb7-50" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> handleMessage<span class="op">(</span>w http<span class="op">.</span>ResponseWriter<span class="op">,</span> r <span class="op">*</span>http<span class="op">.</span>Request<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb7-51"><a href="#cb7-51" aria-hidden="true" tabindex="-1"></a>    message <span class="op">:=</span> strings<span class="op">.</span>TrimSpace<span class="op">(</span>r<span class="op">.</span>FormValue<span class="op">(</span><span class="st">&quot;message&quot;</span><span class="op">))</span></span>
+<span id="cb7-52"><a href="#cb7-52" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-53"><a href="#cb7-53" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> message <span class="op">==</span> <span class="st">&quot;&quot;</span> <span class="op">{</span></span>
+<span id="cb7-54"><a href="#cb7-54" aria-hidden="true" tabindex="-1"></a>        http<span class="op">.</span>Error<span class="op">(</span>w<span class="op">,</span> <span class="st">&quot;The message is empty.&quot;</span><span class="op">,</span> http<span class="op">.</span>StatusBadRequest<span class="op">)</span></span>
+<span id="cb7-55"><a href="#cb7-55" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span></span>
+<span id="cb7-56"><a href="#cb7-56" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb7-57"><a href="#cb7-57" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> utf8<span class="op">.</span>RuneCountInString<span class="op">(</span>message<span class="op">)</span> <span class="op">&gt;</span> maxMessageLength <span class="op">{</span></span>
+<span id="cb7-58"><a href="#cb7-58" aria-hidden="true" tabindex="-1"></a>        http<span class="op">.</span>Error<span class="op">(</span>w<span class="op">,</span> <span class="st">&quot;The message is too long.&quot;</span><span class="op">,</span> http<span class="op">.</span>StatusBadRequest<span class="op">)</span></span>
+<span id="cb7-59"><a href="#cb7-59" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span></span>
+<span id="cb7-60"><a href="#cb7-60" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb7-61"><a href="#cb7-61" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-62"><a href="#cb7-62" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Printf<span class="op">(</span><span class="st">&quot;Received: %q</span><span class="ch">\n</span><span class="st">&quot;</span><span class="op">,</span> message<span class="op">)</span></span>
+<span id="cb7-63"><a href="#cb7-63" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-64"><a href="#cb7-64" aria-hidden="true" tabindex="-1"></a>    http<span class="op">.</span>Redirect<span class="op">(</span>w<span class="op">,</span> r<span class="op">,</span> <span class="st">&quot;/thanks&quot;</span><span class="op">,</span> http<span class="op">.</span>StatusSeeOther<span class="op">)</span></span>
+<span id="cb7-65"><a href="#cb7-65" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb7-66"><a href="#cb7-66" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-67"><a href="#cb7-67" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> handleThanks<span class="op">(</span>w http<span class="op">.</span>ResponseWriter<span class="op">,</span> r <span class="op">*</span>http<span class="op">.</span>Request<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb7-68"><a href="#cb7-68" aria-hidden="true" tabindex="-1"></a>    w<span class="op">.</span>Header<span class="op">().</span>Set<span class="op">(</span><span class="st">&quot;Content-Type&quot;</span><span class="op">,</span> <span class="st">&quot;text/html; charset=utf-8&quot;</span><span class="op">)</span></span>
+<span id="cb7-69"><a href="#cb7-69" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Fprint<span class="op">(</span>w<span class="op">,</span> thanksPage<span class="op">)</span></span>
+<span id="cb7-70"><a href="#cb7-70" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb7-71"><a href="#cb7-71" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-72"><a href="#cb7-72" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb7-73"><a href="#cb7-73" aria-hidden="true" tabindex="-1"></a>    http<span class="op">.</span>HandleFunc<span class="op">(</span><span class="st">&quot;GET /{$}&quot;</span><span class="op">,</span> handleForm<span class="op">)</span></span>
+<span id="cb7-74"><a href="#cb7-74" aria-hidden="true" tabindex="-1"></a>    http<span class="op">.</span>HandleFunc<span class="op">(</span><span class="st">&quot;POST /message&quot;</span><span class="op">,</span> handleMessage<span class="op">)</span></span>
+<span id="cb7-75"><a href="#cb7-75" aria-hidden="true" tabindex="-1"></a>    http<span class="op">.</span>HandleFunc<span class="op">(</span><span class="st">&quot;GET /thanks&quot;</span><span class="op">,</span> handleThanks<span class="op">)</span></span>
+<span id="cb7-76"><a href="#cb7-76" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-77"><a href="#cb7-77" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Server running at http://localhost:8080&quot;</span><span class="op">)</span></span>
+<span id="cb7-78"><a href="#cb7-78" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Press Ctrl+C to stop it.&quot;</span><span class="op">)</span></span>
+<span id="cb7-79"><a href="#cb7-79" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-80"><a href="#cb7-80" aria-hidden="true" tabindex="-1"></a>    err <span class="op">:=</span> http<span class="op">.</span>ListenAndServe<span class="op">(</span><span class="st">&quot;localhost:8080&quot;</span><span class="op">,</span> <span class="ot">nil</span><span class="op">)</span></span>
+<span id="cb7-81"><a href="#cb7-81" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> err <span class="op">!=</span> <span class="ot">nil</span> <span class="op">{</span></span>
+<span id="cb7-82"><a href="#cb7-82" aria-hidden="true" tabindex="-1"></a>        fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Server stopped:&quot;</span><span class="op">,</span> err<span class="op">)</span></span>
+<span id="cb7-83"><a href="#cb7-83" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb7-84"><a href="#cb7-84" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Jalankan, dan buka <code>http://localhost:8080</code>. Ketik pesan
+dan kirim. Browser berakhir di halaman terima kasih, dan terminal
+menampilkan:</p>
+<pre><code>Received: &quot;Hello there&quot;</code></pre>
+<p>Handler itu memakai <code>%q</code> dengan sengaja. Teksnya berasal
+dari pengunjung dan mungkin memuat akhir baris, dan <code>%q</code>
+menjaganya tetap satu baris, di dalam tanda kutip.</p>
+<p><code>handleMessage</code> mengikuti ketiga langkah tadi.
+<code>strings.TrimSpace</code> lebih dulu, supaya pesan yang hanya
+berisi spasi dihitung kosong. Lalu dua pemeriksaan, masing-masing
+diakhiri <code>return</code>. Untuk menghitung karakter dan bukan byte,
+dia memakai <code>utf8.RuneCountInString</code> dari Bab 12. Baru
+sesudah itu dia mengerjakan tugasnya, yang di sini berupa satu baris
+pencetakan.</p>
+<p><code>curl.exe -d</code> mengirim POST dengan nilai yang kamu
+berikan. Inilah tiga jalur melalui handler itu. Pesan panjang di bawah
+adalah hasil nyata dengan 101 karakter, yang dipendekkan di sini:</p>
+<pre><code>curl.exe -i -d &quot;message=Hello there&quot; http://localhost:8080/message
+HTTP/1.1 303 See Other
+Location: /thanks
+
+curl.exe -i -d &quot;message=&quot; http://localhost:8080/message
+HTTP/1.1 400 Bad Request
+The message is empty.
+
+curl.exe -i -d &quot;message=xxxxx...xxxxx&quot; http://localhost:8080/message
+HTTP/1.1 400 Bad Request
+The message is too long.</code></pre>
+<p>Dan method yang salah:</p>
+<pre><code>curl.exe -i http://localhost:8080/message
+HTTP/1.1 405 Method Not Allowed
+Allow: POST
+
+Method Not Allowed</code></pre>
+<div class="note">
+<p>Go juga membatasi berapa banyak yang dibaca. <code>r.FormValue</code>
+membaca paling banyak 10 MB dari body form biasa. Body yang lebih besar
+ditolak: <code>r.FormValue</code> mengembalikan string kosong, jadi
+handler ini menjawab <code>The message is empty.</code> Itu cukup untuk
+contoh-contoh ini. Batas dalam pemeriksaanmu sendirilah yang dilihat
+pengunjung.</p>
+</div>
+<h2 id="redirect-sesudah-post">Redirect sesudah POST</h2>
+<p>POST yang berhasil tidak mengirim halaman. Dia mengirim
+<strong>redirect</strong>, yang menyuruh browser pergi ke tempat
+lain:</p>
+<div class="sourceCode" id="cb11"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>http<span class="op">.</span>Redirect<span class="op">(</span>w<span class="op">,</span> r<span class="op">,</span> <span class="st">&quot;/thanks&quot;</span><span class="op">,</span> http<span class="op">.</span>StatusSeeOther<span class="op">)</span></span></code></pre></div>
+<p>Status 303, <code>See Other</code>, dan header
+<code>Location: /thanks</code> membuat browser mengirim
+<code>GET /thanks</code> yang baru. Mengapa tidak langsung menjawab
+dengan halaman terima kasih? Karena tombol muat ulang. Memuat ulang
+mengulang request terakhir. Kalau request terakhir adalah POST, memuat
+ulang mengirim pesan itu lagi. Sesudah redirect, request terakhir adalah
+GET yang tidak berbahaya, dan memuat ulang hanya menampilkan halaman
+terima kasih lagi.</p>
+<p>Pola ini, POST lalu redirect lalu GET, dipakai pada hampir semua form
+di web. Pakai status 303, dan <code>return</code> kalau masih ada kode
+sesudah pemanggilan itu.</p>
+<div class="try-this">
+<p>Di <a class="src-link" href="../exercises/42/03-form-post.go" target="_blank" rel="noopener"><code>exercises/42/03-form-post.go</code></a>, ganti baris
+<code>http.Redirect</code> dengan
+<code>fmt.Fprint(w, thanksPage)</code>. Mulai ulang, kirim pesan, lalu
+muat ulang halamannya. Browser bertanya apakah form-nya perlu dikirim
+lagi. Kalau kamu setuju, terminal menampilkan pesan itu untuk kedua
+kalinya. Kembalikan redirect-nya sesudah itu.</p>
+</div>
+<h2 id="lupa-return">Lupa <code>return</code></h2>
+<p><code>http.Error</code> menulis response, tetapi tidak mengakhiri
+fungsimu. Hilangkan <code>return</code> dari <code>handleHello</code>,
+dan kodenya berlanjut. Request tanpa nama mendapat ini:</p>
+<pre><code>Please give a name, as in /hello?name=Keiko
+Hello, !</code></pre>
+<p>Statusnya tetap 400, tetapi sisa handler berjalan dengan data yang
+buruk. Di handler yang menyimpan data, data itu akan tersimpan. Setiap
+pemeriksaan error di handler diakhiri dengan <code>return</code>.</p>
+<h2 id="mencetak-input-ke-html-itu-tidak-aman">Mencetak input ke HTML
+itu tidak aman</h2>
+<p>Inilah kesalahan yang dijanjikan bab ini. Kelihatannya tidak
+berbahaya. Ini <a class="src-link" href="../exercises/42/04-unsafe-echo.go" target="_blank" rel="noopener"><code>exercises/42/04-unsafe-echo.go</code></a>, dengan
+komentarnya, dan dia sengaja dibuat tidak aman:</p>
+<div class="sourceCode" id="cb13"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> handleEcho<span class="op">(</span>w http<span class="op">.</span>ResponseWriter<span class="op">,</span> r <span class="op">*</span>http<span class="op">.</span>Request<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>    text <span class="op">:=</span> r<span class="op">.</span>URL<span class="op">.</span>Query<span class="op">().</span>Get<span class="op">(</span><span class="st">&quot;text&quot;</span><span class="op">)</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>    w<span class="op">.</span>Header<span class="op">().</span>Set<span class="op">(</span><span class="st">&quot;Content-Type&quot;</span><span class="op">,</span> <span class="st">&quot;text/html; charset=utf-8&quot;</span><span class="op">)</span></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Fprintf<span class="op">(</span>w<span class="op">,</span> <span class="st">&quot;&lt;p&gt;You said: %s&lt;/p&gt;</span><span class="ch">\n</span><span class="st">&quot;</span><span class="op">,</span> text<span class="op">)</span></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Dengan <code>?text=hello</code>, halamannya berbunyi
+<code>You said: hello</code>. Sekarang minta ini, dengan sepotong HTML
+sebagai teksnya. <code>-G</code> menaruh nilainya di query string, dan
+<code>--data-urlencode</code> mengodekannya:</p>
+<pre><code>curl.exe -i -G --data-urlencode &quot;text=&lt;script&gt;alert(&#39;hello&#39;)&lt;/script&gt;&quot; http://localhost:8080/echo</code></pre>
+<p>Body response-nya:</p>
+<pre><code>&lt;p&gt;You said: &lt;script&gt;alert(&#39;hello&#39;)&lt;/script&gt;&lt;/p&gt;</code></pre>
+<p>Programmu sudah mengirim tag <code>&lt;script&gt;</code>, dan browser
+menjalankan apa yang ada di dalamnya. Kamu bisa mencobanya di browser,
+dengan membuka alamat di bawah. Sebuah kotak kecil seharusnya
+muncul.</p>
+<pre><code>http://localhost:8080/echo?text=&lt;script&gt;alert(&#39;hello&#39;)&lt;/script&gt;</code></pre>
+<p>Dengan kata sederhana: <strong>pengunjung telah menulis sebagian
+halamanmu.</strong> Kotak itu tidak berbahaya, tetapi skrip bisa
+melakukan apa pun yang bisa dilakukan halaman itu. Lebih buruk lagi,
+teksnya tidak harus diketik oleh orang yang melihatnya. Seseorang bisa
+mengirim tautan berisi skrip kepada temannya. Atau, begitu server
+menyimpan pesan, pesan satu pengunjung bisa berjalan di browser semua
+pengunjung berikutnya.</p>
+<p>Ini dikenal sebagai <strong>cross-site scripting</strong>.
+Perbaikannya adalah mengubah <code>&lt;</code> menjadi
+<code>&amp;lt;</code> dan karakter khusus lainnya menjadi kode serupa,
+supaya browser menampilkannya sebagai teks. Melakukan itu dengan tangan,
+di setiap handler, mudah terlupa, jadi kamu tidak akan melakukannya
+dengan tangan. Bab 43 memakai package yang melakukannya setiap saat.</p>
+<p>Sampai saat itu, jawab dengan <code>text/plain</code> ketika kamu
+mencetak input pengunjung, seperti yang dilakukan
+<code>handleHello</code>. Browser tidak menjalankan apa pun di dalam
+teks biasa.</p>
+<div class="warn">
+<p>Jangan pernah menyalin <code>handleEcho</code> ke program sungguhan.
+Hal yang sama berlaku untuk membangun HTML dengan
+<code>fmt.Fprintf</code> dan nilai apa pun dari request.</p>
+</div>
+<h2 id="pr">PR</h2>
+<p>Starter PR ada di <a class="src-link" href="../exercises/42/homework/" target="_blank" rel="noopener"><code>exercises/42/homework/</code></a>. Masing-masing
+bisa langsung dijalankan dan menjawab dengan satu baris pengganti.</p>
+<div class="homework">
+<h3 id="soal-1--sapaan-dari-query-string">Soal 1 — Sapaan dari query
+string</h3>
+<p>Buka <a class="src-link" href="../exercises/42/homework/01-greet.go" target="_blank" rel="noopener"><code>exercises/42/homework/01-greet.go</code></a>.
+<code>GET /greet?name=Keiko</code> menjawab dengan teks biasa
+<code>Good morning, Keiko.</code> Nama yang tidak ada atau kosong
+menjawab dengan status 400 dan pesan pendek. Atur
+<code>Content-Type</code> menjadi <code>text/plain</code>, karena
+namanya berasal dari pengunjung.</p>
+<h3 id="soal-2--kelipatan-dua-dari-path">Soal 2 — Kelipatan dua dari
+path</h3>
+<p>Buka <a class="src-link" href="../exercises/42/homework/02-double.go" target="_blank" rel="noopener"><code>exercises/42/homework/02-double.go</code></a>.
+<code>GET /double/21</code> menjawab dengan
+<code>21 doubled is 42</code>. Pakai <code>r.PathValue</code> dan
+<code>strconv.Atoi</code>. Nilai yang bukan bilangan bulat, atau tidak
+berada di antara <code>-1000000</code> sampai <code>1000000</code>,
+menjawab dengan status 400.</p>
+<h3 id="soal-3--form-penilaian">Soal 3 — Form penilaian</h3>
+<p>Buka <a class="src-link" href="../exercises/42/homework/03-rating-form.go" target="_blank" rel="noopener"><code>exercises/42/homework/03-rating-form.go</code></a>. Form-nya
+sudah selesai. Tulis <code>handleRating</code>: baca <code>rating</code>
+dengan <code>r.FormValue</code>, ubah dengan <code>strconv.Atoi</code>,
+dan jawab dengan status 400 kalau bukan bilangan bulat dari 1 sampai 5.
+Kalau tidak, cetak nilainya ke terminal, dan redirect ke
+<code>/thanks</code> dengan status 303.</p>
+<h3 id="tantangan--kalkulator">Tantangan — Kalkulator</h3>
+<p>Buka <a class="src-link" href="../exercises/42/homework/04-calculator.go" target="_blank" rel="noopener"><code>exercises/42/homework/04-calculator.go</code></a>. Tulis form
+dengan <code>method="get"</code> dan <code>action="/calc"</code>, dengan
+input teks <code>a</code> dan <code>b</code>, dan
+<code>&lt;select&gt;</code> bernama <code>op</code> dengan pilihan
+<code>add</code>, <code>sub</code>, <code>mul</code>, dan
+<code>div</code>. Tulis <code>handleCalc</code>, yang menjawab dengan
+teks seperti <code>6 div 3 = 2</code>.</p>
+<p>Ini semua menjawab dengan status 400 dan pesan yang berguna:
+<code>a</code> atau <code>b</code> bukan bilangan bulat, <code>a</code>
+atau <code>b</code> tidak berada di antara <code>-1000000</code> sampai
+<code>1000000</code>, <code>op</code> bukan salah satu dari keempatnya,
+dan pembagian dengan 0. Pikirkan mengapa form ini memakai GET dan bukan
+POST.</p>
+</div>
+<p>Stuck atau sudah selesai? Buka <a
+href="42-requests-and-forms-solutions.html">halaman solusi PR</a>.</p>
+
+    </article>
+    <nav class="pager">
+      <a class="prev" href="41-first-web-server-solutions.html">41 Solusi PR</a>
+      <a class="next" href="42-requests-and-forms-solutions.html">42 Solusi PR</a>
+    </nav>
+  </main>
+</div>
+<script>
+document.querySelectorAll('pre').forEach(function(pre) {
+  var wrap = document.createElement('div');
+  wrap.className = 'code-block';
+  pre.parentNode.insertBefore(wrap, pre);
+  wrap.appendChild(pre);
+
+  var btn = document.createElement('button');
+  btn.className = 'copy-btn';
+  btn.textContent = 'Salin';
+  wrap.appendChild(btn);
+
+  btn.addEventListener('click', function() {
+    var code = pre.querySelector('code') || pre;
+    navigator.clipboard.writeText(code.innerText).then(function() {
+      btn.textContent = 'Disalin';
+      btn.classList.add('copied');
+      setTimeout(function() {
+        btn.textContent = 'Salin';
+        btn.classList.remove('copied');
+      }, 1500);
+    }).catch(function() {
+      var range = document.createRange();
+      range.selectNodeContents(code);
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    });
+  });
+});
+</script>
+</body>
+</html>

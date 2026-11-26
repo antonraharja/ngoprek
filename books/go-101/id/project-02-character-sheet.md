@@ -65,7 +65,7 @@ Jalankan dengan:
 
 - `if` untuk memeriksa input. Kalau pengguna mengetik `abc` untuk HP, program
   menganggapnya `0` dan mencetak Power yang lebih rendah. Untuk sekarang tidak apa-apa.
-- Perulangan. Tulis setiap prompt secara lengkap.
+- Loop. Tulis setiap prompt secara lengkap.
 - Fungsi buatanmu sendiri. Hanya `main` dan fungsi library yang sudah kamu lihat yang
   dibutuhkan.
 

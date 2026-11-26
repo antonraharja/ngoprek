@@ -91,7 +91,7 @@ Output:
 
 **Cara berpikir.** `count > 0` ditaruh lebih dulu, jadi `total/count` tidak pernah
 berjalan kalau `count` bernilai `0`. Perbandingannya memakai pembagian bilangan bulat,
-yang cukup untuk diuji terhadap 20. Rata-rata yang dicetak butuh desimal, jadi kedua angka
+yang cukup untuk di-test terhadap 20. Rata-rata yang dicetak butuh desimal, jadi kedua angka
 dikonversi ke float64, seperti di Bab 13.
 
 **Solusi yang dikerjakan.**
@@ -179,5 +179,5 @@ Output:
 
 Sekarang kamu tahu bahwa `&&` dan `||` menerima bool dan memberikan bool, bahwa keduanya
 melakukan short-circuit, dan bahwa nilai default berasal dari perbandingan yang ditulis
-lengkap. Berikutnya adalah **Perulangan**, cara lain untuk membuat program melakukan lebih
+lengkap. Berikutnya adalah **Loop**, cara lain untuk membuat program melakukan lebih
 dari hal yang sama setiap kali.

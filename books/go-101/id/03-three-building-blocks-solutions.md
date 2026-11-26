@@ -16,13 +16,13 @@
    *pengulangan* di luar (terus bertanya), dengan *keputusan* di dalam (apakah
    jawabannya valid?). Pengulangan adalah pola utamanya.
 5. **Mencetak setiap nama dalam daftar kelas**: *pengulangan*. Polanya "untuk
-   setiap nama, cetak". Entah daftarnya berisi 20 nama atau 200, perulangan
+   setiap nama, cetak". Entah daftarnya berisi 20 nama atau 200, loop
    berjalan sekali per nama.
 
 **Kesalahan umum.**
 
 - Menyebut semuanya keputusan karena deskripsinya memuat kata *kalau*. *Kalau*
-  sering berada di dalam perulangan tanpa menjadi pola utama. Tanyakan: *apakah
+  sering berada di dalam loop tanpa menjadi pola utama. Tanyakan: *apakah
   ini berhenti setelah satu putaran, atau terus berjalan?* Kalau terus berjalan,
   pola utamanya pengulangan.
 
@@ -86,7 +86,7 @@ E light sleep
 ## Tantangan — Ketiga pola
 
 **Contoh jawaban.** Diagram alir ini memakai ketiga pola sekaligus: **urutan**
-langkah persiapan di atas, **perulangan** di tengah yang terus memanggil hewan
+langkah persiapan di atas, **loop** di tengah yang terus memanggil hewan
 peliharaan, dan **keputusan** di bawah tentang camilannya.
 
 ```flowchart
@@ -125,23 +125,23 @@ E away done
 Setiap pola ada di sini:
 
 - **Urutan** di atas mengisi mangkuk dan memulai penghitung.
-- **Perulangan** di tengah memanggil hewan peliharaan sampai lima kali, dengan
+- **Loop** di tengah memanggil hewan peliharaan sampai lima kali, dengan
   keputusan kecil di dalamnya (*hewannya sudah datang?* dan *sudah 5 panggilan?*).
 - **Keputusan** di bawah memeriksa apa yang terjadi, lalu memberi camilan atau
   menyimpan makanan.
 
-Kedua jalur keluar dari perulangan menuju tempat yang sama (keputusan di bawah),
-sehingga sisa program berjalan dengan cara yang sama, bagaimanapun perulangannya
+Kedua jalur keluar dari loop menuju tempat yang sama (keputusan di bawah),
+sehingga sisa program berjalan dengan cara yang sama, bagaimanapun loop-nya
 berakhir.
 
 **Kesalahan umum.**
 
-- Bagian tersulit adalah *dua jalan keluar dari perulangan*: hewannya datang, atau
-  penghitung mencapai 5. Lupakan salah satunya dan terjadilah bug: perulangan tidak
+- Bagian tersulit adalah *dua jalan keluar dari loop*: hewannya datang, atau
+  penghitung mencapai 5. Lupakan salah satunya dan terjadilah bug: loop tidak
   pernah berakhir, atau menyerah terlalu cepat.
-- Kehilangan jejak "apakah hewannya datang?" setelah perulangan. Dalam kode, kamu
+- Kehilangan jejak "apakah hewannya datang?" setelah loop. Dalam kode, kamu
   akan menyimpan jawabannya dalam variabel. Di kertas, beri label pada panah yang
-  keluar dari perulangan supaya keputusan di bawah tahu apa yang harus diperiksa.
+  keluar dari loop supaya keputusan di bawah tahu apa yang harus diperiksa.
 
 ## Selesai?
 

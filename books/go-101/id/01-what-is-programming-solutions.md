@@ -80,7 +80,7 @@ yang mengikuti setiap langkah dengan cara paling konyol.
 
 **Cara berpikir.** Setiap kata yang bisa dibaca dengan dua cara adalah bug.
 *Roti* bisa roti apa saja, *oleskan* bisa setebal apa saja, *sandwich* bisa
-berbentuk apa saja. Tulis sespesifik mungkin, lalu uji.
+berbentuk apa saja. Tulis sespesifik mungkin, lalu test.
 
 **Contoh jawaban.**
 

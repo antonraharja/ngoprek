@@ -1,13 +1,13 @@
-# 19. Perulangan bersarang
+# 19. Nested loop
 
-Perulangan mengulang sebuah blok. Bagaimana kalau blok itu berisi perulangan *lain*?
-Itulah **perulangan bersarang**: perulangan dalam berjalan penuh pada *setiap* putaran
-perulangan luar. Perulangan bersarang membuat kisi, tabel, dan apa pun yang punya baris
+Loop mengulang sebuah blok. Bagaimana kalau blok itu berisi loop *lain*?
+Itulah **nested loop**: loop dalam berjalan penuh pada *setiap* putaran
+loop luar. Nested loop membuat kisi, tabel, dan apa pun yang punya baris
 dan kolom.
 
-## Perulangan di dalam perulangan
+## Loop di dalam loop
 
-Taruh satu `for` di dalam `for` lain. Perulangan dalam selesai sebelum perulangan luar
+Taruh satu `for` di dalam `for` lain. Loop dalam selesai sebelum loop luar
 bergerak:
 
 ```go
@@ -27,13 +27,13 @@ Output:
     3 1
     3 2
 
-Ikuti urutannya. Selama `outer` bernilai `1`, perulangan dalam berjalan (`1`, `2`). Lalu
-`outer` menjadi `2` dan perulangan dalam berjalan lagi. Itu `3 × 2 = 6` kali jalan.
+Ikuti urutannya. Selama `outer` bernilai `1`, loop dalam berjalan (`1`, `2`). Lalu
+`outer` menjadi `2` dan loop dalam berjalan lagi. Itu `3 × 2 = 6` kali jalan.
 
 ::: warn
-Beri kedua variabel perulangan nama yang **berbeda**. `row`/`col` atau `i`/`j` adalah
+Beri kedua variabel loop nama yang **berbeda**. `row`/`col` atau `i`/`j` adalah
 pasangan yang umum. Memakai `i` untuk keduanya bisa dikompilasi, tetapi `i` di dalam
-adalah variabel baru yang menyembunyikan `i` di luar, sehingga di dalam perulangan dalam
+adalah variabel baru yang menyembunyikan `i` di luar, sehingga di dalam loop dalam
 kamu tidak bisa membaca hitungan luar:
 
 ```go
@@ -57,8 +57,8 @@ Output:
 
 ## Membangun satu baris sekaligus
 
-Satu nilai per baris jarang cocok untuk kisi. Trik yang biasa: perulangan **luar**
-menangani baris; perulangan **dalam** membangun satu string, yang dicetak ketika barisnya
+Satu nilai per baris jarang cocok untuk kisi. Trik yang biasa: loop **luar**
+menangani baris; loop **dalam** membangun satu string, yang dicetak ketika barisnya
 selesai. `+=` menambah ke string, dan `strconv.Itoa` dari Bab 14 mengubah setiap angka
 menjadi teks:
 
@@ -78,8 +78,8 @@ Output (kisi perkalian 3×3):
     2       4       6
     3       6       9
 
-Perhatikan `line := ""` berada *di dalam* perulangan luar tetapi *di luar* perulangan
-dalam. Ia diatur ulang setiap baris, terisi di perulangan dalam, lalu dicetak. `"\t"` dari
+Perhatikan `line := ""` berada *di dalam* loop luar tetapi *di luar* loop
+dalam. Ia diatur ulang setiap baris, terisi di loop dalam, lalu dicetak. `"\t"` dari
 Bab 12 menaruh tab setelah setiap angka, yang membuat kolomnya sejajar.
 
 ::: try-this
@@ -87,9 +87,9 @@ Buka `exercises/19/01-grid.go`. File ini mencetak kisi 3×3. Ubah hanya dua nila
 untuk membuatnya 5×5.
 :::
 
-## Segitiga dengan perulangan dalam yang berubah
+## Segitiga dengan loop dalam yang berubah
 
-Kondisi perulangan dalam bisa bergantung pada variabel luar. Jalankan dari `1` sampai
+Kondisi loop dalam bisa bergantung pada variabel luar. Jalankan dari `1` sampai
 `row` dan kamu mendapat segitiga:
 
 ```go
@@ -109,19 +109,19 @@ Output:
     ***
     ****
 
-Baris 1 menjalankan perulangan dalam sekali; baris 4 menjalankannya empat kali. Bentuknya
+Baris 1 menjalankan loop dalam sekali; baris 4 menjalankannya empat kali. Bentuknya
 datang dari hitungannya.
 
 ::: note
 `strings.Repeat("*", row)` dari Bab 14 bisa membangun setiap baris dalam satu panggilan.
-Menulis perulangannya sendiri adalah latihannya di sini, dan banyak kisi punya baris yang
+Menulis loop-nya sendiri adalah latihannya di sini, dan banyak kisi punya baris yang
 tidak bisa dibangun `strings.Repeat`, seperti kisi perkalian di atas.
 :::
 
-## Berapa kali isi perulangan berjalan?
+## Berapa kali isi loop berjalan?
 
-Kalikan hitungannya. Perulangan luar 10 di sekitar perulangan dalam 10 menjalankan isinya
-`10 × 10 = 100` kali. Jumlah ini cepat membesar: tiga perulangan masing-masing 100 berarti
+Kalikan hitungannya. Loop luar 10 di sekitar loop dalam 10 menjalankan isinya
+`10 × 10 = 100` kali. Jumlah ini cepat membesar: tiga loop masing-masing 100 berarti
 satu juta kali jalan. Komputer menangani sejuta langkah sederhana dengan cepat, tetapi
 hitungannya layak diperiksa sebelum kamu menambah satu tingkat lagi.
 
@@ -133,7 +133,7 @@ mencetak satu baris pengganti.
 ::: homework
 ### Soal 1 — Persegi panjang dari tanda pagar
 
-Buka `exercises/19/homework/01-rectangle.go`. Dengan perulangan bersarang, cetak persegi
+Buka `exercises/19/homework/01-rectangle.go`. Dengan nested loop, cetak persegi
 panjang dari `#` selebar 5 dan setinggi 3:
 
     #####

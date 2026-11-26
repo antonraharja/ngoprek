@@ -1,6 +1,6 @@
 # 03. Tiga blok bangunan
 
-Bab sebelumnya menunjukkan diagram alir dengan aksi, pertanyaan, dan perulangan.
+Bab sebelumnya menunjukkan diagram alir dengan aksi, pertanyaan, dan loop.
 Bab ini melihat lebih luas dan memberi ketiga pola itu nama yang sebenarnya.
 Begitu kamu bisa melihatnya, setiap program di sisa buku ini akan tersusun dari
 pola-pola itu, dan hanya dari pola-pola itu.
@@ -125,23 +125,23 @@ E push addc
 E addc q route=back
 ```
 
-Setiap perulangan punya bagian yang sama:
+Setiap loop punya bagian yang sama:
 
 - **kondisi awal** (hitungan 0),
 - **pertanyaan** (apakah hitungan sudah 10?),
 - **pekerjaan di setiap putaran** (lakukan satu push-up),
 - sesuatu yang **bergerak menuju berhenti** (tambah 1 ke hitungan).
 
-Kalau perulangan tidak punya bagian *bergerak menuju berhenti*, ia tidak pernah
-berakhir. Bug ini disebut **perulangan tanpa akhir** (*infinite loop*), dan ini
+Kalau loop tidak punya bagian *bergerak menuju berhenti*, ia tidak pernah
+berakhir. Bug ini disebut **infinite loop**, dan ini
 bug paling umum dalam program awal. Kalau programmu tampak membeku, kemungkinan
 kamu menulis satu. (Tekan **Ctrl + C** di terminal untuk menghentikannya.)
 
 Kamu sudah memakai pengulangan dalam tantangan push-up di Bab 02. Program nyata
-memakai perulangan untuk *menelusuri setiap item dalam daftar, menggambar setiap
+memakai loop untuk *menelusuri setiap item dalam daftar, menggambar setiap
 frame animasi, meminta pengguna mengetik lagi sampai jawabannya valid*.
 
-**Kamu akan menulis ini dalam kode di Bab 18.** Perulangan dalam Go terlihat
+**Kamu akan menulis ini dalam kode di Bab 18.** Loop dalam Go terlihat
 seperti ini:
 
 ```go
@@ -150,32 +150,32 @@ for i := 1; i <= 10; i++ {
 }
 ```
 
-Sepuluh baris output dari tiga baris kode. Perulangan adalah cara program
+Sepuluh baris output dari tiga baris kode. Loop adalah cara program
 mengerjakan pekerjaan yang terlalu besar untuk ditulis satu per satu. `for` adalah
-satu-satunya kata kunci perulangan di Go; tidak ada `while`.
+satu-satunya kata kunci loop di Go; tidak ada `while`.
 
 ## Mencampur ketiganya
 
 Program nyata adalah ketiga pola yang saling bersarang: urutan yang berisi
-keputusan, keputusan yang berisi perulangan, perulangan yang berisi perulangan
+keputusan, keputusan yang berisi loop, loop yang berisi loop
 lain. Game Tebak Angka dari Bagian 4 punya ketiganya:
 
 - Seluruh program adalah **urutan**: pilih angka, lalu bermain, lalu umumkan
   hasilnya.
-- Bagian *bermain* adalah **perulangan**: minta tebakan sampai ada yang benar.
-- Setiap putaran perulangan punya **keputusan**: apakah tebakannya terlalu tinggi,
+- Bagian *bermain* adalah **loop**: minta tebakan sampai ada yang benar.
+- Setiap putaran loop punya **keputusan**: apakah tebakannya terlalu tinggi,
   terlalu rendah, atau benar?
 
 Begitu kamu bisa mengenali ketiga pola itu, kamu bisa membaca program apa saja
 dengan bertanya di setiap baris: *yang mana ini?* Sebagian besar baris adalah
 urutan. Baris dengan `if` adalah puncak sebuah keputusan. Baris dengan `for` adalah
-puncak sebuah perulangan. Itulah sebagian besar isi pemrograman.
+puncak sebuah loop. Itulah sebagian besar isi pemrograman.
 
 ::: try-this
 Di atas kertas, buat sketsa diagram alir satu halaman untuk *main satu putaran
 batu, gunting, kertas melawan komputer*. Coba pakai setidaknya satu dari setiap
 pola: urutan langkah untuk menyiapkan permainan, keputusan untuk membandingkan
-dua pilihan, dan (opsional) perulangan kalau kamu ingin bermain lebih dari satu
+dua pilihan, dan (opsional) loop kalau kamu ingin bermain lebih dari satu
 putaran.
 :::
 
@@ -198,7 +198,7 @@ utama. (Beberapa memakai lebih dari satu; sebutkan yang paling penting.)
 ### Soal 2 — Hanya urutan
 
 Gambar diagram alir untuk *membuat selembar roti panggang* dengan **hanya** urutan
-(tanpa belah ketupat, tanpa perulangan). Lima sampai tujuh kotak.
+(tanpa belah ketupat, tanpa loop). Lima sampai tujuh kotak.
 
 ### Soal 3 — Urutan dan keputusan
 
@@ -212,7 +212,7 @@ Gambar diagram alir untuk *memberi makan hewan peliharaan*. Programnya harus ber
 ketiga pola:
 
 - **Urutan:** isi mangkuk makanan, lalu isi mangkuk air, lalu panggil hewannya.
-- **Perulangan:** terus panggil sampai hewannya datang *atau* sampai kamu sudah
+- **Loop:** terus panggil sampai hewannya datang *atau* sampai kamu sudah
   memanggil lima kali (menyerah setelah lima).
 - **Keputusan:** kalau hewannya datang, beri camilan. Kalau tidak, simpan
   makanannya.

@@ -1,0 +1,147 @@
+// Chapter 45 example: testing handlers with net/http/httptest.
+
+package main
+
+import (
+	"encoding/json"
+	"net/http"
+	"net/http/httptest"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+// useTempStore gives the handlers an empty store in a temporary folder.
+func useTempStore(t *testing.T) {
+	s, err := openItemStore(filepath.Join(t.TempDir(), "items.json"))
+	if err != nil {
+		t.Fatalf("openItemStore: %v", err)
+	}
+	store = s
+}
+
+// send runs one request through the routes and returns what was written.
+func send(method string, target string, body string) *httptest.ResponseRecorder {
+	request := httptest.NewRequest(method, target, strings.NewReader(body))
+	recorder := httptest.NewRecorder()
+	routes().ServeHTTP(recorder, request)
+	return recorder
+}
+
+func TestListEmpty(t *testing.T) {
+	useTempStore(t)
+
+	response := send("GET", "/api/items", "")
+
+	if response.Code != http.StatusOK {
+		t.Fatalf("status = %d, want %d", response.Code, http.StatusOK)
+	}
+	if got := response.Header().Get("Content-Type"); got != "application/json" {
+		t.Errorf("Content-Type = %q, want application/json", got)
+	}
+	if got := strings.TrimSpace(response.Body.String()); got != "[]" {
+		t.Errorf("body = %q, want []", got)
+	}
+}
+
+func TestCreateThenGet(t *testing.T) {
+	useTempStore(t)
+
+	response := send("POST", "/api/items", `{"name": " Rice ", "quantity": 2}`)
+	if response.Code != http.StatusCreated {
+		t.Fatalf("POST status = %d, want %d; body %s", response.Code, http.StatusCreated, response.Body)
+	}
+	if got := response.Header().Get("Location"); got != "/api/items/1" {
+		t.Errorf("Location = %q, want /api/items/1", got)
+	}
+
+	response = send("GET", "/api/items/1", "")
+	if response.Code != http.StatusOK {
+		t.Fatalf("GET status = %d, want %d", response.Code, http.StatusOK)
+	}
+	var got item
+	err := json.Unmarshal(response.Body.Bytes(), &got)
+	if err != nil {
+		t.Fatalf("body is not an item: %v", err)
+	}
+	want := item{ID: 1, Name: "Rice", Quantity: 2}
+	if got != want {
+		t.Errorf("got %+v, want %+v", got, want)
+	}
+}
+
+func TestCreateRejectsBadInput(t *testing.T) {
+	tests := []struct {
+		name string
+		body string
+		want int
+	}{
+		{"not JSON", `hello`, http.StatusBadRequest},
+		{"unknown field", `{"name": "Rice", "quantity": 2, "colour": "white"}`, http.StatusBadRequest},
+		{"empty name", `{"name": "  ", "quantity": 2}`, http.StatusBadRequest},
+		{"no quantity", `{"name": "Rice"}`, http.StatusBadRequest},
+		{"two objects", `{"name": "Rice", "quantity": 2} {}`, http.StatusBadRequest},
+		{"too big", `{"name": "` + strings.Repeat("a", 5000) + `"}`, http.StatusRequestEntityTooLarge},
+	}
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			useTempStore(t)
+
+			response := send("POST", "/api/items", test.body)
+			if response.Code != test.want {
+				t.Errorf("status = %d, want %d; body %s", response.Code, test.want, response.Body)
+			}
+			if len(store.All()) != 0 {
+				t.Errorf("a bad request added an item")
+			}
+		})
+	}
+}
+
+func TestGetBadID(t *testing.T) {
+	useTempStore(t)
+
+	if response := send("GET", "/api/items/abc", ""); response.Code != http.StatusBadRequest {
+		t.Errorf("GET /api/items/abc: status = %d, want %d", response.Code, http.StatusBadRequest)
+	}
+	if response := send("GET", "/api/items/99", ""); response.Code != http.StatusNotFound {
+		t.Errorf("GET /api/items/99: status = %d, want %d", response.Code, http.StatusNotFound)
+	}
+}
+
+func TestDelete(t *testing.T) {
+	useTempStore(t)
+	send("POST", "/api/items", `{"name": "Tea", "quantity": 1}`)
+
+	response := send("DELETE", "/api/items/1", "")
+	if response.Code != http.StatusNoContent {
+		t.Fatalf("first DELETE: status = %d, want %d", response.Code, http.StatusNoContent)
+	}
+
+	response = send("DELETE", "/api/items/1", "")
+	if response.Code != http.StatusNotFound {
+		t.Errorf("second DELETE: status = %d, want %d", response.Code, http.StatusNotFound)
+	}
+}
+
+func TestItemsSurviveARestart(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "items.json")
+	first, err := openItemStore(path)
+	if err != nil {
+		t.Fatalf("openItemStore: %v", err)
+	}
+	_, err = first.Add("Rice", 2)
+	if err != nil {
+		t.Fatalf("Add: %v", err)
+	}
+
+	second, err := openItemStore(path)
+	if err != nil {
+		t.Fatalf("openItemStore again: %v", err)
+	}
+	items := second.All()
+	if len(items) != 1 || items[0].Name != "Rice" {
+		t.Errorf("after reopening, items = %+v, want one Rice", items)
+	}
+}

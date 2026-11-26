@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>33. Error lebih dalam — Go 101</title>
+  <meta name="description" content="Go 101: Kamu sudah menangani error sejak Bab 21. Sebuah fungsi mengembalikan error sebagai nilai terakhirnya, pemanggilnya memeriksa if err != nil di...">
+  <meta name="author" content="Anton Raharja via Claude">
+  <meta name="keywords" content="go, golang, belajar go, tutorial go, belajar pemrograman, pemrograman untuk pemula, latihan go, server web go, alat baris perintah go, konkurensi go, api json go, testing go">
+  <link rel="canonical" href="https://ngoprek.org/go-101/id/33-errors-in-depth.html">
+  <meta property="og:site_name" content="Ngoprek/Learn">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="33. Error lebih dalam — Go 101">
+  <meta property="og:description" content="Go 101: Kamu sudah menangani error sejak Bab 21. Sebuah fungsi mengembalikan error sebagai nilai terakhirnya, pemanggilnya memeriksa if err != nil di...">
+  <meta property="og:url" content="https://ngoprek.org/go-101/id/33-errors-in-depth.html">
+  <meta property="og:image" content="https://ngoprek.org/og-image.png?v=74f27f6198">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ngoprek/Learn: programming and informatics learning books, in English and Bahasa Indonesia">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta property="og:locale" content="id_ID">
+  <meta property="og:locale:alternate" content="en_US">
+  <link rel="alternate" hreflang="en" href="https://ngoprek.org/go-101/en/33-errors-in-depth.html">
+  <link rel="alternate" hreflang="id" href="https://ngoprek.org/go-101/id/33-errors-in-depth.html">
+  <link rel="alternate" hreflang="x-default" href="https://ngoprek.org/go-101/en/33-errors-in-depth.html">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ngoprek/Learn", "item": "https://ngoprek.org/"}, {"@type": "ListItem", "position": 2, "name": "Go 101", "item": "https://ngoprek.org/go-101/id/index.html"}, {"@type": "ListItem", "position": 3, "name": "33. Error lebih dalam", "item": "https://ngoprek.org/go-101/id/33-errors-in-depth.html"}]}, {"@type": "TechArticle", "headline": "33. Error lebih dalam", "description": "Go 101: Kamu sudah menangani error sejak Bab 21. Sebuah fungsi mengembalikan error sebagai nilai terakhirnya, pemanggilnya memeriksa if err != nil di...", "url": "https://ngoprek.org/go-101/id/33-errors-in-depth.html", "inLanguage": "id", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "isPartOf": {"@type": "Book", "name": "Go 101", "url": "https://ngoprek.org/go-101/id/index.html", "inLanguage": "id", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}}}]}</script>
+  <link rel="stylesheet" href="../assets/style.css?v=149ce8c4f9">
+</head>
+<body>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" hidden>
+<div class="layout">
+  <label for="nav-toggle" class="nav-burger" aria-label="Buka menu" title="Menu">
+    <span></span><span></span><span></span>
+  </label>
+  <label for="nav-toggle" class="nav-backdrop" aria-label="Tutup menu"></label>
+  <aside class="sidebar">
+    <a class="home-link" href="../../index.html">Semua buku</a>
+    <p class="book-title"><a href="../index.html">Go 101</a></p>
+    <ul>
+<li><a href="index.html">Pengantar</a></li>
+</ul>
+<details class="nav-section"><summary>Bagian 1 — Sebelum menulis kode</summary><ul>
+<li><a href="01-what-is-programming.html">01 Apa itu pemrograman?</a></li>
+<li><a href="02-solving-on-paper.html">02 Memecahkan masalah di atas kertas</a></li>
+<li><a href="03-three-building-blocks.html">03 Tiga blok bangunan</a></li>
+<li><a href="04-tracing-by-hand.html">04 Menelusuri program secara manual</a></li>
+<li><a href="05-naming-and-decomposition.html">05 Penamaan dan dekomposisi</a></li>
+<li><a href="project-00-flowchart.html">Mini-proyek: Diagram Alir</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 2 — Memulai</summary><ul>
+<li><a href="06-setup.html">06 Persiapan</a></li>
+<li><a href="07-hello-world.html">07 Halo, Dunia</a></li>
+<li><a href="08-comments.html">08 Komentar dan catatan</a></li>
+<li><a href="09-print-toolkit.html">09 Perintah cetak</a></li>
+<li><a href="10-reading-errors.html">10 Membaca pesan error</a></li>
+<li><a href="project-01-name-banner.html">Mini-proyek: Banner Nama</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 3 — Dasar-dasar</summary><ul>
+<li><a href="11-variables-and-types.html">11 Variabel dan tipe</a></li>
+<li><a href="12-strings.html">12 String</a></li>
+<li><a href="13-numbers-and-math.html">13 Angka dan matematika</a></li>
+<li><a href="14-working-with-text.html">14 Bekerja dengan teks</a></li>
+<li><a href="15-getting-input.html">15 Mendapatkan input</a></li>
+<li><a href="project-02-character-sheet.html">Mini-proyek: Lembar Karakter</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 4 — Keputusan dan pengulangan</summary><ul>
+<li><a href="16-if-else-switch.html">16 if, else, dan switch</a></li>
+<li><a href="17-boolean-logic.html">17 Logika boolean secara mendalam</a></li>
+<li><a href="18-loops.html">18 Loop</a></li>
+<li><a href="19-nested-loops.html">19 Nested loop</a></li>
+<li><a href="20-loop-patterns.html">20 Pola loop</a></li>
+<li><a href="project-03-number-guess.html">Mini-proyek: Tebak Angka</a></li>
+<li><a href="project-rock-paper-scissors.html">Mini-proyek: Batu-Gunting-Kertas</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 5 — Data dan kode yang dapat digunakan ulang</summary><ul>
+<li><a href="21-functions-and-errors.html">21 Fungsi dan error</a></li>
+<li><a href="22-slices.html">22 Slice</a></li>
+<li><a href="23-maps.html">23 Map</a></li>
+<li><a href="24-working-with-slices.html">24 Bekerja dengan slice</a></li>
+<li><a href="25-packages-and-modules.html">25 Package dan module</a></li>
+<li><a href="project-04-text-adventure.html">Mini-proyek: Petualangan Teks</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 6 — Struct dan interface</summary><ul>
+<li><a href="26-structs-and-methods.html">26 Struct dan method</a></li>
+<li><a href="27-pointers.html">27 Pointer</a></li>
+<li><a href="28-many-structs.html">28 Banyak struct bersama</a></li>
+<li><a href="29-composition-and-interfaces.html">29 Komposisi dan interface</a></li>
+<li><a href="30-designing-a-type.html">30 Merancang tipe kecil</a></li>
+<li><a href="project-05-inventory.html">Mini-proyek: Inventaris</a></li>
+<li><a href="project-monster-battle.html">Mini-proyek: Pertempuran Monster</a></li>
+</ul></details>
+<details class="nav-section" open><summary>Bagian 7 — Program baris perintah</summary><ul>
+<li><a href="31-files-and-defer.html">31 File dan defer</a></li>
+<li><a href="32-command-line-arguments.html">32 Argumen baris perintah</a></li>
+<li><a href="33-errors-in-depth.html" class="current">33 Error secara mendalam</a></li>
+<li><a href="34-testing.html">34 Testing dengan go test</a></li>
+<li><a href="35-time-and-dates.html">35 Waktu dan tanggal</a></li>
+<li><a href="project-06-todo-cli.html">Mini-proyek: Alat Daftar Tugas</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 8 — Mengerjakan banyak hal sekaligus</summary><ul>
+<li><a href="36-goroutines.html">36 Goroutine</a></li>
+<li><a href="37-channels.html">37 Channel</a></li>
+<li><a href="38-sharing-data.html">38 Berbagi data dengan aman</a></li>
+<li><a href="39-select-and-context.html">39 select, timeout, dan context</a></li>
+<li><a href="project-07-duplicate-finder.html">Mini-proyek: Pencari Duplikat</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 9 — Web</summary><ul>
+<li><a href="40-from-go-to-the-web.html">40 Dari Go ke web</a></li>
+<li><a href="41-first-web-server.html">41 Server web pertamamu</a></li>
+<li><a href="42-requests-and-forms.html">42 Request dan form</a></li>
+<li><a href="43-html-templates.html">43 Template HTML</a></li>
+<li><a href="44-saving-data.html">44 Menyimpan data</a></li>
+<li><a href="project-08-guestbook.html">Mini-proyek: Buku Tamu</a></li>
+<li><a href="project-web-scoreboard.html">Mini-proyek: Papan Skor Web</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 10 — Aplikasi sungguhan</summary><ul>
+<li><a href="45-json-api.html">45 Membangun API JSON</a></li>
+<li><a href="46-calling-an-api.html">46 Memanggil API</a></li>
+<li><a href="47-logging-config-shipping.html">47 Logging, konfigurasi, dan release</a></li>
+<li><a href="48-structuring-a-program.html">48 Menyusun program yang lebih besar</a></li>
+<li><a href="project-09-expense-tracker.html">Proyek akhir: Pencatat Pengeluaran</a></li>
+</ul></details>
+    <div class="lang-switcher"><a href="../en/33-errors-in-depth.html">English</a> / <span class="lang-current">Bahasa Indonesia</span></div>
+  </aside>
+  <main>
+    <article>
+      <h1 id="33-error-lebih-dalam">33. Error lebih dalam</h1>
+<p>Kamu sudah menangani error sejak Bab 21. Sebuah fungsi mengembalikan
+<code>error</code> sebagai nilai terakhirnya, pemanggilnya memeriksa
+<code>if err != nil</code> di baris berikutnya, dan
+<code>errors.New</code> atau <code>fmt.Errorf</code> membuat error baru.
+Bab 29 menunjukkan bahwa <code>error</code> adalah interface, jadi tipe
+buatanmu sendiri bisa menjadi error. Bab 31 memakai
+<code>errors.Is(err, os.ErrNotExist)</code> tanpa menjelaskannya, dan
+Bab 32 mengirim pesan ke standard error dan berakhir dengan kode
+keluar.</p>
+<p>Itu cukup untuk program kecil. Di alat yang membaca file, beberapa
+pertanyaan muncul berulang kali:</p>
+<ul>
+<li>Error-nya berbunyi <code>invalid syntax</code>. Di file mana, di
+baris berapa?</li>
+<li>Bagaimana menambahkan detail itu tanpa kehilangan error
+aslinya?</li>
+<li>Bagaimana pemanggil tahu <em>jenis</em> error yang dia dapat, untuk
+memutuskan apa yang harus dilakukan?</li>
+<li>Fungsi mana yang sebaiknya mencetak error, dan mana yang hanya
+meneruskannya?</li>
+</ul>
+<p>Bab ini menjawabnya, dan diakhiri dengan cara rapi untuk mengubah
+error menjadi pesan dan kode keluar, seperti yang dijanjikan Bab 32.</p>
+<h2 id="error-sebaiknya-mengatakan-apa-dan-di-mana">Error sebaiknya
+mengatakan apa dan di mana</h2>
+<p>Ini sebuah file skor kecil, <a class="src-link" href="../exercises/33/bad-scores.txt" target="_blank" rel="noopener"><code>exercises/33/bad-scores.txt</code></a>.
+Setiap baris berisi nama dan jumlah poin, dan baris 3 mengandung
+kesalahan:</p>
+<pre><code>Keiko 12
+Arif 9
+Budi ten
+Sari 15</code></pre>
+<p><a class="src-link" href="../exercises/33/01-add-context.go" target="_blank" rel="noopener"><code>exercises/33/01-add-context.go</code></a> menjumlahkan poinnya dua
+kali. <code>totalBare</code> langsung mengembalikan error dari
+<code>strconv.Atoi</code>, seperti yang selama ini kamu lakukan:</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>points<span class="op">,</span> err <span class="op">:=</span> strconv<span class="op">.</span>Atoi<span class="op">(</span>fields<span class="op">[</span><span class="dv">1</span><span class="op">])</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> err <span class="op">!=</span> <span class="ot">nil</span> <span class="op">{</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">,</span> err</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p><code>totalWithContext</code> menghitung barisnya, dan menaruh nama
+file serta nomor baris di depan error-nya:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>points<span class="op">,</span> err <span class="op">:=</span> strconv<span class="op">.</span>Atoi<span class="op">(</span>fields<span class="op">[</span><span class="dv">1</span><span class="op">])</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> err <span class="op">!=</span> <span class="ot">nil</span> <span class="op">{</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">,</span> fmt<span class="op">.</span>Errorf<span class="op">(</span><span class="st">&quot;%s:%d: %w&quot;</span><span class="op">,</span> name<span class="op">,</span> number<span class="op">,</span> err<span class="op">)</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p><code>main</code> menjalankan keduanya pada file yang salah itu.
+Output:</p>
+<pre><code>Bare:         strconv.Atoi: parsing &quot;ten&quot;: invalid syntax
+With context: exercises/33/bad-scores.txt:3: strconv.Atoi: parsing &quot;ten&quot;: invalid syntax</code></pre>
+<p>Pesan pertama benar, tetapi tidak berguna di file berisi seribu
+baris. Pesan kedua mengatakan dengan tepat di mana harus mencari.
+<code>nama:baris:</code> di depan adalah bentuk yang dipakai compiler Go
+untuk error-nya sendiri, seperti yang ditunjukkan Bab 10, dan banyak
+alat menirunya.</p>
+<p><code>%w</code> adalah verb yang hanya dimiliki
+<code>fmt.Errorf</code>. Di dalam pesan, dia mencetak error seperti
+<code>%v</code>. Apa lagi yang dia lakukan dibahas di bagian
+berikutnya.</p>
+<p><code>strconv.Atoi</code> sendiri sudah mengikuti aturannya: dia
+mengatakan apa yang sedang dikerjakan (<code>parsing</code>) dan dengan
+teks apa (<code>"ten"</code>). Programmer Go menulis pesan error dengan
+cara tertentu, karena pesan-pesan itu disambung-sambung seperti yang
+ini:</p>
+<ul>
+<li>Katakan apa yang sedang dikerjakan, dan dengan nilai apa:
+<code>parsing "ten"</code>, <code>open notes.txt</code>.</li>
+<li>Tambahkan hanya yang belum dikatakan error-nya. Error dari
+<code>os.Open</code> sudah memuat nama file, jadi
+<code>fmt.Errorf("open %s: %w", name, err)</code> akan mencetak nama itu
+dua kali.</li>
+<li>Mulai dengan huruf kecil dan jangan pakai titik di akhir. Pesan itu
+sering menjadi bagian tengah dari pesan yang lebih panjang, dan
+<code>reading settings: Open failed.: ...</code> tidak enak dibaca.</li>
+</ul>
+<div class="note">
+<p>Kedua fungsi membaca <code>fields[1]</code> tanpa memeriksa bahwa
+barisnya punya dua bagian. Baris yang hanya berisi nama akan
+menghentikan program dengan <code>index out of range</code>. Parser
+lengkap yang muncul nanti di bab ini memeriksanya.</p>
+</div>
+<h2 id="membungkus-error-di-dalam-error">Membungkus: error di dalam
+error</h2>
+<p><code>fmt.Errorf</code> dengan <code>%v</code> membuat error baru
+dari <em>teks</em> error lama. Dengan <code>%w</code>, dia
+<strong>membungkus</strong> (wrap) error lama: error baru menyimpan
+error lama di dalamnya, seperti surat di dalam amplop dengan catatan
+yang ditulis di luarnya. Teksnya terlihat sama, tetapi aslinya masih ada
+untuk siapa pun yang ingin melihat. Ini
+<a class="src-link" href="../exercises/33/02-wrap.go" target="_blank" rel="noopener"><code>exercises/33/02-wrap.go</code></a>:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> readWithW<span class="op">(</span>name <span class="dt">string</span><span class="op">)</span> <span class="dt">error</span> <span class="op">{</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>    _<span class="op">,</span> err <span class="op">:=</span> os<span class="op">.</span>ReadFile<span class="op">(</span>name<span class="op">)</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> err <span class="op">!=</span> <span class="ot">nil</span> <span class="op">{</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> fmt<span class="op">.</span>Errorf<span class="op">(</span><span class="st">&quot;reading settings: %w&quot;</span><span class="op">,</span> err<span class="op">)</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="ot">nil</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p><code>readWithV</code> sama persis, tetapi dengan <code>%v</code>.
+<code>main</code> memanggil keduanya pada file yang tidak ada:</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>errW <span class="op">:=</span> readWithW<span class="op">(</span><span class="st">&quot;no-such-file.txt&quot;</span><span class="op">)</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>errV <span class="op">:=</span> readWithV<span class="op">(</span><span class="st">&quot;no-such-file.txt&quot;</span><span class="op">)</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>errW<span class="op">)</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>errV<span class="op">)</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Printf<span class="op">(</span><span class="st">&quot;readWithW still holds ErrNotExist: %v</span><span class="ch">\n</span><span class="st">&quot;</span><span class="op">,</span> errors<span class="op">.</span>Is<span class="op">(</span>errW<span class="op">,</span> os<span class="op">.</span>ErrNotExist<span class="op">))</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Printf<span class="op">(</span><span class="st">&quot;readWithV still holds ErrNotExist: %v</span><span class="ch">\n</span><span class="st">&quot;</span><span class="op">,</span> errors<span class="op">.</span>Is<span class="op">(</span>errV<span class="op">,</span> os<span class="op">.</span>ErrNotExist<span class="op">))</span></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Unwrapped once:&quot;</span><span class="op">,</span> errors<span class="op">.</span>Unwrap<span class="op">(</span>errW<span class="op">))</span></span></code></pre></div>
+<p>Output di Windows:</p>
+<pre><code>reading settings: open no-such-file.txt: The system cannot find the file specified.
+reading settings: open no-such-file.txt: The system cannot find the file specified.
+readWithW still holds ErrNotExist: true
+readWithV still holds ErrNotExist: false
+Unwrapped once: open no-such-file.txt: The system cannot find the file specified.</code></pre>
+<p>Kedua pesan sama, tetapi hanya error yang dibungkus yang masih tahu
+bahwa file-nya tidak ada. Versi <code>%v</code> sekarang hanya teks:
+pemanggil yang ingin menganggap file yang tidak ada sebagai "pakai nilai
+bawaan", seperti di Bab 31, tidak bisa lagi membedakannya.</p>
+<p><code>errors.Unwrap</code> membuka satu amplop dan memberikan error
+di dalamnya, atau <code>nil</code> kalau tidak ada. Kamu jarang
+memanggilnya sendiri, tetapi dia menunjukkan apa yang dilakukan
+<code>errors.Is</code>: membandingkan error dengan targetnya, dan kalau
+tidak sama, membuka bungkusnya dan membandingkan lagi, terus sampai ke
+dasar.</p>
+<p>Inilah penjelasan yang dijanjikan Bab 31. Bahkan tanpa kamu bungkus,
+error dari <code>os.ReadFile</code> sudah berupa amplop. Tipenya
+<code>*fs.PathError</code>, dari package <code>io/fs</code>, dan dia
+menyimpan tiga hal: operasinya (<code>open</code>), path-nya
+(<code>no-such-file.txt</code>), dan error dari sistem operasi. Yang
+terakhir itulah error "tidak ada". Jadi
+<code>err == os.ErrNotExist</code> bernilai <code>false</code>, karena
+amplop luarnya adalah <code>PathError</code>, sedangkan
+<code>errors.Is</code> membukanya dan menemukan yang cocok di dalam.</p>
+<div class="warn">
+<p>Selalu bandingkan error dengan <code>errors.Is</code>, bukan
+<code>==</code>. <code>==</code> hanya melihat amplop luarnya, jadi dia
+berhenti bekerja begitu seseorang, mungkin kamu sendiri, menambahkan
+bungkus.</p>
+</div>
+<p>Pakai <code>%w</code> ketika kamu menambahkan konteks ke error yang
+kamu teruskan. Pakai <code>%v</code> hanya ketika kamu sengaja ingin
+menyembunyikan aslinya, supaya pemanggil tidak bergantung padanya.</p>
+<h2 id="error-sentinel">Error sentinel</h2>
+<p><code>os.ErrNotExist</code> adalah <strong>error sentinel</strong>:
+satu nilai error, dibuat sekali, yang mewakili satu jenis masalah.
+Pemanggil memeriksanya dengan <code>errors.Is</code>. Kamu sudah
+mengenal satu lagi dari Bab 21 tanpa tahu namanya: ketika
+<code>ReadString</code> kehabisan input, error yang dia kembalikan
+adalah <code>io.EOF</code> ("end of file").</p>
+<p>Error sentinel buatanmu sendiri adalah variabel tingkat package yang
+dibuat dengan <code>errors.New</code>. Ini
+<a class="src-link" href="../exercises/33/03-sentinel.go" target="_blank" rel="noopener"><code>exercises/33/03-sentinel.go</code></a>:</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="kw">var</span> errNoName <span class="op">=</span> errors<span class="op">.</span>New<span class="op">(</span><span class="st">&quot;no name given&quot;</span><span class="op">)</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="kw">var</span> errNotFound <span class="op">=</span> errors<span class="op">.</span>New<span class="op">(</span><span class="st">&quot;no such player&quot;</span><span class="op">)</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="co">// findScore returns the score of the named player.</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> findScore<span class="op">(</span>scores <span class="kw">map</span><span class="op">[</span><span class="dt">string</span><span class="op">]</span><span class="dt">int</span><span class="op">,</span> name <span class="dt">string</span><span class="op">)</span> <span class="op">(</span><span class="dt">int</span><span class="op">,</span> <span class="dt">error</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> name <span class="op">==</span> <span class="st">&quot;&quot;</span> <span class="op">{</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="dv">0</span><span class="op">,</span> errNoName</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>    score<span class="op">,</span> ok <span class="op">:=</span> scores<span class="op">[</span>name<span class="op">]</span></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">!</span>ok <span class="op">{</span></span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="dv">0</span><span class="op">,</span> fmt<span class="op">.</span>Errorf<span class="op">(</span><span class="st">&quot;%w: %s&quot;</span><span class="op">,</span> errNotFound<span class="op">,</span> name<span class="op">)</span></span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> score<span class="op">,</span> <span class="ot">nil</span></span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p><code>errNoName</code> dikembalikan apa adanya.
+<code>errNotFound</code> dibungkus, supaya pesannya juga mengatakan nama
+<em>mana</em> yang tidak ada. <code>%w</code> boleh ada di mana saja
+dalam format, di sini di awal. <code>main</code> menanyakan setiap
+pemain dan memilih jawaban dengan <code>switch</code> dari Bab 16:</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> _<span class="op">,</span> name <span class="op">:=</span> <span class="kw">range</span> <span class="op">[]</span><span class="dt">string</span><span class="op">{</span><span class="st">&quot;Keiko&quot;</span><span class="op">,</span> <span class="st">&quot;Budi&quot;</span><span class="op">,</span> <span class="st">&quot;&quot;</span><span class="op">}</span> <span class="op">{</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>    score<span class="op">,</span> err <span class="op">:=</span> findScore<span class="op">(</span>scores<span class="op">,</span> name<span class="op">)</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">switch</span> <span class="op">{</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">case</span> errors<span class="op">.</span>Is<span class="op">(</span>err<span class="op">,</span> errNotFound<span class="op">):</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>        fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Not on the board:&quot;</span><span class="op">,</span> err<span class="op">)</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">case</span> errors<span class="op">.</span>Is<span class="op">(</span>err<span class="op">,</span> errNoName<span class="op">):</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>        fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Type a name first.&quot;</span><span class="op">)</span></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">case</span> err <span class="op">!=</span> <span class="ot">nil</span><span class="op">:</span></span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>        fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Error:&quot;</span><span class="op">,</span> err<span class="op">)</span></span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">default</span><span class="op">:</span></span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>        fmt<span class="op">.</span>Printf<span class="op">(</span><span class="st">&quot;%s has %d points.</span><span class="ch">\n</span><span class="st">&quot;</span><span class="op">,</span> name<span class="op">,</span> score<span class="op">)</span></span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>Keiko has 12 points.
+Not on the board: no such player: Budi
+Type a name first.</code></pre>
+<p><code>errors.Is(nil, errNotFound)</code> bernilai <code>false</code>,
+jadi error <code>nil</code> jatuh ke <code>default</code>. Baris
+<code>case err != nil</code> menangkap error lain apa pun, berjaga-jaga
+kalau suatu hari <code>findScore</code> mengembalikan jenis baru. Tanpa
+baris itu, error tersebut akan dianggap berhasil.</p>
+<p>Nama sentinel dimulai dengan <code>err</code>, atau <code>Err</code>
+kalau package lain perlu melihatnya, seperti yang dijelaskan Bab 25
+untuk semua nama: <code>os.ErrNotExist</code>, <code>io.EOF</code>.
+Pemanggil memutuskan dengan <code>errors.Is</code>, tidak pernah dengan
+membaca pesannya. Pesan itu untuk manusia, dan kamu sebaiknya bebas
+mengubahnya tanpa merusak program yang memeriksanya.</p>
+<div class="try-this">
+<p>Di <a class="src-link" href="../exercises/33/03-sentinel.go" target="_blank" rel="noopener"><code>exercises/33/03-sentinel.go</code></a>, tambahkan sentinel
+<code>errBanned</code> dan pemeriksaan di <code>findScore</code> yang
+mengembalikannya untuk nama <code>"Cheater"</code>. Beri dia
+<code>case</code> sendiri di <code>main</code>.</p>
+</div>
+<h2 id="tipe-error-buatanmu-sendiri">Tipe error buatanmu sendiri</h2>
+<p>Sentinel mengatakan <em>jenis</em> masalahnya, tetapi tidak membawa
+detail yang bisa dipakai program. Pesan
+<code><a class="src-link" href="../exercises/33/bad-scores.txt" target="_blank" rel="noopener">exercises/33/bad-scores.txt</a>:3: ...</code> memuat file dan baris,
+tetapi hanya sebagai teks. Ketika pemanggil butuh detail itu sebagai
+nilai, buat tipe error, seperti yang dilakukan Bab 29 dengan
+<code>levelError</code>. Ini
+<a class="src-link" href="../exercises/33/04-custom-type.go" target="_blank" rel="noopener"><code>exercises/33/04-custom-type.go</code></a>:</p>
+<div class="sourceCode" id="cb11"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="co">// parseError reports a line in a scores file that could not be read.</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="kw">type</span> parseError <span class="kw">struct</span> <span class="op">{</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>    file    <span class="dt">string</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>    line    <span class="dt">int</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>    problem <span class="dt">string</span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> <span class="op">(</span>e parseError<span class="op">)</span> Error<span class="op">()</span> <span class="dt">string</span> <span class="op">{</span></span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> fmt<span class="op">.</span>Sprintf<span class="op">(</span><span class="st">&quot;%s:%d: %s&quot;</span><span class="op">,</span> e<span class="op">.</span>file<span class="op">,</span> e<span class="op">.</span>line<span class="op">,</span> e<span class="op">.</span>problem<span class="op">)</span></span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p><code>parseScores</code> membaca file itu ke dalam slice berisi
+struct <code>score</code>. Setiap baris yang salah mengembalikan
+<code>parseError</code>. Pemeriksaan pertama memperbaiki masalah
+<code>index out of range</code> dari awal bab:</p>
+<div class="sourceCode" id="cb12"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>fields <span class="op">:=</span> strings<span class="op">.</span>Fields<span class="op">(</span>line<span class="op">)</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="bu">len</span><span class="op">(</span>fields<span class="op">)</span> <span class="op">!=</span> <span class="dv">2</span> <span class="op">{</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="ot">nil</span><span class="op">,</span> parseError<span class="op">{</span>file<span class="op">:</span> name<span class="op">,</span> line<span class="op">:</span> number<span class="op">,</span> problem<span class="op">:</span> <span class="st">&quot;want a name and a score&quot;</span><span class="op">}</span></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>points<span class="op">,</span> err <span class="op">:=</span> strconv<span class="op">.</span>Atoi<span class="op">(</span>fields<span class="op">[</span><span class="dv">1</span><span class="op">])</span></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> err <span class="op">!=</span> <span class="ot">nil</span> <span class="op">{</span></span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>    problem <span class="op">:=</span> fmt<span class="op">.</span>Sprintf<span class="op">(</span><span class="st">&quot;score %q is not a whole number&quot;</span><span class="op">,</span> fields<span class="op">[</span><span class="dv">1</span><span class="op">])</span></span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="ot">nil</span><span class="op">,</span> parseError<span class="op">{</span>file<span class="op">:</span> name<span class="op">,</span> line<span class="op">:</span> number<span class="op">,</span> problem<span class="op">:</span> problem<span class="op">}</span></span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>scores <span class="op">=</span> <span class="bu">append</span><span class="op">(</span>scores<span class="op">,</span> score<span class="op">{</span>name<span class="op">:</span> fields<span class="op">[</span><span class="dv">0</span><span class="op">],</span> points<span class="op">:</span> points<span class="op">})</span></span></code></pre></div>
+<p>Masalahnya sekarang berbunyi
+<code>score "ten" is not a whole number</code>, bukan meneruskan
+<code>strconv.Atoi: parsing "ten": invalid syntax</code>. Pesan itu
+tentang fungsi Go, padahal orang yang membacanya peduli pada file-nya.
+Ketika sebuah error berarti "input-nya salah", pesan dalam bahasa input
+itu sendiri membantu mereka memperbaikinya.</p>
+<p>Untuk mendapatkan detailnya kembali, pemanggil memakai
+<strong><code>errors.As</code></strong>:</p>
+<div class="sourceCode" id="cb13"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> report<span class="op">(</span>name <span class="dt">string</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>    scores<span class="op">,</span> err <span class="op">:=</span> parseScores<span class="op">(</span>name<span class="op">)</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> err <span class="op">!=</span> <span class="ot">nil</span> <span class="op">{</span></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>        fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Error:&quot;</span><span class="op">,</span> err<span class="op">)</span></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>        <span class="kw">var</span> pe parseError</span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> errors<span class="op">.</span>As<span class="op">(</span>err<span class="op">,</span> <span class="op">&amp;</span>pe<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>            fmt<span class="op">.</span>Printf<span class="op">(</span><span class="st">&quot;Open %s and fix line %d.</span><span class="ch">\n</span><span class="st">&quot;</span><span class="op">,</span> pe<span class="op">.</span>file<span class="op">,</span> pe<span class="op">.</span>line<span class="op">)</span></span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span></span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a>    <span class="op">...</span></span>
+<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p><code>main</code> memanggil <code>report</code> untuk file yang
+benar, file yang salah, dan file yang tidak ada. Output di Windows:</p>
+<pre><code>exercises/33/scores.txt: 3 players, 36 points
+Error: exercises/33/bad-scores.txt:3: score &quot;ten&quot; is not a whole number
+Open exercises/33/bad-scores.txt and fix line 3.
+Error: open exercises/33/no-such-file.txt: The system cannot find the file specified.</code></pre>
+<p>Hubungan <code>errors.As</code> dengan type assertion dari Bab 29
+sama seperti hubungan <code>errors.Is</code> dengan <code>==</code>. Dia
+mencari di setiap lapisan bungkus sebuah error yang bertipe sama dengan
+<code>pe</code>. Kalau ketemu, dia menyalinnya ke <code>pe</code> dan
+mengembalikan <code>true</code>. Itulah sebabnya dia menerima
+<code>&amp;pe</code>, sebuah pointer: seperti yang ditunjukkan Bab 27,
+fungsi butuh pointer untuk mengisi variabelmu. Untuk file yang tidak
+ada, tidak ada lapisan yang berupa <code>parseError</code>, jadi dia
+mengembalikan <code>false</code>, dan hanya baris <code>Error:</code>
+yang tercetak.</p>
+<p>Tipe variabelnya harus persis sama dengan tipe yang dikembalikan.
+<code>parseScores</code> mengembalikan nilai <code>parseError</code>,
+jadi <code>pe</code> adalah <code>parseError</code>. Banyak tipe error
+di standard library dikembalikan sebagai pointer, seperti
+<code>*fs.PathError</code>, dan variabelnya pun harus pointer:
+<code>var pathErr *fs.PathError</code>.</p>
+<div class="try-this">
+<p>Di fungsi <code>report</code> pada
+<a class="src-link" href="../exercises/33/04-custom-type.go" target="_blank" rel="noopener"><code>exercises/33/04-custom-type.go</code></a>, tambahkan pemeriksaan kedua
+dengan <code>var pathErr *fs.PathError</code> dan
+<code>errors.As(err, &amp;pathErr)</code>, lalu cetak
+<code>pathErr.Path</code>. Tambahkan <code>"io/fs"</code> ke import.
+File mana dari ketiganya yang sampai ke sana?</p>
+</div>
+<div class="note">
+<p>Kalau tipe error-mu menyimpan error lain, misalnya error dari
+<code>strconv.Atoi</code>, beri dia method <code>Unwrap() error</code>
+yang mengembalikan error itu. <code>errors.Is</code> dan
+<code>errors.As</code> lalu ikut melihat ke dalam tipemu, seperti yang
+mereka lakukan pada <code>*fs.PathError</code>.</p>
+</div>
+<p>Mana yang dipakai? Mulai dengan <code>fmt.Errorf</code> dan
+<code>%w</code>. Tambahkan sentinel ketika pemanggil perlu bereaksi
+terhadap satu jenis masalah. Buat tipe error ketika pemanggil butuh
+detailnya sebagai nilai.</p>
+<h2 id="beberapa-masalah-sekaligus">Beberapa masalah sekaligus</h2>
+<p>Fungsi yang berhenti di masalah pertama membuat pengguna memperbaiki
+satu hal, menjalankan lagi, menemukan masalah berikutnya, dan
+menjalankan lagi. Saat memeriksa form atau seluruh file, lebih ramah
+melaporkan semuanya sekaligus. <code>errors.Join</code> menggabungkan
+beberapa error menjadi satu. Ini
+<a class="src-link" href="../exercises/33/05-join.go" target="_blank" rel="noopener"><code>exercises/33/05-join.go</code></a>:</p>
+<div class="sourceCode" id="cb15"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="kw">var</span> errTooLong <span class="op">=</span> errors<span class="op">.</span>New<span class="op">(</span><span class="st">&quot;name is too long&quot;</span><span class="op">)</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="co">// checkPlayer returns every problem with a new player, or nil if there are none.</span></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> checkPlayer<span class="op">(</span>name <span class="dt">string</span><span class="op">,</span> points <span class="dt">int</span><span class="op">)</span> <span class="dt">error</span> <span class="op">{</span></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>    <span class="kw">var</span> problems <span class="op">[]</span><span class="dt">error</span></span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> name <span class="op">==</span> <span class="st">&quot;&quot;</span> <span class="op">{</span></span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>        problems <span class="op">=</span> <span class="bu">append</span><span class="op">(</span>problems<span class="op">,</span> errors<span class="op">.</span>New<span class="op">(</span><span class="st">&quot;name is empty&quot;</span><span class="op">))</span></span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="bu">len</span><span class="op">(</span>name<span class="op">)</span> <span class="op">&gt;</span> <span class="dv">10</span> <span class="op">{</span></span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a>        problems <span class="op">=</span> <span class="bu">append</span><span class="op">(</span>problems<span class="op">,</span> fmt<span class="op">.</span>Errorf<span class="op">(</span><span class="st">&quot;%w: %q has %d letters, the most is 10&quot;</span><span class="op">,</span> errTooLong<span class="op">,</span> name<span class="op">,</span> <span class="bu">len</span><span class="op">(</span>name<span class="op">)))</span></span>
+<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> points <span class="op">&lt;</span> <span class="dv">0</span> <span class="op">{</span></span>
+<span id="cb15-13"><a href="#cb15-13" aria-hidden="true" tabindex="-1"></a>        problems <span class="op">=</span> <span class="bu">append</span><span class="op">(</span>problems<span class="op">,</span> fmt<span class="op">.</span>Errorf<span class="op">(</span><span class="st">&quot;points %d is below 0&quot;</span><span class="op">,</span> points<span class="op">))</span></span>
+<span id="cb15-14"><a href="#cb15-14" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb15-15"><a href="#cb15-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> errors<span class="op">.</span>Join<span class="op">(</span>problems<span class="op">...)</span></span>
+<span id="cb15-16"><a href="#cb15-16" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p><code>problems...</code> membentangkan slice itu menjadi
+argumen-argumen terpisah, seperti pada <code>append</code> di Bab 22.
+<code>main</code> memeriksa satu pemain yang benar dan satu yang
+salah:</p>
+<div class="sourceCode" id="cb16"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Keiko, 12:&quot;</span><span class="op">,</span> checkPlayer<span class="op">(</span><span class="st">&quot;Keiko&quot;</span><span class="op">,</span> <span class="dv">12</span><span class="op">))</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>err <span class="op">:=</span> checkPlayer<span class="op">(</span><span class="st">&quot;Bartholomew&quot;</span><span class="op">,</span> <span class="op">-</span><span class="dv">5</span><span class="op">)</span></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Bartholomew, -5:&quot;</span><span class="op">)</span></span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span>err<span class="op">)</span></span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Too long?&quot;</span><span class="op">,</span> errors<span class="op">.</span>Is<span class="op">(</span>err<span class="op">,</span> errTooLong<span class="op">))</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>Keiko, 12: &lt;nil&gt;
+Bartholomew, -5:
+name is too long: &quot;Bartholomew&quot; has 11 letters, the most is 10
+points -5 is below 0
+Too long? true</code></pre>
+<ul>
+<li>Kalau tidak ada masalah, slice-nya kosong dan
+<code>errors.Join</code> mengembalikan <code>nil</code>. Jadi fungsinya
+mengembalikan <code>nil</code> ketika semuanya baik, seperti seharusnya
+fungsi yang mengembalikan error.</li>
+<li>Pesan error gabungan adalah pesan bagian-bagiannya, satu per
+baris.</li>
+<li><code>errors.Is</code> dan <code>errors.As</code> melihat ke dalam
+setiap bagian.</li>
+</ul>
+<h2 id="kembalikan-tangani-atau-keluar">Kembalikan, tangani, atau
+keluar</h2>
+<p>Setiap kali menulis <code>if err != nil</code>, kamu memilih salah
+satu dari tiga hal.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Di mana kamu berada</th>
+<th>Apa yang dilakukan</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Fungsi yang tidak bisa memperbaiki masalahnya</td>
+<td><strong>Kembalikan</strong>, dibungkus dengan apa yang diketahui
+fungsi ini dan tidak diketahui pemanggilnya.</td>
+</tr>
+<tr>
+<td>Fungsi yang tahu arti masalahnya</td>
+<td><strong>Tangani</strong>: pakai nilai bawaan, lewati barisnya, tanya
+lagi, pilih jawaban.</td>
+</tr>
+<tr>
+<td><code>main</code></td>
+<td><strong>Keluar</strong>: cetak satu pesan yang jelas ke standard
+error, dan akhiri dengan kode selain <code>0</code>.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Sebagian besar fungsi ada di baris pertama. <code>parseScores</code>
+tidak bisa tahu apakah baris yang salah harus menghentikan program atau
+cukup dilaporkan, jadi dia mengembalikan error-nya dengan tambahan file
+dan baris. <code>loadName</code> di Bab 31 ada di baris kedua: file yang
+tidak ada berarti "pakai nilai bawaan", dan dia mengatakannya. Hanya
+<code>main</code> yang tahu bahwa ini alat baris perintah, dengan
+standard error dan kode keluar, jadi hanya <code>main</code> yang
+keluar.</p>
+<p>Dua kebiasaan muncul dari tabel itu:</p>
+<ul>
+<li><p><strong>Tangani error sekali saja.</strong> Fungsi yang mencetak
+error <em>dan</em> mengembalikannya membuat pesan itu muncul dua kali,
+sekali di sini dan sekali di mana pun pemanggilnya mencetaknya. Urus
+sendiri, atau teruskan.</p>
+<div class="sourceCode" id="cb18"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> err <span class="op">!=</span> <span class="ot">nil</span> <span class="op">{</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>  fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Error:&quot;</span><span class="op">,</span> err<span class="op">)</span> <span class="co">// printed here...</span></span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> err                 <span class="co">// ...and again by the caller</span></span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div></li>
+<li><p><strong>Jangan membuang error.</strong> <code>_</code> di tempat
+<code>err</code> menyembunyikan setiap masalah. Pakai hanya kalau kamu
+yakin error-nya tidak mungkin penting, dan jelaskan alasannya dalam
+komentar.</p></li>
+</ul>
+<div class="note">
+<p>Kamu sudah melihat Go menghentikan program dengan <code>panic</code>,
+untuk index di luar jangkauan di Bab 22 dan pointer <code>nil</code> di
+Bab 27. Panic berarti ada <strong>bug</strong>: program melakukan
+sesuatu yang seharusnya tidak pernah terjadi. File yang tidak ada atau
+salah ketik di input bukan bug. Itu error biasa, dan dikembalikan, bukan
+di-panic-kan.</p>
+</div>
+<h2 id="alat-yang-keluar-dengan-rapi">Alat yang keluar dengan rapi</h2>
+<p>Bab 32 memperingatkan bahwa <code>os.Exit</code> melewatkan
+pemanggilan yang ditunda, dan menyarankan memanggilnya hanya di
+<code>main</code>, setelah pekerjaan selesai. Cara rapi untuk
+mengaturnya adalah memindahkan semua pekerjaan dari <code>main</code> ke
+sebuah fungsi, biasanya bernama <code>run</code>, yang mengembalikan
+error. <code>main</code> lalu hanya punya satu tugas: mengubah error itu
+menjadi pesan dan kode keluar. Ini
+<a class="src-link" href="../exercises/33/06-run.go" target="_blank" rel="noopener"><code>exercises/33/06-run.go</code></a>:</p>
+<div class="sourceCode" id="cb19"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="kw">var</span> errUsage <span class="op">=</span> errors<span class="op">.</span>New<span class="op">(</span><span class="st">&quot;wrong usage&quot;</span><span class="op">)</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>    err <span class="op">:=</span> run<span class="op">(</span>os<span class="op">.</span>Args<span class="op">[</span><span class="dv">1</span><span class="op">:])</span></span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> errors<span class="op">.</span>Is<span class="op">(</span>err<span class="op">,</span> errUsage<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a>        fmt<span class="op">.</span>Fprintln<span class="op">(</span>os<span class="op">.</span>Stderr<span class="op">,</span> <span class="st">&quot;usage: scores FILE&quot;</span><span class="op">)</span></span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a>        os<span class="op">.</span>Exit<span class="op">(</span><span class="dv">2</span><span class="op">)</span></span>
+<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> err <span class="op">!=</span> <span class="ot">nil</span> <span class="op">{</span></span>
+<span id="cb19-10"><a href="#cb19-10" aria-hidden="true" tabindex="-1"></a>        fmt<span class="op">.</span>Fprintln<span class="op">(</span>os<span class="op">.</span>Stderr<span class="op">,</span> <span class="st">&quot;scores:&quot;</span><span class="op">,</span> err<span class="op">)</span></span>
+<span id="cb19-11"><a href="#cb19-11" aria-hidden="true" tabindex="-1"></a>        os<span class="op">.</span>Exit<span class="op">(</span><span class="dv">1</span><span class="op">)</span></span>
+<span id="cb19-12"><a href="#cb19-12" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb19-13"><a href="#cb19-13" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb19-14"><a href="#cb19-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-15"><a href="#cb19-15" aria-hidden="true" tabindex="-1"></a><span class="co">// run does the whole job, and returns an error instead of exiting.</span></span>
+<span id="cb19-16"><a href="#cb19-16" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> run<span class="op">(</span>args <span class="op">[]</span><span class="dt">string</span><span class="op">)</span> <span class="dt">error</span> <span class="op">{</span></span>
+<span id="cb19-17"><a href="#cb19-17" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="bu">len</span><span class="op">(</span>args<span class="op">)</span> <span class="op">!=</span> <span class="dv">1</span> <span class="op">{</span></span>
+<span id="cb19-18"><a href="#cb19-18" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> errUsage</span>
+<span id="cb19-19"><a href="#cb19-19" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb19-20"><a href="#cb19-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-21"><a href="#cb19-21" aria-hidden="true" tabindex="-1"></a>    scores<span class="op">,</span> err <span class="op">:=</span> parseScores<span class="op">(</span>args<span class="op">[</span><span class="dv">0</span><span class="op">])</span></span>
+<span id="cb19-22"><a href="#cb19-22" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> err <span class="op">!=</span> <span class="ot">nil</span> <span class="op">{</span></span>
+<span id="cb19-23"><a href="#cb19-23" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> err</span>
+<span id="cb19-24"><a href="#cb19-24" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb19-25"><a href="#cb19-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-26"><a href="#cb19-26" aria-hidden="true" tabindex="-1"></a>    total <span class="op">:=</span> <span class="dv">0</span></span>
+<span id="cb19-27"><a href="#cb19-27" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> _<span class="op">,</span> s <span class="op">:=</span> <span class="kw">range</span> scores <span class="op">{</span></span>
+<span id="cb19-28"><a href="#cb19-28" aria-hidden="true" tabindex="-1"></a>        fmt<span class="op">.</span>Printf<span class="op">(</span><span class="st">&quot;%-8s %3d</span><span class="ch">\n</span><span class="st">&quot;</span><span class="op">,</span> s<span class="op">.</span>name<span class="op">,</span> s<span class="op">.</span>points<span class="op">)</span></span>
+<span id="cb19-29"><a href="#cb19-29" aria-hidden="true" tabindex="-1"></a>        total <span class="op">+=</span> s<span class="op">.</span>points</span>
+<span id="cb19-30"><a href="#cb19-30" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb19-31"><a href="#cb19-31" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Printf<span class="op">(</span><span class="st">&quot;%-8s %3d</span><span class="ch">\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="st">&quot;Total&quot;</span><span class="op">,</span> total<span class="op">)</span></span>
+<span id="cb19-32"><a href="#cb19-32" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="ot">nil</span></span>
+<span id="cb19-33"><a href="#cb19-33" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p><code>parseScores</code> dan <code>parseError</code> sama dengan yang
+ada di <code>04-custom-type.go</code>. Lihat apa yang kamu dapat dari
+susunan ini:</p>
+<ul>
+<li><strong>Pemanggilan yang ditunda selalu berjalan.</strong> Saat
+<code>main</code> memanggil <code>os.Exit</code>, <code>run</code> sudah
+selesai, begitu juga setiap fungsi yang dia panggil. Setiap
+<code>Close</code> yang ditunda sudah terjadi.</li>
+<li><strong>Satu tempat yang menentukan kode keluar.</strong> Sebuah
+sentinel, <code>errUsage</code>, membedakan cara pakai yang salah (kode
+2) dari kegagalan (kode 1), sesuai tabel dari Bab 32.</li>
+<li><strong><code>run</code> mengembalikan <code>err</code> apa
+adanya.</strong> Error dari <code>parseScores</code> sudah menyebut file
+dan barisnya, dan error dari <code>os.Open</code> sudah menyebut
+file-nya. Membungkusnya lagi tidak menambah apa-apa.</li>
+<li><strong><code>run</code> mudah di-test.</strong> Dia menerima
+argumen sebagai slice, jadi sebuah test bisa memanggilnya dengan argumen
+apa pun, tanpa terminal. Bab 34 membahas test.</li>
+</ul>
+<p>Bentuk terkecil dari pola ini hanya punya <code>if</code> yang kedua:
+<code>main</code> memanggil <code>run</code>, mencetak error apa pun ke
+standard error dengan nama alat di depannya, lalu memanggil
+<code>os.Exit(1)</code>. Tambahkan pemeriksaan pemakaian yang salah
+ketika alatnya butuh kode keluar kedua. Alat Daftar Tugas di akhir
+bagian ini melakukannya, dengan tipe error kecil dan
+<code>errors.As</code> sebagai ganti sentinel, karena setiap kesalahan
+pemakaiannya punya pesan sendiri.</p>
+<p>Tiga kali jalan:</p>
+<pre><code>go run exercises/33/06-run.go exercises/33/scores.txt
+Keiko     12
+Arif       9
+Sari      15
+Total     36
+
+go run exercises/33/06-run.go exercises/33/bad-scores.txt
+scores: exercises/33/bad-scores.txt:3: score &quot;ten&quot; is not a whole number
+exit status 1
+
+go run exercises/33/06-run.go
+usage: scores FILE
+exit status 2</code></pre>
+<p>Build programnya, dan kode keluarnya menjadi milik program itu
+sendiri:</p>
+<pre><code>go build -o scores.exe exercises/33/06-run.go
+.\scores.exe nothing.txt
+scores: open nothing.txt: The system cannot find the file specified.
+
+$LASTEXITCODE
+1</code></pre>
+<p>Setiap pesan dimulai dengan nama alatnya, mengatakan apa yang salah
+dan di mana, dan dikirim ke standard error. Hanya itu yang dibutuhkan
+pengguna untuk memperbaiki masalahnya.</p>
+<div class="try-this">
+<p>Beri <a class="src-link" href="../exercises/33/06-run.go" target="_blank" rel="noopener"><code>exercises/33/06-run.go</code></a> sentinel kedua,
+<code>errNoScores</code>, yang dikembalikan <code>run</code> ketika
+file-nya tidak berisi skor. Buat <code>main</code> mencetak
+<code>scores: the file is empty</code> untuk error itu dan keluar dengan
+kode 1. Coba pada file kosong.</p>
+</div>
+<h2 id="pr">PR</h2>
+<p>Starter PR ada di <a class="src-link" href="../exercises/33/homework/" target="_blank" rel="noopener"><code>exercises/33/homework/</code></a>, beserta
+file-file yang dibacanya. Masing-masing bisa langsung dijalankan, dengan
+placeholder.</p>
+<div class="homework">
+<h3 id="soal-1--error-yang-mengatakan-di-mana">Soal 1 — Error yang
+mengatakan di mana</h3>
+<p>Buka <a class="src-link" href="../exercises/33/homework/01-sum-file.go" target="_blank" rel="noopener"><code>exercises/33/homework/01-sum-file.go</code></a>. Tulis
+<code>sumFile</code>, yang menjumlahkan file berisi satu bilangan bulat
+per baris. Kalau sebuah baris bukan bilangan, bungkus error dari
+<code>strconv.Atoi</code> dengan nama file dan nomor barisnya, memakai
+<code>%w</code>. <code>main</code> sudah selesai. Dia memeriksa
+<code>strconv.ErrSyntax</code>, sentinel yang dibungkus
+<code>strconv</code> di dalam error-nya sendiri, dan pemeriksaan itu
+hanya berhasil kalau bungkusanmu mempertahankan aslinya.</p>
+<h3 id="soal-2--error-sentinel">Soal 2 — Error sentinel</h3>
+<p>Buka <a class="src-link" href="../exercises/33/homework/02-library.go" target="_blank" rel="noopener"><code>exercises/33/homework/02-library.go</code></a>. Deklarasikan
+dua error sentinel, <code>errNoSuchBook</code> dan
+<code>errAlreadyOut</code>, lalu tulis <code>borrow</code>, yang
+mengembalikannya. Bungkus <code>errNoSuchBook</code> dengan judul
+bukunya. Di <code>main</code>, pakai <code>errors.Is</code> untuk
+mencetak baris yang ramah untuk masing-masing.</p>
+<h3 id="soal-3--tipe-error-buatanmu-sendiri">Soal 3 — Tipe error
+buatanmu sendiri</h3>
+<p>Buka <a class="src-link" href="../exercises/33/homework/03-settings.go" target="_blank" rel="noopener"><code>exercises/33/homework/03-settings.go</code></a>. Selesaikan
+<code>loadSettings</code>, yang membaca baris-baris
+<code>key = value</code>. File yang tidak ada bukan error. Baris tanpa
+<code>=</code> mengembalikan <code>lineError</code>. Tulis method
+<code>Error</code>-nya, dan di <code>main</code>, pakai
+<code>errors.As</code> untuk mencetak nomor barisnya.</p>
+<h3 id="tantangan--pemeriksa-file-skor">Tantangan — Pemeriksa file
+skor</h3>
+<p>Buka <a class="src-link" href="../exercises/33/homework/04-check-scores.go" target="_blank" rel="noopener"><code>exercises/33/homework/04-check-scores.go</code></a>. Tulis
+<code>check FILE...</code>, yang memeriksa file-file skor dan melaporkan
+setiap baris yang salah di setiap file, dikumpulkan dengan
+<code>errors.Join</code>. File yang tidak bisa dibuka adalah satu
+masalah lagi, bukan akhir. Pakai pola <code>run</code>, dan keluar
+dengan <code>0</code>, <code>1</code>, atau <code>2</code>. Coba pada
+<a class="src-link" href="../exercises/33/homework/messy-scores.txt" target="_blank" rel="noopener"><code>exercises/33/homework/messy-scores.txt</code></a>.</p>
+</div>
+<p>Stuck atau sudah selesai? Buka <a
+href="33-errors-in-depth-solutions.html">halaman solusi PR</a>.</p>
+
+    </article>
+    <nav class="pager">
+      <a class="prev" href="32-command-line-arguments-solutions.html">32 Solusi PR</a>
+      <a class="next" href="33-errors-in-depth-solutions.html">33 Solusi PR</a>
+    </nav>
+  </main>
+</div>
+<script>
+document.querySelectorAll('pre').forEach(function(pre) {
+  var wrap = document.createElement('div');
+  wrap.className = 'code-block';
+  pre.parentNode.insertBefore(wrap, pre);
+  wrap.appendChild(pre);
+
+  var btn = document.createElement('button');
+  btn.className = 'copy-btn';
+  btn.textContent = 'Salin';
+  wrap.appendChild(btn);
+
+  btn.addEventListener('click', function() {
+    var code = pre.querySelector('code') || pre;
+    navigator.clipboard.writeText(code.innerText).then(function() {
+      btn.textContent = 'Disalin';
+      btn.classList.add('copied');
+      setTimeout(function() {
+        btn.textContent = 'Salin';
+        btn.classList.remove('copied');
+      }, 1500);
+    }).catch(function() {
+      var range = document.createRange();
+      range.selectNodeContents(code);
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    });
+  });
+});
+</script>
+</body>
+</html>

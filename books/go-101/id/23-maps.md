@@ -1,11 +1,11 @@
 # 23. Map
 
-**Map** menghubungkan kunci dengan nilai. Slice mencari nilai berdasarkan posisinya (0, 1,
-2). Map mencarinya berdasarkan kunci, seperti saat kamu mencari kata di kamus.
+**Map** menghubungkan key dengan nilai. Slice mencari nilai berdasarkan posisinya (0, 1,
+2). Map mencarinya berdasarkan key, seperti saat kamu mencari kata di kamus.
 
 ## Membuat map
 
-Literal map adalah tipenya, diikuti pasangan `kunci: nilai` di dalam kurung kurawal:
+Literal map adalah tipenya, diikuti pasangan `key: nilai` di dalam kurung kurawal:
 
 ```go
 stats := map[string]int{
@@ -15,7 +15,7 @@ stats := map[string]int{
 }
 ```
 
-Baca `map[string]int` sebagai "map dari string ke int". Semua kuncinya string, dan semua
+Baca `map[string]int` sebagai "map dari string ke int". Semua key-nya string, dan semua
 nilainya int. Kalau ditulis dalam beberapa baris, setiap pasangan butuh koma di
 belakangnya, termasuk yang terakhir. Tanpa koma terakhir itu, Go berhenti:
 
@@ -51,7 +51,7 @@ Untuk sekarang, simpan nilai dengan tipe berbeda di variabel atau map yang berbe
 memperkenalkan **struct**, yang menyatukan nilai dengan tipe berbeda.
 
 Untuk memulai dengan map kosong dan mengisinya nanti, pakai `make`, yang kamu temui di Bab
-22. `len` memberikan jumlah kunci:
+22. `len` memberikan jumlah key:
 
 ```go
 stats := make(map[string]int)
@@ -64,7 +64,7 @@ selalu menulis `stats["level"]`:
 
     stats.level undefined (type map[string]int has no field or method level)
 
-Kalau kuncinya disimpan di variabel, itu juga bisa:
+Kalau key-nya disimpan di variabel, itu juga bisa:
 
 ```go
 stats := map[string]int{"level": 7, "hp": 95}
@@ -75,7 +75,7 @@ fmt.Println(stats[field]) // 95
 
 ## Menambah dan mengubah nilai
 
-Menugaskan ke kunci baru akan membuatnya. Menugaskan ke kunci yang sudah ada akan
+Menugaskan ke key baru akan membuatnya. Menugaskan ke key yang sudah ada akan
 menggantinya. `delete` menghapusnya:
 
 ```go
@@ -88,12 +88,12 @@ delete(stats, "coins")
 fmt.Println(len(stats)) // 3
 ```
 
-Setelah tiga baris itu, `stats` berisi `"level"`, `"hp"`, dan `"mana"`. Menghapus kunci
+Setelah tiga baris itu, `stats` berisi `"level"`, `"hp"`, dan `"mana"`. Menghapus key
 yang tidak ada tidak melakukan apa-apa. Contoh-contoh ini ada di `exercises/23/01-map.go`.
 
-## Perulangan dengan `range`
+## Loop dengan `range`
 
-`range` memberimu setiap kunci dan nilai di dalam map:
+`range` memberimu setiap key dan nilai di dalam map:
 
 ```go
 for key, value := range stats {
@@ -102,8 +102,8 @@ for key, value := range stats {
 ```
 
 ::: warn
-**Map tidak punya urutan.** Go mengunjungi kunci dalam urutan acak, dan urutannya berubah
-dari satu perulangan ke perulangan berikutnya. `exercises/23/04-random-order.go` mengulang
+**Map tidak punya urutan.** Go mengunjungi key dalam urutan acak, dan urutannya berubah
+dari satu loop ke loop berikutnya. `exercises/23/04-random-order.go` mengulang
 map yang sama tiga kali, lalu mencetak nama yang sudah diurutkan. Tiga baris pertama pada
 output berikut berasal dari satu kali jalan yang sebenarnya, dan punyamu akan berbeda:
 
@@ -115,7 +115,7 @@ output berikut berasal dari satu kali jalan yang sebenarnya, dan punyamu akan be
 Jangan pernah menulis program yang outputnya bergantung pada urutan ini.
 :::
 
-Kalau kamu butuh urutan yang tetap, kumpulkan kuncinya ke dalam slice, urutkan, lalu
+Kalau kamu butuh urutan yang tetap, kumpulkan key-nya ke dalam slice, urutkan, lalu
 ulangi slice itu. `slices.Sort`, dari package `slices`, mengurutkan slice di tempat. Bab
 24 membahas package itu. Tambahkan `"slices"` ke import-mu:
 
@@ -139,7 +139,7 @@ Output, yang sama di setiap kali jalan:
     level 7
     mana 30
 
-Untuk melihat seluruh map dengan cepat, `fmt.Println` mencetaknya dengan kunci terurut.
+Untuk melihat seluruh map dengan cepat, `fmt.Println` mencetaknya dengan key terurut.
 Ini hanya berlaku saat mencetak, bukan pada `range`:
 
 ```go
@@ -147,12 +147,12 @@ stats := map[string]int{"level": 7, "hp": 100, "mana": 30}
 fmt.Println(stats) // map[hp:100 level:7 mana:30]
 ```
 
-Aman untuk memakai `delete` pada kunci yang sedang dikunjungi di dalam perulangan `range`.
+Aman untuk memakai `delete` pada key yang sedang dikunjungi di dalam loop `range`.
 
-## Memeriksa apakah kunci ada
+## Memeriksa apakah key ada
 
-Meminta kunci yang tidak ada tidak membuat crash. Hasilnya adalah **nilai nol** dari tipe
-nilainya, yaitu `0` untuk int dan `""` untuk string. Jadi kunci yang tidak ada bisa
+Meminta key yang tidak ada tidak membuat crash. Hasilnya adalah **nilai nol** dari tipe
+nilainya, yaitu `0` untuk int dan `""` untuk string. Jadi key yang tidak ada bisa
 terlihat persis seperti `0` sungguhan:
 
 ```go
@@ -164,7 +164,7 @@ fmt.Println(stats["email"]) // 0
 
 Ini masalah yang sama dengan teks yang salah dan `strconv.Atoi` di Bab 21, dan jawabannya
 punya bentuk yang sama. Minta dua nilai. Yang kedua adalah bool, biasanya bernama `ok`,
-yang menyatakan apakah kuncinya ada:
+yang menyatakan apakah key-nya ada:
 
 ```go
 stats := map[string]int{"level": 7, "hp": 0}
@@ -201,7 +201,7 @@ dan hal ini tidak akan terjadi.
 :::
 
 Map dibagi kalau kamu memberikannya ke fungsi, sama seperti slice. Fungsi yang mengisi
-sebuah kunci juga mengisinya untuk pemanggil, tanpa perlu mengembalikan apa-apa:
+sebuah key juga mengisinya untuk pemanggil, tanpa perlu mengembalikan apa-apa:
 
 ```go
 func addCoins(stats map[string]int, amount int) {
@@ -235,7 +235,7 @@ fmt.Println(inventories["Keiko"][0]) // sword
 literal, Go mengizinkan kamu tidak menulis tipe bagian dalam, jadi `{"x": 0, ...}` sudah
 cukup.
 
-Untuk memanjangkan slice yang disimpan di map, tugaskan hasil `append` kembali ke kunci
+Untuk memanjangkan slice yang disimpan di map, tugaskan hasil `append` kembali ke key
 itu:
 
 ```go
@@ -248,7 +248,7 @@ Contoh-contoh ini ada di `exercises/23/02-nested.go`.
 
 Sebuah quest punya nama, hadiah, dan daftar langkah. Itu tiga tipe yang berbeda, dan satu
 map tidak bisa menampungnya. Cara yang bisa dipakai pada tahap ini adalah dua map dengan
-kunci yang sama, satu map untuk setiap jenis informasi:
+key yang sama, satu map untuk setiap jenis informasi:
 
 ```go
 questSteps := map[string][]string{
@@ -283,9 +283,9 @@ mencetak satu baris pengganti.
 ### Soal 1 — Catatan pemain
 
 Buka `exercises/23/homework/01-player-record.go`. Buat `map[string]string` bernama
-`player` dengan setidaknya empat kunci ini: `"name"`, `"class"`, `"level"`, `"alive"`.
+`player` dengan setidaknya empat key ini: `"name"`, `"class"`, `"level"`, `"alive"`.
 Semua nilainya berupa teks, seperti `"7"` dan `"true"`, karena satu map punya satu tipe
-nilai. Lalu cetak setiap kunci dan nilai, satu per baris, dengan urutan kunci yang
+nilai. Lalu cetak setiap key dan nilai, satu per baris, dengan urutan key yang
 terurut.
 
 ### Soal 2 — Berat inventaris
@@ -297,8 +297,8 @@ dengan beratnya. Hitung dan cetak total berat dengan dua desimal.
 
 Buka `exercises/23/homework/03-safe-lookup.go`. Tulis fungsi
 `lookup(player map[string]string, key string) string` yang mengembalikan nilainya kalau
-kuncinya ada, dan string `"(not found)"` kalau tidak. Uji dengan tiga panggilan: satu yang
-ketemu, satu yang tidak ketemu, dan satu yang kuncinya disimpan di variabel.
+key-nya ada, dan string `"(not found)"` kalau tidak. Test dengan tiga panggilan: satu yang
+ketemu, satu yang tidak ketemu, dan satu yang key-nya disimpan di variabel.
 
 ### Tantangan — Frekuensi kata
 

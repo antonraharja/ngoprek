@@ -45,20 +45,20 @@ Saat dijalankan, terminal mencetak:
 - Lupa tanda kutip. `fmt.Println(Hello there!)` adalah error: tanpa tanda kutip,
   Go membaca `Hello` dan `there` sebagai nama, bukan teks.
 
-## Soal 2 — Cetak sebuah kutipan
+## Soal 2 — Cetak sebuah quote
 
-**Soal.** Cetak kutipan di baris pertama dan pengarang di
+**Soal.** Cetak quote di baris pertama dan pengarang di
 baris kedua.
 
 **Cara berpikir.** Dua panggilan `fmt.Println`. Yang pertama mencetak
-kutipan (dengan tanda kutip gandanya sebagai bagian dari teks); yang kedua
+quote (dengan tanda kutip gandanya sebagai bagian dari teks); yang kedua
 mencetak pengarang dengan tanda strip di depan.
 
-Satu hal yang perlu diperhatikan: kutipannya sendiri mengandung tanda kutip
+Satu hal yang perlu diperhatikan: quote-nya sendiri mengandung tanda kutip
 ganda (`"`). Kalau kamu juga membungkus seluruh string dengan tanda kutip ganda,
 Go akan kehilangan jejak di mana string berakhir. Dua cara keluarnya:
 
-1. Bungkus string luar dengan **backtick**: `` `"kutipan di sini"` ``.
+1. Bungkus string luar dengan **backtick**: `` `"quote di sini"` ``.
 2. Tetap gunakan tanda kutip ganda di luar dan gunakan `\"` (backslash sebelum
    tanda kutip dalam) agar Go tahu tanda kutip itu adalah bagian dari teks.
 
@@ -78,7 +78,7 @@ func main() {
 ```
 
 Spasi di depan pada panggilan kedua mendorong pengarang ke dekat sisi kanan
-kutipan.
+quote.
 
 **Kesalahan umum.**
 

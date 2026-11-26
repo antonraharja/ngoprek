@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mini-proyek Bagian 8: Pencari Duplikat — Go 101</title>
+  <meta name="description" content="Go 101: Foto yang tersalin dua kali, cadangan dari cadangan, unduhan yang sama tersimpan tiga kali: kebanyakan komputer menyimpan file yang merupakan...">
+  <meta name="author" content="Anton Raharja via Claude">
+  <meta name="keywords" content="go, golang, belajar go, tutorial go, belajar pemrograman, pemrograman untuk pemula, latihan go, server web go, alat baris perintah go, konkurensi go, api json go, testing go">
+  <link rel="canonical" href="https://ngoprek.org/go-101/id/project-07-duplicate-finder.html">
+  <meta property="og:site_name" content="Ngoprek/Learn">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Mini-proyek Bagian 8: Pencari Duplikat — Go 101">
+  <meta property="og:description" content="Go 101: Foto yang tersalin dua kali, cadangan dari cadangan, unduhan yang sama tersimpan tiga kali: kebanyakan komputer menyimpan file yang merupakan...">
+  <meta property="og:url" content="https://ngoprek.org/go-101/id/project-07-duplicate-finder.html">
+  <meta property="og:image" content="https://ngoprek.org/og-image.png?v=74f27f6198">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ngoprek/Learn: programming and informatics learning books, in English and Bahasa Indonesia">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta property="og:locale" content="id_ID">
+  <meta property="og:locale:alternate" content="en_US">
+  <link rel="alternate" hreflang="en" href="https://ngoprek.org/go-101/en/project-07-duplicate-finder.html">
+  <link rel="alternate" hreflang="id" href="https://ngoprek.org/go-101/id/project-07-duplicate-finder.html">
+  <link rel="alternate" hreflang="x-default" href="https://ngoprek.org/go-101/en/project-07-duplicate-finder.html">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ngoprek/Learn", "item": "https://ngoprek.org/"}, {"@type": "ListItem", "position": 2, "name": "Go 101", "item": "https://ngoprek.org/go-101/id/index.html"}, {"@type": "ListItem", "position": 3, "name": "Mini-proyek Bagian 8: Pencari Duplikat", "item": "https://ngoprek.org/go-101/id/project-07-duplicate-finder.html"}]}, {"@type": "TechArticle", "headline": "Mini-proyek Bagian 8: Pencari Duplikat", "description": "Go 101: Foto yang tersalin dua kali, cadangan dari cadangan, unduhan yang sama tersimpan tiga kali: kebanyakan komputer menyimpan file yang merupakan...", "url": "https://ngoprek.org/go-101/id/project-07-duplicate-finder.html", "inLanguage": "id", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "isPartOf": {"@type": "Book", "name": "Go 101", "url": "https://ngoprek.org/go-101/id/index.html", "inLanguage": "id", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}}}]}</script>
+  <link rel="stylesheet" href="../assets/style.css?v=149ce8c4f9">
+</head>
+<body>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" hidden>
+<div class="layout">
+  <label for="nav-toggle" class="nav-burger" aria-label="Buka menu" title="Menu">
+    <span></span><span></span><span></span>
+  </label>
+  <label for="nav-toggle" class="nav-backdrop" aria-label="Tutup menu"></label>
+  <aside class="sidebar">
+    <a class="home-link" href="../../index.html">Semua buku</a>
+    <p class="book-title"><a href="../index.html">Go 101</a></p>
+    <ul>
+<li><a href="index.html">Pengantar</a></li>
+</ul>
+<details class="nav-section"><summary>Bagian 1 — Sebelum menulis kode</summary><ul>
+<li><a href="01-what-is-programming.html">01 Apa itu pemrograman?</a></li>
+<li><a href="02-solving-on-paper.html">02 Memecahkan masalah di atas kertas</a></li>
+<li><a href="03-three-building-blocks.html">03 Tiga blok bangunan</a></li>
+<li><a href="04-tracing-by-hand.html">04 Menelusuri program secara manual</a></li>
+<li><a href="05-naming-and-decomposition.html">05 Penamaan dan dekomposisi</a></li>
+<li><a href="project-00-flowchart.html">Mini-proyek: Diagram Alir</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 2 — Memulai</summary><ul>
+<li><a href="06-setup.html">06 Persiapan</a></li>
+<li><a href="07-hello-world.html">07 Halo, Dunia</a></li>
+<li><a href="08-comments.html">08 Komentar dan catatan</a></li>
+<li><a href="09-print-toolkit.html">09 Perintah cetak</a></li>
+<li><a href="10-reading-errors.html">10 Membaca pesan error</a></li>
+<li><a href="project-01-name-banner.html">Mini-proyek: Banner Nama</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 3 — Dasar-dasar</summary><ul>
+<li><a href="11-variables-and-types.html">11 Variabel dan tipe</a></li>
+<li><a href="12-strings.html">12 String</a></li>
+<li><a href="13-numbers-and-math.html">13 Angka dan matematika</a></li>
+<li><a href="14-working-with-text.html">14 Bekerja dengan teks</a></li>
+<li><a href="15-getting-input.html">15 Mendapatkan input</a></li>
+<li><a href="project-02-character-sheet.html">Mini-proyek: Lembar Karakter</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 4 — Keputusan dan pengulangan</summary><ul>
+<li><a href="16-if-else-switch.html">16 if, else, dan switch</a></li>
+<li><a href="17-boolean-logic.html">17 Logika boolean secara mendalam</a></li>
+<li><a href="18-loops.html">18 Loop</a></li>
+<li><a href="19-nested-loops.html">19 Nested loop</a></li>
+<li><a href="20-loop-patterns.html">20 Pola loop</a></li>
+<li><a href="project-03-number-guess.html">Mini-proyek: Tebak Angka</a></li>
+<li><a href="project-rock-paper-scissors.html">Mini-proyek: Batu-Gunting-Kertas</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 5 — Data dan kode yang dapat digunakan ulang</summary><ul>
+<li><a href="21-functions-and-errors.html">21 Fungsi dan error</a></li>
+<li><a href="22-slices.html">22 Slice</a></li>
+<li><a href="23-maps.html">23 Map</a></li>
+<li><a href="24-working-with-slices.html">24 Bekerja dengan slice</a></li>
+<li><a href="25-packages-and-modules.html">25 Package dan module</a></li>
+<li><a href="project-04-text-adventure.html">Mini-proyek: Petualangan Teks</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 6 — Struct dan interface</summary><ul>
+<li><a href="26-structs-and-methods.html">26 Struct dan method</a></li>
+<li><a href="27-pointers.html">27 Pointer</a></li>
+<li><a href="28-many-structs.html">28 Banyak struct bersama</a></li>
+<li><a href="29-composition-and-interfaces.html">29 Komposisi dan interface</a></li>
+<li><a href="30-designing-a-type.html">30 Merancang tipe kecil</a></li>
+<li><a href="project-05-inventory.html">Mini-proyek: Inventaris</a></li>
+<li><a href="project-monster-battle.html">Mini-proyek: Pertempuran Monster</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 7 — Program baris perintah</summary><ul>
+<li><a href="31-files-and-defer.html">31 File dan defer</a></li>
+<li><a href="32-command-line-arguments.html">32 Argumen baris perintah</a></li>
+<li><a href="33-errors-in-depth.html">33 Error secara mendalam</a></li>
+<li><a href="34-testing.html">34 Testing dengan go test</a></li>
+<li><a href="35-time-and-dates.html">35 Waktu dan tanggal</a></li>
+<li><a href="project-06-todo-cli.html">Mini-proyek: Alat Daftar Tugas</a></li>
+</ul></details>
+<details class="nav-section" open><summary>Bagian 8 — Mengerjakan banyak hal sekaligus</summary><ul>
+<li><a href="36-goroutines.html">36 Goroutine</a></li>
+<li><a href="37-channels.html">37 Channel</a></li>
+<li><a href="38-sharing-data.html">38 Berbagi data dengan aman</a></li>
+<li><a href="39-select-and-context.html">39 select, timeout, dan context</a></li>
+<li><a href="project-07-duplicate-finder.html" class="current">Mini-proyek: Pencari Duplikat</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 9 — Web</summary><ul>
+<li><a href="40-from-go-to-the-web.html">40 Dari Go ke web</a></li>
+<li><a href="41-first-web-server.html">41 Server web pertamamu</a></li>
+<li><a href="42-requests-and-forms.html">42 Request dan form</a></li>
+<li><a href="43-html-templates.html">43 Template HTML</a></li>
+<li><a href="44-saving-data.html">44 Menyimpan data</a></li>
+<li><a href="project-08-guestbook.html">Mini-proyek: Buku Tamu</a></li>
+<li><a href="project-web-scoreboard.html">Mini-proyek: Papan Skor Web</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 10 — Aplikasi sungguhan</summary><ul>
+<li><a href="45-json-api.html">45 Membangun API JSON</a></li>
+<li><a href="46-calling-an-api.html">46 Memanggil API</a></li>
+<li><a href="47-logging-config-shipping.html">47 Logging, konfigurasi, dan release</a></li>
+<li><a href="48-structuring-a-program.html">48 Menyusun program yang lebih besar</a></li>
+<li><a href="project-09-expense-tracker.html">Proyek akhir: Pencatat Pengeluaran</a></li>
+</ul></details>
+    <div class="lang-switcher"><a href="../en/project-07-duplicate-finder.html">English</a> / <span class="lang-current">Bahasa Indonesia</span></div>
+  </aside>
+  <main>
+    <article>
+      <h1 id="mini-proyek-bagian-8-pencari-duplikat">Mini-proyek Bagian 8:
+Pencari Duplikat</h1>
+<p>Foto yang tersalin dua kali, cadangan dari cadangan, unduhan yang
+sama tersimpan tiga kali: kebanyakan komputer menyimpan file yang
+merupakan salinan persis satu sama lain. Proyek ini menemukannya.
+Programnya menjelajahi folder seperti di Bab 31, membaca banyak file
+sekaligus dengan sekumpulan worker seperti di Bab 38, dan berhenti
+dengan rapi saat Ctrl+C seperti di Bab 39. Program ini hanya membaca.
+Dia tidak pernah menghapus apa pun.</p>
+<h2 id="apa-yang-harus-dibuat">Apa yang harus dibuat</h2>
+<p>Program <code>dupfinder</code> yang menerima satu folder, lalu
+mencetak kelompok-kelompok file yang isinya sama. Program ini bekerja
+dalam tiga langkah:</p>
+<ol type="1">
+<li><strong>Jelajahi folder, dan kelompokkan file menurut
+ukurannya.</strong> Dua file dengan ukuran berbeda tidak mungkin sama,
+jadi file yang ukurannya tidak dimiliki file lain tidak pernah dibaca.
+Di folder sungguhan, langkah ini melewati sebagian besar file, dan
+membaca adalah bagian yang lambat.</li>
+<li><strong>Hitung hash file-file yang ukurannya sama</strong>, beberapa
+sekaligus, dengan sekumpulan worker. Flag <code>-workers N</code>
+menentukan berapa banyak (4 kalau tidak diberikan).</li>
+<li><strong>Kelompokkan file menurut ukuran dan hash-nya.</strong>
+Setiap kelompok dengan lebih dari satu file adalah sekumpulan
+duplikat.</li>
+</ol>
+<p>Aturannya:</p>
+<ul>
+<li>File kosong tidak diikutkan. Semuanya sama, dan tidak memakan
+tempat.</li>
+<li>Folder, dan apa pun yang bukan file biasa, dilewati.</li>
+<li>File atau folder yang tidak bisa dibaca tidak menghentikan
+pencarian. Dia dicantumkan di akhir, di standard error.</li>
+<li>Folder yang tidak ada, atau jumlah worker yang salah,
+menghentikannya dengan error.</li>
+<li>Kelompok yang paling banyak membuang tempat muncul lebih dulu. Di
+dalam satu kelompok, path-nya diurutkan.</li>
+<li>Ctrl+C langsung menghentikan pencarian, dengan
+<code>Stopped by Ctrl+C. Nothing was changed.</code></li>
+</ul>
+<p>Kedua versi dilengkapi folder kecil, <code>sample</code>, untuk
+mencobanya:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>File</th>
+<th>Ukuran</th>
+<th>Isi</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sample\report.txt</code></td>
+<td>3927 byte</td>
+<td>laporan klub, 62 baris</td>
+</tr>
+<tr>
+<td><code>sample\backup\report.txt</code></td>
+<td>3927 byte</td>
+<td>laporan yang sama</td>
+</tr>
+<tr>
+<td><code>sample\notes.txt</code></td>
+<td>39 byte</td>
+<td>tiga catatan</td>
+</tr>
+<tr>
+<td><code>sample\backup\notes.txt</code></td>
+<td>39 byte</td>
+<td>catatan yang sama</td>
+</tr>
+<tr>
+<td><code>sample\old\notes-copy.txt</code></td>
+<td>39 byte</td>
+<td>catatan yang sama lagi</td>
+</tr>
+<tr>
+<td><code>sample\todo.txt</code></td>
+<td>14 byte</td>
+<td><code>Fix the bike.</code></td>
+</tr>
+<tr>
+<td><code>sample\old\todo.txt</code></td>
+<td>14 byte</td>
+<td><code>Wash the car.</code></td>
+</tr>
+<tr>
+<td><code>sample\poem.txt</code></td>
+<td>70 byte</td>
+<td>puisi pendek</td>
+</tr>
+<tr>
+<td><code>sample\empty.txt</code></td>
+<td>0 byte</td>
+<td>kosong</td>
+</tr>
+<tr>
+<td><code>sample\old\empty.txt</code></td>
+<td>0 byte</td>
+<td>kosong</td>
+</tr>
+</tbody>
+</table></div>
+<p>Program yang sudah selesai, dijalankan di foldernya:</p>
+<pre><code>go run . sample
+Looking for duplicates in sample, with 4 workers.
+Looked at 8 files. 7 shared a size with another file, so their content was compared.
+
+2 files of 3.8 KB each (3.8 KB could be saved):
+    sample\backup\report.txt
+    sample\report.txt
+
+3 files of 39 bytes each (78 bytes could be saved):
+    sample\backup\notes.txt
+    sample\notes.txt
+    sample\old\notes-copy.txt
+
+Groups of identical files: 2
+Space that could be saved: 3.9 KB
+Nothing was deleted. Check each group yourself before you remove a file.</code></pre>
+<p>Cocokkan dengan tabelnya. Kedua file kosong tidak diikutkan, jadi ada
+8 file yang diperiksa. <code>poem.txt</code> satu-satunya file berukuran
+70 byte, jadi dia tidak pernah dibaca: tersisa 7. Kedua file
+<code>todo.txt</code> berukuran sama, jadi keduanya dihitung hash-nya,
+tetapi isinya berbeda, jadi mereka bukan satu kelompok. Kelompok laporan
+muncul lebih dulu, karena satu salinan tambahan sebesar 3927 byte
+membuang lebih banyak tempat daripada dua salinan tambahan sebesar 39
+byte. Totalnya, 3927 + 78 = 4005 byte bisa dihemat, yaitu 3.9 KB.</p>
+<p>Output-nya sama berapa pun jumlah worker-nya. Worker-worker selesai
+dalam urutan yang berbeda setiap kali jalan, tetapi kelompok-kelompoknya
+diurutkan di akhir.</p>
+<p>Sekarang arahkan ke folder sungguhan milikmu. Program ini hanya
+membaca, jadi aman:</p>
+<pre><code>go run . -workers 8 C:\Users\you\Pictures</code></pre>
+<p>Ganti <code>you</code> dengan nama pengguna Windows-mu. Di folder
+yang besar, tekan Ctrl+C di tengah jalan:</p>
+<pre><code>Stopped by Ctrl+C. Nothing was changed.</code></pre>
+<p>Beri folder yang tidak ada, dan program berhenti dengan
+<code>Error:</code> dan pesan yang menyebut folder itu. Jangan beri
+folder sama sekali, dan program mencetak bantuannya:</p>
+<pre><code>go run .
+Usage: dupfinder [-workers N] folder
+Finds files with the same content. It never deletes anything.
+  -workers int
+        how many files to read at the same time (default 4)
+exit status 2</code></pre>
+<p>Jumlah worker di bawah 1 menghentikannya sebelum mulai:</p>
+<pre><code>go run . -workers 0 sample
+Error: -workers must be at least 1, not 0
+exit status 2</code></pre>
+<p>Keduanya adalah kesalahan cara menjalankan alat ini, jadi berakhir
+dengan exit code 2, seperti di Bab 32.</p>
+<h2 id="susunan-file">Susunan file</h2>
+<p>Proyek ini berupa module dengan satu package buatanmu sendiri,
+seperti di Bagian 7. Kedua versi ada di
+<a class="src-link" href="../projects/07-duplicate-finder/" target="_blank" rel="noopener"><code>projects/07-duplicate-finder/</code></a>:</p>
+<pre><code>starter/
+    go.mod
+    main.go
+    dupes/
+        dupes.go
+        dupes_test.go
+    sample/
+        ...
+finished/
+    go.mod
+    main.go
+    dupes/
+        dupes.go
+        dupes_test.go
+    sample/
+        ...</code></pre>
+<p>Untuk mengerjakan starter, masuk ke foldernya:</p>
+<pre><code>cd projects/07-duplicate-finder/starter
+go run . sample
+go test ./...</code></pre>
+<p>Untuk menjalankan versi yang sudah selesai:</p>
+<pre><code>cd projects/07-duplicate-finder/finished
+go run . sample</code></pre>
+<p>Untuk kembali ke <code>go-work</code> sesudahnya:</p>
+<pre><code>cd ../../..</code></pre>
+<p><code>sample</code> adalah path yang relatif terhadap folder tempat
+program berjalan, seperti yang dijelaskan Bab 31, jadi jalankan dari
+folder proyek.</p>
+<p>Starter bisa langsung dijalankan. <code>main.go</code> sudah selesai,
+begitu juga penjelajahan di langkah 1, jadi dua baris pertama output-nya
+sudah benar. Namun belum ada yang dihitung hash-nya, jadi output-nya
+berakhir dengan <code>No duplicate files found.</code> TODO-nya ada di
+<code>dupes/dupes.go</code>: <code>HashFile</code>,
+<code>hashAll</code>, dan <code>makeGroups</code>.
+<code>dupes_test.go</code> sama di kedua versi, dan di starter, test
+untuk ketiga fungsi itu gagal.</p>
+<h2 id="bahan-untuk-membuatnya">Bahan untuk membuatnya</h2>
+<p><code>main.go</code> membaca flag dan foldernya, membuat context yang
+dibatalkan oleh Ctrl+C, seperti di Bab 39, lalu memanggil
+package-nya:</p>
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>    ctx<span class="op">,</span> stop <span class="op">:=</span> signal<span class="op">.</span>NotifyContext<span class="op">(</span>context<span class="op">.</span>Background<span class="op">(),</span> os<span class="op">.</span>Interrupt<span class="op">)</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">defer</span> stop<span class="op">()</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Printf<span class="op">(</span><span class="st">&quot;Looking for duplicates in %s, with %d workers.</span><span class="ch">\n</span><span class="st">&quot;</span><span class="op">,</span> root<span class="op">,</span> <span class="op">*</span>workers<span class="op">)</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>    report<span class="op">,</span> err <span class="op">:=</span> dupes<span class="op">.</span>Find<span class="op">(</span>ctx<span class="op">,</span> root<span class="op">,</span> <span class="op">*</span>workers<span class="op">)</span></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> errors<span class="op">.</span>Is<span class="op">(</span>err<span class="op">,</span> context<span class="op">.</span>Canceled<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>        fmt<span class="op">.</span>Fprintln<span class="op">(</span>os<span class="op">.</span>Stderr<span class="op">,</span> <span class="st">&quot;Stopped by Ctrl+C. Nothing was changed.&quot;</span><span class="op">)</span></span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>        stop<span class="op">()</span> <span class="co">// os.Exit skips deferred calls</span></span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>        os<span class="op">.</span>Exit<span class="op">(</span><span class="dv">1</span><span class="op">)</span></span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span></code></pre></div>
+<p>Sisa <code>main.go</code> mencetak <code>Report</code>. Seperti di
+Alat Daftar Tugas, package-nya tidak tahu apa-apa tentang mencetak, dan
+<code>main.go</code> tidak tahu apa-apa tentang hash.</p>
+<p>Package <code>dupes</code> punya, sudah tertulis di starter:</p>
+<ul>
+<li><code>Group</code>, dengan field <code>Size</code> dan
+<code>Paths</code>, dan method <code>Wasted</code>, yaitu tempat yang
+dipakai oleh semua salinan kecuali satu.</li>
+<li><code>Report</code>, dengan hitungan-hitungannya,
+kelompok-kelompoknya, dan error untuk file yang dilewati.</li>
+<li><code>Find(ctx, root, workers)</code>, yang menjalankan ketiga
+langkah dan mengisi <code>Report</code>.</li>
+<li><code>groupBySize(ctx, root)</code>, langkah 1. Fungsi ini
+menjelajah dengan <code>filepath.WalkDir</code> seperti di Bab 31,
+tetapi file yang tidak bisa dibacanya ditambahkan ke sebuah daftar,
+bukan menghentikan penjelajahan. <code>d.Type().IsRegular()</code>
+bernilai true hanya untuk file biasa, bukan folder atau tautan ke file
+lain.</li>
+<li><code>mostWastedFirst(a, b)</code>, untuk
+<code>slices.SortFunc</code>, dan <code>FormatSize(n)</code>, yang
+mengubah <code>3927</code> menjadi <code>3.8 KB</code>.</li>
+</ul>
+<p>TODO-nya:</p>
+<ul>
+<li><code>HashFile(path)</code> mengembalikan hash dari satu file.</li>
+<li><code>hashAll(ctx, paths, workers)</code>, langkah 2, mengembalikan
+map dari path ke hash, dan error untuk file yang tidak bisa
+dibacanya.</li>
+<li><code>makeGroups(bySize, hashes)</code>, langkah 3, mengembalikan
+kelompok-kelompok yang sudah diurutkan.</li>
+</ul>
+<h2 id="hash">Hash</h2>
+<p>Membandingkan setiap file dengan setiap file lainnya, byte demi byte,
+berarti membaca setiap file berkali-kali. <strong>Hash</strong> membaca
+sebuah file sekali dan meringkas isinya menjadi sidik jari yang pendek.
+Dua file dengan isi yang sama selalu memberikan hash yang sama, dan dua
+file yang berbeda praktis tidak pernah. Jadi sebagai ganti membandingkan
+file, kamu membandingkan hash-nya, yang hanya berupa string.</p>
+<p>Go punya beberapa fungsi hash. Proyek ini memakai SHA-256, dari
+package <code>crypto/sha256</code>. Hash-nya sepanjang 32 byte, biasanya
+ditulis sebagai 64 digit heksadesimal. Test untuk <code>HashFile</code>
+memeriksa hash dari teks <code>abc</code>:</p>
+<pre><code>ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad</code></pre>
+<p>Hash bekerja seperti writer: kamu menulis byte ke dalamnya, lalu
+meminta hasilnya. <code>sha256.New()</code> membuat satu.
+<code>io.Copy(h, f)</code>, dari package <code>io</code>, membaca file
+<code>f</code> yang sudah dibuka sedikit demi sedikit dan menulis setiap
+potongannya ke <code>h</code>, jadi file sebesar beberapa gigabyte pun
+tidak pernah ditampung di memori sekaligus. <code>h.Sum(nil)</code>
+memberikan 32 byte itu, dan <code>fmt.Sprintf("%x", ...)</code>
+menuliskannya sebagai digit heksadesimal.</p>
+<p>Langkah 3 tetap mengelompokkan menurut ukuran <em>dan</em> hash,
+bukan hash saja. Dengan ukuran di dalam key-nya, dua file harus cocok di
+keduanya supaya dihitung sebagai duplikat.</p>
+<h2 id="petunjuk">Petunjuk</h2>
+<ul>
+<li><code>HashFile</code> membuka file dan menutupnya dengan
+<code>defer</code>, seperti di Bab 31. Bungkus error dari
+<code>io.Copy</code> dengan path-nya, supaya file yang dilewati
+menyebutkan file yang mana.</li>
+<li><code>hashAll</code> adalah kumpulan worker dari Bab 38 dengan
+context dari Bab 39. Susun ketiga bagiannya berurutan: jalankan
+worker-worker dengan <code>wg.Go</code>, jalankan goroutine yang
+mengirim path-path dan menutup <code>jobs</code>, dan jalankan goroutine
+yang menunggu worker-worker lalu menutup <code>results</code>. Kemudian
+baca <code>results</code> dengan loop <code>for range</code> sampai
+channel itu ditutup.</li>
+<li>Pengirimnya memakai <code>select</code> dengan
+<code>case &lt;-ctx.Done()</code> dan <code>case jobs &lt;- path</code>,
+supaya Ctrl+C tidak membuatnya macet menunggu worker. Tutup
+<code>jobs</code> dengan <code>defer</code>, supaya channel itu tertutup
+bagaimanapun loop-nya berakhir.</li>
+<li>Worker memeriksa <code>ctx.Err()</code> sebelum mulai mengerjakan
+setiap file, dan kembali kalau hasilnya bukan <code>nil</code>. File
+yang sedang dibaca diselesaikan dulu.</li>
+<li>Map berisi hash tidak butuh mutex. Hanya loop yang membaca
+<code>results</code> yang menulis ke map itu, dan loop itu berjalan di
+satu goroutine, yaitu yang memanggil <code>hashAll</code>. Worker-worker
+tidak pernah menyentuh map-nya. Mereka mengirim apa yang mereka temukan,
+seperti di Bab 37.</li>
+<li>Di <code>makeGroups</code>, path yang tidak ada di
+<code>hashes</code> tidak bisa dibaca, jadi jangan ikutkan:
+<code>hash, ok := hashes[path]</code> dari Bab 23 memberitahumu.
+Path-path dalam satu kelompok berasal dari map, tanpa urutan yang tetap,
+jadi urutkan dengan <code>slices.Sort</code>.</li>
+<li>Coba <code>go run . -workers 1 sample</code>. Output-nya sama, hanya
+lebih lambat di folder yang besar. <code>-workers 0</code> ditolak di
+<code>main</code>, dan <code>Find</code> juga menolaknya, jadi
+package-nya tetap aman ketika dipanggil program lain.</li>
+</ul>
+<h2 id="tantangan-lebih-besar-opsional">Tantangan lebih besar
+(opsional)</h2>
+<ul>
+<li><strong>Kemajuan.</strong> Di folder yang besar, program ini lama
+tidak mencetak apa-apa. Cetak <code>Hashed 200 of 1500 files...</code>
+setiap detik, dengan ticker seperti di Bab 39, selama hasil-hasilnya
+berdatangan.</li>
+<li><strong>Langkah awal yang lebih kecil.</strong> Sebelum menghitung
+hash seluruh file, hitung hash dari 4 KB pertamanya saja. File yang 4 KB
+pertamanya berbeda tidak mungkin sama, jadi sebagian besar file besar
+tidak perlu dibaca sampai habis.</li>
+<li><strong>Lewati folder.</strong> Tambahkan flag
+<code>-skip .git</code>, dan kembalikan <code>filepath.SkipDir</code>
+dari fungsi penjelajah untuk folder dengan nama itu.
+<code>WalkDir</code> lalu tidak masuk ke dalamnya.</li>
+<li><strong>Hanya sebagian file.</strong> Tambahkan flag
+<code>-ext .jpg</code> yang hanya memeriksa file dengan ekstensi itu,
+memakai <code>filepath.Ext</code> dari Bab 31.</li>
+<li><strong>File laporan.</strong> Tambahkan flag
+<code>-out dupes.txt</code> yang menulis kelompok-kelompoknya ke file,
+bukan ke layar.</li>
+</ul>
+<p>Jangan tambahkan flag yang menghapus file. Alat seperti ini tidak
+boleh memutuskan sendiri salinan mana yang ingin kamu simpan.</p>
+<p>Tidak ada yang wajib supaya proyek ini selesai.</p>
+<h2 id="selesai">Selesai?</h2>
+<p>Ketika <code>go test ./...</code> mengatakan <code>ok</code> dan
+<code>go run . sample</code> mencetak kedua kelompok di atas, Bagian 8
+selesai. Lanjut ke <a href="40-from-go-to-the-web.html">Bab 40 — Dari Go
+ke web</a>, awal dari Bagian 9.</p>
+
+    </article>
+    <nav class="pager">
+      <a class="prev" href="39-select-and-context-solutions.html">39 Solusi PR</a>
+      <a class="next" href="40-from-go-to-the-web.html">40 Dari Go ke web</a>
+    </nav>
+  </main>
+</div>
+<script>
+document.querySelectorAll('pre').forEach(function(pre) {
+  var wrap = document.createElement('div');
+  wrap.className = 'code-block';
+  pre.parentNode.insertBefore(wrap, pre);
+  wrap.appendChild(pre);
+
+  var btn = document.createElement('button');
+  btn.className = 'copy-btn';
+  btn.textContent = 'Salin';
+  wrap.appendChild(btn);
+
+  btn.addEventListener('click', function() {
+    var code = pre.querySelector('code') || pre;
+    navigator.clipboard.writeText(code.innerText).then(function() {
+      btn.textContent = 'Disalin';
+      btn.classList.add('copied');
+      setTimeout(function() {
+        btn.textContent = 'Salin';
+        btn.classList.remove('copied');
+      }, 1500);
+    }).catch(function() {
+      var range = document.createRange();
+      range.selectNodeContents(code);
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    });
+  });
+});
+</script>
+</body>
+</html>

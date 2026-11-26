@@ -1,8 +1,8 @@
 # 24. Bekerja dengan slice
 
-Kamu sudah membuat slice dengan tangan dan menelusurinya dengan `range`. Pustaka standar
+Kamu sudah membuat slice dengan tangan dan menelusurinya dengan `range`. Standard library
 Go juga punya package **`slices`**, dengan fungsi untuk pekerjaan umum: mengurutkan,
-membalik, mencari. Pelajari ini, dan kamu jarang perlu menulis perulangannya sendiri.
+membalik, mencari. Pelajari ini, dan kamu jarang perlu menulis loop-nya sendiri.
 
 Tambahkan `"slices"` ke import-mu. Package ini butuh Go 1.21 atau lebih baru, yang sudah
 kamu dapatkan dari Bab 06. Sebagian besar alat di bab ini juga ada di
@@ -122,7 +122,7 @@ fmt.Println(strings.Join(fruits, " - ")) // apple - banana - cherry
 fmt.Println(strings.Join(fruits, ""))    // applebananacherry
 ```
 
-Untuk slice berisi angka, ubah dulu menjadi teks, dengan perulangan dan `strconv.Itoa`:
+Untuk slice berisi angka, ubah dulu menjadi teks, dengan loop dan `strconv.Itoa`:
 
 ```go
 scores := []int{7, 12, 24, 30}
@@ -240,10 +240,10 @@ fruits = slices.Delete(fruits, 0, 1)
 fmt.Println(fruits) // [banana cherry]
 ```
 
-## Membuat slice baru dengan perulangan
+## Membuat slice baru dengan loop
 
 Untuk membuat slice baru dari slice lama, mulai dengan slice kosong dan pakai `append` di
-dalam perulangan `range`:
+dalam loop `range`:
 
 ```go
 nums := []int{1, 2, 3, 4, 5}

@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>34. Testing with go test — Go 101</title>
+  <meta name="description" content="Go 101: How do you know a function works? So far, you ran the program and looked at what it printed. That works once.">
+  <meta name="author" content="Anton Raharja via Claude">
+  <meta name="keywords" content="go, golang, learn go, go tutorial, programming for beginners, go exercises, go web server, go command-line tool, go concurrency, go json api, go testing">
+  <link rel="canonical" href="https://ngoprek.org/go-101/en/34-testing.html">
+  <meta property="og:site_name" content="Ngoprek/Learn">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="34. Testing with go test — Go 101">
+  <meta property="og:description" content="Go 101: How do you know a function works? So far, you ran the program and looked at what it printed. That works once.">
+  <meta property="og:url" content="https://ngoprek.org/go-101/en/34-testing.html">
+  <meta property="og:image" content="https://ngoprek.org/og-image.png?v=74f27f6198">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ngoprek/Learn: programming and informatics learning books, in English and Bahasa Indonesia">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="id_ID">
+  <link rel="alternate" hreflang="en" href="https://ngoprek.org/go-101/en/34-testing.html">
+  <link rel="alternate" hreflang="id" href="https://ngoprek.org/go-101/id/34-testing.html">
+  <link rel="alternate" hreflang="x-default" href="https://ngoprek.org/go-101/en/34-testing.html">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ngoprek/Learn", "item": "https://ngoprek.org/"}, {"@type": "ListItem", "position": 2, "name": "Go 101", "item": "https://ngoprek.org/go-101/en/index.html"}, {"@type": "ListItem", "position": 3, "name": "34. Testing with go test", "item": "https://ngoprek.org/go-101/en/34-testing.html"}]}, {"@type": "TechArticle", "headline": "34. Testing with go test", "description": "Go 101: How do you know a function works? So far, you ran the program and looked at what it printed. That works once.", "url": "https://ngoprek.org/go-101/en/34-testing.html", "inLanguage": "en", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "isPartOf": {"@type": "Book", "name": "Go 101", "url": "https://ngoprek.org/go-101/en/index.html", "inLanguage": "en", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}}}]}</script>
+  <link rel="stylesheet" href="../assets/style.css?v=149ce8c4f9">
+</head>
+<body>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" hidden>
+<div class="layout">
+  <label for="nav-toggle" class="nav-burger" aria-label="Open menu" title="Menu">
+    <span></span><span></span><span></span>
+  </label>
+  <label for="nav-toggle" class="nav-backdrop" aria-label="Close menu"></label>
+  <aside class="sidebar">
+    <a class="home-link" href="../../index.html">All books</a>
+    <p class="book-title"><a href="../index.html">Go 101</a></p>
+    <ul>
+<li><a href="index.html">Introduction</a></li>
+</ul>
+<details class="nav-section"><summary>Part 1 — Before you write code</summary><ul>
+<li><a href="01-what-is-programming.html">01 What is programming?</a></li>
+<li><a href="02-solving-on-paper.html">02 Solving problems on paper</a></li>
+<li><a href="03-three-building-blocks.html">03 The three building blocks</a></li>
+<li><a href="04-tracing-by-hand.html">04 Tracing a program by hand</a></li>
+<li><a href="05-naming-and-decomposition.html">05 Naming and decomposition</a></li>
+<li><a href="project-00-flowchart.html">Mini-project: Flowchart</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 2 — Getting started</summary><ul>
+<li><a href="06-setup.html">06 Setup</a></li>
+<li><a href="07-hello-world.html">07 Hello, World</a></li>
+<li><a href="08-comments.html">08 Comments and notes</a></li>
+<li><a href="09-print-toolkit.html">09 The print toolkit</a></li>
+<li><a href="10-reading-errors.html">10 Reading error messages</a></li>
+<li><a href="project-01-name-banner.html">Mini-project: Name Banner</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 3 — The basics</summary><ul>
+<li><a href="11-variables-and-types.html">11 Variables and types</a></li>
+<li><a href="12-strings.html">12 Strings</a></li>
+<li><a href="13-numbers-and-math.html">13 Numbers and math</a></li>
+<li><a href="14-working-with-text.html">14 Working with text</a></li>
+<li><a href="15-getting-input.html">15 Getting input</a></li>
+<li><a href="project-02-character-sheet.html">Mini-project: Character Sheet</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 4 — Decisions and repeating</summary><ul>
+<li><a href="16-if-else-switch.html">16 if, else and switch</a></li>
+<li><a href="17-boolean-logic.html">17 Boolean logic in depth</a></li>
+<li><a href="18-loops.html">18 Loops</a></li>
+<li><a href="19-nested-loops.html">19 Nested loops</a></li>
+<li><a href="20-loop-patterns.html">20 Loop patterns</a></li>
+<li><a href="project-03-number-guess.html">Mini-project: Number Guess</a></li>
+<li><a href="project-rock-paper-scissors.html">Mini-project: Rock-Paper-Scissors</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 5 — Data and reusable code</summary><ul>
+<li><a href="21-functions-and-errors.html">21 Functions and errors</a></li>
+<li><a href="22-slices.html">22 Slices</a></li>
+<li><a href="23-maps.html">23 Maps</a></li>
+<li><a href="24-working-with-slices.html">24 Working with slices</a></li>
+<li><a href="25-packages-and-modules.html">25 Packages and modules</a></li>
+<li><a href="project-04-text-adventure.html">Mini-project: Text Adventure</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 6 — Structs and interfaces</summary><ul>
+<li><a href="26-structs-and-methods.html">26 Structs and methods</a></li>
+<li><a href="27-pointers.html">27 Pointers</a></li>
+<li><a href="28-many-structs.html">28 Many structs together</a></li>
+<li><a href="29-composition-and-interfaces.html">29 Composition and interfaces</a></li>
+<li><a href="30-designing-a-type.html">30 Designing a small type</a></li>
+<li><a href="project-05-inventory.html">Mini-project: Inventory</a></li>
+<li><a href="project-monster-battle.html">Mini-project: Monster Battle</a></li>
+</ul></details>
+<details class="nav-section" open><summary>Part 7 — Command-line tools</summary><ul>
+<li><a href="31-files-and-defer.html">31 Files and defer</a></li>
+<li><a href="32-command-line-arguments.html">32 Command-line arguments</a></li>
+<li><a href="33-errors-in-depth.html">33 Errors in depth</a></li>
+<li><a href="34-testing.html" class="current">34 Testing with go test</a></li>
+<li><a href="35-time-and-dates.html">35 Time and dates</a></li>
+<li><a href="project-06-todo-cli.html">Mini-project: To-do Tool</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 8 — Doing things at the same time</summary><ul>
+<li><a href="36-goroutines.html">36 Goroutines</a></li>
+<li><a href="37-channels.html">37 Channels</a></li>
+<li><a href="38-sharing-data.html">38 Sharing data safely</a></li>
+<li><a href="39-select-and-context.html">39 select, timeouts and context</a></li>
+<li><a href="project-07-duplicate-finder.html">Mini-project: Duplicate Finder</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 9 — The web</summary><ul>
+<li><a href="40-from-go-to-the-web.html">40 From Go to the web</a></li>
+<li><a href="41-first-web-server.html">41 Your first web server</a></li>
+<li><a href="42-requests-and-forms.html">42 Requests and forms</a></li>
+<li><a href="43-html-templates.html">43 HTML templates</a></li>
+<li><a href="44-saving-data.html">44 Saving data</a></li>
+<li><a href="project-08-guestbook.html">Mini-project: Guestbook</a></li>
+<li><a href="project-web-scoreboard.html">Mini-project: Web Scoreboard</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 10 — Real apps</summary><ul>
+<li><a href="45-json-api.html">45 Building a JSON API</a></li>
+<li><a href="46-calling-an-api.html">46 Calling an API</a></li>
+<li><a href="47-logging-config-shipping.html">47 Logging, configuration and shipping</a></li>
+<li><a href="48-structuring-a-program.html">48 Structuring a larger program</a></li>
+<li><a href="project-09-expense-tracker.html">Final project: Expense Tracker</a></li>
+</ul></details>
+    <div class="lang-switcher"><span class="lang-current">English</span> / <a href="../id/34-testing.html">Bahasa Indonesia</a></div>
+  </aside>
+  <main>
+    <article>
+      <h1 id="34-testing-with-go-test">34. Testing with go test</h1>
+<p>How do you know a function works? So far, you ran the program and
+looked at what it printed. That works once. But every time you change
+the code, you would have to run it again, try all the cases again, and
+read all the output again. Nobody does that for long, so mistakes creep
+back in unnoticed.</p>
+<p>A <strong>test</strong> is a small piece of code that does the
+checking for you. It calls your function with an input, compares the
+answer with the one you expect, and complains if they differ. Go has
+testing built in: the <code>testing</code> package to write tests, and
+the command <code>go test</code> to run them. This chapter shows how to
+write tests, how to run them, and how to test the cases that matter
+most: the edges, the errors, and code that writes files.</p>
+<h2 id="a-first-test">A first test</h2>
+<p>Tests live next to the code they test, in the same folder and the
+same package. Here is
+<a class="src-link" href="../exercises/34/examples/01-first-test/" target="_blank" rel="noopener"><code>exercises/34/examples/01-first-test/</code></a>:</p>
+<pre><code>01-first-test/
+    go.mod
+    words.go
+    words_test.go</code></pre>
+<p><code>words.go</code> is an ordinary package with two functions, as
+in Chapter 25:</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">package</span> words</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="kw">import</span> <span class="st">&quot;strings&quot;</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="co">// Count returns the number of words in s. Words are separated by spaces,</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="co">// tabs or line endings.</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> Count<span class="op">(</span>s <span class="dt">string</span><span class="op">)</span> <span class="dt">int</span> <span class="op">{</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">len</span><span class="op">(</span>strings<span class="op">.</span>Fields<span class="op">(</span>s<span class="op">))</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a><span class="co">// Shout returns s in upper case with &quot;!&quot; added.</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> Shout<span class="op">(</span>s <span class="dt">string</span><span class="op">)</span> <span class="dt">string</span> <span class="op">{</span></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> strings<span class="op">.</span>ToUpper<span class="op">(</span>s<span class="op">)</span> <span class="op">+</span> <span class="st">&quot;!&quot;</span></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p><code>words_test.go</code> holds the tests:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">package</span> words</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="kw">import</span> <span class="st">&quot;testing&quot;</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> TestCount<span class="op">(</span>t <span class="op">*</span>testing<span class="op">.</span>T<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>    got <span class="op">:=</span> Count<span class="op">(</span><span class="st">&quot;the quick brown fox&quot;</span><span class="op">)</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> got <span class="op">!=</span> <span class="dv">4</span> <span class="op">{</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>        t<span class="op">.</span>Errorf<span class="op">(</span><span class="st">&quot;Count(</span><span class="ch">\&quot;</span><span class="st">the quick brown fox</span><span class="ch">\&quot;</span><span class="st">) = %d, want 4&quot;</span><span class="op">,</span> got<span class="op">)</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>    got <span class="op">=</span> Count<span class="op">(</span><span class="st">&quot;  two   words  &quot;</span><span class="op">)</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> got <span class="op">!=</span> <span class="dv">2</span> <span class="op">{</span></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>        t<span class="op">.</span>Errorf<span class="op">(</span><span class="st">&quot;Count(</span><span class="ch">\&quot;</span><span class="st">  two   words  </span><span class="ch">\&quot;</span><span class="st">) = %d, want 2&quot;</span><span class="op">,</span> got<span class="op">)</span></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> TestShout<span class="op">(</span>t <span class="op">*</span>testing<span class="op">.</span>T<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>    got <span class="op">:=</span> Shout<span class="op">(</span><span class="st">&quot;hello&quot;</span><span class="op">)</span></span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> got <span class="op">!=</span> <span class="st">&quot;HELLO!&quot;</span> <span class="op">{</span></span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>        t<span class="op">.</span>Errorf<span class="op">(</span><span class="st">&quot;Shout(</span><span class="ch">\&quot;</span><span class="st">hello</span><span class="ch">\&quot;</span><span class="st">) = %q, want %q&quot;</span><span class="op">,</span> got<span class="op">,</span> <span class="st">&quot;HELLO!&quot;</span><span class="op">)</span></span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Four rules make this a test file:</p>
+<ul>
+<li><strong>The file name ends in <code>_test.go</code>.</strong>
+<code>go test</code> reads these files. <code>go run</code> and
+<code>go build</code> leave them out, so tests never end up in your
+program.</li>
+<li><strong>It has the same <code>package</code> line</strong> as the
+code it tests, <code>package words</code>. Because it is the same
+package, a test can call lower case names too, which other packages
+cannot.</li>
+<li><strong>It imports <code>testing</code>.</strong></li>
+<li><strong>Each test is a function whose name starts with
+<code>Test</code></strong>, followed by a capital letter, and that takes
+one parameter, <code>t *testing.T</code>. It returns nothing.</li>
+</ul>
+<p>The body is plain Go: call the function, and check the answer with
+<code>if</code>. When the answer is wrong, <code>t.Errorf</code> reports
+it. It takes a format, like <code>fmt.Printf</code>, and marks the test
+as failed. The <code>\"</code> inside the message is a quote mark inside
+a string, as in Chapter 12.</p>
+<p>The message follows a habit that Go programmers share: <strong>the
+call, what it gave, and what was wanted</strong>, as in
+<code>Shout("hello") = "HELLO?", want "HELLO!"</code>. When a test fails
+months later, that line alone tells you what went wrong, without opening
+the test file. <code>%q</code> puts quotes around strings, so that a
+stray space or an empty string is easy to see.</p>
+<h2 id="running-the-tests">Running the tests</h2>
+<p><code>go test</code> works on a module, like <code>go run .</code> in
+Chapter 25, so go into the folder first. From <code>go-work</code>:</p>
+<pre><code>cd exercises/34/examples/01-first-test
+go test</code></pre>
+<p>Output:</p>
+<pre><code>PASS
+ok      words   0.215s</code></pre>
+<p><code>PASS</code> means every test passed. The last line names the
+package, <code>words</code>, and how long it took. That time is
+different on every run, and on your computer.</p>
+<p>When everything passes, <code>go test</code> says little. To see each
+test, add <code>-v</code> ("verbose"):</p>
+<pre><code>go test -v
+
+=== RUN   TestCount
+--- PASS: TestCount (0.00s)
+=== RUN   TestShout
+--- PASS: TestShout (0.00s)
+PASS
+ok      words   0.198s</code></pre>
+<p><code>=== RUN</code> is printed when a test starts, and
+<code>--- PASS</code> when it ends. Go finds the tests by their names:
+every <code>Test</code> function in every <code>_test.go</code> file of
+the folder. You never call them yourself.</p>
+<p>When you are done in this folder, go back up to <code>go-work</code>.
+The folder is four levels down:</p>
+<pre><code>cd ../../../..</code></pre>
+<h2 id="a-failing-test">A failing test</h2>
+<p>A test is only useful if it fails when the code is wrong. Make it
+wrong on purpose. In <code>words.go</code>, change <code>"!"</code> to
+<code>"?"</code> in <code>Shout</code>, and run <code>go test</code>
+again:</p>
+<pre><code>--- FAIL: TestShout (0.00s)
+    words_test.go:22: Shout(&quot;hello&quot;) = &quot;HELLO?&quot;, want &quot;HELLO!&quot;
+FAIL
+exit status 1
+FAIL    words   0.231s</code></pre>
+<p>Read it from the top:</p>
+<ul>
+<li><code>--- FAIL: TestShout</code> names the test that failed.
+<code>TestCount</code> passed, and a passing test prints nothing without
+<code>-v</code>.</li>
+<li><code>words_test.go:22</code> is the file and line of the
+<code>t.Errorf</code> call, followed by its message.</li>
+<li><code>FAIL</code> at the end, and the exit code <code>1</code>, mean
+that at least one test failed. A script can check that exit code, as
+Chapter 32 explained.</li>
+</ul>
+<p>Change <code>"?"</code> back to <code>"!"</code>, and the tests pass
+again.</p>
+<div class="try-this">
+<p>Break <code>Count</code> instead: change it to return
+<code>len(strings.Split(s, " "))</code>. Run <code>go test</code>. Which
+of the two checks in <code>TestCount</code> fails, and why does the
+other one pass? Put it back afterwards.</p>
+</div>
+<h2 id="table-driven-tests">Table-driven tests</h2>
+<p><code>TestCount</code> checks two cases with two <code>if</code>
+blocks that look almost the same. With ten cases, that is ten copies. Go
+programmers write it differently: they put the cases in a
+<strong>table</strong>, a slice with one row per case, and loop over it
+with one <code>if</code>. This is
+<a class="src-link" href="../exercises/34/examples/02-table-test/" target="_blank" rel="noopener"><code>exercises/34/examples/02-table-test/</code></a>. The function in
+<code>grade.go</code> turns a score into a letter:</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Letter turns a score from 0 to 100 into a letter grade.</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> Letter<span class="op">(</span>score <span class="dt">int</span><span class="op">)</span> <span class="dt">string</span> <span class="op">{</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">switch</span> <span class="op">{</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">case</span> score <span class="op">&gt;=</span> <span class="dv">90</span><span class="op">:</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="st">&quot;A&quot;</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">case</span> score <span class="op">&gt;=</span> <span class="dv">80</span><span class="op">:</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="st">&quot;B&quot;</span></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">case</span> score <span class="op">&gt;=</span> <span class="dv">70</span><span class="op">:</span></span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="st">&quot;C&quot;</span></span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">case</span> score <span class="op">&gt;=</span> <span class="dv">60</span><span class="op">:</span></span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="st">&quot;D&quot;</span></span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">default</span><span class="op">:</span></span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="st">&quot;F&quot;</span></span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>And <code>grade_test.go</code> tests it with a table:</p>
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> TestLetter<span class="op">(</span>t <span class="op">*</span>testing<span class="op">.</span>T<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>    tests <span class="op">:=</span> <span class="op">[]</span><span class="kw">struct</span> <span class="op">{</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>        name  <span class="dt">string</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>        score <span class="dt">int</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>        want  <span class="dt">string</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>    <span class="op">}{</span></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>        <span class="op">{</span><span class="st">&quot;top score&quot;</span><span class="op">,</span> <span class="dv">100</span><span class="op">,</span> <span class="st">&quot;A&quot;</span><span class="op">},</span></span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>        <span class="op">{</span><span class="st">&quot;lowest A&quot;</span><span class="op">,</span> <span class="dv">90</span><span class="op">,</span> <span class="st">&quot;A&quot;</span><span class="op">},</span></span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>        <span class="op">{</span><span class="st">&quot;just below A&quot;</span><span class="op">,</span> <span class="dv">89</span><span class="op">,</span> <span class="st">&quot;B&quot;</span><span class="op">},</span></span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>        <span class="op">{</span><span class="st">&quot;lowest C&quot;</span><span class="op">,</span> <span class="dv">70</span><span class="op">,</span> <span class="st">&quot;C&quot;</span><span class="op">},</span></span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>        <span class="op">{</span><span class="st">&quot;lowest D&quot;</span><span class="op">,</span> <span class="dv">60</span><span class="op">,</span> <span class="st">&quot;D&quot;</span><span class="op">},</span></span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a>        <span class="op">{</span><span class="st">&quot;just below D&quot;</span><span class="op">,</span> <span class="dv">59</span><span class="op">,</span> <span class="st">&quot;F&quot;</span><span class="op">},</span></span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a>        <span class="op">{</span><span class="st">&quot;zero&quot;</span><span class="op">,</span> <span class="dv">0</span><span class="op">,</span> <span class="st">&quot;F&quot;</span><span class="op">},</span></span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> _<span class="op">,</span> tc <span class="op">:=</span> <span class="kw">range</span> tests <span class="op">{</span></span>
+<span id="cb10-17"><a href="#cb10-17" aria-hidden="true" tabindex="-1"></a>        t<span class="op">.</span>Run<span class="op">(</span>tc<span class="op">.</span>name<span class="op">,</span> <span class="kw">func</span><span class="op">(</span>t <span class="op">*</span>testing<span class="op">.</span>T<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb10-18"><a href="#cb10-18" aria-hidden="true" tabindex="-1"></a>            got <span class="op">:=</span> Letter<span class="op">(</span>tc<span class="op">.</span>score<span class="op">)</span></span>
+<span id="cb10-19"><a href="#cb10-19" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> got <span class="op">!=</span> tc<span class="op">.</span>want <span class="op">{</span></span>
+<span id="cb10-20"><a href="#cb10-20" aria-hidden="true" tabindex="-1"></a>                t<span class="op">.</span>Errorf<span class="op">(</span><span class="st">&quot;Letter(%d) = %q, want %q&quot;</span><span class="op">,</span> tc<span class="op">.</span>score<span class="op">,</span> got<span class="op">,</span> tc<span class="op">.</span>want<span class="op">)</span></span>
+<span id="cb10-21"><a href="#cb10-21" aria-hidden="true" tabindex="-1"></a>            <span class="op">}</span></span>
+<span id="cb10-22"><a href="#cb10-22" aria-hidden="true" tabindex="-1"></a>        <span class="op">})</span></span>
+<span id="cb10-23"><a href="#cb10-23" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb10-24"><a href="#cb10-24" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Two things are new here.</p>
+<p><strong>A struct with no name.</strong> <code>[]struct { ... }</code>
+is a slice of structs whose type is written right where it is used,
+without a <code>type</code> line. The table is the only place that needs
+this type, so it gets no name. Each row in the second pair of braces
+fills the fields in order: <code>{"lowest A", 90, "A"}</code> sets
+<code>name</code>, <code>score</code> and <code>want</code>. The loop
+variable is usually called <code>tc</code>, for "test case".</p>
+<p><strong><code>t.Run</code></strong> runs one row as a
+<strong>subtest</strong>, with its own name. The test itself is a
+function literal, as in Chapter 31. Its parameter is also called
+<code>t</code>: inside, <code>t</code> means the subtest. Each row
+passes or fails on its own, and its name shows up in the output:</p>
+<pre><code>cd exercises/34/examples/02-table-test
+go test -v
+
+=== RUN   TestLetter
+=== RUN   TestLetter/top_score
+=== RUN   TestLetter/lowest_A
+=== RUN   TestLetter/just_below_A
+=== RUN   TestLetter/lowest_C
+=== RUN   TestLetter/lowest_D
+=== RUN   TestLetter/just_below_D
+=== RUN   TestLetter/zero
+--- PASS: TestLetter (0.00s)
+    --- PASS: TestLetter/top_score (0.00s)
+    --- PASS: TestLetter/lowest_A (0.00s)
+    --- PASS: TestLetter/just_below_A (0.00s)
+    --- PASS: TestLetter/lowest_C (0.00s)
+    --- PASS: TestLetter/lowest_D (0.00s)
+    --- PASS: TestLetter/just_below_D (0.00s)
+    --- PASS: TestLetter/zero (0.00s)
+PASS
+ok      grade   0.204s</code></pre>
+<p>A subtest's full name is the test's name, a <code>/</code>, and the
+row's name, with spaces turned into <code>_</code>.</p>
+<p>Adding a case is now one line. Look at which cases the table holds:
+<code>90</code> and <code>89</code>, <code>60</code> and
+<code>59</code>. Mistakes hide at the <strong>edges</strong>, where the
+answer changes. Writing <code>&gt;</code> where <code>&gt;=</code> was
+meant gets <code>85</code> right and <code>90</code> wrong. A good table
+tests each edge from both sides, plus the very top and bottom.</p>
+<h2 id="running-only-some-tests">Running only some tests</h2>
+<p><code>-run</code> picks which tests to run. It takes part of a test's
+name, and runs the tests whose name contains it. For a subtest, give the
+test's name, a <code>/</code>, and part of the row's name:</p>
+<pre><code>go test -v -run TestLetter/lowest
+
+=== RUN   TestLetter
+=== RUN   TestLetter/lowest_A
+=== RUN   TestLetter/lowest_C
+=== RUN   TestLetter/lowest_D
+--- PASS: TestLetter (0.00s)
+    --- PASS: TestLetter/lowest_A (0.00s)
+    --- PASS: TestLetter/lowest_C (0.00s)
+    --- PASS: TestLetter/lowest_D (0.00s)
+PASS
+ok      grade   0.187s</code></pre>
+<p>This is handy when one row fails: run just that row while you fix it.
+Write the underscores, as in the output:
+<code>-run TestLetter/just_below_D</code>.</p>
+<div class="warn">
+<p>A <code>-run</code> that matches nothing is not an error. Mistype the
+name, and <code>go test</code> runs no tests at all, prints
+<code>testing: warning: no tests to run</code>, and still says
+<code>ok</code>. Use <code>-v</code> with <code>-run</code>, so that you
+can see what really ran.</p>
+</div>
+<p>Go back up to <code>go-work</code> with <code>cd ../../../..</code>
+before the next example.</p>
+<h2 id="errorf-and-fatalf">Errorf and Fatalf</h2>
+<p><code>t.Errorf</code> marks the test as failed and <strong>carries
+on</strong>. That is usually what you want: if several checks are wrong,
+you see all of them in one run.</p>
+<p>Sometimes carrying on makes no sense.
+<a class="src-link" href="../exercises/34/examples/03-testing-errors/" target="_blank" rel="noopener"><code>exercises/34/examples/03-testing-errors/</code></a> has a function
+that reads a percentage, such as <code>"85"</code> or
+<code>"85%"</code>, and returns an error for bad text. In
+<code>percent.go</code>:</p>
+<div class="sourceCode" id="cb13"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="co">// ErrOutOfRange means the number was not from 0 to 100.</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="kw">var</span> ErrOutOfRange <span class="op">=</span> errors<span class="op">.</span>New<span class="op">(</span><span class="st">&quot;percent must be from 0 to 100&quot;</span><span class="op">)</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a><span class="co">// Parse turns text such as &quot;85&quot; or &quot;85%&quot; into a number from 0 to 100.</span></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> Parse<span class="op">(</span>text <span class="dt">string</span><span class="op">)</span> <span class="op">(</span><span class="dt">int</span><span class="op">,</span> <span class="dt">error</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>    text <span class="op">=</span> strings<span class="op">.</span>TrimSpace<span class="op">(</span>text<span class="op">)</span></span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>    text <span class="op">=</span> strings<span class="op">.</span>TrimSuffix<span class="op">(</span>text<span class="op">,</span> <span class="st">&quot;%&quot;</span><span class="op">)</span></span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>    number<span class="op">,</span> err <span class="op">:=</span> strconv<span class="op">.</span>Atoi<span class="op">(</span>text<span class="op">)</span></span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> err <span class="op">!=</span> <span class="ot">nil</span> <span class="op">{</span></span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="dv">0</span><span class="op">,</span> fmt<span class="op">.</span>Errorf<span class="op">(</span><span class="st">&quot;%q is not a number&quot;</span><span class="op">,</span> text<span class="op">)</span></span>
+<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> number <span class="op">&lt;</span> <span class="dv">0</span> <span class="op">||</span> number <span class="op">&gt;</span> <span class="dv">100</span> <span class="op">{</span></span>
+<span id="cb13-14"><a href="#cb13-14" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="dv">0</span><span class="op">,</span> fmt<span class="op">.</span>Errorf<span class="op">(</span><span class="st">&quot;%d: %w&quot;</span><span class="op">,</span> number<span class="op">,</span> ErrOutOfRange<span class="op">)</span></span>
+<span id="cb13-15"><a href="#cb13-15" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb13-16"><a href="#cb13-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> number<span class="op">,</span> <span class="ot">nil</span></span>
+<span id="cb13-17"><a href="#cb13-17" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p><code>ErrOutOfRange</code> is a sentinel error, and the
+<code>%w</code> wraps it, as Chapter 33 showed.
+<code>strings.TrimSuffix</code> removes <code>%</code> from the end, if
+it is there.</p>
+<p>The test for good input, in <code>percent_test.go</code>:</p>
+<div class="sourceCode" id="cb14"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> _<span class="op">,</span> tc <span class="op">:=</span> <span class="kw">range</span> tests <span class="op">{</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>        t<span class="op">.</span>Run<span class="op">(</span>tc<span class="op">.</span>text<span class="op">,</span> <span class="kw">func</span><span class="op">(</span>t <span class="op">*</span>testing<span class="op">.</span>T<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>            got<span class="op">,</span> err <span class="op">:=</span> Parse<span class="op">(</span>tc<span class="op">.</span>text<span class="op">)</span></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> err <span class="op">!=</span> <span class="ot">nil</span> <span class="op">{</span></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>                t<span class="op">.</span>Fatalf<span class="op">(</span><span class="st">&quot;Parse(%q) gave the error %v&quot;</span><span class="op">,</span> tc<span class="op">.</span>text<span class="op">,</span> err<span class="op">)</span></span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>            <span class="op">}</span></span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> got <span class="op">!=</span> tc<span class="op">.</span>want <span class="op">{</span></span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>                t<span class="op">.</span>Errorf<span class="op">(</span><span class="st">&quot;Parse(%q) = %d, want %d&quot;</span><span class="op">,</span> tc<span class="op">.</span>text<span class="op">,</span> got<span class="op">,</span> tc<span class="op">.</span>want<span class="op">)</span></span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>            <span class="op">}</span></span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a>        <span class="op">})</span></span>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span></code></pre></div>
+<p>If <code>Parse</code> returns an error, the number next to it means
+nothing, as Chapter 21 said. Comparing it with <code>want</code> would
+only add a second, confusing message. <code>t.Fatalf</code> marks the
+test as failed and <strong>stops it</strong> right there. In a subtest,
+only that subtest stops: the other rows still run.</p>
+<p>The rule of thumb:</p>
+<ul>
+<li><strong><code>t.Errorf</code></strong> when the next checks still
+make sense.</li>
+<li><strong><code>t.Fatalf</code></strong> when they do not: an error
+you did not expect, a file that could not be written, a slice too short
+to index.</li>
+</ul>
+<p><code>t.Error</code> and <code>t.Fatal</code>, without the
+<code>f</code>, do the same with a plain message, as
+<code>fmt.Println</code> does compared with <code>fmt.Printf</code>.</p>
+<h2 id="testing-errors">Testing errors</h2>
+<p>Good tests check the bad cases too. A function that should refuse bad
+input, but quietly accepts it, is a bug. There are three things a test
+can want from an error, and <code>percent_test.go</code> has one of
+each.</p>
+<p><strong>No error.</strong> That is <code>TestParseGood</code> above:
+<code>err != nil</code> is a failure.</p>
+<p><strong>Some error, any kind.</strong> Text that is not a number must
+give an error. Which message it is does not matter here:</p>
+<div class="sourceCode" id="cb15"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> TestParseNotANumber<span class="op">(</span>t <span class="op">*</span>testing<span class="op">.</span>T<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>    _<span class="op">,</span> err <span class="op">:=</span> Parse<span class="op">(</span><span class="st">&quot;abc&quot;</span><span class="op">)</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> err <span class="op">==</span> <span class="ot">nil</span> <span class="op">{</span></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>        t<span class="op">.</span>Fatal<span class="op">(</span><span class="st">&quot;Parse(</span><span class="ch">\&quot;</span><span class="st">abc</span><span class="ch">\&quot;</span><span class="st">) gave no error&quot;</span><span class="op">)</span></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p><strong>A particular error.</strong> A number outside 0 to 100 must
+give <code>ErrOutOfRange</code>, and nothing else.
+<code>errors.Is</code> from Chapter 33 checks that, and it looks through
+the wrapping:</p>
+<div class="sourceCode" id="cb16"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> TestParseOutOfRange<span class="op">(</span>t <span class="op">*</span>testing<span class="op">.</span>T<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> _<span class="op">,</span> text <span class="op">:=</span> <span class="kw">range</span> <span class="op">[]</span><span class="dt">string</span><span class="op">{</span><span class="st">&quot;-1&quot;</span><span class="op">,</span> <span class="st">&quot;101&quot;</span><span class="op">,</span> <span class="st">&quot;150%&quot;</span><span class="op">}</span> <span class="op">{</span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>        t<span class="op">.</span>Run<span class="op">(</span>text<span class="op">,</span> <span class="kw">func</span><span class="op">(</span>t <span class="op">*</span>testing<span class="op">.</span>T<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>            _<span class="op">,</span> err <span class="op">:=</span> Parse<span class="op">(</span>text<span class="op">)</span></span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> <span class="op">!</span>errors<span class="op">.</span>Is<span class="op">(</span>err<span class="op">,</span> ErrOutOfRange<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>                t<span class="op">.</span>Errorf<span class="op">(</span><span class="st">&quot;Parse(%q) error = %v, want ErrOutOfRange&quot;</span><span class="op">,</span> text<span class="op">,</span> err<span class="op">)</span></span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>            <span class="op">}</span></span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a>        <span class="op">})</span></span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>The table here is just a slice of strings, since each row needs
+nothing else. For <code>"150%"</code>, the error's text is
+<code>150: percent must be from 0 to 100</code>, yet
+<code>errors.Is</code> still finds <code>ErrOutOfRange</code> inside it.
+You could compare the error's text instead, but then the test breaks
+whenever someone rewords the message. The sentinel is what callers
+check, so it is what the test checks.</p>
+<p>Now break <code>Parse</code>: delete the line with
+<code>strings.TrimSuffix</code>, and run <code>go test</code> from the
+folder:</p>
+<pre><code>--- FAIL: TestParseGood (0.00s)
+    --- FAIL: TestParseGood/85% (0.00s)
+        percent_test.go:25: Parse(&quot;85%&quot;) gave the error &quot;85%&quot; is not a number
+--- FAIL: TestParseOutOfRange (0.00s)
+    --- FAIL: TestParseOutOfRange/150% (0.00s)
+        percent_test.go:46: Parse(&quot;150%&quot;) error = &quot;150%&quot; is not a number, want ErrOutOfRange
+FAIL
+exit status 1
+FAIL    percent 0.226s</code></pre>
+<p>Two rows fail, each with one clear line. <code>t.Fatalf</code>
+stopped the <code>85%</code> row before it could add
+<code>Parse("85%") = 0, want 85</code>. The <code>150%</code> row shows
+why checking the kind of error matters: it still got <em>an</em> error,
+just the wrong one. Put the line back before moving on.</p>
+<h2 id="tests-that-use-files">Tests that use files</h2>
+<p>Code that reads and writes files needs files to test with. Writing
+them into your own folder is a bad idea: a test could overwrite
+something you care about, and leftover files from the last run could
+make the next one pass when it should not.</p>
+<p><code>t.TempDir()</code> gives the test a new, empty folder of its
+own, somewhere in your computer's temporary folder. Go deletes it, and
+everything in it, when the test ends. Every call gives a different
+folder, so tests never see each other's files.</p>
+<p><a class="src-link" href="../exercises/34/examples/04-temp-dir/notes.go" target="_blank" rel="noopener"><code>exercises/34/examples/04-temp-dir/notes.go</code></a> saves notes
+to a file and loads them back:</p>
+<div class="sourceCode" id="cb18"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Save writes the notes to a file, one per line.</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> Save<span class="op">(</span>filename <span class="dt">string</span><span class="op">,</span> notes <span class="op">[]</span><span class="dt">string</span><span class="op">)</span> <span class="dt">error</span> <span class="op">{</span></span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>    text <span class="op">:=</span> strings<span class="op">.</span>Join<span class="op">(</span>notes<span class="op">,</span> <span class="st">&quot;</span><span class="ch">\n</span><span class="st">&quot;</span><span class="op">)</span> <span class="op">+</span> <span class="st">&quot;</span><span class="ch">\n</span><span class="st">&quot;</span></span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> os<span class="op">.</span>WriteFile<span class="op">(</span>filename<span class="op">,</span> <span class="op">[]</span><span class="dt">byte</span><span class="op">(</span>text<span class="op">),</span> <span class="bn">0644</span><span class="op">)</span></span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a><span class="co">// Load reads the notes back. Empty lines are skipped.</span></span>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> Load<span class="op">(</span>filename <span class="dt">string</span><span class="op">)</span> <span class="op">([]</span><span class="dt">string</span><span class="op">,</span> <span class="dt">error</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a>    data<span class="op">,</span> err <span class="op">:=</span> os<span class="op">.</span>ReadFile<span class="op">(</span>filename<span class="op">)</span></span>
+<span id="cb18-10"><a href="#cb18-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> err <span class="op">!=</span> <span class="ot">nil</span> <span class="op">{</span></span>
+<span id="cb18-11"><a href="#cb18-11" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="ot">nil</span><span class="op">,</span> err</span>
+<span id="cb18-12"><a href="#cb18-12" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb18-13"><a href="#cb18-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-14"><a href="#cb18-14" aria-hidden="true" tabindex="-1"></a>    notes <span class="op">:=</span> <span class="op">[]</span><span class="dt">string</span><span class="op">{}</span></span>
+<span id="cb18-15"><a href="#cb18-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> _<span class="op">,</span> line <span class="op">:=</span> <span class="kw">range</span> strings<span class="op">.</span>Split<span class="op">(</span><span class="dt">string</span><span class="op">(</span>data<span class="op">),</span> <span class="st">&quot;</span><span class="ch">\n</span><span class="st">&quot;</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb18-16"><a href="#cb18-16" aria-hidden="true" tabindex="-1"></a>        line <span class="op">=</span> strings<span class="op">.</span>TrimSpace<span class="op">(</span>line<span class="op">)</span></span>
+<span id="cb18-17"><a href="#cb18-17" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> line <span class="op">!=</span> <span class="st">&quot;&quot;</span> <span class="op">{</span></span>
+<span id="cb18-18"><a href="#cb18-18" aria-hidden="true" tabindex="-1"></a>            notes <span class="op">=</span> <span class="bu">append</span><span class="op">(</span>notes<span class="op">,</span> line<span class="op">)</span></span>
+<span id="cb18-19"><a href="#cb18-19" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb18-20"><a href="#cb18-20" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb18-21"><a href="#cb18-21" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> notes<span class="op">,</span> <span class="ot">nil</span></span>
+<span id="cb18-22"><a href="#cb18-22" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>The tests in <code>notes_test.go</code>:</p>
+<div class="sourceCode" id="cb19"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> TestSaveThenLoad<span class="op">(</span>t <span class="op">*</span>testing<span class="op">.</span>T<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>    filename <span class="op">:=</span> filepath<span class="op">.</span>Join<span class="op">(</span>t<span class="op">.</span>TempDir<span class="op">(),</span> <span class="st">&quot;notes.txt&quot;</span><span class="op">)</span></span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>    want <span class="op">:=</span> <span class="op">[]</span><span class="dt">string</span><span class="op">{</span><span class="st">&quot;buy milk&quot;</span><span class="op">,</span> <span class="st">&quot;call Arif&quot;</span><span class="op">}</span></span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>    err <span class="op">:=</span> Save<span class="op">(</span>filename<span class="op">,</span> want<span class="op">)</span></span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> err <span class="op">!=</span> <span class="ot">nil</span> <span class="op">{</span></span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a>        t<span class="op">.</span>Fatalf<span class="op">(</span><span class="st">&quot;Save: %v&quot;</span><span class="op">,</span> err<span class="op">)</span></span>
+<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-10"><a href="#cb19-10" aria-hidden="true" tabindex="-1"></a>    got<span class="op">,</span> err <span class="op">:=</span> Load<span class="op">(</span>filename<span class="op">)</span></span>
+<span id="cb19-11"><a href="#cb19-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> err <span class="op">!=</span> <span class="ot">nil</span> <span class="op">{</span></span>
+<span id="cb19-12"><a href="#cb19-12" aria-hidden="true" tabindex="-1"></a>        t<span class="op">.</span>Fatalf<span class="op">(</span><span class="st">&quot;Load: %v&quot;</span><span class="op">,</span> err<span class="op">)</span></span>
+<span id="cb19-13"><a href="#cb19-13" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb19-14"><a href="#cb19-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">!</span>slices<span class="op">.</span>Equal<span class="op">(</span>got<span class="op">,</span> want<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb19-15"><a href="#cb19-15" aria-hidden="true" tabindex="-1"></a>        t<span class="op">.</span>Errorf<span class="op">(</span><span class="st">&quot;Load gave %q, want %q&quot;</span><span class="op">,</span> got<span class="op">,</span> want<span class="op">)</span></span>
+<span id="cb19-16"><a href="#cb19-16" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb19-17"><a href="#cb19-17" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb19-18"><a href="#cb19-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-19"><a href="#cb19-19" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> TestLoadMissingFile<span class="op">(</span>t <span class="op">*</span>testing<span class="op">.</span>T<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb19-20"><a href="#cb19-20" aria-hidden="true" tabindex="-1"></a>    filename <span class="op">:=</span> filepath<span class="op">.</span>Join<span class="op">(</span>t<span class="op">.</span>TempDir<span class="op">(),</span> <span class="st">&quot;missing.txt&quot;</span><span class="op">)</span></span>
+<span id="cb19-21"><a href="#cb19-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-22"><a href="#cb19-22" aria-hidden="true" tabindex="-1"></a>    _<span class="op">,</span> err <span class="op">:=</span> Load<span class="op">(</span>filename<span class="op">)</span></span>
+<span id="cb19-23"><a href="#cb19-23" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">!</span>errors<span class="op">.</span>Is<span class="op">(</span>err<span class="op">,</span> os<span class="op">.</span>ErrNotExist<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb19-24"><a href="#cb19-24" aria-hidden="true" tabindex="-1"></a>        t<span class="op">.</span>Errorf<span class="op">(</span><span class="st">&quot;Load of a missing file: error = %v, want os.ErrNotExist&quot;</span><span class="op">,</span> err<span class="op">)</span></span>
+<span id="cb19-25"><a href="#cb19-25" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb19-26"><a href="#cb19-26" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<ul>
+<li><code>filepath.Join</code> from Chapter 31 builds a path inside the
+temporary folder.</li>
+<li><code>TestSaveThenLoad</code> checks the two functions together:
+what <code>Save</code> writes, <code>Load</code> must read back the
+same. This <strong>round trip</strong> is the natural test for any pair
+of functions that write and read a format.</li>
+<li>Slices cannot be compared with <code>==</code>.
+<code>slices.Equal</code> from the <code>slices</code> package (Chapter
+24) says whether two slices have the same length and the same items in
+the same order. <code>%q</code> on a slice of strings prints each one in
+quotes: <code>["buy milk" "call Arif"]</code>.</li>
+<li><code>TestLoadMissingFile</code> uses a name inside an empty folder,
+so the file is certain not to exist. The <code>os.ErrNotExist</code>
+check is the one from Chapter 31.</li>
+</ul>
+<p>Run them from the folder:</p>
+<pre><code>cd exercises/34/examples/04-temp-dir
+go test -v
+
+=== RUN   TestSaveThenLoad
+--- PASS: TestSaveThenLoad (0.00s)
+=== RUN   TestLoadMissingFile
+--- PASS: TestLoadMissingFile (0.00s)
+PASS
+ok      notes   0.241s</code></pre>
+<p>Look in the folder afterwards: no <code>notes.txt</code> was left
+behind.</p>
+<h2 id="how-much-is-tested">How much is tested?</h2>
+<p><code>-cover</code> adds one more number to the result: how much of
+the code the tests ran.</p>
+<pre><code>go test -cover
+
+PASS
+coverage: 100.0% of statements
+ok      notes   0.219s  coverage: 100.0% of statements</code></pre>
+<p>100% means every line of <code>Save</code> and <code>Load</code> ran
+at least once during the tests. A lower number points at code no test
+reached, often the error handling. But a line that ran is not a line
+that was checked: a test with no <code>if</code> at all can reach 100%.
+Use the number to find what you forgot, not as a score.</p>
+<h2 id="writing-code-that-is-easy-to-test">Writing code that is easy to
+test</h2>
+<p>Some code is easy to test, and some is not. Compare two versions of a
+word counter:</p>
+<ul>
+<li>One reads a file name from <code>os.Args</code>, opens the file,
+counts the words, and prints the count.</li>
+<li>The other is a function <code>Count(s string) int</code>.</li>
+</ul>
+<p>The second is easy: give it a string, check the number. To test the
+first, you would have to run the whole program and read its output. So
+the habit is: <strong>put the work in functions that take values and
+return values</strong>, and keep <code>main</code> thin.
+<code>main</code> reads the arguments, calls the functions, and prints.
+The functions do the thinking, and the tests check the functions.
+Packages help, as in this chapter: the work lives in a package with
+tests, and <code>package main</code> only uses it.</p>
+<p>The Part 7 mini-project is built this way. Its <code>tasks</code>
+package does all the work and has the tests, and its
+<code>main.go</code> only handles the command line. When a module has
+packages in several folders, run <code>go test ./...</code> from its top
+folder to test them all, the same way <code>go vet ./...</code> checks
+them all in Chapter 25.</p>
+<h2 id="homework">Homework</h2>
+<p>Each homework problem is a module of its own in
+<a class="src-link" href="../exercises/34/homework/" target="_blank" rel="noopener"><code>exercises/34/homework/</code></a>. <code>cd</code> into its folder and
+run <code>go test</code> there, as in this chapter. The starters all
+run. Some pass because they check nothing yet, and some fail until you
+fix them.</p>
+<div class="homework">
+<h3 id="problem-1--clamp-test">Problem 1 — Clamp test</h3>
+<p>Folder: <a class="src-link" href="../exercises/34/homework/01-clamp-test/" target="_blank" rel="noopener"><code>exercises/34/homework/01-clamp-test/</code></a>.
+<code>clamp.go</code> is finished: <code>Clamp(x, lo, hi)</code> keeps
+<code>x</code> inside the range from <code>lo</code> to <code>hi</code>.
+In <code>clamp_test.go</code>, write <code>TestClamp</code> with three
+checks using <code>t.Errorf</code>: a value inside the range, one below
+it, and one above it. Each message shows the call, what it gave, and
+what was wanted. Then break <code>Clamp</code> on purpose, and see your
+test catch it.</p>
+<h3 id="problem-2--leap-years">Problem 2 — Leap years</h3>
+<p>Folder: <a class="src-link" href="../exercises/34/homework/02-leap-table/" target="_blank" rel="noopener"><code>exercises/34/homework/02-leap-table/</code></a>.
+<code>leap.go</code> is finished. Turn the single check in
+<code>leap_test.go</code> into a table-driven test with
+<code>t.Run</code>. Each row has a name, a year, and the answer. Cover
+at least 2024 (leap), 2023 (not), 1900 (not, divides by 100) and 2000
+(leap, divides by 400). Then use <code>-run</code> to run only the row
+for 1900.</p>
+<h3 id="problem-3--average">Problem 3 — Average</h3>
+<p>Folder: <a class="src-link" href="../exercises/34/homework/03-average/" target="_blank" rel="noopener"><code>exercises/34/homework/03-average/</code></a>. Run
+<code>go test</code>: one row of the table fails. Read the message, find
+the bug in <code>average.go</code>, and fix it. Then write
+<code>TestOfEmpty</code>, which calls <code>Of</code> with an empty
+slice and uses <code>errors.Is</code> to check that the error is
+<code>ErrEmpty</code>.</p>
+<h3 id="challenge--visit-counter">Challenge — Visit counter</h3>
+<p>Folder: <a class="src-link" href="../exercises/34/homework/04-visit-counter/" target="_blank" rel="noopener"><code>exercises/34/homework/04-visit-counter/</code></a>.
+<code>counter.go</code> is finished: <code>Next</code> reads a number
+from a file, adds 1, writes it back, and returns it. A missing file
+counts as 0. Write the tests in <code>counter_test.go</code>, with every
+file inside <code>t.TempDir()</code>: the first call returns 1 and the
+next ones count up, two files count separately, and a file that holds
+<code>abc</code> gives an error. Then run <code>go test -cover</code>,
+and work out which lines no test reached.</p>
+</div>
+<p>Stuck or done? Open the <a href="34-testing-solutions.html">homework
+solutions page</a>.</p>
+
+    </article>
+    <nav class="pager">
+      <a class="prev" href="33-errors-in-depth-solutions.html">33 Homework solutions</a>
+      <a class="next" href="34-testing-solutions.html">34 Homework solutions</a>
+    </nav>
+  </main>
+</div>
+<script>
+document.querySelectorAll('pre').forEach(function(pre) {
+  var wrap = document.createElement('div');
+  wrap.className = 'code-block';
+  pre.parentNode.insertBefore(wrap, pre);
+  wrap.appendChild(pre);
+
+  var btn = document.createElement('button');
+  btn.className = 'copy-btn';
+  btn.textContent = 'Copy';
+  wrap.appendChild(btn);
+
+  btn.addEventListener('click', function() {
+    var code = pre.querySelector('code') || pre;
+    navigator.clipboard.writeText(code.innerText).then(function() {
+      btn.textContent = 'Copied';
+      btn.classList.add('copied');
+      setTimeout(function() {
+        btn.textContent = 'Copy';
+        btn.classList.remove('copied');
+      }, 1500);
+    }).catch(function() {
+      var range = document.createRange();
+      range.selectNodeContents(code);
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    });
+  });
+});
+</script>
+</body>
+</html>

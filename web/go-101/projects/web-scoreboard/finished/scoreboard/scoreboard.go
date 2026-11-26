@@ -19,7 +19,7 @@ const MaxChange = 1000
 const MaxScore = 1000000
 
 // ErrUnknownPlayer means that no player has the name asked for.
-var ErrUnknownPlayer = errors.New("There is no player with that name.")
+var ErrUnknownPlayer = errors.New("unknown player")
 
 // ErrNotSaved means that the file could not be written. It is the server's
 // problem and not the visitor's, and the board stays as it was.
@@ -55,7 +55,7 @@ func Open(filename string) (*Board, error) {
 	var players []Player
 	err = json.Unmarshal(data, &players)
 	if err != nil {
-		return nil, fmt.Errorf("%s is not valid: %v", filename, err)
+		return nil, fmt.Errorf("%s is not valid: %w", filename, err)
 	}
 	return &Board{filename: filename, players: players}, nil
 }

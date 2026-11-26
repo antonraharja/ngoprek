@@ -1,6 +1,6 @@
 # 30. Merancang tipe kecil — Solusi PR
 
-File solusi `.go` ada di `exercises/30/homework/solutions/`. Tantangannya berupa modul,
+File solusi `.go` ada di `exercises/30/homework/solutions/`. Tantangannya berupa module,
 jadi masuk ke foldernya untuk menjalankannya:
 
     cd exercises/30/homework/solutions/04-stack
@@ -11,7 +11,7 @@ jadi masuk ke foldernya untuk menjalankannya:
 **Soal.** `counter` dengan `increment`, `get`, dan `reset`.
 
 **Cara berpikir.** Dia mengetahui sebuah hitungan. Dia bisa menambah, melaporkan, dan
-mengatur ulang. Aturannya adalah hitungan hanya berubah lewat metode-metode itu. Dua di
+mengatur ulang. Aturannya adalah hitungan hanya berubah lewat ketiga method itu. Dua di
 antaranya mengubah hitungan, jadi ketiganya memakai receiver pointer. Nilai nolnya sudah
 dimulai dari `0`, jadi `counter{}` siap dipakai, dan `newCounter` tidak diperlukan. File
 ini ada di `package main`, jadi Go tidak menegakkan aturannya. Hanya package terpisah yang
@@ -198,8 +198,8 @@ baris.
 
 **Cara berpikir.** Tanpa penjaga, membaca puncak slice kosong membuat crash, seperti yang
 kamu lihat di Bab 26. Penjaganya memeriksa panjang lebih dulu, dan itulah aturan yang
-dilindungi metode ini. `items` berhuruf kecil, jadi `main` tidak bisa menyentuh slice-nya.
-`Pop` punya item atau masalah untuk dilaporkan, jadi metode ini mengembalikan
+dilindungi method ini. `items` berhuruf kecil, jadi `main` tidak bisa menyentuh slice-nya.
+`Pop` punya item atau masalah untuk dilaporkan, jadi method ini mengembalikan
 `(string, error)`, dan `""` mengisi tempat item saat gagal.
 
 **Solusi yang dikerjakan.** `stack/stack.go`:
@@ -282,7 +282,7 @@ Output:
 
 **Kesalahan umum.**
 
-- Memakai receiver nilai pada `Push`. Hasil `append` hilang ketika metode berakhir, dan
+- Memakai receiver nilai pada `Push`. Hasil `append` hilang ketika method berakhir, dan
   stack tetap kosong.
 - Menamai field-nya `Items`. Field itu lalu diekspor, dan `main` bisa mengubah slice-nya
   langsung, melewati penjaganya.

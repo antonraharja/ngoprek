@@ -3,16 +3,16 @@
 Ini soal-soal di atas kertas, jadi "solusinya" adalah penelusuran yang sudah
 selesai beserta outputnya. Bandingkan tabelmu dengan yang ini. Output yang
 salah hampir selalu berasal dari satu baris dengan nilai baru di kolom yang salah,
-atau satu putaran perulangan yang terlewat.
+atau satu putaran loop yang terlewat.
 
 ## Soal 1 — Jumlah hitungan mundur
 
-**Soal.** Telusuri perulangan yang menghitung mundur dan tuliskan nilai yang
+**Soal.** Telusuri loop yang menghitung mundur dan tuliskan nilai yang
 dicetak.
 
 **Cara berpikir.** `i` mulai dari 5 dan turun 1 setiap putaran sampai 1, sambil
 menambahkan `i` saat itu ke `s`. Saat `i` mencapai 0, `i > 0` bernilai salah dan
-perulangan berhenti.
+loop berhenti.
 
 **Penelusuran.**
 

@@ -28,7 +28,7 @@ Output:
 
 **Kesalahan umum.**
 
-- Menyusun barisnya dengan tangan memakai perulangan dan `+=`. Itu berjalan, tetapi
+- Menyusun barisnya dengan tangan memakai loop dan `+=`. Itu berjalan, tetapi
   `strings.Join` adalah alat satu baris untuk ini, dan tidak menaruh pemisah setelah item
   terakhir.
 - Membalik urutan argumen, seperti `strings.Join(", ", items)`. Slice ditulis lebih dulu.
@@ -40,7 +40,7 @@ Output:
 **Soal.** Urutkan angka dari tertinggi ke terendah, lalu cetak.
 
 **Cara berpikir.** `slices.Sort`, lalu `slices.Reverse`. `strings.Join` butuh string, jadi
-ubah setiap angka menjadi teks di dalam perulangan.
+ubah setiap angka menjadi teks di dalam loop.
 
 **Solusi yang dikerjakan.**
 
@@ -162,5 +162,5 @@ Output:
 
 Sekarang kamu punya alat slice Go yang paling berguna: `slices.Sort`, `slices.Reverse`,
 `slices.Index`, `slices.Contains`, `strings.Join`, dan `copy`, ditambah menghapus item
-dengan pemotongan dan membuat slice baru dengan perulangan. Bab terakhir Bagian 5,
-**Package dan modul**, menunjukkan cara memecah program ke beberapa file.
+dengan pemotongan dan membuat slice baru dengan loop. Bab terakhir Bagian 5,
+**Package dan module**, menunjukkan cara memecah program ke beberapa file.

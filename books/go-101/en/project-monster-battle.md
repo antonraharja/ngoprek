@@ -107,5 +107,5 @@ None of these are required to finish the project.
 ## Done?
 
 When two monsters fight to a finish and the right winner is announced, Part 6 is
-complete. Move on to [Chapter 31 — From Go to the
-web](31-from-go-to-the-web.html), the start of Part 7.
+complete. Move on to [Chapter 31 — Files and
+defer](31-files-and-defer.html), the start of Part 7.

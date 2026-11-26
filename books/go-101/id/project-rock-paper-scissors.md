@@ -75,12 +75,12 @@ Jalankan dengan:
 
 - Slice (Bagian 5). Tiga baris `case` menggantikan daftar pilihan.
 - Fungsi buatanmu sendiri (Bagian 5). Seluruh game muat di dalam `main`.
-- Perulangan, kecuali kalau kamu menambahkan fitur main lagi pada tantangan di bawah.
+- Loop, kecuali kalau kamu menambahkan fitur main lagi pada tantangan di bawah.
 
 ## Tantangan lebih besar (opsional)
 
 - **Main lagi.** Bungkus game dalam `for` kosong, dan berhenti dengan `break` ketika
-  pemain mengetik `quit`, bukan sebuah langkah. Buat `reader` sekali, sebelum perulangan.
+  pemain mengetik `quit`, bukan sebuah langkah. Buat `reader` sekali, sebelum loop.
 - **Catat skor.** Lacak kemenangan dan kekalahan dalam dua variabel dan cetak hasilnya
   setelah setiap ronde.
 

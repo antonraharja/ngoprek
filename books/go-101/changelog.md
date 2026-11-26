@@ -5,6 +5,29 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] - 2026-11-26
+
+### Added
+- Part 7, Command-line tools: files and `defer`, command-line arguments and
+  flags, errors in depth, testing with `go test`, time and dates, and the To-do
+  Tool mini-project.
+- Part 8, Doing things at the same time: goroutines, channels, sharing data
+  safely, `select`, timeouts and `context`, and the Duplicate Finder
+  mini-project.
+- Part 10, Real apps: building and calling JSON APIs, logging, configuration
+  and shipping, structuring a larger program, and the Expense Tracker final
+  project.
+
+### Changed
+- The web part is now Part 9, with chapters renumbered from 31–35 to 40–44 and
+  the Guestbook project renumbered to 08. It uses the new chapters on errors,
+  testing and concurrency.
+- Book description and keywords reflect the new goal: writing small, useful
+  apps.
+- Indonesian pages keep common technical terms in English (client, test, loop,
+  method, module, library, key, route, form, timeout, output and others)
+  instead of translating them.
+
 ## [1.0.2] - 2026-11-05
 
 ### Added

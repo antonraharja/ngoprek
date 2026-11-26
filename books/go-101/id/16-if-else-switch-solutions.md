@@ -46,8 +46,8 @@ Output, dengan mengetik `7`:
 
 - Menulis `if n%2 = 0 {`. Satu `=` adalah penugasan, dan Go berhenti dengan `syntax error:
   cannot use assignment (n % 2) = 0 as value`.
-- Menguji `n%2 == 1` untuk ganjil. Ini hanya benar untuk bilangan positif, karena `-3 % 2`
-  memberikan `-1`. Menguji terhadap `0` benar untuk semua bilangan bulat.
+- Mengetes `n%2 == 1` untuk ganjil. Ini hanya benar untuk bilangan positif, karena `-3 % 2`
+  memberikan `-1`. Mengetes terhadap `0` benar untuk semua bilangan bulat.
 - Lupa mengonversi. `%` butuh int, jadi teks dari `ReadString` harus melewati
   `strconv.Atoi` dulu. Mengetik `abc` memberikan `0`, seperti peringatan Bab 15, dan
   program mencetak `even`.
@@ -213,5 +213,5 @@ Untuk `a := 12`, `b := 12`, `c := 5`:
 
 Bab berikutnya, **Logika boolean secara mendalam**, membahas apa yang sebenarnya dilakukan
 `&&`, `||`, dan `!`, serta aturan bahwa hanya bool yang boleh masuk ke `if`. Sesudah itu
-ada **perulangan**, cara lain untuk membuat program melakukan hal yang berbeda setiap kali
+ada **loop**, cara lain untuk membuat program melakukan hal yang berbeda setiap kali
 dijalankan.

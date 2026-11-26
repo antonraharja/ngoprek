@@ -2,12 +2,12 @@
 
 Bab 26 dan 27 membangun satu nilai dalam satu waktu. Struct paling berguna ketika ada
 *banyak* nilai dari satu jenis yang diperlakukan sebagai kelompok: sebuah regu karakter,
-gerombolan musuh. Bab ini menggabungkan dua hal yang sudah kamu tahu, struct dengan metode
+gerombolan musuh. Bab ini menggabungkan dua hal yang sudah kamu tahu, struct dengan method
 dan slice, menjadi pola sehari-hari berupa *slice berisi struct*.
 
 ## Tipe untuk dibuat banyak
 
-Tipe `critter` kecil, dengan dua metode. Tipe ini mengikuti aturan dari Bab 27:
+Tipe `critter` kecil, dengan dua method. Tipe ini mengikuti aturan dari Bab 27:
 
 ```go
 type critter struct {
@@ -39,7 +39,7 @@ fmt.Println(critters) // [{Spark 3} {Bolt 2} {Nova 1}]
 ```
 
 Di dalam literal, Go mengizinkan kamu tidak menulis tipe di depan setiap `{`. `critters`
-adalah slice biasa dari Bab 22. Yang baru adalah setiap item punya field dan metodenya
+adalah slice biasa dari Bab 22. Yang baru adalah setiap item punya field dan method-nya
 sendiri, yang kamu capai lewat posisinya:
 
 ```go
@@ -53,9 +53,9 @@ critters[1].play()              // Bolt plays. Energy: 9
 fmt.Println(critters[0].energy) // 3
 ```
 
-## Perulangan dan memanggil metode pada setiap item
+## Loop dan memanggil method pada setiap item
 
-Perulangan yang paling jelas tampak berhasil:
+Loop yang paling jelas tampak berhasil:
 
 ```go
 critters := []critter{
@@ -90,13 +90,13 @@ fmt.Println(critters) // [{Spark 3} {Bolt 2}]
 
 ::: warn
 **`range` memberimu salinan dari setiap struct.** Bab 22 sudah memperingatkan hal ini
-untuk int. Pada perulangan di atas, `c` adalah variabel yang menyimpan salinan item.
+untuk int. Pada loop di atas, `c` adalah variabel yang menyimpan salinan item.
 `c.play()` mengambil lokasi salinan itu, lalu mengubahnya. Critter di dalam slice tidak
 pernah kehilangan energi.
 
 Kode ini bisa dikompilasi dan berjalan, dan angka yang tercetak tampak benar di putaran
-pertama. Tidak ada yang memberi tahu bahwa ada yang salah sampai perulangan kedua mencetak
-`Energy: 2` lagi. Mengambil `&c` di dalam perulangan juga tidak menolong, karena itu
+pertama. Tidak ada yang memberi tahu bahwa ada yang salah sampai loop kedua mencetak
+`Energy: 2` lagi. Mengambil `&c` di dalam loop juga tidak menolong, karena itu
 pointer ke salinannya.
 :::
 
@@ -114,14 +114,14 @@ for i := range critters {
 fmt.Println(critters) // [{Spark 2} {Bolt 1}]
 ```
 
-`critters[i]` adalah item itu sendiri, bukan salinan. Satu perulangan, dan setiap critter
+`critters[i]` adalah item itu sendiri, bukan salinan. Satu loop, dan setiap critter
 melacak energinya sendiri. Inilah gerakan inti bab ini: simpan sebuah kumpulan, bertindak
 padanya sebagai kelompok, dan biarkan setiap nilai melacak dirinya sendiri.
 
 ::: try-this
 Buka `exercises/28/01-critters.go`. File ini membuat setiap critter bermain sekali dengan
-perulangan posisi, lalu menghitung yang lelah. Tambahkan perulangan bermain kedua sebelum
-penghitungan, dan lihat energinya turun. Lalu tulis perulangannya sebagai
+loop posisi, lalu menghitung yang lelah. Tambahkan loop bermain kedua sebelum
+penghitungan, dan lihat energinya turun. Lalu tulis loop-nya sebagai
 `for _, c := range critters`, dan lihat apa kata hitungannya.
 :::
 
@@ -180,13 +180,13 @@ Output:
     1
     0
 
-`c.play()` sekarang mengubah critter yang sebenarnya, jadi perulangan `range` biasa sudah
+`c.play()` sekarang mengubah critter yang sebenarnya, jadi loop `range` biasa sudah
 benar. Nama kedua untuk critter yang sama juga tetap selaras: `first := critters[0]`
 berbagi critter itu, sedangkan pada `[]critter` itu akan menjadi salinan.
 
 Pilih yang mana? Keduanya umum:
 
-- Pakai `[]critter` dengan perulangan posisi untuk nilai kecil, ketika setiap nilai hanya
+- Pakai `[]critter` dengan loop posisi untuk nilai kecil, ketika setiap nilai hanya
   tinggal di slice ini.
 - Pakai `[]*critter` ketika nilainya sering berubah, atau ketika ada hal lain yang juga
   perlu memegang nilai yang sama.
@@ -196,7 +196,7 @@ crash, seperti yang ditunjukkan Bab 27. Isi slice dengan critter sungguhan.
 
 ## Menyaring dan menghitung
 
-Ini tetap sebuah slice, jadi setiap pola perulangan dari Bab 20 berlaku. Hitung berapa
+Ini tetap sebuah slice, jadi setiap pola loop dari Bab 20 berlaku. Hitung berapa
 critter yang lelah:
 
 ```go
@@ -215,9 +215,9 @@ for i := range critters {
 fmt.Println("Tired critters:", tired) // Tired critters: 1
 ```
 
-`if` memanggil metode, bukan menguji variabel biasa, dan pola penghitungnya tidak berubah.
+`if` memanggil method, bukan mengetes variabel biasa, dan pola penghitungnya tidak berubah.
 
-Ketika perulangan hanya *membaca*, salinan dari `range` tidak merugikan, dan bentuk
+Ketika loop hanya *membaca*, salinan dari `range` tidak merugikan, dan bentuk
 pendeknya baik-baik saja kalau kamu membaca field secara langsung:
 
 ```go
@@ -320,7 +320,7 @@ Menjalankannya berhenti dengan:
     exercises\28\06-map-field-error.go:21:2: cannot assign to struct field team["spark"].energy in map
 
 Map memberimu salinan dari yang disimpannya, dan Go menolak mengubah satu field dari
-salinan yang akan segera hilang. Dengan alasan yang sama, kamu tidak bisa memanggil metode
+salinan yang akan segera hilang. Dengan alasan yang sama, kamu tidak bisa memanggil method
 pointer pada item di dalam map:
 
 ```go
@@ -359,7 +359,7 @@ pets["bolt"].energy = 1
 fmt.Println(pets["bolt"].energy) // 1
 ```
 
-Kunci yang tidak ada pada map berisi pointer memberikan nilai nol, yaitu `nil`, jadi
+Key yang tidak ada pada map berisi pointer memberikan nilai nol, yaitu `nil`, jadi
 `pets["nova"].energy` membuat crash. Periksa dulu dengan bentuk `v, ok` dari Bab 23:
 
 ```go
@@ -376,7 +376,7 @@ fmt.Println(pet.energy)
 ```
 
 Seperti biasa, `range` pada map tidak punya urutan. Untuk mencetak map berisi struct,
-urutkan kuncinya lebih dulu, seperti di Bab 23.
+urutkan key-nya lebih dulu, seperti di Bab 23.
 
 ## PR
 

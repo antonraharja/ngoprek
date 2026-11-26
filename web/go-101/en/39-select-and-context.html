@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>39. select, timeouts and context — Go 101</title>
+  <meta name="description" content="Go 101: The goroutines in the last three chapters ran until their work was done.">
+  <meta name="author" content="Anton Raharja via Claude">
+  <meta name="keywords" content="go, golang, learn go, go tutorial, programming for beginners, go exercises, go web server, go command-line tool, go concurrency, go json api, go testing">
+  <link rel="canonical" href="https://ngoprek.org/go-101/en/39-select-and-context.html">
+  <meta property="og:site_name" content="Ngoprek/Learn">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="39. select, timeouts and context — Go 101">
+  <meta property="og:description" content="Go 101: The goroutines in the last three chapters ran until their work was done.">
+  <meta property="og:url" content="https://ngoprek.org/go-101/en/39-select-and-context.html">
+  <meta property="og:image" content="https://ngoprek.org/og-image.png?v=74f27f6198">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ngoprek/Learn: programming and informatics learning books, in English and Bahasa Indonesia">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="id_ID">
+  <link rel="alternate" hreflang="en" href="https://ngoprek.org/go-101/en/39-select-and-context.html">
+  <link rel="alternate" hreflang="id" href="https://ngoprek.org/go-101/id/39-select-and-context.html">
+  <link rel="alternate" hreflang="x-default" href="https://ngoprek.org/go-101/en/39-select-and-context.html">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ngoprek/Learn", "item": "https://ngoprek.org/"}, {"@type": "ListItem", "position": 2, "name": "Go 101", "item": "https://ngoprek.org/go-101/en/index.html"}, {"@type": "ListItem", "position": 3, "name": "39. select, timeouts and context", "item": "https://ngoprek.org/go-101/en/39-select-and-context.html"}]}, {"@type": "TechArticle", "headline": "39. select, timeouts and context", "description": "Go 101: The goroutines in the last three chapters ran until their work was done.", "url": "https://ngoprek.org/go-101/en/39-select-and-context.html", "inLanguage": "en", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "isPartOf": {"@type": "Book", "name": "Go 101", "url": "https://ngoprek.org/go-101/en/index.html", "inLanguage": "en", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}}}]}</script>
+  <link rel="stylesheet" href="../assets/style.css?v=149ce8c4f9">
+</head>
+<body>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" hidden>
+<div class="layout">
+  <label for="nav-toggle" class="nav-burger" aria-label="Open menu" title="Menu">
+    <span></span><span></span><span></span>
+  </label>
+  <label for="nav-toggle" class="nav-backdrop" aria-label="Close menu"></label>
+  <aside class="sidebar">
+    <a class="home-link" href="../../index.html">All books</a>
+    <p class="book-title"><a href="../index.html">Go 101</a></p>
+    <ul>
+<li><a href="index.html">Introduction</a></li>
+</ul>
+<details class="nav-section"><summary>Part 1 — Before you write code</summary><ul>
+<li><a href="01-what-is-programming.html">01 What is programming?</a></li>
+<li><a href="02-solving-on-paper.html">02 Solving problems on paper</a></li>
+<li><a href="03-three-building-blocks.html">03 The three building blocks</a></li>
+<li><a href="04-tracing-by-hand.html">04 Tracing a program by hand</a></li>
+<li><a href="05-naming-and-decomposition.html">05 Naming and decomposition</a></li>
+<li><a href="project-00-flowchart.html">Mini-project: Flowchart</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 2 — Getting started</summary><ul>
+<li><a href="06-setup.html">06 Setup</a></li>
+<li><a href="07-hello-world.html">07 Hello, World</a></li>
+<li><a href="08-comments.html">08 Comments and notes</a></li>
+<li><a href="09-print-toolkit.html">09 The print toolkit</a></li>
+<li><a href="10-reading-errors.html">10 Reading error messages</a></li>
+<li><a href="project-01-name-banner.html">Mini-project: Name Banner</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 3 — The basics</summary><ul>
+<li><a href="11-variables-and-types.html">11 Variables and types</a></li>
+<li><a href="12-strings.html">12 Strings</a></li>
+<li><a href="13-numbers-and-math.html">13 Numbers and math</a></li>
+<li><a href="14-working-with-text.html">14 Working with text</a></li>
+<li><a href="15-getting-input.html">15 Getting input</a></li>
+<li><a href="project-02-character-sheet.html">Mini-project: Character Sheet</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 4 — Decisions and repeating</summary><ul>
+<li><a href="16-if-else-switch.html">16 if, else and switch</a></li>
+<li><a href="17-boolean-logic.html">17 Boolean logic in depth</a></li>
+<li><a href="18-loops.html">18 Loops</a></li>
+<li><a href="19-nested-loops.html">19 Nested loops</a></li>
+<li><a href="20-loop-patterns.html">20 Loop patterns</a></li>
+<li><a href="project-03-number-guess.html">Mini-project: Number Guess</a></li>
+<li><a href="project-rock-paper-scissors.html">Mini-project: Rock-Paper-Scissors</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 5 — Data and reusable code</summary><ul>
+<li><a href="21-functions-and-errors.html">21 Functions and errors</a></li>
+<li><a href="22-slices.html">22 Slices</a></li>
+<li><a href="23-maps.html">23 Maps</a></li>
+<li><a href="24-working-with-slices.html">24 Working with slices</a></li>
+<li><a href="25-packages-and-modules.html">25 Packages and modules</a></li>
+<li><a href="project-04-text-adventure.html">Mini-project: Text Adventure</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 6 — Structs and interfaces</summary><ul>
+<li><a href="26-structs-and-methods.html">26 Structs and methods</a></li>
+<li><a href="27-pointers.html">27 Pointers</a></li>
+<li><a href="28-many-structs.html">28 Many structs together</a></li>
+<li><a href="29-composition-and-interfaces.html">29 Composition and interfaces</a></li>
+<li><a href="30-designing-a-type.html">30 Designing a small type</a></li>
+<li><a href="project-05-inventory.html">Mini-project: Inventory</a></li>
+<li><a href="project-monster-battle.html">Mini-project: Monster Battle</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 7 — Command-line tools</summary><ul>
+<li><a href="31-files-and-defer.html">31 Files and defer</a></li>
+<li><a href="32-command-line-arguments.html">32 Command-line arguments</a></li>
+<li><a href="33-errors-in-depth.html">33 Errors in depth</a></li>
+<li><a href="34-testing.html">34 Testing with go test</a></li>
+<li><a href="35-time-and-dates.html">35 Time and dates</a></li>
+<li><a href="project-06-todo-cli.html">Mini-project: To-do Tool</a></li>
+</ul></details>
+<details class="nav-section" open><summary>Part 8 — Doing things at the same time</summary><ul>
+<li><a href="36-goroutines.html">36 Goroutines</a></li>
+<li><a href="37-channels.html">37 Channels</a></li>
+<li><a href="38-sharing-data.html">38 Sharing data safely</a></li>
+<li><a href="39-select-and-context.html" class="current">39 select, timeouts and context</a></li>
+<li><a href="project-07-duplicate-finder.html">Mini-project: Duplicate Finder</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 9 — The web</summary><ul>
+<li><a href="40-from-go-to-the-web.html">40 From Go to the web</a></li>
+<li><a href="41-first-web-server.html">41 Your first web server</a></li>
+<li><a href="42-requests-and-forms.html">42 Requests and forms</a></li>
+<li><a href="43-html-templates.html">43 HTML templates</a></li>
+<li><a href="44-saving-data.html">44 Saving data</a></li>
+<li><a href="project-08-guestbook.html">Mini-project: Guestbook</a></li>
+<li><a href="project-web-scoreboard.html">Mini-project: Web Scoreboard</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 10 — Real apps</summary><ul>
+<li><a href="45-json-api.html">45 Building a JSON API</a></li>
+<li><a href="46-calling-an-api.html">46 Calling an API</a></li>
+<li><a href="47-logging-config-shipping.html">47 Logging, configuration and shipping</a></li>
+<li><a href="48-structuring-a-program.html">48 Structuring a larger program</a></li>
+<li><a href="project-09-expense-tracker.html">Final project: Expense Tracker</a></li>
+</ul></details>
+    <div class="lang-switcher"><span class="lang-current">English</span> / <a href="../id/39-select-and-context.html">Bahasa Indonesia</a></div>
+  </aside>
+  <main>
+    <article>
+      <h1 id="39-select-timeouts-and-context">39. select, timeouts and
+context</h1>
+<p>The goroutines in the last three chapters ran until their work was
+done. Real programs need to stop work early as well: a download that
+takes too long, a search the user no longer wants, a tool that should
+finish politely when you press Ctrl+C.</p>
+<p>This chapter gives you three tools for that.
+<strong><code>select</code></strong> waits on several channels at once.
+<strong>Timeouts</strong> give up when something takes too long. And a
+<strong>context</strong> carries one message to every goroutine that is
+working on a job: <em>stop now</em>. With these, you have everything the
+Duplicate Finder at the end of this part needs.</p>
+<h2 id="select-wait-on-several-channels"><code>select</code>: wait on
+several channels</h2>
+<p>A receive <code>&lt;-ch</code> waits for one channel.
+<code>select</code> waits for several, and goes on with whichever is
+ready first. This is <a class="src-link" href="../exercises/39/01-select.go" target="_blank" rel="noopener"><code>exercises/39/01-select.go</code></a>:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    tea <span class="op">:=</span> <span class="bu">make</span><span class="op">(</span><span class="kw">chan</span> <span class="dt">string</span><span class="op">)</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    toast <span class="op">:=</span> <span class="bu">make</span><span class="op">(</span><span class="kw">chan</span> <span class="dt">string</span><span class="op">)</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">go</span> <span class="kw">func</span><span class="op">()</span> <span class="op">{</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>        time<span class="op">.</span>Sleep<span class="op">(</span><span class="dv">300</span> <span class="op">*</span> time<span class="op">.</span>Millisecond<span class="op">)</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>        tea <span class="op">&lt;-</span> <span class="st">&quot;tea is ready&quot;</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    <span class="op">}()</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">go</span> <span class="kw">func</span><span class="op">()</span> <span class="op">{</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>        time<span class="op">.</span>Sleep<span class="op">(</span><span class="dv">100</span> <span class="op">*</span> time<span class="op">.</span>Millisecond<span class="op">)</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>        toast <span class="op">&lt;-</span> <span class="st">&quot;toast is ready&quot;</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    <span class="op">}()</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="kw">range</span> <span class="dv">2</span> <span class="op">{</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>        <span class="cf">select</span> <span class="op">{</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>        <span class="cf">case</span> msg <span class="op">:=</span> <span class="op">&lt;-</span>tea<span class="op">:</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>            fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Tea channel:&quot;</span><span class="op">,</span> msg<span class="op">)</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>        <span class="cf">case</span> msg <span class="op">:=</span> <span class="op">&lt;-</span>toast<span class="op">:</span></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>            fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Toast channel:&quot;</span><span class="op">,</span> msg<span class="op">)</span></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>Toast channel: toast is ready
+Tea channel: tea is ready</code></pre>
+<p><code>select</code> looks like the <code>switch</code> from Chapter
+16, but each <code>case</code> is a channel operation. It waits until
+one of them can go ahead, runs that one case, and is done. The others
+are not touched. Here the toast is ready after 100 milliseconds, so the
+first <code>select</code> takes it, and the second <code>select</code>,
+in the next round of the loop, takes the tea.</p>
+<p>A plain receive on <code>tea</code> first would have waited 300
+milliseconds for the tea while the toast sat ready. <code>select</code>
+takes things in the order they actually happen.</p>
+<p>If several cases are ready at the same moment, <code>select</code>
+picks one of them at random. Do not count on the order of the cases.</p>
+<h2 id="giving-up-timeafter">Giving up: <code>time.After</code></h2>
+<p><code>time.After(d)</code> returns a channel that gets one value
+after the duration <code>d</code>. Put it in a <code>select</code> next
+to the real work, and you have a time limit. This is
+<a class="src-link" href="../exercises/39/02-timeout.go" target="_blank" rel="noopener"><code>exercises/39/02-timeout.go</code></a>:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co">// slowAnswer works for the given time, then sends its answer. The channel has</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="co">// room for one value, so the send never blocks, even if nobody is waiting any</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="co">// more.</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> slowAnswer<span class="op">(</span>work time<span class="op">.</span>Duration<span class="op">)</span> <span class="op">&lt;-</span><span class="kw">chan</span> <span class="dt">int</span> <span class="op">{</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    answer <span class="op">:=</span> <span class="bu">make</span><span class="op">(</span><span class="kw">chan</span> <span class="dt">int</span><span class="op">,</span> <span class="dv">1</span><span class="op">)</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">go</span> <span class="kw">func</span><span class="op">()</span> <span class="op">{</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>        time<span class="op">.</span>Sleep<span class="op">(</span>work<span class="op">)</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>        answer <span class="op">&lt;-</span> <span class="dv">42</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>    <span class="op">}()</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> answer</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a><span class="co">// ask waits for an answer, but not for longer than limit.</span></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> ask<span class="op">(</span>work time<span class="op">.</span>Duration<span class="op">,</span> limit time<span class="op">.</span>Duration<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">select</span> <span class="op">{</span></span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">case</span> n <span class="op">:=</span> <span class="op">&lt;-</span>slowAnswer<span class="op">(</span>work<span class="op">):</span></span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>        fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;The answer is&quot;</span><span class="op">,</span> n<span class="op">)</span></span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>    <span class="cf">case</span> <span class="op">&lt;-</span>time<span class="op">.</span>After<span class="op">(</span>limit<span class="op">):</span></span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>        fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Gave up after&quot;</span><span class="op">,</span> limit<span class="op">)</span></span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a>    ask<span class="op">(</span><span class="dv">200</span><span class="op">*</span>time<span class="op">.</span>Millisecond<span class="op">,</span> time<span class="op">.</span>Second<span class="op">)</span></span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a>    ask<span class="op">(</span><span class="dv">3</span><span class="op">*</span>time<span class="op">.</span>Second<span class="op">,</span> time<span class="op">.</span>Second<span class="op">)</span></span>
+<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>The answer is 42
+Gave up after 1s</code></pre>
+<p>The first answer takes 200 milliseconds, well inside the limit of one
+second. The second would take three seconds, so after one second the
+<code>time.After</code> channel is ready first, and <code>ask</code>
+gives up. <code>slowAnswer</code> and <code>time.After</code> are both
+called when the <code>select</code> starts, so the work and the clock
+start together.</p>
+<p>Look at the comment on <code>slowAnswer</code>. The channel is
+<strong>buffered</strong>, with room for one value. When
+<code>ask</code> gives up, nobody will ever receive the answer. With an
+unbuffered channel, the goroutine would wait at its send forever. That
+is a <strong>goroutine leak</strong>: a goroutine that is stuck, and
+takes up memory, until the program ends. In a server that runs for
+weeks, leaks add up. With a buffer of one, the send goes into the buffer
+and the goroutine finishes, whether anyone is listening or not.</p>
+<div class="try-this">
+<p>Open <a class="src-link" href="../exercises/39/02-timeout.go" target="_blank" rel="noopener"><code>exercises/39/02-timeout.go</code></a> and add a third call,
+<code>ask(time.Second, time.Second)</code>, where the work and the limit
+are the same. Run it several times. Which line do you get? Both are
+possible: when two cases are ready at nearly the same moment, either one
+can win.</p>
+</div>
+<h2 id="not-waiting-default">Not waiting: <code>default</code></h2>
+<p>A <code>select</code> with a <code>default</code> case does not wait
+at all. If no other case is ready right now, it runs
+<code>default</code> at once. This is
+<a class="src-link" href="../exercises/39/03-default.go" target="_blank" rel="noopener"><code>exercises/39/03-default.go</code></a>:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co">// tryReceive takes a message if one is waiting, and does not wait otherwise.</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> tryReceive<span class="op">(</span>messages <span class="kw">chan</span> <span class="dt">string</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">select</span> <span class="op">{</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">case</span> msg <span class="op">:=</span> <span class="op">&lt;-</span>messages<span class="op">:</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>        fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Got:&quot;</span><span class="op">,</span> msg<span class="op">)</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">default</span><span class="op">:</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>        fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Nothing yet.&quot;</span><span class="op">)</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a><span class="co">// trySend sends if there is room, and reports if there is not.</span></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> trySend<span class="op">(</span>messages <span class="kw">chan</span> <span class="dt">string</span><span class="op">,</span> msg <span class="dt">string</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">select</span> <span class="op">{</span></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">case</span> messages <span class="op">&lt;-</span> msg<span class="op">:</span></span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>        fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Sent:&quot;</span><span class="op">,</span> msg<span class="op">)</span></span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">default</span><span class="op">:</span></span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>        fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Full, dropped:&quot;</span><span class="op">,</span> msg<span class="op">)</span></span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>    messages <span class="op">:=</span> <span class="bu">make</span><span class="op">(</span><span class="kw">chan</span> <span class="dt">string</span><span class="op">,</span> <span class="dv">1</span><span class="op">)</span></span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a>    tryReceive<span class="op">(</span>messages<span class="op">)</span></span>
+<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a>    trySend<span class="op">(</span>messages<span class="op">,</span> <span class="st">&quot;hello&quot;</span><span class="op">)</span></span>
+<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a>    trySend<span class="op">(</span>messages<span class="op">,</span> <span class="st">&quot;again&quot;</span><span class="op">)</span></span>
+<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a>    tryReceive<span class="op">(</span>messages<span class="op">)</span></span>
+<span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a>    tryReceive<span class="op">(</span>messages<span class="op">)</span></span>
+<span id="cb5-29"><a href="#cb5-29" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>Nothing yet.
+Sent: hello
+Full, dropped: again
+Got: hello
+Nothing yet.</code></pre>
+<p>A <code>case</code> can send as well as receive. The channel has room
+for one message, so the first send fits, and the second finds it full
+and is dropped. Everything in this program happens in <code>main</code>,
+and nothing ever waits, so there is no deadlock.</p>
+<p>Use <code>default</code> when waiting would be wrong, for example
+when dropping a progress message is better than holding up the work.
+Most of the time, you want <code>select</code> to wait, so leave
+<code>default</code> out.</p>
+<h2 id="a-steady-beat-timenewticker">A steady beat:
+<code>time.NewTicker</code></h2>
+<p><code>time.After</code> fires once. A <strong>ticker</strong> fires
+again and again, at a steady interval, on its channel <code>C</code>.
+This is <a class="src-link" href="../exercises/39/04-ticker.go" target="_blank" rel="noopener"><code>exercises/39/04-ticker.go</code></a>:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>    ticker <span class="op">:=</span> time<span class="op">.</span>NewTicker<span class="op">(</span><span class="dv">500</span> <span class="op">*</span> time<span class="op">.</span>Millisecond<span class="op">)</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">defer</span> ticker<span class="op">.</span>Stop<span class="op">()</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>    stop <span class="op">:=</span> time<span class="op">.</span>After<span class="op">(</span><span class="dv">2200</span> <span class="op">*</span> time<span class="op">.</span>Millisecond<span class="op">)</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>    start <span class="op">:=</span> time<span class="op">.</span>Now<span class="op">()</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">{</span></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>        <span class="cf">select</span> <span class="op">{</span></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>        <span class="cf">case</span> <span class="op">&lt;-</span>ticker<span class="op">.</span>C<span class="op">:</span></span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>            fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;tick at&quot;</span><span class="op">,</span> time<span class="op">.</span>Since<span class="op">(</span>start<span class="op">).</span>Round<span class="op">(</span><span class="dv">100</span><span class="op">*</span>time<span class="op">.</span>Millisecond<span class="op">))</span></span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>        <span class="cf">case</span> <span class="op">&lt;-</span>stop<span class="op">:</span></span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>            fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Done.&quot;</span><span class="op">)</span></span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span></span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>tick at 500ms
+tick at 1s
+tick at 1.5s
+tick at 2s
+Done.</code></pre>
+<p><code>for</code> with <code>select</code> inside is the shape you
+will see most often: a loop that handles whatever happens next, again
+and again, until one case ends it with <code>return</code>. Here the
+ticker ticks every half second, and after 2.2 seconds the
+<code>stop</code> channel ends the loop.</p>
+<p><code>defer ticker.Stop()</code> turns the ticker off when the
+function returns. Stop every ticker you make, so that it does not keep
+ticking for nobody.</p>
+<p>The receive <code>&lt;-ticker.C</code> throws the value away. A
+ticker sends the current time, but here only the beat matters, as it did
+with <code>time.After</code>.</p>
+<h2 id="why-a-context">Why a context</h2>
+<p>A timeout in one <code>select</code> is fine for one wait. But real
+work is usually a chain: <code>main</code> calls a function, which
+starts workers, which each do many steps. When the user presses Ctrl+C,
+or the time is up, <strong>all</strong> of them should stop. Passing a
+separate <code>stop</code> channel to every function by hand gets
+messy.</p>
+<p>The <code>context</code> package solves this. A
+<strong>context</strong>, of type <code>context.Context</code>, is a
+value that you pass down to every function that does part of the work.
+It answers two questions:</p>
+<ul>
+<li><code>ctx.Done()</code> returns a channel that is
+<strong>closed</strong> when the work should stop. A closed channel is
+ready to receive at once, as Chapter 37 showed, so a <code>select</code>
+with <code>case &lt;-ctx.Done():</code> notices straight away. And
+because a closed channel is ready for <em>every</em> receiver, one
+context can stop any number of goroutines.</li>
+<li><code>ctx.Err()</code> says why. It is <code>nil</code> while the
+work may go on. After that, it is <code>context.DeadlineExceeded</code>
+(the time ran out) or <code>context.Canceled</code> (someone said stop).
+Printed, they read <code>context deadline exceeded</code> and
+<code>context canceled</code>.</li>
+</ul>
+<p>You never close the <code>Done</code> channel yourself. You make a
+context with a rule for when it is done, and the <code>context</code>
+package closes the channel for you.</p>
+<h2 id="a-time-limit-contextwithtimeout">A time limit:
+<code>context.WithTimeout</code></h2>
+<p>This is <a class="src-link" href="../exercises/39/05-with-timeout.go" target="_blank" rel="noopener"><code>exercises/39/05-with-timeout.go</code></a>:</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co">// countSlowly prints the numbers from 1 to n, one every 300 milliseconds. It</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="co">// stops early, and returns ctx.Err(), if ctx is done first.</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> countSlowly<span class="op">(</span>ctx context<span class="op">.</span>Context<span class="op">,</span> n <span class="dt">int</span><span class="op">)</span> <span class="dt">error</span> <span class="op">{</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> i <span class="op">:=</span> <span class="dv">1</span><span class="op">;</span> i <span class="op">&lt;=</span> n<span class="op">;</span> i<span class="op">++</span> <span class="op">{</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>        <span class="cf">select</span> <span class="op">{</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>        <span class="cf">case</span> <span class="op">&lt;-</span>ctx<span class="op">.</span>Done<span class="op">():</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> ctx<span class="op">.</span>Err<span class="op">()</span></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>        <span class="cf">case</span> <span class="op">&lt;-</span>time<span class="op">.</span>After<span class="op">(</span><span class="dv">300</span> <span class="op">*</span> time<span class="op">.</span>Millisecond<span class="op">):</span></span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>            fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot; &quot;</span><span class="op">,</span> i<span class="op">)</span></span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="ot">nil</span></span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a><span class="co">// run counts to n, with limit as the time limit.</span></span>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> run<span class="op">(</span>n <span class="dt">int</span><span class="op">,</span> limit time<span class="op">.</span>Duration<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Printf<span class="op">(</span><span class="st">&quot;Counting to %d, with %v:</span><span class="ch">\n</span><span class="st">&quot;</span><span class="op">,</span> n<span class="op">,</span> limit<span class="op">)</span></span>
+<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a>    ctx<span class="op">,</span> cancel <span class="op">:=</span> context<span class="op">.</span>WithTimeout<span class="op">(</span>context<span class="op">.</span>Background<span class="op">(),</span> limit<span class="op">)</span></span>
+<span id="cb9-20"><a href="#cb9-20" aria-hidden="true" tabindex="-1"></a>    <span class="cf">defer</span> cancel<span class="op">()</span></span>
+<span id="cb9-21"><a href="#cb9-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-22"><a href="#cb9-22" aria-hidden="true" tabindex="-1"></a>    err <span class="op">:=</span> countSlowly<span class="op">(</span>ctx<span class="op">,</span> n<span class="op">)</span></span>
+<span id="cb9-23"><a href="#cb9-23" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> err <span class="op">!=</span> <span class="ot">nil</span> <span class="op">{</span></span>
+<span id="cb9-24"><a href="#cb9-24" aria-hidden="true" tabindex="-1"></a>        fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Stopped:&quot;</span><span class="op">,</span> err<span class="op">)</span></span>
+<span id="cb9-25"><a href="#cb9-25" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span></span>
+<span id="cb9-26"><a href="#cb9-26" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb9-27"><a href="#cb9-27" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Finished.&quot;</span><span class="op">)</span></span>
+<span id="cb9-28"><a href="#cb9-28" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb9-29"><a href="#cb9-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-30"><a href="#cb9-30" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb9-31"><a href="#cb9-31" aria-hidden="true" tabindex="-1"></a>    run<span class="op">(</span><span class="dv">3</span><span class="op">,</span> <span class="dv">2</span><span class="op">*</span>time<span class="op">.</span>Second<span class="op">)</span></span>
+<span id="cb9-32"><a href="#cb9-32" aria-hidden="true" tabindex="-1"></a>    run<span class="op">(</span><span class="dv">10</span><span class="op">,</span> time<span class="op">.</span>Second<span class="op">)</span></span>
+<span id="cb9-33"><a href="#cb9-33" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>Counting to 3, with 2s:
+  1
+  2
+  3
+Finished.
+Counting to 10, with 1s:
+  1
+  2
+  3
+Stopped: context deadline exceeded</code></pre>
+<p>Counting to 3 takes 900 milliseconds, inside the two-second limit.
+Counting to 10 would take three seconds, and after <code>3</code>, at
+900 milliseconds, the next number would come at 1.2 seconds. The context
+is done at 1 second, so <code>countSlowly</code> returns
+<code>context.DeadlineExceeded</code>.</p>
+<p>Step by step:</p>
+<ul>
+<li><strong><code>context.Background()</code></strong> is an empty
+context, which is never done. Every context starts from one. It is the
+top of the chain.</li>
+<li><strong><code>context.WithTimeout(parent, limit)</code></strong>
+makes a new context that is done when <code>limit</code> has passed. It
+returns the context and a <strong>cancel function</strong>.</li>
+<li><strong><code>defer cancel()</code></strong> calls the cancel
+function when <code>run</code> returns. That frees what the context
+holds, such as its timer, even when the work finished early. Always do
+this. <code>go vet</code> warns if a cancel function is never
+called.</li>
+<li><strong><code>countSlowly(ctx, n)</code></strong> gets the context
+as its <strong>first parameter</strong>, named <code>ctx</code>. This is
+a firm Go habit: any function that might take a while, or that calls one
+that might, takes <code>ctx context.Context</code> first.</li>
+<li>Inside, each step is a <code>select</code> between the work and
+<code>ctx.Done()</code>. When the context is done, the function returns
+<code>ctx.Err()</code>, an ordinary <code>error</code> that the caller
+handles like any other.</li>
+</ul>
+<p>Because <code>ctx.Err()</code> returns these two error values, you
+can test for them with <code>errors.Is</code>, as in Chapter 33:
+<code>errors.Is(err, context.DeadlineExceeded)</code> is true when the
+time ran out, and <code>errors.Is(err, context.Canceled)</code> when
+someone cancelled.</p>
+<div class="try-this">
+<p>Open <a class="src-link" href="../exercises/39/05-with-timeout.go" target="_blank" rel="noopener"><code>exercises/39/05-with-timeout.go</code></a>. Change the second
+call to <code>run(10, 4*time.Second)</code> and check that it finishes.
+Then find the smallest limit, to the nearest 100 milliseconds, with
+which counting to 5 still finishes.</p>
+</div>
+<h2 id="stopping-on-demand-contextwithcancel">Stopping on demand:
+<code>context.WithCancel</code></h2>
+<p>Sometimes there is no clock. You just want to say "stop" when you
+decide to. <code>context.WithCancel</code> makes a context that is done
+when you call its cancel function. This is
+<a class="src-link" href="../exercises/39/06-cancel.go" target="_blank" rel="noopener"><code>exercises/39/06-cancel.go</code></a>:</p>
+<div class="sourceCode" id="cb11"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="co">// worker does one step of work every 400 milliseconds, until ctx is cancelled.</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> worker<span class="op">(</span>ctx context<span class="op">.</span>Context<span class="op">,</span> id <span class="dt">int</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> step <span class="op">:=</span> <span class="dv">1</span><span class="op">;</span> <span class="op">;</span> step<span class="op">++</span> <span class="op">{</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>        <span class="cf">select</span> <span class="op">{</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>        <span class="cf">case</span> <span class="op">&lt;-</span>ctx<span class="op">.</span>Done<span class="op">():</span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>            fmt<span class="op">.</span>Printf<span class="op">(</span><span class="st">&quot;worker %d: stopping (%v)</span><span class="ch">\n</span><span class="st">&quot;</span><span class="op">,</span> id<span class="op">,</span> ctx<span class="op">.</span>Err<span class="op">())</span></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>        <span class="cf">case</span> <span class="op">&lt;-</span>time<span class="op">.</span>After<span class="op">(</span><span class="dv">400</span> <span class="op">*</span> time<span class="op">.</span>Millisecond<span class="op">):</span></span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>            fmt<span class="op">.</span>Printf<span class="op">(</span><span class="st">&quot;worker %d: step %d</span><span class="ch">\n</span><span class="st">&quot;</span><span class="op">,</span> id<span class="op">,</span> step<span class="op">)</span></span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a>    ctx<span class="op">,</span> cancel <span class="op">:=</span> context<span class="op">.</span>WithCancel<span class="op">(</span>context<span class="op">.</span>Background<span class="op">())</span></span>
+<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">defer</span> cancel<span class="op">()</span></span>
+<span id="cb11-17"><a href="#cb11-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-18"><a href="#cb11-18" aria-hidden="true" tabindex="-1"></a>    <span class="kw">var</span> wg sync<span class="op">.</span>WaitGroup</span>
+<span id="cb11-19"><a href="#cb11-19" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> id <span class="op">:=</span> <span class="dv">1</span><span class="op">;</span> id <span class="op">&lt;=</span> <span class="dv">3</span><span class="op">;</span> id<span class="op">++</span> <span class="op">{</span></span>
+<span id="cb11-20"><a href="#cb11-20" aria-hidden="true" tabindex="-1"></a>        wg<span class="op">.</span>Go<span class="op">(</span><span class="kw">func</span><span class="op">()</span> <span class="op">{</span></span>
+<span id="cb11-21"><a href="#cb11-21" aria-hidden="true" tabindex="-1"></a>            worker<span class="op">(</span>ctx<span class="op">,</span> id<span class="op">)</span></span>
+<span id="cb11-22"><a href="#cb11-22" aria-hidden="true" tabindex="-1"></a>        <span class="op">})</span></span>
+<span id="cb11-23"><a href="#cb11-23" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb11-24"><a href="#cb11-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-25"><a href="#cb11-25" aria-hidden="true" tabindex="-1"></a>    time<span class="op">.</span>Sleep<span class="op">(</span>time<span class="op">.</span>Second<span class="op">)</span></span>
+<span id="cb11-26"><a href="#cb11-26" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;main: cancel&quot;</span><span class="op">)</span></span>
+<span id="cb11-27"><a href="#cb11-27" aria-hidden="true" tabindex="-1"></a>    cancel<span class="op">()</span></span>
+<span id="cb11-28"><a href="#cb11-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-29"><a href="#cb11-29" aria-hidden="true" tabindex="-1"></a>    wg<span class="op">.</span>Wait<span class="op">()</span></span>
+<span id="cb11-30"><a href="#cb11-30" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;main: every worker has stopped&quot;</span><span class="op">)</span></span>
+<span id="cb11-31"><a href="#cb11-31" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>One run printed:</p>
+<pre><code>worker 1: step 1
+worker 3: step 1
+worker 2: step 1
+worker 2: step 2
+worker 1: step 2
+worker 3: step 2
+main: cancel
+worker 3: stopping (context canceled)
+worker 1: stopping (context canceled)
+worker 2: stopping (context canceled)
+main: every worker has stopped</code></pre>
+<p>The workers come in a different order on each run, but every worker
+does two steps, at 400 and 800 milliseconds, before <code>main</code>
+cancels at one second. <strong>One</strong> call to <code>cancel</code>
+stops all three, because they all watch the same <code>ctx.Done()</code>
+channel, and closing it wakes every one of them.</p>
+<p><code>for step := 1; ; step++</code> is a <code>for</code> loop with
+no condition, so it goes on until a <code>return</code>. Calling
+<code>cancel</code> a second time, as the <code>defer</code> does here,
+is harmless.</p>
+<h2 id="a-worker-pool-with-a-time-limit">A worker pool with a time
+limit</h2>
+<p>Chapter 38's worker pool ran until every job was done. Here is the
+same pool with a context, so that it stops when the time is up. Both the
+sender and the workers watch the context. This is
+<a class="src-link" href="../exercises/39/07-pool-with-context.go" target="_blank" rel="noopener"><code>exercises/39/07-pool-with-context.go</code></a>:</p>
+<div class="sourceCode" id="cb13"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="co">// doJob pretends to work on job n for 200 milliseconds. It gives up if ctx is</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="co">// done first.</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> doJob<span class="op">(</span>ctx context<span class="op">.</span>Context<span class="op">,</span> n <span class="dt">int</span><span class="op">)</span> <span class="op">(</span><span class="dt">int</span><span class="op">,</span> <span class="dt">error</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">select</span> <span class="op">{</span></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">case</span> <span class="op">&lt;-</span>ctx<span class="op">.</span>Done<span class="op">():</span></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="dv">0</span><span class="op">,</span> ctx<span class="op">.</span>Err<span class="op">()</span></span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">case</span> <span class="op">&lt;-</span>time<span class="op">.</span>After<span class="op">(</span><span class="dv">200</span> <span class="op">*</span> time<span class="op">.</span>Millisecond<span class="op">):</span></span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> n <span class="op">*</span> n<span class="op">,</span> <span class="ot">nil</span></span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a><span class="co">// worker takes jobs until the channel is closed, or until ctx is done.</span></span>
+<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> worker<span class="op">(</span>ctx context<span class="op">.</span>Context<span class="op">,</span> jobs <span class="op">&lt;-</span><span class="kw">chan</span> <span class="dt">int</span><span class="op">,</span> results <span class="kw">chan</span><span class="op">&lt;-</span> <span class="dt">int</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb13-14"><a href="#cb13-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> n <span class="op">:=</span> <span class="kw">range</span> jobs <span class="op">{</span></span>
+<span id="cb13-15"><a href="#cb13-15" aria-hidden="true" tabindex="-1"></a>        square<span class="op">,</span> err <span class="op">:=</span> doJob<span class="op">(</span>ctx<span class="op">,</span> n<span class="op">)</span></span>
+<span id="cb13-16"><a href="#cb13-16" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> err <span class="op">!=</span> <span class="ot">nil</span> <span class="op">{</span></span>
+<span id="cb13-17"><a href="#cb13-17" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span></span>
+<span id="cb13-18"><a href="#cb13-18" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb13-19"><a href="#cb13-19" aria-hidden="true" tabindex="-1"></a>        results <span class="op">&lt;-</span> square</span>
+<span id="cb13-20"><a href="#cb13-20" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb13-21"><a href="#cb13-21" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb13-22"><a href="#cb13-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-23"><a href="#cb13-23" aria-hidden="true" tabindex="-1"></a><span class="co">// sendJobs sends the numbers from 1 to count, and stops early if ctx is done.</span></span>
+<span id="cb13-24"><a href="#cb13-24" aria-hidden="true" tabindex="-1"></a><span class="co">// Either way, it closes jobs.</span></span>
+<span id="cb13-25"><a href="#cb13-25" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> sendJobs<span class="op">(</span>ctx context<span class="op">.</span>Context<span class="op">,</span> count <span class="dt">int</span><span class="op">,</span> jobs <span class="kw">chan</span><span class="op">&lt;-</span> <span class="dt">int</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb13-26"><a href="#cb13-26" aria-hidden="true" tabindex="-1"></a>    <span class="cf">defer</span> <span class="bu">close</span><span class="op">(</span>jobs<span class="op">)</span></span>
+<span id="cb13-27"><a href="#cb13-27" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> n <span class="op">:=</span> <span class="dv">1</span><span class="op">;</span> n <span class="op">&lt;=</span> count<span class="op">;</span> n<span class="op">++</span> <span class="op">{</span></span>
+<span id="cb13-28"><a href="#cb13-28" aria-hidden="true" tabindex="-1"></a>        <span class="cf">select</span> <span class="op">{</span></span>
+<span id="cb13-29"><a href="#cb13-29" aria-hidden="true" tabindex="-1"></a>        <span class="cf">case</span> <span class="op">&lt;-</span>ctx<span class="op">.</span>Done<span class="op">():</span></span>
+<span id="cb13-30"><a href="#cb13-30" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span></span>
+<span id="cb13-31"><a href="#cb13-31" aria-hidden="true" tabindex="-1"></a>        <span class="cf">case</span> jobs <span class="op">&lt;-</span> n<span class="op">:</span></span>
+<span id="cb13-32"><a href="#cb13-32" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb13-33"><a href="#cb13-33" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb13-34"><a href="#cb13-34" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p><code>main</code> makes a context with a limit of half a second,
+starts three workers and the sender, closes <code>results</code> when
+the workers are done, and counts the results:</p>
+<div class="sourceCode" id="cb14"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>done <span class="op">:=</span> <span class="dv">0</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="kw">range</span> results <span class="op">{</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>    done <span class="op">=</span> done <span class="op">+</span> <span class="dv">1</span></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Printf<span class="op">(</span><span class="st">&quot;Finished %d of 20 jobs.</span><span class="ch">\n</span><span class="st">&quot;</span><span class="op">,</span> done<span class="op">)</span></span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> ctx<span class="op">.</span>Err<span class="op">()</span> <span class="op">!=</span> <span class="ot">nil</span> <span class="op">{</span></span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Stopped early:&quot;</span><span class="op">,</span> ctx<span class="op">.</span>Err<span class="op">())</span></span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>Finished 6 of 20 jobs.
+Stopped early: context deadline exceeded</code></pre>
+<p>Three workers finish three jobs at 200 milliseconds and three more at
+400. The third round would end at 600, but the context is done at 500,
+so those three jobs give up halfway, and their workers return. Follow
+how everything stops:</p>
+<ul>
+<li><strong>The sender</strong> is waiting to send job 10, because no
+worker is free. Its <code>select</code> has two cases, a send and
+<code>ctx.Done()</code>, so it stops waiting, returns, and its
+<code>defer close(jobs)</code> closes the channel. A send in a
+<code>select</code> is exactly as useful as a receive.</li>
+<li><strong>Each worker</strong> is inside <code>doJob</code>, which
+returns <code>ctx.Err()</code>. The worker returns too. Even if it had
+been between jobs, the closed <code>jobs</code> channel would end its
+loop.</li>
+<li><strong>The closer</strong> sees the WaitGroup reach zero and closes
+<code>results</code>, which ends the loop in <code>main</code>.</li>
+</ul>
+<p>Nobody is left waiting, and no goroutine leaks. Every place that
+might wait for a long time, a send, a receive, or slow work, has a way
+out through <code>ctx.Done()</code>.</p>
+<p>A worker can also check the context without a <code>select</code>:
+<code>if ctx.Err() != nil</code> is a quick way to ask "should I still
+start this job?" before beginning a piece of work that cannot be
+interrupted, such as reading a file. The Duplicate Finder does that.</p>
+<div class="try-this">
+<p>Open <a class="src-link" href="../exercises/39/07-pool-with-context.go" target="_blank" rel="noopener"><code>exercises/39/07-pool-with-context.go</code></a>. Change the
+limit to 2 seconds. How many jobs finish now? Then try 5 workers with a
+limit of 500 milliseconds.</p>
+</div>
+<h2 id="ctrlc-signalnotifycontext">Ctrl+C:
+<code>signal.NotifyContext</code></h2>
+<p>When you press Ctrl+C in the terminal, the operating system sends the
+running program an <strong>interrupt signal</strong>. Normally, Go ends
+the program on the spot. Anything not saved is lost, and a file being
+written can be left half-written.</p>
+<p><code>signal.NotifyContext</code>, from the <code>os/signal</code>
+package, turns Ctrl+C into a context that is done. Your program can then
+stop the way it stops for a timeout: politely, after cleaning up. This
+is <a class="src-link" href="../exercises/39/08-ctrl-c.go" target="_blank" rel="noopener"><code>exercises/39/08-ctrl-c.go</code></a>:</p>
+<div class="sourceCode" id="cb16"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>    ctx<span class="op">,</span> stop <span class="op">:=</span> signal<span class="op">.</span>NotifyContext<span class="op">(</span>context<span class="op">.</span>Background<span class="op">(),</span> os<span class="op">.</span>Interrupt<span class="op">)</span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">defer</span> stop<span class="op">()</span></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Working. Press Ctrl+C to stop.&quot;</span><span class="op">)</span></span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>    ticker <span class="op">:=</span> time<span class="op">.</span>NewTicker<span class="op">(</span>time<span class="op">.</span>Second<span class="op">)</span></span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">defer</span> ticker<span class="op">.</span>Stop<span class="op">()</span></span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a>    seconds <span class="op">:=</span> <span class="dv">0</span></span>
+<span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">{</span></span>
+<span id="cb16-12"><a href="#cb16-12" aria-hidden="true" tabindex="-1"></a>        <span class="cf">select</span> <span class="op">{</span></span>
+<span id="cb16-13"><a href="#cb16-13" aria-hidden="true" tabindex="-1"></a>        <span class="cf">case</span> <span class="op">&lt;-</span>ticker<span class="op">.</span>C<span class="op">:</span></span>
+<span id="cb16-14"><a href="#cb16-14" aria-hidden="true" tabindex="-1"></a>            seconds <span class="op">=</span> seconds <span class="op">+</span> <span class="dv">1</span></span>
+<span id="cb16-15"><a href="#cb16-15" aria-hidden="true" tabindex="-1"></a>            fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Still working, second&quot;</span><span class="op">,</span> seconds<span class="op">)</span></span>
+<span id="cb16-16"><a href="#cb16-16" aria-hidden="true" tabindex="-1"></a>        <span class="cf">case</span> <span class="op">&lt;-</span>ctx<span class="op">.</span>Done<span class="op">():</span></span>
+<span id="cb16-17"><a href="#cb16-17" aria-hidden="true" tabindex="-1"></a>            stop<span class="op">()</span> <span class="co">// a second Ctrl+C now ends the program at once</span></span>
+<span id="cb16-18"><a href="#cb16-18" aria-hidden="true" tabindex="-1"></a>            fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Ctrl+C pressed. Saving and closing...&quot;</span><span class="op">)</span></span>
+<span id="cb16-19"><a href="#cb16-19" aria-hidden="true" tabindex="-1"></a>            time<span class="op">.</span>Sleep<span class="op">(</span><span class="dv">500</span> <span class="op">*</span> time<span class="op">.</span>Millisecond<span class="op">)</span> <span class="co">// pretend to save</span></span>
+<span id="cb16-20"><a href="#cb16-20" aria-hidden="true" tabindex="-1"></a>            fmt<span class="op">.</span>Printf<span class="op">(</span><span class="st">&quot;Stopped cleanly after %d seconds.</span><span class="ch">\n</span><span class="st">&quot;</span><span class="op">,</span> seconds<span class="op">)</span></span>
+<span id="cb16-21"><a href="#cb16-21" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span></span>
+<span id="cb16-22"><a href="#cb16-22" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb16-23"><a href="#cb16-23" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb16-24"><a href="#cb16-24" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Run it, wait a few seconds, and press Ctrl+C:</p>
+<pre><code>Working. Press Ctrl+C to stop.
+Still working, second 1
+Still working, second 2
+Still working, second 3
+Ctrl+C pressed. Saving and closing...
+Stopped cleanly after 3 seconds.</code></pre>
+<ul>
+<li><strong><code>signal.NotifyContext(parent, os.Interrupt)</code></strong>
+returns a context that is done when the program gets an interrupt, and a
+function, here called <code>stop</code>. <code>os.Interrupt</code> is
+the signal that Ctrl+C sends, on Windows as well as on Linux and
+macOS.</li>
+<li><strong><code>stop()</code></strong> puts things back the way they
+were: after it, Ctrl+C ends the program at once again.
+<code>defer stop()</code> does that at the end. Calling it as soon as
+the first Ctrl+C arrives means that an impatient user can press Ctrl+C a
+second time to quit without waiting for the clean-up.</li>
+<li>The rest is the loop from the ticker example, with
+<code>ctx.Done()</code> in place of the time limit.</li>
+</ul>
+<p>Since the result is an ordinary context, everything from this chapter
+works with it. Pass <code>ctx</code> to your workers, and Ctrl+C stops
+the whole pool. <code>ctx.Err()</code> is <code>context.Canceled</code>
+after Ctrl+C.</p>
+<div class="warn">
+<p><code>os.Exit</code>, from Chapter 32, ends the program without
+running deferred calls. If <code>main</code> exits with an error code
+after the context is done, call <code>stop()</code> (or
+<code>cancel()</code>) yourself first, as in:</p>
+<div class="sourceCode" id="cb18"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> err <span class="op">!=</span> <span class="ot">nil</span> <span class="op">{</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Fprintln<span class="op">(</span>os<span class="op">.</span>Stderr<span class="op">,</span> <span class="st">&quot;Error:&quot;</span><span class="op">,</span> err<span class="op">)</span></span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>    stop<span class="op">()</span> <span class="co">// os.Exit skips deferred calls</span></span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>    os<span class="op">.</span>Exit<span class="op">(</span><span class="dv">1</span><span class="op">)</span></span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>The program is ending anyway, so nothing breaks if you forget. But it
+keeps the rule simple: every context you make is cleaned up, on every
+path.</p>
+</div>
+<h2 id="the-rules-in-one-place">The rules, in one place</h2>
+<ul>
+<li>A function that may take a while takes
+<code>ctx context.Context</code> as its <strong>first</strong>
+parameter, and passes it on to the functions it calls.</li>
+<li>Make a context with <code>context.WithTimeout</code>,
+<code>context.WithCancel</code> or <code>signal.NotifyContext</code>,
+and call its cancel function with <code>defer</code> straight away.</li>
+<li>Anywhere a goroutine might wait (a send, a receive, slow work), use
+a <code>select</code> with <code>case &lt;-ctx.Done():</code> as a way
+out. Before starting a job that cannot be interrupted, check
+<code>ctx.Err()</code>.</li>
+<li>When the context is done, return <code>ctx.Err()</code>, and let the
+caller decide what to tell the user.
+<code>errors.Is(err, context.Canceled)</code> tells a Ctrl+C from any
+other error.</li>
+<li>A goroutine that sends a result nobody may wait for gets a channel
+with a buffer of one, so it can always finish.</li>
+</ul>
+<h2 id="homework">Homework</h2>
+<p>Homework starters are in <a class="src-link" href="../exercises/39/homework/" target="_blank" rel="noopener"><code>exercises/39/homework/</code></a>. Run
+them all from the <code>go-work</code> folder. Each one runs as it is,
+but none of them can be stopped early yet.</p>
+<div class="homework">
+<h3 id="problem-1--the-fastest-mirror">Problem 1 — The fastest
+mirror</h3>
+<p>Open <a class="src-link" href="../exercises/39/homework/01-fastest-mirror.go" target="_blank" rel="noopener"><code>exercises/39/homework/01-fastest-mirror.go</code></a>. The
+same file can be downloaded from three mirrors, and
+<code>askMirror</code> is finished. Write <code>fastest</code>, which
+asks all three at once and returns the name of the first mirror to
+answer, or <code>"none"</code> if no answer comes within the limit. With
+one second, it prints <code>mirror B</code>. With 100 milliseconds,
+<code>none</code>.</p>
+<h3 id="problem-2--a-download-with-a-time-limit">Problem 2 — A download
+with a time limit</h3>
+<p>Open <a class="src-link" href="../exercises/39/homework/02-download.go" target="_blank" rel="noopener"><code>exercises/39/homework/02-download.go</code></a>. The download
+takes 2.4 seconds. Add a <code>-timeout</code> flag with
+<code>flag.Duration</code>, as in Chapter 35, defaulting to one second.
+Make a context with that timeout, pass it to <code>download</code> as
+its first parameter, and stop when it is done. On success, print
+<code>Download complete.</code> When stopped, print
+<code>Download stopped: </code> and the error to stderr, and exit with
+code 1.</p>
+<h3 id="problem-3--a-countdown-you-can-stop">Problem 3 — A countdown you
+can stop</h3>
+<p>Open <a class="src-link" href="../exercises/39/homework/03-countdown.go" target="_blank" rel="noopener"><code>exercises/39/homework/03-countdown.go</code></a>. Count down
+from 5 to 1, one number per second, using a <code>time.NewTicker</code>,
+then print <code>Liftoff!</code>. If the user presses Ctrl+C during the
+countdown, print <code>Countdown stopped at N.</code>, where
+<code>N</code> is the last number shown.</p>
+<h3 id="challenge--a-pool-with-a-progress-line">Challenge — A pool with
+a progress line</h3>
+<p>Open <a class="src-link" href="../exercises/39/homework/04-progress.go" target="_blank" rel="noopener"><code>exercises/39/homework/04-progress.go</code></a>. Twelve jobs,
+four workers, and job <code>n</code> takes <code>n</code> times 100
+milliseconds. While the workers run, <code>main</code> prints a progress
+line every half second, such as <code>progress: 5 of 12 done</code>,
+then <code>All 12 jobs done.</code> at the end. Ctrl+C stops the
+workers, even in the middle of a job, and <code>main</code> prints
+<code>Stopped by Ctrl+C after N of 12 jobs.</code></p>
+</div>
+<p>Stuck or finished? Open the <a
+href="39-select-and-context-solutions.html">homework solutions
+page</a>.</p>
+
+    </article>
+    <nav class="pager">
+      <a class="prev" href="38-sharing-data-solutions.html">38 Homework solutions</a>
+      <a class="next" href="39-select-and-context-solutions.html">39 Homework solutions</a>
+    </nav>
+  </main>
+</div>
+<script>
+document.querySelectorAll('pre').forEach(function(pre) {
+  var wrap = document.createElement('div');
+  wrap.className = 'code-block';
+  pre.parentNode.insertBefore(wrap, pre);
+  wrap.appendChild(pre);
+
+  var btn = document.createElement('button');
+  btn.className = 'copy-btn';
+  btn.textContent = 'Copy';
+  wrap.appendChild(btn);
+
+  btn.addEventListener('click', function() {
+    var code = pre.querySelector('code') || pre;
+    navigator.clipboard.writeText(code.innerText).then(function() {
+      btn.textContent = 'Copied';
+      btn.classList.add('copied');
+      setTimeout(function() {
+        btn.textContent = 'Copy';
+        btn.classList.remove('copied');
+      }, 1500);
+    }).catch(function() {
+      var range = document.createRange();
+      range.selectNodeContents(code);
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    });
+  });
+});
+</script>
+</body>
+</html>

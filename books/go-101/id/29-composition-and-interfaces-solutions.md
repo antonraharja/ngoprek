@@ -7,7 +7,7 @@ File solusi `.go` ada di `exercises/29/homework/solutions/`.
 **Soal.** `car` yang mendapat `describe` dari `vehicle` yang di-embed.
 
 **Cara berpikir.** Tipenya sudah tersedia. Literalnya mengisi field yang dinamai sesuai
-tipe yang di-embed, dan metode yang dipromosikan mengerjakan sisanya.
+tipe yang di-embed, dan method yang dipromosikan mengerjakan sisanya.
 
 **Solusi yang dikerjakan.**
 
@@ -39,11 +39,11 @@ func main() {
 - Menulis `car{name: "Beetle"}`. Promosi berlaku untuk membaca dan memanggil, tetapi tidak
   di literal. Go berhenti dengan `unknown field name in struct literal of type car`.
 
-## Soal 2 — Mengganti metode
+## Soal 2 — Mengganti method
 
 **Soal.** `describe` milik `car` mengatakan "car", bukan "vehicle".
 
-**Cara berpikir.** Metode dengan nama yang sama pada tipe di luar yang menang. `c.name`
+**Cara berpikir.** Method dengan nama yang sama pada tipe di luar yang menang. `c.name`
 tetap bisa dipakai di dalamnya, karena field-nya dipromosikan.
 
 **Solusi yang dikerjakan.**
@@ -78,14 +78,14 @@ func main() {
 }
 ```
 
-Nilai `vehicle` memakai metodenya sendiri. `car` menemukan metodenya sendiri lebih dulu.
+Nilai `vehicle` memakai method-nya sendiri. `car` menemukan method-nya sendiri lebih dulu.
 
-## Soal 3 — Memperluas metode yang di-embed
+## Soal 3 — Memperluas method yang di-embed
 
 **Soal.** `describe` milik `car` menjalankan versi yang di-embed, lalu menambah satu
 baris.
 
-**Cara berpikir.** Lewat field-nya, `c.vehicle`, untuk mencapai metode di dalam.
+**Cara berpikir.** Lewat field-nya, `c.vehicle`, untuk mencapai method di dalam.
 
 **Solusi yang dikerjakan.**
 
@@ -124,7 +124,7 @@ Output:
 
 **Kesalahan umum.**
 
-- Memanggil `c.describe()` di dalam `describe`. Itu memanggil metode yang sama lagi dan
+- Memanggil `c.describe()` di dalam `describe`. Itu memanggil method yang sama lagi dan
   lagi, sampai program crash dengan stack overflow. Pakai `c.vehicle.describe()`.
 
 ## Tantangan — Dua jenis
@@ -132,8 +132,8 @@ Output:
 **Soal.** `bird` dan `fish` dalam satu slice, masing-masing dengan `move`-nya sendiri.
 
 **Cara berpikir.** `[]animal` tidak bisa menyimpan keduanya, karena burung bukan `animal`.
-Yang mereka miliki bersama adalah sebuah metode, jadi tipe slice-nya adalah interface
-dengan metode itu. Kedua tipe tidak perlu menyebut `mover`.
+Yang mereka miliki bersama adalah sebuah method, jadi tipe slice-nya adalah interface
+dengan method itu. Kedua tipe tidak perlu menyebut `mover`.
 
 **Solusi yang dikerjakan.**
 
@@ -188,7 +188,7 @@ tugas yang berbeda, dan sering muncul bersama.
 
 **Kesalahan umum.**
 
-- Memberi `animal` metode `move` dan mengharapkan metode `animal` bisa mencapai `move`
+- Memberi `animal` method `move` dan mengharapkan method `animal` bisa mencapai `move`
   milik burung. Tipe yang di-embed tidak tahu apa yang berisi dirinya.
 
 ## Selesai?

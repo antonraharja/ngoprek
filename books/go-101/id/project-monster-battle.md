@@ -2,8 +2,8 @@
 
 Proyek kedua Bagian 6 adalah pertarungan bergiliran yang kecil: dua nilai dari tipe yang
 sama, masing-masing dengan kesehatannya sendiri, bergantian menyerang sampai salah satunya
-jatuh. Proyek ini memakai struct, metode pointer, sebuah slice, sebuah map, pemeriksaan
-error, `fmt.Stringer`, perulangan, dan sedikit keacakan.
+jatuh. Proyek ini memakai struct, method pointer, sebuah slice, sebuah map, pemeriksaan
+error, `fmt.Stringer`, loop, dan sedikit keacakan.
 
 ## Apa yang harus dibuat
 
@@ -57,16 +57,16 @@ Tipe `monster` membutuhkan:
 - `String()` mengembalikan teks seperti `Hero: 19/30 HP`, yang membuat `*monster` memenuhi
   `fmt.Stringer`.
 
-Pertempurannya adalah perulangan dengan syarat `hero.isAlive() && goblin.isAlive()`, dan
+Pertempurannya adalah loop dengan syarat `hero.isAlive() && goblin.isAlive()`, dan
 pemeriksaan kemenangannya satu `if`. Total kerusakan disimpan dalam `map[string]int`
-dengan nama monster sebagai kuncinya. Di akhir, taruh kedua monster dalam `[]*monster`,
+dengan nama monster sebagai key-nya. Di akhir, taruh kedua monster dalam `[]*monster`,
 ulangi slice itu, dan cetak masing-masing dengan `%v` dan kerusakan yang diberikannya.
 
 ## File
 
 Kedua versi ada di `projects/monster-battle/`:
 
-- `starter.go`: komentar TODO untuk tipe, kedua monster, perulangan, dan hasilnya. File
+- `starter.go`: komentar TODO untuk tipe, kedua monster, loop, dan hasilnya. File
   ini bisa langsung dijalankan, dan mencetak satu baris pengganti.
 - `finished.go`: versi yang berjalan, untuk dibandingkan sesudahnya.
 
@@ -82,14 +82,14 @@ Jalankan dengan:
   `newMonster` memeriksa `attack`.
 - Kerusakan acak berarti setiap kali jalan berlangsung berbeda, tetapi selalu berakhir,
   karena setiap serangan menurunkan HP minimal 1, dan HP tidak pernah naik lagi.
-- Kedua monster dibagi dengan `hit` lewat pointer, jadi metodenya butuh receiver pointer.
+- Kedua monster dibagi dengan `hit` lewat pointer, jadi method-nya butuh receiver pointer.
   `hit` mengubah monster *lain*, bukan receiver-nya sendiri.
 - Buat monster kedua membalas hanya `if goblin.isAlive()`, supaya yang baru saja pingsan
   tidak mendapat serangan gratis.
 - Batasi HP dengan `if other.hp < 0` supaya HP yang tercetak tidak pernah negatif.
 - `dealt[hero.name] += hero.hit(goblin)` menambah entri map yang dimulai dari nol, seperti
   di Bab 23.
-- `String` punya receiver pointer, jadi metode itu milik `*monster`. Slice-nya menyimpan
+- `String` punya receiver pointer, jadi method itu milik `*monster`. Slice-nya menyimpan
   pointer, jadi `%v` menemukannya.
 
 ## Tantangan lebih besar (opsional)
@@ -99,13 +99,13 @@ Jalankan dengan:
 - **Serangan kritis.** Satu dari lima kali (`rand.Intn(5) == 0`), gandakan kerusakannya
   dan cetak `Critical!`.
 - **Interface petarung.** Buat tipe kedua, `boss` yang meng-embed `monster` dan menyerang
-  dua kali. Deklarasikan interface untuk apa yang dibutuhkan perulangan, seperti di
-  Bab 29, supaya perulangannya berjalan dengan keduanya.
+  dua kali. Deklarasikan interface untuk apa yang dibutuhkan loop, seperti di
+  Bab 29, supaya loop-nya berjalan dengan keduanya.
 
 Tidak ada yang wajib supaya proyek ini selesai.
 
 ## Selesai?
 
 Ketika dua monster bertarung sampai selesai dan pemenang yang benar diumumkan, Bagian 6
-selesai. Lanjut ke [Bab 31 — Dari Go ke web](31-from-go-to-the-web.html), awal dari
+selesai. Lanjut ke [Bab 31 — File dan defer](31-files-and-defer.html), awal dari
 Bagian 7.

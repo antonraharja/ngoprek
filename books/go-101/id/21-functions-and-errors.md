@@ -478,7 +478,7 @@ jenis nilai.
 
 ## Mengetahui bahwa input sudah habis
 
-Bab 20 memperingatkan bahwa perulangan validasi mencetak pesannya selamanya kalau input
+Bab 20 memperingatkan bahwa loop validasi mencetak pesannya selamanya kalau input
 habis. Ini terjadi kalau input berasal dari file, bukan dari keyboard. Di keyboard, pada
 Windows, menekan **Ctrl + Z** lalu **Enter** mengakhiri input dengan cara yang sama.
 
@@ -537,9 +537,9 @@ Perhatikan `number, err := strconv.Atoi(line)`. `err` sudah ada di putaran ini, 
 `number` baru, jadi `:=` boleh dipakai, dan `err` dipakai ulang. Aturannya sama dengan di
 Bab 15.
 
-Sekarang perulangan validasi bisa diselesaikan. Bab 20 mengatakan bahwa pemeriksaan
+Sekarang loop validasi bisa diselesaikan. Bab 20 mengatakan bahwa pemeriksaan
 rentangnya tidak bisa menerima `0` sebagai jawaban yang baik. Dengan `err`, bisa, dan
-perulangan berhenti kalau input habis. Ini adalah `exercises/21/09-validate-volume.go`, di
+loop berhenti kalau input habis. Ini adalah `exercises/21/09-validate-volume.go`, di
 dalam `main`:
 
 ```go
@@ -717,7 +717,7 @@ genap. Panggil pada beberapa nilai di dalam `fmt.Println` supaya nilai bool-nya 
 
 Buka `exercises/21/homework/03-clamp.go`. Tulis `clamp(x int, lo int, hi int) int`, yang
 mengembalikan `lo` kalau `x` di bawah `lo`, `hi` kalau di atas `hi`, dan `x` kalau tidak
-keduanya. Uji dengan tiga panggilan yang mencakup setiap kasus.
+keduanya. Test dengan tiga panggilan yang mencakup setiap kasus.
 
 ### Tantangan — Persen
 

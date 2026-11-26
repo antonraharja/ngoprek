@@ -1,4 +1,4 @@
-# 25. Package dan modul
+# 25. Package dan module
 
 Semua program yang kamu tulis sejauh ini berada dalam satu file. Program sungguhan tumbuh
 melewati itu. Go memecah program ke beberapa file memakai **package**: package adalah
@@ -91,8 +91,8 @@ Sekarang sisa kalimat itu masuk akal. Go punya dua jenis package:
 
 - **`package main`** membuat program. Package ini harus punya `func main()`, dan dari
   situlah program mulai.
-- **Nama package lainnya** membuat pustaka: kumpulan kode untuk di-import package lain.
-  `fmt` dan `strings` adalah pustaka. Pustaka tidak punya `func main`, dan kamu tidak bisa
+- **Nama package lainnya** membuat library: kumpulan kode untuk di-import package lain.
+  `fmt` dan `strings` adalah library. Library tidak punya `func main`, dan kamu tidak bisa
   menjalankannya. Kalau dicoba:
 
       package twopackages/greet is not a main package
@@ -102,7 +102,7 @@ mulai di sini*.
 
 ## Memakai package dengan `import`
 
-Untuk membuat pustaka sendiri, taruh di foldernya sendiri, dengan nama package sendiri.
+Untuk membuat library sendiri, taruh di foldernya sendiri, dengan nama package sendiri.
 Ini adalah `exercises/25/examples/02-two-packages/`:
 
     02-two-packages/
@@ -160,7 +160,7 @@ Output:
 
 `import "twopackages/greet"` melakukan dua hal:
 
-1. Mencari package-nya. `twopackages` adalah nama modul ini, yang ditetapkan oleh
+1. Mencari package-nya. `twopackages` adalah nama module ini, yang ditetapkan oleh
    `go.mod`, dan `greet` adalah folder di dalamnya.
 2. Memberimu nama `greet`, sehingga kamu bisa menulis `greet.Hello`, sama seperti
    `import "fmt"` memberimu `fmt.Println`.
@@ -226,10 +226,10 @@ Untuk package kecil buatanmu, alias bersifat opsional. Nama package itu pendek, 
 kecil, dan satu kata, tanpa `_`. Jadi package berisi pembantu matematika bernama
 `mathhelpers`, bukan `math_helpers`.
 
-## Modul dan `go.mod`
+## Module dan `go.mod`
 
-**Modul** adalah folder berisi package dengan file `go.mod` di puncaknya. File ini memberi
-nama modul, dan nama itu menjadi awal setiap path import di dalamnya. Ini adalah
+**Module** adalah folder berisi package dengan file `go.mod` di puncaknya. File ini memberi
+nama module, dan nama itu menjadi awal setiap path import di dalamnya. Ini adalah
 `exercises/25/examples/02-two-packages/go.mod`:
 
     module twopackages
@@ -238,8 +238,8 @@ nama modul, dan nama itu menjadi awal setiap path import di dalamnya. Ini adalah
 
 Baris terakhir menyatakan untuk versi Go mana kode ini ditulis.
 
-Satu file yang dijalankan dengan `go run <file>` tidak butuh modul, seperti kata Bab 06,
-karena hanya meng-import pustaka standar. Begitu kamu meng-import package buatanmu
+Satu file yang dijalankan dengan `go run <file>` tidak butuh module, seperti kata Bab 06,
+karena hanya meng-import standard library. Begitu kamu meng-import package buatanmu
 sendiri, Go butuh `go.mod` untuk mengetahui arti path itu. Folder-folder di bab ini sudah
 punya. Untuk memulai programmu sendiri, buat folder, masuk ke dalamnya, dan jalankan
 `go mod init` dengan nama pilihanmu:
@@ -266,8 +266,8 @@ Tempat menjalankan perintah itu penting:
   gagal. Go mencari `go.mod` di folder tempat kamu berada, tidak menemukannya, dan
   berhenti dengan error yang memuat `package twopackages/greet is not in std`. Jadi `cd`
   dulu.
-- `go vet ./...` memeriksa setiap package dalam modul, kalau kamu menjalankannya dari
-  folder puncak modul. Perintah ini tidak mencetak apa-apa kalau tidak menemukan masalah.
+- `go vet ./...` memeriksa setiap package dalam module, kalau kamu menjalankannya dari
+  folder puncak module. Perintah ini tidak mencetak apa-apa kalau tidak menemukan masalah.
 
 ## Pembantu pribadi di dalam package
 
@@ -312,7 +312,7 @@ untuk melihat error di atas.
 
 ## PR
 
-PR Bagian 5 punya modul sendiri untuk setiap soal: `go.mod`, `main.go` yang sudah jadi,
+PR Bagian 5 punya module sendiri untuk setiap soal: `go.mod`, `main.go` yang sudah jadi,
 dan package dalam folder yang harus kamu lengkapi. Buka terminal, `cd` ke folder soalnya,
 lalu jalankan `go run .`. Setiap soal bisa langsung dijalankan, tetapi mencetak teks
 pengganti atau jawaban yang salah sampai kamu menyelesaikan package-nya. Jalankan juga

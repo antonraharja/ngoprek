@@ -168,8 +168,8 @@ mengabaikannya. Kalau `go run` berhasil, file-nya baik-baik saja.
 
 ## Apa yang tidak dicakup bab ini
 
-- **Web.** Bagian terakhir buku ini membuat server web kecil. Untuk sekarang,
-  semua berjalan sebagai program teks di terminal.
+- **Web.** Bagian 9 dan 10 buku ini membuat server web dan aplikasi web kecil.
+  Untuk sekarang, semua berjalan sebagai program teks di terminal.
 - **Module.** Banyak panduan Go dimulai dengan `go mod init`. Program satu file
   yang dijalankan dengan `go run <file>` tidak membutuhkannya. Bab 25 menjelaskan
   package dan module.

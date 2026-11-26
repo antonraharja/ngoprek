@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>36. Goroutines — Go 101</title>
+  <meta name="description" content="Go 101: Every program so far has done one thing at a time. The To-do Tool reads its file, changes one task, and writes the file back, and that is the...">
+  <meta name="author" content="Anton Raharja via Claude">
+  <meta name="keywords" content="go, golang, learn go, go tutorial, programming for beginners, go exercises, go web server, go command-line tool, go concurrency, go json api, go testing">
+  <link rel="canonical" href="https://ngoprek.org/go-101/en/36-goroutines.html">
+  <meta property="og:site_name" content="Ngoprek/Learn">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="36. Goroutines — Go 101">
+  <meta property="og:description" content="Go 101: Every program so far has done one thing at a time. The To-do Tool reads its file, changes one task, and writes the file back, and that is the...">
+  <meta property="og:url" content="https://ngoprek.org/go-101/en/36-goroutines.html">
+  <meta property="og:image" content="https://ngoprek.org/og-image.png?v=74f27f6198">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ngoprek/Learn: programming and informatics learning books, in English and Bahasa Indonesia">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="id_ID">
+  <link rel="alternate" hreflang="en" href="https://ngoprek.org/go-101/en/36-goroutines.html">
+  <link rel="alternate" hreflang="id" href="https://ngoprek.org/go-101/id/36-goroutines.html">
+  <link rel="alternate" hreflang="x-default" href="https://ngoprek.org/go-101/en/36-goroutines.html">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ngoprek/Learn", "item": "https://ngoprek.org/"}, {"@type": "ListItem", "position": 2, "name": "Go 101", "item": "https://ngoprek.org/go-101/en/index.html"}, {"@type": "ListItem", "position": 3, "name": "36. Goroutines", "item": "https://ngoprek.org/go-101/en/36-goroutines.html"}]}, {"@type": "TechArticle", "headline": "36. Goroutines", "description": "Go 101: Every program so far has done one thing at a time. The To-do Tool reads its file, changes one task, and writes the file back, and that is the...", "url": "https://ngoprek.org/go-101/en/36-goroutines.html", "inLanguage": "en", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "isPartOf": {"@type": "Book", "name": "Go 101", "url": "https://ngoprek.org/go-101/en/index.html", "inLanguage": "en", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}}}]}</script>
+  <link rel="stylesheet" href="../assets/style.css?v=149ce8c4f9">
+</head>
+<body>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" hidden>
+<div class="layout">
+  <label for="nav-toggle" class="nav-burger" aria-label="Open menu" title="Menu">
+    <span></span><span></span><span></span>
+  </label>
+  <label for="nav-toggle" class="nav-backdrop" aria-label="Close menu"></label>
+  <aside class="sidebar">
+    <a class="home-link" href="../../index.html">All books</a>
+    <p class="book-title"><a href="../index.html">Go 101</a></p>
+    <ul>
+<li><a href="index.html">Introduction</a></li>
+</ul>
+<details class="nav-section"><summary>Part 1 — Before you write code</summary><ul>
+<li><a href="01-what-is-programming.html">01 What is programming?</a></li>
+<li><a href="02-solving-on-paper.html">02 Solving problems on paper</a></li>
+<li><a href="03-three-building-blocks.html">03 The three building blocks</a></li>
+<li><a href="04-tracing-by-hand.html">04 Tracing a program by hand</a></li>
+<li><a href="05-naming-and-decomposition.html">05 Naming and decomposition</a></li>
+<li><a href="project-00-flowchart.html">Mini-project: Flowchart</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 2 — Getting started</summary><ul>
+<li><a href="06-setup.html">06 Setup</a></li>
+<li><a href="07-hello-world.html">07 Hello, World</a></li>
+<li><a href="08-comments.html">08 Comments and notes</a></li>
+<li><a href="09-print-toolkit.html">09 The print toolkit</a></li>
+<li><a href="10-reading-errors.html">10 Reading error messages</a></li>
+<li><a href="project-01-name-banner.html">Mini-project: Name Banner</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 3 — The basics</summary><ul>
+<li><a href="11-variables-and-types.html">11 Variables and types</a></li>
+<li><a href="12-strings.html">12 Strings</a></li>
+<li><a href="13-numbers-and-math.html">13 Numbers and math</a></li>
+<li><a href="14-working-with-text.html">14 Working with text</a></li>
+<li><a href="15-getting-input.html">15 Getting input</a></li>
+<li><a href="project-02-character-sheet.html">Mini-project: Character Sheet</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 4 — Decisions and repeating</summary><ul>
+<li><a href="16-if-else-switch.html">16 if, else and switch</a></li>
+<li><a href="17-boolean-logic.html">17 Boolean logic in depth</a></li>
+<li><a href="18-loops.html">18 Loops</a></li>
+<li><a href="19-nested-loops.html">19 Nested loops</a></li>
+<li><a href="20-loop-patterns.html">20 Loop patterns</a></li>
+<li><a href="project-03-number-guess.html">Mini-project: Number Guess</a></li>
+<li><a href="project-rock-paper-scissors.html">Mini-project: Rock-Paper-Scissors</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 5 — Data and reusable code</summary><ul>
+<li><a href="21-functions-and-errors.html">21 Functions and errors</a></li>
+<li><a href="22-slices.html">22 Slices</a></li>
+<li><a href="23-maps.html">23 Maps</a></li>
+<li><a href="24-working-with-slices.html">24 Working with slices</a></li>
+<li><a href="25-packages-and-modules.html">25 Packages and modules</a></li>
+<li><a href="project-04-text-adventure.html">Mini-project: Text Adventure</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 6 — Structs and interfaces</summary><ul>
+<li><a href="26-structs-and-methods.html">26 Structs and methods</a></li>
+<li><a href="27-pointers.html">27 Pointers</a></li>
+<li><a href="28-many-structs.html">28 Many structs together</a></li>
+<li><a href="29-composition-and-interfaces.html">29 Composition and interfaces</a></li>
+<li><a href="30-designing-a-type.html">30 Designing a small type</a></li>
+<li><a href="project-05-inventory.html">Mini-project: Inventory</a></li>
+<li><a href="project-monster-battle.html">Mini-project: Monster Battle</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 7 — Command-line tools</summary><ul>
+<li><a href="31-files-and-defer.html">31 Files and defer</a></li>
+<li><a href="32-command-line-arguments.html">32 Command-line arguments</a></li>
+<li><a href="33-errors-in-depth.html">33 Errors in depth</a></li>
+<li><a href="34-testing.html">34 Testing with go test</a></li>
+<li><a href="35-time-and-dates.html">35 Time and dates</a></li>
+<li><a href="project-06-todo-cli.html">Mini-project: To-do Tool</a></li>
+</ul></details>
+<details class="nav-section" open><summary>Part 8 — Doing things at the same time</summary><ul>
+<li><a href="36-goroutines.html" class="current">36 Goroutines</a></li>
+<li><a href="37-channels.html">37 Channels</a></li>
+<li><a href="38-sharing-data.html">38 Sharing data safely</a></li>
+<li><a href="39-select-and-context.html">39 select, timeouts and context</a></li>
+<li><a href="project-07-duplicate-finder.html">Mini-project: Duplicate Finder</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 9 — The web</summary><ul>
+<li><a href="40-from-go-to-the-web.html">40 From Go to the web</a></li>
+<li><a href="41-first-web-server.html">41 Your first web server</a></li>
+<li><a href="42-requests-and-forms.html">42 Requests and forms</a></li>
+<li><a href="43-html-templates.html">43 HTML templates</a></li>
+<li><a href="44-saving-data.html">44 Saving data</a></li>
+<li><a href="project-08-guestbook.html">Mini-project: Guestbook</a></li>
+<li><a href="project-web-scoreboard.html">Mini-project: Web Scoreboard</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 10 — Real apps</summary><ul>
+<li><a href="45-json-api.html">45 Building a JSON API</a></li>
+<li><a href="46-calling-an-api.html">46 Calling an API</a></li>
+<li><a href="47-logging-config-shipping.html">47 Logging, configuration and shipping</a></li>
+<li><a href="48-structuring-a-program.html">48 Structuring a larger program</a></li>
+<li><a href="project-09-expense-tracker.html">Final project: Expense Tracker</a></li>
+</ul></details>
+    <div class="lang-switcher"><span class="lang-current">English</span> / <a href="../id/36-goroutines.html">Bahasa Indonesia</a></div>
+  </aside>
+  <main>
+    <article>
+      <h1 id="36-goroutines">36. Goroutines</h1>
+<p>Every program so far has done one thing at a time. The To-do Tool
+reads its file, changes one task, and writes the file back, and that is
+the right way for it to work. But some jobs spend most of their time
+<strong>waiting</strong>: for a file to be read, for a web page to
+answer, for a slow calculation to finish. Doing those one after another
+wastes the waiting time.</p>
+<p>Part 8 is about doing several things at the same time. This chapter
+starts them with <strong>goroutines</strong>. Chapter 37 lets them hand
+results to each other with <strong>channels</strong>. Chapter 38 shows
+how to share data between them safely, and Chapter 39 how to stop them
+with timeouts and Ctrl+C. The part ends with a Duplicate Finder, a tool
+that looks through a folder for identical files and checks several files
+at once.</p>
+<h2 id="one-thing-after-another">One thing after another</h2>
+<p>Here is a program with three slow jobs,
+<a class="src-link" href="../exercises/36/01-one-after-another.go" target="_blank" rel="noopener"><code>exercises/36/01-one-after-another.go</code></a>. Each
+<code>download</code> pretends to fetch a file. It does not really fetch
+anything: <code>time.Sleep</code> stands in for the half second of
+waiting that a real download would have.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 36 example: three slow jobs, one after another.</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="co">// Run with: go run exercises/36/01-one-after-another.go</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="kw">package</span> main</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="kw">import</span> <span class="op">(</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;fmt&quot;</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;time&quot;</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="op">)</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="co">// download pretends to fetch a file. time.Sleep stands in for the waiting.</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> download<span class="op">(</span>name <span class="dt">string</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Start&quot;</span><span class="op">,</span> name<span class="op">)</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>    time<span class="op">.</span>Sleep<span class="op">(</span><span class="dv">500</span> <span class="op">*</span> time<span class="op">.</span>Millisecond<span class="op">)</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Done &quot;</span><span class="op">,</span> name<span class="op">)</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>    start <span class="op">:=</span> time<span class="op">.</span>Now<span class="op">()</span></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>    download<span class="op">(</span><span class="st">&quot;a.txt&quot;</span><span class="op">)</span></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>    download<span class="op">(</span><span class="st">&quot;b.txt&quot;</span><span class="op">)</span></span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>    download<span class="op">(</span><span class="st">&quot;c.txt&quot;</span><span class="op">)</span></span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Took&quot;</span><span class="op">,</span> time<span class="op">.</span>Since<span class="op">(</span>start<span class="op">).</span>Round<span class="op">(</span><span class="dv">100</span><span class="op">*</span>time<span class="op">.</span>Millisecond<span class="op">))</span></span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>Start a.txt
+Done  a.txt
+Start b.txt
+Done  b.txt
+Start c.txt
+Done  c.txt
+Took 1.5s</code></pre>
+<p><code>time.Since(start)</code> measures the time, as in Chapter 35.
+<code>.Round(100*time.Millisecond)</code> rounds the duration to the
+nearest tenth of a second, so that it prints <code>1.5s</code> instead
+of something like <code>1.502113s</code>.</p>
+<p>Three jobs of half a second each take one and a half seconds. While
+the program waits for <code>a.txt</code>, it does nothing else at all,
+although <code>b.txt</code> and <code>c.txt</code> could already be on
+their way.</p>
+<h2 id="what-at-the-same-time-means">What "at the same time" means</h2>
+<p>Your computer has several <strong>cores</strong>: parts of the
+processor that can each run code. It can really do several things in the
+same moment. And even one core can keep several jobs going, by switching
+to another job whenever the current one has to wait.</p>
+<p>Go handles both for you. You tell it which jobs may run at the same
+time, and Go decides which one runs on which core, and when. This is
+called <strong>concurrency</strong>: several jobs in progress at once,
+instead of one after the other.</p>
+<h2 id="go-start-a-goroutine"><code>go</code>: start a goroutine</h2>
+<p>A <strong>goroutine</strong> is a function call that runs at the same
+time as the rest of the program. To start one, put the word
+<code>go</code> in front of the call:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="cf">go</span> count<span class="op">(</span><span class="st">&quot;goroutine&quot;</span><span class="op">)</span></span></code></pre></div>
+<p>The call starts, and the line returns at once, without waiting for
+<code>count</code> to finish. The next line of <code>main</code> runs
+while <code>count</code> is still going.</p>
+<p><code>main</code> is a goroutine too: the first one, which Go starts
+for you. Here are <code>main</code> and one more goroutine, both
+counting, in <a class="src-link" href="../exercises/36/03-two-at-once.go" target="_blank" rel="noopener"><code>exercises/36/03-two-at-once.go</code></a>:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> count<span class="op">(</span>name <span class="dt">string</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> i <span class="op">:=</span> <span class="dv">1</span><span class="op">;</span> i <span class="op">&lt;=</span> <span class="dv">3</span><span class="op">;</span> i<span class="op">++</span> <span class="op">{</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>        fmt<span class="op">.</span>Println<span class="op">(</span>name<span class="op">,</span> i<span class="op">)</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>        time<span class="op">.</span>Sleep<span class="op">(</span><span class="dv">100</span> <span class="op">*</span> time<span class="op">.</span>Millisecond<span class="op">)</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">go</span> count<span class="op">(</span><span class="st">&quot;goroutine&quot;</span><span class="op">)</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>    count<span class="op">(</span><span class="st">&quot;main&quot;</span><span class="op">)</span></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>One run printed:</p>
+<pre><code>main 1
+goroutine 1
+goroutine 2
+main 2
+goroutine 3
+main 3</code></pre>
+<p>Run it a few times, and the order changes. Both goroutines print and
+then sleep for a tenth of a second, so they wake up at almost the same
+moment, and either one can be first. <strong>The order in which
+goroutines run is not fixed.</strong> Every output in this part of the
+book that comes from several goroutines is one possible run. Yours may
+be in a different order.</p>
+<h2 id="when-main-returns-everything-stops">When <code>main</code>
+returns, everything stops</h2>
+<p>Take away the second <code>count</code>, and <code>main</code> has
+nothing left to do. This is
+<a class="src-link" href="../exercises/36/02-main-ends.go" target="_blank" rel="noopener"><code>exercises/36/02-main-ends.go</code></a>:</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">go</span> count<span class="op">(</span><span class="st">&quot;goroutine&quot;</span><span class="op">)</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;main is done&quot;</span><span class="op">)</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>main is done</code></pre>
+<p>The goroutine never got to print. <strong>When <code>main</code>
+returns, the program ends</strong>, and any goroutines still running are
+stopped on the spot. Nobody waits for them. (Now and then,
+<code>goroutine 1</code> sneaks in before the end. That is luck, not
+something to rely on.)</p>
+<p>You could put a <code>time.Sleep(time.Second)</code> at the end of
+<code>main</code>, and the goroutine would usually finish. But that is a
+guess. Too short, and work is lost. Too long, and the program waits for
+nothing. What you need is a way to wait exactly until the goroutines are
+done.</p>
+<h2 id="waiting-with-syncwaitgroup">Waiting with
+<code>sync.WaitGroup</code></h2>
+<p>A <strong><code>sync.WaitGroup</code></strong> from the
+<code>sync</code> package keeps count of goroutines that are still
+running, and lets you wait until that count is zero. This is
+<a class="src-link" href="../exercises/36/04-waitgroup.go" target="_blank" rel="noopener"><code>exercises/36/04-waitgroup.go</code></a>:</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 36 example: wait for goroutines with a sync.WaitGroup.</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="co">// Run with: go run exercises/36/04-waitgroup.go</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="kw">package</span> main</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="kw">import</span> <span class="op">(</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;fmt&quot;</span></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;sync&quot;</span></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a><span class="op">)</span></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> greet<span class="op">(</span>name <span class="dt">string</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Hello,&quot;</span><span class="op">,</span> name<span class="op">)</span></span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a>    <span class="kw">var</span> wg sync<span class="op">.</span>WaitGroup</span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a>    wg<span class="op">.</span>Go<span class="op">(</span><span class="kw">func</span><span class="op">()</span> <span class="op">{</span></span>
+<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a>        greet<span class="op">(</span><span class="st">&quot;Ana&quot;</span><span class="op">)</span></span>
+<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a>    <span class="op">})</span></span>
+<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a>    wg<span class="op">.</span>Go<span class="op">(</span><span class="kw">func</span><span class="op">()</span> <span class="op">{</span></span>
+<span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a>        greet<span class="op">(</span><span class="st">&quot;Budi&quot;</span><span class="op">)</span></span>
+<span id="cb8-23"><a href="#cb8-23" aria-hidden="true" tabindex="-1"></a>    <span class="op">})</span></span>
+<span id="cb8-24"><a href="#cb8-24" aria-hidden="true" tabindex="-1"></a>    wg<span class="op">.</span>Go<span class="op">(</span><span class="kw">func</span><span class="op">()</span> <span class="op">{</span></span>
+<span id="cb8-25"><a href="#cb8-25" aria-hidden="true" tabindex="-1"></a>        greet<span class="op">(</span><span class="st">&quot;Citra&quot;</span><span class="op">)</span></span>
+<span id="cb8-26"><a href="#cb8-26" aria-hidden="true" tabindex="-1"></a>    <span class="op">})</span></span>
+<span id="cb8-27"><a href="#cb8-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-28"><a href="#cb8-28" aria-hidden="true" tabindex="-1"></a>    wg<span class="op">.</span>Wait<span class="op">()</span></span>
+<span id="cb8-29"><a href="#cb8-29" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;All done&quot;</span><span class="op">)</span></span>
+<span id="cb8-30"><a href="#cb8-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-31"><a href="#cb8-31" aria-hidden="true" tabindex="-1"></a>    <span class="co">// Try this: run the program several times and watch the order of the</span></span>
+<span id="cb8-32"><a href="#cb8-32" aria-hidden="true" tabindex="-1"></a>    <span class="co">// names. Then add a fourth greeting.</span></span>
+<span id="cb8-33"><a href="#cb8-33" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>One run printed:</p>
+<pre><code>Hello, Citra
+Hello, Ana
+Hello, Budi
+All done</code></pre>
+<p>The three names can come in any order, but <code>All done</code> is
+always last. Step by step:</p>
+<ul>
+<li><code>var wg sync.WaitGroup</code> makes a WaitGroup. Its zero
+value, a count of zero, is ready to use.</li>
+<li><code>wg.Go(f)</code> starts the function <code>f</code> in a new
+goroutine, and adds one to the count. When <code>f</code> returns, the
+count goes down by one.</li>
+<li><code>wg.Wait()</code> blocks until the count is zero. To
+<strong>block</strong> means to stop at that line and wait. Here,
+<code>main</code> waits until all three greetings are done.</li>
+</ul>
+<p><code>wg.Go</code> was added in Go 1.25. If <code>go run</code> says
+<code>wg.Go undefined</code>, your Go is older: install a newer one, as
+in Chapter 06.</p>
+<div class="try-this">
+<p>Open <a class="src-link" href="../exercises/36/04-waitgroup.go" target="_blank" rel="noopener"><code>exercises/36/04-waitgroup.go</code></a> and run it several
+times. Does the order of the names change? Add a fourth greeting, and
+check that <code>All done</code> still comes last.</p>
+</div>
+<h2 id="a-function-with-no-name">A function with no name</h2>
+<p><code>wg.Go</code> wants a function that takes nothing and returns
+nothing. <code>greet</code> takes a name, so it does not fit. The code
+wraps the call in a <strong>function literal</strong>: a function with
+no name, written right where it is used.</p>
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span><span class="op">()</span> <span class="op">{</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>    greet<span class="op">(</span><span class="st">&quot;Ana&quot;</span><span class="op">)</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>It is the same as a function you would write at the top of the file,
+without the name. Chapter 24 handed a named function to
+<code>slices.SortFunc</code>. A function literal is handed over in the
+same way, but is written on the spot. The test functions passed to
+<code>t.Run</code> in Chapter 34 were function literals too.</p>
+<p>A function literal can use the variables around it. In the next
+example the literal uses <code>name</code>, the loop variable, which was
+never passed to it as an argument.</p>
+<h2 id="three-downloads-at-once">Three downloads at once</h2>
+<p>Now the downloads from the start of the chapter, at the same time.
+This is <a class="src-link" href="../exercises/36/05-at-the-same-time.go" target="_blank" rel="noopener"><code>exercises/36/05-at-the-same-time.go</code></a>:</p>
+<div class="sourceCode" id="cb11"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>    start <span class="op">:=</span> time<span class="op">.</span>Now<span class="op">()</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>    <span class="kw">var</span> wg sync<span class="op">.</span>WaitGroup</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>    files <span class="op">:=</span> <span class="op">[]</span><span class="dt">string</span><span class="op">{</span><span class="st">&quot;a.txt&quot;</span><span class="op">,</span> <span class="st">&quot;b.txt&quot;</span><span class="op">,</span> <span class="st">&quot;c.txt&quot;</span><span class="op">}</span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> _<span class="op">,</span> name <span class="op">:=</span> <span class="kw">range</span> files <span class="op">{</span></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>        wg<span class="op">.</span>Go<span class="op">(</span><span class="kw">func</span><span class="op">()</span> <span class="op">{</span></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>            download<span class="op">(</span>name<span class="op">)</span></span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>        <span class="op">})</span></span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>    wg<span class="op">.</span>Wait<span class="op">()</span></span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Took&quot;</span><span class="op">,</span> time<span class="op">.</span>Since<span class="op">(</span>start<span class="op">).</span>Round<span class="op">(</span><span class="dv">100</span><span class="op">*</span>time<span class="op">.</span>Millisecond<span class="op">))</span></span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>One run printed:</p>
+<pre><code>Start c.txt
+Start b.txt
+Start a.txt
+Done  a.txt
+Done  c.txt
+Done  b.txt
+Took 500ms</code></pre>
+<p>All three start, all three wait at the same time, and all three
+finish together. The whole thing takes about as long as
+<strong>one</strong> download, not three. With ten files it would still
+take about half a second. That is the reason to use goroutines: when the
+jobs spend their time waiting, they can all wait together.</p>
+<div class="note">
+<p>Each pass of the loop gets its <strong>own</strong> <code>name</code>
+variable, so each function literal sees its own file name. This has been
+true since Go 1.22. Older Go shared one variable across the whole loop,
+and every goroutine could end up with the last name. You may see old
+code that works around this with a line such as
+<code>name := name</code> inside the loop. With Go 1.22 or newer, that
+line is not needed.</p>
+</div>
+<div class="try-this">
+<p>Open <a class="src-link" href="../exercises/36/05-at-the-same-time.go" target="_blank" rel="noopener"><code>exercises/36/05-at-the-same-time.go</code></a>. Add more names
+to <code>files</code>, up to ten. How long does it take now? Then
+replace the <code>wg.Go(...)</code> call in the loop with a plain
+<code>download(name)</code>, and compare.</p>
+</div>
+<h2 id="the-older-form-add-and-done">The older form: <code>Add</code>
+and <code>Done</code></h2>
+<p>Before Go 1.25 there was no <code>wg.Go</code>, and you will see the
+older form in a lot of code. It does the same three things by hand. This
+is <a class="src-link" href="../exercises/36/06-add-and-done.go" target="_blank" rel="noopener"><code>exercises/36/06-add-and-done.go</code></a>:</p>
+<div class="sourceCode" id="cb13"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="co">// download takes a pointer to the WaitGroup, so that Done changes the one</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="co">// that main waits on, not a copy.</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> download<span class="op">(</span>name <span class="dt">string</span><span class="op">,</span> wg <span class="op">*</span>sync<span class="op">.</span>WaitGroup<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">defer</span> wg<span class="op">.</span>Done<span class="op">()</span></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>    time<span class="op">.</span>Sleep<span class="op">(</span><span class="dv">500</span> <span class="op">*</span> time<span class="op">.</span>Millisecond<span class="op">)</span></span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Done&quot;</span><span class="op">,</span> name<span class="op">)</span></span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a>    <span class="kw">var</span> wg sync<span class="op">.</span>WaitGroup</span>
+<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a>    files <span class="op">:=</span> <span class="op">[]</span><span class="dt">string</span><span class="op">{</span><span class="st">&quot;a.txt&quot;</span><span class="op">,</span> <span class="st">&quot;b.txt&quot;</span><span class="op">,</span> <span class="st">&quot;c.txt&quot;</span><span class="op">}</span></span>
+<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> _<span class="op">,</span> name <span class="op">:=</span> <span class="kw">range</span> files <span class="op">{</span></span>
+<span id="cb13-14"><a href="#cb13-14" aria-hidden="true" tabindex="-1"></a>        wg<span class="op">.</span>Add<span class="op">(</span><span class="dv">1</span><span class="op">)</span></span>
+<span id="cb13-15"><a href="#cb13-15" aria-hidden="true" tabindex="-1"></a>        <span class="cf">go</span> download<span class="op">(</span>name<span class="op">,</span> <span class="op">&amp;</span>wg<span class="op">)</span></span>
+<span id="cb13-16"><a href="#cb13-16" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb13-17"><a href="#cb13-17" aria-hidden="true" tabindex="-1"></a>    wg<span class="op">.</span>Wait<span class="op">()</span></span>
+<span id="cb13-18"><a href="#cb13-18" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;All done&quot;</span><span class="op">)</span></span>
+<span id="cb13-19"><a href="#cb13-19" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>One run printed:</p>
+<pre><code>Done c.txt
+Done b.txt
+Done a.txt
+All done</code></pre>
+<ul>
+<li><code>wg.Add(1)</code> adds one to the count. Call it
+<strong>before</strong> the <code>go</code> line, in <code>main</code>.
+If it were inside the goroutine, <code>wg.Wait()</code> could run before
+it and find a count of zero.</li>
+<li><code>go download(name, &amp;wg)</code> starts the goroutine.</li>
+<li><code>defer wg.Done()</code> takes one off the count when
+<code>download</code> returns, on every path out of the function, as
+<code>defer</code> did for closing files in Chapter 31.</li>
+</ul>
+<p>The parameter is a pointer, <code>*sync.WaitGroup</code>, as in
+Chapter 27. If <code>download</code> took a plain
+<code>sync.WaitGroup</code>, it would get a copy, and its
+<code>Done</code> would count down the copy. The one in
+<code>main</code> would never reach zero, and the program would stop
+with <code>fatal error: all goroutines are asleep - deadlock!</code>.
+Chapter 37 explains that message.</p>
+<p><code>wg.Go</code> does <code>Add</code>, <code>go</code> and
+<code>Done</code> for you, and you cannot forget any of them. Use it in
+your own code.</p>
+<h2 id="one-slot-each">One slot each</h2>
+<p>Goroutines often compute something, and the program needs the
+answers. One safe way is to give each goroutine <strong>its own
+slot</strong> in a slice, made before they start. This is
+<a class="src-link" href="../exercises/36/07-one-slot-each.go" target="_blank" rel="noopener"><code>exercises/36/07-one-slot-each.go</code></a>:</p>
+<div class="sourceCode" id="cb15"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="co">// slowSquare pretends that squaring a number takes a while.</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> slowSquare<span class="op">(</span>n <span class="dt">int</span><span class="op">)</span> <span class="dt">int</span> <span class="op">{</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>    time<span class="op">.</span>Sleep<span class="op">(</span><span class="dv">300</span> <span class="op">*</span> time<span class="op">.</span>Millisecond<span class="op">)</span></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> n <span class="op">*</span> n</span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>    start <span class="op">:=</span> time<span class="op">.</span>Now<span class="op">()</span></span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a>    numbers <span class="op">:=</span> <span class="op">[]</span><span class="dt">int</span><span class="op">{</span><span class="dv">2</span><span class="op">,</span> <span class="dv">3</span><span class="op">,</span> <span class="dv">4</span><span class="op">,</span> <span class="dv">5</span><span class="op">,</span> <span class="dv">6</span><span class="op">}</span></span>
+<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a>    results <span class="op">:=</span> <span class="bu">make</span><span class="op">([]</span><span class="dt">int</span><span class="op">,</span> <span class="bu">len</span><span class="op">(</span>numbers<span class="op">))</span></span>
+<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-13"><a href="#cb15-13" aria-hidden="true" tabindex="-1"></a>    <span class="kw">var</span> wg sync<span class="op">.</span>WaitGroup</span>
+<span id="cb15-14"><a href="#cb15-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> i<span class="op">,</span> n <span class="op">:=</span> <span class="kw">range</span> numbers <span class="op">{</span></span>
+<span id="cb15-15"><a href="#cb15-15" aria-hidden="true" tabindex="-1"></a>        wg<span class="op">.</span>Go<span class="op">(</span><span class="kw">func</span><span class="op">()</span> <span class="op">{</span></span>
+<span id="cb15-16"><a href="#cb15-16" aria-hidden="true" tabindex="-1"></a>            results<span class="op">[</span>i<span class="op">]</span> <span class="op">=</span> slowSquare<span class="op">(</span>n<span class="op">)</span></span>
+<span id="cb15-17"><a href="#cb15-17" aria-hidden="true" tabindex="-1"></a>        <span class="op">})</span></span>
+<span id="cb15-18"><a href="#cb15-18" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb15-19"><a href="#cb15-19" aria-hidden="true" tabindex="-1"></a>    wg<span class="op">.</span>Wait<span class="op">()</span></span>
+<span id="cb15-20"><a href="#cb15-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-21"><a href="#cb15-21" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> i<span class="op">,</span> n <span class="op">:=</span> <span class="kw">range</span> numbers <span class="op">{</span></span>
+<span id="cb15-22"><a href="#cb15-22" aria-hidden="true" tabindex="-1"></a>        fmt<span class="op">.</span>Printf<span class="op">(</span><span class="st">&quot;%d squared is %d</span><span class="ch">\n</span><span class="st">&quot;</span><span class="op">,</span> n<span class="op">,</span> results<span class="op">[</span>i<span class="op">])</span></span>
+<span id="cb15-23"><a href="#cb15-23" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb15-24"><a href="#cb15-24" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Took&quot;</span><span class="op">,</span> time<span class="op">.</span>Since<span class="op">(</span>start<span class="op">).</span>Round<span class="op">(</span><span class="dv">100</span><span class="op">*</span>time<span class="op">.</span>Millisecond<span class="op">))</span></span>
+<span id="cb15-25"><a href="#cb15-25" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>2 squared is 4
+3 squared is 9
+4 squared is 16
+5 squared is 25
+6 squared is 36
+Took 300ms</code></pre>
+<p>The goroutines finish in any order, but the answers come out in the
+original order, because each one wrote to <code>results[i]</code> with
+its own <code>i</code>. The printing happens after
+<code>wg.Wait()</code>, when every slot is filled.</p>
+<p>This works because no two goroutines touch the same element. If
+several goroutines change the <strong>same</strong> variable, such as
+one shared total, answers get lost. Chapter 38 shows that problem and
+how to fix it. Chapter 37 shows another way to get answers back:
+goroutines send them over a channel.</p>
+<h2 id="homework">Homework</h2>
+<p>Homework starters are in <a class="src-link" href="../exercises/36/homework/" target="_blank" rel="noopener"><code>exercises/36/homework/</code></a>. Each
+one runs as it is. Run them all from the <code>go-work</code>
+folder.</p>
+<div class="homework">
+<h3 id="problem-1--three-greeters">Problem 1 — Three greeters</h3>
+<p>Open <a class="src-link" href="../exercises/36/homework/01-three-greeters.go" target="_blank" rel="noopener"><code>exercises/36/homework/01-three-greeters.go</code></a>. Using a
+<code>sync.WaitGroup</code> and <code>wg.Go</code>, start three
+goroutines that call <code>sayHello</code> with 1, 2 and 3. Wait for all
+three, then print <code>All greeters finished</code>. Run it a few times
+and compare the order.</p>
+<h3 id="problem-2--wait-for-them">Problem 2 — Wait for them</h3>
+<p>Open <a class="src-link" href="../exercises/36/homework/02-wait-for-them.go" target="_blank" rel="noopener"><code>exercises/36/homework/02-wait-for-them.go</code></a>. It
+starts three goroutines with <code>go</code>, but <code>main</code> does
+not wait, so the reports rarely appear. Make <code>main</code> wait for
+all three before it prints <code>All reports in</code>. Do not use
+<code>time.Sleep</code> in <code>main</code>.</p>
+<h3 id="problem-3--breakfast">Problem 3 — Breakfast</h3>
+<p>Open <a class="src-link" href="../exercises/36/homework/03-breakfast.go" target="_blank" rel="noopener"><code>exercises/36/homework/03-breakfast.go</code></a>. Three
+kitchen jobs run one after another, and breakfast takes about 1.2
+seconds. Run them at the same time, so that breakfast takes about as
+long as the slowest job.</p>
+<h3 id="challenge--line-counter">Challenge — Line counter</h3>
+<p>Open <a class="src-link" href="../exercises/36/homework/04-line-counter.go" target="_blank" rel="noopener"><code>exercises/36/homework/04-line-counter.go</code></a>. Count the
+lines of every file in the <code>files</code> slice at the same time,
+one goroutine per file, using the <code>countLines</code> function that
+is provided. Give each goroutine its own slot in a slice of
+<code>result</code> values, then print every file in the original order,
+with its line count or its error, and finish with the total.</p>
+</div>
+<p>Stuck or finished? Open the <a
+href="36-goroutines-solutions.html">homework solutions page</a>.</p>
+
+    </article>
+    <nav class="pager">
+      <a class="prev" href="project-06-todo-cli.html">Mini-project: To-do Tool</a>
+      <a class="next" href="36-goroutines-solutions.html">36 Homework solutions</a>
+    </nav>
+  </main>
+</div>
+<script>
+document.querySelectorAll('pre').forEach(function(pre) {
+  var wrap = document.createElement('div');
+  wrap.className = 'code-block';
+  pre.parentNode.insertBefore(wrap, pre);
+  wrap.appendChild(pre);
+
+  var btn = document.createElement('button');
+  btn.className = 'copy-btn';
+  btn.textContent = 'Copy';
+  wrap.appendChild(btn);
+
+  btn.addEventListener('click', function() {
+    var code = pre.querySelector('code') || pre;
+    navigator.clipboard.writeText(code.innerText).then(function() {
+      btn.textContent = 'Copied';
+      btn.classList.add('copied');
+      setTimeout(function() {
+        btn.textContent = 'Copy';
+        btn.classList.remove('copied');
+      }, 1500);
+    }).catch(function() {
+      var range = document.createRange();
+      range.selectNodeContents(code);
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    });
+  });
+});
+</script>
+</body>
+</html>

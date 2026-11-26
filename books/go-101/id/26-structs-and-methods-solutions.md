@@ -1,14 +1,14 @@
-# 26. Struct dan metode — Solusi PR
+# 26. Struct dan method — Solusi PR
 
 File solusi `.go` ada di `exercises/26/homework/solutions/`.
 
 ## Soal 1 — Penghitung
 
-**Soal.** Struct `counter` dengan metode `inc`, `get`, dan `reset`.
+**Soal.** Struct `counter` dengan method `inc`, `get`, dan `reset`.
 
 **Cara berpikir.** Struct menyimpan keadaannya di `count`. Receiver nilai mendapat
 salinan, jadi `inc` dan `reset` mengubah salinannya lalu mengembalikannya. `get` hanya
-membaca, jadi metode ini mengembalikan int.
+membaca, jadi method ini mengembalikan int.
 
 **Solusi yang dikerjakan.**
 
@@ -66,8 +66,8 @@ func main() {
 **Soal.** Dua nilai `dog` dengan namanya sendiri, masing-masing memanggil `bark()`-nya.
 
 **Cara berpikir.** Setiap literal membuat nilai terpisah dengan `name`-nya sendiri. Kode
-metode yang sama berjalan untuk keduanya, dan receiver-nya anjing yang berbeda setiap
-kali. `bark` tidak mengubah apa pun, jadi metode ini tidak mengembalikan apa-apa.
+method yang sama berjalan untuk keduanya, dan receiver-nya anjing yang berbeda setiap
+kali. `bark` tidak mengubah apa pun, jadi method ini tidak mengembalikan apa-apa.
 
 **Solusi yang dikerjakan.**
 
@@ -100,9 +100,9 @@ func main() {
 
 ## Soal 3 — Kalkulator
 
-**Soal.** Struct `calc` dengan metode aritmetika yang memperbarui sebuah nilai.
+**Soal.** Struct `calc` dengan method aritmetika yang memperbarui sebuah nilai.
 
-**Cara berpikir.** Ketiga metode aritmetika punya bentuk yang sama: ubah salinannya, lalu
+**Cara berpikir.** Ketiga method aritmetika punya bentuk yang sama: ubah salinannya, lalu
 kembalikan. Nama `total` membuat variabelnya tidak tampak seperti tipenya.
 
 **Solusi yang dikerjakan.**
@@ -149,12 +149,12 @@ func main() {
 }
 ```
 
-Setiap metode mengembalikan `calc`, jadi pemanggilannya juga bisa berurutan dalam satu
+Setiap method mengembalikan `calc`, jadi pemanggilannya juga bisa berurutan dalam satu
 baris: `total = total.add(10).mul(3)` memberikan `30`.
 
 **Kesalahan umum.**
 
-- Lupa menulis `return c` pada metode yang menjanjikan `calc`. Go berhenti dengan
+- Lupa menulis `return c` pada method yang menjanjikan `calc`. Go berhenti dengan
   `missing return`.
 - Menamai variabelnya `calc` juga. Variabel itu lalu menutupi tipenya sampai akhir fungsi,
   jadi `calc{}` berikutnya berhenti dengan `calc (variable of type calc) is not a type`.
@@ -165,7 +165,7 @@ baris: `total = total.add(10).mul(3)` memberikan `30`.
 
 **Cara berpikir.** Puncaknya adalah ujung slice. `append` menambah di sana, dan
 `s.items[:last]` membuangnya. `pop` punya dua hal untuk dikembalikan, stack yang lebih
-pendek dan item-nya, jadi metode ini mengembalikan dua nilai, seperti yang ditunjukkan
+pendek dan item-nya, jadi method ini mengembalikan dua nilai, seperti yang ditunjukkan
 Bab 21.
 
 **Solusi yang dikerjakan.**
@@ -242,6 +242,6 @@ Output:
 
 ## Selesai?
 
-Kamu bisa mengelompokkan data dalam struct dan memberinya metode. Tetapi menugaskan
+Kamu bisa mengelompokkan data dalam struct dan memberinya method. Tetapi menugaskan
 kembali setelah setiap perubahan itu merepotkan. Bab berikutnya, **Pointer**, memungkinkan
-metode mengubah aslinya.
+method mengubah aslinya.

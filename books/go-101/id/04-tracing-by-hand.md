@@ -54,9 +54,9 @@ masih 5. Mengubah `a` setelahnya **tidak** menghitung ulang `total`. Tabel membu
 hal itu jelas: `total` tidak pernah berubah setelah baris yang mengisinya.
 Penelusuran mengungkapnya; menebak menyembunyikannya.
 
-## Menelusuri perulangan
+## Menelusuri loop
 
-Perulangan menjalankan baris yang sama beberapa kali, jadi tabel mendapat beberapa
+Loop menjalankan baris yang sama beberapa kali, jadi tabel mendapat beberapa
 baris untuk satu variabel. Telusuri ini:
 
 ```go
@@ -70,8 +70,8 @@ fmt.Println(result)
 
 Baris `for` punya tiga bagian yang dipisahkan titik koma: `i := 1` berjalan sekali
 di awal, `i <= n` adalah pertanyaan yang diajukan sebelum setiap putaran, dan `i++`
-menambah 1 ke `i` setelah setiap putaran. Jadi perulangan berjalan dengan `i`
-bernilai 1, lalu 2, 3, 4. Setiap kali, isi perulangan mengalikan `result` dengan
+menambah 1 ke `i` setelah setiap putaran. Jadi loop berjalan dengan `i`
+bernilai 1, lalu 2, 3, 4. Setiap kali, isi loop mengalikan `result` dengan
 `i` saat itu:
 
 | Putaran (`i`) | result sebelum | result sesudah |
@@ -81,7 +81,7 @@ bernilai 1, lalu 2, 3, 4. Setiap kali, isi perulangan mengalikan `result` dengan
 | 3             | 2              | 6              |
 | 4             | 6              | 24             |
 
-Setelah perulangan, `result` bernilai 24, jadi program mencetak `24`. (Kamu baru
+Setelah loop, `result` bernilai 24, jadi program mencetak `24`. (Kamu baru
 saja menelusuri 1×2×3×4. Hasil itu punya nama, "4 faktorial", tetapi kamu tidak
 perlu tahu itu untuk menelusurinya.)
 
@@ -106,7 +106,7 @@ setidaknya 70? Ya, cetak `B`, lewati sisanya.* Outputnya `B`. Hanya cabang
 pertama yang benar yang berjalan; sisanya tidak pernah diperiksa.
 
 ::: try-this
-Di atas kertas, ubah baris pertama contoh perulangan menjadi `n := 5`. Tambahkan
+Di atas kertas, ubah baris pertama contoh loop menjadi `n := 5`. Tambahkan
 satu baris lagi ke tabel penelusuran dan hitung nilai baru yang dicetak. (Kamu
 seharusnya mendapat angka lima kali lebih besar dari sebelumnya.)
 :::
@@ -142,7 +142,7 @@ for i := 5; i > 0; i-- {
 fmt.Println(s)
 ```
 
-(Petunjuk: perulangan ini menghitung *mundur*. `i--` mengurangi `i` sebanyak 1
+(Petunjuk: loop ini menghitung *mundur*. `i--` mengurangi `i` sebanyak 1
 setelah setiap putaran, jadi `i` bernilai 5, lalu 4, 3, 2, 1.)
 
 ### Soal 2 — Membangun string

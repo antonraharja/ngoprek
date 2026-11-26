@@ -1,18 +1,18 @@
-# Mini-proyek Bagian 7: Papan Skor Web
+# Mini-proyek Bagian 9: Papan Skor Web
 
-Ini proyek terakhir di buku ini. Proyek ini memakai sedikit dari semuanya: tipe yang menjaga aturannya seperti di Bab 30, error seperti di Bab 21, pengurutan dengan fungsi bernama
-seperti di Bab 28, formulir seperti di Bab 33, template seperti di Bab 34, serta JSON dan mutex seperti di Bab 35. Tidak ada yang baru di dalamnya, kecuali satu bagian kecil dari
-`fmt.Errorf`, yang dijelaskan di petunjuk.
+Ini proyek terakhir di Bagian 9. Proyek ini memakai sedikit dari semuanya: tipe yang menjaga aturannya seperti di Bab 30, error seperti di Bab 21, pengurutan dengan fungsi bernama
+seperti di Bab 28, error yang dibungkus seperti di Bab 33, form seperti di Bab 42, template seperti di Bab 43, serta JSON dan mutex seperti di Bab 44. Tidak ada yang baru di
+dalamnya.
 
 ## Apa yang harus dibuat
 
 Server di `http://localhost:8080` yang menyimpan papan berisi pemain dan skornya:
 
-| Rute | Yang dilakukan |
+| Route | Yang dilakukan |
 |------|----------------|
-| `GET /` | Menampilkan papan, skor tertinggi lebih dulu, dengan formulirnya. |
-| `POST /players` | Menambah pemain dengan skor 0, dari nilai formulir `name`. |
-| `POST /points` | Mengubah skor pemain, dari nilai formulir `name` dan `points`. |
+| `GET /` | Menampilkan papan, skor tertinggi lebih dulu, dengan form-nya. |
+| `POST /players` | Menambah pemain dengan skor 0, dari nilai form `name`. |
+| `POST /points` | Mengubah skor pemain, dari nilai form `name` dan `points`. |
 
 Aturan yang harus selalu benar:
 
@@ -21,7 +21,7 @@ Aturan yang harus selalu benar:
 - Satu perubahan dari -1000 sampai 1000, dan bukan 0.
 - Skor yang sama ditampilkan menurut urutan nama.
 
-Ketika formulir berhasil, jawabannya status 303 dan redirect ke `/`. Ketika melanggar aturan, papan ditampilkan lagi dengan pesan, dan dengan status 400. Pemain yang tidak dikenal
+Ketika form berhasil, jawabannya status 303 dan redirect ke `/`. Ketika melanggar aturan, papan ditampilkan lagi dengan pesan, dan dengan status 400. Pemain yang tidak dikenal
 mendapat status 404. Penyimpanan yang gagal mendapat status 500, dan papan tetap seperti semula.
 
 Dari jalan yang sebenarnya, dengan tiga pemain, inilah nama dan skor di halaman:
@@ -100,7 +100,7 @@ Untuk kembali ke `go-work` sesudahnya:
 Program ini membaca `templates/board.html`, serta membaca dan menulis `scores.json`, keduanya relatif terhadap folder tempat dia berjalan. File data muncul di sebelah `main.go` saat
 pemain pertama ditambahkan. Hapus untuk memulai dengan papan kosong.
 
-Starter bisa langsung dijalankan. `main.go` sudah selesai. Halamannya menampilkan formulir dan baris `TODO`, dan setiap formulir mendapat status 400 dengan baris seperti
+Starter bisa langsung dijalankan. `main.go` sudah selesai. Halamannya menampilkan form dan baris `TODO`, dan setiap form mendapat status 400 dengan baris seperti
 `TODO: AddPlayer is not written yet.` TODO-nya ada di `scoreboard/scoreboard.go` dan `templates/board.html`.
 
 ## Bahan untuk membuatnya
@@ -170,7 +170,7 @@ func finish(w http.ResponseWriter, r *http.Request, err error) {
 		return
 	}
 	if errors.Is(err, scoreboard.ErrUnknownPlayer) {
-		showBoard(w, http.StatusNotFound, err.Error())
+		showBoard(w, http.StatusNotFound, "There is no player with that name.")
 		return
 	}
 	showBoard(w, http.StatusBadRequest, err.Error())
@@ -241,22 +241,23 @@ Package `scoreboard` membutuhkan:
 
 - Jawab dulu tiga pertanyaan dari Bab 30. Apa yang diketahui papan? Apa yang bisa dilakukannya? Apa yang harus tetap benar? Daftar ketiga sudah tertulis di atas.
 - `byScore` mengembalikan `b.Score - a.Score` untuk yang tertinggi lebih dulu. Untuk skor yang sama, fungsi itu mengembalikan `strings.Compare(a.Name, b.Name)`, seperti di Bab 28.
-- Urutkan salinannya. `Players` tidak boleh mengubah urutan slice milik papan demi satu halaman, dan salinan itu bisa dipakai sesudah kunci dilepas.
-- Periksa nama kembar **di dalam** kunci. Kalau kamu memeriksa sebelum mengunci, dua request dengan nama yang sama bisa sama-sama lolos.
+- Urutkan salinannya. `Players` tidak boleh mengubah urutan slice milik papan demi satu halaman, dan salinan itu bisa dipakai sesudah lock dilepas.
+- Periksa nama kembar **di dalam** lock. Kalau kamu memeriksa sebelum me-lock, dua request dengan nama yang sama bisa sama-sama lolos.
 - Buat perubahan pada salinan, dengan `slices.Clone`, dan simpan salinan itu. Pertahankan hanya kalau penyimpanan berhasil. Fungsi pembantu bisa mengerjakan langkah-langkah terakhir ini
-  untuk kedua metode. Fungsi pembantu yang butuh kunci tidak boleh mengambilnya sendiri, karena pemanggilnya sudah memegangnya. Katakan itu di komentarnya.
-- Formulir di setiap baris mengirim nama pemain lewat input tersembunyi: `<input type="hidden" name="name" value="{{.Name}}">`. Nilai ini dikirim seperti nilai lainnya, dan pengunjung
+  untuk kedua method. Fungsi pembantu yang butuh lock tidak boleh mengambilnya sendiri, karena pemanggilnya sudah memegangnya. Katakan itu di komentarnya.
+- Form di setiap baris mengirim nama pemain lewat input tersembunyi: `<input type="hidden" name="name" value="{{.Name}}">`. Nilai ini dikirim seperti nilai lainnya, dan pengunjung
   bisa mengubahnya, jadi `AddPoints` tetap memeriksa bahwa pemainnya ada.
 
-Handler perlu memilih status untuk setiap jenis error, dan tidak bisa membandingkan teksnya. Jadi `scoreboard.go` menyimpan dua error tertentu dalam variabel, seperti yang dilakukan daftar
-tugas di Bab 35 dengan `errNoTask`:
+Handler perlu memilih status untuk setiap jenis error, dan tidak bisa membandingkan teksnya. Jadi `scoreboard.go` menyimpan dua error sentinel, seperti di Bab 33 dan seperti yang dilakukan
+daftar tugas di Bab 44 dengan `errNoTask`:
 
 ```go
-var ErrUnknownPlayer = errors.New("There is no player with that name.")
+var ErrUnknownPlayer = errors.New("unknown player")
 var ErrNotSaved = errors.New("could not save")
 ```
 
-`errors.Is(err, scoreboard.ErrUnknownPlayer)` lalu mengetahui yang mana. `ErrNotSaved` sebaiknya membawa alasannya juga. Itulah satu bagian baru, `%w` di `fmt.Errorf`:
+`errors.Is(err, scoreboard.ErrUnknownPlayer)` lalu mengetahui yang mana. Teksnya untuk programmer, seperti kata Bab 33, jadi handler menampilkan pesannya sendiri kepada pengunjung untuk
+masing-masing. Error lainnya, seperti `Please enter a name.`, ditulis untuk pengunjung dan ditampilkan apa adanya. `ErrNotSaved` sebaiknya membawa alasannya juga, jadi bungkus dengan `%w`:
 
 ```go
 err := save(b.filename, updated)
@@ -265,7 +266,7 @@ if err != nil {
 }
 ```
 
-`%w` bekerja seperti `%v`, dan juga memungkinkan `errors.Is` menemukan `ErrNotSaved` di dalam error baru itu. Kegagalan menyimpan yang sebenarnya mencetak ini di terminal, dan pengunjung
+`errors.Is` tetap menemukan `ErrNotSaved` di dalam error baru itu. Kegagalan menyimpan yang sebenarnya mencetak ini di terminal, dan pengunjung
 hanya mendapat pesan pendek dengan status 500:
 
     Save error: could not save: open scores.json.tmp: permission denied
@@ -274,58 +275,16 @@ Di Windows, akhir pesan itu berbeda susunan katanya.
 
 ## Tantangan lebih besar (opsional)
 
-- **Hapus pemain.** Tambahkan `POST /players/remove`, dengan formulir kecil di setiap baris.
-- **Halaman pemain.** Tambahkan `GET /players/{name}`, memakai `r.PathValue`, dan tautan dari papan. Untuk membuat tautan, tulis `<a href="/players/{{.Name}}">`, dan uji dengan nama yang
+- **Hapus pemain.** Tambahkan `POST /players/remove`, dengan form kecil di setiap baris.
+- **Halaman pemain.** Tambahkan `GET /players/{name}`, memakai `r.PathValue`, dan tautan dari papan. Untuk membuat tautan, tulis `<a href="/players/{{.Name}}">`, dan coba test dengan nama yang
   memuat spasi.
 - **Peringkat.** Tampilkan `1`, `2`, `3` di baris-barisnya. `{{range $i, $player := .Players}}` memberikan indeks, dan field di dalam struct bisa menyimpan peringkatnya.
 - **Riwayat.** Beri setiap pemain daftar perubahan yang lalu, dan tampilkan di halaman pemain.
+- **Testing.** Tulis `scoreboard/scoreboard_test.go`, seperti di Bab 34, dengan test berbentuk tabel untuk `AddPoints` dan file papan di `t.TempDir()`.
 
 Tidak ada yang wajib supaya proyek ini selesai.
 
 ## Selesai?
 
 Ketika pemain bisa ditambahkan dan skor bisa diubah, urutannya benar, input yang buruk mendapat pesan yang berguna dengan status yang tepat, dan papan bertahan setelah server dimulai ulang,
-proyek ini selesai.
-
-Begitu juga buku ini.
-
-## Apa yang sudah kamu pelajari
-
-Kamu mulai dengan daftar langkah di atas kertas. Sejak itu, kamu sudah mempelajari:
-
-- Merencanakan program dan menelusurinya dengan tangan, sebelum dan sesudah menulisnya.
-- Membaca pesan error, dan menuju baris yang disebutnya.
-- Variabel, tipe, string, angka, dan membaca input.
-- Keputusan dan perulangan, serta pola yang dibuat darinya.
-- Fungsi yang mengembalikan nilai dan error, dan memeriksa setiap error.
-- Slice, map, pengurutan, dan memecah program menjadi package.
-- Struct, metode, pointer, komposisi, dan interface.
-- Merancang tipe yang melindungi aturannya sendiri.
-- Server: handler, rute, kode status, formulir, template, data yang disimpan, dan data bersama di bawah kunci.
-- Bahwa input dari luar programmu tidak boleh dipercaya.
-
-Program yang kamu tulis memang kecil, tetapi itu program sungguhan. Bagian-bagian yang sama menyusun program yang lebih besar.
-
-## Apa selanjutnya
-
-**Buat sesuatu milikmu sendiri.** Tidak ada yang mengajarkan sebanyak program yang kamu ingin ada, dan yang tidak direncanakan buku mana pun untukmu. Daftar buku yang sudah kamu baca, catatan
-skor permainan bersama teman, atau kuis kecil semuanya cocok dengan apa yang kamu ketahui. Mulai dari yang kecil, dan ubah ketika sudah berjalan.
-
-**Pelajari apa yang dibutuhkan server publik.** Semua yang ada di buku ini hanya mendengarkan di `localhost`, dan itu disengaja. Sebelum menaruh program di internet, bacalah topik-topik ini,
-karena buku ini tidak membahasnya:
-
-- HTTPS, yang melindungi request dalam perjalanannya melewati jaringan.
-- Login dan kata sandi, dan cara menyimpannya dengan aman.
-- Cross-site request forgery, ketika situs lain membuat browser pengunjung mengirim formulirmu.
-- Batas ukuran dan jumlah request, serta timeout, yang tidak diatur oleh `http.ListenAndServe`.
-
-**Pelajari bagian Go berikutnya.** Kira-kira dalam urutan ini:
-
-- `go test`, untuk menulis pengujian fungsimu sendiri. Aturan di `scoreboard` adalah tempat yang baik untuk memulai.
-- Goroutine dan channel, yaitu cara Go menjalankan banyak hal pada waktu yang sama. Kamu sudah melihat satu sisinya, karena `net/http` memakai goroutine untuk request-nya.
-- Database, ketika file JSON tidak lagi cukup. Package `database/sql` ada di pustaka standar, meskipun driver database-nya tidak.
-
-**Baca materi resminya.** Situs web Go di <https://go.dev/doc/> punya tur, tutorial, dan dokumentasi setiap package di pustaka standar. Kamu bisa membaca `net/http` di sana sekarang, dan sebagian
-besar isinya akan masuk akal.
-
-Inilah akhir buku ini.
+Bagian 9 selesai. Lanjut ke [Bab 45 — Membangun API JSON](45-json-api.html), awal dari Bagian 10.

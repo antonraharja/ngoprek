@@ -232,7 +232,7 @@ agar program menyapa Keiko.
 ### Soal 2 — Perbaiki tanda kutipnya
 
 Buka `exercises/10/homework/02-fix-the-quote.go`. File ini punya string yang tidak
-ditutup. Perbaiki agar program mencetak kutipan dalam satu baris.
+ditutup. Perbaiki agar program mencetak quote dalam satu baris.
 
 ### Soal 3 — Perbaiki typo-nya
 

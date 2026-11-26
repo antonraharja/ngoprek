@@ -82,7 +82,7 @@ fmt.Println(len(empty)) // 0
 fmt.Println(empty)      // []
 ```
 
-## Perulangan atas slice
+## Loop atas slice
 
 Bab 18 memakai `range` untuk menghitung. `range` juga menelusuri slice, satu item setiap
 kali.
@@ -104,7 +104,7 @@ Output:
     banana
     cherry
 
-Perulangan berhenti sendiri setelah item terakhir, dan pada slice kosong isinya tidak
+Loop berhenti sendiri setelah item terakhir, dan pada slice kosong isinya tidak
 pernah berjalan. Kamu tidak bisa membiarkan posisi tidak terpakai begitu saja, karena
 setiap variabel yang kamu deklarasikan harus dipakai:
 
@@ -173,7 +173,7 @@ Output:
 
 ::: try-this
 Buka `exercises/22/01-slice-loop.go`. Tambahkan buah keempat dan jalankan lagi.
-`len(fruits)` dan perulangannya menyesuaikan tanpa perubahan lain.
+`len(fruits)` dan loop-nya menyesuaikan tanpa perubahan lain.
 :::
 
 ### Slice dari teks
@@ -386,7 +386,7 @@ mencetak satu baris pengganti.
 ### Soal 1 — Game favorit
 
 Buka `exercises/22/homework/01-favourite-games.go`. Buat slice berisi lima nama game.
-Dengan perulangan `range`, cetak masing-masing sebagai `1. Minecraft`, `2. Terraria`, dan
+Dengan loop `range`, cetak masing-masing sebagai `1. Minecraft`, `2. Terraria`, dan
 seterusnya.
 
 ### Soal 2 — Jumlahkan slice
@@ -408,7 +408,7 @@ empat hal, dan cetak seluruh slice setelah setiap langkah:
 
 Buka `exercises/22/homework/04-reverse.go`. Definisikan fungsi
 `reverse(items []string) []string` yang mengembalikan slice *baru* dengan item terbalik,
-tanpa mengubah aslinya. Uji pada slice berisi string, dan cetak sebelum dan sesudahnya.
+tanpa mengubah aslinya. Test pada slice berisi string, dan cetak sebelum dan sesudahnya.
 :::
 
 Stuck atau sudah selesai? Buka [halaman solusi PR](22-slices-solutions.html).
