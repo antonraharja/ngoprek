@@ -5,6 +5,13 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.1] - 2026-11-26
+
+### Fixed
+- Links to the old web chapter numbers (31 to 35) and the old guestbook project
+  (`project-06-guestbook`, `projects/06-guestbook/`) now redirect to their new
+  places (chapters 40 to 44, `project-08-guestbook`).
+
 ## [1.1.0] - 2026-11-26
 
 ### Added
