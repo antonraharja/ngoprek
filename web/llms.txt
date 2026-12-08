@@ -9,6 +9,8 @@
 - [OSN Informatika](https://ngoprek.org/osn-informatika/): OSN Informatika preparation book: computational thinking, problem solving, number theory, combinatorics, and C++ programming. Languages: [Bahasa Indonesia](https://ngoprek.org/osn-informatika/id/), [English](https://ngoprek.org/osn-informatika/en/)
 - [Python 101](https://ngoprek.org/python-101/): A Python 3 programming book for new programmers, building toward making games with pygame. Languages: [English](https://ngoprek.org/python-101/en/), [Bahasa Indonesia](https://ngoprek.org/python-101/id/)
 
+Every book page has a Markdown copy at the same path with .md in place of .html, also served for the .html URL when Accept includes text/markdown.
+
 ## Site
 
 - [Sitemap](https://ngoprek.org/sitemap.html): every book, language and page

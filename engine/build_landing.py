@@ -292,6 +292,16 @@ def outline_pages(name, lang):
     return out
 
 
+def page_entry(name, lang, part, depth, title, page):
+    """One page in books.json; "markdown" is set when the .md copy was built."""
+    entry = {"title": title, "url": f"{BASE_URL}/{name}/{lang}/{page}",
+             "part": part, "depth": depth}
+    md = page[:-len(".html")] + ".md"
+    if (WEB / name / lang / md).is_file():
+        entry["markdown"] = f"{BASE_URL}/{name}/{lang}/{md}"
+    return entry
+
+
 def write_books_json(books):
     data = {"site": SITE["site_name"], "url": f"{BASE_URL}/", "books": []}
     for title, name, subtitle, config in sorted(books, key=lambda b: b[:3]):
@@ -300,8 +310,7 @@ def write_books_json(books):
             langs.append({
                 "code": lang, "name": config["lang_names"][lang],
                 "url": f"{BASE_URL}/{name}/{lang}/",
-                "pages": [{"title": t, "url": f"{BASE_URL}/{name}/{lang}/{p}",
-                           "part": part, "depth": depth}
+                "pages": [page_entry(name, lang, part, depth, t, p)
                           for part, depth, t, p in outline_pages(name, lang)]})
         data["books"].append({"id": name, "title": title, "subtitle": subtitle,
                               "url": f"{BASE_URL}/{name}/", "languages": langs})
@@ -317,7 +326,9 @@ def write_llms(books, pages):
         langs = ", ".join(f"[{config['lang_names'][lang]}]({BASE_URL}/{name}/{lang}/)"
                           for lang in config["languages"])
         lines.append(f"- [{title}]({BASE_URL}/{name}/): {subtitle.rstrip('.')}. Languages: {langs}")
-    lines += ["", "## Site", ""]
+    lines += ["", "Every book page has a Markdown copy at the same path with .md in place "
+              "of .html, also served for the .html URL when Accept includes text/markdown.",
+              "", "## Site", ""]
     lines += [f"- [{t}]({BASE_URL}/{n})" for n, t, body in pages if body]
     lines += [f"- [Sitemap]({BASE_URL}/sitemap.html): every book, language and page",
               f"- [Sitemap XML]({BASE_URL}/sitemap.xml)",

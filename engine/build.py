@@ -20,7 +20,8 @@ Inputs:
     site/site.json              site settings (PDF name prefix)
 
 Output layout under web/<book>/:
-    <lang>/                     built pages
+    <lang>/                     built pages, and a Markdown copy (<page>.md) of each
+                                page whose source exists
     assets/                     stylesheets
     index.html                  language picker
     <book>-files.zip            exercises/ and projects/ for download
@@ -466,6 +467,24 @@ def pandoc_body(md_path):
     return link_source_paths(mark_source_links(wrap_tables(result.stdout)))
 
 
+# Page links in Markdown: a bare file name, no directory or scheme.
+_MD_PAGE_LINK = re.compile(r"(\]\()([\w.-]+?)\.(?:md|html)(#[^)\s]*)?\)")
+_MD_FENCE = re.compile(r"(^[ \t]*```.*?^[ \t]*```[^\n]*$)", re.MULTILINE | re.DOTALL)
+
+
+def markdown_copy(md_text, lang_src):
+    """Source Markdown as published next to the HTML page. Links to other
+    pages point at their .md copy when the source exists, else at the .html
+    page (a stub). Fenced code is left as it is."""
+    def fix(m):
+        name, anchor = m.group(2), m.group(3) or ""
+        ext = "md" if (lang_src / f"{name}.md").exists() else "html"
+        return f"{m.group(1)}{name}.{ext}{anchor})"
+    parts = _MD_FENCE.split(md_text)
+    parts[::2] = [_MD_PAGE_LINK.sub(fix, part) for part in parts[::2]]
+    return "".join(parts)
+
+
 def render_pager(flat, idx):
     prev_html = '<span class="disabled">&nbsp;</span>'
     next_html = '<span class="disabled">&nbsp;</span>'
@@ -632,6 +651,7 @@ def render_seo_head(lang, href, page_title, description):
     full_title = BOOK_TITLE if page_title == BOOK_TITLE else f"{page_title} — {BOOK_TITLE}"
     tags = seo_common(full_title, description, url, "website" if is_root else "article", lang)
     tags += FAVICON_TAGS
+    tags.append(f'<link rel="alternate" type="text/markdown" href="{attr(href)}">')
 
     locale = STRINGS[lang].get("og_locale")
     if locale:
@@ -1071,6 +1091,8 @@ def build_lang(lang, template, make_pdf=False):
                            prev_html, next_html, lang, lang_switcher_html, seo_html)
         out_path = lang_out / md_to_html_name(href)
         out_path.write_text(page, encoding="utf-8")
+        if md_path.exists():
+            (lang_out / href).write_text(markdown_copy(md_text, lang_src), encoding="utf-8")
         built += 1
 
     print(f"[{lang}] built {built} pages into {lang_out}/")
