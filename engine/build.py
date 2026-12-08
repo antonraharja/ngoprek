@@ -17,7 +17,8 @@ Inputs:
     formats/pdf/                print stylesheet
     formats/strings.json        interface text per language
     site/book.htaccess          Apache rules for each book directory
-    site/site.json              site settings (PDF name prefix)
+    site/site.json              site settings (PDF name prefix, licenses)
+    site/licenses/              code license text, copied into exercises/ and projects/
 
 Output layout under web/<book>/:
     <lang>/                     built pages, and a Markdown copy (<page>.md) of each
@@ -86,6 +87,10 @@ SITE_NAME = _site["site_name"]
 AUTHOR = _site["author"]
 SHARE_IMAGE_ALT = _site["share_image_alt"]
 BOOK_KEYWORDS = _config.get("keywords", {})
+CONTENT_LICENSE = _site["license"]["content"]
+CODE_LICENSE = _site["license"]["code"]
+CODE_LICENSE_FILE = ROOT / "site" / CODE_LICENSE["file"]
+LICENSE_NAME = "license.txt"   # written into each copied exercises/ and projects/
 
 STRINGS = json.loads((FORMATS / "strings.json").read_text(encoding="utf-8"))
 _missing = [lang for lang in SUPPORTED_LANGS if lang not in STRINGS]
@@ -679,14 +684,15 @@ def render_seo_head(lang, href, page_title, description):
     }]
     author = {"@type": "Person", "name": AUTHOR}
     book = {"@type": "Book", "name": BOOK_TITLE, "url": book_home, "inLanguage": lang,
-            "author": author}
+            "author": author, "license": CONTENT_LICENSE["url"]}
     if is_root:
         version = VERSION_FILE.read_text(encoding="utf-8").strip()
         graph.append({**book, "description": BOOK_SUBTITLE[lang],
                       "bookFormat": "https://schema.org/EBook", "version": version})
     else:
         graph.append({"@type": "TechArticle", "headline": page_title, "description": description,
-                      "url": url, "inLanguage": lang, "author": author, "isPartOf": book})
+                      "url": url, "inLanguage": lang, "author": author,
+                      "license": CONTENT_LICENSE["url"], "isPartOf": book})
     tags.append(json_ld({"@graph": graph}))
     return "\n".join("  " + t for t in tags)
 
@@ -702,11 +708,20 @@ def render_picker_seo_head():
     return tags
 
 
+def license_html(lang):
+    """The license line under each page and on the print cover."""
+    def link(lic):
+        return (f'<a href="{attr(lic["url"])}" rel="license">'
+                f'{escape_text(lic["name"])}</a>')
+    return STRINGS[lang]["license"].format(content=link(CONTENT_LICENSE),
+                                           code=link(CODE_LICENSE))
+
+
 def render_page(template, title, sidebar_html, body_html, prev_html, next_html,
                 lang, lang_switcher_html, seo_html):
     page = template
     for key, text in STRINGS[lang].items():
-        if key != "stub":
+        if key not in ("stub", "license"):
             page = page.replace(f"$t_{key}$", text)
     page_title = BOOK_TITLE if title == BOOK_TITLE else f"{title} — {BOOK_TITLE}"
     page = page.replace("$page_title$", escape_text(page_title))
@@ -719,6 +734,7 @@ def render_page(template, title, sidebar_html, body_html, prev_html, next_html,
     page = page.replace("$sidebar$", sidebar_html)
     page = page.replace("$body$", body_html)
     page = page.replace("$lang_switcher$", lang_switcher_html)
+    page = page.replace("$license$", license_html(lang))
     # Strip the $if(prev_url)$ ... $endif$ blocks and substitute our HTML
     # for the whole prev/next anchors. Simpler than honouring pandoc's
     # template conditionals when we are not using pandoc to render.
@@ -801,6 +817,9 @@ def copy_source_dirs():
         if dst.exists():
             shutil.rmtree(dst)
         shutil.copytree(src, dst, ignore=_COPY_IGNORE)
+        if (src / LICENSE_NAME).exists():
+            sys.exit(f"error: {src / LICENSE_NAME} would be replaced by the code license")
+        shutil.copyfile(CODE_LICENSE_FILE, dst / LICENSE_NAME)
         _generate_dir_indexes(dst, [name], 1)
         print(f"copied {src.name}/ -> {dst}/")
 
@@ -817,6 +836,9 @@ def build_source_archive():
                           for part in rel.parts for pat in _IGNORE_PATTERNS)
             if path.is_file() and not ignored:
                 files.append((rel.as_posix(), path))
+        if (SRC / name).exists():
+            files.append((f"{name}/{LICENSE_NAME}", CODE_LICENSE_FILE))
+    files.sort()
     if not files:
         out.unlink(missing_ok=True)
         return
@@ -955,6 +977,7 @@ def build_print_html(sections, flat, version, lang_src, lang_out, lang):
         f'<h1>{escape_text(BOOK_TITLE)}</h1>'
         f'<p class="subtitle">{escape_text(BOOK_SUBTITLE[lang])}</p>'
         f'<p class="meta">{escape_text(STRINGS[lang]["version"])} {escape_text(version)} &middot; {today}</p>'
+        f'<p class="meta">{license_html(lang)}</p>'
         '</header>')
 
     doc = (

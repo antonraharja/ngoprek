@@ -13,6 +13,14 @@ Every book page has a Markdown copy at the same path with .md in place of .html,
 
 ## Site
 
+- [About](https://ngoprek.org/about.html)
+- [Contact](https://ngoprek.org/contact.html)
+- [Terms](https://ngoprek.org/terms.html)
 - [Sitemap](https://ngoprek.org/sitemap.html): every book, language and page
 - [Sitemap XML](https://ngoprek.org/sitemap.xml)
 - [Book index JSON](https://ngoprek.org/books.json): books, languages and pages
+
+## License
+
+- Text: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+- Code in exercises and projects: [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0)

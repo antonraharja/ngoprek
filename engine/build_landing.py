@@ -50,6 +50,22 @@ def landing_subtitle(config):
     return subtitle.get("en") or subtitle[config["languages"][0]]
 
 
+def site_organization():
+    """Organization node for the homepage JSON-LD, from site.json "contact"
+    (name, email) and the optional "same_as" list of profile URLs."""
+    contact = SITE["contact"]
+    person = {"@type": "Person", "name": contact["name"]}
+    org = {"@type": "Organization", "@id": f"{BASE_URL}/#org", "name": SITE["site_name"],
+           "url": f"{BASE_URL}/", "logo": f"{BASE_URL}/apple-touch-icon.png",
+           "description": SITE["description"], "founder": person}
+    if contact.get("email"):
+        person["email"] = contact["email"]
+        org["email"] = contact["email"]
+    if SITE.get("same_as"):
+        org["sameAs"] = SITE["same_as"]
+    return org
+
+
 def seo_head(title, path, ld_type, noindex=False):
     name, description, author = SITE["site_name"], SITE["description"], SITE["author"]
     url = f"{BASE_URL}/{path}"
@@ -58,7 +74,13 @@ def seo_head(title, path, ld_type, noindex=False):
                  f"?v={hashlib.sha256(image_bytes).hexdigest()[:10]}")
     data = {"@context": "https://schema.org", "@type": ld_type, "name": title,
             "url": url, "description": description,
-            "author": {"@type": "Person", "name": author}}
+            "author": {"@type": "Person", "name": author},
+            "license": SITE["license"]["content"]["url"]}
+    if path == "" and SITE.get("contact"):
+        data = {"@context": "https://schema.org", "@graph": [
+            {**{k: v for k, v in data.items() if k != "@context"},
+             "publisher": {"@id": f"{BASE_URL}/#org"}},
+            site_organization()]}
     ld = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
     return "\n".join(([] if not noindex else
                        ['<meta name="robots" content="noindex, follow">']) + [
@@ -110,6 +132,15 @@ def write_site_pages(pages):
         print(f"wrote {WEB / name}")
 
 
+def license_html():
+    def link(lic):
+        return (f'<a href="{html.escape(lic["url"])}" rel="license">'
+                f'{html.escape(lic["name"])}</a>')
+    lic = SITE["license"]
+    return (f'Text licensed under {link(lic["content"])}. '
+            f'Code in exercises and projects licensed under {link(lic["code"])}.')
+
+
 def write_landing(books, pages):
     links = "\n".join(
         f'<div class="book"><a href="{name}/">{html.escape(title)}</a>'
@@ -122,6 +153,7 @@ def write_landing(books, pages):
     footer = [f'<a href="{html.escape(n)}">{html.escape(t)}</a>' for n, t, _ in pages]
     footer.append('<a href="sitemap.html">Sitemap</a>')
     page = page.replace("$footer$", " &middot; ".join(footer))
+    page = page.replace("$license$", license_html())
     (WEB / "index.html").write_text(page, encoding="utf-8")
     print(f"wrote {WEB / 'index.html'} ({len(books)} books)")
 
@@ -333,6 +365,10 @@ def write_llms(books, pages):
     lines += [f"- [Sitemap]({BASE_URL}/sitemap.html): every book, language and page",
               f"- [Sitemap XML]({BASE_URL}/sitemap.xml)",
               f"- [Book index JSON]({BASE_URL}/books.json): books, languages and pages"]
+    lic = SITE["license"]
+    lines += ["", "## License", "",
+              f"- Text: [{lic['content']['name']}]({lic['content']['url']})",
+              f"- Code in exercises and projects: [{lic['code']['name']}]({lic['code']['url']})"]
     text = "\n".join(lines) + "\n"
     for path in (WEB / "llms.txt", WEB / "index.md"):
         path.write_text(text, encoding="utf-8")
