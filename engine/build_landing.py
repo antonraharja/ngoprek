@@ -7,7 +7,15 @@ Generates from site/site.json and books/:
   web/sitemap.xml         sitemap index pointing to the two sitemaps below
   web/sitemap-site.xml    the landing page and web/sitemap.html
   web/<book>/sitemap.xml  the book page and its indexable language pages
-  web/robots.txt          points to the sitemap index
+  web/robots.txt          points to the sitemap index, with the Content-Signal line
+                          from site.json when set
+  web/<page>.html         from site/page.html and site/pages/<page>.html, one per entry
+                          in site.json "pages"; an empty fragment gives a noindex page
+                          that is left out of the sitemap and llms.txt
+  web/llms.txt            site summary and key links in llms.txt format
+  web/index.md            the same text, served for "/" when Accept asks for text/markdown
+  web/books.json          every book, language and indexable page; read by the WebMCP
+                          tools on the landing page
 
 Books not yet built into web/ are left out with a warning, so the output never
 links to a missing directory. Pages marked noindex are left out of the sitemaps.
@@ -28,6 +36,8 @@ BOOKS = ROOT / "books"
 WEB = ROOT / "web"
 TEMPLATE = ROOT / "site" / "landing.html"
 SITEMAP_TEMPLATE = ROOT / "site" / "sitemap-page.html"
+PAGE_TEMPLATE = ROOT / "site" / "page.html"
+PAGES_DIR = ROOT / "site" / "pages"
 SITE = json.loads((ROOT / "site" / "site.json").read_text(encoding="utf-8"))
 BASE_URL = SITE["base_url"].rstrip("/")
 NOINDEX_MARK = '<meta name="robots" content="noindex'
@@ -40,7 +50,7 @@ def landing_subtitle(config):
     return subtitle.get("en") or subtitle[config["languages"][0]]
 
 
-def seo_head(title, path, ld_type):
+def seo_head(title, path, ld_type, noindex=False):
     name, description, author = SITE["site_name"], SITE["description"], SITE["author"]
     url = f"{BASE_URL}/{path}"
     image_bytes = (ROOT / "site" / SITE["share_image"]).read_bytes()
@@ -50,7 +60,8 @@ def seo_head(title, path, ld_type):
             "url": url, "description": description,
             "author": {"@type": "Person", "name": author}}
     ld = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
-    return "\n".join([
+    return "\n".join(([] if not noindex else
+                       ['<meta name="robots" content="noindex, follow">']) + [
         f'<meta name="description" content="{html.escape(description)}">',
         f'<meta name="author" content="{html.escape(author)}">',
         '<link rel="icon" href="/favicon.ico" sizes="48x48">',
@@ -71,7 +82,35 @@ def seo_head(title, path, ld_type):
     ])
 
 
-def write_landing(books):
+def site_pages():
+    """[(file name, title, body HTML)] from site.json "pages" and site/pages/."""
+    out = []
+    for name, title in SITE.get("pages", {}).items():
+        path = PAGES_DIR / name
+        if not path.is_file():
+            sys.exit(f"error: site.json lists page {name} but {path} does not exist")
+        out.append((name, title, path.read_text(encoding="utf-8").strip()))
+    return out
+
+
+def write_site_pages(pages):
+    template = PAGE_TEMPLATE.read_text(encoding="utf-8")
+    for name, title, body in pages:
+        if not body:
+            print(f"warning: {PAGES_DIR / name} is empty, writing it as noindex",
+                  file=sys.stderr)
+        full_title = f"{title} - {SITE['site_name']}"
+        page = template.replace("$seo_head$",
+                                seo_head(full_title, name, "WebPage", noindex=not body))
+        page = page.replace("$title$", html.escape(full_title))
+        page = page.replace("$site_name$", html.escape(SITE["site_name"]))
+        page = page.replace("$heading$", html.escape(title))
+        page = page.replace("$content$", body)
+        (WEB / name).write_text(page, encoding="utf-8")
+        print(f"wrote {WEB / name}")
+
+
+def write_landing(books, pages):
     links = "\n".join(
         f'<div class="book"><a href="{name}/">{html.escape(title)}</a>'
         f'<span>{html.escape(subtitle)}</span></div>'
@@ -80,6 +119,9 @@ def write_landing(books):
     page = page.replace("$seo_head$", seo_head(SITE["site_name"], "", "WebSite"))
     page = page.replace("$site_name$", html.escape(SITE["site_name"]))
     page = page.replace("$books$", links)
+    footer = [f'<a href="{html.escape(n)}">{html.escape(t)}</a>' for n, t, _ in pages]
+    footer.append('<a href="sitemap.html">Sitemap</a>')
+    page = page.replace("$footer$", " &middot; ".join(footer))
     (WEB / "index.html").write_text(page, encoding="utf-8")
     print(f"wrote {WEB / 'index.html'} ({len(books)} books)")
 
@@ -125,13 +167,14 @@ def write_urlset(path, urls):
     print(f"wrote {path} ({len(urls)} URLs)")
 
 
-def write_sitemaps(books):
+def write_sitemaps(books, pages):
     """Writes one sitemap per book under its own directory, a sitemap for the
     root pages, and web/sitemap.xml as the index of all of them. A book's
     sitemap only lists URLs under its directory, as the protocol requires."""
     entries = []
     write_urlset(WEB / "sitemap-site.xml",
-                 [(f"{BASE_URL}/", None), (f"{BASE_URL}/sitemap.html", None)])
+                 [(f"{BASE_URL}/", None), (f"{BASE_URL}/sitemap.html", None)]
+                 + [(f"{BASE_URL}/{n}", None) for n, _, body in pages if body])
     entries.append((f"{BASE_URL}/sitemap-site.xml", None))
     for _, name, _, config in sorted(books, key=lambda b: b[1]):
         urls = [(f"{BASE_URL}/{name}/", None)]
@@ -233,8 +276,62 @@ def write_sitemap_page(books):
     print(f"wrote {WEB / 'sitemap.html'} ({len(books)} books)")
 
 
+def outline_pages(name, lang):
+    """[(part, depth, title, file name)] of the built, indexable pages of one
+    language, in summary.md order. Empty when summary.md is missing."""
+    summary = BOOKS / name / lang / "summary.md"
+    if not summary.is_file():
+        return []
+    pages = indexable_pages(name, lang)
+    out = []
+    for section, items in summary_outline(summary.read_text(encoding="utf-8")):
+        for depth, title, href in items:
+            page = href[:-3] + ".html" if href.endswith(".md") else href
+            if page in pages:
+                out.append((section, depth, title, page))
+    return out
+
+
+def write_books_json(books):
+    data = {"site": SITE["site_name"], "url": f"{BASE_URL}/", "books": []}
+    for title, name, subtitle, config in sorted(books, key=lambda b: b[:3]):
+        langs = []
+        for lang in config["languages"]:
+            langs.append({
+                "code": lang, "name": config["lang_names"][lang],
+                "url": f"{BASE_URL}/{name}/{lang}/",
+                "pages": [{"title": t, "url": f"{BASE_URL}/{name}/{lang}/{p}",
+                           "part": part, "depth": depth}
+                          for part, depth, t, p in outline_pages(name, lang)]})
+        data["books"].append({"id": name, "title": title, "subtitle": subtitle,
+                              "url": f"{BASE_URL}/{name}/", "languages": langs})
+    (WEB / "books.json").write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n",
+                                    encoding="utf-8")
+    print(f"wrote {WEB / 'books.json'}")
+
+
+def write_llms(books, pages):
+    """web/llms.txt and web/index.md share the same Markdown text."""
+    lines = [f"# {SITE['site_name']}", "", f"> {SITE['description']}", "", "## Books", ""]
+    for title, name, subtitle, config in sorted(books, key=lambda b: b[:3]):
+        langs = ", ".join(f"[{config['lang_names'][lang]}]({BASE_URL}/{name}/{lang}/)"
+                          for lang in config["languages"])
+        lines.append(f"- [{title}]({BASE_URL}/{name}/): {subtitle.rstrip('.')}. Languages: {langs}")
+    lines += ["", "## Site", ""]
+    lines += [f"- [{t}]({BASE_URL}/{n})" for n, t, body in pages if body]
+    lines += [f"- [Sitemap]({BASE_URL}/sitemap.html): every book, language and page",
+              f"- [Sitemap XML]({BASE_URL}/sitemap.xml)",
+              f"- [Book index JSON]({BASE_URL}/books.json): books, languages and pages"]
+    text = "\n".join(lines) + "\n"
+    for path in (WEB / "llms.txt", WEB / "index.md"):
+        path.write_text(text, encoding="utf-8")
+        print(f"wrote {path}")
+
+
 def write_robots():
-    text = f"User-agent: *\nAllow: /\n\nSitemap: {BASE_URL}/sitemap.xml\n"
+    signal = SITE.get("content_signal")
+    group = f"User-agent: *\nContent-Signal: {signal}\n" if signal else "User-agent: *\n"
+    text = f"{group}Allow: /\n\nSitemap: {BASE_URL}/sitemap.xml\n"
     (WEB / "robots.txt").write_text(text, encoding="utf-8")
     print(f"wrote {WEB / 'robots.txt'}")
 
@@ -252,9 +349,13 @@ def main():
     if not books:
         sys.exit("error: no built books for the landing page")
 
-    write_landing(books)
+    pages = site_pages()
+    write_landing(books, pages)
+    write_site_pages(pages)
     write_sitemap_page(books)
-    write_sitemaps(books)
+    write_sitemaps(books, pages)
+    write_books_json(books)
+    write_llms(books, pages)
     write_robots()
 
 

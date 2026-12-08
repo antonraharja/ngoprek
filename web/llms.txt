@@ -1,0 +1,16 @@
+# Ngoprek/Learn
+
+> Programming and informatics learning books in English and Bahasa Indonesia, with exercises and projects.
+
+## Books
+
+- [Go 101](https://ngoprek.org/go-101/): A Go programming book for new programmers, from first steps to small useful apps: command-line tools, concurrency, web servers and JSON APIs. Languages: [English](https://ngoprek.org/go-101/en/), [Bahasa Indonesia](https://ngoprek.org/go-101/id/)
+- [Lua 101](https://ngoprek.org/lua-101/): A Lua 5.4 programming book for new programmers, building toward scripting in Roblox. Languages: [English](https://ngoprek.org/lua-101/en/), [Bahasa Indonesia](https://ngoprek.org/lua-101/id/)
+- [OSN Informatika](https://ngoprek.org/osn-informatika/): OSN Informatika preparation book: computational thinking, problem solving, number theory, combinatorics, and C++ programming. Languages: [Bahasa Indonesia](https://ngoprek.org/osn-informatika/id/), [English](https://ngoprek.org/osn-informatika/en/)
+- [Python 101](https://ngoprek.org/python-101/): A Python 3 programming book for new programmers, building toward making games with pygame. Languages: [English](https://ngoprek.org/python-101/en/), [Bahasa Indonesia](https://ngoprek.org/python-101/id/)
+
+## Site
+
+- [Sitemap](https://ngoprek.org/sitemap.html): every book, language and page
+- [Sitemap XML](https://ngoprek.org/sitemap.xml)
+- [Book index JSON](https://ngoprek.org/books.json): books, languages and pages

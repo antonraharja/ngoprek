@@ -73,7 +73,66 @@ a:hover {
 <div class="card">
 <h1>$site_name$</h1>
 $books$
-<p class="footer"><a href="sitemap.html">Sitemap</a></p>
+<p class="footer">$footer$</p>
 </div>
+<script>
+// WebMCP tools for in-browser agents. Does nothing where navigator.modelContext is absent.
+(function () {
+	var mc = navigator.modelContext;
+	if (!mc || typeof mc.registerTool !== "function") return;
+	var cache = null;
+	function load() {
+		if (!cache) {
+			cache = fetch("/books.json").then(function (r) {
+				if (!r.ok) throw new Error("books.json: HTTP " + r.status);
+				return r.json();
+			});
+			cache.catch(function () { cache = null; });
+		}
+		return cache;
+	}
+	function result(value) {
+		return { content: [{ type: "text", text: JSON.stringify(value) }] };
+	}
+	mc.registerTool({
+		name: "list_books",
+		description: "List the books on this site with their id, title, subtitle, URL and available languages.",
+		inputSchema: { type: "object", properties: {} },
+		execute: function () {
+			return load().then(function (d) {
+				return result(d.books.map(function (b) {
+					return {
+						id: b.id, title: b.title, subtitle: b.subtitle, url: b.url,
+						languages: b.languages.map(function (l) {
+							return { code: l.code, name: l.name, url: l.url };
+						})
+					};
+				}));
+			});
+		}
+	});
+	mc.registerTool({
+		name: "get_book_pages",
+		description: "List the pages of one book in one language, in reading order, with title, URL and part. Use list_books for valid book ids and language codes.",
+		inputSchema: {
+			type: "object",
+			properties: {
+				book: { type: "string", description: "Book id from list_books, e.g. the path segment of the book URL" },
+				lang: { type: "string", description: "Language code from list_books" }
+			},
+			required: ["book", "lang"]
+		},
+		execute: function (args) {
+			return load().then(function (d) {
+				var book = d.books.filter(function (b) { return b.id === args.book; })[0];
+				if (!book) throw new Error("unknown book: " + args.book);
+				var lang = book.languages.filter(function (l) { return l.code === args.lang; })[0];
+				if (!lang) throw new Error("book " + args.book + " has no language " + args.lang);
+				return result(lang.pages);
+			});
+		}
+	});
+})();
+</script>
 </body>
 </html>

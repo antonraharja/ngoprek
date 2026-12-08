@@ -47,7 +47,7 @@ list_books() {
 }
 
 update_site() {
-	local excludes=(--exclude=/book.htaccess --exclude=/site.json --exclude=/landing.html --exclude=/sitemap-page.html --exclude=/index.html)
+	local excludes=(--exclude=/book.htaccess --exclude=/site.json --exclude=/landing.html --exclude=/sitemap-page.html --exclude=/page.html --exclude=/pages/ --exclude=/index.html)
 	local b
 	while IFS= read -r b; do
 		excludes+=("--exclude=/$b/")
