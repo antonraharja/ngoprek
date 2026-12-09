@@ -7,7 +7,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 BOOKS_DIR="$ROOT/books"
 WEB_DIR="$ROOT/web"
 STRINGS="$ROOT/formats/strings.json"
-SYNC_TARGET="<target>"
+SYNC_TARGET_FILE="$ROOT/.sync-target"
 
 usage() {
 	cat <<USAGE
@@ -183,7 +183,11 @@ cmd_sync() {
 		1:--dry-run) flags=(-avzn) ;;
 		*) die "usage: ./book.sh sync [--dry-run]" ;;
 	esac
-	rsync "${flags[@]}" --delete "$WEB_DIR/" "$SYNC_TARGET"
+	[ -f "$SYNC_TARGET_FILE" ] || die "missing $SYNC_TARGET_FILE: put the rsync destination (host:path/) on its first line"
+	local target
+	IFS= read -r target < "$SYNC_TARGET_FILE" || true
+	[ -n "$target" ] || die "empty $SYNC_TARGET_FILE: put the rsync destination (host:path/) on its first line"
+	rsync "${flags[@]}" --delete --exclude=/.private/ "$WEB_DIR/" "$target"
 }
 
 [ $# -ge 1 ] || { usage >&2; exit 1; }
