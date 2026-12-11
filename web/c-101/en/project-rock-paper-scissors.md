@@ -114,7 +114,7 @@ version with:
 ## What you cannot use yet
 
 - An array of move names, such as a list of `"rock"`, `"paper"` and
-  `"scissors"` picked by number (Chapter 22). The `switch` prints the
+  `"scissors"` picked by number (Chapter 23). The `switch` prints the
   name instead.
 - Functions of your own (Chapter 21). Without them, the move check and
   the result check are written out in `main`.
@@ -137,4 +137,4 @@ None of these is required to consider the project finished.
 When the game accepts every form of move, rejects unknown answers, picks
 its own move, announces the right result for ties, wins and losses, and
 prints the final score when you quit, Part 4 is complete. On to
-[Chapter 21 — Functions](21-functions.html), the start of Part 5.
+[Chapter 21 — Functions](21-functions.md), the start of Part 5.

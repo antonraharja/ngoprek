@@ -114,7 +114,7 @@ version with:
 ## What you cannot use yet
 
 - An array of move names, such as a list of `"rock"`, `"paper"` and
-  `"scissors"` picked by number (Chapter 22). The `switch` prints the
+  `"scissors"` picked by number (Chapter 23). The `switch` prints the
   name instead.
 - Functions of your own (Chapter 21). Without them, the move check and
   the result check are written out in `main`.

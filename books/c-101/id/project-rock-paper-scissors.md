@@ -121,7 +121,7 @@ dengan:
 ## Apa yang belum boleh kamu gunakan
 
 - Array berisi nama langkah, seperti daftar `"rock"`, `"paper"`, dan
-  `"scissors"` yang dipilih dengan angka (Bab 22). `switch` mencetak
+  `"scissors"` yang dipilih dengan angka (Bab 23). `switch` mencetak
   namanya sebagai gantinya.
 - Fungsi buatanmu sendiri (Bab 21). Tanpa fungsi, pemeriksaan langkah
   dan pemeriksaan hasil ditulis lengkap di `main`.

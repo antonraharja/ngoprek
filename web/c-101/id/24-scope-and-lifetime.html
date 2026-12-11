@@ -3,8 +3,30 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>24 Scope dan masa hidup — C 101</title>
-  <meta name="robots" content="noindex, follow">
+  <title>24. Scope dan masa hidup — C 101</title>
+  <meta name="description" content="C 101: Bab 16 mendeklarasikan variabel di dalam if dan tidak bisa memakainya sesudah kurung kurawal penutup.">
+  <meta name="author" content="Anton Raharja via Claude">
+  <link rel="canonical" href="https://ngoprek.org/c-101/id/24-scope-and-lifetime.html">
+  <meta property="og:site_name" content="Ngoprek/Learn">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="24. Scope dan masa hidup — C 101">
+  <meta property="og:description" content="C 101: Bab 16 mendeklarasikan variabel di dalam if dan tidak bisa memakainya sesudah kurung kurawal penutup.">
+  <meta property="og:url" content="https://ngoprek.org/c-101/id/24-scope-and-lifetime.html">
+  <meta property="og:image" content="https://ngoprek.org/og-image.png?v=74f27f6198">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ngoprek/Learn: programming and informatics learning books, in English and Bahasa Indonesia">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="alternate" type="text/markdown" href="24-scope-and-lifetime.md">
+  <meta property="og:locale" content="id_ID">
+  <meta property="og:locale:alternate" content="en_US">
+  <link rel="alternate" hreflang="en" href="https://ngoprek.org/c-101/en/24-scope-and-lifetime.html">
+  <link rel="alternate" hreflang="id" href="https://ngoprek.org/c-101/id/24-scope-and-lifetime.html">
+  <link rel="alternate" hreflang="x-default" href="https://ngoprek.org/c-101/en/24-scope-and-lifetime.html">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ngoprek/Learn", "item": "https://ngoprek.org/"}, {"@type": "ListItem", "position": 2, "name": "C 101", "item": "https://ngoprek.org/c-101/id/index.html"}, {"@type": "ListItem", "position": 3, "name": "24. Scope dan masa hidup", "item": "https://ngoprek.org/c-101/id/24-scope-and-lifetime.html"}]}, {"@type": "TechArticle", "headline": "24. Scope dan masa hidup", "description": "C 101: Bab 16 mendeklarasikan variabel di dalam if dan tidak bisa memakainya sesudah kurung kurawal penutup.", "url": "https://ngoprek.org/c-101/id/24-scope-and-lifetime.html", "inLanguage": "id", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/", "isPartOf": {"@type": "Book", "name": "C 101", "url": "https://ngoprek.org/c-101/id/index.html", "inLanguage": "id", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/"}}]}</script>
   <link rel="stylesheet" href="../assets/style.css?v=c9fb7c59ec">
 </head>
 <body>
@@ -90,8 +112,589 @@
   </aside>
   <main>
     <article>
-      <h1>24 Scope dan masa hidup</h1>
-<p>Halaman ini belum tersedia dalam Bahasa Indonesia. Baca versi <a href="../en/24-scope-and-lifetime.html">English</a>.</p>
+      <h1 id="24-scope-dan-masa-hidup">24. Scope dan masa hidup</h1>
+<p>Bab 16 mendeklarasikan variabel di dalam <code>if</code> dan tidak
+bisa memakainya sesudah kurung kurawal penutup. Bab 18 mengalami hal
+yang sama dengan penghitung <code>for</code>, dan Bab 21 mencatat bahwa
+setiap fungsi punya variabelnya sendiri. Ketiganya adalah satu aturan,
+dan bab ini membahasnya secara lengkap. Setiap variabel punya dua
+sifat:</p>
+<ul>
+<li><strong>Scope</strong>: bagian kode sumber tempat namanya bisa
+dipakai.</li>
+<li><strong>Masa hidup</strong> (<em>lifetime</em>): rentang waktu,
+selama program berjalan, ketika variabel itu ada dan menyimpan
+nilainya.</li>
+</ul>
+<p>Untuk sebagian besar variabel, keduanya berjalan bersama: variabel
+ada selama program berada di dalam bloknya. Bab ini juga membahas
+pengecualiannya: variabel global dan variabel <code>static</code>.
+Setiap contoh adalah program lengkap di <a class="src-link" href="../exercises/24/" target="_blank" rel="noopener"><code>exercises/24/</code></a>.</p>
+<h2 id="block-scope">Block scope</h2>
+<p><strong>Blok</strong> adalah kode di antara <code>{</code> dan
+<code>}</code> pasangannya: badan fungsi, sebuah <code>if</code>, sebuah
+loop. Variabel yang dideklarasikan di dalam blok bisa dipakai dari
+deklarasinya sampai akhir blok itu, dan tidak di tempat lain. Ini
+disebut <strong>block scope</strong>, dan variabel seperti itu adalah
+<strong>variabel lokal</strong>. Ini
+<a class="src-link" href="../exercises/24/01-blocks.c" target="_blank" rel="noopener"><code>exercises/24/01-blocks.c</code></a>:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 24 example: each variable exists from its declaration to the</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="co">// end of the block it is declared in.</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -o blocks exercises/24/01-blocks.c</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./blocks</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> total <span class="op">=</span> <span class="dv">0</span><span class="op">;</span>                      <span class="co">// until the end of main</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">1</span><span class="op">;</span> i <span class="op">&lt;=</span> <span class="dv">3</span><span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span>      <span class="co">// i: the whole for loop</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>        <span class="dt">int</span> doubled <span class="op">=</span> i <span class="op">*</span> <span class="dv">2</span><span class="op">;</span>            <span class="co">// doubled: one round of the body</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>        total <span class="op">+=</span> doubled<span class="op">;</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;i = </span><span class="sc">%d</span><span class="st">, doubled = </span><span class="sc">%d</span><span class="st">, total = </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> i<span class="op">,</span> doubled<span class="op">,</span> total<span class="op">);</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>total <span class="op">&gt;</span> <span class="dv">10</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>        <span class="dt">int</span> extra <span class="op">=</span> total <span class="op">-</span> <span class="dv">10</span><span class="op">;</span>         <span class="co">// extra: this if block only</span></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%d</span><span class="st"> over ten</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> extra<span class="op">);</span></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;total = </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> total<span class="op">);</span></span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>i = 1, doubled = 2, total = 2
+i = 2, doubled = 4, total = 6
+i = 3, doubled = 6, total = 12
+2 over ten
+total = 12</code></pre>
+<p>Komentarnya menandai setiap scope:</p>
+<ul>
+<li><strong><code>total</code></strong> dideklarasikan di blok
+<code>main</code>, jadi bisa dipakai di mana saja di <code>main</code>
+sesudah deklarasinya, termasuk di dalam loop dan <code>if</code>. Blok
+dalam bisa melihat variabel dari blok-blok di sekitarnya.</li>
+<li><strong><code>i</code></strong> dideklarasikan di kepala
+<code>for</code>. Scope-nya seluruh loop: kondisi, langkah, dan
+badannya. Sesudah loop, <code>i</code> tidak dikenal (Bab 18).</li>
+<li><strong><code>doubled</code></strong> dideklarasikan di badan loop.
+Setiap putaran masuk lagi ke blok itu, jadi setiap putaran membuat
+<code>doubled</code> lagi, dengan nilai awal yang baru. Nilainya tidak
+terbawa ke putaran berikutnya.</li>
+<li><strong><code>extra</code></strong> hanya ada di dalam blok
+<code>if</code>. Sesudah <code>}</code>, namanya tidak dikenal lagi (Bab
+16).</li>
+</ul>
+<p>Memakai nama di luar scope-nya adalah error, bukan warning: GCC
+berhenti dengan
+<code>'extra' undeclared (first use in this function)</code>.
+Perbaikannya selalu sama: kalau sebuah nilai dibutuhkan sesudah blok,
+deklarasikan variabelnya <strong>sebelum</strong> blok dan di dalam blok
+cukup beri nilai.</p>
+<p>Kebalikannya adalah kebiasaan yang baik: <strong>deklarasikan setiap
+variabel di blok terkecil yang cukup</strong>. Variabel yang hanya
+dibutuhkan satu loop tempatnya di dalam loop itu. Dengan begitu ia tidak
+bisa terubah tanpa sengaja di tempat lain, dan pembaca tahu di mana
+mencari setiap pemakaiannya.</p>
+<h2 id="setiap-fungsi-punya-variabelnya-sendiri">Setiap fungsi punya
+variabelnya sendiri</h2>
+<p>Badan fungsi juga sebuah blok. Variabel lokalnya, dan parameternya,
+milik fungsi itu. Ini <a class="src-link" href="../exercises/24/02-own-variables.c" target="_blank" rel="noopener"><code>exercises/24/02-own-variables.c</code></a>:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 24 example: every function has its own local variables,</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="co">// and they start again on every call.</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -o own-variables exercises/24/02-own-variables.c</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./own-variables</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> sum_to<span class="op">(</span><span class="dt">int</span> n<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> total <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">1</span><span class="op">;</span> i <span class="op">&lt;=</span> n<span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>        total <span class="op">+=</span> i<span class="op">;</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> total<span class="op">;</span></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> visit<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> visits <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>    visits<span class="op">++;</span></span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;Visit number </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> visits<span class="op">);</span></span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> total <span class="op">=</span> sum_to<span class="op">(</span><span class="dv">10</span><span class="op">);</span></span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;1 + 2 + ... + 10 = </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> total<span class="op">);</span></span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a>    total <span class="op">=</span> <span class="dv">99</span><span class="op">;</span></span>
+<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;sum_to(4) = </span><span class="sc">%d</span><span class="st">, main&#39;s total is still </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> sum_to<span class="op">(</span><span class="dv">4</span><span class="op">),</span> total<span class="op">);</span></span>
+<span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-29"><a href="#cb3-29" aria-hidden="true" tabindex="-1"></a>    visit<span class="op">();</span></span>
+<span id="cb3-30"><a href="#cb3-30" aria-hidden="true" tabindex="-1"></a>    visit<span class="op">();</span></span>
+<span id="cb3-31"><a href="#cb3-31" aria-hidden="true" tabindex="-1"></a>    visit<span class="op">();</span></span>
+<span id="cb3-32"><a href="#cb3-32" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb3-33"><a href="#cb3-33" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>1 + 2 + ... + 10 = 55
+sum_to(4) = 10, main&#39;s total is still 99
+Visit number 1
+Visit number 1
+Visit number 1</code></pre>
+<p>Dua hal yang terlihat:</p>
+<ul>
+<li><strong>Nama sama, variabel berbeda.</strong> <code>main</code> dan
+<code>sum_to</code> sama-sama punya <code>total</code>. Keduanya tidak
+saling menyentuh: <code>sum_to</code> mengisi <code>total</code>
+miliknya dengan 0 lalu menambahinya, dan <code>total</code> milik
+<code>main</code> tetap 99. Jadi kamu bisa memilih nama di dalam fungsi
+tanpa memeriksa setiap fungsi lain.</li>
+<li><strong>Variabel lokal mulai dari awal di setiap
+pemanggilan.</strong> <code>visit</code> membuat <code>visits</code>,
+mengisinya dengan 0, menambah satu, dan mencetak 1. Saat fungsi selesai,
+<code>visits</code> hilang. Pemanggilan berikutnya membuat yang baru,
+lagi-lagi mulai dari 0. Variabel lokal tidak bisa mengingat apa pun dari
+satu pemanggilan ke pemanggilan berikutnya.</li>
+</ul>
+<p><strong>Parameter adalah variabel lokal</strong> yang mulai dengan
+nilai argument-nya. Itu pass by value dari Bab 21, dilihat dari dalam:
+<code>n</code> di <code>sum_to</code> adalah variabel lokal
+<code>sum_to</code>, diisi salinan argument saat pemanggilan dimulai dan
+hilang saat fungsi selesai.</p>
+<p>Fungsi juga tidak bisa melihat variabel lokal milik pemanggilnya.
+<code>sum_to</code> tidak bisa membaca <code>total</code> milik
+<code>main</code>, dan <code>main</code> tidak bisa membaca
+<code>i</code> milik <code>sum_to</code>. Kalau fungsi butuh sebuah
+nilai, ia menerimanya sebagai parameter; kalau pemanggil butuh hasil,
+fungsi mengembalikannya.</p>
+<h2 id="shadowing-nama-yang-sama-di-blok-dalam">Shadowing: nama yang
+sama di blok dalam</h2>
+<p>Sebuah blok boleh mendeklarasikan variabel dengan nama yang sama
+dengan variabel di blok luar. Di dalam blok dalam, nama itu lalu berarti
+variabel dalam, dan yang luar tersembunyi. Ini disebut
+<strong>shadowing</strong>, dan hampir selalu merupakan kesalahan. Ini
+<a class="src-link" href="../exercises/24/03-shadowing.c" target="_blank" rel="noopener"><code>exercises/24/03-shadowing.c</code></a>:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 24 example: a variable in an inner block hides one with the</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="co">// same name outside it. This compiles without warnings with the usual</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="co">// flags. Add -Wshadow to see the problem:</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="co">//   gcc -std=c17 -Wall -Wextra -pedantic -Wshadow -o shadowing exercises/24/03-shadowing.c</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="co">//</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -o shadowing exercises/24/03-shadowing.c</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./shadowing</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> score <span class="op">=</span> <span class="dv">72</span><span class="op">;</span></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> bonus <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>score <span class="op">&gt;=</span> <span class="dv">60</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>        <span class="dt">int</span> bonus <span class="op">=</span> <span class="dv">15</span><span class="op">;</span></span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;Bonus inside the if: </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> bonus<span class="op">);</span></span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;Bonus after the if: </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> bonus<span class="op">);</span></span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;Final score: </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> score <span class="op">+</span> bonus<span class="op">);</span></span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>Bonus inside the if: 15
+Bonus after the if: 0
+Final score: 72</code></pre>
+<p>Programnya bermaksud mengisi bonus dengan 15. <code>int</code> di
+depan <code>bonus = 15</code> mengubah assignment itu menjadi
+<strong>deklarasi</strong> <code>bonus</code> kedua, yang hanya ada di
+dalam <code>if</code>. Variabel itulah yang mendapat 15, dicetak, lalu
+hilang di <code>}</code>. <code>bonus</code> yang luar tidak pernah
+disentuh.</p>
+<p>Ini perbaikan dari Bab 16 yang salah jalan: deklarasikan sebelum
+blok, <strong>beri nilai</strong> di dalamnya. Satu kata tambahan,
+<code>int</code>, mengubah assignment itu menjadi variabel baru.</p>
+<p><code>-Wall -Wextra</code> tidak melaporkan shadowing, karena itu C
+yang sah dan kadang dilakukan dengan sengaja. GCC punya opsi tersendiri
+untuk itu, <code>-Wshadow</code>:</p>
+<pre><code>gcc -std=c17 -Wall -Wextra -pedantic -Wshadow -o shadowing exercises/24/03-shadowing.c</code></pre>
+<p>dan dengan opsi itu:</p>
+<pre><code>exercises/24/03-shadowing.c: In function &#39;main&#39;:
+exercises/24/03-shadowing.c:16:13: warning: declaration of &#39;bonus&#39; shadows a previous local [-Wshadow]
+   16 |         int bonus = 15;
+      |             ^~~~~
+exercises/24/03-shadowing.c:13:9: note: shadowed declaration is here
+   13 |     int bonus = 0;
+      |         ^~~~~</code></pre>
+<p>Warning-nya menunjuk ke deklarasi dalam, dan note-nya ke deklarasi
+yang disembunyikannya. Hapus <code>int</code> di baris 16, dan skor
+akhirnya menjadi 87.</p>
+<p>Aturan untuk kodemu sendiri: <strong>jangan memakai ulang sebuah nama
+di blok dalam</strong>. Kalau program mencetak nilai yang seharusnya
+berubah tapi tidak, variabel yang ter-shadow adalah salah satu hal
+pertama yang perlu diperiksa. Menambahkan <code>-Wshadow</code> ke baris
+compile menemukan semuanya.</p>
+<div class="try-this">
+<p>Perbaiki <a class="src-link" href="../exercises/24/03-shadowing.c" target="_blank" rel="noopener"><code>exercises/24/03-shadowing.c</code></a> dengan menghapus
+<code>int</code> di dalam <code>if</code>. Compile dengan
+<code>-Wshadow</code> sampai tidak ada warning, dan periksa bahwa skor
+akhirnya 87.</p>
+</div>
+<h2 id="variabel-global">Variabel global</h2>
+<p>Variabel yang dideklarasikan <strong>di luar</strong> semua fungsi
+adalah <strong>variabel global</strong>. Scope-nya adalah sisa file,
+mulai dari deklarasinya, jadi setiap fungsi di bawahnya bisa membaca dan
+mengubahnya. Ini <a class="src-link" href="../exercises/24/04-global.c" target="_blank" rel="noopener"><code>exercises/24/04-global.c</code></a>:</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 24 example: a global variable, which every function can read</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="co">// and change.</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -o global exercises/24/04-global.c</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./global</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdbool.h&gt;</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> gold <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> earn<span class="op">(</span><span class="dt">int</span> amount<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>    gold <span class="op">+=</span> amount<span class="op">;</span></span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a><span class="dt">bool</span> spend<span class="op">(</span><span class="dt">int</span> amount<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>amount <span class="op">&gt;</span> gold<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="kw">false</span><span class="op">;</span></span>
+<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a>    gold <span class="op">-=</span> amount<span class="op">;</span></span>
+<span id="cb9-20"><a href="#cb9-20" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="kw">true</span><span class="op">;</span></span>
+<span id="cb9-21"><a href="#cb9-21" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb9-22"><a href="#cb9-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-23"><a href="#cb9-23" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb9-24"><a href="#cb9-24" aria-hidden="true" tabindex="-1"></a>    earn<span class="op">(</span><span class="dv">30</span><span class="op">);</span></span>
+<span id="cb9-25"><a href="#cb9-25" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>spend<span class="op">(</span><span class="dv">12</span><span class="op">))</span> <span class="op">{</span></span>
+<span id="cb9-26"><a href="#cb9-26" aria-hidden="true" tabindex="-1"></a>        puts<span class="op">(</span><span class="st">&quot;Bought a potion.&quot;</span><span class="op">);</span></span>
+<span id="cb9-27"><a href="#cb9-27" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb9-28"><a href="#cb9-28" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(!</span>spend<span class="op">(</span><span class="dv">25</span><span class="op">))</span> <span class="op">{</span></span>
+<span id="cb9-29"><a href="#cb9-29" aria-hidden="true" tabindex="-1"></a>        puts<span class="op">(</span><span class="st">&quot;Not enough gold for a sword.&quot;</span><span class="op">);</span></span>
+<span id="cb9-30"><a href="#cb9-30" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb9-31"><a href="#cb9-31" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;Gold left: </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> gold<span class="op">);</span></span>
+<span id="cb9-32"><a href="#cb9-32" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb9-33"><a href="#cb9-33" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>Bought a potion.
+Not enough gold for a sword.
+Gold left: 18</code></pre>
+<p>Program ini berhasil, dan tampak praktis: tanpa parameter, tanpa
+nilai kembalian. Ini juga awal dari kebanyakan bug yang sulit dicari di
+program yang lebih besar:</p>
+<ul>
+<li><strong>Fungsi mana pun bisa mengubahnya.</strong> Kalau
+<code>gold</code> bernilai salah, pelakunya bisa fungsi mana saja di
+file itu. Dengan variabel lokal, pelakunya salah satu baris di bloknya
+sendiri.</li>
+<li><strong>Pemanggilannya menyembunyikan apa yang terjadi.</strong>
+<code>earn(30);</code> tidak memperlihatkan bahwa ia mengubah
+<code>gold</code>. Kamu harus membaca badan <code>earn</code> untuk
+tahu.</li>
+<li><strong>Nama bisa bertabrakan.</strong> Variabel lokal bernama
+<code>gold</code> di fungsi mana pun menyembunyikan yang global
+(shadowing lagi), dan <code>-Wshadow</code> melaporkan
+<code>shadows a global declaration</code>.</li>
+<li><strong>Fungsinya tidak bisa dipakai ulang.</strong>
+<code>earn</code> hanya bekerja pada satu <code>gold</code> itu. Pemain
+kedua dengan gold-nya sendiri butuh satu set fungsi lagi.</li>
+</ul>
+<p>Toko yang sama, ditulis tanpa variabel global, ada di
+<a class="src-link" href="../exercises/24/05-no-global.c" target="_blank" rel="noopener"><code>exercises/24/05-no-global.c</code></a>:</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 24 example: the same shop without a global variable. gold</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="co">// belongs to main; the functions get it as a parameter and return</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="co">// what changes.</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -o no-global exercises/24/05-no-global.c</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./no-global</span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdbool.h&gt;</span></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> earn<span class="op">(</span><span class="dt">int</span> gold<span class="op">,</span> <span class="dt">int</span> amount<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> gold <span class="op">+</span> amount<span class="op">;</span></span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a><span class="dt">bool</span> can_afford<span class="op">(</span><span class="dt">int</span> gold<span class="op">,</span> <span class="dt">int</span> price<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> price <span class="op">&lt;=</span> gold<span class="op">;</span></span>
+<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb11-17"><a href="#cb11-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-18"><a href="#cb11-18" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb11-19"><a href="#cb11-19" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> gold <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb11-20"><a href="#cb11-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-21"><a href="#cb11-21" aria-hidden="true" tabindex="-1"></a>    gold <span class="op">=</span> earn<span class="op">(</span>gold<span class="op">,</span> <span class="dv">30</span><span class="op">);</span></span>
+<span id="cb11-22"><a href="#cb11-22" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>can_afford<span class="op">(</span>gold<span class="op">,</span> <span class="dv">12</span><span class="op">))</span> <span class="op">{</span></span>
+<span id="cb11-23"><a href="#cb11-23" aria-hidden="true" tabindex="-1"></a>        gold <span class="op">-=</span> <span class="dv">12</span><span class="op">;</span></span>
+<span id="cb11-24"><a href="#cb11-24" aria-hidden="true" tabindex="-1"></a>        puts<span class="op">(</span><span class="st">&quot;Bought a potion.&quot;</span><span class="op">);</span></span>
+<span id="cb11-25"><a href="#cb11-25" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb11-26"><a href="#cb11-26" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(!</span>can_afford<span class="op">(</span>gold<span class="op">,</span> <span class="dv">25</span><span class="op">))</span> <span class="op">{</span></span>
+<span id="cb11-27"><a href="#cb11-27" aria-hidden="true" tabindex="-1"></a>        puts<span class="op">(</span><span class="st">&quot;Not enough gold for a sword.&quot;</span><span class="op">);</span></span>
+<span id="cb11-28"><a href="#cb11-28" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb11-29"><a href="#cb11-29" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;Gold left: </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> gold<span class="op">);</span></span>
+<span id="cb11-30"><a href="#cb11-30" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb11-31"><a href="#cb11-31" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output-nya sama. Sekarang <code>gold</code> milik <code>main</code>,
+dan setiap baris yang mengubahnya ada di <code>main</code> dan diawali
+<code>gold =</code> atau <code>gold -=</code>. Fungsinya hanya
+menghitung: menerima nilai lalu menyerahkan satu nilai kembali.
+<code>spend</code> punya dua hasil, "berhasil atau tidak" dan "jumlah
+yang baru". Fungsi mengembalikan satu nilai, jadi ia menjadi
+<code>can_afford</code>, dan <code>main</code> yang melakukan
+pengurangannya. Bab 26 menunjukkan cara fungsi mengubah variabel
+pemanggilnya secara langsung, dan Bab 31 cara menyimpan nilai-nilai yang
+saling terkait bersama di dalam struct.</p>
+<p>Dua perbedaan antara variabel global dan lokal, selain scope:</p>
+<ul>
+<li><strong>Variabel global hidup selama programnya hidup.</strong> Ia
+sudah ada sebelum <code>main</code> mulai dan sampai program
+selesai.</li>
+<li><strong>Variabel global tanpa nilai awal mulai dari 0.</strong>
+Variabel lokal tanpa nilai awal berisi nilai yang tidak bisa ditebak
+(Bab 11). Buku ini tetap memberi setiap variabel nilai awal.</li>
+</ul>
+<p>Pegangan praktis: <strong>hindari variabel global</strong>. Berikan
+nilai sebagai parameter dan kembalikan hasilnya. Konstanta global tidak
+masalah, karena tidak ada yang bisa mengubahnya.</p>
+<h2 id="variabel-lokal-static-mengingat-antar-pemanggilan">Variabel
+lokal <code>static</code>: mengingat antar-pemanggilan</h2>
+<p>Kadang sebuah fungsi memang perlu mengingat sesuatu dari satu
+pemanggilan ke pemanggilan berikutnya: sebuah penghitung, nomor terakhir
+yang dibagikan. Variabel lokal biasa tidak bisa, seperti yang
+diperlihatkan <code>visit</code>. Variabel global bisa, tapi lalu setiap
+fungsi bisa mengubahnya. <strong>Variabel lokal
+<code>static</code></strong> punya kedua sifat yang kamu inginkan: scope
+variabel lokal dan masa hidup variabel global. Ini
+<a class="src-link" href="../exercises/24/06-static-counter.c" target="_blank" rel="noopener"><code>exercises/24/06-static-counter.c</code></a>:</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 24 example: a static local variable keeps its value between</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="co">// calls.</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -o static-counter exercises/24/06-static-counter.c</span></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./static-counter</span></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> visit_plain<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> visits <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>    visits<span class="op">++;</span></span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;plain:  visit </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> visits<span class="op">);</span></span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> visit_static<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a>    <span class="dt">static</span> <span class="dt">int</span> visits <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb12-16"><a href="#cb12-16" aria-hidden="true" tabindex="-1"></a>    visits<span class="op">++;</span></span>
+<span id="cb12-17"><a href="#cb12-17" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;static: visit </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> visits<span class="op">);</span></span>
+<span id="cb12-18"><a href="#cb12-18" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb12-19"><a href="#cb12-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-20"><a href="#cb12-20" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb12-21"><a href="#cb12-21" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> <span class="dv">3</span><span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb12-22"><a href="#cb12-22" aria-hidden="true" tabindex="-1"></a>        visit_plain<span class="op">();</span></span>
+<span id="cb12-23"><a href="#cb12-23" aria-hidden="true" tabindex="-1"></a>        visit_static<span class="op">();</span></span>
+<span id="cb12-24"><a href="#cb12-24" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb12-25"><a href="#cb12-25" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb12-26"><a href="#cb12-26" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>plain:  visit 1
+static: visit 1
+plain:  visit 1
+static: visit 2
+plain:  visit 1
+static: visit 3</code></pre>
+<p>Satu-satunya perbedaan adalah kata <code>static</code>. Kata itu
+mengubah dua hal:</p>
+<ul>
+<li><strong>Variabelnya dibuat sekali</strong>, sebelum program mulai,
+dan hidup sampai program selesai. Kembali dari fungsi tidak
+menghancurkannya.</li>
+<li><strong><code>= 0</code> berjalan sekali</strong>, pada saat itu,
+bukan di setiap pemanggilan. Itu sebabnya pemanggilan kedua melihat 1
+dan menjadikannya 2.</li>
+</ul>
+<p>Scope-nya tidak berubah: nama <code>visits</code> tetap hanya bisa
+dipakai di dalam <code>visit_static</code>. Tidak ada fungsi lain yang
+bisa menjangkaunya.</p>
+<p>Karena nilai awalnya ditetapkan sebelum program berjalan, nilai itu
+harus konstanta. Memakai parameter adalah error:</p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> count_from<span class="op">(</span><span class="dt">int</span> start<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>    <span class="dt">static</span> <span class="dt">int</span> next <span class="op">=</span> start<span class="op">;</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>    <span class="op">...</span></span></code></pre></div>
+<pre><code>st.c: In function &#39;count_from&#39;:
+st.c:4:23: error: initializer element is not constant
+    4 |     static int next = start;
+      |                       ^~~~~</code></pre>
+<p>Pakai variabel lokal <code>static</code> seperlunya saja. Fungsi yang
+punya variabel seperti itu memberi jawaban berbeda setiap kali dipanggil
+dengan argument yang sama, sehingga lebih sulit diuji dan dipahami.
+Penghitung tiket atau pemeriksaan "pemanggilan pertama" adalah pemakaian
+yang baik. Total berjalan yang dibutuhkan bagian lain program bukan:
+kembalikan nilainya, atau simpan di pemanggil.</p>
+<h2 id="masa-hidup-kapan-variabel-lokal-hilang">Masa hidup: kapan
+variabel lokal hilang</h2>
+<p>Saat fungsi selesai, semua variabel lokalnya hilang, dan memori yang
+dipakainya dipakai ulang oleh pemanggilan berikutnya. Dua hal mengikuti
+dari situ.</p>
+<p><strong>Fungsi tidak bisa menyerahkan array lokalnya
+sendiri.</strong> Di C, fungsi sama sekali tidak bisa mengembalikan
+array. Tulis fungsinya sehingga pemanggil yang memiliki array-nya, dan
+fungsi yang mengisinya. Array diberikan tanpa disalin (Bab 22), jadi
+fungsi bekerja pada elemen milik pemanggil. Ini
+<a class="src-link" href="../exercises/24/07-array-owner.c" target="_blank" rel="noopener"><code>exercises/24/07-array-owner.c</code></a>:</p>
+<div class="sourceCode" id="cb16"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 24 example: the caller owns the array, the function fills it.</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="co">// A function cannot return an array, and its own local array is gone</span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a><span class="co">// when it returns.</span></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -o array-owner exercises/24/07-array-owner.c</span></span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./array-owner</span></span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> fill_squares<span class="op">(</span><span class="dt">int</span> a<span class="op">[],</span> <span class="dt">size_t</span> n<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">size_t</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> n<span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a>        <span class="dt">int</span> k <span class="op">=</span> i <span class="op">+</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb16-12"><a href="#cb16-12" aria-hidden="true" tabindex="-1"></a>        a<span class="op">[</span>i<span class="op">]</span> <span class="op">=</span> k <span class="op">*</span> k<span class="op">;</span></span>
+<span id="cb16-13"><a href="#cb16-13" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb16-14"><a href="#cb16-14" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb16-15"><a href="#cb16-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-16"><a href="#cb16-16" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb16-17"><a href="#cb16-17" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> squares<span class="op">[</span><span class="dv">6</span><span class="op">]</span> <span class="op">=</span> <span class="op">{</span><span class="dv">0</span><span class="op">};</span></span>
+<span id="cb16-18"><a href="#cb16-18" aria-hidden="true" tabindex="-1"></a>    <span class="dt">size_t</span> count <span class="op">=</span> <span class="kw">sizeof</span><span class="op">(</span>squares<span class="op">)</span> <span class="op">/</span> <span class="kw">sizeof</span><span class="op">(</span>squares<span class="op">[</span><span class="dv">0</span><span class="op">]);</span></span>
+<span id="cb16-19"><a href="#cb16-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-20"><a href="#cb16-20" aria-hidden="true" tabindex="-1"></a>    fill_squares<span class="op">(</span>squares<span class="op">,</span> count<span class="op">);</span></span>
+<span id="cb16-21"><a href="#cb16-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-22"><a href="#cb16-22" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">size_t</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> count<span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb16-23"><a href="#cb16-23" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%d</span><span class="st"> &quot;</span><span class="op">,</span> squares<span class="op">[</span>i<span class="op">]);</span></span>
+<span id="cb16-24"><a href="#cb16-24" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb16-25"><a href="#cb16-25" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">);</span></span>
+<span id="cb16-26"><a href="#cb16-26" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb16-27"><a href="#cb16-27" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>1 4 9 16 25 36 </code></pre>
+<p><code>squares</code> adalah variabel lokal <code>main</code>, jadi ia
+hidup sampai <code>main</code> selesai. <code>fill_squares</code> hanya
+bekerja padanya selama pemanggilan, dan hasilnya tetap ada sesudahnya.
+<code>= {0}</code> memulai setiap elemen dari 0, jadi array-nya berisi
+nilai yang diketahui bahkan sebelum diisi.</p>
+<p><strong>Fungsi tidak boleh membagikan alamat variabel
+lokalnya.</strong> Bab 26 memperkenalkan alamat. Kalau fungsi
+mengembalikan alamat salah satu variabel lokalnya, pemanggil mendapat
+alamat memori yang sudah bukan milik siapa pun. GCC memberi warning
+<code>function returns address of local variable</code>, dan programnya
+membaca sampah atau crash. Bab 26 dan 29 kembali ke soal ini, dengan
+cara-cara yang benar.</p>
+<h2 id="static-di-luar-fungsi-privat-untuk-file-itu"><code>static</code>
+di luar fungsi: privat untuk file itu</h2>
+<p><code>static</code> punya arti kedua, di tingkat teratas file. Di
+depan variabel global atau fungsi, artinya "hanya file ini yang bisa
+memakai nama ini":</p>
+<div class="sourceCode" id="cb18"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="dt">static</span> <span class="dt">int</span> calls <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a><span class="dt">static</span> <span class="dt">int</span> twice<span class="op">(</span><span class="dt">int</span> n<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>    calls<span class="op">++;</span></span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> n <span class="op">*</span> <span class="dv">2</span><span class="op">;</span></span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Setiap program sejauh ini adalah satu file <code>.c</code>, jadi ini
+belum mengubah apa pun yang bisa kamu lihat. Bab 25 memecah program
+menjadi beberapa file sumber. Di sana, fungsi tanpa <code>static</code>
+bisa dipanggil dari file lain, dan fungsi <code>static</code> adalah
+pembantu privat milik file-nya sendiri. Dua file lalu bisa masing-masing
+punya pembantu <code>static</code> dengan nama yang sama tanpa
+bertabrakan.</p>
+<h2 id="ringkasan">Ringkasan</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Jenis</th>
+<th>Dideklarasikan</th>
+<th>Scope</th>
+<th>Masa hidup</th>
+<th>Tanpa nilai awal</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Variabel lokal</td>
+<td>di dalam blok</td>
+<td>sampai akhir blok</td>
+<td>selama bloknya berjalan</td>
+<td>tidak bisa ditebak</td>
+</tr>
+<tr>
+<td>Parameter</td>
+<td>di kepala fungsi</td>
+<td>badan fungsi</td>
+<td>satu pemanggilan</td>
+<td>nilai argument-nya</td>
+</tr>
+<tr>
+<td>Lokal <code>static</code></td>
+<td>di dalam blok, dengan <code>static</code></td>
+<td>sampai akhir blok</td>
+<td>seluruh program</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Variabel global</td>
+<td>di luar semua fungsi</td>
+<td>sisa file</td>
+<td>seluruh program</td>
+<td>0</td>
+</tr>
+</tbody>
+</table></div>
+<p>Dalam praktiknya:</p>
+<ul>
+<li>Deklarasikan variabel di blok terkecil yang cukup.</li>
+<li>Jangan memakai ulang nama di blok dalam; <code>-Wshadow</code>
+menemukan kasusnya.</li>
+<li>Berikan nilai sebagai parameter dan kembalikan hasilnya, alih-alih
+memakai variabel global.</li>
+<li>Pakai lokal <code>static</code> hanya untuk nilai yang harus
+disimpan satu fungsi antar-pemanggilan.</li>
+</ul>
+<h2 id="pr">PR</h2>
+<p>File PR ada di <a class="src-link" href="../exercises/24/homework/" target="_blank" rel="noopener"><code>exercises/24/homework/</code></a>. Soal 2 berjenis
+"perbaiki error" dan tidak bisa di-compile apa adanya. Yang lain bisa
+di-compile dan dijalankan.</p>
+<div class="homework">
+<h3 id="soal-1--tebak-output-nya">Soal 1 — Tebak output-nya</h3>
+<p>Buka <a class="src-link" href="../exercises/24/homework/01-predict.c" target="_blank" rel="noopener"><code>exercises/24/homework/01-predict.c</code></a>. <strong>Jangan
+jalankan dulu.</strong> Baca, lalu tulis lima baris yang dicetaknya,
+<code>A:</code> sampai <code>E:</code>, di komentar di bagian atas. Lalu
+compile dan jalankan. Untuk setiap baris yang tebakannya salah, cari
+aturan dari bab ini yang menjelaskannya.</p>
+<h3 id="soal-2--perbaiki-error-scope">Soal 2 — Perbaiki error scope</h3>
+<p>Buka <a class="src-link" href="../exercises/24/homework/02-fix-scope.c" target="_blank" rel="noopener"><code>exercises/24/homework/02-fix-scope.c</code></a>. File ini
+tidak bisa di-compile: setiap error adalah variabel yang dipakai di luar
+scope-nya. Perbaiki semuanya, sehingga program di-compile tanpa warning
+dan mencetak:</p>
+<pre><code>Checked 5 scores
+Best score: 90
+3 of 5 passed</code></pre>
+<h3 id="soal-3--buang-variabel-global">Soal 3 — Buang variabel
+global</h3>
+<p>Buka <a class="src-link" href="../exercises/24/homework/03-remove-global.c" target="_blank" rel="noopener"><code>exercises/24/homework/03-remove-global.c</code></a>.
+Programnya berhasil, tapi keempat fungsinya memakai variabel global
+<code>lives</code>. Tulis ulang tanpa variabel global:
+<code>lives</code> menjadi variabel lokal <code>main</code>, setiap
+fungsi menerimanya sebagai parameter, dan fungsi yang mengubahnya
+mengembalikan nilai yang baru. Output-nya harus tetap persis sama.</p>
+<h3 id="soal-4--tiket">Soal 4 — Tiket</h3>
+<p>Buka <a class="src-link" href="../exercises/24/homework/04-tickets.c" target="_blank" rel="noopener"><code>exercises/24/homework/04-tickets.c</code></a>. Tulis
+<code>int next_ticket(void)</code>, yang mengembalikan 1 di pemanggilan
+pertama, 2 di pemanggilan kedua, dan seterusnya, dengan variabel lokal
+<code>static</code>. Di <code>main</code>, baca nama sampai baris kosong
+atau akhir input, lalu cetak tiket untuk setiap nama:</p>
+<pre><code>Name: Keiko
+Ticket 1: Keiko
+Name: Budi
+Ticket 2: Budi
+Name: 
+2 tickets given out.</code></pre>
+<h3 id="tantangan--berburu-shadow">Tantangan — Berburu shadow</h3>
+<p>Buka <a class="src-link" href="../exercises/24/homework/05-shadow-hunt.c" target="_blank" rel="noopener"><code>exercises/24/homework/05-shadow-hunt.c</code></a>. Program ini
+di-compile tanpa warning, dan mencetak hasil yang salah. Compile dengan
+tambahan <code>-Wshadow</code>, pakai warning-nya untuk menemukan kedua
+bug, lalu perbaiki, sehingga program di-compile tanpa warning bahkan
+dengan <code>-Wshadow</code> dan mencetak:</p>
+<pre><code>New highest on day 2: 24
+New highest on day 4: 26
+Total 156, average 22.3, highest 26</code></pre>
+</div>
+<p>Stuck atau sudah selesai? Buka <a
+href="24-scope-and-lifetime-solutions.html">halaman solusi PR</a>.</p>
 
     </article>
     <nav class="pager">

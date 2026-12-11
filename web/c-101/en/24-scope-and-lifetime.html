@@ -3,8 +3,30 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>24 Scope and lifetime — C 101</title>
-  <meta name="robots" content="noindex, follow">
+  <title>24. Scope and lifetime — C 101</title>
+  <meta name="description" content="C 101: Chapter 16 declared a variable inside an if and could not use it after the closing brace.">
+  <meta name="author" content="Anton Raharja via Claude">
+  <link rel="canonical" href="https://ngoprek.org/c-101/en/24-scope-and-lifetime.html">
+  <meta property="og:site_name" content="Ngoprek/Learn">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="24. Scope and lifetime — C 101">
+  <meta property="og:description" content="C 101: Chapter 16 declared a variable inside an if and could not use it after the closing brace.">
+  <meta property="og:url" content="https://ngoprek.org/c-101/en/24-scope-and-lifetime.html">
+  <meta property="og:image" content="https://ngoprek.org/og-image.png?v=74f27f6198">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ngoprek/Learn: programming and informatics learning books, in English and Bahasa Indonesia">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="alternate" type="text/markdown" href="24-scope-and-lifetime.md">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="id_ID">
+  <link rel="alternate" hreflang="en" href="https://ngoprek.org/c-101/en/24-scope-and-lifetime.html">
+  <link rel="alternate" hreflang="id" href="https://ngoprek.org/c-101/id/24-scope-and-lifetime.html">
+  <link rel="alternate" hreflang="x-default" href="https://ngoprek.org/c-101/en/24-scope-and-lifetime.html">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ngoprek/Learn", "item": "https://ngoprek.org/"}, {"@type": "ListItem", "position": 2, "name": "C 101", "item": "https://ngoprek.org/c-101/en/index.html"}, {"@type": "ListItem", "position": 3, "name": "24. Scope and lifetime", "item": "https://ngoprek.org/c-101/en/24-scope-and-lifetime.html"}]}, {"@type": "TechArticle", "headline": "24. Scope and lifetime", "description": "C 101: Chapter 16 declared a variable inside an if and could not use it after the closing brace.", "url": "https://ngoprek.org/c-101/en/24-scope-and-lifetime.html", "inLanguage": "en", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/", "isPartOf": {"@type": "Book", "name": "C 101", "url": "https://ngoprek.org/c-101/en/index.html", "inLanguage": "en", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/"}}]}</script>
   <link rel="stylesheet" href="../assets/style.css?v=c9fb7c59ec">
 </head>
 <body>
@@ -90,8 +112,579 @@
   </aside>
   <main>
     <article>
-      <h1>24 Scope and lifetime</h1>
-<p>This page is not yet available.</p>
+      <h1 id="24-scope-and-lifetime">24. Scope and lifetime</h1>
+<p>Chapter 16 declared a variable inside an <code>if</code> and could
+not use it after the closing brace. Chapter 18 did the same with a
+<code>for</code> counter, and Chapter 21 noted that each function has
+its own variables. All three are one rule, and this chapter covers it in
+full. Every variable has two properties:</p>
+<ul>
+<li><strong>Scope</strong>: the part of the source code where its name
+can be used.</li>
+<li><strong>Lifetime</strong>: the time, while the program runs, during
+which the variable exists and keeps its value.</li>
+</ul>
+<p>For most variables the two go together: the variable exists while the
+program is inside its block. This chapter also covers the exceptions:
+global variables and <code>static</code> variables. Every example is a
+complete program in <a class="src-link" href="../exercises/24/" target="_blank" rel="noopener"><code>exercises/24/</code></a>.</p>
+<h2 id="block-scope">Block scope</h2>
+<p>A <strong>block</strong> is the code between a <code>{</code> and its
+matching <code>}</code>: the body of a function, an <code>if</code>, a
+loop. A variable declared inside a block can be used from its
+declaration to the end of that block, and nowhere else. This is called
+<strong>block scope</strong>, and such a variable is a <strong>local
+variable</strong>. This is <a class="src-link" href="../exercises/24/01-blocks.c" target="_blank" rel="noopener"><code>exercises/24/01-blocks.c</code></a>:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 24 example: each variable exists from its declaration to the</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="co">// end of the block it is declared in.</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -o blocks exercises/24/01-blocks.c</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./blocks</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> total <span class="op">=</span> <span class="dv">0</span><span class="op">;</span>                      <span class="co">// until the end of main</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">1</span><span class="op">;</span> i <span class="op">&lt;=</span> <span class="dv">3</span><span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span>      <span class="co">// i: the whole for loop</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>        <span class="dt">int</span> doubled <span class="op">=</span> i <span class="op">*</span> <span class="dv">2</span><span class="op">;</span>            <span class="co">// doubled: one round of the body</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>        total <span class="op">+=</span> doubled<span class="op">;</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;i = </span><span class="sc">%d</span><span class="st">, doubled = </span><span class="sc">%d</span><span class="st">, total = </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> i<span class="op">,</span> doubled<span class="op">,</span> total<span class="op">);</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>total <span class="op">&gt;</span> <span class="dv">10</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>        <span class="dt">int</span> extra <span class="op">=</span> total <span class="op">-</span> <span class="dv">10</span><span class="op">;</span>         <span class="co">// extra: this if block only</span></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%d</span><span class="st"> over ten</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> extra<span class="op">);</span></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;total = </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> total<span class="op">);</span></span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>i = 1, doubled = 2, total = 2
+i = 2, doubled = 4, total = 6
+i = 3, doubled = 6, total = 12
+2 over ten
+total = 12</code></pre>
+<p>The comments mark each scope:</p>
+<ul>
+<li><strong><code>total</code></strong> is declared in the block of
+<code>main</code>, so it can be used everywhere in <code>main</code>
+after its declaration, including inside the loop and the
+<code>if</code>. Inner blocks see the variables of the blocks around
+them.</li>
+<li><strong><code>i</code></strong> is declared in the head of the
+<code>for</code>. Its scope is the whole loop: the condition, the step
+and the body. After the loop, <code>i</code> is unknown (Chapter
+18).</li>
+<li><strong><code>doubled</code></strong> is declared in the body of the
+loop. Each round is a new entry into that block, so each round creates
+<code>doubled</code> again, with a new starting value. Its value does
+not carry over to the next round.</li>
+<li><strong><code>extra</code></strong> exists only inside the
+<code>if</code> block. After the <code>}</code>, the name is unknown
+again (Chapter 16).</li>
+</ul>
+<p>Using a name outside its scope is an error, not a warning: GCC stops
+with <code>'extra' undeclared (first use in this function)</code>. The
+fix is always the same: when a value is needed after a block, declare
+the variable <strong>before</strong> the block and only assign to it
+inside.</p>
+<p>The other way round is a good habit: <strong>declare each variable in
+the smallest block that works</strong>. A variable that only one loop
+needs belongs inside that loop. Then it cannot be changed by mistake
+somewhere else, and the reader knows where to look for every use.</p>
+<h2 id="every-function-has-its-own-variables">Every function has its own
+variables</h2>
+<p>The body of a function is a block too. Its local variables, and its
+parameters, belong to that function. This is
+<a class="src-link" href="../exercises/24/02-own-variables.c" target="_blank" rel="noopener"><code>exercises/24/02-own-variables.c</code></a>:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 24 example: every function has its own local variables,</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="co">// and they start again on every call.</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -o own-variables exercises/24/02-own-variables.c</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./own-variables</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> sum_to<span class="op">(</span><span class="dt">int</span> n<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> total <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">1</span><span class="op">;</span> i <span class="op">&lt;=</span> n<span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>        total <span class="op">+=</span> i<span class="op">;</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> total<span class="op">;</span></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> visit<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> visits <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>    visits<span class="op">++;</span></span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;Visit number </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> visits<span class="op">);</span></span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> total <span class="op">=</span> sum_to<span class="op">(</span><span class="dv">10</span><span class="op">);</span></span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;1 + 2 + ... + 10 = </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> total<span class="op">);</span></span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a>    total <span class="op">=</span> <span class="dv">99</span><span class="op">;</span></span>
+<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;sum_to(4) = </span><span class="sc">%d</span><span class="st">, main&#39;s total is still </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> sum_to<span class="op">(</span><span class="dv">4</span><span class="op">),</span> total<span class="op">);</span></span>
+<span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-29"><a href="#cb3-29" aria-hidden="true" tabindex="-1"></a>    visit<span class="op">();</span></span>
+<span id="cb3-30"><a href="#cb3-30" aria-hidden="true" tabindex="-1"></a>    visit<span class="op">();</span></span>
+<span id="cb3-31"><a href="#cb3-31" aria-hidden="true" tabindex="-1"></a>    visit<span class="op">();</span></span>
+<span id="cb3-32"><a href="#cb3-32" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb3-33"><a href="#cb3-33" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>1 + 2 + ... + 10 = 55
+sum_to(4) = 10, main&#39;s total is still 99
+Visit number 1
+Visit number 1
+Visit number 1</code></pre>
+<p>Two things to see:</p>
+<ul>
+<li><strong>Same name, different variables.</strong> <code>main</code>
+and <code>sum_to</code> both have a <code>total</code>. They do not
+touch each other: <code>sum_to</code> sets its own <code>total</code> to
+0 and adds to it, and <code>main</code>'s <code>total</code> stays 99.
+So you can pick names inside a function without checking every other
+function.</li>
+<li><strong>A local variable starts fresh on every call.</strong>
+<code>visit</code> creates <code>visits</code>, sets it to 0, adds one
+and prints 1. When the function returns, <code>visits</code> is gone.
+The next call creates a new one, again starting at 0. A local variable
+cannot remember anything from one call to the next.</li>
+</ul>
+<p><strong>Parameters are local variables</strong> that start with the
+value of their argument. That is pass by value from Chapter 21, seen
+from the inside: <code>n</code> in <code>sum_to</code> is a local
+variable of <code>sum_to</code>, set to a copy of the argument when the
+call begins and gone when it returns.</p>
+<p>A function also cannot see the local variables of its caller.
+<code>sum_to</code> cannot read <code>main</code>'s <code>total</code>,
+and <code>main</code> cannot read <code>sum_to</code>'s <code>i</code>.
+If a function needs a value, it gets it as a parameter; if the caller
+needs a result, the function returns it.</p>
+<h2 id="shadowing-the-same-name-in-an-inner-block">Shadowing: the same
+name in an inner block</h2>
+<p>A block can declare a variable with the same name as one in an outer
+block. Inside the inner block, the name then means the inner variable,
+and the outer one is hidden. This is called <strong>shadowing</strong>,
+and it is almost always a mistake. This is
+<a class="src-link" href="../exercises/24/03-shadowing.c" target="_blank" rel="noopener"><code>exercises/24/03-shadowing.c</code></a>:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 24 example: a variable in an inner block hides one with the</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="co">// same name outside it. This compiles without warnings with the usual</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="co">// flags. Add -Wshadow to see the problem:</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="co">//   gcc -std=c17 -Wall -Wextra -pedantic -Wshadow -o shadowing exercises/24/03-shadowing.c</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="co">//</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -o shadowing exercises/24/03-shadowing.c</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./shadowing</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> score <span class="op">=</span> <span class="dv">72</span><span class="op">;</span></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> bonus <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>score <span class="op">&gt;=</span> <span class="dv">60</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>        <span class="dt">int</span> bonus <span class="op">=</span> <span class="dv">15</span><span class="op">;</span></span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;Bonus inside the if: </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> bonus<span class="op">);</span></span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;Bonus after the if: </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> bonus<span class="op">);</span></span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;Final score: </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> score <span class="op">+</span> bonus<span class="op">);</span></span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>Bonus inside the if: 15
+Bonus after the if: 0
+Final score: 72</code></pre>
+<p>The program meant to set the bonus to 15. The <code>int</code> in
+front of <code>bonus = 15</code> turns the assignment into a
+<strong>declaration</strong> of a second <code>bonus</code>, which
+exists only inside the <code>if</code>. That one gets 15, is printed,
+and is gone at the <code>}</code>. The outer <code>bonus</code> was
+never touched.</p>
+<p>This is the fix from Chapter 16 gone wrong: declare before the block,
+<strong>assign</strong> inside. One extra word, <code>int</code>, turns
+the assignment into a new variable.</p>
+<p><code>-Wall -Wextra</code> do not report shadowing, because it is
+legal C and sometimes done on purpose. GCC has a separate option for it,
+<code>-Wshadow</code>:</p>
+<pre><code>gcc -std=c17 -Wall -Wextra -pedantic -Wshadow -o shadowing exercises/24/03-shadowing.c</code></pre>
+<p>and with it:</p>
+<pre><code>exercises/24/03-shadowing.c: In function &#39;main&#39;:
+exercises/24/03-shadowing.c:16:13: warning: declaration of &#39;bonus&#39; shadows a previous local [-Wshadow]
+   16 |         int bonus = 15;
+      |             ^~~~~
+exercises/24/03-shadowing.c:13:9: note: shadowed declaration is here
+   13 |     int bonus = 0;
+      |         ^~~~~</code></pre>
+<p>The warning points at the inner declaration, and the note at the one
+it hides. Remove the <code>int</code> on line 16, and the final score is
+87.</p>
+<p>The rule for your own code: <strong>do not reuse a name in an inner
+block</strong>. When a program prints a value that should have changed
+and did not, a shadowed variable is one of the first things to check.
+Adding <code>-Wshadow</code> to the compile line finds every one.</p>
+<div class="try-this">
+<p>Fix <a class="src-link" href="../exercises/24/03-shadowing.c" target="_blank" rel="noopener"><code>exercises/24/03-shadowing.c</code></a> by removing the
+<code>int</code> inside the <code>if</code>. Compile it with
+<code>-Wshadow</code> until there is no warning, and check that the
+final score is 87.</p>
+</div>
+<h2 id="global-variables">Global variables</h2>
+<p>A variable declared <strong>outside</strong> every function is a
+<strong>global variable</strong>. Its scope is the rest of the file,
+from its declaration on, so every function below it can read and change
+it. This is <a class="src-link" href="../exercises/24/04-global.c" target="_blank" rel="noopener"><code>exercises/24/04-global.c</code></a>:</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 24 example: a global variable, which every function can read</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="co">// and change.</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -o global exercises/24/04-global.c</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./global</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdbool.h&gt;</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> gold <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> earn<span class="op">(</span><span class="dt">int</span> amount<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>    gold <span class="op">+=</span> amount<span class="op">;</span></span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a><span class="dt">bool</span> spend<span class="op">(</span><span class="dt">int</span> amount<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>amount <span class="op">&gt;</span> gold<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="kw">false</span><span class="op">;</span></span>
+<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a>    gold <span class="op">-=</span> amount<span class="op">;</span></span>
+<span id="cb9-20"><a href="#cb9-20" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="kw">true</span><span class="op">;</span></span>
+<span id="cb9-21"><a href="#cb9-21" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb9-22"><a href="#cb9-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-23"><a href="#cb9-23" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb9-24"><a href="#cb9-24" aria-hidden="true" tabindex="-1"></a>    earn<span class="op">(</span><span class="dv">30</span><span class="op">);</span></span>
+<span id="cb9-25"><a href="#cb9-25" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>spend<span class="op">(</span><span class="dv">12</span><span class="op">))</span> <span class="op">{</span></span>
+<span id="cb9-26"><a href="#cb9-26" aria-hidden="true" tabindex="-1"></a>        puts<span class="op">(</span><span class="st">&quot;Bought a potion.&quot;</span><span class="op">);</span></span>
+<span id="cb9-27"><a href="#cb9-27" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb9-28"><a href="#cb9-28" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(!</span>spend<span class="op">(</span><span class="dv">25</span><span class="op">))</span> <span class="op">{</span></span>
+<span id="cb9-29"><a href="#cb9-29" aria-hidden="true" tabindex="-1"></a>        puts<span class="op">(</span><span class="st">&quot;Not enough gold for a sword.&quot;</span><span class="op">);</span></span>
+<span id="cb9-30"><a href="#cb9-30" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb9-31"><a href="#cb9-31" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;Gold left: </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> gold<span class="op">);</span></span>
+<span id="cb9-32"><a href="#cb9-32" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb9-33"><a href="#cb9-33" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>Bought a potion.
+Not enough gold for a sword.
+Gold left: 18</code></pre>
+<p>It works, and it looks convenient: no parameters, no return values.
+It is also the start of most hard-to-find bugs in larger programs:</p>
+<ul>
+<li><strong>Any function can change it.</strong> When <code>gold</code>
+has the wrong value, the culprit can be any function in the file. With a
+local variable, it is one of the lines in its own block.</li>
+<li><strong>The calls hide what happens.</strong> <code>earn(30);</code>
+does not show that it changes <code>gold</code>. You have to read the
+body of <code>earn</code> to know.</li>
+<li><strong>Names collide.</strong> A local variable named
+<code>gold</code> in any function hides the global one (shadowing
+again), and <code>-Wshadow</code> reports
+<code>shadows a global declaration</code>.</li>
+<li><strong>Functions cannot be reused.</strong> <code>earn</code> only
+works on that one <code>gold</code>. A second player with their own gold
+needs a second set of functions.</li>
+</ul>
+<p>The same shop, written without a global, is
+<a class="src-link" href="../exercises/24/05-no-global.c" target="_blank" rel="noopener"><code>exercises/24/05-no-global.c</code></a>:</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 24 example: the same shop without a global variable. gold</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="co">// belongs to main; the functions get it as a parameter and return</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="co">// what changes.</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -o no-global exercises/24/05-no-global.c</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./no-global</span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdbool.h&gt;</span></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> earn<span class="op">(</span><span class="dt">int</span> gold<span class="op">,</span> <span class="dt">int</span> amount<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> gold <span class="op">+</span> amount<span class="op">;</span></span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a><span class="dt">bool</span> can_afford<span class="op">(</span><span class="dt">int</span> gold<span class="op">,</span> <span class="dt">int</span> price<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> price <span class="op">&lt;=</span> gold<span class="op">;</span></span>
+<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb11-17"><a href="#cb11-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-18"><a href="#cb11-18" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb11-19"><a href="#cb11-19" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> gold <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb11-20"><a href="#cb11-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-21"><a href="#cb11-21" aria-hidden="true" tabindex="-1"></a>    gold <span class="op">=</span> earn<span class="op">(</span>gold<span class="op">,</span> <span class="dv">30</span><span class="op">);</span></span>
+<span id="cb11-22"><a href="#cb11-22" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>can_afford<span class="op">(</span>gold<span class="op">,</span> <span class="dv">12</span><span class="op">))</span> <span class="op">{</span></span>
+<span id="cb11-23"><a href="#cb11-23" aria-hidden="true" tabindex="-1"></a>        gold <span class="op">-=</span> <span class="dv">12</span><span class="op">;</span></span>
+<span id="cb11-24"><a href="#cb11-24" aria-hidden="true" tabindex="-1"></a>        puts<span class="op">(</span><span class="st">&quot;Bought a potion.&quot;</span><span class="op">);</span></span>
+<span id="cb11-25"><a href="#cb11-25" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb11-26"><a href="#cb11-26" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(!</span>can_afford<span class="op">(</span>gold<span class="op">,</span> <span class="dv">25</span><span class="op">))</span> <span class="op">{</span></span>
+<span id="cb11-27"><a href="#cb11-27" aria-hidden="true" tabindex="-1"></a>        puts<span class="op">(</span><span class="st">&quot;Not enough gold for a sword.&quot;</span><span class="op">);</span></span>
+<span id="cb11-28"><a href="#cb11-28" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb11-29"><a href="#cb11-29" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;Gold left: </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> gold<span class="op">);</span></span>
+<span id="cb11-30"><a href="#cb11-30" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb11-31"><a href="#cb11-31" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>The output is the same. Now <code>gold</code> belongs to
+<code>main</code>, and every line that changes it is in
+<code>main</code> and starts with <code>gold =</code> or
+<code>gold -=</code>. The functions only compute: they get values in and
+hand a value back. <code>spend</code> had two results, "did it work" and
+"the new amount". A function returns one value, so it became
+<code>can_afford</code>, and <code>main</code> does the subtraction.
+Chapter 26 shows how a function can change a variable of its caller
+directly, and Chapter 31 how to keep related values together in a
+struct.</p>
+<p>Two differences between global and local variables, besides
+scope:</p>
+<ul>
+<li><strong>A global variable lives as long as the program.</strong> It
+exists before <code>main</code> starts and until the program ends.</li>
+<li><strong>A global variable without a starting value starts at
+0.</strong> A local variable without one holds an unpredictable value
+(Chapter 11). This book gives every variable a starting value
+anyway.</li>
+</ul>
+<p>Rule of thumb: <strong>avoid global variables</strong>. Pass values
+as parameters and return results. A global constant is fine, since
+nobody can change it.</p>
+<h2
+id="static-local-variables-remembering-between-calls"><code>static</code>
+local variables: remembering between calls</h2>
+<p>Sometimes a function does need to remember something from one call to
+the next: a counter, the last number handed out. A normal local variable
+cannot, as <code>visit</code> showed. A global variable can, but then
+every function can change it. A <strong><code>static</code> local
+variable</strong> has both properties you want: the scope of a local
+variable and the lifetime of a global one. This is
+<a class="src-link" href="../exercises/24/06-static-counter.c" target="_blank" rel="noopener"><code>exercises/24/06-static-counter.c</code></a>:</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 24 example: a static local variable keeps its value between</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="co">// calls.</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -o static-counter exercises/24/06-static-counter.c</span></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./static-counter</span></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> visit_plain<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> visits <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>    visits<span class="op">++;</span></span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;plain:  visit </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> visits<span class="op">);</span></span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> visit_static<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a>    <span class="dt">static</span> <span class="dt">int</span> visits <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb12-16"><a href="#cb12-16" aria-hidden="true" tabindex="-1"></a>    visits<span class="op">++;</span></span>
+<span id="cb12-17"><a href="#cb12-17" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;static: visit </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> visits<span class="op">);</span></span>
+<span id="cb12-18"><a href="#cb12-18" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb12-19"><a href="#cb12-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-20"><a href="#cb12-20" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb12-21"><a href="#cb12-21" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> <span class="dv">3</span><span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb12-22"><a href="#cb12-22" aria-hidden="true" tabindex="-1"></a>        visit_plain<span class="op">();</span></span>
+<span id="cb12-23"><a href="#cb12-23" aria-hidden="true" tabindex="-1"></a>        visit_static<span class="op">();</span></span>
+<span id="cb12-24"><a href="#cb12-24" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb12-25"><a href="#cb12-25" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb12-26"><a href="#cb12-26" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>plain:  visit 1
+static: visit 1
+plain:  visit 1
+static: visit 2
+plain:  visit 1
+static: visit 3</code></pre>
+<p>The only difference is the word <code>static</code>. It changes two
+things:</p>
+<ul>
+<li><strong>The variable is created once</strong>, before the program
+starts, and lives until the program ends. Returning from the function
+does not destroy it.</li>
+<li><strong><code>= 0</code> runs once</strong>, at that moment, not on
+every call. That is why the second call sees 1 and makes it 2.</li>
+</ul>
+<p>The scope does not change: the name <code>visits</code> can still
+only be used inside <code>visit_static</code>. No other function can
+reach it.</p>
+<p>Because the starting value is set before the program runs, it must be
+a constant. Using a parameter is an error:</p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> count_from<span class="op">(</span><span class="dt">int</span> start<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>    <span class="dt">static</span> <span class="dt">int</span> next <span class="op">=</span> start<span class="op">;</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>    <span class="op">...</span></span></code></pre></div>
+<pre><code>st.c: In function &#39;count_from&#39;:
+st.c:4:23: error: initializer element is not constant
+    4 |     static int next = start;
+      |                       ^~~~~</code></pre>
+<p>Use <code>static</code> locals sparingly. A function with one gives a
+different answer each time it is called with the same arguments, which
+makes it harder to test and to reason about. A ticket counter or a
+"first call" check is a good use. A running total that the rest of the
+program needs is not: return it, or keep it in the caller.</p>
+<h2 id="lifetime-when-a-local-variable-is-gone">Lifetime: when a local
+variable is gone</h2>
+<p>When a function returns, all its local variables are gone, and the
+memory they used is reused by the next call. Two things follow.</p>
+<p><strong>A function cannot hand back its own local array.</strong> In
+C a function cannot return an array at all. Write the function so that
+the caller owns the array, and the function fills it. Arrays are passed
+without copying (Chapter 22), so the function works on the caller's
+elements. This is <a class="src-link" href="../exercises/24/07-array-owner.c" target="_blank" rel="noopener"><code>exercises/24/07-array-owner.c</code></a>:</p>
+<div class="sourceCode" id="cb16"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 24 example: the caller owns the array, the function fills it.</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="co">// A function cannot return an array, and its own local array is gone</span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a><span class="co">// when it returns.</span></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -o array-owner exercises/24/07-array-owner.c</span></span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./array-owner</span></span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> fill_squares<span class="op">(</span><span class="dt">int</span> a<span class="op">[],</span> <span class="dt">size_t</span> n<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">size_t</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> n<span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a>        <span class="dt">int</span> k <span class="op">=</span> i <span class="op">+</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb16-12"><a href="#cb16-12" aria-hidden="true" tabindex="-1"></a>        a<span class="op">[</span>i<span class="op">]</span> <span class="op">=</span> k <span class="op">*</span> k<span class="op">;</span></span>
+<span id="cb16-13"><a href="#cb16-13" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb16-14"><a href="#cb16-14" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb16-15"><a href="#cb16-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-16"><a href="#cb16-16" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb16-17"><a href="#cb16-17" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> squares<span class="op">[</span><span class="dv">6</span><span class="op">]</span> <span class="op">=</span> <span class="op">{</span><span class="dv">0</span><span class="op">};</span></span>
+<span id="cb16-18"><a href="#cb16-18" aria-hidden="true" tabindex="-1"></a>    <span class="dt">size_t</span> count <span class="op">=</span> <span class="kw">sizeof</span><span class="op">(</span>squares<span class="op">)</span> <span class="op">/</span> <span class="kw">sizeof</span><span class="op">(</span>squares<span class="op">[</span><span class="dv">0</span><span class="op">]);</span></span>
+<span id="cb16-19"><a href="#cb16-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-20"><a href="#cb16-20" aria-hidden="true" tabindex="-1"></a>    fill_squares<span class="op">(</span>squares<span class="op">,</span> count<span class="op">);</span></span>
+<span id="cb16-21"><a href="#cb16-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-22"><a href="#cb16-22" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">size_t</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> count<span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb16-23"><a href="#cb16-23" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%d</span><span class="st"> &quot;</span><span class="op">,</span> squares<span class="op">[</span>i<span class="op">]);</span></span>
+<span id="cb16-24"><a href="#cb16-24" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb16-25"><a href="#cb16-25" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">);</span></span>
+<span id="cb16-26"><a href="#cb16-26" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb16-27"><a href="#cb16-27" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>1 4 9 16 25 36 </code></pre>
+<p><code>squares</code> is a local variable of <code>main</code>, so it
+lives until <code>main</code> ends. <code>fill_squares</code> only works
+on it during the call, and the results are still there afterwards.
+<code>= {0}</code> starts every element at 0, so the array holds known
+values even before it is filled.</p>
+<p><strong>A function must not hand out the address of its local
+variable.</strong> Chapter 26 introduces addresses. When a function
+returns the address of one of its locals, the caller gets the address of
+memory that no longer belongs to anything. GCC warns
+<code>function returns address of local variable</code>, and the program
+reads garbage or crashes. Chapters 26 and 29 come back to this, with the
+ways to do it right.</p>
+<h2
+id="static-outside-a-function-private-to-the-file"><code>static</code>
+outside a function: private to the file</h2>
+<p><code>static</code> has a second meaning, at the top level of a file.
+In front of a global variable or a function, it means "only this file
+can use this name":</p>
+<div class="sourceCode" id="cb18"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="dt">static</span> <span class="dt">int</span> calls <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a><span class="dt">static</span> <span class="dt">int</span> twice<span class="op">(</span><span class="dt">int</span> n<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>    calls<span class="op">++;</span></span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> n <span class="op">*</span> <span class="dv">2</span><span class="op">;</span></span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Every program so far is a single <code>.c</code> file, so this
+changes nothing you can see yet. Chapter 25 splits a program into
+several source files. There, a function without <code>static</code> can
+be called from the other files, and a <code>static</code> one is a
+private helper of its own file. Two files can then each have a
+<code>static</code> helper with the same name without a clash.</p>
+<h2 id="summary">Summary</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Kind</th>
+<th>Declared</th>
+<th>Scope</th>
+<th>Lifetime</th>
+<th>Without a starting value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Local variable</td>
+<td>inside a block</td>
+<td>to the end of the block</td>
+<td>while the block runs</td>
+<td>unpredictable</td>
+</tr>
+<tr>
+<td>Parameter</td>
+<td>in the function head</td>
+<td>the function body</td>
+<td>one call</td>
+<td>the argument's value</td>
+</tr>
+<tr>
+<td><code>static</code> local</td>
+<td>inside a block, with <code>static</code></td>
+<td>to the end of the block</td>
+<td>the whole program</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Global variable</td>
+<td>outside every function</td>
+<td>the rest of the file</td>
+<td>the whole program</td>
+<td>0</td>
+</tr>
+</tbody>
+</table></div>
+<p>In practice:</p>
+<ul>
+<li>Declare variables in the smallest block that works.</li>
+<li>Do not reuse a name in an inner block; <code>-Wshadow</code> finds
+the cases.</li>
+<li>Pass values in as parameters and return results, instead of using
+global variables.</li>
+<li>Use a <code>static</code> local only for a value that one function
+must keep between calls.</li>
+</ul>
+<h2 id="homework">Homework</h2>
+<p>Homework starters are in <a class="src-link" href="../exercises/24/homework/" target="_blank" rel="noopener"><code>exercises/24/homework/</code></a>. Problem
+2 is the "fix the error" kind and does not compile as it is. The others
+compile and run.</p>
+<div class="homework">
+<h3 id="problem-1--predict-the-output">Problem 1 — Predict the
+output</h3>
+<p>Open <a class="src-link" href="../exercises/24/homework/01-predict.c" target="_blank" rel="noopener"><code>exercises/24/homework/01-predict.c</code></a>. <strong>Do not
+run it yet.</strong> Read it and write down the five lines it prints,
+<code>A:</code> to <code>E:</code>, in the comment at the top. Then
+compile and run it. For every line you got wrong, find the rule from
+this chapter that explains it.</p>
+<h3 id="problem-2--fix-the-scope-errors">Problem 2 — Fix the scope
+errors</h3>
+<p>Open <a class="src-link" href="../exercises/24/homework/02-fix-scope.c" target="_blank" rel="noopener"><code>exercises/24/homework/02-fix-scope.c</code></a>. It does not
+compile: each error is a variable used outside its scope. Fix them all,
+so that it compiles with no warnings and prints:</p>
+<pre><code>Checked 5 scores
+Best score: 90
+3 of 5 passed</code></pre>
+<h3 id="problem-3--remove-the-global">Problem 3 — Remove the global</h3>
+<p>Open <a class="src-link" href="../exercises/24/homework/03-remove-global.c" target="_blank" rel="noopener"><code>exercises/24/homework/03-remove-global.c</code></a>. The
+program works, but all four functions use the global variable
+<code>lives</code>. Rewrite it without a global variable:
+<code>lives</code> becomes a local variable of <code>main</code>, each
+function gets it as a parameter, and a function that changes it returns
+the new value. The output must stay exactly the same.</p>
+<h3 id="problem-4--tickets">Problem 4 — Tickets</h3>
+<p>Open <a class="src-link" href="../exercises/24/homework/04-tickets.c" target="_blank" rel="noopener"><code>exercises/24/homework/04-tickets.c</code></a>. Write
+<code>int next_ticket(void)</code>, which returns 1 on the first call, 2
+on the second, and so on, using a <code>static</code> local variable. In
+<code>main</code>, read names until a blank line or the end of input,
+and print a ticket for each:</p>
+<pre><code>Name: Keiko
+Ticket 1: Keiko
+Name: Budi
+Ticket 2: Budi
+Name: 
+2 tickets given out.</code></pre>
+<h3 id="challenge--shadow-hunt">Challenge — Shadow hunt</h3>
+<p>Open <a class="src-link" href="../exercises/24/homework/05-shadow-hunt.c" target="_blank" rel="noopener"><code>exercises/24/homework/05-shadow-hunt.c</code></a>. It compiles
+without a warning, and prints wrong results. Compile it with
+<code>-Wshadow</code> added, use the warnings to find the two bugs, and
+fix them, so that it compiles with no warnings even with
+<code>-Wshadow</code> and prints:</p>
+<pre><code>New highest on day 2: 24
+New highest on day 4: 26
+Total 156, average 22.3, highest 26</code></pre>
+</div>
+<p>Stuck or finished? Open the <a
+href="24-scope-and-lifetime-solutions.html">homework solutions
+page</a>.</p>
 
     </article>
     <nav class="pager">

@@ -121,7 +121,7 @@ dengan:
 ## Apa yang belum boleh kamu gunakan
 
 - Array berisi nama langkah, seperti daftar `"rock"`, `"paper"`, dan
-  `"scissors"` yang dipilih dengan angka (Bab 22). `switch` mencetak
+  `"scissors"` yang dipilih dengan angka (Bab 23). `switch` mencetak
   namanya sebagai gantinya.
 - Fungsi buatanmu sendiri (Bab 21). Tanpa fungsi, pemeriksaan langkah
   dan pemeriksaan hasil ditulis lengkap di `main`.
@@ -144,5 +144,5 @@ Tidak satu pun dari ini wajib untuk menganggap proyeknya selesai.
 Kalau permainannya menerima setiap bentuk langkah, menolak jawaban yang
 tidak dikenal, memilih langkahnya sendiri, mengumumkan hasil yang benar
 untuk seri, menang, dan kalah, dan mencetak skor akhir saat kamu berhenti,
-Bagian 4 selesai. Lanjut ke [Bab 21 — Fungsi](21-functions.html), awal
+Bagian 4 selesai. Lanjut ke [Bab 21 — Fungsi](21-functions.md), awal
 Bagian 5.

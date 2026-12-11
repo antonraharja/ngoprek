@@ -3,8 +3,30 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>23 Working with arrays — C 101</title>
-  <meta name="robots" content="noindex, follow">
+  <title>23. Working with arrays — C 101</title>
+  <meta name="description" content="C 101: Chapter 22 showed how to declare an array, loop over it and pass it to a function.">
+  <meta name="author" content="Anton Raharja via Claude">
+  <link rel="canonical" href="https://ngoprek.org/c-101/en/23-working-with-arrays.html">
+  <meta property="og:site_name" content="Ngoprek/Learn">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="23. Working with arrays — C 101">
+  <meta property="og:description" content="C 101: Chapter 22 showed how to declare an array, loop over it and pass it to a function.">
+  <meta property="og:url" content="https://ngoprek.org/c-101/en/23-working-with-arrays.html">
+  <meta property="og:image" content="https://ngoprek.org/og-image.png?v=74f27f6198">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ngoprek/Learn: programming and informatics learning books, in English and Bahasa Indonesia">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="alternate" type="text/markdown" href="23-working-with-arrays.md">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="id_ID">
+  <link rel="alternate" hreflang="en" href="https://ngoprek.org/c-101/en/23-working-with-arrays.html">
+  <link rel="alternate" hreflang="id" href="https://ngoprek.org/c-101/id/23-working-with-arrays.html">
+  <link rel="alternate" hreflang="x-default" href="https://ngoprek.org/c-101/en/23-working-with-arrays.html">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ngoprek/Learn", "item": "https://ngoprek.org/"}, {"@type": "ListItem", "position": 2, "name": "C 101", "item": "https://ngoprek.org/c-101/en/index.html"}, {"@type": "ListItem", "position": 3, "name": "23. Working with arrays", "item": "https://ngoprek.org/c-101/en/23-working-with-arrays.html"}]}, {"@type": "TechArticle", "headline": "23. Working with arrays", "description": "C 101: Chapter 22 showed how to declare an array, loop over it and pass it to a function.", "url": "https://ngoprek.org/c-101/en/23-working-with-arrays.html", "inLanguage": "en", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/", "isPartOf": {"@type": "Book", "name": "C 101", "url": "https://ngoprek.org/c-101/en/index.html", "inLanguage": "en", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/"}}]}</script>
   <link rel="stylesheet" href="../assets/style.css?v=c9fb7c59ec">
 </head>
 <body>
@@ -90,8 +112,762 @@
   </aside>
   <main>
     <article>
-      <h1>23 Working with arrays</h1>
-<p>This page is not yet available.</p>
+      <h1 id="23-working-with-arrays">23. Working with arrays</h1>
+<p>Chapter 22 showed how to declare an array, loop over it and pass it
+to a function. This chapter is about the jobs programs do with arrays,
+each written as a function you can reuse:</p>
+<ol type="1">
+<li><strong>Search</strong>: where is a value, if it is there at
+all?</li>
+<li><strong>Count, sum, lowest and highest</strong>: the loop patterns
+of Chapter 20, over an array.</li>
+<li><strong>Reverse</strong> the elements in place.</li>
+<li><strong>Insert and remove</strong> in an array that is only partly
+used.</li>
+<li><strong>Sort</strong> from low to high.</li>
+</ol>
+<p>Then three ways to arrange more data: <strong>two-dimensional
+arrays</strong> for tables, <strong>arrays of strings</strong> for lists
+of names, and <strong>parallel arrays</strong> for records with several
+fields. Every example is a complete program in
+<a class="src-link" href="../exercises/23/" target="_blank" rel="noopener"><code>exercises/23/</code></a>.</p>
+<h2 id="search-index-or--1">Search: index or -1</h2>
+<p>A search function answers two questions at once: is the value there,
+and where? In Chapter 20 that took two variables, a found flag and a
+position. A function returns only one value, so it uses a value that can
+never be a position to mean "not found": <code>-1</code>. This is
+<a class="src-link" href="../exercises/23/01-search.c" target="_blank" rel="noopener"><code>exercises/23/01-search.c</code></a>:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 23 example: search an array, returning the index or -1.</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -o search exercises/23/01-search.c</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./search</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdbool.h&gt;</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> find_index<span class="op">(</span><span class="dt">const</span> <span class="dt">int</span> values<span class="op">[],</span> <span class="dt">size_t</span> count<span class="op">,</span> <span class="dt">int</span> target<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">size_t</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> count<span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>values<span class="op">[</span>i<span class="op">]</span> <span class="op">==</span> target<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> <span class="op">(</span><span class="dt">int</span><span class="op">)</span> i<span class="op">;</span>         <span class="co">// first match: stop here</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="op">-</span><span class="dv">1</span><span class="op">;</span>                      <span class="co">// no element matched</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a><span class="dt">bool</span> contains<span class="op">(</span><span class="dt">const</span> <span class="dt">int</span> values<span class="op">[],</span> <span class="dt">size_t</span> count<span class="op">,</span> <span class="dt">int</span> target<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> find_index<span class="op">(</span>values<span class="op">,</span> count<span class="op">,</span> target<span class="op">)</span> <span class="op">!=</span> <span class="op">-</span><span class="dv">1</span><span class="op">;</span></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> tickets<span class="op">[</span><span class="dv">6</span><span class="op">]</span> <span class="op">=</span> <span class="op">{</span><span class="dv">104</span><span class="op">,</span> <span class="dv">233</span><span class="op">,</span> <span class="dv">87</span><span class="op">,</span> <span class="dv">410</span><span class="op">,</span> <span class="dv">233</span><span class="op">,</span> <span class="dv">56</span><span class="op">};</span></span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>    <span class="dt">size_t</span> count <span class="op">=</span> <span class="kw">sizeof</span><span class="op">(</span>tickets<span class="op">)</span> <span class="op">/</span> <span class="kw">sizeof</span><span class="op">(</span>tickets<span class="op">[</span><span class="dv">0</span><span class="op">]);</span></span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> wanted<span class="op">[</span><span class="dv">3</span><span class="op">]</span> <span class="op">=</span> <span class="op">{</span><span class="dv">233</span><span class="op">,</span> <span class="dv">999</span><span class="op">,</span> <span class="dv">56</span><span class="op">};</span></span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">size_t</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> <span class="dv">3</span><span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>        <span class="dt">int</span> index <span class="op">=</span> find_index<span class="op">(</span>tickets<span class="op">,</span> count<span class="op">,</span> wanted<span class="op">[</span>i<span class="op">]);</span></span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>index <span class="op">!=</span> <span class="op">-</span><span class="dv">1</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>            printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%d</span><span class="st"> is at index </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> wanted<span class="op">[</span>i<span class="op">],</span> index<span class="op">);</span></span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span> <span class="cf">else</span> <span class="op">{</span></span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>            printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%d</span><span class="st"> is not in the list</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> wanted<span class="op">[</span>i<span class="op">]);</span></span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> has_87 <span class="op">=</span> contains<span class="op">(</span>tickets<span class="op">,</span> count<span class="op">,</span> <span class="dv">87</span><span class="op">);</span></span>
+<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;Contains 87: </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> has_87<span class="op">);</span></span>
+<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>233 is at index 1
+999 is not in the list
+56 is at index 5
+Contains 87: 1</code></pre>
+<ul>
+<li><strong><code>return (int) i;</code></strong> leaves the function,
+and with it the loop, at the first match (Chapter 21). <code>233</code>
+appears twice; the search stops at index 1 and never looks at index
+4.</li>
+<li><strong><code>return -1;</code></strong> after the loop is only
+reached when no element matched.</li>
+<li><strong>The return type is <code>int</code></strong>, not
+<code>size_t</code>, because a <code>size_t</code> cannot hold
+<code>-1</code>. The <code>(int)</code> cast (Chapter 12) turns the
+index into an <code>int</code>; arrays in this book are far smaller than
+the largest <code>int</code>.</li>
+<li><strong>The caller</strong> must check for <code>-1</code> before
+using the result as an index. <code>tickets[-1]</code> is out of
+bounds.</li>
+</ul>
+<p><code>contains</code> answers only "is it there?" and is written with
+<code>find_index</code>, so the loop exists only once. The list of
+numbers to look for, <code>wanted</code>, is an array too, and
+<code>main</code> loops over it.</p>
+<div class="try-this">
+<p>Add a <code>count_matches</code> function to
+<a class="src-link" href="../exercises/23/01-search.c" target="_blank" rel="noopener"><code>exercises/23/01-search.c</code></a> that returns how many elements
+equal the target, and print it for 233. Then search for a number that is
+the first element: is the result <code>0</code> or <code>-1</code>?</p>
+</div>
+<h2 id="count-sum-lowest-and-highest">Count, sum, lowest and
+highest</h2>
+<p>The patterns of Chapter 20 work the same way over an array, and each
+fits in a short function. This is
+<a class="src-link" href="../exercises/23/02-statistics.c" target="_blank" rel="noopener"><code>exercises/23/02-statistics.c</code></a>:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 23 example: count, sum, average, lowest and highest of an array.</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -o statistics exercises/23/02-statistics.c</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./statistics</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="dt">size_t</span> count_at_least<span class="op">(</span><span class="dt">const</span> <span class="dt">int</span> values<span class="op">[],</span> <span class="dt">size_t</span> count<span class="op">,</span> <span class="dt">int</span> limit<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>    <span class="dt">size_t</span> matches <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">size_t</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> count<span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>values<span class="op">[</span>i<span class="op">]</span> <span class="op">&gt;=</span> limit<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>            matches<span class="op">++;</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> matches<span class="op">;</span></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> sum<span class="op">(</span><span class="dt">const</span> <span class="dt">int</span> values<span class="op">[],</span> <span class="dt">size_t</span> count<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> total <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">size_t</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> count<span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>        total <span class="op">+=</span> values<span class="op">[</span>i<span class="op">];</span></span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> total<span class="op">;</span></span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a><span class="co">// count must be at least 1.</span></span>
+<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> lowest<span class="op">(</span><span class="dt">const</span> <span class="dt">int</span> values<span class="op">[],</span> <span class="dt">size_t</span> count<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> result <span class="op">=</span> values<span class="op">[</span><span class="dv">0</span><span class="op">];</span></span>
+<span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">size_t</span> i <span class="op">=</span> <span class="dv">1</span><span class="op">;</span> i <span class="op">&lt;</span> count<span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb3-29"><a href="#cb3-29" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>values<span class="op">[</span>i<span class="op">]</span> <span class="op">&lt;</span> result<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-30"><a href="#cb3-30" aria-hidden="true" tabindex="-1"></a>            result <span class="op">=</span> values<span class="op">[</span>i<span class="op">];</span></span>
+<span id="cb3-31"><a href="#cb3-31" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb3-32"><a href="#cb3-32" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb3-33"><a href="#cb3-33" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> result<span class="op">;</span></span>
+<span id="cb3-34"><a href="#cb3-34" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb3-35"><a href="#cb3-35" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-36"><a href="#cb3-36" aria-hidden="true" tabindex="-1"></a><span class="co">// count must be at least 1.</span></span>
+<span id="cb3-37"><a href="#cb3-37" aria-hidden="true" tabindex="-1"></a><span class="dt">size_t</span> index_of_highest<span class="op">(</span><span class="dt">const</span> <span class="dt">int</span> values<span class="op">[],</span> <span class="dt">size_t</span> count<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-38"><a href="#cb3-38" aria-hidden="true" tabindex="-1"></a>    <span class="dt">size_t</span> best <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb3-39"><a href="#cb3-39" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">size_t</span> i <span class="op">=</span> <span class="dv">1</span><span class="op">;</span> i <span class="op">&lt;</span> count<span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb3-40"><a href="#cb3-40" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>values<span class="op">[</span>i<span class="op">]</span> <span class="op">&gt;</span> values<span class="op">[</span>best<span class="op">])</span> <span class="op">{</span></span>
+<span id="cb3-41"><a href="#cb3-41" aria-hidden="true" tabindex="-1"></a>            best <span class="op">=</span> i<span class="op">;</span></span>
+<span id="cb3-42"><a href="#cb3-42" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb3-43"><a href="#cb3-43" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb3-44"><a href="#cb3-44" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> best<span class="op">;</span></span>
+<span id="cb3-45"><a href="#cb3-45" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb3-46"><a href="#cb3-46" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-47"><a href="#cb3-47" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-48"><a href="#cb3-48" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> scores<span class="op">[</span><span class="dv">8</span><span class="op">]</span> <span class="op">=</span> <span class="op">{</span><span class="dv">72</span><span class="op">,</span> <span class="dv">95</span><span class="op">,</span> <span class="dv">60</span><span class="op">,</span> <span class="dv">88</span><span class="op">,</span> <span class="dv">95</span><span class="op">,</span> <span class="dv">41</span><span class="op">,</span> <span class="dv">79</span><span class="op">,</span> <span class="dv">83</span><span class="op">};</span></span>
+<span id="cb3-49"><a href="#cb3-49" aria-hidden="true" tabindex="-1"></a>    <span class="dt">size_t</span> count <span class="op">=</span> <span class="kw">sizeof</span><span class="op">(</span>scores<span class="op">)</span> <span class="op">/</span> <span class="kw">sizeof</span><span class="op">(</span>scores<span class="op">[</span><span class="dv">0</span><span class="op">]);</span></span>
+<span id="cb3-50"><a href="#cb3-50" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-51"><a href="#cb3-51" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> total <span class="op">=</span> sum<span class="op">(</span>scores<span class="op">,</span> count<span class="op">);</span></span>
+<span id="cb3-52"><a href="#cb3-52" aria-hidden="true" tabindex="-1"></a>    <span class="dt">size_t</span> best <span class="op">=</span> index_of_highest<span class="op">(</span>scores<span class="op">,</span> count<span class="op">);</span></span>
+<span id="cb3-53"><a href="#cb3-53" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-54"><a href="#cb3-54" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;Scores:      </span><span class="sc">%zu\n</span><span class="st">&quot;</span><span class="op">,</span> count<span class="op">);</span></span>
+<span id="cb3-55"><a href="#cb3-55" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;80 or more:  </span><span class="sc">%zu\n</span><span class="st">&quot;</span><span class="op">,</span> count_at_least<span class="op">(</span>scores<span class="op">,</span> count<span class="op">,</span> <span class="dv">80</span><span class="op">));</span></span>
+<span id="cb3-56"><a href="#cb3-56" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;Total:       </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> total<span class="op">);</span></span>
+<span id="cb3-57"><a href="#cb3-57" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;Average:     </span><span class="sc">%.1f\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="op">(</span><span class="dt">double</span><span class="op">)</span> total <span class="op">/</span> count<span class="op">);</span></span>
+<span id="cb3-58"><a href="#cb3-58" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;Lowest:      </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> lowest<span class="op">(</span>scores<span class="op">,</span> count<span class="op">));</span></span>
+<span id="cb3-59"><a href="#cb3-59" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;Highest:     </span><span class="sc">%d</span><span class="st"> (index </span><span class="sc">%zu</span><span class="st">)</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> scores<span class="op">[</span>best<span class="op">],</span> best<span class="op">);</span></span>
+<span id="cb3-60"><a href="#cb3-60" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb3-61"><a href="#cb3-61" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>Scores:      8
+80 or more:  4
+Total:       613
+Average:     76.6
+Lowest:      41
+Highest:     95 (index 1)</code></pre>
+<ul>
+<li><strong><code>count_at_least</code></strong> and
+<strong><code>sum</code></strong> are the count and accumulate patterns:
+a variable set before the loop, updated in it, returned after it.</li>
+<li><strong><code>lowest</code></strong> starts from the first element,
+<code>values[0]</code>, not from a made-up number, for the reason shown
+in Chapter 20. The loop then starts at index 1. The comment above the
+function says what it needs: with <code>count</code> equal to 0,
+<code>values[0]</code> does not exist. A function cannot check every way
+it can be misused, but it can say what it expects.</li>
+<li><strong><code>index_of_highest</code></strong> returns the
+<em>position</em> of the highest value instead of the value. From a
+position the caller can get the value, <code>scores[best]</code>, and
+more: in a parallel array (later in this chapter) the same index gives
+the name of the player. With <code>&gt;</code>, the first of two equal
+values wins: <code>95</code> is at index 1 and 4, and the result is
+1.</li>
+</ul>
+<p><code>main</code> stores <code>sum(...)</code> in <code>total</code>
+and uses it twice, for the total and the average, instead of calling
+<code>sum</code> twice.</p>
+<h2 id="reverse-in-place">Reverse in place</h2>
+<p>To reverse an array without a second array, swap the first element
+with the last, the second with the second-to-last, and so on, until the
+two meet in the middle. A <strong>swap</strong> needs a temporary
+variable: after <code>a = b;</code> the old value of <code>a</code> is
+gone, so it has to be saved first. This is
+<a class="src-link" href="../exercises/23/03-reverse.c" target="_blank" rel="noopener"><code>exercises/23/03-reverse.c</code></a>:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 23 example: reverse an array in place by swapping pairs.</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -o reverse exercises/23/03-reverse.c</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./reverse</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> print_values<span class="op">(</span><span class="dt">const</span> <span class="dt">int</span> values<span class="op">[],</span> <span class="dt">size_t</span> count<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">size_t</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> count<span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>i <span class="op">&gt;</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>            printf<span class="op">(</span><span class="st">&quot; &quot;</span><span class="op">);</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%d</span><span class="st">&quot;</span><span class="op">,</span> values<span class="op">[</span>i<span class="op">]);</span></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">);</span></span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> reverse<span class="op">(</span><span class="dt">int</span> values<span class="op">[],</span> <span class="dt">size_t</span> count<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">size_t</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> count <span class="op">/</span> <span class="dv">2</span><span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>        <span class="dt">size_t</span> j <span class="op">=</span> count <span class="op">-</span> <span class="dv">1</span> <span class="op">-</span> i<span class="op">;</span>   <span class="co">// the partner from the other end</span></span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>        <span class="dt">int</span> temp <span class="op">=</span> values<span class="op">[</span>i<span class="op">];</span></span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>        values<span class="op">[</span>i<span class="op">]</span> <span class="op">=</span> values<span class="op">[</span>j<span class="op">];</span></span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>        values<span class="op">[</span>j<span class="op">]</span> <span class="op">=</span> temp<span class="op">;</span></span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> odd<span class="op">[</span><span class="dv">5</span><span class="op">]</span> <span class="op">=</span> <span class="op">{</span><span class="dv">1</span><span class="op">,</span> <span class="dv">2</span><span class="op">,</span> <span class="dv">3</span><span class="op">,</span> <span class="dv">4</span><span class="op">,</span> <span class="dv">5</span><span class="op">};</span></span>
+<span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> even<span class="op">[</span><span class="dv">6</span><span class="op">]</span> <span class="op">=</span> <span class="op">{</span><span class="dv">10</span><span class="op">,</span> <span class="dv">20</span><span class="op">,</span> <span class="dv">30</span><span class="op">,</span> <span class="dv">40</span><span class="op">,</span> <span class="dv">50</span><span class="op">,</span> <span class="dv">60</span><span class="op">};</span></span>
+<span id="cb5-29"><a href="#cb5-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-30"><a href="#cb5-30" aria-hidden="true" tabindex="-1"></a>    reverse<span class="op">(</span>odd<span class="op">,</span> <span class="dv">5</span><span class="op">);</span></span>
+<span id="cb5-31"><a href="#cb5-31" aria-hidden="true" tabindex="-1"></a>    print_values<span class="op">(</span>odd<span class="op">,</span> <span class="dv">5</span><span class="op">);</span></span>
+<span id="cb5-32"><a href="#cb5-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-33"><a href="#cb5-33" aria-hidden="true" tabindex="-1"></a>    reverse<span class="op">(</span>even<span class="op">,</span> <span class="dv">6</span><span class="op">);</span></span>
+<span id="cb5-34"><a href="#cb5-34" aria-hidden="true" tabindex="-1"></a>    print_values<span class="op">(</span>even<span class="op">,</span> <span class="dv">6</span><span class="op">);</span></span>
+<span id="cb5-35"><a href="#cb5-35" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb5-36"><a href="#cb5-36" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>5 4 3 2 1
+60 50 40 30 20 10</code></pre>
+<p><code>j = count - 1 - i</code> is the partner of <code>i</code> from
+the other end: for 6 elements, 0 pairs with 5, 1 with 4, 2 with 3. The
+loop runs while <code>i &lt; count / 2</code>, which is 3 rounds for 6
+elements and 2 rounds for 5 (integer division). With 5 elements the
+middle one, <code>3</code>, stays where it is.</p>
+<div class="try-this">
+<p>Change the condition in <a class="src-link" href="../exercises/23/03-reverse.c" target="_blank" rel="noopener"><code>exercises/23/03-reverse.c</code></a> to
+<code>i &lt; count</code> and run it. Both arrays come out in their
+original order. Why?</p>
+</div>
+<h2 id="capacity-and-count-insert-and-remove">Capacity and count: insert
+and remove</h2>
+<p>An array's size is fixed, but the number of values a program has to
+keep often changes: a to-do list grows and shrinks. The usual answer in
+C is an array that is big enough, plus a second variable that counts how
+many elements are <strong>in use</strong>:</p>
+<ul>
+<li>the <strong>capacity</strong> is the size of the array: how many
+elements fit,</li>
+<li>the <strong>count</strong> is how many of them hold real values,
+always at the start of the array, from index 0 to
+<code>count - 1</code>.</li>
+</ul>
+<p>Elements from <code>count</code> on are unused, and every loop runs
+to <code>count</code>, not to the capacity. This is
+<a class="src-link" href="../exercises/23/04-insert-remove.c" target="_blank" rel="noopener"><code>exercises/23/04-insert-remove.c</code></a>:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 23 example: a list with a fixed capacity and a count of used</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="co">// slots. Inserting shifts elements right, removing shifts them left.</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -o insert-remove exercises/23/04-insert-remove.c</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./insert-remove</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> print_list<span class="op">(</span><span class="dt">const</span> <span class="dt">int</span> values<span class="op">[],</span> <span class="dt">size_t</span> count<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;[&quot;</span><span class="op">);</span></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">size_t</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> count<span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>i <span class="op">&gt;</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>            printf<span class="op">(</span><span class="st">&quot;, &quot;</span><span class="op">);</span></span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%d</span><span class="st">&quot;</span><span class="op">,</span> values<span class="op">[</span>i<span class="op">]);</span></span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;] (</span><span class="sc">%zu</span><span class="st"> used)</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> count<span class="op">);</span></span>
+<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a><span class="co">// Returns the new count. A full list or a position past the end is left</span></span>
+<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a><span class="co">// unchanged, and the old count is returned.</span></span>
+<span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a><span class="dt">size_t</span> insert_at<span class="op">(</span><span class="dt">int</span> values<span class="op">[],</span> <span class="dt">size_t</span> count<span class="op">,</span> <span class="dt">size_t</span> capacity<span class="op">,</span> <span class="dt">size_t</span> pos<span class="op">,</span> <span class="dt">int</span> value<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb7-22"><a href="#cb7-22" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>count <span class="op">==</span> capacity <span class="op">||</span> pos <span class="op">&gt;</span> count<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb7-23"><a href="#cb7-23" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> count<span class="op">;</span></span>
+<span id="cb7-24"><a href="#cb7-24" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb7-25"><a href="#cb7-25" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">size_t</span> i <span class="op">=</span> count<span class="op">;</span> i <span class="op">&gt;</span> pos<span class="op">;</span> i<span class="op">--)</span> <span class="op">{</span></span>
+<span id="cb7-26"><a href="#cb7-26" aria-hidden="true" tabindex="-1"></a>        values<span class="op">[</span>i<span class="op">]</span> <span class="op">=</span> values<span class="op">[</span>i <span class="op">-</span> <span class="dv">1</span><span class="op">];</span></span>
+<span id="cb7-27"><a href="#cb7-27" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb7-28"><a href="#cb7-28" aria-hidden="true" tabindex="-1"></a>    values<span class="op">[</span>pos<span class="op">]</span> <span class="op">=</span> value<span class="op">;</span></span>
+<span id="cb7-29"><a href="#cb7-29" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> count <span class="op">+</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb7-30"><a href="#cb7-30" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb7-31"><a href="#cb7-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-32"><a href="#cb7-32" aria-hidden="true" tabindex="-1"></a><span class="co">// Returns the new count. A position that is not in use changes nothing.</span></span>
+<span id="cb7-33"><a href="#cb7-33" aria-hidden="true" tabindex="-1"></a><span class="dt">size_t</span> remove_at<span class="op">(</span><span class="dt">int</span> values<span class="op">[],</span> <span class="dt">size_t</span> count<span class="op">,</span> <span class="dt">size_t</span> pos<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb7-34"><a href="#cb7-34" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>pos <span class="op">&gt;=</span> count<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb7-35"><a href="#cb7-35" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> count<span class="op">;</span></span>
+<span id="cb7-36"><a href="#cb7-36" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb7-37"><a href="#cb7-37" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">size_t</span> i <span class="op">=</span> pos<span class="op">;</span> i <span class="op">+</span> <span class="dv">1</span> <span class="op">&lt;</span> count<span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb7-38"><a href="#cb7-38" aria-hidden="true" tabindex="-1"></a>        values<span class="op">[</span>i<span class="op">]</span> <span class="op">=</span> values<span class="op">[</span>i <span class="op">+</span> <span class="dv">1</span><span class="op">];</span></span>
+<span id="cb7-39"><a href="#cb7-39" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb7-40"><a href="#cb7-40" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> count <span class="op">-</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb7-41"><a href="#cb7-41" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb7-42"><a href="#cb7-42" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-43"><a href="#cb7-43" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb7-44"><a href="#cb7-44" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> list<span class="op">[</span><span class="dv">5</span><span class="op">]</span> <span class="op">=</span> <span class="op">{</span><span class="dv">0</span><span class="op">};</span></span>
+<span id="cb7-45"><a href="#cb7-45" aria-hidden="true" tabindex="-1"></a>    <span class="dt">const</span> <span class="dt">size_t</span> CAPACITY <span class="op">=</span> <span class="kw">sizeof</span><span class="op">(</span>list<span class="op">)</span> <span class="op">/</span> <span class="kw">sizeof</span><span class="op">(</span>list<span class="op">[</span><span class="dv">0</span><span class="op">]);</span></span>
+<span id="cb7-46"><a href="#cb7-46" aria-hidden="true" tabindex="-1"></a>    <span class="dt">size_t</span> count <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb7-47"><a href="#cb7-47" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-48"><a href="#cb7-48" aria-hidden="true" tabindex="-1"></a>    count <span class="op">=</span> insert_at<span class="op">(</span>list<span class="op">,</span> count<span class="op">,</span> CAPACITY<span class="op">,</span> count<span class="op">,</span> <span class="dv">30</span><span class="op">);</span>    <span class="co">// add at the end</span></span>
+<span id="cb7-49"><a href="#cb7-49" aria-hidden="true" tabindex="-1"></a>    count <span class="op">=</span> insert_at<span class="op">(</span>list<span class="op">,</span> count<span class="op">,</span> CAPACITY<span class="op">,</span> count<span class="op">,</span> <span class="dv">50</span><span class="op">);</span></span>
+<span id="cb7-50"><a href="#cb7-50" aria-hidden="true" tabindex="-1"></a>    print_list<span class="op">(</span>list<span class="op">,</span> count<span class="op">);</span></span>
+<span id="cb7-51"><a href="#cb7-51" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-52"><a href="#cb7-52" aria-hidden="true" tabindex="-1"></a>    count <span class="op">=</span> insert_at<span class="op">(</span>list<span class="op">,</span> count<span class="op">,</span> CAPACITY<span class="op">,</span> <span class="dv">0</span><span class="op">,</span> <span class="dv">10</span><span class="op">);</span>        <span class="co">// add at the front</span></span>
+<span id="cb7-53"><a href="#cb7-53" aria-hidden="true" tabindex="-1"></a>    count <span class="op">=</span> insert_at<span class="op">(</span>list<span class="op">,</span> count<span class="op">,</span> CAPACITY<span class="op">,</span> <span class="dv">2</span><span class="op">,</span> <span class="dv">40</span><span class="op">);</span>        <span class="co">// add in the middle</span></span>
+<span id="cb7-54"><a href="#cb7-54" aria-hidden="true" tabindex="-1"></a>    print_list<span class="op">(</span>list<span class="op">,</span> count<span class="op">);</span></span>
+<span id="cb7-55"><a href="#cb7-55" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-56"><a href="#cb7-56" aria-hidden="true" tabindex="-1"></a>    count <span class="op">=</span> remove_at<span class="op">(</span>list<span class="op">,</span> count<span class="op">,</span> <span class="dv">1</span><span class="op">);</span>                      <span class="co">// remove 30</span></span>
+<span id="cb7-57"><a href="#cb7-57" aria-hidden="true" tabindex="-1"></a>    print_list<span class="op">(</span>list<span class="op">,</span> count<span class="op">);</span></span>
+<span id="cb7-58"><a href="#cb7-58" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-59"><a href="#cb7-59" aria-hidden="true" tabindex="-1"></a>    count <span class="op">=</span> insert_at<span class="op">(</span>list<span class="op">,</span> count<span class="op">,</span> CAPACITY<span class="op">,</span> count<span class="op">,</span> <span class="dv">60</span><span class="op">);</span></span>
+<span id="cb7-60"><a href="#cb7-60" aria-hidden="true" tabindex="-1"></a>    count <span class="op">=</span> insert_at<span class="op">(</span>list<span class="op">,</span> count<span class="op">,</span> CAPACITY<span class="op">,</span> count<span class="op">,</span> <span class="dv">70</span><span class="op">);</span></span>
+<span id="cb7-61"><a href="#cb7-61" aria-hidden="true" tabindex="-1"></a>    count <span class="op">=</span> insert_at<span class="op">(</span>list<span class="op">,</span> count<span class="op">,</span> CAPACITY<span class="op">,</span> count<span class="op">,</span> <span class="dv">80</span><span class="op">);</span>    <span class="co">// full: ignored</span></span>
+<span id="cb7-62"><a href="#cb7-62" aria-hidden="true" tabindex="-1"></a>    print_list<span class="op">(</span>list<span class="op">,</span> count<span class="op">);</span></span>
+<span id="cb7-63"><a href="#cb7-63" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb7-64"><a href="#cb7-64" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>[30, 50] (2 used)
+[10, 30, 40, 50] (4 used)
+[10, 40, 50] (3 used)
+[10, 40, 50, 60, 70] (5 used)</code></pre>
+<p><strong>Inserting</strong> at position <code>pos</code> makes room by
+moving every element from <code>pos</code> on one place to the right.
+The loop has to start at the end: moving <code>values[pos]</code> first
+would overwrite <code>values[pos + 1]</code> before that value was
+moved. Inserting <code>40</code> at index 2 into
+<code>[10, 30, 50]</code>:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Array (count 3, capacity 5)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>start</td>
+<td><code>10 30 50 _ _</code></td>
+</tr>
+<tr>
+<td><code>values[3] = values[2]</code></td>
+<td><code>10 30 50 50 _</code></td>
+</tr>
+<tr>
+<td><code>values[2] = 40</code></td>
+<td><code>10 30 40 50 _</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>The loop runs only once here, for <code>i = 3</code>;
+<code>i &gt; pos</code> stops it before index 2. Inserting at
+<code>count</code> moves nothing and adds at the end.</p>
+<p><strong>Removing</strong> at position <code>pos</code> moves every
+element after it one place to the left, starting right after
+<code>pos</code>, so each value is copied before it is overwritten. The
+last used element is then left behind as an old copy, but the count goes
+down by one, so it is no longer in use.</p>
+<p>Both functions <strong>return the new count</strong>, and the caller
+stores it: <code>count = insert_at(...)</code>. A function cannot change
+the caller's <code>count</code> variable, only its own copy (Chapter
+21); Chapter 26 shows another way. When the list is full, or the
+position is not valid, <code>insert_at</code> returns the old count and
+changes nothing. The last insert of <code>80</code> is ignored this
+way.</p>
+<p><code>CAPACITY</code> is a <code>const</code> worked out with
+<code>sizeof</code> where the array is declared, so the functions never
+need the number 5.</p>
+<div class="warn">
+<p>Forgetting <code>count = </code> in front of the call compiles
+without a warning. The function moves the elements, but
+<code>count</code> keeps its old value: after an insert the last element
+is not printed, and after a remove the old copy at the end still is.</p>
+</div>
+<h2 id="sorting">Sorting</h2>
+<p>Many jobs are easier on a sorted array: the lowest value is first,
+the highest last, and equal values are neighbours. <strong>Selection
+sort</strong> is a simple way to sort:</p>
+<ol type="1">
+<li>Find the smallest element and swap it into position 0.</li>
+<li>Find the smallest of the rest and swap it into position 1.</li>
+<li>Go on until only the last element is left; it is then the
+largest.</li>
+</ol>
+<p>This is <a class="src-link" href="../exercises/23/05-selection-sort.c" target="_blank" rel="noopener"><code>exercises/23/05-selection-sort.c</code></a>. It prints the
+array after each round, so you can follow the steps:</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 23 example: sort an array from low to high with selection sort.</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -o selection-sort exercises/23/05-selection-sort.c</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./selection-sort</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> print_values<span class="op">(</span><span class="dt">const</span> <span class="dt">int</span> values<span class="op">[],</span> <span class="dt">size_t</span> count<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">size_t</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> count<span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>i <span class="op">&gt;</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>            printf<span class="op">(</span><span class="st">&quot; &quot;</span><span class="op">);</span></span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%d</span><span class="st">&quot;</span><span class="op">,</span> values<span class="op">[</span>i<span class="op">]);</span></span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">);</span></span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> selection_sort<span class="op">(</span><span class="dt">int</span> values<span class="op">[],</span> <span class="dt">size_t</span> count<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">size_t</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">+</span> <span class="dv">1</span> <span class="op">&lt;</span> count<span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a>        <span class="co">// Find the smallest element from position i to the end.</span></span>
+<span id="cb9-20"><a href="#cb9-20" aria-hidden="true" tabindex="-1"></a>        <span class="dt">size_t</span> smallest <span class="op">=</span> i<span class="op">;</span></span>
+<span id="cb9-21"><a href="#cb9-21" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> <span class="op">(</span><span class="dt">size_t</span> j <span class="op">=</span> i <span class="op">+</span> <span class="dv">1</span><span class="op">;</span> j <span class="op">&lt;</span> count<span class="op">;</span> j<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb9-22"><a href="#cb9-22" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> <span class="op">(</span>values<span class="op">[</span>j<span class="op">]</span> <span class="op">&lt;</span> values<span class="op">[</span>smallest<span class="op">])</span> <span class="op">{</span></span>
+<span id="cb9-23"><a href="#cb9-23" aria-hidden="true" tabindex="-1"></a>                smallest <span class="op">=</span> j<span class="op">;</span></span>
+<span id="cb9-24"><a href="#cb9-24" aria-hidden="true" tabindex="-1"></a>            <span class="op">}</span></span>
+<span id="cb9-25"><a href="#cb9-25" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb9-26"><a href="#cb9-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-27"><a href="#cb9-27" aria-hidden="true" tabindex="-1"></a>        <span class="co">// Swap it into position i.</span></span>
+<span id="cb9-28"><a href="#cb9-28" aria-hidden="true" tabindex="-1"></a>        <span class="dt">int</span> temp <span class="op">=</span> values<span class="op">[</span>i<span class="op">];</span></span>
+<span id="cb9-29"><a href="#cb9-29" aria-hidden="true" tabindex="-1"></a>        values<span class="op">[</span>i<span class="op">]</span> <span class="op">=</span> values<span class="op">[</span>smallest<span class="op">];</span></span>
+<span id="cb9-30"><a href="#cb9-30" aria-hidden="true" tabindex="-1"></a>        values<span class="op">[</span>smallest<span class="op">]</span> <span class="op">=</span> temp<span class="op">;</span></span>
+<span id="cb9-31"><a href="#cb9-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-32"><a href="#cb9-32" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;After round </span><span class="sc">%zu</span><span class="st">: &quot;</span><span class="op">,</span> i <span class="op">+</span> <span class="dv">1</span><span class="op">);</span></span>
+<span id="cb9-33"><a href="#cb9-33" aria-hidden="true" tabindex="-1"></a>        print_values<span class="op">(</span>values<span class="op">,</span> count<span class="op">);</span></span>
+<span id="cb9-34"><a href="#cb9-34" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb9-35"><a href="#cb9-35" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb9-36"><a href="#cb9-36" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-37"><a href="#cb9-37" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb9-38"><a href="#cb9-38" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> numbers<span class="op">[</span><span class="dv">6</span><span class="op">]</span> <span class="op">=</span> <span class="op">{</span><span class="dv">29</span><span class="op">,</span> <span class="dv">10</span><span class="op">,</span> <span class="dv">14</span><span class="op">,</span> <span class="dv">37</span><span class="op">,</span> <span class="dv">13</span><span class="op">,</span> <span class="dv">5</span><span class="op">};</span></span>
+<span id="cb9-39"><a href="#cb9-39" aria-hidden="true" tabindex="-1"></a>    <span class="dt">size_t</span> count <span class="op">=</span> <span class="kw">sizeof</span><span class="op">(</span>numbers<span class="op">)</span> <span class="op">/</span> <span class="kw">sizeof</span><span class="op">(</span>numbers<span class="op">[</span><span class="dv">0</span><span class="op">]);</span></span>
+<span id="cb9-40"><a href="#cb9-40" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-41"><a href="#cb9-41" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;Before:        &quot;</span><span class="op">);</span></span>
+<span id="cb9-42"><a href="#cb9-42" aria-hidden="true" tabindex="-1"></a>    print_values<span class="op">(</span>numbers<span class="op">,</span> count<span class="op">);</span></span>
+<span id="cb9-43"><a href="#cb9-43" aria-hidden="true" tabindex="-1"></a>    selection_sort<span class="op">(</span>numbers<span class="op">,</span> count<span class="op">);</span></span>
+<span id="cb9-44"><a href="#cb9-44" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb9-45"><a href="#cb9-45" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>Before:        29 10 14 37 13 5
+After round 1: 5 10 14 37 13 29
+After round 2: 5 10 14 37 13 29
+After round 3: 5 10 13 37 14 29
+After round 4: 5 10 13 14 37 29
+After round 5: 5 10 13 14 29 37</code></pre>
+<p>After round <code>n</code>, the first <code>n</code> elements are the
+<code>n</code> smallest, in order. In round 2 the smallest of the rest,
+<code>10</code>, is already at index 1, so the swap exchanges the
+element with itself and nothing moves.</p>
+<p>The inner loop is the lowest-value pattern, starting from position
+<code>i</code>, and it keeps the <em>index</em> of the smallest value,
+as <code>index_of_highest</code> did. The outer loop runs while
+<code>i + 1 &lt; count</code>, which is the same as
+<code>i &lt; count - 1</code> but cannot go wrong when
+<code>count</code> is 0: <code>count - 1</code> would wrap around to the
+largest <code>size_t</code> value.</p>
+<p>To sort from high to low, change <code>&lt;</code> in the comparison
+to <code>&gt;</code>. The homework sorts with another method, bubble
+sort.</p>
+<div class="note">
+<p>Selection sort compares every element with every later one: for 1000
+elements that is about half a million comparisons. That is fine for the
+small arrays in this book. The C library has a general sort function,
+<code>qsort</code>, which is much faster on large arrays. Using it needs
+pointers to functions, so it comes in Chapter 27.</p>
+</div>
+<h2 id="two-dimensional-arrays">Two-dimensional arrays</h2>
+<p>A table of numbers, such as points per player per round, has rows and
+columns. C writes it as an array of arrays:</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> points<span class="op">[</span><span class="dv">3</span><span class="op">][</span><span class="dv">4</span><span class="op">];</span></span></code></pre></div>
+<p>That is 3 rows, each an array of 4 <code>int</code>.
+<code>points[1]</code> is the second row, and <code>points[1][2]</code>
+is the third element of that row. The first index is the row, the second
+the column, and both start at 0. This is
+<a class="src-link" href="../exercises/23/06-grid.c" target="_blank" rel="noopener"><code>exercises/23/06-grid.c</code></a>:</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 23 example: a two-dimensional array, read with nested loops</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="co">// and passed to a function with its column count written in.</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -o grid exercises/23/06-grid.c</span></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./grid</span></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> row_total<span class="op">(</span><span class="dt">int</span> points<span class="op">[][</span><span class="dv">4</span><span class="op">],</span> <span class="dt">size_t</span> row<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> total <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">size_t</span> col <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> col <span class="op">&lt;</span> <span class="dv">4</span><span class="op">;</span> col<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>        total <span class="op">+=</span> points<span class="op">[</span>row<span class="op">][</span>col<span class="op">];</span></span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> total<span class="op">;</span></span>
+<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-16"><a href="#cb12-16" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb12-17"><a href="#cb12-17" aria-hidden="true" tabindex="-1"></a>    <span class="co">// 3 players (rows), 4 rounds (columns)</span></span>
+<span id="cb12-18"><a href="#cb12-18" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> points<span class="op">[</span><span class="dv">3</span><span class="op">][</span><span class="dv">4</span><span class="op">]</span> <span class="op">=</span> <span class="op">{</span></span>
+<span id="cb12-19"><a href="#cb12-19" aria-hidden="true" tabindex="-1"></a>        <span class="op">{</span><span class="dv">5</span><span class="op">,</span> <span class="dv">3</span><span class="op">,</span> <span class="dv">8</span><span class="op">,</span> <span class="dv">2</span><span class="op">},</span></span>
+<span id="cb12-20"><a href="#cb12-20" aria-hidden="true" tabindex="-1"></a>        <span class="op">{</span><span class="dv">7</span><span class="op">,</span> <span class="dv">7</span><span class="op">,</span> <span class="dv">1</span><span class="op">,</span> <span class="dv">6</span><span class="op">},</span></span>
+<span id="cb12-21"><a href="#cb12-21" aria-hidden="true" tabindex="-1"></a>        <span class="op">{</span><span class="dv">4</span><span class="op">,</span> <span class="dv">9</span><span class="op">,</span> <span class="dv">3</span><span class="op">,</span> <span class="dv">5</span><span class="op">}</span></span>
+<span id="cb12-22"><a href="#cb12-22" aria-hidden="true" tabindex="-1"></a>    <span class="op">};</span></span>
+<span id="cb12-23"><a href="#cb12-23" aria-hidden="true" tabindex="-1"></a>    <span class="dt">size_t</span> rows <span class="op">=</span> <span class="kw">sizeof</span><span class="op">(</span>points<span class="op">)</span> <span class="op">/</span> <span class="kw">sizeof</span><span class="op">(</span>points<span class="op">[</span><span class="dv">0</span><span class="op">]);</span></span>
+<span id="cb12-24"><a href="#cb12-24" aria-hidden="true" tabindex="-1"></a>    <span class="dt">size_t</span> cols <span class="op">=</span> <span class="kw">sizeof</span><span class="op">(</span>points<span class="op">[</span><span class="dv">0</span><span class="op">])</span> <span class="op">/</span> <span class="kw">sizeof</span><span class="op">(</span>points<span class="op">[</span><span class="dv">0</span><span class="op">][</span><span class="dv">0</span><span class="op">]);</span></span>
+<span id="cb12-25"><a href="#cb12-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-26"><a href="#cb12-26" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%zu</span><span class="st"> rows, </span><span class="sc">%zu</span><span class="st"> columns</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> rows<span class="op">,</span> cols<span class="op">);</span></span>
+<span id="cb12-27"><a href="#cb12-27" aria-hidden="true" tabindex="-1"></a>    points<span class="op">[</span><span class="dv">1</span><span class="op">][</span><span class="dv">2</span><span class="op">]</span> <span class="op">=</span> <span class="dv">4</span><span class="op">;</span>           <span class="co">// player 2, round 3</span></span>
+<span id="cb12-28"><a href="#cb12-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-29"><a href="#cb12-29" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">size_t</span> row <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> row <span class="op">&lt;</span> rows<span class="op">;</span> row<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb12-30"><a href="#cb12-30" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;Player </span><span class="sc">%zu</span><span class="st">:&quot;</span><span class="op">,</span> row <span class="op">+</span> <span class="dv">1</span><span class="op">);</span></span>
+<span id="cb12-31"><a href="#cb12-31" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> <span class="op">(</span><span class="dt">size_t</span> col <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> col <span class="op">&lt;</span> cols<span class="op">;</span> col<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb12-32"><a href="#cb12-32" aria-hidden="true" tabindex="-1"></a>            printf<span class="op">(</span><span class="st">&quot; </span><span class="sc">%2d</span><span class="st">&quot;</span><span class="op">,</span> points<span class="op">[</span>row<span class="op">][</span>col<span class="op">]);</span></span>
+<span id="cb12-33"><a href="#cb12-33" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb12-34"><a href="#cb12-34" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;  total </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> row_total<span class="op">(</span>points<span class="op">,</span> row<span class="op">));</span></span>
+<span id="cb12-35"><a href="#cb12-35" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb12-36"><a href="#cb12-36" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb12-37"><a href="#cb12-37" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>3 rows, 4 columns
+Player 1:  5  3  8  2  total 18
+Player 2:  7  7  4  6  total 24
+Player 3:  4  9  3  5  total 21</code></pre>
+<ul>
+<li><strong>The initialiser</strong> has one inner list per row.
+<code>= {0}</code> sets every element of a 2D array to 0, as for a plain
+array.</li>
+<li><strong><code>sizeof</code></strong> gives both sizes: the whole
+array divided by one row is the number of rows, one row divided by one
+element is the number of columns.</li>
+<li><strong>Nested loops</strong> (Chapter 19) walk through the table:
+the outer loop over the rows, the inner loop over the columns of the
+current row.</li>
+<li><strong>The parameter <code>int points[][4]</code></strong> leaves
+the number of rows open, so the caller passes it if the function needs
+it, but it must state the number of columns. To find
+<code>points[row][col]</code>, the function has to know how long each
+row is. A function for this parameter only accepts tables with exactly 4
+columns.</li>
+</ul>
+<p><code>row_total</code> only reads the table, so it would normally be
+<code>const int points[][4]</code>. In C17 that gives a warning at the
+call, because a <code>const</code> table and a non-<code>const</code>
+table count as different types:</p>
+<pre><code>exercises/23/06-grid.c: In function &#39;main&#39;:
+exercises/23/06-grid.c:34:42: warning: invalid use of pointers to arrays with different qualifiers in ISO C before C23 [-Wpedantic]
+   34 |         printf(&quot;  total %d\n&quot;, row_total(points, row));
+      |                                          ^~~~~~</code></pre>
+<p>C23, the next version of the standard, allows it. Under C17 this book
+leaves <code>const</code> off two-dimensional parameters.</p>
+<div class="try-this">
+<p>Add a function
+<code>int round_total(int points[][4], size_t rows, size_t col)</code>
+to <a class="src-link" href="../exercises/23/06-grid.c" target="_blank" rel="noopener"><code>exercises/23/06-grid.c</code></a> that adds up one column, and
+print the total of each round under the table. Which loop is outside
+now?</p>
+</div>
+<h2 id="arrays-of-strings">Arrays of strings</h2>
+<p>A string is a <code>char</code> array, so a list of strings is a
+two-dimensional <code>char</code> array: one row per string, and each
+row long enough for the longest string plus its <code>'\0'</code>.</p>
+<div class="sourceCode" id="cb15"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="dt">char</span> names<span class="op">[</span><span class="dv">3</span><span class="op">][</span><span class="dv">20</span><span class="op">];</span></span></code></pre></div>
+<p>holds 3 names of up to 19 characters. <code>names[i]</code> is one
+row, a <code>char[20]</code>, and works everywhere a string works: with
+<code>%s</code>, <code>strlen</code>, <code>strcmp</code> and
+<code>fgets</code>. This is <a class="src-link" href="../exercises/23/07-names.c" target="_blank" rel="noopener"><code>exercises/23/07-names.c</code></a>:</p>
+<div class="sourceCode" id="cb16"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 23 example: arrays of strings. Each row of a 2D char array</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="co">// holds one string.</span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -o names exercises/23/07-names.c</span></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./names</span></span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;string.h&gt;</span></span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> print_menu<span class="op">(</span><span class="dt">const</span> <span class="dt">char</span> items<span class="op">[][</span><span class="dv">9</span><span class="op">],</span> <span class="dt">size_t</span> count<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">size_t</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> count<span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%zu</span><span class="st">. </span><span class="sc">%s\n</span><span class="st">&quot;</span><span class="op">,</span> i <span class="op">+</span> <span class="dv">1</span><span class="op">,</span> items<span class="op">[</span>i<span class="op">]);</span></span>
+<span id="cb16-12"><a href="#cb16-12" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb16-13"><a href="#cb16-13" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb16-14"><a href="#cb16-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-15"><a href="#cb16-15" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb16-16"><a href="#cb16-16" aria-hidden="true" tabindex="-1"></a>    <span class="dt">const</span> <span class="dt">char</span> moves<span class="op">[</span><span class="dv">3</span><span class="op">][</span><span class="dv">9</span><span class="op">]</span> <span class="op">=</span> <span class="op">{</span><span class="st">&quot;rock&quot;</span><span class="op">,</span> <span class="st">&quot;paper&quot;</span><span class="op">,</span> <span class="st">&quot;scissors&quot;</span><span class="op">};</span></span>
+<span id="cb16-17"><a href="#cb16-17" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span> names<span class="op">[</span><span class="dv">3</span><span class="op">][</span><span class="dv">20</span><span class="op">]</span> <span class="op">=</span> <span class="op">{</span><span class="st">&quot;&quot;</span><span class="op">};</span></span>
+<span id="cb16-18"><a href="#cb16-18" aria-hidden="true" tabindex="-1"></a>    <span class="dt">size_t</span> count <span class="op">=</span> <span class="kw">sizeof</span><span class="op">(</span>names<span class="op">)</span> <span class="op">/</span> <span class="kw">sizeof</span><span class="op">(</span>names<span class="op">[</span><span class="dv">0</span><span class="op">]);</span></span>
+<span id="cb16-19"><a href="#cb16-19" aria-hidden="true" tabindex="-1"></a>    <span class="dt">size_t</span> longest <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb16-20"><a href="#cb16-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-21"><a href="#cb16-21" aria-hidden="true" tabindex="-1"></a>    print_menu<span class="op">(</span>moves<span class="op">,</span> <span class="dv">3</span><span class="op">);</span></span>
+<span id="cb16-22"><a href="#cb16-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-23"><a href="#cb16-23" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">size_t</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> count<span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb16-24"><a href="#cb16-24" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;Name </span><span class="sc">%zu</span><span class="st">: &quot;</span><span class="op">,</span> i <span class="op">+</span> <span class="dv">1</span><span class="op">);</span></span>
+<span id="cb16-25"><a href="#cb16-25" aria-hidden="true" tabindex="-1"></a>        fgets<span class="op">(</span>names<span class="op">[</span>i<span class="op">],</span> <span class="kw">sizeof</span><span class="op">(</span>names<span class="op">[</span>i<span class="op">]),</span> stdin<span class="op">);</span></span>
+<span id="cb16-26"><a href="#cb16-26" aria-hidden="true" tabindex="-1"></a>        names<span class="op">[</span>i<span class="op">][</span>strcspn<span class="op">(</span>names<span class="op">[</span>i<span class="op">],</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">)]</span> <span class="op">=</span> <span class="ch">&#39;</span><span class="sc">\0</span><span class="ch">&#39;</span><span class="op">;</span></span>
+<span id="cb16-27"><a href="#cb16-27" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb16-28"><a href="#cb16-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-29"><a href="#cb16-29" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">size_t</span> i <span class="op">=</span> <span class="dv">1</span><span class="op">;</span> i <span class="op">&lt;</span> count<span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb16-30"><a href="#cb16-30" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>strlen<span class="op">(</span>names<span class="op">[</span>i<span class="op">])</span> <span class="op">&gt;</span> strlen<span class="op">(</span>names<span class="op">[</span>longest<span class="op">]))</span> <span class="op">{</span></span>
+<span id="cb16-31"><a href="#cb16-31" aria-hidden="true" tabindex="-1"></a>            longest <span class="op">=</span> i<span class="op">;</span></span>
+<span id="cb16-32"><a href="#cb16-32" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb16-33"><a href="#cb16-33" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb16-34"><a href="#cb16-34" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-35"><a href="#cb16-35" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;Longest name: </span><span class="sc">%s</span><span class="st"> (</span><span class="sc">%zu</span><span class="st"> letters)</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> names<span class="op">[</span>longest<span class="op">],</span> strlen<span class="op">(</span>names<span class="op">[</span>longest<span class="op">]));</span></span>
+<span id="cb16-36"><a href="#cb16-36" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;Its first letter: </span><span class="sc">%c\n</span><span class="st">&quot;</span><span class="op">,</span> names<span class="op">[</span>longest<span class="op">][</span><span class="dv">0</span><span class="op">]);</span></span>
+<span id="cb16-37"><a href="#cb16-37" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb16-38"><a href="#cb16-38" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>A run:</p>
+<pre><code>1. rock
+2. paper
+3. scissors
+Name 1: Keiko
+Name 2: Anastasia
+Name 3: Budi
+Longest name: Anastasia (9 letters)
+Its first letter: A</code></pre>
+<ul>
+<li><strong><code>moves</code></strong> is the list that the
+Rock-Paper-Scissors project could not have yet. <code>"scissors"</code>
+has 8 letters, so each row needs 9 <code>char</code>s. With a move
+stored as a number 0, 1 or 2, <code>moves[move]</code> is its name, and
+no <code>switch</code> is needed to print it.</li>
+<li><strong><code>print_menu</code></strong> takes
+<code>const char items[][9]</code>: the number of columns is part of the
+type, as for <code>int</code> tables. <code>moves</code> is declared
+<code>const</code> itself, so the <code>const</code> parameter gives no
+warning.</li>
+<li><strong><code>= {""}</code></strong> sets the first name to the
+empty string, and the rest of the array to <code>'\0'</code> like any
+partial initialiser. Every row starts as an empty string.</li>
+<li><strong><code>fgets(names[i], sizeof(names[i]), stdin)</code></strong>
+reads into one row. In <code>main</code>, <code>sizeof(names[i])</code>
+is 20, the size of one row.</li>
+<li><strong><code>names[longest][0]</code></strong> is the first
+character of one name: first the row, then the position in it.</li>
+</ul>
+<h2 id="parallel-arrays">Parallel arrays</h2>
+<p>To keep a name <em>and</em> a score for each player, use two arrays
+of the same length, where index <code>i</code> in one belongs to index
+<code>i</code> in the other. These are <strong>parallel arrays</strong>.
+This is <a class="src-link" href="../exercises/23/08-parallel.c" target="_blank" rel="noopener"><code>exercises/23/08-parallel.c</code></a>:</p>
+<div class="sourceCode" id="cb18"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 23 example: parallel arrays. Index i in names and index i in</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="co">// scores belong to the same player.</span></span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -o parallel exercises/23/08-parallel.c</span></span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./parallel</span></span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdbool.h&gt;</span></span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;string.h&gt;</span></span>
+<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-10"><a href="#cb18-10" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb18-11"><a href="#cb18-11" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span> names<span class="op">[</span><span class="dv">4</span><span class="op">][</span><span class="dv">20</span><span class="op">]</span> <span class="op">=</span> <span class="op">{</span><span class="st">&quot;Ana&quot;</span><span class="op">,</span> <span class="st">&quot;Budi&quot;</span><span class="op">,</span> <span class="st">&quot;Keiko&quot;</span><span class="op">,</span> <span class="st">&quot;Mei&quot;</span><span class="op">};</span></span>
+<span id="cb18-12"><a href="#cb18-12" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> scores<span class="op">[</span><span class="dv">4</span><span class="op">]</span> <span class="op">=</span> <span class="op">{</span><span class="dv">82</span><span class="op">,</span> <span class="dv">67</span><span class="op">,</span> <span class="dv">91</span><span class="op">,</span> <span class="dv">74</span><span class="op">};</span></span>
+<span id="cb18-13"><a href="#cb18-13" aria-hidden="true" tabindex="-1"></a>    <span class="dt">size_t</span> count <span class="op">=</span> <span class="kw">sizeof</span><span class="op">(</span>scores<span class="op">)</span> <span class="op">/</span> <span class="kw">sizeof</span><span class="op">(</span>scores<span class="op">[</span><span class="dv">0</span><span class="op">]);</span></span>
+<span id="cb18-14"><a href="#cb18-14" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span> line<span class="op">[</span><span class="dv">50</span><span class="op">]</span> <span class="op">=</span> <span class="st">&quot;&quot;</span><span class="op">;</span></span>
+<span id="cb18-15"><a href="#cb18-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-16"><a href="#cb18-16" aria-hidden="true" tabindex="-1"></a>    <span class="dt">size_t</span> best <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb18-17"><a href="#cb18-17" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">size_t</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> count<span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb18-18"><a href="#cb18-18" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%-6s</span><span class="st"> </span><span class="sc">%3d\n</span><span class="st">&quot;</span><span class="op">,</span> names<span class="op">[</span>i<span class="op">],</span> scores<span class="op">[</span>i<span class="op">]);</span></span>
+<span id="cb18-19"><a href="#cb18-19" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>scores<span class="op">[</span>i<span class="op">]</span> <span class="op">&gt;</span> scores<span class="op">[</span>best<span class="op">])</span> <span class="op">{</span></span>
+<span id="cb18-20"><a href="#cb18-20" aria-hidden="true" tabindex="-1"></a>            best <span class="op">=</span> i<span class="op">;</span></span>
+<span id="cb18-21"><a href="#cb18-21" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb18-22"><a href="#cb18-22" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb18-23"><a href="#cb18-23" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;Best: </span><span class="sc">%s</span><span class="st"> with </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> names<span class="op">[</span>best<span class="op">],</span> scores<span class="op">[</span>best<span class="op">]);</span></span>
+<span id="cb18-24"><a href="#cb18-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-25"><a href="#cb18-25" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;Look up a player: &quot;</span><span class="op">);</span></span>
+<span id="cb18-26"><a href="#cb18-26" aria-hidden="true" tabindex="-1"></a>    fgets<span class="op">(</span>line<span class="op">,</span> <span class="kw">sizeof</span> line<span class="op">,</span> stdin<span class="op">);</span></span>
+<span id="cb18-27"><a href="#cb18-27" aria-hidden="true" tabindex="-1"></a>    line<span class="op">[</span>strcspn<span class="op">(</span>line<span class="op">,</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">)]</span> <span class="op">=</span> <span class="ch">&#39;</span><span class="sc">\0</span><span class="ch">&#39;</span><span class="op">;</span></span>
+<span id="cb18-28"><a href="#cb18-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-29"><a href="#cb18-29" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> found <span class="op">=</span> <span class="kw">false</span><span class="op">;</span></span>
+<span id="cb18-30"><a href="#cb18-30" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">size_t</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> count<span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb18-31"><a href="#cb18-31" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>strcmp<span class="op">(</span>names<span class="op">[</span>i<span class="op">],</span> line<span class="op">)</span> <span class="op">==</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb18-32"><a href="#cb18-32" aria-hidden="true" tabindex="-1"></a>            printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%s</span><span class="st"> has </span><span class="sc">%d</span><span class="st"> points</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> names<span class="op">[</span>i<span class="op">],</span> scores<span class="op">[</span>i<span class="op">]);</span></span>
+<span id="cb18-33"><a href="#cb18-33" aria-hidden="true" tabindex="-1"></a>            found <span class="op">=</span> <span class="kw">true</span><span class="op">;</span></span>
+<span id="cb18-34"><a href="#cb18-34" aria-hidden="true" tabindex="-1"></a>            <span class="cf">break</span><span class="op">;</span></span>
+<span id="cb18-35"><a href="#cb18-35" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb18-36"><a href="#cb18-36" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb18-37"><a href="#cb18-37" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(!</span>found<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb18-38"><a href="#cb18-38" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;No player called </span><span class="sc">%s\n</span><span class="st">&quot;</span><span class="op">,</span> line<span class="op">);</span></span>
+<span id="cb18-39"><a href="#cb18-39" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb18-40"><a href="#cb18-40" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb18-41"><a href="#cb18-41" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Two runs:</p>
+<pre><code>Ana     82
+Budi    67
+Keiko   91
+Mei     74
+Best: Keiko with 91
+Look up a player: Keiko
+Keiko has 91 points
+
+Ana     82
+Budi    67
+Keiko   91
+Mei     74
+Best: Keiko with 91
+Look up a player: keiko
+No player called keiko</code></pre>
+<p><code>%-6s</code> prints the name left-aligned in 6 places (Chapter
+9), so the scores line up. <code>best</code> is an index, not a score,
+so it leads to the name and the score together. The lookup is the search
+pattern with a found flag; <code>strcmp</code> compares exactly, so
+<code>keiko</code> does not match <code>Keiko</code>.</p>
+<p>Parallel arrays have one weak point: nothing ties the two arrays
+together except your care. Sorting the scores without moving the names
+the same way mixes up who has which score. The homework challenge sorts
+both together. Chapter 31 introduces <strong>structs</strong>, which
+keep a name and a score in one value, so a single array of them is
+enough.</p>
+<h2 id="homework">Homework</h2>
+<p>Homework files are in <a class="src-link" href="../exercises/23/homework/" target="_blank" rel="noopener"><code>exercises/23/homework/</code></a>. Each
+starter compiles and runs as it is. Replace the <code>TODO</code> parts
+with your own code.</p>
+<div class="homework">
+<h3 id="problem-1--last-match">Problem 1 — Last match</h3>
+<p>Open <a class="src-link" href="../exercises/23/homework/01-last-index.c" target="_blank" rel="noopener"><code>exercises/23/homework/01-last-index.c</code></a>. Write
+<code>int last_index(const int values[], size_t count, int target)</code>,
+which returns the index of the <strong>last</strong> element equal to
+<code>target</code>, or <code>-1</code>. Search from the end and stop at
+the first match. For the array in the file:</p>
+<pre><code>Last 7 at index 6
+Last 2 at index 5
+No 5</code></pre>
+<h3 id="problem-2--remove-every-match">Problem 2 — Remove every
+match</h3>
+<p>Open <a class="src-link" href="../exercises/23/homework/02-remove-all.c" target="_blank" rel="noopener"><code>exercises/23/homework/02-remove-all.c</code></a>. Write
+<code>size_t remove_all(int values[], size_t count, int unwanted)</code>,
+which removes every element equal to <code>unwanted</code>, keeps the
+rest in order and returns the new count. Use one pass and two indexes.
+Removing <code>0</code>:</p>
+<pre><code>[3, 0, 5, 0, 0, 8, 1, 0] (8 used)
+[3, 5, 8, 1] (4 used)</code></pre>
+<h3 id="problem-3--bubble-sort">Problem 3 — Bubble sort</h3>
+<p>Open <a class="src-link" href="../exercises/23/homework/03-bubble-sort.c" target="_blank" rel="noopener"><code>exercises/23/homework/03-bubble-sort.c</code></a>. Write
+<code>void bubble_sort(int values[], size_t count)</code>. One pass
+compares every pair of neighbours and swaps the pair if it is in the
+wrong order. Repeat passes until a pass makes no swap, and print the
+array after each pass. The output starts:</p>
+<pre><code>Before: 29 10 14 37 13 5
+Pass 1: 10 14 29 13 5 37
+Pass 2: 10 14 13 5 29 37</code></pre>
+<h3 id="problem-4--sales-table">Problem 4 — Sales table</h3>
+<p>Open <a class="src-link" href="../exercises/23/homework/04-sales-table.c" target="_blank" rel="noopener"><code>exercises/23/homework/04-sales-table.c</code></a>. A 2D array
+holds the sales of 3 shops in 4 quarters. Print each shop's row with its
+total, then a line with the total of each quarter and the grand
+total:</p>
+<pre><code>Shop 1:   12   15    9   20   56
+Shop 2:    8   11   14   10   43
+Shop 3:   17    6   13   18   54
+Total:    37   32   36   48  153</code></pre>
+<h3 id="challenge--ranking">Challenge — Ranking</h3>
+<p>Open <a class="src-link" href="../exercises/23/homework/05-ranking.c" target="_blank" rel="noopener"><code>exercises/23/homework/05-ranking.c</code></a>. Read lines such
+as <code>Keiko 91</code> until a blank line or the end of input, into
+parallel arrays for up to 5 players. Skip a line without a name and a
+score with <code>Skipped.</code>, and stop with
+<code>List is full.</code> when there is no room. Then sort both arrays
+together, highest score first, and print the ranking:</p>
+<pre><code>1. Keiko 91
+2. Ana 82
+3. Mei 74</code></pre>
+<p>With no players, print <code>No players.</code>.</p>
+</div>
+<p>Stuck or finished? Open the <a
+href="23-working-with-arrays-solutions.html">homework solutions
+page</a>.</p>
 
     </article>
     <nav class="pager">

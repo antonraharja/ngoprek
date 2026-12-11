@@ -3,8 +3,30 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>25 Header file dan beberapa file sumber — C 101</title>
-  <meta name="robots" content="noindex, follow">
+  <title>25. Header file dan beberapa source file — C 101</title>
+  <meta name="description" content="C 101: Semua program sejauh ini berada dalam satu file .c. Dengan fungsi, file itu cepat membesar, dan sebagian fungsi berguna di lebih dari satu program.">
+  <meta name="author" content="Anton Raharja via Claude">
+  <link rel="canonical" href="https://ngoprek.org/c-101/id/25-headers-and-source-files.html">
+  <meta property="og:site_name" content="Ngoprek/Learn">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="25. Header file dan beberapa source file — C 101">
+  <meta property="og:description" content="C 101: Semua program sejauh ini berada dalam satu file .c. Dengan fungsi, file itu cepat membesar, dan sebagian fungsi berguna di lebih dari satu program.">
+  <meta property="og:url" content="https://ngoprek.org/c-101/id/25-headers-and-source-files.html">
+  <meta property="og:image" content="https://ngoprek.org/og-image.png?v=74f27f6198">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ngoprek/Learn: programming and informatics learning books, in English and Bahasa Indonesia">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="alternate" type="text/markdown" href="25-headers-and-source-files.md">
+  <meta property="og:locale" content="id_ID">
+  <meta property="og:locale:alternate" content="en_US">
+  <link rel="alternate" hreflang="en" href="https://ngoprek.org/c-101/en/25-headers-and-source-files.html">
+  <link rel="alternate" hreflang="id" href="https://ngoprek.org/c-101/id/25-headers-and-source-files.html">
+  <link rel="alternate" hreflang="x-default" href="https://ngoprek.org/c-101/en/25-headers-and-source-files.html">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ngoprek/Learn", "item": "https://ngoprek.org/"}, {"@type": "ListItem", "position": 2, "name": "C 101", "item": "https://ngoprek.org/c-101/id/index.html"}, {"@type": "ListItem", "position": 3, "name": "25. Header file dan beberapa source file", "item": "https://ngoprek.org/c-101/id/25-headers-and-source-files.html"}]}, {"@type": "TechArticle", "headline": "25. Header file dan beberapa source file", "description": "C 101: Semua program sejauh ini berada dalam satu file .c. Dengan fungsi, file itu cepat membesar, dan sebagian fungsi berguna di lebih dari satu program.", "url": "https://ngoprek.org/c-101/id/25-headers-and-source-files.html", "inLanguage": "id", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/", "isPartOf": {"@type": "Book", "name": "C 101", "url": "https://ngoprek.org/c-101/id/index.html", "inLanguage": "id", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/"}}]}</script>
   <link rel="stylesheet" href="../assets/style.css?v=c9fb7c59ec">
 </head>
 <body>
@@ -90,8 +112,671 @@
   </aside>
   <main>
     <article>
-      <h1>25 Header file dan beberapa file sumber</h1>
-<p>Halaman ini belum tersedia dalam Bahasa Indonesia. Baca versi <a href="../en/25-headers-and-source-files.html">English</a>.</p>
+      <h1 id="25-header-file-dan-beberapa-source-file">25. Header file dan
+beberapa source file</h1>
+<p>Semua program sejauh ini berada dalam satu file <code>.c</code>.
+Dengan fungsi, file itu cepat membesar, dan sebagian fungsi berguna di
+lebih dari satu program. C memungkinkan kamu memecah program ke beberapa
+<strong>source file</strong> (<code>.c</code>) dan membagikan apa yang
+ditawarkan masing-masing lewat <strong>header file</strong>
+(<code>.h</code>).</p>
+<p>Bab ini menunjukkan apa yang dilakukan <code>#include</code>, cara
+memecah program menjadi satu header dan dua source file, cara GCC
+meng-compile dan me-link-nya, dan cara membaca error linker yang
+menyertainya. Bab ini juga menjelaskan baris
+<code>#include &lt;stdio.h&gt;</code> yang di Bab 07 kamu salin begitu
+saja.</p>
+<h2 id="apa-yang-sebenarnya-dilakukan-include">Apa yang sebenarnya
+dilakukan <code>#include</code></h2>
+<p>Sebelum GCC meng-compile sebuah file, tahap pertama yang disebut
+<strong>preprocessor</strong> membacanya. Preprocessor menangani
+baris-baris yang diawali <code>#</code>. Untuk <code>#include</code>,
+yang dilakukannya sederhana: baris itu diganti dengan seluruh isi file
+yang disebut. Ini salin-tempel, yang dikerjakan untukmu.</p>
+<p>Hasilnya bisa kamu lihat. <code>gcc -E</code> hanya menjalankan
+preprocessor dan mencetak apa yang akan diterima compiler;
+<code>-P</code> membuang penanda baris dari GCC. Dari folder
+<code>c-work</code>-mu, hitung jadi berapa baris
+<a class="src-link" href="../exercises/07/01-hello.c" target="_blank" rel="noopener"><code>exercises/07/01-hello.c</code></a>:</p>
+<pre><code>$ gcc -E -P exercises/07/01-hello.c | wc -l
+311</code></pre>
+<p>File-nya 10 baris. Sekitar 300 sisanya berasal dari
+<code>stdio.h</code>. <code>tail</code> menampilkan bagian akhirnya,
+tempat kodemu sendiri berada:</p>
+<pre><code>$ gcc -E -P exercises/07/01-hello.c | tail -n 6
+extern int __overflow (FILE *, int);
+
+int main(void) {
+    printf(&quot;Hello, world!\n&quot;);
+    return 0;
+}</code></pre>
+<p>Komentarnya juga hilang: preprocessor membuangnya. Sebagian besar
+dari 300 baris itu adalah <strong>deklarasi</strong>, baris yang memberi
+tahu compiler nama, parameter, dan tipe nilai kembali sebuah fungsi,
+tanpa isinya. Ini deklarasi untuk <code>printf</code>:</p>
+<pre><code>$ gcc -E -P exercises/07/01-hello.c | grep &quot;int printf (&quot;
+extern int printf (const char *__restrict __format, ...);</code></pre>
+<p>Ini sebuah prototype, jenis yang sama dengan yang kamu tulis di Bab
+21, hanya lebih sulit dibaca. <code>const char *</code> adalah cara lain
+menulis parameter teks (Bab 28 menjelaskan <code>*</code>-nya),
+<code>...</code> berarti "argumen tambahan berapa pun", dan
+<code>extern</code> dijelaskan di bawah. Isi <code>printf</code> tidak
+ada di <code>stdio.h</code>. Isinya sudah lama di-compile ke dalam
+library C, yang ditambahkan linker ke setiap program (Bab 10).</p>
+<p>Jadi <code>#include &lt;stdio.h&gt;</code> memberi file-mu prototype
+fungsi-fungsi input/output, supaya compiler bisa memeriksa setiap
+pemanggilan. Itulah tugas sebuah header: <strong>header menyebut apa
+yang ada; kodenya ada di tempat lain</strong>.</p>
+<h2 id="satu-program-tiga-file">Satu program, tiga file</h2>
+<p>Ini <a class="src-link" href="../exercises/25/01-dice-one-file.c" target="_blank" rel="noopener"><code>exercises/25/01-dice-one-file.c</code></a>, program kecil
+bergaya Bab 21: prototype di atas, <code>main</code>, lalu
+definisinya.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 25 example: a small dice program in one file, before the split.</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -o dice-one exercises/25/01-dice-one-file.c</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./dice-one</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdlib.h&gt;</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;time.h&gt;</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> roll_die<span class="op">(</span><span class="dt">int</span> sides<span class="op">);</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> roll_dice<span class="op">(</span><span class="dt">int</span> count<span class="op">,</span> <span class="dt">int</span> sides<span class="op">);</span></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>    srand<span class="op">(</span>time<span class="op">(</span>NULL<span class="op">));</span></span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;One six-sided die: </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> roll_die<span class="op">(</span><span class="dv">6</span><span class="op">));</span></span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;Two six-sided dice: </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> roll_dice<span class="op">(</span><span class="dv">2</span><span class="op">,</span> <span class="dv">6</span><span class="op">));</span></span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;One twenty-sided die: </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> roll_die<span class="op">(</span><span class="dv">20</span><span class="op">));</span></span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> roll_die<span class="op">(</span><span class="dt">int</span> sides<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> rand<span class="op">()</span> <span class="op">%</span> sides <span class="op">+</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> roll_dice<span class="op">(</span><span class="dt">int</span> count<span class="op">,</span> <span class="dt">int</span> sides<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb4-26"><a href="#cb4-26" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> total <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb4-27"><a href="#cb4-27" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> count<span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb4-28"><a href="#cb4-28" aria-hidden="true" tabindex="-1"></a>        total <span class="op">+=</span> roll_die<span class="op">(</span>sides<span class="op">);</span></span>
+<span id="cb4-29"><a href="#cb4-29" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb4-30"><a href="#cb4-30" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> total<span class="op">;</span></span>
+<span id="cb4-31"><a href="#cb4-31" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>One six-sided die: 3
+Two six-sided dice: 8
+One twenty-sided die: 6</code></pre>
+<p>Angkanya acak, jadi punyamu berbeda. Kedua fungsi dadu itu bisa
+dipakai di permainan apa pun. Untuk memakainya di program lain, kamu
+harus menyalinnya, lalu memperbaiki setiap bug dua kali. Lebih baik
+fungsi itu pindah ke file-nya sendiri. Folder
+<a class="src-link" href="../exercises/25/02-dice/" target="_blank" rel="noopener"><code>exercises/25/02-dice/</code></a> berisi versi yang sudah dipecah,
+dalam tiga file.</p>
+<p><code>dice.h</code>, header-nya, berisi prototype:</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 25 example: the header of the dice module. Prototypes only.</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="pp">#ifndef DICE_H</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="pp">#define DICE_H</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> roll_die<span class="op">(</span><span class="dt">int</span> sides<span class="op">);</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> roll_dice<span class="op">(</span><span class="dt">int</span> count<span class="op">,</span> <span class="dt">int</span> sides<span class="op">);</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> dice_rolls_made<span class="op">(</span><span class="dt">void</span><span class="op">);</span></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a><span class="pp">#endif</span></span></code></pre></div>
+<p><code>dice.c</code> berisi definisi:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 25 example: the dice module. The definitions of the functions</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="co">// declared in dice.h, plus a counter and a helper that are private to</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="co">// this file.</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdlib.h&gt;</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&quot;dice.h&quot;</span></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a><span class="dt">static</span> <span class="dt">int</span> rolls_made <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a><span class="dt">static</span> <span class="dt">int</span> at_least_two<span class="op">(</span><span class="dt">int</span> sides<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>sides <span class="op">&lt;</span> <span class="dv">2</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="dv">2</span><span class="op">;</span></span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> sides<span class="op">;</span></span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> roll_die<span class="op">(</span><span class="dt">int</span> sides<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a>    rolls_made<span class="op">++;</span></span>
+<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> rand<span class="op">()</span> <span class="op">%</span> at_least_two<span class="op">(</span>sides<span class="op">)</span> <span class="op">+</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb7-22"><a href="#cb7-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-23"><a href="#cb7-23" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> roll_dice<span class="op">(</span><span class="dt">int</span> count<span class="op">,</span> <span class="dt">int</span> sides<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb7-24"><a href="#cb7-24" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> total <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb7-25"><a href="#cb7-25" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> count<span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb7-26"><a href="#cb7-26" aria-hidden="true" tabindex="-1"></a>        total <span class="op">+=</span> roll_die<span class="op">(</span>sides<span class="op">);</span></span>
+<span id="cb7-27"><a href="#cb7-27" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb7-28"><a href="#cb7-28" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> total<span class="op">;</span></span>
+<span id="cb7-29"><a href="#cb7-29" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb7-30"><a href="#cb7-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-31"><a href="#cb7-31" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> dice_rolls_made<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb7-32"><a href="#cb7-32" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> rolls_made<span class="op">;</span></span>
+<span id="cb7-33"><a href="#cb7-33" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p><code>main.c</code> meng-include header itu dan memakai
+fungsinya:</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 25 example: the dice program split into main.c, dice.c and dice.h.</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -o dice exercises/25/02-dice/main.c exercises/25/02-dice/dice.c</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./dice</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdlib.h&gt;</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;time.h&gt;</span></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&quot;dice.h&quot;</span></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>    srand<span class="op">(</span>time<span class="op">(</span>NULL<span class="op">));</span></span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;One six-sided die: </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> roll_die<span class="op">(</span><span class="dv">6</span><span class="op">));</span></span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;Two six-sided dice: </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> roll_dice<span class="op">(</span><span class="dv">2</span><span class="op">,</span> <span class="dv">6</span><span class="op">));</span></span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;One twenty-sided die: </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> roll_die<span class="op">(</span><span class="dv">20</span><span class="op">));</span></span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;Dice rolled: </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> dice_rolls_made<span class="op">());</span></span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Modul dadu ini juga menghitung lemparannya, dan punya fungsi pembantu
+yang mengubah dadu dengan kurang dari dua sisi menjadi dadu dua sisi.
+Keduanya ditandai <code>static</code>; bagian tentang
+<code>static</code> di bawah menjelaskan alasannya.</p>
+<p>Untuk membuat programnya, berikan <strong>kedua</strong> file
+<code>.c</code> ke GCC. Header-nya tidak ada di perintah: baris
+<code>#include</code> yang membawanya masuk.</p>
+<pre><code>gcc -std=c17 -Wall -Wextra -pedantic -o dice exercises/25/02-dice/main.c exercises/25/02-dice/dice.c
+./dice</code></pre>
+<p>Output:</p>
+<pre><code>One six-sided die: 3
+Two six-sided dice: 8
+One twenty-sided die: 6
+Dice rolled: 4</code></pre>
+<p>Empat lemparan: satu, dua untuk <code>roll_dice(2, 6)</code>, dan
+satu lagi.</p>
+<p>Pembagiannya mengikuti satu aturan:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>File</th>
+<th>Berisi</th>
+<th>Dibaca oleh</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>dice.h</code></td>
+<td>prototype: <em>apa</em> yang ditawarkan modul</td>
+<td>setiap file yang memakai modul, dan <code>dice.c</code> sendiri</td>
+</tr>
+<tr>
+<td><code>dice.c</code></td>
+<td>definisi: <em>bagaimana</em> caranya, dan fungsi pembantu yang
+privat</td>
+<td>compiler, sekali</td>
+</tr>
+<tr>
+<td><code>main.c</code></td>
+<td>programnya, yang memakai modul</td>
+<td>compiler, sekali</td>
+</tr>
+</tbody>
+</table></div>
+<p>Sebuah header beserta file <code>.c</code>-nya sering disebut
+<strong>modul</strong>. Nama fungsinya diawali nama modul
+(<code>dice_rolls_made</code>), supaya pembaca <code>main.c</code> tahu
+dari mana fungsi itu berasal. Nama pendek yang sudah jelas seperti
+<code>roll_die</code> juga tidak apa-apa.</p>
+<div class="note">
+<p>Shell bisa mengisi nama file untukmu:
+<code><a class="src-link" href="../exercises/25/02-dice/" target="_blank" rel="noopener">exercises/25/02-dice/</a>*.c</code> berarti semua file <code>.c</code>
+di folder itu. Baris <code>// Compile:</code> di buku ini menulis
+file-nya satu per satu, supaya kamu bisa melihat persis apa yang
+di-compile.</p>
+</div>
+<p>Preprocessor menempelkan <code>dice.h</code> ke dalam
+<code>main.c</code> persis seperti ia menempelkan <code>stdio.h</code>.
+Baris-baris terakhir dari
+<code>gcc -E -P <a class="src-link" href="../exercises/25/02-dice/main.c" target="_blank" rel="noopener">exercises/25/02-dice/main.c</a></code>:</p>
+<pre><code>int roll_die(int sides);
+int roll_dice(int count, int sides);
+int dice_rolls_made(void);
+int main(void) {
+    srand(time(((void *)0)));
+    printf(&quot;One six-sided die: %d\n&quot;, roll_die(6));
+    printf(&quot;Two six-sided dice: %d\n&quot;, roll_dice(2, 6));
+    printf(&quot;One twenty-sided die: %d\n&quot;, roll_die(20));
+    printf(&quot;Dice rolled: %d\n&quot;, dice_rolls_made());
+    return 0;
+}</code></pre>
+<p>Ketiga prototype berdiri tepat di atas <code>main</code>, tempat Bab
+21 menaruhnya dengan tangan. Baris include guard sudah hilang; bagian
+berikutnya membahasnya. Dan <code>NULL</code> sudah menjadi
+<code>((void *)0)</code>: <code>NULL</code> juga didefinisikan di sebuah
+header. Bab 26 menjelaskan artinya.</p>
+<h2 id="mengapa-dicec-meng-include-header-nya-sendiri">Mengapa
+<code>dice.c</code> meng-include header-nya sendiri</h2>
+<p><code>dice.c</code> tidak memanggil apa pun dari <code>dice.h</code>,
+tapi tetap meng-include-nya. Dengan begitu compiler bisa membandingkan
+setiap prototype dengan definisinya. Kalau keduanya suatu saat tidak
+cocok, error-nya langsung muncul. Di sini <code>roll_die</code> mendapat
+parameter kedua di <code>dice.c</code>, tapi header-nya masih menyebut
+satu:</p>
+<pre><code>exercises/25/02-dice/dice.c:18:5: error: conflicting types for &#39;roll_die&#39;; have &#39;int(int,  int)&#39;
+   18 | int roll_die(int sides, int bonus) {
+      |     ^~~~~~~~
+In file included from exercises/25/02-dice/dice.c:7:
+exercises/25/02-dice/dice.h:6:5: note: previous declaration of &#39;roll_die&#39; with type &#39;int(int)&#39;
+    6 | int roll_die(int sides);
+      |     ^~~~~~~~</code></pre>
+<p>Note-nya menyebut di mana versi lainnya: baris 6 dari
+<code>dice.h</code>, <em>included from</em> baris 7 dari
+<code>dice.c</code>. Tanpa <code>#include</code> itu,
+<code>dice.c</code> tetap ter-compile, <code>main.c</code> ter-compile
+dengan prototype lama, dan program memanggil <code>roll_die</code>
+dengan jumlah argumen yang salah. Tidak ada yang memperingatkanmu. Jadi
+file <code>.c</code> sebuah modul selalu meng-include header-nya
+sendiri.</p>
+<h2 id="diceh-atau-stdioh"><code>"dice.h"</code> atau
+<code>&lt;stdio.h&gt;</code></h2>
+<p>Kedua cara tulis itu memberi tahu preprocessor di mana harus
+mencari:</p>
+<ul>
+<li><strong><code>#include "dice.h"</code></strong> mencari dulu di
+folder file yang berisi baris <code>#include</code> itu, lalu di folder
+sistem. Pakai tanda kutip untuk header buatanmu sendiri.</li>
+<li><strong><code>#include &lt;stdio.h&gt;</code></strong> hanya mencari
+di folder sistem, tempat header standar berada. Pakai kurung sudut untuk
+library standar.</li>
+</ul>
+<p>Folder tempat kamu menjalankan GCC tidak berpengaruh:
+<code>main.c</code> dan <code>dice.h</code> ada di folder yang sama,
+jadi <code>"dice.h"</code> ditemukan. Dengan kurung sudut tidak:</p>
+<pre><code>exercises/25/02-dice/main.c:9:10: fatal error: dice.h: No such file or directory
+    9 | #include &lt;dice.h&gt;
+      |          ^~~~~~~~
+compilation terminated.</code></pre>
+<p><code>fatal error</code> berarti GCC langsung berhenti di situ; sisa
+file-nya bahkan tidak dilihat.</p>
+<p>Di buku ini, header standar ditulis lebih dulu dalam urutan abjad,
+lalu satu baris kosong, lalu header buatanmu sendiri.</p>
+<div class="warn">
+<p>Include hanya header, jangan pernah file <code>.c</code>.
+<code>#include "dice.c"</code> menempelkan definisinya ke dalam
+<code>main.c</code>. Kelihatannya berhasil sampai file kedua juga
+meng-include-nya, lalu program gagal di-link dengan error
+<code>multiple definition</code> yang ditunjukkan di bawah.</p>
+</div>
+<h2 id="include-guard">Include guard</h2>
+<p>Sebuah header ditempelkan di mana pun ia di-include. Di program yang
+lebih besar, satu header sering meng-include header lain, dan header
+yang sama bisa tertempel dua kali ke dalam satu file <code>.c</code>.
+Prototype yang berulang diperbolehkan, tapi beberapa hal yang nanti
+disimpan header di buku ini, seperti tipe struct (Bab 31), hanya boleh
+muncul sekali per file. Karena itu setiap header diberi <strong>include
+guard</strong>, tiga baris yang membuat tempelan kedua menjadi
+kosong:</p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#ifndef DICE_H</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="pp">#define DICE_H</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a><span class="co">// ... the contents of the header ...</span></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a><span class="pp">#endif</span></span></code></pre></div>
+<p>Preprocessor membacanya seperti ini:</p>
+<ol type="1">
+<li><code>#ifndef DICE_H</code>: "kalau nama <code>DICE_H</code>
+<strong>belum didefinisikan</strong>", pertahankan baris-baris sampai
+<code>#endif</code>. Kalau sudah, lewati.</li>
+<li><code>#define DICE_H</code> mendefinisikan nama itu. Nama ini tidak
+punya nilai; ia hanya ada mulai saat itu.</li>
+<li><code>#endif</code> mengakhiri bagian yang dikendalikan
+<code>#ifndef</code>.</li>
+</ol>
+<p>Pertama kali, <code>DICE_H</code> belum didefinisikan, jadi isinya
+dipertahankan dan <code>DICE_H</code> didefinisikan. Kali kedua,
+<code>#ifndef</code>-nya salah dan seluruh header dilewati. Namanya
+adalah nama file dalam huruf kapital, dengan <code>_H</code> untuk
+<code>.h</code>, jadi setiap header punya nama yang berbeda. Dua header
+dengan nama guard yang sama akan saling menyembunyikan.</p>
+<div class="note">
+<p>Banyak compiler, termasuk GCC, juga menerima satu baris di awal
+header sebagai gantinya: <code>#pragma once</code>. Fungsinya sama, tapi
+baris ini bukan bagian dari standar C, jadi buku ini memakai guard tiga
+baris.</p>
+</div>
+<h2 id="compile-dan-link">Compile dan link</h2>
+<p>Bab 10 menyebut bahwa membuat program punya dua tahap:
+<strong>compile</strong> mengubah C menjadi kode mesin, dan
+<strong>link</strong> menggabungkan potongannya menjadi satu file
+program. Dengan satu file <code>.c</code>, kamu hampir tidak
+menyadarinya. Dengan beberapa file, tahapnya jadi terlihat:</p>
+<ul>
+<li>Setiap file <code>.c</code> di-compile
+<strong>sendiri-sendiri</strong>, bersama header yang di-include-nya.
+Saat meng-compile <code>main.c</code>, GCC tidak tahu apa-apa tentang
+<code>dice.c</code>; ia hanya punya prototype dari <code>dice.h</code>.
+Itu cukup untuk memeriksa setiap pemanggilan.</li>
+<li>Linker lalu menggabungkan file-file hasil compile dan library C, dan
+menghubungkan setiap pemanggilan <code>roll_die</code> di
+<code>main.c</code> ke kode <code>roll_die</code> di
+<code>dice.c</code>.</li>
+</ul>
+<p><code>gcc</code> dengan beberapa file <code>.c</code> mengerjakan
+kedua tahap sekaligus. Kamu juga bisa mengerjakannya terpisah.
+<code>-c</code> berarti "compile saja, jangan link". Hasilnya sebuah
+<strong>object file</strong> dengan nama yang sama dan <code>.o</code>
+di akhir, di folder tempatmu berada:</p>
+<pre><code>$ gcc -std=c17 -Wall -Wextra -pedantic -c exercises/25/02-dice/dice.c
+$ gcc -std=c17 -Wall -Wextra -pedantic -c exercises/25/02-dice/main.c
+$ ls *.o
+dice.o  main.o
+$ gcc -o dice main.o dice.o
+$ ./dice
+One six-sided die: 6
+Two six-sided dice: 12
+One twenty-sided die: 15
+Dice rolled: 4</code></pre>
+<p><code>gcc</code> yang terakhir hanya me-link: ia menerima file
+<code>.o</code>, bukan C, jadi tidak perlu opsi <code>-std</code> atau
+opsi warning. Apa gunanya? Kalau yang kamu ubah hanya
+<code>main.c</code>, hanya <code>main.c</code> yang perlu di-compile
+ulang; <code>dice.o</code> masih terbaru:</p>
+<pre><code>gcc -std=c17 -Wall -Wextra -pedantic -c exercises/25/02-dice/main.c
+gcc -o dice main.o dice.o</code></pre>
+<p>Di program dengan lima puluh file, ini menghemat waktu yang nyata.
+Mencatat file mana yang berubah adalah tugas alat bernama
+<code>make</code>, yang diperkenalkan di Bab 40. Sampai saat itu,
+meng-compile semua file dengan satu perintah sudah cukup. Hapus file
+<code>.o</code> kalau sudah selesai (<code>rm main.o dice.o</code>).</p>
+<h2 id="error-linker">Error linker</h2>
+<p>Error dari linker terlihat berbeda dari error compiler (Bab 10):
+tidak ada nomor baris, dan yang muncul nama object file, bukan nama
+file-mu. Ada dua yang akan sering kamu temui.</p>
+<h3 id="undefined-reference-ada-file-yang-tertinggal">undefined
+reference: ada file yang tertinggal</h3>
+<p>Tinggalkan <code>dice.c</code> dari perintahnya:</p>
+<pre><code>gcc -std=c17 -Wall -Wextra -pedantic -o dice exercises/25/02-dice/main.c</code></pre>
+<p><code>main.c</code> ter-compile tanpa masalah: header-nya menjanjikan
+bahwa fungsinya ada. Lalu linker tidak menemukannya:</p>
+<pre><code>/usr/bin/x86_64-linux-gnu-ld.bfd: /tmp/ccMIRpTz.o: in function `main&#39;:
+main.c:(.text+0x1f): undefined reference to `roll_die&#39;
+/usr/bin/x86_64-linux-gnu-ld.bfd: main.c:(.text+0x46): undefined reference to `roll_dice&#39;
+/usr/bin/x86_64-linux-gnu-ld.bfd: main.c:(.text+0x68): undefined reference to `roll_die&#39;
+/usr/bin/x86_64-linux-gnu-ld.bfd: main.c:(.text+0x85): undefined reference to `dice_rolls_made&#39;
+collect2: error: ld returned 1 exit status</code></pre>
+<p><code>/tmp/ccMIRpTz.o</code> adalah object file yang dibuat GCC dari
+<code>main.c</code> lalu dihapus sesudahnya; namanya berganti setiap
+kali dijalankan. Bacalah begini: di fungsi <code>main</code> dari
+<code>main.c</code> ada pemanggilan <code>roll_die</code>, dan tidak ada
+file yang mendefinisikannya. Bagian <code>.text+0x1f</code> adalah
+posisi di kode mesin dan boleh diabaikan. Ada satu baris untuk setiap
+pemanggilan, bukan untuk setiap fungsi.</p>
+<p>Penyebabnya: file <code>.c</code> yang tertinggal dari perintah,
+fungsi yang dideklarasikan di header tapi tidak pernah didefinisikan,
+atau nama yang ejaannya berbeda di header dan di file
+<code>.c</code>.</p>
+<h3 id="multiple-definition-definisi-di-dalam-header">multiple
+definition: definisi di dalam header</h3>
+<p>Folder <a class="src-link" href="../exercises/25/03-multiple-definition/" target="_blank" rel="noopener"><code>exercises/25/03-multiple-definition/</code></a> sengaja
+tidak bisa di-link. Header-nya berisi sebuah variabel dan satu fungsi
+lengkap:</p>
+<div class="sourceCode" id="cb19"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 25 example: a header that defines things instead of declaring</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a><span class="co">// them. Both .c files include it, so both get a copy, and the program</span></span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a><span class="co">// does not link. Fixing it is part of the chapter.</span></span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a><span class="pp">#ifndef SCORE_H</span></span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a><span class="pp">#define SCORE_H</span></span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-10"><a href="#cb19-10" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> high_score <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb19-11"><a href="#cb19-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-12"><a href="#cb19-12" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> add_score<span class="op">(</span><span class="dt">int</span> score<span class="op">);</span></span>
+<span id="cb19-13"><a href="#cb19-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-14"><a href="#cb19-14" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> print_score<span class="op">(</span><span class="dt">int</span> score<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb19-15"><a href="#cb19-15" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;Score: </span><span class="sc">%d</span><span class="st"> (high score </span><span class="sc">%d</span><span class="st">)</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> score<span class="op">,</span> high_score<span class="op">);</span></span>
+<span id="cb19-16"><a href="#cb19-16" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb19-17"><a href="#cb19-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-18"><a href="#cb19-18" aria-hidden="true" tabindex="-1"></a><span class="pp">#endif</span></span></code></pre></div>
+<p><code>main.c</code> dan <code>score.c</code> sama-sama
+meng-include-nya. Dengan perintah dari <code>main.c</code>, setiap file
+ter-compile, lalu linker berhenti:</p>
+<pre><code>/usr/bin/x86_64-linux-gnu-ld.bfd: /tmp/ccquAWnI.o:(.bss+0x0): multiple definition of `high_score&#39;; /tmp/ccwIya1o.o:(.bss+0x0): first defined here
+/usr/bin/x86_64-linux-gnu-ld.bfd: /tmp/ccquAWnI.o: in function `print_score&#39;:
+score.c:(.text+0x0): multiple definition of `print_score&#39;; /tmp/ccwIya1o.o:main.c:(.text+0x0): first defined here
+collect2: error: ld returned 1 exit status</code></pre>
+<p>Include guard tidak membantu di sini. Guard mencegah header tertempel
+dua kali ke dalam <strong>satu</strong> file, tapi di sini header
+tertempel sekali ke dalam <strong>masing-masing</strong> dari dua file.
+Setiap object file lalu punya <code>high_score</code> dan
+<code>print_score</code> sendiri, dan linker tidak tahu mana yang harus
+dipakai.</p>
+<p>Perbaikannya adalah aturan di atas: header hanya mendeklarasikan, dan
+setiap definisi berada di tepat satu file <code>.c</code>. Pindahkan isi
+<code>print_score</code> dan variabelnya ke <code>score.c</code>, dan
+sisakan hanya prototype-nya di header. Soal PR 3 adalah perbaikan yang
+sama pada program lain.</p>
+<h2 id="menjaga-sesuatu-tetap-privat-dengan-static">Menjaga sesuatu
+tetap privat dengan <code>static</code></h2>
+<p>Bab 24 menunjukkan bahwa <code>static</code> di depan fungsi
+membuatnya privat untuk file-nya. <code>dice.c</code> memakainya untuk
+fungsi pembantunya:</p>
+<div class="sourceCode" id="cb21"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="dt">static</span> <span class="dt">int</span> at_least_two<span class="op">(</span><span class="dt">int</span> sides<span class="op">)</span> <span class="op">{</span></span></code></pre></div>
+<p>Fungsi pembantu itu tidak ada di header, jadi <code>main.c</code>
+tidak bisa memanggilnya secara tidak sengaja. Bahkan dengan prototype
+sendiri pun tidak bisa: linker tidak melihat nama static di luar
+file-nya.</p>
+<pre><code>/usr/bin/x86_64-linux-gnu-ld.bfd: /tmp/cc2MZoRQ.o: in function `main&#39;:
+main.c:(.text+0xe): undefined reference to `at_least_two&#39;
+collect2: error: ld returned 1 exit status</code></pre>
+<p><code>static</code> bekerja sama pada variabel di luar semua fungsi.
+Di <code>dice.c</code>:</p>
+<div class="sourceCode" id="cb23"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="dt">static</span> <span class="dt">int</span> rolls_made <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span></code></pre></div>
+<p><code>rolls_made</code> hidup selama program berjalan, seperti
+variabel global di Bab 24, tapi hanya <code>dice.c</code> yang bisa
+melihatnya. File lain membacanya lewat <code>dice_rolls_made()</code>,
+dan sama sekali tidak bisa mengubahnya. Itulah bedanya dengan variabel
+global: modulnya yang menentukan apa yang boleh dilakukan file lain
+dengan datanya.</p>
+<p>Nama privat punya satu keuntungan lagi. Dua file masing-masing boleh
+punya fungsi pembantu <code>static</code> bernama <code>clamp</code>,
+dan keduanya tidak bertabrakan. Tanpa <code>static</code>, linker akan
+melaporkan <code>multiple definition of 'clamp'</code>. Jadi buat setiap
+fungsi dan variabel tingkat file menjadi <code>static</code>, kecuali
+file lain membutuhkannya.</p>
+<h2 id="berbagi-variabel-dengan-extern">Berbagi variabel dengan
+<code>extern</code></h2>
+<p>C juga bisa berbagi variabel antar-file. Header-nya
+<strong>mendeklarasikan</strong> variabel itu dengan
+<code>extern</code>, yang berarti "ini ada, di file lain":</p>
+<div class="sourceCode" id="cb24"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="co">// dice.h</span></span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a><span class="kw">extern</span> <span class="dt">int</span> rolls_made<span class="op">;</span></span></code></pre></div>
+<p>dan tepat satu file <code>.c</code> mendefinisikannya, tanpa
+<code>static</code>:</p>
+<div class="sourceCode" id="cb25"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="co">// dice.c</span></span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> rolls_made <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span></code></pre></div>
+<p>Sekarang <code>main.c</code> bisa membaca dan mengubah
+<code>rolls_made</code> secara langsung. Itu juga arti
+<code>extern</code> di prototype <code>printf</code> di atas: prototype
+fungsi sudah otomatis <code>extern</code>, jadi kebanyakan kode tidak
+menulis kata itu.</p>
+<p>Buku ini tidak memakai variabel <code>extern</code>. Variabel yang
+bisa diubah oleh setiap file adalah variabel global, dengan semua
+masalah yang dijelaskan Bab 24, kini tersebar di beberapa file. Variabel
+<code>static</code> dengan fungsi untuk membacanya, seperti di
+<code>dice.c</code>, melakukan tugas yang sama dan menjaga kendalinya di
+satu tempat.</p>
+<h2 id="konstanta-define">Konstanta <code>#define</code></h2>
+<p>Include guard memakai <code>#define</code> untuk mendefinisikan nama
+tanpa nilai. <code>#define</code> juga bisa memberi nama sebuah nilai.
+Preprocessor lalu mengganti nama itu dengan nilainya di semua tempat
+sesudah baris itu, sebelum compiler melihat kodenya. Ini
+<a class="src-link" href="../exercises/25/04-define.c" target="_blank" rel="noopener"><code>exercises/25/04-define.c</code></a>:</p>
+<div class="sourceCode" id="cb26"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 25 example: #define constants next to a const variable.</span></span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -o define exercises/25/04-define.c</span></span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./define</span></span>
+<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb26-6"><a href="#cb26-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb26-7"><a href="#cb26-7" aria-hidden="true" tabindex="-1"></a><span class="pp">#define PLAYERS </span><span class="dv">3</span></span>
+<span id="cb26-8"><a href="#cb26-8" aria-hidden="true" tabindex="-1"></a><span class="pp">#define SIDES </span><span class="dv">6</span></span>
+<span id="cb26-9"><a href="#cb26-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb26-10"><a href="#cb26-10" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb26-11"><a href="#cb26-11" aria-hidden="true" tabindex="-1"></a>    <span class="dt">const</span> <span class="dt">int</span> ROUNDS <span class="op">=</span> <span class="dv">5</span><span class="op">;</span></span>
+<span id="cb26-12"><a href="#cb26-12" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> totals<span class="op">[</span>PLAYERS<span class="op">]</span> <span class="op">=</span> <span class="op">{</span><span class="dv">0</span><span class="op">};</span></span>
+<span id="cb26-13"><a href="#cb26-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb26-14"><a href="#cb26-14" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%d</span><span class="st"> players, </span><span class="sc">%d</span><span class="st"> rounds, </span><span class="sc">%d</span><span class="st">-sided die</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> PLAYERS<span class="op">,</span> ROUNDS<span class="op">,</span> SIDES<span class="op">);</span></span>
+<span id="cb26-15"><a href="#cb26-15" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;totals has </span><span class="sc">%zu</span><span class="st"> elements</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="kw">sizeof</span><span class="op">(</span>totals<span class="op">)</span> <span class="op">/</span> <span class="kw">sizeof</span><span class="op">(</span>totals<span class="op">[</span><span class="dv">0</span><span class="op">]));</span></span>
+<span id="cb26-16"><a href="#cb26-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb26-17"><a href="#cb26-17" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>3 players, 5 rounds, 6-sided die
+totals has 3 elements</code></pre>
+<p><code>gcc -E -P <a class="src-link" href="../exercises/25/04-define.c" target="_blank" rel="noopener">exercises/25/04-define.c</a></code> menunjukkan apa yang
+diterima compiler:</p>
+<pre><code>int main(void) {
+    const int ROUNDS = 5;
+    int totals[3] = {0};
+    printf(&quot;%d players, %d rounds, %d-sided die\n&quot;, 3, ROUNDS, 6);
+    printf(&quot;totals has %zu elements\n&quot;, sizeof(totals) / sizeof(totals[0]));
+    return 0;
+}</code></pre>
+<p><code>PLAYERS</code> dan <code>SIDES</code> hilang, diganti
+<code>3</code> dan <code>6</code>. <code>ROUNDS</code> masih ada: ia
+variabel sungguhan. Baris <code>#define</code> tidak punya
+<code>=</code> dan tidak punya <code>;</code>. Tanda <code>;</code> akan
+ikut tertempel bersama nilainya. Bayangkan file <code>sides.c</code>
+dengan <code>#define SIDES 6;</code> di atas dan baris
+<code>printf("%d\n", SIDES);</code> di <code>main</code>. Baris itu
+menjadi <code>printf("%d\n", 6;);</code>, dan GCC melapor:</p>
+<pre><code>sides.c: In function &#39;main&#39;:
+sides.c:3:16: error: expected &#39;)&#39; before &#39;;&#39; token
+    3 | #define SIDES 6;
+      |                ^
+sides.c:6:20: note: in expansion of macro &#39;SIDES&#39;
+    6 |     printf(&quot;%d\n&quot;, SIDES);
+      |                    ^~~~~</code></pre>
+<p>Nama yang dibuat dengan <code>#define</code> disebut
+<strong>macro</strong>; note "in expansion of macro" menunjuk tempat
+macro itu dipakai.</p>
+<p>Jadi kapan memakai yang mana? Variabel <code>const</code> punya tipe
+dan mengikuti aturan scope dari Bab 24, dan GCC bisa memeriksanya. Buku
+ini tetap memakai <code>const</code> di dalam fungsi.
+<code>#define</code> dibutuhkan di dua tempat:</p>
+<ul>
+<li><strong>Ukuran array di luar fungsi</strong>, atau ukuran array yang
+punya inisialisasi. <code>const int</code> bukan konstanta dalam arti
+yang dibutuhkan C untuk itu. Array tingkat file yang ukurannya
+<code>const int ROOM_COUNT = 4;</code> berhenti dengan
+<code>error: variably modified 'ROOM_NAMES' at file scope</code>, dan di
+dalam fungsi <code>int scores[SIZE] = {0};</code> dengan
+<code>const int SIZE</code> berhenti dengan
+<code>error: variable-sized object may not be initialized except with an empty initializer</code>.
+Dengan <code>#define ROOM_COUNT 4</code>, keduanya beres.</li>
+<li><strong>Konstanta di dalam header.</strong> <code>const int</code>
+yang didefinisikan di header adalah sebuah definisi, jadi dua file
+<code>.c</code> yang meng-include-nya menghasilkan
+<code>multiple definition</code>. <code>#define</code> hanyalah teks,
+dan setiap file boleh memilikinya.</li>
+</ul>
+<p>Petualangan Teks di akhir bagian ini memakai keduanya.</p>
+<div class="try-this">
+<p>Compile dan jalankan <a class="src-link" href="../exercises/25/02-dice/" target="_blank" rel="noopener"><code>exercises/25/02-dice/</code></a> dengan
+perintah dari <code>main.c</code>-nya. Lalu:</p>
+<ol type="1">
+<li>Tinggalkan <code>dice.c</code> dari perintahnya dan baca baris-baris
+<code>undefined reference</code>.</li>
+<li>Compile <a class="src-link" href="../exercises/25/03-multiple-definition/" target="_blank" rel="noopener"><code>exercises/25/03-multiple-definition/</code></a> dan
+temukan kedua nama di baris-baris <code>multiple definition</code>.</li>
+<li>Di <code>dice.h</code>, hapus baris <code>#define DICE_H</code>,
+lalu jalankan
+<code>gcc -E -P <a class="src-link" href="../exercises/25/02-dice/main.c" target="_blank" rel="noopener">exercises/25/02-dice/main.c</a> | tail -n 12</code>.
+Output-nya sama: guard hanya berpengaruh pada tempelan kedua. Kembalikan
+baris itu.</li>
+</ol>
+</div>
+<h2 id="daftar-periksa-untuk-sebuah-modul">Daftar periksa untuk sebuah
+modul</h2>
+<ul>
+<li><code>nama.h</code>: include guard, prototype fungsi publik,
+konstanta <code>#define</code> yang dibutuhkan file lain, dan baris
+<code>#include</code> yang dibutuhkan prototype-nya sendiri (seperti
+<code>&lt;stdbool.h&gt;</code> untuk <code>bool</code>).</li>
+<li><code>nama.c</code>: meng-include header-nya sendiri, mendefinisikan
+setiap fungsi yang dideklarasikan header, dan membuat semua yang lain
+<code>static</code>.</li>
+<li>Tidak ada isi fungsi dan tidak ada definisi variabel di header.</li>
+<li>Setiap file <code>.c</code> ada di perintah compile; file
+<code>.h</code> tidak.</li>
+</ul>
+<h2 id="pr">PR</h2>
+<p>Folder PR ada di <a class="src-link" href="../exercises/25/homework/" target="_blank" rel="noopener"><code>exercises/25/homework/</code></a>. Setiap soal
+adalah satu folder dengan beberapa file; file yang harus diubah
+menyebutkannya di baris-baris awalnya, dan baris
+<code>// Compile:</code> menyebut setiap file <code>.c</code> yang harus
+diberikan ke GCC. Soal 2 dan 3 tidak bisa dibuat sampai kamu
+memperbaikinya; yang lain bisa langsung di-compile dan dijalankan, dan
+mencetak hasil pengganti.</p>
+<div class="homework">
+<h3 id="soal-1--modul-suhu">Soal 1 — Modul suhu</h3>
+<p>Folder: <a class="src-link" href="../exercises/25/homework/01-temperature/" target="_blank" rel="noopener"><code>exercises/25/homework/01-temperature/</code></a>.
+<code>main.c</code> dan <code>convert.h</code> sudah selesai. Tulis
+kedua fungsi di <code>convert.c</code>:
+<code>celsius_to_fahrenheit</code> (F = C × 9 / 5 + 32) dan
+<code>fahrenheit_to_celsius</code> (C = (F − 32) × 5 / 9). Programnya
+lalu mencetak:</p>
+<pre><code>100.0 C = 212.0 F
+-40.0 C = -40.0 F
+98.6 F = 37.0 C</code></pre>
+<h3 id="soal-2--tulis-header-nya">Soal 2 — Tulis header-nya</h3>
+<p>Folder: <a class="src-link" href="../exercises/25/homework/02-write-the-header/" target="_blank" rel="noopener"><code>exercises/25/homework/02-write-the-header/</code></a>.
+<code>main.c</code> dan <code>textstats.c</code> sudah selesai, tapi
+<code>textstats.h</code> hanya berisi include guard, jadi kedua file
+tidak bisa di-compile. Tulis header-nya: prototype ketiga fungsi di
+<code>textstats.c</code>, dan apa pun lagi yang mereka butuhkan. Baca
+error pertama setiap file dengan teliti. Program yang sudah selesai
+mencetak:</p>
+<pre><code>vowels: 6
+words: 6
+palindrome: 1</code></pre>
+<h3 id="soal-3--perbaiki-link-nya">Soal 3 — Perbaiki link-nya</h3>
+<p>Folder: <a class="src-link" href="../exercises/25/homework/03-fix-the-link/" target="_blank" rel="noopener"><code>exercises/25/homework/03-fix-the-link/</code></a>. Setiap
+file bisa di-compile, tapi linker melaporkan dua error
+<code>multiple definition</code>. Perbaiki file-file itu supaya program
+bisa di-link dan mencetak:</p>
+<pre><code>Hello, Keiko!
+Hello, Budi!
+Greetings so far: 2</code></pre>
+<p><code>main.c</code> tidak boleh membaca variabel penghitungnya secara
+langsung. Buat penghitung itu privat untuk <code>greet.c</code>, dan
+tambahkan fungsi <code>greeting_count()</code> yang
+mengembalikannya.</p>
+<h3 id="soal-4--modul-penghitung">Soal 4 — Modul penghitung</h3>
+<p>Folder: <a class="src-link" href="../exercises/25/homework/04-counter/" target="_blank" rel="noopener"><code>exercises/25/homework/04-counter/</code></a>. Tulis keempat
+fungsi di <code>counter.c</code>: <code>counter_add</code>,
+<code>counter_total</code>, <code>counter_count</code>, dan
+<code>counter_reset</code>. Total berjalan dan jumlahnya disimpan di dua
+variabel di luar fungsi, yang hanya boleh dilihat
+<code>counter.c</code>. Programnya lalu mencetak:</p>
+<pre><code>total 15, count 3
+total 0, count 0
+total 10, count 1</code></pre>
+<h3 id="tantangan--pecah-sebuah-program">Tantangan — Pecah sebuah
+program</h3>
+<p>Folder: <a class="src-link" href="../exercises/25/homework/05-split/" target="_blank" rel="noopener"><code>exercises/25/homework/05-split/</code></a>.
+<code>scores.c</code> adalah program yang berjalan dengan lima fungsi
+dalam satu file. Pecah menjadi <code>stats.h</code>,
+<code>stats.c</code>, dan <code>main.c</code> di folder yang sama. Hanya
+fungsi yang dipanggil <code>main</code> yang masuk ke header; fungsi
+pembantu yang hanya dipakai <code>stats.c</code> menjadi
+<code>static</code>. Compile file-file baru itu dengan:</p>
+<pre><code>gcc -std=c17 -Wall -Wextra -pedantic -o scores exercises/25/homework/05-split/main.c exercises/25/homework/05-split/stats.c</code></pre>
+<p>Output-nya harus tetap sama seperti sebelum dipecah:</p>
+<pre><code>Scores: 72 95 64 88 81
+Lowest 64, highest 95
+Average 80.0</code></pre>
+</div>
+<p>Stuck atau sudah selesai? Buka <a
+href="25-headers-and-source-files-solutions.html">halaman solusi
+PR</a>.</p>
 
     </article>
     <nav class="pager">

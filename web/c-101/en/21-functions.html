@@ -3,8 +3,30 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>21 Functions — C 101</title>
-  <meta name="robots" content="noindex, follow">
+  <title>21. Functions — C 101</title>
+  <meta name="description" content="C 101: You have called functions since Chapter 07: printf, puts, strlen, atoi, fgets, isdigit.">
+  <meta name="author" content="Anton Raharja via Claude">
+  <link rel="canonical" href="https://ngoprek.org/c-101/en/21-functions.html">
+  <meta property="og:site_name" content="Ngoprek/Learn">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="21. Functions — C 101">
+  <meta property="og:description" content="C 101: You have called functions since Chapter 07: printf, puts, strlen, atoi, fgets, isdigit.">
+  <meta property="og:url" content="https://ngoprek.org/c-101/en/21-functions.html">
+  <meta property="og:image" content="https://ngoprek.org/og-image.png?v=74f27f6198">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ngoprek/Learn: programming and informatics learning books, in English and Bahasa Indonesia">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="alternate" type="text/markdown" href="21-functions.md">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="id_ID">
+  <link rel="alternate" hreflang="en" href="https://ngoprek.org/c-101/en/21-functions.html">
+  <link rel="alternate" hreflang="id" href="https://ngoprek.org/c-101/id/21-functions.html">
+  <link rel="alternate" hreflang="x-default" href="https://ngoprek.org/c-101/en/21-functions.html">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ngoprek/Learn", "item": "https://ngoprek.org/"}, {"@type": "ListItem", "position": 2, "name": "C 101", "item": "https://ngoprek.org/c-101/en/index.html"}, {"@type": "ListItem", "position": 3, "name": "21. Functions", "item": "https://ngoprek.org/c-101/en/21-functions.html"}]}, {"@type": "TechArticle", "headline": "21. Functions", "description": "C 101: You have called functions since Chapter 07: printf, puts, strlen, atoi, fgets, isdigit.", "url": "https://ngoprek.org/c-101/en/21-functions.html", "inLanguage": "en", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/", "isPartOf": {"@type": "Book", "name": "C 101", "url": "https://ngoprek.org/c-101/en/index.html", "inLanguage": "en", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/"}}]}</script>
   <link rel="stylesheet" href="../assets/style.css?v=c9fb7c59ec">
 </head>
 <body>
@@ -90,8 +112,714 @@
   </aside>
   <main>
     <article>
-      <h1>21 Functions</h1>
-<p>This page is not yet available.</p>
+      <h1 id="21-functions">21. Functions</h1>
+<p>You have called functions since Chapter 07: <code>printf</code>,
+<code>puts</code>, <code>strlen</code>, <code>atoi</code>,
+<code>fgets</code>, <code>isdigit</code>. Each one does one job behind a
+name, and you use it without reading its code. Now you write your own. A
+function is the named step from Chapter 05 turned into code: a few lines
+with a name, which you run by writing that name.</p>
+<p>Functions give you three things:</p>
+<ul>
+<li><strong>Reuse.</strong> Write the lines once, call them as often as
+you need.</li>
+<li><strong>Names.</strong> <code>if (is_prime(n))</code> says what it
+checks; the loop that does the checking can live somewhere else.</li>
+<li><strong>One place to fix.</strong> A bug in a function is fixed
+once, for every call.</li>
+</ul>
+<p>Every example is a complete program in
+<a class="src-link" href="../exercises/21/" target="_blank" rel="noopener"><code>exercises/21/</code></a>.</p>
+<h2 id="defining-and-calling">Defining and calling</h2>
+<p>This is <a class="src-link" href="../exercises/21/01-first-function.c" target="_blank" rel="noopener"><code>exercises/21/01-first-function.c</code></a>:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 21 example: define a function and call it three times.</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -o first-function exercises/21/01-first-function.c</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./first-function</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> print_rule<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    puts<span class="op">(</span><span class="st">&quot;--------------------&quot;</span><span class="op">);</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    print_rule<span class="op">();</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>    puts<span class="op">(</span><span class="st">&quot;Keiko Tanaka&quot;</span><span class="op">);</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>    puts<span class="op">(</span><span class="st">&quot;Level 12 ranger&quot;</span><span class="op">);</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>    print_rule<span class="op">();</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>    puts<span class="op">(</span><span class="st">&quot;Gold: 40&quot;</span><span class="op">);</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>    print_rule<span class="op">();</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>--------------------
+Keiko Tanaka
+Level 12 ranger
+--------------------
+Gold: 40
+--------------------</code></pre>
+<p>The <strong>definition</strong> has two parts. The first line is the
+<em>head</em>:</p>
+<pre><code>void print_rule(void)</code></pre>
+<ul>
+<li><strong><code>void</code></strong> before the name is the
+<strong>return type</strong>: what the function hands back when it is
+done. <code>void</code> means nothing.</li>
+<li><strong><code>print_rule</code></strong> is the name. The same rules
+as for variables apply (Chapter 11), and this book uses snake_case for
+both.</li>
+<li><strong><code>(void)</code></strong> is the list of
+<strong>parameters</strong>, the values the function takes.
+<code>void</code> here means it takes none.</li>
+</ul>
+<p>The <em>body</em> between <code>{</code> and <code>}</code> holds the
+statements, just like the body of <code>main</code>.</p>
+<p>A <strong>call</strong> is the name followed by parentheses and a
+semicolon: <code>print_rule();</code>. The program jumps into the
+function, runs its body from top to bottom, and comes back to the line
+after the call. Here that happens three times, so the rule is printed
+three times, and the line of dashes is written in one place only. To
+make the rule longer, you change one string.</p>
+<p>Now you can see what the frame from Chapter 07 is.
+<code>int main(void) { ... }</code> is an ordinary function definition:
+it takes nothing and returns an <code>int</code>. <code>main</code> is
+the one function that the system calls for you when the program starts.
+Every other function runs only when something calls it.</p>
+<div class="note">
+<p>Write <code>(void)</code> for a function without parameters, not
+empty parentheses. In C17, <code>void print_rule()</code> means "the
+parameters are not stated", and GCC then does not check the calls:
+<code>print_rule(5);</code> compiles without a single warning. With
+<code>(void)</code>, the same call is an error.</p>
+</div>
+<h3 id="where-functions-go">Where functions go</h3>
+<p>A function is defined <strong>outside</strong> every other function,
+at the top level of the file. In this chapter each one sits above
+<code>main</code>. Defining one inside <code>main</code> is not standard
+C. GCC accepts it as an extension of its own, and <code>-pedantic</code>
+warns:</p>
+<pre><code>nested.c: In function &#39;main&#39;:
+nested.c:4:5: warning: ISO C forbids nested functions [-Wpedantic]
+    4 |     void greet(void) {
+      |     ^~~~</code></pre>
+<p>Move the definition out of <code>main</code>, and the warning goes
+away.</p>
+<h2 id="parameters">Parameters</h2>
+<p>A function that always does exactly the same thing is of limited use.
+<strong>Parameters</strong> let the caller pass values in. This is
+<a class="src-link" href="../exercises/21/02-parameters.c" target="_blank" rel="noopener"><code>exercises/21/02-parameters.c</code></a>:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 21 example: a function with two parameters.</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -o parameters exercises/21/02-parameters.c</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./parameters</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> print_row<span class="op">(</span><span class="dt">char</span> symbol<span class="op">,</span> <span class="dt">int</span> width<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> width<span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>        putchar<span class="op">(</span>symbol<span class="op">);</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>    putchar<span class="op">(</span><span class="ch">&#39;</span><span class="sc">\n</span><span class="ch">&#39;</span><span class="op">);</span></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>    print_row<span class="op">(</span><span class="ch">&#39;*&#39;</span><span class="op">,</span> <span class="dv">3</span><span class="op">);</span></span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>    print_row<span class="op">(</span><span class="ch">&#39;*&#39;</span><span class="op">,</span> <span class="dv">6</span><span class="op">);</span></span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>    print_row<span class="op">(</span><span class="ch">&#39;=&#39;</span><span class="op">,</span> <span class="dv">12</span><span class="op">);</span></span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> stars <span class="op">=</span> <span class="dv">4</span><span class="op">;</span></span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>    print_row<span class="op">(</span><span class="ch">&#39;#&#39;</span><span class="op">,</span> stars <span class="op">*</span> <span class="dv">2</span><span class="op">);</span></span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>***
+******
+============
+########</code></pre>
+<p><code>print_row</code> takes two parameters, a <code>char</code>
+named <code>symbol</code> and an <code>int</code> named
+<code>width</code>. Each parameter has its own type, separated by
+commas. <code>char symbol, width</code> does not work: GCC stops with
+<code>unknown type name 'width'</code>. <code>putchar</code> from
+<code>&lt;stdio.h&gt;</code> prints a single character.</p>
+<p>Two words for two things:</p>
+<ul>
+<li>A <strong>parameter</strong> is the variable in the definition:
+<code>symbol</code>, <code>width</code>.</li>
+<li>An <strong>argument</strong> is the value in the call:
+<code>'*'</code> and <code>3</code>.</li>
+</ul>
+<p>When the call runs, each parameter starts with the value of its
+argument. The arguments are matched <strong>by position</strong>: the
+first argument goes to the first parameter, the second to the second. An
+argument can be any expression of the right type: a literal, a variable,
+or a calculation like <code>stars * 2</code>, which is worked out first
+and passed as <code>8</code>.</p>
+<p>The number of arguments must match. Change the first call to
+<code>print_row(3);</code> and GCC stops:</p>
+<pre><code>exercises/21/02-parameters.c: In function &#39;main&#39;:
+exercises/21/02-parameters.c:15:5: error: too few arguments to function &#39;print_row&#39;; expected 2, have 1
+   15 |     print_row(3);
+      |     ^~~~~~~~~
+exercises/21/02-parameters.c:7:6: note: declared here
+    7 | void print_row(char symbol, int width) {
+      |      ^~~~~~~~~</code></pre>
+<p>The <code>note</code> points to the definition, so you can see which
+parameters the function expects. A call with three arguments gives
+<code>too many arguments</code> in the same way.</p>
+<div class="try-this">
+<p>In <a class="src-link" href="../exercises/21/02-parameters.c" target="_blank" rel="noopener"><code>exercises/21/02-parameters.c</code></a>, swap the two arguments
+of one call: <code>print_row(3, '*');</code>. It compiles without a
+warning. Run it and explain why the first line looks empty. (Hint:
+<code>3</code> becomes a <code>char</code>, character code 3, which does
+not show on screen, and <code>'*'</code> is the number 42, Chapter
+13.)</p>
+</div>
+<h2 id="return-handing-a-value-back"><code>return</code>: handing a
+value back</h2>
+<p><code>printf</code> only prints. <code>strlen</code> hands back a
+number that the caller can store, compare or print. To hand a value
+back, give the function a return type other than <code>void</code>, and
+end it with <strong><code>return</code></strong> and the value. This is
+<a class="src-link" href="../exercises/21/03-return-values.c" target="_blank" rel="noopener"><code>exercises/21/03-return-values.c</code></a>:</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 21 example: functions that return a value.</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -o return-values exercises/21/03-return-values.c</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./return-values</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> square<span class="op">(</span><span class="dt">int</span> n<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> n <span class="op">*</span> n<span class="op">;</span></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> larger<span class="op">(</span><span class="dt">int</span> a<span class="op">,</span> <span class="dt">int</span> b<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>a <span class="op">&gt;</span> b<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> a<span class="op">;</span></span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> b<span class="op">;</span></span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a><span class="dt">double</span> to_fahrenheit<span class="op">(</span><span class="dt">double</span> celsius<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> celsius <span class="op">*</span> <span class="fl">9.0</span> <span class="op">/</span> <span class="fl">5.0</span> <span class="op">+</span> <span class="fl">32.0</span><span class="op">;</span></span>
+<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb8-23"><a href="#cb8-23" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> area <span class="op">=</span> square<span class="op">(</span><span class="dv">7</span><span class="op">);</span></span>
+<span id="cb8-24"><a href="#cb8-24" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;A 7 by 7 square has area </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> area<span class="op">);</span></span>
+<span id="cb8-25"><a href="#cb8-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-26"><a href="#cb8-26" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;Larger of 12 and 30: </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> larger<span class="op">(</span><span class="dv">12</span><span class="op">,</span> <span class="dv">30</span><span class="op">));</span></span>
+<span id="cb8-27"><a href="#cb8-27" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;Larger of -5 and -9: </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> larger<span class="op">(-</span><span class="dv">5</span><span class="op">,</span> <span class="op">-</span><span class="dv">9</span><span class="op">));</span></span>
+<span id="cb8-28"><a href="#cb8-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-29"><a href="#cb8-29" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;25.0 C is </span><span class="sc">%.1f</span><span class="st"> F</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> to_fahrenheit<span class="op">(</span><span class="fl">25.0</span><span class="op">));</span></span>
+<span id="cb8-30"><a href="#cb8-30" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;Sum of two squares: </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> square<span class="op">(</span><span class="dv">3</span><span class="op">)</span> <span class="op">+</span> square<span class="op">(</span><span class="dv">4</span><span class="op">));</span></span>
+<span id="cb8-31"><a href="#cb8-31" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb8-32"><a href="#cb8-32" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>A 7 by 7 square has area 49
+Larger of 12 and 30: 30
+Larger of -5 and -9: -5
+25.0 C is 77.0 F
+Sum of two squares: 25</code></pre>
+<p><code>int square(int n)</code> reads: <em>takes an <code>int</code>
+named <code>n</code>, returns an <code>int</code></em>. A call to a
+function that returns a value <strong>is</strong> that value, so it can
+go anywhere a value can go: on the right side of <code>=</code>, as an
+argument to <code>printf</code>, or in a calculation like
+<code>square(3) + square(4)</code>.</p>
+<p><code>return</code> does two things: it sets the value, and it
+<strong>ends the function at once</strong>. In <code>larger</code>, when
+<code>a &gt; b</code> is true, <code>return a;</code> leaves the
+function, and <code>return b;</code> never runs. So the <code>if</code>
+needs no <code>else</code>.</p>
+<p>The value is converted to the return type, as in an assignment
+(Chapter 12). A function declared to return <code>int</code> that does
+<code>return 2.9;</code> hands back <code>2</code>.</p>
+<p>A <code>void</code> function can also use <code>return</code>,
+without a value: <code>return;</code> ends it early. You will see that
+below.</p>
+<p>If the caller ignores the returned value, as in a line with only
+<code>square(7);</code>, the value is thrown away. GCC does not warn:
+<code>printf</code> also returns a value (the number of characters it
+wrote), and nobody uses it.</p>
+<h2 id="two-warnings-that-come-with-functions">Two warnings that come
+with functions</h2>
+<p><a class="src-link" href="../exercises/21/04-two-warnings.c" target="_blank" rel="noopener"><code>exercises/21/04-two-warnings.c</code></a> has two mistakes on
+purpose:</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> sign<span class="op">(</span><span class="dt">int</span> n<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>n <span class="op">&gt;</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span> <span class="cf">else</span> <span class="cf">if</span> <span class="op">(</span>n <span class="op">&lt;</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="op">-</span><span class="dv">1</span><span class="op">;</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> greet<span class="op">(</span><span class="dt">int</span> times<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>    puts<span class="op">(</span><span class="st">&quot;Hello!&quot;</span><span class="op">);</span></span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>GCC compiles it, with two warnings:</p>
+<pre><code>exercises/21/04-two-warnings.c: In function &#39;greet&#39;:
+exercises/21/04-two-warnings.c:18:16: warning: unused parameter &#39;times&#39; [-Wunused-parameter]
+   18 | void greet(int times) {
+      |            ~~~~^~~~~
+exercises/21/04-two-warnings.c: In function &#39;sign&#39;:
+exercises/21/04-two-warnings.c:16:1: warning: control reaches end of non-void function [-Wreturn-type]
+   16 | }
+      | ^</code></pre>
+<p><strong><code>unused parameter 'times'</code></strong> comes from
+<code>-Wextra</code>. <code>greet</code> takes a number and never uses
+it, so <code>greet(3)</code> prints <code>Hello!</code> once, not three
+times. Either the body is missing a loop, or the parameter should not be
+there. Both are bugs, and the warning cannot tell which; you decide.</p>
+<p><strong><code>control reaches end of non-void function</code></strong>
+is the more dangerous one. "Control" is the point where the program is
+running. For <code>n == 0</code>, neither test is true, the program runs
+past both <code>return</code>s and reaches the closing <code>}</code> of
+a function that promised an <code>int</code>. There is no value to hand
+back, and the caller gets whatever happens to be lying around. The
+program prints:</p>
+<pre><code>sign(8) = 1
+sign(-3) = -1
+sign(0) = 14
+Hello!</code></pre>
+<p><code>14</code> is not a sign. On another machine, or with other
+compiler options, it is a different number. Every path through a
+non-<code>void</code> function must end in a <code>return</code>. Here,
+<code>return 0;</code> after the <code>if</code> chain fixes it.</p>
+<div class="try-this">
+<p>Fix both functions in <a class="src-link" href="../exercises/21/04-two-warnings.c" target="_blank" rel="noopener"><code>exercises/21/04-two-warnings.c</code></a>:
+add the missing <code>return 0;</code> to <code>sign</code>, and give
+<code>greet</code> a loop that prints <code>Hello!</code>
+<code>times</code> times. Compile until there are no warnings, and run
+it.</p>
+</div>
+<h2 id="declare-before-use-prototypes">Declare before use:
+prototypes</h2>
+<p>C reads a file from top to bottom. When it meets a call, it must
+already know the function: its name, its parameters and its return type.
+That is why the functions so far sit above <code>main</code>. This is
+<a class="src-link" href="../exercises/21/05-prototype.c" target="_blank" rel="noopener"><code>exercises/21/05-prototype.c</code></a>:</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 21 example: a prototype lets main come first.</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -o prototype exercises/21/05-prototype.c</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./prototype</span></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> cube<span class="op">(</span><span class="dt">int</span> n<span class="op">);</span></span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;3 cubed is </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> cube<span class="op">(</span><span class="dv">3</span><span class="op">));</span></span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;10 cubed is </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> cube<span class="op">(</span><span class="dv">10</span><span class="op">));</span></span>
+<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb13-14"><a href="#cb13-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-15"><a href="#cb13-15" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> cube<span class="op">(</span><span class="dt">int</span> n<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb13-16"><a href="#cb13-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> n <span class="op">*</span> n <span class="op">*</span> n<span class="op">;</span></span>
+<span id="cb13-17"><a href="#cb13-17" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>3 cubed is 27
+10 cubed is 1000</code></pre>
+<p><code>int cube(int n);</code> is a <strong>prototype</strong>, also
+called a <strong>declaration</strong>: the head of the function followed
+by a semicolon instead of a body. It tells the compiler <em>a function
+<code>cube</code> exists, it takes an <code>int</code> and returns an
+<code>int</code>; its body comes later</em>. With that,
+<code>main</code> can call <code>cube</code> before the definition. The
+prototype and the definition must agree on the types.</p>
+<p>Delete the prototype line, compile, and GCC stops:</p>
+<pre><code>exercises/21/05-prototype.c: In function &#39;main&#39;:
+exercises/21/05-prototype.c:9:31: error: implicit declaration of function &#39;cube&#39; [-Wimplicit-function-declaration]
+    9 |     printf(&quot;3 cubed is %d\n&quot;, cube(3));
+      |                               ^~~~</code></pre>
+<p>The same message as a misspelled <code>printf</code> in Chapter 10.
+There it meant "no such function"; here the function exists, but further
+down. GCC has not read that far yet. Two fixes: move the definition
+above the call, or add a prototype.</p>
+<p>Prototypes let you put <code>main</code> first, so the file reads
+from the big picture to the details. They are also needed when two
+functions call each other, since one of them has to come first. Chapter
+25 moves prototypes into a header file, which is what
+<code>#include &lt;stdio.h&gt;</code> brings in: the prototypes of
+<code>printf</code>, <code>puts</code> and the rest.</p>
+<p>In this book, small programs define their functions above
+<code>main</code> and use no prototypes. When a program has a prototype,
+it is because the order needs it.</p>
+<h2 id="pass-by-value-the-function-gets-a-copy">Pass by value: the
+function gets a copy</h2>
+<p>What happens when a function changes a parameter? This is
+<a class="src-link" href="../exercises/21/06-pass-by-value.c" target="_blank" rel="noopener"><code>exercises/21/06-pass-by-value.c</code></a>:</p>
+<div class="sourceCode" id="cb16"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 21 example: a function gets a copy of each argument.</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -o pass-by-value exercises/21/06-pass-by-value.c</span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./pass-by-value</span></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> add_bonus<span class="op">(</span><span class="dt">int</span> score<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a>    score <span class="op">+=</span> <span class="dv">10</span><span class="op">;</span></span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;Inside add_bonus: </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> score<span class="op">);</span></span>
+<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-12"><a href="#cb16-12" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> with_bonus<span class="op">(</span><span class="dt">int</span> score<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb16-13"><a href="#cb16-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> score <span class="op">+</span> <span class="dv">10</span><span class="op">;</span></span>
+<span id="cb16-14"><a href="#cb16-14" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb16-15"><a href="#cb16-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-16"><a href="#cb16-16" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb16-17"><a href="#cb16-17" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> score <span class="op">=</span> <span class="dv">70</span><span class="op">;</span></span>
+<span id="cb16-18"><a href="#cb16-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-19"><a href="#cb16-19" aria-hidden="true" tabindex="-1"></a>    add_bonus<span class="op">(</span>score<span class="op">);</span></span>
+<span id="cb16-20"><a href="#cb16-20" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;After add_bonus: </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> score<span class="op">);</span></span>
+<span id="cb16-21"><a href="#cb16-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-22"><a href="#cb16-22" aria-hidden="true" tabindex="-1"></a>    score <span class="op">=</span> with_bonus<span class="op">(</span>score<span class="op">);</span></span>
+<span id="cb16-23"><a href="#cb16-23" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;After with_bonus: </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> score<span class="op">);</span></span>
+<span id="cb16-24"><a href="#cb16-24" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb16-25"><a href="#cb16-25" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>Inside add_bonus: 80
+After add_bonus: 70
+After with_bonus: 80</code></pre>
+<p><code>add_bonus</code> changed its <code>score</code> to 80, and
+<code>main</code>'s <code>score</code> stayed at 70. The two variables
+have the same name, but they are two separate variables. When
+<code>add_bonus(score)</code> runs, C takes the <strong>value</strong>
+of <code>main</code>'s <code>score</code>, 70, and puts a copy of it
+into the parameter. The function works on the copy, and the copy is gone
+when the function returns. This is called <strong>pass by
+value</strong>, and in C every argument is passed this way.</p>
+<p>So a function cannot change a variable of its caller by changing its
+parameter. When you want a new value, <strong>return</strong> it and let
+the caller store it, as <code>score = with_bonus(score);</code> does.
+That line also shows the whole flow on one line: the old value goes in,
+the new value comes out, and the caller decides where it goes.</p>
+<p>Chapter 26 introduces pointers, which let a function change a
+variable of its caller on purpose. Until then, values go in through
+parameters and come out through <code>return</code>.</p>
+<h2 id="functions-that-answer-yes-or-no">Functions that answer yes or
+no</h2>
+<p>A function that returns a <code>bool</code> (from
+<code>&lt;stdbool.h&gt;</code>, Chapter 11) turns a test into a name.
+Name such functions as a question: <code>is_prime</code>,
+<code>is_vowel</code>, <code>has_key</code>. Then the call reads well
+inside an <code>if</code>. This is
+<a class="src-link" href="../exercises/21/07-is-prime.c" target="_blank" rel="noopener"><code>exercises/21/07-is-prime.c</code></a>:</p>
+<div class="sourceCode" id="cb18"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 21 example: a function that returns a bool, with early returns.</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -o is-prime exercises/21/07-is-prime.c</span></span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./is-prime</span></span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdbool.h&gt;</span></span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a><span class="dt">bool</span> is_prime<span class="op">(</span><span class="dt">int</span> n<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>n <span class="op">&lt;</span> <span class="dv">2</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb18-10"><a href="#cb18-10" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="kw">false</span><span class="op">;</span></span>
+<span id="cb18-11"><a href="#cb18-11" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb18-12"><a href="#cb18-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> d <span class="op">=</span> <span class="dv">2</span><span class="op">;</span> d <span class="op">*</span> d <span class="op">&lt;=</span> n<span class="op">;</span> d<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb18-13"><a href="#cb18-13" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>n <span class="op">%</span> d <span class="op">==</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb18-14"><a href="#cb18-14" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> <span class="kw">false</span><span class="op">;</span></span>
+<span id="cb18-15"><a href="#cb18-15" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb18-16"><a href="#cb18-16" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb18-17"><a href="#cb18-17" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="kw">true</span><span class="op">;</span></span>
+<span id="cb18-18"><a href="#cb18-18" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb18-19"><a href="#cb18-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-20"><a href="#cb18-20" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb18-21"><a href="#cb18-21" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;Primes up to 50:&quot;</span><span class="op">);</span></span>
+<span id="cb18-22"><a href="#cb18-22" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> n <span class="op">=</span> <span class="dv">1</span><span class="op">;</span> n <span class="op">&lt;=</span> <span class="dv">50</span><span class="op">;</span> n<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb18-23"><a href="#cb18-23" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>is_prime<span class="op">(</span>n<span class="op">))</span> <span class="op">{</span></span>
+<span id="cb18-24"><a href="#cb18-24" aria-hidden="true" tabindex="-1"></a>            printf<span class="op">(</span><span class="st">&quot; </span><span class="sc">%d</span><span class="st">&quot;</span><span class="op">,</span> n<span class="op">);</span></span>
+<span id="cb18-25"><a href="#cb18-25" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb18-26"><a href="#cb18-26" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb18-27"><a href="#cb18-27" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">);</span></span>
+<span id="cb18-28"><a href="#cb18-28" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb18-29"><a href="#cb18-29" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>Primes up to 50: 2 3 5 7 11 13 17 19 23 29 31 37 41 43 47</code></pre>
+<p>A prime is a whole number above 1 that only 1 and itself divide. The
+function is built from <strong>early returns</strong>:</p>
+<ul>
+<li><strong>The guard first.</strong> <code>n &lt; 2</code> is the easy
+case: not a prime, return <code>false</code> at once. The rest of the
+function can assume <code>n</code> is at least 2. A check like this at
+the top of a function is called a <strong>guard</strong>.</li>
+<li><strong>Return as soon as the answer is known.</strong> The first
+divisor found proves that <code>n</code> is not a prime.
+<code>return false;</code> ends the loop and the function in one step;
+no found flag, no <code>break</code>.</li>
+<li><strong>The last line is the "nothing found" case.</strong> The
+program only gets past the loop when no divisor was found, so
+<code>return true;</code>.</li>
+</ul>
+<p><code>d * d &lt;= n</code> stops the loop early: if <code>n</code>
+has a divisor larger than its square root, it also has one smaller than
+it, which the loop has already tried.</p>
+<p>Compare this with the search pattern in Chapter 20, which needed a
+flag, a <code>break</code> and an <code>if</code> after the loop. Inside
+a function, <code>return</code> does all three. In <code>main</code>,
+the call <code>is_prime(n)</code> stands alone in the <code>if</code>,
+as a <code>bool</code> does (Chapter 17).</p>
+<h2 id="return-leaves-every-loop-at-once"><code>return</code> leaves
+every loop at once</h2>
+<p>Chapter 19 found the first pair of digits whose product is 12. The
+inner <code>break</code> only left the inner loop, so the outer loop
+needed a <code>found</code> flag in its condition. Inside a function,
+<code>return</code> leaves the function, and every loop in it, in one
+step. This is <a class="src-link" href="../exercises/21/08-return-from-loops.c" target="_blank" rel="noopener"><code>exercises/21/08-return-from-loops.c</code></a>:</p>
+<div class="sourceCode" id="cb20"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 21 example: return leaves every loop in the function at once.</span></span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -o return-loops exercises/21/08-return-from-loops.c</span></span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./return-loops</span></span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> print_first_pair<span class="op">(</span><span class="dt">int</span> product<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> a <span class="op">=</span> <span class="dv">1</span><span class="op">;</span> a <span class="op">&lt;=</span> <span class="dv">9</span><span class="op">;</span> a<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb20-9"><a href="#cb20-9" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> b <span class="op">=</span> <span class="dv">1</span><span class="op">;</span> b <span class="op">&lt;=</span> <span class="dv">9</span><span class="op">;</span> b<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb20-10"><a href="#cb20-10" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> <span class="op">(</span>a <span class="op">*</span> b <span class="op">==</span> product<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb20-11"><a href="#cb20-11" aria-hidden="true" tabindex="-1"></a>                printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%d</span><span class="st"> = </span><span class="sc">%d</span><span class="st"> x </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> product<span class="op">,</span> a<span class="op">,</span> b<span class="op">);</span></span>
+<span id="cb20-12"><a href="#cb20-12" aria-hidden="true" tabindex="-1"></a>                <span class="cf">return</span><span class="op">;</span></span>
+<span id="cb20-13"><a href="#cb20-13" aria-hidden="true" tabindex="-1"></a>            <span class="op">}</span></span>
+<span id="cb20-14"><a href="#cb20-14" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb20-15"><a href="#cb20-15" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb20-16"><a href="#cb20-16" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%d</span><span class="st"> is not a product of two digits</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> product<span class="op">);</span></span>
+<span id="cb20-17"><a href="#cb20-17" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb20-18"><a href="#cb20-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-19"><a href="#cb20-19" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb20-20"><a href="#cb20-20" aria-hidden="true" tabindex="-1"></a>    print_first_pair<span class="op">(</span><span class="dv">12</span><span class="op">);</span></span>
+<span id="cb20-21"><a href="#cb20-21" aria-hidden="true" tabindex="-1"></a>    print_first_pair<span class="op">(</span><span class="dv">81</span><span class="op">);</span></span>
+<span id="cb20-22"><a href="#cb20-22" aria-hidden="true" tabindex="-1"></a>    print_first_pair<span class="op">(</span><span class="dv">13</span><span class="op">);</span></span>
+<span id="cb20-23"><a href="#cb20-23" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb20-24"><a href="#cb20-24" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>12 = 2 x 6
+81 = 9 x 9
+13 is not a product of two digits</code></pre>
+<p><code>return;</code> without a value works in a <code>void</code>
+function. On a match, the function prints the pair and ends: both loops
+stop, and the "not a product" line after them is skipped. That line only
+runs when both loops finished without a match. The same shape, "return
+from inside the loops on success, handle failure after them", works for
+any search.</p>
+<h2 id="reading-input-in-a-function">Reading input in a function</h2>
+<p>The read-validate-repeat loop from Chapter 20 is several lines long,
+and a program that asks for three numbers would repeat it three times.
+Move it into a function, and each question is one call. This is
+<a class="src-link" href="../exercises/21/09-read-in-range.c" target="_blank" rel="noopener"><code>exercises/21/09-read-in-range.c</code></a>:</p>
+<div class="sourceCode" id="cb22"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 21 example: the read-validate-repeat loop moved into a function.</span></span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a><span class="co">// read_in_range returns a number from low to high, or low - 1 when the</span></span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a><span class="co">// input has run out.</span></span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -o read-range exercises/21/09-read-in-range.c</span></span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./read-range</span></span>
+<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdbool.h&gt;</span></span>
+<span id="cb22-8"><a href="#cb22-8" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb22-9"><a href="#cb22-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-10"><a href="#cb22-10" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> read_in_range<span class="op">(</span><span class="dt">int</span> low<span class="op">,</span> <span class="dt">int</span> high<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb22-11"><a href="#cb22-11" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span> line<span class="op">[</span><span class="dv">50</span><span class="op">]</span> <span class="op">=</span> <span class="st">&quot;&quot;</span><span class="op">;</span></span>
+<span id="cb22-12"><a href="#cb22-12" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> number <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb22-13"><a href="#cb22-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-14"><a href="#cb22-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> <span class="op">(</span><span class="kw">true</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb22-15"><a href="#cb22-15" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>fgets<span class="op">(</span>line<span class="op">,</span> <span class="kw">sizeof</span> line<span class="op">,</span> stdin<span class="op">)</span> <span class="op">==</span> NULL<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb22-16"><a href="#cb22-16" aria-hidden="true" tabindex="-1"></a>            printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">);</span></span>
+<span id="cb22-17"><a href="#cb22-17" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> low <span class="op">-</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb22-18"><a href="#cb22-18" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb22-19"><a href="#cb22-19" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>sscanf<span class="op">(</span>line<span class="op">,</span> <span class="st">&quot;</span><span class="sc">%d</span><span class="st">&quot;</span><span class="op">,</span> <span class="op">&amp;</span>number<span class="op">)</span> <span class="op">==</span> <span class="dv">1</span> <span class="op">&amp;&amp;</span> number <span class="op">&gt;=</span> low <span class="op">&amp;&amp;</span> number <span class="op">&lt;=</span> high<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb22-20"><a href="#cb22-20" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> number<span class="op">;</span></span>
+<span id="cb22-21"><a href="#cb22-21" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb22-22"><a href="#cb22-22" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;Enter a number from </span><span class="sc">%d</span><span class="st"> to </span><span class="sc">%d</span><span class="st">: &quot;</span><span class="op">,</span> low<span class="op">,</span> high<span class="op">);</span></span>
+<span id="cb22-23"><a href="#cb22-23" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb22-24"><a href="#cb22-24" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb22-25"><a href="#cb22-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-26"><a href="#cb22-26" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb22-27"><a href="#cb22-27" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;Level (1 to 99): &quot;</span><span class="op">);</span></span>
+<span id="cb22-28"><a href="#cb22-28" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> level <span class="op">=</span> read_in_range<span class="op">(</span><span class="dv">1</span><span class="op">,</span> <span class="dv">99</span><span class="op">);</span></span>
+<span id="cb22-29"><a href="#cb22-29" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>level <span class="op">&lt;</span> <span class="dv">1</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb22-30"><a href="#cb22-30" aria-hidden="true" tabindex="-1"></a>        puts<span class="op">(</span><span class="st">&quot;No level given.&quot;</span><span class="op">);</span></span>
+<span id="cb22-31"><a href="#cb22-31" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb22-32"><a href="#cb22-32" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb22-33"><a href="#cb22-33" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-34"><a href="#cb22-34" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;Lives (1 to 5): &quot;</span><span class="op">);</span></span>
+<span id="cb22-35"><a href="#cb22-35" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> lives <span class="op">=</span> read_in_range<span class="op">(</span><span class="dv">1</span><span class="op">,</span> <span class="dv">5</span><span class="op">);</span></span>
+<span id="cb22-36"><a href="#cb22-36" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>lives <span class="op">&lt;</span> <span class="dv">1</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb22-37"><a href="#cb22-37" aria-hidden="true" tabindex="-1"></a>        puts<span class="op">(</span><span class="st">&quot;No lives given.&quot;</span><span class="op">);</span></span>
+<span id="cb22-38"><a href="#cb22-38" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb22-39"><a href="#cb22-39" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb22-40"><a href="#cb22-40" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-41"><a href="#cb22-41" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;Starting at level </span><span class="sc">%d</span><span class="st"> with </span><span class="sc">%d</span><span class="st"> lives</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> level<span class="op">,</span> lives<span class="op">);</span></span>
+<span id="cb22-42"><a href="#cb22-42" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb22-43"><a href="#cb22-43" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>A session:</p>
+<pre><code>Level (1 to 99): abc
+Enter a number from 1 to 99: 150
+Enter a number from 1 to 99: 12
+Lives (1 to 5): 9
+Enter a number from 1 to 5: 3
+Starting at level 12 with 3 lives</code></pre>
+<p>And one where the input ends (Ctrl+D) at the second question:</p>
+<pre><code>Level (1 to 99): 12
+Lives (1 to 5): 
+No lives given.</code></pre>
+<p>Points to notice:</p>
+<ul>
+<li><strong>Two ways out, both <code>return</code>.</strong> A valid
+number returns it, the end of input returns <code>low - 1</code>. The
+<code>while (true)</code> loop has no <code>break</code>, and GCC does
+not warn about a missing <code>return</code> at the end: it can see that
+the loop never ends by itself.</li>
+<li><strong>A value that means "no answer".</strong> The function can
+only return one <code>int</code>. Every valid answer is from
+<code>low</code> to <code>high</code>, so <code>low - 1</code> cannot be
+mistaken for one. The caller checks for it, prints a message and ends
+the program with <code>return 1;</code>. A <code>return</code> in
+<code>main</code> ends the whole program; a <code>return</code> in
+<code>read_in_range</code> only ends the function.</li>
+<li><strong>The caller prints the question.</strong> The function cannot
+know whether it is asking for a level or for lives. Passing the text of
+the question as a parameter needs arrays and pointers (Chapters 22 and
+27), so for now the first prompt is printed by <code>main</code>, and
+the function prints the repeat prompt, which only needs the
+numbers.</li>
+<li><strong>The function has its own variables.</strong>
+<code>line</code> and <code>number</code> exist inside
+<code>read_in_range</code> only. <code>main</code> cannot see them, and
+each call starts with fresh ones. Chapter 24 covers where a variable can
+be used, and how long it lives.</li>
+</ul>
+<h2 id="naming-functions-and-giving-each-one-job">Naming functions and
+giving each one job</h2>
+<p>Function names follow the same snake_case as variables. A few habits
+make them easier to read:</p>
+<ul>
+<li><strong>Name a function with a verb</strong> for what it does:
+<code>print_row</code>, <code>read_in_range</code>,
+<code>add_bonus</code>. A function that returns a computed value can
+also be named after the value: <code>square</code>, <code>larger</code>,
+<code>cube</code>.</li>
+<li><strong>Name a <code>bool</code> function as a question</strong>:
+<code>is_prime</code>, <code>is_leap_year</code>.</li>
+<li><strong>One job per function.</strong> If you need "and" to describe
+it, it is probably two functions. <code>read_in_range</code> reads a
+number; it does not also decide what the program does without one.</li>
+<li><strong>Return rather than print</strong>, when the caller may want
+to do something else with the result. <code>square</code> returns the
+area, and the caller chooses how to show it. A function that prints can
+only print.</li>
+<li><strong>Keep it short.</strong> When a function no longer fits on
+the screen, look for a step inside it that deserves its own name.</li>
+</ul>
+<h2 id="a-function-that-calls-itself">A function that calls itself</h2>
+<p>A function can call any function, including itself. That is called
+<strong>recursion</strong>. This is
+<a class="src-link" href="../exercises/21/10-factorial.c" target="_blank" rel="noopener"><code>exercises/21/10-factorial.c</code></a>:</p>
+<div class="sourceCode" id="cb25"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 21 example: a recursive function, one that calls itself.</span></span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -o factorial exercises/21/10-factorial.c</span></span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./factorial</span></span>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-5"><a href="#cb25-5" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb25-6"><a href="#cb25-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-7"><a href="#cb25-7" aria-hidden="true" tabindex="-1"></a><span class="dt">long</span> <span class="dt">long</span> factorial<span class="op">(</span><span class="dt">int</span> n<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb25-8"><a href="#cb25-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>n <span class="op">&lt;=</span> <span class="dv">1</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb25-9"><a href="#cb25-9" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb25-10"><a href="#cb25-10" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb25-11"><a href="#cb25-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> n <span class="op">*</span> factorial<span class="op">(</span>n <span class="op">-</span> <span class="dv">1</span><span class="op">);</span></span>
+<span id="cb25-12"><a href="#cb25-12" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb25-13"><a href="#cb25-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-14"><a href="#cb25-14" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb25-15"><a href="#cb25-15" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;4! = </span><span class="sc">%lld\n</span><span class="st">&quot;</span><span class="op">,</span> factorial<span class="op">(</span><span class="dv">4</span><span class="op">));</span></span>
+<span id="cb25-16"><a href="#cb25-16" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;10! = </span><span class="sc">%lld\n</span><span class="st">&quot;</span><span class="op">,</span> factorial<span class="op">(</span><span class="dv">10</span><span class="op">));</span></span>
+<span id="cb25-17"><a href="#cb25-17" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;20! = </span><span class="sc">%lld\n</span><span class="st">&quot;</span><span class="op">,</span> factorial<span class="op">(</span><span class="dv">20</span><span class="op">));</span></span>
+<span id="cb25-18"><a href="#cb25-18" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb25-19"><a href="#cb25-19" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>4! = 24
+10! = 3628800
+20! = 2432902008176640000</code></pre>
+<p>The factorial of <code>n</code> is <code>n</code> times the factorial
+of <code>n - 1</code>, and the factorial of 1 is 1. The function says
+exactly that. Trace <code>factorial(4)</code> by hand (Chapter 04):</p>
+<pre><code>factorial(4) = 4 * factorial(3)
+                   factorial(3) = 3 * factorial(2)
+                                      factorial(2) = 2 * factorial(1)
+                                                         factorial(1) = 1
+                                      factorial(2) = 2 * 1 = 2
+                   factorial(3) = 3 * 2 = 6
+factorial(4) = 4 * 6 = 24</code></pre>
+<p>Each call waits for the one it made, and each has its own
+<code>n</code>. Two parts are required:</p>
+<ul>
+<li><strong>A base case</strong> that returns without calling itself:
+<code>n &lt;= 1</code>. Without it, the calls never stop.</li>
+<li><strong>A step towards the base case</strong>: each call passes
+<code>n - 1</code>, so <code>n</code> gets smaller until it reaches
+1.</li>
+</ul>
+<div class="warn">
+<p>Every call that has not finished yet takes some memory, and that
+memory is limited. A recursive function that goes a million calls deep,
+or one with no base case, makes the program stop with
+<code>Segmentation fault (core dumped)</code>. A function that adds the
+numbers from 1 to <code>n</code> by calling itself works for
+<code>n</code> = 100000 on Ubuntu, and crashes for <code>n</code> =
+10000000. The loop from Chapter 20 does the same job with no such limit.
+Use recursion only when you know the depth stays small.</p>
+</div>
+<h2 id="homework">Homework</h2>
+<p>Homework starters are in <a class="src-link" href="../exercises/21/homework/" target="_blank" rel="noopener"><code>exercises/21/homework/</code></a>. Each
+one compiles and runs as it is and prints a placeholder line, except
+Problem 4, which is the "fix the error" kind. Write your functions above
+<code>main</code>.</p>
+<div class="homework">
+<h3 id="problem-1--box">Problem 1 — Box</h3>
+<p>Open <a class="src-link" href="../exercises/21/homework/01-box.c" target="_blank" rel="noopener"><code>exercises/21/homework/01-box.c</code></a>. Write
+<code>void print_row(char edge, char middle, int width)</code>, which
+prints <code>edge</code>, then <code>width - 2</code> copies of
+<code>middle</code>, then <code>edge</code> again and a newline. Call it
+four times from <code>main</code> to print a 10 by 4 box:</p>
+<pre><code>+--------+
+|        |
+|        |
++--------+</code></pre>
+<h3 id="problem-2--leap-year">Problem 2 — Leap year</h3>
+<p>Open <a class="src-link" href="../exercises/21/homework/02-leap-year.c" target="_blank" rel="noopener"><code>exercises/21/homework/02-leap-year.c</code></a>. Write
+<code>bool is_leap_year(int year)</code>, which <strong>returns</strong>
+(not prints) whether <code>year</code> is a leap year: divisible by 4,
+except years divisible by 100, which are leap years only when they are
+also divisible by 400. Call it for four years and print each result with
+<code>%d</code>:</p>
+<pre><code>1900: 0
+2000: 1
+2024: 1
+2026: 0</code></pre>
+<h3 id="problem-3--clamp">Problem 3 — Clamp</h3>
+<p>Open <a class="src-link" href="../exercises/21/homework/03-clamp.c" target="_blank" rel="noopener"><code>exercises/21/homework/03-clamp.c</code></a>. Write
+<code>int clamp(int x, int low, int high)</code>, which returns
+<code>low</code> when <code>x</code> is below <code>low</code>,
+<code>high</code> when <code>x</code> is above <code>high</code>, and
+<code>x</code> otherwise. Test it with three calls, one for each
+case:</p>
+<pre><code>clamp(-5, 0, 100) = 0
+clamp(150, 0, 100) = 100
+clamp(42, 0, 100) = 42</code></pre>
+<h3 id="problem-4--fix-the-functions">Problem 4 — Fix the functions</h3>
+<p>Open <a class="src-link" href="../exercises/21/homework/04-fix-the-functions.c" target="_blank" rel="noopener"><code>exercises/21/homework/04-fix-the-functions.c</code></a>. It
+does not compile: GCC reports errors for the two calls in
+<code>main</code>, and two warnings for the functions below it. Fix
+every message without moving <code>main</code>, so that the program
+compiles with no warnings and prints:</p>
+<pre><code>Damage 12 -&gt; health 88
+Damage 150 -&gt; health 0
+Alive: 0</code></pre>
+<h3 id="challenge--clock">Challenge — Clock</h3>
+<p>Open <a class="src-link" href="../exercises/21/homework/05-clock.c" target="_blank" rel="noopener"><code>exercises/21/homework/05-clock.c</code></a>. Read an hour from
+0 to 23 and a minute from 0 to 59, and print the time on a 12-hour
+clock:</p>
+<pre><code>Hour (0 to 23): 15
+Minute (0 to 59): 7
+Time: 3:07 PM</code></pre>
+<p>Hour 0 is 12 AM, and hour 12 is 12 PM. Write two functions:
+<code>read_in_range</code>, as in
+<a class="src-link" href="../exercises/21/09-read-in-range.c" target="_blank" rel="noopener"><code>exercises/21/09-read-in-range.c</code></a>, and
+<code>void print_12_hour(int hour, int minute)</code>, which prints the
+<code>Time:</code> line with a two-digit minute (<code>%02d</code>,
+Chapter 14). When the input runs out, print <code>No time given.</code>
+and end with <code>return 1;</code>.</p>
+</div>
+<p>Stuck or finished? Open the <a
+href="21-functions-solutions.html">homework solutions page</a>.</p>
 
     </article>
     <nav class="pager">
