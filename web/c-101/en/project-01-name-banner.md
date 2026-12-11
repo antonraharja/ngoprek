@@ -72,4 +72,4 @@ shorter and easier to change. For now, the long way is the right way.
 
 When the banner looks right, it compiles without warnings, and the top
 comment says who it is for, you are done. Move on to
-[Chapter 11 — Variables and types](11-variables-and-types.html).
+[Chapter 11 — Variables and types](11-variables-and-types.md).

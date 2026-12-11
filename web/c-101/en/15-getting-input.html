@@ -3,8 +3,30 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>15 Getting input — C 101</title>
-  <meta name="robots" content="noindex, follow">
+  <title>15. Getting input — C 101</title>
+  <meta name="description" content="C 101: So far every value in your programs was written into the code. This chapter reads what the user types into the terminal, so the same program can...">
+  <meta name="author" content="Anton Raharja via Claude">
+  <link rel="canonical" href="https://ngoprek.org/c-101/en/15-getting-input.html">
+  <meta property="og:site_name" content="Ngoprek/Learn">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="15. Getting input — C 101">
+  <meta property="og:description" content="C 101: So far every value in your programs was written into the code. This chapter reads what the user types into the terminal, so the same program can...">
+  <meta property="og:url" content="https://ngoprek.org/c-101/en/15-getting-input.html">
+  <meta property="og:image" content="https://ngoprek.org/og-image.png?v=74f27f6198">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ngoprek/Learn: programming and informatics learning books, in English and Bahasa Indonesia">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="alternate" type="text/markdown" href="15-getting-input.md">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="id_ID">
+  <link rel="alternate" hreflang="en" href="https://ngoprek.org/c-101/en/15-getting-input.html">
+  <link rel="alternate" hreflang="id" href="https://ngoprek.org/c-101/id/15-getting-input.html">
+  <link rel="alternate" hreflang="x-default" href="https://ngoprek.org/c-101/en/15-getting-input.html">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ngoprek/Learn", "item": "https://ngoprek.org/"}, {"@type": "ListItem", "position": 2, "name": "C 101", "item": "https://ngoprek.org/c-101/en/index.html"}, {"@type": "ListItem", "position": 3, "name": "15. Getting input", "item": "https://ngoprek.org/c-101/en/15-getting-input.html"}]}, {"@type": "TechArticle", "headline": "15. Getting input", "description": "C 101: So far every value in your programs was written into the code. This chapter reads what the user types into the terminal, so the same program can...", "url": "https://ngoprek.org/c-101/en/15-getting-input.html", "inLanguage": "en", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/", "isPartOf": {"@type": "Book", "name": "C 101", "url": "https://ngoprek.org/c-101/en/index.html", "inLanguage": "en", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/"}}]}</script>
   <link rel="stylesheet" href="../assets/style.css?v=c9fb7c59ec">
 </head>
 <body>
@@ -90,8 +112,446 @@
   </aside>
   <main>
     <article>
-      <h1>15 Getting input</h1>
-<p>This page is not yet available.</p>
+      <h1 id="15-getting-input">15. Getting input</h1>
+<p>So far every value in your programs was written into the code. This
+chapter reads what the user types into the terminal, so the same program
+can work with different values each time it runs.</p>
+<p>C has two main tools for this. <code>scanf</code> reads values
+straight into variables, and <code>fgets</code> reads a whole line of
+text. Both are in <code>&lt;stdio.h&gt;</code>. This chapter starts with
+<code>scanf</code>, shows where it goes wrong, and ends with the pattern
+the rest of the book uses.</p>
+<h2 id="reading-a-number-with-scanf">Reading a number with
+<code>scanf</code></h2>
+<p>Here is the whole program, from
+<a class="src-link" href="../exercises/15/01-read-age.c" target="_blank" rel="noopener"><code>exercises/15/01-read-age.c</code></a>:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 15 example: read a whole number with scanf.</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -o read-age exercises/15/01-read-age.c</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     .\read-age.exe</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> age <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;How old are you? &quot;</span><span class="op">);</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>    scanf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%d</span><span class="st">&quot;</span><span class="op">,</span> <span class="op">&amp;</span>age<span class="op">);</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;Next year you will be </span><span class="sc">%d</span><span class="st">.</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> age <span class="op">+</span> <span class="dv">1</span><span class="op">);</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Compile and run it. It prints the question and waits. Type
+<code>14</code> and press <strong>Enter</strong>:</p>
+<pre><code>How old are you? 14
+Next year you will be 15.</code></pre>
+<p>The <code>14</code> on the first line is what you typed. The program
+does not print it; the terminal shows your typing as you type.</p>
+<p>Three things are new:</p>
+<ul>
+<li><strong>The prompt has no <code>\n</code>.</strong>
+<code>printf("How old are you? ")</code> leaves the cursor at the end of
+the question, so the answer is typed on the same line. The space before
+the closing quote keeps the answer away from the question mark.</li>
+<li><strong><code>scanf("%d", &amp;age)</code></strong> waits until the
+user presses Enter, then reads a whole number and stores it in
+<code>age</code>. The name stands for "scan formatted". Its format
+string uses the same placeholders as <code>printf</code>, but in the
+other direction: <code>%d</code> in <code>printf</code> prints a number,
+<code>%d</code> in <code>scanf</code> reads one.</li>
+<li><strong>The <code>&amp;</code> before <code>age</code>.</strong>
+<code>printf</code> only needs the value of <code>age</code>.
+<code>scanf</code> has to change <code>age</code>, so it needs to know
+<em>where</em> <code>age</code> is kept. <code>&amp;age</code> tells
+<code>scanf</code> where to store the value. Chapter 26 explains what
+<code>&amp;</code> really does; for now, write <code>&amp;</code> before
+a number variable you pass to <code>scanf</code>.</li>
+</ul>
+<p>Forgetting the <code>&amp;</code> is a common mistake. GCC warns
+about it:</p>
+<pre><code>exercises/15/01-read-age.c:11:13: warning: format &#39;%d&#39; expects argument of type &#39;int *&#39;, but argument 2 has type &#39;int&#39; [-Wformat=]</code></pre>
+<p><code>int *</code> is the type of "the place where an int is kept",
+which Chapter 26 covers. Do not run a program with this warning:
+<code>scanf</code> would store the number in a random place in memory,
+and the program can crash.</p>
+<p>For a <code>double</code>, <code>scanf</code> needs <code>%lf</code>,
+not the <code>%f</code> that <code>printf</code> uses. With
+<code>%f</code> GCC warns
+<code>format '%f' expects argument of type 'float *', but argument 2 has type 'double *'</code>
+and even suggests <code>%lf</code> under the code.</p>
+<div class="note">
+<p><strong>Why the prompt appears before the program waits.</strong>
+<code>printf</code> does not always send text to the screen at once. It
+can collect it in a waiting area, called a <em>buffer</em>, and send it
+later, usually at a <code>\n</code>. A prompt has no <code>\n</code>. In
+the PowerShell terminal of VS Code, and in Linux terminals, the prompt
+still appears before the program waits for input, so this book writes
+prompts with a plain <code>printf</code> and nothing else. If you run a
+program somewhere where the question appears only after you have typed
+the answer (the MSYS2 terminal window can do this), put
+<code>fflush(stdout);</code> on the line after the prompt. It sends
+whatever <code>printf</code> is holding to the screen immediately.</p>
+</div>
+<div class="try-this">
+<p>Run <a class="src-link" href="../exercises/15/01-read-age.c" target="_blank" rel="noopener"><code>exercises/15/01-read-age.c</code></a> again and type
+<code>abc</code> instead of a number. Then run it and type
+<code>14 years</code>. Compare the two outputs with the warning at the
+end of this chapter.</p>
+</div>
+<h2 id="reading-a-word-with-s">Reading a word with <code>%s</code></h2>
+<p><code>%s</code> reads text into a <code>char</code> array. Here is
+<a class="src-link" href="../exercises/15/02-read-word.c" target="_blank" rel="noopener"><code>exercises/15/02-read-word.c</code></a>:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 15 example: read one word with scanf and a width.</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -o read-word exercises/15/02-read-word.c</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     .\read-word.exe</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span> name<span class="op">[</span><span class="dv">20</span><span class="op">]</span> <span class="op">=</span> <span class="st">&quot;&quot;</span><span class="op">;</span></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;What is your name? &quot;</span><span class="op">);</span></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>    scanf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%19s</span><span class="st">&quot;</span><span class="op">,</span> name<span class="op">);</span></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;Hello, </span><span class="sc">%s</span><span class="st">!</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> name<span class="op">);</span></span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>What is your name? Keiko
+Hello, Keiko!</code></pre>
+<p>Two details differ from <code>%d</code>:</p>
+<ul>
+<li><strong>No <code>&amp;</code> before <code>name</code>.</strong> A
+<code>char</code> array is passed without <code>&amp;</code>. Chapter 27
+explains why. Write <code>&amp;</code> for <code>int</code> and
+<code>double</code> variables, and leave it off for <code>char</code>
+arrays.</li>
+<li><strong>The <code>19</code> in <code>%19s</code></strong> is a
+maximum: read at most 19 characters. The array has room for 20, and one
+of them is needed for the <code>'\0'</code> that ends every string
+(Chapter 13). So the width is always one less than the size of the
+array.</li>
+</ul>
+<p>Without the width, <code>scanf("%s", name)</code> copies everything
+the user types, however long, into the array. A 30-character name writes
+11 characters past its end, over memory that belongs to something else.
+The program may print garbage, crash, or seem fine and fail later. GCC
+does not warn about this. Always give <code>%s</code> a width.</p>
+<p><code>%s</code> also stops at the first space:</p>
+<pre><code>What is your name? Keiko Tanaka
+Hello, Keiko!</code></pre>
+<p><code>Tanaka</code> is not lost. It is still waiting to be read, as
+the next section explains.</p>
+<h2 id="where-typed-text-waits">Where typed text waits</h2>
+<p>What the user types does not go straight into a variable. It goes
+into a queue called <strong>standard input</strong>, or
+<code>stdin</code>. Pressing Enter adds the newline character
+<code>'\n'</code> to the queue and lets the program read. Each read
+takes characters from the front of the queue and leaves the rest for the
+next read.</p>
+<p>When you type <code>Keiko Tanaka</code> and press Enter, the queue
+holds:</p>
+<pre><code>K e i k o ␣ T a n a k a \n</code></pre>
+<p>(<code>␣</code> marks the space.) <code>scanf("%19s", name)</code>
+takes <code>Keiko</code> and stops at the space. <code> Tanaka\n</code>
+stays in the queue. The program above ends without reading it, so it
+does not matter there. In a longer program, the next read gets it before
+the user can type anything.</p>
+<p><code>%d</code> works the same way: it skips spaces and newlines in
+front of the number, reads the digits, and stops at the first character
+that is not a digit. The Enter that ended the number stays in the
+queue.</p>
+<h2 id="the-leftover-newline">The leftover newline</h2>
+<p>That leftover <code>'\n'</code> causes the most common input bug in
+C. It shows up when <code>scanf</code> is followed by
+<code>fgets</code>, which reads a whole line and is covered in the next
+section. <a class="src-link" href="../exercises/15/03-leftover-newline.c" target="_blank" rel="noopener"><code>exercises/15/03-leftover-newline.c</code></a> has the bug on
+purpose:</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 15 example: the newline that scanf leaves behind.</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="co">// This program has a bug on purpose: it never waits for the city.</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -o leftover exercises/15/03-leftover-newline.c</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     .\leftover.exe</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;string.h&gt;</span></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> age <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span> city<span class="op">[</span><span class="dv">50</span><span class="op">]</span> <span class="op">=</span> <span class="st">&quot;&quot;</span><span class="op">;</span></span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;Age: &quot;</span><span class="op">);</span></span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>    scanf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%d</span><span class="st">&quot;</span><span class="op">,</span> <span class="op">&amp;</span>age<span class="op">);</span></span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;City: &quot;</span><span class="op">);</span></span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a>    fgets<span class="op">(</span>city<span class="op">,</span> <span class="kw">sizeof</span> city<span class="op">,</span> stdin<span class="op">);</span></span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a>    city<span class="op">[</span>strcspn<span class="op">(</span>city<span class="op">,</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">)]</span> <span class="op">=</span> <span class="ch">&#39;</span><span class="sc">\0</span><span class="ch">&#39;</span><span class="op">;</span></span>
+<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;Age </span><span class="sc">%d</span><span class="st">, city [</span><span class="sc">%s</span><span class="st">]</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> age<span class="op">,</span> city<span class="op">);</span></span>
+<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Type <code>14</code> and press Enter. The program does not wait for
+the city:</p>
+<pre><code>Age: 14
+City: Age 14, city []</code></pre>
+<p>The queue held <code>14\n</code>. <code>scanf</code> took
+<code>14</code> and left <code>\n</code>. <code>fgets</code> reads up to
+and including the next newline, found one at the front of the queue, and
+returned at once with an empty line. The square brackets in the last
+<code>printf</code> make the empty string visible.</p>
+<p>The fix is to not mix the two: read every answer with
+<code>fgets</code>. The rest of this chapter shows how.</p>
+<h2 id="reading-a-whole-line-with-fgets">Reading a whole line with
+<code>fgets</code></h2>
+<p><code>fgets</code> reads one whole line, spaces included. Here is
+<a class="src-link" href="../exercises/15/04-read-line.c" target="_blank" rel="noopener"><code>exercises/15/04-read-line.c</code></a>:</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 15 example: read a whole line with fgets and remove the newline.</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -o read-line exercises/15/04-read-line.c</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     .\read-line.exe</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;string.h&gt;</span></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span> name<span class="op">[</span><span class="dv">50</span><span class="op">]</span> <span class="op">=</span> <span class="st">&quot;&quot;</span><span class="op">;</span></span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;Full name: &quot;</span><span class="op">);</span></span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a>    fgets<span class="op">(</span>name<span class="op">,</span> <span class="kw">sizeof</span> name<span class="op">,</span> stdin<span class="op">);</span></span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;Raw:   [</span><span class="sc">%s</span><span class="st">]</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> name<span class="op">);</span></span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a>    name<span class="op">[</span>strcspn<span class="op">(</span>name<span class="op">,</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">)]</span> <span class="op">=</span> <span class="ch">&#39;</span><span class="sc">\0</span><span class="ch">&#39;</span><span class="op">;</span></span>
+<span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;Clean: [</span><span class="sc">%s</span><span class="st">]</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> name<span class="op">);</span></span>
+<span id="cb10-17"><a href="#cb10-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-18"><a href="#cb10-18" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;Hello, </span><span class="sc">%s</span><span class="st">!</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> name<span class="op">);</span></span>
+<span id="cb10-19"><a href="#cb10-19" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb10-20"><a href="#cb10-20" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>Full name: Keiko Tanaka
+Raw:   [Keiko Tanaka
+]
+Clean: [Keiko Tanaka]
+Hello, Keiko Tanaka!</code></pre>
+<p><code>fgets(name, sizeof name, stdin)</code> takes three
+arguments:</p>
+<ul>
+<li><strong><code>name</code></strong>: the array to fill. No
+<code>&amp;</code>, as with <code>%s</code>.</li>
+<li><strong><code>sizeof name</code></strong>: the size of the array, 50
+here. <code>fgets</code> reads at most 49 characters and always adds the
+<code>'\0'</code>, so it cannot write past the end. <code>sizeof</code>
+(Chapter 11) gives the number, so it stays correct if you change the
+array size later.</li>
+<li><strong><code>stdin</code></strong>: where to read from, the
+keyboard queue.</li>
+</ul>
+<p><code>fgets</code> stops after the newline and <strong>keeps
+it</strong> in the string. The <code>Raw</code> line shows it: the
+closing <code>]</code> lands on the next line, because <code>name</code>
+ends with <code>'\n'</code>. On Windows, Enter produces two characters,
+<code>\r\n</code>, but C reads the keyboard in <em>text mode</em> and
+turns them into a single <code>'\n'</code> before your program sees
+them. So <code>'\n'</code> is the only character to remove, on Windows
+and on Linux.</p>
+<h3 id="removing-the-newline">Removing the newline</h3>
+<p>This line removes it:</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>name<span class="op">[</span>strcspn<span class="op">(</span>name<span class="op">,</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">)]</span> <span class="op">=</span> <span class="ch">&#39;</span><span class="sc">\0</span><span class="ch">&#39;</span><span class="op">;</span></span></code></pre></div>
+<p>Read it from the inside out:</p>
+<ol type="1">
+<li><code>strcspn(name, "\n")</code> comes from
+<code>&lt;string.h&gt;</code>. It counts the characters at the start of
+<code>name</code> that are <strong>not</strong> in the second string.
+Here the second string holds only <code>'\n'</code>, so it counts the
+characters before the newline. For <code>"Keiko Tanaka\n"</code> that is
+12, which is also the index of the <code>'\n'</code>.</li>
+<li><code>name[12] = '\0'</code> puts the end-of-string marker where the
+newline was. The string now ends one character earlier:
+<code>"Keiko Tanaka"</code>.</li>
+</ol>
+<p>If there is no newline, <code>strcspn</code> counts to the end of the
+string and returns its length, which is the index of the
+<code>'\0'</code> that is already there. Writing <code>'\0'</code> over
+<code>'\0'</code> changes nothing. So the line is safe in both cases.
+There is no newline when the input ends without Enter, or when the line
+was too long for the array.</p>
+<p>A line that is too long is cut: with <code>name[50]</code>,
+<code>fgets</code> takes the first 49 characters and leaves the rest in
+the queue, where the next read finds it. Throwing the rest away needs a
+loop, which comes in Chapter 18. For now, make text arrays larger than
+any answer you expect.</p>
+<p>The arrays in this chapter start as <code>""</code>. If the input
+ends before the user types anything, <code>fgets</code> leaves the array
+as it was, so the program works with an empty string instead of whatever
+was in that memory.</p>
+<div class="try-this">
+<p>Change the size of <code>name</code> in
+<a class="src-link" href="../exercises/15/04-read-line.c" target="_blank" rel="noopener"><code>exercises/15/04-read-line.c</code></a> to <code>8</code>, then
+compile, run it and type <code>Keiko Tanaka</code>. Count the characters
+in the <code>Raw</code> line, and note where the newline went.</p>
+</div>
+<h2 id="numbers-from-a-line-atoi-and-atof">Numbers from a line:
+<code>atoi</code> and <code>atof</code></h2>
+<p><code>fgets</code> always gives text, even when the user types
+digits. To get a number, convert the text with <code>atoi</code> or
+<code>atof</code> from <code>&lt;stdlib.h&gt;</code> (Chapter 14). This
+is <a class="src-link" href="../exercises/15/05-line-to-number.c" target="_blank" rel="noopener"><code>exercises/15/05-line-to-number.c</code></a>:</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 15 example: read lines with fgets, convert with atoi and atof.</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -o line-number exercises/15/05-line-to-number.c</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     .\line-number.exe</span></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdlib.h&gt;</span></span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span> line<span class="op">[</span><span class="dv">50</span><span class="op">]</span> <span class="op">=</span> <span class="st">&quot;&quot;</span><span class="op">;</span></span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;Quantity: &quot;</span><span class="op">);</span></span>
+<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a>    fgets<span class="op">(</span>line<span class="op">,</span> <span class="kw">sizeof</span> line<span class="op">,</span> stdin<span class="op">);</span></span>
+<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> quantity <span class="op">=</span> atoi<span class="op">(</span>line<span class="op">);</span></span>
+<span id="cb13-14"><a href="#cb13-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-15"><a href="#cb13-15" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;Price:    &quot;</span><span class="op">);</span></span>
+<span id="cb13-16"><a href="#cb13-16" aria-hidden="true" tabindex="-1"></a>    fgets<span class="op">(</span>line<span class="op">,</span> <span class="kw">sizeof</span> line<span class="op">,</span> stdin<span class="op">);</span></span>
+<span id="cb13-17"><a href="#cb13-17" aria-hidden="true" tabindex="-1"></a>    <span class="dt">double</span> price <span class="op">=</span> atof<span class="op">(</span>line<span class="op">);</span></span>
+<span id="cb13-18"><a href="#cb13-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-19"><a href="#cb13-19" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%d</span><span class="st"> x </span><span class="sc">%.2f</span><span class="st"> = </span><span class="sc">%.2f\n</span><span class="st">&quot;</span><span class="op">,</span> quantity<span class="op">,</span> price<span class="op">,</span> quantity <span class="op">*</span> price<span class="op">);</span></span>
+<span id="cb13-20"><a href="#cb13-20" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb13-21"><a href="#cb13-21" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>Quantity: 3
+Price:    2.5
+3 x 2.50 = 7.50</code></pre>
+<p>Two things make this short:</p>
+<ul>
+<li><code>atoi</code> and <code>atof</code> stop at the first character
+that cannot be part of the number, so the <code>'\n'</code> at the end
+of <code>line</code> does no harm. A line that only feeds a number does
+not need the <code>strcspn</code> step.</li>
+<li>One <code>line</code> array serves both questions. Each answer is
+converted into its own variable before the next <code>fgets</code>
+overwrites <code>line</code>.</li>
+</ul>
+<p>The extra spaces in <code>"Price:    "</code> line the answers up
+under each other.</p>
+<h2 id="several-values-on-one-line-sscanf">Several values on one line:
+<code>sscanf</code></h2>
+<p>Sometimes one line holds several values, such as <code>4 5</code> for
+a width and a height. <code>sscanf</code> works like <code>scanf</code>,
+but reads from a string instead of the keyboard. The extra
+<code>s</code> at the front stands for "string". Read the line with
+<code>fgets</code>, then take the values out of it with
+<code>sscanf</code>. This is <a class="src-link" href="../exercises/15/06-sscanf.c" target="_blank" rel="noopener"><code>exercises/15/06-sscanf.c</code></a>:</p>
+<div class="sourceCode" id="cb15"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 15 example: read one line, then take two numbers from it with sscanf.</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -o read-size exercises/15/06-sscanf.c</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     .\read-size.exe</span></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span> line<span class="op">[</span><span class="dv">50</span><span class="op">]</span> <span class="op">=</span> <span class="st">&quot;&quot;</span><span class="op">;</span></span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> width <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> height <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;Width and height: &quot;</span><span class="op">);</span></span>
+<span id="cb15-13"><a href="#cb15-13" aria-hidden="true" tabindex="-1"></a>    fgets<span class="op">(</span>line<span class="op">,</span> <span class="kw">sizeof</span> line<span class="op">,</span> stdin<span class="op">);</span></span>
+<span id="cb15-14"><a href="#cb15-14" aria-hidden="true" tabindex="-1"></a>    sscanf<span class="op">(</span>line<span class="op">,</span> <span class="st">&quot;</span><span class="sc">%d</span><span class="st"> </span><span class="sc">%d</span><span class="st">&quot;</span><span class="op">,</span> <span class="op">&amp;</span>width<span class="op">,</span> <span class="op">&amp;</span>height<span class="op">);</span></span>
+<span id="cb15-15"><a href="#cb15-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-16"><a href="#cb15-16" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;A </span><span class="sc">%d</span><span class="st"> by </span><span class="sc">%d</span><span class="st"> room has an area of </span><span class="sc">%d</span><span class="st">.</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> width<span class="op">,</span> height<span class="op">,</span> width <span class="op">*</span> height<span class="op">);</span></span>
+<span id="cb15-17"><a href="#cb15-17" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb15-18"><a href="#cb15-18" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>Width and height: 4 5
+A 4 by 5 room has an area of 20.</code></pre>
+<p>The first argument is the string to read from. The rest is the same
+as <code>scanf</code>: a format string, then <code>&amp;</code> before
+each number variable. The space in <code>"%d %d"</code> matches any
+number of spaces between the two values.</p>
+<p>Because <code>sscanf</code> reads from <code>line</code> and not from
+the queue, nothing is left behind for the next read: <code>fgets</code>
+already took the whole line, newline included.</p>
+<p>If the user types only <code>4</code>, <code>sscanf</code> fills
+<code>width</code> and leaves <code>height</code> as it was:</p>
+<pre><code>Width and height: 4
+A 4 by 0 room has an area of 0.</code></pre>
+<p><code>height</code> prints <code>0</code> only because it was set to
+<code>0</code> when it was declared. Without <code>= 0</code>, it would
+hold whatever value was in that memory.</p>
+<h2 id="the-pattern-this-book-uses">The pattern this book uses</h2>
+<p>From here on, every program in this book reads input the same
+way:</p>
+<ol type="1">
+<li>Print a prompt with <code>printf</code>, without
+<code>\n</code>.</li>
+<li>Read the whole line with
+<code>fgets(line, sizeof line, stdin)</code>.</li>
+<li>Then, depending on the answer:
+<ul>
+<li>text: remove the newline with
+<code>line[strcspn(line, "\n")] = '\0';</code></li>
+<li>one number: <code>atoi(line)</code> or <code>atof(line)</code></li>
+<li>several values on one line: <code>sscanf(line, ...)</code></li>
+</ul></li>
+</ol>
+<p><code>scanf</code> on its own is fine for a quick test program that
+only reads numbers. Do not mix it with <code>fgets</code>.</p>
+<div class="warn">
+<p>None of these tools stop the program when the input is wrong.
+<code>atoi("abc")</code> gives <code>0</code>, and
+<code>atoi("14 years")</code> gives <code>14</code>, because it stops at
+the space. <code>scanf("%d", &amp;age)</code> with <code>abc</code>
+stores nothing, so <code>age</code> keeps the value it was declared
+with, and <code>01-read-age.c</code> prints
+<code>Next year you will be 1.</code> The program carries on without a
+message.</p>
+<p><code>scanf</code> and <code>sscanf</code> do report it: they return
+the number of values they filled.
+<code>sscanf(line, "%d %d", &amp;width, &amp;height)</code> returns
+<code>2</code> when it found both numbers, <code>1</code> when it found
+only the width, and <code>0</code> when it found none. Checking that
+number needs <code>if</code>, which comes in Chapter 16, and that
+chapter uses it. For now, type what the program asks for, and when a
+result looks wrong, look at what you typed.</p>
+</div>
+<h2 id="homework">Homework</h2>
+<p>Homework files are in <a class="src-link" href="../exercises/15/homework/" target="_blank" rel="noopener"><code>exercises/15/homework/</code></a>. Each
+starter compiles and runs as it is. Problems 1, 2, 4 and the Challenge
+print a placeholder line, which you replace with your own code. Problem
+3 is a working program with a bug to fix.</p>
+<p>To try a program, run it and type the answers. To check the exact
+output lines, compare with the examples in each problem.</p>
+<div class="homework">
+<h3 id="problem-1--greet-by-name">Problem 1 — Greet by name</h3>
+<p>Open <a class="src-link" href="../exercises/15/homework/01-greet-by-name.c" target="_blank" rel="noopener"><code>exercises/15/homework/01-greet-by-name.c</code></a>. Prompt
+for a full name on the same line as the question, read it with
+<code>fgets</code>, remove the newline, then print
+<code>Hello, &lt;name&gt;!</code>. A name with a space, such as
+<code>Keiko Tanaka</code>, must come out whole.</p>
+<h3 id="problem-2--sum-of-two">Problem 2 — Sum of two</h3>
+<p>Open <a class="src-link" href="../exercises/15/homework/02-sum-of-two.c" target="_blank" rel="noopener"><code>exercises/15/homework/02-sum-of-two.c</code></a>. Prompt for
+two whole numbers, each with its own prompt. Read each line with
+<code>fgets</code>, convert it with <code>atoi</code>, then print the
+sum like this:</p>
+<pre><code>a + b = c</code></pre>
+<p>where <code>a</code>, <code>b</code> and <code>c</code> are the
+actual values.</p>
+<h3 id="problem-3--the-skipped-question">Problem 3 — The skipped
+question</h3>
+<p>Open <a class="src-link" href="../exercises/15/homework/03-skipped-question.c" target="_blank" rel="noopener"><code>exercises/15/homework/03-skipped-question.c</code></a>. It
+asks for a level and then a name, but never waits for the name. Run it
+to see the bug. Change how the <strong>level</strong> is read so that
+both questions wait for an answer. Typing <code>7</code> and
+<code>Keiko Tanaka</code> must end with:</p>
+<pre><code>Keiko Tanaka is level 7.</code></pre>
+<h3 id="problem-4--rectangle">Problem 4 — Rectangle</h3>
+<p>Open <a class="src-link" href="../exercises/15/homework/04-rectangle.c" target="_blank" rel="noopener"><code>exercises/15/homework/04-rectangle.c</code></a>. Ask for the
+width and the height of a rectangle on one line, such as
+<code>4 5</code>. Read the line with <code>fgets</code>, take the two
+whole numbers out of it with <code>sscanf</code>, then print:</p>
+<pre><code>Area: 20
+Perimeter: 18</code></pre>
+<h3 id="challenge--bmi">Challenge — BMI</h3>
+<p>Open <a class="src-link" href="../exercises/15/homework/05-bmi.c" target="_blank" rel="noopener"><code>exercises/15/homework/05-bmi.c</code></a>. Ask for a name, a
+height in metres (such as <code>1.78</code>) and a weight in kilograms
+(such as <code>72.5</code>), each on its own line. Compute the Body Mass
+Index:</p>
+<pre><code>bmi = weight / (height * height)</code></pre>
+<p>and print one line with the BMI to one decimal place:</p>
+<pre><code>Keiko Tanaka, your BMI is 22.9</code></pre>
+</div>
+<p>Stuck or finished? Open the <a
+href="15-getting-input-solutions.html">homework solutions page</a>.</p>
 
     </article>
     <nav class="pager">

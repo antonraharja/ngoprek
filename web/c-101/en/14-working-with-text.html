@@ -3,8 +3,30 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>14 Working with text — C 101</title>
-  <meta name="robots" content="noindex, follow">
+  <title>14. Working with text — C 101</title>
+  <meta name="description" content="C 101: Chapter 13 showed what a string is: a char array with a &#x27;\0&#x27; at the end of the text.">
+  <meta name="author" content="Anton Raharja via Claude">
+  <link rel="canonical" href="https://ngoprek.org/c-101/en/14-working-with-text.html">
+  <meta property="og:site_name" content="Ngoprek/Learn">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="14. Working with text — C 101">
+  <meta property="og:description" content="C 101: Chapter 13 showed what a string is: a char array with a &#x27;\0&#x27; at the end of the text.">
+  <meta property="og:url" content="https://ngoprek.org/c-101/en/14-working-with-text.html">
+  <meta property="og:image" content="https://ngoprek.org/og-image.png?v=74f27f6198">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ngoprek/Learn: programming and informatics learning books, in English and Bahasa Indonesia">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="alternate" type="text/markdown" href="14-working-with-text.md">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="id_ID">
+  <link rel="alternate" hreflang="en" href="https://ngoprek.org/c-101/en/14-working-with-text.html">
+  <link rel="alternate" hreflang="id" href="https://ngoprek.org/c-101/id/14-working-with-text.html">
+  <link rel="alternate" hreflang="x-default" href="https://ngoprek.org/c-101/en/14-working-with-text.html">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ngoprek/Learn", "item": "https://ngoprek.org/"}, {"@type": "ListItem", "position": 2, "name": "C 101", "item": "https://ngoprek.org/c-101/en/index.html"}, {"@type": "ListItem", "position": 3, "name": "14. Working with text", "item": "https://ngoprek.org/c-101/en/14-working-with-text.html"}]}, {"@type": "TechArticle", "headline": "14. Working with text", "description": "C 101: Chapter 13 showed what a string is: a char array with a '\\0' at the end of the text.", "url": "https://ngoprek.org/c-101/en/14-working-with-text.html", "inLanguage": "en", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/", "isPartOf": {"@type": "Book", "name": "C 101", "url": "https://ngoprek.org/c-101/en/index.html", "inLanguage": "en", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/"}}]}</script>
   <link rel="stylesheet" href="../assets/style.css?v=c9fb7c59ec">
 </head>
 <body>
@@ -90,8 +112,389 @@
   </aside>
   <main>
     <article>
-      <h1>14 Working with text</h1>
-<p>This page is not yet available.</p>
+      <h1 id="14-working-with-text">14. Working with text</h1>
+<p>Chapter 13 showed what a string is: a char array with a
+<code>'\0'</code> at the end of the text. Changing it one position at a
+time works, but copying a whole name that way takes a line per letter.
+This chapter covers the functions that work on whole strings: copying,
+joining and comparing from
+<strong><code>&lt;string.h&gt;</code></strong>, building text with
+<strong><code>snprintf</code></strong>, and converting between text and
+numbers.</p>
+<p>Short examples show only the lines that go inside <code>main</code>.
+A complete program still needs the <code>#include</code> lines,
+<code>int main(void)</code>, the braces and <code>return 0;</code>
+around them.</p>
+<h2 id="one-rule-for-every-function-on-this-page">One rule for every
+function on this page</h2>
+<p>None of these functions knows how big your array is. A char array
+does not carry its size with it; only you, through <code>sizeof</code>,
+know it. A function that writes into an array keeps writing until its
+text is done, whether the array has room or not. Writing past the end of
+an array is called a <strong>buffer overflow</strong>: it overwrites
+other variables, crashes the program, and is one of the most common
+security holes in C programs.</p>
+<p>So every time you write text into an array, ask: <strong>is there
+room for the text and the <code>'\0'</code>?</strong> This chapter shows
+which functions let you pass the size, and prefers those.</p>
+<h2 id="length-strlen">Length: <code>strlen</code></h2>
+<p>Chapter 13 introduced <code>strlen</code>. It counts the characters
+before the <code>'\0'</code>:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;string.h&gt;</span></span></code></pre></div>
+<div class="sourceCode" id="cb2"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="dt">char</span> name<span class="op">[</span><span class="dv">20</span><span class="op">]</span> <span class="op">=</span> <span class="st">&quot;Keiko&quot;</span><span class="op">;</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%zu\n</span><span class="st">&quot;</span><span class="op">,</span> strlen<span class="op">(</span>name<span class="op">));</span>   <span class="co">// 5</span></span></code></pre></div>
+<p><code>strlen</code> walks the string from position 0 until it finds
+<code>'\0'</code>. If the <code>'\0'</code> is missing, it keeps walking
+past the end of the array, which is why Chapter 13 insisted on room for
+it.</p>
+<h2 id="copying-strcpy">Copying: <code>strcpy</code></h2>
+<p><code>=</code> cannot put new text into an array.
+<code>strcpy(destination, source)</code> copies the characters of
+<code>source</code> into <code>destination</code>, <code>'\0'</code>
+included:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="dt">char</span> name<span class="op">[</span><span class="dv">20</span><span class="op">]</span> <span class="op">=</span> <span class="st">&quot;Ana&quot;</span><span class="op">;</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>strcpy<span class="op">(</span>name<span class="op">,</span> <span class="st">&quot;Keiko&quot;</span><span class="op">);</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%s</span><span class="st"> (</span><span class="sc">%zu</span><span class="st"> letters)</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> name<span class="op">,</span> strlen<span class="op">(</span>name<span class="op">));</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>Keiko (5 letters)</code></pre>
+<p>The destination comes first, the same order as
+<code>name = "Keiko"</code> would have. <code>strcpy</code> is fine
+here: 5 letters and a <code>'\0'</code> fit in 20 <code>char</code>s. It
+has no way to check that, though. Here is the same call with an array
+that is too small:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="dt">char</span> tag<span class="op">[</span><span class="dv">6</span><span class="op">];</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>strcpy<span class="op">(</span>tag<span class="op">,</span> <span class="st">&quot;Christopher&quot;</span><span class="op">);</span></span></code></pre></div>
+<pre><code>overflow.c: In function &#39;main&#39;:
+overflow.c:6:5: warning: &#39;__builtin_memcpy&#39; writing 12 bytes into a region of size 6 overflows the destination [-Wstringop-overflow=]
+    6 |     strcpy(tag, &quot;Christopher&quot;);
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~
+overflow.c:5:10: note: destination object &#39;tag&#39; of size 6
+    5 |     char tag[6];
+      |          ^~~</code></pre>
+<p>GCC caught it because both the text and the array size are written in
+the code. (<code>__builtin_memcpy</code> is GCC's own name for the copy
+it turned <code>strcpy</code> into.) Once the text comes from the user,
+as it will from Chapter 15, GCC cannot know its length and says nothing.
+The program then writes 12 <code>char</code>s into 6 places.</p>
+<h2 id="copying-safely-snprintf">Copying safely:
+<code>snprintf</code></h2>
+<p><code>snprintf</code> works like <code>printf</code>, but writes into
+an array instead of the screen. It takes two extra arguments in front:
+the array and its size.</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>snprintf<span class="op">(</span>destination<span class="op">,</span> size<span class="op">,</span> format<span class="op">,</span> values<span class="op">...);</span></span></code></pre></div>
+<p>It never writes more than <code>size</code> <code>char</code>s, and
+it always ends what it wrote with a <code>'\0'</code>. If the text is
+too long, it is cut short to fit. To copy one string, use the format
+<code>"%s"</code>:</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="dt">char</span> long_name<span class="op">[]</span> <span class="op">=</span> <span class="st">&quot;Christopher&quot;</span><span class="op">;</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="dt">char</span> tag<span class="op">[</span><span class="dv">6</span><span class="op">];</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> wanted <span class="op">=</span> snprintf<span class="op">(</span>tag<span class="op">,</span> <span class="kw">sizeof</span><span class="op">(</span>tag<span class="op">),</span> <span class="st">&quot;</span><span class="sc">%s</span><span class="st">&quot;</span><span class="op">,</span> long_name<span class="op">);</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>printf<span class="op">(</span><span class="st">&quot;tag:    </span><span class="sc">%s\n</span><span class="st">&quot;</span><span class="op">,</span> tag<span class="op">);</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>printf<span class="op">(</span><span class="st">&quot;wanted </span><span class="sc">%d</span><span class="st"> characters, kept </span><span class="sc">%zu\n</span><span class="st">&quot;</span><span class="op">,</span> wanted<span class="op">,</span> strlen<span class="op">(</span>tag<span class="op">));</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>tag:    Chris
+wanted 11 characters, kept 5</code></pre>
+<p><code>tag</code> has 6 places, so it got 5 letters and the
+<code>'\0'</code>. Cut-off text is still a bug, but a visible one: the
+program keeps running and the rest of memory is untouched.</p>
+<p>Pass the size as <code>sizeof(tag)</code>, not as a typed number. If
+you later make <code>tag</code> bigger, <code>sizeof</code> follows and
+a typed <code>6</code> does not.</p>
+<p>The result of <code>snprintf</code>, here stored in
+<code>wanted</code>, is the length the whole text would have had. When
+it is equal to or larger than the size, the text was cut. With
+<code>if</code> (Chapter 16) the program can check that and react.</p>
+<div class="note">
+<p>GCC warns when it can see that <code>snprintf</code> will cut text,
+for example <code>snprintf(tag, sizeof(tag), "%s", "Christopher")</code>
+with the string written directly in the call. The example keeps the long
+name in a variable, the way real input arrives.</p>
+</div>
+<div class="try-this">
+<p>Open <a class="src-link" href="../exercises/14/01-copy.c" target="_blank" rel="noopener"><code>exercises/14/01-copy.c</code></a>. Compile and run it. Change
+<code>tag</code> to 12 <code>char</code>s and run it again. What is the
+smallest size that keeps the whole name?</p>
+</div>
+<h2 id="building-text-with-snprintf">Building text with
+<code>snprintf</code></h2>
+<p>Because <code>snprintf</code> takes a format string, everything from
+Chapter 09 works in it: <code>%s</code>, <code>%d</code>,
+<code>%f</code> and <code>%.2f</code>, <code>%c</code>, <code>%%</code>,
+widths and <code>-</code>. That makes it the general tool for building
+text in an array, not only for copying:</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="dt">char</span> name<span class="op">[]</span> <span class="op">=</span> <span class="st">&quot;Keiko&quot;</span><span class="op">;</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> level <span class="op">=</span> <span class="dv">7</span><span class="op">;</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="dt">double</span> hp <span class="op">=</span> <span class="fl">95.5</span><span class="op">;</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="dt">char</span> grade <span class="op">=</span> <span class="ch">&#39;A&#39;</span><span class="op">;</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> progress <span class="op">=</span> <span class="dv">80</span><span class="op">;</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a><span class="dt">char</span> line<span class="op">[</span><span class="dv">64</span><span class="op">];</span></span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>snprintf<span class="op">(</span>line<span class="op">,</span> <span class="kw">sizeof</span><span class="op">(</span>line<span class="op">),</span> <span class="st">&quot;</span><span class="sc">%-6s</span><span class="st"> lvl </span><span class="sc">%2d</span><span class="st"> | </span><span class="sc">%.1f</span><span class="st"> HP | grade </span><span class="sc">%c</span><span class="st"> | </span><span class="sc">%d%%</span><span class="st">&quot;</span><span class="op">,</span></span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>         name<span class="op">,</span> level<span class="op">,</span> hp<span class="op">,</span> grade<span class="op">,</span> progress<span class="op">);</span></span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>puts<span class="op">(</span>line<span class="op">);</span></span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>printf<span class="op">(</span><span class="st">&quot;(</span><span class="sc">%zu</span><span class="st"> characters)</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> strlen<span class="op">(</span>line<span class="op">));</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>Keiko  lvl  7 | 95.5 HP | grade A | 80%
+(39 characters)</code></pre>
+<p>One more marker is useful for codes and times: a <code>0</code>
+before the width pads a number with zeros instead of spaces.</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="dt">char</span> code<span class="op">[</span><span class="dv">16</span><span class="op">];</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>snprintf<span class="op">(</span>code<span class="op">,</span> <span class="kw">sizeof</span><span class="op">(</span>code<span class="op">),</span> <span class="st">&quot;ID-</span><span class="sc">%04d</span><span class="st">&quot;</span><span class="op">,</span> <span class="dv">42</span><span class="op">);</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>puts<span class="op">(</span>code<span class="op">);</span>   <span class="co">// ID-0042</span></span></code></pre></div>
+<p>The line is built once and kept in <code>line</code>. It can be
+printed, measured with <code>strlen</code>, or later written to a file
+(Chapter 36).</p>
+<div class="try-this">
+<p>Open <a class="src-link" href="../exercises/14/02-build-line.c" target="_blank" rel="noopener"><code>exercises/14/02-build-line.c</code></a>. Compile and run it.
+Change <code>line</code> to 20 <code>char</code>s and compile again. GCC
+now warns <code>directive output truncated</code>, because it can work
+out that the text needs at least 39 <code>char</code>s. Run it anyway:
+the line is cut at 19 characters, and nothing else breaks. Then set
+<code>line</code> back to 64 and change <code>%04d</code> to
+<code>%06d</code>.</p>
+</div>
+<h2 id="joining-strcat-and-strncat">Joining: <code>strcat</code> and
+<code>strncat</code></h2>
+<p><code>strcat(destination, source)</code> appends <code>source</code>
+to the end of the text already in <code>destination</code>:</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="dt">char</span> greeting<span class="op">[</span><span class="dv">32</span><span class="op">]</span> <span class="op">=</span> <span class="st">&quot;Hello, &quot;</span><span class="op">;</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>strcat<span class="op">(</span>greeting<span class="op">,</span> <span class="st">&quot;Keiko&quot;</span><span class="op">);</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>puts<span class="op">(</span>greeting<span class="op">);</span>   <span class="co">// Hello, Keiko</span></span></code></pre></div>
+<p><code>strcat</code> finds the <code>'\0'</code> of
+<code>greeting</code>, writes <code>Keiko</code> from there, and adds a
+new <code>'\0'</code>. It has the same problem as <code>strcpy</code>:
+it does not know the size of <code>greeting</code>. The array must
+already have room for both texts and the <code>'\0'</code>.</p>
+<p><code>strncat(destination, source, n)</code> adds a limit, but the
+limit is easy to get wrong. <code>n</code> is the most characters taken
+from <code>source</code>, <strong>not</strong> the size of
+<code>destination</code>. <code>strncat</code> always adds a
+<code>'\0'</code> after them, and the text already in the array counts
+too. The correct limit is the free room left:</p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="dt">char</span> word<span class="op">[</span><span class="dv">10</span><span class="op">]</span> <span class="op">=</span> <span class="st">&quot;fire&quot;</span><span class="op">;</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>strncat<span class="op">(</span>word<span class="op">,</span> <span class="st">&quot;fighter&quot;</span><span class="op">,</span> <span class="kw">sizeof</span><span class="op">(</span>word<span class="op">)</span> <span class="op">-</span> strlen<span class="op">(</span>word<span class="op">)</span> <span class="op">-</span> <span class="dv">1</span><span class="op">);</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%s</span><span class="st"> (</span><span class="sc">%zu</span><span class="st"> letters)</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> word<span class="op">,</span> strlen<span class="op">(</span>word<span class="op">));</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>firefight (9 letters)</code></pre>
+<p><code>sizeof(word)</code> is 10, <code>strlen(word)</code> is 4, and
+one place is kept for the <code>'\0'</code>, so at most 5 characters are
+added. Passing <code>sizeof(word)</code> as the limit is the classic
+mistake, and GCC warns about it:</p>
+<pre><code>join.c: In function &#39;main&#39;:
+join.c:6:5: warning: &#39;strncat&#39; specified bound 10 equals destination size [-Wstringop-overflow=]
+    6 |     strncat(word, &quot;fighter&quot;, sizeof(word));
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~</code></pre>
+<h3 id="the-simpler-way-snprintf">The simpler way:
+<code>snprintf</code></h3>
+<p>To join strings, <code>snprintf</code> is usually clearer: write the
+whole result as one format string, and pass the size once.</p>
+<div class="sourceCode" id="cb17"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="dt">char</span> first<span class="op">[]</span> <span class="op">=</span> <span class="st">&quot;Keiko&quot;</span><span class="op">;</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="dt">char</span> last<span class="op">[]</span> <span class="op">=</span> <span class="st">&quot;Tanaka&quot;</span><span class="op">;</span></span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a><span class="dt">char</span> full<span class="op">[</span><span class="dv">32</span><span class="op">];</span></span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>snprintf<span class="op">(</span>full<span class="op">,</span> <span class="kw">sizeof</span><span class="op">(</span>full<span class="op">),</span> <span class="st">&quot;</span><span class="sc">%s</span><span class="st"> </span><span class="sc">%s</span><span class="st">&quot;</span><span class="op">,</span> first<span class="op">,</span> last<span class="op">);</span></span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>puts<span class="op">(</span>full<span class="op">);</span>   <span class="co">// Keiko Tanaka</span></span></code></pre></div>
+<p>There is no free-room arithmetic, the space between the names is in
+the format, and the result cannot overflow <code>full</code>. In this
+book, text is copied and joined with <code>snprintf</code>.
+<code>strcpy</code> and <code>strcat</code> appear in a lot of existing
+C code, so you need to recognise them and check the sizes around
+them.</p>
+<div class="try-this">
+<p>Open <a class="src-link" href="../exercises/14/03-join.c" target="_blank" rel="noopener"><code>exercises/14/03-join.c</code></a>. Compile and run it. Add a
+middle name to the <code>snprintf</code> line: a new array
+<code>middle</code> holding <code>"Mei"</code>, and the format
+<code>"%s %s %s"</code>. Then shrink <code>full</code> to 10
+<code>char</code>s and see where the name is cut.</p>
+</div>
+<h2 id="comparing-strcmp">Comparing: <code>strcmp</code></h2>
+<p><code>strcmp(a, b)</code> compares two strings character by
+character, using the character codes, and gives an <code>int</code>:</p>
+<ul>
+<li><strong>0</strong> if the strings are equal,</li>
+<li>a <strong>negative</strong> number if <code>a</code> comes
+first,</li>
+<li>a <strong>positive</strong> number if <code>a</code> comes after
+<code>b</code>.</li>
+</ul>
+<div class="sourceCode" id="cb18"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="dt">char</span> ana<span class="op">[]</span> <span class="op">=</span> <span class="st">&quot;Ana&quot;</span><span class="op">;</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="dt">char</span> bo<span class="op">[]</span> <span class="op">=</span> <span class="st">&quot;Bo&quot;</span><span class="op">;</span></span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a><span class="dt">char</span> also_ana<span class="op">[]</span> <span class="op">=</span> <span class="st">&quot;Ana&quot;</span><span class="op">;</span></span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>printf<span class="op">(</span><span class="st">&quot;Ana vs Ana: </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> strcmp<span class="op">(</span>ana<span class="op">,</span> also_ana<span class="op">));</span></span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a>printf<span class="op">(</span><span class="st">&quot;Ana vs Bo:  </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> strcmp<span class="op">(</span>ana<span class="op">,</span> bo<span class="op">));</span></span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a>printf<span class="op">(</span><span class="st">&quot;Bo vs Ana:  </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> strcmp<span class="op">(</span>bo<span class="op">,</span> ana<span class="op">));</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>Ana vs Ana: 0
+Ana vs Bo:  -1
+Bo vs Ana:  1</code></pre>
+<p>Only the sign is promised, not the exact number. These three examples
+print 0, -1 and 1 everywhere, because <code>'A'</code> and
+<code>'B'</code> are one code apart.
+<code>strcmp("Ana", "Anabel")</code> gives a negative number, but on
+Linux that number is -98 and on other systems it can be -1. Treat any
+negative result as "before" and any positive one as "after".</p>
+<p>"Comes first" means by character code, not by dictionary order. All
+upper-case letters (65 to 90) come before all lower-case letters (97 to
+122), so <code>strcmp("Zoe", "ana")</code> is negative: <code>Zoe</code>
+sorts before <code>ana</code>. And <code>"Ana"</code> and
+<code>"ana"</code> are not equal.</p>
+<p><code>strcmp</code> is how C checks whether two strings are the same.
+With <code>if</code> (Chapter 16), a result of 0 is what the program
+tests for.</p>
+<div class="try-this">
+<p>Open <a class="src-link" href="../exercises/14/04-compare.c" target="_blank" rel="noopener"><code>exercises/14/04-compare.c</code></a>. Compile and run it. Add
+a line that compares <code>"Ana"</code> with <code>"ana"</code>. Predict
+the sign before you run it.</p>
+</div>
+<h2 id="searching-later">Searching: later</h2>
+<p><code>&lt;string.h&gt;</code> also has functions that search:
+<code>strchr</code> finds a character in a string, and
+<code>strstr</code> finds a string inside another. Both give back a
+<strong>pointer</strong>, the place in memory where the match is.
+Pointers come in Chapter 26, and these two functions in Chapter 28,
+where their results make sense.</p>
+<h2 id="text-to-numbers-atoi-and-atof">Text to numbers:
+<code>atoi</code> and <code>atof</code></h2>
+<p>The text <code>"42"</code> is two characters, <code>'4'</code> and
+<code>'2'</code>, not the number 42. To compute with it, convert it.
+<code>&lt;stdlib.h&gt;</code> has two simple functions:</p>
+<ul>
+<li><code>atoi(text)</code> gives an <code>int</code> ("ASCII to
+integer").</li>
+<li><code>atof(text)</code> gives a <code>double</code> ("ASCII to
+floating point").</li>
+</ul>
+<div class="sourceCode" id="cb20"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdlib.h&gt;</span></span></code></pre></div>
+<div class="sourceCode" id="cb21"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="dt">char</span> age_text<span class="op">[]</span> <span class="op">=</span> <span class="st">&quot;42&quot;</span><span class="op">;</span></span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a><span class="dt">char</span> price_text<span class="op">[]</span> <span class="op">=</span> <span class="st">&quot;3.75&quot;</span><span class="op">;</span></span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> age <span class="op">=</span> atoi<span class="op">(</span>age_text<span class="op">);</span></span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a><span class="dt">double</span> price <span class="op">=</span> atof<span class="op">(</span>price_text<span class="op">);</span></span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a>printf<span class="op">(</span><span class="st">&quot;next year: </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> age <span class="op">+</span> <span class="dv">1</span><span class="op">);</span></span>
+<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a>printf<span class="op">(</span><span class="st">&quot;two of them: </span><span class="sc">%.2f\n</span><span class="st">&quot;</span><span class="op">,</span> price <span class="op">*</span> <span class="dv">2</span><span class="op">);</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>next year: 43
+two of them: 7.50</code></pre>
+<p>Text arrives this way when the program reads input (Chapter 15) or a
+file (Chapter 36), so this conversion comes up often.</p>
+<p><code>atoi</code> has a weakness. It reads digits until it meets a
+character that does not belong to a number, and when there are no digits
+at all, it gives 0:</p>
+<div class="sourceCode" id="cb23"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%d</span><span class="st"> </span><span class="sc">%d</span><span class="st"> </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> atoi<span class="op">(</span><span class="st">&quot;12abc&quot;</span><span class="op">),</span> atoi<span class="op">(</span><span class="st">&quot;abc&quot;</span><span class="op">),</span> atoi<span class="op">(</span><span class="st">&quot;0&quot;</span><span class="op">));</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>12 0 0</code></pre>
+<p><code>atoi("abc")</code> and <code>atoi("0")</code> both give 0, so
+the program cannot tell bad text from a real zero. Chapter 38 replaces
+<code>atoi</code> with <code>strtol</code>, which reports what went
+wrong. Until then, use <code>atoi</code> and <code>atof</code> on text
+that you know holds a number.</p>
+<h2 id="numbers-to-text-snprintf">Numbers to text:
+<code>snprintf</code></h2>
+<p>The other direction is <code>snprintf</code> again, with a number
+placeholder:</p>
+<div class="sourceCode" id="cb25"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="dt">char</span> year_text<span class="op">[</span><span class="dv">8</span><span class="op">];</span></span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>snprintf<span class="op">(</span>year_text<span class="op">,</span> <span class="kw">sizeof</span><span class="op">(</span>year_text<span class="op">),</span> <span class="st">&quot;</span><span class="sc">%d</span><span class="st">&quot;</span><span class="op">,</span> <span class="dv">2026</span><span class="op">);</span></span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">\&quot;%s\&quot;</span><span class="st"> has </span><span class="sc">%zu</span><span class="st"> digits</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> year_text<span class="op">,</span> strlen<span class="op">(</span>year_text<span class="op">));</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>&quot;2026&quot; has 4 digits</code></pre>
+<p>Now the number is text: its digits can be counted with
+<code>strlen</code>, read one by one with <code>year_text[0]</code>, or
+joined with other text.</p>
+<div class="try-this">
+<p>Open <a class="src-link" href="../exercises/14/05-text-and-numbers.c" target="_blank" rel="noopener"><code>exercises/14/05-text-and-numbers.c</code></a>. Compile and run
+it. Change <code>price_text</code> to <code>"3,75"</code>, with a comma.
+What does <code>atof</code> give, and why?</p>
+</div>
+<h2 id="which-tool-for-which-job">Which tool for which job</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Job</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Length of the text</td>
+<td><code>strlen(s)</code></td>
+</tr>
+<tr>
+<td>Copy text into an array</td>
+<td><code>snprintf(dst, sizeof(dst), "%s", src)</code></td>
+</tr>
+<tr>
+<td>Join texts</td>
+<td><code>snprintf(dst, sizeof(dst), "%s %s", a, b)</code></td>
+</tr>
+<tr>
+<td>Build text with numbers</td>
+<td><code>snprintf(dst, sizeof(dst), format, ...)</code></td>
+</tr>
+<tr>
+<td>Compare two strings</td>
+<td><code>strcmp(a, b)</code>: 0 means equal</td>
+</tr>
+<tr>
+<td>Text to <code>int</code> / <code>double</code></td>
+<td><code>atoi(s)</code> / <code>atof(s)</code>, <code>strtol</code>
+from Chapter 38</td>
+</tr>
+<tr>
+<td>Number to text</td>
+<td><code>snprintf(dst, sizeof(dst), "%d", n)</code></td>
+</tr>
+<tr>
+<td>One character</td>
+<td><code>toupper</code>, <code>tolower</code>, <code>isalpha</code>,
+<code>isdigit</code> (Chapter 13)</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="homework">Homework</h2>
+<p>Homework files are in <a class="src-link" href="../exercises/14/homework/" target="_blank" rel="noopener"><code>exercises/14/homework/</code></a>. Each
+starter compiles and runs as it is and prints a placeholder line.
+Replace that line with your own code.</p>
+<div class="homework">
+<h3 id="problem-1--full-name">Problem 1 — Full name</h3>
+<p>Open <a class="src-link" href="../exercises/14/homework/01-full-name.c" target="_blank" rel="noopener"><code>exercises/14/homework/01-full-name.c</code></a>. Build
+<code>"Keiko Tanaka"</code> in the array <code>full</code> with one
+<code>snprintf</code> call, from <code>first</code> and
+<code>last</code>. Then print exactly:</p>
+<pre><code>Keiko Tanaka (12 characters)</code></pre>
+<p>using <code>strlen</code> for the number.</p>
+<h3 id="problem-2--name-tag">Problem 2 — Name tag</h3>
+<p>Open <a class="src-link" href="../exercises/14/homework/02-name-tag.c" target="_blank" rel="noopener"><code>exercises/14/homework/02-name-tag.c</code></a>. A name tag has
+room for 7 letters. Copy <code>long_name</code> into <code>tag</code>
+with <code>snprintf</code>, keep its result in an <code>int</code>, and
+print exactly:</p>
+<pre><code>Christo
+wanted 11, kept 7</code></pre>
+<h3 id="problem-3--before-or-after">Problem 3 — Before or after</h3>
+<p>Open <a class="src-link" href="../exercises/14/homework/03-compare.c" target="_blank" rel="noopener"><code>exercises/14/homework/03-compare.c</code></a>. Before running
+anything, write in a comment whether each of
+<code>strcmp(cat, cat2)</code>, <code>strcmp(bat, cat)</code> and
+<code>strcmp(dog, cat)</code> gives a negative number, zero or a
+positive number. Then print the three results, one per line, in the form
+<code>cat vs cat: 0</code>, and check your predictions.</p>
+<h3 id="problem-4--price-from-text">Problem 4 — Price from text</h3>
+<p>Open <a class="src-link" href="../exercises/14/homework/04-price-from-text.c" target="_blank" rel="noopener"><code>exercises/14/homework/04-price-from-text.c</code></a>. The
+quantity <code>"4"</code> and the price <code>"3.50"</code> arrive as
+text. Convert them, multiply, and print exactly:</p>
+<pre><code>4 x 3.50 = 14.00</code></pre>
+<h3 id="challenge--badge-code">Challenge — Badge code</h3>
+<p>Open <a class="src-link" href="../exercises/14/homework/05-badge.c" target="_blank" rel="noopener"><code>exercises/14/homework/05-badge.c</code></a>. From
+<code>first</code> (<code>"keiko"</code>) and <code>number</code> (42),
+build in <code>badge</code> the first three letters of the name in upper
+case, a dash, and the number padded with zeros to three digits, with one
+<code>snprintf</code> call. Print exactly:</p>
+<pre><code>KEI-042 (7 characters)</code></pre>
+<p>Then change <code>first</code> to <code>"amara"</code> and
+<code>number</code> to 7: the code must read <code>AMA-007</code>.</p>
+</div>
+<p>Stuck or finished? Open the <a
+href="14-working-with-text-solutions.html">homework solutions
+page</a>.</p>
 
     </article>
     <nav class="pager">

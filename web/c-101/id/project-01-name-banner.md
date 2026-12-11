@@ -74,4 +74,4 @@ cara yang benar.
 
 Kalau banner sudah terlihat benar, di-compile tanpa warning, dan komentar di
 atas menyebutkan untuk siapa banner itu, kamu selesai. Lanjut ke
-[Bab 11 — Variabel dan tipe](11-variables-and-types.html).
+[Bab 11 — Variabel dan tipe](11-variables-and-types.md).

@@ -3,8 +3,30 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>14 Bekerja dengan teks — C 101</title>
-  <meta name="robots" content="noindex, follow">
+  <title>14. Bekerja dengan teks — C 101</title>
+  <meta name="description" content="C 101: Bab 13 menunjukkan apa itu string: char array dengan &#x27;\0&#x27; di akhir teksnya.">
+  <meta name="author" content="Anton Raharja via Claude">
+  <link rel="canonical" href="https://ngoprek.org/c-101/id/14-working-with-text.html">
+  <meta property="og:site_name" content="Ngoprek/Learn">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="14. Bekerja dengan teks — C 101">
+  <meta property="og:description" content="C 101: Bab 13 menunjukkan apa itu string: char array dengan &#x27;\0&#x27; di akhir teksnya.">
+  <meta property="og:url" content="https://ngoprek.org/c-101/id/14-working-with-text.html">
+  <meta property="og:image" content="https://ngoprek.org/og-image.png?v=74f27f6198">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ngoprek/Learn: programming and informatics learning books, in English and Bahasa Indonesia">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="alternate" type="text/markdown" href="14-working-with-text.md">
+  <meta property="og:locale" content="id_ID">
+  <meta property="og:locale:alternate" content="en_US">
+  <link rel="alternate" hreflang="en" href="https://ngoprek.org/c-101/en/14-working-with-text.html">
+  <link rel="alternate" hreflang="id" href="https://ngoprek.org/c-101/id/14-working-with-text.html">
+  <link rel="alternate" hreflang="x-default" href="https://ngoprek.org/c-101/en/14-working-with-text.html">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ngoprek/Learn", "item": "https://ngoprek.org/"}, {"@type": "ListItem", "position": 2, "name": "C 101", "item": "https://ngoprek.org/c-101/id/index.html"}, {"@type": "ListItem", "position": 3, "name": "14. Bekerja dengan teks", "item": "https://ngoprek.org/c-101/id/14-working-with-text.html"}]}, {"@type": "TechArticle", "headline": "14. Bekerja dengan teks", "description": "C 101: Bab 13 menunjukkan apa itu string: char array dengan '\\0' di akhir teksnya.", "url": "https://ngoprek.org/c-101/id/14-working-with-text.html", "inLanguage": "id", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/", "isPartOf": {"@type": "Book", "name": "C 101", "url": "https://ngoprek.org/c-101/id/index.html", "inLanguage": "id", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/"}}]}</script>
   <link rel="stylesheet" href="../assets/style.css?v=c9fb7c59ec">
 </head>
 <body>
@@ -90,8 +112,397 @@
   </aside>
   <main>
     <article>
-      <h1>14 Bekerja dengan teks</h1>
-<p>Halaman ini belum tersedia dalam Bahasa Indonesia. Baca versi <a href="../en/14-working-with-text.html">English</a>.</p>
+      <h1 id="14-bekerja-dengan-teks">14. Bekerja dengan teks</h1>
+<p>Bab 13 menunjukkan apa itu string: char array dengan
+<code>'\0'</code> di akhir teksnya. Mengubahnya satu posisi demi satu
+posisi memang bisa, tapi menyalin sebuah nama dengan cara itu butuh satu
+baris per huruf. Bab ini membahas fungsi yang bekerja pada string secara
+utuh: menyalin, menggabungkan, dan membandingkan dari
+<strong><code>&lt;string.h&gt;</code></strong>, membangun teks dengan
+<strong><code>snprintf</code></strong>, serta mengubah teks menjadi
+angka dan sebaliknya.</p>
+<p>Contoh pendek hanya menampilkan baris yang masuk ke dalam
+<code>main</code>. Program lengkapnya tetap butuh baris
+<code>#include</code>, <code>int main(void)</code>, kurung kurawal, dan
+<code>return 0;</code> di sekelilingnya.</p>
+<h2 id="satu-aturan-untuk-semua-fungsi-di-halaman-ini">Satu aturan untuk
+semua fungsi di halaman ini</h2>
+<p>Tidak satu pun fungsi ini tahu seberapa besar array-mu. Char array
+tidak membawa ukurannya; hanya kamu, lewat <code>sizeof</code>, yang
+tahu. Fungsi yang menulis ke array terus menulis sampai teksnya selesai,
+entah array-nya cukup atau tidak. Menulis melewati ujung array disebut
+<strong>buffer overflow</strong>: ia menimpa variabel lain, membuat
+program crash, dan termasuk celah keamanan yang paling sering ditemukan
+di program C.</p>
+<p>Jadi setiap kali kamu menulis teks ke array, tanyakan: <strong>apakah
+ada tempat untuk teksnya dan <code>'\0'</code>?</strong> Bab ini
+menunjukkan fungsi mana yang bisa diberi ukuran, dan mengutamakan
+fungsi-fungsi itu.</p>
+<h2 id="panjang-strlen">Panjang: <code>strlen</code></h2>
+<p>Bab 13 memperkenalkan <code>strlen</code>. Fungsi ini menghitung
+karakter sebelum <code>'\0'</code>:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;string.h&gt;</span></span></code></pre></div>
+<div class="sourceCode" id="cb2"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="dt">char</span> name<span class="op">[</span><span class="dv">20</span><span class="op">]</span> <span class="op">=</span> <span class="st">&quot;Keiko&quot;</span><span class="op">;</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%zu\n</span><span class="st">&quot;</span><span class="op">,</span> strlen<span class="op">(</span>name<span class="op">));</span>   <span class="co">// 5</span></span></code></pre></div>
+<p><code>strlen</code> menyusuri string dari posisi 0 sampai menemukan
+<code>'\0'</code>. Kalau <code>'\0'</code>-nya tidak ada, ia terus
+menyusuri melewati ujung array, itulah sebabnya Bab 13 menekankan tempat
+untuknya.</p>
+<h2 id="menyalin-strcpy">Menyalin: <code>strcpy</code></h2>
+<p><code>=</code> tidak bisa memasukkan teks baru ke array.
+<code>strcpy(destination, source)</code> menyalin karakter-karakter
+<code>source</code> ke <code>destination</code>, termasuk
+<code>'\0'</code>:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="dt">char</span> name<span class="op">[</span><span class="dv">20</span><span class="op">]</span> <span class="op">=</span> <span class="st">&quot;Ana&quot;</span><span class="op">;</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>strcpy<span class="op">(</span>name<span class="op">,</span> <span class="st">&quot;Keiko&quot;</span><span class="op">);</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%s</span><span class="st"> (</span><span class="sc">%zu</span><span class="st"> letters)</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> name<span class="op">,</span> strlen<span class="op">(</span>name<span class="op">));</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>Keiko (5 letters)</code></pre>
+<p>Tujuannya ditulis pertama, urutan yang sama dengan
+<code>name = "Keiko"</code>. <code>strcpy</code> aman di sini: 5 huruf
+dan sebuah <code>'\0'</code> muat di 20 <code>char</code>. Tapi ia tidak
+punya cara untuk memeriksanya. Ini panggilan yang sama dengan array yang
+terlalu kecil:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="dt">char</span> tag<span class="op">[</span><span class="dv">6</span><span class="op">];</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>strcpy<span class="op">(</span>tag<span class="op">,</span> <span class="st">&quot;Christopher&quot;</span><span class="op">);</span></span></code></pre></div>
+<pre><code>overflow.c: In function &#39;main&#39;:
+overflow.c:6:5: warning: &#39;__builtin_memcpy&#39; writing 12 bytes into a region of size 6 overflows the destination [-Wstringop-overflow=]
+    6 |     strcpy(tag, &quot;Christopher&quot;);
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~
+overflow.c:5:10: note: destination object &#39;tag&#39; of size 6
+    5 |     char tag[6];
+      |          ^~~</code></pre>
+<p>GCC menangkapnya karena teks dan ukuran array sama-sama tertulis di
+kode. (<code>__builtin_memcpy</code> adalah nama GCC sendiri untuk
+salinan yang ia buat dari <code>strcpy</code>.) Begitu teksnya datang
+dari pengguna, seperti mulai Bab 15, GCC tidak bisa tahu panjangnya dan
+diam saja. Program lalu menulis 12 <code>char</code> ke 6 tempat.</p>
+<h2 id="menyalin-dengan-aman-snprintf">Menyalin dengan aman:
+<code>snprintf</code></h2>
+<p><code>snprintf</code> bekerja seperti <code>printf</code>, tapi
+menulis ke array alih-alih ke layar. Ia menerima dua argument tambahan
+di depan: array-nya dan ukurannya.</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>snprintf<span class="op">(</span>destination<span class="op">,</span> size<span class="op">,</span> format<span class="op">,</span> values<span class="op">...);</span></span></code></pre></div>
+<p>Ia tidak pernah menulis lebih dari <code>size</code>
+<code>char</code>, dan selalu mengakhiri tulisannya dengan
+<code>'\0'</code>. Kalau teksnya terlalu panjang, teksnya dipotong
+supaya muat. Untuk menyalin satu string, pakai format
+<code>"%s"</code>:</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="dt">char</span> long_name<span class="op">[]</span> <span class="op">=</span> <span class="st">&quot;Christopher&quot;</span><span class="op">;</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="dt">char</span> tag<span class="op">[</span><span class="dv">6</span><span class="op">];</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> wanted <span class="op">=</span> snprintf<span class="op">(</span>tag<span class="op">,</span> <span class="kw">sizeof</span><span class="op">(</span>tag<span class="op">),</span> <span class="st">&quot;</span><span class="sc">%s</span><span class="st">&quot;</span><span class="op">,</span> long_name<span class="op">);</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>printf<span class="op">(</span><span class="st">&quot;tag:    </span><span class="sc">%s\n</span><span class="st">&quot;</span><span class="op">,</span> tag<span class="op">);</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>printf<span class="op">(</span><span class="st">&quot;wanted </span><span class="sc">%d</span><span class="st"> characters, kept </span><span class="sc">%zu\n</span><span class="st">&quot;</span><span class="op">,</span> wanted<span class="op">,</span> strlen<span class="op">(</span>tag<span class="op">));</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>tag:    Chris
+wanted 11 characters, kept 5</code></pre>
+<p><code>tag</code> punya 6 tempat, jadi ia mendapat 5 huruf dan
+<code>'\0'</code>. Teks yang terpotong tetap sebuah bug, tapi bug yang
+terlihat: program terus berjalan dan memori lainnya tidak tersentuh.</p>
+<p>Berikan ukurannya sebagai <code>sizeof(tag)</code>, bukan angka yang
+diketik. Kalau nanti <code>tag</code> kamu perbesar, <code>sizeof</code>
+ikut berubah dan angka <code>6</code> yang diketik tidak.</p>
+<p>Hasil <code>snprintf</code>, di sini disimpan di <code>wanted</code>,
+adalah panjang yang seharusnya dimiliki teks utuhnya. Kalau hasil itu
+sama dengan atau lebih besar dari ukurannya, teksnya terpotong. Dengan
+<code>if</code> (Bab 16) program bisa memeriksa itu dan bereaksi.</p>
+<div class="note">
+<p>GCC memberi warning kalau ia bisa melihat bahwa <code>snprintf</code>
+akan memotong teks, misalnya
+<code>snprintf(tag, sizeof(tag), "%s", "Christopher")</code> dengan
+string yang ditulis langsung di panggilannya. Contoh ini menyimpan nama
+panjangnya di sebuah variabel, seperti input sungguhan datang.</p>
+</div>
+<div class="try-this">
+<p>Buka <a class="src-link" href="../exercises/14/01-copy.c" target="_blank" rel="noopener"><code>exercises/14/01-copy.c</code></a>. Compile dan jalankan. Ubah
+<code>tag</code> menjadi 12 <code>char</code> dan jalankan lagi. Berapa
+ukuran terkecil yang menyimpan nama itu secara utuh?</p>
+</div>
+<h2 id="membangun-teks-dengan-snprintf">Membangun teks dengan
+<code>snprintf</code></h2>
+<p>Karena <code>snprintf</code> menerima format string, semua yang ada
+di Bab 09 berlaku di dalamnya: <code>%s</code>, <code>%d</code>,
+<code>%f</code> dan <code>%.2f</code>, <code>%c</code>, <code>%%</code>,
+lebar kolom, dan <code>-</code>. Itu menjadikannya alat umum untuk
+membangun teks di dalam array, bukan hanya untuk menyalin:</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="dt">char</span> name<span class="op">[]</span> <span class="op">=</span> <span class="st">&quot;Keiko&quot;</span><span class="op">;</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> level <span class="op">=</span> <span class="dv">7</span><span class="op">;</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="dt">double</span> hp <span class="op">=</span> <span class="fl">95.5</span><span class="op">;</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="dt">char</span> grade <span class="op">=</span> <span class="ch">&#39;A&#39;</span><span class="op">;</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> progress <span class="op">=</span> <span class="dv">80</span><span class="op">;</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a><span class="dt">char</span> line<span class="op">[</span><span class="dv">64</span><span class="op">];</span></span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>snprintf<span class="op">(</span>line<span class="op">,</span> <span class="kw">sizeof</span><span class="op">(</span>line<span class="op">),</span> <span class="st">&quot;</span><span class="sc">%-6s</span><span class="st"> lvl </span><span class="sc">%2d</span><span class="st"> | </span><span class="sc">%.1f</span><span class="st"> HP | grade </span><span class="sc">%c</span><span class="st"> | </span><span class="sc">%d%%</span><span class="st">&quot;</span><span class="op">,</span></span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>         name<span class="op">,</span> level<span class="op">,</span> hp<span class="op">,</span> grade<span class="op">,</span> progress<span class="op">);</span></span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>puts<span class="op">(</span>line<span class="op">);</span></span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>printf<span class="op">(</span><span class="st">&quot;(</span><span class="sc">%zu</span><span class="st"> characters)</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> strlen<span class="op">(</span>line<span class="op">));</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>Keiko  lvl  7 | 95.5 HP | grade A | 80%
+(39 characters)</code></pre>
+<p>Satu penanda lagi berguna untuk kode dan waktu: <code>0</code>
+sebelum lebar kolom mengisi angka dengan nol, bukan spasi.</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="dt">char</span> code<span class="op">[</span><span class="dv">16</span><span class="op">];</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>snprintf<span class="op">(</span>code<span class="op">,</span> <span class="kw">sizeof</span><span class="op">(</span>code<span class="op">),</span> <span class="st">&quot;ID-</span><span class="sc">%04d</span><span class="st">&quot;</span><span class="op">,</span> <span class="dv">42</span><span class="op">);</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>puts<span class="op">(</span>code<span class="op">);</span>   <span class="co">// ID-0042</span></span></code></pre></div>
+<p>Barisnya dibangun sekali dan disimpan di <code>line</code>. Ia bisa
+dicetak, diukur dengan <code>strlen</code>, atau nanti ditulis ke file
+(Bab 36).</p>
+<div class="try-this">
+<p>Buka <a class="src-link" href="../exercises/14/02-build-line.c" target="_blank" rel="noopener"><code>exercises/14/02-build-line.c</code></a>. Compile dan jalankan.
+Ubah <code>line</code> menjadi 20 <code>char</code> dan compile lagi.
+GCC sekarang memberi warning <code>directive output truncated</code>,
+karena ia bisa menghitung bahwa teksnya butuh paling sedikit 39
+<code>char</code>. Tetap jalankan: barisnya terpotong di 19 karakter,
+dan tidak ada yang lain yang rusak. Lalu kembalikan <code>line</code> ke
+64 dan ubah <code>%04d</code> menjadi <code>%06d</code>.</p>
+</div>
+<h2 id="menggabungkan-strcat-dan-strncat">Menggabungkan:
+<code>strcat</code> dan <code>strncat</code></h2>
+<p><code>strcat(destination, source)</code> menambahkan
+<code>source</code> ke ujung teks yang sudah ada di
+<code>destination</code>:</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="dt">char</span> greeting<span class="op">[</span><span class="dv">32</span><span class="op">]</span> <span class="op">=</span> <span class="st">&quot;Hello, &quot;</span><span class="op">;</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>strcat<span class="op">(</span>greeting<span class="op">,</span> <span class="st">&quot;Keiko&quot;</span><span class="op">);</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>puts<span class="op">(</span>greeting<span class="op">);</span>   <span class="co">// Hello, Keiko</span></span></code></pre></div>
+<p><code>strcat</code> mencari <code>'\0'</code> milik
+<code>greeting</code>, menulis <code>Keiko</code> dari sana, lalu
+menambahkan <code>'\0'</code> baru. Masalahnya sama dengan
+<code>strcpy</code>: ia tidak tahu ukuran <code>greeting</code>.
+Array-nya harus sudah punya tempat untuk kedua teks dan
+<code>'\0'</code>.</p>
+<p><code>strncat(destination, source, n)</code> menambahkan batas, tapi
+batas itu mudah salah. <code>n</code> adalah jumlah karakter terbanyak
+yang diambil dari <code>source</code>, <strong>bukan</strong> ukuran
+<code>destination</code>. <code>strncat</code> selalu menambahkan
+<code>'\0'</code> sesudahnya, dan teks yang sudah ada di array juga ikut
+dihitung. Batas yang benar adalah sisa tempat yang kosong:</p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="dt">char</span> word<span class="op">[</span><span class="dv">10</span><span class="op">]</span> <span class="op">=</span> <span class="st">&quot;fire&quot;</span><span class="op">;</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>strncat<span class="op">(</span>word<span class="op">,</span> <span class="st">&quot;fighter&quot;</span><span class="op">,</span> <span class="kw">sizeof</span><span class="op">(</span>word<span class="op">)</span> <span class="op">-</span> strlen<span class="op">(</span>word<span class="op">)</span> <span class="op">-</span> <span class="dv">1</span><span class="op">);</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%s</span><span class="st"> (</span><span class="sc">%zu</span><span class="st"> letters)</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> word<span class="op">,</span> strlen<span class="op">(</span>word<span class="op">));</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>firefight (9 letters)</code></pre>
+<p><code>sizeof(word)</code> adalah 10, <code>strlen(word)</code> adalah
+4, dan satu tempat disisakan untuk <code>'\0'</code>, jadi paling banyak
+5 karakter ditambahkan. Memberikan <code>sizeof(word)</code> sebagai
+batas adalah kesalahan klasik, dan GCC memberi warning untuk itu:</p>
+<pre><code>join.c: In function &#39;main&#39;:
+join.c:6:5: warning: &#39;strncat&#39; specified bound 10 equals destination size [-Wstringop-overflow=]
+    6 |     strncat(word, &quot;fighter&quot;, sizeof(word));
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~</code></pre>
+<h3 id="cara-yang-lebih-sederhana-snprintf">Cara yang lebih sederhana:
+<code>snprintf</code></h3>
+<p>Untuk menggabungkan string, <code>snprintf</code> biasanya lebih
+jelas: tulis seluruh hasilnya sebagai satu format string, dan berikan
+ukurannya sekali.</p>
+<div class="sourceCode" id="cb17"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="dt">char</span> first<span class="op">[]</span> <span class="op">=</span> <span class="st">&quot;Keiko&quot;</span><span class="op">;</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="dt">char</span> last<span class="op">[]</span> <span class="op">=</span> <span class="st">&quot;Tanaka&quot;</span><span class="op">;</span></span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a><span class="dt">char</span> full<span class="op">[</span><span class="dv">32</span><span class="op">];</span></span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>snprintf<span class="op">(</span>full<span class="op">,</span> <span class="kw">sizeof</span><span class="op">(</span>full<span class="op">),</span> <span class="st">&quot;</span><span class="sc">%s</span><span class="st"> </span><span class="sc">%s</span><span class="st">&quot;</span><span class="op">,</span> first<span class="op">,</span> last<span class="op">);</span></span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>puts<span class="op">(</span>full<span class="op">);</span>   <span class="co">// Keiko Tanaka</span></span></code></pre></div>
+<p>Tidak ada hitungan sisa tempat, spasi di antara nama ada di format,
+dan hasilnya tidak bisa melewati ujung <code>full</code>. Di buku ini,
+teks disalin dan digabung dengan <code>snprintf</code>.
+<code>strcpy</code> dan <code>strcat</code> muncul di banyak kode C yang
+sudah ada, jadi kamu perlu mengenalinya dan memeriksa ukuran di
+sekitarnya.</p>
+<div class="try-this">
+<p>Buka <a class="src-link" href="../exercises/14/03-join.c" target="_blank" rel="noopener"><code>exercises/14/03-join.c</code></a>. Compile dan jalankan.
+Tambahkan nama tengah ke baris <code>snprintf</code>: array baru
+<code>middle</code> berisi <code>"Mei"</code>, dan format
+<code>"%s %s %s"</code>. Lalu perkecil <code>full</code> menjadi 10
+<code>char</code> dan lihat di mana namanya terpotong.</p>
+</div>
+<h2 id="membandingkan-strcmp">Membandingkan: <code>strcmp</code></h2>
+<p><code>strcmp(a, b)</code> membandingkan dua string karakter demi
+karakter, memakai kode karakternya, dan memberi sebuah
+<code>int</code>:</p>
+<ul>
+<li><strong>0</strong> kalau kedua string sama,</li>
+<li>angka <strong>negatif</strong> kalau <code>a</code> datang lebih
+dulu,</li>
+<li>angka <strong>positif</strong> kalau <code>a</code> datang setelah
+<code>b</code>.</li>
+</ul>
+<div class="sourceCode" id="cb18"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="dt">char</span> ana<span class="op">[]</span> <span class="op">=</span> <span class="st">&quot;Ana&quot;</span><span class="op">;</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="dt">char</span> bo<span class="op">[]</span> <span class="op">=</span> <span class="st">&quot;Bo&quot;</span><span class="op">;</span></span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a><span class="dt">char</span> also_ana<span class="op">[]</span> <span class="op">=</span> <span class="st">&quot;Ana&quot;</span><span class="op">;</span></span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>printf<span class="op">(</span><span class="st">&quot;Ana vs Ana: </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> strcmp<span class="op">(</span>ana<span class="op">,</span> also_ana<span class="op">));</span></span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a>printf<span class="op">(</span><span class="st">&quot;Ana vs Bo:  </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> strcmp<span class="op">(</span>ana<span class="op">,</span> bo<span class="op">));</span></span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a>printf<span class="op">(</span><span class="st">&quot;Bo vs Ana:  </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> strcmp<span class="op">(</span>bo<span class="op">,</span> ana<span class="op">));</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>Ana vs Ana: 0
+Ana vs Bo:  -1
+Bo vs Ana:  1</code></pre>
+<p>Yang dijanjikan hanya tandanya, bukan angka persisnya. Ketiga contoh
+ini mencetak 0, -1, dan 1 di mana saja, karena kode <code>'A'</code> dan
+<code>'B'</code> berjarak satu. <code>strcmp("Ana", "Anabel")</code>
+memberi angka negatif, tapi di Linux angka itu -98 dan di sistem lain
+bisa -1. Anggap hasil negatif apa pun sebagai "sebelum" dan hasil
+positif apa pun sebagai "sesudah".</p>
+<p>"Datang lebih dulu" artinya menurut kode karakter, bukan urutan
+kamus. Semua huruf besar (65 sampai 90) datang sebelum semua huruf kecil
+(97 sampai 122), jadi <code>strcmp("Zoe", "ana")</code> negatif:
+<code>Zoe</code> diurutkan sebelum <code>ana</code>. Dan
+<code>"Ana"</code> dan <code>"ana"</code> tidak sama.</p>
+<p><code>strcmp</code> adalah cara C memeriksa apakah dua string sama.
+Dengan <code>if</code> (Bab 16), hasil 0 itulah yang diuji program.</p>
+<div class="try-this">
+<p>Buka <a class="src-link" href="../exercises/14/04-compare.c" target="_blank" rel="noopener"><code>exercises/14/04-compare.c</code></a>. Compile dan jalankan.
+Tambahkan baris yang membandingkan <code>"Ana"</code> dengan
+<code>"ana"</code>. Tebak tandanya sebelum menjalankan.</p>
+</div>
+<h2 id="mencari-nanti">Mencari: nanti</h2>
+<p><code>&lt;string.h&gt;</code> juga punya fungsi untuk mencari:
+<code>strchr</code> mencari sebuah karakter di dalam string, dan
+<code>strstr</code> mencari string di dalam string lain. Keduanya
+mengembalikan <strong>pointer</strong>, tempat di memori di mana hasil
+yang cocok berada. Pointer datang di Bab 26, dan kedua fungsi ini di Bab
+28, ketika hasilnya masuk akal.</p>
+<h2 id="teks-menjadi-angka-atoi-dan-atof">Teks menjadi angka:
+<code>atoi</code> dan <code>atof</code></h2>
+<p>Teks <code>"42"</code> adalah dua karakter, <code>'4'</code> dan
+<code>'2'</code>, bukan angka 42. Untuk menghitung dengannya, ubah dulu.
+<code>&lt;stdlib.h&gt;</code> punya dua fungsi sederhana:</p>
+<ul>
+<li><code>atoi(text)</code> memberi <code>int</code> ("ASCII to
+integer").</li>
+<li><code>atof(text)</code> memberi <code>double</code> ("ASCII to
+floating point").</li>
+</ul>
+<div class="sourceCode" id="cb20"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdlib.h&gt;</span></span></code></pre></div>
+<div class="sourceCode" id="cb21"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="dt">char</span> age_text<span class="op">[]</span> <span class="op">=</span> <span class="st">&quot;42&quot;</span><span class="op">;</span></span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a><span class="dt">char</span> price_text<span class="op">[]</span> <span class="op">=</span> <span class="st">&quot;3.75&quot;</span><span class="op">;</span></span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> age <span class="op">=</span> atoi<span class="op">(</span>age_text<span class="op">);</span></span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a><span class="dt">double</span> price <span class="op">=</span> atof<span class="op">(</span>price_text<span class="op">);</span></span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a>printf<span class="op">(</span><span class="st">&quot;next year: </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> age <span class="op">+</span> <span class="dv">1</span><span class="op">);</span></span>
+<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a>printf<span class="op">(</span><span class="st">&quot;two of them: </span><span class="sc">%.2f\n</span><span class="st">&quot;</span><span class="op">,</span> price <span class="op">*</span> <span class="dv">2</span><span class="op">);</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>next year: 43
+two of them: 7.50</code></pre>
+<p>Teks datang dengan bentuk seperti ini ketika program membaca input
+(Bab 15) atau file (Bab 36), jadi konversi ini sering dipakai.</p>
+<p><code>atoi</code> punya kelemahan. Ia membaca digit sampai bertemu
+karakter yang bukan bagian dari angka, dan kalau tidak ada digit sama
+sekali, ia memberi 0:</p>
+<div class="sourceCode" id="cb23"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%d</span><span class="st"> </span><span class="sc">%d</span><span class="st"> </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> atoi<span class="op">(</span><span class="st">&quot;12abc&quot;</span><span class="op">),</span> atoi<span class="op">(</span><span class="st">&quot;abc&quot;</span><span class="op">),</span> atoi<span class="op">(</span><span class="st">&quot;0&quot;</span><span class="op">));</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>12 0 0</code></pre>
+<p><code>atoi("abc")</code> dan <code>atoi("0")</code> sama-sama memberi
+0, jadi program tidak bisa membedakan teks yang salah dari nol yang
+sungguhan. Bab 38 mengganti <code>atoi</code> dengan
+<code>strtol</code>, yang melaporkan apa yang salah. Sampai saat itu,
+pakai <code>atoi</code> dan <code>atof</code> pada teks yang kamu tahu
+berisi angka.</p>
+<h2 id="angka-menjadi-teks-snprintf">Angka menjadi teks:
+<code>snprintf</code></h2>
+<p>Arah sebaliknya memakai <code>snprintf</code> lagi, dengan penanda
+angka:</p>
+<div class="sourceCode" id="cb25"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="dt">char</span> year_text<span class="op">[</span><span class="dv">8</span><span class="op">];</span></span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>snprintf<span class="op">(</span>year_text<span class="op">,</span> <span class="kw">sizeof</span><span class="op">(</span>year_text<span class="op">),</span> <span class="st">&quot;</span><span class="sc">%d</span><span class="st">&quot;</span><span class="op">,</span> <span class="dv">2026</span><span class="op">);</span></span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">\&quot;%s\&quot;</span><span class="st"> has </span><span class="sc">%zu</span><span class="st"> digits</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> year_text<span class="op">,</span> strlen<span class="op">(</span>year_text<span class="op">));</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>&quot;2026&quot; has 4 digits</code></pre>
+<p>Sekarang angkanya berupa teks: digitnya bisa dihitung dengan
+<code>strlen</code>, dibaca satu per satu dengan
+<code>year_text[0]</code>, atau digabung dengan teks lain.</p>
+<div class="try-this">
+<p>Buka <a class="src-link" href="../exercises/14/05-text-and-numbers.c" target="_blank" rel="noopener"><code>exercises/14/05-text-and-numbers.c</code></a>. Compile dan
+jalankan. Ubah <code>price_text</code> menjadi <code>"3,75"</code>,
+dengan koma. Apa yang diberikan <code>atof</code>, dan kenapa?</p>
+</div>
+<h2 id="alat-mana-untuk-pekerjaan-apa">Alat mana untuk pekerjaan
+apa</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Pekerjaan</th>
+<th>Pakai</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Panjang teks</td>
+<td><code>strlen(s)</code></td>
+</tr>
+<tr>
+<td>Menyalin teks ke array</td>
+<td><code>snprintf(dst, sizeof(dst), "%s", src)</code></td>
+</tr>
+<tr>
+<td>Menggabungkan teks</td>
+<td><code>snprintf(dst, sizeof(dst), "%s %s", a, b)</code></td>
+</tr>
+<tr>
+<td>Membangun teks berisi angka</td>
+<td><code>snprintf(dst, sizeof(dst), format, ...)</code></td>
+</tr>
+<tr>
+<td>Membandingkan dua string</td>
+<td><code>strcmp(a, b)</code>: 0 berarti sama</td>
+</tr>
+<tr>
+<td>Teks menjadi <code>int</code> / <code>double</code></td>
+<td><code>atoi(s)</code> / <code>atof(s)</code>, <code>strtol</code>
+dari Bab 38</td>
+</tr>
+<tr>
+<td>Angka menjadi teks</td>
+<td><code>snprintf(dst, sizeof(dst), "%d", n)</code></td>
+</tr>
+<tr>
+<td>Satu karakter</td>
+<td><code>toupper</code>, <code>tolower</code>, <code>isalpha</code>,
+<code>isdigit</code> (Bab 13)</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="pr">PR</h2>
+<p>File PR ada di <a class="src-link" href="../exercises/14/homework/" target="_blank" rel="noopener"><code>exercises/14/homework/</code></a>. Setiap starter
+bisa langsung di-compile dan dijalankan, dan mencetak baris pengganti.
+Ganti baris itu dengan kodemu sendiri.</p>
+<div class="homework">
+<h3 id="soal-1--nama-lengkap">Soal 1 — Nama lengkap</h3>
+<p>Buka <a class="src-link" href="../exercises/14/homework/01-full-name.c" target="_blank" rel="noopener"><code>exercises/14/homework/01-full-name.c</code></a>. Bangun
+<code>"Keiko Tanaka"</code> di array <code>full</code> dengan satu
+panggilan <code>snprintf</code>, dari <code>first</code> dan
+<code>last</code>. Lalu cetak dengan tepat:</p>
+<pre><code>Keiko Tanaka (12 characters)</code></pre>
+<p>dengan <code>strlen</code> untuk angkanya.</p>
+<h3 id="soal-2--label-nama">Soal 2 — Label nama</h3>
+<p>Buka <a class="src-link" href="../exercises/14/homework/02-name-tag.c" target="_blank" rel="noopener"><code>exercises/14/homework/02-name-tag.c</code></a>. Sebuah label
+nama punya tempat untuk 7 huruf. Salin <code>long_name</code> ke
+<code>tag</code> dengan <code>snprintf</code>, simpan hasilnya di sebuah
+<code>int</code>, dan cetak dengan tepat:</p>
+<pre><code>Christo
+wanted 11, kept 7</code></pre>
+<h3 id="soal-3--sebelum-atau-sesudah">Soal 3 — Sebelum atau sesudah</h3>
+<p>Buka <a class="src-link" href="../exercises/14/homework/03-compare.c" target="_blank" rel="noopener"><code>exercises/14/homework/03-compare.c</code></a>. Sebelum
+menjalankan apa pun, tulis di komentar apakah
+<code>strcmp(cat, cat2)</code>, <code>strcmp(bat, cat)</code>, dan
+<code>strcmp(dog, cat)</code> masing-masing memberi angka negatif, nol,
+atau positif. Lalu cetak ketiga hasilnya, satu per baris, dalam bentuk
+<code>cat vs cat: 0</code>, dan periksa tebakanmu.</p>
+<h3 id="soal-4--harga-dari-teks">Soal 4 — Harga dari teks</h3>
+<p>Buka <a class="src-link" href="../exercises/14/homework/04-price-from-text.c" target="_blank" rel="noopener"><code>exercises/14/homework/04-price-from-text.c</code></a>. Jumlah
+<code>"4"</code> dan harga <code>"3.50"</code> datang sebagai teks. Ubah
+keduanya, kalikan, lalu cetak dengan tepat:</p>
+<pre><code>4 x 3.50 = 14.00</code></pre>
+<h3 id="tantangan--kode-badge">Tantangan — Kode badge</h3>
+<p>Buka <a class="src-link" href="../exercises/14/homework/05-badge.c" target="_blank" rel="noopener"><code>exercises/14/homework/05-badge.c</code></a>. Dari
+<code>first</code> (<code>"keiko"</code>) dan <code>number</code> (42),
+bangun di <code>badge</code> tiga huruf pertama nama dalam huruf besar,
+sebuah tanda hubung, dan angkanya diisi nol sampai tiga digit, dengan
+satu panggilan <code>snprintf</code>. Cetak dengan tepat:</p>
+<pre><code>KEI-042 (7 characters)</code></pre>
+<p>Lalu ubah <code>first</code> menjadi <code>"amara"</code> dan
+<code>number</code> menjadi 7: kodenya harus menjadi
+<code>AMA-007</code>.</p>
+</div>
+<p>Stuck atau sudah selesai? Buka <a
+href="14-working-with-text-solutions.html">halaman solusi PR</a>.</p>
 
     </article>
     <nav class="pager">
