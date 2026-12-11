@@ -3,8 +3,30 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Mini-proyek: Inventaris — C 101</title>
-  <meta name="robots" content="noindex, follow">
+  <title>Mini-proyek Bagian 7: Inventaris — C 101</title>
+  <meta name="description" content="C 101: Sebuah toko kecil mencatat stoknya: apa yang dijualnya, berapa banyak masing-masing, dan berapa nilai semuanya.">
+  <meta name="author" content="Anton Raharja via Claude">
+  <link rel="canonical" href="https://ngoprek.org/c-101/id/project-06-inventory.html">
+  <meta property="og:site_name" content="Ngoprek/Learn">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Mini-proyek Bagian 7: Inventaris — C 101">
+  <meta property="og:description" content="C 101: Sebuah toko kecil mencatat stoknya: apa yang dijualnya, berapa banyak masing-masing, dan berapa nilai semuanya.">
+  <meta property="og:url" content="https://ngoprek.org/c-101/id/project-06-inventory.html">
+  <meta property="og:image" content="https://ngoprek.org/og-image.png?v=74f27f6198">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ngoprek/Learn: programming and informatics learning books, in English and Bahasa Indonesia">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="alternate" type="text/markdown" href="project-06-inventory.md">
+  <meta property="og:locale" content="id_ID">
+  <meta property="og:locale:alternate" content="en_US">
+  <link rel="alternate" hreflang="en" href="https://ngoprek.org/c-101/en/project-06-inventory.html">
+  <link rel="alternate" hreflang="id" href="https://ngoprek.org/c-101/id/project-06-inventory.html">
+  <link rel="alternate" hreflang="x-default" href="https://ngoprek.org/c-101/en/project-06-inventory.html">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ngoprek/Learn", "item": "https://ngoprek.org/"}, {"@type": "ListItem", "position": 2, "name": "C 101", "item": "https://ngoprek.org/c-101/id/index.html"}, {"@type": "ListItem", "position": 3, "name": "Mini-proyek Bagian 7: Inventaris", "item": "https://ngoprek.org/c-101/id/project-06-inventory.html"}]}, {"@type": "TechArticle", "headline": "Mini-proyek Bagian 7: Inventaris", "description": "C 101: Sebuah toko kecil mencatat stoknya: apa yang dijualnya, berapa banyak masing-masing, dan berapa nilai semuanya.", "url": "https://ngoprek.org/c-101/id/project-06-inventory.html", "inLanguage": "id", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/", "isPartOf": {"@type": "Book", "name": "C 101", "url": "https://ngoprek.org/c-101/id/index.html", "inLanguage": "id", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/"}}]}</script>
   <link rel="stylesheet" href="../assets/style.css?v=c9fb7c59ec">
 </head>
 <body>
@@ -90,8 +112,469 @@
   </aside>
   <main>
     <article>
-      <h1>Mini-proyek: Inventaris</h1>
-<p>Halaman ini belum tersedia dalam Bahasa Indonesia. Baca versi <a href="../en/project-06-inventory.html">English</a>.</p>
+      <h1 id="mini-proyek-bagian-7-inventaris">Mini-proyek Bagian 7:
+Inventaris</h1>
+<p>Sebuah toko kecil mencatat stoknya: apa yang dijualnya, berapa banyak
+masing-masing, dan berapa nilai semuanya. Proyek ini membangunnya
+sebagai modul dengan gaya Bab 35, dengan alat-alat Bagian 7 di dalamnya:
+struct yang memiliki memori heap, <code>enum</code> dengan tabel nama,
+array struct yang bisa membesar dan diurutkan dengan <code>qsort</code>,
+dan tipe opaque dengan interface yang terdokumentasi. Loop perintah di
+<code>main.c</code> memakai modul itu hanya lewat header-nya.</p>
+<h2 id="apa-yang-harus-dibuat">Apa yang harus dibuat</h2>
+<p>Program yang menyimpan inventaris berisi barang-barang. Setiap barang
+punya:</p>
+<ul>
+<li><strong>nama</strong>, unik di inventaris, boleh sepanjang apa
+pun;</li>
+<li><strong>kategori</strong>: <code>food</code>, <code>drink</code>,
+<code>household</code> atau <code>stationery</code>;</li>
+<li><strong>jumlah</strong>: berapa unit yang ada di stok;</li>
+<li><strong>harga</strong> per unit, dalam rupiah.</li>
+</ul>
+<p><strong>Nilai</strong> sebuah barang adalah jumlahnya dikali
+harganya.</p>
+<p>Program membaca satu perintah per baris, sesudah prompt
+<code>&gt; </code>:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Perintah</th>
+<th>Yang dilakukan</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>add &lt;name&gt;</code></td>
+<td>menambah barang baru; menanyakan kategori, jumlah dan harganya</td>
+</tr>
+<tr>
+<td><code>remove &lt;name&gt;</code></td>
+<td>menghapus sebuah barang</td>
+</tr>
+<tr>
+<td><code>find &lt;name&gt;</code></td>
+<td>menampilkan satu barang</td>
+</tr>
+<tr>
+<td><code>list</code></td>
+<td>menampilkan setiap barang dalam tabel</td>
+</tr>
+<tr>
+<td><code>sort name</code>, <code>sort category</code>,
+<code>sort value</code></td>
+<td>mengurutkan barang: menurut nama; menurut kategori, lalu nama;
+menurut nilai, tertinggi dulu, lalu nama</td>
+</tr>
+<tr>
+<td><code>total</code></td>
+<td>menampilkan jumlah barang dan total nilainya</td>
+</tr>
+<tr>
+<td><code>help</code></td>
+<td>mendaftar perintah-perintahnya</td>
+</tr>
+<tr>
+<td><code>quit</code></td>
+<td>berhenti dengan <code>Goodbye.</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Perintah dan nama dibaca dalam huruf kecil, dan spasi berlebih
+diabaikan, seperti di Petualangan Teks. Akhir input (Ctrl+D) juga
+menghentikan program dengan <code>Goodbye.</code>, bahkan di tengah
+<code>add</code>.</p>
+<p>Sebuah sesi dengan program yang sudah jadi, di-compile dengan
+<code>-g -fsanitize=address</code>:</p>
+<pre><code>$ ./inventory
+Inventory. Type help for the commands.
+&gt; help
+Commands:
+  add &lt;name&gt;       add a new item (asks for the details)
+  remove &lt;name&gt;    remove an item
+  find &lt;name&gt;      show one item
+  list             show every item
+  sort &lt;order&gt;     sort by name, category or value
+  total            show the number of items and their value
+  help             show this list
+  quit             stop
+&gt; add Rice
+Category (food, drink, household, stationery): food
+Quantity: 20
+Price per unit: 12000
+Added rice.
+&gt; add green tea
+Category (food, drink, household, stationery): drink
+Quantity: two
+Enter a whole number from 0 to 1000000.
+Quantity: 24
+Price per unit: 4500
+Added green tea.
+&gt; add rice
+There is already an item called &#39;rice&#39;.
+&gt; add soap bar
+Category (food, drink, household, stationery): cleaning
+&#39;cleaning&#39; is not a category.
+Category (food, drink, household, stationery): household
+Quantity: 15
+Price per unit: 6000
+Added soap bar.
+&gt; add notebook
+Category (food, drink, household, stationery): stationery
+Quantity: 40
+Price per unit: 8500
+Added notebook.
+&gt; add instant noodles
+Category (food, drink, household, stationery): food
+Quantity: 60
+Price per unit: 3500
+Added instant noodles.
+&gt; list
+  #  Name             Category       Qty     Price       Value
+  1  rice             food            20     12000      240000
+  2  green tea        drink           24      4500      108000
+  3  soap bar         household       15      6000       90000
+  4  notebook         stationery      40      8500      340000
+  5  instant noodles  food            60      3500      210000
+&gt; sort value
+Sorted by value.
+&gt; list
+  #  Name             Category       Qty     Price       Value
+  1  notebook         stationery      40      8500      340000
+  2  rice             food            20     12000      240000
+  3  instant noodles  food            60      3500      210000
+  4  green tea        drink           24      4500      108000
+  5  soap bar         household       15      6000       90000
+&gt; find green tea
+green tea: drink, 24 at Rp4500, value Rp108000
+&gt; remove soap bar
+Removed soap bar.
+&gt; remove soap bar
+No item called &#39;soap bar&#39;.
+&gt; sort category
+Sorted by category.
+&gt; list
+  #  Name             Category       Qty     Price       Value
+  1  instant noodles  food            60      3500      210000
+  2  rice             food            20     12000      240000
+  3  green tea        drink           24      4500      108000
+  4  notebook         stationery      40      8500      340000
+&gt; total
+4 items, total value Rp898000
+&gt; sell rice
+Unknown command &#39;sell&#39;. Type help for the commands.
+&gt; quit
+Goodbye.</code></pre>
+<p>Jalannya berakhir tanpa laporan dari AddressSanitizer: setiap barang
+dan setiap nama sudah dibebaskan.</p>
+<h2 id="susunan-file">Susunan file</h2>
+<p>Kedua versinya ada di <a class="src-link" href="../projects/06-inventory/" target="_blank" rel="noopener"><code>projects/06-inventory/</code></a>:</p>
+<pre><code>starter/
+    input.c
+    input.h
+    inventory.c
+    inventory.h
+    main.c
+finished/
+    input.c
+    input.h
+    inventory.c
+    inventory.h
+    main.c</code></pre>
+<ul>
+<li><strong><code>inventory.h</code> /
+<code>inventory.c</code></strong>: modul inventaris. Kategori, struct
+barang, <code>struct inventory</code> yang opaque, dan
+fungsi-fungsinya.</li>
+<li><strong><code>input.h</code> / <code>input.c</code></strong>:
+membaca perintah, sebaris teks dan sebuah bilangan.
+<code>read_command</code> adalah yang dari Petualangan Teks, sekarang
+dengan parameter <code>char *</code>.</li>
+<li><strong><code>main.c</code></strong>: loop perintah. Ia memutuskan
+apa yang dilakukan setiap perintah dan mencetak hasilnya, dan ia
+mengenal inventaris hanya lewat <code>inventory.h</code>.</li>
+</ul>
+<p>Di folder <code>~/c-work</code>-mu, compile dan jalankan starter-nya
+dengan:</p>
+<pre><code>gcc -std=c17 -Wall -Wextra -pedantic -g -fsanitize=address -o inventory projects/06-inventory/starter/main.c projects/06-inventory/starter/inventory.c projects/06-inventory/starter/input.c
+./inventory</code></pre>
+<p>Starter-nya bisa di-compile dan dijalankan apa adanya.
+<code>main.c</code>, <code>input.c</code>, <code>input.h</code> dan
+<code>inventory.h</code> sudah selesai; begitu juga fungsi-fungsi
+kategori, <code>inventory_new</code>, <code>inventory_free</code>,
+<code>inventory_find</code>, <code>inventory_count</code> dan
+<code>inventory_item</code> di <code>inventory.c</code>. Pekerjaannya
+ada di empat fungsi di <code>inventory.c</code>, masing-masing ditandai
+<code>TODO</code>:</p>
+<ul>
+<li><code>inventory_add</code>, dengan dua fungsi pembantu yang kamu
+tulis di atasnya: <code>grow</code> dan <code>copy_string</code>;</li>
+<li><code>inventory_remove</code>;</li>
+<li><code>inventory_sort</code>, dengan tiga fungsi pembanding dan
+tabelnya;</li>
+<li><code>inventory_total_value</code>.</li>
+</ul>
+<p>Sampai fungsi-fungsi itu ditulis, <code>add</code> mencetak baris
+placeholder lalu <code>Not enough memory.</code>, karena
+<code>inventory_add</code> yang belum selesai mengembalikan
+<code>false</code>. Untuk menjalankan versi yang sudah jadi, pakai
+perintah yang sama dengan <code>finished</code> sebagai ganti
+<code>starter</code>.</p>
+<h2 id="interface-nya">Interface-nya</h2>
+<p>Mulailah dengan membaca <code>inventory.h</code>. Itulah rancangan
+modulnya, dan semua yang lain mengikutinya. Tipe-tipenya:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">enum</span> category <span class="op">{</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>    CATEGORY_FOOD<span class="op">,</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    CATEGORY_DRINK<span class="op">,</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>    CATEGORY_HOUSEHOLD<span class="op">,</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    CATEGORY_STATIONERY<span class="op">,</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>    CATEGORY_COUNT</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a><span class="kw">enum</span> sort_order <span class="op">{</span> SORT_BY_NAME<span class="op">,</span> SORT_BY_CATEGORY<span class="op">,</span> SORT_BY_VALUE<span class="op">,</span> SORT_ORDER_COUNT <span class="op">};</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a><span class="co">// One kind of item. The inventory owns every item and its name: callers</span></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a><span class="co">// only read items, through the const pointers the functions return.</span></span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> item <span class="op">{</span></span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span> <span class="op">*</span>name<span class="op">;</span></span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>    <span class="kw">enum</span> category category<span class="op">;</span></span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> quantity<span class="op">;</span></span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> price<span class="op">;</span>              <span class="co">// per unit, in rupiah</span></span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> inventory<span class="op">;</span></span></code></pre></div>
+<p>Dua pilihan yang berbeda dibuat di sini, dengan sengaja:</p>
+<ul>
+<li><strong><code>struct inventory</code> opaque.</strong> Ia memiliki
+memori (array-nya dan setiap nama), dan punya aturan: namanya unik, dan
+<code>count</code> adalah jumlah barang yang terpakai. Hanya
+<code>inventory.c</code> yang bisa mengubahnya.</li>
+<li><strong><code>struct item</code> terlihat.</strong>
+<code>main.c</code> perlu mencetak setiap member sebuah barang, dan
+getter untuk masing-masing akan menambah empat fungsi yang tidak
+melakukan apa-apa. Fungsi-fungsinya menyerahkan
+<code>const struct item *</code>, jadi <code>main.c</code> bisa membaca
+barang tapi tidak bisa mengubahnya, dan komentarnya mengatakan bahwa
+inventaris yang memilikinya.</li>
+</ul>
+<p>Fungsi-fungsinya, dengan urutan pemakaiannya:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Fungsi</th>
+<th>Mengembalikan</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>inventory_new(void)</code></td>
+<td>inventaris baru, atau <code>NULL</code></td>
+</tr>
+<tr>
+<td><code>inventory_free(inv)</code></td>
+<td>tidak ada; menerima <code>NULL</code></td>
+</tr>
+<tr>
+<td><code>inventory_add(inv, name, category, quantity, price)</code></td>
+<td><code>false</code> untuk nama yang sudah ada, atau memori tidak
+cukup</td>
+</tr>
+<tr>
+<td><code>inventory_remove(inv, name)</code></td>
+<td><code>false</code> kalau barangnya tidak ada</td>
+</tr>
+<tr>
+<td><code>inventory_find(inv, name)</code></td>
+<td><code>const struct item *</code>, atau <code>NULL</code></td>
+</tr>
+<tr>
+<td><code>inventory_count(inv)</code> dan
+<code>inventory_item(inv, index)</code></td>
+<td>jumlah barang, dan barang nomor <code>index</code></td>
+</tr>
+<tr>
+<td><code>inventory_sort(inv, order)</code></td>
+<td>tidak ada</td>
+</tr>
+<tr>
+<td><code>inventory_total_value(inv)</code></td>
+<td><code>long long</code></td>
+</tr>
+<tr>
+<td><code>item_value(item)</code></td>
+<td><code>long long</code>: jumlah dikali harga</td>
+</tr>
+<tr>
+<td><code>category_name(category)</code>,
+<code>category_from_name(name, &amp;category)</code></td>
+<td>nama sebuah kategori, dan kebalikannya</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>inventory_count</code> dan <code>inventory_item</code> membuat
+<code>main.c</code> bisa menelusuri barang-barangnya tanpa tahu cara
+penyimpanannya. Modulnya tidak mencetak apa pun: <code>main.c</code>
+yang memutuskan seperti apa tampilan daftarnya, dan program lain bisa
+memakai modul yang sama dengan tata letak yang berbeda.</p>
+<p>Baca komentar di <code>inventory_find</code> dan
+<code>inventory_item</code>: pointer yang dikembalikannya berlaku sampai
+perubahan berikutnya. Barang-barangnya ada di array yang bisa membesar,
+dan sebuah add bisa me-<code>realloc</code>-nya ke alamat lain (Bab 30).
+Jadi <code>main.c</code> langsung memakai setiap pointer dan tidak
+pernah menyimpannya melewati satu perintah.</p>
+<h2 id="petunjuk">Petunjuk</h2>
+<ul>
+<li><p><strong><code>struct inventory</code></strong> adalah daftar yang
+bisa membesar dari Bab 32 dengan elemen <code>struct item</code>:
+<code>items</code>, <code>count</code> dan <code>capacity</code>. Ia
+sudah didefinisikan di starter.</p></li>
+<li><p><strong><code>grow</code></strong> adalah <code>grow</code> dari
+modul stack di Bab 35, untuk <code>struct item</code>: mulai dengan 4,
+gandakan, <code>realloc</code> ke <code>bigger</code>, dan
+<code>sizeof *bigger</code> untuk ukuran satu barang.</p></li>
+<li><p><strong><code>inventory_add</code></strong> memeriksa dengan
+urutan yang menepati janji "tidak mengubah apa pun kalau gagal": pertama
+nama ganda (<code>find_index</code>), lalu ruang di array
+(<code>grow</code>), lalu salinan nama (<code>copy_string</code>). Baru
+kalau ketiganya berhasil, ia mengisi
+<code>inv-&gt;items[inv-&gt;count]</code> dan menambah
+<code>count</code> dengan 1. <code>grow</code> yang berhasil sebelum
+penyalinan yang gagal menyisakan kapasitas lebih, yang tidak bisa
+dilihat pemanggil mana pun.</p></li>
+<li><p><strong><code>inventory_remove</code></strong> membebaskan nama
+barangnya dulu, lalu menggeser setiap barang sesudahnya satu tempat ke
+bawah, loop penghapusan dari Bab 23, dengan assignment struct:
+<code>inv-&gt;items[i] = inv-&gt;items[i + 1];</code>. Ini menyalin
+pointer <code>name</code>, dan itu benar di sini: barangnya pindah, dan
+namanya ikut. Tidak ada yang dibebaskan dua kali, karena slot terakhir
+tidak dihitung lagi.</p></li>
+<li><p><strong>Fungsi pembandingnya</strong> mengikuti contoh pengurutan
+di Bab 33: masing-masing menerima dua <code>const void *</code>,
+mengubahnya menjadi <code>const struct item *</code>, dan mengembalikan
+-1, 1 atau 0. Untuk kategori, bandingkan nilai enum dengan
+<code>&lt;</code> dan <code>&gt;</code>, jadi urutannya adalah urutan
+enum. Untuk nilai, nilai yang lebih tinggi lebih dulu. Kalau kunci
+utamanya sama, pakai <code>strcmp</code> pada namanya, supaya urutannya
+selalu sama.</p></li>
+<li><p><strong>Tabel fungsi pembanding</strong>, diindeks dengan
+<code>enum sort_order</code>:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="kw">typedef</span> <span class="dt">int</span> <span class="op">(*</span>compare_fn<span class="op">)(</span><span class="dt">const</span> <span class="dt">void</span> <span class="op">*</span>a<span class="op">,</span> <span class="dt">const</span> <span class="dt">void</span> <span class="op">*</span>b<span class="op">);</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="dt">static</span> <span class="dt">const</span> compare_fn COMPARERS<span class="op">[</span>SORT_ORDER_COUNT<span class="op">]</span> <span class="op">=</span> <span class="op">{</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    <span class="op">[</span>SORT_BY_NAME<span class="op">]</span> <span class="op">=</span> compare_names<span class="op">,</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    <span class="op">...</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
+<p>Typedef-nya ada di bagian atas starter. Lalu
+<code>inventory_sort</code> adalah satu pemanggilan <code>qsort</code>
+dengan <code>COMPARERS[order]</code>. Periksa <code>order</code>
+terhadap <code>SORT_ORDER_COUNT</code> dulu, dan jangan lakukan apa-apa
+untuk inventaris kosong: <code>items</code>-nya mungkin masih
+<code>NULL</code>.</p></li>
+<li><p><strong><code>item_value</code></strong> meng-cast jumlahnya ke
+<code>long long</code> sebelum dikali. 60 000 unit dengan harga Rp100
+000 adalah 6 000 000 000, yang tidak muat di <code>int</code>.
+<code>inventory_total_value</code> juga menjumlahkan nilainya di
+<code>long long</code>.</p></li>
+<li><p><strong>Tabel kategori</strong> di <code>inventory.c</code>
+memakai designated initialiser, <code>[CATEGORY_FOOD] = "food"</code>,
+seperti di Bab 33. <code>category_from_name</code> melakukan loop atas
+enum dan membandingkan setiap nama dengan <code>strcmp</code>.</p></li>
+</ul>
+<h2 id="men-test">Men-test</h2>
+<p>Compile dengan <code>-g -fsanitize=address</code> sejak awal, seperti
+perintah di atas. Sesudah setiap fungsi selesai, test perintah-perintah
+yang memakainya, dan kasus-kasus yang tidak biasa:</p>
+<ul>
+<li><code>add</code> dengan nama yang sudah ada, kategori yang tidak
+dikenal, dan jumlah yang bukan bilangan;</li>
+<li><code>remove</code> untuk barang pertama, barang terakhir,
+satu-satunya barang, dan nama yang tidak ada;</li>
+<li><code>sort</code> dan <code>list</code> pada inventaris kosong;</li>
+<li>lebih dari empat barang, supaya array-nya membesar paling tidak
+sekali;</li>
+<li>Ctrl+D di tengah <code>add</code>.</li>
+</ul>
+<p><code>free</code> yang terlupa di <code>inventory_remove</code>
+memberi output yang benar, dan laporan kebocoran ketika program
+selesai:</p>
+<pre><code>$ ./inventory
+Inventory. Type help for the commands.
+&gt; add soap bar
+Category (food, drink, household, stationery): household
+Quantity: 15
+Price per unit: 6000
+Added soap bar.
+&gt; remove soap bar
+Removed soap bar.
+&gt; quit
+Goodbye.
+
+=================================================================
+==301535==ERROR: LeakSanitizer: detected memory leaks
+
+Direct leak of 9 byte(s) in 1 object(s) allocated from:
+    #0 0x7b5e2e92b60f in malloc ../../../../src/libsanitizer/asan/asan_malloc_linux.cpp:67
+    #1 0x5ce6d92317ca in copy_string projects/06-inventory/finished/inventory.c:50
+    #2 0x5ce6d9231ce8 in inventory_add projects/06-inventory/finished/inventory.c:123
+    #3 0x5ce6d9230cb4 in add projects/06-inventory/finished/main.c:94
+    #4 0x5ce6d923130e in main projects/06-inventory/finished/main.c:158
+    #5 0x7b5e2e42a600 in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:59
+    #6 0x7b5e2e42a717 in __libc_start_main_impl ../csu/libc-start.c:360
+    #7 0x5ce6d9230404 in _start (/home/budi/c-work/inventory+0x3404) (BuildId: 8155d0adcc4b8497f92b5ca6d41652658763536e)
+
+SUMMARY: AddressSanitizer: 9 byte(s) leaked in 1 allocation(s).</code></pre>
+<p>9 byte adalah <code>soap bar</code> dan <code>'\0'</code>-nya: nama
+yang dimiliki barang yang dihapus. Laporannya menunjukkan di mana blok
+itu dibuat (<code>copy_string</code>, dipanggil dari
+<code>inventory_add</code>), bukan di mana blok itu seharusnya
+dibebaskan; itu bagianmu untuk dicari.</p>
+<div class="note">
+<p>Test dengan input yang diketik, seperti di atas. Kalau input datang
+dari pipe (<code>printf '...' | ./inventory</code>), output
+<code>printf</code> disimpan di buffer dan ditulis dalam potongan yang
+lebih besar, dan ketika LeakSanitizer melaporkan kebocoran, ia
+mengakhiri program sebelum buffer itu ditulis. Laporannya ada, tapi
+output program itu sendiri hilang.</p>
+</div>
+<p>Kamu juga bisa menulis program test untuk modulnya, dengan gaya
+<code>test_stack.c</code> di Bab 35: <code>test_inventory.c</code>
+dengan satu fungsi per perilaku, di-compile dengan
+<code>inventory.c</code> sebagai ganti <code>main.c</code> dan
+<code>input.c</code>. Ia bisa memeriksa hal-hal yang lambat diperiksa
+dengan tangan, seperti urutan sesudah setiap pengurutan.</p>
+<h2 id="apa-yang-belum-boleh-kamu-gunakan">Apa yang belum boleh kamu
+gunakan</h2>
+<ul>
+<li>File (Bab 36). Inventarisnya hilang ketika program selesai. Perintah
+<code>save</code> dan <code>load</code> butuh <code>fopen</code> dan
+kawan-kawannya.</li>
+<li>Argumen baris perintah (Bab 37), seperti nama file inventaris yang
+akan dibuka.</li>
+<li><code>strtol</code> (Bab 38). <code>read_number</code> memakai
+<code>sscanf</code>, yang menerima <code>12abc</code> sebagai 12.</li>
+</ul>
+<h2 id="tantangan-tambahan-opsional">Tantangan tambahan (opsional)</h2>
+<ul>
+<li>Perintah <code>stock &lt;name&gt;</code> yang menanyakan perubahan
+jumlah (<code>-5</code> untuk lima terjual, <code>10</code> untuk
+sepuluh datang) dan menolak perubahan yang membuat jumlahnya negatif.
+Ini butuh fungsi baru di modul: tulis komentar dan prototype-nya di
+<code>inventory.h</code> dulu.</li>
+<li>Perintah <code>low</code> yang mendaftar barang dengan kurang dari
+10 unit. Putuskan apakah itu tempatnya di modul atau di
+<code>main.c</code>.</li>
+<li>Ganti array yang bisa membesar di <code>inventory.c</code> dengan
+linked list (Bab 34), dengan urutan penambahan. <code>main.c</code> dan
+<code>inventory.h</code> sama sekali tidak boleh berubah. Fungsi mana
+yang sulit ditulis untuk sebuah list?</li>
+</ul>
+<p>Tidak satu pun dari ini wajib untuk menyelesaikan proyeknya.</p>
+<h2 id="selesai">Selesai?</h2>
+<p>Kalau setiap perintah bekerja seperti di sesi di atas, kasus-kasus
+yang tidak biasa berperilaku benar, dan setiap jalan berakhir tanpa
+laporan dari AddressSanitizer, proyeknya selesai. Halaman berikutnya
+adalah mini-proyek <a href="project-monster-battle.html">Pertarungan
+Monster</a>.</p>
 
     </article>
     <nav class="pager">

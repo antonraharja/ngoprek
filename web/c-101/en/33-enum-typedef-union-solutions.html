@@ -3,8 +3,30 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>33 Homework solutions — C 101</title>
-  <meta name="robots" content="noindex, follow">
+  <title>33. enum, typedef and union — Homework solutions — C 101</title>
+  <meta name="description" content="C 101: 33. enum, typedef and union — Homework solutions">
+  <meta name="author" content="Anton Raharja via Claude">
+  <link rel="canonical" href="https://ngoprek.org/c-101/en/33-enum-typedef-union-solutions.html">
+  <meta property="og:site_name" content="Ngoprek/Learn">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="33. enum, typedef and union — Homework solutions — C 101">
+  <meta property="og:description" content="C 101: 33. enum, typedef and union — Homework solutions">
+  <meta property="og:url" content="https://ngoprek.org/c-101/en/33-enum-typedef-union-solutions.html">
+  <meta property="og:image" content="https://ngoprek.org/og-image.png?v=74f27f6198">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ngoprek/Learn: programming and informatics learning books, in English and Bahasa Indonesia">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="alternate" type="text/markdown" href="33-enum-typedef-union-solutions.md">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="id_ID">
+  <link rel="alternate" hreflang="en" href="https://ngoprek.org/c-101/en/33-enum-typedef-union-solutions.html">
+  <link rel="alternate" hreflang="id" href="https://ngoprek.org/c-101/id/33-enum-typedef-union-solutions.html">
+  <link rel="alternate" hreflang="x-default" href="https://ngoprek.org/c-101/en/33-enum-typedef-union-solutions.html">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ngoprek/Learn", "item": "https://ngoprek.org/"}, {"@type": "ListItem", "position": 2, "name": "C 101", "item": "https://ngoprek.org/c-101/en/index.html"}, {"@type": "ListItem", "position": 3, "name": "33. enum, typedef and union — Homework solutions", "item": "https://ngoprek.org/c-101/en/33-enum-typedef-union-solutions.html"}]}, {"@type": "TechArticle", "headline": "33. enum, typedef and union — Homework solutions", "description": "C 101: 33. enum, typedef and union — Homework solutions", "url": "https://ngoprek.org/c-101/en/33-enum-typedef-union-solutions.html", "inLanguage": "en", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/", "isPartOf": {"@type": "Book", "name": "C 101", "url": "https://ngoprek.org/c-101/en/index.html", "inLanguage": "en", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/"}}]}</script>
   <link rel="stylesheet" href="../assets/style.css?v=c9fb7c59ec">
 </head>
 <body>
@@ -90,8 +112,517 @@
   </aside>
   <main>
     <article>
-      <h1>33 Homework solutions</h1>
-<p>This page is not yet available.</p>
+      <h1 id="33-enum-typedef-and-union--homework-solutions">33. enum, typedef
+and union — Homework solutions</h1>
+<p>The <code>.c</code> solution files are in
+<a class="src-link" href="../exercises/33/homework/solutions/" target="_blank" rel="noopener"><code>exercises/33/homework/solutions/</code></a>.</p>
+<h2 id="problem-1--traffic-light">Problem 1 — Traffic light</h2>
+<p><strong>Problem.</strong> Three functions over
+<code>enum light</code>, each a switch with a case for every light, and
+a loop that prints five steps and the total.</p>
+<p><strong>How to think about it.</strong> Each question about a light
+has one answer per light: what comes next, what it is called, how long
+it lasts. That is one switch per question, with three cases. No case
+needs <code>break</code>, because each one returns. After each switch
+comes a <code>return</code> for a value that is not a light; without it,
+GCC warns <code>control reaches end of non-void function</code>.</p>
+<p>The loop keeps the current light in an <code>enum light</code>
+variable, prints, adds the seconds, and moves on with
+<code>current = next_light(current);</code>.</p>
+<p><strong>Worked solution.</strong></p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Homework 33, problem 1 -- solution.</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="co">//</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="co">// Each function is one switch over the enum, with a case for every light</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="co">// and no default. The return after the switch is only reached with a</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="co">// value that is not a light. If a fourth light is added to the enum,</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="co">// GCC names every switch that needs a new case.</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="kw">enum</span> light <span class="op">{</span> RED<span class="op">,</span> GREEN<span class="op">,</span> YELLOW <span class="op">};</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="kw">enum</span> light next_light<span class="op">(</span><span class="kw">enum</span> light current<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">switch</span> <span class="op">(</span>current<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">case</span> RED<span class="op">:</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> GREEN<span class="op">;</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">case</span> GREEN<span class="op">:</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> YELLOW<span class="op">;</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>    <span class="cf">case</span> YELLOW<span class="op">:</span></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> RED<span class="op">;</span></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> RED<span class="op">;</span></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a><span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>light_name<span class="op">(</span><span class="kw">enum</span> light current<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>    <span class="cf">switch</span> <span class="op">(</span>current<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>    <span class="cf">case</span> RED<span class="op">:</span></span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="st">&quot;red&quot;</span><span class="op">;</span></span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>    <span class="cf">case</span> GREEN<span class="op">:</span></span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="st">&quot;green&quot;</span><span class="op">;</span></span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>    <span class="cf">case</span> YELLOW<span class="op">:</span></span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="st">&quot;yellow&quot;</span><span class="op">;</span></span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="st">&quot;unknown&quot;</span><span class="op">;</span></span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> light_seconds<span class="op">(</span><span class="kw">enum</span> light current<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a>    <span class="cf">switch</span> <span class="op">(</span>current<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a>    <span class="cf">case</span> RED<span class="op">:</span></span>
+<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="dv">30</span><span class="op">;</span></span>
+<span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a>    <span class="cf">case</span> GREEN<span class="op">:</span></span>
+<span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="dv">25</span><span class="op">;</span></span>
+<span id="cb1-42"><a href="#cb1-42" aria-hidden="true" tabindex="-1"></a>    <span class="cf">case</span> YELLOW<span class="op">:</span></span>
+<span id="cb1-43"><a href="#cb1-43" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="dv">5</span><span class="op">;</span></span>
+<span id="cb1-44"><a href="#cb1-44" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb1-45"><a href="#cb1-45" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb1-46"><a href="#cb1-46" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb1-47"><a href="#cb1-47" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-48"><a href="#cb1-48" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb1-49"><a href="#cb1-49" aria-hidden="true" tabindex="-1"></a>    <span class="kw">enum</span> light current <span class="op">=</span> RED<span class="op">;</span></span>
+<span id="cb1-50"><a href="#cb1-50" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> total <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb1-51"><a href="#cb1-51" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-52"><a href="#cb1-52" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> <span class="dv">5</span><span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb1-53"><a href="#cb1-53" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%-6s</span><span class="st"> for </span><span class="sc">%d</span><span class="st"> seconds</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> light_name<span class="op">(</span>current<span class="op">),</span> light_seconds<span class="op">(</span>current<span class="op">));</span></span>
+<span id="cb1-54"><a href="#cb1-54" aria-hidden="true" tabindex="-1"></a>        total <span class="op">+=</span> light_seconds<span class="op">(</span>current<span class="op">);</span></span>
+<span id="cb1-55"><a href="#cb1-55" aria-hidden="true" tabindex="-1"></a>        current <span class="op">=</span> next_light<span class="op">(</span>current<span class="op">);</span></span>
+<span id="cb1-56"><a href="#cb1-56" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb1-57"><a href="#cb1-57" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;Total: </span><span class="sc">%d</span><span class="st"> seconds</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> total<span class="op">);</span></span>
+<span id="cb1-58"><a href="#cb1-58" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb1-59"><a href="#cb1-59" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>red    for 30 seconds
+green  for 25 seconds
+yellow for 5 seconds
+red    for 30 seconds
+green  for 25 seconds
+Total: 115 seconds</code></pre>
+<p><strong>Common mistakes.</strong></p>
+<ul>
+<li><code>return (current + 1) % 3;</code> in <code>next_light</code>.
+It works for this order, but it depends on the order of the enum, and
+the next person who adds <code>FLASHING</code> at the end gets a silent
+bug. The switch says which light follows which.</li>
+<li>Adding <code>default:</code> "to be safe". It turns off the warning
+that would find the missing case when a light is added.</li>
+</ul>
+<h2 id="problem-2--the-missing-ticket">Problem 2 — The missing
+ticket</h2>
+<p><strong>Problem.</strong> Remove the <code>default</code> labels,
+read the warnings, and add the missing ticket.</p>
+<p><strong>How to think about it.</strong> With the defaults deleted,
+the compiler has four warnings:</p>
+<pre><code>exercises/33/homework/02-ticket-prices.c: In function &#39;ticket_name&#39;:
+exercises/33/homework/02-ticket-prices.c:24:5: warning: enumeration value &#39;STUDENT&#39; not handled in switch [-Wswitch]
+   24 |     switch (t) {
+      |     ^~~~~~
+exercises/33/homework/02-ticket-prices.c: In function &#39;ticket_price&#39;:
+exercises/33/homework/02-ticket-prices.c:35:5: warning: enumeration value &#39;STUDENT&#39; not handled in switch [-Wswitch]
+   35 |     switch (t) {
+      |     ^~~~~~
+exercises/33/homework/02-ticket-prices.c: In function &#39;ticket_name&#39;:
+exercises/33/homework/02-ticket-prices.c:32:1: warning: control reaches end of non-void function [-Wreturn-type]
+   32 | }
+      | ^
+exercises/33/homework/02-ticket-prices.c: In function &#39;ticket_price&#39;:
+exercises/33/homework/02-ticket-prices.c:43:1: warning: control reaches end of non-void function [-Wreturn-type]
+   43 | }
+      | ^</code></pre>
+<p>The first two name the value and the function: <code>STUDENT</code>
+is missing in <code>ticket_name</code> and in <code>ticket_price</code>.
+The other two say that each function can reach its end without a
+<code>return</code>, because the enum variable could hold a value with
+no case. So each function gets a <code>case STUDENT:</code> and a
+<code>return</code> after the switch. The bug was always there; the
+<code>default</code> hid it and turned it into
+<code>unknown  Rp0</code>.</p>
+<p><strong>Worked solution.</strong></p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Homework 33, problem 2 -- solution.</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="co">//</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="co">// With the two default labels gone, GCC printed one warning per switch:</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="co">// enumeration value &#39;STUDENT&#39; not handled in switch. Adding the STUDENT</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="co">// case to both fixes the output and the warnings. The returns after the</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="co">// switches stay: they are reached only by a value that is not a ticket.</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a><span class="kw">enum</span> ticket <span class="op">{</span> CHILD<span class="op">,</span> ADULT<span class="op">,</span> SENIOR<span class="op">,</span> STUDENT <span class="op">};</span></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a><span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>ticket_name<span class="op">(</span><span class="kw">enum</span> ticket t<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">switch</span> <span class="op">(</span>t<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">case</span> CHILD<span class="op">:</span></span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="st">&quot;child&quot;</span><span class="op">;</span></span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">case</span> ADULT<span class="op">:</span></span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="st">&quot;adult&quot;</span><span class="op">;</span></span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>    <span class="cf">case</span> SENIOR<span class="op">:</span></span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="st">&quot;senior&quot;</span><span class="op">;</span></span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a>    <span class="cf">case</span> STUDENT<span class="op">:</span></span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="st">&quot;student&quot;</span><span class="op">;</span></span>
+<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="st">&quot;unknown&quot;</span><span class="op">;</span></span>
+<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-26"><a href="#cb4-26" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> ticket_price<span class="op">(</span><span class="kw">enum</span> ticket t<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb4-27"><a href="#cb4-27" aria-hidden="true" tabindex="-1"></a>    <span class="cf">switch</span> <span class="op">(</span>t<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb4-28"><a href="#cb4-28" aria-hidden="true" tabindex="-1"></a>    <span class="cf">case</span> CHILD<span class="op">:</span></span>
+<span id="cb4-29"><a href="#cb4-29" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="dv">15000</span><span class="op">;</span></span>
+<span id="cb4-30"><a href="#cb4-30" aria-hidden="true" tabindex="-1"></a>    <span class="cf">case</span> ADULT<span class="op">:</span></span>
+<span id="cb4-31"><a href="#cb4-31" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="dv">25000</span><span class="op">;</span></span>
+<span id="cb4-32"><a href="#cb4-32" aria-hidden="true" tabindex="-1"></a>    <span class="cf">case</span> SENIOR<span class="op">:</span></span>
+<span id="cb4-33"><a href="#cb4-33" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="dv">20000</span><span class="op">;</span></span>
+<span id="cb4-34"><a href="#cb4-34" aria-hidden="true" tabindex="-1"></a>    <span class="cf">case</span> STUDENT<span class="op">:</span></span>
+<span id="cb4-35"><a href="#cb4-35" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="dv">18000</span><span class="op">;</span></span>
+<span id="cb4-36"><a href="#cb4-36" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb4-37"><a href="#cb4-37" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb4-38"><a href="#cb4-38" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb4-39"><a href="#cb4-39" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-40"><a href="#cb4-40" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb4-41"><a href="#cb4-41" aria-hidden="true" tabindex="-1"></a>    <span class="kw">enum</span> ticket sold<span class="op">[</span><span class="dv">6</span><span class="op">]</span> <span class="op">=</span> <span class="op">{</span>ADULT<span class="op">,</span> CHILD<span class="op">,</span> STUDENT<span class="op">,</span> ADULT<span class="op">,</span> SENIOR<span class="op">,</span> STUDENT<span class="op">};</span></span>
+<span id="cb4-42"><a href="#cb4-42" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> total <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb4-43"><a href="#cb4-43" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-44"><a href="#cb4-44" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">size_t</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> <span class="dv">6</span><span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb4-45"><a href="#cb4-45" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%-8s</span><span class="st"> Rp</span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> ticket_name<span class="op">(</span>sold<span class="op">[</span>i<span class="op">]),</span> ticket_price<span class="op">(</span>sold<span class="op">[</span>i<span class="op">]));</span></span>
+<span id="cb4-46"><a href="#cb4-46" aria-hidden="true" tabindex="-1"></a>        total <span class="op">+=</span> ticket_price<span class="op">(</span>sold<span class="op">[</span>i<span class="op">]);</span></span>
+<span id="cb4-47"><a href="#cb4-47" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb4-48"><a href="#cb4-48" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;Total:   Rp</span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> total<span class="op">);</span></span>
+<span id="cb4-49"><a href="#cb4-49" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb4-50"><a href="#cb4-50" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>adult    Rp25000
+child    Rp15000
+student  Rp18000
+adult    Rp25000
+senior   Rp20000
+student  Rp18000
+Total:   Rp121000</code></pre>
+<p><strong>Common mistakes.</strong></p>
+<ul>
+<li>Fixing only the warning that comes first. Both functions need the
+case; the second warning is as real as the first.</li>
+<li>Putting the <code>default</code> back to silence the
+<code>-Wreturn-type</code> warnings. The <code>return</code> after the
+switch does the same and keeps <code>-Wswitch</code> working.</li>
+</ul>
+<h2 id="problem-3--names-instead-of-numbers">Problem 3 — Names instead
+of numbers</h2>
+<p><strong>Problem.</strong> Replace the numbers 0, 1 and 2 with an
+enum, a table of names and an array of counts.</p>
+<p><strong>How to think about it.</strong> Three things in the starter
+depend on the meaning of the numbers: the comment on
+<code>status</code>, the if-chain that prints a name, and the three
+counters. An enum that counts from 0 with <code>STATUS_COUNT</code> at
+the end replaces all three:</p>
+<ul>
+<li>The member becomes <code>enum status status;</code>, and the
+initialisers say <code>DONE</code> instead of <code>2</code>.</li>
+<li><code>STATUS_NAMES[tasks[i].status]</code> is the name; no
+if-chain.</li>
+<li><code>counts[tasks[i].status]++</code> counts;
+<code>size_t counts[STATUS_COUNT] = {0};</code> works because
+<code>STATUS_COUNT</code> is a constant.</li>
+<li>One loop over all statuses prints the counts.</li>
+</ul>
+<p><strong>Worked solution.</strong></p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Homework 33, problem 3 -- solution.</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="co">//</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="co">// The numbers 0, 1 and 2 become </span><span class="al">TODO</span><span class="co">, DOING and DONE. STATUS_COUNT,</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="co">// the last enumerator, sizes both the table of names and the array of</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="co">// counts, and the counting loop uses a status as an index, so the</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a><span class="co">// if-chains are gone. A fourth status needs one enumerator and one name.</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a><span class="kw">enum</span> status <span class="op">{</span> TODO<span class="op">,</span> DOING<span class="op">,</span> DONE<span class="op">,</span> STATUS_COUNT <span class="op">};</span></span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a><span class="dt">static</span> <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span><span class="dt">const</span> STATUS_NAMES<span class="op">[</span>STATUS_COUNT<span class="op">]</span> <span class="op">=</span> <span class="op">{</span></span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>    <span class="op">[</span>TODO<span class="op">]</span> <span class="op">=</span> <span class="st">&quot;to do&quot;</span><span class="op">,</span></span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>    <span class="op">[</span>DOING<span class="op">]</span> <span class="op">=</span> <span class="st">&quot;doing&quot;</span><span class="op">,</span></span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>    <span class="op">[</span>DONE<span class="op">]</span> <span class="op">=</span> <span class="st">&quot;done&quot;</span><span class="op">,</span></span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> task <span class="op">{</span></span>
+<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span> title<span class="op">[</span><span class="dv">30</span><span class="op">];</span></span>
+<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a>    <span class="kw">enum</span> status status<span class="op">;</span></span>
+<span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb6-22"><a href="#cb6-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-23"><a href="#cb6-23" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb6-24"><a href="#cb6-24" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> task tasks<span class="op">[</span><span class="dv">5</span><span class="op">]</span> <span class="op">=</span> <span class="op">{</span></span>
+<span id="cb6-25"><a href="#cb6-25" aria-hidden="true" tabindex="-1"></a>        <span class="op">{.</span>title <span class="op">=</span> <span class="st">&quot;Write outline&quot;</span><span class="op">,</span> <span class="op">.</span>status <span class="op">=</span> DONE<span class="op">},</span></span>
+<span id="cb6-26"><a href="#cb6-26" aria-hidden="true" tabindex="-1"></a>        <span class="op">{.</span>title <span class="op">=</span> <span class="st">&quot;Draft chapter 1&quot;</span><span class="op">,</span> <span class="op">.</span>status <span class="op">=</span> DOING<span class="op">},</span></span>
+<span id="cb6-27"><a href="#cb6-27" aria-hidden="true" tabindex="-1"></a>        <span class="op">{.</span>title <span class="op">=</span> <span class="st">&quot;Draw diagrams&quot;</span><span class="op">,</span> <span class="op">.</span>status <span class="op">=</span> TODO<span class="op">},</span></span>
+<span id="cb6-28"><a href="#cb6-28" aria-hidden="true" tabindex="-1"></a>        <span class="op">{.</span>title <span class="op">=</span> <span class="st">&quot;Check examples&quot;</span><span class="op">,</span> <span class="op">.</span>status <span class="op">=</span> DONE<span class="op">},</span></span>
+<span id="cb6-29"><a href="#cb6-29" aria-hidden="true" tabindex="-1"></a>        <span class="op">{.</span>title <span class="op">=</span> <span class="st">&quot;Send to editor&quot;</span><span class="op">,</span> <span class="op">.</span>status <span class="op">=</span> TODO<span class="op">},</span></span>
+<span id="cb6-30"><a href="#cb6-30" aria-hidden="true" tabindex="-1"></a>    <span class="op">};</span></span>
+<span id="cb6-31"><a href="#cb6-31" aria-hidden="true" tabindex="-1"></a>    <span class="dt">size_t</span> counts<span class="op">[</span>STATUS_COUNT<span class="op">]</span> <span class="op">=</span> <span class="op">{</span><span class="dv">0</span><span class="op">};</span></span>
+<span id="cb6-32"><a href="#cb6-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-33"><a href="#cb6-33" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">size_t</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> <span class="dv">5</span><span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb6-34"><a href="#cb6-34" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%-16s</span><span class="st"> </span><span class="sc">%s\n</span><span class="st">&quot;</span><span class="op">,</span> tasks<span class="op">[</span>i<span class="op">].</span>title<span class="op">,</span> STATUS_NAMES<span class="op">[</span>tasks<span class="op">[</span>i<span class="op">].</span>status<span class="op">]);</span></span>
+<span id="cb6-35"><a href="#cb6-35" aria-hidden="true" tabindex="-1"></a>        counts<span class="op">[</span>tasks<span class="op">[</span>i<span class="op">].</span>status<span class="op">]++;</span></span>
+<span id="cb6-36"><a href="#cb6-36" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb6-37"><a href="#cb6-37" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-38"><a href="#cb6-38" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="kw">enum</span> status s <span class="op">=</span> TODO<span class="op">;</span> s <span class="op">&lt;</span> STATUS_COUNT<span class="op">;</span> s<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb6-39"><a href="#cb6-39" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%s</span><span class="st">: </span><span class="sc">%zu\n</span><span class="st">&quot;</span><span class="op">,</span> STATUS_NAMES<span class="op">[</span>s<span class="op">],</span> counts<span class="op">[</span>s<span class="op">]);</span></span>
+<span id="cb6-40"><a href="#cb6-40" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb6-41"><a href="#cb6-41" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb6-42"><a href="#cb6-42" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>The output is the same as before the change.</p>
+<p><strong>Common mistakes.</strong></p>
+<ul>
+<li><code>counts[tasks[i].status]++;</code> with <code>counts</code> not
+set to <code>{0}</code>. A local array starts with whatever was in that
+memory (Chapter 30).</li>
+<li>Writing the names table without designators, as a plain list. It
+works until someone changes the order of the enum.</li>
+<li>Indexing <code>STATUS_NAMES</code> with <code>STATUS_COUNT</code>.
+It is one past the end, like <code>values[count]</code>.</li>
+</ul>
+<h2 id="problem-4--add-a-triangle">Problem 4 — Add a triangle</h2>
+<p><strong>Problem.</strong> A third kind of shape, found with the help
+of the warnings.</p>
+<p><strong>How to think about it.</strong> Change the enum first and
+compile, before writing anything else:</p>
+<pre><code>exercises/33/homework/04-triangle.c: In function &#39;shape_area&#39;:
+exercises/33/homework/04-triangle.c:40:5: warning: enumeration value &#39;SHAPE_TRIANGLE&#39; not handled in switch [-Wswitch]
+   40 |     switch (s-&gt;kind) {
+      |     ^~~~~~
+exercises/33/homework/04-triangle.c: In function &#39;print_shape&#39;:
+exercises/33/homework/04-triangle.c:50:5: warning: enumeration value &#39;SHAPE_TRIANGLE&#39; not handled in switch [-Wswitch]
+   50 |     switch (s-&gt;kind) {
+      |     ^~~~~~</code></pre>
+<p>That is the to-do list: <code>shape_area</code> and
+<code>print_shape</code>. In a program with twenty functions that switch
+on the kind, the list is just as complete. Then the data: a
+<code>struct triangle</code> with <code>base</code> and
+<code>height</code>, and a member <code>struct triangle triangle;</code>
+in the union. Each case reads only <code>s-&gt;triangle</code>.</p>
+<p><strong>Worked solution.</strong></p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Homework 33, problem 4 -- solution.</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="co">//</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="co">// Adding SHAPE_TRIANGLE to the enum first, before anything else, made</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="co">// GCC print &quot;enumeration value &#39;SHAPE_TRIANGLE&#39; not handled in switch&quot;</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="co">// for shape_area and for print_shape: a list of every place to change.</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="co">// Then struct triangle, the union member, the two cases and the new</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="co">// shape in main.</span></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a><span class="kw">enum</span> shape_kind <span class="op">{</span> SHAPE_CIRCLE<span class="op">,</span> SHAPE_RECTANGLE<span class="op">,</span> SHAPE_TRIANGLE <span class="op">};</span></span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> circle <span class="op">{</span></span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>    <span class="dt">double</span> radius<span class="op">;</span></span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> rectangle <span class="op">{</span></span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a>    <span class="dt">double</span> width<span class="op">;</span></span>
+<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a>    <span class="dt">double</span> height<span class="op">;</span></span>
+<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> triangle <span class="op">{</span></span>
+<span id="cb8-23"><a href="#cb8-23" aria-hidden="true" tabindex="-1"></a>    <span class="dt">double</span> base<span class="op">;</span></span>
+<span id="cb8-24"><a href="#cb8-24" aria-hidden="true" tabindex="-1"></a>    <span class="dt">double</span> height<span class="op">;</span></span>
+<span id="cb8-25"><a href="#cb8-25" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb8-26"><a href="#cb8-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-27"><a href="#cb8-27" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> shape <span class="op">{</span></span>
+<span id="cb8-28"><a href="#cb8-28" aria-hidden="true" tabindex="-1"></a>    <span class="kw">enum</span> shape_kind kind<span class="op">;</span></span>
+<span id="cb8-29"><a href="#cb8-29" aria-hidden="true" tabindex="-1"></a>    <span class="kw">union</span> <span class="op">{</span></span>
+<span id="cb8-30"><a href="#cb8-30" aria-hidden="true" tabindex="-1"></a>        <span class="kw">struct</span> circle circle<span class="op">;</span></span>
+<span id="cb8-31"><a href="#cb8-31" aria-hidden="true" tabindex="-1"></a>        <span class="kw">struct</span> rectangle rectangle<span class="op">;</span></span>
+<span id="cb8-32"><a href="#cb8-32" aria-hidden="true" tabindex="-1"></a>        <span class="kw">struct</span> triangle triangle<span class="op">;</span></span>
+<span id="cb8-33"><a href="#cb8-33" aria-hidden="true" tabindex="-1"></a>    <span class="op">};</span></span>
+<span id="cb8-34"><a href="#cb8-34" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb8-35"><a href="#cb8-35" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-36"><a href="#cb8-36" aria-hidden="true" tabindex="-1"></a><span class="dt">const</span> <span class="dt">double</span> PI <span class="op">=</span> <span class="fl">3.14159265358979</span><span class="op">;</span></span>
+<span id="cb8-37"><a href="#cb8-37" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-38"><a href="#cb8-38" aria-hidden="true" tabindex="-1"></a><span class="dt">double</span> shape_area<span class="op">(</span><span class="dt">const</span> <span class="kw">struct</span> shape <span class="op">*</span>s<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb8-39"><a href="#cb8-39" aria-hidden="true" tabindex="-1"></a>    <span class="cf">switch</span> <span class="op">(</span>s<span class="op">-&gt;</span>kind<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb8-40"><a href="#cb8-40" aria-hidden="true" tabindex="-1"></a>    <span class="cf">case</span> SHAPE_CIRCLE<span class="op">:</span></span>
+<span id="cb8-41"><a href="#cb8-41" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> PI <span class="op">*</span> s<span class="op">-&gt;</span>circle<span class="op">.</span>radius <span class="op">*</span> s<span class="op">-&gt;</span>circle<span class="op">.</span>radius<span class="op">;</span></span>
+<span id="cb8-42"><a href="#cb8-42" aria-hidden="true" tabindex="-1"></a>    <span class="cf">case</span> SHAPE_RECTANGLE<span class="op">:</span></span>
+<span id="cb8-43"><a href="#cb8-43" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> s<span class="op">-&gt;</span>rectangle<span class="op">.</span>width <span class="op">*</span> s<span class="op">-&gt;</span>rectangle<span class="op">.</span>height<span class="op">;</span></span>
+<span id="cb8-44"><a href="#cb8-44" aria-hidden="true" tabindex="-1"></a>    <span class="cf">case</span> SHAPE_TRIANGLE<span class="op">:</span></span>
+<span id="cb8-45"><a href="#cb8-45" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> s<span class="op">-&gt;</span>triangle<span class="op">.</span>base <span class="op">*</span> s<span class="op">-&gt;</span>triangle<span class="op">.</span>height <span class="op">/</span> <span class="dv">2</span><span class="op">;</span></span>
+<span id="cb8-46"><a href="#cb8-46" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb8-47"><a href="#cb8-47" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="fl">0.0</span><span class="op">;</span></span>
+<span id="cb8-48"><a href="#cb8-48" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb8-49"><a href="#cb8-49" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-50"><a href="#cb8-50" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> print_shape<span class="op">(</span><span class="dt">const</span> <span class="kw">struct</span> shape <span class="op">*</span>s<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb8-51"><a href="#cb8-51" aria-hidden="true" tabindex="-1"></a>    <span class="cf">switch</span> <span class="op">(</span>s<span class="op">-&gt;</span>kind<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb8-52"><a href="#cb8-52" aria-hidden="true" tabindex="-1"></a>    <span class="cf">case</span> SHAPE_CIRCLE<span class="op">:</span></span>
+<span id="cb8-53"><a href="#cb8-53" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;circle, radius </span><span class="sc">%.1f</span><span class="st">&quot;</span><span class="op">,</span> s<span class="op">-&gt;</span>circle<span class="op">.</span>radius<span class="op">);</span></span>
+<span id="cb8-54"><a href="#cb8-54" aria-hidden="true" tabindex="-1"></a>        <span class="cf">break</span><span class="op">;</span></span>
+<span id="cb8-55"><a href="#cb8-55" aria-hidden="true" tabindex="-1"></a>    <span class="cf">case</span> SHAPE_RECTANGLE<span class="op">:</span></span>
+<span id="cb8-56"><a href="#cb8-56" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;rectangle, </span><span class="sc">%.1f</span><span class="st"> x </span><span class="sc">%.1f</span><span class="st">&quot;</span><span class="op">,</span> s<span class="op">-&gt;</span>rectangle<span class="op">.</span>width<span class="op">,</span> s<span class="op">-&gt;</span>rectangle<span class="op">.</span>height<span class="op">);</span></span>
+<span id="cb8-57"><a href="#cb8-57" aria-hidden="true" tabindex="-1"></a>        <span class="cf">break</span><span class="op">;</span></span>
+<span id="cb8-58"><a href="#cb8-58" aria-hidden="true" tabindex="-1"></a>    <span class="cf">case</span> SHAPE_TRIANGLE<span class="op">:</span></span>
+<span id="cb8-59"><a href="#cb8-59" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;triangle, base </span><span class="sc">%.1f</span><span class="st">, height </span><span class="sc">%.1f</span><span class="st">&quot;</span><span class="op">,</span> s<span class="op">-&gt;</span>triangle<span class="op">.</span>base<span class="op">,</span> s<span class="op">-&gt;</span>triangle<span class="op">.</span>height<span class="op">);</span></span>
+<span id="cb8-60"><a href="#cb8-60" aria-hidden="true" tabindex="-1"></a>        <span class="cf">break</span><span class="op">;</span></span>
+<span id="cb8-61"><a href="#cb8-61" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb8-62"><a href="#cb8-62" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;: area </span><span class="sc">%.2f\n</span><span class="st">&quot;</span><span class="op">,</span> shape_area<span class="op">(</span>s<span class="op">));</span></span>
+<span id="cb8-63"><a href="#cb8-63" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb8-64"><a href="#cb8-64" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-65"><a href="#cb8-65" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb8-66"><a href="#cb8-66" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> shape shapes<span class="op">[</span><span class="dv">3</span><span class="op">]</span> <span class="op">=</span> <span class="op">{</span></span>
+<span id="cb8-67"><a href="#cb8-67" aria-hidden="true" tabindex="-1"></a>        <span class="op">{.</span>kind <span class="op">=</span> SHAPE_CIRCLE<span class="op">,</span> <span class="op">.</span>circle <span class="op">=</span> <span class="op">{.</span>radius <span class="op">=</span> <span class="fl">1.0</span><span class="op">}},</span></span>
+<span id="cb8-68"><a href="#cb8-68" aria-hidden="true" tabindex="-1"></a>        <span class="op">{.</span>kind <span class="op">=</span> SHAPE_RECTANGLE<span class="op">,</span> <span class="op">.</span>rectangle <span class="op">=</span> <span class="op">{.</span>width <span class="op">=</span> <span class="fl">3.0</span><span class="op">,</span> <span class="op">.</span>height <span class="op">=</span> <span class="fl">2.0</span><span class="op">}},</span></span>
+<span id="cb8-69"><a href="#cb8-69" aria-hidden="true" tabindex="-1"></a>        <span class="op">{.</span>kind <span class="op">=</span> SHAPE_TRIANGLE<span class="op">,</span> <span class="op">.</span>triangle <span class="op">=</span> <span class="op">{.</span>base <span class="op">=</span> <span class="fl">4.0</span><span class="op">,</span> <span class="op">.</span>height <span class="op">=</span> <span class="fl">3.0</span><span class="op">}},</span></span>
+<span id="cb8-70"><a href="#cb8-70" aria-hidden="true" tabindex="-1"></a>    <span class="op">};</span></span>
+<span id="cb8-71"><a href="#cb8-71" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-72"><a href="#cb8-72" aria-hidden="true" tabindex="-1"></a>    <span class="dt">double</span> total <span class="op">=</span> <span class="fl">0.0</span><span class="op">;</span></span>
+<span id="cb8-73"><a href="#cb8-73" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">size_t</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> <span class="dv">3</span><span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb8-74"><a href="#cb8-74" aria-hidden="true" tabindex="-1"></a>        print_shape<span class="op">(&amp;</span>shapes<span class="op">[</span>i<span class="op">]);</span></span>
+<span id="cb8-75"><a href="#cb8-75" aria-hidden="true" tabindex="-1"></a>        total <span class="op">+=</span> shape_area<span class="op">(&amp;</span>shapes<span class="op">[</span>i<span class="op">]);</span></span>
+<span id="cb8-76"><a href="#cb8-76" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb8-77"><a href="#cb8-77" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;Total area: </span><span class="sc">%.2f\n</span><span class="st">&quot;</span><span class="op">,</span> total<span class="op">);</span></span>
+<span id="cb8-78"><a href="#cb8-78" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb8-79"><a href="#cb8-79" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>circle, radius 1.0: area 3.14
+rectangle, 3.0 x 2.0: area 6.00
+triangle, base 4.0, height 3.0: area 6.00
+Total area: 15.14</code></pre>
+<p><strong>Common mistakes.</strong></p>
+<ul>
+<li>Writing <code>.kind = SHAPE_TRIANGLE, .rectangle = {...}</code>
+because a rectangle also has a width and a height. It compiles and
+prints something; it is the wrong-member bug from the chapter.</li>
+<li><code>s-&gt;triangle.base * s-&gt;triangle.height / 2</code> is fine
+here because the values are <code>double</code>. With <code>int</code>
+members, <code>/ 2</code> would cut off the half (Chapter 12).</li>
+</ul>
+<h2 id="challenge--a-calculator-with-tables">Challenge — A calculator
+with tables</h2>
+<p><strong>Problem.</strong> A calculator whose operations live in two
+tables indexed by an enum, with a typedef for the function pointer
+type.</p>
+<p><strong>How to think about it.</strong> Split the work in three:</p>
+<ol type="1">
+<li><strong>Data.</strong> <code>enum operation</code> with
+<code>OPERATION_COUNT</code>, a table of symbols (<code>char</code>) and
+a table of functions (<code>operation_fn</code>), both with designators,
+so each symbol sits next to its operation.</li>
+<li><strong>Lookup.</strong> <code>find_operation</code> searches the
+symbol table with a loop over the enum, and hands the result back
+through a pointer, returning <code>false</code> when no symbol matches
+(Chapter 26's pattern).</li>
+<li><strong>Use.</strong> <code>main</code> reads a line with
+<code>sscanf(line, "%d %c %d", ...)</code>, looks up the symbol, and
+calls <code>OPERATIONS[op](a, b)</code>: the element is a function
+pointer, and the brackets call it.</li>
+</ol>
+<p>Division by zero is the one rule that belongs to one operation, so it
+is the one place <code>main</code> names an operation:
+<code>op == OP_DIVIDE &amp;&amp; b == 0</code>. The check comes before
+the call, because integer division by zero stops the program (Chapter
+16).</p>
+<p><strong>Worked solution.</strong></p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Homework 33, challenge -- solution.</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="co">//</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="co">// The operations are an enum, and two tables indexed by it hold the</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="co">// symbol and the function of each one. find_operation turns a symbol</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a><span class="co">// into an enum value by searching the symbol table; main then calls the</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a><span class="co">// function from the other table through an operation_fn. Division is</span></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a><span class="co">// the only operation that needs a check before the call, so it is the</span></span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a><span class="co">// only place that names OP_DIVIDE.</span></span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdbool.h&gt;</span></span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a><span class="kw">typedef</span> <span class="dt">int</span> <span class="op">(*</span>operation_fn<span class="op">)(</span><span class="dt">int</span> a<span class="op">,</span> <span class="dt">int</span> b<span class="op">);</span></span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a><span class="kw">enum</span> operation <span class="op">{</span> OP_ADD<span class="op">,</span> OP_SUBTRACT<span class="op">,</span> OP_MULTIPLY<span class="op">,</span> OP_DIVIDE<span class="op">,</span> OPERATION_COUNT <span class="op">};</span></span>
+<span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-17"><a href="#cb10-17" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> add<span class="op">(</span><span class="dt">int</span> a<span class="op">,</span> <span class="dt">int</span> b<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb10-18"><a href="#cb10-18" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> a <span class="op">+</span> b<span class="op">;</span></span>
+<span id="cb10-19"><a href="#cb10-19" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb10-20"><a href="#cb10-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-21"><a href="#cb10-21" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> subtract<span class="op">(</span><span class="dt">int</span> a<span class="op">,</span> <span class="dt">int</span> b<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb10-22"><a href="#cb10-22" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> a <span class="op">-</span> b<span class="op">;</span></span>
+<span id="cb10-23"><a href="#cb10-23" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb10-24"><a href="#cb10-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-25"><a href="#cb10-25" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> multiply<span class="op">(</span><span class="dt">int</span> a<span class="op">,</span> <span class="dt">int</span> b<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb10-26"><a href="#cb10-26" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> a <span class="op">*</span> b<span class="op">;</span></span>
+<span id="cb10-27"><a href="#cb10-27" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb10-28"><a href="#cb10-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-29"><a href="#cb10-29" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> divide<span class="op">(</span><span class="dt">int</span> a<span class="op">,</span> <span class="dt">int</span> b<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb10-30"><a href="#cb10-30" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> a <span class="op">/</span> b<span class="op">;</span></span>
+<span id="cb10-31"><a href="#cb10-31" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb10-32"><a href="#cb10-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-33"><a href="#cb10-33" aria-hidden="true" tabindex="-1"></a><span class="dt">static</span> <span class="dt">const</span> <span class="dt">char</span> OPERATION_SYMBOLS<span class="op">[</span>OPERATION_COUNT<span class="op">]</span> <span class="op">=</span> <span class="op">{</span></span>
+<span id="cb10-34"><a href="#cb10-34" aria-hidden="true" tabindex="-1"></a>    <span class="op">[</span>OP_ADD<span class="op">]</span> <span class="op">=</span> <span class="ch">&#39;+&#39;</span><span class="op">,</span></span>
+<span id="cb10-35"><a href="#cb10-35" aria-hidden="true" tabindex="-1"></a>    <span class="op">[</span>OP_SUBTRACT<span class="op">]</span> <span class="op">=</span> <span class="ch">&#39;-&#39;</span><span class="op">,</span></span>
+<span id="cb10-36"><a href="#cb10-36" aria-hidden="true" tabindex="-1"></a>    <span class="op">[</span>OP_MULTIPLY<span class="op">]</span> <span class="op">=</span> <span class="ch">&#39;*&#39;</span><span class="op">,</span></span>
+<span id="cb10-37"><a href="#cb10-37" aria-hidden="true" tabindex="-1"></a>    <span class="op">[</span>OP_DIVIDE<span class="op">]</span> <span class="op">=</span> <span class="ch">&#39;/&#39;</span><span class="op">,</span></span>
+<span id="cb10-38"><a href="#cb10-38" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb10-39"><a href="#cb10-39" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-40"><a href="#cb10-40" aria-hidden="true" tabindex="-1"></a><span class="dt">static</span> <span class="dt">const</span> operation_fn OPERATIONS<span class="op">[</span>OPERATION_COUNT<span class="op">]</span> <span class="op">=</span> <span class="op">{</span></span>
+<span id="cb10-41"><a href="#cb10-41" aria-hidden="true" tabindex="-1"></a>    <span class="op">[</span>OP_ADD<span class="op">]</span> <span class="op">=</span> add<span class="op">,</span></span>
+<span id="cb10-42"><a href="#cb10-42" aria-hidden="true" tabindex="-1"></a>    <span class="op">[</span>OP_SUBTRACT<span class="op">]</span> <span class="op">=</span> subtract<span class="op">,</span></span>
+<span id="cb10-43"><a href="#cb10-43" aria-hidden="true" tabindex="-1"></a>    <span class="op">[</span>OP_MULTIPLY<span class="op">]</span> <span class="op">=</span> multiply<span class="op">,</span></span>
+<span id="cb10-44"><a href="#cb10-44" aria-hidden="true" tabindex="-1"></a>    <span class="op">[</span>OP_DIVIDE<span class="op">]</span> <span class="op">=</span> divide<span class="op">,</span></span>
+<span id="cb10-45"><a href="#cb10-45" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb10-46"><a href="#cb10-46" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-47"><a href="#cb10-47" aria-hidden="true" tabindex="-1"></a><span class="co">// Finds the operation for symbol. Returns false if there is none.</span></span>
+<span id="cb10-48"><a href="#cb10-48" aria-hidden="true" tabindex="-1"></a><span class="dt">bool</span> find_operation<span class="op">(</span><span class="dt">char</span> symbol<span class="op">,</span> <span class="kw">enum</span> operation <span class="op">*</span>op<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb10-49"><a href="#cb10-49" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="kw">enum</span> operation o <span class="op">=</span> OP_ADD<span class="op">;</span> o <span class="op">&lt;</span> OPERATION_COUNT<span class="op">;</span> o<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb10-50"><a href="#cb10-50" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>OPERATION_SYMBOLS<span class="op">[</span>o<span class="op">]</span> <span class="op">==</span> symbol<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb10-51"><a href="#cb10-51" aria-hidden="true" tabindex="-1"></a>            <span class="op">*</span>op <span class="op">=</span> o<span class="op">;</span></span>
+<span id="cb10-52"><a href="#cb10-52" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> <span class="kw">true</span><span class="op">;</span></span>
+<span id="cb10-53"><a href="#cb10-53" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb10-54"><a href="#cb10-54" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb10-55"><a href="#cb10-55" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="kw">false</span><span class="op">;</span></span>
+<span id="cb10-56"><a href="#cb10-56" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb10-57"><a href="#cb10-57" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-58"><a href="#cb10-58" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb10-59"><a href="#cb10-59" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span> line<span class="op">[</span><span class="dv">50</span><span class="op">]</span> <span class="op">=</span> <span class="st">&quot;&quot;</span><span class="op">;</span></span>
+<span id="cb10-60"><a href="#cb10-60" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> a <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb10-61"><a href="#cb10-61" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> b <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb10-62"><a href="#cb10-62" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span> symbol <span class="op">=</span> <span class="ch">&#39; &#39;</span><span class="op">;</span></span>
+<span id="cb10-63"><a href="#cb10-63" aria-hidden="true" tabindex="-1"></a>    <span class="kw">enum</span> operation op <span class="op">=</span> OP_ADD<span class="op">;</span></span>
+<span id="cb10-64"><a href="#cb10-64" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-65"><a href="#cb10-65" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> <span class="op">(</span>fgets<span class="op">(</span>line<span class="op">,</span> <span class="kw">sizeof</span> line<span class="op">,</span> stdin<span class="op">)</span> <span class="op">!=</span> NULL<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb10-66"><a href="#cb10-66" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>sscanf<span class="op">(</span>line<span class="op">,</span> <span class="st">&quot;</span><span class="sc">%d</span><span class="st"> </span><span class="sc">%c</span><span class="st"> </span><span class="sc">%d</span><span class="st">&quot;</span><span class="op">,</span> <span class="op">&amp;</span>a<span class="op">,</span> <span class="op">&amp;</span>symbol<span class="op">,</span> <span class="op">&amp;</span>b<span class="op">)</span> <span class="op">!=</span> <span class="dv">3</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb10-67"><a href="#cb10-67" aria-hidden="true" tabindex="-1"></a>            puts<span class="op">(</span><span class="st">&quot;Write: number operator number&quot;</span><span class="op">);</span></span>
+<span id="cb10-68"><a href="#cb10-68" aria-hidden="true" tabindex="-1"></a>            <span class="cf">continue</span><span class="op">;</span></span>
+<span id="cb10-69"><a href="#cb10-69" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb10-70"><a href="#cb10-70" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(!</span>find_operation<span class="op">(</span>symbol<span class="op">,</span> <span class="op">&amp;</span>op<span class="op">))</span> <span class="op">{</span></span>
+<span id="cb10-71"><a href="#cb10-71" aria-hidden="true" tabindex="-1"></a>            printf<span class="op">(</span><span class="st">&quot;Unknown operator &#39;</span><span class="sc">%c</span><span class="st">&#39;.</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> symbol<span class="op">);</span></span>
+<span id="cb10-72"><a href="#cb10-72" aria-hidden="true" tabindex="-1"></a>            <span class="cf">continue</span><span class="op">;</span></span>
+<span id="cb10-73"><a href="#cb10-73" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb10-74"><a href="#cb10-74" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>op <span class="op">==</span> OP_DIVIDE <span class="op">&amp;&amp;</span> b <span class="op">==</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb10-75"><a href="#cb10-75" aria-hidden="true" tabindex="-1"></a>            puts<span class="op">(</span><span class="st">&quot;Cannot divide by zero.&quot;</span><span class="op">);</span></span>
+<span id="cb10-76"><a href="#cb10-76" aria-hidden="true" tabindex="-1"></a>            <span class="cf">continue</span><span class="op">;</span></span>
+<span id="cb10-77"><a href="#cb10-77" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb10-78"><a href="#cb10-78" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%d</span><span class="st"> </span><span class="sc">%c</span><span class="st"> </span><span class="sc">%d</span><span class="st"> = </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> a<span class="op">,</span> symbol<span class="op">,</span> b<span class="op">,</span> OPERATIONS<span class="op">[</span>op<span class="op">](</span>a<span class="op">,</span> b<span class="op">));</span></span>
+<span id="cb10-79"><a href="#cb10-79" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb10-80"><a href="#cb10-80" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb10-81"><a href="#cb10-81" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>$ printf &#39;7 * 6\n10 / 4\n5 ^ 2\n8 / 0\nhello\n3 - 9\n&#39; | ./calculator
+7 * 6 = 42
+10 / 4 = 2
+Unknown operator &#39;^&#39;.
+Cannot divide by zero.
+Write: number operator number
+3 - 9 = -6</code></pre>
+<p>Adding <code>%</code> for the remainder takes one enumerator, one
+function and one line in each table. Nothing in <code>main</code>
+changes.</p>
+<p><strong>Common mistakes.</strong></p>
+<ul>
+<li><code>typedef int *operation_fn(int a, int b);</code> without the
+brackets around <code>*operation_fn</code>. That is the type of a
+function returning <code>int *</code>, and the table of them does not
+compile.</li>
+<li><code>"%d%c %d"</code> without the space before <code>%c</code>.
+Unlike <code>%d</code>, <code>%c</code> does not skip spaces, so it
+reads the space after <code>7</code>, and <code>7 * 6</code> is rejected
+with <code>Write: number operator number</code>. Only <code>7*6</code>
+works. The space in <code>"%d %c %d"</code> skips any spaces first.</li>
+<li>Calling the function before the division check: <code>10 / 0</code>
+stops the program with <code>Floating point exception</code>.</li>
+</ul>
+<h2 id="done">Done?</h2>
+<p>You can now name a set of values with <code>enum</code>, let GCC find
+a missing <code>case</code>, index tables with an enum, give a function
+pointer type a name with <code>typedef</code>, and store one of several
+kinds of value in a tagged union. The next chapter, <a
+href="34-linked-lists.html">Linked lists</a>, builds a list out of heap
+structs that point to each other.</p>
 
     </article>
     <nav class="pager">

@@ -3,8 +3,30 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Mini-project: Monster Battle — C 101</title>
-  <meta name="robots" content="noindex, follow">
+  <title>Part 7 mini-project: Monster Battle — C 101</title>
+  <meta name="description" content="C 101: The second Part 7 project is a small turn-based fight: you against a monster, one round at a time, until one of you has no hit points left.">
+  <meta name="author" content="Anton Raharja via Claude">
+  <link rel="canonical" href="https://ngoprek.org/c-101/en/project-monster-battle.html">
+  <meta property="og:site_name" content="Ngoprek/Learn">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Part 7 mini-project: Monster Battle — C 101">
+  <meta property="og:description" content="C 101: The second Part 7 project is a small turn-based fight: you against a monster, one round at a time, until one of you has no hit points left.">
+  <meta property="og:url" content="https://ngoprek.org/c-101/en/project-monster-battle.html">
+  <meta property="og:image" content="https://ngoprek.org/og-image.png?v=74f27f6198">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ngoprek/Learn: programming and informatics learning books, in English and Bahasa Indonesia">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="alternate" type="text/markdown" href="project-monster-battle.md">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="id_ID">
+  <link rel="alternate" hreflang="en" href="https://ngoprek.org/c-101/en/project-monster-battle.html">
+  <link rel="alternate" hreflang="id" href="https://ngoprek.org/c-101/id/project-monster-battle.html">
+  <link rel="alternate" hreflang="x-default" href="https://ngoprek.org/c-101/en/project-monster-battle.html">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ngoprek/Learn", "item": "https://ngoprek.org/"}, {"@type": "ListItem", "position": 2, "name": "C 101", "item": "https://ngoprek.org/c-101/en/index.html"}, {"@type": "ListItem", "position": 3, "name": "Part 7 mini-project: Monster Battle", "item": "https://ngoprek.org/c-101/en/project-monster-battle.html"}]}, {"@type": "TechArticle", "headline": "Part 7 mini-project: Monster Battle", "description": "C 101: The second Part 7 project is a small turn-based fight: you against a monster, one round at a time, until one of you has no hit points left.", "url": "https://ngoprek.org/c-101/en/project-monster-battle.html", "inLanguage": "en", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/", "isPartOf": {"@type": "Book", "name": "C 101", "url": "https://ngoprek.org/c-101/en/index.html", "inLanguage": "en", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/"}}]}</script>
   <link rel="stylesheet" href="../assets/style.css?v=c9fb7c59ec">
 </head>
 <body>
@@ -90,8 +112,300 @@
   </aside>
   <main>
     <article>
-      <h1>Mini-project: Monster Battle</h1>
-<p>This page is not yet available.</p>
+      <h1 id="part-7-mini-project-monster-battle">Part 7 mini-project: Monster
+Battle</h1>
+<p>The second Part 7 project is a small turn-based fight: you against a
+monster, one round at a time, until one of you has no hit points left.
+Both sides are values of the same struct type, the three actions are an
+enum, and the monster comes from an array of structs. It uses structs
+with designated initialisers, functions that take
+<code>struct fighter *</code> or <code>const struct fighter *</code>, an
+enum with a names table, a <code>switch</code> with a case for every
+enumerator, random numbers, and the input pattern of the earlier
+parts.</p>
+<h2 id="what-to-build">What to build</h2>
+<p>A program that, when run:</p>
+<ol type="1">
+<li>Asks for the player's name, and asks again while it is empty.</li>
+<li>Picks one monster at random from a table of three: a Goblin, a
+Skeleton and a Troll, each with its own numbers.</li>
+<li>Repeats rounds while both fighters are alive. Each round:
+<ul>
+<li>prints the round number and both fighters (name, HP, potions),</li>
+<li>prints a menu of the three actions, <code>attack</code>,
+<code>defend</code> and <code>heal</code>, and reads a number from 1 to
+3,</li>
+<li>refuses a heal when the player has no potions left, and asks
+again,</li>
+<li>lets the monster choose its own action,</li>
+<li>carries out the player's action, then the monster's, if the monster
+is still alive, and prints one line of the battle log for each.</li>
+</ul></li>
+<li>After the last round, prints who won, in how many rounds, and both
+fighters.</li>
+<li>At the end of input, at any prompt, stops with
+<code>return 1;</code>.</li>
+</ol>
+<p>The rules:</p>
+<ul>
+<li><strong>Attack</strong>: the damage is a random number from 1 to the
+attacker's <code>attack</code>, minus the defender's
+<code>defence</code>. If the defender chose defend in the same round,
+the damage is halved. Every hit does at least 1.</li>
+<li><strong>Defend</strong>: protects for the whole round, so it also
+halves a hit that comes before or after it in that round.</li>
+<li><strong>Heal</strong>: uses one potion and adds a random 5 to 10 hit
+points, but never above the maximum.</li>
+<li>HP never goes below 0. The player acts first, and a monster at 0 HP
+does not act.</li>
+</ul>
+<p>A full game:</p>
+<pre><code>$ ./monster-battle
+Monster Battle
+Your name: Keiko
+A Goblin appears!
+
+-- Round 1 --
+  Keiko      HP 30/30  potions 2
+  Goblin     HP 20/20  potions 1
+1) attack  2) defend  3) heal
+Your action: 1
+Keiko hits Goblin for 9.
+Goblin hits Keiko for 5.
+
+-- Round 2 --
+  Keiko      HP 25/30  potions 2
+  Goblin     HP 11/20  potions 1
+1) attack  2) defend  3) heal
+Your action: 1
+Keiko hits Goblin for 9.
+Goblin hits Keiko for 1.
+
+-- Round 3 --
+  Keiko      HP 24/30  potions 2
+  Goblin     HP  2/20  potions 1
+1) attack  2) defend  3) heal
+Your action: attack
+Enter a number from 1 to 3: 2
+Keiko defends.
+Goblin drinks a potion and heals 8.
+
+-- Round 4 --
+  Keiko      HP 24/30  potions 2
+  Goblin     HP 10/20  potions 0
+1) attack  2) defend  3) heal
+Your action: 1
+Keiko hits Goblin for 8.
+Goblin hits Keiko for 4.
+
+-- Round 5 --
+  Keiko      HP 20/30  potions 2
+  Goblin     HP  2/20  potions 0
+1) attack  2) defend  3) heal
+Your action: 3
+Keiko drinks a potion and heals 8.
+Goblin hits Keiko for 5.
+
+-- Round 6 --
+  Keiko      HP 23/30  potions 1
+  Goblin     HP  2/20  potions 0
+1) attack  2) defend  3) heal
+Your action: 1
+Keiko hits Goblin for 10.
+
+Keiko defeats the Goblin in 6 rounds.
+  Keiko      HP 23/30  potions 1
+  Goblin     HP  0/20  potions 0</code></pre>
+<p>A round in which the monster defends, from another game:</p>
+<pre><code>-- Round 7 --
+  Keiko      HP 27/30  potions 1
+  Goblin     HP 10/20  potions 0
+1) attack  2) defend  3) heal
+Your action: 1
+Keiko hits Goblin for 3 (blocked half).
+Goblin defends.</code></pre>
+<p>The end of a game the monster won:</p>
+<pre><code>-- Round 7 --
+  Budi       HP  6/30  potions 2
+  Troll      HP 14/30  potions 1
+1) attack  2) defend  3) heal
+Your action: 1
+Budi hits Troll for 5.
+Troll hits Budi for 6.
+
+The Troll defeats Budi in 7 rounds.
+  Budi       HP  0/30  potions 2
+  Troll      HP  9/30  potions 1</code></pre>
+<p>The monster, the damage and the heals are random, and the program
+seeds the generator with <code>srand(time(NULL))</code>, so the numbers
+differ on every run. These transcripts were captured from a copy of the
+program with a fixed seed, so that a run could be repeated; the program
+in the project folder uses the time.</p>
+<h2 id="files">Files</h2>
+<p>The starter and finished versions are in
+<a class="src-link" href="../projects/monster-battle/" target="_blank" rel="noopener"><code>projects/monster-battle/</code></a>:</p>
+<ul>
+<li><code>starter.c</code>: the struct, the enum, the two tables,
+<code>read_in_range</code>, <code>fighter_print</code> and
+<code>fighter_take_hit</code> are finished. It compiles and runs as it
+is: it reads the name, picks a monster, prints the menu once and stops.
+TODO comments give the signature and the job of every function still to
+write, and of the battle loop in <code>main</code>.</li>
+<li><code>finished.c</code>: a working version. Look at it after trying
+yours.</li>
+</ul>
+<p>In your <code>~/c-work</code> folder, compile and run your version
+with:</p>
+<pre><code>gcc -std=c17 -Wall -Wextra -pedantic -g -fsanitize=address -o monster-battle projects/monster-battle/starter.c
+./monster-battle</code></pre>
+<p>The program uses no heap memory, but
+<code>-g -fsanitize=address</code> (Chapter 30) still catches a table
+read with a wrong index. The finished version runs under it with no
+report.</p>
+<h2 id="the-data">The data</h2>
+<p>One struct type describes both sides:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> fighter <span class="op">{</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span> name<span class="op">[</span><span class="dv">50</span><span class="op">];</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> hp<span class="op">;</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> max_hp<span class="op">;</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> attack<span class="op">;</span>         <span class="co">// the highest roll of an attack</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> defence<span class="op">;</span>        <span class="co">// taken off every hit</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> potions<span class="op">;</span>        <span class="co">// heals left</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> defending<span class="op">;</span>     <span class="co">// true for the round in which it chose defend</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
+<p>The actions are an enum with a count at the end, and a names table
+indexed by it (Chapter 33):</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="kw">enum</span> action <span class="op">{</span> ACTION_ATTACK<span class="op">,</span> ACTION_DEFEND<span class="op">,</span> ACTION_HEAL<span class="op">,</span> ACTION_COUNT <span class="op">};</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="dt">static</span> <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span><span class="dt">const</span> ACTION_NAMES<span class="op">[</span>ACTION_COUNT<span class="op">]</span> <span class="op">=</span> <span class="op">{</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    <span class="op">[</span>ACTION_ATTACK<span class="op">]</span> <span class="op">=</span> <span class="st">&quot;attack&quot;</span><span class="op">,</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>    <span class="op">[</span>ACTION_DEFEND<span class="op">]</span> <span class="op">=</span> <span class="st">&quot;defend&quot;</span><span class="op">,</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>    <span class="op">[</span>ACTION_HEAL<span class="op">]</span> <span class="op">=</span> <span class="st">&quot;heal&quot;</span><span class="op">,</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
+<p>The monsters are an array of structs with designated initialisers
+(Chapter 31). A member that is not named, such as
+<code>defending</code>, starts at <code>0</code>, which for a
+<code>bool</code> is <code>false</code>:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="dt">static</span> <span class="dt">const</span> <span class="kw">struct</span> fighter MONSTERS<span class="op">[]</span> <span class="op">=</span> <span class="op">{</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>    <span class="op">{.</span>name <span class="op">=</span> <span class="st">&quot;Goblin&quot;</span><span class="op">,</span> <span class="op">.</span>hp <span class="op">=</span> <span class="dv">20</span><span class="op">,</span> <span class="op">.</span>max_hp <span class="op">=</span> <span class="dv">20</span><span class="op">,</span> <span class="op">.</span>attack <span class="op">=</span> <span class="dv">6</span><span class="op">,</span> <span class="op">.</span>defence <span class="op">=</span> <span class="dv">0</span><span class="op">,</span> <span class="op">.</span>potions <span class="op">=</span> <span class="dv">1</span><span class="op">},</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    <span class="op">{.</span>name <span class="op">=</span> <span class="st">&quot;Skeleton&quot;</span><span class="op">,</span> <span class="op">.</span>hp <span class="op">=</span> <span class="dv">24</span><span class="op">,</span> <span class="op">.</span>max_hp <span class="op">=</span> <span class="dv">24</span><span class="op">,</span> <span class="op">.</span>attack <span class="op">=</span> <span class="dv">7</span><span class="op">,</span> <span class="op">.</span>defence <span class="op">=</span> <span class="dv">1</span><span class="op">,</span> <span class="op">.</span>potions <span class="op">=</span> <span class="dv">0</span><span class="op">},</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>    <span class="op">{.</span>name <span class="op">=</span> <span class="st">&quot;Troll&quot;</span><span class="op">,</span> <span class="op">.</span>hp <span class="op">=</span> <span class="dv">30</span><span class="op">,</span> <span class="op">.</span>max_hp <span class="op">=</span> <span class="dv">30</span><span class="op">,</span> <span class="op">.</span>attack <span class="op">=</span> <span class="dv">8</span><span class="op">,</span> <span class="op">.</span>defence <span class="op">=</span> <span class="dv">1</span><span class="op">,</span> <span class="op">.</span>potions <span class="op">=</span> <span class="dv">1</span><span class="op">},</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
+<p><code>main</code> copies one of them into a variable of its own with
+<code>=</code>. The struct has no pointers, so the copy is complete
+(Chapter 32), and the fight changes the copy, not the table. That is why
+the table can be <code>const</code>.</p>
+<h2 id="hints">Hints</h2>
+<ul>
+<li><strong>Pointer or <code>const</code> pointer.</strong> A function
+that changes a fighter takes <code>struct fighter *</code>:
+<code>fighter_take_hit</code>, <code>fighter_heal</code>. One that only
+reads takes <code>const struct fighter *</code>:
+<code>fighter_is_alive</code>, <code>fighter_print</code>,
+<code>fighter_damage</code>, <code>monster_choose</code>.
+<code>fighter_attack(attacker, defender)</code> takes both kinds,
+because it reads the attacker and changes the defender. The fighter
+comes first in every parameter list, and the function name starts with
+the type name (Chapter 32).</li>
+<li><strong>The random numbers.</strong> <code>srand(time(NULL));</code>
+once, at the start of <code>main</code>.
+<code>rand() % attacker-&gt;attack + 1</code> is a number from 1 to
+<code>attack</code>, as the dice of Chapter 12. <code>attack</code> must
+be at least 1: <code>rand() % 0</code> divides by zero.
+<code>(size_t) rand() % monster_count</code> picks an index into
+<code>MONSTERS</code>, where <code>monster_count</code> is
+<code>sizeof(MONSTERS) / sizeof(MONSTERS[0])</code>.</li>
+<li><strong>The order of the damage steps.</strong> Take off the defence
+first, then halve, then raise anything below 1 to 1. A roll of 7 against
+defence 1, defending, gives (7 - 1) / 2 = 3. Integer division drops the
+half, so a roll of 2 gives 0, and the last step makes it 1.</li>
+<li><strong>The switch.</strong> <code>fighter_act</code> has one case
+for each of <code>ACTION_ATTACK</code>, <code>ACTION_DEFEND</code> and
+<code>ACTION_HEAL</code>, plus <code>case ACTION_COUNT: break;</code>,
+and no <code>default</code> (Chapter 33). Each case calls one function,
+so no case needs a variable of its own. Leave out a case to see why
+there is no <code>default</code>:</li>
+</ul>
+<pre><code>projects/monster-battle/finished.c: In function &#39;fighter_act&#39;:
+projects/monster-battle/finished.c:110:5: warning: enumeration value &#39;ACTION_HEAL&#39; not handled in switch [-Wswitch]
+  110 |     switch (action) {
+      |     ^~~~~~</code></pre>
+<ul>
+<li><strong>Menu number to enum.</strong> The menu loop is
+<code>for (enum action a = ACTION_ATTACK; a &lt; ACTION_COUNT; a++)</code>,
+printing <code>(int) a + 1</code> and <code>ACTION_NAMES[a]</code>. The
+number read back goes the other way:
+<code>(enum action) (choice - 1)</code>.
+<code>read_in_range(prompt, 1, ACTION_COUNT, &amp;choice)</code> already
+makes sure it is a valid index.</li>
+<li><strong>No potions left.</strong> <code>read_action</code> checks
+this, not <code>fighter_heal</code>, so that the player can choose again
+in the same round:</li>
+</ul>
+<pre><code>-- Round 3 --
+  Keiko      HP 29/30  potions 0
+  Goblin     HP 20/20  potions 1
+1) attack  2) defend  3) heal
+Your action: 3
+You have no potions left.
+1) attack  2) defend  3) heal
+Your action: 1</code></pre>
+<ul>
+<li><strong>Defend before anyone acts.</strong> Both choices are made
+first. Then set
+<code>player.defending = player_action == ACTION_DEFEND;</code> and the
+same for the monster, and only then let the two act. If the monster's
+flag were set when its own turn comes, the player's attack earlier in
+the round would not be halved. The new choice in the next round
+overwrites the flag, so it never needs to be cleared.</li>
+<li><strong>The monster's choice</strong> is a few <code>if</code>s with
+<code>return</code>. A heal goes first, so a weak monster with a potion
+always heals.</li>
+<li><strong>The end of input.</strong> The name loop handles it in
+<code>main</code> with <code>return 1;</code>. In the battle,
+<code>read_action</code> returns <code>false</code>, and
+<code>main</code> prints <code>Battle abandoned.</code> and returns 1.
+Type Ctrl+D at the action prompt to test it.</li>
+<li><strong>The loop ends.</strong> Every attack takes off at least 1,
+and potions run out, so each fight ends, however the actions are
+chosen.</li>
+</ul>
+<h2 id="what-you-cannot-use-yet">What you cannot use yet</h2>
+<ul>
+<li>A module of its own, <code>fighter.h</code> and
+<code>fighter.c</code>, with the struct hidden behind the header: that
+is Chapter 35. Here everything stays in one file.</li>
+<li>Monsters read from a file (Chapter 36), or the player's name given
+on the command line (Chapter 37). The table and the prompt take their
+place.</li>
+</ul>
+<h2 id="a-bigger-challenge-optional">A bigger challenge (optional)</h2>
+<ul>
+<li><strong>Several monsters in a row.</strong> Fight every monster in
+<code>MONSTERS</code> in turn, or a random three. The player keeps the
+HP and potions left from the fight before. Print how many monsters were
+defeated at the end.</li>
+<li><strong>A battle history.</strong> Keep the damage of every hit in a
+<code>struct int_list</code> (Chapter 32), or in a linked list (Chapter
+34), and print the longest hit and the average at the end. Free the list
+on every way out of <code>main</code>, including the end of input, and
+check with AddressSanitizer that nothing leaks.</li>
+<li><strong>A fourth action.</strong> Add <code>ACTION_FLEE</code>
+before <code>ACTION_COUNT</code>, with a name in the table: one time in
+three it ends the battle. Compile before writing its case and read the
+<code>-Wswitch</code> warning that points to the switch that needs
+it.</li>
+<li><strong>Critical hits.</strong> One time in ten
+(<code>rand() % 10 == 0</code>), double the damage and print
+<code>Critical!</code> in the log line.</li>
+</ul>
+<p>None of these is required to consider the project finished.</p>
+<h2 id="done">Done?</h2>
+<p>When the battle runs to an end with the right winner, defend halves
+hits in its round, heals stop at the maximum and at zero potions, and
+the end of input stops the program at any prompt, Part 7 is complete. On
+to <a href="36-files.html">Chapter 36 — Files</a>, the start of Part
+8.</p>
 
     </article>
     <nav class="pager">

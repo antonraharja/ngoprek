@@ -3,8 +3,30 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>31 Struct — C 101</title>
-  <meta name="robots" content="noindex, follow">
+  <title>31. Struct — C 101</title>
+  <meta name="description" content="C 101: Seorang pemain dalam game punya nama, hit point dan level. Sejauh ini masing-masing adalah variabel tersendiri, dan daftar pemain adalah satu...">
+  <meta name="author" content="Anton Raharja via Claude">
+  <link rel="canonical" href="https://ngoprek.org/c-101/id/31-structs.html">
+  <meta property="og:site_name" content="Ngoprek/Learn">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="31. Struct — C 101">
+  <meta property="og:description" content="C 101: Seorang pemain dalam game punya nama, hit point dan level. Sejauh ini masing-masing adalah variabel tersendiri, dan daftar pemain adalah satu...">
+  <meta property="og:url" content="https://ngoprek.org/c-101/id/31-structs.html">
+  <meta property="og:image" content="https://ngoprek.org/og-image.png?v=74f27f6198">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ngoprek/Learn: programming and informatics learning books, in English and Bahasa Indonesia">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="alternate" type="text/markdown" href="31-structs.md">
+  <meta property="og:locale" content="id_ID">
+  <meta property="og:locale:alternate" content="en_US">
+  <link rel="alternate" hreflang="en" href="https://ngoprek.org/c-101/en/31-structs.html">
+  <link rel="alternate" hreflang="id" href="https://ngoprek.org/c-101/id/31-structs.html">
+  <link rel="alternate" hreflang="x-default" href="https://ngoprek.org/c-101/en/31-structs.html">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ngoprek/Learn", "item": "https://ngoprek.org/"}, {"@type": "ListItem", "position": 2, "name": "C 101", "item": "https://ngoprek.org/c-101/id/index.html"}, {"@type": "ListItem", "position": 3, "name": "31. Struct", "item": "https://ngoprek.org/c-101/id/31-structs.html"}]}, {"@type": "TechArticle", "headline": "31. Struct", "description": "C 101: Seorang pemain dalam game punya nama, hit point dan level. Sejauh ini masing-masing adalah variabel tersendiri, dan daftar pemain adalah satu...", "url": "https://ngoprek.org/c-101/id/31-structs.html", "inLanguage": "id", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/", "isPartOf": {"@type": "Book", "name": "C 101", "url": "https://ngoprek.org/c-101/id/index.html", "inLanguage": "id", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/"}}]}</script>
   <link rel="stylesheet" href="../assets/style.css?v=c9fb7c59ec">
 </head>
 <body>
@@ -90,8 +112,732 @@
   </aside>
   <main>
     <article>
-      <h1>31 Struct</h1>
-<p>Halaman ini belum tersedia dalam Bahasa Indonesia. Baca versi <a href="../en/31-structs.html">English</a>.</p>
+      <h1 id="31-struct">31. Struct</h1>
+<p>Seorang pemain dalam game punya nama, hit point dan level. Sejauh ini
+masing-masing adalah variabel tersendiri, dan daftar pemain adalah satu
+array per bagian: array paralel dari Bab 23, yang hanya dijaga tetap
+sejalan oleh ketelitianmu. Proyek 4 menyimpan ruangannya dengan cara
+itu, dan proyek 5 kata dan hitungannya, itu sebabnya <code>qsort</code>
+tidak bisa mengurutkannya.</p>
+<p><strong>Struct</strong> menaruh beberapa nilai dengan tipe berbeda ke
+dalam satu nilai dengan satu nama. Bab ini membahas:</p>
+<ol type="1">
+<li>Mendefinisikan tipe struct dan mendeklarasikan variabelnya.</li>
+<li>Memberi struct nilai awal, dan membaca serta mengubah member dengan
+<code>.</code>.</li>
+<li>Menyalin seluruh struct dengan <code>=</code>.</li>
+<li>Struct yang berisi array dan struct lain, dan array of struct.</li>
+<li>Mengirim struct ke fungsi dan mengembalikannya.</li>
+<li>Membandingkan struct, dan ukurannya.</li>
+<li>Mengurutkan array of struct dengan <code>qsort</code>.</li>
+</ol>
+<p>Contoh-contohnya ada di <a class="src-link" href="../exercises/31/" target="_blank" rel="noopener"><code>exercises/31/</code></a>.</p>
+<h2 id="mendefinisikan-tipe-struct">Mendefinisikan tipe struct</h2>
+<p>Ini <a class="src-link" href="../exercises/31/01-player.c" target="_blank" rel="noopener"><code>exercises/31/01-player.c</code></a>:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 31 example: a struct type, struct player, that keeps a name,</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="co">// hit points and a level together. Three ways to give a struct its</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="co">// first values, and the . operator to read and change one member.</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -o player exercises/31/01-player.c</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./player</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> player <span class="op">{</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span> name<span class="op">[</span><span class="dv">20</span><span class="op">];</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> hp<span class="op">;</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> level<span class="op">;</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> player hero <span class="op">=</span> <span class="op">{</span><span class="st">&quot;Keiko&quot;</span><span class="op">,</span> <span class="dv">30</span><span class="op">,</span> <span class="dv">2</span><span class="op">};</span>      <span class="co">// in member order</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> player rival <span class="op">=</span> <span class="op">{.</span>level <span class="op">=</span> <span class="dv">3</span><span class="op">,</span> <span class="op">.</span>name <span class="op">=</span> <span class="st">&quot;Budi&quot;</span><span class="op">,</span> <span class="op">.</span>hp <span class="op">=</span> <span class="dv">25</span><span class="op">};</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> player empty <span class="op">=</span> <span class="op">{</span><span class="dv">0</span><span class="op">};</span>                  <span class="co">// every member 0</span></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%s</span><span class="st">: </span><span class="sc">%d</span><span class="st"> HP, level </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> hero<span class="op">.</span>name<span class="op">,</span> hero<span class="op">.</span>hp<span class="op">,</span> hero<span class="op">.</span>level<span class="op">);</span></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%s</span><span class="st">: </span><span class="sc">%d</span><span class="st"> HP, level </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> rival<span class="op">.</span>name<span class="op">,</span> rival<span class="op">.</span>hp<span class="op">,</span> rival<span class="op">.</span>level<span class="op">);</span></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">\&quot;%s\&quot;</span><span class="st">: </span><span class="sc">%d</span><span class="st"> HP, level </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> empty<span class="op">.</span>name<span class="op">,</span> empty<span class="op">.</span>hp<span class="op">,</span> empty<span class="op">.</span>level<span class="op">);</span></span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>    hero<span class="op">.</span>hp <span class="op">-=</span> <span class="dv">12</span><span class="op">;</span></span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>    rival<span class="op">.</span>level<span class="op">++;</span></span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%s</span><span class="st"> now has </span><span class="sc">%d</span><span class="st"> HP; </span><span class="sc">%s</span><span class="st"> is level </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> hero<span class="op">.</span>name<span class="op">,</span> hero<span class="op">.</span>hp<span class="op">,</span> rival<span class="op">.</span>name<span class="op">,</span> rival<span class="op">.</span>level<span class="op">);</span></span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>Keiko: 30 HP, level 2
+Budi: 25 HP, level 3
+&quot;&quot;: 0 HP, level 0
+Keiko now has 18 HP; Budi is level 4</code></pre>
+<p>Definisi di bagian atas:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> player <span class="op">{</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span> name<span class="op">[</span><span class="dv">20</span><span class="op">];</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> hp<span class="op">;</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> level<span class="op">;</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
+<ul>
+<li><strong>Ia membuat tipe, bukan variabel.</strong> Belum ada memori
+yang disiapkan. Ia menyatakan bahwa nilai bertipe
+<code>struct player</code> terdiri dari array <code>char</code> berisi
+20, sebuah <code>int</code> dan sebuah <code>int</code> lagi, dengan
+urutan itu. Bagian-bagiannya disebut <strong>member</strong> (sebagian
+buku menyebutnya field).</li>
+<li><strong>Nama tipenya <code>struct player</code></strong>, dua kata.
+<code>player</code> saja adalah <strong>tag</strong>, bukan tipe, jadi
+variabel dideklarasikan sebagai <code>struct player hero;</code>. Bab 33
+menunjukkan <code>typedef</code>, yang memberi tipe nama satu kata;
+sampai saat itu setiap deklarasi menulis <code>struct</code>.</li>
+<li><strong>Definisinya diakhiri <code>;</code></strong> sesudah kurung
+kurawal tutup, tidak seperti fungsi. Ini salah ketik yang paling sering
+dengan struct.</li>
+<li><strong>Ia ditaruh di atas fungsi yang memakainya</strong>, biasanya
+tepat sesudah baris <code>#include</code>. Tipe struct yang dipakai
+beberapa file <code>.c</code> masuk ke header, dan itu sebabnya header
+punya include guard (Bab 25): definisi struct yang sama hanya boleh
+muncul sekali dalam satu file.</li>
+</ul>
+<p>Setiap member punya tipenya sendiri, dan nama member hanya perlu
+berbeda di dalam satu struct: dua tipe struct boleh sama-sama punya
+member bernama <code>name</code>.</p>
+<p>Kalau <code>;</code> sesudah definisi lupa ditulis, error muncul di
+baris berikutnya, karena compiler masih membaca struct-nya:</p>
+<pre><code>exercises/31/01-player.c:15:1: error: expected &#39;;&#39;, identifier or &#39;(&#39; before &#39;int&#39;
+   15 | int main(void) {
+      | ^~~</code></pre>
+<p>Menulis <code>player</code> tanpa <code>struct</code> juga error, dan
+GCC menyebutkan apa yang kurang:</p>
+<pre><code>exercises/31/01-player.c: In function &#39;main&#39;:
+exercises/31/01-player.c:18:5: error: unknown type name &#39;player&#39;; use &#39;struct&#39; keyword to refer to the type
+   18 |     player empty = {0};
+      |     ^~~~~~
+      |     struct </code></pre>
+<p>(Beberapa error lagi menyusul dari error itu, untuk setiap pemakaian
+<code>empty</code>. Perbaiki yang pertama lalu compile lagi, seperti di
+Bab 10.)</p>
+<h2 id="nilai-awal">Nilai awal</h2>
+<p>Struct diinisialisasi dengan daftar dalam kurung kurawal, seperti
+array. Ada tiga bentuk:</p>
+<ul>
+<li><strong>Posisional</strong>: <code>{"Keiko", 30, 2}</code> memberi
+nilai menurut urutan member: <code>name</code>, <code>hp</code>,
+<code>level</code>.</li>
+<li><strong>Designated</strong>:
+<code>{.level = 3, .name = "Budi", .hp = 25}</code> menyebut setiap
+member dengan <code>.</code>. Urutannya tidak penting, dan kodenya
+menyatakan nilai mana untuk apa. Buku ini memakai bentuk ini mulai
+sekarang.</li>
+<li><strong><code>{0}</code></strong>: setiap member nol. Untuk array
+<code>char</code> itu berarti string kosong.</li>
+</ul>
+<p>Member yang tidak disebut di daftar diisi nol, dalam bentuk apa pun.
+Dengan designated initializer itu terjadi diam-diam dan memang
+disengaja: <code>{.name = "Ana"}</code> adalah pemain dengan 0 HP di
+level 0. Dengan bentuk posisional, <code>-Wextra</code> memberi warning,
+karena nilai yang terlupa kemungkinan besar sebuah kesalahan. Dengan
+<code>{"Keiko", 30}</code>:</p>
+<pre><code>exercises/31/01-player.c: In function &#39;main&#39;:
+exercises/31/01-player.c:16:12: warning: missing initializer for field &#39;level&#39; of &#39;struct player&#39; [-Wmissing-field-initializers]
+   16 |     struct player hero = {&quot;Keiko&quot;, 30};
+      |            ^~~~~~
+exercises/31/01-player.c:12:9: note: &#39;level&#39; declared here
+   12 |     int level;
+      |         ^~~~~</code></pre>
+<p>Struct yang dideklarasikan tanpa daftar sama sekali,
+<code>struct player hero;</code>, sama seperti variabel lokal lain yang
+belum diinisialisasi: member-nya berisi apa pun yang ada di memori
+sebelumnya (Bab 11). Beri setiap struct sebuah daftar, setidaknya
+<code>{0}</code>.</p>
+<h2 id="membaca-dan-mengubah-member">Membaca dan mengubah member</h2>
+<p><code>hero.name</code>, <code>hero.hp</code> dan
+<code>hero.level</code> adalah member dari <code>hero</code>. Tanda
+<code>.</code> adalah operator <strong>akses member</strong>: di kirinya
+nilai struct, di kanannya nama member. Hasilnya adalah variabel bertipe
+member itu, dan bisa dipakai di mana pun variabel seperti itu bisa
+dipakai:</p>
+<ul>
+<li><code>hero.hp -= 12;</code> mengubah satu <code>int</code>. Member
+lain tetap.</li>
+<li><code>rival.level++;</code> menambah 1 ke level. <code>.</code>
+mengikat lebih kuat dari <code>++</code>, jadi yang berubah
+<code>rival.level</code>, bukan <code>rival</code>.</li>
+<li><code>hero.name</code> adalah array <code>char</code>, jadi dikirim
+ke <code>printf</code> dengan <code>%s</code> seperti yang lain.</li>
+</ul>
+<p>Karena <code>name</code> adalah array, aturan Bab 22 berlaku: ia
+tidak bisa di-assign dengan <code>=</code>.
+<code>original.name = "Mei";</code> menghasilkan:</p>
+<pre><code>exercises/31/02-copy.c: In function &#39;main&#39;:
+exercises/31/02-copy.c:20:19: error: assignment to expression with array type
+   20 |     original.name = &quot;Mei&quot;;
+      |                   ^</code></pre>
+<p>Teks baru masuk ke member array <code>char</code> dengan
+<code>snprintf</code>, sama seperti ke array <code>char</code>
+lainnya:</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>snprintf<span class="op">(</span>hero<span class="op">.</span>name<span class="op">,</span> <span class="kw">sizeof</span><span class="op">(</span>hero<span class="op">.</span>name<span class="op">),</span> <span class="st">&quot;</span><span class="sc">%s</span><span class="st">&quot;</span><span class="op">,</span> <span class="st">&quot;Mei&quot;</span><span class="op">);</span></span></code></pre></div>
+<p><code>sizeof(hero.name)</code> adalah 20, ukuran member-nya.</p>
+<div class="try-this">
+<p>Di <a class="src-link" href="../exercises/31/01-player.c" target="_blank" rel="noopener"><code>exercises/31/01-player.c</code></a>, tambahkan pemain keempat
+dengan <code>{.name = "Ana", .level = 5}</code> lalu cetak. Berapa
+HP-nya? Lalu ganti ke bentuk posisional <code>{"Ana", 5}</code>. Warning
+apa yang muncul, dan ke member mana angka 5 masuk?</p>
+</div>
+<h2 id="menyalin-struct-dengan-">Menyalin struct dengan
+<code>=</code></h2>
+<p>Array tidak bisa di-assign (Bab 22). Struct bisa, bahkan kalau berisi
+array: <code>=</code> menyalin setiap member, byte demi byte. Ini
+<a class="src-link" href="../exercises/31/02-copy.c" target="_blank" rel="noopener"><code>exercises/31/02-copy.c</code></a>:</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 31 example: = copies a whole struct, every member, including</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="co">// the char array inside it. The copy and the original are separate</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="co">// values afterwards.</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -o copy exercises/31/02-copy.c</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./copy</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> player <span class="op">{</span></span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span> name<span class="op">[</span><span class="dv">20</span><span class="op">];</span></span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> hp<span class="op">;</span></span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> level<span class="op">;</span></span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> player original <span class="op">=</span> <span class="op">{.</span>name <span class="op">=</span> <span class="st">&quot;Keiko&quot;</span><span class="op">,</span> <span class="op">.</span>hp <span class="op">=</span> <span class="dv">30</span><span class="op">,</span> <span class="op">.</span>level <span class="op">=</span> <span class="dv">2</span><span class="op">};</span></span>
+<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> player saved <span class="op">=</span> original<span class="op">;</span>             <span class="co">// copies all 28 bytes</span></span>
+<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a>    original<span class="op">.</span>hp <span class="op">=</span> <span class="dv">5</span><span class="op">;</span></span>
+<span id="cb9-20"><a href="#cb9-20" aria-hidden="true" tabindex="-1"></a>    original<span class="op">.</span>name<span class="op">[</span><span class="dv">0</span><span class="op">]</span> <span class="op">=</span> <span class="ch">&#39;M&#39;</span><span class="op">;</span></span>
+<span id="cb9-21"><a href="#cb9-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-22"><a href="#cb9-22" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;original: </span><span class="sc">%s</span><span class="st">, </span><span class="sc">%d</span><span class="st"> HP</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> original<span class="op">.</span>name<span class="op">,</span> original<span class="op">.</span>hp<span class="op">);</span></span>
+<span id="cb9-23"><a href="#cb9-23" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;saved:    </span><span class="sc">%s</span><span class="st">, </span><span class="sc">%d</span><span class="st"> HP</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> saved<span class="op">.</span>name<span class="op">,</span> saved<span class="op">.</span>hp<span class="op">);</span></span>
+<span id="cb9-24"><a href="#cb9-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-25"><a href="#cb9-25" aria-hidden="true" tabindex="-1"></a>    original <span class="op">=</span> saved<span class="op">;</span>                           <span class="co">// restore everything</span></span>
+<span id="cb9-26"><a href="#cb9-26" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;restored: </span><span class="sc">%s</span><span class="st">, </span><span class="sc">%d</span><span class="st"> HP</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> original<span class="op">.</span>name<span class="op">,</span> original<span class="op">.</span>hp<span class="op">);</span></span>
+<span id="cb9-27"><a href="#cb9-27" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb9-28"><a href="#cb9-28" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>original: Meiko, 5 HP
+saved:    Keiko, 30 HP
+restored: Keiko, 30 HP</code></pre>
+<ul>
+<li><strong><code>saved</code> adalah salinan</strong>, bukan nama kedua
+untuk <code>original</code>. Mengubah <code>original.hp</code> dan huruf
+pertama <code>original.name</code> tidak mengubah <code>saved</code>.
+Seluruh array <code>name</code> ikut disalin, ke-20
+<code>char</code>-nya.</li>
+<li><strong><code>original = saved;</code></strong> mengembalikan setiap
+member dalam satu statement. Dengan array paralel, itu satu assignment
+per array dan sebuah <code>snprintf</code> untuk namanya.</li>
+<li><strong><code>original.name[0]</code></strong> adalah elemen 0 dari
+array member: <code>.</code> dulu, lalu <code>[]</code>, dari kiri ke
+kanan.</li>
+</ul>
+<p>Hanya <code>=</code> yang bekerja pada struct utuh. Aritmetika,
+<code>==</code> dan <code>printf</code> bekerja pada member.</p>
+<h2 id="struct-di-dalam-struct">Struct di dalam struct</h2>
+<p>Member boleh bertipe apa saja, termasuk array dan tipe struct lain
+yang didefinisikan sebelumnya. Ini
+<a class="src-link" href="../exercises/31/03-nested.c" target="_blank" rel="noopener"><code>exercises/31/03-nested.c</code></a>:</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 31 example: a struct that holds an array and another struct.</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="co">// Member access chains from left to right: s.born.year, s.scores[1].</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -o nested exercises/31/03-nested.c</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./nested</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> date <span class="op">{</span></span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> year<span class="op">;</span></span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> month<span class="op">;</span></span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> day<span class="op">;</span></span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> student <span class="op">{</span></span>
+<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span> name<span class="op">[</span><span class="dv">20</span><span class="op">];</span></span>
+<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> date born<span class="op">;</span></span>
+<span id="cb11-17"><a href="#cb11-17" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> scores<span class="op">[</span><span class="dv">3</span><span class="op">];</span></span>
+<span id="cb11-18"><a href="#cb11-18" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb11-19"><a href="#cb11-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-20"><a href="#cb11-20" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb11-21"><a href="#cb11-21" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> student ana <span class="op">=</span> <span class="op">{</span></span>
+<span id="cb11-22"><a href="#cb11-22" aria-hidden="true" tabindex="-1"></a>        <span class="op">.</span>name <span class="op">=</span> <span class="st">&quot;Ana&quot;</span><span class="op">,</span></span>
+<span id="cb11-23"><a href="#cb11-23" aria-hidden="true" tabindex="-1"></a>        <span class="op">.</span>born <span class="op">=</span> <span class="op">{.</span>year <span class="op">=</span> <span class="dv">2011</span><span class="op">,</span> <span class="op">.</span>month <span class="op">=</span> <span class="dv">4</span><span class="op">,</span> <span class="op">.</span>day <span class="op">=</span> <span class="dv">9</span><span class="op">},</span></span>
+<span id="cb11-24"><a href="#cb11-24" aria-hidden="true" tabindex="-1"></a>        <span class="op">.</span>scores <span class="op">=</span> <span class="op">{</span><span class="dv">78</span><span class="op">,</span> <span class="dv">85</span><span class="op">,</span> <span class="dv">91</span><span class="op">},</span></span>
+<span id="cb11-25"><a href="#cb11-25" aria-hidden="true" tabindex="-1"></a>    <span class="op">};</span></span>
+<span id="cb11-26"><a href="#cb11-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-27"><a href="#cb11-27" aria-hidden="true" tabindex="-1"></a>    ana<span class="op">.</span>scores<span class="op">[</span><span class="dv">0</span><span class="op">]</span> <span class="op">=</span> <span class="dv">80</span><span class="op">;</span></span>
+<span id="cb11-28"><a href="#cb11-28" aria-hidden="true" tabindex="-1"></a>    ana<span class="op">.</span>born<span class="op">.</span>day<span class="op">++;</span></span>
+<span id="cb11-29"><a href="#cb11-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-30"><a href="#cb11-30" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%s</span><span class="st">, born </span><span class="sc">%d</span><span class="st">-</span><span class="sc">%02d</span><span class="st">-</span><span class="sc">%02d\n</span><span class="st">&quot;</span><span class="op">,</span> ana<span class="op">.</span>name<span class="op">,</span> ana<span class="op">.</span>born<span class="op">.</span>year<span class="op">,</span> ana<span class="op">.</span>born<span class="op">.</span>month<span class="op">,</span> ana<span class="op">.</span>born<span class="op">.</span>day<span class="op">);</span></span>
+<span id="cb11-31"><a href="#cb11-31" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> total <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb11-32"><a href="#cb11-32" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">size_t</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> <span class="dv">3</span><span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb11-33"><a href="#cb11-33" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;Test </span><span class="sc">%zu</span><span class="st">: </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> i <span class="op">+</span> <span class="dv">1</span><span class="op">,</span> ana<span class="op">.</span>scores<span class="op">[</span>i<span class="op">]);</span></span>
+<span id="cb11-34"><a href="#cb11-34" aria-hidden="true" tabindex="-1"></a>        total <span class="op">+=</span> ana<span class="op">.</span>scores<span class="op">[</span>i<span class="op">];</span></span>
+<span id="cb11-35"><a href="#cb11-35" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb11-36"><a href="#cb11-36" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;Total: </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> total<span class="op">);</span></span>
+<span id="cb11-37"><a href="#cb11-37" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb11-38"><a href="#cb11-38" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>Ana, born 2011-04-10
+Test 1: 80
+Test 2: 85
+Test 3: 91
+Total: 256</code></pre>
+<ul>
+<li><strong><code>ana.born</code> adalah
+<code>struct date</code></strong>, jadi <code>ana.born.year</code>
+adalah <code>year</code>-nya. Rantainya dibaca dari kiri: di
+<code>ana</code>, member <code>born</code>; di dalamnya, member
+<code>year</code>.</li>
+<li><strong><code>ana.scores[i]</code></strong> adalah elemen
+<code>i</code> dari array member.</li>
+<li><strong>Initializer-nya bersarang dengan cara yang sama</strong>:
+<code>.born</code> mendapat daftarnya sendiri dalam kurung kurawal, dan
+<code>.scores</code> daftar array. Koma sesudah item terakhir
+diperbolehkan, dan membuat penambahan member cukup satu baris.</li>
+<li><strong><code>%02d</code></strong> mengisi bulan dan hari sampai dua
+digit dengan nol (Bab 9).</li>
+</ul>
+<p><code>struct date</code> harus didefinisikan sebelum
+<code>struct student</code>, karena compiler butuh ukurannya untuk
+menyusun <code>struct student</code>.</p>
+<h2 id="array-of-struct">Array of struct</h2>
+<p>Array bisa menyimpan struct seperti tipe lain. Bab 23 menyimpan
+pemain dalam dua array paralel, <code>names</code> dan
+<code>scores</code>, dan mengingatkan bahwa tidak ada yang menjaga
+keduanya tetap bersama. Ini program yang sama dengan satu array of
+struct, <a class="src-link" href="../exercises/31/04-array-of-structs.c" target="_blank" rel="noopener"><code>exercises/31/04-array-of-structs.c</code></a>:</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 31 example: exercises/23/08-parallel.c with one array of</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="co">// structs instead of two parallel arrays. players[i] is one player, and</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="co">// its name and score can no longer get out of step.</span></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -o array-of-structs exercises/31/04-array-of-structs.c</span></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./array-of-structs</span></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdbool.h&gt;</span></span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;string.h&gt;</span></span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> entry <span class="op">{</span></span>
+<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span> name<span class="op">[</span><span class="dv">20</span><span class="op">];</span></span>
+<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> score<span class="op">;</span></span>
+<span id="cb13-14"><a href="#cb13-14" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb13-15"><a href="#cb13-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-16"><a href="#cb13-16" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb13-17"><a href="#cb13-17" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> entry players<span class="op">[</span><span class="dv">4</span><span class="op">]</span> <span class="op">=</span> <span class="op">{</span></span>
+<span id="cb13-18"><a href="#cb13-18" aria-hidden="true" tabindex="-1"></a>        <span class="op">{</span><span class="st">&quot;Ana&quot;</span><span class="op">,</span> <span class="dv">82</span><span class="op">},</span></span>
+<span id="cb13-19"><a href="#cb13-19" aria-hidden="true" tabindex="-1"></a>        <span class="op">{</span><span class="st">&quot;Budi&quot;</span><span class="op">,</span> <span class="dv">67</span><span class="op">},</span></span>
+<span id="cb13-20"><a href="#cb13-20" aria-hidden="true" tabindex="-1"></a>        <span class="op">{</span><span class="st">&quot;Keiko&quot;</span><span class="op">,</span> <span class="dv">91</span><span class="op">},</span></span>
+<span id="cb13-21"><a href="#cb13-21" aria-hidden="true" tabindex="-1"></a>        <span class="op">{</span><span class="st">&quot;Mei&quot;</span><span class="op">,</span> <span class="dv">74</span><span class="op">},</span></span>
+<span id="cb13-22"><a href="#cb13-22" aria-hidden="true" tabindex="-1"></a>    <span class="op">};</span></span>
+<span id="cb13-23"><a href="#cb13-23" aria-hidden="true" tabindex="-1"></a>    <span class="dt">size_t</span> count <span class="op">=</span> <span class="kw">sizeof</span><span class="op">(</span>players<span class="op">)</span> <span class="op">/</span> <span class="kw">sizeof</span><span class="op">(</span>players<span class="op">[</span><span class="dv">0</span><span class="op">]);</span></span>
+<span id="cb13-24"><a href="#cb13-24" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span> line<span class="op">[</span><span class="dv">50</span><span class="op">]</span> <span class="op">=</span> <span class="st">&quot;&quot;</span><span class="op">;</span></span>
+<span id="cb13-25"><a href="#cb13-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-26"><a href="#cb13-26" aria-hidden="true" tabindex="-1"></a>    <span class="dt">size_t</span> best <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb13-27"><a href="#cb13-27" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">size_t</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> count<span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb13-28"><a href="#cb13-28" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%-6s</span><span class="st"> </span><span class="sc">%3d\n</span><span class="st">&quot;</span><span class="op">,</span> players<span class="op">[</span>i<span class="op">].</span>name<span class="op">,</span> players<span class="op">[</span>i<span class="op">].</span>score<span class="op">);</span></span>
+<span id="cb13-29"><a href="#cb13-29" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>players<span class="op">[</span>i<span class="op">].</span>score <span class="op">&gt;</span> players<span class="op">[</span>best<span class="op">].</span>score<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb13-30"><a href="#cb13-30" aria-hidden="true" tabindex="-1"></a>            best <span class="op">=</span> i<span class="op">;</span></span>
+<span id="cb13-31"><a href="#cb13-31" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb13-32"><a href="#cb13-32" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb13-33"><a href="#cb13-33" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;Best: </span><span class="sc">%s</span><span class="st"> with </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> players<span class="op">[</span>best<span class="op">].</span>name<span class="op">,</span> players<span class="op">[</span>best<span class="op">].</span>score<span class="op">);</span></span>
+<span id="cb13-34"><a href="#cb13-34" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-35"><a href="#cb13-35" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;Look up a player: &quot;</span><span class="op">);</span></span>
+<span id="cb13-36"><a href="#cb13-36" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>fgets<span class="op">(</span>line<span class="op">,</span> <span class="kw">sizeof</span> line<span class="op">,</span> stdin<span class="op">)</span> <span class="op">==</span> NULL<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb13-37"><a href="#cb13-37" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">);</span></span>
+<span id="cb13-38"><a href="#cb13-38" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb13-39"><a href="#cb13-39" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb13-40"><a href="#cb13-40" aria-hidden="true" tabindex="-1"></a>    line<span class="op">[</span>strcspn<span class="op">(</span>line<span class="op">,</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">)]</span> <span class="op">=</span> <span class="ch">&#39;</span><span class="sc">\0</span><span class="ch">&#39;</span><span class="op">;</span></span>
+<span id="cb13-41"><a href="#cb13-41" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-42"><a href="#cb13-42" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> found <span class="op">=</span> <span class="kw">false</span><span class="op">;</span></span>
+<span id="cb13-43"><a href="#cb13-43" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">size_t</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> count<span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb13-44"><a href="#cb13-44" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>strcmp<span class="op">(</span>players<span class="op">[</span>i<span class="op">].</span>name<span class="op">,</span> line<span class="op">)</span> <span class="op">==</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb13-45"><a href="#cb13-45" aria-hidden="true" tabindex="-1"></a>            printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%s</span><span class="st"> has </span><span class="sc">%d</span><span class="st"> points</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> players<span class="op">[</span>i<span class="op">].</span>name<span class="op">,</span> players<span class="op">[</span>i<span class="op">].</span>score<span class="op">);</span></span>
+<span id="cb13-46"><a href="#cb13-46" aria-hidden="true" tabindex="-1"></a>            found <span class="op">=</span> <span class="kw">true</span><span class="op">;</span></span>
+<span id="cb13-47"><a href="#cb13-47" aria-hidden="true" tabindex="-1"></a>            <span class="cf">break</span><span class="op">;</span></span>
+<span id="cb13-48"><a href="#cb13-48" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb13-49"><a href="#cb13-49" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb13-50"><a href="#cb13-50" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(!</span>found<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb13-51"><a href="#cb13-51" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;No player called </span><span class="sc">%s\n</span><span class="st">&quot;</span><span class="op">,</span> line<span class="op">);</span></span>
+<span id="cb13-52"><a href="#cb13-52" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb13-53"><a href="#cb13-53" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb13-54"><a href="#cb13-54" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Satu kali jalan:</p>
+<pre><code>Ana     82
+Budi    67
+Keiko   91
+Mei     74
+Best: Keiko with 91
+Look up a player: Keiko
+Keiko has 91 points</code></pre>
+<ul>
+<li><strong><code>players[i]</code> adalah satu
+<code>struct entry</code></strong>, dan <code>players[i].score</code>
+skornya: <code>[]</code> dulu, lalu <code>.</code>.</li>
+<li><strong>Daftarnya punya satu pasang kurung kurawal per
+elemen.</strong> Nilai posisional tidak masalah di sini: setiap elemen
+punya tepat dua member, jadi semua nilai diberikan dan
+<code>-Wextra</code> tidak memberi warning. Untuk struct yang lebih
+besar, tulis nama member-nya.</li>
+<li><strong><code>sizeof(players) / sizeof(players[0])</code></strong>
+bekerja seperti untuk array apa pun: <code>sizeof(players[0])</code>
+adalah ukuran satu struct.</li>
+<li><strong>Memindahkan pemain memindahkan semua tentangnya.</strong>
+Sort yang menukar <code>players[i]</code> dan <code>players[j]</code>
+dengan satu <code>struct entry</code> sementara menukar nama dan skor
+sekaligus, pekerjaan yang di tantangan Bab 23 butuh dua penukaran.</li>
+</ul>
+<p>Mulai sekarang, daftar record adalah array of struct. Array paralel
+hanya tetap berguna kalau bagian-bagiannya memang daftar terpisah.</p>
+<div class="try-this">
+<p>Tambahkan selection sort ke
+<a class="src-link" href="../exercises/31/04-array-of-structs.c" target="_blank" rel="noopener"><code>exercises/31/04-array-of-structs.c</code></a> yang menaruh skor
+tertinggi di depan. Penukarannya cukup tiga baris dengan satu
+<code>struct entry temp</code>. Cetak tabelnya sesudah sort.</p>
+</div>
+<h2 id="struct-dan-fungsi">Struct dan fungsi</h2>
+<p>Struct bisa menjadi parameter dan nilai kembalian. Keduanya adalah
+<strong>salinan</strong>, seperti <code>int</code> dan tidak seperti
+array: fungsi mendapat struct-nya sendiri, dan mengembalikan struct
+utuh. Ini <a class="src-link" href="../exercises/31/05-functions.c" target="_blank" rel="noopener"><code>exercises/31/05-functions.c</code></a>:</p>
+<div class="sourceCode" id="cb15"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 31 example: structs as parameters and return values. Both</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="co">// are copies: a function that changes its parameter changes its own</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="co">// copy, and a function that builds a struct returns all of it.</span></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -o functions exercises/31/05-functions.c</span></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./functions</span></span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> player <span class="op">{</span></span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span> name<span class="op">[</span><span class="dv">20</span><span class="op">];</span></span>
+<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> hp<span class="op">;</span></span>
+<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> level<span class="op">;</span></span>
+<span id="cb15-13"><a href="#cb15-13" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb15-14"><a href="#cb15-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-15"><a href="#cb15-15" aria-hidden="true" tabindex="-1"></a><span class="co">// Returns a new player at level 1 with full hit points.</span></span>
+<span id="cb15-16"><a href="#cb15-16" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> player make_player<span class="op">(</span><span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>name<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb15-17"><a href="#cb15-17" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> player p <span class="op">=</span> <span class="op">{.</span>hp <span class="op">=</span> <span class="dv">20</span><span class="op">,</span> <span class="op">.</span>level <span class="op">=</span> <span class="dv">1</span><span class="op">};</span></span>
+<span id="cb15-18"><a href="#cb15-18" aria-hidden="true" tabindex="-1"></a>    snprintf<span class="op">(</span>p<span class="op">.</span>name<span class="op">,</span> <span class="kw">sizeof</span><span class="op">(</span>p<span class="op">.</span>name<span class="op">),</span> <span class="st">&quot;</span><span class="sc">%s</span><span class="st">&quot;</span><span class="op">,</span> name<span class="op">);</span></span>
+<span id="cb15-19"><a href="#cb15-19" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> p<span class="op">;</span></span>
+<span id="cb15-20"><a href="#cb15-20" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb15-21"><a href="#cb15-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-22"><a href="#cb15-22" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> print_player<span class="op">(</span><span class="kw">struct</span> player p<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb15-23"><a href="#cb15-23" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%-8s</span><span class="st"> HP </span><span class="sc">%3d</span><span class="st">  level </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> p<span class="op">.</span>name<span class="op">,</span> p<span class="op">.</span>hp<span class="op">,</span> p<span class="op">.</span>level<span class="op">);</span></span>
+<span id="cb15-24"><a href="#cb15-24" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb15-25"><a href="#cb15-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-26"><a href="#cb15-26" aria-hidden="true" tabindex="-1"></a><span class="co">// Does not work: p is a copy, and the copy ends when the function returns.</span></span>
+<span id="cb15-27"><a href="#cb15-27" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> heal_copy<span class="op">(</span><span class="kw">struct</span> player p<span class="op">,</span> <span class="dt">int</span> amount<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb15-28"><a href="#cb15-28" aria-hidden="true" tabindex="-1"></a>    p<span class="op">.</span>hp <span class="op">+=</span> amount<span class="op">;</span></span>
+<span id="cb15-29"><a href="#cb15-29" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb15-30"><a href="#cb15-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-31"><a href="#cb15-31" aria-hidden="true" tabindex="-1"></a><span class="co">// Returns the player one level higher, with 5 more hit points.</span></span>
+<span id="cb15-32"><a href="#cb15-32" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> player level_up<span class="op">(</span><span class="kw">struct</span> player p<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb15-33"><a href="#cb15-33" aria-hidden="true" tabindex="-1"></a>    p<span class="op">.</span>level<span class="op">++;</span></span>
+<span id="cb15-34"><a href="#cb15-34" aria-hidden="true" tabindex="-1"></a>    p<span class="op">.</span>hp <span class="op">+=</span> <span class="dv">5</span><span class="op">;</span></span>
+<span id="cb15-35"><a href="#cb15-35" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> p<span class="op">;</span></span>
+<span id="cb15-36"><a href="#cb15-36" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb15-37"><a href="#cb15-37" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-38"><a href="#cb15-38" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb15-39"><a href="#cb15-39" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> player hero <span class="op">=</span> make_player<span class="op">(</span><span class="st">&quot;Keiko&quot;</span><span class="op">);</span></span>
+<span id="cb15-40"><a href="#cb15-40" aria-hidden="true" tabindex="-1"></a>    print_player<span class="op">(</span>hero<span class="op">);</span></span>
+<span id="cb15-41"><a href="#cb15-41" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-42"><a href="#cb15-42" aria-hidden="true" tabindex="-1"></a>    heal_copy<span class="op">(</span>hero<span class="op">,</span> <span class="dv">10</span><span class="op">);</span></span>
+<span id="cb15-43"><a href="#cb15-43" aria-hidden="true" tabindex="-1"></a>    print_player<span class="op">(</span>hero<span class="op">);</span></span>
+<span id="cb15-44"><a href="#cb15-44" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-45"><a href="#cb15-45" aria-hidden="true" tabindex="-1"></a>    hero <span class="op">=</span> level_up<span class="op">(</span>hero<span class="op">);</span></span>
+<span id="cb15-46"><a href="#cb15-46" aria-hidden="true" tabindex="-1"></a>    print_player<span class="op">(</span>hero<span class="op">);</span></span>
+<span id="cb15-47"><a href="#cb15-47" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb15-48"><a href="#cb15-48" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>Keiko    HP  20  level 1
+Keiko    HP  20  level 1
+Keiko    HP  25  level 2</code></pre>
+<ul>
+<li><strong><code>make_player</code> mengembalikan struct.</strong> Ia
+mengisi <code>struct player</code> lokal dan mengembalikannya; pemanggil
+menerima salinan seluruh nilainya. Ini bukan kesalahan Bab 26: fungsinya
+mengembalikan struct-nya sendiri, bukan alamatnya, jadi tidak ada yang
+menunjuk ke panggilan yang sudah selesai. Fungsi yang harus menyerahkan
+beberapa nilai sekarang bisa mengembalikannya dalam satu struct.</li>
+<li><strong><code>print_player</code></strong> adalah fungsi pembantu
+yang biasa untuk mencetak struct. <code>printf</code> tidak punya
+konversi untuk struct, jadi setiap program yang memakai struct menulis
+fungsi seperti ini sekali dan memanggilnya di mana-mana.</li>
+<li><strong><code>heal_copy</code> tidak mengubah apa-apa.</strong>
+<code>p</code> adalah salinan <code>hero</code>, dibuat saat
+pemanggilan. Menambah <code>p.hp</code> mengubah salinannya, dan salinan
+itu berakhir bersama fungsinya. Sama seperti parameter <code>int</code>
+(Bab 21).</li>
+<li><strong><code>level_up</code> mengembalikan salinan yang sudah
+diubah</strong>, dan <code>hero = level_up(hero);</code> menyimpannya.
+Itu satu cara mengubah struct lewat fungsi. Bab 32 menunjukkan cara
+lainnya: kirim pointer ke struct-nya.</li>
+</ul>
+<p>Setiap pemanggilan menyalin seluruh struct: 28 byte di sini, biaya
+yang tidak perlu dihitung. Struct dengan array 1000 elemen juga disalin
+utuh di setiap pemanggilan. Bab 32 mengirim struct besar lewat
+pointer.</p>
+<h2 id="membandingkan-struct">Membandingkan struct</h2>
+<p><code>=</code> bekerja pada struct utuh, <code>==</code> tidak.
+Dengan <code>bool a_is_b = a == b;</code> di
+<a class="src-link" href="../exercises/31/06-compare.c" target="_blank" rel="noopener"><code>exercises/31/06-compare.c</code></a>:</p>
+<pre><code>exercises/31/06-compare.c: In function &#39;main&#39;:
+exercises/31/06-compare.c:26:21: error: invalid operands to binary == (have &#39;struct player&#39; and &#39;struct player&#39;)
+   26 |     bool a_is_b = a == b;
+      |                     ^~</code></pre>
+<p>C tidak bisa tahu apa arti "sama" untuk sebuah struct. Dua pemain
+dengan nama sama bisa berisi byte berbeda sesudah <code>'\0'</code> nama
+mereka, jadi perbandingan byte demi byte akan menganggap mereka berbeda;
+dan untuk nama, sama berarti <code>strcmp</code>, bukan array yang sama.
+Jadi program yang menyatakan apa arti sama, dalam fungsi yang
+membandingkan member satu per satu. Ini
+<a class="src-link" href="../exercises/31/06-compare.c" target="_blank" rel="noopener"><code>exercises/31/06-compare.c</code></a>:</p>
+<div class="sourceCode" id="cb18"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 31 example: C has no == for structs. Two structs are equal</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="co">// when every member is equal, so a function compares them one member</span></span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a><span class="co">// at a time; strings with strcmp.</span></span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -o compare exercises/31/06-compare.c</span></span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./compare</span></span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdbool.h&gt;</span></span>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;string.h&gt;</span></span>
+<span id="cb18-10"><a href="#cb18-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-11"><a href="#cb18-11" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> player <span class="op">{</span></span>
+<span id="cb18-12"><a href="#cb18-12" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span> name<span class="op">[</span><span class="dv">20</span><span class="op">];</span></span>
+<span id="cb18-13"><a href="#cb18-13" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> hp<span class="op">;</span></span>
+<span id="cb18-14"><a href="#cb18-14" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> level<span class="op">;</span></span>
+<span id="cb18-15"><a href="#cb18-15" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb18-16"><a href="#cb18-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-17"><a href="#cb18-17" aria-hidden="true" tabindex="-1"></a><span class="dt">bool</span> same_player<span class="op">(</span><span class="kw">struct</span> player a<span class="op">,</span> <span class="kw">struct</span> player b<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb18-18"><a href="#cb18-18" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> strcmp<span class="op">(</span>a<span class="op">.</span>name<span class="op">,</span> b<span class="op">.</span>name<span class="op">)</span> <span class="op">==</span> <span class="dv">0</span> <span class="op">&amp;&amp;</span> a<span class="op">.</span>hp <span class="op">==</span> b<span class="op">.</span>hp <span class="op">&amp;&amp;</span> a<span class="op">.</span>level <span class="op">==</span> b<span class="op">.</span>level<span class="op">;</span></span>
+<span id="cb18-19"><a href="#cb18-19" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb18-20"><a href="#cb18-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-21"><a href="#cb18-21" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb18-22"><a href="#cb18-22" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> player a <span class="op">=</span> <span class="op">{.</span>name <span class="op">=</span> <span class="st">&quot;Keiko&quot;</span><span class="op">,</span> <span class="op">.</span>hp <span class="op">=</span> <span class="dv">30</span><span class="op">,</span> <span class="op">.</span>level <span class="op">=</span> <span class="dv">2</span><span class="op">};</span></span>
+<span id="cb18-23"><a href="#cb18-23" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> player b <span class="op">=</span> a<span class="op">;</span></span>
+<span id="cb18-24"><a href="#cb18-24" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> player c <span class="op">=</span> <span class="op">{.</span>name <span class="op">=</span> <span class="st">&quot;Keiko&quot;</span><span class="op">,</span> <span class="op">.</span>hp <span class="op">=</span> <span class="dv">30</span><span class="op">,</span> <span class="op">.</span>level <span class="op">=</span> <span class="dv">3</span><span class="op">};</span></span>
+<span id="cb18-25"><a href="#cb18-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-26"><a href="#cb18-26" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> a_is_b <span class="op">=</span> same_player<span class="op">(</span>a<span class="op">,</span> b<span class="op">);</span></span>
+<span id="cb18-27"><a href="#cb18-27" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> a_is_c <span class="op">=</span> same_player<span class="op">(</span>a<span class="op">,</span> c<span class="op">);</span></span>
+<span id="cb18-28"><a href="#cb18-28" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;a and b: </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> a_is_b<span class="op">);</span></span>
+<span id="cb18-29"><a href="#cb18-29" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;a and c: </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> a_is_c<span class="op">);</span></span>
+<span id="cb18-30"><a href="#cb18-30" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb18-31"><a href="#cb18-31" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>a and b: 1
+a and c: 0</code></pre>
+<p><code>&amp;&amp;</code> berhenti di member pertama yang berbeda (Bab
+17). Fungsinya juga bisa membandingkan hanya sebagian member, misalnya
+hanya nama, kalau itu arti "pemain yang sama" di program tersebut. Kalau
+begitu, namanya harus menyatakannya: <code>same_name</code>.</p>
+<h2 id="ukuran-struct">Ukuran struct</h2>
+<p><code>sizeof(struct player)</code> adalah jumlah byte yang dipakai
+satu nilai. Paling sedikit jumlah semua member-nya, dan bisa lebih. Ini
+<a class="src-link" href="../exercises/31/07-sizeof.c" target="_blank" rel="noopener"><code>exercises/31/07-sizeof.c</code></a>:</p>
+<div class="sourceCode" id="cb20"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 31 example: the size of a struct is at least the sum of its</span></span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a><span class="co">// members, and can be more: the compiler adds padding so that each</span></span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a><span class="co">// member starts at an address that suits its type.</span></span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -o sizeof exercises/31/07-sizeof.c</span></span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./sizeof</span></span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stddef.h&gt;</span></span>
+<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb20-9"><a href="#cb20-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-10"><a href="#cb20-10" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> player <span class="op">{</span></span>
+<span id="cb20-11"><a href="#cb20-11" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span> name<span class="op">[</span><span class="dv">20</span><span class="op">];</span></span>
+<span id="cb20-12"><a href="#cb20-12" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> hp<span class="op">;</span></span>
+<span id="cb20-13"><a href="#cb20-13" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> level<span class="op">;</span></span>
+<span id="cb20-14"><a href="#cb20-14" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb20-15"><a href="#cb20-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-16"><a href="#cb20-16" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> mixed <span class="op">{</span></span>
+<span id="cb20-17"><a href="#cb20-17" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span> tag<span class="op">;</span></span>
+<span id="cb20-18"><a href="#cb20-18" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> value<span class="op">;</span></span>
+<span id="cb20-19"><a href="#cb20-19" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span> flag<span class="op">;</span></span>
+<span id="cb20-20"><a href="#cb20-20" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb20-21"><a href="#cb20-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-22"><a href="#cb20-22" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> sorted <span class="op">{</span></span>
+<span id="cb20-23"><a href="#cb20-23" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> value<span class="op">;</span></span>
+<span id="cb20-24"><a href="#cb20-24" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span> tag<span class="op">;</span></span>
+<span id="cb20-25"><a href="#cb20-25" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span> flag<span class="op">;</span></span>
+<span id="cb20-26"><a href="#cb20-26" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb20-27"><a href="#cb20-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-28"><a href="#cb20-28" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb20-29"><a href="#cb20-29" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;struct player: </span><span class="sc">%zu</span><span class="st"> bytes</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="kw">sizeof</span><span class="op">(</span><span class="kw">struct</span> player<span class="op">));</span></span>
+<span id="cb20-30"><a href="#cb20-30" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;struct mixed:  </span><span class="sc">%zu</span><span class="st"> bytes</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="kw">sizeof</span><span class="op">(</span><span class="kw">struct</span> mixed<span class="op">));</span></span>
+<span id="cb20-31"><a href="#cb20-31" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;struct sorted: </span><span class="sc">%zu</span><span class="st"> bytes</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="kw">sizeof</span><span class="op">(</span><span class="kw">struct</span> sorted<span class="op">));</span></span>
+<span id="cb20-32"><a href="#cb20-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-33"><a href="#cb20-33" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;mixed: tag at </span><span class="sc">%zu</span><span class="st">, value at </span><span class="sc">%zu</span><span class="st">, flag at </span><span class="sc">%zu\n</span><span class="st">&quot;</span><span class="op">,</span></span>
+<span id="cb20-34"><a href="#cb20-34" aria-hidden="true" tabindex="-1"></a>           offsetof<span class="op">(</span><span class="kw">struct</span> mixed<span class="op">,</span> tag<span class="op">),</span> offsetof<span class="op">(</span><span class="kw">struct</span> mixed<span class="op">,</span> value<span class="op">),</span></span>
+<span id="cb20-35"><a href="#cb20-35" aria-hidden="true" tabindex="-1"></a>           offsetof<span class="op">(</span><span class="kw">struct</span> mixed<span class="op">,</span> flag<span class="op">));</span></span>
+<span id="cb20-36"><a href="#cb20-36" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb20-37"><a href="#cb20-37" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>struct player: 28 bytes
+struct mixed:  12 bytes
+struct sorted: 8 bytes
+mixed: tag at 0, value at 4, flag at 8</code></pre>
+<p><code>struct player</code> adalah 20 + 4 + 4 = 28 byte, tepat
+jumlahnya. <code>struct mixed</code> berisi 1 + 4 + 1 = 6 byte data,
+tapi memakai 12. Prosesor membaca <code>int</code> paling cepat dari
+alamat kelipatan 4, jadi compiler menaruh <code>value</code> di offset 4
+dan membiarkan byte 1 sampai 3 tidak terpakai. Celah itu disebut
+<strong>padding</strong>. Sesudah <code>flag</code>, 3 byte padding lagi
+membuat ukurannya kelipatan 4, supaya di array of
+<code>struct mixed</code> setiap <code>value</code> elemen juga tepat
+posisinya. <code>offsetof(type, member)</code>, dari
+<code>&lt;stddef.h&gt;</code>, memberi posisi sebuah member dalam byte
+dari awal struct.</p>
+<p><code>struct sorted</code> punya member yang sama dengan urutan
+berbeda, dan hanya butuh 2 byte padding di akhir. Mengurutkan member
+dari yang terbesar ke yang terkecil sering menghemat tempat. Untuk
+struct di buku ini perbedaannya tidak sebanding dengan usahanya; yang
+penting:</p>
+<ul>
+<li><strong>Selalu pakai <code>sizeof</code></strong> untuk ukuran
+struct, jangan menjumlahkan member dengan tangan.</li>
+<li><strong>Padding adalah salah satu alasan tidak ada
+<code>==</code></strong>: byte padding berisi apa saja, dan dua struct
+yang sama bisa berbeda di situ.</li>
+</ul>
+<h2 id="mengurutkan-struct-dengan-qsort">Mengurutkan struct dengan
+<code>qsort</code></h2>
+<p>Proyek 5 tidak bisa memakai <code>qsort</code>, karena kata dan
+hitungannya ada di dua array. Di array of struct, setiap elemen adalah
+sebuah kata <strong>dan</strong> hitungannya, dan <code>qsort</code>
+memindahkan elemen utuh. Ini <a class="src-link" href="../exercises/31/08-qsort.c" target="_blank" rel="noopener"><code>exercises/31/08-qsort.c</code></a>:</p>
+<div class="sourceCode" id="cb22"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 31 example: qsort on an array of structs. Each element is a</span></span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a><span class="co">// word and its count, so sorting moves both together. Highest count</span></span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a><span class="co">// first; equal counts in alphabetical order.</span></span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -o qsort-structs exercises/31/08-qsort.c</span></span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./qsort-structs</span></span>
+<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb22-8"><a href="#cb22-8" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdlib.h&gt;</span></span>
+<span id="cb22-9"><a href="#cb22-9" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;string.h&gt;</span></span>
+<span id="cb22-10"><a href="#cb22-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-11"><a href="#cb22-11" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> word_count <span class="op">{</span></span>
+<span id="cb22-12"><a href="#cb22-12" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span> word<span class="op">[</span><span class="dv">20</span><span class="op">];</span></span>
+<span id="cb22-13"><a href="#cb22-13" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> count<span class="op">;</span></span>
+<span id="cb22-14"><a href="#cb22-14" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb22-15"><a href="#cb22-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-16"><a href="#cb22-16" aria-hidden="true" tabindex="-1"></a><span class="co">// Negative when a comes first, positive when b comes first, 0 when equal.</span></span>
+<span id="cb22-17"><a href="#cb22-17" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> compare_word_counts<span class="op">(</span><span class="dt">const</span> <span class="dt">void</span> <span class="op">*</span>a<span class="op">,</span> <span class="dt">const</span> <span class="dt">void</span> <span class="op">*</span>b<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb22-18"><a href="#cb22-18" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> word_count left <span class="op">=</span> <span class="op">*(</span><span class="dt">const</span> <span class="kw">struct</span> word_count <span class="op">*)</span> a<span class="op">;</span></span>
+<span id="cb22-19"><a href="#cb22-19" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> word_count right <span class="op">=</span> <span class="op">*(</span><span class="dt">const</span> <span class="kw">struct</span> word_count <span class="op">*)</span> b<span class="op">;</span></span>
+<span id="cb22-20"><a href="#cb22-20" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>left<span class="op">.</span>count <span class="op">&gt;</span> right<span class="op">.</span>count<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb22-21"><a href="#cb22-21" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="op">-</span><span class="dv">1</span><span class="op">;</span></span>
+<span id="cb22-22"><a href="#cb22-22" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb22-23"><a href="#cb22-23" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>left<span class="op">.</span>count <span class="op">&lt;</span> right<span class="op">.</span>count<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb22-24"><a href="#cb22-24" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb22-25"><a href="#cb22-25" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb22-26"><a href="#cb22-26" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> strcmp<span class="op">(</span>left<span class="op">.</span>word<span class="op">,</span> right<span class="op">.</span>word<span class="op">);</span></span>
+<span id="cb22-27"><a href="#cb22-27" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb22-28"><a href="#cb22-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-29"><a href="#cb22-29" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> print_word_counts<span class="op">(</span><span class="dt">const</span> <span class="kw">struct</span> word_count entries<span class="op">[],</span> <span class="dt">size_t</span> count<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb22-30"><a href="#cb22-30" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">size_t</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> count<span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb22-31"><a href="#cb22-31" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%-6s</span><span class="st"> </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> entries<span class="op">[</span>i<span class="op">].</span>word<span class="op">,</span> entries<span class="op">[</span>i<span class="op">].</span>count<span class="op">);</span></span>
+<span id="cb22-32"><a href="#cb22-32" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb22-33"><a href="#cb22-33" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb22-34"><a href="#cb22-34" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-35"><a href="#cb22-35" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb22-36"><a href="#cb22-36" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> word_count words<span class="op">[</span><span class="dv">6</span><span class="op">]</span> <span class="op">=</span> <span class="op">{</span></span>
+<span id="cb22-37"><a href="#cb22-37" aria-hidden="true" tabindex="-1"></a>        <span class="op">{</span><span class="st">&quot;night&quot;</span><span class="op">,</span> <span class="dv">2</span><span class="op">},</span></span>
+<span id="cb22-38"><a href="#cb22-38" aria-hidden="true" tabindex="-1"></a>        <span class="op">{</span><span class="st">&quot;the&quot;</span><span class="op">,</span> <span class="dv">5</span><span class="op">},</span></span>
+<span id="cb22-39"><a href="#cb22-39" aria-hidden="true" tabindex="-1"></a>        <span class="op">{</span><span class="st">&quot;cat&quot;</span><span class="op">,</span> <span class="dv">2</span><span class="op">},</span></span>
+<span id="cb22-40"><a href="#cb22-40" aria-hidden="true" tabindex="-1"></a>        <span class="op">{</span><span class="st">&quot;and&quot;</span><span class="op">,</span> <span class="dv">3</span><span class="op">},</span></span>
+<span id="cb22-41"><a href="#cb22-41" aria-hidden="true" tabindex="-1"></a>        <span class="op">{</span><span class="st">&quot;moon&quot;</span><span class="op">,</span> <span class="dv">1</span><span class="op">},</span></span>
+<span id="cb22-42"><a href="#cb22-42" aria-hidden="true" tabindex="-1"></a>        <span class="op">{</span><span class="st">&quot;a&quot;</span><span class="op">,</span> <span class="dv">3</span><span class="op">},</span></span>
+<span id="cb22-43"><a href="#cb22-43" aria-hidden="true" tabindex="-1"></a>    <span class="op">};</span></span>
+<span id="cb22-44"><a href="#cb22-44" aria-hidden="true" tabindex="-1"></a>    <span class="dt">size_t</span> count <span class="op">=</span> <span class="kw">sizeof</span><span class="op">(</span>words<span class="op">)</span> <span class="op">/</span> <span class="kw">sizeof</span><span class="op">(</span>words<span class="op">[</span><span class="dv">0</span><span class="op">]);</span></span>
+<span id="cb22-45"><a href="#cb22-45" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-46"><a href="#cb22-46" aria-hidden="true" tabindex="-1"></a>    qsort<span class="op">(</span>words<span class="op">,</span> count<span class="op">,</span> <span class="kw">sizeof</span><span class="op">(</span>words<span class="op">[</span><span class="dv">0</span><span class="op">]),</span> compare_word_counts<span class="op">);</span></span>
+<span id="cb22-47"><a href="#cb22-47" aria-hidden="true" tabindex="-1"></a>    print_word_counts<span class="op">(</span>words<span class="op">,</span> count<span class="op">);</span></span>
+<span id="cb22-48"><a href="#cb22-48" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb22-49"><a href="#cb22-49" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>the    5
+a      3
+and    3
+cat    2
+night  2
+moon   1</code></pre>
+<ul>
+<li><strong><code>sizeof(words[0])</code></strong> adalah ukuran satu
+<code>struct word_count</code>, 24 byte. <code>qsort</code> memindahkan
+blok sebesar itu, jadi kata dan hitungannya selalu ikut bersama.</li>
+<li><strong>Fungsi pembandingnya</strong> mengikuti
+<code>compare_ints</code> dari Bab 27: ubah setiap
+<code>const void *</code> kembali ke tipe pointer sebenarnya,
+<code>const struct word_count *</code>, lalu ambil nilai yang
+ditunjuknya dengan <code>*</code>. Di sini itu menyalin setiap struct ke
+<code>left</code> dan <code>right</code>.</li>
+<li><strong>Dua kunci</strong>: hitungan menentukan lebih dulu, dengan
+<code>&gt;</code> dan <code>&lt;</code> (tertinggi dulu, jadi
+<code>&gt;</code> mengembalikan -1). Hanya kalau sama,
+<code>strcmp</code> yang menentukan; yang penting hanya tandanya.</li>
+<li><strong><code>const struct word_count entries[]</code></strong> di
+<code>print_word_counts</code>: array of struct dikirim seperti array
+lain, sebagai pointer ke elemen pertamanya, dan <code>const</code>
+menyatakan fungsinya tidak mengubahnya.</li>
+</ul>
+<p>Ini urutan proyek 5, dengan <code>qsort</code> sebagai pengganti
+selection sort yang ditulis sendiri. Menyalin dua struct di setiap
+perbandingan tidak masalah untuk 24 byte. Bab 32 menunjukkan cara
+membaca member lewat pointer tanpa menyalin, dan cara menaruh
+kata-katanya sendiri di heap.</p>
+<div class="try-this">
+<p>Tambahkan fungsi pembanding ke <a class="src-link" href="../exercises/31/08-qsort.c" target="_blank" rel="noopener"><code>exercises/31/08-qsort.c</code></a>
+yang mengurutkan kata menurut abjad dan mengabaikan hitungannya. Panggil
+<code>qsort</code> dengannya lalu cetak lagi.</p>
+</div>
+<h2 id="pr">PR</h2>
+<p>File PR ada di <a class="src-link" href="../exercises/31/homework/" target="_blank" rel="noopener"><code>exercises/31/homework/</code></a>. Setiap starter
+bisa langsung di-compile dan dijalankan, kecuali Soal 3, yang berjenis
+"perbaiki error".</p>
+<div class="homework">
+<h3 id="soal-1--persegi-panjang">Soal 1 — Persegi panjang</h3>
+<p>Buka <a class="src-link" href="../exercises/31/homework/01-rectangles.c" target="_blank" rel="noopener"><code>exercises/31/homework/01-rectangles.c</code></a>. Untuk
+<code>struct rectangle { int width; int height; };</code>, tulis
+<code>area</code>, <code>perimeter</code>, <code>scaled</code>
+(mengembalikan persegi panjang yang kedua sisinya dikali sebuah faktor),
+<code>same_size</code> dan <code>print_rectangle</code>, masing-masing
+menerima persegi panjangnya by value:</p>
+<pre><code>3 x 4: area 12, perimeter 14
+6 x 8: area 48, perimeter 28
+small and big same size: 0
+big and other same size: 1</code></pre>
+<h3 id="soal-2--nilai-kelas">Soal 2 — Nilai kelas</h3>
+<p>Buka <a class="src-link" href="../exercises/31/homework/02-class-scores.c" target="_blank" rel="noopener"><code>exercises/31/homework/02-class-scores.c</code></a>.
+Definisikan <code>struct student</code> dengan nama dan array tiga
+nilai, isi array empat siswa, dan tulis <code>student_average</code>.
+Cetak tabelnya dan siswa terbaik:</p>
+<pre><code>Ana     78  85  91  average 84.7
+Budi    64  70  58  average 64.0
+Keiko   88  92  95  average 91.7
+Mei     90  72  81  average 81.0
+Best: Keiko</code></pre>
+<h3 id="soal-3--perbaiki-error-struct">Soal 3 — Perbaiki error
+struct</h3>
+<p>Buka <a class="src-link" href="../exercises/31/homework/03-fix-structs.c" target="_blank" rel="noopener"><code>exercises/31/homework/03-fix-structs.c</code></a>. Program ini
+tidak bisa di-compile. Temukan empat kesalahan dari bab ini dan
+perbaiki, tanpa membuang fitur apa pun, sehingga ia mencetak:</p>
+<pre><code>Lamp: 12 in stock
+Rope: 12 in stock
+Lamp and Rope are different items</code></pre>
+<h3 id="soal-4--mengurutkan-inventaris">Soal 4 — Mengurutkan
+inventaris</h3>
+<p>Buka <a class="src-link" href="../exercises/31/homework/04-sort-items.c" target="_blank" rel="noopener"><code>exercises/31/homework/04-sort-items.c</code></a>. Urutkan
+array barang dengan <code>qsort</code> dua kali: menurut harga, dengan
+harga sama diurutkan menurut abjad, lalu menurut nilai stok (harga kali
+jumlah), terbesar dulu. Output yang diharapkan ada di file-nya.</p>
+<h3 id="tantangan--tanggal">Tantangan — Tanggal</h3>
+<p>Buka <a class="src-link" href="../exercises/31/homework/05-dates.c" target="_blank" rel="noopener"><code>exercises/31/homework/05-dates.c</code></a>. Definisikan
+<code>struct date</code> dan tulis <code>is_leap_year</code>,
+<code>days_in_month</code>, <code>valid_date</code>,
+<code>next_day</code>, <code>date_add</code> dan
+<code>print_date</code>. Baca sebuah tanggal dan jumlah hari, lalu cetak
+tanggal sebanyak itu hari kemudian:</p>
+<pre><code>Date (YYYY-MM-DD): 2023-12-30
+Days to add: 40
+2023-12-30 + 40 days = 2024-02-08</code></pre>
+</div>
+<p>Stuck atau sudah selesai? Buka <a
+href="31-structs-solutions.html">halaman solusi PR</a>.</p>
 
     </article>
     <nav class="pager">

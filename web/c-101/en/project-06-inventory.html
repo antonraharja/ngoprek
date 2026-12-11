@@ -3,8 +3,30 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Mini-project: Inventory — C 101</title>
-  <meta name="robots" content="noindex, follow">
+  <title>Part 7 mini-project: Inventory — C 101</title>
+  <meta name="description" content="C 101: A small shop keeps track of its stock: what it sells, how many of each, and what it is all worth.">
+  <meta name="author" content="Anton Raharja via Claude">
+  <link rel="canonical" href="https://ngoprek.org/c-101/en/project-06-inventory.html">
+  <meta property="og:site_name" content="Ngoprek/Learn">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Part 7 mini-project: Inventory — C 101">
+  <meta property="og:description" content="C 101: A small shop keeps track of its stock: what it sells, how many of each, and what it is all worth.">
+  <meta property="og:url" content="https://ngoprek.org/c-101/en/project-06-inventory.html">
+  <meta property="og:image" content="https://ngoprek.org/og-image.png?v=74f27f6198">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ngoprek/Learn: programming and informatics learning books, in English and Bahasa Indonesia">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="alternate" type="text/markdown" href="project-06-inventory.md">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="id_ID">
+  <link rel="alternate" hreflang="en" href="https://ngoprek.org/c-101/en/project-06-inventory.html">
+  <link rel="alternate" hreflang="id" href="https://ngoprek.org/c-101/id/project-06-inventory.html">
+  <link rel="alternate" hreflang="x-default" href="https://ngoprek.org/c-101/en/project-06-inventory.html">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ngoprek/Learn", "item": "https://ngoprek.org/"}, {"@type": "ListItem", "position": 2, "name": "C 101", "item": "https://ngoprek.org/c-101/en/index.html"}, {"@type": "ListItem", "position": 3, "name": "Part 7 mini-project: Inventory", "item": "https://ngoprek.org/c-101/en/project-06-inventory.html"}]}, {"@type": "TechArticle", "headline": "Part 7 mini-project: Inventory", "description": "C 101: A small shop keeps track of its stock: what it sells, how many of each, and what it is all worth.", "url": "https://ngoprek.org/c-101/en/project-06-inventory.html", "inLanguage": "en", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/", "isPartOf": {"@type": "Book", "name": "C 101", "url": "https://ngoprek.org/c-101/en/index.html", "inLanguage": "en", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/"}}]}</script>
   <link rel="stylesheet" href="../assets/style.css?v=c9fb7c59ec">
 </head>
 <body>
@@ -90,8 +112,457 @@
   </aside>
   <main>
     <article>
-      <h1>Mini-project: Inventory</h1>
-<p>This page is not yet available.</p>
+      <h1 id="part-7-mini-project-inventory">Part 7 mini-project:
+Inventory</h1>
+<p>A small shop keeps track of its stock: what it sells, how many of
+each, and what it is all worth. This project builds that as a module in
+the style of Chapter 35, with the Part 7 tools inside: structs that own
+heap memory, an <code>enum</code> with a table of names, a growable
+array of structs sorted with <code>qsort</code>, and an opaque type with
+a documented interface. A command loop in <code>main.c</code> uses the
+module only through its header.</p>
+<h2 id="what-to-build">What to build</h2>
+<p>A program that keeps an inventory of items. Each item has:</p>
+<ul>
+<li>a <strong>name</strong>, unique in the inventory, of any
+length;</li>
+<li>a <strong>category</strong>: <code>food</code>, <code>drink</code>,
+<code>household</code> or <code>stationery</code>;</li>
+<li>a <strong>quantity</strong>: how many units are in stock;</li>
+<li>a <strong>price</strong> per unit, in rupiah.</li>
+</ul>
+<p>The <strong>value</strong> of an item is its quantity times its
+price.</p>
+<p>The program reads one command per line, after a <code>&gt; </code>
+prompt:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>add &lt;name&gt;</code></td>
+<td>adds a new item; asks for the category, quantity and price</td>
+</tr>
+<tr>
+<td><code>remove &lt;name&gt;</code></td>
+<td>removes an item</td>
+</tr>
+<tr>
+<td><code>find &lt;name&gt;</code></td>
+<td>shows one item</td>
+</tr>
+<tr>
+<td><code>list</code></td>
+<td>shows every item in a table</td>
+</tr>
+<tr>
+<td><code>sort name</code>, <code>sort category</code>,
+<code>sort value</code></td>
+<td>sorts the items: by name; by category, then name; by value, highest
+first, then name</td>
+</tr>
+<tr>
+<td><code>total</code></td>
+<td>shows the number of items and their total value</td>
+</tr>
+<tr>
+<td><code>help</code></td>
+<td>lists the commands</td>
+</tr>
+<tr>
+<td><code>quit</code></td>
+<td>stops with <code>Goodbye.</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Commands and names are read in lower case, and extra spaces are
+ignored, as in the Text Adventure. The end of input (Ctrl+D) also stops
+the program with <code>Goodbye.</code>, even in the middle of
+<code>add</code>.</p>
+<p>A session with the finished program, compiled with
+<code>-g -fsanitize=address</code>:</p>
+<pre><code>$ ./inventory
+Inventory. Type help for the commands.
+&gt; help
+Commands:
+  add &lt;name&gt;       add a new item (asks for the details)
+  remove &lt;name&gt;    remove an item
+  find &lt;name&gt;      show one item
+  list             show every item
+  sort &lt;order&gt;     sort by name, category or value
+  total            show the number of items and their value
+  help             show this list
+  quit             stop
+&gt; add Rice
+Category (food, drink, household, stationery): food
+Quantity: 20
+Price per unit: 12000
+Added rice.
+&gt; add green tea
+Category (food, drink, household, stationery): drink
+Quantity: two
+Enter a whole number from 0 to 1000000.
+Quantity: 24
+Price per unit: 4500
+Added green tea.
+&gt; add rice
+There is already an item called &#39;rice&#39;.
+&gt; add soap bar
+Category (food, drink, household, stationery): cleaning
+&#39;cleaning&#39; is not a category.
+Category (food, drink, household, stationery): household
+Quantity: 15
+Price per unit: 6000
+Added soap bar.
+&gt; add notebook
+Category (food, drink, household, stationery): stationery
+Quantity: 40
+Price per unit: 8500
+Added notebook.
+&gt; add instant noodles
+Category (food, drink, household, stationery): food
+Quantity: 60
+Price per unit: 3500
+Added instant noodles.
+&gt; list
+  #  Name             Category       Qty     Price       Value
+  1  rice             food            20     12000      240000
+  2  green tea        drink           24      4500      108000
+  3  soap bar         household       15      6000       90000
+  4  notebook         stationery      40      8500      340000
+  5  instant noodles  food            60      3500      210000
+&gt; sort value
+Sorted by value.
+&gt; list
+  #  Name             Category       Qty     Price       Value
+  1  notebook         stationery      40      8500      340000
+  2  rice             food            20     12000      240000
+  3  instant noodles  food            60      3500      210000
+  4  green tea        drink           24      4500      108000
+  5  soap bar         household       15      6000       90000
+&gt; find green tea
+green tea: drink, 24 at Rp4500, value Rp108000
+&gt; remove soap bar
+Removed soap bar.
+&gt; remove soap bar
+No item called &#39;soap bar&#39;.
+&gt; sort category
+Sorted by category.
+&gt; list
+  #  Name             Category       Qty     Price       Value
+  1  instant noodles  food            60      3500      210000
+  2  rice             food            20     12000      240000
+  3  green tea        drink           24      4500      108000
+  4  notebook         stationery      40      8500      340000
+&gt; total
+4 items, total value Rp898000
+&gt; sell rice
+Unknown command &#39;sell&#39;. Type help for the commands.
+&gt; quit
+Goodbye.</code></pre>
+<p>The run ends without a report from AddressSanitizer: every item and
+every name was freed.</p>
+<h2 id="file-layout">File layout</h2>
+<p>Both versions are in <a class="src-link" href="../projects/06-inventory/" target="_blank" rel="noopener"><code>projects/06-inventory/</code></a>:</p>
+<pre><code>starter/
+    input.c
+    input.h
+    inventory.c
+    inventory.h
+    main.c
+finished/
+    input.c
+    input.h
+    inventory.c
+    inventory.h
+    main.c</code></pre>
+<ul>
+<li><strong><code>inventory.h</code> /
+<code>inventory.c</code></strong>: the inventory module. The categories,
+the item struct, the opaque <code>struct inventory</code>, and its
+functions.</li>
+<li><strong><code>input.h</code> / <code>input.c</code></strong>:
+reading a command, a line of text and a number.
+<code>read_command</code> is the one from the Text Adventure, now with
+<code>char *</code> parameters.</li>
+<li><strong><code>main.c</code></strong>: the command loop. It decides
+what each command does and prints the results, and it knows the
+inventory only through <code>inventory.h</code>.</li>
+</ul>
+<p>In your <code>~/c-work</code> folder, compile and run the starter
+with:</p>
+<pre><code>gcc -std=c17 -Wall -Wextra -pedantic -g -fsanitize=address -o inventory projects/06-inventory/starter/main.c projects/06-inventory/starter/inventory.c projects/06-inventory/starter/input.c
+./inventory</code></pre>
+<p>The starter compiles and runs as it is. <code>main.c</code>,
+<code>input.c</code>, <code>input.h</code> and <code>inventory.h</code>
+are finished; so are the category functions, <code>inventory_new</code>,
+<code>inventory_free</code>, <code>inventory_find</code>,
+<code>inventory_count</code> and <code>inventory_item</code> in
+<code>inventory.c</code>. The work is four functions in
+<code>inventory.c</code>, each marked <code>TODO</code>:</p>
+<ul>
+<li><code>inventory_add</code>, with two helpers you write above it:
+<code>grow</code> and <code>copy_string</code>;</li>
+<li><code>inventory_remove</code>;</li>
+<li><code>inventory_sort</code>, with three compare functions and a
+table of them;</li>
+<li><code>inventory_total_value</code>.</li>
+</ul>
+<p>Until they are written, <code>add</code> prints a placeholder line
+and then <code>Not enough memory.</code>, because the unfinished
+<code>inventory_add</code> returns <code>false</code>. To run the
+finished version, use the same command with <code>finished</code> in
+place of <code>starter</code>.</p>
+<h2 id="the-interface">The interface</h2>
+<p>Start by reading <code>inventory.h</code>. It is the design of the
+module, and everything else follows from it. The types:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">enum</span> category <span class="op">{</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>    CATEGORY_FOOD<span class="op">,</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    CATEGORY_DRINK<span class="op">,</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>    CATEGORY_HOUSEHOLD<span class="op">,</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    CATEGORY_STATIONERY<span class="op">,</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>    CATEGORY_COUNT</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a><span class="kw">enum</span> sort_order <span class="op">{</span> SORT_BY_NAME<span class="op">,</span> SORT_BY_CATEGORY<span class="op">,</span> SORT_BY_VALUE<span class="op">,</span> SORT_ORDER_COUNT <span class="op">};</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a><span class="co">// One kind of item. The inventory owns every item and its name: callers</span></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a><span class="co">// only read items, through the const pointers the functions return.</span></span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> item <span class="op">{</span></span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span> <span class="op">*</span>name<span class="op">;</span></span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>    <span class="kw">enum</span> category category<span class="op">;</span></span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> quantity<span class="op">;</span></span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> price<span class="op">;</span>              <span class="co">// per unit, in rupiah</span></span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> inventory<span class="op">;</span></span></code></pre></div>
+<p>Two different choices are made here, on purpose:</p>
+<ul>
+<li><strong><code>struct inventory</code> is opaque.</strong> It owns
+memory (the array and every name), and it has rules: the names are
+unique, and <code>count</code> is the number of items in use. Only
+<code>inventory.c</code> can change it.</li>
+<li><strong><code>struct item</code> is visible.</strong>
+<code>main.c</code> needs to print every member of an item, and a getter
+for each would add four functions that do nothing. The functions hand
+out <code>const struct item *</code>, so <code>main.c</code> can read an
+item but not change it, and the comment says that the inventory owns
+it.</li>
+</ul>
+<p>The functions, in the order they are used:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Returns</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>inventory_new(void)</code></td>
+<td>a new inventory, or <code>NULL</code></td>
+</tr>
+<tr>
+<td><code>inventory_free(inv)</code></td>
+<td>nothing; accepts <code>NULL</code></td>
+</tr>
+<tr>
+<td><code>inventory_add(inv, name, category, quantity, price)</code></td>
+<td><code>false</code> for a name already there, or no memory</td>
+</tr>
+<tr>
+<td><code>inventory_remove(inv, name)</code></td>
+<td><code>false</code> when there is no such item</td>
+</tr>
+<tr>
+<td><code>inventory_find(inv, name)</code></td>
+<td><code>const struct item *</code>, or <code>NULL</code></td>
+</tr>
+<tr>
+<td><code>inventory_count(inv)</code> and
+<code>inventory_item(inv, index)</code></td>
+<td>the number of items, and item number <code>index</code></td>
+</tr>
+<tr>
+<td><code>inventory_sort(inv, order)</code></td>
+<td>nothing</td>
+</tr>
+<tr>
+<td><code>inventory_total_value(inv)</code></td>
+<td><code>long long</code></td>
+</tr>
+<tr>
+<td><code>item_value(item)</code></td>
+<td><code>long long</code>: quantity times price</td>
+</tr>
+<tr>
+<td><code>category_name(category)</code>,
+<code>category_from_name(name, &amp;category)</code></td>
+<td>the name of a category, and the reverse</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>inventory_count</code> and <code>inventory_item</code> let
+<code>main.c</code> walk the items without knowing how they are stored.
+The module does not print anything: <code>main.c</code> decides what a
+list looks like, and another program could use the same module with a
+different layout.</p>
+<p>Read the comments on <code>inventory_find</code> and
+<code>inventory_item</code>: the pointer they return is valid until the
+next change. The items are in a growable array, and an add may
+<code>realloc</code> it to another address (Chapter 30). So
+<code>main.c</code> uses each pointer at once and never keeps one across
+a command.</p>
+<h2 id="hints">Hints</h2>
+<ul>
+<li><p><strong><code>struct inventory</code></strong> is the growable
+list of Chapter 32 with <code>struct item</code> elements:
+<code>items</code>, <code>count</code> and <code>capacity</code>. It is
+defined in the starter already.</p></li>
+<li><p><strong><code>grow</code></strong> is the <code>grow</code> of
+the stack module in Chapter 35, for <code>struct item</code>: start with
+4, double, <code>realloc</code> into <code>bigger</code>, and
+<code>sizeof *bigger</code> for the size of one item.</p></li>
+<li><p><strong><code>inventory_add</code></strong> checks in an order
+that keeps the promise "changes nothing on failure": first the duplicate
+name (<code>find_index</code>), then room in the array
+(<code>grow</code>), then the copy of the name
+(<code>copy_string</code>). Only when all three succeeded does it fill
+<code>inv-&gt;items[inv-&gt;count]</code> and add 1 to
+<code>count</code>. A <code>grow</code> that succeeded before a failed
+copy leaves more capacity, which no caller can see.</p></li>
+<li><p><strong><code>inventory_remove</code></strong> frees the name of
+the item first, then moves every later item one place down, the removal
+loop of Chapter 23, with struct assignment:
+<code>inv-&gt;items[i] = inv-&gt;items[i + 1];</code>. This copies the
+<code>name</code> pointer, which is right here: the item moves, and the
+name goes with it. Nothing is freed twice, because the last slot is no
+longer counted.</p></li>
+<li><p><strong>The compare functions</strong> follow Chapter 33's
+sorting example: each takes two <code>const void *</code>, turns them
+into <code>const struct item *</code>, and returns -1, 1 or 0. For the
+category, compare the enum values with <code>&lt;</code> and
+<code>&gt;</code>, so the order is the order of the enum. For the value,
+the higher value comes first. When the main key is equal, use
+<code>strcmp</code> on the names, so the order is always the
+same.</p></li>
+<li><p><strong>A table of compare functions</strong>, indexed by
+<code>enum sort_order</code>:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="kw">typedef</span> <span class="dt">int</span> <span class="op">(*</span>compare_fn<span class="op">)(</span><span class="dt">const</span> <span class="dt">void</span> <span class="op">*</span>a<span class="op">,</span> <span class="dt">const</span> <span class="dt">void</span> <span class="op">*</span>b<span class="op">);</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="dt">static</span> <span class="dt">const</span> compare_fn COMPARERS<span class="op">[</span>SORT_ORDER_COUNT<span class="op">]</span> <span class="op">=</span> <span class="op">{</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    <span class="op">[</span>SORT_BY_NAME<span class="op">]</span> <span class="op">=</span> compare_names<span class="op">,</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    <span class="op">...</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
+<p>The typedef is at the top of the starter. Then
+<code>inventory_sort</code> is one <code>qsort</code> call with
+<code>COMPARERS[order]</code>. Check <code>order</code> against
+<code>SORT_ORDER_COUNT</code> first, and do nothing for an empty
+inventory: its <code>items</code> may still be
+<code>NULL</code>.</p></li>
+<li><p><strong><code>item_value</code></strong> casts the quantity to
+<code>long long</code> before multiplying. 60 000 units at Rp100 000 is
+6 000 000 000, which does not fit in an <code>int</code>.
+<code>inventory_total_value</code> adds the values in a
+<code>long long</code> too.</p></li>
+<li><p><strong>The category table</strong> in <code>inventory.c</code>
+uses designated initialisers, <code>[CATEGORY_FOOD] = "food"</code>, as
+in Chapter 33. <code>category_from_name</code> loops over the enum and
+compares each name with <code>strcmp</code>.</p></li>
+</ul>
+<h2 id="testing">Testing</h2>
+<p>Compile with <code>-g -fsanitize=address</code> from the start, as
+the command above does. After each function you finish, test the
+commands that use it, and the unusual cases:</p>
+<ul>
+<li><code>add</code> with a name that is already there, an unknown
+category, and a quantity that is not a number;</li>
+<li><code>remove</code> of the first item, the last item, the only item,
+and a name that is not there;</li>
+<li><code>sort</code> and <code>list</code> on an empty inventory;</li>
+<li>more than four items, so that the array grows at least once;</li>
+<li>Ctrl+D in the middle of <code>add</code>.</li>
+</ul>
+<p>A forgotten <code>free</code> in <code>inventory_remove</code> gives
+the right output, and a leak report when the program ends:</p>
+<pre><code>$ ./inventory
+Inventory. Type help for the commands.
+&gt; add soap bar
+Category (food, drink, household, stationery): household
+Quantity: 15
+Price per unit: 6000
+Added soap bar.
+&gt; remove soap bar
+Removed soap bar.
+&gt; quit
+Goodbye.
+
+=================================================================
+==301535==ERROR: LeakSanitizer: detected memory leaks
+
+Direct leak of 9 byte(s) in 1 object(s) allocated from:
+    #0 0x7b5e2e92b60f in malloc ../../../../src/libsanitizer/asan/asan_malloc_linux.cpp:67
+    #1 0x5ce6d92317ca in copy_string projects/06-inventory/finished/inventory.c:50
+    #2 0x5ce6d9231ce8 in inventory_add projects/06-inventory/finished/inventory.c:123
+    #3 0x5ce6d9230cb4 in add projects/06-inventory/finished/main.c:94
+    #4 0x5ce6d923130e in main projects/06-inventory/finished/main.c:158
+    #5 0x7b5e2e42a600 in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:59
+    #6 0x7b5e2e42a717 in __libc_start_main_impl ../csu/libc-start.c:360
+    #7 0x5ce6d9230404 in _start (/home/budi/c-work/inventory+0x3404) (BuildId: 8155d0adcc4b8497f92b5ca6d41652658763536e)
+
+SUMMARY: AddressSanitizer: 9 byte(s) leaked in 1 allocation(s).</code></pre>
+<p>9 bytes is <code>soap bar</code> and its <code>'\0'</code>: the name
+that the removed item owned. The report shows where the block was made
+(<code>copy_string</code>, called from <code>inventory_add</code>), not
+where it should have been freed; that is for you to work out.</p>
+<div class="note">
+<p>Test with typed input, as above. When the input comes from a pipe
+(<code>printf '...' | ./inventory</code>), <code>printf</code> output is
+kept in a buffer and written in larger pieces, and when LeakSanitizer
+reports a leak it ends the program before that buffer is written. The
+report is there, but the program's own output is missing.</p>
+</div>
+<p>You can also write a test program for the module, in the style of
+<code>test_stack.c</code> in Chapter 35: <code>test_inventory.c</code>
+with one function per behaviour, compiled with <code>inventory.c</code>
+instead of <code>main.c</code> and <code>input.c</code>. It can check
+things that are slow to check by hand, such as the order after each
+sort.</p>
+<h2 id="what-you-cannot-use-yet">What you cannot use yet</h2>
+<ul>
+<li>Files (Chapter 36). The inventory is lost when the program ends. A
+<code>save</code> and a <code>load</code> command need
+<code>fopen</code> and friends.</li>
+<li>Command-line arguments (Chapter 37), such as the name of an
+inventory file to open.</li>
+<li><code>strtol</code> (Chapter 38). <code>read_number</code> uses
+<code>sscanf</code>, which accepts <code>12abc</code> as 12.</li>
+</ul>
+<h2 id="a-stretch-optional">A stretch (optional)</h2>
+<ul>
+<li>A <code>stock &lt;name&gt;</code> command that asks for a change in
+quantity (<code>-5</code> for five sold, <code>10</code> for ten
+delivered) and refuses a change that would make the quantity negative.
+It needs a new function in the module: write its comment and prototype
+in <code>inventory.h</code> first.</li>
+<li>A <code>low</code> command that lists the items with fewer than 10
+units. Decide whether that belongs in the module or in
+<code>main.c</code>.</li>
+<li>Replace the growable array in <code>inventory.c</code> with a linked
+list (Chapter 34), kept in order of insertion. <code>main.c</code> and
+<code>inventory.h</code> must not change at all. Which function is hard
+to write for a list?</li>
+</ul>
+<p>None of these is required to finish the project.</p>
+<h2 id="done">Done?</h2>
+<p>When every command works as in the session above, the unusual cases
+behave, and every run ends without a report from AddressSanitizer, the
+project is complete. The next page is the <a
+href="project-monster-battle.html">Monster Battle</a> mini-project.</p>
 
     </article>
     <nav class="pager">

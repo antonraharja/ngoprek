@@ -218,4 +218,4 @@ None of these is required to finish the project.
 When the program prints the right top 10 for the sample text and for
 your own texts, handles empty input, and runs under AddressSanitizer
 with no report, the project is complete, and so is Part 6. Move on to
-[Chapter 31 — Structs](31-structs.html), which starts Part 7.
+[Chapter 31 — Structs](31-structs.md), which starts Part 7.

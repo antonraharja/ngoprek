@@ -3,8 +3,30 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>34 Linked list — C 101</title>
-  <meta name="robots" content="noindex, follow">
+  <title>34. Linked list — C 101</title>
+  <meta name="description" content="C 101: Daftar yang bisa membesar dari Bab 29 dan 32 menyimpan nilai-nilainya dalam satu blok, berdampingan, dan realloc memindahkan seluruh blok saat...">
+  <meta name="author" content="Anton Raharja via Claude">
+  <link rel="canonical" href="https://ngoprek.org/c-101/id/34-linked-lists.html">
+  <meta property="og:site_name" content="Ngoprek/Learn">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="34. Linked list — C 101">
+  <meta property="og:description" content="C 101: Daftar yang bisa membesar dari Bab 29 dan 32 menyimpan nilai-nilainya dalam satu blok, berdampingan, dan realloc memindahkan seluruh blok saat...">
+  <meta property="og:url" content="https://ngoprek.org/c-101/id/34-linked-lists.html">
+  <meta property="og:image" content="https://ngoprek.org/og-image.png?v=74f27f6198">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ngoprek/Learn: programming and informatics learning books, in English and Bahasa Indonesia">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="alternate" type="text/markdown" href="34-linked-lists.md">
+  <meta property="og:locale" content="id_ID">
+  <meta property="og:locale:alternate" content="en_US">
+  <link rel="alternate" hreflang="en" href="https://ngoprek.org/c-101/en/34-linked-lists.html">
+  <link rel="alternate" hreflang="id" href="https://ngoprek.org/c-101/id/34-linked-lists.html">
+  <link rel="alternate" hreflang="x-default" href="https://ngoprek.org/c-101/en/34-linked-lists.html">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ngoprek/Learn", "item": "https://ngoprek.org/"}, {"@type": "ListItem", "position": 2, "name": "C 101", "item": "https://ngoprek.org/c-101/id/index.html"}, {"@type": "ListItem", "position": 3, "name": "34. Linked list", "item": "https://ngoprek.org/c-101/id/34-linked-lists.html"}]}, {"@type": "TechArticle", "headline": "34. Linked list", "description": "C 101: Daftar yang bisa membesar dari Bab 29 dan 32 menyimpan nilai-nilainya dalam satu blok, berdampingan, dan realloc memindahkan seluruh blok saat...", "url": "https://ngoprek.org/c-101/id/34-linked-lists.html", "inLanguage": "id", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/", "isPartOf": {"@type": "Book", "name": "C 101", "url": "https://ngoprek.org/c-101/id/index.html", "inLanguage": "id", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/"}}]}</script>
   <link rel="stylesheet" href="../assets/style.css?v=c9fb7c59ec">
 </head>
 <body>
@@ -90,8 +112,829 @@
   </aside>
   <main>
     <article>
-      <h1>34 Linked list</h1>
-<p>Halaman ini belum tersedia dalam Bahasa Indonesia. Baca versi <a href="../en/34-linked-lists.html">English</a>.</p>
+      <h1 id="34-linked-list">34. Linked list</h1>
+<p>Daftar yang bisa membesar dari Bab 29 dan 32 menyimpan nilai-nilainya
+dalam satu blok, berdampingan, dan <code>realloc</code> memindahkan
+seluruh blok saat penuh. Menyisipkan di depan berarti menggeser setiap
+nilai satu tempat ke atas. <strong>Linked list</strong> menyimpan setiap
+nilai di bloknya sendiri, sebuah <strong>node</strong>, dan setiap node
+menunjuk ke node berikutnya. Tidak ada yang pernah berpindah: menambah
+atau menghapus node hanya mengubah satu atau dua pointer.</p>
+<p>Bab 32 diakhiri dengan tipe node-nya:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> node <span class="op">{</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> value<span class="op">;</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> node <span class="op">*</span>next<span class="op">;</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
+<p>Bab ini membangun semua yang dibutuhkan sebuah list dari tipe
+itu:</p>
+<ol type="1">
+<li>Node di heap, dan push di depan.</li>
+<li>Menelusuri list, dan membebaskannya.</li>
+<li>Bug saat membebaskan, seperti yang dilaporkan AddressSanitizer.</li>
+<li>Menambah di akhir dengan pointer tail.</li>
+<li>Menyisipkan secara berurutan.</li>
+<li>Mencari dan menghapus, dengan pointer ke node sebelumnya, dan hal
+yang sama dengan pointer ke sebuah link.</li>
+<li>Kapan list lebih baik dari array yang bisa membesar, dan kapan
+tidak.</li>
+</ol>
+<p>Contoh-contohnya ada di <a class="src-link" href="../exercises/34/" target="_blank" rel="noopener"><code>exercises/34/</code></a>. Setiap fungsi di
+bab ini di-test dengan AddressSanitizer (Bab 30); compile dengan
+<code>-g -fsanitize=address</code> saat kamu mencobanya.</p>
+<h2 id="node-dan-head">Node dan head</h2>
+<p><code>struct node</code> menyimpan satu nilai dan alamat node
+berikutnya. Struct boleh berisi pointer ke tipenya sendiri, karena
+ukuran pointer sama apa pun yang ditunjuknya; struct tidak boleh berisi
+<code>struct node</code> utuh, yang harus berisi dirinya sendiri.</p>
+<p>List dikenal lewat satu pointer, <strong>head</strong>: alamat node
+pertama. <code>next</code> node terakhir bernilai <code>NULL</code>, dan
+list kosong adalah head yang bernilai <code>NULL</code>. List berisi 10,
+20 dan 30 terlihat seperti ini:</p>
+<pre><code>head
+ |
+ v
++----+---+    +----+---+    +----+------+
+| 10 | --+---&gt;| 20 | --+---&gt;| 30 | NULL |
++----+---+    +----+---+    +----+------+</code></pre>
+<p>Setiap kotak adalah blok terpisah dari <code>malloc</code>, di mana
+saja di heap. Panah-panahnya satu-satunya hal yang membuat mereka
+menjadi list.</p>
+<h2 id="push-di-depan">Push di depan</h2>
+<p>Cara paling sederhana membangun list adalah menaruh setiap node baru
+di depan head yang lama. Ini
+<a class="src-link" href="../exercises/34/01-push-front.c" target="_blank" rel="noopener"><code>exercises/34/01-push-front.c</code></a>:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 34 example: a linked list built by pushing at the front. Each</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="co">// node is a separate block from malloc, and holds a value and a pointer</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="co">// to the next node. The last node points to NULL.</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -o push-front exercises/34/01-push-front.c</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./push-front</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdbool.h&gt;</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdlib.h&gt;</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> node <span class="op">{</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> value<span class="op">;</span></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> node <span class="op">*</span>next<span class="op">;</span></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a><span class="co">// Adds value in a new node at the front of the list. Returns false, and</span></span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a><span class="co">// changes nothing, when there is not enough memory.</span></span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a><span class="dt">bool</span> push_front<span class="op">(</span><span class="kw">struct</span> node <span class="op">**</span>head<span class="op">,</span> <span class="dt">int</span> value<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> node <span class="op">*</span>n <span class="op">=</span> malloc<span class="op">(</span><span class="kw">sizeof</span> <span class="op">*</span>n<span class="op">);</span></span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>n <span class="op">==</span> NULL<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="kw">false</span><span class="op">;</span></span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a>    n<span class="op">-&gt;</span>value <span class="op">=</span> value<span class="op">;</span></span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a>    n<span class="op">-&gt;</span>next <span class="op">=</span> <span class="op">*</span>head<span class="op">;</span></span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a>    <span class="op">*</span>head <span class="op">=</span> n<span class="op">;</span></span>
+<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="kw">true</span><span class="op">;</span></span>
+<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-29"><a href="#cb3-29" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> print_list<span class="op">(</span><span class="dt">const</span> <span class="kw">struct</span> node <span class="op">*</span>head<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-30"><a href="#cb3-30" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">const</span> <span class="kw">struct</span> node <span class="op">*</span>n <span class="op">=</span> head<span class="op">;</span> n <span class="op">!=</span> NULL<span class="op">;</span> n <span class="op">=</span> n<span class="op">-&gt;</span>next<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-31"><a href="#cb3-31" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%d</span><span class="st"> -&gt; &quot;</span><span class="op">,</span> n<span class="op">-&gt;</span>value<span class="op">);</span></span>
+<span id="cb3-32"><a href="#cb3-32" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb3-33"><a href="#cb3-33" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;NULL</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">);</span></span>
+<span id="cb3-34"><a href="#cb3-34" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb3-35"><a href="#cb3-35" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-36"><a href="#cb3-36" aria-hidden="true" tabindex="-1"></a><span class="co">// Frees every node. The list must not be used afterwards.</span></span>
+<span id="cb3-37"><a href="#cb3-37" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> free_list<span class="op">(</span><span class="kw">struct</span> node <span class="op">*</span>head<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-38"><a href="#cb3-38" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> node <span class="op">*</span>n <span class="op">=</span> head<span class="op">;</span></span>
+<span id="cb3-39"><a href="#cb3-39" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> <span class="op">(</span>n <span class="op">!=</span> NULL<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-40"><a href="#cb3-40" aria-hidden="true" tabindex="-1"></a>        <span class="kw">struct</span> node <span class="op">*</span>next <span class="op">=</span> n<span class="op">-&gt;</span>next<span class="op">;</span>    <span class="co">// save it: n is gone after free</span></span>
+<span id="cb3-41"><a href="#cb3-41" aria-hidden="true" tabindex="-1"></a>        free<span class="op">(</span>n<span class="op">);</span></span>
+<span id="cb3-42"><a href="#cb3-42" aria-hidden="true" tabindex="-1"></a>        n <span class="op">=</span> next<span class="op">;</span></span>
+<span id="cb3-43"><a href="#cb3-43" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb3-44"><a href="#cb3-44" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb3-45"><a href="#cb3-45" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-46"><a href="#cb3-46" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-47"><a href="#cb3-47" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> node <span class="op">*</span>head <span class="op">=</span> NULL<span class="op">;</span>           <span class="co">// the empty list</span></span>
+<span id="cb3-48"><a href="#cb3-48" aria-hidden="true" tabindex="-1"></a>    print_list<span class="op">(</span>head<span class="op">);</span></span>
+<span id="cb3-49"><a href="#cb3-49" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-50"><a href="#cb3-50" aria-hidden="true" tabindex="-1"></a>    <span class="dt">const</span> <span class="dt">int</span> values<span class="op">[</span><span class="dv">3</span><span class="op">]</span> <span class="op">=</span> <span class="op">{</span><span class="dv">30</span><span class="op">,</span> <span class="dv">20</span><span class="op">,</span> <span class="dv">10</span><span class="op">};</span></span>
+<span id="cb3-51"><a href="#cb3-51" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">size_t</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> <span class="dv">3</span><span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb3-52"><a href="#cb3-52" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(!</span>push_front<span class="op">(&amp;</span>head<span class="op">,</span> values<span class="op">[</span>i<span class="op">]))</span> <span class="op">{</span></span>
+<span id="cb3-53"><a href="#cb3-53" aria-hidden="true" tabindex="-1"></a>            puts<span class="op">(</span><span class="st">&quot;Not enough memory.&quot;</span><span class="op">);</span></span>
+<span id="cb3-54"><a href="#cb3-54" aria-hidden="true" tabindex="-1"></a>            free_list<span class="op">(</span>head<span class="op">);</span></span>
+<span id="cb3-55"><a href="#cb3-55" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb3-56"><a href="#cb3-56" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb3-57"><a href="#cb3-57" aria-hidden="true" tabindex="-1"></a>        print_list<span class="op">(</span>head<span class="op">);</span></span>
+<span id="cb3-58"><a href="#cb3-58" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb3-59"><a href="#cb3-59" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-60"><a href="#cb3-60" aria-hidden="true" tabindex="-1"></a>    free_list<span class="op">(</span>head<span class="op">);</span></span>
+<span id="cb3-61"><a href="#cb3-61" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb3-62"><a href="#cb3-62" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>NULL
+30 -&gt; NULL
+20 -&gt; 30 -&gt; NULL
+10 -&gt; 20 -&gt; 30 -&gt; NULL</code></pre>
+<p>Nilai-nilainya di-push sebagai 30, 20, 10, dan list menyimpannya
+terbalik: setiap push menaruh nilainya di depan semua yang lain.</p>
+<p><strong><code>push_front</code>, langkah demi langkah.</strong> Push
+10 ke list <code>20 -&gt; 30</code>:</p>
+<ol type="1">
+<li><code>malloc(sizeof *n)</code> membuat node, dengan
+<code>sizeof *n</code> seperti di Bab 32. Node ini belum terhubung ke
+apa pun.</li>
+<li><code>n-&gt;next = *head;</code> mengarahkan node baru ke node
+pertama yang lama, 20. Sekarang node baru mengarah ke list, tapi list
+belum mengarah ke node itu.</li>
+<li><code>*head = n;</code> menjadikan node baru sebagai yang
+pertama.</li>
+</ol>
+<p>Urutannya penting. Kalau langkah 3 lebih dulu, <code>*head</code>
+sudah berisi <code>n</code>, dan langkah 2 akan mengarahkan
+<code>n</code> ke dirinya sendiri; sisa list hilang.</p>
+<p><strong>Kenapa <code>struct node **head</code>.</strong>
+<code>push_front</code> harus mengubah <code>head</code> milik
+pemanggil, sebuah <code>struct node *</code> di <code>main</code>. Untuk
+mengubah variabel pemanggil, fungsi butuh alamatnya (Bab 26), dan alamat
+sebuah <code>struct node *</code> adalah <code>struct node **</code>.
+Sama seperti <code>int **data</code> di <code>list_append</code> Bab 29.
+Di dalamnya, <code>*head</code> adalah pointer head milik pemanggil.
+Pemanggilannya mengirim <code>&amp;head</code>.</p>
+<p><strong>Kehabisan memori.</strong> <code>push_front</code>
+mengembalikan <code>false</code> dan membiarkan list seperti semula,
+jadi <code>main</code> masih bisa membebaskan node yang sudah dibuat.
+Ini pola dari Bab 26 dan 29: kembalikan <code>bool</code>, serahkan
+hasil lewat pointer.</p>
+<h2 id="menelusuri-list">Menelusuri list</h2>
+<p>Setiap fungsi yang melihat semua node punya loop yang sama:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="dt">const</span> <span class="kw">struct</span> node <span class="op">*</span>n <span class="op">=</span> head<span class="op">;</span> n <span class="op">!=</span> NULL<span class="op">;</span> n <span class="op">=</span> n<span class="op">-&gt;</span>next<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">// use n-&gt;value</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p><code>n</code> mulai di node pertama, dan <code>n = n-&gt;next</code>
+memindahkannya ke node berikutnya, sampai ia <code>NULL</code>, lewat
+dari node terakhir. List kosong (<code>head</code> bernilai
+<code>NULL</code>) menjalankan loop nol kali, tanpa kasus khusus.
+<code>print_list</code> hanya membaca, jadi parameternya dan
+<code>n</code> bertipe <code>const struct node *</code>, seperti
+parameter <code>const struct x *</code> di Bab 32.</p>
+<p>Bandingkan loop-nya dengan loop untuk array:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Array</th>
+<th>List</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>size_t i = 0</code></td>
+<td><code>const struct node *n = head</code></td>
+</tr>
+<tr>
+<td><code>i &lt; count</code></td>
+<td><code>n != NULL</code></td>
+</tr>
+<tr>
+<td><code>i++</code></td>
+<td><code>n = n-&gt;next</code></td>
+</tr>
+<tr>
+<td><code>values[i]</code></td>
+<td><code>n-&gt;value</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Tidak ada indeks. Untuk mencapai nilai kelima, list harus melewati
+empat yang pertama; <code>values[4]</code> di array langsung melompat ke
+sana.</p>
+<div class="try-this">
+<p>Tambahkan <code>printf("%p\n", (void *) n);</code> di dalam loop
+<code>print_list</code> di <a class="src-link" href="../exercises/34/01-push-front.c" target="_blank" rel="noopener"><code>exercises/34/01-push-front.c</code></a>
+lalu jalankan. Apakah node-node itu bersebelahan di memori? Apakah node
+pertama ada di alamat terendah?</p>
+</div>
+<h2 id="membebaskan-list">Membebaskan list</h2>
+<p>Setiap node adalah bloknya sendiri, jadi setiap node butuh
+<code>free</code> sendiri. Loop di <code>free_list</code> bukan loop
+<code>for</code> di atas, dan alasannya ada di satu baris yang
+ditandai:</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> free_list<span class="op">(</span><span class="kw">struct</span> node <span class="op">*</span>head<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> node <span class="op">*</span>n <span class="op">=</span> head<span class="op">;</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> <span class="op">(</span>n <span class="op">!=</span> NULL<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>        <span class="kw">struct</span> node <span class="op">*</span>next <span class="op">=</span> n<span class="op">-&gt;</span>next<span class="op">;</span>    <span class="co">// save it: n is gone after free</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>        free<span class="op">(</span>n<span class="op">);</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>        n <span class="op">=</span> next<span class="op">;</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Sesudah <code>free(n)</code>, node itu bukan milik program lagi,
+termasuk member <code>next</code>-nya. Jadi alamat node berikutnya
+disalin keluar lebih dulu, ke <code>next</code>, dan loop berlanjut dari
+salinan itu.</p>
+<p>Loop penelusuran terlihat lebih pendek, dan merupakan bug sungguhan.
+<a class="src-link" href="../exercises/34/02-free-bug.c" target="_blank" rel="noopener"><code>exercises/34/02-free-bug.c</code></a> adalah program yang sama dengan
+<code>free_list</code> ini:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> free_list<span class="op">(</span><span class="kw">struct</span> node <span class="op">*</span>head<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="kw">struct</span> node <span class="op">*</span>n <span class="op">=</span> head<span class="op">;</span> n <span class="op">!=</span> NULL<span class="op">;</span> n <span class="op">=</span> n<span class="op">-&gt;</span>next<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>        free<span class="op">(</span>n<span class="op">);</span>                        <span class="co">// </span><span class="al">BUG</span><span class="co">: n-&gt;next is read after this</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p><code>n = n-&gt;next</code> berjalan sesudah badan loop, jadi ia
+membaca <code>next</code> dari node yang baru saja dibebaskan. Di sini
+GCC melihatnya, karena <code>free</code> dan pembacaannya ada di fungsi
+yang sama:</p>
+<pre><code>exercises/34/02-free-bug.c: In function &#39;free_list&#39;:
+exercises/34/02-free-bug.c:35:46: warning: pointer &#39;n&#39; used after &#39;free&#39; [-Wuse-after-free]
+   35 |     for (struct node *n = head; n != NULL; n = n-&gt;next) {
+      |                                            ~~^~~~~~~~~
+exercises/34/02-free-bug.c:36:9: note: call to &#39;free&#39; here
+   36 |         free(n);                        // BUG: n-&gt;next is read after this
+      |         ^~~~~~~</code></pre>
+<p>Dijalankan tanpa AddressSanitizer, program mencetak list-nya lalu
+glibc menghentikannya:</p>
+<pre><code>10 -&gt; 20 -&gt; 30 -&gt; NULL
+free(): invalid pointer
+Aborted (core dumped)</code></pre>
+<p>glibc menyimpan catatannya sendiri di dalam blok yang sudah
+dibebaskan, dan catatan itu menimpa byte-byte tempat <code>next</code>
+berada. Loop membaca catatan itu sebagai alamat dan mengirimkannya ke
+<code>free</code>. Dengan allocator lain, atau susunan node yang lain,
+bug yang sama bisa berjalan tanpa tanda apa pun. Dengan
+AddressSanitizer:</p>
+<pre><code>$ gcc -std=c17 -Wall -Wextra -pedantic -g -fsanitize=address -o free-bug exercises/34/02-free-bug.c
+$ ./free-bug
+10 -&gt; 20 -&gt; 30 -&gt; NULL
+=================================================================
+==264568==ERROR: AddressSanitizer: heap-use-after-free on address 0x7bf945be0058 at pc 0x582588e1e4b8 bp 0x7ffeebc4dec0 sp 0x7ffeebc4deb0
+READ of size 8 at 0x7bf945be0058 thread T0
+    #0 0x582588e1e4b7 in free_list exercises/34/02-free-bug.c:35
+    #1 0x582588e1e76e in main exercises/34/02-free-bug.c:52
+    #2 0x7fd94682a600 in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:59
+    #3 0x7fd94682a717 in __libc_start_main_impl ../csu/libc-start.c:360
+    #4 0x582588e1e224 in _start (/home/budi/c-work/free-bug+0x1224) (BuildId: 991a4b3d8e295b93487f3cbb64d8f06ce420bf48)
+
+0x7bf945be0058 is located 8 bytes inside of 16-byte region [0x7bf945be0050,0x7bf945be0060)
+freed by thread T0 here:
+    #0 0x7fd946d2a3ff in free ../../../../src/libsanitizer/asan/asan_malloc_linux.cpp:51
+    #1 0x582588e1e492 in free_list exercises/34/02-free-bug.c:36
+    #2 0x582588e1e76e in main exercises/34/02-free-bug.c:52
+    #3 0x7fd94682a600 in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:59
+    #4 0x7fd94682a717 in __libc_start_main_impl ../csu/libc-start.c:360
+    #5 0x582588e1e224 in _start (/home/budi/c-work/free-bug+0x1224) (BuildId: 991a4b3d8e295b93487f3cbb64d8f06ce420bf48)
+
+previously allocated by thread T0 here:
+    #0 0x7fd946d2b60f in malloc ../../../../src/libsanitizer/asan/asan_malloc_linux.cpp:67
+    #1 0x582588e1e305 in push_front exercises/34/02-free-bug.c:17
+    #2 0x582588e1e6b4 in main exercises/34/02-free-bug.c:44
+    #3 0x7fd94682a600 in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:59
+    #4 0x7fd94682a717 in __libc_start_main_impl ../csu/libc-start.c:360
+    #5 0x582588e1e224 in _start (/home/budi/c-work/free-bug+0x1224) (BuildId: 991a4b3d8e295b93487f3cbb64d8f06ce420bf48)
+
+SUMMARY: AddressSanitizer: heap-use-after-free exercises/34/02-free-bug.c:35 in free_list
+...
+==264568==ABORTING</code></pre>
+<p>Baca seperti di Bab 30:</p>
+<ul>
+<li><strong>Jenis</strong>: <code>heap-use-after-free</code>.</li>
+<li><strong>Akses</strong>: <code>READ of size 8</code>, sebuah pointer,
+di <code>free_list</code> baris 35, kepala loop. Itulah
+<code>n-&gt;next</code>.</li>
+<li><strong>Bloknya</strong>:
+<code>8 bytes inside of 16-byte region</code>. Sebuah node 16 byte,
+<code>value</code> (4), padding (4) dan <code>next</code> (8); offset 8
+adalah <code>next</code>.</li>
+<li><strong><code>freed by</code></strong>: baris 36,
+<code>free(n)</code>, satu statement sebelumnya.</li>
+<li><strong><code>previously allocated by</code></strong>:
+<code>push_front</code>, baris 17. Node itu milik list ini sendiri.</li>
+</ul>
+<p>Dibaca bersama: loop membebaskan sebuah node lalu membaca
+<code>next</code>-nya. Perbaikannya adalah <code>free_list</code> di
+atas.</p>
+<h2 id="menambah-di-akhir">Menambah di akhir</h2>
+<p>Push di depan membalik urutan. Supaya nilai tetap dalam urutan
+datangnya, setiap node baru masuk sesudah node terakhir. Mencari node
+terakhir berarti menelusuri seluruh list, setiap kali: untuk 10.000
+nilai, total sekitar 50 juta langkah. Pointer kedua yang selalu menunjuk
+node terakhir, <strong>tail</strong>, membuatnya satu langkah. Ini
+<a class="src-link" href="../exercises/34/03-append.c" target="_blank" rel="noopener"><code>exercises/34/03-append.c</code></a>:</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 34 example: appending at the end. A second pointer, tail, keeps</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="co">// the last node, so adding at the end does not need a walk through the</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="co">// whole list. The numbers come from the input and stay in that order.</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -o append exercises/34/03-append.c</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./append</span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a><span class="co">// End the input with Ctrl+D on a new line.</span></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdbool.h&gt;</span></span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdlib.h&gt;</span></span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> node <span class="op">{</span></span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> value<span class="op">;</span></span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> node <span class="op">*</span>next<span class="op">;</span></span>
+<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-17"><a href="#cb11-17" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> list <span class="op">{</span></span>
+<span id="cb11-18"><a href="#cb11-18" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> node <span class="op">*</span>head<span class="op">;</span></span>
+<span id="cb11-19"><a href="#cb11-19" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> node <span class="op">*</span>tail<span class="op">;</span></span>
+<span id="cb11-20"><a href="#cb11-20" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb11-21"><a href="#cb11-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-22"><a href="#cb11-22" aria-hidden="true" tabindex="-1"></a><span class="co">// Adds value in a new node at the end. Returns false, and changes</span></span>
+<span id="cb11-23"><a href="#cb11-23" aria-hidden="true" tabindex="-1"></a><span class="co">// nothing, when there is not enough memory.</span></span>
+<span id="cb11-24"><a href="#cb11-24" aria-hidden="true" tabindex="-1"></a><span class="dt">bool</span> list_append<span class="op">(</span><span class="kw">struct</span> list <span class="op">*</span>list<span class="op">,</span> <span class="dt">int</span> value<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb11-25"><a href="#cb11-25" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> node <span class="op">*</span>n <span class="op">=</span> malloc<span class="op">(</span><span class="kw">sizeof</span> <span class="op">*</span>n<span class="op">);</span></span>
+<span id="cb11-26"><a href="#cb11-26" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>n <span class="op">==</span> NULL<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb11-27"><a href="#cb11-27" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="kw">false</span><span class="op">;</span></span>
+<span id="cb11-28"><a href="#cb11-28" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb11-29"><a href="#cb11-29" aria-hidden="true" tabindex="-1"></a>    n<span class="op">-&gt;</span>value <span class="op">=</span> value<span class="op">;</span></span>
+<span id="cb11-30"><a href="#cb11-30" aria-hidden="true" tabindex="-1"></a>    n<span class="op">-&gt;</span>next <span class="op">=</span> NULL<span class="op">;</span></span>
+<span id="cb11-31"><a href="#cb11-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-32"><a href="#cb11-32" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>list<span class="op">-&gt;</span>tail <span class="op">==</span> NULL<span class="op">)</span> <span class="op">{</span>           <span class="co">// empty: n is the first node too</span></span>
+<span id="cb11-33"><a href="#cb11-33" aria-hidden="true" tabindex="-1"></a>        list<span class="op">-&gt;</span>head <span class="op">=</span> n<span class="op">;</span></span>
+<span id="cb11-34"><a href="#cb11-34" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span> <span class="cf">else</span> <span class="op">{</span></span>
+<span id="cb11-35"><a href="#cb11-35" aria-hidden="true" tabindex="-1"></a>        list<span class="op">-&gt;</span>tail<span class="op">-&gt;</span>next <span class="op">=</span> n<span class="op">;</span></span>
+<span id="cb11-36"><a href="#cb11-36" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb11-37"><a href="#cb11-37" aria-hidden="true" tabindex="-1"></a>    list<span class="op">-&gt;</span>tail <span class="op">=</span> n<span class="op">;</span></span>
+<span id="cb11-38"><a href="#cb11-38" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="kw">true</span><span class="op">;</span></span>
+<span id="cb11-39"><a href="#cb11-39" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb11-40"><a href="#cb11-40" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-41"><a href="#cb11-41" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> print_list<span class="op">(</span><span class="dt">const</span> <span class="kw">struct</span> node <span class="op">*</span>head<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb11-42"><a href="#cb11-42" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">const</span> <span class="kw">struct</span> node <span class="op">*</span>n <span class="op">=</span> head<span class="op">;</span> n <span class="op">!=</span> NULL<span class="op">;</span> n <span class="op">=</span> n<span class="op">-&gt;</span>next<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb11-43"><a href="#cb11-43" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%d</span><span class="st"> -&gt; &quot;</span><span class="op">,</span> n<span class="op">-&gt;</span>value<span class="op">);</span></span>
+<span id="cb11-44"><a href="#cb11-44" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb11-45"><a href="#cb11-45" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;NULL</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">);</span></span>
+<span id="cb11-46"><a href="#cb11-46" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb11-47"><a href="#cb11-47" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-48"><a href="#cb11-48" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> free_list<span class="op">(</span><span class="kw">struct</span> node <span class="op">*</span>head<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb11-49"><a href="#cb11-49" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> node <span class="op">*</span>n <span class="op">=</span> head<span class="op">;</span></span>
+<span id="cb11-50"><a href="#cb11-50" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> <span class="op">(</span>n <span class="op">!=</span> NULL<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb11-51"><a href="#cb11-51" aria-hidden="true" tabindex="-1"></a>        <span class="kw">struct</span> node <span class="op">*</span>next <span class="op">=</span> n<span class="op">-&gt;</span>next<span class="op">;</span></span>
+<span id="cb11-52"><a href="#cb11-52" aria-hidden="true" tabindex="-1"></a>        free<span class="op">(</span>n<span class="op">);</span></span>
+<span id="cb11-53"><a href="#cb11-53" aria-hidden="true" tabindex="-1"></a>        n <span class="op">=</span> next<span class="op">;</span></span>
+<span id="cb11-54"><a href="#cb11-54" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb11-55"><a href="#cb11-55" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb11-56"><a href="#cb11-56" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-57"><a href="#cb11-57" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb11-58"><a href="#cb11-58" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> list numbers <span class="op">=</span> <span class="op">{.</span>head <span class="op">=</span> NULL<span class="op">,</span> <span class="op">.</span>tail <span class="op">=</span> NULL<span class="op">};</span></span>
+<span id="cb11-59"><a href="#cb11-59" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span> line<span class="op">[</span><span class="dv">50</span><span class="op">]</span> <span class="op">=</span> <span class="st">&quot;&quot;</span><span class="op">;</span></span>
+<span id="cb11-60"><a href="#cb11-60" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> value <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb11-61"><a href="#cb11-61" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-62"><a href="#cb11-62" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> <span class="op">(</span>fgets<span class="op">(</span>line<span class="op">,</span> <span class="kw">sizeof</span> line<span class="op">,</span> stdin<span class="op">)</span> <span class="op">!=</span> NULL<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb11-63"><a href="#cb11-63" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>sscanf<span class="op">(</span>line<span class="op">,</span> <span class="st">&quot;</span><span class="sc">%d</span><span class="st">&quot;</span><span class="op">,</span> <span class="op">&amp;</span>value<span class="op">)</span> <span class="op">!=</span> <span class="dv">1</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb11-64"><a href="#cb11-64" aria-hidden="true" tabindex="-1"></a>            <span class="cf">continue</span><span class="op">;</span></span>
+<span id="cb11-65"><a href="#cb11-65" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb11-66"><a href="#cb11-66" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(!</span>list_append<span class="op">(&amp;</span>numbers<span class="op">,</span> value<span class="op">))</span> <span class="op">{</span></span>
+<span id="cb11-67"><a href="#cb11-67" aria-hidden="true" tabindex="-1"></a>            puts<span class="op">(</span><span class="st">&quot;Not enough memory.&quot;</span><span class="op">);</span></span>
+<span id="cb11-68"><a href="#cb11-68" aria-hidden="true" tabindex="-1"></a>            free_list<span class="op">(</span>numbers<span class="op">.</span>head<span class="op">);</span></span>
+<span id="cb11-69"><a href="#cb11-69" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb11-70"><a href="#cb11-70" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb11-71"><a href="#cb11-71" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb11-72"><a href="#cb11-72" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-73"><a href="#cb11-73" aria-hidden="true" tabindex="-1"></a>    print_list<span class="op">(</span>numbers<span class="op">.</span>head<span class="op">);</span></span>
+<span id="cb11-74"><a href="#cb11-74" aria-hidden="true" tabindex="-1"></a>    free_list<span class="op">(</span>numbers<span class="op">.</span>head<span class="op">);</span></span>
+<span id="cb11-75"><a href="#cb11-75" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb11-76"><a href="#cb11-76" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>$ printf &#39;4\n8\nx\n15\n16\n&#39; | ./append
+4 -&gt; 8 -&gt; 15 -&gt; 16 -&gt; NULL</code></pre>
+<ul>
+<li><strong><code>struct list</code></strong> menyatukan kedua pointer,
+seperti <code>struct int_list</code> di Bab 32 menyatukan data, count
+dan capacity. Fungsi yang mengubah list menerima
+<code>struct list *</code>, dan mengubah <code>list-&gt;head</code>
+serta <code>list-&gt;tail</code> lewat pointer itu; tidak perlu
+<code>**</code>.</li>
+<li><strong>Node baru adalah yang terakhir</strong>, jadi
+<code>next</code>-nya <code>NULL</code>.</li>
+<li><strong>Dua kasus.</strong> Di list kosong tidak ada node terakhir
+untuk disambung: node baru menjadi head. Selain itu, node terakhir yang
+lama, <code>list-&gt;tail</code>, menunjuk ke node baru. Di kedua kasus
+node baru menjadi tail.</li>
+</ul>
+<p>Tail punya harga: setiap fungsi yang mengubah list harus menjaganya
+tetap benar. Fungsi yang menghapus node terakhir harus memundurkan tail;
+fungsi yang mengosongkan list harus mengisinya dengan <code>NULL</code>.
+Sisa bab ini memakai list yang hanya punya head, supaya menyisipkan dan
+menghapus hanya perlu menjaga satu pointer. Tantangan di PR, sebuah
+antrean, menjaga keduanya.</p>
+<h2 id="menyisipkan-secara-berurutan">Menyisipkan secara berurutan</h2>
+<p>Untuk menjaga list tetap terurut, nilai baru masuk di depan node
+pertama yang nilainya tidak lebih kecil. Penelusurannya butuh dua
+pointer: <code>cur</code>, node yang sedang dilihat, dan
+<code>prev</code>, node sebelumnya, karena node baru disambung sesudah
+<code>prev</code>. Ini <a class="src-link" href="../exercises/34/04-insert-sorted.c" target="_blank" rel="noopener"><code>exercises/34/04-insert-sorted.c</code></a>:</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 34 example: inserting in order. The loop walks with two</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="co">// pointers: cur, the node being looked at, and prev, the node before it.</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="co">// The new node goes between prev and cur.</span></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -o insert-sorted exercises/34/04-insert-sorted.c</span></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./insert-sorted</span></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdbool.h&gt;</span></span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdlib.h&gt;</span></span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> node <span class="op">{</span></span>
+<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> value<span class="op">;</span></span>
+<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> node <span class="op">*</span>next<span class="op">;</span></span>
+<span id="cb13-14"><a href="#cb13-14" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb13-15"><a href="#cb13-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-16"><a href="#cb13-16" aria-hidden="true" tabindex="-1"></a><span class="co">// Inserts value so that the list stays sorted from small to large.</span></span>
+<span id="cb13-17"><a href="#cb13-17" aria-hidden="true" tabindex="-1"></a><span class="co">// Returns false, and changes nothing, when there is not enough memory.</span></span>
+<span id="cb13-18"><a href="#cb13-18" aria-hidden="true" tabindex="-1"></a><span class="dt">bool</span> insert_sorted<span class="op">(</span><span class="kw">struct</span> node <span class="op">**</span>head<span class="op">,</span> <span class="dt">int</span> value<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb13-19"><a href="#cb13-19" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> node <span class="op">*</span>n <span class="op">=</span> malloc<span class="op">(</span><span class="kw">sizeof</span> <span class="op">*</span>n<span class="op">);</span></span>
+<span id="cb13-20"><a href="#cb13-20" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>n <span class="op">==</span> NULL<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb13-21"><a href="#cb13-21" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="kw">false</span><span class="op">;</span></span>
+<span id="cb13-22"><a href="#cb13-22" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb13-23"><a href="#cb13-23" aria-hidden="true" tabindex="-1"></a>    n<span class="op">-&gt;</span>value <span class="op">=</span> value<span class="op">;</span></span>
+<span id="cb13-24"><a href="#cb13-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-25"><a href="#cb13-25" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> node <span class="op">*</span>prev <span class="op">=</span> NULL<span class="op">;</span></span>
+<span id="cb13-26"><a href="#cb13-26" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> node <span class="op">*</span>cur <span class="op">=</span> <span class="op">*</span>head<span class="op">;</span></span>
+<span id="cb13-27"><a href="#cb13-27" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> <span class="op">(</span>cur <span class="op">!=</span> NULL <span class="op">&amp;&amp;</span> cur<span class="op">-&gt;</span>value <span class="op">&lt;</span> value<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb13-28"><a href="#cb13-28" aria-hidden="true" tabindex="-1"></a>        prev <span class="op">=</span> cur<span class="op">;</span></span>
+<span id="cb13-29"><a href="#cb13-29" aria-hidden="true" tabindex="-1"></a>        cur <span class="op">=</span> cur<span class="op">-&gt;</span>next<span class="op">;</span></span>
+<span id="cb13-30"><a href="#cb13-30" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb13-31"><a href="#cb13-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-32"><a href="#cb13-32" aria-hidden="true" tabindex="-1"></a>    n<span class="op">-&gt;</span>next <span class="op">=</span> cur<span class="op">;</span></span>
+<span id="cb13-33"><a href="#cb13-33" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>prev <span class="op">==</span> NULL<span class="op">)</span> <span class="op">{</span>                 <span class="co">// no node is smaller: n is the new head</span></span>
+<span id="cb13-34"><a href="#cb13-34" aria-hidden="true" tabindex="-1"></a>        <span class="op">*</span>head <span class="op">=</span> n<span class="op">;</span></span>
+<span id="cb13-35"><a href="#cb13-35" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span> <span class="cf">else</span> <span class="op">{</span></span>
+<span id="cb13-36"><a href="#cb13-36" aria-hidden="true" tabindex="-1"></a>        prev<span class="op">-&gt;</span>next <span class="op">=</span> n<span class="op">;</span></span>
+<span id="cb13-37"><a href="#cb13-37" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb13-38"><a href="#cb13-38" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="kw">true</span><span class="op">;</span></span>
+<span id="cb13-39"><a href="#cb13-39" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb13-40"><a href="#cb13-40" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-41"><a href="#cb13-41" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> print_list<span class="op">(</span><span class="dt">const</span> <span class="kw">struct</span> node <span class="op">*</span>head<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb13-42"><a href="#cb13-42" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">const</span> <span class="kw">struct</span> node <span class="op">*</span>n <span class="op">=</span> head<span class="op">;</span> n <span class="op">!=</span> NULL<span class="op">;</span> n <span class="op">=</span> n<span class="op">-&gt;</span>next<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb13-43"><a href="#cb13-43" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%d</span><span class="st"> -&gt; &quot;</span><span class="op">,</span> n<span class="op">-&gt;</span>value<span class="op">);</span></span>
+<span id="cb13-44"><a href="#cb13-44" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb13-45"><a href="#cb13-45" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;NULL</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">);</span></span>
+<span id="cb13-46"><a href="#cb13-46" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb13-47"><a href="#cb13-47" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-48"><a href="#cb13-48" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> free_list<span class="op">(</span><span class="kw">struct</span> node <span class="op">*</span>head<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb13-49"><a href="#cb13-49" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> node <span class="op">*</span>n <span class="op">=</span> head<span class="op">;</span></span>
+<span id="cb13-50"><a href="#cb13-50" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> <span class="op">(</span>n <span class="op">!=</span> NULL<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb13-51"><a href="#cb13-51" aria-hidden="true" tabindex="-1"></a>        <span class="kw">struct</span> node <span class="op">*</span>next <span class="op">=</span> n<span class="op">-&gt;</span>next<span class="op">;</span></span>
+<span id="cb13-52"><a href="#cb13-52" aria-hidden="true" tabindex="-1"></a>        free<span class="op">(</span>n<span class="op">);</span></span>
+<span id="cb13-53"><a href="#cb13-53" aria-hidden="true" tabindex="-1"></a>        n <span class="op">=</span> next<span class="op">;</span></span>
+<span id="cb13-54"><a href="#cb13-54" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb13-55"><a href="#cb13-55" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb13-56"><a href="#cb13-56" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-57"><a href="#cb13-57" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb13-58"><a href="#cb13-58" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> node <span class="op">*</span>head <span class="op">=</span> NULL<span class="op">;</span></span>
+<span id="cb13-59"><a href="#cb13-59" aria-hidden="true" tabindex="-1"></a>    <span class="dt">const</span> <span class="dt">int</span> values<span class="op">[</span><span class="dv">6</span><span class="op">]</span> <span class="op">=</span> <span class="op">{</span><span class="dv">42</span><span class="op">,</span> <span class="dv">7</span><span class="op">,</span> <span class="dv">19</span><span class="op">,</span> <span class="dv">3</span><span class="op">,</span> <span class="dv">50</span><span class="op">,</span> <span class="dv">19</span><span class="op">};</span></span>
+<span id="cb13-60"><a href="#cb13-60" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-61"><a href="#cb13-61" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">size_t</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> <span class="dv">6</span><span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb13-62"><a href="#cb13-62" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(!</span>insert_sorted<span class="op">(&amp;</span>head<span class="op">,</span> values<span class="op">[</span>i<span class="op">]))</span> <span class="op">{</span></span>
+<span id="cb13-63"><a href="#cb13-63" aria-hidden="true" tabindex="-1"></a>            puts<span class="op">(</span><span class="st">&quot;Not enough memory.&quot;</span><span class="op">);</span></span>
+<span id="cb13-64"><a href="#cb13-64" aria-hidden="true" tabindex="-1"></a>            free_list<span class="op">(</span>head<span class="op">);</span></span>
+<span id="cb13-65"><a href="#cb13-65" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb13-66"><a href="#cb13-66" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb13-67"><a href="#cb13-67" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;insert </span><span class="sc">%2d</span><span class="st">: &quot;</span><span class="op">,</span> values<span class="op">[</span>i<span class="op">]);</span></span>
+<span id="cb13-68"><a href="#cb13-68" aria-hidden="true" tabindex="-1"></a>        print_list<span class="op">(</span>head<span class="op">);</span></span>
+<span id="cb13-69"><a href="#cb13-69" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb13-70"><a href="#cb13-70" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-71"><a href="#cb13-71" aria-hidden="true" tabindex="-1"></a>    free_list<span class="op">(</span>head<span class="op">);</span></span>
+<span id="cb13-72"><a href="#cb13-72" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb13-73"><a href="#cb13-73" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>insert 42: 42 -&gt; NULL
+insert  7: 7 -&gt; 42 -&gt; NULL
+insert 19: 7 -&gt; 19 -&gt; 42 -&gt; NULL
+insert  3: 3 -&gt; 7 -&gt; 19 -&gt; 42 -&gt; NULL
+insert 50: 3 -&gt; 7 -&gt; 19 -&gt; 42 -&gt; 50 -&gt; NULL
+insert 19: 3 -&gt; 7 -&gt; 19 -&gt; 19 -&gt; 42 -&gt; 50 -&gt; NULL</code></pre>
+<p>Menyisipkan 19 ke <code>7 -&gt; 42</code>:</p>
+<pre><code>prev = NULL, cur = 7     7 &lt; 19: move on
+prev = 7,    cur = 42    42 &lt; 19 is false: stop
+
+n-&gt;next = cur;           19 -&gt; 42
+prev-&gt;next = n;          7 -&gt; 19 -&gt; 42</code></pre>
+<ul>
+<li><strong>Kondisi
+<code>cur != NULL &amp;&amp; cur-&gt;value &lt; value</code></strong>
+berhenti di node pertama yang tidak lebih kecil, atau di ujung. Urutan
+kedua tes itu penting: <code>&amp;&amp;</code> hanya mengevaluasi sisi
+kanan kalau sisi kiri benar (Bab 17), jadi <code>cur-&gt;value</code>
+tidak pernah dibaca lewat <code>NULL</code>.</li>
+<li><strong><code>prev == NULL</code></strong> sesudah loop berarti loop
+tidak pernah bergerak: nilai baru lebih kecil dari semua nilai, atau
+list-nya kosong. Maka tidak ada node sebelumnya, dan node baru menjadi
+head, lewat <code>*head</code>.</li>
+<li><strong>Empat tempat.</strong> Test penyisipan ke list kosong,
+sebelum node pertama, di antara dua node, dan sesudah node terakhir.
+Output di atas punya keempatnya, ditambah satu nilai kembar.</li>
+</ul>
+<h2 id="mencari-dan-menghapus">Mencari dan menghapus</h2>
+<p>Mencari adalah penelusuran yang berhenti lebih awal. Menghapus mirip
+menyisipkan dari arah sebaliknya: cari node dan node sebelumnya,
+sambungkan node sebelumnya melewati node itu, lalu bebaskan node itu.
+Ini bagian baru dari <a class="src-link" href="../exercises/34/05-find-remove.c" target="_blank" rel="noopener"><code>exercises/34/05-find-remove.c</code></a>;
+<code>push_front</code>, <code>print_list</code> dan
+<code>free_list</code> sama seperti di contoh pertama:</p>
+<div class="sourceCode" id="cb16"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Returns the first node that holds value, or NULL if there is none.</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="dt">const</span> <span class="kw">struct</span> node <span class="op">*</span>find<span class="op">(</span><span class="dt">const</span> <span class="kw">struct</span> node <span class="op">*</span>head<span class="op">,</span> <span class="dt">int</span> value<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">const</span> <span class="kw">struct</span> node <span class="op">*</span>n <span class="op">=</span> head<span class="op">;</span> n <span class="op">!=</span> NULL<span class="op">;</span> n <span class="op">=</span> n<span class="op">-&gt;</span>next<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>n<span class="op">-&gt;</span>value <span class="op">==</span> value<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> n<span class="op">;</span></span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> NULL<span class="op">;</span></span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a><span class="co">// Removes and frees the first node that holds value. Returns false if</span></span>
+<span id="cb16-12"><a href="#cb16-12" aria-hidden="true" tabindex="-1"></a><span class="co">// there is none.</span></span>
+<span id="cb16-13"><a href="#cb16-13" aria-hidden="true" tabindex="-1"></a><span class="dt">bool</span> remove_value<span class="op">(</span><span class="kw">struct</span> node <span class="op">**</span>head<span class="op">,</span> <span class="dt">int</span> value<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb16-14"><a href="#cb16-14" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> node <span class="op">*</span>prev <span class="op">=</span> NULL<span class="op">;</span></span>
+<span id="cb16-15"><a href="#cb16-15" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> node <span class="op">*</span>cur <span class="op">=</span> <span class="op">*</span>head<span class="op">;</span></span>
+<span id="cb16-16"><a href="#cb16-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> <span class="op">(</span>cur <span class="op">!=</span> NULL <span class="op">&amp;&amp;</span> cur<span class="op">-&gt;</span>value <span class="op">!=</span> value<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb16-17"><a href="#cb16-17" aria-hidden="true" tabindex="-1"></a>        prev <span class="op">=</span> cur<span class="op">;</span></span>
+<span id="cb16-18"><a href="#cb16-18" aria-hidden="true" tabindex="-1"></a>        cur <span class="op">=</span> cur<span class="op">-&gt;</span>next<span class="op">;</span></span>
+<span id="cb16-19"><a href="#cb16-19" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb16-20"><a href="#cb16-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-21"><a href="#cb16-21" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>cur <span class="op">==</span> NULL<span class="op">)</span> <span class="op">{</span>                  <span class="co">// walked off the end: not found</span></span>
+<span id="cb16-22"><a href="#cb16-22" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="kw">false</span><span class="op">;</span></span>
+<span id="cb16-23"><a href="#cb16-23" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb16-24"><a href="#cb16-24" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>prev <span class="op">==</span> NULL<span class="op">)</span> <span class="op">{</span>                 <span class="co">// cur is the first node</span></span>
+<span id="cb16-25"><a href="#cb16-25" aria-hidden="true" tabindex="-1"></a>        <span class="op">*</span>head <span class="op">=</span> cur<span class="op">-&gt;</span>next<span class="op">;</span></span>
+<span id="cb16-26"><a href="#cb16-26" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span> <span class="cf">else</span> <span class="op">{</span></span>
+<span id="cb16-27"><a href="#cb16-27" aria-hidden="true" tabindex="-1"></a>        prev<span class="op">-&gt;</span>next <span class="op">=</span> cur<span class="op">-&gt;</span>next<span class="op">;</span></span>
+<span id="cb16-28"><a href="#cb16-28" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb16-29"><a href="#cb16-29" aria-hidden="true" tabindex="-1"></a>    free<span class="op">(</span>cur<span class="op">);</span></span>
+<span id="cb16-30"><a href="#cb16-30" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="kw">true</span><span class="op">;</span></span>
+<span id="cb16-31"><a href="#cb16-31" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb16-32"><a href="#cb16-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-33"><a href="#cb16-33" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb16-34"><a href="#cb16-34" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> node <span class="op">*</span>head <span class="op">=</span> NULL<span class="op">;</span></span>
+<span id="cb16-35"><a href="#cb16-35" aria-hidden="true" tabindex="-1"></a>    <span class="dt">const</span> <span class="dt">int</span> values<span class="op">[</span><span class="dv">5</span><span class="op">]</span> <span class="op">=</span> <span class="op">{</span><span class="dv">42</span><span class="op">,</span> <span class="dv">25</span><span class="op">,</span> <span class="dv">19</span><span class="op">,</span> <span class="dv">7</span><span class="op">,</span> <span class="dv">3</span><span class="op">};</span></span>
+<span id="cb16-36"><a href="#cb16-36" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">size_t</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> <span class="dv">5</span><span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb16-37"><a href="#cb16-37" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(!</span>push_front<span class="op">(&amp;</span>head<span class="op">,</span> values<span class="op">[</span>i<span class="op">]))</span> <span class="op">{</span></span>
+<span id="cb16-38"><a href="#cb16-38" aria-hidden="true" tabindex="-1"></a>            puts<span class="op">(</span><span class="st">&quot;Not enough memory.&quot;</span><span class="op">);</span></span>
+<span id="cb16-39"><a href="#cb16-39" aria-hidden="true" tabindex="-1"></a>            free_list<span class="op">(</span>head<span class="op">);</span></span>
+<span id="cb16-40"><a href="#cb16-40" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb16-41"><a href="#cb16-41" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb16-42"><a href="#cb16-42" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb16-43"><a href="#cb16-43" aria-hidden="true" tabindex="-1"></a>    print_list<span class="op">(</span>head<span class="op">);</span></span>
+<span id="cb16-44"><a href="#cb16-44" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-45"><a href="#cb16-45" aria-hidden="true" tabindex="-1"></a>    <span class="dt">const</span> <span class="dt">int</span> wanted<span class="op">[</span><span class="dv">2</span><span class="op">]</span> <span class="op">=</span> <span class="op">{</span><span class="dv">19</span><span class="op">,</span> <span class="dv">8</span><span class="op">};</span></span>
+<span id="cb16-46"><a href="#cb16-46" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">size_t</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> <span class="dv">2</span><span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb16-47"><a href="#cb16-47" aria-hidden="true" tabindex="-1"></a>        <span class="dt">const</span> <span class="kw">struct</span> node <span class="op">*</span>found <span class="op">=</span> find<span class="op">(</span>head<span class="op">,</span> wanted<span class="op">[</span>i<span class="op">]);</span></span>
+<span id="cb16-48"><a href="#cb16-48" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>found <span class="op">!=</span> NULL<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb16-49"><a href="#cb16-49" aria-hidden="true" tabindex="-1"></a>            printf<span class="op">(</span><span class="st">&quot;find </span><span class="sc">%d</span><span class="st">: found, next is </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> wanted<span class="op">[</span>i<span class="op">],</span> found<span class="op">-&gt;</span>next<span class="op">-&gt;</span>value<span class="op">);</span></span>
+<span id="cb16-50"><a href="#cb16-50" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span> <span class="cf">else</span> <span class="op">{</span></span>
+<span id="cb16-51"><a href="#cb16-51" aria-hidden="true" tabindex="-1"></a>            printf<span class="op">(</span><span class="st">&quot;find </span><span class="sc">%d</span><span class="st">: not found</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> wanted<span class="op">[</span>i<span class="op">]);</span></span>
+<span id="cb16-52"><a href="#cb16-52" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb16-53"><a href="#cb16-53" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb16-54"><a href="#cb16-54" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-55"><a href="#cb16-55" aria-hidden="true" tabindex="-1"></a>    <span class="dt">const</span> <span class="dt">int</span> doomed<span class="op">[</span><span class="dv">4</span><span class="op">]</span> <span class="op">=</span> <span class="op">{</span><span class="dv">3</span><span class="op">,</span> <span class="dv">25</span><span class="op">,</span> <span class="dv">42</span><span class="op">,</span> <span class="dv">8</span><span class="op">};</span></span>
+<span id="cb16-56"><a href="#cb16-56" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">size_t</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> <span class="dv">4</span><span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb16-57"><a href="#cb16-57" aria-hidden="true" tabindex="-1"></a>        <span class="dt">bool</span> removed <span class="op">=</span> remove_value<span class="op">(&amp;</span>head<span class="op">,</span> doomed<span class="op">[</span>i<span class="op">]);</span></span>
+<span id="cb16-58"><a href="#cb16-58" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;remove </span><span class="sc">%2d</span><span class="st"> (</span><span class="sc">%d</span><span class="st">): &quot;</span><span class="op">,</span> doomed<span class="op">[</span>i<span class="op">],</span> removed<span class="op">);</span></span>
+<span id="cb16-59"><a href="#cb16-59" aria-hidden="true" tabindex="-1"></a>        print_list<span class="op">(</span>head<span class="op">);</span></span>
+<span id="cb16-60"><a href="#cb16-60" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb16-61"><a href="#cb16-61" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-62"><a href="#cb16-62" aria-hidden="true" tabindex="-1"></a>    free_list<span class="op">(</span>head<span class="op">);</span></span>
+<span id="cb16-63"><a href="#cb16-63" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb16-64"><a href="#cb16-64" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p><strong><code>find</code></strong> mengembalikan pointer ke node,
+bukan indeks: list tidak punya indeks. <code>NULL</code> berarti tidak
+ketemu, seperti <code>strchr</code> di Bab 28. Pemanggil boleh membaca
+node-nya; ia tidak boleh membebaskannya, karena list masih memilikinya.
+<code>found-&gt;next-&gt;value</code> aman di sini hanya karena 19 sudah
+pasti bukan yang terakhir.</p>
+<p><strong><code>remove_value</code>, langkah demi langkah.</strong>
+Menghapus 25 dari <code>7 -&gt; 19 -&gt; 25 -&gt; 42</code>:</p>
+<ol type="1">
+<li>Penelusuran berhenti dengan <code>cur</code> di 25 dan
+<code>prev</code> di 19.</li>
+<li><code>prev-&gt;next = cur-&gt;next;</code> membuat 19 menunjuk ke
+42. List-nya sekarang <code>7 -&gt; 19 -&gt; 42</code>; tidak ada lagi
+yang di list mengarah ke 25.</li>
+<li><code>free(cur);</code> membebaskan 25. <code>cur-&gt;next</code>
+dibaca di langkah 2, sebelum <code>free</code>, seperti di
+<code>free_list</code>.</li>
+</ol>
+<p>Ada tiga kasus lain, dan masing-masing satu baris di fungsinya:</p>
+<ul>
+<li><strong>Tidak ketemu</strong>: penelusuran mencapai
+<code>NULL</code>. Tidak ada yang berubah; kembalikan
+<code>false</code>.</li>
+<li><strong>Node pertama</strong>: <code>prev</code> bernilai
+<code>NULL</code>, jadi tidak ada node yang diubah; head-nya sendiri
+yang harus pindah ke node kedua, lewat <code>*head</code>.</li>
+<li><strong>Node terakhir</strong>: <code>cur-&gt;next</code> bernilai
+<code>NULL</code>, dan <code>prev-&gt;next = NULL</code> menjadikan
+<code>prev</code> node terakhir yang baru. Tidak ada kode tambahan.</li>
+</ul>
+<p>Penghapusan di <code>main</code> mencakup keempatnya: node pertama
+(3), node di tengah (25), node terakhir (42), dan nilai yang tidak ada
+(8). Jalan yang bersih di bawah AddressSanitizer, tanpa laporan dan
+tanpa leak:</p>
+<pre><code>$ gcc -std=c17 -Wall -Wextra -pedantic -g -fsanitize=address -o find-remove exercises/34/05-find-remove.c
+$ ./find-remove
+3 -&gt; 7 -&gt; 19 -&gt; 25 -&gt; 42 -&gt; NULL
+find 19: found, next is 25
+find 8: not found
+remove  3 (1): 7 -&gt; 19 -&gt; 25 -&gt; 42 -&gt; NULL
+remove 25 (1): 7 -&gt; 19 -&gt; 42 -&gt; NULL
+remove 42 (1): 7 -&gt; 19 -&gt; NULL
+remove  8 (0): 7 -&gt; 19 -&gt; NULL</code></pre>
+<p><code>(1)</code> dan <code>(0)</code> adalah <code>bool</code> yang
+dikembalikan <code>remove_value</code>.</p>
+<div class="warn">
+<p>Lupa kasus node pertama adalah bug yang paling sering di kode list.
+Tanpa cabang <code>prev == NULL</code>, menghapus 3 membebaskan node
+pertama sementara <code>head</code> masih menunjuk ke sana. Penelusuran
+berikutnya membaca node yang sudah dibebaskan. Output-nya bahkan bisa
+terlihat benar; AddressSanitizer melaporkan
+<code>heap-use-after-free</code> di pemakaian <code>head</code>
+berikutnya. Soal 4 di PR berisi bug ini.</p>
+</div>
+<h3 id="hal-yang-sama-dengan-pointer-ke-link">Hal yang sama dengan
+pointer ke link</h3>
+<p><code>remove_value</code> butuh dua pointer dan sebuah
+<code>if</code> untuk node pertama, karena pointer yang mengarah ke
+<code>cur</code> bisa <code>*head</code> atau
+<code>prev-&gt;next</code>. Cara kedua menuliskannya menyimpan pointer
+ke <strong>pointer itu</strong>, yang mana pun. Ini
+<a class="src-link" href="../exercises/34/06-remove-link.c" target="_blank" rel="noopener"><code>exercises/34/06-remove-link.c</code></a>:</p>
+<div class="sourceCode" id="cb18"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="dt">bool</span> remove_value<span class="op">(</span><span class="kw">struct</span> node <span class="op">**</span>head<span class="op">,</span> <span class="dt">int</span> value<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> node <span class="op">**</span>link <span class="op">=</span> head<span class="op">;</span></span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> <span class="op">(*</span>link <span class="op">!=</span> NULL <span class="op">&amp;&amp;</span> <span class="op">(*</span>link<span class="op">)-&gt;</span>value <span class="op">!=</span> value<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>        link <span class="op">=</span> <span class="op">&amp;(*</span>link<span class="op">)-&gt;</span>next<span class="op">;</span></span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(*</span>link <span class="op">==</span> NULL<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="kw">false</span><span class="op">;</span></span>
+<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb18-10"><a href="#cb18-10" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> node <span class="op">*</span>doomed <span class="op">=</span> <span class="op">*</span>link<span class="op">;</span></span>
+<span id="cb18-11"><a href="#cb18-11" aria-hidden="true" tabindex="-1"></a>    <span class="op">*</span>link <span class="op">=</span> doomed<span class="op">-&gt;</span>next<span class="op">;</span></span>
+<span id="cb18-12"><a href="#cb18-12" aria-hidden="true" tabindex="-1"></a>    free<span class="op">(</span>doomed<span class="op">);</span></span>
+<span id="cb18-13"><a href="#cb18-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="kw">true</span><span class="op">;</span></span>
+<span id="cb18-14"><a href="#cb18-14" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Langkah demi langkah:</p>
+<ul>
+<li><strong><code>link</code> bertipe
+<code>struct node **</code></strong>: alamat sebuah
+<code>struct node *</code>. Di awal ia bernilai <code>head</code>,
+alamat pointer head milik pemanggil.</li>
+<li><strong><code>*link</code></strong> adalah pointer yang ditunjuk
+<code>link</code>, yaitu node saat ini. <code>(*link)-&gt;value</code>
+adalah nilai node itu; kurungnya diperlukan karena <code>-&gt;</code>
+mengikat lebih kuat daripada <code>*</code>.</li>
+<li><strong><code>link = &amp;(*link)-&gt;next;</code></strong> maju:
+mulai sekarang <code>link</code> menunjuk ke member <code>next</code> di
+dalam node saat ini, yaitu pointer yang mengarah ke node
+berikutnya.</li>
+<li><strong><code>*link = doomed-&gt;next;</code></strong> mengubah
+pointer yang tadi mengarah ke node yang dihapus: head milik pemanggil
+kalau itu node pertama, atau <code>next</code> dari node sebelumnya.
+Satu penugasan mencakup keduanya, jadi tidak ada <code>prev</code> dan
+tidak ada kasus khusus.</li>
+</ul>
+<p>Program ini mencetak penghapusan yang sama dengan
+<code>05-find-remove.c</code>, dan lebih pendek. Buku ini memakai versi
+<code>prev</code>, karena setiap variabelnya adalah node yang bisa kamu
+gambar di diagram, dan kasus node pertama berupa <code>if</code> yang
+terlihat dan bisa di-test tersendiri; versi link memintamu mengikuti
+pointer ke pointer di dalam sebuah node. Keduanya benar, dan versi link
+umum di kode C sungguhan, jadi layak dibaca sekali lagi pelan-pelan.</p>
+<h2 id="list-dan-array-yang-bisa-membesar">List dan array yang bisa
+membesar</h2>
+<p>Linked list bukan array yang lebih baik. Ia lebih baik dalam beberapa
+hal dan lebih buruk dalam hal lain:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>Array yang bisa membesar (Bab 32)</th>
+<th>Linked list</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mencapai elemen nomor <code>i</code></td>
+<td>satu langkah: <code>data[i]</code></td>
+<td><code>i</code> langkah dari head</td>
+</tr>
+<tr>
+<td>Menambah di akhir</td>
+<td>satu langkah, kadang salinan <code>realloc</code></td>
+<td>satu langkah dengan pointer tail</td>
+</tr>
+<tr>
+<td>Menambah atau menghapus di depan</td>
+<td>menggeser setiap elemen</td>
+<td>satu langkah</td>
+</tr>
+<tr>
+<td>Menambah atau menghapus di tengah, sesudah ketemu</td>
+<td>menggeser elemen sesudahnya</td>
+<td>mengubah satu atau dua pointer</td>
+</tr>
+<tr>
+<td>Memori per nilai</td>
+<td>nilainya, ditambah kapasitas yang tidak terpakai</td>
+<td>nilainya ditambah pointer, di bloknya sendiri</td>
+</tr>
+<tr>
+<td>Blok dari <code>malloc</code></td>
+<td>satu</td>
+<td>satu per nilai</td>
+</tr>
+<tr>
+<td>Diurutkan dengan <code>qsort</code></td>
+<td>ya</td>
+<td>tidak</td>
+</tr>
+<tr>
+<td>Pointer ke elemen</td>
+<td>tidak berlaku lagi sesudah <code>realloc</code> (Bab 30)</td>
+<td>tetap berlaku sampai node-nya dibebaskan</td>
+</tr>
+</tbody>
+</table></div>
+<p>Untuk daftar beberapa ribu angka yang lebih banyak dibaca, array
+biasanya menang, bahkan ketika tabelnya bilang sebaliknya:
+nilai-nilainya berdampingan di memori, yang dibaca prosesor jauh lebih
+cepat daripada node yang tersebar di heap. List adalah pilihan yang
+lebih baik kalau nilai sering ditambah dan dihapus di depan atau di
+tengah, kalau kode lain menyimpan pointer ke elemen, atau kalau
+elemennya besar dan tidak boleh berpindah. Antrean (Tantangan) dan
+daftar blok kosong di dalam <code>malloc</code> sendiri adalah linked
+list.</p>
+<h2 id="men-test-fungsi-list">Men-test fungsi list</h2>
+<p>Kode list punya beberapa kasus tepi yang sama di mana-mana: list
+kosong, satu node, node pertama, node terakhir, nilai yang tidak ada.
+Test setiap fungsi dengan masing-masing kasus itu, di bawah
+AddressSanitizer, dan lihat seluruh jalannya:</p>
+<ul>
+<li>output-nya benar di setiap kasus,</li>
+<li>tidak ada laporan,</li>
+<li>jalannya berakhir tanpa laporan leak, jadi setiap node sudah
+dibebaskan.</li>
+</ul>
+<p>Bug list biasanya pointer yang diubah dalam urutan yang salah, atau
+yang sama sekali tidak diubah. AddressSanitizer mengubah sebagian
+besarnya menjadi laporan dengan tiga tempat: di mana node dibuat, di
+mana ia dibebaskan, dan di mana ia dipakai sesudahnya.</p>
+<h2 id="pr">PR</h2>
+<p>File PR ada di <a class="src-link" href="../exercises/34/homework/" target="_blank" rel="noopener"><code>exercises/34/homework/</code></a>. Setiap starter
+bisa di-compile dan dijalankan; Soal 4 di-compile dengan satu warning,
+yang merupakan bagian dari tugasnya. Test setiap solusi dengan
+<code>-g -fsanitize=address</code>.</p>
+<div class="homework">
+<h3 id="soal-1--panjang-jumlah-dan-terbesar">Soal 1 — Panjang, jumlah
+dan terbesar</h3>
+<p>Buka <a class="src-link" href="../exercises/34/homework/01-list-stats.c" target="_blank" rel="noopener"><code>exercises/34/homework/01-list-stats.c</code></a>. Tulis
+<code>list_length</code>, <code>list_sum</code> dan
+<code>list_largest</code>, yang hanya membaca list, dan
+<code>print_stats</code>, yang mencetak ketiganya.
+<code>list_largest</code> mengembalikan <code>false</code> untuk list
+kosong. Untuk list kosong, lalu
+<code>5 -&gt; -20 -&gt; 8 -&gt; 12 -&gt; -4</code>:</p>
+<pre><code>Length 0, sum 0, no largest
+Length 5, sum 1, largest 12</code></pre>
+<h3 id="soal-2--list-kata">Soal 2 — List kata</h3>
+<p>Buka <a class="src-link" href="../exercises/34/homework/02-word-list.c" target="_blank" rel="noopener"><code>exercises/34/homework/02-word-list.c</code></a>. Baca
+baris-baris dan simpan setiap baris yang tidak kosong di list, dengan
+urutan diketik, memakai pointer tail. Setiap node memiliki salinan
+kata-nya sendiri (<code>copy_string</code>). Cetak kata-katanya dengan
+nomor, lalu bebaskan setiap kata dan setiap node:</p>
+<pre><code>$ printf &#39;apple\nbanana\n\ncherry tree\n&#39; | ./word-list
+1. apple
+2. banana
+3. cherry tree</code></pre>
+<h3 id="soal-3--hapus-setiap-yang-cocok">Soal 3 — Hapus setiap yang
+cocok</h3>
+<p>Buka <a class="src-link" href="../exercises/34/homework/03-remove-all.c" target="_blank" rel="noopener"><code>exercises/34/homework/03-remove-all.c</code></a>. Tulis
+<code>size_t remove_all(struct node **head, int value)</code>, yang
+menghapus dan membebaskan setiap node berisi <code>value</code> dan
+mengembalikan jumlahnya. Yang cocok bisa di awal, di akhir,
+bersebelahan, atau semuanya:</p>
+<pre><code>7 -&gt; 7 -&gt; 3 -&gt; 7 -&gt; 7 -&gt; 5 -&gt; 7 -&gt; NULL
+Removed 5: 3 -&gt; 5 -&gt; NULL
+7 -&gt; 7 -&gt; NULL
+Removed 2: NULL
+Removed 0: NULL</code></pre>
+<h3 id="soal-4--perbaiki-list-nya">Soal 4 — Perbaiki list-nya</h3>
+<p>Buka <a class="src-link" href="../exercises/34/homework/04-fix-list.c" target="_blank" rel="noopener"><code>exercises/34/homework/04-fix-list.c</code></a>. Ada tiga bug
+memori di dalamnya. Perbaiki warning compiler lebih dulu, lalu jalankan
+di bawah AddressSanitizer, perbaiki bug di laporan pertama, dan ulangi
+sampai jalannya bersih. Catat jenis setiap bug:</p>
+<pre><code>5 -&gt; 10 -&gt; 15 -&gt; 20 -&gt; 25 -&gt; 30 -&gt; NULL
+Popped 5
+Popped 10
+15 -&gt; 20 -&gt; 25 -&gt; 30 -&gt; NULL
+20 -&gt; 30 -&gt; NULL</code></pre>
+<h3 id="tantangan--antrean">Tantangan — Antrean</h3>
+<p>Buka <a class="src-link" href="../exercises/34/homework/05-queue.c" target="_blank" rel="noopener"><code>exercises/34/homework/05-queue.c</code></a>. Tulis antrean
+sebagai list dengan head, tail dan count: <code>enqueue</code> menambah
+di tail, <code>dequeue</code> mengambil dari head, dan keduanya tidak
+menelusuri list. Angka di sebuah baris masuk antrean; <code>next</code>
+melayani yang paling depan:</p>
+<pre><code>$ printf &#39;5\n9\nnext\n2\nnext\nnext\nnext\n7\n4\nnext\n8\n&#39; | ./queue
+Serving 5
+Serving 9
+Serving 2
+Queue is empty.
+Serving 7
+Left in queue (2): 4 8</code></pre>
+</div>
+<p>Stuck atau sudah selesai? Buka <a
+href="34-linked-lists-solutions.html">halaman solusi PR</a>.</p>
 
     </article>
     <nav class="pager">

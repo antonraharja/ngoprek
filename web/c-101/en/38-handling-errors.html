@@ -3,8 +3,30 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>38 Handling errors — C 101</title>
-  <meta name="robots" content="noindex, follow">
+  <title>38. Handling errors — C 101</title>
+  <meta name="description" content="C 101: A program that reads files, arguments and typed input meets things it cannot control: a file that is not there, a disk that is full, a line that...">
+  <meta name="author" content="Anton Raharja via Claude">
+  <link rel="canonical" href="https://ngoprek.org/c-101/en/38-handling-errors.html">
+  <meta property="og:site_name" content="Ngoprek/Learn">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="38. Handling errors — C 101">
+  <meta property="og:description" content="C 101: A program that reads files, arguments and typed input meets things it cannot control: a file that is not there, a disk that is full, a line that...">
+  <meta property="og:url" content="https://ngoprek.org/c-101/en/38-handling-errors.html">
+  <meta property="og:image" content="https://ngoprek.org/og-image.png?v=74f27f6198">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ngoprek/Learn: programming and informatics learning books, in English and Bahasa Indonesia">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="alternate" type="text/markdown" href="38-handling-errors.md">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="id_ID">
+  <link rel="alternate" hreflang="en" href="https://ngoprek.org/c-101/en/38-handling-errors.html">
+  <link rel="alternate" hreflang="id" href="https://ngoprek.org/c-101/id/38-handling-errors.html">
+  <link rel="alternate" hreflang="x-default" href="https://ngoprek.org/c-101/en/38-handling-errors.html">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ngoprek/Learn", "item": "https://ngoprek.org/"}, {"@type": "ListItem", "position": 2, "name": "C 101", "item": "https://ngoprek.org/c-101/en/index.html"}, {"@type": "ListItem", "position": 3, "name": "38. Handling errors", "item": "https://ngoprek.org/c-101/en/38-handling-errors.html"}]}, {"@type": "TechArticle", "headline": "38. Handling errors", "description": "C 101: A program that reads files, arguments and typed input meets things it cannot control: a file that is not there, a disk that is full, a line that...", "url": "https://ngoprek.org/c-101/en/38-handling-errors.html", "inLanguage": "en", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/", "isPartOf": {"@type": "Book", "name": "C 101", "url": "https://ngoprek.org/c-101/en/index.html", "inLanguage": "en", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/"}}]}</script>
   <link rel="stylesheet" href="../assets/style.css?v=c9fb7c59ec">
 </head>
 <body>
@@ -90,8 +112,1136 @@
   </aside>
   <main>
     <article>
-      <h1>38 Handling errors</h1>
-<p>This page is not yet available.</p>
+      <h1 id="38-handling-errors">38. Handling errors</h1>
+<p>A program that reads files, arguments and typed input meets things it
+cannot control: a file that is not there, a disk that is full, a line
+that says <code>12x</code> where a number should be, memory that runs
+out. None of these are bugs in the program. They are
+<strong>errors</strong>: things that go wrong while it runs, and a good
+program expects them, notices them, says what happened, and stops or
+goes on in a sensible way.</p>
+<p>Many languages have <strong>exceptions</strong>: a failing function
+throws, and the program jumps to code that catches it, or stops with a
+message. C has nothing like that. In C, a function that fails says so
+through its return value, and nothing happens unless the caller looks at
+it. A failure that nobody checks is silent: the program goes on with a
+<code>NULL</code> pointer, a half-written file, or a number that is not
+the one the user typed.</p>
+<p>This chapter covers:</p>
+<ol type="1">
+<li>The ways a C function reports a failure, and which one this book
+uses.</li>
+<li>Saying which failure it was.</li>
+<li>Checking every call that can fail, including <code>fprintf</code>
+and <code>fclose</code>.</li>
+<li>Error messages and the exit status.</li>
+<li><code>strtol</code>, and <code>parse_int</code>, the number reader
+the rest of the book uses.</li>
+<li>Cleaning up on error, with one exit path and <code>goto</code>.</li>
+<li><code>assert</code>, for mistakes in the program itself.</li>
+</ol>
+<p>The examples are in <a class="src-link" href="../exercises/38/" target="_blank" rel="noopener"><code>exercises/38/</code></a>.</p>
+<h2 id="four-ways-to-report-a-failure">Four ways to report a
+failure</h2>
+<p>C programs and libraries use four styles. All four are in
+<a class="src-link" href="../exercises/38/01-error-styles.c" target="_blank" rel="noopener"><code>exercises/38/01-error-styles.c</code></a>:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 38 example: four ways a C function reports that it failed.</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="co">//   1. It returns bool, and hands the result back through a pointer.</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="co">//   2. It returns a pointer, and NULL means failure.</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="co">//   3. It returns a number, and -1 means failure.</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="co">//   4. A library function sets errno, and strerror turns it into text.</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -o error-styles exercises/38/01-error-styles.c</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./error-styles</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;errno.h&gt;</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdbool.h&gt;</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdlib.h&gt;</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;string.h&gt;</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="co">// Style 1. Stores a / b in *result. Returns false, and leaves *result</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a><span class="co">// unchanged, when b is 0.</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a><span class="dt">bool</span> divide<span class="op">(</span><span class="dt">int</span> a<span class="op">,</span> <span class="dt">int</span> b<span class="op">,</span> <span class="dt">int</span> <span class="op">*</span>result<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>b <span class="op">==</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="kw">false</span><span class="op">;</span></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>    <span class="op">*</span>result <span class="op">=</span> a <span class="op">/</span> b<span class="op">;</span></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="kw">true</span><span class="op">;</span></span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a><span class="co">// Style 2. Returns a new copy of text, or NULL when there is not enough</span></span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a><span class="co">// memory. The caller must free it.</span></span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a><span class="dt">char</span> <span class="op">*</span>copy_string<span class="op">(</span><span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>text<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>    <span class="dt">size_t</span> size <span class="op">=</span> strlen<span class="op">(</span>text<span class="op">)</span> <span class="op">+</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span> <span class="op">*</span>copy <span class="op">=</span> malloc<span class="op">(</span>size<span class="op">);</span></span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>copy <span class="op">!=</span> NULL<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>        memcpy<span class="op">(</span>copy<span class="op">,</span> text<span class="op">,</span> size<span class="op">);</span></span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> copy<span class="op">;</span></span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a><span class="co">// Style 3. Returns the index of the first wanted in text, or -1 if there</span></span>
+<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a><span class="co">// is none. A real index is never negative.</span></span>
+<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> find_char<span class="op">(</span><span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>text<span class="op">,</span> <span class="dt">char</span> wanted<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">size_t</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> text<span class="op">[</span>i<span class="op">]</span> <span class="op">!=</span> <span class="ch">&#39;</span><span class="sc">\0</span><span class="ch">&#39;</span><span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>text<span class="op">[</span>i<span class="op">]</span> <span class="op">==</span> wanted<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> <span class="op">(</span><span class="dt">int</span><span class="op">)</span> i<span class="op">;</span></span>
+<span id="cb1-42"><a href="#cb1-42" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb1-43"><a href="#cb1-43" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb1-44"><a href="#cb1-44" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="op">-</span><span class="dv">1</span><span class="op">;</span></span>
+<span id="cb1-45"><a href="#cb1-45" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb1-46"><a href="#cb1-46" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-47"><a href="#cb1-47" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb1-48"><a href="#cb1-48" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> quotient <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb1-49"><a href="#cb1-49" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>divide<span class="op">(</span><span class="dv">7</span><span class="op">,</span> <span class="dv">0</span><span class="op">,</span> <span class="op">&amp;</span>quotient<span class="op">))</span> <span class="op">{</span></span>
+<span id="cb1-50"><a href="#cb1-50" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;1. 7 / 0 is </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> quotient<span class="op">);</span></span>
+<span id="cb1-51"><a href="#cb1-51" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span> <span class="cf">else</span> <span class="op">{</span></span>
+<span id="cb1-52"><a href="#cb1-52" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;1. divide failed: cannot divide by zero</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">);</span></span>
+<span id="cb1-53"><a href="#cb1-53" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb1-54"><a href="#cb1-54" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-55"><a href="#cb1-55" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span> <span class="op">*</span>copy <span class="op">=</span> copy_string<span class="op">(</span><span class="st">&quot;hello&quot;</span><span class="op">);</span></span>
+<span id="cb1-56"><a href="#cb1-56" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>copy <span class="op">==</span> NULL<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb1-57"><a href="#cb1-57" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;2. copy_string failed: not enough memory</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">);</span></span>
+<span id="cb1-58"><a href="#cb1-58" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span> <span class="cf">else</span> <span class="op">{</span></span>
+<span id="cb1-59"><a href="#cb1-59" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;2. copy_string made </span><span class="sc">\&quot;%s\&quot;\n</span><span class="st">&quot;</span><span class="op">,</span> copy<span class="op">);</span></span>
+<span id="cb1-60"><a href="#cb1-60" aria-hidden="true" tabindex="-1"></a>        free<span class="op">(</span>copy<span class="op">);</span></span>
+<span id="cb1-61"><a href="#cb1-61" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb1-62"><a href="#cb1-62" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-63"><a href="#cb1-63" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> at <span class="op">=</span> find_char<span class="op">(</span><span class="st">&quot;hello&quot;</span><span class="op">,</span> <span class="ch">&#39;z&#39;</span><span class="op">);</span></span>
+<span id="cb1-64"><a href="#cb1-64" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>at <span class="op">==</span> <span class="op">-</span><span class="dv">1</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb1-65"><a href="#cb1-65" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;3. find_char failed: no &#39;z&#39; in </span><span class="sc">\&quot;</span><span class="st">hello</span><span class="sc">\&quot;\n</span><span class="st">&quot;</span><span class="op">);</span></span>
+<span id="cb1-66"><a href="#cb1-66" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span> <span class="cf">else</span> <span class="op">{</span></span>
+<span id="cb1-67"><a href="#cb1-67" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;3. find_char found &#39;z&#39; at </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> at<span class="op">);</span></span>
+<span id="cb1-68"><a href="#cb1-68" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb1-69"><a href="#cb1-69" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-70"><a href="#cb1-70" aria-hidden="true" tabindex="-1"></a>    <span class="co">// Style 4. fopen returns NULL, and errno says why.</span></span>
+<span id="cb1-71"><a href="#cb1-71" aria-hidden="true" tabindex="-1"></a>    <span class="dt">FILE</span> <span class="op">*</span>file <span class="op">=</span> fopen<span class="op">(</span><span class="st">&quot;no-such-file.txt&quot;</span><span class="op">,</span> <span class="st">&quot;r&quot;</span><span class="op">);</span></span>
+<span id="cb1-72"><a href="#cb1-72" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>file <span class="op">==</span> NULL<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb1-73"><a href="#cb1-73" aria-hidden="true" tabindex="-1"></a>        <span class="dt">int</span> saved <span class="op">=</span> errno<span class="op">;</span>              <span class="co">// the next library call may change errno</span></span>
+<span id="cb1-74"><a href="#cb1-74" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;4. fopen failed: errno is </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> saved<span class="op">);</span></span>
+<span id="cb1-75"><a href="#cb1-75" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;4. strerror(errno) is </span><span class="sc">\&quot;%s\&quot;\n</span><span class="st">&quot;</span><span class="op">,</span> strerror<span class="op">(</span>saved<span class="op">));</span></span>
+<span id="cb1-76"><a href="#cb1-76" aria-hidden="true" tabindex="-1"></a>        errno <span class="op">=</span> saved<span class="op">;</span></span>
+<span id="cb1-77"><a href="#cb1-77" aria-hidden="true" tabindex="-1"></a>        perror<span class="op">(</span><span class="st">&quot;4. perror says&quot;</span><span class="op">);</span></span>
+<span id="cb1-78"><a href="#cb1-78" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span> <span class="cf">else</span> <span class="op">{</span></span>
+<span id="cb1-79"><a href="#cb1-79" aria-hidden="true" tabindex="-1"></a>        fclose<span class="op">(</span>file<span class="op">);</span></span>
+<span id="cb1-80"><a href="#cb1-80" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb1-81"><a href="#cb1-81" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb1-82"><a href="#cb1-82" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>1. divide failed: cannot divide by zero
+2. copy_string made &quot;hello&quot;
+3. find_char failed: no &#39;z&#39; in &quot;hello&quot;
+4. fopen failed: errno is 2
+4. strerror(errno) is &quot;No such file or directory&quot;
+4. perror says: No such file or directory</code></pre>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Style</th>
+<th>Failure looks like</th>
+<th>Used by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Return <code>bool</code>, result through a pointer</td>
+<td><code>false</code></td>
+<td>this book's functions since Chapter 26</td>
+</tr>
+<tr>
+<td>Return a pointer</td>
+<td><code>NULL</code></td>
+<td><code>malloc</code>, <code>fopen</code>, <code>fgets</code>,
+<code>strchr</code>, <code>copy_string</code></td>
+</tr>
+<tr>
+<td>Return a number</td>
+<td>a value that cannot be an answer: <code>-1</code>, <code>EOF</code>,
+a count that is too small</td>
+<td><code>find_char</code>, <code>fprintf</code> (negative),
+<code>fclose</code> (<code>EOF</code>), <code>sscanf</code></td>
+</tr>
+<tr>
+<td>Set <code>errno</code></td>
+<td><code>errno</code> holds an error number</td>
+<td>most functions that talk to the system, together with one of the
+above</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong><code>bool</code> and a pointer</strong> is the style of
+this book. The return value says only "worked or not", and the result
+travels separately, so every possible result is allowed, including 0 and
+-1. <code>divide</code> cannot use -1 for "failed": -1 is a real answer
+of <code>-7 / 7</code>.</li>
+<li><strong><code>NULL</code></strong> works when the result is a
+pointer anyway. It cannot say why: <code>copy_string</code> returns
+<code>NULL</code> only for one reason, so that is fine, but see the next
+section.</li>
+<li><strong>A special number</strong> works when some values can never
+be real answers. An index is never negative, so -1 is free. The danger
+is that <code>-1</code> looks like a number: code that forgets the check
+uses it as an index.</li>
+<li><strong><code>errno</code></strong> is not a way to report failure
+on its own. It is a global <code>int</code> from
+<code>&lt;errno.h&gt;</code>, which library functions set to an error
+number when they fail, and the return value still says <em>whether</em>
+they failed. <code>strerror(errno)</code> (from
+<code>&lt;string.h&gt;</code>) turns the number into text, and
+<code>perror("text")</code> prints the text, a colon and that message to
+<code>stderr</code> (Chapter 36).</li>
+</ul>
+<p>Three rules for <code>errno</code>:</p>
+<ul>
+<li><strong>Look at it only after a call has failed.</strong> A call
+that works may leave <code>errno</code> unchanged or change it; its
+value says nothing then.</li>
+<li><strong>Look at it at once.</strong> The next library call, even a
+<code>printf</code>, may change it. <code>01-error-styles.c</code> saves
+it in <code>saved</code> first, as Chapter 36 did.</li>
+<li><strong>Not every function sets it.</strong> The C standard says
+<code>malloc</code> need not set <code>errno</code> when it fails (glibc
+does, but code should not count on it), and your own functions do not
+set it at all.</li>
+</ul>
+<h2 id="which-failure-was-it">Which failure was it?</h2>
+<p>Chapter 36's <code>read_file</code> returned <code>NULL</code> both
+when the file could not be opened and when memory ran out, and
+<code>main</code> could not tell which; <code>read_line</code> has the
+same problem with the end of the file and a memory failure. A function
+that can fail in more than one way can return an <code>enum</code>
+(Chapter 33) that names the failure, and hand its result back through a
+pointer. This is <a class="src-link" href="../exercises/38/02-which-failure.c" target="_blank" rel="noopener"><code>exercises/38/02-which-failure.c</code></a>:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 38 example: a function that can fail in more than one way</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="co">// says which way with an enum. read_file of Chapter 36 returned NULL</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="co">// both when the file could not be opened and when memory ran out; this</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="co">// version returns a result code and hands the text back through a</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="co">// pointer.</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -o which-failure exercises/38/02-which-failure.c</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./which-failure exercises/36/poem.txt</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;errno.h&gt;</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdlib.h&gt;</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;string.h&gt;</span></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a><span class="kw">enum</span> read_result <span class="op">{</span></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>    READ_OK<span class="op">,</span></span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>    READ_CANNOT_OPEN<span class="op">,</span>       <span class="co">// errno says why</span></span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>    READ_NO_MEMORY<span class="op">,</span></span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>    READ_RESULT_COUNT</span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a><span class="co">// Reads the whole file at path into a new string and stores its address</span></span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a><span class="co">// in *text. Returns READ_OK, or which step failed; then *text is left</span></span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a><span class="co">// unchanged. The caller must free the string.</span></span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a><span class="kw">enum</span> read_result read_file<span class="op">(</span><span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>path<span class="op">,</span> <span class="dt">char</span> <span class="op">**</span>text<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a>    <span class="dt">FILE</span> <span class="op">*</span>in <span class="op">=</span> fopen<span class="op">(</span>path<span class="op">,</span> <span class="st">&quot;r&quot;</span><span class="op">);</span></span>
+<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>in <span class="op">==</span> NULL<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> READ_CANNOT_OPEN<span class="op">;</span></span>
+<span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb3-29"><a href="#cb3-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-30"><a href="#cb3-30" aria-hidden="true" tabindex="-1"></a>    <span class="dt">size_t</span> capacity <span class="op">=</span> <span class="dv">64</span><span class="op">;</span></span>
+<span id="cb3-31"><a href="#cb3-31" aria-hidden="true" tabindex="-1"></a>    <span class="dt">size_t</span> length <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb3-32"><a href="#cb3-32" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span> <span class="op">*</span>buffer <span class="op">=</span> malloc<span class="op">(</span>capacity<span class="op">);</span></span>
+<span id="cb3-33"><a href="#cb3-33" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>buffer <span class="op">==</span> NULL<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-34"><a href="#cb3-34" aria-hidden="true" tabindex="-1"></a>        fclose<span class="op">(</span>in<span class="op">);</span></span>
+<span id="cb3-35"><a href="#cb3-35" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> READ_NO_MEMORY<span class="op">;</span></span>
+<span id="cb3-36"><a href="#cb3-36" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb3-37"><a href="#cb3-37" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-38"><a href="#cb3-38" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> c <span class="op">=</span> fgetc<span class="op">(</span>in<span class="op">);</span></span>
+<span id="cb3-39"><a href="#cb3-39" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> <span class="op">(</span>c <span class="op">!=</span> EOF<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-40"><a href="#cb3-40" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>length <span class="op">+</span> <span class="dv">1</span> <span class="op">==</span> capacity<span class="op">)</span> <span class="op">{</span>   <span class="co">// keep room for the &#39;\0&#39;</span></span>
+<span id="cb3-41"><a href="#cb3-41" aria-hidden="true" tabindex="-1"></a>            <span class="dt">char</span> <span class="op">*</span>bigger <span class="op">=</span> realloc<span class="op">(</span>buffer<span class="op">,</span> capacity <span class="op">*</span> <span class="dv">2</span><span class="op">);</span></span>
+<span id="cb3-42"><a href="#cb3-42" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> <span class="op">(</span>bigger <span class="op">==</span> NULL<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-43"><a href="#cb3-43" aria-hidden="true" tabindex="-1"></a>                free<span class="op">(</span>buffer<span class="op">);</span></span>
+<span id="cb3-44"><a href="#cb3-44" aria-hidden="true" tabindex="-1"></a>                fclose<span class="op">(</span>in<span class="op">);</span></span>
+<span id="cb3-45"><a href="#cb3-45" aria-hidden="true" tabindex="-1"></a>                <span class="cf">return</span> READ_NO_MEMORY<span class="op">;</span></span>
+<span id="cb3-46"><a href="#cb3-46" aria-hidden="true" tabindex="-1"></a>            <span class="op">}</span></span>
+<span id="cb3-47"><a href="#cb3-47" aria-hidden="true" tabindex="-1"></a>            buffer <span class="op">=</span> bigger<span class="op">;</span></span>
+<span id="cb3-48"><a href="#cb3-48" aria-hidden="true" tabindex="-1"></a>            capacity <span class="op">*=</span> <span class="dv">2</span><span class="op">;</span></span>
+<span id="cb3-49"><a href="#cb3-49" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb3-50"><a href="#cb3-50" aria-hidden="true" tabindex="-1"></a>        buffer<span class="op">[</span>length<span class="op">]</span> <span class="op">=</span> <span class="op">(</span><span class="dt">char</span><span class="op">)</span> c<span class="op">;</span></span>
+<span id="cb3-51"><a href="#cb3-51" aria-hidden="true" tabindex="-1"></a>        length<span class="op">++;</span></span>
+<span id="cb3-52"><a href="#cb3-52" aria-hidden="true" tabindex="-1"></a>        c <span class="op">=</span> fgetc<span class="op">(</span>in<span class="op">);</span></span>
+<span id="cb3-53"><a href="#cb3-53" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb3-54"><a href="#cb3-54" aria-hidden="true" tabindex="-1"></a>    buffer<span class="op">[</span>length<span class="op">]</span> <span class="op">=</span> <span class="ch">&#39;</span><span class="sc">\0</span><span class="ch">&#39;</span><span class="op">;</span></span>
+<span id="cb3-55"><a href="#cb3-55" aria-hidden="true" tabindex="-1"></a>    fclose<span class="op">(</span>in<span class="op">);</span></span>
+<span id="cb3-56"><a href="#cb3-56" aria-hidden="true" tabindex="-1"></a>    <span class="op">*</span>text <span class="op">=</span> buffer<span class="op">;</span></span>
+<span id="cb3-57"><a href="#cb3-57" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> READ_OK<span class="op">;</span></span>
+<span id="cb3-58"><a href="#cb3-58" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb3-59"><a href="#cb3-59" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-60"><a href="#cb3-60" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">int</span> argc<span class="op">,</span> <span class="dt">char</span> <span class="op">*</span>argv<span class="op">[])</span> <span class="op">{</span></span>
+<span id="cb3-61"><a href="#cb3-61" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>argc <span class="op">!=</span> <span class="dv">2</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-62"><a href="#cb3-62" aria-hidden="true" tabindex="-1"></a>        fprintf<span class="op">(</span>stderr<span class="op">,</span> <span class="st">&quot;usage: </span><span class="sc">%s</span><span class="st"> FILE</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> argv<span class="op">[</span><span class="dv">0</span><span class="op">]);</span></span>
+<span id="cb3-63"><a href="#cb3-63" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> EXIT_FAILURE<span class="op">;</span></span>
+<span id="cb3-64"><a href="#cb3-64" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb3-65"><a href="#cb3-65" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-66"><a href="#cb3-66" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span> <span class="op">*</span>text <span class="op">=</span> NULL<span class="op">;</span></span>
+<span id="cb3-67"><a href="#cb3-67" aria-hidden="true" tabindex="-1"></a>    <span class="kw">enum</span> read_result result <span class="op">=</span> read_file<span class="op">(</span>argv<span class="op">[</span><span class="dv">1</span><span class="op">],</span> <span class="op">&amp;</span>text<span class="op">);</span></span>
+<span id="cb3-68"><a href="#cb3-68" aria-hidden="true" tabindex="-1"></a>    <span class="cf">switch</span> <span class="op">(</span>result<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-69"><a href="#cb3-69" aria-hidden="true" tabindex="-1"></a>        <span class="cf">case</span> READ_OK<span class="op">:</span></span>
+<span id="cb3-70"><a href="#cb3-70" aria-hidden="true" tabindex="-1"></a>            printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%s</span><span class="st">: </span><span class="sc">%zu</span><span class="st"> bytes</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> argv<span class="op">[</span><span class="dv">1</span><span class="op">],</span> strlen<span class="op">(</span>text<span class="op">));</span></span>
+<span id="cb3-71"><a href="#cb3-71" aria-hidden="true" tabindex="-1"></a>            free<span class="op">(</span>text<span class="op">);</span></span>
+<span id="cb3-72"><a href="#cb3-72" aria-hidden="true" tabindex="-1"></a>            <span class="cf">break</span><span class="op">;</span></span>
+<span id="cb3-73"><a href="#cb3-73" aria-hidden="true" tabindex="-1"></a>        <span class="cf">case</span> READ_CANNOT_OPEN<span class="op">:</span></span>
+<span id="cb3-74"><a href="#cb3-74" aria-hidden="true" tabindex="-1"></a>            fprintf<span class="op">(</span>stderr<span class="op">,</span> <span class="st">&quot;which-failure: </span><span class="sc">%s</span><span class="st">: </span><span class="sc">%s\n</span><span class="st">&quot;</span><span class="op">,</span> argv<span class="op">[</span><span class="dv">1</span><span class="op">],</span> strerror<span class="op">(</span>errno<span class="op">));</span></span>
+<span id="cb3-75"><a href="#cb3-75" aria-hidden="true" tabindex="-1"></a>            <span class="cf">break</span><span class="op">;</span></span>
+<span id="cb3-76"><a href="#cb3-76" aria-hidden="true" tabindex="-1"></a>        <span class="cf">case</span> READ_NO_MEMORY<span class="op">:</span></span>
+<span id="cb3-77"><a href="#cb3-77" aria-hidden="true" tabindex="-1"></a>            fprintf<span class="op">(</span>stderr<span class="op">,</span> <span class="st">&quot;which-failure: </span><span class="sc">%s</span><span class="st">: not enough memory</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> argv<span class="op">[</span><span class="dv">1</span><span class="op">]);</span></span>
+<span id="cb3-78"><a href="#cb3-78" aria-hidden="true" tabindex="-1"></a>            <span class="cf">break</span><span class="op">;</span></span>
+<span id="cb3-79"><a href="#cb3-79" aria-hidden="true" tabindex="-1"></a>        <span class="cf">case</span> READ_RESULT_COUNT<span class="op">:</span></span>
+<span id="cb3-80"><a href="#cb3-80" aria-hidden="true" tabindex="-1"></a>            <span class="cf">break</span><span class="op">;</span></span>
+<span id="cb3-81"><a href="#cb3-81" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb3-82"><a href="#cb3-82" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-83"><a href="#cb3-83" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>result <span class="op">!=</span> READ_OK<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-84"><a href="#cb3-84" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> EXIT_FAILURE<span class="op">;</span></span>
+<span id="cb3-85"><a href="#cb3-85" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb3-86"><a href="#cb3-86" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> EXIT_SUCCESS<span class="op">;</span></span>
+<span id="cb3-87"><a href="#cb3-87" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>$ ./which-failure exercises/36/poem.txt
+exercises/36/poem.txt: 208 bytes
+$ ./which-failure missing.txt
+which-failure: missing.txt: No such file or directory</code></pre>
+<ul>
+<li><strong><code>READ_OK</code> is the first enumerator</strong>, so it
+is 0. Every failure has its own name, and the comment on
+<code>READ_CANNOT_OPEN</code> says that <code>errno</code> is valid for
+it.</li>
+<li><strong><code>*text</code> is set only on success</strong>, as with
+the <code>bool</code> style. On failure there is nothing to free.</li>
+<li><strong>The <code>switch</code> has a case for every
+enumerator</strong> and no <code>default</code>, as in Chapter 33, so a
+new kind of failure added to the enum makes <code>-Wswitch</code> point
+at this <code>switch</code>.</li>
+</ul>
+<p>The book keeps <code>bool</code> as its default and uses an enum only
+where the caller acts differently for different failures. Often the
+caller does the same thing for all of them (print a message, give up),
+and then <code>bool</code> with a message printed inside the function,
+as later in this chapter, is simpler.</p>
+<h2 id="check-every-call-that-can-fail">Check every call that can
+fail</h2>
+<p>The rule is short: <strong>every call that can fail gets a
+check</strong>, and the check decides what happens next. The calls this
+book uses that can fail:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Call</th>
+<th>Failure</th>
+<th>Usual reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>malloc</code>, <code>calloc</code>, <code>realloc</code></td>
+<td><code>NULL</code></td>
+<td>not enough memory</td>
+</tr>
+<tr>
+<td><code>fopen</code></td>
+<td><code>NULL</code></td>
+<td>no such file, no permission, no such folder</td>
+</tr>
+<tr>
+<td><code>fgets</code></td>
+<td><code>NULL</code></td>
+<td>end of input, or a read error: <code>ferror</code> tells them
+apart</td>
+</tr>
+<tr>
+<td><code>fgetc</code>, <code>getchar</code></td>
+<td><code>EOF</code></td>
+<td>the same</td>
+</tr>
+<tr>
+<td><code>fprintf</code>, <code>printf</code></td>
+<td>a negative number</td>
+<td>the disk is full, the file was closed</td>
+</tr>
+<tr>
+<td><code>fclose</code> on a file you wrote</td>
+<td><code>EOF</code></td>
+<td>the last part of the buffer could not be written</td>
+</tr>
+<tr>
+<td><code>sscanf</code></td>
+<td>fewer conversions than asked for</td>
+<td>the text did not match</td>
+</tr>
+<tr>
+<td><code>strtol</code></td>
+<td>see below</td>
+<td>the text is not a number, or it is too large</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>fclose</code> is the one that surprises people. Output to a
+file waits in a buffer (Chapter 36), so <code>fprintf</code> usually
+only copies bytes into memory. The real writing happens when the buffer
+is full, and for the last piece, in <code>fclose</code>. If the disk is
+full, that is the moment it fails. This is
+<a class="src-link" href="../exercises/38/03-save-numbers.c" target="_blank" rel="noopener"><code>exercises/38/03-save-numbers.c</code></a>:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 38 example: writing a file and checking every call that can</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="co">// fail: fopen, each fprintf, and fclose. Errors go to stderr in the form</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="co">// &quot;save-numbers: what failed: reason&quot;, and the exit status tells the</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="co">// shell whether the file was written.</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -o save-numbers exercises/38/03-save-numbers.c</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./save-numbers numbers.txt</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;errno.h&gt;</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdlib.h&gt;</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;string.h&gt;</span></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">int</span> argc<span class="op">,</span> <span class="dt">char</span> <span class="op">*</span>argv<span class="op">[])</span> <span class="op">{</span></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>argc <span class="op">!=</span> <span class="dv">2</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>        fprintf<span class="op">(</span>stderr<span class="op">,</span> <span class="st">&quot;usage: </span><span class="sc">%s</span><span class="st"> FILE</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> argv<span class="op">[</span><span class="dv">0</span><span class="op">]);</span></span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> EXIT_FAILURE<span class="op">;</span></span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>    <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>path <span class="op">=</span> argv<span class="op">[</span><span class="dv">1</span><span class="op">];</span></span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>    <span class="dt">FILE</span> <span class="op">*</span>out <span class="op">=</span> fopen<span class="op">(</span>path<span class="op">,</span> <span class="st">&quot;w&quot;</span><span class="op">);</span></span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>out <span class="op">==</span> NULL<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>        fprintf<span class="op">(</span>stderr<span class="op">,</span> <span class="st">&quot;save-numbers: </span><span class="sc">%s</span><span class="st">: </span><span class="sc">%s\n</span><span class="st">&quot;</span><span class="op">,</span> path<span class="op">,</span> strerror<span class="op">(</span>errno<span class="op">));</span></span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> EXIT_FAILURE<span class="op">;</span></span>
+<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">1</span><span class="op">;</span> i <span class="op">&lt;=</span> <span class="dv">1000</span><span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>fprintf<span class="op">(</span>out<span class="op">,</span> <span class="st">&quot;</span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> i<span class="op">)</span> <span class="op">&lt;</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a>            fprintf<span class="op">(</span>stderr<span class="op">,</span> <span class="st">&quot;save-numbers: </span><span class="sc">%s</span><span class="st">: </span><span class="sc">%s\n</span><span class="st">&quot;</span><span class="op">,</span> path<span class="op">,</span> strerror<span class="op">(</span>errno<span class="op">));</span></span>
+<span id="cb5-29"><a href="#cb5-29" aria-hidden="true" tabindex="-1"></a>            fclose<span class="op">(</span>out<span class="op">);</span></span>
+<span id="cb5-30"><a href="#cb5-30" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> EXIT_FAILURE<span class="op">;</span></span>
+<span id="cb5-31"><a href="#cb5-31" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb5-32"><a href="#cb5-32" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb5-33"><a href="#cb5-33" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-34"><a href="#cb5-34" aria-hidden="true" tabindex="-1"></a>    <span class="co">// fclose writes what is still waiting in the buffer, so it can fail.</span></span>
+<span id="cb5-35"><a href="#cb5-35" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>fclose<span class="op">(</span>out<span class="op">)</span> <span class="op">==</span> EOF<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb5-36"><a href="#cb5-36" aria-hidden="true" tabindex="-1"></a>        fprintf<span class="op">(</span>stderr<span class="op">,</span> <span class="st">&quot;save-numbers: </span><span class="sc">%s</span><span class="st">: </span><span class="sc">%s\n</span><span class="st">&quot;</span><span class="op">,</span> path<span class="op">,</span> strerror<span class="op">(</span>errno<span class="op">));</span></span>
+<span id="cb5-37"><a href="#cb5-37" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> EXIT_FAILURE<span class="op">;</span></span>
+<span id="cb5-38"><a href="#cb5-38" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb5-39"><a href="#cb5-39" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-40"><a href="#cb5-40" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;Wrote 1000 numbers to </span><span class="sc">%s</span><span class="st">.</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> path<span class="op">);</span></span>
+<span id="cb5-41"><a href="#cb5-41" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> EXIT_SUCCESS<span class="op">;</span></span>
+<span id="cb5-42"><a href="#cb5-42" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Linux has a file that always behaves like a full disk,
+<code>/dev/full</code>. Writing to it fails with "No space left on
+device", which makes it a good test of write checks:</p>
+<pre><code>$ ./save-numbers numbers.txt
+Wrote 1000 numbers to numbers.txt.
+$ ./save-numbers /dev/full
+save-numbers: /dev/full: No space left on device
+$ ./save-numbers no-dir/numbers.txt
+save-numbers: no-dir/numbers.txt: No such file or directory
+$ ./save-numbers /numbers.txt
+save-numbers: /numbers.txt: Permission denied</code></pre>
+<p>With <code>/dev/full</code>, <code>fopen</code> works, and all 1000
+<code>fprintf</code> calls work as well: the numbers fill only 3,893
+bytes, which fit in the buffer. The error comes from
+<code>fclose</code>. Without that last check, the program would print
+<code>Wrote 1000 numbers</code> about a file that holds nothing.</p>
+<div class="try-this">
+<p>Change the loop in <a class="src-link" href="../exercises/38/03-save-numbers.c" target="_blank" rel="noopener"><code>exercises/38/03-save-numbers.c</code></a> to
+write 100,000 numbers, compile, and run it with <code>/dev/full</code>.
+Which check reports the error now? Then remove the check on
+<code>fclose</code> and run the original version with
+<code>/dev/full</code>: what does it print?</p>
+</div>
+<h2 id="error-messages-and-the-exit-status">Error messages and the exit
+status</h2>
+<h3 id="the-message">The message</h3>
+<p>Every error message in this book has the same form, the form most
+command-line tools use:</p>
+<pre><code>program: what failed: reason</code></pre>
+<ul>
+<li><strong><code>program</code></strong> is the name of the tool. When
+one tool runs another, or a script runs ten tools, the name says which
+one complained.</li>
+<li><strong><code>what failed</code></strong> is the thing it was
+working on: a file name, a line, an argument.
+<code>save-numbers: No space left on device</code> would not say which
+file.</li>
+<li><strong><code>reason</code></strong> is <code>strerror(errno)</code>
+when the failing call sets <code>errno</code>, or a short text of your
+own (<code>not a whole number</code>) when it does not.</li>
+</ul>
+<p>The message goes to <strong><code>stderr</code></strong>. A user who
+sends the output to a file with <code>&gt; out.txt</code> still sees the
+errors in the terminal, and the file holds only real output. The usage
+message of Chapter 37 goes to <code>stderr</code> too; it uses
+<code>argv[0]</code>, the name the program was started with, so it shows
+<code>./save-numbers</code>.</p>
+<h3 id="the-exit-status">The exit status</h3>
+<p>Since Chapter 18, <code>main</code> has returned 1 when the program
+could not do its job, and Chapter 37 wrote that as
+<code>EXIT_FAILURE</code>. The value is the program's <strong>exit
+status</strong>: the shell keeps it in <code>$?</code> until the next
+command ends.</p>
+<pre><code>$ ./save-numbers numbers.txt
+Wrote 1000 numbers to numbers.txt.
+$ echo $?
+0
+$ ./save-numbers /dev/full
+save-numbers: /dev/full: No space left on device
+$ echo $?
+1</code></pre>
+<p>0 means success; anything else means failure.
+<code>EXIT_SUCCESS</code> is 0 and <code>EXIT_FAILURE</code> is 1 on
+Linux. Some tools use different non-zero values for different failures
+(<code>grep</code> returns 1 for "nothing found" and 2 for an error),
+which is worth it only when a caller needs to tell them apart; this book
+uses <code>EXIT_FAILURE</code> for all of them.</p>
+<p>The shell uses the status to decide what to run next.
+<code>&amp;&amp;</code> runs the second command only when the first one
+succeeded, <code>||</code> only when it failed:</p>
+<pre><code>$ ./save-numbers out.txt &amp;&amp; echo saved
+Wrote 1000 numbers to out.txt.
+saved
+$ ./save-numbers /dev/full &amp;&amp; echo saved
+save-numbers: /dev/full: No space left on device
+$ ./save-numbers /dev/full || echo &quot;not saved&quot;
+save-numbers: /dev/full: No space left on device
+not saved</code></pre>
+<p>A script that runs a tool and goes on as if it worked, when the tool
+returned 0 after a failure, does damage later. A tool's exit status is
+part of what it promises, like its output. Two exit statuses you have
+already seen came from somewhere else: AddressSanitizer changes the
+status to 1 when it finds a leak (Chapter 30), and a program stopped by
+<code>abort</code>, as in the <code>assert</code> section below, ends
+with 134.</p>
+<h3 id="ending-from-inside-a-function">Ending from inside a
+function</h3>
+<p>The failure is usually noticed deep inside some function, and the
+status is returned by <code>main</code>. The book's way is to pass the
+failure up: the function returns <code>false</code> (after printing a
+message, or leaving that to its caller), each caller checks it and
+returns <code>false</code> too, and <code>main</code> turns it into
+<code>EXIT_FAILURE</code>, as <code>copy_file</code> and
+<code>main</code> do later in this chapter.</p>
+<p><code>exit(EXIT_FAILURE);</code> from <code>&lt;stdlib.h&gt;</code>
+ends the program at once, from any function. It is tempting, and this
+book does not use it outside <code>main</code>: the callers never get
+the chance to free memory or close and check their files, and a function
+that may end the whole program cannot be tested for its failures
+(Chapter 39). It is fine in <code>main</code>, where it means the same
+as <code>return</code>.</p>
+<h2 id="turning-text-into-numbers-strtol">Turning text into numbers:
+<code>strtol</code></h2>
+<p>Chapter 14 used <code>atoi</code>, which returns 0 both for
+<code>"0"</code> and for <code>"abc"</code>. Chapter 16 switched to
+<code>sscanf(line, "%d", &amp;n)</code>, which reports whether it found
+a number, but takes <code>17 x</code> as 17. Chapter 37's
+<code>parse_int</code> added <code>" %c"</code> to catch text after the
+number. One problem is left, as Chapter 37 said: a number too large for
+an <code>int</code>. For <code>%d</code>, the C standard says that a
+number out of range is undefined behaviour, and glibc's
+<code>sscanf</code> turns <code>3000000000</code> into -1294967296 and
+<code>99999999999999999999</code> into -1, and still returns 1, "one
+number found".</p>
+<p><code>strtol</code> ("string to long"), from
+<code>&lt;stdlib.h&gt;</code>, reports everything:</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="dt">long</span> strtol<span class="op">(</span><span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>text<span class="op">,</span> <span class="dt">char</span> <span class="op">**</span>end<span class="op">,</span> <span class="dt">int</span> base<span class="op">);</span></span></code></pre></div>
+<ul>
+<li>It skips spaces at the start, reads an optional <code>+</code> or
+<code>-</code>, then as many digits as it can, in <code>base</code> (10
+for normal numbers).</li>
+<li>It returns the number as a <code>long</code>.</li>
+<li>It stores in <code>*end</code> the address of the first character it
+did not use. If it found no digits at all, <code>*end</code> is
+<code>text</code> itself.</li>
+<li>When the number does not fit in a <code>long</code>, it returns
+<code>LONG_MAX</code> or <code>LONG_MIN</code> and sets
+<code>errno</code> to <code>ERANGE</code>. When it does fit, it leaves
+<code>errno</code> unchanged, so the caller sets <code>errno = 0</code>
+before the call.</li>
+</ul>
+<p><a class="src-link" href="../exercises/38/04-strtol.c" target="_blank" rel="noopener"><code>exercises/38/04-strtol.c</code></a> shows what it reports for
+different texts:</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 38 example: what strtol reports. For each text it prints the</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="co">// value, how many characters strtol used (end - text), whether errno</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="co">// was set to ERANGE, and the rest of the text after the number.</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -o strtol exercises/38/04-strtol.c</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./strtol</span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;errno.h&gt;</span></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stddef.h&gt;</span></span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdlib.h&gt;</span></span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> show<span class="op">(</span><span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>text<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span> <span class="op">*</span>end <span class="op">=</span> NULL<span class="op">;</span></span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a>    errno <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a>    <span class="dt">long</span> value <span class="op">=</span> strtol<span class="op">(</span>text<span class="op">,</span> <span class="op">&amp;</span>end<span class="op">,</span> <span class="dv">10</span><span class="op">);</span></span>
+<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-17"><a href="#cb11-17" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span> shown<span class="op">[</span><span class="dv">30</span><span class="op">]</span> <span class="op">=</span> <span class="st">&quot;&quot;</span><span class="op">;</span></span>
+<span id="cb11-18"><a href="#cb11-18" aria-hidden="true" tabindex="-1"></a>    snprintf<span class="op">(</span>shown<span class="op">,</span> <span class="kw">sizeof</span> shown<span class="op">,</span> <span class="st">&quot;[</span><span class="sc">%s</span><span class="st">]&quot;</span><span class="op">,</span> text<span class="op">);</span></span>
+<span id="cb11-19"><a href="#cb11-19" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%-24s</span><span class="st"> </span><span class="sc">%20ld</span><span class="st"> </span><span class="sc">%5td</span><span class="st">  &quot;</span><span class="op">,</span> shown<span class="op">,</span> value<span class="op">,</span> end <span class="op">-</span> text<span class="op">);</span></span>
+<span id="cb11-20"><a href="#cb11-20" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>errno <span class="op">==</span> ERANGE<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb11-21"><a href="#cb11-21" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;ERANGE &quot;</span><span class="op">);</span></span>
+<span id="cb11-22"><a href="#cb11-22" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span> <span class="cf">else</span> <span class="op">{</span></span>
+<span id="cb11-23"><a href="#cb11-23" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;0      &quot;</span><span class="op">);</span></span>
+<span id="cb11-24"><a href="#cb11-24" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb11-25"><a href="#cb11-25" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;[</span><span class="sc">%s</span><span class="st">]</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> end<span class="op">);</span></span>
+<span id="cb11-26"><a href="#cb11-26" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb11-27"><a href="#cb11-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-28"><a href="#cb11-28" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb11-29"><a href="#cb11-29" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%-24s</span><span class="st"> </span><span class="sc">%20s</span><span class="st"> </span><span class="sc">%5s</span><span class="st">  </span><span class="sc">%-7s%s\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="st">&quot;text&quot;</span><span class="op">,</span> <span class="st">&quot;value&quot;</span><span class="op">,</span> <span class="st">&quot;used&quot;</span><span class="op">,</span> <span class="st">&quot;errno&quot;</span><span class="op">,</span> <span class="st">&quot;rest&quot;</span><span class="op">);</span></span>
+<span id="cb11-30"><a href="#cb11-30" aria-hidden="true" tabindex="-1"></a>    show<span class="op">(</span><span class="st">&quot;42&quot;</span><span class="op">);</span></span>
+<span id="cb11-31"><a href="#cb11-31" aria-hidden="true" tabindex="-1"></a>    show<span class="op">(</span><span class="st">&quot;-17&quot;</span><span class="op">);</span></span>
+<span id="cb11-32"><a href="#cb11-32" aria-hidden="true" tabindex="-1"></a>    show<span class="op">(</span><span class="st">&quot;  8&quot;</span><span class="op">);</span></span>
+<span id="cb11-33"><a href="#cb11-33" aria-hidden="true" tabindex="-1"></a>    show<span class="op">(</span><span class="st">&quot;12abc&quot;</span><span class="op">);</span></span>
+<span id="cb11-34"><a href="#cb11-34" aria-hidden="true" tabindex="-1"></a>    show<span class="op">(</span><span class="st">&quot;12 &quot;</span><span class="op">);</span></span>
+<span id="cb11-35"><a href="#cb11-35" aria-hidden="true" tabindex="-1"></a>    show<span class="op">(</span><span class="st">&quot;abc&quot;</span><span class="op">);</span></span>
+<span id="cb11-36"><a href="#cb11-36" aria-hidden="true" tabindex="-1"></a>    show<span class="op">(</span><span class="st">&quot;&quot;</span><span class="op">);</span></span>
+<span id="cb11-37"><a href="#cb11-37" aria-hidden="true" tabindex="-1"></a>    show<span class="op">(</span><span class="st">&quot;-&quot;</span><span class="op">);</span></span>
+<span id="cb11-38"><a href="#cb11-38" aria-hidden="true" tabindex="-1"></a>    show<span class="op">(</span><span class="st">&quot;3000000000&quot;</span><span class="op">);</span></span>
+<span id="cb11-39"><a href="#cb11-39" aria-hidden="true" tabindex="-1"></a>    show<span class="op">(</span><span class="st">&quot;99999999999999999999&quot;</span><span class="op">);</span></span>
+<span id="cb11-40"><a href="#cb11-40" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb11-41"><a href="#cb11-41" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>text                                    value  used  errno  rest
+[42]                                       42     2  0      []
+[-17]                                     -17     3  0      []
+[  8]                                       8     3  0      []
+[12abc]                                    12     2  0      [abc]
+[12 ]                                      12     2  0      [ ]
+[abc]                                       0     0  0      [abc]
+[]                                          0     0  0      []
+[-]                                         0     0  0      [-]
+[3000000000]                       3000000000    10  0      []
+[99999999999999999999]    9223372036854775807    20  ERANGE []</code></pre>
+<p>Each line answers one question:</p>
+<ul>
+<li><strong>Were there digits?</strong> <code>used</code> is 0 for
+<code>abc</code>, the empty text and <code>-</code> alone:
+<code>end</code> stayed at <code>text</code>, and the value 0 means
+nothing.</li>
+<li><strong>Was there anything after the number?</strong>
+<code>rest</code> is not empty for <code>12abc</code> and
+<code>12 </code>. <code>strtol</code> stops at the first character that
+is not a digit and is happy with what it has; the caller decides whether
+the rest is allowed.</li>
+<li><strong>Did it fit?</strong> <code>99999999999999999999</code> is
+too large even for a <code>long</code>: <code>ERANGE</code>, and the
+value is <code>LONG_MAX</code>. <code>3000000000</code> fits in a
+<code>long</code>, which is 8 bytes on 64-bit Linux, but not in an
+<code>int</code>; that check is the caller's too. (On Windows compilers
+<code>long</code> is 4 bytes, and there <code>3000000000</code> gives
+<code>ERANGE</code> already.)</li>
+<li><code>end - text</code> is a pointer difference, printed with
+<code>%td</code> (Chapter 27).</li>
+</ul>
+<h3 id="parse_int"><code>parse_int</code></h3>
+<p>All those checks belong in one function, written once.
+<a class="src-link" href="../exercises/38/05-parse-int.c" target="_blank" rel="noopener"><code>exercises/38/05-parse-int.c</code></a>:</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 38 example: parse_int, a strtol wrapper that accepts a line</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="co">// only when all of it is one whole number that fits in an int. The rest</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="co">// of the book uses it instead of atoi. Each input line is checked and</span></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a><span class="co">// the result printed.</span></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -o parse-int exercises/38/05-parse-int.c</span></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./parse-int</span></span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a><span class="co">// End the input with Ctrl+D on a new line.</span></span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;errno.h&gt;</span></span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;limits.h&gt;</span></span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdbool.h&gt;</span></span>
+<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdlib.h&gt;</span></span>
+<span id="cb13-14"><a href="#cb13-14" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;string.h&gt;</span></span>
+<span id="cb13-15"><a href="#cb13-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-16"><a href="#cb13-16" aria-hidden="true" tabindex="-1"></a><span class="co">// Converts text to an int and stores it in *out. Returns false, and</span></span>
+<span id="cb13-17"><a href="#cb13-17" aria-hidden="true" tabindex="-1"></a><span class="co">// leaves *out unchanged, when text is not a whole number in base 10,</span></span>
+<span id="cb13-18"><a href="#cb13-18" aria-hidden="true" tabindex="-1"></a><span class="co">// has anything after the number, or does not fit in an int. Spaces</span></span>
+<span id="cb13-19"><a href="#cb13-19" aria-hidden="true" tabindex="-1"></a><span class="co">// before the number are allowed (strtol skips them); spaces after it</span></span>
+<span id="cb13-20"><a href="#cb13-20" aria-hidden="true" tabindex="-1"></a><span class="co">// are not.</span></span>
+<span id="cb13-21"><a href="#cb13-21" aria-hidden="true" tabindex="-1"></a><span class="dt">bool</span> parse_int<span class="op">(</span><span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>text<span class="op">,</span> <span class="dt">int</span> <span class="op">*</span>out<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb13-22"><a href="#cb13-22" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span> <span class="op">*</span>end <span class="op">=</span> NULL<span class="op">;</span></span>
+<span id="cb13-23"><a href="#cb13-23" aria-hidden="true" tabindex="-1"></a>    errno <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb13-24"><a href="#cb13-24" aria-hidden="true" tabindex="-1"></a>    <span class="dt">long</span> value <span class="op">=</span> strtol<span class="op">(</span>text<span class="op">,</span> <span class="op">&amp;</span>end<span class="op">,</span> <span class="dv">10</span><span class="op">);</span></span>
+<span id="cb13-25"><a href="#cb13-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-26"><a href="#cb13-26" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>end <span class="op">==</span> text<span class="op">)</span> <span class="op">{</span>                  <span class="co">// no digits at all</span></span>
+<span id="cb13-27"><a href="#cb13-27" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="kw">false</span><span class="op">;</span></span>
+<span id="cb13-28"><a href="#cb13-28" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb13-29"><a href="#cb13-29" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(*</span>end <span class="op">!=</span> <span class="ch">&#39;</span><span class="sc">\0</span><span class="ch">&#39;</span><span class="op">)</span> <span class="op">{</span>                 <span class="co">// something after the number</span></span>
+<span id="cb13-30"><a href="#cb13-30" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="kw">false</span><span class="op">;</span></span>
+<span id="cb13-31"><a href="#cb13-31" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb13-32"><a href="#cb13-32" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>errno <span class="op">==</span> ERANGE <span class="op">||</span> value <span class="op">&lt;</span> INT_MIN <span class="op">||</span> value <span class="op">&gt;</span> INT_MAX<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb13-33"><a href="#cb13-33" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="kw">false</span><span class="op">;</span>                   <span class="co">// too large for long, or for int</span></span>
+<span id="cb13-34"><a href="#cb13-34" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb13-35"><a href="#cb13-35" aria-hidden="true" tabindex="-1"></a>    <span class="op">*</span>out <span class="op">=</span> <span class="op">(</span><span class="dt">int</span><span class="op">)</span> value<span class="op">;</span></span>
+<span id="cb13-36"><a href="#cb13-36" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="kw">true</span><span class="op">;</span></span>
+<span id="cb13-37"><a href="#cb13-37" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb13-38"><a href="#cb13-38" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-39"><a href="#cb13-39" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb13-40"><a href="#cb13-40" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span> line<span class="op">[</span><span class="dv">50</span><span class="op">]</span> <span class="op">=</span> <span class="st">&quot;&quot;</span><span class="op">;</span></span>
+<span id="cb13-41"><a href="#cb13-41" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> number <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb13-42"><a href="#cb13-42" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-43"><a href="#cb13-43" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> <span class="op">(</span>fgets<span class="op">(</span>line<span class="op">,</span> <span class="kw">sizeof</span> line<span class="op">,</span> stdin<span class="op">)</span> <span class="op">!=</span> NULL<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb13-44"><a href="#cb13-44" aria-hidden="true" tabindex="-1"></a>        line<span class="op">[</span>strcspn<span class="op">(</span>line<span class="op">,</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">)]</span> <span class="op">=</span> <span class="ch">&#39;</span><span class="sc">\0</span><span class="ch">&#39;</span><span class="op">;</span></span>
+<span id="cb13-45"><a href="#cb13-45" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>parse_int<span class="op">(</span>line<span class="op">,</span> <span class="op">&amp;</span>number<span class="op">))</span> <span class="op">{</span></span>
+<span id="cb13-46"><a href="#cb13-46" aria-hidden="true" tabindex="-1"></a>            printf<span class="op">(</span><span class="st">&quot;[</span><span class="sc">%s</span><span class="st">] -&gt; </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> line<span class="op">,</span> number<span class="op">);</span></span>
+<span id="cb13-47"><a href="#cb13-47" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span> <span class="cf">else</span> <span class="op">{</span></span>
+<span id="cb13-48"><a href="#cb13-48" aria-hidden="true" tabindex="-1"></a>            printf<span class="op">(</span><span class="st">&quot;[</span><span class="sc">%s</span><span class="st">] -&gt; not a whole number</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> line<span class="op">);</span></span>
+<span id="cb13-49"><a href="#cb13-49" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb13-50"><a href="#cb13-50" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb13-51"><a href="#cb13-51" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb13-52"><a href="#cb13-52" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>$ printf &#39;42\n-17\n  8\n12abc\n12 \n\nabc\n+5\n0x1F\n2147483647\n2147483648\n-2147483648\n-2147483649\n99999999999999999999\n&#39; | ./parse-int
+[42] -&gt; 42
+[-17] -&gt; -17
+[  8] -&gt; 8
+[12abc] -&gt; not a whole number
+[12 ] -&gt; not a whole number
+[] -&gt; not a whole number
+[abc] -&gt; not a whole number
+[+5] -&gt; 5
+[0x1F] -&gt; not a whole number
+[2147483647] -&gt; 2147483647
+[2147483648] -&gt; not a whole number
+[-2147483648] -&gt; -2147483648
+[-2147483649] -&gt; not a whole number
+[99999999999999999999] -&gt; not a whole number</code></pre>
+<p>The checks, in order:</p>
+<ol type="1">
+<li><strong><code>end == text</code></strong>: no digits. This covers
+the empty text, <code>abc</code>, <code>-</code> and a line of only
+spaces.</li>
+<li><strong><code>*end != '\0'</code></strong>: something follows the
+number. The whole text must be the number, so <code>12abc</code>,
+<code>12 </code>, <code>4.5</code> and <code>0x1F</code> fail. This is
+why the newline from <code>fgets</code> must be removed first:
+<code>"42\n"</code> has a <code>'\n'</code> after the number.</li>
+<li><strong><code>errno == ERANGE</code></strong>: too large for a
+<code>long</code>.</li>
+<li><strong><code>value &lt; INT_MIN || value &gt; INT_MAX</code></strong>:
+fits in a <code>long</code> but not in an <code>int</code>.
+<code>INT_MIN</code> and <code>INT_MAX</code> come from
+<code>&lt;limits.h&gt;</code> (Chapter 12). The conversion
+<code>(int) value</code> is safe only after this check.</li>
+</ol>
+<p><code>*out</code> is written only at the end, when every check
+passed; a caller that gets <code>false</code> still has its old value.
+Spaces before the number are accepted, because <code>strtol</code> skips
+them; spaces after it are not. That is a choice, written in the comment
+above the function, and Chapter 39 tests it. Chapter 37's version
+accepted spaces after the number too; this one is stricter, and
+otherwise a drop-in replacement: same name, same parameters, same
+meaning of <code>true</code> and <code>false</code>.</p>
+<p>From here on, this book reads whole numbers with
+<code>parse_int</code>: the line or argument goes in, <code>true</code>
+or <code>false</code> comes out. <code>atoi</code> is for text the
+program wrote itself; <code>sscanf</code> stays for lines with several
+values in a fixed form. <code>strtod</code> does the same for
+<code>double</code>, with the same <code>end</code> and
+<code>ERANGE</code> checks.</p>
+<div class="try-this">
+<p>Feed <a class="src-link" href="../exercises/38/05-parse-int.c" target="_blank" rel="noopener"><code>exercises/38/05-parse-int.c</code></a> the line
+<code>-0</code>, the line <code>000042</code>, and a line of 60 digits.
+Explain each result. (For the last one, remember the size of
+<code>line</code>.)</p>
+</div>
+<h2 id="cleaning-up-on-error">Cleaning up on error</h2>
+<p>A function that opens two files and fails halfway has to close what
+it opened before it returns. With an early <code>return</code> at each
+failure, every <code>return</code> repeats the cleanup of everything
+opened so far. Here is a function that copies a file, written that
+way:</p>
+<div class="sourceCode" id="cb15"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="dt">bool</span> copy_file<span class="op">(</span><span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>from<span class="op">,</span> <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>to<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>    <span class="dt">FILE</span> <span class="op">*</span>in <span class="op">=</span> fopen<span class="op">(</span>from<span class="op">,</span> <span class="st">&quot;r&quot;</span><span class="op">);</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>in <span class="op">==</span> NULL<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>        fprintf<span class="op">(</span>stderr<span class="op">,</span> <span class="st">&quot;copy: </span><span class="sc">%s</span><span class="st">: </span><span class="sc">%s\n</span><span class="st">&quot;</span><span class="op">,</span> from<span class="op">,</span> strerror<span class="op">(</span>errno<span class="op">));</span></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="kw">false</span><span class="op">;</span></span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>    <span class="dt">FILE</span> <span class="op">*</span>out <span class="op">=</span> fopen<span class="op">(</span>to<span class="op">,</span> <span class="st">&quot;w&quot;</span><span class="op">);</span></span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>out <span class="op">==</span> NULL<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>        fprintf<span class="op">(</span>stderr<span class="op">,</span> <span class="st">&quot;copy: </span><span class="sc">%s</span><span class="st">: </span><span class="sc">%s\n</span><span class="st">&quot;</span><span class="op">,</span> to<span class="op">,</span> strerror<span class="op">(</span>errno<span class="op">));</span></span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a>        fclose<span class="op">(</span>in<span class="op">);</span></span>
+<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="kw">false</span><span class="op">;</span></span>
+<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb15-13"><a href="#cb15-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-14"><a href="#cb15-14" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span> line<span class="op">[</span><span class="dv">100</span><span class="op">]</span> <span class="op">=</span> <span class="st">&quot;&quot;</span><span class="op">;</span></span>
+<span id="cb15-15"><a href="#cb15-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> <span class="op">(</span>fgets<span class="op">(</span>line<span class="op">,</span> <span class="kw">sizeof</span> line<span class="op">,</span> in<span class="op">)</span> <span class="op">!=</span> NULL<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb15-16"><a href="#cb15-16" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>fprintf<span class="op">(</span>out<span class="op">,</span> <span class="st">&quot;</span><span class="sc">%s</span><span class="st">&quot;</span><span class="op">,</span> line<span class="op">)</span> <span class="op">&lt;</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb15-17"><a href="#cb15-17" aria-hidden="true" tabindex="-1"></a>            fprintf<span class="op">(</span>stderr<span class="op">,</span> <span class="st">&quot;copy: </span><span class="sc">%s</span><span class="st">: </span><span class="sc">%s\n</span><span class="st">&quot;</span><span class="op">,</span> to<span class="op">,</span> strerror<span class="op">(</span>errno<span class="op">));</span></span>
+<span id="cb15-18"><a href="#cb15-18" aria-hidden="true" tabindex="-1"></a>            fclose<span class="op">(</span>out<span class="op">);</span></span>
+<span id="cb15-19"><a href="#cb15-19" aria-hidden="true" tabindex="-1"></a>            fclose<span class="op">(</span>in<span class="op">);</span></span>
+<span id="cb15-20"><a href="#cb15-20" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> <span class="kw">false</span><span class="op">;</span></span>
+<span id="cb15-21"><a href="#cb15-21" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb15-22"><a href="#cb15-22" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb15-23"><a href="#cb15-23" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>ferror<span class="op">(</span>in<span class="op">))</span> <span class="op">{</span></span>
+<span id="cb15-24"><a href="#cb15-24" aria-hidden="true" tabindex="-1"></a>        fprintf<span class="op">(</span>stderr<span class="op">,</span> <span class="st">&quot;copy: </span><span class="sc">%s</span><span class="st">: </span><span class="sc">%s\n</span><span class="st">&quot;</span><span class="op">,</span> from<span class="op">,</span> strerror<span class="op">(</span>errno<span class="op">));</span></span>
+<span id="cb15-25"><a href="#cb15-25" aria-hidden="true" tabindex="-1"></a>        fclose<span class="op">(</span>out<span class="op">);</span></span>
+<span id="cb15-26"><a href="#cb15-26" aria-hidden="true" tabindex="-1"></a>        fclose<span class="op">(</span>in<span class="op">);</span></span>
+<span id="cb15-27"><a href="#cb15-27" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="kw">false</span><span class="op">;</span></span>
+<span id="cb15-28"><a href="#cb15-28" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb15-29"><a href="#cb15-29" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>fclose<span class="op">(</span>out<span class="op">)</span> <span class="op">==</span> EOF<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb15-30"><a href="#cb15-30" aria-hidden="true" tabindex="-1"></a>        fprintf<span class="op">(</span>stderr<span class="op">,</span> <span class="st">&quot;copy: </span><span class="sc">%s</span><span class="st">: </span><span class="sc">%s\n</span><span class="st">&quot;</span><span class="op">,</span> to<span class="op">,</span> strerror<span class="op">(</span>errno<span class="op">));</span></span>
+<span id="cb15-31"><a href="#cb15-31" aria-hidden="true" tabindex="-1"></a>        fclose<span class="op">(</span>in<span class="op">);</span></span>
+<span id="cb15-32"><a href="#cb15-32" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="kw">false</span><span class="op">;</span></span>
+<span id="cb15-33"><a href="#cb15-33" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb15-34"><a href="#cb15-34" aria-hidden="true" tabindex="-1"></a>    fclose<span class="op">(</span>in<span class="op">);</span></span>
+<span id="cb15-35"><a href="#cb15-35" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="kw">true</span><span class="op">;</span></span>
+<span id="cb15-36"><a href="#cb15-36" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>It is correct, and it has five <code>return</code>s, each with its
+own list of <code>fclose</code> calls. Add a third resource, a buffer
+from <code>malloc</code>, and every list gets longer; forget one entry,
+and the function leaks on exactly the path that tests rarely reach.</p>
+<p>The usual answer in C is <strong>one exit path</strong>: every
+failure jumps to one place at the end of the function, which cleans up
+whatever exists and returns. The jump is <code>goto</code>.
+<code>goto label;</code> continues the program at the line
+<code>label:</code> in the same function. This is
+<a class="src-link" href="../exercises/38/06-cleanup.c" target="_blank" rel="noopener"><code>exercises/38/06-cleanup.c</code></a>:</p>
+<div class="sourceCode" id="cb16"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 38 example: cleaning up on error with one exit path. copy_file</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="co">// opens two files; whichever step fails, it jumps to cleanup, which</span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a><span class="co">// closes what was opened. Like cp, the program prints nothing when it</span></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a><span class="co">// works; the exit status says it did.</span></span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -o copy exercises/38/06-cleanup.c</span></span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./copy FROM TO</span></span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;errno.h&gt;</span></span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdbool.h&gt;</span></span>
+<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdlib.h&gt;</span></span>
+<span id="cb16-12"><a href="#cb16-12" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;string.h&gt;</span></span>
+<span id="cb16-13"><a href="#cb16-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-14"><a href="#cb16-14" aria-hidden="true" tabindex="-1"></a><span class="co">// Copies the file from to the file to. Returns false after printing a</span></span>
+<span id="cb16-15"><a href="#cb16-15" aria-hidden="true" tabindex="-1"></a><span class="co">// message to stderr when a step fails.</span></span>
+<span id="cb16-16"><a href="#cb16-16" aria-hidden="true" tabindex="-1"></a><span class="dt">bool</span> copy_file<span class="op">(</span><span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>from<span class="op">,</span> <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>to<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb16-17"><a href="#cb16-17" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> ok <span class="op">=</span> <span class="kw">false</span><span class="op">;</span></span>
+<span id="cb16-18"><a href="#cb16-18" aria-hidden="true" tabindex="-1"></a>    <span class="dt">FILE</span> <span class="op">*</span>in <span class="op">=</span> NULL<span class="op">;</span></span>
+<span id="cb16-19"><a href="#cb16-19" aria-hidden="true" tabindex="-1"></a>    <span class="dt">FILE</span> <span class="op">*</span>out <span class="op">=</span> NULL<span class="op">;</span></span>
+<span id="cb16-20"><a href="#cb16-20" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span> line<span class="op">[</span><span class="dv">100</span><span class="op">]</span> <span class="op">=</span> <span class="st">&quot;&quot;</span><span class="op">;</span></span>
+<span id="cb16-21"><a href="#cb16-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-22"><a href="#cb16-22" aria-hidden="true" tabindex="-1"></a>    in <span class="op">=</span> fopen<span class="op">(</span>from<span class="op">,</span> <span class="st">&quot;r&quot;</span><span class="op">);</span></span>
+<span id="cb16-23"><a href="#cb16-23" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>in <span class="op">==</span> NULL<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb16-24"><a href="#cb16-24" aria-hidden="true" tabindex="-1"></a>        fprintf<span class="op">(</span>stderr<span class="op">,</span> <span class="st">&quot;copy: </span><span class="sc">%s</span><span class="st">: </span><span class="sc">%s\n</span><span class="st">&quot;</span><span class="op">,</span> from<span class="op">,</span> strerror<span class="op">(</span>errno<span class="op">));</span></span>
+<span id="cb16-25"><a href="#cb16-25" aria-hidden="true" tabindex="-1"></a>        <span class="cf">goto</span> cleanup<span class="op">;</span></span>
+<span id="cb16-26"><a href="#cb16-26" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb16-27"><a href="#cb16-27" aria-hidden="true" tabindex="-1"></a>    out <span class="op">=</span> fopen<span class="op">(</span>to<span class="op">,</span> <span class="st">&quot;w&quot;</span><span class="op">);</span></span>
+<span id="cb16-28"><a href="#cb16-28" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>out <span class="op">==</span> NULL<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb16-29"><a href="#cb16-29" aria-hidden="true" tabindex="-1"></a>        fprintf<span class="op">(</span>stderr<span class="op">,</span> <span class="st">&quot;copy: </span><span class="sc">%s</span><span class="st">: </span><span class="sc">%s\n</span><span class="st">&quot;</span><span class="op">,</span> to<span class="op">,</span> strerror<span class="op">(</span>errno<span class="op">));</span></span>
+<span id="cb16-30"><a href="#cb16-30" aria-hidden="true" tabindex="-1"></a>        <span class="cf">goto</span> cleanup<span class="op">;</span></span>
+<span id="cb16-31"><a href="#cb16-31" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb16-32"><a href="#cb16-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-33"><a href="#cb16-33" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> <span class="op">(</span>fgets<span class="op">(</span>line<span class="op">,</span> <span class="kw">sizeof</span> line<span class="op">,</span> in<span class="op">)</span> <span class="op">!=</span> NULL<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb16-34"><a href="#cb16-34" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>fprintf<span class="op">(</span>out<span class="op">,</span> <span class="st">&quot;</span><span class="sc">%s</span><span class="st">&quot;</span><span class="op">,</span> line<span class="op">)</span> <span class="op">&lt;</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb16-35"><a href="#cb16-35" aria-hidden="true" tabindex="-1"></a>            fprintf<span class="op">(</span>stderr<span class="op">,</span> <span class="st">&quot;copy: </span><span class="sc">%s</span><span class="st">: </span><span class="sc">%s\n</span><span class="st">&quot;</span><span class="op">,</span> to<span class="op">,</span> strerror<span class="op">(</span>errno<span class="op">));</span></span>
+<span id="cb16-36"><a href="#cb16-36" aria-hidden="true" tabindex="-1"></a>            <span class="cf">goto</span> cleanup<span class="op">;</span></span>
+<span id="cb16-37"><a href="#cb16-37" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb16-38"><a href="#cb16-38" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb16-39"><a href="#cb16-39" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>ferror<span class="op">(</span>in<span class="op">))</span> <span class="op">{</span>                   <span class="co">// fgets stopped on an error, not the end</span></span>
+<span id="cb16-40"><a href="#cb16-40" aria-hidden="true" tabindex="-1"></a>        fprintf<span class="op">(</span>stderr<span class="op">,</span> <span class="st">&quot;copy: </span><span class="sc">%s</span><span class="st">: </span><span class="sc">%s\n</span><span class="st">&quot;</span><span class="op">,</span> from<span class="op">,</span> strerror<span class="op">(</span>errno<span class="op">));</span></span>
+<span id="cb16-41"><a href="#cb16-41" aria-hidden="true" tabindex="-1"></a>        <span class="cf">goto</span> cleanup<span class="op">;</span></span>
+<span id="cb16-42"><a href="#cb16-42" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb16-43"><a href="#cb16-43" aria-hidden="true" tabindex="-1"></a>    ok <span class="op">=</span> <span class="kw">true</span><span class="op">;</span></span>
+<span id="cb16-44"><a href="#cb16-44" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-45"><a href="#cb16-45" aria-hidden="true" tabindex="-1"></a>cleanup<span class="op">:</span></span>
+<span id="cb16-46"><a href="#cb16-46" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>out <span class="op">!=</span> NULL <span class="op">&amp;&amp;</span> fclose<span class="op">(</span>out<span class="op">)</span> <span class="op">==</span> EOF<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb16-47"><a href="#cb16-47" aria-hidden="true" tabindex="-1"></a>        fprintf<span class="op">(</span>stderr<span class="op">,</span> <span class="st">&quot;copy: </span><span class="sc">%s</span><span class="st">: </span><span class="sc">%s\n</span><span class="st">&quot;</span><span class="op">,</span> to<span class="op">,</span> strerror<span class="op">(</span>errno<span class="op">));</span></span>
+<span id="cb16-48"><a href="#cb16-48" aria-hidden="true" tabindex="-1"></a>        ok <span class="op">=</span> <span class="kw">false</span><span class="op">;</span></span>
+<span id="cb16-49"><a href="#cb16-49" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb16-50"><a href="#cb16-50" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>in <span class="op">!=</span> NULL<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb16-51"><a href="#cb16-51" aria-hidden="true" tabindex="-1"></a>        fclose<span class="op">(</span>in<span class="op">);</span></span>
+<span id="cb16-52"><a href="#cb16-52" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb16-53"><a href="#cb16-53" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> ok<span class="op">;</span></span>
+<span id="cb16-54"><a href="#cb16-54" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb16-55"><a href="#cb16-55" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-56"><a href="#cb16-56" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">int</span> argc<span class="op">,</span> <span class="dt">char</span> <span class="op">*</span>argv<span class="op">[])</span> <span class="op">{</span></span>
+<span id="cb16-57"><a href="#cb16-57" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>argc <span class="op">!=</span> <span class="dv">3</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb16-58"><a href="#cb16-58" aria-hidden="true" tabindex="-1"></a>        fprintf<span class="op">(</span>stderr<span class="op">,</span> <span class="st">&quot;usage: </span><span class="sc">%s</span><span class="st"> FROM TO</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> argv<span class="op">[</span><span class="dv">0</span><span class="op">]);</span></span>
+<span id="cb16-59"><a href="#cb16-59" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> EXIT_FAILURE<span class="op">;</span></span>
+<span id="cb16-60"><a href="#cb16-60" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb16-61"><a href="#cb16-61" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(!</span>copy_file<span class="op">(</span>argv<span class="op">[</span><span class="dv">1</span><span class="op">],</span> argv<span class="op">[</span><span class="dv">2</span><span class="op">]))</span> <span class="op">{</span></span>
+<span id="cb16-62"><a href="#cb16-62" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> EXIT_FAILURE<span class="op">;</span></span>
+<span id="cb16-63"><a href="#cb16-63" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb16-64"><a href="#cb16-64" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> EXIT_SUCCESS<span class="op">;</span></span>
+<span id="cb16-65"><a href="#cb16-65" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>$ ./copy exercises/38/06-cleanup.c copy.txt
+$ echo $?
+0
+$ ./copy notes.txt copy.txt
+copy: notes.txt: No such file or directory
+$ ./copy exercises/38/06-cleanup.c /dev/full
+copy: /dev/full: No space left on device
+$ ./copy exercises/38 copy.txt
+copy: exercises/38: Is a directory</code></pre>
+<p>How it works:</p>
+<ul>
+<li><strong>Everything starts empty.</strong> <code>in</code> and
+<code>out</code> are <code>NULL</code>, and <code>ok</code> is
+<code>false</code>. All variables are declared before the first
+<code>goto</code>, so the jump never skips a declaration.</li>
+<li><strong>Every failure prints its message and jumps to
+<code>cleanup</code>.</strong> Only the line <code>ok = true;</code>,
+reached when every step worked, changes the result.</li>
+<li><strong><code>cleanup:</code> frees what exists.</strong> A
+<code>NULL</code> pointer means that step never happened, so it is
+skipped. The cleanup runs on success too: there is one way out of the
+function, and every path takes it.</li>
+<li><strong><code>fclose(out)</code> is still checked.</strong> If it
+fails, the copy is not complete, and <code>ok</code> becomes
+<code>false</code> even after a successful loop.</li>
+<li><strong><code>ferror(in)</code></strong> tells why
+<code>fgets</code> returned <code>NULL</code> (Chapter 36): end of file,
+or a read error. A folder opens on Linux, but reading it fails with "Is
+a directory", which is what the last run shows. Chapter 37's
+<code>count-lines</code> reported 0 lines and success for a folder,
+because it did not ask.</li>
+<li><strong>Silence on success.</strong> <code>copy</code> prints
+nothing when it works, like <code>cp</code>; the exit status says it
+worked.</li>
+</ul>
+<p><code>goto</code> has a bad name, from old programs that jumped back
+and forth until nobody could follow them. Used this way, only forward,
+only to the cleanup at the end of the same function, it is the common
+pattern in C code that has to be reliable; the Linux kernel is full of
+it. The rules this book keeps:</p>
+<ul>
+<li>jump only forward, to a label near the end of the same
+function;</li>
+<li>one or two labels per function, named for what follows
+(<code>cleanup</code>);</li>
+<li>set every resource to an "empty" value (<code>NULL</code>,
+<code>list_init</code>) before the first <code>goto</code>;</li>
+<li>the cleanup code handles both cases: resource there, resource not
+there.</li>
+</ul>
+<p>For a function with one resource, an early <code>return</code> with
+one <code>fclose</code> is clear and fine. Use the cleanup label when
+there are two or more.</p>
+<div class="try-this">
+<p>Add a third resource to <code>copy_file</code> in
+<a class="src-link" href="../exercises/38/06-cleanup.c" target="_blank" rel="noopener"><code>exercises/38/06-cleanup.c</code></a>: make <code>line</code> a block
+of 100 bytes from <code>malloc</code> instead of an array. What has to
+change in the code before <code>cleanup:</code>, and what after it?
+Compare with what would change in the version with five
+<code>return</code>s.</p>
+</div>
+<h2 id="mistakes-in-the-program-assert">Mistakes in the program:
+<code>assert</code></h2>
+<p>Everything so far is about failures that come from outside: input,
+files, the system. A program must handle those, every time, in the build
+that users run. A different kind of problem is a <strong>mistake in the
+program itself</strong>: a function called with arguments that its own
+code should never pass. <code>average</code> of no values,
+<code>stack_pop</code> on a <code>NULL</code> stack, an index past the
+end that some loop got wrong.</p>
+<p>For those, C has <code>assert</code> from
+<code>&lt;assert.h&gt;</code>. <code>assert(condition);</code> does
+nothing when the condition is true. When it is false, it prints the
+file, the line, the function and the condition, and stops the program
+with <code>abort</code>. This is
+<a class="src-link" href="../exercises/38/07-assert.c" target="_blank" rel="noopener"><code>exercises/38/07-assert.c</code></a>:</p>
+<div class="sourceCode" id="cb18"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 38 example: assert for mistakes in the program itself. Calling</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="co">// average with no values is a bug in the calling code, not bad input, so</span></span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a><span class="co">// average checks it with assert. The second call in main is that bug.</span></span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -o assert exercises/38/07-assert.c</span></span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./assert</span></span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;assert.h&gt;</span></span>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stddef.h&gt;</span></span>
+<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb18-10"><a href="#cb18-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-11"><a href="#cb18-11" aria-hidden="true" tabindex="-1"></a><span class="co">// Returns the average of the count values. count must not be 0.</span></span>
+<span id="cb18-12"><a href="#cb18-12" aria-hidden="true" tabindex="-1"></a><span class="dt">double</span> average<span class="op">(</span><span class="dt">const</span> <span class="dt">int</span> <span class="op">*</span>values<span class="op">,</span> <span class="dt">size_t</span> count<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb18-13"><a href="#cb18-13" aria-hidden="true" tabindex="-1"></a>    assert<span class="op">(</span>values <span class="op">!=</span> NULL<span class="op">);</span></span>
+<span id="cb18-14"><a href="#cb18-14" aria-hidden="true" tabindex="-1"></a>    assert<span class="op">(</span>count <span class="op">&gt;</span> <span class="dv">0</span><span class="op">);</span></span>
+<span id="cb18-15"><a href="#cb18-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-16"><a href="#cb18-16" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> sum <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb18-17"><a href="#cb18-17" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">size_t</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> count<span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb18-18"><a href="#cb18-18" aria-hidden="true" tabindex="-1"></a>        sum <span class="op">+=</span> values<span class="op">[</span>i<span class="op">];</span></span>
+<span id="cb18-19"><a href="#cb18-19" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb18-20"><a href="#cb18-20" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="op">(</span><span class="dt">double</span><span class="op">)</span> sum <span class="op">/</span> count<span class="op">;</span></span>
+<span id="cb18-21"><a href="#cb18-21" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb18-22"><a href="#cb18-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-23"><a href="#cb18-23" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb18-24"><a href="#cb18-24" aria-hidden="true" tabindex="-1"></a>    <span class="dt">const</span> <span class="dt">int</span> scores<span class="op">[</span><span class="dv">4</span><span class="op">]</span> <span class="op">=</span> <span class="op">{</span><span class="dv">70</span><span class="op">,</span> <span class="dv">85</span><span class="op">,</span> <span class="dv">90</span><span class="op">,</span> <span class="dv">64</span><span class="op">};</span></span>
+<span id="cb18-25"><a href="#cb18-25" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;Average of 4: </span><span class="sc">%.2f\n</span><span class="st">&quot;</span><span class="op">,</span> average<span class="op">(</span>scores<span class="op">,</span> <span class="dv">4</span><span class="op">));</span></span>
+<span id="cb18-26"><a href="#cb18-26" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;Average of 0: </span><span class="sc">%.2f\n</span><span class="st">&quot;</span><span class="op">,</span> average<span class="op">(</span>scores<span class="op">,</span> <span class="dv">0</span><span class="op">));</span>     <span class="co">// the bug</span></span>
+<span id="cb18-27"><a href="#cb18-27" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb18-28"><a href="#cb18-28" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>$ ./assert
+Average of 4: 77.25
+assert: exercises/38/07-assert.c:14: average: Assertion `count &gt; 0&#39; failed.
+Aborted (core dumped)
+$ echo $?
+134</code></pre>
+<p>The message names the condition that failed and where, which is where
+to start looking. The program stopped at the moment the mistake
+happened, not three functions later with a wrong number. 134 is the
+status of a program stopped by <code>abort</code>.</p>
+<h3 id="assert-or-a-check"><code>assert</code> or a check?</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Situation</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The user typed <code>abc</code> where a number belongs</td>
+<td>a check and a message</td>
+</tr>
+<tr>
+<td>A file is missing, the disk is full</td>
+<td>a check and a message</td>
+</tr>
+<tr>
+<td><code>malloc</code> returned <code>NULL</code></td>
+<td>a check: memory really can run out</td>
+</tr>
+<tr>
+<td><code>average</code> called with 0 values by your own code</td>
+<td><code>assert</code></td>
+</tr>
+<tr>
+<td>A pointer parameter that must never be <code>NULL</code></td>
+<td><code>assert</code></td>
+</tr>
+<tr>
+<td>A <code>switch</code> that should cover every case reached the
+end</td>
+<td><code>assert</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>The question to ask: <strong>could this happen if the program had no
+bugs?</strong> If yes, it is an error to handle. If it can happen only
+through a bug, it is a mistake to <code>assert</code>. A user must never
+see an <code>Assertion failed</code> because of something they
+typed.</p>
+<p>This also answers which errors a function should check, the question
+Chapter 35 left open. A function checks what can go wrong while it runs
+(memory, files, the content of text it was given), and reports it. It
+trusts what its header says the caller must pass:
+<code>stack_push</code> does not check for a <code>NULL</code> stack,
+because passing one is the caller's bug. Such a rule can be written in
+the header comment and, if you like, guarded with an
+<code>assert</code>, but it is not handled.</p>
+<h3 id="ndebug"><code>NDEBUG</code></h3>
+<p>When the name <code>NDEBUG</code> is defined, every
+<code>assert</code> is removed from the program before it is compiled:
+it costs nothing and checks nothing. <code>-DNDEBUG</code> on the
+command line defines it:</p>
+<pre><code>$ gcc -std=c17 -Wall -Wextra -pedantic -DNDEBUG -o assert exercises/38/07-assert.c
+$ ./assert
+Average of 4: 77.25
+Average of 0: -nan</code></pre>
+<p>Without the <code>assert</code>, <code>average</code> divides 0 by 0
+and prints <code>-nan</code>, "not a number". Release builds of many
+programs are made with <code>-DNDEBUG</code>, and that has two
+consequences:</p>
+<ul>
+<li><strong>Never use <code>assert</code> for errors.</strong> The check
+would be gone exactly in the build that users run.</li>
+<li><strong>Never put work inside <code>assert</code>.</strong>
+<code>assert(parse_int(line, &amp;n));</code> calls
+<code>parse_int</code> only when <code>NDEBUG</code> is not defined;
+with it, <code>n</code> is never set. Homework Problem 4 has this bug.
+The test programs of Chapter 35 put calls like <code>stack_push</code>
+inside <code>assert</code>, which works because tests are not compiled
+with <code>-DNDEBUG</code>; Chapter 39 builds a test checker that does
+not depend on that.</li>
+</ul>
+<p>The book does not use <code>-DNDEBUG</code> for its examples, so
+every <code>assert</code> stays active.</p>
+<h2 id="a-checklist">A checklist</h2>
+<p>For every function you write that can fail:</p>
+<ol type="1">
+<li>Decide how it reports failure: <code>bool</code> and a pointer,
+<code>NULL</code>, or an enum when the caller needs to know which
+failure.</li>
+<li>Write that in the comment above it, with what happens to the pointer
+arguments on failure.</li>
+<li>Check every call inside it that can fail.</li>
+<li>Clean up on every path: early <code>return</code> for one resource,
+one exit path with <code>goto cleanup</code> for more.</li>
+</ol>
+<p>And for every program:</p>
+<ol type="1">
+<li>Messages to <code>stderr</code>, as
+<code>program: what failed: reason</code>.</li>
+<li><code>EXIT_FAILURE</code> when it did not do its job.</li>
+<li>Numbers from text through <code>parse_int</code>.</li>
+<li><code>assert</code> only for mistakes in the program.</li>
+</ol>
+<h2 id="homework">Homework</h2>
+<p>Homework files are in <a class="src-link" href="../exercises/38/homework/" target="_blank" rel="noopener"><code>exercises/38/homework/</code></a>. Each
+starter compiles and runs. <code>scores.txt</code> and
+<code>bad-scores.txt</code> there are input for Problems 2 and 3.</p>
+<div class="homework">
+<h3 id="problem-1--read-in-range-checked">Problem 1 — Read in range,
+checked</h3>
+<p>Open <a class="src-link" href="../exercises/38/homework/01-read-in-range.c" target="_blank" rel="noopener"><code>exercises/38/homework/01-read-in-range.c</code></a>.
+<code>read_in_range</code> is the one from Chapter 26, which reads with
+<code>sscanf</code> and takes <code>7abc</code> as 7. Change it to use
+<code>parse_int</code>, so that only a line that is one whole number
+from <code>low</code> to <code>high</code> counts:</p>
+<pre><code>Month (1 to 12): 7abc
+Enter a whole number from 1 to 12: 4.5
+Enter a whole number from 1 to 12: 13
+Enter a whole number from 1 to 12: 4
+Day (1 to 31):  31
+Month 4, day 31</code></pre>
+<h3 id="problem-2--check-every-call">Problem 2 — Check every call</h3>
+<p>Open <a class="src-link" href="../exercises/38/homework/02-number-lines.c" target="_blank" rel="noopener"><code>exercises/38/homework/02-number-lines.c</code></a>. It copies
+a file with a line number in front of each line, and checks none of its
+calls. Add a check to every call that can fail, with a message
+<code>number-lines: FILE: reason</code> on <code>stderr</code>, and
+<code>EXIT_FAILURE</code>:</p>
+<pre><code>$ ./number-lines exercises/38/homework/scores.txt numbered.txt
+$ ./number-lines missing.txt numbered.txt
+number-lines: missing.txt: No such file or directory
+$ ./number-lines exercises/38/homework/scores.txt /dev/full
+number-lines: /dev/full: No space left on device</code></pre>
+<h3 id="problem-3--score-statistics">Problem 3 — Score statistics</h3>
+<p>Open <a class="src-link" href="../exercises/38/homework/03-score-stats.c" target="_blank" rel="noopener"><code>exercises/38/homework/03-score-stats.c</code></a>. Write
+<code>print_stats</code>: read one whole number per line from a file
+with <code>parse_int</code>, keep them in the <code>int_list</code>, and
+print them sorted, with their average. A bad line stops it with the file
+name and line number. The file and the list both need cleaning up on
+every path; use <code>goto cleanup</code>:</p>
+<pre><code>$ ./score-stats exercises/38/homework/scores.txt
+5 scores: 65 71 78 88 92
+Average: 78.80
+$ ./score-stats exercises/38/homework/bad-scores.txt
+score-stats: exercises/38/homework/bad-scores.txt:4: not a whole number: [8O]</code></pre>
+<h3 id="problem-4--assert-or-check">Problem 4 — Assert or check?</h3>
+<p>Open <a class="src-link" href="../exercises/38/homework/04-grades.c" target="_blank" rel="noopener"><code>exercises/38/homework/04-grades.c</code></a>. It uses
+<code>assert</code> both for bad input and for a mistake in the program.
+Run it, then build it with <code>-DNDEBUG</code> and run it again on the
+same input. Then fix it: a bad line gets a message and the program goes
+on, and the exit status is <code>EXIT_FAILURE</code> if any line was
+bad:</p>
+<pre><code>$ printf &#39;95\n71\nabc\n150\n58\n&#39; | ./grades
+95 A
+71 C
+grades: line 3: not a score from 0 to 100: [abc]
+grades: line 4: not a score from 0 to 100: [150]
+58 F</code></pre>
+<h3 id="challenge--a-calculator-that-cannot-be-fooled">Challenge — A
+calculator that cannot be fooled</h3>
+<p>Open <a class="src-link" href="../exercises/38/homework/05-calc.c" target="_blank" rel="noopener"><code>exercises/38/homework/05-calc.c</code></a>. <code>calc</code>
+takes a number, an operator (<code>+ - x /</code>) and a number as
+arguments, and prints the result. Every failure gets its own message and
+<code>EXIT_FAILURE</code>: a bad number, an unknown operator, division
+by zero, and a result that does not fit in an <code>int</code>:</p>
+<pre><code>$ ./calc 6 x 7
+42
+$ ./calc 12 % 5
+calc: unknown operator: %
+$ ./calc 7 / 0
+calc: division by zero
+$ ./calc 2147483647 + 1
+calc: result does not fit in an int</code></pre>
+</div>
+<p>Stuck or finished? Open the <a
+href="38-handling-errors-solutions.html">homework solutions
+page</a>.</p>
 
     </article>
     <nav class="pager">

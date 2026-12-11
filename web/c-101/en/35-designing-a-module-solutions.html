@@ -3,8 +3,30 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>35 Homework solutions — C 101</title>
-  <meta name="robots" content="noindex, follow">
+  <title>35. Designing a small module — Homework solutions — C 101</title>
+  <meta name="description" content="C 101: 35. Designing a small module — Homework solutions">
+  <meta name="author" content="Anton Raharja via Claude">
+  <link rel="canonical" href="https://ngoprek.org/c-101/en/35-designing-a-module-solutions.html">
+  <meta property="og:site_name" content="Ngoprek/Learn">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="35. Designing a small module — Homework solutions — C 101">
+  <meta property="og:description" content="C 101: 35. Designing a small module — Homework solutions">
+  <meta property="og:url" content="https://ngoprek.org/c-101/en/35-designing-a-module-solutions.html">
+  <meta property="og:image" content="https://ngoprek.org/og-image.png?v=74f27f6198">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ngoprek/Learn: programming and informatics learning books, in English and Bahasa Indonesia">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="alternate" type="text/markdown" href="35-designing-a-module-solutions.md">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="id_ID">
+  <link rel="alternate" hreflang="en" href="https://ngoprek.org/c-101/en/35-designing-a-module-solutions.html">
+  <link rel="alternate" hreflang="id" href="https://ngoprek.org/c-101/id/35-designing-a-module-solutions.html">
+  <link rel="alternate" hreflang="x-default" href="https://ngoprek.org/c-101/en/35-designing-a-module-solutions.html">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ngoprek/Learn", "item": "https://ngoprek.org/"}, {"@type": "ListItem", "position": 2, "name": "C 101", "item": "https://ngoprek.org/c-101/en/index.html"}, {"@type": "ListItem", "position": 3, "name": "35. Designing a small module — Homework solutions", "item": "https://ngoprek.org/c-101/en/35-designing-a-module-solutions.html"}]}, {"@type": "TechArticle", "headline": "35. Designing a small module — Homework solutions", "description": "C 101: 35. Designing a small module — Homework solutions", "url": "https://ngoprek.org/c-101/en/35-designing-a-module-solutions.html", "inLanguage": "en", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/", "isPartOf": {"@type": "Book", "name": "C 101", "url": "https://ngoprek.org/c-101/en/index.html", "inLanguage": "en", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/"}}]}</script>
   <link rel="stylesheet" href="../assets/style.css?v=c9fb7c59ec">
 </head>
 <body>
@@ -90,8 +112,821 @@
   </aside>
   <main>
     <article>
-      <h1>35 Homework solutions</h1>
-<p>This page is not yet available.</p>
+      <h1 id="35-designing-a-small-module--homework-solutions">35. Designing a
+small module — Homework solutions</h1>
+<p>The solution folders are in
+<a class="src-link" href="../exercises/35/homework/solutions/" target="_blank" rel="noopener"><code>exercises/35/homework/solutions/</code></a>. Every run below was made
+with <code>-g -fsanitize=address</code> and ended without a report
+unless one is shown; addresses and process IDs differ in every run.</p>
+<h2 id="problem-1--brackets">Problem 1 — Brackets</h2>
+<p><strong>Problem.</strong> Check the brackets of each line with the
+stack module, using only its header.</p>
+<p><strong>How to think about it.</strong> A closing bracket must match
+the most recent opening bracket that is still open. "Most recent" is
+exactly what the top of a stack is. So:</p>
+<ol type="1">
+<li>An opening bracket: push it. A <code>char</code> fits in an
+<code>int</code>.</li>
+<li>A closing bracket: pop. If the pop fails, nothing was open: report
+"has no opening bracket". If the popped value is not the opener that
+belongs to this closer, report "does not match".</li>
+<li>At the end of the line, a value left on the stack was never closed.
+<code>stack_peek</code> gives the top, which is the last one
+opened.</li>
+</ol>
+<p>Any other character is skipped. Each line gets a new stack, which is
+freed before every <code>return</code>; one early <code>return</code>
+without <code>stack_free</code> is a leak that AddressSanitizer reports
+at the end of the run.</p>
+<p>The column is the index plus 1. The index is a <code>size_t</code>,
+so it is printed with <code>%zu</code>.</p>
+<p><strong>Worked solution.</strong> <code>stack.h</code> and
+<code>stack.c</code> are unchanged.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Homework 35, problem 1 -- solution.</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="co">//</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="co">// Every opening bracket is pushed. A closing bracket must match the most</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="co">// recent opening bracket that is still open, which is the top of the</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="co">// stack: pop it and compare. An empty stack at a closing bracket means</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="co">// there was no opening one; a stack that is not empty at the end of the</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="co">// line means a bracket was never closed, and the top is the last one</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="co">// opened. main.c uses only the functions in stack.h.</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -o brackets exercises/35/homework/solutions/01-brackets/main.c exercises/35/homework/solutions/01-brackets/stack.c</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./brackets</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="co">// End the input with Ctrl+D on a new line.</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdbool.h&gt;</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;string.h&gt;</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&quot;stack.h&quot;</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a><span class="co">// Returns the opening bracket that belongs to closer, or &#39;\0&#39; when</span></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a><span class="co">// closer is not a closing bracket.</span></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a><span class="dt">static</span> <span class="dt">char</span> opener_for<span class="op">(</span><span class="dt">char</span> closer<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>    <span class="cf">switch</span> <span class="op">(</span>closer<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>    <span class="cf">case</span> <span class="ch">&#39;)&#39;</span><span class="op">:</span></span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="ch">&#39;(&#39;</span><span class="op">;</span></span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>    <span class="cf">case</span> <span class="ch">&#39;]&#39;</span><span class="op">:</span></span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="ch">&#39;[&#39;</span><span class="op">;</span></span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>    <span class="cf">case</span> <span class="ch">&#39;}&#39;</span><span class="op">:</span></span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="ch">&#39;{&#39;</span><span class="op">;</span></span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>    <span class="cf">default</span><span class="op">:</span></span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>        <span class="cf">break</span><span class="op">;</span></span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="ch">&#39;</span><span class="sc">\0</span><span class="ch">&#39;</span><span class="op">;</span></span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a><span class="co">// Checks the brackets of line and prints the result. Returns false only</span></span>
+<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a><span class="co">// when there is not enough memory.</span></span>
+<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a><span class="dt">static</span> <span class="dt">bool</span> check_line<span class="op">(</span><span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>line<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> stack <span class="op">*</span>open <span class="op">=</span> stack_new<span class="op">();</span></span>
+<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>open <span class="op">==</span> NULL<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="kw">false</span><span class="op">;</span></span>
+<span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb1-42"><a href="#cb1-42" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-43"><a href="#cb1-43" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">size_t</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> line<span class="op">[</span>i<span class="op">]</span> <span class="op">!=</span> <span class="ch">&#39;</span><span class="sc">\0</span><span class="ch">&#39;</span><span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb1-44"><a href="#cb1-44" aria-hidden="true" tabindex="-1"></a>        <span class="dt">char</span> c <span class="op">=</span> line<span class="op">[</span>i<span class="op">];</span></span>
+<span id="cb1-45"><a href="#cb1-45" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>c <span class="op">==</span> <span class="ch">&#39;(&#39;</span> <span class="op">||</span> c <span class="op">==</span> <span class="ch">&#39;[&#39;</span> <span class="op">||</span> c <span class="op">==</span> <span class="ch">&#39;{&#39;</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb1-46"><a href="#cb1-46" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> <span class="op">(!</span>stack_push<span class="op">(</span>open<span class="op">,</span> c<span class="op">))</span> <span class="op">{</span></span>
+<span id="cb1-47"><a href="#cb1-47" aria-hidden="true" tabindex="-1"></a>                stack_free<span class="op">(</span>open<span class="op">);</span></span>
+<span id="cb1-48"><a href="#cb1-48" aria-hidden="true" tabindex="-1"></a>                <span class="cf">return</span> <span class="kw">false</span><span class="op">;</span></span>
+<span id="cb1-49"><a href="#cb1-49" aria-hidden="true" tabindex="-1"></a>            <span class="op">}</span></span>
+<span id="cb1-50"><a href="#cb1-50" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span> <span class="cf">else</span> <span class="cf">if</span> <span class="op">(</span>opener_for<span class="op">(</span>c<span class="op">)</span> <span class="op">!=</span> <span class="ch">&#39;</span><span class="sc">\0</span><span class="ch">&#39;</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb1-51"><a href="#cb1-51" aria-hidden="true" tabindex="-1"></a>            <span class="dt">int</span> top <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb1-52"><a href="#cb1-52" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> <span class="op">(!</span>stack_pop<span class="op">(</span>open<span class="op">,</span> <span class="op">&amp;</span>top<span class="op">))</span> <span class="op">{</span></span>
+<span id="cb1-53"><a href="#cb1-53" aria-hidden="true" tabindex="-1"></a>                printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%s</span><span class="st">: &#39;</span><span class="sc">%c</span><span class="st">&#39; at column </span><span class="sc">%zu</span><span class="st"> has no opening bracket</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> line<span class="op">,</span> c<span class="op">,</span> i <span class="op">+</span> <span class="dv">1</span><span class="op">);</span></span>
+<span id="cb1-54"><a href="#cb1-54" aria-hidden="true" tabindex="-1"></a>                stack_free<span class="op">(</span>open<span class="op">);</span></span>
+<span id="cb1-55"><a href="#cb1-55" aria-hidden="true" tabindex="-1"></a>                <span class="cf">return</span> <span class="kw">true</span><span class="op">;</span></span>
+<span id="cb1-56"><a href="#cb1-56" aria-hidden="true" tabindex="-1"></a>            <span class="op">}</span></span>
+<span id="cb1-57"><a href="#cb1-57" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> <span class="op">(</span>top <span class="op">!=</span> opener_for<span class="op">(</span>c<span class="op">))</span> <span class="op">{</span></span>
+<span id="cb1-58"><a href="#cb1-58" aria-hidden="true" tabindex="-1"></a>                printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%s</span><span class="st">: &#39;</span><span class="sc">%c</span><span class="st">&#39; at column </span><span class="sc">%zu</span><span class="st"> does not match &#39;</span><span class="sc">%c</span><span class="st">&#39;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> line<span class="op">,</span> c<span class="op">,</span> i <span class="op">+</span> <span class="dv">1</span><span class="op">,</span> top<span class="op">);</span></span>
+<span id="cb1-59"><a href="#cb1-59" aria-hidden="true" tabindex="-1"></a>                stack_free<span class="op">(</span>open<span class="op">);</span></span>
+<span id="cb1-60"><a href="#cb1-60" aria-hidden="true" tabindex="-1"></a>                <span class="cf">return</span> <span class="kw">true</span><span class="op">;</span></span>
+<span id="cb1-61"><a href="#cb1-61" aria-hidden="true" tabindex="-1"></a>            <span class="op">}</span></span>
+<span id="cb1-62"><a href="#cb1-62" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb1-63"><a href="#cb1-63" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb1-64"><a href="#cb1-64" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-65"><a href="#cb1-65" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> last <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb1-66"><a href="#cb1-66" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>stack_peek<span class="op">(</span>open<span class="op">,</span> <span class="op">&amp;</span>last<span class="op">))</span> <span class="op">{</span></span>
+<span id="cb1-67"><a href="#cb1-67" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%s</span><span class="st">: &#39;</span><span class="sc">%c</span><span class="st">&#39; is not closed</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> line<span class="op">,</span> last<span class="op">);</span></span>
+<span id="cb1-68"><a href="#cb1-68" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span> <span class="cf">else</span> <span class="op">{</span></span>
+<span id="cb1-69"><a href="#cb1-69" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%s</span><span class="st">: balanced</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> line<span class="op">);</span></span>
+<span id="cb1-70"><a href="#cb1-70" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb1-71"><a href="#cb1-71" aria-hidden="true" tabindex="-1"></a>    stack_free<span class="op">(</span>open<span class="op">);</span></span>
+<span id="cb1-72"><a href="#cb1-72" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="kw">true</span><span class="op">;</span></span>
+<span id="cb1-73"><a href="#cb1-73" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb1-74"><a href="#cb1-74" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-75"><a href="#cb1-75" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb1-76"><a href="#cb1-76" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span> line<span class="op">[</span><span class="dv">50</span><span class="op">]</span> <span class="op">=</span> <span class="st">&quot;&quot;</span><span class="op">;</span></span>
+<span id="cb1-77"><a href="#cb1-77" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-78"><a href="#cb1-78" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> <span class="op">(</span>fgets<span class="op">(</span>line<span class="op">,</span> <span class="kw">sizeof</span> line<span class="op">,</span> stdin<span class="op">)</span> <span class="op">!=</span> NULL<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb1-79"><a href="#cb1-79" aria-hidden="true" tabindex="-1"></a>        line<span class="op">[</span>strcspn<span class="op">(</span>line<span class="op">,</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">)]</span> <span class="op">=</span> <span class="ch">&#39;</span><span class="sc">\0</span><span class="ch">&#39;</span><span class="op">;</span></span>
+<span id="cb1-80"><a href="#cb1-80" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(!</span>check_line<span class="op">(</span>line<span class="op">))</span> <span class="op">{</span></span>
+<span id="cb1-81"><a href="#cb1-81" aria-hidden="true" tabindex="-1"></a>            puts<span class="op">(</span><span class="st">&quot;Not enough memory.&quot;</span><span class="op">);</span></span>
+<span id="cb1-82"><a href="#cb1-82" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb1-83"><a href="#cb1-83" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb1-84"><a href="#cb1-84" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb1-85"><a href="#cb1-85" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb1-86"><a href="#cb1-86" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>$ printf &#39;(a[1] + b) * c\n{[}]\nf(x))\nif (a[i] {\n&#39; | ./brackets
+(a[1] + b) * c: balanced
+{[}]: &#39;}&#39; at column 3 does not match &#39;[&#39;
+f(x)): &#39;)&#39; at column 5 has no opening bracket
+if (a[i] {: &#39;{&#39; is not closed</code></pre>
+<p><code>check_line</code> returns <code>bool</code> for one reason
+only: running out of memory. A line with unbalanced brackets is not a
+failure of the function; it is a result, and it is printed.</p>
+<p><strong>Common mistakes.</strong></p>
+<ul>
+<li>Counting brackets instead of using a stack. <code>{[}]</code> has
+one of each pair, and a count says it is fine. Only the order shows the
+problem.</li>
+<li>Forgetting <code>stack_free</code> on the early returns. The output
+is right, and LeakSanitizer reports one leak per bad line.</li>
+<li>Reaching into the stack (<code>open-&gt;count</code>). It does not
+compile: the struct is opaque. <code>stack_count</code> and
+<code>stack_peek</code> are the way.</li>
+</ul>
+<h2 id="problem-2--hide-the-struct">Problem 2 — Hide the struct</h2>
+<p><strong>Problem.</strong> Turn a module whose struct is public into
+one whose struct is opaque, without changing the output.</p>
+<p><strong>How to think about it.</strong> Do it in the order the
+problem gives, and let the compiler find the work. Once
+<code>account.h</code> has only <code>struct account;</code>, every line
+in <code>main.c</code> that touches a member is an error:</p>
+<pre><code>exercises/35/homework/02-hide-account/main.c: In function &#39;main&#39;:
+exercises/35/homework/02-hide-account/main.c:45:8: error: invalid use of undefined type &#39;struct account&#39;
+   45 |     ana-&gt;balance += 500000;
+      |        ^~
+exercises/35/homework/02-hide-account/main.c:46:53: error: invalid use of undefined type &#39;struct account&#39;
+   46 |     printf(&quot;%s deposits 500000: balance %lld\n&quot;, ana-&gt;owner, ana-&gt;balance);
+      |                                                     ^~</code></pre>
+<p>24 errors in all: the list of places to change. Each kind of access
+becomes a function:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th><code>main.c</code> did</th>
+<th>Function</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>read <code>a-&gt;owner</code></td>
+<td><code>account_owner(a)</code></td>
+</tr>
+<tr>
+<td>read <code>a-&gt;balance</code></td>
+<td><code>account_balance(a)</code></td>
+</tr>
+<tr>
+<td><code>a-&gt;balance += amount</code> after checking
+<code>amount &gt; 0</code></td>
+<td><code>account_deposit(a, amount)</code></td>
+</tr>
+<tr>
+<td><code>a-&gt;balance -= amount</code> after checking the balance</td>
+<td><code>account_withdraw(a, amount)</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>The checks move with the changes. Before, <code>main.c</code> checked
+<code>ana-&gt;balance &gt;= 200000</code>, and any other program would
+have had to remember the same check. Now <code>account_withdraw</code>
+refuses, and no caller can make a balance negative. That is the point of
+the exercise.</p>
+<p>The readers take <code>const struct account *</code>; the two
+changers return <code>bool</code> and change nothing on failure.
+<code>account_owner</code> returns <code>const char *</code> into the
+account, and its comment says that the text belongs to the account.</p>
+<p>With the functions, <code>main.c</code> repeated the same
+<code>if</code> and <code>printf</code> pairs. Two small
+<code>static</code> helpers, <code>deposit</code> and
+<code>withdraw</code>, print the result of one call each.</p>
+<p><strong>Worked solution.</strong> <code>account.h</code>:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Homework 35, problem 2 -- solution: the header. struct account is only</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="co">// declared here, so other files can hold a pointer to an account but</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="co">// cannot reach its members. Every change goes through a function, and</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="co">// the rule &quot;never below 0&quot; is kept in one place.</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="pp">#ifndef ACCOUNT_H</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="pp">#define ACCOUNT_H</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdbool.h&gt;</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> account<span class="op">;</span></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a><span class="co">// Returns a new account with a copy of owner and a balance of 0, or</span></span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a><span class="co">// NULL when there is not enough memory. The caller must free it with</span></span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a><span class="co">// account_free.</span></span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> account <span class="op">*</span>account_new<span class="op">(</span><span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>owner<span class="op">);</span></span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a><span class="co">// Frees the account and its owner&#39;s name. Accepts NULL.</span></span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> account_free<span class="op">(</span><span class="kw">struct</span> account <span class="op">*</span>a<span class="op">);</span></span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a><span class="co">// Returns the owner&#39;s name. It belongs to the account: do not free it,</span></span>
+<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a><span class="co">// and do not use it after account_free.</span></span>
+<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a><span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>account_owner<span class="op">(</span><span class="dt">const</span> <span class="kw">struct</span> account <span class="op">*</span>a<span class="op">);</span></span>
+<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1"></a><span class="co">// Returns the balance in rupiah.</span></span>
+<span id="cb4-26"><a href="#cb4-26" aria-hidden="true" tabindex="-1"></a><span class="dt">long</span> <span class="dt">long</span> account_balance<span class="op">(</span><span class="dt">const</span> <span class="kw">struct</span> account <span class="op">*</span>a<span class="op">);</span></span>
+<span id="cb4-27"><a href="#cb4-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-28"><a href="#cb4-28" aria-hidden="true" tabindex="-1"></a><span class="co">// Adds amount to the balance. Returns false, and changes nothing, when</span></span>
+<span id="cb4-29"><a href="#cb4-29" aria-hidden="true" tabindex="-1"></a><span class="co">// amount is not above 0.</span></span>
+<span id="cb4-30"><a href="#cb4-30" aria-hidden="true" tabindex="-1"></a><span class="dt">bool</span> account_deposit<span class="op">(</span><span class="kw">struct</span> account <span class="op">*</span>a<span class="op">,</span> <span class="dt">long</span> <span class="dt">long</span> amount<span class="op">);</span></span>
+<span id="cb4-31"><a href="#cb4-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-32"><a href="#cb4-32" aria-hidden="true" tabindex="-1"></a><span class="co">// Takes amount from the balance. Returns false, and changes nothing,</span></span>
+<span id="cb4-33"><a href="#cb4-33" aria-hidden="true" tabindex="-1"></a><span class="co">// when amount is not above 0 or is more than the balance.</span></span>
+<span id="cb4-34"><a href="#cb4-34" aria-hidden="true" tabindex="-1"></a><span class="dt">bool</span> account_withdraw<span class="op">(</span><span class="kw">struct</span> account <span class="op">*</span>a<span class="op">,</span> <span class="dt">long</span> <span class="dt">long</span> amount<span class="op">);</span></span>
+<span id="cb4-35"><a href="#cb4-35" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-36"><a href="#cb4-36" aria-hidden="true" tabindex="-1"></a><span class="pp">#endif</span></span></code></pre></div>
+<p><code>account.c</code>:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Homework 35, problem 2 -- solution: the account module, now with the</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="co">// struct definition and the four new functions.</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdbool.h&gt;</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdlib.h&gt;</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;string.h&gt;</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&quot;account.h&quot;</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> account <span class="op">{</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span> <span class="op">*</span>owner<span class="op">;</span>            <span class="co">// owned by the account</span></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>    <span class="dt">long</span> <span class="dt">long</span> balance<span class="op">;</span>      <span class="co">// in rupiah, never below 0</span></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a><span class="co">// Returns a new copy of text, or NULL. The caller must free it.</span></span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a><span class="dt">static</span> <span class="dt">char</span> <span class="op">*</span>copy_string<span class="op">(</span><span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>text<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>    <span class="dt">size_t</span> size <span class="op">=</span> strlen<span class="op">(</span>text<span class="op">)</span> <span class="op">+</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span> <span class="op">*</span>copy <span class="op">=</span> malloc<span class="op">(</span>size<span class="op">);</span></span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>copy <span class="op">!=</span> NULL<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>        memcpy<span class="op">(</span>copy<span class="op">,</span> text<span class="op">,</span> size<span class="op">);</span></span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> copy<span class="op">;</span></span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> account <span class="op">*</span>account_new<span class="op">(</span><span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>owner<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> account <span class="op">*</span>a <span class="op">=</span> malloc<span class="op">(</span><span class="kw">sizeof</span> <span class="op">*</span>a<span class="op">);</span></span>
+<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>a <span class="op">==</span> NULL<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> NULL<span class="op">;</span></span>
+<span id="cb5-29"><a href="#cb5-29" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb5-30"><a href="#cb5-30" aria-hidden="true" tabindex="-1"></a>    a<span class="op">-&gt;</span>owner <span class="op">=</span> copy_string<span class="op">(</span>owner<span class="op">);</span></span>
+<span id="cb5-31"><a href="#cb5-31" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>a<span class="op">-&gt;</span>owner <span class="op">==</span> NULL<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb5-32"><a href="#cb5-32" aria-hidden="true" tabindex="-1"></a>        free<span class="op">(</span>a<span class="op">);</span></span>
+<span id="cb5-33"><a href="#cb5-33" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> NULL<span class="op">;</span></span>
+<span id="cb5-34"><a href="#cb5-34" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb5-35"><a href="#cb5-35" aria-hidden="true" tabindex="-1"></a>    a<span class="op">-&gt;</span>balance <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb5-36"><a href="#cb5-36" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> a<span class="op">;</span></span>
+<span id="cb5-37"><a href="#cb5-37" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb5-38"><a href="#cb5-38" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-39"><a href="#cb5-39" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> account_free<span class="op">(</span><span class="kw">struct</span> account <span class="op">*</span>a<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb5-40"><a href="#cb5-40" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>a <span class="op">==</span> NULL<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb5-41"><a href="#cb5-41" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span><span class="op">;</span></span>
+<span id="cb5-42"><a href="#cb5-42" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb5-43"><a href="#cb5-43" aria-hidden="true" tabindex="-1"></a>    free<span class="op">(</span>a<span class="op">-&gt;</span>owner<span class="op">);</span></span>
+<span id="cb5-44"><a href="#cb5-44" aria-hidden="true" tabindex="-1"></a>    free<span class="op">(</span>a<span class="op">);</span></span>
+<span id="cb5-45"><a href="#cb5-45" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb5-46"><a href="#cb5-46" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-47"><a href="#cb5-47" aria-hidden="true" tabindex="-1"></a><span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>account_owner<span class="op">(</span><span class="dt">const</span> <span class="kw">struct</span> account <span class="op">*</span>a<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb5-48"><a href="#cb5-48" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> a<span class="op">-&gt;</span>owner<span class="op">;</span></span>
+<span id="cb5-49"><a href="#cb5-49" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb5-50"><a href="#cb5-50" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-51"><a href="#cb5-51" aria-hidden="true" tabindex="-1"></a><span class="dt">long</span> <span class="dt">long</span> account_balance<span class="op">(</span><span class="dt">const</span> <span class="kw">struct</span> account <span class="op">*</span>a<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb5-52"><a href="#cb5-52" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> a<span class="op">-&gt;</span>balance<span class="op">;</span></span>
+<span id="cb5-53"><a href="#cb5-53" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb5-54"><a href="#cb5-54" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-55"><a href="#cb5-55" aria-hidden="true" tabindex="-1"></a><span class="dt">bool</span> account_deposit<span class="op">(</span><span class="kw">struct</span> account <span class="op">*</span>a<span class="op">,</span> <span class="dt">long</span> <span class="dt">long</span> amount<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb5-56"><a href="#cb5-56" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>amount <span class="op">&lt;=</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb5-57"><a href="#cb5-57" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="kw">false</span><span class="op">;</span></span>
+<span id="cb5-58"><a href="#cb5-58" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb5-59"><a href="#cb5-59" aria-hidden="true" tabindex="-1"></a>    a<span class="op">-&gt;</span>balance <span class="op">+=</span> amount<span class="op">;</span></span>
+<span id="cb5-60"><a href="#cb5-60" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="kw">true</span><span class="op">;</span></span>
+<span id="cb5-61"><a href="#cb5-61" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb5-62"><a href="#cb5-62" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-63"><a href="#cb5-63" aria-hidden="true" tabindex="-1"></a><span class="dt">bool</span> account_withdraw<span class="op">(</span><span class="kw">struct</span> account <span class="op">*</span>a<span class="op">,</span> <span class="dt">long</span> <span class="dt">long</span> amount<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb5-64"><a href="#cb5-64" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>amount <span class="op">&lt;=</span> <span class="dv">0</span> <span class="op">||</span> amount <span class="op">&gt;</span> a<span class="op">-&gt;</span>balance<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb5-65"><a href="#cb5-65" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="kw">false</span><span class="op">;</span></span>
+<span id="cb5-66"><a href="#cb5-66" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb5-67"><a href="#cb5-67" aria-hidden="true" tabindex="-1"></a>    a<span class="op">-&gt;</span>balance <span class="op">-=</span> amount<span class="op">;</span></span>
+<span id="cb5-68"><a href="#cb5-68" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="kw">true</span><span class="op">;</span></span>
+<span id="cb5-69"><a href="#cb5-69" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p><code>main.c</code>:</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Homework 35, problem 2 -- solution: main.c uses only the functions in</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="co">// account.h. The checks moved into account_deposit and account_withdraw,</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="co">// so main.c only decides what to print.</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -o account exercises/35/homework/solutions/02-hide-account/main.c exercises/35/homework/solutions/02-hide-account/account.c</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./account</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&quot;account.h&quot;</span></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a><span class="co">// Deposits amount and prints the result.</span></span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a><span class="dt">static</span> <span class="dt">void</span> deposit<span class="op">(</span><span class="kw">struct</span> account <span class="op">*</span>a<span class="op">,</span> <span class="dt">long</span> <span class="dt">long</span> amount<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>account_deposit<span class="op">(</span>a<span class="op">,</span> amount<span class="op">))</span> <span class="op">{</span></span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%s</span><span class="st"> deposits </span><span class="sc">%lld</span><span class="st">: balance </span><span class="sc">%lld\n</span><span class="st">&quot;</span><span class="op">,</span></span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>               account_owner<span class="op">(</span>a<span class="op">),</span> amount<span class="op">,</span> account_balance<span class="op">(</span>a<span class="op">));</span></span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span> <span class="cf">else</span> <span class="op">{</span></span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%s</span><span class="st"> cannot deposit </span><span class="sc">%lld</span><span class="st">.</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> account_owner<span class="op">(</span>a<span class="op">),</span> amount<span class="op">);</span></span>
+<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1"></a><span class="co">// Withdraws amount and prints the result.</span></span>
+<span id="cb6-22"><a href="#cb6-22" aria-hidden="true" tabindex="-1"></a><span class="dt">static</span> <span class="dt">void</span> withdraw<span class="op">(</span><span class="kw">struct</span> account <span class="op">*</span>a<span class="op">,</span> <span class="dt">long</span> <span class="dt">long</span> amount<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb6-23"><a href="#cb6-23" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>account_withdraw<span class="op">(</span>a<span class="op">,</span> amount<span class="op">))</span> <span class="op">{</span></span>
+<span id="cb6-24"><a href="#cb6-24" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%s</span><span class="st"> withdraws </span><span class="sc">%lld</span><span class="st">: balance </span><span class="sc">%lld\n</span><span class="st">&quot;</span><span class="op">,</span></span>
+<span id="cb6-25"><a href="#cb6-25" aria-hidden="true" tabindex="-1"></a>               account_owner<span class="op">(</span>a<span class="op">),</span> amount<span class="op">,</span> account_balance<span class="op">(</span>a<span class="op">));</span></span>
+<span id="cb6-26"><a href="#cb6-26" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span> <span class="cf">else</span> <span class="op">{</span></span>
+<span id="cb6-27"><a href="#cb6-27" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%s</span><span class="st"> cannot withdraw </span><span class="sc">%lld</span><span class="st"> (balance </span><span class="sc">%lld</span><span class="st">).</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span></span>
+<span id="cb6-28"><a href="#cb6-28" aria-hidden="true" tabindex="-1"></a>               account_owner<span class="op">(</span>a<span class="op">),</span> amount<span class="op">,</span> account_balance<span class="op">(</span>a<span class="op">));</span></span>
+<span id="cb6-29"><a href="#cb6-29" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb6-30"><a href="#cb6-30" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb6-31"><a href="#cb6-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-32"><a href="#cb6-32" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb6-33"><a href="#cb6-33" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> account <span class="op">*</span>ana <span class="op">=</span> account_new<span class="op">(</span><span class="st">&quot;Ana&quot;</span><span class="op">);</span></span>
+<span id="cb6-34"><a href="#cb6-34" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> account <span class="op">*</span>budi <span class="op">=</span> account_new<span class="op">(</span><span class="st">&quot;Budi&quot;</span><span class="op">);</span></span>
+<span id="cb6-35"><a href="#cb6-35" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>ana <span class="op">==</span> NULL <span class="op">||</span> budi <span class="op">==</span> NULL<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb6-36"><a href="#cb6-36" aria-hidden="true" tabindex="-1"></a>        puts<span class="op">(</span><span class="st">&quot;Not enough memory.&quot;</span><span class="op">);</span></span>
+<span id="cb6-37"><a href="#cb6-37" aria-hidden="true" tabindex="-1"></a>        account_free<span class="op">(</span>ana<span class="op">);</span></span>
+<span id="cb6-38"><a href="#cb6-38" aria-hidden="true" tabindex="-1"></a>        account_free<span class="op">(</span>budi<span class="op">);</span></span>
+<span id="cb6-39"><a href="#cb6-39" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb6-40"><a href="#cb6-40" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb6-41"><a href="#cb6-41" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-42"><a href="#cb6-42" aria-hidden="true" tabindex="-1"></a>    deposit<span class="op">(</span>ana<span class="op">,</span> <span class="dv">500000</span><span class="op">);</span></span>
+<span id="cb6-43"><a href="#cb6-43" aria-hidden="true" tabindex="-1"></a>    deposit<span class="op">(</span>budi<span class="op">,</span> <span class="dv">120000</span><span class="op">);</span></span>
+<span id="cb6-44"><a href="#cb6-44" aria-hidden="true" tabindex="-1"></a>    withdraw<span class="op">(</span>ana<span class="op">,</span> <span class="dv">200000</span><span class="op">);</span></span>
+<span id="cb6-45"><a href="#cb6-45" aria-hidden="true" tabindex="-1"></a>    withdraw<span class="op">(</span>budi<span class="op">,</span> <span class="dv">150000</span><span class="op">);</span></span>
+<span id="cb6-46"><a href="#cb6-46" aria-hidden="true" tabindex="-1"></a>    deposit<span class="op">(</span>budi<span class="op">,</span> <span class="op">-</span><span class="dv">5000</span><span class="op">);</span></span>
+<span id="cb6-47"><a href="#cb6-47" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-48"><a href="#cb6-48" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;Total: </span><span class="sc">%lld\n</span><span class="st">&quot;</span><span class="op">,</span> account_balance<span class="op">(</span>ana<span class="op">)</span> <span class="op">+</span> account_balance<span class="op">(</span>budi<span class="op">));</span></span>
+<span id="cb6-49"><a href="#cb6-49" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-50"><a href="#cb6-50" aria-hidden="true" tabindex="-1"></a>    account_free<span class="op">(</span>ana<span class="op">);</span></span>
+<span id="cb6-51"><a href="#cb6-51" aria-hidden="true" tabindex="-1"></a>    account_free<span class="op">(</span>budi<span class="op">);</span></span>
+<span id="cb6-52"><a href="#cb6-52" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb6-53"><a href="#cb6-53" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>The output is the same as before the change.</p>
+<p><strong>Common mistakes.</strong></p>
+<ul>
+<li>Leaving the struct in the header and adding the functions. It works,
+but <code>main.c</code> can still write
+<code>ana-&gt;balance = -1;</code>. The struct must move.</li>
+<li>Forgetting <code>#include &lt;stdbool.h&gt;</code> in
+<code>account.h</code>. The header uses <code>bool</code>, so it
+includes what it needs (Chapter 25).</li>
+<li>Writing <code>account_withdraw</code> so that it changes the balance
+and then checks it. If the check fails, the balance must be as it
+was.</li>
+<li><code>account_balance(struct account *a)</code> without
+<code>const</code>. It compiles here, but a caller with a
+<code>const struct account *</code> could not call it.</li>
+</ul>
+<h2 id="problem-3--test-the-queue">Problem 3 — Test the queue</h2>
+<p><strong>Problem.</strong> Write the missing tests for a queue module,
+and fix the bugs they find.</p>
+<p><strong>How to think about it.</strong> The two given tests check the
+obvious path: push three, pop three, and the count after the pushes.
+Bugs hide where nobody looked, and the three tests to write each look at
+one such place:</p>
+<ul>
+<li>the count after pops, not only after pushes;</li>
+<li>a pop from an empty queue, including one that had values
+before;</li>
+<li>using the queue again after it was emptied.</li>
+</ul>
+<p>Write them in the style of Chapter 35: one function each, a new queue
+in each, the queue freed at the end.</p>
+<p><strong>Running them.</strong> The runs below are the solution's
+tests on the starter <code>queue.c</code>. The first new test fails at
+once:</p>
+<pre><code>test-queue: exercises/35/homework/solutions/03-queue-test/test_queue.c:50: test_count_after_pop: Assertion `queue_count(q) == 2&#39; failed.
+Aborted</code></pre>
+<p><code>queue_count</code> after one pop is still 3. In
+<code>queue_pop</code>, nothing takes 1 off the count:
+<code>q-&gt;count--;</code> is missing. Add it after the
+<code>free</code>. (Line 50 is in the solution file; in yours, the
+number depends on where you wrote the test.)</p>
+<p><code>test_pop_empty</code> passes: <code>queue_pop</code> checks
+<code>q-&gt;head == NULL</code>, which is right. Keep the test anyway;
+it guards the case against later changes.</p>
+<p><code>test_reuse_after_empty</code> stops with a report that
+starts:</p>
+<pre><code>==292411==ERROR: AddressSanitizer: heap-use-after-free on address 0x6fe0235e0118 at pc 0x646f6d67f6a9 bp 0x7ffde4ceae50 sp 0x7ffde4ceae40
+WRITE of size 8 at 0x6fe0235e0118 thread T0
+    #0 0x646f6d67f6a8 in queue_push exercises/35/homework/solutions/03-queue-test/queue.c:55
+    #1 0x646f6d67f11b in test_reuse_after_empty exercises/35/homework/solutions/03-queue-test/test_queue.c:83
+
+...
+freed by thread T0 here:
+    #0 0x73c02472a3ff in free ../../../../src/libsanitizer/asan/asan_malloc_linux.cpp:51
+    #1 0x646f6d67f84b in queue_pop exercises/35/homework/solutions/03-queue-test/queue.c:69</code></pre>
+<p>A write of 8 bytes, a pointer, in <code>queue_push</code> at
+<code>q-&gt;tail-&gt;next = n;</code>, into a node that
+<code>queue_pop</code> freed. When the last node is popped,
+<code>head</code> becomes <code>NULL</code> but <code>tail</code> still
+points to the freed node, so the next push writes into it. This is the
+bug from the queue Challenge of Chapter 34. The fix: when
+<code>head</code> becomes <code>NULL</code>, set <code>tail</code> to
+<code>NULL</code> too.</p>
+<p>Neither bug shows up in a program that fills a queue once and empties
+it once, which is what the given tests did. Both were found by tests of
+edge cases, the second only with AddressSanitizer: without it, the write
+into freed memory may well give the right values.</p>
+<p><strong>Worked solution.</strong> <code>queue.h</code> is unchanged.
+<code>queue_pop</code> in <code>queue.c</code>:</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="dt">bool</span> queue_pop<span class="op">(</span><span class="kw">struct</span> queue <span class="op">*</span>q<span class="op">,</span> <span class="dt">int</span> <span class="op">*</span>value<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>q<span class="op">-&gt;</span>head <span class="op">==</span> NULL<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="kw">false</span><span class="op">;</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> node <span class="op">*</span>first <span class="op">=</span> q<span class="op">-&gt;</span>head<span class="op">;</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>    <span class="op">*</span>value <span class="op">=</span> first<span class="op">-&gt;</span>value<span class="op">;</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>    q<span class="op">-&gt;</span>head <span class="op">=</span> first<span class="op">-&gt;</span>next<span class="op">;</span></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>q<span class="op">-&gt;</span>head <span class="op">==</span> NULL<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>        q<span class="op">-&gt;</span>tail <span class="op">=</span> NULL<span class="op">;</span>     <span class="co">// the queue is empty again</span></span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>    free<span class="op">(</span>first<span class="op">);</span></span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>    q<span class="op">-&gt;</span>count<span class="op">--;</span></span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="kw">true</span><span class="op">;</span></span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>The tests:</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Homework 35, problem 3 -- solution: the tests.</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="co">//</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="co">// test_count_after_pop found the missing q-&gt;count-- in queue_pop with an</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="co">// assert. test_reuse_after_empty found the tail that still pointed to a</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a><span class="co">// freed node: AddressSanitizer reported a heap-use-after-free in</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a><span class="co">// queue_push. test_pop_empty passed at once; it stays, because it</span></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a><span class="co">// guards an edge case that a later change could break.</span></span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -g -fsanitize=address -o test-queue exercises/35/homework/solutions/03-queue-test/test_queue.c exercises/35/homework/solutions/03-queue-test/queue.c</span></span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./test-queue</span></span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;assert.h&gt;</span></span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&quot;queue.h&quot;</span></span>
+<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a><span class="dt">static</span> <span class="dt">void</span> test_new_queue_is_empty<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb10-17"><a href="#cb10-17" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> queue <span class="op">*</span>q <span class="op">=</span> queue_new<span class="op">();</span></span>
+<span id="cb10-18"><a href="#cb10-18" aria-hidden="true" tabindex="-1"></a>    assert<span class="op">(</span>q <span class="op">!=</span> NULL<span class="op">);</span></span>
+<span id="cb10-19"><a href="#cb10-19" aria-hidden="true" tabindex="-1"></a>    assert<span class="op">(</span>queue_count<span class="op">(</span>q<span class="op">)</span> <span class="op">==</span> <span class="dv">0</span><span class="op">);</span></span>
+<span id="cb10-20"><a href="#cb10-20" aria-hidden="true" tabindex="-1"></a>    queue_free<span class="op">(</span>q<span class="op">);</span></span>
+<span id="cb10-21"><a href="#cb10-21" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb10-22"><a href="#cb10-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-23"><a href="#cb10-23" aria-hidden="true" tabindex="-1"></a><span class="dt">static</span> <span class="dt">void</span> test_first_in_first_out<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb10-24"><a href="#cb10-24" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> queue <span class="op">*</span>q <span class="op">=</span> queue_new<span class="op">();</span></span>
+<span id="cb10-25"><a href="#cb10-25" aria-hidden="true" tabindex="-1"></a>    assert<span class="op">(</span>q <span class="op">!=</span> NULL<span class="op">);</span></span>
+<span id="cb10-26"><a href="#cb10-26" aria-hidden="true" tabindex="-1"></a>    assert<span class="op">(</span>queue_push<span class="op">(</span>q<span class="op">,</span> <span class="dv">10</span><span class="op">));</span></span>
+<span id="cb10-27"><a href="#cb10-27" aria-hidden="true" tabindex="-1"></a>    assert<span class="op">(</span>queue_push<span class="op">(</span>q<span class="op">,</span> <span class="dv">20</span><span class="op">));</span></span>
+<span id="cb10-28"><a href="#cb10-28" aria-hidden="true" tabindex="-1"></a>    assert<span class="op">(</span>queue_push<span class="op">(</span>q<span class="op">,</span> <span class="dv">30</span><span class="op">));</span></span>
+<span id="cb10-29"><a href="#cb10-29" aria-hidden="true" tabindex="-1"></a>    assert<span class="op">(</span>queue_count<span class="op">(</span>q<span class="op">)</span> <span class="op">==</span> <span class="dv">3</span><span class="op">);</span></span>
+<span id="cb10-30"><a href="#cb10-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-31"><a href="#cb10-31" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> value <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb10-32"><a href="#cb10-32" aria-hidden="true" tabindex="-1"></a>    assert<span class="op">(</span>queue_pop<span class="op">(</span>q<span class="op">,</span> <span class="op">&amp;</span>value<span class="op">));</span></span>
+<span id="cb10-33"><a href="#cb10-33" aria-hidden="true" tabindex="-1"></a>    assert<span class="op">(</span>value <span class="op">==</span> <span class="dv">10</span><span class="op">);</span></span>
+<span id="cb10-34"><a href="#cb10-34" aria-hidden="true" tabindex="-1"></a>    assert<span class="op">(</span>queue_pop<span class="op">(</span>q<span class="op">,</span> <span class="op">&amp;</span>value<span class="op">));</span></span>
+<span id="cb10-35"><a href="#cb10-35" aria-hidden="true" tabindex="-1"></a>    assert<span class="op">(</span>value <span class="op">==</span> <span class="dv">20</span><span class="op">);</span></span>
+<span id="cb10-36"><a href="#cb10-36" aria-hidden="true" tabindex="-1"></a>    assert<span class="op">(</span>queue_pop<span class="op">(</span>q<span class="op">,</span> <span class="op">&amp;</span>value<span class="op">));</span></span>
+<span id="cb10-37"><a href="#cb10-37" aria-hidden="true" tabindex="-1"></a>    assert<span class="op">(</span>value <span class="op">==</span> <span class="dv">30</span><span class="op">);</span></span>
+<span id="cb10-38"><a href="#cb10-38" aria-hidden="true" tabindex="-1"></a>    queue_free<span class="op">(</span>q<span class="op">);</span></span>
+<span id="cb10-39"><a href="#cb10-39" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb10-40"><a href="#cb10-40" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-41"><a href="#cb10-41" aria-hidden="true" tabindex="-1"></a><span class="dt">static</span> <span class="dt">void</span> test_count_after_pop<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb10-42"><a href="#cb10-42" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> queue <span class="op">*</span>q <span class="op">=</span> queue_new<span class="op">();</span></span>
+<span id="cb10-43"><a href="#cb10-43" aria-hidden="true" tabindex="-1"></a>    assert<span class="op">(</span>q <span class="op">!=</span> NULL<span class="op">);</span></span>
+<span id="cb10-44"><a href="#cb10-44" aria-hidden="true" tabindex="-1"></a>    assert<span class="op">(</span>queue_push<span class="op">(</span>q<span class="op">,</span> <span class="dv">1</span><span class="op">));</span></span>
+<span id="cb10-45"><a href="#cb10-45" aria-hidden="true" tabindex="-1"></a>    assert<span class="op">(</span>queue_push<span class="op">(</span>q<span class="op">,</span> <span class="dv">2</span><span class="op">));</span></span>
+<span id="cb10-46"><a href="#cb10-46" aria-hidden="true" tabindex="-1"></a>    assert<span class="op">(</span>queue_push<span class="op">(</span>q<span class="op">,</span> <span class="dv">3</span><span class="op">));</span></span>
+<span id="cb10-47"><a href="#cb10-47" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-48"><a href="#cb10-48" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> value <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb10-49"><a href="#cb10-49" aria-hidden="true" tabindex="-1"></a>    assert<span class="op">(</span>queue_pop<span class="op">(</span>q<span class="op">,</span> <span class="op">&amp;</span>value<span class="op">));</span></span>
+<span id="cb10-50"><a href="#cb10-50" aria-hidden="true" tabindex="-1"></a>    assert<span class="op">(</span>queue_count<span class="op">(</span>q<span class="op">)</span> <span class="op">==</span> <span class="dv">2</span><span class="op">);</span></span>
+<span id="cb10-51"><a href="#cb10-51" aria-hidden="true" tabindex="-1"></a>    assert<span class="op">(</span>queue_pop<span class="op">(</span>q<span class="op">,</span> <span class="op">&amp;</span>value<span class="op">));</span></span>
+<span id="cb10-52"><a href="#cb10-52" aria-hidden="true" tabindex="-1"></a>    assert<span class="op">(</span>queue_pop<span class="op">(</span>q<span class="op">,</span> <span class="op">&amp;</span>value<span class="op">));</span></span>
+<span id="cb10-53"><a href="#cb10-53" aria-hidden="true" tabindex="-1"></a>    assert<span class="op">(</span>queue_count<span class="op">(</span>q<span class="op">)</span> <span class="op">==</span> <span class="dv">0</span><span class="op">);</span></span>
+<span id="cb10-54"><a href="#cb10-54" aria-hidden="true" tabindex="-1"></a>    queue_free<span class="op">(</span>q<span class="op">);</span></span>
+<span id="cb10-55"><a href="#cb10-55" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb10-56"><a href="#cb10-56" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-57"><a href="#cb10-57" aria-hidden="true" tabindex="-1"></a><span class="dt">static</span> <span class="dt">void</span> test_pop_empty<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb10-58"><a href="#cb10-58" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> queue <span class="op">*</span>q <span class="op">=</span> queue_new<span class="op">();</span></span>
+<span id="cb10-59"><a href="#cb10-59" aria-hidden="true" tabindex="-1"></a>    assert<span class="op">(</span>q <span class="op">!=</span> NULL<span class="op">);</span></span>
+<span id="cb10-60"><a href="#cb10-60" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-61"><a href="#cb10-61" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> value <span class="op">=</span> <span class="dv">99</span><span class="op">;</span></span>
+<span id="cb10-62"><a href="#cb10-62" aria-hidden="true" tabindex="-1"></a>    assert<span class="op">(!</span>queue_pop<span class="op">(</span>q<span class="op">,</span> <span class="op">&amp;</span>value<span class="op">));</span></span>
+<span id="cb10-63"><a href="#cb10-63" aria-hidden="true" tabindex="-1"></a>    assert<span class="op">(</span>value <span class="op">==</span> <span class="dv">99</span><span class="op">);</span></span>
+<span id="cb10-64"><a href="#cb10-64" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-65"><a href="#cb10-65" aria-hidden="true" tabindex="-1"></a>    assert<span class="op">(</span>queue_push<span class="op">(</span>q<span class="op">,</span> <span class="dv">5</span><span class="op">));</span></span>
+<span id="cb10-66"><a href="#cb10-66" aria-hidden="true" tabindex="-1"></a>    assert<span class="op">(</span>queue_pop<span class="op">(</span>q<span class="op">,</span> <span class="op">&amp;</span>value<span class="op">));</span></span>
+<span id="cb10-67"><a href="#cb10-67" aria-hidden="true" tabindex="-1"></a>    assert<span class="op">(</span>value <span class="op">==</span> <span class="dv">5</span><span class="op">);</span></span>
+<span id="cb10-68"><a href="#cb10-68" aria-hidden="true" tabindex="-1"></a>    assert<span class="op">(!</span>queue_pop<span class="op">(</span>q<span class="op">,</span> <span class="op">&amp;</span>value<span class="op">));</span></span>
+<span id="cb10-69"><a href="#cb10-69" aria-hidden="true" tabindex="-1"></a>    assert<span class="op">(</span>value <span class="op">==</span> <span class="dv">5</span><span class="op">);</span></span>
+<span id="cb10-70"><a href="#cb10-70" aria-hidden="true" tabindex="-1"></a>    queue_free<span class="op">(</span>q<span class="op">);</span></span>
+<span id="cb10-71"><a href="#cb10-71" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb10-72"><a href="#cb10-72" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-73"><a href="#cb10-73" aria-hidden="true" tabindex="-1"></a><span class="dt">static</span> <span class="dt">void</span> test_reuse_after_empty<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb10-74"><a href="#cb10-74" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> queue <span class="op">*</span>q <span class="op">=</span> queue_new<span class="op">();</span></span>
+<span id="cb10-75"><a href="#cb10-75" aria-hidden="true" tabindex="-1"></a>    assert<span class="op">(</span>q <span class="op">!=</span> NULL<span class="op">);</span></span>
+<span id="cb10-76"><a href="#cb10-76" aria-hidden="true" tabindex="-1"></a>    assert<span class="op">(</span>queue_push<span class="op">(</span>q<span class="op">,</span> <span class="dv">1</span><span class="op">));</span></span>
+<span id="cb10-77"><a href="#cb10-77" aria-hidden="true" tabindex="-1"></a>    assert<span class="op">(</span>queue_push<span class="op">(</span>q<span class="op">,</span> <span class="dv">2</span><span class="op">));</span></span>
+<span id="cb10-78"><a href="#cb10-78" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-79"><a href="#cb10-79" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> value <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb10-80"><a href="#cb10-80" aria-hidden="true" tabindex="-1"></a>    assert<span class="op">(</span>queue_pop<span class="op">(</span>q<span class="op">,</span> <span class="op">&amp;</span>value<span class="op">));</span></span>
+<span id="cb10-81"><a href="#cb10-81" aria-hidden="true" tabindex="-1"></a>    assert<span class="op">(</span>queue_pop<span class="op">(</span>q<span class="op">,</span> <span class="op">&amp;</span>value<span class="op">));</span></span>
+<span id="cb10-82"><a href="#cb10-82" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-83"><a href="#cb10-83" aria-hidden="true" tabindex="-1"></a>    assert<span class="op">(</span>queue_push<span class="op">(</span>q<span class="op">,</span> <span class="dv">7</span><span class="op">));</span></span>
+<span id="cb10-84"><a href="#cb10-84" aria-hidden="true" tabindex="-1"></a>    assert<span class="op">(</span>queue_push<span class="op">(</span>q<span class="op">,</span> <span class="dv">8</span><span class="op">));</span></span>
+<span id="cb10-85"><a href="#cb10-85" aria-hidden="true" tabindex="-1"></a>    assert<span class="op">(</span>queue_pop<span class="op">(</span>q<span class="op">,</span> <span class="op">&amp;</span>value<span class="op">));</span></span>
+<span id="cb10-86"><a href="#cb10-86" aria-hidden="true" tabindex="-1"></a>    assert<span class="op">(</span>value <span class="op">==</span> <span class="dv">7</span><span class="op">);</span></span>
+<span id="cb10-87"><a href="#cb10-87" aria-hidden="true" tabindex="-1"></a>    assert<span class="op">(</span>queue_pop<span class="op">(</span>q<span class="op">,</span> <span class="op">&amp;</span>value<span class="op">));</span></span>
+<span id="cb10-88"><a href="#cb10-88" aria-hidden="true" tabindex="-1"></a>    assert<span class="op">(</span>value <span class="op">==</span> <span class="dv">8</span><span class="op">);</span></span>
+<span id="cb10-89"><a href="#cb10-89" aria-hidden="true" tabindex="-1"></a>    assert<span class="op">(</span>queue_count<span class="op">(</span>q<span class="op">)</span> <span class="op">==</span> <span class="dv">0</span><span class="op">);</span></span>
+<span id="cb10-90"><a href="#cb10-90" aria-hidden="true" tabindex="-1"></a>    queue_free<span class="op">(</span>q<span class="op">);</span></span>
+<span id="cb10-91"><a href="#cb10-91" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb10-92"><a href="#cb10-92" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-93"><a href="#cb10-93" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb10-94"><a href="#cb10-94" aria-hidden="true" tabindex="-1"></a>    test_new_queue_is_empty<span class="op">();</span></span>
+<span id="cb10-95"><a href="#cb10-95" aria-hidden="true" tabindex="-1"></a>    test_first_in_first_out<span class="op">();</span></span>
+<span id="cb10-96"><a href="#cb10-96" aria-hidden="true" tabindex="-1"></a>    test_count_after_pop<span class="op">();</span></span>
+<span id="cb10-97"><a href="#cb10-97" aria-hidden="true" tabindex="-1"></a>    test_pop_empty<span class="op">();</span></span>
+<span id="cb10-98"><a href="#cb10-98" aria-hidden="true" tabindex="-1"></a>    test_reuse_after_empty<span class="op">();</span></span>
+<span id="cb10-99"><a href="#cb10-99" aria-hidden="true" tabindex="-1"></a>    puts<span class="op">(</span><span class="st">&quot;All queue tests passed.&quot;</span><span class="op">);</span></span>
+<span id="cb10-100"><a href="#cb10-100" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb10-101"><a href="#cb10-101" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>$ ./test-queue
+All queue tests passed.</code></pre>
+<p><strong>Common mistakes.</strong></p>
+<ul>
+<li>Testing a pop from an empty queue only on a new queue. A queue that
+had values and was emptied is a different state: its <code>head</code>
+was changed by pops.</li>
+<li>Fixing the count bug and stopping, because the program now prints
+<code>All queue tests passed.</code> without the third test. A test
+suite only finds the bugs it looks for.</li>
+<li>Running the tests without <code>-fsanitize=address</code>. The use
+after free may pass unnoticed.</li>
+</ul>
+<h2 id="challenge--tally">Challenge — Tally</h2>
+<p><strong>Problem.</strong> Work out an interface from the code that
+uses it, write the header, then implement it.</p>
+<p><strong>How to think about it.</strong> Collect every use in
+<code>main.c</code> and <code>test_tally.c</code>, and read the types
+from them:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Use</th>
+<th>What it says</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>struct tally *votes = tally_new();</code> and
+<code>votes == NULL</code></td>
+<td>constructor, returns <code>NULL</code> on failure</td>
+</tr>
+<tr>
+<td><code>tally_free(votes);</code>, <code>tally_free(NULL);</code></td>
+<td>destructor, accepts <code>NULL</code></td>
+</tr>
+<tr>
+<td><code>if (!tally_add(votes, line))</code></td>
+<td>returns <code>bool</code>; <code>line</code> is a <code>char</code>
+array, so the parameter is <code>const char *</code></td>
+</tr>
+<tr>
+<td><code>printf("%zu", tally_get(votes, name))</code>,
+<code>tally_get(t, "Ana") == 0</code></td>
+<td>returns <code>size_t</code>, 0 for an unknown key</td>
+</tr>
+<tr>
+<td><code>i &lt; tally_size(votes)</code></td>
+<td><code>size_t</code>, the number of different keys</td>
+</tr>
+<tr>
+<td><code>const char *name = tally_key(votes, i);</code></td>
+<td>returns <code>const char *</code>, keys in first-seen order</td>
+</tr>
+<tr>
+<td><code>tally_total(votes)</code></td>
+<td><code>size_t</code>, all adds</td>
+</tr>
+</tbody>
+</table></div>
+<p>The readers take <code>const struct tally *</code>.
+<code>test_keeps_a_copy</code> changes the caller's buffer after the add
+and expects the old key to be counted, so the tally must store a copy
+(Chapter 32), and <code>tally_free</code> must free every copy.</p>
+<p>For the implementation, a word and its count belong together: a
+<code>struct entry { char *key; size_t count; }</code>, in a growable
+array, as in Chapter 32. Searching from the start keeps the first-seen
+order for <code>tally_key</code>. <code>total</code> could be computed
+by adding all counts, but a member that <code>tally_add</code> updates
+is simpler and costs nothing.</p>
+<p><code>tally_add</code> has two paths. For a key already there, add 1;
+nothing can fail. For a new key, grow first if needed, then copy the
+key, and only then change <code>size</code>: if the copy fails, the
+tally is unchanged (a larger capacity is not a visible change).</p>
+<p><strong>Worked solution.</strong> <code>tally.h</code>:</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Homework 35, challenge -- solution: the header of the tally module. A</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="co">// tally counts how often each different key (a piece of text) was added.</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="co">// struct tally is defined in tally.c.</span></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a><span class="pp">#ifndef TALLY_H</span></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a><span class="pp">#define TALLY_H</span></span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdbool.h&gt;</span></span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stddef.h&gt;</span></span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> tally<span class="op">;</span></span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a><span class="co">// Returns a new, empty tally, or NULL when there is not enough memory.</span></span>
+<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a><span class="co">// The caller must free it with tally_free.</span></span>
+<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> tally <span class="op">*</span>tally_new<span class="op">(</span><span class="dt">void</span><span class="op">);</span></span>
+<span id="cb12-16"><a href="#cb12-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-17"><a href="#cb12-17" aria-hidden="true" tabindex="-1"></a><span class="co">// Frees the tally and its copies of the keys. Accepts NULL.</span></span>
+<span id="cb12-18"><a href="#cb12-18" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> tally_free<span class="op">(</span><span class="kw">struct</span> tally <span class="op">*</span>t<span class="op">);</span></span>
+<span id="cb12-19"><a href="#cb12-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-20"><a href="#cb12-20" aria-hidden="true" tabindex="-1"></a><span class="co">// Counts key once more. A new key is stored as a copy, so the caller may</span></span>
+<span id="cb12-21"><a href="#cb12-21" aria-hidden="true" tabindex="-1"></a><span class="co">// change or free its own text afterwards. Returns false, and changes</span></span>
+<span id="cb12-22"><a href="#cb12-22" aria-hidden="true" tabindex="-1"></a><span class="co">// nothing, when there is not enough memory.</span></span>
+<span id="cb12-23"><a href="#cb12-23" aria-hidden="true" tabindex="-1"></a><span class="dt">bool</span> tally_add<span class="op">(</span><span class="kw">struct</span> tally <span class="op">*</span>t<span class="op">,</span> <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>key<span class="op">);</span></span>
+<span id="cb12-24"><a href="#cb12-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-25"><a href="#cb12-25" aria-hidden="true" tabindex="-1"></a><span class="co">// Returns how often key was added; 0 for a key never added. Keys are</span></span>
+<span id="cb12-26"><a href="#cb12-26" aria-hidden="true" tabindex="-1"></a><span class="co">// compared exactly, so &quot;Ana&quot; and &quot;ana&quot; are different keys.</span></span>
+<span id="cb12-27"><a href="#cb12-27" aria-hidden="true" tabindex="-1"></a><span class="dt">size_t</span> tally_get<span class="op">(</span><span class="dt">const</span> <span class="kw">struct</span> tally <span class="op">*</span>t<span class="op">,</span> <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>key<span class="op">);</span></span>
+<span id="cb12-28"><a href="#cb12-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-29"><a href="#cb12-29" aria-hidden="true" tabindex="-1"></a><span class="co">// Returns the number of different keys.</span></span>
+<span id="cb12-30"><a href="#cb12-30" aria-hidden="true" tabindex="-1"></a><span class="dt">size_t</span> tally_size<span class="op">(</span><span class="dt">const</span> <span class="kw">struct</span> tally <span class="op">*</span>t<span class="op">);</span></span>
+<span id="cb12-31"><a href="#cb12-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-32"><a href="#cb12-32" aria-hidden="true" tabindex="-1"></a><span class="co">// Returns key number index, counting from 0 in the order the keys were</span></span>
+<span id="cb12-33"><a href="#cb12-33" aria-hidden="true" tabindex="-1"></a><span class="co">// first added; index must be below tally_size. The text belongs to the</span></span>
+<span id="cb12-34"><a href="#cb12-34" aria-hidden="true" tabindex="-1"></a><span class="co">// tally: do not free it, and do not use it after tally_free.</span></span>
+<span id="cb12-35"><a href="#cb12-35" aria-hidden="true" tabindex="-1"></a><span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>tally_key<span class="op">(</span><span class="dt">const</span> <span class="kw">struct</span> tally <span class="op">*</span>t<span class="op">,</span> <span class="dt">size_t</span> index<span class="op">);</span></span>
+<span id="cb12-36"><a href="#cb12-36" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-37"><a href="#cb12-37" aria-hidden="true" tabindex="-1"></a><span class="co">// Returns the number of tally_add calls that succeeded.</span></span>
+<span id="cb12-38"><a href="#cb12-38" aria-hidden="true" tabindex="-1"></a><span class="dt">size_t</span> tally_total<span class="op">(</span><span class="dt">const</span> <span class="kw">struct</span> tally <span class="op">*</span>t<span class="op">);</span></span>
+<span id="cb12-39"><a href="#cb12-39" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-40"><a href="#cb12-40" aria-hidden="true" tabindex="-1"></a><span class="pp">#endif</span></span></code></pre></div>
+<p><code>tally.c</code>:</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Homework 35, challenge -- solution: the tally module. The entries are a</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="co">// growable array of structs (Chapter 32), searched from the start, so</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="co">// the keys stay in the order they were first added. Each entry owns a</span></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a><span class="co">// copy of its key, and tally_free frees the copies before the array.</span></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdbool.h&gt;</span></span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdlib.h&gt;</span></span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;string.h&gt;</span></span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&quot;tally.h&quot;</span></span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> entry <span class="op">{</span></span>
+<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span> <span class="op">*</span>key<span class="op">;</span>          <span class="co">// owned by the tally</span></span>
+<span id="cb13-14"><a href="#cb13-14" aria-hidden="true" tabindex="-1"></a>    <span class="dt">size_t</span> count<span class="op">;</span></span>
+<span id="cb13-15"><a href="#cb13-15" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb13-16"><a href="#cb13-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-17"><a href="#cb13-17" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> tally <span class="op">{</span></span>
+<span id="cb13-18"><a href="#cb13-18" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> entry <span class="op">*</span>entries<span class="op">;</span></span>
+<span id="cb13-19"><a href="#cb13-19" aria-hidden="true" tabindex="-1"></a>    <span class="dt">size_t</span> size<span class="op">;</span>        <span class="co">// entries in use</span></span>
+<span id="cb13-20"><a href="#cb13-20" aria-hidden="true" tabindex="-1"></a>    <span class="dt">size_t</span> capacity<span class="op">;</span></span>
+<span id="cb13-21"><a href="#cb13-21" aria-hidden="true" tabindex="-1"></a>    <span class="dt">size_t</span> total<span class="op">;</span>       <span class="co">// sum of all counts</span></span>
+<span id="cb13-22"><a href="#cb13-22" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb13-23"><a href="#cb13-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-24"><a href="#cb13-24" aria-hidden="true" tabindex="-1"></a><span class="co">// Returns a new copy of text, or NULL. The caller must free it.</span></span>
+<span id="cb13-25"><a href="#cb13-25" aria-hidden="true" tabindex="-1"></a><span class="dt">static</span> <span class="dt">char</span> <span class="op">*</span>copy_string<span class="op">(</span><span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>text<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb13-26"><a href="#cb13-26" aria-hidden="true" tabindex="-1"></a>    <span class="dt">size_t</span> size <span class="op">=</span> strlen<span class="op">(</span>text<span class="op">)</span> <span class="op">+</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb13-27"><a href="#cb13-27" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span> <span class="op">*</span>copy <span class="op">=</span> malloc<span class="op">(</span>size<span class="op">);</span></span>
+<span id="cb13-28"><a href="#cb13-28" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>copy <span class="op">!=</span> NULL<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb13-29"><a href="#cb13-29" aria-hidden="true" tabindex="-1"></a>        memcpy<span class="op">(</span>copy<span class="op">,</span> text<span class="op">,</span> size<span class="op">);</span></span>
+<span id="cb13-30"><a href="#cb13-30" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb13-31"><a href="#cb13-31" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> copy<span class="op">;</span></span>
+<span id="cb13-32"><a href="#cb13-32" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb13-33"><a href="#cb13-33" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-34"><a href="#cb13-34" aria-hidden="true" tabindex="-1"></a><span class="co">// Returns the entry for key, or NULL when key was never added.</span></span>
+<span id="cb13-35"><a href="#cb13-35" aria-hidden="true" tabindex="-1"></a><span class="dt">static</span> <span class="kw">struct</span> entry <span class="op">*</span>find_entry<span class="op">(</span><span class="dt">const</span> <span class="kw">struct</span> tally <span class="op">*</span>t<span class="op">,</span> <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>key<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb13-36"><a href="#cb13-36" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">size_t</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> t<span class="op">-&gt;</span>size<span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb13-37"><a href="#cb13-37" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>strcmp<span class="op">(</span>t<span class="op">-&gt;</span>entries<span class="op">[</span>i<span class="op">].</span>key<span class="op">,</span> key<span class="op">)</span> <span class="op">==</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb13-38"><a href="#cb13-38" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> <span class="op">&amp;</span>t<span class="op">-&gt;</span>entries<span class="op">[</span>i<span class="op">];</span></span>
+<span id="cb13-39"><a href="#cb13-39" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb13-40"><a href="#cb13-40" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb13-41"><a href="#cb13-41" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> NULL<span class="op">;</span></span>
+<span id="cb13-42"><a href="#cb13-42" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb13-43"><a href="#cb13-43" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-44"><a href="#cb13-44" aria-hidden="true" tabindex="-1"></a><span class="co">// Makes room for one more entry: 4 at first, then twice as many.</span></span>
+<span id="cb13-45"><a href="#cb13-45" aria-hidden="true" tabindex="-1"></a><span class="co">// Returns false, and changes nothing, when there is not enough memory.</span></span>
+<span id="cb13-46"><a href="#cb13-46" aria-hidden="true" tabindex="-1"></a><span class="dt">static</span> <span class="dt">bool</span> grow<span class="op">(</span><span class="kw">struct</span> tally <span class="op">*</span>t<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb13-47"><a href="#cb13-47" aria-hidden="true" tabindex="-1"></a>    <span class="dt">size_t</span> new_capacity <span class="op">=</span> <span class="dv">4</span><span class="op">;</span></span>
+<span id="cb13-48"><a href="#cb13-48" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>t<span class="op">-&gt;</span>capacity <span class="op">&gt;</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb13-49"><a href="#cb13-49" aria-hidden="true" tabindex="-1"></a>        new_capacity <span class="op">=</span> t<span class="op">-&gt;</span>capacity <span class="op">*</span> <span class="dv">2</span><span class="op">;</span></span>
+<span id="cb13-50"><a href="#cb13-50" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb13-51"><a href="#cb13-51" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> entry <span class="op">*</span>bigger <span class="op">=</span> realloc<span class="op">(</span>t<span class="op">-&gt;</span>entries<span class="op">,</span> new_capacity <span class="op">*</span> <span class="kw">sizeof</span> <span class="op">*</span>bigger<span class="op">);</span></span>
+<span id="cb13-52"><a href="#cb13-52" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>bigger <span class="op">==</span> NULL<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb13-53"><a href="#cb13-53" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="kw">false</span><span class="op">;</span></span>
+<span id="cb13-54"><a href="#cb13-54" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb13-55"><a href="#cb13-55" aria-hidden="true" tabindex="-1"></a>    t<span class="op">-&gt;</span>entries <span class="op">=</span> bigger<span class="op">;</span></span>
+<span id="cb13-56"><a href="#cb13-56" aria-hidden="true" tabindex="-1"></a>    t<span class="op">-&gt;</span>capacity <span class="op">=</span> new_capacity<span class="op">;</span></span>
+<span id="cb13-57"><a href="#cb13-57" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="kw">true</span><span class="op">;</span></span>
+<span id="cb13-58"><a href="#cb13-58" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb13-59"><a href="#cb13-59" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-60"><a href="#cb13-60" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> tally <span class="op">*</span>tally_new<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb13-61"><a href="#cb13-61" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> tally <span class="op">*</span>t <span class="op">=</span> malloc<span class="op">(</span><span class="kw">sizeof</span> <span class="op">*</span>t<span class="op">);</span></span>
+<span id="cb13-62"><a href="#cb13-62" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>t <span class="op">==</span> NULL<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb13-63"><a href="#cb13-63" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> NULL<span class="op">;</span></span>
+<span id="cb13-64"><a href="#cb13-64" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb13-65"><a href="#cb13-65" aria-hidden="true" tabindex="-1"></a>    t<span class="op">-&gt;</span>entries <span class="op">=</span> NULL<span class="op">;</span></span>
+<span id="cb13-66"><a href="#cb13-66" aria-hidden="true" tabindex="-1"></a>    t<span class="op">-&gt;</span>size <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb13-67"><a href="#cb13-67" aria-hidden="true" tabindex="-1"></a>    t<span class="op">-&gt;</span>capacity <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb13-68"><a href="#cb13-68" aria-hidden="true" tabindex="-1"></a>    t<span class="op">-&gt;</span>total <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb13-69"><a href="#cb13-69" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> t<span class="op">;</span></span>
+<span id="cb13-70"><a href="#cb13-70" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb13-71"><a href="#cb13-71" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-72"><a href="#cb13-72" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> tally_free<span class="op">(</span><span class="kw">struct</span> tally <span class="op">*</span>t<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb13-73"><a href="#cb13-73" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>t <span class="op">==</span> NULL<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb13-74"><a href="#cb13-74" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span><span class="op">;</span></span>
+<span id="cb13-75"><a href="#cb13-75" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb13-76"><a href="#cb13-76" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">size_t</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> t<span class="op">-&gt;</span>size<span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb13-77"><a href="#cb13-77" aria-hidden="true" tabindex="-1"></a>        free<span class="op">(</span>t<span class="op">-&gt;</span>entries<span class="op">[</span>i<span class="op">].</span>key<span class="op">);</span></span>
+<span id="cb13-78"><a href="#cb13-78" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb13-79"><a href="#cb13-79" aria-hidden="true" tabindex="-1"></a>    free<span class="op">(</span>t<span class="op">-&gt;</span>entries<span class="op">);</span></span>
+<span id="cb13-80"><a href="#cb13-80" aria-hidden="true" tabindex="-1"></a>    free<span class="op">(</span>t<span class="op">);</span></span>
+<span id="cb13-81"><a href="#cb13-81" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb13-82"><a href="#cb13-82" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-83"><a href="#cb13-83" aria-hidden="true" tabindex="-1"></a><span class="dt">bool</span> tally_add<span class="op">(</span><span class="kw">struct</span> tally <span class="op">*</span>t<span class="op">,</span> <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>key<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb13-84"><a href="#cb13-84" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> entry <span class="op">*</span>e <span class="op">=</span> find_entry<span class="op">(</span>t<span class="op">,</span> key<span class="op">);</span></span>
+<span id="cb13-85"><a href="#cb13-85" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>e <span class="op">!=</span> NULL<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb13-86"><a href="#cb13-86" aria-hidden="true" tabindex="-1"></a>        e<span class="op">-&gt;</span>count<span class="op">++;</span></span>
+<span id="cb13-87"><a href="#cb13-87" aria-hidden="true" tabindex="-1"></a>        t<span class="op">-&gt;</span>total<span class="op">++;</span></span>
+<span id="cb13-88"><a href="#cb13-88" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="kw">true</span><span class="op">;</span></span>
+<span id="cb13-89"><a href="#cb13-89" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb13-90"><a href="#cb13-90" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-91"><a href="#cb13-91" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>t<span class="op">-&gt;</span>size <span class="op">==</span> t<span class="op">-&gt;</span>capacity<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb13-92"><a href="#cb13-92" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(!</span>grow<span class="op">(</span>t<span class="op">))</span> <span class="op">{</span></span>
+<span id="cb13-93"><a href="#cb13-93" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> <span class="kw">false</span><span class="op">;</span></span>
+<span id="cb13-94"><a href="#cb13-94" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb13-95"><a href="#cb13-95" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb13-96"><a href="#cb13-96" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span> <span class="op">*</span>copy <span class="op">=</span> copy_string<span class="op">(</span>key<span class="op">);</span></span>
+<span id="cb13-97"><a href="#cb13-97" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>copy <span class="op">==</span> NULL<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb13-98"><a href="#cb13-98" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="kw">false</span><span class="op">;</span></span>
+<span id="cb13-99"><a href="#cb13-99" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb13-100"><a href="#cb13-100" aria-hidden="true" tabindex="-1"></a>    t<span class="op">-&gt;</span>entries<span class="op">[</span>t<span class="op">-&gt;</span>size<span class="op">].</span>key <span class="op">=</span> copy<span class="op">;</span></span>
+<span id="cb13-101"><a href="#cb13-101" aria-hidden="true" tabindex="-1"></a>    t<span class="op">-&gt;</span>entries<span class="op">[</span>t<span class="op">-&gt;</span>size<span class="op">].</span>count <span class="op">=</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb13-102"><a href="#cb13-102" aria-hidden="true" tabindex="-1"></a>    t<span class="op">-&gt;</span>size<span class="op">++;</span></span>
+<span id="cb13-103"><a href="#cb13-103" aria-hidden="true" tabindex="-1"></a>    t<span class="op">-&gt;</span>total<span class="op">++;</span></span>
+<span id="cb13-104"><a href="#cb13-104" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="kw">true</span><span class="op">;</span></span>
+<span id="cb13-105"><a href="#cb13-105" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb13-106"><a href="#cb13-106" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-107"><a href="#cb13-107" aria-hidden="true" tabindex="-1"></a><span class="dt">size_t</span> tally_get<span class="op">(</span><span class="dt">const</span> <span class="kw">struct</span> tally <span class="op">*</span>t<span class="op">,</span> <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>key<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb13-108"><a href="#cb13-108" aria-hidden="true" tabindex="-1"></a>    <span class="dt">const</span> <span class="kw">struct</span> entry <span class="op">*</span>e <span class="op">=</span> find_entry<span class="op">(</span>t<span class="op">,</span> key<span class="op">);</span></span>
+<span id="cb13-109"><a href="#cb13-109" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>e <span class="op">==</span> NULL<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb13-110"><a href="#cb13-110" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb13-111"><a href="#cb13-111" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb13-112"><a href="#cb13-112" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> e<span class="op">-&gt;</span>count<span class="op">;</span></span>
+<span id="cb13-113"><a href="#cb13-113" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb13-114"><a href="#cb13-114" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-115"><a href="#cb13-115" aria-hidden="true" tabindex="-1"></a><span class="dt">size_t</span> tally_size<span class="op">(</span><span class="dt">const</span> <span class="kw">struct</span> tally <span class="op">*</span>t<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb13-116"><a href="#cb13-116" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> t<span class="op">-&gt;</span>size<span class="op">;</span></span>
+<span id="cb13-117"><a href="#cb13-117" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb13-118"><a href="#cb13-118" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-119"><a href="#cb13-119" aria-hidden="true" tabindex="-1"></a><span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>tally_key<span class="op">(</span><span class="dt">const</span> <span class="kw">struct</span> tally <span class="op">*</span>t<span class="op">,</span> <span class="dt">size_t</span> index<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb13-120"><a href="#cb13-120" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> t<span class="op">-&gt;</span>entries<span class="op">[</span>index<span class="op">].</span>key<span class="op">;</span></span>
+<span id="cb13-121"><a href="#cb13-121" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb13-122"><a href="#cb13-122" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-123"><a href="#cb13-123" aria-hidden="true" tabindex="-1"></a><span class="dt">size_t</span> tally_total<span class="op">(</span><span class="dt">const</span> <span class="kw">struct</span> tally <span class="op">*</span>t<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb13-124"><a href="#cb13-124" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> t<span class="op">-&gt;</span>total<span class="op">;</span></span>
+<span id="cb13-125"><a href="#cb13-125" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p><code>find_entry</code> takes a <code>const struct tally *</code> and
+returns a <code>struct entry *</code> that <code>tally_add</code> uses
+to change the count. That compiles without a warning: <code>const</code>
+on the tally makes its members read-only (<code>t-&gt;entries</code>
+cannot be changed), but not the entries that <code>t-&gt;entries</code>
+points to. <code>const</code> does not reach through a pointer member.
+Because <code>find_entry</code> is <code>static</code>, this stays
+inside the module.</p>
+<pre><code>$ printf &#39;Ana\nBudi\nAna\nKeiko\n\nBudi\nAna\n&#39; | ./votes
+Ana      3
+Budi     2
+Keiko    1
+6 votes for 3 names
+$ ./test-tally
+All tally tests passed.</code></pre>
+<p><strong>Common mistakes.</strong></p>
+<ul>
+<li>Storing the caller's pointer instead of a copy. <code>main.c</code>
+reuses <code>line</code> for every vote, so every stored key would
+change with the next line read. <code>test_keeps_a_copy</code> catches
+it.</li>
+<li><code>tally_free</code> that frees the array but not the keys: one
+leak per different key.</li>
+<li>A <code>struct tally</code> with a fixed array of 100 names. The
+interface has no limit, so neither should the module; and
+<code>test_many_keys</code> adds 100 keys.</li>
+<li>Putting <code>struct entry</code> or <code>struct tally</code> in
+the header. Callers never need either.</li>
+</ul>
+<h2 id="done">Done?</h2>
+<p>You can now design a module: write the interface first, hide a struct
+behind it, pair a constructor with a destructor, report failure with
+<code>bool</code> and change nothing when it happens, mark read-only
+parameters <code>const</code>, document each function, and test the
+module on its own under AddressSanitizer. The next page is the <a
+href="project-06-inventory.html">Inventory</a> project, which builds a
+larger module in the same way.</p>
 
     </article>
     <nav class="pager">

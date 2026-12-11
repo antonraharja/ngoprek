@@ -228,5 +228,5 @@ Tidak satu pun dari ini wajib untuk menyelesaikan proyeknya.
 Kalau programnya mencetak 10 teratas yang benar untuk teks contoh dan
 untuk teks-teksmu sendiri, menangani input kosong, dan berjalan di
 bawah AddressSanitizer tanpa laporan, proyeknya selesai, begitu juga
-Bagian 6. Lanjut ke [Bab 31 — Struct](31-structs.html), yang memulai
+Bagian 6. Lanjut ke [Bab 31 — Struct](31-structs.md), yang memulai
 Bagian 7.

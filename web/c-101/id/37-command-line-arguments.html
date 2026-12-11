@@ -3,8 +3,30 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>37 Argumen baris perintah — C 101</title>
-  <meta name="robots" content="noindex, follow">
+  <title>37. Argumen baris perintah — C 101</title>
+  <meta name="description" content="C 101: Program-program di Bab 36 punya nama file yang ditulis di dalam kodenya.">
+  <meta name="author" content="Anton Raharja via Claude">
+  <link rel="canonical" href="https://ngoprek.org/c-101/id/37-command-line-arguments.html">
+  <meta property="og:site_name" content="Ngoprek/Learn">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="37. Argumen baris perintah — C 101">
+  <meta property="og:description" content="C 101: Program-program di Bab 36 punya nama file yang ditulis di dalam kodenya.">
+  <meta property="og:url" content="https://ngoprek.org/c-101/id/37-command-line-arguments.html">
+  <meta property="og:image" content="https://ngoprek.org/og-image.png?v=74f27f6198">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ngoprek/Learn: programming and informatics learning books, in English and Bahasa Indonesia">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="alternate" type="text/markdown" href="37-command-line-arguments.md">
+  <meta property="og:locale" content="id_ID">
+  <meta property="og:locale:alternate" content="en_US">
+  <link rel="alternate" hreflang="en" href="https://ngoprek.org/c-101/en/37-command-line-arguments.html">
+  <link rel="alternate" hreflang="id" href="https://ngoprek.org/c-101/id/37-command-line-arguments.html">
+  <link rel="alternate" hreflang="x-default" href="https://ngoprek.org/c-101/en/37-command-line-arguments.html">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ngoprek/Learn", "item": "https://ngoprek.org/"}, {"@type": "ListItem", "position": 2, "name": "C 101", "item": "https://ngoprek.org/c-101/id/index.html"}, {"@type": "ListItem", "position": 3, "name": "37. Argumen baris perintah", "item": "https://ngoprek.org/c-101/id/37-command-line-arguments.html"}]}, {"@type": "TechArticle", "headline": "37. Argumen baris perintah", "description": "C 101: Program-program di Bab 36 punya nama file yang ditulis di dalam kodenya.", "url": "https://ngoprek.org/c-101/id/37-command-line-arguments.html", "inLanguage": "id", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/", "isPartOf": {"@type": "Book", "name": "C 101", "url": "https://ngoprek.org/c-101/id/index.html", "inLanguage": "id", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/"}}]}</script>
   <link rel="stylesheet" href="../assets/style.css?v=c9fb7c59ec">
 </head>
 <body>
@@ -90,8 +112,736 @@
   </aside>
   <main>
     <article>
-      <h1>37 Argumen baris perintah</h1>
-<p>Halaman ini belum tersedia dalam Bahasa Indonesia. Baca versi <a href="../en/37-command-line-arguments.html">English</a>.</p>
+      <h1 id="37-argumen-baris-perintah">37. Argumen baris perintah</h1>
+<p>Program-program di Bab 36 punya nama file yang ditulis di dalam
+kodenya. Untuk membaca file lain, kamu harus mengubah programnya dan
+meng-compile-nya lagi. Alat-alat yang kamu pakai di terminal tidak
+bekerja seperti itu. Kamu memberi tahu mereka apa yang harus dilakukan
+saat menjalankannya:</p>
+<pre><code>head -n 3 lines.txt
+gcc -std=c17 -Wall -o args exercises/37/01-args.c</code></pre>
+<p>Setiap kata sesudah nama program adalah <strong>argumen baris
+perintah</strong> (command-line argument). Bab ini membahas:</p>
+<ol type="1">
+<li><code>argc</code> dan <code>argv</code>: bagaimana <code>main</code>
+menerima argumen.</li>
+<li>Bagaimana shell memecah baris perintah, dan tanda kutip.</li>
+<li>Pesan usage, exit status, <code>EXIT_SUCCESS</code> dan
+<code>EXIT_FAILURE</code>.</li>
+<li>Mengubah argumen menjadi angka.</li>
+<li>Opsi seperti <code>-n 5</code> dan <code>--help</code>, diurai
+sendiri.</li>
+<li>Nama file sebagai argumen: penghitung baris dan <code>head</code>
+kecil.</li>
+</ol>
+<p>Contoh-contohnya ada di <a class="src-link" href="../exercises/37/" target="_blank" rel="noopener"><code>exercises/37/</code></a>. Setiap contoh
+dijalankan dengan argumen, seperti yang ditunjukkan baris
+<code>Run:</code> di header-nya.</p>
+<h2 id="argc-dan-argv"><code>argc</code> dan <code>argv</code></h2>
+<p><code>main</code> bisa menerima dua parameter. Ini
+<a class="src-link" href="../exercises/37/01-args.c" target="_blank" rel="noopener"><code>exercises/37/01-args.c</code></a>:</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 37 example: the command-line arguments. argc counts them,</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="co">// including the program&#39;s own name; argv[0] is that name, argv[1] to</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="co">// argv[argc - 1] are the words typed after it, and argv[argc] is NULL.</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -o args exercises/37/01-args.c</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./args hello &quot;two words&quot; 42</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">int</span> argc<span class="op">,</span> <span class="dt">char</span> <span class="op">*</span>argv<span class="op">[])</span> <span class="op">{</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;argc = </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> argc<span class="op">);</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> argc<span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;argv[</span><span class="sc">%d</span><span class="st">] = </span><span class="sc">\&quot;%s\&quot;\n</span><span class="st">&quot;</span><span class="op">,</span> i<span class="op">,</span> argv<span class="op">[</span>i<span class="op">]);</span></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>argv<span class="op">[</span>argc<span class="op">]</span> <span class="op">==</span> NULL<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;argv[</span><span class="sc">%d</span><span class="st">] = NULL</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> argc<span class="op">);</span></span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Dijalankan dengan tiga argumen:</p>
+<pre><code>$ ./args hello &quot;two words&quot; 42
+argc = 4
+argv[0] = &quot;./args&quot;
+argv[1] = &quot;hello&quot;
+argv[2] = &quot;two words&quot;
+argv[3] = &quot;42&quot;
+argv[4] = NULL</code></pre>
+<p>Dan tanpa argumen:</p>
+<pre><code>$ ./args
+argc = 1
+argv[0] = &quot;./args&quot;
+argv[1] = NULL</code></pre>
+<ul>
+<li><strong><code>int main(int argc, char *argv[])</code></strong>
+adalah bentuk kedua <code>main</code> yang diizinkan C. Nama-namanya
+konvensi: <strong>arg</strong>ument <strong>c</strong>ount dan
+<strong>arg</strong>ument <strong>v</strong>ector (kata lama untuk
+array). Tulis seperti ini; setiap programmer C langsung
+mengenalinya.</li>
+<li><strong><code>argc</code></strong> menghitung string di
+<code>argv</code>, termasuk nama program itu sendiri, jadi nilainya
+paling sedikit 1. Argumen yang kamu ketik ada
+<code>argc - 1</code>.</li>
+<li><strong><code>argv</code></strong> adalah array of pointer ke
+string. Sebagai parameter ia sebenarnya <code>char **argv</code> (Bab
+27), dan kamu akan melihat kedua cara penulisannya. String-string itu
+milik program sampai ia selesai; kamu boleh membacanya dan mengirimnya
+ke mana-mana tanpa menyalin.</li>
+<li><strong><code>argv[0]</code></strong> adalah nama program seperti
+yang diketik, di sini <code>./args</code>. Argumennya mulai di
+<code>argv[1]</code>, jadi loop atas argumen mulai dari 1.</li>
+<li><strong><code>argv[argc]</code> adalah <code>NULL</code></strong>:
+satu pointer sesudah argumen terakhir, seperti <code>'\0'</code> sesudah
+sebuah string.</li>
+<li><strong><code>42</code> adalah string</strong>, <code>"42"</code>,
+seperti setiap argumen. Angka harus diubah, yang dibahas di bagian
+tersendiri di bawah.</li>
+</ul>
+<p>Program yang tidak menerima argumen tetap memakai
+<code>int main(void)</code>.</p>
+<h2 id="bagaimana-shell-memecah-baris">Bagaimana shell memecah
+baris</h2>
+<p>Shell, bukan programmu, yang memotong baris perintah menjadi argumen.
+Spasi memisahkannya, dan tanda kutip menyatukan kata-kata:</p>
+<pre><code>$ ./args &quot;it&#39;s&quot; &#39;$HOME&#39; &quot;$HOME&quot; exercises/36/*.txt
+argc = 6
+argv[0] = &quot;./args&quot;
+argv[1] = &quot;it&#39;s&quot;
+argv[2] = &quot;$HOME&quot;
+argv[3] = &quot;/home/budi&quot;
+argv[4] = &quot;exercises/36/poem.txt&quot;
+argv[5] = &quot;exercises/36/stock.txt&quot;
+argv[6] = NULL</code></pre>
+<ul>
+<li><p><strong>Tanda kutipnya dibuang</strong> sebelum program melihat
+argumennya. <code>"two words"</code> di atas tiba sebagai
+<code>two words</code>.</p></li>
+<li><p><strong>Kutip tunggal</strong> menjaga semua isinya persis
+seperti diketik. <strong>Kutip ganda</strong> masih membiarkan shell
+mengganti <code>$HOME</code> dengan path folder home-mu. <code>'</code>
+di dalam kutip ganda adalah karakter biasa, jadi <code>"it's"</code>
+bisa.</p></li>
+<li><p><strong><code>*</code> diuraikan oleh shell.</strong>
+<code><a class="src-link" href="../exercises/36/" target="_blank" rel="noopener">exercises/36/</a>*.txt</code> menjadi satu argumen untuk setiap file
+yang cocok, berurutan menurut abjad. Program tidak pernah melihat
+<code>*</code>-nya. Kalau dikutip, ia tetap apa adanya:</p>
+<pre><code>$ ./args &#39;exercises/36/*.txt&#39;
+argc = 2
+argv[0] = &quot;./args&quot;
+argv[1] = &quot;exercises/36/*.txt&quot;
+argv[2] = NULL</code></pre></li>
+</ul>
+<p>Nama file yang mengandung spasi harus dikutip, kalau tidak ia tiba
+sebagai dua argumen: <code>./count-lines "my notes.txt"</code>.</p>
+<h2 id="pesan-usage-dan-exit-status">Pesan usage dan exit status</h2>
+<p>Saat program dijalankan dengan cara yang salah, ia sebaiknya
+mengatakan cara menjalankannya dan berakhir dengan status gagal. Ini
+<a class="src-link" href="../exercises/37/02-greet.c" target="_blank" rel="noopener"><code>exercises/37/02-greet.c</code></a>:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 37 example: a usage message and the exit status. Without</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="co">// names the program prints how to run it, on stderr, and ends with</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="co">// EXIT_FAILURE; otherwise it greets each name and ends with</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="co">// EXIT_SUCCESS. Check the status with echo $? after each run.</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -o greet exercises/37/02-greet.c</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./greet Ana &quot;Budi Santoso&quot;</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdlib.h&gt;</span></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">int</span> argc<span class="op">,</span> <span class="dt">char</span> <span class="op">*</span>argv<span class="op">[])</span> <span class="op">{</span></span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>argc <span class="op">&lt;</span> <span class="dv">2</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>        fprintf<span class="op">(</span>stderr<span class="op">,</span> <span class="st">&quot;usage: </span><span class="sc">%s</span><span class="st"> NAME...</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> argv<span class="op">[</span><span class="dv">0</span><span class="op">]);</span></span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> EXIT_FAILURE<span class="op">;</span></span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">1</span><span class="op">;</span> i <span class="op">&lt;</span> argc<span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;Hello, </span><span class="sc">%s</span><span class="st">!</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> argv<span class="op">[</span>i<span class="op">]);</span></span>
+<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> EXIT_SUCCESS<span class="op">;</span></span>
+<span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Dua kali jalan:</p>
+<pre><code>$ ./greet Ana &quot;Budi Santoso&quot;
+Hello, Ana!
+Hello, Budi Santoso!
+$ ./greet
+usage: ./greet NAME...</code></pre>
+<ul>
+<li><strong>Baris usage</strong> mengikuti bentuk alat-alat lain: kata
+dalam huruf kapital mewakili sesuatu yang kamu isi, <code>...</code>
+berarti "satu atau lebih", dan <code>[ ]</code>, yang dipakai di bawah,
+berarti "opsional". <code>argv[0]</code> membuat barisnya menunjukkan
+nama yang dipakai untuk menjalankan program.</li>
+<li><strong>Ia pergi ke <code>stderr</code></strong>, seperti setiap
+pesan tentang masalah (Bab 36).</li>
+<li><strong><code>EXIT_FAILURE</code></strong> dan
+<strong><code>EXIT_SUCCESS</code></strong>, dari
+<code>&lt;stdlib.h&gt;</code>, adalah nama standar untuk nilai yang
+dikembalikan <code>main</code>. Di Linux nilainya 1 dan 0, dan
+<code>return 0;</code> berarti sama dengan
+<code>return EXIT_SUCCESS;</code>. Alat-alat di buku ini memakai
+nama-nama itu mulai sekarang, karena nama itu mengatakan arti
+angkanya.</li>
+</ul>
+<p>Nilai yang dikembalikan <code>main</code> adalah <strong>exit
+status</strong> program. Bab 18 mengatakan bahwa nilai selain 0 memberi
+tahu siapa pun yang menjalankan program bahwa program itu tidak
+menyelesaikan tugasnya. Di shell, <code>$?</code> berisi status perintah
+terakhir:</p>
+<pre><code>$ ./greet; echo $?
+usage: ./greet NAME...
+1
+$ ./greet Ana &gt; /dev/null; echo $?
+0</code></pre>
+<p><code>;</code> menjalankan dua perintah satu sesudah yang lain.
+<code>&amp;&amp;</code> menjalankan yang kedua hanya kalau yang pertama
+berhasil, dan begitulah script memakai status:</p>
+<pre><code>$ ./greet Ana &amp;&amp; echo &quot;greet worked&quot;
+Hello, Ana!
+greet worked
+$ ./greet &amp;&amp; echo &quot;greet worked&quot;
+usage: ./greet NAME...</code></pre>
+<p>Bab 38 melanjutkan tentang exit status: nilai apa yang dipakai alat,
+dan bagaimana program berakhir dengan nilai yang benar dari dalam
+fungsi-fungsinya.</p>
+<h2 id="angka-dari-argumen">Angka dari argumen</h2>
+<p>Argumen adalah teks, dan Bab 14 mengubah teks dengan
+<code>atoi</code>. Ini <a class="src-link" href="../exercises/37/03-numbers.c" target="_blank" rel="noopener"><code>exercises/37/03-numbers.c</code></a>, yang
+membandingkan <code>atoi</code> dengan konversi yang dicek:</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 37 example: arguments are strings, so a number must be</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="co">// converted. atoi gives 0 for text that is not a number and stops</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="co">// quietly at the first character that does not fit. parse_int accepts</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="co">// only text that is a whole number from start to end, and says so.</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -o numbers exercises/37/03-numbers.c</span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./numbers 42 -7 abc 12abc 3.5 &quot; 8 &quot;</span></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdbool.h&gt;</span></span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdlib.h&gt;</span></span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a><span class="co">// Converts text to an int in result. Returns false, and leaves result</span></span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a><span class="co">// unchanged, when text is not a whole number with nothing after it.</span></span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a><span class="co">// (Numbers too large for an int are not caught; Chapter 38 does that.)</span></span>
+<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a><span class="dt">bool</span> parse_int<span class="op">(</span><span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>text<span class="op">,</span> <span class="dt">int</span> <span class="op">*</span>result<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> value <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb11-17"><a href="#cb11-17" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span> extra <span class="op">=</span> <span class="ch">&#39;</span><span class="sc">\0</span><span class="ch">&#39;</span><span class="op">;</span></span>
+<span id="cb11-18"><a href="#cb11-18" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>sscanf<span class="op">(</span>text<span class="op">,</span> <span class="st">&quot;</span><span class="sc">%d</span><span class="st"> </span><span class="sc">%c</span><span class="st">&quot;</span><span class="op">,</span> <span class="op">&amp;</span>value<span class="op">,</span> <span class="op">&amp;</span>extra<span class="op">)</span> <span class="op">!=</span> <span class="dv">1</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb11-19"><a href="#cb11-19" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="kw">false</span><span class="op">;</span></span>
+<span id="cb11-20"><a href="#cb11-20" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb11-21"><a href="#cb11-21" aria-hidden="true" tabindex="-1"></a>    <span class="op">*</span>result <span class="op">=</span> value<span class="op">;</span></span>
+<span id="cb11-22"><a href="#cb11-22" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="kw">true</span><span class="op">;</span></span>
+<span id="cb11-23"><a href="#cb11-23" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb11-24"><a href="#cb11-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-25"><a href="#cb11-25" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">int</span> argc<span class="op">,</span> <span class="dt">char</span> <span class="op">*</span>argv<span class="op">[])</span> <span class="op">{</span></span>
+<span id="cb11-26"><a href="#cb11-26" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">1</span><span class="op">;</span> i <span class="op">&lt;</span> argc<span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb11-27"><a href="#cb11-27" aria-hidden="true" tabindex="-1"></a>        <span class="dt">int</span> number <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb11-28"><a href="#cb11-28" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%-8s</span><span class="st"> atoi: </span><span class="sc">%3d</span><span class="st">   parse_int: &quot;</span><span class="op">,</span> argv<span class="op">[</span>i<span class="op">],</span> atoi<span class="op">(</span>argv<span class="op">[</span>i<span class="op">]));</span></span>
+<span id="cb11-29"><a href="#cb11-29" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>parse_int<span class="op">(</span>argv<span class="op">[</span>i<span class="op">],</span> <span class="op">&amp;</span>number<span class="op">))</span> <span class="op">{</span></span>
+<span id="cb11-30"><a href="#cb11-30" aria-hidden="true" tabindex="-1"></a>            printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> number<span class="op">);</span></span>
+<span id="cb11-31"><a href="#cb11-31" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span> <span class="cf">else</span> <span class="op">{</span></span>
+<span id="cb11-32"><a href="#cb11-32" aria-hidden="true" tabindex="-1"></a>            printf<span class="op">(</span><span class="st">&quot;not a whole number</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">);</span></span>
+<span id="cb11-33"><a href="#cb11-33" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb11-34"><a href="#cb11-34" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb11-35"><a href="#cb11-35" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb11-36"><a href="#cb11-36" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>$ ./numbers 42 -7 abc 12abc 3.5 &quot; 8 &quot; &quot;&quot;
+42       atoi:  42   parse_int: 42
+-7       atoi:  -7   parse_int: -7
+abc      atoi:   0   parse_int: not a whole number
+12abc    atoi:  12   parse_int: not a whole number
+3.5      atoi:   3   parse_int: not a whole number
+ 8       atoi:   8   parse_int: 8
+         atoi:   0   parse_int: not a whole number</code></pre>
+<ul>
+<li><strong><code>atoi</code></strong> tidak pernah protes.
+<code>abc</code> dan argumen kosong <code>""</code> memberi 0, sama
+seperti <code>0</code> sungguhan; <code>12abc</code> dan
+<code>3.5</code> memberi angka di awalnya. Untuk teks yang kamu ketik di
+programmu sendiri itu bisa diterima. Untuk argumen dari pengguna,
+<code>./repeat -n abc</code> diam-diam berarti <code>-n 0</code>.</li>
+<li><strong><code>parse_int</code></strong> membaca dengan
+<code>sscanf(text, "%d %c", ...)</code>. <code>%d</code> membaca
+angkanya; <code>" %c"</code> lalu melewati spasi dan mencoba membaca
+satu karakter lagi. Untuk angka yang bersih tidak ada, dan
+<code>sscanf</code> mengembalikan 1. Untuk <code>12abc</code> ia membaca
+<code>a</code> dan mengembalikan 2; untuk <code>abc</code>,
+<code>%d</code> gagal dan ia mengembalikan 0. Spasi sebelum dan sesudah
+angka diperbolehkan.</li>
+<li><strong><code>parse_int</code> mengembalikan <code>bool</code> dan
+menyerahkan angkanya lewat pointer</strong>, pola dari Bab 26.
+<code>result</code> hanya berubah kalau berhasil, jadi pemanggil bisa
+mengisi nilai default lebih dulu.</li>
+<li><strong>Satu celah masih ada:</strong> angka yang terlalu besar
+untuk <code>int</code>, seperti <code>99999999999</code>, tidak
+tertangkap: standar C tidak mengatakan apa yang dilakukan
+<code>sscanf</code> dengannya. Bab 38 mengganti isi
+<code>parse_int</code> dengan <code>strtol</code>, yang juga melaporkan
+itu.</li>
+</ul>
+<p><code>atoi</code> boleh di contoh; pakai <code>parse_int</code> untuk
+apa pun yang diketik pengguna.</p>
+<h2 id="opsi">Opsi</h2>
+<p>Banyak alat menerima <strong>opsi</strong>: argumen yang diawali
+<code>-</code> dan mengubah cara kerja program. Sebagian berdiri
+sendiri, seperti <code>-u</code>; sebagian mengambil argumen berikutnya
+sebagai nilainya, seperti <code>-n 3</code>. Ini
+<a class="src-link" href="../exercises/37/04-repeat.c" target="_blank" rel="noopener"><code>exercises/37/04-repeat.c</code></a>:</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 37 example: options parsed by hand. Arguments that start with</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="co">// &#39;-&#39; come first and are read one by one; &quot;-n&quot; takes the next argument</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="co">// as its value. The first argument that is not an option starts the</span></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a><span class="co">// words. --help prints the help on stdout and succeeds; a mistake</span></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a><span class="co">// prints a message and the usage line on stderr and fails.</span></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -o repeat exercises/37/04-repeat.c</span></span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./repeat -n 3 -u hello world</span></span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;ctype.h&gt;</span></span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdbool.h&gt;</span></span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdlib.h&gt;</span></span>
+<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;string.h&gt;</span></span>
+<span id="cb13-14"><a href="#cb13-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-15"><a href="#cb13-15" aria-hidden="true" tabindex="-1"></a><span class="co">// Converts text to an int in result. Returns false, and leaves result</span></span>
+<span id="cb13-16"><a href="#cb13-16" aria-hidden="true" tabindex="-1"></a><span class="co">// unchanged, when text is not a whole number with nothing after it.</span></span>
+<span id="cb13-17"><a href="#cb13-17" aria-hidden="true" tabindex="-1"></a><span class="dt">bool</span> parse_int<span class="op">(</span><span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>text<span class="op">,</span> <span class="dt">int</span> <span class="op">*</span>result<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb13-18"><a href="#cb13-18" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> value <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb13-19"><a href="#cb13-19" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span> extra <span class="op">=</span> <span class="ch">&#39;</span><span class="sc">\0</span><span class="ch">&#39;</span><span class="op">;</span></span>
+<span id="cb13-20"><a href="#cb13-20" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>sscanf<span class="op">(</span>text<span class="op">,</span> <span class="st">&quot;</span><span class="sc">%d</span><span class="st"> </span><span class="sc">%c</span><span class="st">&quot;</span><span class="op">,</span> <span class="op">&amp;</span>value<span class="op">,</span> <span class="op">&amp;</span>extra<span class="op">)</span> <span class="op">!=</span> <span class="dv">1</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb13-21"><a href="#cb13-21" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="kw">false</span><span class="op">;</span></span>
+<span id="cb13-22"><a href="#cb13-22" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb13-23"><a href="#cb13-23" aria-hidden="true" tabindex="-1"></a>    <span class="op">*</span>result <span class="op">=</span> value<span class="op">;</span></span>
+<span id="cb13-24"><a href="#cb13-24" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="kw">true</span><span class="op">;</span></span>
+<span id="cb13-25"><a href="#cb13-25" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb13-26"><a href="#cb13-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-27"><a href="#cb13-27" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> print_usage<span class="op">(</span><span class="dt">FILE</span> <span class="op">*</span>out<span class="op">,</span> <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>program<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb13-28"><a href="#cb13-28" aria-hidden="true" tabindex="-1"></a>    fprintf<span class="op">(</span>out<span class="op">,</span> <span class="st">&quot;usage: </span><span class="sc">%s</span><span class="st"> [-n COUNT] [-u] WORD...</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> program<span class="op">);</span></span>
+<span id="cb13-29"><a href="#cb13-29" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb13-30"><a href="#cb13-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-31"><a href="#cb13-31" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> print_help<span class="op">(</span><span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>program<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb13-32"><a href="#cb13-32" aria-hidden="true" tabindex="-1"></a>    print_usage<span class="op">(</span>stdout<span class="op">,</span> program<span class="op">);</span></span>
+<span id="cb13-33"><a href="#cb13-33" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;Prints the words COUNT times (default 2).</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">);</span></span>
+<span id="cb13-34"><a href="#cb13-34" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;  -n COUNT  how many times, 1 to 100</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">);</span></span>
+<span id="cb13-35"><a href="#cb13-35" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;  -u        in upper case</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">);</span></span>
+<span id="cb13-36"><a href="#cb13-36" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;  --help    show this help</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">);</span></span>
+<span id="cb13-37"><a href="#cb13-37" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb13-38"><a href="#cb13-38" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-39"><a href="#cb13-39" aria-hidden="true" tabindex="-1"></a><span class="co">// Prints text in upper case, without a newline.</span></span>
+<span id="cb13-40"><a href="#cb13-40" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> print_upper<span class="op">(</span><span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>text<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb13-41"><a href="#cb13-41" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>p <span class="op">=</span> text<span class="op">;</span> <span class="op">*</span>p <span class="op">!=</span> <span class="ch">&#39;</span><span class="sc">\0</span><span class="ch">&#39;</span><span class="op">;</span> p<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb13-42"><a href="#cb13-42" aria-hidden="true" tabindex="-1"></a>        putchar<span class="op">(</span>toupper<span class="op">(*</span>p<span class="op">));</span></span>
+<span id="cb13-43"><a href="#cb13-43" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb13-44"><a href="#cb13-44" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb13-45"><a href="#cb13-45" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-46"><a href="#cb13-46" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">int</span> argc<span class="op">,</span> <span class="dt">char</span> <span class="op">*</span>argv<span class="op">[])</span> <span class="op">{</span></span>
+<span id="cb13-47"><a href="#cb13-47" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> count <span class="op">=</span> <span class="dv">2</span><span class="op">;</span></span>
+<span id="cb13-48"><a href="#cb13-48" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> upper <span class="op">=</span> <span class="kw">false</span><span class="op">;</span></span>
+<span id="cb13-49"><a href="#cb13-49" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-50"><a href="#cb13-50" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> i <span class="op">=</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb13-51"><a href="#cb13-51" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> <span class="op">(</span>i <span class="op">&lt;</span> argc <span class="op">&amp;&amp;</span> argv<span class="op">[</span>i<span class="op">][</span><span class="dv">0</span><span class="op">]</span> <span class="op">==</span> <span class="ch">&#39;-&#39;</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb13-52"><a href="#cb13-52" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>strcmp<span class="op">(</span>argv<span class="op">[</span>i<span class="op">],</span> <span class="st">&quot;--help&quot;</span><span class="op">)</span> <span class="op">==</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb13-53"><a href="#cb13-53" aria-hidden="true" tabindex="-1"></a>            print_help<span class="op">(</span>argv<span class="op">[</span><span class="dv">0</span><span class="op">]);</span></span>
+<span id="cb13-54"><a href="#cb13-54" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> EXIT_SUCCESS<span class="op">;</span></span>
+<span id="cb13-55"><a href="#cb13-55" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span> <span class="cf">else</span> <span class="cf">if</span> <span class="op">(</span>strcmp<span class="op">(</span>argv<span class="op">[</span>i<span class="op">],</span> <span class="st">&quot;-u&quot;</span><span class="op">)</span> <span class="op">==</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb13-56"><a href="#cb13-56" aria-hidden="true" tabindex="-1"></a>            upper <span class="op">=</span> <span class="kw">true</span><span class="op">;</span></span>
+<span id="cb13-57"><a href="#cb13-57" aria-hidden="true" tabindex="-1"></a>            i<span class="op">++;</span></span>
+<span id="cb13-58"><a href="#cb13-58" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span> <span class="cf">else</span> <span class="cf">if</span> <span class="op">(</span>strcmp<span class="op">(</span>argv<span class="op">[</span>i<span class="op">],</span> <span class="st">&quot;-n&quot;</span><span class="op">)</span> <span class="op">==</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb13-59"><a href="#cb13-59" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> <span class="op">(</span>i <span class="op">+</span> <span class="dv">1</span> <span class="op">==</span> argc<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb13-60"><a href="#cb13-60" aria-hidden="true" tabindex="-1"></a>                fprintf<span class="op">(</span>stderr<span class="op">,</span> <span class="st">&quot;</span><span class="sc">%s</span><span class="st">: -n needs a number</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> argv<span class="op">[</span><span class="dv">0</span><span class="op">]);</span></span>
+<span id="cb13-61"><a href="#cb13-61" aria-hidden="true" tabindex="-1"></a>                <span class="cf">return</span> EXIT_FAILURE<span class="op">;</span></span>
+<span id="cb13-62"><a href="#cb13-62" aria-hidden="true" tabindex="-1"></a>            <span class="op">}</span></span>
+<span id="cb13-63"><a href="#cb13-63" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> <span class="op">(!</span>parse_int<span class="op">(</span>argv<span class="op">[</span>i <span class="op">+</span> <span class="dv">1</span><span class="op">],</span> <span class="op">&amp;</span>count<span class="op">)</span> <span class="op">||</span> count <span class="op">&lt;</span> <span class="dv">1</span> <span class="op">||</span> count <span class="op">&gt;</span> <span class="dv">100</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb13-64"><a href="#cb13-64" aria-hidden="true" tabindex="-1"></a>                fprintf<span class="op">(</span>stderr<span class="op">,</span> <span class="st">&quot;</span><span class="sc">%s</span><span class="st">: -n: not a number from 1 to 100: </span><span class="sc">%s\n</span><span class="st">&quot;</span><span class="op">,</span> argv<span class="op">[</span><span class="dv">0</span><span class="op">],</span> argv<span class="op">[</span>i <span class="op">+</span> <span class="dv">1</span><span class="op">]);</span></span>
+<span id="cb13-65"><a href="#cb13-65" aria-hidden="true" tabindex="-1"></a>                <span class="cf">return</span> EXIT_FAILURE<span class="op">;</span></span>
+<span id="cb13-66"><a href="#cb13-66" aria-hidden="true" tabindex="-1"></a>            <span class="op">}</span></span>
+<span id="cb13-67"><a href="#cb13-67" aria-hidden="true" tabindex="-1"></a>            i <span class="op">+=</span> <span class="dv">2</span><span class="op">;</span></span>
+<span id="cb13-68"><a href="#cb13-68" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span> <span class="cf">else</span> <span class="op">{</span></span>
+<span id="cb13-69"><a href="#cb13-69" aria-hidden="true" tabindex="-1"></a>            fprintf<span class="op">(</span>stderr<span class="op">,</span> <span class="st">&quot;</span><span class="sc">%s</span><span class="st">: unknown option: </span><span class="sc">%s\n</span><span class="st">&quot;</span><span class="op">,</span> argv<span class="op">[</span><span class="dv">0</span><span class="op">],</span> argv<span class="op">[</span>i<span class="op">]);</span></span>
+<span id="cb13-70"><a href="#cb13-70" aria-hidden="true" tabindex="-1"></a>            print_usage<span class="op">(</span>stderr<span class="op">,</span> argv<span class="op">[</span><span class="dv">0</span><span class="op">]);</span></span>
+<span id="cb13-71"><a href="#cb13-71" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> EXIT_FAILURE<span class="op">;</span></span>
+<span id="cb13-72"><a href="#cb13-72" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb13-73"><a href="#cb13-73" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb13-74"><a href="#cb13-74" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-75"><a href="#cb13-75" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>i <span class="op">==</span> argc<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb13-76"><a href="#cb13-76" aria-hidden="true" tabindex="-1"></a>        print_usage<span class="op">(</span>stderr<span class="op">,</span> argv<span class="op">[</span><span class="dv">0</span><span class="op">]);</span></span>
+<span id="cb13-77"><a href="#cb13-77" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> EXIT_FAILURE<span class="op">;</span></span>
+<span id="cb13-78"><a href="#cb13-78" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb13-79"><a href="#cb13-79" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-80"><a href="#cb13-80" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> round <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> round <span class="op">&lt;</span> count<span class="op">;</span> round<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb13-81"><a href="#cb13-81" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> w <span class="op">=</span> i<span class="op">;</span> w <span class="op">&lt;</span> argc<span class="op">;</span> w<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb13-82"><a href="#cb13-82" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> <span class="op">(</span>w <span class="op">&gt;</span> i<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb13-83"><a href="#cb13-83" aria-hidden="true" tabindex="-1"></a>                putchar<span class="op">(</span><span class="ch">&#39; &#39;</span><span class="op">);</span></span>
+<span id="cb13-84"><a href="#cb13-84" aria-hidden="true" tabindex="-1"></a>            <span class="op">}</span></span>
+<span id="cb13-85"><a href="#cb13-85" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> <span class="op">(</span>upper<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb13-86"><a href="#cb13-86" aria-hidden="true" tabindex="-1"></a>                print_upper<span class="op">(</span>argv<span class="op">[</span>w<span class="op">]);</span></span>
+<span id="cb13-87"><a href="#cb13-87" aria-hidden="true" tabindex="-1"></a>            <span class="op">}</span> <span class="cf">else</span> <span class="op">{</span></span>
+<span id="cb13-88"><a href="#cb13-88" aria-hidden="true" tabindex="-1"></a>                fputs<span class="op">(</span>argv<span class="op">[</span>w<span class="op">],</span> stdout<span class="op">);</span></span>
+<span id="cb13-89"><a href="#cb13-89" aria-hidden="true" tabindex="-1"></a>            <span class="op">}</span></span>
+<span id="cb13-90"><a href="#cb13-90" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb13-91"><a href="#cb13-91" aria-hidden="true" tabindex="-1"></a>        putchar<span class="op">(</span><span class="ch">&#39;</span><span class="sc">\n</span><span class="ch">&#39;</span><span class="op">);</span></span>
+<span id="cb13-92"><a href="#cb13-92" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb13-93"><a href="#cb13-93" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> EXIT_SUCCESS<span class="op">;</span></span>
+<span id="cb13-94"><a href="#cb13-94" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Beberapa kali jalan:</p>
+<pre><code>$ ./repeat hello
+hello
+hello
+$ ./repeat -n 3 -u hello world
+HELLO WORLD
+HELLO WORLD
+HELLO WORLD
+$ ./repeat --help
+usage: ./repeat [-n COUNT] [-u] WORD...
+Prints the words COUNT times (default 2).
+  -n COUNT  how many times, 1 to 100
+  -u        in upper case
+  --help    show this help
+$ ./repeat -x hi; echo $?
+./repeat: unknown option: -x
+usage: ./repeat [-n COUNT] [-u] WORD...
+1
+$ ./repeat -n abc hi
+./repeat: -n: not a number from 1 to 100: abc</code></pre>
+<ul>
+<li><strong>Loop-nya membaca opsi selama argumennya diawali
+<code>-</code>.</strong> <code>argv[i][0]</code> adalah karakter pertama
+argumen <code>i</code>. Argumen pertama yang bukan opsi mengakhiri loop,
+dan <code>i</code> lalu adalah indeks kata pertama.</li>
+<li><strong><code>i</code> maju 1 atau 2.</strong> <code>-u</code>
+adalah satu argumen. <code>-n</code> juga mengambil argumen berikutnya,
+jadi ia lebih dulu mengecek bahwa argumen berikutnya ada
+(<code>i + 1 == argc</code> berarti <code>-n</code> ada di akhir), lalu
+mengubah dan mengecek rentangnya, lalu melewati keduanya dengan
+<code>i += 2</code>.</li>
+<li><strong>Nilai default diisi sebelum loop</strong>:
+<code>count = 2</code> dan <code>upper = false</code> berlaku kecuali
+sebuah opsi mengubahnya.</li>
+<li><strong><code>--help</code> adalah permintaan, bukan
+kesalahan.</strong> Bantuannya pergi ke <code>stdout</code> dan
+statusnya berhasil, jadi <code>./repeat --help &gt; help.txt</code>
+bisa. Kesalahan mendapat pesan dan baris usage pendek di
+<code>stderr</code>, dan gagal.</li>
+<li><strong>Setiap pesan error diawali nama program</strong>, seperti
+yang dilakukan <code>cat: nothing.txt: No such file or directory</code>.
+Saat beberapa alat jalan dalam satu perintah, ini menunjukkan alat mana
+yang mengeluh.</li>
+</ul>
+<p>Dua hal yang tidak dilakukan pengurai buatan sendiri ini. Kata yang
+diawali <code>-</code>, seperti <code>-5</code>, dianggap opsi:</p>
+<pre><code>$ ./repeat -n 2 -5 degrees
+./repeat: unknown option: -5
+usage: ./repeat [-n COUNT] [-u] WORD...</code></pre>
+<p>Banyak alat menerima <code>--</code> dengan arti "tidak ada opsi lagi
+sesudah ini", dan tidak bisa dibingungkan seperti itu;
+<code>./repeat</code> tidak. Dan opsi harus datang sebelum
+kata-katanya.</p>
+<p>POSIX, standar yang diikuti Linux dan sistem mirip Unix lainnya,
+punya fungsi untuk pekerjaan ini: <code>getopt</code> di
+<code>&lt;unistd.h&gt;</code>. Ia menangani <code>--</code>, opsi
+gabungan seperti <code>-un 3</code>, dan pesan error. Ia bukan bagian
+dari C standar, jadi program yang memakainya tidak bisa di-compile
+dengan setiap compiler C, dan buku ini mengurai sendiri. Kamu akan
+bertemu <code>getopt</code> di kode orang lain, dan loop-nya mirip
+dengan yang di atas.</p>
+<div class="try-this">
+<p>Tambahkan opsi <code>-s SEPARATOR</code> ke
+<a class="src-link" href="../exercises/37/04-repeat.c" target="_blank" rel="noopener"><code>exercises/37/04-repeat.c</code></a> yang menaruh
+<code>SEPARATOR</code> di antara kata-kata sebagai ganti spasi, supaya
+<code>./repeat -s ", " -n 1 a b c</code> mencetak <code>a, b, c</code>.
+Tambahkan juga ke bantuannya.</p>
+</div>
+<h2 id="nama-file-sebagai-argumen">Nama file sebagai argumen</h2>
+<p>Dengan <code>argv</code>, file-file dari Bab 36 bisa datang dari
+baris perintah. Ini <a class="src-link" href="../exercises/37/05-count-lines.c" target="_blank" rel="noopener"><code>exercises/37/05-count-lines.c</code></a>:</p>
+<div class="sourceCode" id="cb16"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 37 example: file names as arguments. count-lines counts the</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="co">// lines of each file named on the command line, or of stdin when no</span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a><span class="co">// file is named. A file that cannot be opened is reported on stderr and</span></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a><span class="co">// skipped; the exit status says whether every file worked.</span></span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -o count-lines exercises/37/05-count-lines.c</span></span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./count-lines exercises/36/poem.txt exercises/36/stock.txt</span></span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;errno.h&gt;</span></span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdlib.h&gt;</span></span>
+<span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;string.h&gt;</span></span>
+<span id="cb16-12"><a href="#cb16-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-13"><a href="#cb16-13" aria-hidden="true" tabindex="-1"></a><span class="co">// Returns the number of lines in in. A last line without &#39;\n&#39; counts.</span></span>
+<span id="cb16-14"><a href="#cb16-14" aria-hidden="true" tabindex="-1"></a><span class="dt">long</span> <span class="dt">long</span> count_lines<span class="op">(</span><span class="dt">FILE</span> <span class="op">*</span>in<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb16-15"><a href="#cb16-15" aria-hidden="true" tabindex="-1"></a>    <span class="dt">long</span> <span class="dt">long</span> lines <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb16-16"><a href="#cb16-16" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> previous <span class="op">=</span> <span class="ch">&#39;</span><span class="sc">\n</span><span class="ch">&#39;</span><span class="op">;</span></span>
+<span id="cb16-17"><a href="#cb16-17" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> c <span class="op">=</span> fgetc<span class="op">(</span>in<span class="op">);</span></span>
+<span id="cb16-18"><a href="#cb16-18" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> <span class="op">(</span>c <span class="op">!=</span> EOF<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb16-19"><a href="#cb16-19" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>c <span class="op">==</span> <span class="ch">&#39;</span><span class="sc">\n</span><span class="ch">&#39;</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb16-20"><a href="#cb16-20" aria-hidden="true" tabindex="-1"></a>            lines<span class="op">++;</span></span>
+<span id="cb16-21"><a href="#cb16-21" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb16-22"><a href="#cb16-22" aria-hidden="true" tabindex="-1"></a>        previous <span class="op">=</span> c<span class="op">;</span></span>
+<span id="cb16-23"><a href="#cb16-23" aria-hidden="true" tabindex="-1"></a>        c <span class="op">=</span> fgetc<span class="op">(</span>in<span class="op">);</span></span>
+<span id="cb16-24"><a href="#cb16-24" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb16-25"><a href="#cb16-25" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>previous <span class="op">!=</span> <span class="ch">&#39;</span><span class="sc">\n</span><span class="ch">&#39;</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb16-26"><a href="#cb16-26" aria-hidden="true" tabindex="-1"></a>        lines<span class="op">++;</span></span>
+<span id="cb16-27"><a href="#cb16-27" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb16-28"><a href="#cb16-28" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> lines<span class="op">;</span></span>
+<span id="cb16-29"><a href="#cb16-29" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb16-30"><a href="#cb16-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-31"><a href="#cb16-31" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">int</span> argc<span class="op">,</span> <span class="dt">char</span> <span class="op">*</span>argv<span class="op">[])</span> <span class="op">{</span></span>
+<span id="cb16-32"><a href="#cb16-32" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>argc <span class="op">==</span> <span class="dv">1</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb16-33"><a href="#cb16-33" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%lld\n</span><span class="st">&quot;</span><span class="op">,</span> count_lines<span class="op">(</span>stdin<span class="op">));</span></span>
+<span id="cb16-34"><a href="#cb16-34" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> EXIT_SUCCESS<span class="op">;</span></span>
+<span id="cb16-35"><a href="#cb16-35" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb16-36"><a href="#cb16-36" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-37"><a href="#cb16-37" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> status <span class="op">=</span> EXIT_SUCCESS<span class="op">;</span></span>
+<span id="cb16-38"><a href="#cb16-38" aria-hidden="true" tabindex="-1"></a>    <span class="dt">long</span> <span class="dt">long</span> total <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb16-39"><a href="#cb16-39" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">1</span><span class="op">;</span> i <span class="op">&lt;</span> argc<span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb16-40"><a href="#cb16-40" aria-hidden="true" tabindex="-1"></a>        <span class="dt">FILE</span> <span class="op">*</span>in <span class="op">=</span> fopen<span class="op">(</span>argv<span class="op">[</span>i<span class="op">],</span> <span class="st">&quot;r&quot;</span><span class="op">);</span></span>
+<span id="cb16-41"><a href="#cb16-41" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>in <span class="op">==</span> NULL<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb16-42"><a href="#cb16-42" aria-hidden="true" tabindex="-1"></a>            fprintf<span class="op">(</span>stderr<span class="op">,</span> <span class="st">&quot;count-lines: </span><span class="sc">%s</span><span class="st">: </span><span class="sc">%s\n</span><span class="st">&quot;</span><span class="op">,</span> argv<span class="op">[</span>i<span class="op">],</span> strerror<span class="op">(</span>errno<span class="op">));</span></span>
+<span id="cb16-43"><a href="#cb16-43" aria-hidden="true" tabindex="-1"></a>            status <span class="op">=</span> EXIT_FAILURE<span class="op">;</span></span>
+<span id="cb16-44"><a href="#cb16-44" aria-hidden="true" tabindex="-1"></a>            <span class="cf">continue</span><span class="op">;</span></span>
+<span id="cb16-45"><a href="#cb16-45" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb16-46"><a href="#cb16-46" aria-hidden="true" tabindex="-1"></a>        <span class="dt">long</span> <span class="dt">long</span> lines <span class="op">=</span> count_lines<span class="op">(</span>in<span class="op">);</span></span>
+<span id="cb16-47"><a href="#cb16-47" aria-hidden="true" tabindex="-1"></a>        fclose<span class="op">(</span>in<span class="op">);</span></span>
+<span id="cb16-48"><a href="#cb16-48" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%6lld</span><span class="st"> </span><span class="sc">%s\n</span><span class="st">&quot;</span><span class="op">,</span> lines<span class="op">,</span> argv<span class="op">[</span>i<span class="op">]);</span></span>
+<span id="cb16-49"><a href="#cb16-49" aria-hidden="true" tabindex="-1"></a>        total <span class="op">+=</span> lines<span class="op">;</span></span>
+<span id="cb16-50"><a href="#cb16-50" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb16-51"><a href="#cb16-51" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>argc <span class="op">&gt;</span> <span class="dv">2</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb16-52"><a href="#cb16-52" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%6lld</span><span class="st"> total</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> total<span class="op">);</span></span>
+<span id="cb16-53"><a href="#cb16-53" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb16-54"><a href="#cb16-54" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> status<span class="op">;</span></span>
+<span id="cb16-55"><a href="#cb16-55" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Beberapa kali jalan:</p>
+<pre><code>$ ./count-lines exercises/36/poem.txt exercises/36/stock.txt
+     9 exercises/36/poem.txt
+     6 exercises/36/stock.txt
+    15 total
+$ ./count-lines exercises/36/poem.txt nothing.txt; echo $?
+     9 exercises/36/poem.txt
+count-lines: nothing.txt: No such file or directory
+     9 total
+1
+$ ./count-lines &lt; exercises/36/poem.txt
+9
+$ printf &#39;one\ntwo\nthree&#39; | ./count-lines
+3</code></pre>
+<ul>
+<li><strong>Tanpa nama file berarti <code>stdin</code>.</strong>
+<code>count_lines</code> menerima <code>FILE *</code>, jadi ia
+menghitung file yang dibuka atau <code>stdin</code> dengan cara yang
+sama. Program bekerja dengan <code>&lt;</code> dan di pipe, seperti yang
+disarankan Bab 36 untuk alat.</li>
+<li><strong>File yang tidak bisa dibuka tidak menghentikan yang
+lain.</strong> Pesannya menyebut alatnya, file-nya dan alasannya, dalam
+bentuk yang dipakai alat-alat lain, dengan <code>strerror(errno)</code>
+dari Bab 36. <code>status</code> mengingat bahwa ada yang gagal, dan
+<code>main</code> mengembalikannya di akhir.</li>
+<li><strong>Setiap file ditutup segera sesudah dihitung.</strong> Dengan
+<code>./count-lines <a class="src-link" href="../exercises/" target="_blank" rel="noopener">exercises/</a>*/*.c</code>, ratusan file disebut; hanya
+satu yang terbuka pada satu waktu.</li>
+<li><strong>Baris terakhir tanpa <code>'\n'</code> ikut
+dihitung.</strong> <code>printf 'one\ntwo\nthree'</code> berakhir tanpa
+<code>'\n'</code>, dan <code>previous</code> mengingat apakah karakter
+terakhir adalah <code>'\n'</code>. Untuk file kosong,
+<code>previous</code> tetap bernilai awalnya, <code>'\n'</code>, dan
+hitungannya tetap 0.</li>
+</ul>
+<p>Di Linux, <code>fopen</code> bisa membuka folder untuk dibaca;
+<code>fgetc</code> pertama lalu gagal.
+<code>./count-lines exercises</code> melaporkan 0 baris dan berhasil.
+Membedakan akhir file dari pembacaan yang gagal butuh
+<code>ferror</code>, di Bab 38.</p>
+<p>Alat kedua mencetak baris-baris pertama file, seperti perintah
+<code>head</code> yang dipakai di Bab 36. Ini
+<a class="src-link" href="../exercises/37/06-head.c" target="_blank" rel="noopener"><code>exercises/37/06-head.c</code></a>:</p>
+<div class="sourceCode" id="cb18"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 37 example: a small version of the head tool. It prints the</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="co">// first lines of each file, or of stdin when no file is named. -n sets</span></span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a><span class="co">// how many lines (10 when it is not given). With more than one file,</span></span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a><span class="co">// each one gets a header line.</span></span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -o head exercises/37/06-head.c</span></span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./head -n 3 exercises/36/poem.txt exercises/36/stock.txt</span></span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;errno.h&gt;</span></span>
+<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdbool.h&gt;</span></span>
+<span id="cb18-10"><a href="#cb18-10" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb18-11"><a href="#cb18-11" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdlib.h&gt;</span></span>
+<span id="cb18-12"><a href="#cb18-12" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;string.h&gt;</span></span>
+<span id="cb18-13"><a href="#cb18-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-14"><a href="#cb18-14" aria-hidden="true" tabindex="-1"></a><span class="co">// Converts text to an int in result. Returns false, and leaves result</span></span>
+<span id="cb18-15"><a href="#cb18-15" aria-hidden="true" tabindex="-1"></a><span class="co">// unchanged, when text is not a whole number with nothing after it.</span></span>
+<span id="cb18-16"><a href="#cb18-16" aria-hidden="true" tabindex="-1"></a><span class="dt">bool</span> parse_int<span class="op">(</span><span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>text<span class="op">,</span> <span class="dt">int</span> <span class="op">*</span>result<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb18-17"><a href="#cb18-17" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> value <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb18-18"><a href="#cb18-18" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span> extra <span class="op">=</span> <span class="ch">&#39;</span><span class="sc">\0</span><span class="ch">&#39;</span><span class="op">;</span></span>
+<span id="cb18-19"><a href="#cb18-19" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>sscanf<span class="op">(</span>text<span class="op">,</span> <span class="st">&quot;</span><span class="sc">%d</span><span class="st"> </span><span class="sc">%c</span><span class="st">&quot;</span><span class="op">,</span> <span class="op">&amp;</span>value<span class="op">,</span> <span class="op">&amp;</span>extra<span class="op">)</span> <span class="op">!=</span> <span class="dv">1</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb18-20"><a href="#cb18-20" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="kw">false</span><span class="op">;</span></span>
+<span id="cb18-21"><a href="#cb18-21" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb18-22"><a href="#cb18-22" aria-hidden="true" tabindex="-1"></a>    <span class="op">*</span>result <span class="op">=</span> value<span class="op">;</span></span>
+<span id="cb18-23"><a href="#cb18-23" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="kw">true</span><span class="op">;</span></span>
+<span id="cb18-24"><a href="#cb18-24" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb18-25"><a href="#cb18-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-26"><a href="#cb18-26" aria-hidden="true" tabindex="-1"></a><span class="co">// Copies the first count lines of in to stdout.</span></span>
+<span id="cb18-27"><a href="#cb18-27" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> print_head<span class="op">(</span><span class="dt">FILE</span> <span class="op">*</span>in<span class="op">,</span> <span class="dt">int</span> count<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb18-28"><a href="#cb18-28" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> lines <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb18-29"><a href="#cb18-29" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> <span class="op">(</span>lines <span class="op">&lt;</span> count<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb18-30"><a href="#cb18-30" aria-hidden="true" tabindex="-1"></a>        <span class="dt">int</span> c <span class="op">=</span> fgetc<span class="op">(</span>in<span class="op">);</span></span>
+<span id="cb18-31"><a href="#cb18-31" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>c <span class="op">==</span> EOF<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb18-32"><a href="#cb18-32" aria-hidden="true" tabindex="-1"></a>            <span class="cf">break</span><span class="op">;</span></span>
+<span id="cb18-33"><a href="#cb18-33" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb18-34"><a href="#cb18-34" aria-hidden="true" tabindex="-1"></a>        putchar<span class="op">(</span>c<span class="op">);</span></span>
+<span id="cb18-35"><a href="#cb18-35" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>c <span class="op">==</span> <span class="ch">&#39;</span><span class="sc">\n</span><span class="ch">&#39;</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb18-36"><a href="#cb18-36" aria-hidden="true" tabindex="-1"></a>            lines<span class="op">++;</span></span>
+<span id="cb18-37"><a href="#cb18-37" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb18-38"><a href="#cb18-38" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb18-39"><a href="#cb18-39" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb18-40"><a href="#cb18-40" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-41"><a href="#cb18-41" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">int</span> argc<span class="op">,</span> <span class="dt">char</span> <span class="op">*</span>argv<span class="op">[])</span> <span class="op">{</span></span>
+<span id="cb18-42"><a href="#cb18-42" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> count <span class="op">=</span> <span class="dv">10</span><span class="op">;</span></span>
+<span id="cb18-43"><a href="#cb18-43" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> first <span class="op">=</span> <span class="dv">1</span><span class="op">;</span>      <span class="co">// index of the first file name</span></span>
+<span id="cb18-44"><a href="#cb18-44" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-45"><a href="#cb18-45" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>argc <span class="op">&gt;</span> <span class="dv">1</span> <span class="op">&amp;&amp;</span> strcmp<span class="op">(</span>argv<span class="op">[</span><span class="dv">1</span><span class="op">],</span> <span class="st">&quot;-n&quot;</span><span class="op">)</span> <span class="op">==</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb18-46"><a href="#cb18-46" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>argc <span class="op">==</span> <span class="dv">2</span> <span class="op">||</span> <span class="op">!</span>parse_int<span class="op">(</span>argv<span class="op">[</span><span class="dv">2</span><span class="op">],</span> <span class="op">&amp;</span>count<span class="op">)</span> <span class="op">||</span> count <span class="op">&lt;</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb18-47"><a href="#cb18-47" aria-hidden="true" tabindex="-1"></a>            fprintf<span class="op">(</span>stderr<span class="op">,</span> <span class="st">&quot;usage: </span><span class="sc">%s</span><span class="st"> [-n COUNT] [FILE...]</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> argv<span class="op">[</span><span class="dv">0</span><span class="op">]);</span></span>
+<span id="cb18-48"><a href="#cb18-48" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> EXIT_FAILURE<span class="op">;</span></span>
+<span id="cb18-49"><a href="#cb18-49" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb18-50"><a href="#cb18-50" aria-hidden="true" tabindex="-1"></a>        first <span class="op">=</span> <span class="dv">3</span><span class="op">;</span></span>
+<span id="cb18-51"><a href="#cb18-51" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb18-52"><a href="#cb18-52" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-53"><a href="#cb18-53" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>first <span class="op">==</span> argc<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb18-54"><a href="#cb18-54" aria-hidden="true" tabindex="-1"></a>        print_head<span class="op">(</span>stdin<span class="op">,</span> count<span class="op">);</span></span>
+<span id="cb18-55"><a href="#cb18-55" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> EXIT_SUCCESS<span class="op">;</span></span>
+<span id="cb18-56"><a href="#cb18-56" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb18-57"><a href="#cb18-57" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-58"><a href="#cb18-58" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> status <span class="op">=</span> EXIT_SUCCESS<span class="op">;</span></span>
+<span id="cb18-59"><a href="#cb18-59" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> several <span class="op">=</span> argc <span class="op">-</span> first <span class="op">&gt;</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb18-60"><a href="#cb18-60" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> first<span class="op">;</span> i <span class="op">&lt;</span> argc<span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb18-61"><a href="#cb18-61" aria-hidden="true" tabindex="-1"></a>        <span class="dt">FILE</span> <span class="op">*</span>in <span class="op">=</span> fopen<span class="op">(</span>argv<span class="op">[</span>i<span class="op">],</span> <span class="st">&quot;r&quot;</span><span class="op">);</span></span>
+<span id="cb18-62"><a href="#cb18-62" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>in <span class="op">==</span> NULL<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb18-63"><a href="#cb18-63" aria-hidden="true" tabindex="-1"></a>            fprintf<span class="op">(</span>stderr<span class="op">,</span> <span class="st">&quot;head: </span><span class="sc">%s</span><span class="st">: </span><span class="sc">%s\n</span><span class="st">&quot;</span><span class="op">,</span> argv<span class="op">[</span>i<span class="op">],</span> strerror<span class="op">(</span>errno<span class="op">));</span></span>
+<span id="cb18-64"><a href="#cb18-64" aria-hidden="true" tabindex="-1"></a>            status <span class="op">=</span> EXIT_FAILURE<span class="op">;</span></span>
+<span id="cb18-65"><a href="#cb18-65" aria-hidden="true" tabindex="-1"></a>            <span class="cf">continue</span><span class="op">;</span></span>
+<span id="cb18-66"><a href="#cb18-66" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb18-67"><a href="#cb18-67" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>several<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb18-68"><a href="#cb18-68" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> <span class="op">(</span>i <span class="op">&gt;</span> first<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb18-69"><a href="#cb18-69" aria-hidden="true" tabindex="-1"></a>                putchar<span class="op">(</span><span class="ch">&#39;</span><span class="sc">\n</span><span class="ch">&#39;</span><span class="op">);</span></span>
+<span id="cb18-70"><a href="#cb18-70" aria-hidden="true" tabindex="-1"></a>            <span class="op">}</span></span>
+<span id="cb18-71"><a href="#cb18-71" aria-hidden="true" tabindex="-1"></a>            printf<span class="op">(</span><span class="st">&quot;==&gt; </span><span class="sc">%s</span><span class="st"> &lt;==</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> argv<span class="op">[</span>i<span class="op">]);</span></span>
+<span id="cb18-72"><a href="#cb18-72" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb18-73"><a href="#cb18-73" aria-hidden="true" tabindex="-1"></a>        print_head<span class="op">(</span>in<span class="op">,</span> count<span class="op">);</span></span>
+<span id="cb18-74"><a href="#cb18-74" aria-hidden="true" tabindex="-1"></a>        fclose<span class="op">(</span>in<span class="op">);</span></span>
+<span id="cb18-75"><a href="#cb18-75" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb18-76"><a href="#cb18-76" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> status<span class="op">;</span></span>
+<span id="cb18-77"><a href="#cb18-77" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Beberapa kali jalan:</p>
+<pre><code>$ ./head -n 3 exercises/36/poem.txt exercises/36/stock.txt
+==&gt; exercises/36/poem.txt &lt;==
+Rain on the tin roof,
+a kettle starts to sing,
+the cat goes to the window
+
+==&gt; exercises/36/stock.txt &lt;==
+rice|12|1.25
+cooking oil|4|2.80
+eggs (box of 10)|7|1.90
+$ ./head -n 2 &lt; exercises/36/stock.txt
+rice|12|1.25
+cooking oil|4|2.80
+$ ./head -n x; echo $?
+usage: ./head [-n COUNT] [FILE...]
+1</code></pre>
+<ul>
+<li><strong><code>-n</code> hanya dicari di
+<code>argv[1]</code></strong>, yang membuat penguraiannya cukup satu
+<code>if</code>. <code>first</code> adalah indeks nama file pertama: 1
+tanpa <code>-n</code>, 3 dengan <code>-n</code>.</li>
+<li><strong><code>print_head</code> menyalin karakter</strong>, bukan
+baris, dan menghitung <code>'\n'</code>-nya, jadi panjang baris tidak
+penting dan tidak perlu buffer.</li>
+<li><strong>Baris header</strong> hanya muncul kalau lebih dari satu
+file disebut, seperti di <code>head</code> yang asli.
+<code>several</code> dihitung sekali, sebelum loop.</li>
+<li><strong><code>-n 0</code></strong> diperbolehkan dan tidak mencetak
+apa-apa, sama seperti <code>head</code> yang asli.</li>
+</ul>
+<div class="try-this">
+<p>Jalankan
+<code>./head -n 1 <a class="src-link" href="../exercises/" target="_blank" rel="noopener">exercises/</a>*/homework/solutions/01-*.c</code> untuk
+melihat baris pertama setiap solusi pertama di buku ini sejauh ini. Lalu
+kirim output satu alat ke alat lain dengan pipe:
+<code>./count-lines <a class="src-link" href="../exercises/" target="_blank" rel="noopener">exercises/</a>*/*.c | ./head -n 5</code>.</p>
+</div>
+<h2 id="kembali-ke-word-frequency">Kembali ke Word Frequency</h2>
+<p>Proyek 5 berakhir dengan "mengambil nama file atau angka 10 dari
+command line (Bab 37)". Semua yang dibutuhkan untuk itu sekarang sudah
+ada:</p>
+<ul>
+<li><code>main</code> menjadi
+<code>int main(int argc, char *argv[])</code>, dengan opsi
+<code>-n COUNT</code> sebagai ganti <code>TOP_COUNT</code>, dicek dengan
+<code>parse_int</code>.</li>
+<li>Argumen <code>FILE</code> yang opsional dibuka dengan
+<code>fopen</code>; tanpanya, program membaca <code>stdin</code>, jadi
+<code>&lt;</code> tetap bisa dipakai.</li>
+<li><code>read_line</code> menerima <code>FILE *</code>, perubahan dari
+tantangan Bab 36.</li>
+<li>Kata dan hitungannya adalah satu struct, diurutkan dengan
+<code>qsort</code>, seperti di tantangan Bab 32.</li>
+</ul>
+<p>Tantangan bab ini menyatukannya:</p>
+<pre><code>$ ./word-freq -n 5 projects/05-word-frequency/sample.txt
+182 words, 105 different
+ 1. the          29
+ 2. and          9
+ 3. in           5
+ 4. river        5
+ 5. a            4</code></pre>
+<h2 id="pr">PR</h2>
+<p>File PR ada di <a class="src-link" href="../exercises/37/homework/" target="_blank" rel="noopener"><code>exercises/37/homework/</code></a>. Setiap starter
+bisa langsung di-compile dan dijalankan. Jalankan dari
+<code>~/c-work</code> dengan argumen, seperti yang ditunjukkan baris
+<code>Run:</code> di setiap file, dan cek exit status-nya dengan
+<code>echo $?</code>.</p>
+<div class="homework">
+<h3 id="soal-1--jumlah">Soal 1 — Jumlah</h3>
+<p>Buka <a class="src-link" href="../exercises/37/homework/01-sum.c" target="_blank" rel="noopener"><code>exercises/37/homework/01-sum.c</code></a>. Jumlahkan bilangan
+bulat yang diberikan sebagai argumen. Baris usage kalau tidak ada
+argumen, dan pesan yang menyebut argumen yang salah:</p>
+<pre><code>$ ./sum 3 4 5
+12
+$ ./sum 10 -2.5 x
+sum: not a whole number: -2.5</code></pre>
+<h3 id="soal-2--menghitung-baris-kata-dan-byte">Soal 2 — Menghitung
+baris, kata dan byte</h3>
+<p>Buka <a class="src-link" href="../exercises/37/homework/02-wc.c" target="_blank" rel="noopener"><code>exercises/37/homework/02-wc.c</code></a>. Tulis
+<code>wc</code> kecil: baris, kata dan byte untuk setiap file, total
+untuk beberapa file, dan <code>stdin</code> kalau tidak ada file:</p>
+<pre><code>$ ./wc exercises/36/poem.txt exercises/36/stock.txt
+      9      43     208 exercises/36/poem.txt
+      6      10      91 exercises/36/stock.txt
+     15      53     299 total</code></pre>
+<h3 id="soal-3--mencari-teks-di-file">Soal 3 — Mencari teks di file</h3>
+<p>Buka <a class="src-link" href="../exercises/37/homework/03-find-text.c" target="_blank" rel="noopener"><code>exercises/37/homework/03-find-text.c</code></a>. Tulis
+<code>find-text [-i] TEXT FILE...</code>, yang mencetak setiap baris
+yang mengandung <code>TEXT</code> sebagai
+<code>NAME:NUMBER: LINE</code>. <code>-i</code> mengabaikan huruf besar
+dan kecil:</p>
+<pre><code>$ ./find-text -i RAIN exercises/36/poem.txt exercises/36/stock.txt
+exercises/36/poem.txt:1: Rain on the tin roof,</code></pre>
+<h3 id="soal-4--perbaiki-shout">Soal 4 — Perbaiki shout</h3>
+<p>Buka <a class="src-link" href="../exercises/37/homework/04-fix-shout.c" target="_blank" rel="noopener"><code>exercises/37/homework/04-fix-shout.c</code></a>. Ia di-compile
+tanpa warning, tapi punya empat kesalahan: satu membuatnya crash, satu
+ada di pengecekan yang tidak pernah terpicu, dan dua ada di mana dan
+bagaimana ia melaporkan penggunaan yang salah. Perbaiki supaya ia
+mencetak:</p>
+<pre><code>$ ./shout hello &quot;big world&quot;
+HELLO BIG WORLD
+$ ./shout; echo $?
+usage: ./shout WORD...
+1</code></pre>
+<h3 id="tantangan--word-frequency-dengan-argumen">Tantangan — Word
+frequency dengan argumen</h3>
+<p>Buka <a class="src-link" href="../exercises/37/homework/05-word-freq.c" target="_blank" rel="noopener"><code>exercises/37/homework/05-word-freq.c</code></a>.
+Penghitungannya sudah selesai; ubah <code>main</code> supaya menerima
+<code>[-n COUNT] [FILE]</code>, dengan baris usage untuk argumen yang
+salah dan pesan untuk file yang tidak bisa dibuka. Bebaskan semuanya di
+setiap jalan keluar, dan periksa dengan AddressSanitizer.</p>
+</div>
+<p>Stuck atau sudah selesai? Buka <a
+href="37-command-line-arguments-solutions.html">halaman solusi
+PR</a>.</p>
 
     </article>
     <nav class="pager">

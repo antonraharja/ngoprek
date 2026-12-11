@@ -3,8 +3,30 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>32 Struct dan pointer — C 101</title>
-  <meta name="robots" content="noindex, follow">
+  <title>32. Struct dan pointer — C 101</title>
+  <meta name="description" content="C 101: Bab 31 mengirim struct ke fungsi by value: setiap pemanggilan menyalin seluruh struct, dan fungsi yang ingin mengubah struct milik pemanggil...">
+  <meta name="author" content="Anton Raharja via Claude">
+  <link rel="canonical" href="https://ngoprek.org/c-101/id/32-structs-and-pointers.html">
+  <meta property="og:site_name" content="Ngoprek/Learn">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="32. Struct dan pointer — C 101">
+  <meta property="og:description" content="C 101: Bab 31 mengirim struct ke fungsi by value: setiap pemanggilan menyalin seluruh struct, dan fungsi yang ingin mengubah struct milik pemanggil...">
+  <meta property="og:url" content="https://ngoprek.org/c-101/id/32-structs-and-pointers.html">
+  <meta property="og:image" content="https://ngoprek.org/og-image.png?v=74f27f6198">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ngoprek/Learn: programming and informatics learning books, in English and Bahasa Indonesia">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="alternate" type="text/markdown" href="32-structs-and-pointers.md">
+  <meta property="og:locale" content="id_ID">
+  <meta property="og:locale:alternate" content="en_US">
+  <link rel="alternate" hreflang="en" href="https://ngoprek.org/c-101/en/32-structs-and-pointers.html">
+  <link rel="alternate" hreflang="id" href="https://ngoprek.org/c-101/id/32-structs-and-pointers.html">
+  <link rel="alternate" hreflang="x-default" href="https://ngoprek.org/c-101/en/32-structs-and-pointers.html">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ngoprek/Learn", "item": "https://ngoprek.org/"}, {"@type": "ListItem", "position": 2, "name": "C 101", "item": "https://ngoprek.org/c-101/id/index.html"}, {"@type": "ListItem", "position": 3, "name": "32. Struct dan pointer", "item": "https://ngoprek.org/c-101/id/32-structs-and-pointers.html"}]}, {"@type": "TechArticle", "headline": "32. Struct dan pointer", "description": "C 101: Bab 31 mengirim struct ke fungsi by value: setiap pemanggilan menyalin seluruh struct, dan fungsi yang ingin mengubah struct milik pemanggil...", "url": "https://ngoprek.org/c-101/id/32-structs-and-pointers.html", "inLanguage": "id", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/", "isPartOf": {"@type": "Book", "name": "C 101", "url": "https://ngoprek.org/c-101/id/index.html", "inLanguage": "id", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/"}}]}</script>
   <link rel="stylesheet" href="../assets/style.css?v=c9fb7c59ec">
 </head>
 <body>
@@ -90,8 +112,752 @@
   </aside>
   <main>
     <article>
-      <h1>32 Struct dan pointer</h1>
-<p>Halaman ini belum tersedia dalam Bahasa Indonesia. Baca versi <a href="../en/32-structs-and-pointers.html">English</a>.</p>
+      <h1 id="32-struct-dan-pointer">32. Struct dan pointer</h1>
+<p>Bab 31 mengirim struct ke fungsi by value: setiap pemanggilan
+menyalin seluruh struct, dan fungsi yang ingin mengubah struct milik
+pemanggil harus mengembalikan struct baru. Bab 26 punya jawabannya untuk
+<code>int</code>: kirim alamatnya. Cara yang sama berlaku untuk struct,
+dan membuka seluruh isi Bagian 6 untuknya: struct di heap, struct yang
+memiliki memori heap, dan daftar yang bisa membesar dari Bab 29 sebagai
+satu nilai.</p>
+<p>Bab ini membahas:</p>
+<ol type="1">
+<li>Pointer ke struct, dan operator <code>-&gt;</code>.</li>
+<li>Fungsi yang mengubah struct lewat pointer, dan pointer
+<code>const</code> untuk fungsi yang hanya membaca.</li>
+<li>Struct di heap.</li>
+<li>Struct dengan member pointer, dan siapa yang membebaskan apa.</li>
+<li>Daftar yang bisa membesar sebagai struct.</li>
+<li>Mengembalikan struct by value atau pointer ke struct di heap.</li>
+<li>Struct yang menunjuk ke struct lain dengan tipe yang sama.</li>
+</ol>
+<p>Contoh-contohnya ada di <a class="src-link" href="../exercises/32/" target="_blank" rel="noopener"><code>exercises/32/</code></a>.</p>
+<h2 id="pointer-ke-struct">Pointer ke struct</h2>
+<p><code>&amp;hero</code> adalah alamat sebuah struct, dan tipenya
+<code>struct player *</code>. Ini
+<a class="src-link" href="../exercises/32/01-arrow.c" target="_blank" rel="noopener"><code>exercises/32/01-arrow.c</code></a>:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 32 example: a pointer to a struct. (*p).hp reads a member</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="co">// through the pointer; p-&gt;hp is the short way to write the same thing.</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -o arrow exercises/32/01-arrow.c</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./arrow</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> player <span class="op">{</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span> name<span class="op">[</span><span class="dv">20</span><span class="op">];</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> hp<span class="op">;</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> level<span class="op">;</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> player hero <span class="op">=</span> <span class="op">{.</span>name <span class="op">=</span> <span class="st">&quot;Keiko&quot;</span><span class="op">,</span> <span class="op">.</span>hp <span class="op">=</span> <span class="dv">30</span><span class="op">,</span> <span class="op">.</span>level <span class="op">=</span> <span class="dv">2</span><span class="op">};</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> player <span class="op">*</span>p <span class="op">=</span> <span class="op">&amp;</span>hero<span class="op">;</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;address of hero: </span><span class="sc">%p\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="op">(</span><span class="dt">void</span> <span class="op">*)</span> <span class="op">&amp;</span>hero<span class="op">);</span></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;value of p:      </span><span class="sc">%p\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="op">(</span><span class="dt">void</span> <span class="op">*)</span> p<span class="op">);</span></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;(*p).hp = </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="op">(*</span>p<span class="op">).</span>hp<span class="op">);</span></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;p-&gt;hp   = </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> p<span class="op">-&gt;</span>hp<span class="op">);</span></span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>    p<span class="op">-&gt;</span>hp <span class="op">-=</span> <span class="dv">8</span><span class="op">;</span></span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>    p<span class="op">-&gt;</span>level<span class="op">++;</span></span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%s</span><span class="st">: </span><span class="sc">%d</span><span class="st"> HP, level </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> hero<span class="op">.</span>name<span class="op">,</span> hero<span class="op">.</span>hp<span class="op">,</span> hero<span class="op">.</span>level<span class="op">);</span></span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output (alamatnya berbeda di setiap kali jalan):</p>
+<pre><code>address of hero: 0x7ffe79c8d8e0
+value of p:      0x7ffe79c8d8e0
+(*p).hp = 30
+p-&gt;hp   = 30
+Keiko: 22 HP, level 3</code></pre>
+<ul>
+<li><p><strong><code>struct player *p = &amp;hero;</code></strong>
+adalah pointer seperti di Bab 26: ia menyimpan alamat <code>hero</code>,
+dan <code>*p</code> adalah <code>hero</code> itu sendiri.</p></li>
+<li><p><strong><code>(*p).hp</code></strong> adalah member
+<code>hp</code> dari struct yang ditunjuk <code>p</code>. Tanda
+kurungnya wajib. <code>.</code> mengikat lebih kuat dari <code>*</code>,
+jadi <code>*p.hp</code> berarti <code>*(p.hp)</code>: member
+<code>hp</code> dari <code>p</code>, yang adalah pointer dan tidak punya
+member. GCC mengatakannya dan menyarankan perbaikannya:</p>
+<pre><code>exercises/32/01-arrow.c: In function &#39;main&#39;:
+exercises/32/01-arrow.c:21:32: error: &#39;p&#39; is a pointer; did you mean to use &#39;-&gt;&#39;?
+   21 |     printf(&quot;*p.hp   = %d\n&quot;, *p.hp);
+      |                                ^
+      |                                -&gt;</code></pre></li>
+<li><p><strong><code>p-&gt;hp</code></strong> berarti persis
+<code>(*p).hp</code>. Operator <strong>panah</strong>
+<code>-&gt;</code>, tanda minus dan tanda lebih besar, adalah cara
+program C selalu menuliskannya. Aturannya singkat: <code>.</code>
+sesudah struct, <code>-&gt;</code> sesudah pointer ke struct.
+<code>p.hp</code> memberi error yang sama dengan
+<code>*p.hp</code>.</p></li>
+<li><p><strong><code>p-&gt;hp -= 8;</code></strong> dan
+<strong><code>p-&gt;level++;</code></strong> mengubah <code>hero</code>
+lewat pointer. <code>-&gt;</code> mengikat lebih kuat dari
+<code>++</code>, jadi <code>p-&gt;level++</code> menambah 1 ke level,
+bukan ke <code>p</code>. Ini berbeda dengan <code>*count++</code> di Bab
+29, yang butuh tanda kurung.</p></li>
+</ul>
+<p>Member dari member berantai seperti sebelumnya: dengan pointer ke
+<code>struct student</code> dari Bab 31, <code>s-&gt;born.year</code>
+adalah tahunnya (<code>-&gt;</code> untuk pointer, lalu <code>.</code>
+untuk struct <code>born</code>), dan <code>s-&gt;scores[1]</code> nilai
+kedua.</p>
+<h2 id="fungsi-yang-mengubah-struct">Fungsi yang mengubah struct</h2>
+<p>Fungsi yang menerima <code>struct player *</code> bisa mengubah
+pemain milik pemanggil, sama seperti <code>read_in_range</code>
+menyimpan hasil lewat <code>int *</code> di Bab 26. Ini
+<a class="src-link" href="../exercises/32/02-update.c" target="_blank" rel="noopener"><code>exercises/32/02-update.c</code></a>:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 32 example: functions that receive a pointer to a struct.</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="co">// player_heal and player_hit change the caller&#39;s player through</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="co">// struct player *; player_print only reads, so it takes</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="co">// const struct player *. No struct is copied in any of the calls.</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -o update exercises/32/02-update.c</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./update</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> player <span class="op">{</span></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span> name<span class="op">[</span><span class="dv">20</span><span class="op">];</span></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> hp<span class="op">;</span></span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> max_hp<span class="op">;</span></span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> level<span class="op">;</span></span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> player_print<span class="op">(</span><span class="dt">const</span> <span class="kw">struct</span> player <span class="op">*</span>p<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%-8s</span><span class="st"> HP </span><span class="sc">%2d</span><span class="st">/</span><span class="sc">%2d</span><span class="st">  level </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> p<span class="op">-&gt;</span>name<span class="op">,</span> p<span class="op">-&gt;</span>hp<span class="op">,</span> p<span class="op">-&gt;</span>max_hp<span class="op">,</span> p<span class="op">-&gt;</span>level<span class="op">);</span></span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a><span class="co">// Adds amount to the hit points, but not above max_hp.</span></span>
+<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> player_heal<span class="op">(</span><span class="kw">struct</span> player <span class="op">*</span>p<span class="op">,</span> <span class="dt">int</span> amount<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a>    p<span class="op">-&gt;</span>hp <span class="op">+=</span> amount<span class="op">;</span></span>
+<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>p<span class="op">-&gt;</span>hp <span class="op">&gt;</span> p<span class="op">-&gt;</span>max_hp<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1"></a>        p<span class="op">-&gt;</span>hp <span class="op">=</span> p<span class="op">-&gt;</span>max_hp<span class="op">;</span></span>
+<span id="cb4-26"><a href="#cb4-26" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb4-27"><a href="#cb4-27" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb4-28"><a href="#cb4-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-29"><a href="#cb4-29" aria-hidden="true" tabindex="-1"></a><span class="co">// Takes damage away from the hit points, but not below 0.</span></span>
+<span id="cb4-30"><a href="#cb4-30" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> player_hit<span class="op">(</span><span class="kw">struct</span> player <span class="op">*</span>p<span class="op">,</span> <span class="dt">int</span> damage<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb4-31"><a href="#cb4-31" aria-hidden="true" tabindex="-1"></a>    p<span class="op">-&gt;</span>hp <span class="op">-=</span> damage<span class="op">;</span></span>
+<span id="cb4-32"><a href="#cb4-32" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>p<span class="op">-&gt;</span>hp <span class="op">&lt;</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb4-33"><a href="#cb4-33" aria-hidden="true" tabindex="-1"></a>        p<span class="op">-&gt;</span>hp <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb4-34"><a href="#cb4-34" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb4-35"><a href="#cb4-35" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb4-36"><a href="#cb4-36" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-37"><a href="#cb4-37" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb4-38"><a href="#cb4-38" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> player hero <span class="op">=</span> <span class="op">{.</span>name <span class="op">=</span> <span class="st">&quot;Keiko&quot;</span><span class="op">,</span> <span class="op">.</span>hp <span class="op">=</span> <span class="dv">30</span><span class="op">,</span> <span class="op">.</span>max_hp <span class="op">=</span> <span class="dv">30</span><span class="op">,</span> <span class="op">.</span>level <span class="op">=</span> <span class="dv">2</span><span class="op">};</span></span>
+<span id="cb4-39"><a href="#cb4-39" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-40"><a href="#cb4-40" aria-hidden="true" tabindex="-1"></a>    player_print<span class="op">(&amp;</span>hero<span class="op">);</span></span>
+<span id="cb4-41"><a href="#cb4-41" aria-hidden="true" tabindex="-1"></a>    player_hit<span class="op">(&amp;</span>hero<span class="op">,</span> <span class="dv">12</span><span class="op">);</span></span>
+<span id="cb4-42"><a href="#cb4-42" aria-hidden="true" tabindex="-1"></a>    player_print<span class="op">(&amp;</span>hero<span class="op">);</span></span>
+<span id="cb4-43"><a href="#cb4-43" aria-hidden="true" tabindex="-1"></a>    player_heal<span class="op">(&amp;</span>hero<span class="op">,</span> <span class="dv">5</span><span class="op">);</span></span>
+<span id="cb4-44"><a href="#cb4-44" aria-hidden="true" tabindex="-1"></a>    player_print<span class="op">(&amp;</span>hero<span class="op">);</span></span>
+<span id="cb4-45"><a href="#cb4-45" aria-hidden="true" tabindex="-1"></a>    player_heal<span class="op">(&amp;</span>hero<span class="op">,</span> <span class="dv">50</span><span class="op">);</span></span>
+<span id="cb4-46"><a href="#cb4-46" aria-hidden="true" tabindex="-1"></a>    player_print<span class="op">(&amp;</span>hero<span class="op">);</span></span>
+<span id="cb4-47"><a href="#cb4-47" aria-hidden="true" tabindex="-1"></a>    player_hit<span class="op">(&amp;</span>hero<span class="op">,</span> <span class="dv">99</span><span class="op">);</span></span>
+<span id="cb4-48"><a href="#cb4-48" aria-hidden="true" tabindex="-1"></a>    player_print<span class="op">(&amp;</span>hero<span class="op">);</span></span>
+<span id="cb4-49"><a href="#cb4-49" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-50"><a href="#cb4-50" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;sizeof(struct player): </span><span class="sc">%zu</span><span class="st">, sizeof(struct player *): </span><span class="sc">%zu\n</span><span class="st">&quot;</span><span class="op">,</span></span>
+<span id="cb4-51"><a href="#cb4-51" aria-hidden="true" tabindex="-1"></a>           <span class="kw">sizeof</span><span class="op">(</span><span class="kw">struct</span> player<span class="op">),</span> <span class="kw">sizeof</span><span class="op">(</span><span class="kw">struct</span> player <span class="op">*));</span></span>
+<span id="cb4-52"><a href="#cb4-52" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb4-53"><a href="#cb4-53" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>Keiko    HP 30/30  level 2
+Keiko    HP 18/30  level 2
+Keiko    HP 23/30  level 2
+Keiko    HP 30/30  level 2
+Keiko    HP  0/30  level 2
+sizeof(struct player): 32, sizeof(struct player *): 8</code></pre>
+<ul>
+<li><p><strong><code>player_heal(&amp;hero, 5)</code></strong> mengirim
+alamat <code>hero</code>. Di dalamnya, <code>p-&gt;hp += amount;</code>
+mengubah <code>hero.hp</code>. Bandingkan dengan <code>heal_copy</code>
+di Bab 31, yang hanya mengubah salinannya.</p></li>
+<li><p><strong><code>player_print(const struct player *p)</code></strong>
+hanya membaca. <code>const</code> menyatakan bahwa struct yang ditunjuk
+tidak diubah lewat <code>p</code>, janji yang sama dengan
+<code>const int *</code> di Bab 27. Menulis lewatnya adalah error;
+dengan <code>p-&gt;hp = 0;</code> ditambahkan ke
+<code>player_print</code>:</p>
+<pre><code>exercises/32/02-update.c: In function &#39;player_print&#39;:
+exercises/32/02-update.c:18:11: error: assignment of member &#39;hp&#39; in read-only object
+   18 |     p-&gt;hp = 0;
+      |           ^</code></pre></li>
+<li><p><strong>Tanpa salinan.</strong> Setiap pemanggilan mengirim 8
+byte, ukuran sebuah pointer, berapa pun ukuran struct-nya. Untuk struct
+32 byte ini bedanya kecil. Untuk struct dengan array seribu
+<code>int</code>, mengirim by value menyalin 4000 byte di setiap
+pemanggilan, dan pointer tetap 8.</p></li>
+<li><p><strong>Namanya diawali tipe</strong>: <code>player_print</code>,
+<code>player_heal</code>, <code>player_hit</code>. Ini awalan modul dari
+Bab 25, dan parameter pertamanya selalu struct yang dikerjakan fungsi
+itu.</p></li>
+</ul>
+<p>Mana yang dipakai, mulai sekarang:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Fungsinya</th>
+<th>Parameter</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>mengubah struct</td>
+<td><code>struct player *p</code></td>
+</tr>
+<tr>
+<td>hanya membaca struct besar, atau struct yang memiliki memori</td>
+<td><code>const struct player *p</code></td>
+</tr>
+<tr>
+<td>hanya membaca struct kecil berisi nilai biasa (titik, tanggal)</td>
+<td><code>struct point p</code> boleh</td>
+</tr>
+</tbody>
+</table></div>
+<p>Sebagian besar kode mengirim struct lewat pointer, <code>const</code>
+kalau hanya membaca, dan buku ini melakukan hal yang sama mulai
+sekarang, kecuali untuk tipe nilai kecil seperti
+<code>struct date</code>. Mengirim pointer punya satu syarat lagi: ia
+harus menunjuk ke sebuah struct. Fungsi yang bisa menerima
+<code>NULL</code> harus mengeceknya lebih dulu.</p>
+<div class="try-this">
+<p>Tulis <code>void player_level_up(struct player *p)</code> untuk
+<a class="src-link" href="../exercises/32/02-update.c" target="_blank" rel="noopener"><code>exercises/32/02-update.c</code></a>: satu level lebih tinggi,
+<code>max_hp</code> 5 lebih tinggi, dan hit point kembali ke maksimum
+yang baru. Panggil untuk <code>hero</code> lalu cetak.</p>
+</div>
+<h2 id="struct-di-heap">Struct di heap</h2>
+<p>Struct bisa tinggal di heap seperti nilai lain. <code>malloc</code>
+butuh ukurannya, dan <code>sizeof *p</code> memberikannya, seperti untuk
+<code>int</code> di Bab 29. Ini
+<a class="src-link" href="../exercises/32/03-heap-struct.c" target="_blank" rel="noopener"><code>exercises/32/03-heap-struct.c</code></a>:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 32 example: a struct on the heap. player_new takes the</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="co">// memory with malloc(sizeof *p), fills every member and returns the</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="co">// pointer; the caller owns the struct and frees it with one free.</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -o heap-struct exercises/32/03-heap-struct.c</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./heap-struct</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdlib.h&gt;</span></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> player <span class="op">{</span></span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span> name<span class="op">[</span><span class="dv">20</span><span class="op">];</span></span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> hp<span class="op">;</span></span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> level<span class="op">;</span></span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a><span class="co">// Returns a new player, or NULL. The caller must free it.</span></span>
+<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> player <span class="op">*</span>player_new<span class="op">(</span><span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>name<span class="op">,</span> <span class="dt">int</span> hp<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> player <span class="op">*</span>p <span class="op">=</span> malloc<span class="op">(</span><span class="kw">sizeof</span> <span class="op">*</span>p<span class="op">);</span></span>
+<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>p <span class="op">==</span> NULL<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> NULL<span class="op">;</span></span>
+<span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb7-22"><a href="#cb7-22" aria-hidden="true" tabindex="-1"></a>    snprintf<span class="op">(</span>p<span class="op">-&gt;</span>name<span class="op">,</span> <span class="kw">sizeof</span><span class="op">(</span>p<span class="op">-&gt;</span>name<span class="op">),</span> <span class="st">&quot;</span><span class="sc">%s</span><span class="st">&quot;</span><span class="op">,</span> name<span class="op">);</span></span>
+<span id="cb7-23"><a href="#cb7-23" aria-hidden="true" tabindex="-1"></a>    p<span class="op">-&gt;</span>hp <span class="op">=</span> hp<span class="op">;</span></span>
+<span id="cb7-24"><a href="#cb7-24" aria-hidden="true" tabindex="-1"></a>    p<span class="op">-&gt;</span>level <span class="op">=</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb7-25"><a href="#cb7-25" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> p<span class="op">;</span></span>
+<span id="cb7-26"><a href="#cb7-26" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb7-27"><a href="#cb7-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-28"><a href="#cb7-28" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> player_print<span class="op">(</span><span class="dt">const</span> <span class="kw">struct</span> player <span class="op">*</span>p<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb7-29"><a href="#cb7-29" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%s</span><span class="st">: </span><span class="sc">%d</span><span class="st"> HP, level </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> p<span class="op">-&gt;</span>name<span class="op">,</span> p<span class="op">-&gt;</span>hp<span class="op">,</span> p<span class="op">-&gt;</span>level<span class="op">);</span></span>
+<span id="cb7-30"><a href="#cb7-30" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb7-31"><a href="#cb7-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-32"><a href="#cb7-32" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb7-33"><a href="#cb7-33" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> player <span class="op">*</span>team<span class="op">[</span><span class="dv">3</span><span class="op">]</span> <span class="op">=</span> <span class="op">{</span>NULL<span class="op">};</span></span>
+<span id="cb7-34"><a href="#cb7-34" aria-hidden="true" tabindex="-1"></a>    <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>names<span class="op">[</span><span class="dv">3</span><span class="op">]</span> <span class="op">=</span> <span class="op">{</span><span class="st">&quot;Ana&quot;</span><span class="op">,</span> <span class="st">&quot;Budi&quot;</span><span class="op">,</span> <span class="st">&quot;Keiko&quot;</span><span class="op">};</span></span>
+<span id="cb7-35"><a href="#cb7-35" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-36"><a href="#cb7-36" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">size_t</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> <span class="dv">3</span><span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb7-37"><a href="#cb7-37" aria-hidden="true" tabindex="-1"></a>        team<span class="op">[</span>i<span class="op">]</span> <span class="op">=</span> player_new<span class="op">(</span>names<span class="op">[</span>i<span class="op">],</span> <span class="dv">20</span> <span class="op">+</span> <span class="dv">5</span> <span class="op">*</span> <span class="op">(</span><span class="dt">int</span><span class="op">)</span> i<span class="op">);</span></span>
+<span id="cb7-38"><a href="#cb7-38" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>team<span class="op">[</span>i<span class="op">]</span> <span class="op">==</span> NULL<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb7-39"><a href="#cb7-39" aria-hidden="true" tabindex="-1"></a>            puts<span class="op">(</span><span class="st">&quot;Not enough memory.&quot;</span><span class="op">);</span></span>
+<span id="cb7-40"><a href="#cb7-40" aria-hidden="true" tabindex="-1"></a>            <span class="cf">for</span> <span class="op">(</span><span class="dt">size_t</span> j <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> j <span class="op">&lt;</span> i<span class="op">;</span> j<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb7-41"><a href="#cb7-41" aria-hidden="true" tabindex="-1"></a>                free<span class="op">(</span>team<span class="op">[</span>j<span class="op">]);</span></span>
+<span id="cb7-42"><a href="#cb7-42" aria-hidden="true" tabindex="-1"></a>            <span class="op">}</span></span>
+<span id="cb7-43"><a href="#cb7-43" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb7-44"><a href="#cb7-44" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb7-45"><a href="#cb7-45" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb7-46"><a href="#cb7-46" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-47"><a href="#cb7-47" aria-hidden="true" tabindex="-1"></a>    team<span class="op">[</span><span class="dv">1</span><span class="op">]-&gt;</span>level <span class="op">=</span> <span class="dv">4</span><span class="op">;</span></span>
+<span id="cb7-48"><a href="#cb7-48" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">size_t</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> <span class="dv">3</span><span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb7-49"><a href="#cb7-49" aria-hidden="true" tabindex="-1"></a>        player_print<span class="op">(</span>team<span class="op">[</span>i<span class="op">]);</span></span>
+<span id="cb7-50"><a href="#cb7-50" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb7-51"><a href="#cb7-51" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-52"><a href="#cb7-52" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">size_t</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> <span class="dv">3</span><span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb7-53"><a href="#cb7-53" aria-hidden="true" tabindex="-1"></a>        free<span class="op">(</span>team<span class="op">[</span>i<span class="op">]);</span></span>
+<span id="cb7-54"><a href="#cb7-54" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb7-55"><a href="#cb7-55" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb7-56"><a href="#cb7-56" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>Ana: 20 HP, level 1
+Budi: 25 HP, level 4
+Keiko: 30 HP, level 1</code></pre>
+<ul>
+<li><strong><code>malloc(sizeof *p)</code></strong> mengambil tempat
+untuk satu <code>struct player</code>: 28 byte. <code>sizeof *p</code>
+adalah ukuran yang ditunjuk <code>p</code>. Kalau keliru menulis
+<code>sizeof p</code>, yang diambil 8 byte, ukuran pointer; GCC memberi
+warning <code>allocation of insufficient size</code> kalau ia bisa
+melihat kesalahannya, tapi tidak di setiap kasus.</li>
+<li><strong><code>player_new</code> mengisi setiap member</strong>
+sebelum mengembalikan pointer-nya. Memori dari <code>malloc</code> tidak
+diinisialisasi, jadi member yang tidak diisi berisi sampah.</li>
+<li><strong><code>team</code> adalah array of pointer ke
+struct.</strong> <code>team[1]-&gt;level</code> adalah level pemain
+kedua: <code>team[1]</code> bertipe <code>struct player *</code>, jadi
+diikuti <code>-&gt;</code>. Bandingkan dengan array of struct,
+<code>struct player team[3]</code>, di mana struct-nya sendiri ada di
+dalam array dan aksesnya <code>team[1].level</code>.</li>
+<li><strong>Satu <code>free</code> per <code>player_new</code>.</strong>
+Struct-nya satu blok, jadi membebaskan pointer-nya membebaskan semua
+member-nya. Kalau <code>player_new</code> gagal di tengah jalan, pemain
+yang sudah dibuat dibebaskan sebelum <code>return 1;</code>.</li>
+</ul>
+<p>Array of pointer berguna kalau struct-nya harus tetap di alamat yang
+sama selama daftarnya berubah, atau kalau struct dibuat satu per satu
+selama program berjalan. Untuk jumlah struct yang tetap, array of struct
+lebih sederhana.</p>
+<h2 id="struct-yang-memiliki-memori">Struct yang memiliki memori</h2>
+<p>Member <code>char name[20]</code> adalah bagian dari struct, tapi
+membatasi nama sampai 19 karakter. Member <code>char *name</code> bisa
+menunjuk ke string heap sepanjang apa pun. Maka struct-nya hanya berisi
+alamat, dan string-nya adalah blok terpisah yang
+<strong>dimiliki</strong> struct itu: siapa pun yang membebaskan
+struct-nya harus membebaskan string-nya juga. Ini
+<a class="src-link" href="../exercises/32/04-owned-name.c" target="_blank" rel="noopener"><code>exercises/32/04-owned-name.c</code></a>:</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 32 example: a struct with pointer members that own heap</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="co">// strings. contact_new makes the struct and a copy of each string;</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="co">// contact_free frees the strings first, then the struct that holds</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="co">// their addresses.</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -o owned-name exercises/32/04-owned-name.c</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./owned-name</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdbool.h&gt;</span></span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdlib.h&gt;</span></span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;string.h&gt;</span></span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> contact <span class="op">{</span></span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span> <span class="op">*</span>name<span class="op">;</span>         <span class="co">// owned by the contact</span></span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span> <span class="op">*</span>email<span class="op">;</span>        <span class="co">// owned by the contact</span></span>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a><span class="co">// Returns a new copy of text, or NULL. The caller must free it.</span></span>
+<span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a><span class="dt">char</span> <span class="op">*</span>copy_string<span class="op">(</span><span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>text<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb9-20"><a href="#cb9-20" aria-hidden="true" tabindex="-1"></a>    <span class="dt">size_t</span> size <span class="op">=</span> strlen<span class="op">(</span>text<span class="op">)</span> <span class="op">+</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb9-21"><a href="#cb9-21" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span> <span class="op">*</span>copy <span class="op">=</span> malloc<span class="op">(</span>size<span class="op">);</span></span>
+<span id="cb9-22"><a href="#cb9-22" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>copy <span class="op">!=</span> NULL<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb9-23"><a href="#cb9-23" aria-hidden="true" tabindex="-1"></a>        memcpy<span class="op">(</span>copy<span class="op">,</span> text<span class="op">,</span> size<span class="op">);</span></span>
+<span id="cb9-24"><a href="#cb9-24" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb9-25"><a href="#cb9-25" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> copy<span class="op">;</span></span>
+<span id="cb9-26"><a href="#cb9-26" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb9-27"><a href="#cb9-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-28"><a href="#cb9-28" aria-hidden="true" tabindex="-1"></a><span class="co">// Frees the strings, then the contact. Accepts NULL.</span></span>
+<span id="cb9-29"><a href="#cb9-29" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> contact_free<span class="op">(</span><span class="kw">struct</span> contact <span class="op">*</span>c<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb9-30"><a href="#cb9-30" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>c <span class="op">==</span> NULL<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb9-31"><a href="#cb9-31" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span><span class="op">;</span></span>
+<span id="cb9-32"><a href="#cb9-32" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb9-33"><a href="#cb9-33" aria-hidden="true" tabindex="-1"></a>    free<span class="op">(</span>c<span class="op">-&gt;</span>name<span class="op">);</span></span>
+<span id="cb9-34"><a href="#cb9-34" aria-hidden="true" tabindex="-1"></a>    free<span class="op">(</span>c<span class="op">-&gt;</span>email<span class="op">);</span></span>
+<span id="cb9-35"><a href="#cb9-35" aria-hidden="true" tabindex="-1"></a>    free<span class="op">(</span>c<span class="op">);</span></span>
+<span id="cb9-36"><a href="#cb9-36" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb9-37"><a href="#cb9-37" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-38"><a href="#cb9-38" aria-hidden="true" tabindex="-1"></a><span class="co">// Returns a new contact with its own copies of name and email, or NULL.</span></span>
+<span id="cb9-39"><a href="#cb9-39" aria-hidden="true" tabindex="-1"></a><span class="co">// The caller must free it with contact_free.</span></span>
+<span id="cb9-40"><a href="#cb9-40" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> contact <span class="op">*</span>contact_new<span class="op">(</span><span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>name<span class="op">,</span> <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>email<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb9-41"><a href="#cb9-41" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> contact <span class="op">*</span>c <span class="op">=</span> malloc<span class="op">(</span><span class="kw">sizeof</span> <span class="op">*</span>c<span class="op">);</span></span>
+<span id="cb9-42"><a href="#cb9-42" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>c <span class="op">==</span> NULL<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb9-43"><a href="#cb9-43" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> NULL<span class="op">;</span></span>
+<span id="cb9-44"><a href="#cb9-44" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb9-45"><a href="#cb9-45" aria-hidden="true" tabindex="-1"></a>    c<span class="op">-&gt;</span>name <span class="op">=</span> copy_string<span class="op">(</span>name<span class="op">);</span></span>
+<span id="cb9-46"><a href="#cb9-46" aria-hidden="true" tabindex="-1"></a>    c<span class="op">-&gt;</span>email <span class="op">=</span> copy_string<span class="op">(</span>email<span class="op">);</span></span>
+<span id="cb9-47"><a href="#cb9-47" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>c<span class="op">-&gt;</span>name <span class="op">==</span> NULL <span class="op">||</span> c<span class="op">-&gt;</span>email <span class="op">==</span> NULL<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb9-48"><a href="#cb9-48" aria-hidden="true" tabindex="-1"></a>        contact_free<span class="op">(</span>c<span class="op">);</span></span>
+<span id="cb9-49"><a href="#cb9-49" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> NULL<span class="op">;</span></span>
+<span id="cb9-50"><a href="#cb9-50" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb9-51"><a href="#cb9-51" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> c<span class="op">;</span></span>
+<span id="cb9-52"><a href="#cb9-52" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb9-53"><a href="#cb9-53" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-54"><a href="#cb9-54" aria-hidden="true" tabindex="-1"></a><span class="co">// Replaces the email with a copy of new_email. Returns false, and keeps</span></span>
+<span id="cb9-55"><a href="#cb9-55" aria-hidden="true" tabindex="-1"></a><span class="co">// the old email, when there is not enough memory.</span></span>
+<span id="cb9-56"><a href="#cb9-56" aria-hidden="true" tabindex="-1"></a><span class="dt">bool</span> contact_set_email<span class="op">(</span><span class="kw">struct</span> contact <span class="op">*</span>c<span class="op">,</span> <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>new_email<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb9-57"><a href="#cb9-57" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span> <span class="op">*</span>copy <span class="op">=</span> copy_string<span class="op">(</span>new_email<span class="op">);</span></span>
+<span id="cb9-58"><a href="#cb9-58" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>copy <span class="op">==</span> NULL<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb9-59"><a href="#cb9-59" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="kw">false</span><span class="op">;</span></span>
+<span id="cb9-60"><a href="#cb9-60" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb9-61"><a href="#cb9-61" aria-hidden="true" tabindex="-1"></a>    free<span class="op">(</span>c<span class="op">-&gt;</span>email<span class="op">);</span></span>
+<span id="cb9-62"><a href="#cb9-62" aria-hidden="true" tabindex="-1"></a>    c<span class="op">-&gt;</span>email <span class="op">=</span> copy<span class="op">;</span></span>
+<span id="cb9-63"><a href="#cb9-63" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="kw">true</span><span class="op">;</span></span>
+<span id="cb9-64"><a href="#cb9-64" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb9-65"><a href="#cb9-65" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-66"><a href="#cb9-66" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb9-67"><a href="#cb9-67" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span> line<span class="op">[</span><span class="dv">50</span><span class="op">]</span> <span class="op">=</span> <span class="st">&quot;keiko@example.com&quot;</span><span class="op">;</span></span>
+<span id="cb9-68"><a href="#cb9-68" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> contact <span class="op">*</span>keiko <span class="op">=</span> contact_new<span class="op">(</span><span class="st">&quot;Keiko&quot;</span><span class="op">,</span> line<span class="op">);</span></span>
+<span id="cb9-69"><a href="#cb9-69" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>keiko <span class="op">==</span> NULL<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb9-70"><a href="#cb9-70" aria-hidden="true" tabindex="-1"></a>        puts<span class="op">(</span><span class="st">&quot;Not enough memory.&quot;</span><span class="op">);</span></span>
+<span id="cb9-71"><a href="#cb9-71" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb9-72"><a href="#cb9-72" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb9-73"><a href="#cb9-73" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-74"><a href="#cb9-74" aria-hidden="true" tabindex="-1"></a>    snprintf<span class="op">(</span>line<span class="op">,</span> <span class="kw">sizeof</span> line<span class="op">,</span> <span class="st">&quot;</span><span class="sc">%s</span><span class="st">&quot;</span><span class="op">,</span> <span class="st">&quot;something else&quot;</span><span class="op">);</span></span>
+<span id="cb9-75"><a href="#cb9-75" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%s</span><span class="st"> &lt;</span><span class="sc">%s</span><span class="st">&gt;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> keiko<span class="op">-&gt;</span>name<span class="op">,</span> keiko<span class="op">-&gt;</span>email<span class="op">);</span></span>
+<span id="cb9-76"><a href="#cb9-76" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-77"><a href="#cb9-77" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(!</span>contact_set_email<span class="op">(</span>keiko<span class="op">,</span> <span class="st">&quot;keiko@example.org&quot;</span><span class="op">))</span> <span class="op">{</span></span>
+<span id="cb9-78"><a href="#cb9-78" aria-hidden="true" tabindex="-1"></a>        puts<span class="op">(</span><span class="st">&quot;Not enough memory.&quot;</span><span class="op">);</span></span>
+<span id="cb9-79"><a href="#cb9-79" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb9-80"><a href="#cb9-80" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%s</span><span class="st"> &lt;</span><span class="sc">%s</span><span class="st">&gt;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> keiko<span class="op">-&gt;</span>name<span class="op">,</span> keiko<span class="op">-&gt;</span>email<span class="op">);</span></span>
+<span id="cb9-81"><a href="#cb9-81" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-82"><a href="#cb9-82" aria-hidden="true" tabindex="-1"></a>    contact_free<span class="op">(</span>keiko<span class="op">);</span></span>
+<span id="cb9-83"><a href="#cb9-83" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb9-84"><a href="#cb9-84" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>Keiko &lt;keiko@example.com&gt;
+Keiko &lt;keiko@example.org&gt;</code></pre>
+<ul>
+<li><strong><code>contact_new</code> membuat tiga blok</strong>:
+struct-nya dan salinan setiap string, dengan <code>copy_string</code>
+dari Bab 29. Struct-nya menyimpan salinan, bukan pointer milik
+pemanggil: <code>main</code> menimpa <code>line</code> sesudah
+pemanggilan, dan contact-nya tetap punya email-nya.</li>
+<li><strong>Membebaskan berjalan dari dalam ke luar.</strong>
+<code>contact_free</code> membebaskan <code>c-&gt;name</code> dan
+<code>c-&gt;email</code> dulu, baru <code>c</code>. Dengan urutan
+sebaliknya, struct-nya sudah hilang saat baris berikutnya membaca
+<code>c-&gt;name</code>: use after free. Sesudah <code>free(c)</code>,
+alamat string-string itu hilang.</li>
+<li><strong><code>contact_free</code> menerima
+<code>NULL</code></strong>, seperti <code>free</code>. Itu membuat jalur
+error di <code>contact_new</code> sederhana: kalau salah satu salinan
+gagal, ia bernilai <code>NULL</code>, <code>free(NULL)</code> tidak
+melakukan apa-apa, dan <code>contact_free(c)</code> membersihkan apa pun
+yang sudah dibuat.</li>
+<li><strong><code>contact_set_email</code></strong> menyalin teks baru
+dulu dan membebaskan yang lama hanya kalau penyalinannya berhasil. Kalau
+ia membebaskan dulu lalu penyalinannya gagal, contact-nya akan menunjuk
+ke blok yang sudah dibebaskan.</li>
+<li><strong>Satu fungsi membebaskan contact.</strong> <code>main</code>
+memanggil <code>contact_free</code>, tidak pernah
+<code>free(keiko)</code> langsung, yang akan membuat kedua string bocor.
+Komentar di <code>contact_new</code> menyebutkan fungsi mana yang
+dipakai.</li>
+</ul>
+<div class="warn">
+<p><code>=</code> menyalin struct member demi member, dan untuk member
+pointer itu menyalin alamatnya, bukan string-nya. Sesudah
+<code>struct contact copy = *keiko;</code> kedua struct menunjuk ke dua
+string yang sama. Membebaskan keduanya adalah double free; membebaskan
+satu membuat yang lain menunjuk ke memori yang sudah dibebaskan. Struct
+yang memiliki memori butuh fungsi salin yang menyalin apa yang
+dimilikinya, seperti
+<code>contact_new(keiko-&gt;name, keiko-&gt;email)</code>.</p>
+</div>
+<h2 id="daftar-yang-bisa-membesar-sebagai-struct">Daftar yang bisa
+membesar sebagai struct</h2>
+<p>Bab 29 menyimpan daftarnya sebagai tiga variabel dan mengirim tiga
+alamat ke setiap fungsi, salah satunya <code>int **</code>. Sebagai
+struct, ketiganya menjadi satu dan berpindah sebagai satu pointer. Ini
+<a class="src-link" href="../exercises/32/05-int-list.c" target="_blank" rel="noopener"><code>exercises/32/05-int-list.c</code></a>:</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 32 example: the growable list of Chapter 29 as one struct.</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="co">// The three variables become three members, and every function takes</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="co">// one pointer to the list instead of three separate addresses.</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -o int-list exercises/32/05-int-list.c</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./int-list</span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdbool.h&gt;</span></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdlib.h&gt;</span></span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> int_list <span class="op">{</span></span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> <span class="op">*</span>data<span class="op">;</span></span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a>    <span class="dt">size_t</span> count<span class="op">;</span></span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a>    <span class="dt">size_t</span> capacity<span class="op">;</span></span>
+<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-17"><a href="#cb11-17" aria-hidden="true" tabindex="-1"></a><span class="co">// Makes the list empty. Call once before the first list_append.</span></span>
+<span id="cb11-18"><a href="#cb11-18" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> list_init<span class="op">(</span><span class="kw">struct</span> int_list <span class="op">*</span>list<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb11-19"><a href="#cb11-19" aria-hidden="true" tabindex="-1"></a>    list<span class="op">-&gt;</span>data <span class="op">=</span> NULL<span class="op">;</span></span>
+<span id="cb11-20"><a href="#cb11-20" aria-hidden="true" tabindex="-1"></a>    list<span class="op">-&gt;</span>count <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb11-21"><a href="#cb11-21" aria-hidden="true" tabindex="-1"></a>    list<span class="op">-&gt;</span>capacity <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb11-22"><a href="#cb11-22" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb11-23"><a href="#cb11-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-24"><a href="#cb11-24" aria-hidden="true" tabindex="-1"></a><span class="co">// Adds value at the end, growing the block when it is full. Returns</span></span>
+<span id="cb11-25"><a href="#cb11-25" aria-hidden="true" tabindex="-1"></a><span class="co">// false, and changes nothing, when there is not enough memory.</span></span>
+<span id="cb11-26"><a href="#cb11-26" aria-hidden="true" tabindex="-1"></a><span class="dt">bool</span> list_append<span class="op">(</span><span class="kw">struct</span> int_list <span class="op">*</span>list<span class="op">,</span> <span class="dt">int</span> value<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb11-27"><a href="#cb11-27" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>list<span class="op">-&gt;</span>count <span class="op">==</span> list<span class="op">-&gt;</span>capacity<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb11-28"><a href="#cb11-28" aria-hidden="true" tabindex="-1"></a>        <span class="dt">size_t</span> new_capacity <span class="op">=</span> <span class="dv">4</span><span class="op">;</span></span>
+<span id="cb11-29"><a href="#cb11-29" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>list<span class="op">-&gt;</span>capacity <span class="op">&gt;</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb11-30"><a href="#cb11-30" aria-hidden="true" tabindex="-1"></a>            new_capacity <span class="op">=</span> list<span class="op">-&gt;</span>capacity <span class="op">*</span> <span class="dv">2</span><span class="op">;</span></span>
+<span id="cb11-31"><a href="#cb11-31" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb11-32"><a href="#cb11-32" aria-hidden="true" tabindex="-1"></a>        <span class="dt">int</span> <span class="op">*</span>bigger <span class="op">=</span> realloc<span class="op">(</span>list<span class="op">-&gt;</span>data<span class="op">,</span> new_capacity <span class="op">*</span> <span class="kw">sizeof</span> <span class="op">*</span>bigger<span class="op">);</span></span>
+<span id="cb11-33"><a href="#cb11-33" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>bigger <span class="op">==</span> NULL<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb11-34"><a href="#cb11-34" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> <span class="kw">false</span><span class="op">;</span></span>
+<span id="cb11-35"><a href="#cb11-35" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb11-36"><a href="#cb11-36" aria-hidden="true" tabindex="-1"></a>        list<span class="op">-&gt;</span>data <span class="op">=</span> bigger<span class="op">;</span></span>
+<span id="cb11-37"><a href="#cb11-37" aria-hidden="true" tabindex="-1"></a>        list<span class="op">-&gt;</span>capacity <span class="op">=</span> new_capacity<span class="op">;</span></span>
+<span id="cb11-38"><a href="#cb11-38" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb11-39"><a href="#cb11-39" aria-hidden="true" tabindex="-1"></a>    list<span class="op">-&gt;</span>data<span class="op">[</span>list<span class="op">-&gt;</span>count<span class="op">]</span> <span class="op">=</span> value<span class="op">;</span></span>
+<span id="cb11-40"><a href="#cb11-40" aria-hidden="true" tabindex="-1"></a>    list<span class="op">-&gt;</span>count<span class="op">++;</span></span>
+<span id="cb11-41"><a href="#cb11-41" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="kw">true</span><span class="op">;</span></span>
+<span id="cb11-42"><a href="#cb11-42" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb11-43"><a href="#cb11-43" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-44"><a href="#cb11-44" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> list_print<span class="op">(</span><span class="dt">const</span> <span class="kw">struct</span> int_list <span class="op">*</span>list<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb11-45"><a href="#cb11-45" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;[&quot;</span><span class="op">);</span></span>
+<span id="cb11-46"><a href="#cb11-46" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">size_t</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> list<span class="op">-&gt;</span>count<span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb11-47"><a href="#cb11-47" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>i <span class="op">&gt;</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb11-48"><a href="#cb11-48" aria-hidden="true" tabindex="-1"></a>            printf<span class="op">(</span><span class="st">&quot;, &quot;</span><span class="op">);</span></span>
+<span id="cb11-49"><a href="#cb11-49" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb11-50"><a href="#cb11-50" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%d</span><span class="st">&quot;</span><span class="op">,</span> list<span class="op">-&gt;</span>data<span class="op">[</span>i<span class="op">]);</span></span>
+<span id="cb11-51"><a href="#cb11-51" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb11-52"><a href="#cb11-52" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;] (</span><span class="sc">%zu</span><span class="st"> used, capacity </span><span class="sc">%zu</span><span class="st">)</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> list<span class="op">-&gt;</span>count<span class="op">,</span> list<span class="op">-&gt;</span>capacity<span class="op">);</span></span>
+<span id="cb11-53"><a href="#cb11-53" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb11-54"><a href="#cb11-54" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-55"><a href="#cb11-55" aria-hidden="true" tabindex="-1"></a><span class="co">// Frees the block and makes the list empty again.</span></span>
+<span id="cb11-56"><a href="#cb11-56" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> list_free<span class="op">(</span><span class="kw">struct</span> int_list <span class="op">*</span>list<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb11-57"><a href="#cb11-57" aria-hidden="true" tabindex="-1"></a>    free<span class="op">(</span>list<span class="op">-&gt;</span>data<span class="op">);</span></span>
+<span id="cb11-58"><a href="#cb11-58" aria-hidden="true" tabindex="-1"></a>    list_init<span class="op">(</span>list<span class="op">);</span></span>
+<span id="cb11-59"><a href="#cb11-59" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb11-60"><a href="#cb11-60" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-61"><a href="#cb11-61" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb11-62"><a href="#cb11-62" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> int_list squares<span class="op">;</span></span>
+<span id="cb11-63"><a href="#cb11-63" aria-hidden="true" tabindex="-1"></a>    list_init<span class="op">(&amp;</span>squares<span class="op">);</span></span>
+<span id="cb11-64"><a href="#cb11-64" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-65"><a href="#cb11-65" aria-hidden="true" tabindex="-1"></a>    list_print<span class="op">(&amp;</span>squares<span class="op">);</span></span>
+<span id="cb11-66"><a href="#cb11-66" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> n <span class="op">=</span> <span class="dv">1</span><span class="op">;</span> n <span class="op">&lt;=</span> <span class="dv">9</span><span class="op">;</span> n<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb11-67"><a href="#cb11-67" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(!</span>list_append<span class="op">(&amp;</span>squares<span class="op">,</span> n <span class="op">*</span> n<span class="op">))</span> <span class="op">{</span></span>
+<span id="cb11-68"><a href="#cb11-68" aria-hidden="true" tabindex="-1"></a>            puts<span class="op">(</span><span class="st">&quot;Not enough memory.&quot;</span><span class="op">);</span></span>
+<span id="cb11-69"><a href="#cb11-69" aria-hidden="true" tabindex="-1"></a>            <span class="cf">break</span><span class="op">;</span></span>
+<span id="cb11-70"><a href="#cb11-70" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb11-71"><a href="#cb11-71" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>n <span class="op">==</span> <span class="dv">1</span> <span class="op">||</span> n <span class="op">==</span> <span class="dv">5</span> <span class="op">||</span> n <span class="op">==</span> <span class="dv">9</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb11-72"><a href="#cb11-72" aria-hidden="true" tabindex="-1"></a>            list_print<span class="op">(&amp;</span>squares<span class="op">);</span></span>
+<span id="cb11-73"><a href="#cb11-73" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb11-74"><a href="#cb11-74" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb11-75"><a href="#cb11-75" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-76"><a href="#cb11-76" aria-hidden="true" tabindex="-1"></a>    list_free<span class="op">(&amp;</span>squares<span class="op">);</span></span>
+<span id="cb11-77"><a href="#cb11-77" aria-hidden="true" tabindex="-1"></a>    list_print<span class="op">(&amp;</span>squares<span class="op">);</span></span>
+<span id="cb11-78"><a href="#cb11-78" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb11-79"><a href="#cb11-79" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>[] (0 used, capacity 0)
+[1] (1 used, capacity 4)
+[1, 4, 9, 16, 25] (5 used, capacity 8)
+[1, 4, 9, 16, 25, 36, 49, 64, 81] (9 used, capacity 16)
+[] (0 used, capacity 0)</code></pre>
+<p>Bandingkan dengan <a class="src-link" href="../exercises/29/04-list-functions.c" target="_blank" rel="noopener"><code>exercises/29/04-list-functions.c</code></a>:</p>
+<ul>
+<li><strong><code>list_append(&amp;squares, n * n)</code></strong>
+alih-alih
+<code>list_append(&amp;squares, &amp;count, &amp;capacity, n * n)</code>.
+Fungsi tidak bisa lupa salah satu dari ketiganya atau mengirimnya dengan
+urutan salah.</li>
+<li><strong>Tanpa <code>int **</code>.</strong> Fungsinya mengubah
+<code>list-&gt;data</code>, member dari struct milik pemanggil, lewat
+satu pointer <code>list</code>. <code>(*data)[*count]</code> menjadi
+<code>list-&gt;data[list-&gt;count]</code>: <code>-&gt;</code> dulu,
+lalu <code>[]</code>.</li>
+<li><strong><code>list_init</code></strong> mengisi member daftar
+kosong. Struct-nya ada di stack di <code>main</code>, belum
+diinisialisasi sampai <code>list_init(&amp;squares)</code>;
+<code>struct int_list squares = {0};</code> akan sama hasilnya, karena
+member pointer yang nol adalah <code>NULL</code>.</li>
+<li><strong><code>list_free</code></strong> membebaskan bloknya dan
+memanggil <code>list_init</code>, jadi daftarnya kosong dan bisa dipakai
+lagi, dan <code>list_free</code> kedua tidak berbahaya. Struct-nya
+sendiri tidak dibebaskan: ia variabel lokal <code>main</code>.</li>
+<li><strong><code>sizeof *bigger</code></strong> adalah ukuran satu
+<code>int</code>; <code>bigger</code> bertipe sama dengan data-nya.</li>
+</ul>
+<p>Struct-nya tinggal di <code>main</code>, dan angka-angkanya tinggal
+di heap. Hanya <code>data</code> yang menunjuk ke memori heap, jadi
+hanya <code>data</code> yang dibebaskan. Inilah daftar yang dipakai di
+sisa buku, dan pola untuk daftar apa pun:
+<code>struct string_list</code> dengan <code>char **items</code> dan
+<code>struct word_list</code> dengan array of struct ada di PR.</p>
+<h2 id="mengembalikan-struct-atau-pointer">Mengembalikan struct atau
+pointer</h2>
+<p>Fungsi yang membuat struct bisa mengembalikannya dengan dua cara:</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> player make_player<span class="op">(</span><span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>name<span class="op">);</span>     <span class="co">// Chapter 31: a copy</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> player <span class="op">*</span>player_new<span class="op">(</span><span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>name<span class="op">,</span> <span class="dt">int</span> hp<span class="op">);</span>    <span class="co">// a heap block</span></span></code></pre></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>Kembali by value</th>
+<th>Kembali sebagai pointer ke heap</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Siapa yang membebaskan</td>
+<td>tidak ada: pemanggil punya salinan</td>
+<td>pemanggil, dengan <code>free</code> atau fungsi
+<code>_free</code></td>
+</tr>
+<tr>
+<td>Kegagalan</td>
+<td>butuh cara lain, seperti <code>bool</code> dan parameter
+pointer</td>
+<td><code>NULL</code></td>
+</tr>
+<tr>
+<td>Biaya</td>
+<td>menyalin struct</td>
+<td>menyalin 8 byte, ditambah <code>malloc</code></td>
+</tr>
+<tr>
+<td>Alamat struct</td>
+<td>berubah di setiap salinan</td>
+<td>tetap sampai dibebaskan</td>
+</tr>
+</tbody>
+</table></div>
+<p>Untuk struct kecil berisi nilai biasa, seperti tanggal atau persegi
+panjang, kembalikan by value: tidak ada yang perlu dibebaskan. Kalau
+struct-nya memiliki memori, besar, atau harus tetap di satu alamat
+karena bagian lain program menunjuk ke sana, kembalikan pointer ke
+struct di heap, dan tulis di komentarnya siapa yang membebaskan.</p>
+<p>Mengembalikan alamat struct lokal adalah kesalahan dari Bab 26, dan
+GCC memberi warning:</p>
+<pre><code>local.c: In function &#39;player_new&#39;:
+local.c:11:12: warning: function returns address of local variable [-Wreturn-local-addr]
+   11 |     return &amp;p;
+      |            ^~</code></pre>
+<p>Cara ketiga umum untuk struct yang tinggal di stack: pemanggil
+memiliki struct-nya dan mengirim alamatnya, dan fungsinya mengisinya.
+<code>list_init(&amp;squares)</code> termasuk jenis ini.</p>
+<h2 id="qsort-dengan--"><code>qsort</code> dengan
+<code>-&gt;</code></h2>
+<p>Fungsi pembanding di Bab 31 menyalin setiap struct dari
+<code>const void *</code>-nya. Dengan <code>-&gt;</code>, ia bisa
+membaca member di tempatnya:</p>
+<div class="sourceCode" id="cb15"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> compare_word_counts<span class="op">(</span><span class="dt">const</span> <span class="dt">void</span> <span class="op">*</span>a<span class="op">,</span> <span class="dt">const</span> <span class="dt">void</span> <span class="op">*</span>b<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>    <span class="dt">const</span> <span class="kw">struct</span> word_count <span class="op">*</span>left <span class="op">=</span> a<span class="op">;</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">const</span> <span class="kw">struct</span> word_count <span class="op">*</span>right <span class="op">=</span> b<span class="op">;</span></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>left<span class="op">-&gt;</span>count <span class="op">&gt;</span> right<span class="op">-&gt;</span>count<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="op">-</span><span class="dv">1</span><span class="op">;</span></span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>left<span class="op">-&gt;</span>count <span class="op">&lt;</span> right<span class="op">-&gt;</span>count<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> strcmp<span class="op">(</span>left<span class="op">-&gt;</span>word<span class="op">,</span> right<span class="op">-&gt;</span>word<span class="op">);</span></span>
+<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p><code>const void *</code> berubah menjadi
+<code>const struct word_count *</code> tanpa cast, sama seperti versi
+string di Bab 28. Tidak ada yang disalin, yang penting untuk struct
+besar. Ini bentuk yang dipakai mulai sekarang.</p>
+<h2 id="struct-yang-menunjuk-ke-jenisnya-sendiri">Struct yang menunjuk
+ke jenisnya sendiri</h2>
+<p>Member boleh berupa pointer ke tipe struct yang sedang didefinisikan.
+Ini <a class="src-link" href="../exercises/32/06-node.c" target="_blank" rel="noopener"><code>exercises/32/06-node.c</code></a>:</p>
+<div class="sourceCode" id="cb16"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 32 example: a struct with a pointer to its own type. Each</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="co">// node holds a value and the address of the next node; the last one</span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a><span class="co">// holds NULL. Chapter 34 builds whole lists from this.</span></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -o node exercises/32/06-node.c</span></span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./node</span></span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> node <span class="op">{</span></span>
+<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> value<span class="op">;</span></span>
+<span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> node <span class="op">*</span>next<span class="op">;</span></span>
+<span id="cb16-12"><a href="#cb16-12" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb16-13"><a href="#cb16-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-14"><a href="#cb16-14" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb16-15"><a href="#cb16-15" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> node third <span class="op">=</span> <span class="op">{.</span>value <span class="op">=</span> <span class="dv">30</span><span class="op">,</span> <span class="op">.</span>next <span class="op">=</span> NULL<span class="op">};</span></span>
+<span id="cb16-16"><a href="#cb16-16" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> node second <span class="op">=</span> <span class="op">{.</span>value <span class="op">=</span> <span class="dv">20</span><span class="op">,</span> <span class="op">.</span>next <span class="op">=</span> <span class="op">&amp;</span>third<span class="op">};</span></span>
+<span id="cb16-17"><a href="#cb16-17" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> node first <span class="op">=</span> <span class="op">{.</span>value <span class="op">=</span> <span class="dv">10</span><span class="op">,</span> <span class="op">.</span>next <span class="op">=</span> <span class="op">&amp;</span>second<span class="op">};</span></span>
+<span id="cb16-18"><a href="#cb16-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-19"><a href="#cb16-19" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">const</span> <span class="kw">struct</span> node <span class="op">*</span>n <span class="op">=</span> <span class="op">&amp;</span>first<span class="op">;</span> n <span class="op">!=</span> NULL<span class="op">;</span> n <span class="op">=</span> n<span class="op">-&gt;</span>next<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb16-20"><a href="#cb16-20" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%d</span><span class="st"> at </span><span class="sc">%p</span><span class="st">, next </span><span class="sc">%p\n</span><span class="st">&quot;</span><span class="op">,</span> n<span class="op">-&gt;</span>value<span class="op">,</span> <span class="op">(</span><span class="dt">void</span> <span class="op">*)</span> n<span class="op">,</span> <span class="op">(</span><span class="dt">void</span> <span class="op">*)</span> n<span class="op">-&gt;</span>next<span class="op">);</span></span>
+<span id="cb16-21"><a href="#cb16-21" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb16-22"><a href="#cb16-22" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb16-23"><a href="#cb16-23" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output (alamatnya berbeda di setiap kali jalan):</p>
+<pre><code>10 at 0x7fffd7c307b0, next 0x7fffd7c307a0
+20 at 0x7fffd7c307a0, next 0x7fffd7c30790
+30 at 0x7fffd7c30790, next (nil)</code></pre>
+<ul>
+<li><p><strong><code>struct node *next;</code></strong> boleh ada di
+dalam <code>struct node</code> karena ia pointer: compiler tahu ukuran
+pointer sebelum tahu ukuran struct-nya. Member
+<code>struct node next;</code> tidak boleh, karena satu node harus
+berisi satu node utuh, yang berisi satu node utuh, tanpa akhir:</p>
+<pre><code>exercises/32/06-node.c:11:17: error: field &#39;next&#39; has incomplete type
+   11 |     struct node next;
+      |                 ^~~~</code></pre></li>
+<li><p><strong>Setiap node menunjuk ke node berikutnya</strong>, dan
+yang terakhir berisi <code>NULL</code>. glibc mencetak pointer
+<code>NULL</code> sebagai <code>(nil)</code>.</p></li>
+<li><p><strong>Loop-nya mengikuti rantai</strong>: mulai di node
+pertama, <code>n = n-&gt;next</code> pindah ke berikutnya, dan
+<code>NULL</code> mengakhirinya. <code>n</code> bertipe
+<code>const struct node *</code> karena loop-nya hanya membaca.</p></li>
+</ul>
+<p>Tiga node di sini adalah variabel lokal, ditulis satu per satu.
+Rantai seperti ini, dengan node yang dibuat di heap seiring nilai
+datang, adalah <strong>linked list</strong>, dan Bab 34 membahasnya.</p>
+<h2 id="pr">PR</h2>
+<p>File PR ada di <a class="src-link" href="../exercises/32/homework/" target="_blank" rel="noopener"><code>exercises/32/homework/</code></a>. Setiap starter
+bisa langsung di-compile dan dijalankan, kecuali Soal 3, yang berjenis
+"perbaiki error".</p>
+<div class="homework">
+<h3 id="soal-1--rekening-bank">Soal 1 — Rekening bank</h3>
+<p>Buka <a class="src-link" href="../exercises/32/homework/01-account.c" target="_blank" rel="noopener"><code>exercises/32/homework/01-account.c</code></a>. Tulis
+<code>account_print</code>, <code>account_deposit</code>,
+<code>account_withdraw</code> dan <code>account_transfer</code>,
+masing-masing menerima pointer ke <code>struct account</code>. Penarikan
+atau transfer yang tidak tertutup saldo mengembalikan <code>false</code>
+dan tidak mengubah apa-apa:</p>
+<pre><code>Ana cannot withdraw 700.
+Ana sent 300 to Budi.
+Budi cannot send 900.
+Ana      200
+Budi     500</code></pre>
+<h3 id="soal-2--fungsi-daftar-tambahan">Soal 2 — Fungsi daftar
+tambahan</h3>
+<p>Buka <a class="src-link" href="../exercises/32/homework/02-list-more.c" target="_blank" rel="noopener"><code>exercises/32/homework/02-list-more.c</code></a>. Tambahkan
+<code>list_sum</code>, <code>list_contains</code> dan
+<code>list_remove_at</code> ke <code>struct int_list</code>:</p>
+<pre><code>[3, 1, 4, 1, 5, 9, 2, 6] (8 used, capacity 8)
+Sum: 31
+Contains 9: 1
+Contains 7: 0
+Removed index 0: 1
+Removed index 99: 0
+[1, 4, 1, 5, 9, 2, 6] (7 used, capacity 8)</code></pre>
+<h3 id="soal-3--perbaiki-monster">Soal 3 — Perbaiki monster</h3>
+<p>Buka <a class="src-link" href="../exercises/32/homework/03-fix-monster.c" target="_blank" rel="noopener"><code>exercises/32/homework/03-fix-monster.c</code></a>. Ada satu
+error compile dan tiga bug memori: ukuran yang salah, leak, dan use
+after free. Perbaiki error-nya, lalu pakai
+<code>-g -fsanitize=address</code> untuk menemukan sisanya, satu laporan
+demi satu, sampai ia mencetak ini tanpa laporan:</p>
+<pre><code>Slime: 12 HP
+Slime: 5 HP
+Big slime: 5 HP
+Big slime: 0 HP</code></pre>
+<h3 id="soal-4--nama-terurut">Soal 4 — Nama terurut</h3>
+<p>Buka <a class="src-link" href="../exercises/32/homework/04-name-list.c" target="_blank" rel="noopener"><code>exercises/32/homework/04-name-list.c</code></a>. Tulis
+<code>struct string_list</code> dengan <code>char **items</code>, dan
+fungsi-fungsinya <code>string_list_init</code>,
+<code>string_list_append</code> (yang menyimpan salinan) dan
+<code>string_list_free</code>. Baca nama sampai akhir input, lewati
+baris kosong, urutkan dengan <code>qsort</code> lalu cetak:</p>
+<pre><code>1. Ana
+2. Budi
+3. Keiko
+4. Mei
+5. Rina
+5 names, capacity 8</code></pre>
+<h3 id="tantangan--menghitung-kata">Tantangan — Menghitung kata</h3>
+<p>Buka <a class="src-link" href="../exercises/32/homework/05-word-tally.c" target="_blank" rel="noopener"><code>exercises/32/homework/05-word-tally.c</code></a>. Hitung
+kata-kata di input dengan
+<code>struct word_count { char *word; int count; }</code> dalam
+<code>struct word_list</code> yang bisa membesar, lalu urutkan dengan
+<code>qsort</code> dan cetak setiap kata dengan hitungannya. Input dan
+output-nya ada di file-nya. Periksa dengan AddressSanitizer.</p>
+</div>
+<p>Stuck atau sudah selesai? Buka <a
+href="32-structs-and-pointers-solutions.html">halaman solusi PR</a>.</p>
 
     </article>
     <nav class="pager">

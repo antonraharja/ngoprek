@@ -3,8 +3,30 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>33 enum, typedef dan union — C 101</title>
-  <meta name="robots" content="noindex, follow">
+  <title>33. enum, typedef dan union — C 101</title>
+  <meta name="description" content="C 101: Arah di Petualangan Teks pada Bagian 5 adalah angka dari 0 sampai 5, dan #define memberi nama pada jumlah-jumlahnya.">
+  <meta name="author" content="Anton Raharja via Claude">
+  <link rel="canonical" href="https://ngoprek.org/c-101/id/33-enum-typedef-union.html">
+  <meta property="og:site_name" content="Ngoprek/Learn">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="33. enum, typedef dan union — C 101">
+  <meta property="og:description" content="C 101: Arah di Petualangan Teks pada Bagian 5 adalah angka dari 0 sampai 5, dan #define memberi nama pada jumlah-jumlahnya.">
+  <meta property="og:url" content="https://ngoprek.org/c-101/id/33-enum-typedef-union.html">
+  <meta property="og:image" content="https://ngoprek.org/og-image.png?v=74f27f6198">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ngoprek/Learn: programming and informatics learning books, in English and Bahasa Indonesia">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="alternate" type="text/markdown" href="33-enum-typedef-union.md">
+  <meta property="og:locale" content="id_ID">
+  <meta property="og:locale:alternate" content="en_US">
+  <link rel="alternate" hreflang="en" href="https://ngoprek.org/c-101/en/33-enum-typedef-union.html">
+  <link rel="alternate" hreflang="id" href="https://ngoprek.org/c-101/id/33-enum-typedef-union.html">
+  <link rel="alternate" hreflang="x-default" href="https://ngoprek.org/c-101/en/33-enum-typedef-union.html">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ngoprek/Learn", "item": "https://ngoprek.org/"}, {"@type": "ListItem", "position": 2, "name": "C 101", "item": "https://ngoprek.org/c-101/id/index.html"}, {"@type": "ListItem", "position": 3, "name": "33. enum, typedef dan union", "item": "https://ngoprek.org/c-101/id/33-enum-typedef-union.html"}]}, {"@type": "TechArticle", "headline": "33. enum, typedef dan union", "description": "C 101: Arah di Petualangan Teks pada Bagian 5 adalah angka dari 0 sampai 5, dan #define memberi nama pada jumlah-jumlahnya.", "url": "https://ngoprek.org/c-101/id/33-enum-typedef-union.html", "inLanguage": "id", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/", "isPartOf": {"@type": "Book", "name": "C 101", "url": "https://ngoprek.org/c-101/id/index.html", "inLanguage": "id", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/"}}]}</script>
   <link rel="stylesheet" href="../assets/style.css?v=c9fb7c59ec">
 </head>
 <body>
@@ -90,8 +112,804 @@
   </aside>
   <main>
     <article>
-      <h1>33 enum, typedef dan union</h1>
-<p>Halaman ini belum tersedia dalam Bahasa Indonesia. Baca versi <a href="../en/33-enum-typedef-union.html">English</a>.</p>
+      <h1 id="33-enum-typedef-dan-union">33. enum, typedef dan union</h1>
+<p>Arah di Petualangan Teks pada Bagian 5 adalah angka dari 0 sampai 5,
+dan <code>#define</code> memberi nama pada jumlah-jumlahnya. Status
+tugas, jenis tiket, gerakan di Batu-Gunting-Kertas: masing-masing berupa
+bilangan bulat kecil, dan pembacanya harus ingat apa arti 0, 1 dan 2.
+Struct (Bab 31 dan 32) mengelompokkan nilai-nilai yang saling terkait;
+bab ini menambahkan tiga kata kunci yang bekerja bersamanya:</p>
+<ol type="1">
+<li><code>enum</code>: tipe untuk sekumpulan kecil nilai yang diberi
+nama.</li>
+<li>Enum di <code>switch</code>, dan warning yang menemukan
+<code>case</code> yang hilang.</li>
+<li>Penghitung di akhir enum, dan tabel yang diindeks dengannya.</li>
+<li><code>typedef</code>: nama kedua untuk sebuah tipe, dan di mana buku
+ini memakainya.</li>
+<li><code>union</code>: beberapa member di memori yang sama.</li>
+<li>Tagged union: struct yang menyimpan salah satu dari beberapa jenis
+nilai, dan menyebut jenis yang mana.</li>
+</ol>
+<p>Contoh-contohnya ada di <a class="src-link" href="../exercises/33/" target="_blank" rel="noopener"><code>exercises/33/</code></a>.</p>
+<h2 id="enum">enum</h2>
+<p><strong>Enumerasi</strong>, ditulis dengan <code>enum</code>, adalah
+tipe yang nilai-nilainya berupa nama yang kamu pilih. Ini
+<a class="src-link" href="../exercises/33/01-enum.c" target="_blank" rel="noopener"><code>exercises/33/01-enum.c</code></a>:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 33 example: an enum gives names to a small set of values.</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="co">// The names stand for whole numbers: NORTH is 0, EAST 1, and so on.</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -o enum exercises/33/01-enum.c</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./enum</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="kw">enum</span> direction <span class="op">{</span> NORTH<span class="op">,</span> EAST<span class="op">,</span> SOUTH<span class="op">,</span> WEST <span class="op">};</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="co">// Returns the direction after a quarter turn to the right.</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="kw">enum</span> direction turn_right<span class="op">(</span><span class="kw">enum</span> direction facing<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="op">(</span>facing <span class="op">+</span> <span class="dv">1</span><span class="op">)</span> <span class="op">%</span> <span class="dv">4</span><span class="op">;</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>    <span class="kw">enum</span> direction facing <span class="op">=</span> NORTH<span class="op">;</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;NORTH=</span><span class="sc">%d</span><span class="st"> EAST=</span><span class="sc">%d</span><span class="st"> SOUTH=</span><span class="sc">%d</span><span class="st"> WEST=</span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> NORTH<span class="op">,</span> EAST<span class="op">,</span> SOUTH<span class="op">,</span> WEST<span class="op">);</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;sizeof(facing) = </span><span class="sc">%zu\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="kw">sizeof</span><span class="op">(</span>facing<span class="op">));</span></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> <span class="dv">5</span><span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;Facing </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> facing<span class="op">);</span></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>        facing <span class="op">=</span> turn_right<span class="op">(</span>facing<span class="op">);</span></span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>NORTH=0 EAST=1 SOUTH=2 WEST=3
+sizeof(facing) = 4
+Facing 0
+Facing 1
+Facing 2
+Facing 3
+Facing 0</code></pre>
+<ul>
+<li><strong><code>enum direction { NORTH, EAST, SOUTH, WEST };</code></strong>
+mendeklarasikan tipe <code>enum direction</code>, sama seperti
+<code>struct player { ... };</code> mendeklarasikan
+<code>struct player</code> di Bab 31. Nama tipenya terdiri dari kedua
+kata itu.</li>
+<li><strong>Nama-nama di dalam kurung kurawal adalah
+enumerator</strong>, disebut juga konstanta enumerasi. Mereka konstanta
+bertipe <code>int</code>, jadi ditulis dengan HURUF_BESAR seperti
+konstanta lain di buku ini. Yang pertama bernilai 0, dan setiap yang
+berikutnya satu lebih besar.</li>
+<li><strong>Variabel enum adalah bilangan bulat.</strong>
+<code>sizeof(facing)</code> di sini 4, ukuran sebuah <code>int</code>,
+dan <code>printf</code> mencetaknya dengan <code>%d</code>. Aritmetika
+berlaku: <code>(facing + 1) % 4</code> mengubah WEST (3) kembali menjadi
+NORTH (0).</li>
+</ul>
+<p>Yang ditambahkan enum adalah nama-namanya, dan tipe yang menyatakan
+untuk apa sebuah variabel. <code>enum direction facing</code> memberi
+tahu pembaca bahwa <code>facing</code> menyimpan arah;
+<code>int facing</code> tidak.</p>
+<p>Yang <strong>tidak</strong> ditambahkan enum adalah pemeriksaan. C
+mengonversi antara enum dan <code>int</code> tanpa berkata apa-apa, jadi
+<code>facing = 7;</code> di-compile tanpa warning, padahal 7 bukan arah.
+Variabel enum bisa menyimpan nilai <code>int</code> apa pun; enumerator
+hanyalah nama untuk sebagian di antaranya.</p>
+<div class="note">
+<p>Enumerator adalah nama di tingkat file, seperti nama fungsi. Dua enum
+di file yang sama tidak bisa sama-sama punya <code>NONE</code>. Itulah
+sebabnya program yang lebih besar memberi awalan pada setiap enumerator,
+seperti <code>SHAPE_CIRCLE</code> dan <code>SHAPE_RECTANGLE</code> nanti
+di bab ini.</p>
+</div>
+<h2 id="nilai-sendiri">Nilai sendiri</h2>
+<p>Enumerator bisa diberi nilai dengan <code>=</code>. Enumerator tanpa
+nilai bernilai satu lebih besar dari enumerator sebelumnya. Ini
+<a class="src-link" href="../exercises/33/02-explicit-values.c" target="_blank" rel="noopener"><code>exercises/33/02-explicit-values.c</code></a>:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 33 example: enumerators with values of their own. An</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="co">// enumerator without &quot;= value&quot; is one more than the one before it.</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -o explicit-values exercises/33/02-explicit-values.c</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./explicit-values</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="kw">enum</span> coin <span class="op">{</span> COIN_100 <span class="op">=</span> <span class="dv">100</span><span class="op">,</span> COIN_200 <span class="op">=</span> <span class="dv">200</span><span class="op">,</span> COIN_500 <span class="op">=</span> <span class="dv">500</span><span class="op">,</span> COIN_1000 <span class="op">=</span> <span class="dv">1000</span> <span class="op">};</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a><span class="kw">enum</span> month <span class="op">{</span> JANUARY <span class="op">=</span> <span class="dv">1</span><span class="op">,</span> FEBRUARY<span class="op">,</span> MARCH<span class="op">,</span> APRIL <span class="op">};</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> total <span class="op">=</span> <span class="dv">2</span> <span class="op">*</span> COIN_500 <span class="op">+</span> COIN_200 <span class="op">+</span> <span class="dv">3</span> <span class="op">*</span> COIN_100<span class="op">;</span></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;Total: Rp</span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> total<span class="op">);</span></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;JANUARY=</span><span class="sc">%d</span><span class="st"> FEBRUARY=</span><span class="sc">%d</span><span class="st"> MARCH=</span><span class="sc">%d</span><span class="st"> APRIL=</span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span></span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>           JANUARY<span class="op">,</span> FEBRUARY<span class="op">,</span> MARCH<span class="op">,</span> APRIL<span class="op">);</span></span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>Total: Rp1500
+JANUARY=1 FEBRUARY=2 MARCH=3 APRIL=4</code></pre>
+<p><code>enum coin</code> memberi nilai pada setiap enumerator, karena
+nilai koin ditentukan oleh koinnya, bukan oleh urutannya.
+<code>enum month</code> hanya menggeser awalnya:
+<code>JANUARY = 1</code> membuat bulan dihitung dari 1 seperti kalender,
+dan sisanya mengikuti.</p>
+<p>Beri nilai kalau angkanya punya arti di luar program: koin, bulan,
+kode yang diharapkan program lain. Kalau angkanya hanya untuk membedakan
+nilai-nilainya, biarkan saja dan biarkan dihitung dari 0. Dengan begitu
+enum-nya juga bisa menjadi indeks array, yang dibahas di bawah.</p>
+<h2 id="enum-dan-switch">enum dan switch</h2>
+<p><code>switch</code> bisa memilih berdasarkan nilai enum, dengan
+sebuah enumerator di setiap <code>case</code>. Ini
+<a class="src-link" href="../exercises/33/03-switch.c" target="_blank" rel="noopener"><code>exercises/33/03-switch.c</code></a>:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 33 example: a switch over an enum, with no default. If a case</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="co">// is missing, -Wall makes GCC name the enumerator it does not handle.</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -o switch exercises/33/03-switch.c</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./switch</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="kw">enum</span> direction <span class="op">{</span> NORTH<span class="op">,</span> EAST<span class="op">,</span> SOUTH<span class="op">,</span> WEST <span class="op">};</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a><span class="co">// Returns the name of a direction.</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a><span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>direction_name<span class="op">(</span><span class="kw">enum</span> direction d<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">switch</span> <span class="op">(</span>d<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">case</span> NORTH<span class="op">:</span></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="st">&quot;north&quot;</span><span class="op">;</span></span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">case</span> EAST<span class="op">:</span></span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="st">&quot;east&quot;</span><span class="op">;</span></span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>    <span class="cf">case</span> SOUTH<span class="op">:</span></span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="st">&quot;south&quot;</span><span class="op">;</span></span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>    <span class="cf">case</span> WEST<span class="op">:</span></span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="st">&quot;west&quot;</span><span class="op">;</span></span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="st">&quot;unknown&quot;</span><span class="op">;</span></span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a><span class="co">// Returns the direction that points the other way.</span></span>
+<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a><span class="kw">enum</span> direction opposite<span class="op">(</span><span class="kw">enum</span> direction d<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a>    <span class="cf">switch</span> <span class="op">(</span>d<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a>    <span class="cf">case</span> NORTH<span class="op">:</span></span>
+<span id="cb5-29"><a href="#cb5-29" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> SOUTH<span class="op">;</span></span>
+<span id="cb5-30"><a href="#cb5-30" aria-hidden="true" tabindex="-1"></a>    <span class="cf">case</span> EAST<span class="op">:</span></span>
+<span id="cb5-31"><a href="#cb5-31" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> WEST<span class="op">;</span></span>
+<span id="cb5-32"><a href="#cb5-32" aria-hidden="true" tabindex="-1"></a>    <span class="cf">case</span> SOUTH<span class="op">:</span></span>
+<span id="cb5-33"><a href="#cb5-33" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> NORTH<span class="op">;</span></span>
+<span id="cb5-34"><a href="#cb5-34" aria-hidden="true" tabindex="-1"></a>    <span class="cf">case</span> WEST<span class="op">:</span></span>
+<span id="cb5-35"><a href="#cb5-35" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> EAST<span class="op">;</span></span>
+<span id="cb5-36"><a href="#cb5-36" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb5-37"><a href="#cb5-37" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> d<span class="op">;</span></span>
+<span id="cb5-38"><a href="#cb5-38" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb5-39"><a href="#cb5-39" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-40"><a href="#cb5-40" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb5-41"><a href="#cb5-41" aria-hidden="true" tabindex="-1"></a>    <span class="kw">enum</span> direction d <span class="op">=</span> EAST<span class="op">;</span></span>
+<span id="cb5-42"><a href="#cb5-42" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%s</span><span class="st"> is the opposite of </span><span class="sc">%s\n</span><span class="st">&quot;</span><span class="op">,</span></span>
+<span id="cb5-43"><a href="#cb5-43" aria-hidden="true" tabindex="-1"></a>           direction_name<span class="op">(</span>opposite<span class="op">(</span>d<span class="op">)),</span> direction_name<span class="op">(</span>d<span class="op">));</span></span>
+<span id="cb5-44"><a href="#cb5-44" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;A bad value: </span><span class="sc">%s\n</span><span class="st">&quot;</span><span class="op">,</span> direction_name<span class="op">(</span><span class="dv">7</span><span class="op">));</span></span>
+<span id="cb5-45"><a href="#cb5-45" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb5-46"><a href="#cb5-46" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>west is the opposite of east
+A bad value: unknown</code></pre>
+<p>Setiap <code>case</code> diakhiri <code>return</code>, bukan
+<code>break</code>; <code>return</code> keluar dari <code>switch</code>
+dan dari fungsinya sekaligus, jadi tidak ada yang jatuh ke
+<code>case</code> berikutnya.</p>
+<p>Switch-switch ini <strong>tidak punya <code>default</code></strong>.
+Bab 16 bilang selalu tulis <code>default</code>; switch atas enum adalah
+pengecualiannya, dan ini alasannya. Hapus baris-baris
+<code>case WEST:</code> dari <code>direction_name</code> lalu
+compile:</p>
+<pre><code>exercises/33/03-switch.c: In function &#39;direction_name&#39;:
+exercises/33/03-switch.c:12:5: warning: enumeration value &#39;WEST&#39; not handled in switch [-Wswitch]
+   12 |     switch (d) {
+      |     ^~~~~~</code></pre>
+<p>Dengan <code>-Wall</code>, GCC mencocokkan switch atas enum dengan
+daftar enum-nya, dan menyebut setiap enumerator yang tidak punya
+<code>case</code>. Ini paling berguna belakangan: saat nilai kelima
+ditambahkan ke enum, setiap switch yang belum menanganinya mendapat
+warning, dan warning-warning itu menjadi daftar tempat yang harus
+diubah. <code>default</code> mematikan pemeriksaan ini, karena dengan
+<code>default</code> setiap nilai sudah ditangani, oleh
+<code>default</code>. Program di-compile tanpa suara dan melakukan apa
+pun yang dilakukan <code>default</code> untuk nilai baru itu. Soal 2 di
+PR menunjukkan bedanya.</p>
+<p><code>return</code> sesudah setiap switch tetap diperlukan. Variabel
+enum bisa menyimpan <code>int</code> apa pun
+(<code>direction_name(7)</code> di-compile tanpa warning), jadi GCC
+tidak bisa menganggap salah satu <code>case</code> pasti berjalan. Hapus
+<code>return "unknown";</code> dan GCC mengatakannya:</p>
+<pre><code>exercises/33/03-switch.c: In function &#39;direction_name&#39;:
+exercises/33/03-switch.c:22:1: warning: control reaches end of non-void function [-Wreturn-type]
+   22 | }
+      | ^</code></pre>
+<p>Jadi switch atas enum di buku ini punya <code>case</code> untuk
+setiap enumerator, tanpa <code>default</code>, dan sesudah switch ada
+<code>return</code> (atau statement lain) untuk nilai yang sama sekali
+tidak ada di enum.</p>
+<div class="try-this">
+<p>Tambahkan <code>NORTH_EAST</code> di akhir
+<code>enum direction</code> di <a class="src-link" href="../exercises/33/03-switch.c" target="_blank" rel="noopener"><code>exercises/33/03-switch.c</code></a>
+lalu compile. Berapa warning yang muncul, dan fungsi mana yang disebut?
+Tambahkan <code>case</code>-nya (kebalikan dari timur laut adalah barat
+daya, yang belum ada di enum: tambahkan juga, lalu compile lagi).</p>
+</div>
+<h2 id="penghitung-di-akhir-dan-tabel">Penghitung di akhir, dan
+tabel</h2>
+<p>Enum yang dihitung dari 0 bisa menjadi indeks array. Satu enumerator
+lagi di akhir, sesudah nilai-nilai yang sebenarnya, lalu menjadi jumlah
+nilainya. Ini <a class="src-link" href="../exercises/33/04-names-table.c" target="_blank" rel="noopener"><code>exercises/33/04-names-table.c</code></a>:</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 33 example: a COUNT enumerator at the end gives the number of</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="co">// values. It sizes a table of names indexed by the enum, and a loop can</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="co">// go over every value.</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -o names-table exercises/33/04-names-table.c</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./names-table</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a><span class="kw">enum</span> direction <span class="op">{</span> NORTH<span class="op">,</span> EAST<span class="op">,</span> SOUTH<span class="op">,</span> WEST<span class="op">,</span> DIRECTION_COUNT <span class="op">};</span></span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a><span class="dt">static</span> <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span><span class="dt">const</span> DIRECTION_NAMES<span class="op">[</span>DIRECTION_COUNT<span class="op">]</span> <span class="op">=</span> <span class="op">{</span></span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>    <span class="op">[</span>NORTH<span class="op">]</span> <span class="op">=</span> <span class="st">&quot;north&quot;</span><span class="op">,</span></span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>    <span class="op">[</span>EAST<span class="op">]</span> <span class="op">=</span> <span class="st">&quot;east&quot;</span><span class="op">,</span></span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a>    <span class="op">[</span>SOUTH<span class="op">]</span> <span class="op">=</span> <span class="st">&quot;south&quot;</span><span class="op">,</span></span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a>    <span class="op">[</span>WEST<span class="op">]</span> <span class="op">=</span> <span class="st">&quot;west&quot;</span><span class="op">,</span></span>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a><span class="co">// How far one step in each direction moves on a map.</span></span>
+<span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a><span class="dt">static</span> <span class="dt">const</span> <span class="dt">int</span> STEP_X<span class="op">[</span>DIRECTION_COUNT<span class="op">]</span> <span class="op">=</span> <span class="op">{[</span>EAST<span class="op">]</span> <span class="op">=</span> <span class="dv">1</span><span class="op">,</span> <span class="op">[</span>WEST<span class="op">]</span> <span class="op">=</span> <span class="op">-</span><span class="dv">1</span><span class="op">};</span></span>
+<span id="cb9-20"><a href="#cb9-20" aria-hidden="true" tabindex="-1"></a><span class="dt">static</span> <span class="dt">const</span> <span class="dt">int</span> STEP_Y<span class="op">[</span>DIRECTION_COUNT<span class="op">]</span> <span class="op">=</span> <span class="op">{[</span>NORTH<span class="op">]</span> <span class="op">=</span> <span class="op">-</span><span class="dv">1</span><span class="op">,</span> <span class="op">[</span>SOUTH<span class="op">]</span> <span class="op">=</span> <span class="dv">1</span><span class="op">};</span></span>
+<span id="cb9-21"><a href="#cb9-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-22"><a href="#cb9-22" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb9-23"><a href="#cb9-23" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="kw">enum</span> direction d <span class="op">=</span> NORTH<span class="op">;</span> d <span class="op">&lt;</span> DIRECTION_COUNT<span class="op">;</span> d<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb9-24"><a href="#cb9-24" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%-5s</span><span class="st"> x </span><span class="sc">%2d</span><span class="st">, y </span><span class="sc">%2d\n</span><span class="st">&quot;</span><span class="op">,</span> DIRECTION_NAMES<span class="op">[</span>d<span class="op">],</span> STEP_X<span class="op">[</span>d<span class="op">],</span> STEP_Y<span class="op">[</span>d<span class="op">]);</span></span>
+<span id="cb9-25"><a href="#cb9-25" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb9-26"><a href="#cb9-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-27"><a href="#cb9-27" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> x <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb9-28"><a href="#cb9-28" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> y <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb9-29"><a href="#cb9-29" aria-hidden="true" tabindex="-1"></a>    <span class="kw">enum</span> direction path<span class="op">[</span><span class="dv">5</span><span class="op">]</span> <span class="op">=</span> <span class="op">{</span>NORTH<span class="op">,</span> NORTH<span class="op">,</span> EAST<span class="op">,</span> SOUTH<span class="op">,</span> EAST<span class="op">};</span></span>
+<span id="cb9-30"><a href="#cb9-30" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">size_t</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> <span class="dv">5</span><span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb9-31"><a href="#cb9-31" aria-hidden="true" tabindex="-1"></a>        x <span class="op">+=</span> STEP_X<span class="op">[</span>path<span class="op">[</span>i<span class="op">]];</span></span>
+<span id="cb9-32"><a href="#cb9-32" aria-hidden="true" tabindex="-1"></a>        y <span class="op">+=</span> STEP_Y<span class="op">[</span>path<span class="op">[</span>i<span class="op">]];</span></span>
+<span id="cb9-33"><a href="#cb9-33" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb9-34"><a href="#cb9-34" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;After the path: x </span><span class="sc">%d</span><span class="st">, y </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> x<span class="op">,</span> y<span class="op">);</span></span>
+<span id="cb9-35"><a href="#cb9-35" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb9-36"><a href="#cb9-36" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>north x  0, y -1
+east  x  1, y  0
+south x  0, y  1
+west  x -1, y  0
+After the path: x 2, y -1</code></pre>
+<ul>
+<li><strong><code>DIRECTION_COUNT</code></strong> bernilai 4, karena ia
+datang sesudah empat arah. Ia bukan arah; ia jumlahnya. Saat sebuah arah
+ditambahkan sebelumnya, jumlahnya naik dengan sendirinya.</li>
+<li><strong>Enumerator adalah konstanta dalam arti yang dibutuhkan C
+untuk ukuran array.</strong> Bab 25 menunjukkan bahwa
+<code>const int</code> tidak bisa menjadi ukuran array di luar fungsi,
+dan itu salah satu dari dua tempat yang membutuhkan
+<code>#define</code>. Enumerator bisa:
+<code>DIRECTION_NAMES[DIRECTION_COUNT]</code> di tingkat file berhasil
+di-compile. Begitu juga
+<code>size_t counts[DIRECTION_COUNT] = {0};</code> di dalam fungsi.</li>
+<li><strong><code>[NORTH] = "north"</code></strong> adalah designated
+initialiser untuk array: Bab 31 menamai member struct di dalam kurung
+kurawal, dan elemen array dinamai dengan indeksnya di dalam kurung siku.
+Setiap nama ditulis di sebelah nilai miliknya, jadi tabelnya tetap benar
+walaupun urutan enum berubah. Elemen yang tidak dinamai bernilai 0,
+itulah sebabnya <code>STEP_X</code> hanya menamai <code>EAST</code> dan
+<code>WEST</code>.</li>
+<li><strong><code>const char *const</code></strong>: tabel ini menyimpan
+pointer ke teks yang tidak boleh diubah (<code>const char *</code>), dan
+pointer-nya sendiri juga tidak boleh diubah (<code>const</code> yang
+kedua). <code>static</code> membuat tabelnya privat untuk file itu,
+seperti di Bab 25.</li>
+<li><strong><code>for (enum direction d = NORTH; d &lt; DIRECTION_COUNT; d++)</code></strong>
+mengunjungi setiap arah. Karena penghitungnya mengikuti nilai terakhir,
+loop-nya tetap benar sesudah arah baru ditambahkan.</li>
+</ul>
+<p>Tabel menggantikan switch kalau setiap nilai dipetakan ke data: nama,
+langkah, harga. Switch lebih cocok kalau nilai-nilainya butuh kode yang
+berbeda.</p>
+<p>Penghitung punya satu harga. <code>DIRECTION_COUNT</code> adalah
+enumerator seperti yang lain, jadi switch atas
+<code>enum direction</code> tanpa <code>case DIRECTION_COUNT:</code>
+mendapat warning
+<code>enumeration value 'DIRECTION_COUNT' not handled in switch</code>.
+Cantumkan bersama nilai yang bukan arah:</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>    <span class="cf">case</span> DIRECTION_COUNT<span class="op">:</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>        <span class="cf">break</span><span class="op">;</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="st">&quot;unknown&quot;</span><span class="op">;</span></span></code></pre></div>
+<h3 id="enum-sebagai-ganti-angka-dan-define">Enum sebagai ganti angka
+dan <code>#define</code></h3>
+<p>Petualangan Teks memakai <code>#define</code> untuk ukuran-ukurannya
+dan angka biasa untuk arah dan ruangan:</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#define ROOM_COUNT </span><span class="dv">4</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="pp">#define DIRECTION_COUNT </span><span class="dv">6</span></span></code></pre></div>
+<p>Dengan enum, nama-nama arah dan jumlahnya berasal dari satu daftar,
+dan jumlahnya tidak mungkin berbeda dari daftarnya:</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="kw">enum</span> direction <span class="op">{</span> DIR_NORTH<span class="op">,</span> DIR_SOUTH<span class="op">,</span> DIR_EAST<span class="op">,</span> DIR_WEST<span class="op">,</span> DIR_UP<span class="op">,</span> DIR_DOWN<span class="op">,</span> DIRECTION_COUNT <span class="op">};</span></span></code></pre></div>
+<p>Fungsi yang menerima <code>enum direction</code> menyatakan apa yang
+diinginkannya. Fungsi yang menerima <code>int</code> bisa berarti
+ruangan, arah atau barang. Pakai enum untuk sekumpulan nilai yang saling
+terkait; simpan <code>#define</code> untuk satu ukuran yang bukan bagian
+dari kumpulan apa pun, seperti ukuran buffer di header.
+<code>enum { NAME_SIZE = 20 };</code> di tingkat file, enum tanpa nama
+tipe, juga bisa dipakai sebagai satu konstanta, dan sebagian program
+memakainya begitu.</p>
+<div class="try-this">
+<p>Di <a class="src-link" href="../exercises/33/04-names-table.c" target="_blank" rel="noopener"><code>exercises/33/04-names-table.c</code></a>, ubah urutan enum
+menjadi <code>{ WEST, NORTH, EAST, SOUTH, DIRECTION_COUNT }</code>,
+compile dan jalankan. Apakah output-nya masih benar? Lalu tulis ulang
+<code>DIRECTION_NAMES</code> tanpa designator <code>[NORTH] =</code>,
+sebagai daftar biasa dengan urutan lama, dan jalankan lagi.</p>
+</div>
+<h2 id="typedef">typedef</h2>
+<p><strong><code>typedef</code></strong> memberi tipe yang sudah ada
+sebuah nama kedua. Ia tidak membuat tipe baru dan tidak mengubah apa pun
+pada tipe lama; ia hanya menambahkan nama. Ditulis seperti deklarasi
+variabel dengan <code>typedef</code> di depannya, dan nama yang tadinya
+menjadi variabel menjadi nama tipenya:</p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="kw">typedef</span> <span class="dt">unsigned</span> <span class="dt">char</span> byte<span class="op">;</span>     <span class="co">// byte is now another name for unsigned char</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>byte b <span class="op">=</span> <span class="dv">200</span><span class="op">;</span></span></code></pre></div>
+<p>Selama ini kamu sudah memakai dua typedef dari library C. Output
+preprocessor dari Bab 25 menunjukkannya:</p>
+<pre><code>$ gcc -std=c17 -E -P exercises/33/01-enum.c | grep -E &#39; (size_t|FILE);$&#39;
+typedef long unsigned int size_t;
+typedef struct _IO_FILE FILE;</code></pre>
+<p><code>size_t</code> adalah <code>unsigned long</code> di sistem ini,
+dan di sistem lain bisa tipe lain dengan ukuran yang pas. Itulah gunanya
+typedef: program menulis <code>size_t</code>, dan setiap sistem mengisi
+tipenya sendiri. <code>FILE</code>, yang dipakai Bab 36 untuk file,
+adalah struct yang namanya tidak ingin dijadikan sandaran oleh
+library-nya.</p>
+<h3 id="typedef-untuk-struct">typedef untuk struct</h3>
+<p>Banyak program C memberi struct-nya nama satu kata dengan typedef.
+Kamu akan bertemu bentuk-bentuk ini di kode lain:</p>
+<div class="sourceCode" id="cb16"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> point <span class="op">{</span> <span class="dt">int</span> x<span class="op">;</span> <span class="dt">int</span> y<span class="op">;</span> <span class="op">};</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="kw">typedef</span> <span class="kw">struct</span> point point<span class="op">;</span>             <span class="co">// point means struct point</span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a><span class="kw">typedef</span> <span class="kw">struct</span> player <span class="op">{</span>                 <span class="co">// in one declaration</span></span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span> name<span class="op">[</span><span class="dv">20</span><span class="op">];</span></span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> score<span class="op">;</span></span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a><span class="op">}</span> Player<span class="op">;</span></span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a><span class="kw">typedef</span> <span class="kw">struct</span> <span class="op">{</span>                        <span class="co">// a struct with no tag at all</span></span>
+<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a>    <span class="dt">double</span> width<span class="op">;</span></span>
+<span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a>    <span class="dt">double</span> height<span class="op">;</span></span>
+<span id="cb16-12"><a href="#cb16-12" aria-hidden="true" tabindex="-1"></a><span class="op">}</span> Size<span class="op">;</span></span></code></pre></div>
+<p>Sesudahnya, <code>point p;</code>, <code>Player best;</code> dan
+<code>Size s;</code> mendeklarasikan variabel tanpa kata
+<code>struct</code>.</p>
+<p><strong>Buku ini tidak melakukannya.</strong> Buku ini tetap menulis
+<code>struct player</code>, <code>enum direction</code> dan
+<code>union number</code> lengkap, dan memakai typedef hanya untuk tipe
+pointer fungsi (di bawah). Alasannya:</p>
+<ul>
+<li>Kata <code>struct</code> memberi tahu pembaca apa sebuah nilai:
+sesuatu dengan member, dibaca dengan <code>.</code> atau
+<code>-&gt;</code>, disalin utuh oleh <code>=</code>, dibandingkan
+member demi member karena <code>==</code> tidak berlaku untuknya (Bab
+31). Nama typedef menyembunyikan itu.</li>
+<li>Itulah yang kamu tulis sejak Bab 31, dan yang ditulis kernel Linux
+serta banyak proyek C lain.</li>
+<li>Typedef menghemat satu kata. Tipe pointer fungsi adalah satu-satunya
+kasus yang benar-benar menghemat usaha membaca.</li>
+</ul>
+<p>Kedua gaya itu C yang benar. Di proyek yang sudah memakai salah
+satunya, ikuti gaya itu.</p>
+<div class="note">
+<p>Nama yang berakhiran <code>_t</code>, seperti <code>size_t</code>,
+dicadangkan oleh POSIX, standar di balik Linux dan macOS, untuk
+tipe-tipenya sendiri. Jangan pakai akhiran itu untuk typedef
+milikmu.</p>
+</div>
+<h3 id="typedef-untuk-pointer-fungsi">typedef untuk pointer fungsi</h3>
+<p>Bab 27 mengirim fungsi pembanding ke <code>qsort</code> dan
+menunjukkan tipe parameternya:
+<code>int (*)(const void *, const void *)</code>, "pointer ke fungsi
+yang menerima dua <code>const void *</code> dan mengembalikan
+<code>int</code>". glibc memberi tipe itu nama,
+<code>__compar_fn_t</code>, dan pesan error di Bab 27 menampilkannya.
+Program bisa melakukan hal yang sama. Ini
+<a class="src-link" href="../exercises/33/05-typedef.c" target="_blank" rel="noopener"><code>exercises/33/05-typedef.c</code></a>:</p>
+<div class="sourceCode" id="cb17"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 33 example: typedef gives a type a second name. Here it names</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="co">// the type of a qsort compare function, so a table of compare functions</span></span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a><span class="co">// and a parameter that takes one are easy to read.</span></span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -o typedef exercises/33/05-typedef.c</span></span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./typedef</span></span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdlib.h&gt;</span></span>
+<span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;string.h&gt;</span></span>
+<span id="cb17-10"><a href="#cb17-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-11"><a href="#cb17-11" aria-hidden="true" tabindex="-1"></a><span class="kw">typedef</span> <span class="dt">int</span> <span class="op">(*</span>compare_fn<span class="op">)(</span><span class="dt">const</span> <span class="dt">void</span> <span class="op">*</span>a<span class="op">,</span> <span class="dt">const</span> <span class="dt">void</span> <span class="op">*</span>b<span class="op">);</span></span>
+<span id="cb17-12"><a href="#cb17-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-13"><a href="#cb17-13" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> player <span class="op">{</span></span>
+<span id="cb17-14"><a href="#cb17-14" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span> name<span class="op">[</span><span class="dv">20</span><span class="op">];</span></span>
+<span id="cb17-15"><a href="#cb17-15" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> score<span class="op">;</span></span>
+<span id="cb17-16"><a href="#cb17-16" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb17-17"><a href="#cb17-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-18"><a href="#cb17-18" aria-hidden="true" tabindex="-1"></a><span class="kw">enum</span> sort_order <span class="op">{</span> BY_NAME<span class="op">,</span> BY_SCORE<span class="op">,</span> SORT_ORDER_COUNT <span class="op">};</span></span>
+<span id="cb17-19"><a href="#cb17-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-20"><a href="#cb17-20" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> compare_by_name<span class="op">(</span><span class="dt">const</span> <span class="dt">void</span> <span class="op">*</span>a<span class="op">,</span> <span class="dt">const</span> <span class="dt">void</span> <span class="op">*</span>b<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb17-21"><a href="#cb17-21" aria-hidden="true" tabindex="-1"></a>    <span class="dt">const</span> <span class="kw">struct</span> player <span class="op">*</span>left <span class="op">=</span> a<span class="op">;</span></span>
+<span id="cb17-22"><a href="#cb17-22" aria-hidden="true" tabindex="-1"></a>    <span class="dt">const</span> <span class="kw">struct</span> player <span class="op">*</span>right <span class="op">=</span> b<span class="op">;</span></span>
+<span id="cb17-23"><a href="#cb17-23" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> strcmp<span class="op">(</span>left<span class="op">-&gt;</span>name<span class="op">,</span> right<span class="op">-&gt;</span>name<span class="op">);</span></span>
+<span id="cb17-24"><a href="#cb17-24" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb17-25"><a href="#cb17-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-26"><a href="#cb17-26" aria-hidden="true" tabindex="-1"></a><span class="co">// Highest score first.</span></span>
+<span id="cb17-27"><a href="#cb17-27" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> compare_by_score<span class="op">(</span><span class="dt">const</span> <span class="dt">void</span> <span class="op">*</span>a<span class="op">,</span> <span class="dt">const</span> <span class="dt">void</span> <span class="op">*</span>b<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb17-28"><a href="#cb17-28" aria-hidden="true" tabindex="-1"></a>    <span class="dt">const</span> <span class="kw">struct</span> player <span class="op">*</span>left <span class="op">=</span> a<span class="op">;</span></span>
+<span id="cb17-29"><a href="#cb17-29" aria-hidden="true" tabindex="-1"></a>    <span class="dt">const</span> <span class="kw">struct</span> player <span class="op">*</span>right <span class="op">=</span> b<span class="op">;</span></span>
+<span id="cb17-30"><a href="#cb17-30" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>left<span class="op">-&gt;</span>score <span class="op">&gt;</span> right<span class="op">-&gt;</span>score<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb17-31"><a href="#cb17-31" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="op">-</span><span class="dv">1</span><span class="op">;</span></span>
+<span id="cb17-32"><a href="#cb17-32" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb17-33"><a href="#cb17-33" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>left<span class="op">-&gt;</span>score <span class="op">&lt;</span> right<span class="op">-&gt;</span>score<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb17-34"><a href="#cb17-34" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb17-35"><a href="#cb17-35" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb17-36"><a href="#cb17-36" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb17-37"><a href="#cb17-37" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb17-38"><a href="#cb17-38" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-39"><a href="#cb17-39" aria-hidden="true" tabindex="-1"></a><span class="dt">static</span> <span class="dt">const</span> compare_fn COMPARERS<span class="op">[</span>SORT_ORDER_COUNT<span class="op">]</span> <span class="op">=</span> <span class="op">{</span></span>
+<span id="cb17-40"><a href="#cb17-40" aria-hidden="true" tabindex="-1"></a>    <span class="op">[</span>BY_NAME<span class="op">]</span> <span class="op">=</span> compare_by_name<span class="op">,</span></span>
+<span id="cb17-41"><a href="#cb17-41" aria-hidden="true" tabindex="-1"></a>    <span class="op">[</span>BY_SCORE<span class="op">]</span> <span class="op">=</span> compare_by_score<span class="op">,</span></span>
+<span id="cb17-42"><a href="#cb17-42" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb17-43"><a href="#cb17-43" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-44"><a href="#cb17-44" aria-hidden="true" tabindex="-1"></a><span class="dt">static</span> <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span><span class="dt">const</span> ORDER_NAMES<span class="op">[</span>SORT_ORDER_COUNT<span class="op">]</span> <span class="op">=</span> <span class="op">{</span></span>
+<span id="cb17-45"><a href="#cb17-45" aria-hidden="true" tabindex="-1"></a>    <span class="op">[</span>BY_NAME<span class="op">]</span> <span class="op">=</span> <span class="st">&quot;By name&quot;</span><span class="op">,</span></span>
+<span id="cb17-46"><a href="#cb17-46" aria-hidden="true" tabindex="-1"></a>    <span class="op">[</span>BY_SCORE<span class="op">]</span> <span class="op">=</span> <span class="st">&quot;By score&quot;</span><span class="op">,</span></span>
+<span id="cb17-47"><a href="#cb17-47" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb17-48"><a href="#cb17-48" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-49"><a href="#cb17-49" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> print_players<span class="op">(</span><span class="dt">const</span> <span class="kw">struct</span> player <span class="op">*</span>players<span class="op">,</span> <span class="dt">size_t</span> count<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb17-50"><a href="#cb17-50" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">size_t</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> count<span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb17-51"><a href="#cb17-51" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;  </span><span class="sc">%-6s</span><span class="st"> </span><span class="sc">%3d\n</span><span class="st">&quot;</span><span class="op">,</span> players<span class="op">[</span>i<span class="op">].</span>name<span class="op">,</span> players<span class="op">[</span>i<span class="op">].</span>score<span class="op">);</span></span>
+<span id="cb17-52"><a href="#cb17-52" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb17-53"><a href="#cb17-53" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb17-54"><a href="#cb17-54" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-55"><a href="#cb17-55" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> sort_players<span class="op">(</span><span class="kw">struct</span> player <span class="op">*</span>players<span class="op">,</span> <span class="dt">size_t</span> count<span class="op">,</span> compare_fn compare<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb17-56"><a href="#cb17-56" aria-hidden="true" tabindex="-1"></a>    qsort<span class="op">(</span>players<span class="op">,</span> count<span class="op">,</span> <span class="kw">sizeof</span> <span class="op">*</span>players<span class="op">,</span> compare<span class="op">);</span></span>
+<span id="cb17-57"><a href="#cb17-57" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb17-58"><a href="#cb17-58" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-59"><a href="#cb17-59" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb17-60"><a href="#cb17-60" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> player players<span class="op">[</span><span class="dv">4</span><span class="op">]</span> <span class="op">=</span> <span class="op">{</span></span>
+<span id="cb17-61"><a href="#cb17-61" aria-hidden="true" tabindex="-1"></a>        <span class="op">{.</span>name <span class="op">=</span> <span class="st">&quot;Keiko&quot;</span><span class="op">,</span> <span class="op">.</span>score <span class="op">=</span> <span class="dv">82</span><span class="op">},</span></span>
+<span id="cb17-62"><a href="#cb17-62" aria-hidden="true" tabindex="-1"></a>        <span class="op">{.</span>name <span class="op">=</span> <span class="st">&quot;Budi&quot;</span><span class="op">,</span> <span class="op">.</span>score <span class="op">=</span> <span class="dv">95</span><span class="op">},</span></span>
+<span id="cb17-63"><a href="#cb17-63" aria-hidden="true" tabindex="-1"></a>        <span class="op">{.</span>name <span class="op">=</span> <span class="st">&quot;Ana&quot;</span><span class="op">,</span> <span class="op">.</span>score <span class="op">=</span> <span class="dv">77</span><span class="op">},</span></span>
+<span id="cb17-64"><a href="#cb17-64" aria-hidden="true" tabindex="-1"></a>        <span class="op">{.</span>name <span class="op">=</span> <span class="st">&quot;Mei&quot;</span><span class="op">,</span> <span class="op">.</span>score <span class="op">=</span> <span class="dv">88</span><span class="op">},</span></span>
+<span id="cb17-65"><a href="#cb17-65" aria-hidden="true" tabindex="-1"></a>    <span class="op">};</span></span>
+<span id="cb17-66"><a href="#cb17-66" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-67"><a href="#cb17-67" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="kw">enum</span> sort_order order <span class="op">=</span> BY_NAME<span class="op">;</span> order <span class="op">&lt;</span> SORT_ORDER_COUNT<span class="op">;</span> order<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb17-68"><a href="#cb17-68" aria-hidden="true" tabindex="-1"></a>        sort_players<span class="op">(</span>players<span class="op">,</span> <span class="dv">4</span><span class="op">,</span> COMPARERS<span class="op">[</span>order<span class="op">]);</span></span>
+<span id="cb17-69"><a href="#cb17-69" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%s</span><span class="st">:</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> ORDER_NAMES<span class="op">[</span>order<span class="op">]);</span></span>
+<span id="cb17-70"><a href="#cb17-70" aria-hidden="true" tabindex="-1"></a>        print_players<span class="op">(</span>players<span class="op">,</span> <span class="dv">4</span><span class="op">);</span></span>
+<span id="cb17-71"><a href="#cb17-71" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb17-72"><a href="#cb17-72" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb17-73"><a href="#cb17-73" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>By name:
+  Ana     77
+  Budi    95
+  Keiko   82
+  Mei     88
+By score:
+  Budi    95
+  Mei     88
+  Keiko   82
+  Ana     77</code></pre>
+<p><strong>Membaca typedef-nya.</strong> Tanpa <code>typedef</code>,
+<code>int (*compare_fn)(const void *a, const void *b);</code> akan
+mendeklarasikan variabel <code>compare_fn</code> yang menunjuk ke fungsi
+semacam itu. Dengan <code>typedef</code> di depannya,
+<code>compare_fn</code> adalah nama tipe pointer itu. Kurung di sekitar
+<code>*compare_fn</code> penting: tanpanya,
+<code>int *compare_fn(const void *, const void *)</code> adalah fungsi
+yang mengembalikan <code>int *</code>.</p>
+<p><strong>Memakainya.</strong> Sesudah typedef, pointer fungsi terbaca
+seperti tipe lain:</p>
+<ul>
+<li>parameter: <code>compare_fn compare</code> di
+<code>sort_players</code>, yang bentuk lengkapnya
+<code>int (*compare)(const void *, const void *)</code>;</li>
+<li>array: <code>COMPARERS[SORT_ORDER_COUNT]</code> menyimpan satu
+fungsi per urutan. Tanpa typedef, deklarasi yang sama menjadi
+<code>static int (*const COMPARERS[SORT_ORDER_COUNT])(const void *, const void *)</code>.</li>
+</ul>
+<p><strong>Memanggilnya.</strong> <code>COMPARERS[order]</code> adalah
+pointer fungsi; <code>qsort</code> yang memanggilnya. Program juga bisa
+memanggilnya langsung, dengan kurung sesudahnya seperti fungsi biasa:
+<code>COMPARERS[BY_NAME](&amp;players[0], &amp;players[1])</code>.</p>
+<p>Enum dan tabel bersama-sama menggantikan switch atas urutan: menambah
+urutan ketiga berarti satu enumerator, satu fungsi, satu baris di setiap
+tabel.</p>
+<h2 id="union">union</h2>
+<p><strong>Union</strong> dideklarasikan seperti struct, tapi member-nya
+tidak berurutan di memori: semuanya mulai di alamat yang sama, dan
+berbagi memori itu. Menulis satu member menimpa yang lain. Ini
+<a class="src-link" href="../exercises/33/06-union.c" target="_blank" rel="noopener"><code>exercises/33/06-union.c</code></a>:</p>
+<div class="sourceCode" id="cb19"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 33 example: the members of a union share the same memory. A</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a><span class="co">// union is as large as its largest member, and only the member written</span></span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a><span class="co">// last holds a meaningful value.</span></span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -o union exercises/33/06-union.c</span></span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./union</span></span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a><span class="kw">union</span> number <span class="op">{</span></span>
+<span id="cb19-10"><a href="#cb19-10" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> whole<span class="op">;</span></span>
+<span id="cb19-11"><a href="#cb19-11" aria-hidden="true" tabindex="-1"></a>    <span class="dt">double</span> real<span class="op">;</span></span>
+<span id="cb19-12"><a href="#cb19-12" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb19-13"><a href="#cb19-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-14"><a href="#cb19-14" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> both <span class="op">{</span></span>
+<span id="cb19-15"><a href="#cb19-15" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> whole<span class="op">;</span></span>
+<span id="cb19-16"><a href="#cb19-16" aria-hidden="true" tabindex="-1"></a>    <span class="dt">double</span> real<span class="op">;</span></span>
+<span id="cb19-17"><a href="#cb19-17" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb19-18"><a href="#cb19-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-19"><a href="#cb19-19" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb19-20"><a href="#cb19-20" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;sizeof(union number) = </span><span class="sc">%zu\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="kw">sizeof</span><span class="op">(</span><span class="kw">union</span> number<span class="op">));</span></span>
+<span id="cb19-21"><a href="#cb19-21" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;sizeof(struct both)  = </span><span class="sc">%zu\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="kw">sizeof</span><span class="op">(</span><span class="kw">struct</span> both<span class="op">));</span></span>
+<span id="cb19-22"><a href="#cb19-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-23"><a href="#cb19-23" aria-hidden="true" tabindex="-1"></a>    <span class="kw">union</span> number n<span class="op">;</span></span>
+<span id="cb19-24"><a href="#cb19-24" aria-hidden="true" tabindex="-1"></a>    n<span class="op">.</span>whole <span class="op">=</span> <span class="dv">42</span><span class="op">;</span></span>
+<span id="cb19-25"><a href="#cb19-25" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;whole = </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> n<span class="op">.</span>whole<span class="op">);</span></span>
+<span id="cb19-26"><a href="#cb19-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-27"><a href="#cb19-27" aria-hidden="true" tabindex="-1"></a>    n<span class="op">.</span>real <span class="op">=</span> <span class="fl">3.14</span><span class="op">;</span>                      <span class="co">// overwrites the bytes of whole</span></span>
+<span id="cb19-28"><a href="#cb19-28" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;real  = </span><span class="sc">%.2f\n</span><span class="st">&quot;</span><span class="op">,</span> n<span class="op">.</span>real<span class="op">);</span></span>
+<span id="cb19-29"><a href="#cb19-29" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;whole = </span><span class="sc">%d</span><span class="st"> (meaningless: these are bytes of 3.14)</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> n<span class="op">.</span>whole<span class="op">);</span></span>
+<span id="cb19-30"><a href="#cb19-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-31"><a href="#cb19-31" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;&amp;n.whole = </span><span class="sc">%p\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="op">(</span><span class="dt">void</span> <span class="op">*)</span> <span class="op">&amp;</span>n<span class="op">.</span>whole<span class="op">);</span></span>
+<span id="cb19-32"><a href="#cb19-32" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;&amp;n.real  = </span><span class="sc">%p\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="op">(</span><span class="dt">void</span> <span class="op">*)</span> <span class="op">&amp;</span>n<span class="op">.</span>real<span class="op">);</span></span>
+<span id="cb19-33"><a href="#cb19-33" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb19-34"><a href="#cb19-34" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output (alamatnya berbeda setiap kali jalan):</p>
+<pre><code>sizeof(union number) = 8
+sizeof(struct both)  = 16
+whole = 42
+real  = 3.14
+whole = 1374389535 (meaningless: these are bytes of 3.14)
+&amp;n.whole = 0x7ffddf269b50
+&amp;n.real  = 0x7ffddf269b50</code></pre>
+<ul>
+<li><strong>Ukuran.</strong> Union sebesar member terbesarnya: 8 byte,
+sebuah <code>double</code>. Struct dengan member yang sama butuh tempat
+untuk keduanya, 4 + 8, ditambah 4 byte padding (Bab 31): 16.</li>
+<li><strong>Memori bersama.</strong> Kedua member punya alamat yang
+sama. Sesudah <code>n.real = 3.14;</code>, 4 byte pertama dari 8 byte
+3.14 itulah yang dibaca <code>n.whole</code>, dan sebagai
+<code>int</code> nilainya 1374389535.</li>
+<li><strong>Satu member dalam satu waktu.</strong> Union menyimpan satu
+nilai. Hanya member yang terakhir ditulis yang bermakna.</li>
+</ul>
+<p>Union menghemat memori kalau sebuah nilai berupa salah satu dari
+beberapa jenis, tapi tidak pernah dua sekaligus. Sendirian, union tidak
+ingat member mana yang terakhir ditulis. Itu tugas bagian
+berikutnya.</p>
+<h2 id="tagged-union">Tagged union</h2>
+<p><strong>Tagged union</strong> adalah struct dengan dua bagian: sebuah
+enum, <strong>tag</strong>, yang menyatakan jenis nilai yang
+disimpannya, dan sebuah union dengan satu member per jenis. Setiap
+potong kode memeriksa tag sebelum membaca union-nya. Ini
+<a class="src-link" href="../exercises/33/07-tagged-union.c" target="_blank" rel="noopener"><code>exercises/33/07-tagged-union.c</code></a>:</p>
+<div class="sourceCode" id="cb21"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 33 example: a tagged union. The enum member kind says which</span></span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a><span class="co">// member of the union holds the value, and every function checks kind</span></span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a><span class="co">// before it reads the union.</span></span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -o tagged-union exercises/33/07-tagged-union.c</span></span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./tagged-union</span></span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-9"><a href="#cb21-9" aria-hidden="true" tabindex="-1"></a><span class="kw">enum</span> shape_kind <span class="op">{</span> SHAPE_CIRCLE<span class="op">,</span> SHAPE_RECTANGLE <span class="op">};</span></span>
+<span id="cb21-10"><a href="#cb21-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-11"><a href="#cb21-11" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> circle <span class="op">{</span></span>
+<span id="cb21-12"><a href="#cb21-12" aria-hidden="true" tabindex="-1"></a>    <span class="dt">double</span> radius<span class="op">;</span></span>
+<span id="cb21-13"><a href="#cb21-13" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb21-14"><a href="#cb21-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-15"><a href="#cb21-15" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> rectangle <span class="op">{</span></span>
+<span id="cb21-16"><a href="#cb21-16" aria-hidden="true" tabindex="-1"></a>    <span class="dt">double</span> width<span class="op">;</span></span>
+<span id="cb21-17"><a href="#cb21-17" aria-hidden="true" tabindex="-1"></a>    <span class="dt">double</span> height<span class="op">;</span></span>
+<span id="cb21-18"><a href="#cb21-18" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb21-19"><a href="#cb21-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-20"><a href="#cb21-20" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> shape <span class="op">{</span></span>
+<span id="cb21-21"><a href="#cb21-21" aria-hidden="true" tabindex="-1"></a>    <span class="kw">enum</span> shape_kind kind<span class="op">;</span></span>
+<span id="cb21-22"><a href="#cb21-22" aria-hidden="true" tabindex="-1"></a>    <span class="kw">union</span> <span class="op">{</span></span>
+<span id="cb21-23"><a href="#cb21-23" aria-hidden="true" tabindex="-1"></a>        <span class="kw">struct</span> circle circle<span class="op">;</span></span>
+<span id="cb21-24"><a href="#cb21-24" aria-hidden="true" tabindex="-1"></a>        <span class="kw">struct</span> rectangle rectangle<span class="op">;</span></span>
+<span id="cb21-25"><a href="#cb21-25" aria-hidden="true" tabindex="-1"></a>    <span class="op">};</span></span>
+<span id="cb21-26"><a href="#cb21-26" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb21-27"><a href="#cb21-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-28"><a href="#cb21-28" aria-hidden="true" tabindex="-1"></a><span class="dt">const</span> <span class="dt">double</span> PI <span class="op">=</span> <span class="fl">3.14159265358979</span><span class="op">;</span></span>
+<span id="cb21-29"><a href="#cb21-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-30"><a href="#cb21-30" aria-hidden="true" tabindex="-1"></a><span class="dt">double</span> shape_area<span class="op">(</span><span class="dt">const</span> <span class="kw">struct</span> shape <span class="op">*</span>s<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb21-31"><a href="#cb21-31" aria-hidden="true" tabindex="-1"></a>    <span class="cf">switch</span> <span class="op">(</span>s<span class="op">-&gt;</span>kind<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb21-32"><a href="#cb21-32" aria-hidden="true" tabindex="-1"></a>    <span class="cf">case</span> SHAPE_CIRCLE<span class="op">:</span></span>
+<span id="cb21-33"><a href="#cb21-33" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> PI <span class="op">*</span> s<span class="op">-&gt;</span>circle<span class="op">.</span>radius <span class="op">*</span> s<span class="op">-&gt;</span>circle<span class="op">.</span>radius<span class="op">;</span></span>
+<span id="cb21-34"><a href="#cb21-34" aria-hidden="true" tabindex="-1"></a>    <span class="cf">case</span> SHAPE_RECTANGLE<span class="op">:</span></span>
+<span id="cb21-35"><a href="#cb21-35" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> s<span class="op">-&gt;</span>rectangle<span class="op">.</span>width <span class="op">*</span> s<span class="op">-&gt;</span>rectangle<span class="op">.</span>height<span class="op">;</span></span>
+<span id="cb21-36"><a href="#cb21-36" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb21-37"><a href="#cb21-37" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="fl">0.0</span><span class="op">;</span></span>
+<span id="cb21-38"><a href="#cb21-38" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb21-39"><a href="#cb21-39" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-40"><a href="#cb21-40" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> print_shape<span class="op">(</span><span class="dt">const</span> <span class="kw">struct</span> shape <span class="op">*</span>s<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb21-41"><a href="#cb21-41" aria-hidden="true" tabindex="-1"></a>    <span class="cf">switch</span> <span class="op">(</span>s<span class="op">-&gt;</span>kind<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb21-42"><a href="#cb21-42" aria-hidden="true" tabindex="-1"></a>    <span class="cf">case</span> SHAPE_CIRCLE<span class="op">:</span></span>
+<span id="cb21-43"><a href="#cb21-43" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;circle, radius </span><span class="sc">%.1f</span><span class="st">&quot;</span><span class="op">,</span> s<span class="op">-&gt;</span>circle<span class="op">.</span>radius<span class="op">);</span></span>
+<span id="cb21-44"><a href="#cb21-44" aria-hidden="true" tabindex="-1"></a>        <span class="cf">break</span><span class="op">;</span></span>
+<span id="cb21-45"><a href="#cb21-45" aria-hidden="true" tabindex="-1"></a>    <span class="cf">case</span> SHAPE_RECTANGLE<span class="op">:</span></span>
+<span id="cb21-46"><a href="#cb21-46" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;rectangle, </span><span class="sc">%.1f</span><span class="st"> x </span><span class="sc">%.1f</span><span class="st">&quot;</span><span class="op">,</span> s<span class="op">-&gt;</span>rectangle<span class="op">.</span>width<span class="op">,</span> s<span class="op">-&gt;</span>rectangle<span class="op">.</span>height<span class="op">);</span></span>
+<span id="cb21-47"><a href="#cb21-47" aria-hidden="true" tabindex="-1"></a>        <span class="cf">break</span><span class="op">;</span></span>
+<span id="cb21-48"><a href="#cb21-48" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb21-49"><a href="#cb21-49" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;: area </span><span class="sc">%.2f\n</span><span class="st">&quot;</span><span class="op">,</span> shape_area<span class="op">(</span>s<span class="op">));</span></span>
+<span id="cb21-50"><a href="#cb21-50" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb21-51"><a href="#cb21-51" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-52"><a href="#cb21-52" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb21-53"><a href="#cb21-53" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> shape shapes<span class="op">[</span><span class="dv">3</span><span class="op">]</span> <span class="op">=</span> <span class="op">{</span></span>
+<span id="cb21-54"><a href="#cb21-54" aria-hidden="true" tabindex="-1"></a>        <span class="op">{.</span>kind <span class="op">=</span> SHAPE_CIRCLE<span class="op">,</span> <span class="op">.</span>circle <span class="op">=</span> <span class="op">{.</span>radius <span class="op">=</span> <span class="fl">1.0</span><span class="op">}},</span></span>
+<span id="cb21-55"><a href="#cb21-55" aria-hidden="true" tabindex="-1"></a>        <span class="op">{.</span>kind <span class="op">=</span> SHAPE_RECTANGLE<span class="op">,</span> <span class="op">.</span>rectangle <span class="op">=</span> <span class="op">{.</span>width <span class="op">=</span> <span class="fl">3.0</span><span class="op">,</span> <span class="op">.</span>height <span class="op">=</span> <span class="fl">2.0</span><span class="op">}},</span></span>
+<span id="cb21-56"><a href="#cb21-56" aria-hidden="true" tabindex="-1"></a>        <span class="op">{.</span>kind <span class="op">=</span> SHAPE_CIRCLE<span class="op">,</span> <span class="op">.</span>circle <span class="op">=</span> <span class="op">{.</span>radius <span class="op">=</span> <span class="fl">2.5</span><span class="op">}},</span></span>
+<span id="cb21-57"><a href="#cb21-57" aria-hidden="true" tabindex="-1"></a>    <span class="op">};</span></span>
+<span id="cb21-58"><a href="#cb21-58" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-59"><a href="#cb21-59" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;sizeof(struct shape) = </span><span class="sc">%zu\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="kw">sizeof</span><span class="op">(</span><span class="kw">struct</span> shape<span class="op">));</span></span>
+<span id="cb21-60"><a href="#cb21-60" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">size_t</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> <span class="dv">3</span><span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb21-61"><a href="#cb21-61" aria-hidden="true" tabindex="-1"></a>        print_shape<span class="op">(&amp;</span>shapes<span class="op">[</span>i<span class="op">]);</span></span>
+<span id="cb21-62"><a href="#cb21-62" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb21-63"><a href="#cb21-63" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb21-64"><a href="#cb21-64" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>sizeof(struct shape) = 24
+circle, radius 1.0: area 3.14
+rectangle, 3.0 x 2.0: area 6.00
+circle, radius 2.5: area 19.63</code></pre>
+<ul>
+<li><strong>Union-nya tidak bernama.</strong> Ia member dari
+<code>struct shape</code> tanpa tag tipe dan tanpa nama member, sebuah
+<strong>anonymous union</strong> (C11 ke atas). Member-nya dicapai
+seolah-olah member struct itu sendiri: <code>s-&gt;circle.radius</code>,
+bukan <code>s-&gt;something.circle.radius</code>.</li>
+<li><strong>Setiap jenis adalah struct sendiri.</strong>
+<code>struct circle</code> dan <code>struct rectangle</code> menyimpan
+apa yang dibutuhkan jenis itu. Union-nya sebesar yang lebih besar, 16
+byte; dengan tag 4 byte dan padding, sebuah shape berukuran 24.</li>
+<li><strong>Inisialisasi.</strong>
+<code>.kind = SHAPE_CIRCLE, .circle = {.radius = 1.0}</code> mengisi tag
+dan member yang cocok. Keduanya selalu berpasangan.</li>
+<li><strong>Setiap pembaca melakukan switch atas
+<code>kind</code>,</strong> tanpa <code>default</code>, supaya jenis
+shape baru membuat GCC menunjuk setiap fungsi yang harus mempelajarinya
+(Soal 4 di PR).</li>
+</ul>
+<p>Array <code>struct shape</code> menyimpan lingkaran dan persegi
+panjang berdampingan, yang tidak bisa dilakukan array
+<code>struct circle</code>. Untuk itulah tagged union: satu tipe untuk
+"salah satu dari jenis-jenis ini", seperti nilai di kalkulator yang
+berupa angka atau kata, atau pesan yang berupa gerakan atau
+serangan.</p>
+<h2 id="membaca-member-yang-salah">Membaca member yang salah</h2>
+<p>Tidak ada apa pun di C yang menghubungkan tag dengan union-nya. Kalau
+tag bilang lingkaran dan yang ditulis adalah member persegi panjang,
+program membaca byte-byte lebar sebagai jari-jari. Ini
+<a class="src-link" href="../exercises/33/08-wrong-member.c" target="_blank" rel="noopener"><code>exercises/33/08-wrong-member.c</code></a>, yang sengaja berisi bug;
+tipe-tipenya dan <code>shape_area</code> sama seperti di contoh
+sebelumnya:</p>
+<div class="sourceCode" id="cb23"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> shape make_square<span class="op">(</span><span class="dt">double</span> side<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> shape s <span class="op">=</span> <span class="op">{</span></span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>        <span class="op">.</span>kind <span class="op">=</span> SHAPE_CIRCLE<span class="op">,</span>           <span class="co">// </span><span class="al">BUG</span><span class="co">: should be SHAPE_RECTANGLE</span></span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>        <span class="op">.</span>rectangle <span class="op">=</span> <span class="op">{.</span>width <span class="op">=</span> side<span class="op">,</span> <span class="op">.</span>height <span class="op">=</span> side<span class="op">},</span></span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a>    <span class="op">};</span></span>
+<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> s<span class="op">;</span></span>
+<span id="cb23-7"><a href="#cb23-7" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb23-8"><a href="#cb23-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-9"><a href="#cb23-9" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb23-10"><a href="#cb23-10" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> shape square <span class="op">=</span> make_square<span class="op">(</span><span class="fl">2.0</span><span class="op">);</span></span>
+<span id="cb23-11"><a href="#cb23-11" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;Area of a 2 x 2 square: </span><span class="sc">%.2f\n</span><span class="st">&quot;</span><span class="op">,</span> shape_area<span class="op">(&amp;</span>square<span class="op">));</span></span>
+<span id="cb23-12"><a href="#cb23-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb23-13"><a href="#cb23-13" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>Area of a 2 x 2 square: 12.57</code></pre>
+<p>Jawaban yang benar 4.00. <code>shape_area</code> melihat
+<code>SHAPE_CIRCLE</code>, membaca <code>circle.radius</code>, yang
+merupakan 8 byte yang sama dengan <code>rectangle.width</code>, dan
+menghitung luas lingkaran berjari-jari 2.</p>
+<p>Tidak ada warning dengan <code>-Wall -Wextra</code>, dan
+AddressSanitizer (Bab 30) juga tidak punya apa-apa untuk dilaporkan:
+setiap byte yang dibaca milik <code>square</code>, dan setiap byte sudah
+ditulis sebelumnya. Memorinya baik-baik saja; hanya maknanya yang salah.
+Tidak ada alat di buku ini yang menemukan bug ini. Pertahanannya adalah
+kebiasaan:</p>
+<ul>
+<li><strong>Isi tag dan member-nya bersamaan</strong>, dalam satu
+initialiser atau dalam satu fungsi kecil per jenis, seperti
+<code>make_square</code>. Dengan begitu hanya ada satu tempat untuk
+diperiksa.</li>
+<li><strong>Baca union hanya di dalam switch atas tag</strong>, di
+<code>case</code> untuk member itu.</li>
+<li><strong>Jaga agar tempat yang menyentuh union tetap
+sedikit.</strong> Sisa program memanggil <code>shape_area</code> dan
+<code>print_shape</code> dan tidak pernah melihat union-nya.</li>
+</ul>
+<div class="try-this">
+<p>Perbaiki <a class="src-link" href="../exercises/33/08-wrong-member.c" target="_blank" rel="noopener"><code>exercises/33/08-wrong-member.c</code></a>. Lalu balik
+bug-nya: biarkan <code>.kind = SHAPE_RECTANGLE</code>, tapi inisialisasi
+<code>.circle = {.radius = side}</code> alih-alih persegi panjangnya.
+Apa yang dicetak program sekarang? Member mana yang dibaca
+<code>shape_area</code> padahal tidak pernah ditulis?</p>
+</div>
+<h2 id="pr">PR</h2>
+<p>File PR ada di <a class="src-link" href="../exercises/33/homework/" target="_blank" rel="noopener"><code>exercises/33/homework/</code></a>. Setiap starter
+bisa di-compile tanpa warning dan dijalankan. Solusinya menulis
+<code>struct</code> dan <code>enum</code> lengkap, dan memakai typedef
+hanya untuk tipe pointer fungsi, seperti bab ini.</p>
+<div class="homework">
+<h3 id="soal-1--lampu-lalu-lintas">Soal 1 — Lampu lalu lintas</h3>
+<p>Buka <a class="src-link" href="../exercises/33/homework/01-traffic-light.c" target="_blank" rel="noopener"><code>exercises/33/homework/01-traffic-light.c</code></a>. Dengan
+<code>enum light { RED, GREEN, YELLOW }</code>, tulis
+<code>next_light</code>, <code>light_name</code> dan
+<code>light_seconds</code>, masing-masing berupa switch dengan
+<code>case</code> untuk setiap lampu dan tanpa <code>default</code>.
+Mulai dari merah, cetak lima langkah dan totalnya:</p>
+<pre><code>red    for 30 seconds
+green  for 25 seconds
+yellow for 5 seconds
+red    for 30 seconds
+green  for 25 seconds
+Total: 115 seconds</code></pre>
+<h3 id="soal-2--tiket-yang-hilang">Soal 2 — Tiket yang hilang</h3>
+<p>Buka <a class="src-link" href="../exercises/33/homework/02-ticket-prices.c" target="_blank" rel="noopener"><code>exercises/33/homework/02-ticket-prices.c</code></a>.
+<code>STUDENT</code> ditambahkan ke enum belakangan, dan program
+mencetak <code>unknown  Rp0</code> untuknya, tanpa warning apa pun.
+Hapus kedua label <code>default</code>, compile, baca warning-nya, dan
+perbaiki programnya:</p>
+<pre><code>adult    Rp25000
+child    Rp15000
+student  Rp18000
+adult    Rp25000
+senior   Rp20000
+student  Rp18000
+Total:   Rp121000</code></pre>
+<h3 id="soal-3--nama-bukan-angka">Soal 3 — Nama, bukan angka</h3>
+<p>Buka <a class="src-link" href="../exercises/33/homework/03-task-status.c" target="_blank" rel="noopener"><code>exercises/33/homework/03-task-status.c</code></a>. Status
+sebuah tugas adalah 0, 1 atau 2. Tulis ulang dengan
+<code>enum status { TODO, DOING, DONE, STATUS_COUNT }</code>, tabel nama
+yang diindeks dengan status, dan array hitungan yang diindeks dengan
+status, sehingga tidak ada if-chain yang tersisa. Output-nya tetap
+sama:</p>
+<pre><code>Write outline    done
+Draft chapter 1  doing
+Draw diagrams    to do
+Check examples   done
+Send to editor   to do
+to do: 2
+doing: 1
+done: 2</code></pre>
+<h3 id="soal-4--tambahkan-segitiga">Soal 4 — Tambahkan segitiga</h3>
+<p>Buka <a class="src-link" href="../exercises/33/homework/04-triangle.c" target="_blank" rel="noopener"><code>exercises/33/homework/04-triangle.c</code></a>. Tambahkan
+jenis shape ketiga, segitiga dengan alas dan tinggi (luas: alas kali
+tinggi dibagi 2). Tambahkan <code>SHAPE_TRIANGLE</code> ke enum lebih
+dulu, dan biarkan warning-warning memberi tahu apa lagi yang harus
+diubah. Shape ketiga di <code>main</code> menjadi segitiga dengan alas
+4.0 dan tinggi 3.0:</p>
+<pre><code>circle, radius 1.0: area 3.14
+rectangle, 3.0 x 2.0: area 6.00
+triangle, base 4.0, height 3.0: area 6.00
+Total area: 15.14</code></pre>
+<h3 id="tantangan--kalkulator-dengan-tabel">Tantangan — Kalkulator
+dengan tabel</h3>
+<p>Buka <a class="src-link" href="../exercises/33/homework/05-calculator.c" target="_blank" rel="noopener"><code>exercises/33/homework/05-calculator.c</code></a>. Baca baris
+seperti <code>7 * 6</code> dan cetak hasilnya. Operasinya berupa enum
+dengan penghitung, satu fungsi per operasi, dan dua tabel yang diindeks
+dengan enum: simbol-simbolnya, dan fungsi-fungsinya sebagai
+<code>typedef int (*operation_fn)(int a, int b);</code>.
+<code>main</code> tidak boleh berisi switch atau if-chain atas
+simbol:</p>
+<pre><code>$ printf &#39;7 * 6\n10 / 4\n5 ^ 2\n8 / 0\nhello\n3 - 9\n&#39; | ./calculator
+7 * 6 = 42
+10 / 4 = 2
+Unknown operator &#39;^&#39;.
+Cannot divide by zero.
+Write: number operator number
+3 - 9 = -6</code></pre>
+</div>
+<p>Stuck atau sudah selesai? Buka <a
+href="33-enum-typedef-union-solutions.html">halaman solusi PR</a>.</p>
 
     </article>
     <nav class="pager">

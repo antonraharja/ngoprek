@@ -3,8 +3,30 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>39 Testing kode C — C 101</title>
-  <meta name="robots" content="noindex, follow">
+  <title>39. Testing kode C — C 101</title>
+  <meta name="description" content="C 101: Setiap program di buku ini sudah di-test dengan tangan: compile, jalankan, ketik input, lihat output-nya, putuskan apakah benar.">
+  <meta name="author" content="Anton Raharja via Claude">
+  <link rel="canonical" href="https://ngoprek.org/c-101/id/39-testing.html">
+  <meta property="og:site_name" content="Ngoprek/Learn">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="39. Testing kode C — C 101">
+  <meta property="og:description" content="C 101: Setiap program di buku ini sudah di-test dengan tangan: compile, jalankan, ketik input, lihat output-nya, putuskan apakah benar.">
+  <meta property="og:url" content="https://ngoprek.org/c-101/id/39-testing.html">
+  <meta property="og:image" content="https://ngoprek.org/og-image.png?v=74f27f6198">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ngoprek/Learn: programming and informatics learning books, in English and Bahasa Indonesia">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="alternate" type="text/markdown" href="39-testing.md">
+  <meta property="og:locale" content="id_ID">
+  <meta property="og:locale:alternate" content="en_US">
+  <link rel="alternate" hreflang="en" href="https://ngoprek.org/c-101/en/39-testing.html">
+  <link rel="alternate" hreflang="id" href="https://ngoprek.org/c-101/id/39-testing.html">
+  <link rel="alternate" hreflang="x-default" href="https://ngoprek.org/c-101/en/39-testing.html">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ngoprek/Learn", "item": "https://ngoprek.org/"}, {"@type": "ListItem", "position": 2, "name": "C 101", "item": "https://ngoprek.org/c-101/id/index.html"}, {"@type": "ListItem", "position": 3, "name": "39. Testing kode C", "item": "https://ngoprek.org/c-101/id/39-testing.html"}]}, {"@type": "TechArticle", "headline": "39. Testing kode C", "description": "C 101: Setiap program di buku ini sudah di-test dengan tangan: compile, jalankan, ketik input, lihat output-nya, putuskan apakah benar.", "url": "https://ngoprek.org/c-101/id/39-testing.html", "inLanguage": "id", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/", "isPartOf": {"@type": "Book", "name": "C 101", "url": "https://ngoprek.org/c-101/id/index.html", "inLanguage": "id", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/"}}]}</script>
   <link rel="stylesheet" href="../assets/style.css?v=c9fb7c59ec">
 </head>
 <body>
@@ -90,8 +112,971 @@
   </aside>
   <main>
     <article>
-      <h1>39 Testing kode C</h1>
-<p>Halaman ini belum tersedia dalam Bahasa Indonesia. Baca versi <a href="../en/39-testing.html">English</a>.</p>
+      <h1 id="39-testing-kode-c">39. Testing kode C</h1>
+<p>Setiap program di buku ini sudah di-test dengan tangan: compile,
+jalankan, ketik input, lihat output-nya, putuskan apakah benar. Itu
+berhasil sekali. Itu tidak berhasil untuk kesepuluh kalinya, setelah
+perubahan kecil pada fungsi yang dipakai lima fungsi lain, ketika tidak
+ada yang ingat input mana yang penting.</p>
+<p><strong>Test</strong> adalah potongan kode yang memanggil kodemu
+dengan input yang sudah diketahui dan memeriksa hasilnya terhadap
+jawaban yang seharusnya. <strong>Program test</strong> adalah kumpulan
+test yang menjalankan semuanya dan melaporkan mana yang gagal. Ia
+berjalan dalam satu detik, sesering yang kamu mau, dan tidak pernah lupa
+satu kasus pun.</p>
+<p>Banyak bahasa datang dengan alat test. C tidak: library standar punya
+<code>assert</code> (Bab 38), dan tidak ada yang lain. Ada framework
+test untuk C, tapi kamu tidak membutuhkannya. Bab ini membuat test
+runner sekitar dua puluh baris dan memakainya untuk semuanya:</p>
+<ol type="1">
+<li>Macro <code>CHECK</code> yang melaporkan file, baris dan teks
+pemeriksaan yang gagal, dan sebuah exit status.</li>
+<li>Program test untuk sebuah modul, di file-nya sendiri.</li>
+<li>Memilih kasus test: kosong, satu, banyak, batas, input yang
+salah.</li>
+<li>Men-test <code>parse_int</code> dari Bab 38 dan stack dari Bab 35,
+termasuk jalur error-nya.</li>
+<li>Menjalankan test di bawah AddressSanitizer, setiap kali.</li>
+<li>Men-test seluruh program dari luar, dengan file input dan
+<code>diff</code>.</li>
+<li>Menulis test lebih dulu.</li>
+</ol>
+<p>Contoh-contohnya ada di <a class="src-link" href="../exercises/39/" target="_blank" rel="noopener"><code>exercises/39/</code></a>.</p>
+<h2 id="program-test-pertama">Program test pertama</h2>
+<p>Fungsi yang di-test adalah <code>is_leap_year</code>. Sebuah tahun
+adalah tahun kabisat kalau habis dibagi 4, kecuali tahun yang habis
+dibagi 100, kecuali lagi tahun yang habis dibagi 400. Ini
+<a class="src-link" href="../exercises/39/01-check.c" target="_blank" rel="noopener"><code>exercises/39/01-check.c</code></a>:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 39 example: a test program with no framework. CHECK(cond)</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="co">// counts a check and, when cond is false, prints where it is and what it</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="co">// says. main returns EXIT_FAILURE if any check failed.</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -g -fsanitize=address -o check exercises/39/01-check.c</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./check</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdbool.h&gt;</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdlib.h&gt;</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="co">// The function under test.</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="dt">bool</span> is_leap_year<span class="op">(</span><span class="dt">int</span> year<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>year <span class="op">%</span> <span class="dv">400</span> <span class="op">==</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="kw">true</span><span class="op">;</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>year <span class="op">%</span> <span class="dv">100</span> <span class="op">==</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="kw">false</span><span class="op">;</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> year <span class="op">%</span> <span class="dv">4</span> <span class="op">==</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a><span class="co">// The test runner: two counters, a function that records one check,</span></span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a><span class="co">// and a macro that calls it with the text and place of the check.</span></span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a><span class="dt">static</span> <span class="dt">int</span> checks_run <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a><span class="dt">static</span> <span class="dt">int</span> checks_failed <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a><span class="dt">static</span> <span class="dt">void</span> check_record<span class="op">(</span><span class="dt">bool</span> ok<span class="op">,</span> <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>text<span class="op">,</span> <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>file<span class="op">,</span> <span class="dt">int</span> line<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>    checks_run<span class="op">++;</span></span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(!</span>ok<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>        checks_failed<span class="op">++;</span></span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>        fprintf<span class="op">(</span>stderr<span class="op">,</span> <span class="st">&quot;</span><span class="sc">%s</span><span class="st">:</span><span class="sc">%d</span><span class="st">: check failed: </span><span class="sc">%s\n</span><span class="st">&quot;</span><span class="op">,</span> file<span class="op">,</span> line<span class="op">,</span> text<span class="op">);</span></span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a><span class="pp">#define CHECK</span><span class="op">(</span><span class="pp">cond</span><span class="op">)</span><span class="pp"> check_record</span><span class="op">((</span><span class="pp">cond</span><span class="op">),</span><span class="pp"> </span><span class="op">#</span><span class="pp">cond</span><span class="op">,</span><span class="pp"> __FILE__</span><span class="op">,</span><span class="pp"> __LINE__</span><span class="op">)</span></span>
+<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a><span class="dt">static</span> <span class="dt">void</span> test_is_leap_year<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(</span>is_leap_year<span class="op">(</span><span class="dv">2024</span><span class="op">));</span>          <span class="co">// divisible by 4</span></span>
+<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(!</span>is_leap_year<span class="op">(</span><span class="dv">2023</span><span class="op">));</span>         <span class="co">// not divisible by 4</span></span>
+<span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(!</span>is_leap_year<span class="op">(</span><span class="dv">1900</span><span class="op">));</span>         <span class="co">// divisible by 100</span></span>
+<span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(!</span>is_leap_year<span class="op">(</span><span class="dv">2100</span><span class="op">));</span></span>
+<span id="cb1-42"><a href="#cb1-42" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(</span>is_leap_year<span class="op">(</span><span class="dv">2000</span><span class="op">));</span>          <span class="co">// divisible by 400</span></span>
+<span id="cb1-43"><a href="#cb1-43" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(</span>is_leap_year<span class="op">(</span><span class="dv">1600</span><span class="op">));</span></span>
+<span id="cb1-44"><a href="#cb1-44" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb1-45"><a href="#cb1-45" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-46"><a href="#cb1-46" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb1-47"><a href="#cb1-47" aria-hidden="true" tabindex="-1"></a>    test_is_leap_year<span class="op">();</span></span>
+<span id="cb1-48"><a href="#cb1-48" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-49"><a href="#cb1-49" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>checks_failed <span class="op">&gt;</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb1-50"><a href="#cb1-50" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%d</span><span class="st"> of </span><span class="sc">%d</span><span class="st"> checks failed.</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> checks_failed<span class="op">,</span> checks_run<span class="op">);</span></span>
+<span id="cb1-51"><a href="#cb1-51" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> EXIT_FAILURE<span class="op">;</span></span>
+<span id="cb1-52"><a href="#cb1-52" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb1-53"><a href="#cb1-53" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;All </span><span class="sc">%d</span><span class="st"> checks passed.</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> checks_run<span class="op">);</span></span>
+<span id="cb1-54"><a href="#cb1-54" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> EXIT_SUCCESS<span class="op">;</span></span>
+<span id="cb1-55"><a href="#cb1-55" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>$ gcc -std=c17 -Wall -Wextra -pedantic -g -fsanitize=address -o check exercises/39/01-check.c
+$ ./check
+All 6 checks passed.</code></pre>
+<p>Program ini punya tiga bagian.</p>
+<p><strong>Fungsi yang di-test</strong>, tidak berubah dari bentuknya di
+sebuah program.</p>
+<p><strong>Test runner-nya.</strong> Dua penghitung,
+<code>checks_run</code> dan <code>checks_failed</code>, dan
+<code>check_record</code>, yang menghitung satu pemeriksaan dan mencetak
+pesan kalau pemeriksaan itu gagal. Kedua penghitung dan fungsinya
+<code>static</code>: privat untuk file ini (Bab 25).</p>
+<p><strong>Test-nya.</strong> <code>test_is_leap_year</code> berisi satu
+<code>CHECK</code> per kasus, masing-masing dengan komentar yang
+mengatakan aturan mana yang di-test. Pemeriksaannya berupa kondisi
+biasa: <code>is_leap_year(2024)</code> harus benar,
+<code>!is_leap_year(1900)</code> harus benar. <code>main</code>
+menjalankan test-nya, lalu mencetak ringkasan dan me-return
+<code>EXIT_FAILURE</code> kalau ada pemeriksaan yang gagal.</p>
+<h3 id="check-adalah-macro"><code>CHECK</code> adalah macro</h3>
+<p>Bagian barunya adalah baris dengan <code>#define</code>:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#define CHECK</span><span class="op">(</span><span class="pp">cond</span><span class="op">)</span><span class="pp"> check_record</span><span class="op">((</span><span class="pp">cond</span><span class="op">),</span><span class="pp"> </span><span class="op">#</span><span class="pp">cond</span><span class="op">,</span><span class="pp"> __FILE__</span><span class="op">,</span><span class="pp"> __LINE__</span><span class="op">)</span></span></code></pre></div>
+<p>Bab 25 memakai <code>#define</code> untuk nama yang mewakili sebuah
+nilai. <code>#define</code> dengan kurung langsung setelah namanya
+adalah <strong>macro berbentuk fungsi</strong> (function-like macro): ia
+menerima argumen, dan setiap pemakaiannya diganti dengan teksnya, dengan
+argumen yang sudah diisikan, sebelum program di-compile.
+<code>gcc -E</code> menunjukkan program setelah penggantian ini. Tiga
+pemeriksaan terakhir di <code>01-check.c</code> menjadi:</p>
+<pre><code>$ gcc -E exercises/39/01-check.c | grep &#39;check_record((&#39; | tail -3
+    check_record((!is_leap_year(2100)), &quot;!is_leap_year(2100)&quot;, &quot;exercises/39/01-check.c&quot;, 41);
+    check_record((is_leap_year(2000)), &quot;is_leap_year(2000)&quot;, &quot;exercises/39/01-check.c&quot;, 42);
+    check_record((is_leap_year(1600)), &quot;is_leap_year(1600)&quot;, &quot;exercises/39/01-check.c&quot;, 43);</code></pre>
+<p>Tiga hal di macro itu tidak bisa dilakukan dengan fungsi:</p>
+<ul>
+<li><strong><code>#cond</code></strong> mengubah argumennya menjadi
+string literal, dengan teks persis seperti yang ditulis di dalam kurung:
+<code>"is_leap_year(2000)"</code>. Ini disebut
+<strong>stringising</strong>. Fungsi hanya menerima nilainya,
+<code>0</code> atau <code>1</code>, tidak pernah kode yang
+menghitungnya.</li>
+<li><strong><code>__FILE__</code></strong> adalah nama file sumber,
+sebagai string. Ia diganti di tempat macro dipakai, jadi itu file
+test-nya.</li>
+<li><strong><code>__LINE__</code></strong> adalah nomor baris, sebuah
+<code>int</code>, lagi-lagi dari baris tempat <code>CHECK</code>
+ditulis, bukan dari macro-nya.</li>
+</ul>
+<p><code>(cond)</code> menjaga kurung di sekitar argumen, supaya kondisi
+dengan operator dihitung sebagai satu nilai. Sisa pekerjaannya ada di
+fungsi biasa, <code>check_record</code>, di mana ia bisa dibaca dan
+di-debug sebagai kode normal. Begitulah buku ini memakai macro: setipis
+mungkin, dan hanya untuk apa yang tidak bisa dilakukan fungsi.</p>
+<p>Macro adalah penggantian teks, tanpa tipe dan tanpa pemeriksaan yang
+didapat pemanggilan fungsi. Jaga argumennya tetap sederhana, beri setiap
+argumen kurung di teks penggantinya, dan tulis namanya dengan
+<code>ALL_CAPS</code>, supaya pembaca tahu itu bukan fungsi.</p>
+<h3 id="check-dibandingkan-assert"><code>CHECK</code> dibandingkan
+<code>assert</code></h3>
+<p>Bab 35 men-test stack dengan <code>assert</code>. <code>CHECK</code>
+berbeda dalam tiga hal:</p>
+<ul>
+<li><strong>Pemeriksaan yang gagal tidak menghentikan program.</strong>
+Pemeriksaan lain tetap berjalan, jadi satu kali jalan menunjukkan setiap
+kegagalan, tidak hanya yang pertama.</li>
+<li><strong>Ia tidak pernah hilang.</strong> <code>NDEBUG</code>
+menghapus <code>assert</code>, beserta setiap pemanggilan di dalamnya
+(Bab 38). <code>CHECK</code> adalah macro-mu sendiri, dan tetap
+ada.</li>
+<li><strong>Ada hitungan dan exit status</strong>, yang bisa dipakai
+script dan <code>make</code> (Bab 40).</li>
+</ul>
+<h2 id="pemeriksaan-yang-gagal">Pemeriksaan yang gagal</h2>
+<p>Test hanya berguna kalau ia bisa gagal.
+<a class="src-link" href="../exercises/39/02-failing-check.c" target="_blank" rel="noopener"><code>exercises/39/02-failing-check.c</code></a> punya test yang sama, dan
+bug yang umum di <code>is_leap_year</code>: aturan untuk 400 tidak
+ada.</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="dt">bool</span> is_leap_year<span class="op">(</span><span class="dt">int</span> year<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>year <span class="op">%</span> <span class="dv">100</span> <span class="op">==</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span>              <span class="co">// </span><span class="al">BUG</span><span class="co">: forgets years divisible by 400</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="kw">false</span><span class="op">;</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> year <span class="op">%</span> <span class="dv">4</span> <span class="op">==</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>$ ./failing-check
+exercises/39/02-failing-check.c:39: check failed: is_leap_year(2000)
+exercises/39/02-failing-check.c:40: check failed: is_leap_year(1600)
+2 of 6 checks failed.
+$ echo $?
+1</code></pre>
+<p>Setiap kegagalan adalah satu baris dalam bentuk yang dipakai GCC
+untuk pesannya, <code>file:baris: teks</code>, jadi VS Code mengubahnya
+menjadi link ke pemeriksaannya. Teksnya adalah kondisi seperti yang
+ditulis di test. Bersama-sama keduanya mengatakan input mana yang
+memberi jawaban salah: 2000 dan 1600, dua tahun yang habis dibagi 400.
+Itu langsung menunjuk ke aturan yang hilang.</p>
+<p>Kegagalan dikirim ke <code>stderr</code> dan ringkasannya ke
+<code>stdout</code>, seperti error dan hasil di Bab 38.</p>
+<div class="try-this">
+<p>Taruh kesalahan di <code>is_leap_year</code> di
+<a class="src-link" href="../exercises/39/01-check.c" target="_blank" rel="noopener"><code>exercises/39/01-check.c</code></a>: ubah <code>year % 4 == 0</code>
+menjadi <code>year % 4 != 0</code>. Sebelum menjalankannya, tulis
+pemeriksaan mana yang kamu kira akan gagal. Lalu jalankan dan
+bandingkan.</p>
+</div>
+<h2 id="men-test-sebuah-modul">Men-test sebuah modul</h2>
+<p>Program test paling berguna untuk sebuah modul (Bab 35): kode di
+balik header, yang dipakai program lain. Test-nya ditaruh di file
+terpisah yang dinamai menurut modulnya,
+<code>test_&lt;module&gt;.c</code>, dengan <code>main</code>-nya
+sendiri. File itu di-compile bersama file <code>.c</code> modulnya,
+<strong>sebagai pengganti</strong> <code>main.c</code> milik
+program:</p>
+<pre><code>program:  main.c       + parse.c   -&gt;  ./sum
+tests:    test_parse.c + parse.c + check.c  -&gt;  ./test-parse</code></pre>
+<p>Modulnya sendiri tidak berubah, dan tidak tahu bahwa ia sedang
+di-test. File test hanya memakai apa yang ditawarkan header-nya, sama
+seperti pemakai modul yang lain.</p>
+<p>Runner-nya pindah ke modulnya sendiri, <code>check.h</code> dan
+<code>check.c</code>, supaya setiap program test bisa memakainya. Ini
+<a class="src-link" href="../exercises/39/03-test-parse/check.h" target="_blank" rel="noopener"><code>exercises/39/03-test-parse/check.h</code></a>:</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 39 example: the interface of the check module, a minimal test</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="co">// runner. A test program includes this file and is compiled with</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="co">// check.c.</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="pp">#ifndef CHECK_H</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="pp">#define CHECK_H</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdbool.h&gt;</span></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a><span class="co">// Records whether cond is true. A failed check prints the file, the</span></span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a><span class="co">// line and the text of the condition to stderr.</span></span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a><span class="pp">#define CHECK</span><span class="op">(</span><span class="pp">cond</span><span class="op">)</span><span class="pp"> check_record</span><span class="op">((</span><span class="pp">cond</span><span class="op">),</span><span class="pp"> </span><span class="op">#</span><span class="pp">cond</span><span class="op">,</span><span class="pp"> __FILE__</span><span class="op">,</span><span class="pp"> __LINE__</span><span class="op">)</span></span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a><span class="co">// Counts one check. Prints a message to stderr when ok is false. Called</span></span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a><span class="co">// through CHECK, not directly.</span></span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> check_record<span class="op">(</span><span class="dt">bool</span> ok<span class="op">,</span> <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>text<span class="op">,</span> <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>file<span class="op">,</span> <span class="dt">int</span> line<span class="op">);</span></span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a><span class="co">// Prints how many checks ran and how many failed. Returns EXIT_SUCCESS</span></span>
+<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a><span class="co">// when none failed, EXIT_FAILURE otherwise, for main to return.</span></span>
+<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> check_summary<span class="op">(</span><span class="dt">void</span><span class="op">);</span></span>
+<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a><span class="pp">#endif</span></span></code></pre></div>
+<p>dan <code>check.c</code>:</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 39 example: the check module. The two counters are private to</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="co">// this file.</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdbool.h&gt;</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdlib.h&gt;</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&quot;check.h&quot;</span></span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a><span class="dt">static</span> <span class="dt">int</span> checks_run <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a><span class="dt">static</span> <span class="dt">int</span> checks_failed <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> check_record<span class="op">(</span><span class="dt">bool</span> ok<span class="op">,</span> <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>text<span class="op">,</span> <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>file<span class="op">,</span> <span class="dt">int</span> line<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a>    checks_run<span class="op">++;</span></span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(!</span>ok<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a>        checks_failed<span class="op">++;</span></span>
+<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a>        fprintf<span class="op">(</span>stderr<span class="op">,</span> <span class="st">&quot;</span><span class="sc">%s</span><span class="st">:</span><span class="sc">%d</span><span class="st">: check failed: </span><span class="sc">%s\n</span><span class="st">&quot;</span><span class="op">,</span> file<span class="op">,</span> line<span class="op">,</span> text<span class="op">);</span></span>
+<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb9-20"><a href="#cb9-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-21"><a href="#cb9-21" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> check_summary<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb9-22"><a href="#cb9-22" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>checks_failed <span class="op">&gt;</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb9-23"><a href="#cb9-23" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%d</span><span class="st"> of </span><span class="sc">%d</span><span class="st"> checks failed.</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> checks_failed<span class="op">,</span> checks_run<span class="op">);</span></span>
+<span id="cb9-24"><a href="#cb9-24" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> EXIT_FAILURE<span class="op">;</span></span>
+<span id="cb9-25"><a href="#cb9-25" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb9-26"><a href="#cb9-26" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;All </span><span class="sc">%d</span><span class="st"> checks passed.</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> checks_run<span class="op">);</span></span>
+<span id="cb9-27"><a href="#cb9-27" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> EXIT_SUCCESS<span class="op">;</span></span>
+<span id="cb9-28"><a href="#cb9-28" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Macro-nya ada di header, karena setiap file test yang memakainya
+harus melihatnya. Ia memanggil <code>check_record</code>, yang sekarang
+menjadi fungsi biasa modul itu, dengan awalan nama dari Bab 25.
+<code>check_summary</code> mencetak hasilnya dan me-return exit status,
+jadi <code>main</code> diakhiri dengan
+<code>return check_summary();</code>.</p>
+<p><code>parse.h</code> dan <code>parse.c</code> berisi
+<code>parse_int</code> dari Bab 38, tidak berubah.</p>
+<h2 id="memilih-kasus-test">Memilih kasus test</h2>
+<p>Bagian yang sulit dari testing bukan kodenya tapi kasusnya.
+Menjalankan fungsi dengan sepuluh input biasa men-test jalur yang sama
+sepuluh kali. Bug tinggal di tepi. Untuk setiap fungsi, telusuri daftar
+ini:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Jenis</th>
+<th>Contoh</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Kosong</strong></td>
+<td>string kosong, list kosong, 0 nilai</td>
+</tr>
+<tr>
+<td><strong>Satu</strong></td>
+<td>satu karakter, satu elemen, satu node</td>
+</tr>
+<tr>
+<td><strong>Banyak</strong></td>
+<td>cukup untuk membuat list membesar beberapa kali</td>
+</tr>
+<tr>
+<td><strong>Batas</strong></td>
+<td>nilai pertama dan terakhir yang boleh, dan satu lewat dari
+masing-masing: 0 dan 100 untuk nilai ujian, <code>INT_MAX</code> dan
+<code>INT_MAX + 1</code></td>
+</tr>
+<tr>
+<td><strong>Input salah</strong></td>
+<td>teks yang bukan angka, item yang tidak ada, nilai di luar
+rentang</td>
+</tr>
+<tr>
+<td><strong>Apa yang ditinggalkan kegagalan</strong></td>
+<td>out-parameter setelah <code>false</code>, list setelah penghapusan
+yang gagal</td>
+</tr>
+</tbody>
+</table></div>
+<p>Sebagian besar sudah muncul di buku ini: empat tempat penyisipan di
+Bab 34, list kosong di <code>list_largest</code>, loop off-by-one di Bab
+22. Test membuat kasus seperti itu menjadi permanen.</p>
+<h3 id="men-test-parse_int">Men-test <code>parse_int</code></h3>
+<p><code>parse_int</code> punya janji tertulis, di komentarnya di
+<code>parse.h</code>. Test-nya memeriksa setiap bagian janji itu. Ini
+<a class="src-link" href="../exercises/39/03-test-parse/test_parse.c" target="_blank" rel="noopener"><code>exercises/39/03-test-parse/test_parse.c</code></a>:</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 39 example: tests for the parse module. It is compiled with</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="co">// parse.c and check.c instead of a program&#39;s main.c, and uses parse_int</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="co">// only through parse.h. The limits assume a 4-byte int, as on Ubuntu.</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -g -fsanitize=address -o test-parse exercises/39/03-test-parse/test_parse.c exercises/39/03-test-parse/parse.c exercises/39/03-test-parse/check.c</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./test-parse</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;limits.h&gt;</span></span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&quot;check.h&quot;</span></span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&quot;parse.h&quot;</span></span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a><span class="dt">static</span> <span class="dt">void</span> test_whole_numbers<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> n <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(</span>parse_int<span class="op">(</span><span class="st">&quot;0&quot;</span><span class="op">,</span> <span class="op">&amp;</span>n<span class="op">)</span> <span class="op">&amp;&amp;</span> n <span class="op">==</span> <span class="dv">0</span><span class="op">);</span></span>
+<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(</span>parse_int<span class="op">(</span><span class="st">&quot;42&quot;</span><span class="op">,</span> <span class="op">&amp;</span>n<span class="op">)</span> <span class="op">&amp;&amp;</span> n <span class="op">==</span> <span class="dv">42</span><span class="op">);</span></span>
+<span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(</span>parse_int<span class="op">(</span><span class="st">&quot;-17&quot;</span><span class="op">,</span> <span class="op">&amp;</span>n<span class="op">)</span> <span class="op">&amp;&amp;</span> n <span class="op">==</span> <span class="op">-</span><span class="dv">17</span><span class="op">);</span></span>
+<span id="cb10-17"><a href="#cb10-17" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(</span>parse_int<span class="op">(</span><span class="st">&quot;+5&quot;</span><span class="op">,</span> <span class="op">&amp;</span>n<span class="op">)</span> <span class="op">&amp;&amp;</span> n <span class="op">==</span> <span class="dv">5</span><span class="op">);</span></span>
+<span id="cb10-18"><a href="#cb10-18" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(</span>parse_int<span class="op">(</span><span class="st">&quot;007&quot;</span><span class="op">,</span> <span class="op">&amp;</span>n<span class="op">)</span> <span class="op">&amp;&amp;</span> n <span class="op">==</span> <span class="dv">7</span><span class="op">);</span></span>
+<span id="cb10-19"><a href="#cb10-19" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb10-20"><a href="#cb10-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-21"><a href="#cb10-21" aria-hidden="true" tabindex="-1"></a><span class="dt">static</span> <span class="dt">void</span> test_spaces<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb10-22"><a href="#cb10-22" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> n <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb10-23"><a href="#cb10-23" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(</span>parse_int<span class="op">(</span><span class="st">&quot;  8&quot;</span><span class="op">,</span> <span class="op">&amp;</span>n<span class="op">)</span> <span class="op">&amp;&amp;</span> n <span class="op">==</span> <span class="dv">8</span><span class="op">);</span>  <span class="co">// before the number: allowed</span></span>
+<span id="cb10-24"><a href="#cb10-24" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(!</span>parse_int<span class="op">(</span><span class="st">&quot;8 &quot;</span><span class="op">,</span> <span class="op">&amp;</span>n<span class="op">));</span>            <span class="co">// after it: not allowed</span></span>
+<span id="cb10-25"><a href="#cb10-25" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(!</span>parse_int<span class="op">(</span><span class="st">&quot; &quot;</span><span class="op">,</span> <span class="op">&amp;</span>n<span class="op">));</span></span>
+<span id="cb10-26"><a href="#cb10-26" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb10-27"><a href="#cb10-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-28"><a href="#cb10-28" aria-hidden="true" tabindex="-1"></a><span class="dt">static</span> <span class="dt">void</span> test_not_numbers<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb10-29"><a href="#cb10-29" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> n <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb10-30"><a href="#cb10-30" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(!</span>parse_int<span class="op">(</span><span class="st">&quot;&quot;</span><span class="op">,</span> <span class="op">&amp;</span>n<span class="op">));</span></span>
+<span id="cb10-31"><a href="#cb10-31" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(!</span>parse_int<span class="op">(</span><span class="st">&quot;abc&quot;</span><span class="op">,</span> <span class="op">&amp;</span>n<span class="op">));</span></span>
+<span id="cb10-32"><a href="#cb10-32" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(!</span>parse_int<span class="op">(</span><span class="st">&quot;-&quot;</span><span class="op">,</span> <span class="op">&amp;</span>n<span class="op">));</span></span>
+<span id="cb10-33"><a href="#cb10-33" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(!</span>parse_int<span class="op">(</span><span class="st">&quot;12abc&quot;</span><span class="op">,</span> <span class="op">&amp;</span>n<span class="op">));</span></span>
+<span id="cb10-34"><a href="#cb10-34" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(!</span>parse_int<span class="op">(</span><span class="st">&quot;4.5&quot;</span><span class="op">,</span> <span class="op">&amp;</span>n<span class="op">));</span></span>
+<span id="cb10-35"><a href="#cb10-35" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(!</span>parse_int<span class="op">(</span><span class="st">&quot;0x1F&quot;</span><span class="op">,</span> <span class="op">&amp;</span>n<span class="op">));</span></span>
+<span id="cb10-36"><a href="#cb10-36" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(!</span>parse_int<span class="op">(</span><span class="st">&quot;1 2&quot;</span><span class="op">,</span> <span class="op">&amp;</span>n<span class="op">));</span></span>
+<span id="cb10-37"><a href="#cb10-37" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(!</span>parse_int<span class="op">(</span><span class="st">&quot;12</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="op">&amp;</span>n<span class="op">));</span>          <span class="co">// the newline must be removed first</span></span>
+<span id="cb10-38"><a href="#cb10-38" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb10-39"><a href="#cb10-39" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-40"><a href="#cb10-40" aria-hidden="true" tabindex="-1"></a><span class="dt">static</span> <span class="dt">void</span> test_limits<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb10-41"><a href="#cb10-41" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> n <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb10-42"><a href="#cb10-42" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(</span>parse_int<span class="op">(</span><span class="st">&quot;2147483647&quot;</span><span class="op">,</span> <span class="op">&amp;</span>n<span class="op">)</span> <span class="op">&amp;&amp;</span> n <span class="op">==</span> INT_MAX<span class="op">);</span></span>
+<span id="cb10-43"><a href="#cb10-43" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(</span>parse_int<span class="op">(</span><span class="st">&quot;-2147483648&quot;</span><span class="op">,</span> <span class="op">&amp;</span>n<span class="op">)</span> <span class="op">&amp;&amp;</span> n <span class="op">==</span> INT_MIN<span class="op">);</span></span>
+<span id="cb10-44"><a href="#cb10-44" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(!</span>parse_int<span class="op">(</span><span class="st">&quot;2147483648&quot;</span><span class="op">,</span> <span class="op">&amp;</span>n<span class="op">));</span>    <span class="co">// one more than INT_MAX</span></span>
+<span id="cb10-45"><a href="#cb10-45" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(!</span>parse_int<span class="op">(</span><span class="st">&quot;-2147483649&quot;</span><span class="op">,</span> <span class="op">&amp;</span>n<span class="op">));</span>   <span class="co">// one less than INT_MIN</span></span>
+<span id="cb10-46"><a href="#cb10-46" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(!</span>parse_int<span class="op">(</span><span class="st">&quot;99999999999999999999&quot;</span><span class="op">,</span> <span class="op">&amp;</span>n<span class="op">));</span>  <span class="co">// too large for long</span></span>
+<span id="cb10-47"><a href="#cb10-47" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb10-48"><a href="#cb10-48" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-49"><a href="#cb10-49" aria-hidden="true" tabindex="-1"></a><span class="dt">static</span> <span class="dt">void</span> test_failure_leaves_out_alone<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb10-50"><a href="#cb10-50" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> n <span class="op">=</span> <span class="dv">123</span><span class="op">;</span></span>
+<span id="cb10-51"><a href="#cb10-51" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(!</span>parse_int<span class="op">(</span><span class="st">&quot;abc&quot;</span><span class="op">,</span> <span class="op">&amp;</span>n<span class="op">));</span></span>
+<span id="cb10-52"><a href="#cb10-52" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(</span>n <span class="op">==</span> <span class="dv">123</span><span class="op">);</span></span>
+<span id="cb10-53"><a href="#cb10-53" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(!</span>parse_int<span class="op">(</span><span class="st">&quot;2147483648&quot;</span><span class="op">,</span> <span class="op">&amp;</span>n<span class="op">));</span></span>
+<span id="cb10-54"><a href="#cb10-54" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(</span>n <span class="op">==</span> <span class="dv">123</span><span class="op">);</span></span>
+<span id="cb10-55"><a href="#cb10-55" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb10-56"><a href="#cb10-56" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-57"><a href="#cb10-57" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb10-58"><a href="#cb10-58" aria-hidden="true" tabindex="-1"></a>    test_whole_numbers<span class="op">();</span></span>
+<span id="cb10-59"><a href="#cb10-59" aria-hidden="true" tabindex="-1"></a>    test_spaces<span class="op">();</span></span>
+<span id="cb10-60"><a href="#cb10-60" aria-hidden="true" tabindex="-1"></a>    test_not_numbers<span class="op">();</span></span>
+<span id="cb10-61"><a href="#cb10-61" aria-hidden="true" tabindex="-1"></a>    test_limits<span class="op">();</span></span>
+<span id="cb10-62"><a href="#cb10-62" aria-hidden="true" tabindex="-1"></a>    test_failure_leaves_out_alone<span class="op">();</span></span>
+<span id="cb10-63"><a href="#cb10-63" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> check_summary<span class="op">();</span></span>
+<span id="cb10-64"><a href="#cb10-64" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>$ gcc -std=c17 -Wall -Wextra -pedantic -g -fsanitize=address -o test-parse exercises/39/03-test-parse/test_parse.c exercises/39/03-test-parse/parse.c exercises/39/03-test-parse/check.c
+$ ./test-parse
+All 25 checks passed.</code></pre>
+<ul>
+<li><strong>Satu fungsi test per jenis kasus.</strong> Namanya
+mengatakan apa yang di-test, dan nomor baris sebuah kegagalan jatuh di
+kelompok yang tepat.</li>
+<li><strong><code>parse_int(...) &amp;&amp; n == 42</code></strong>
+memeriksa kedua jawaban dalam satu kondisi: ia me-return
+<code>true</code>, dan nilainya benar. <code>&amp;&amp;</code> hanya
+membaca <code>n</code> kalau pemanggilannya berhasil.</li>
+<li><strong>Batasnya di kedua sisi.</strong> <code>INT_MAX</code> harus
+berhasil, dan satu lebih harus gagal; sama untuk <code>INT_MIN</code>.
+Teks angka-angka itu mengandaikan <code>int</code> 4 byte, seperti di
+setiap sistem yang dipakai buku ini, dan komentar di atas file
+mengatakannya.</li>
+<li><strong><code>"12\n"</code></strong> adalah test untuk sebuah
+keputusan: pemanggil harus menghapus newline-nya. Kalau suatu saat
+seseorang mengubah <code>parse_int</code> supaya menerimanya,
+pemeriksaan ini melaporkan bahwa janjinya berubah.</li>
+<li><strong><code>test_failure_leaves_out_alone</code></strong>
+memeriksa bagian janji yang mudah dilupakan: setelah <code>false</code>,
+<code>*out</code> masih berisi nilai lamanya.</li>
+</ul>
+<p>Untuk melihat bahwa test-nya bisa menangkap sesuatu, hapus
+pemeriksaan <code>if (*end != '\0')</code> dari <code>parse.c</code> dan
+jalankan lagi:</p>
+<pre><code>$ ./test-parse
+exercises/39/03-test-parse/test_parse.c:24: check failed: !parse_int(&quot;8 &quot;, &amp;n)
+exercises/39/03-test-parse/test_parse.c:33: check failed: !parse_int(&quot;12abc&quot;, &amp;n)
+exercises/39/03-test-parse/test_parse.c:34: check failed: !parse_int(&quot;4.5&quot;, &amp;n)
+exercises/39/03-test-parse/test_parse.c:35: check failed: !parse_int(&quot;0x1F&quot;, &amp;n)
+exercises/39/03-test-parse/test_parse.c:36: check failed: !parse_int(&quot;1 2&quot;, &amp;n)
+exercises/39/03-test-parse/test_parse.c:37: check failed: !parse_int(&quot;12\n&quot;, &amp;n)
+6 of 25 checks failed.</code></pre>
+<p>Enam kegagalan, semuanya teks dengan sesuatu setelah angkanya.
+Kembalikan pemeriksaannya sebelum lanjut.</p>
+<div class="try-this">
+<p>Hapus pemeriksaan lain dari <code>parse_int</code> di
+<a class="src-link" href="../exercises/39/03-test-parse/parse.c" target="_blank" rel="noopener"><code>exercises/39/03-test-parse/parse.c</code></a>:
+<code>value &lt; INT_MIN || value &gt; INT_MAX</code>, sisakan
+<code>errno == ERANGE</code>. Pemeriksaan mana yang gagal? Kenapa
+pemeriksaan dengan <code>99999999999999999999</code> tetap lolos?</p>
+</div>
+<h2 id="men-test-modul-stack">Men-test modul stack</h2>
+<p><a class="src-link" href="../exercises/39/04-test-stack/" target="_blank" rel="noopener"><code>exercises/39/04-test-stack/</code></a> berisi modul stack dari Bab
+35, tidak berubah, dan test-nya ditulis ulang dengan <code>CHECK</code>.
+Ini <code>test_stack.c</code>:</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 39 example: the stack tests of Chapter 35, written with CHECK.</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="co">// A failed check no longer stops the program, so one run shows every</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="co">// failure, and the calls inside CHECK run in every build.</span></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -g -fsanitize=address -o test-stack exercises/39/04-test-stack/test_stack.c exercises/39/04-test-stack/stack.c exercises/39/04-test-stack/check.c</span></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./test-stack</span></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdbool.h&gt;</span></span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stddef.h&gt;</span></span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&quot;check.h&quot;</span></span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&quot;stack.h&quot;</span></span>
+<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a><span class="dt">static</span> <span class="dt">void</span> test_new_stack_is_empty<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb13-14"><a href="#cb13-14" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> stack <span class="op">*</span>s <span class="op">=</span> stack_new<span class="op">();</span></span>
+<span id="cb13-15"><a href="#cb13-15" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(</span>s <span class="op">!=</span> NULL<span class="op">);</span></span>
+<span id="cb13-16"><a href="#cb13-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>s <span class="op">==</span> NULL<span class="op">)</span> <span class="op">{</span>                    <span class="co">// nothing else can be tested</span></span>
+<span id="cb13-17"><a href="#cb13-17" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span><span class="op">;</span></span>
+<span id="cb13-18"><a href="#cb13-18" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb13-19"><a href="#cb13-19" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(</span>stack_count<span class="op">(</span>s<span class="op">)</span> <span class="op">==</span> <span class="dv">0</span><span class="op">);</span></span>
+<span id="cb13-20"><a href="#cb13-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-21"><a href="#cb13-21" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> value <span class="op">=</span> <span class="dv">99</span><span class="op">;</span></span>
+<span id="cb13-22"><a href="#cb13-22" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(!</span>stack_pop<span class="op">(</span>s<span class="op">,</span> <span class="op">&amp;</span>value<span class="op">));</span></span>
+<span id="cb13-23"><a href="#cb13-23" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(!</span>stack_peek<span class="op">(</span>s<span class="op">,</span> <span class="op">&amp;</span>value<span class="op">));</span></span>
+<span id="cb13-24"><a href="#cb13-24" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(</span>value <span class="op">==</span> <span class="dv">99</span><span class="op">);</span>                 <span class="co">// a failed pop leaves value alone</span></span>
+<span id="cb13-25"><a href="#cb13-25" aria-hidden="true" tabindex="-1"></a>    stack_free<span class="op">(</span>s<span class="op">);</span></span>
+<span id="cb13-26"><a href="#cb13-26" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb13-27"><a href="#cb13-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-28"><a href="#cb13-28" aria-hidden="true" tabindex="-1"></a><span class="dt">static</span> <span class="dt">void</span> test_one_value<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb13-29"><a href="#cb13-29" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> stack <span class="op">*</span>s <span class="op">=</span> stack_new<span class="op">();</span></span>
+<span id="cb13-30"><a href="#cb13-30" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(</span>s <span class="op">!=</span> NULL<span class="op">);</span></span>
+<span id="cb13-31"><a href="#cb13-31" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>s <span class="op">==</span> NULL<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb13-32"><a href="#cb13-32" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span><span class="op">;</span></span>
+<span id="cb13-33"><a href="#cb13-33" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb13-34"><a href="#cb13-34" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> value <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb13-35"><a href="#cb13-35" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(</span>stack_push<span class="op">(</span>s<span class="op">,</span> <span class="dv">7</span><span class="op">));</span></span>
+<span id="cb13-36"><a href="#cb13-36" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(</span>stack_count<span class="op">(</span>s<span class="op">)</span> <span class="op">==</span> <span class="dv">1</span><span class="op">);</span></span>
+<span id="cb13-37"><a href="#cb13-37" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(</span>stack_pop<span class="op">(</span>s<span class="op">,</span> <span class="op">&amp;</span>value<span class="op">)</span> <span class="op">&amp;&amp;</span> value <span class="op">==</span> <span class="dv">7</span><span class="op">);</span></span>
+<span id="cb13-38"><a href="#cb13-38" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(</span>stack_count<span class="op">(</span>s<span class="op">)</span> <span class="op">==</span> <span class="dv">0</span><span class="op">);</span></span>
+<span id="cb13-39"><a href="#cb13-39" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(!</span>stack_pop<span class="op">(</span>s<span class="op">,</span> <span class="op">&amp;</span>value<span class="op">));</span>       <span class="co">// empty again</span></span>
+<span id="cb13-40"><a href="#cb13-40" aria-hidden="true" tabindex="-1"></a>    stack_free<span class="op">(</span>s<span class="op">);</span></span>
+<span id="cb13-41"><a href="#cb13-41" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb13-42"><a href="#cb13-42" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-43"><a href="#cb13-43" aria-hidden="true" tabindex="-1"></a><span class="dt">static</span> <span class="dt">void</span> test_last_in_first_out<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb13-44"><a href="#cb13-44" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> stack <span class="op">*</span>s <span class="op">=</span> stack_new<span class="op">();</span></span>
+<span id="cb13-45"><a href="#cb13-45" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(</span>s <span class="op">!=</span> NULL<span class="op">);</span></span>
+<span id="cb13-46"><a href="#cb13-46" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>s <span class="op">==</span> NULL<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb13-47"><a href="#cb13-47" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span><span class="op">;</span></span>
+<span id="cb13-48"><a href="#cb13-48" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb13-49"><a href="#cb13-49" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(</span>stack_push<span class="op">(</span>s<span class="op">,</span> <span class="dv">10</span><span class="op">));</span></span>
+<span id="cb13-50"><a href="#cb13-50" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(</span>stack_push<span class="op">(</span>s<span class="op">,</span> <span class="dv">20</span><span class="op">));</span></span>
+<span id="cb13-51"><a href="#cb13-51" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(</span>stack_push<span class="op">(</span>s<span class="op">,</span> <span class="dv">30</span><span class="op">));</span></span>
+<span id="cb13-52"><a href="#cb13-52" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-53"><a href="#cb13-53" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> value <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb13-54"><a href="#cb13-54" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(</span>stack_peek<span class="op">(</span>s<span class="op">,</span> <span class="op">&amp;</span>value<span class="op">)</span> <span class="op">&amp;&amp;</span> value <span class="op">==</span> <span class="dv">30</span><span class="op">);</span></span>
+<span id="cb13-55"><a href="#cb13-55" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(</span>stack_count<span class="op">(</span>s<span class="op">)</span> <span class="op">==</span> <span class="dv">3</span><span class="op">);</span>         <span class="co">// peek does not take it off</span></span>
+<span id="cb13-56"><a href="#cb13-56" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(</span>stack_pop<span class="op">(</span>s<span class="op">,</span> <span class="op">&amp;</span>value<span class="op">)</span> <span class="op">&amp;&amp;</span> value <span class="op">==</span> <span class="dv">30</span><span class="op">);</span></span>
+<span id="cb13-57"><a href="#cb13-57" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(</span>stack_pop<span class="op">(</span>s<span class="op">,</span> <span class="op">&amp;</span>value<span class="op">)</span> <span class="op">&amp;&amp;</span> value <span class="op">==</span> <span class="dv">20</span><span class="op">);</span></span>
+<span id="cb13-58"><a href="#cb13-58" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(</span>stack_pop<span class="op">(</span>s<span class="op">,</span> <span class="op">&amp;</span>value<span class="op">)</span> <span class="op">&amp;&amp;</span> value <span class="op">==</span> <span class="dv">10</span><span class="op">);</span></span>
+<span id="cb13-59"><a href="#cb13-59" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(!</span>stack_pop<span class="op">(</span>s<span class="op">,</span> <span class="op">&amp;</span>value<span class="op">));</span></span>
+<span id="cb13-60"><a href="#cb13-60" aria-hidden="true" tabindex="-1"></a>    stack_free<span class="op">(</span>s<span class="op">);</span></span>
+<span id="cb13-61"><a href="#cb13-61" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb13-62"><a href="#cb13-62" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-63"><a href="#cb13-63" aria-hidden="true" tabindex="-1"></a><span class="dt">static</span> <span class="dt">void</span> test_many_values<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb13-64"><a href="#cb13-64" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> stack <span class="op">*</span>s <span class="op">=</span> stack_new<span class="op">();</span></span>
+<span id="cb13-65"><a href="#cb13-65" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(</span>s <span class="op">!=</span> NULL<span class="op">);</span></span>
+<span id="cb13-66"><a href="#cb13-66" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>s <span class="op">==</span> NULL<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb13-67"><a href="#cb13-67" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span><span class="op">;</span></span>
+<span id="cb13-68"><a href="#cb13-68" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb13-69"><a href="#cb13-69" aria-hidden="true" tabindex="-1"></a>    <span class="co">// 1000 values: the block grows from 4 to 1024, eight times.</span></span>
+<span id="cb13-70"><a href="#cb13-70" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> all_pushed <span class="op">=</span> <span class="kw">true</span><span class="op">;</span></span>
+<span id="cb13-71"><a href="#cb13-71" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> <span class="dv">1000</span><span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb13-72"><a href="#cb13-72" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(!</span>stack_push<span class="op">(</span>s<span class="op">,</span> i<span class="op">))</span> <span class="op">{</span></span>
+<span id="cb13-73"><a href="#cb13-73" aria-hidden="true" tabindex="-1"></a>            all_pushed <span class="op">=</span> <span class="kw">false</span><span class="op">;</span></span>
+<span id="cb13-74"><a href="#cb13-74" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb13-75"><a href="#cb13-75" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb13-76"><a href="#cb13-76" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(</span>all_pushed<span class="op">);</span></span>
+<span id="cb13-77"><a href="#cb13-77" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(</span>stack_count<span class="op">(</span>s<span class="op">)</span> <span class="op">==</span> <span class="dv">1000</span><span class="op">);</span></span>
+<span id="cb13-78"><a href="#cb13-78" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-79"><a href="#cb13-79" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> all_in_order <span class="op">=</span> <span class="kw">true</span><span class="op">;</span></span>
+<span id="cb13-80"><a href="#cb13-80" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> value <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb13-81"><a href="#cb13-81" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">999</span><span class="op">;</span> i <span class="op">&gt;=</span> <span class="dv">0</span><span class="op">;</span> i<span class="op">--)</span> <span class="op">{</span></span>
+<span id="cb13-82"><a href="#cb13-82" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(!</span>stack_pop<span class="op">(</span>s<span class="op">,</span> <span class="op">&amp;</span>value<span class="op">)</span> <span class="op">||</span> value <span class="op">!=</span> i<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb13-83"><a href="#cb13-83" aria-hidden="true" tabindex="-1"></a>            all_in_order <span class="op">=</span> <span class="kw">false</span><span class="op">;</span></span>
+<span id="cb13-84"><a href="#cb13-84" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb13-85"><a href="#cb13-85" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb13-86"><a href="#cb13-86" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(</span>all_in_order<span class="op">);</span></span>
+<span id="cb13-87"><a href="#cb13-87" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(</span>stack_count<span class="op">(</span>s<span class="op">)</span> <span class="op">==</span> <span class="dv">0</span><span class="op">);</span></span>
+<span id="cb13-88"><a href="#cb13-88" aria-hidden="true" tabindex="-1"></a>    stack_free<span class="op">(</span>s<span class="op">);</span></span>
+<span id="cb13-89"><a href="#cb13-89" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb13-90"><a href="#cb13-90" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-91"><a href="#cb13-91" aria-hidden="true" tabindex="-1"></a><span class="dt">static</span> <span class="dt">void</span> test_free_null<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb13-92"><a href="#cb13-92" aria-hidden="true" tabindex="-1"></a>    stack_free<span class="op">(</span>NULL<span class="op">);</span>                   <span class="co">// must not crash</span></span>
+<span id="cb13-93"><a href="#cb13-93" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb13-94"><a href="#cb13-94" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-95"><a href="#cb13-95" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb13-96"><a href="#cb13-96" aria-hidden="true" tabindex="-1"></a>    test_new_stack_is_empty<span class="op">();</span></span>
+<span id="cb13-97"><a href="#cb13-97" aria-hidden="true" tabindex="-1"></a>    test_one_value<span class="op">();</span></span>
+<span id="cb13-98"><a href="#cb13-98" aria-hidden="true" tabindex="-1"></a>    test_last_in_first_out<span class="op">();</span></span>
+<span id="cb13-99"><a href="#cb13-99" aria-hidden="true" tabindex="-1"></a>    test_many_values<span class="op">();</span></span>
+<span id="cb13-100"><a href="#cb13-100" aria-hidden="true" tabindex="-1"></a>    test_free_null<span class="op">();</span></span>
+<span id="cb13-101"><a href="#cb13-101" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> check_summary<span class="op">();</span></span>
+<span id="cb13-102"><a href="#cb13-102" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>$ gcc -std=c17 -Wall -Wextra -pedantic -g -fsanitize=address -o test-stack exercises/39/04-test-stack/test_stack.c exercises/39/04-test-stack/stack.c exercises/39/04-test-stack/check.c
+$ ./test-stack
+All 26 checks passed.</code></pre>
+<ul>
+<li><strong>Setiap test membuat stack-nya sendiri dan
+membebaskannya.</strong> Test yang berbagi keadaan bergantung pada
+urutannya, dan kegagalan di satu test muncul di test lain.</li>
+<li><strong><code>CHECK(s != NULL)</code> lalu
+<code>return</code>.</strong> Pemeriksaan tidak menghentikan program,
+jadi test yang tidak bisa lanjut harus menghentikan dirinya sendiri;
+baris berikutnya akan memakai pointer <code>NULL</code>.</li>
+<li><strong>Pemanggilan di dalam <code>CHECK</code> tidak
+masalah.</strong> <code>CHECK(stack_push(s, 10))</code> selalu memanggil
+<code>stack_push</code>, tidak seperti pemanggilan yang sama di dalam
+<code>assert</code>.</li>
+<li><strong>Loop mengumpulkan satu <code>bool</code>.</strong> Memeriksa
+setiap dari 1000 pop dengan <code>CHECK</code>-nya sendiri akan mencetak
+1000 baris kalau ada yang rusak. <code>all_in_order</code> mengubahnya
+menjadi satu pemeriksaan.</li>
+<li><strong>Satu nilai, tiga nilai, 1000 nilai.</strong> Satu adalah
+kasus tepi tersendiri: stack berubah dari kosong ke satu dan kembali.
+1000 push membuat bloknya membesar dari 4 ke 1024, jadi
+<code>grow</code> berjalan delapan kali.</li>
+</ul>
+<h2 id="men-test-jalur-error">Men-test jalur error</h2>
+<p>Kode yang menangani kegagalan lebih jarang berjalan dibanding kode
+lainnya, jadi di sanalah bug paling lama bersembunyi. Setiap cara sebuah
+fungsi bisa gagal adalah kasus tersendiri, dengan dua pertanyaan: apakah
+ia melaporkan kegagalannya, dan apakah semuanya masih benar sesudahnya?
+Test di atas punya kedua jenis:</p>
+<ul>
+<li><strong>Kegagalannya dilaporkan</strong>:
+<code>CHECK(!stack_pop(s, &amp;value))</code> pada stack kosong,
+<code>CHECK(!parse_int("abc", &amp;n))</code>.</li>
+<li><strong>Tidak ada yang berubah</strong>: <code>value</code> masih 99
+setelah pop yang gagal, <code>n</code> masih 123 setelah parse yang
+gagal, dan count-nya masih 0. Modul-modul Bab 35 berjanji tidak mengubah
+apa-apa saat gagal; beginilah janji itu diperiksa.</li>
+</ul>
+<p>Beberapa kegagalan sulit dibuat dengan sengaja. <code>malloc</code>
+me-return <code>NULL</code> hanya kalau memori habis, dan test tidak
+mudah mengaturnya. Jalur itu diperiksa dengan membaca kodenya (setiap
+<code>malloc</code> punya <code>if</code>, dan <code>if</code> itu
+membebaskan apa yang dibuat sebelumnya) dan dibuat pendek, supaya
+sedikit yang bisa salah. Kegagalan yang datang dari input, jenis yang
+paling umum, adalah yang mudah: beri fungsinya input yang salah, dan
+periksa apa yang dikatakannya.</p>
+<h2 id="jalankan-test-di-bawah-addresssanitizer">Jalankan test di bawah
+AddressSanitizer</h2>
+<p>Setiap perintah test di bab ini memakai
+<code>-g -fsanitize=address</code>. Pemeriksaan hanya melihat apa yang
+di-return kode; AddressSanitizer melihat apa yang dilakukannya dengan
+memori. Sebagian bug memberi jawaban yang benar dan tetap membaca
+melewati array, memakai memori yang sudah dibebaskan, atau bocor.</p>
+<p>Hapus baris <code>free(s-&gt;values);</code> dari
+<code>stack_free</code> di <code>stack.c</code> dan jalankan test-nya
+lagi:</p>
+<pre><code>$ ./test-stack
+All 26 checks passed.
+
+=================================================================
+==305523==ERROR: LeakSanitizer: detected memory leaks
+
+Direct leak of 4096 byte(s) in 1 object(s) allocated from:
+    #0 0x74cb3952a6cf in realloc ../../../../src/libsanitizer/asan/asan_malloc_linux.cpp:81
+    #1 0x58d28aa08184 in grow exercises/39/04-test-stack/stack.c:40
+    #2 0x58d28aa08278 in stack_push exercises/39/04-test-stack/stack.c:51
+    #3 0x58d28aa07d96 in test_many_values exercises/39/04-test-stack/test_stack.c:72
+    #4 0x58d28aa07fb3 in main exercises/39/04-test-stack/test_stack.c:99
+    ...
+SUMMARY: AddressSanitizer: 4128 byte(s) leaked in 3 allocation(s).
+$ echo $?
+1</code></pre>
+<p>Setiap pemeriksaan lolos: stack memberi nilai yang benar. Laporan
+leak mengatakan sebaliknya, dan exit status-nya 1 (Bab 30), jadi jalan
+ini dihitung gagal walaupun baris ringkasannya terlihat bagus. 4096 byte
+adalah blok berisi 1024 <code>int</code> dari
+<code>test_many_values</code>; dua leak lainnya adalah blok yang lebih
+kecil dari test-test lain.</p>
+<p>Karena itulah aturannya: <strong>setiap jalan test dilakukan di bawah
+AddressSanitizer</strong>, dan sebuah jalan dianggap lolos hanya dengan
+semua pemeriksaan lolos, tanpa laporan, dan exit status 0. Kembalikan
+barisnya.</p>
+<h2 id="men-test-program-dari-luar">Men-test program dari luar</h2>
+<p>Beberapa hal hanya dilakukan oleh seluruh program: membaca
+<code>stdin</code>, output yang persis, pesan dan exit status. Untuk
+men-test semua itu, jalankan program dengan file input dan bandingkan
+apa yang dicetaknya dengan file yang berisi output yang diharapkan.
+<a class="src-link" href="../exercises/39/05-sum/" target="_blank" rel="noopener"><code>exercises/39/05-sum/</code></a> berisi program kecil,
+<code>sum</code>, yang menjumlahkan satu bilangan bulat per baris:</p>
+<div class="sourceCode" id="cb16"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 39 example: sum, the program that run-tests.sh tests from the</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="co">// outside. It reads one whole number per line from stdin, skips empty</span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a><span class="co">// lines, and prints the sum. A line that is not a whole number stops it</span></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a><span class="co">// with a message on stderr and exit status 1.</span></span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -o sum exercises/39/05-sum/main.c exercises/39/05-sum/parse.c</span></span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./sum &lt; exercises/39/05-sum/tests/simple-input.txt</span></span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdlib.h&gt;</span></span>
+<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;string.h&gt;</span></span>
+<span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-12"><a href="#cb16-12" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&quot;parse.h&quot;</span></span>
+<span id="cb16-13"><a href="#cb16-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-14"><a href="#cb16-14" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb16-15"><a href="#cb16-15" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span> line<span class="op">[</span><span class="dv">50</span><span class="op">]</span> <span class="op">=</span> <span class="st">&quot;&quot;</span><span class="op">;</span></span>
+<span id="cb16-16"><a href="#cb16-16" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> line_number <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb16-17"><a href="#cb16-17" aria-hidden="true" tabindex="-1"></a>    <span class="dt">long</span> <span class="dt">long</span> sum <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb16-18"><a href="#cb16-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-19"><a href="#cb16-19" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> <span class="op">(</span>fgets<span class="op">(</span>line<span class="op">,</span> <span class="kw">sizeof</span> line<span class="op">,</span> stdin<span class="op">)</span> <span class="op">!=</span> NULL<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb16-20"><a href="#cb16-20" aria-hidden="true" tabindex="-1"></a>        line_number<span class="op">++;</span></span>
+<span id="cb16-21"><a href="#cb16-21" aria-hidden="true" tabindex="-1"></a>        line<span class="op">[</span>strcspn<span class="op">(</span>line<span class="op">,</span> <span class="st">&quot;</span><span class="sc">\r\n</span><span class="st">&quot;</span><span class="op">)]</span> <span class="op">=</span> <span class="ch">&#39;</span><span class="sc">\0</span><span class="ch">&#39;</span><span class="op">;</span></span>
+<span id="cb16-22"><a href="#cb16-22" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>line<span class="op">[</span><span class="dv">0</span><span class="op">]</span> <span class="op">==</span> <span class="ch">&#39;</span><span class="sc">\0</span><span class="ch">&#39;</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb16-23"><a href="#cb16-23" aria-hidden="true" tabindex="-1"></a>            <span class="cf">continue</span><span class="op">;</span></span>
+<span id="cb16-24"><a href="#cb16-24" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb16-25"><a href="#cb16-25" aria-hidden="true" tabindex="-1"></a>        <span class="dt">int</span> number <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb16-26"><a href="#cb16-26" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(!</span>parse_int<span class="op">(</span>line<span class="op">,</span> <span class="op">&amp;</span>number<span class="op">))</span> <span class="op">{</span></span>
+<span id="cb16-27"><a href="#cb16-27" aria-hidden="true" tabindex="-1"></a>            fprintf<span class="op">(</span>stderr<span class="op">,</span> <span class="st">&quot;sum: line </span><span class="sc">%d</span><span class="st">: not a whole number: [</span><span class="sc">%s</span><span class="st">]</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> line_number<span class="op">,</span> line<span class="op">);</span></span>
+<span id="cb16-28"><a href="#cb16-28" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> EXIT_FAILURE<span class="op">;</span></span>
+<span id="cb16-29"><a href="#cb16-29" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb16-30"><a href="#cb16-30" aria-hidden="true" tabindex="-1"></a>        sum <span class="op">+=</span> number<span class="op">;</span></span>
+<span id="cb16-31"><a href="#cb16-31" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb16-32"><a href="#cb16-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-33"><a href="#cb16-33" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%lld\n</span><span class="st">&quot;</span><span class="op">,</span> sum<span class="op">);</span></span>
+<span id="cb16-34"><a href="#cb16-34" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> EXIT_SUCCESS<span class="op">;</span></span>
+<span id="cb16-35"><a href="#cb16-35" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>$ gcc -std=c17 -Wall -Wextra -pedantic -o sum exercises/39/05-sum/main.c exercises/39/05-sum/parse.c
+$ printf &#39;5\n7\n&#39; | ./sum
+12</code></pre>
+<p>Folder <code>tests/</code> berisi pasangan file:
+<code>NAME-input.txt</code> diberikan ke program, dan
+<code>NAME-expected.txt</code> adalah apa yang harus dicetaknya. Baris
+terakhir setiap file expected adalah exit status-nya:</p>
+<pre><code>$ cat exercises/39/05-sum/tests/bad-line-input.txt
+5
+7
+seven
+9
+$ cat exercises/39/05-sum/tests/bad-line-expected.txt
+sum: line 3: not a whole number: [seven]
+exit status 1</code></pre>
+<p>Kasus-kasusnya mengikuti daftar tadi: <code>simple</code>,
+<code>empty</code> (file kosong, jumlah 0), <code>blank-lines</code>,
+<code>bad-line</code>, <code>large</code> (dua kali
+<code>INT_MAX</code>, yang hanya muat karena <code>sum</code> bertipe
+<code>long long</code>), dan <code>crlf</code> (file dengan akhir baris
+Windows).</p>
+<p>Script bash pendek menjalankan semuanya. Ini
+<a class="src-link" href="../exercises/39/05-sum/run-tests.sh" target="_blank" rel="noopener"><code>exercises/39/05-sum/run-tests.sh</code></a>:</p>
+<div class="sourceCode" id="cb19"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="co">#!/bin/bash</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Chapter 39 example: end-to-end tests for ./sum. For every</span></span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a><span class="co"># tests/NAME-input.txt it runs ./sum with that file as input, and</span></span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a><span class="co"># compares everything the program printed, plus its exit status, with</span></span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a><span class="co"># tests/NAME-expected.txt.</span></span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Run from ~/c-work, after compiling ./sum:</span></span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a><span class="co">#   bash exercises/39/05-sum/run-tests.sh</span></span>
+<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a><span class="va">tests</span><span class="op">=</span><span class="st">&quot;</span><span class="va">$(</span><span class="fu">dirname</span> <span class="st">&quot;</span><span class="va">$0</span><span class="st">&quot;</span><span class="va">)</span><span class="st">/tests&quot;</span></span>
+<span id="cb19-10"><a href="#cb19-10" aria-hidden="true" tabindex="-1"></a><span class="va">failed</span><span class="op">=</span>0</span>
+<span id="cb19-11"><a href="#cb19-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-12"><a href="#cb19-12" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> input <span class="kw">in</span> <span class="st">&quot;</span><span class="va">$tests</span><span class="st">&quot;</span>/<span class="pp">*</span>-input.txt<span class="kw">;</span> <span class="cf">do</span></span>
+<span id="cb19-13"><a href="#cb19-13" aria-hidden="true" tabindex="-1"></a>    <span class="va">name</span><span class="op">=</span><span class="va">$(</span><span class="fu">basename</span> <span class="st">&quot;</span><span class="va">$input</span><span class="st">&quot;</span> <span class="at">-input.txt</span><span class="va">)</span></span>
+<span id="cb19-14"><a href="#cb19-14" aria-hidden="true" tabindex="-1"></a>    <span class="kw">{</span> <span class="ex">./sum</span> <span class="op">&lt;</span> <span class="st">&quot;</span><span class="va">$input</span><span class="st">&quot;</span> <span class="dv">2</span><span class="op">&gt;&amp;</span><span class="dv">1</span><span class="kw">;</span> <span class="bu">echo</span> <span class="st">&quot;exit status </span><span class="va">$?</span><span class="st">&quot;</span><span class="kw">;</span> <span class="kw">}</span> <span class="op">&gt;</span> actual.txt</span>
+<span id="cb19-15"><a href="#cb19-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="fu">diff</span> <span class="st">&quot;</span><span class="va">$tests</span><span class="st">/</span><span class="va">$name</span><span class="st">-expected.txt&quot;</span> actual.txt<span class="kw">;</span> <span class="cf">then</span></span>
+<span id="cb19-16"><a href="#cb19-16" aria-hidden="true" tabindex="-1"></a>        <span class="bu">echo</span> <span class="st">&quot;pass: </span><span class="va">$name</span><span class="st">&quot;</span></span>
+<span id="cb19-17"><a href="#cb19-17" aria-hidden="true" tabindex="-1"></a>    <span class="cf">else</span></span>
+<span id="cb19-18"><a href="#cb19-18" aria-hidden="true" tabindex="-1"></a>        <span class="bu">echo</span> <span class="st">&quot;FAIL: </span><span class="va">$name</span><span class="st">&quot;</span></span>
+<span id="cb19-19"><a href="#cb19-19" aria-hidden="true" tabindex="-1"></a>        <span class="va">failed</span><span class="op">=</span><span class="va">$((failed</span> <span class="op">+</span> <span class="dv">1</span><span class="va">))</span></span>
+<span id="cb19-20"><a href="#cb19-20" aria-hidden="true" tabindex="-1"></a>    <span class="cf">fi</span></span>
+<span id="cb19-21"><a href="#cb19-21" aria-hidden="true" tabindex="-1"></a><span class="cf">done</span></span>
+<span id="cb19-22"><a href="#cb19-22" aria-hidden="true" tabindex="-1"></a><span class="fu">rm</span> <span class="at">-f</span> actual.txt</span>
+<span id="cb19-23"><a href="#cb19-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-24"><a href="#cb19-24" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="bu">[</span> <span class="st">&quot;</span><span class="va">$failed</span><span class="st">&quot;</span> <span class="ot">-gt</span> 0 <span class="bu">]</span><span class="kw">;</span> <span class="cf">then</span></span>
+<span id="cb19-25"><a href="#cb19-25" aria-hidden="true" tabindex="-1"></a>    <span class="bu">echo</span> <span class="st">&quot;</span><span class="va">$failed</span><span class="st"> test(s) failed.&quot;</span></span>
+<span id="cb19-26"><a href="#cb19-26" aria-hidden="true" tabindex="-1"></a>    <span class="bu">exit</span> 1</span>
+<span id="cb19-27"><a href="#cb19-27" aria-hidden="true" tabindex="-1"></a><span class="cf">fi</span></span>
+<span id="cb19-28"><a href="#cb19-28" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="st">&quot;All tests passed.&quot;</span></span></code></pre></div>
+<pre><code>$ bash exercises/39/05-sum/run-tests.sh
+pass: bad-line
+pass: blank-lines
+pass: crlf
+pass: empty
+pass: large
+pass: simple
+All tests passed.</code></pre>
+<p>Bash adalah bahasa tersendiri; ini bagian-bagian yang dipakai
+script-nya:</p>
+<ul>
+<li><strong><code>$(dirname "$0")</code></strong>: <code>$0</code>
+adalah path yang dipakai untuk menjalankan script, dan
+<code>dirname</code> menghapus nama file darinya, jadi
+<code>tests</code> adalah folder <code>tests/</code> di sebelah script,
+dari mana pun kamu menjalankannya.</li>
+<li><strong><code>for input in "$tests"/*-input.txt; do ... done</code></strong>
+menjalankan badannya sekali untuk setiap file yang cocok, dalam urutan
+abjad.</li>
+<li><strong><code>basename "$input" -input.txt</code></strong> menghapus
+folder dan akhirannya: <code>.../tests/bad-line-input.txt</code> menjadi
+<code>bad-line</code>.</li>
+<li><strong><code>{ ./sum &lt; "$input" 2&gt;&amp;1; echo "exit status $?"; } &gt; actual.txt</code></strong>
+menjalankan <code>sum</code> dengan file itu sebagai input-nya.
+<code>2&gt;&amp;1</code> mengirim <code>stderr</code> ke tempat yang
+sama dengan <code>stdout</code>, jadi pesannya ikut dibandingkan. Lalu
+<code>echo</code> menambahkan exit status-nya. Kurung kurawal
+mengelompokkan kedua perintah, supaya output keduanya masuk ke
+<code>actual.txt</code>.</li>
+<li><strong><code>diff expected actual.txt</code></strong> tidak
+mencetak apa-apa dan berhasil kalau kedua file sama. Kalau tidak, ia
+mencetak baris-baris yang berbeda dan gagal, dan <code>if</code>-nya
+mengambil cabang <code>else</code>.</li>
+<li><strong><code>failed=$((failed + 1))</code></strong> adalah
+aritmetika di bash. Di akhir, script itu sendiri keluar dengan 1 kalau
+ada test yang gagal, jadi bisa dipakai di rangkaian
+<code>&amp;&amp;</code> dan oleh <code>make</code>.</li>
+</ul>
+<p><code>.sh</code> adalah akhiran yang biasa untuk script shell.
+<code>bash file.sh</code> menjalankannya; Bab 40 menunjukkan cara
+menjalankannya dari <code>Makefile</code>.</p>
+<h3 id="kalau-test-gagal">Kalau test gagal</h3>
+<p>Jadikan <code>sum</code> sebuah <code>int</code> di
+<code>main.c</code> (dan cetak dengan <code>%d</code>), compile, lalu
+jalankan test-nya:</p>
+<pre><code>$ bash exercises/39/05-sum/run-tests.sh
+pass: bad-line
+pass: blank-lines
+pass: crlf
+pass: empty
+1c1
+&lt; 4294967294
+---
+&gt; -2
+FAIL: large
+pass: simple
+1 test(s) failed.</code></pre>
+<p><code>diff</code> dibaca sebagai instruksi untuk mengubah file
+pertama menjadi file kedua: <code>1c1</code> berarti "baris 1 berubah
+menjadi baris 1". Baris dengan <code>&lt;</code> berasal dari file
+expected, baris dengan <code>&gt;</code> dari output sebenarnya. Program
+mencetak -2, jumlah dua <code>INT_MAX</code> setelah overflow di
+<code>int</code>.</p>
+<div class="note">
+<p>Tulis setiap file expected dengan tangan, dari apa yang
+<strong>seharusnya</strong> dicetak program. Menyalin output program
+saat ini ke file expected hanya merekam apa yang dilakukannya sekarang,
+termasuk bug-nya.</p>
+</div>
+<p>Satu detail lagi: kalau <code>stdout</code> dikirim ke file, ia
+menunggu di buffer sampai program berakhir (Bab 36), sedangkan
+<code>stderr</code> langsung ditulis. Program yang mencetak hasil dan
+pesan error menghasilkannya di <code>actual.txt</code> dalam urutan yang
+berbeda dari di terminal: semua baris error lebih dulu. <code>sum</code>
+berhenti di error pertama dan tidak mencetak apa-apa lagi, jadi di sini
+tidak masalah; Soal PR 4 bertemu dengannya.</p>
+<h2 id="menulis-test-lebih-dulu">Menulis test lebih dulu</h2>
+<p>Sejauh ini test ditulis untuk kode yang sudah ada. Cara sebaliknya
+juga bisa: tulis test lebih dulu, dari daftar kasus, baru fungsinya.
+Menulis kasusnya lebih dulu membuatmu memutuskan apa yang harus
+dilakukan fungsi di setiap situasi sebelum kamu sibuk dengan
+caranya.</p>
+<p>Fungsinya: <code>count_words</code>, yang menghitung kata yang
+dipisahkan satu spasi atau lebih. Kasus-kasusnya, sebelum ada kode:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Teks</th>
+<th>Kata</th>
+<th>Kenapa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>""</code></td>
+<td>0</td>
+<td>kosong</td>
+</tr>
+<tr>
+<td><code>"hello"</code></td>
+<td>1</td>
+<td>satu kata</td>
+</tr>
+<tr>
+<td><code>"hello world"</code></td>
+<td>2</td>
+<td>kasus normal</td>
+</tr>
+<tr>
+<td><code>"a b c d"</code></td>
+<td>4</td>
+<td>kata satu huruf</td>
+</tr>
+<tr>
+<td><code>"   "</code></td>
+<td>0</td>
+<td>hanya spasi</td>
+</tr>
+<tr>
+<td><code>"  hello"</code></td>
+<td>1</td>
+<td>spasi di depan</td>
+</tr>
+<tr>
+<td><code>"hello  "</code></td>
+<td>1</td>
+<td>spasi di belakang</td>
+</tr>
+<tr>
+<td><code>"one   two"</code></td>
+<td>2</td>
+<td>beberapa spasi di antaranya</td>
+</tr>
+</tbody>
+</table></div>
+<p>Setiap baris menjadi sebuah <code>CHECK</code>. Versi pertama
+fungsinya adalah yang paling jelas: hitung spasinya, tambah satu.</p>
+<div class="sourceCode" id="cb22"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="dt">size_t</span> count_words<span class="op">(</span><span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>text<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>    <span class="dt">size_t</span> count <span class="op">=</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">size_t</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> text<span class="op">[</span>i<span class="op">]</span> <span class="op">!=</span> <span class="ch">&#39;</span><span class="sc">\0</span><span class="ch">&#39;</span><span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>text<span class="op">[</span>i<span class="op">]</span> <span class="op">==</span> <span class="ch">&#39; &#39;</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>            count<span class="op">++;</span></span>
+<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb22-8"><a href="#cb22-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> count<span class="op">;</span></span>
+<span id="cb22-9"><a href="#cb22-9" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>$ ./test-first
+exercises/39/06-test-first.c:38: check failed: count_words(&quot;&quot;) == 0
+exercises/39/06-test-first.c:42: check failed: count_words(&quot;   &quot;) == 0
+exercises/39/06-test-first.c:43: check failed: count_words(&quot;  hello&quot;) == 1
+exercises/39/06-test-first.c:44: check failed: count_words(&quot;hello  &quot;) == 1
+exercises/39/06-test-first.c:45: check failed: count_words(&quot;one   two&quot;) == 2
+5 of 8 checks failed.</code></pre>
+<p>Versi itu lolos tiga kasus normal, yaitu yang akan dipakai kalau
+mencoba cepat dengan tangan, dan gagal di setiap kasus tepi. Menghitung
+spasi adalah ide yang salah: sebuah kata dimulai di tempat bukan-spasi
+mengikuti spasi, atau di awal. Versi kedua mencatat apakah ia sedang di
+dalam kata, dan menghitung saat-saat ia memasuki kata. Ini fungsi di
+<a class="src-link" href="../exercises/39/06-test-first.c" target="_blank" rel="noopener"><code>exercises/39/06-test-first.c</code></a>:</p>
+<div class="sourceCode" id="cb24"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="dt">size_t</span> count_words<span class="op">(</span><span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>text<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>    <span class="dt">size_t</span> count <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> in_word <span class="op">=</span> <span class="kw">false</span><span class="op">;</span></span>
+<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">size_t</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> text<span class="op">[</span>i<span class="op">]</span> <span class="op">!=</span> <span class="ch">&#39;</span><span class="sc">\0</span><span class="ch">&#39;</span><span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb24-5"><a href="#cb24-5" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>text<span class="op">[</span>i<span class="op">]</span> <span class="op">==</span> <span class="ch">&#39; &#39;</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb24-6"><a href="#cb24-6" aria-hidden="true" tabindex="-1"></a>            in_word <span class="op">=</span> <span class="kw">false</span><span class="op">;</span></span>
+<span id="cb24-7"><a href="#cb24-7" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span> <span class="cf">else</span> <span class="cf">if</span> <span class="op">(!</span>in_word<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb24-8"><a href="#cb24-8" aria-hidden="true" tabindex="-1"></a>            in_word <span class="op">=</span> <span class="kw">true</span><span class="op">;</span></span>
+<span id="cb24-9"><a href="#cb24-9" aria-hidden="true" tabindex="-1"></a>            count<span class="op">++;</span></span>
+<span id="cb24-10"><a href="#cb24-10" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb24-11"><a href="#cb24-11" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb24-12"><a href="#cb24-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> count<span class="op">;</span></span>
+<span id="cb24-13"><a href="#cb24-13" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>$ ./test-first
+All 8 checks passed.</code></pre>
+<p>(Nomor baris di jalan pertama milik versi pertama file itu.) Test-nya
+tetap sama sementara fungsinya berubah; test itulah yang mengatakan
+bahwa versi kedua sudah selesai.</p>
+<h2 id="kode-yang-mudah-di-test">Kode yang mudah di-test</h2>
+<p>Sebagian kode mudah di-test, dan sebagian hampir tidak bisa.
+Perbedaannya ada di cara kode itu dipecah:</p>
+<ul>
+<li><strong>Fungsi yang me-return hasilnya</strong> bisa diperiksa
+dengan satu <code>CHECK</code>. Fungsi yang mencetak hasilnya hanya bisa
+di-test dari luar, dengan membandingkan output.</li>
+<li><strong>Pisahkan membaca dan memutuskan.</strong>
+<code>parse_int</code> menerima string, bukan <code>FILE *</code>, jadi
+test bisa memberinya teks apa saja tanpa file. <code>sum</code> membaca
+di <code>main</code>, dan memutuskan di <code>parse_int</code>.</li>
+<li><strong>Modul dengan header</strong> bisa di-test tanpa programnya:
+file test menggantikan <code>main.c</code>.</li>
+<li><strong>Fungsi yang melaporkan kegagalan</strong> (Bab 38) bisa
+di-test untuk kegagalannya:
+<code>CHECK(!stack_pop(s, &amp;value))</code>. Fungsi yang mencetak
+pesan lalu memanggil <code>exit</code> tidak bisa.</li>
+</ul>
+<p>Kalau sebuah fungsi sulit di-test, itu sering tanda bahwa ia
+mengerjakan dua tugas, dan memecahnya membuat kode dan test-nya
+sama-sama lebih sederhana.</p>
+<h2 id="pr">PR</h2>
+<p>File PR ada di <a class="src-link" href="../exercises/39/homework/" target="_blank" rel="noopener"><code>exercises/39/homework/</code></a>. Setiap starter
+bisa di-compile dan dijalankan. Compile setiap program test dengan
+<code>-g -fsanitize=address</code>, seperti di baris Compile-nya.</p>
+<div class="homework">
+<h3 id="soal-1--test-clamp">Soal 1 — Test clamp</h3>
+<p>Buka <a class="src-link" href="../exercises/39/homework/01-test-clamp.c" target="_blank" rel="noopener"><code>exercises/39/homework/01-test-clamp.c</code></a>.
+<code>clamp</code> sudah jadi dan <code>test_clamp</code> punya satu
+pemeriksaan. Tambahkan pemeriksaan untuk nilai di bawah dan di atas
+rentang, kedua tepinya, rentang di mana <code>low</code> dan
+<code>high</code> sama, dan rentang negatif. Lalu rusak
+<code>clamp</code> dengan sengaja dan lihat pemeriksaan mana yang
+menangkapnya:</p>
+<pre><code>All 7 checks passed.</code></pre>
+<h3 id="soal-2--temukan-bug-nya-dengan-test">Soal 2 — Temukan bug-nya
+dengan test</h3>
+<p>Folder: <a class="src-link" href="../exercises/39/homework/02-trim/" target="_blank" rel="noopener"><code>exercises/39/homework/02-trim/</code></a>.
+<code>text_trim</code> menghapus spasi di kedua ujung string, di tempat.
+Ia lolos satu test di <code>test_text.c</code> dan tetap punya bug.
+Tambahkan pemeriksaan untuk setiap kasus tepi (kosong, hanya spasi,
+tanpa spasi, satu karakter, spasi di tengah), jalankan di bawah
+AddressSanitizer, dan perbaiki <code>text.c</code> sampai setiap
+pemeriksaan lolos dan jalannya bersih.</p>
+<h3 id="soal-3--test-list-nya">Soal 3 — Test list-nya</h3>
+<p>Folder: <a class="src-link" href="../exercises/39/homework/03-test-list/" target="_blank" rel="noopener"><code>exercises/39/homework/03-test-list/</code></a>.
+<code>int_list</code> dari Bab 32 sekarang menjadi modul, dengan
+<code>list_get</code> yang baru. Tulis <code>test_int_list.c</code>:
+list baru kosong, satu nilai, 100 nilai, indeks yang salah membiarkan
+nilainya, dan list yang sudah dibebaskan bisa dipakai lagi. Lalu rusak
+modulnya dengan sengaja dan lihat pemeriksaan mana yang
+menangkapnya.</p>
+<h3 id="soal-4--test-end-to-end-untuk-grades">Soal 4 — Test end-to-end
+untuk grades</h3>
+<p>Folder: <a class="src-link" href="../exercises/39/homework/04-grades-tests/" target="_blank" rel="noopener"><code>exercises/39/homework/04-grades-tests/</code></a>.
+<code>grades.c</code> adalah solusi PR 38 Soal 4, dan
+<code>run-tests.sh</code> menjalankannya untuk setiap kasus di
+<code>tests/</code>. Ada satu kasus. Tambahkan kasus untuk input kosong,
+setiap batas nilai, baris yang salah, dan campuran baris benar dan
+salah, dengan file expected yang ditulis dengan tangan dari
+aturannya:</p>
+<pre><code>$ bash exercises/39/homework/04-grades-tests/run-tests.sh
+pass: bad-lines
+pass: basic
+pass: boundaries
+pass: empty
+pass: mixed
+All tests passed.</code></pre>
+<h3 id="tantangan--test-lebih-dulu">Tantangan — Test lebih dulu</h3>
+<p>Buka <a class="src-link" href="../exercises/39/homework/05-parse-time.c" target="_blank" rel="noopener"><code>exercises/39/homework/05-parse-time.c</code></a>.
+<code>parse_time</code> mengubah waktu yang ditulis <code>HH:MM</code>
+menjadi menit sejak tengah malam. Starter-nya punya versi pertama yang
+hanya memeriksa panjangnya. Tulis test-nya lebih dulu, untuk waktu yang
+harus berhasil dan teks yang harus gagal, jalankan terhadap versi
+pertama, lalu selesaikan <code>parse_time</code> sampai semuanya
+lolos.</p>
+</div>
+<p>Stuck atau sudah selesai? Buka <a
+href="39-testing-solutions.html">halaman solusi PR</a>.</p>
 
     </article>
     <nav class="pager">
