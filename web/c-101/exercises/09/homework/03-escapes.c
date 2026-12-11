@@ -1,0 +1,16 @@
+// Homework 09, problem 3.
+// Print these two lines exactly, quotes and backslashes included:
+//   Keiko said "GCC lives in C:\msys64\ucrt64\bin"
+//   Done.
+// Use escape sequences. One puts call per line.
+//
+// Compile: gcc -std=c17 -Wall -Wextra -pedantic -o escapes exercises/09/homework/03-escapes.c
+// Run:     .\escapes.exe
+
+#include <stdio.h>
+
+int main(void) {
+    // TODO: write the calls here, in place of this placeholder line:
+    puts("TODO: replace this line");
+    return 0;
+}
