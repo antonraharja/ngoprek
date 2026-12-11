@@ -463,6 +463,8 @@ def pandoc_body(md_path):
         "--from", "gfm+definition_lists+fenced_divs+raw_html",
         "--to", "html5",
         "--highlight-style", "tango",
+        # Keep tabs in code: a Makefile recipe line must start with a tab.
+        "--preserve-tabs",
     ]
     result = subprocess.run(cmd, input=text, capture_output=True, text=True)
     if result.returncode != 0:

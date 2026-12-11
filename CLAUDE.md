@@ -61,7 +61,7 @@ PDFs are not published. `--pdf` takes an output directory and refuses one inside
 
 The page shell is assembled in Python, not by pandoc:
 
-- Pandoc converts only the Markdown body of each chapter to an HTML fragment (`--from gfm+definition_lists+fenced_divs+raw_html`). Python injects the sidebar, pager, and head into `formats/html/template.html`, which uses `$title$`, `$sidebar$`, `$body$`, and pandoc-style `$if(prev_url)$...$endif$` placeholders, because pandoc HTML-escapes template variables.
+- Pandoc converts only the Markdown body of each chapter to an HTML fragment (`--from gfm+definition_lists+fenced_divs+raw_html`), with `--preserve-tabs` so tabs in code blocks stay tabs (a Makefile recipe needs one); `pre` sets `tab-size: 4` in `style.css` and `print.css`. Python injects the sidebar, pager, and head into `formats/html/template.html`, which uses `$title$`, `$sidebar$`, `$body$`, and pandoc-style `$if(prev_url)$...$endif$` placeholders, because pandoc HTML-escapes template variables.
 - Solution pages (`*-solutions.md`) are kept out of the sidebar (`is_solution`) but stay reachable through the in-page link at the end of each chapter and prev/next. When viewing a solution, the sidebar highlights its parent chapter (`highlight_href_for`).
 - Pages listed in `summary.md` but missing on disk become stubs with a warning (placeholders are allowed).
 - `exercises/` and `projects/` are also packed into `<book>-files.zip`, linked from the book root page. Entries are sorted with a fixed timestamp, so unchanged sources give an identical file.
