@@ -1,7 +1,7 @@
 // Chapter 14 example: copying text with strcpy and with snprintf.
 //
 // Compile: gcc -std=c17 -Wall -Wextra -pedantic -o copy exercises/14/01-copy.c
-// Run:     .\copy.exe
+// Run:     ./copy
 
 #include <stdio.h>
 #include <string.h>

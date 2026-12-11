@@ -1,7 +1,7 @@
 // Chapter 07 example: comments.
 // A single-line comment starts with two slashes.
 // Compile: gcc -std=c17 -Wall -Wextra -pedantic -o comments exercises/07/04-comments.c
-// Run:     .\comments.exe
+// Run:     ./comments
 
 #include <stdio.h>
 

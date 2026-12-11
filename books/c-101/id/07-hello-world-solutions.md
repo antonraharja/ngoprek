@@ -47,7 +47,7 @@ Tiga panggilan `puts` tanpa `\n` menghasilkan output yang sama.
 **Kesalahan umum.**
 
 - Lupa `\n`. Semuanya lalu masuk ke **satu** baris,
-  `Hello there!KeikoMinecraft`, dengan prompt PowerShell menempel di ujungnya.
+  `Hello there!KeikoMinecraft`, dengan prompt terminal menempel di ujungnya.
 - Menulis `/n` alih-alih `\n`. Garis miringnya terbalik, jadi itu bukan escape
   sequence; `/n` dicetak sebagai dua karakter `/` dan `n`.
 - Lupa tanda kutip. `printf(Hello there!\n);` tidak bisa di-compile: tanpa tanda
@@ -126,7 +126,7 @@ gratis.
 //   All good now.
 //
 // Compile: gcc -std=c17 -Wall -Wextra -pedantic -o fix exercises/07/homework/03-fix-the-error.c
-// Run:     .\fix.exe
+// Run:     ./fix
 
 #include <studio.h>
 
@@ -181,9 +181,9 @@ sudah benar.)
 
 **Kesalahan umum.**
 
-- Memperbaiki satu hal lalu menjalankan `.exe` yang lama tanpa meng-compile
-  lagi. Kalau GCC gagal, tidak ada `.exe` baru, dan `.\fix.exe` entah tidak ada
-  atau masih sisa dari compile sebelumnya.
+- Memperbaiki satu hal lalu menjalankan program yang lama tanpa meng-compile
+  lagi. Kalau GCC gagal, tidak ada `fix` baru, dan `./fix` entah tidak ada atau
+  masih sisa dari compile sebelumnya.
 - Memperbaiki `Printf` dengan mengarang nama lain. `stdio.h` hanya punya
   nama-nama yang dimilikinya. Kalau ragu, ketik nama pelan-pelan dan periksa
   terhadap buku, atau ikuti saran `did you mean` dari GCC.

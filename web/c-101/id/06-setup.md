@@ -9,167 +9,234 @@ Sebelum menulis C, ada tiga hal yang perlu ada di komputer:
 
 Bab ini memandu persiapan ketiga hal tersebut di Windows 10 atau 11.
 
-Di Windows, GCC didapat dari **MSYS2**, kumpulan alat yang membawa GCC dan
-program lain dari dunia Linux ke Windows. Persiapannya ada tiga langkah:
-instal MSYS2, pakai MSYS2 untuk menginstal GCC, lalu beri tahu Windows di
-mana GCC berada supaya bisa dipakai dari terminal mana pun.
+Compiler-nya tidak berjalan langsung di Windows. Compiler berjalan di
+**WSL2** (Windows Subsystem for Linux), fitur Windows yang menjalankan
+sistem Linux sungguhan di dalam Windows, berdampingan dengan program lain.
+Sistem Linux yang dipakai buku ini adalah **Ubuntu**. GCC diinstal di
+Ubuntu, program C-mu di-compile dan dijalankan di sana, dan kamu mengetik
+perintahnya di jendela terminal Ubuntu. Editornya tetap program Windows
+biasa yang membuka file di dalam Ubuntu. Persiapannya ada empat langkah:
+instal WSL2 dan Ubuntu, instal GCC di Ubuntu, pelajari beberapa perintah
+terminal, lalu instal editornya.
 
-## 1. Instal MSYS2
+## 1. Instal WSL2 dan Ubuntu
 
-Ada lebih dari satu cara untuk menginstal MSYS2. Pilih **salah satu** dari
-dua cara di bawah. Kalau cara pertama gagal, coba cara kedua.
+WSL2 membutuhkan Windows 10 versi 2004 atau lebih baru (build 19041 atau
+lebih baru), atau Windows 11. Untuk mengeceknya, tekan **tombol Windows +
+R**, ketik **`winver`**, lalu tekan **Enter**. Jendela yang muncul
+menampilkan versi dan nomor build-nya.
 
-### Cara A: winget
+1. Tekan **tombol Windows** dan ketik **`PowerShell`**. Di daftar sebelah
+   kanan, pilih **Run as administrator**, lalu jawab **Yes** saat Windows
+   bertanya apakah boleh.
+2. Ketik perintah ini dan tekan **Enter**:
 
-Windows 10 dan 11 sudah punya `winget`, alat untuk menginstal software dari
-command line. Cara pakainya:
+        wsl --install
 
-1. Tekan **tombol Windows**, ketik **`PowerShell`**, dan buka.
-2. Ketik:
+    Perintah ini menyalakan fitur WSL2 dan mengunduh **Ubuntu**, distribusi
+    bawaan yang diinstal `wsl --install`. Prosesnya makan waktu beberapa
+    menit.
 
-        winget search MSYS2
+3. Setelah selesai, restart komputer.
+4. Setelah restart, jendela Ubuntu mungkin terbuka sendiri untuk
+   menyelesaikan instalasi. Kalau tidak, tekan **tombol Windows**, ketik
+   **`Ubuntu`**, dan buka.
+5. Saat pertama kali dijalankan, Ubuntu memintamu membuat user Linux:
+   pertama username, lalu password yang diketik dua kali. Pakai username
+   pendek dengan huruf kecil tanpa spasi, misalnya `budi`. Akun ini hanya
+   milik Ubuntu. Tidak harus sama dengan nama atau password Windows-mu.
 
-    Akan muncul tabel yang menampilkan paket dengan nama atau deskripsi yang
-    cocok. Cari paket bernama **MSYS2**. Salin nilai di kolom **Id** untuk
-    baris itu (biasanya terlihat seperti `MSYS2.MSYS2`).
+::: warn
+Saat kamu mengetik password, tidak ada yang muncul di layar: tidak ada
+huruf, tidak ada titik. Ini normal di terminal Linux. Ketik saja lalu tekan
+**Enter**. Ingat password-nya: Ubuntu memintanya setiap kali kamu menginstal
+software.
+:::
 
-3. Instal dengan:
+Kalau prompt sudah muncul, Ubuntu siap dipakai. Bentuknya seperti ini,
+dengan username dan nama komputermu:
 
-        winget install --id <tempel-id-di-sini>
+    budi@LAPTOP:~$
 
-    Misalnya, jika Id-nya adalah `MSYS2.MSYS2`, perintahnya adalah
-    `winget install --id MSYS2.MSYS2`.
-
-4. Setelah selesai, buka **File Explorer** dan pastikan folder `C:\msys64`
-   ada. Di situlah MSYS2 berada. Kalau folder itu ada, lewati ke langkah 2.
-
-### Cara B: unduh dari msys2.org
-
-Kalau `winget` tidak berhasil, instal MSYS2 secara manual:
-
-1. Buka <https://www.msys2.org/> dan unduh installer-nya (nama filenya
-   diawali `msys2-x86_64-` dan berakhiran `.exe`).
-2. Jalankan installer yang sudah diunduh.
-3. Biarkan folder instalasi bawaannya, `C:\msys64`, dan klik terus sampai
-   selesai.
-4. Kalau layar terakhir menawarkan untuk menjalankan MSYS2 sekarang, kamu boleh
-   menghilangkan centangnya. Langkah berikutnya membuka jendela yang tepat
-   berdasarkan namanya.
-
-::: note
-Sisa buku ini mengasumsikan MSYS2 ada di `C:\msys64`. Kalau kamu menginstalnya
-di tempat lain, pakai folder milikmu di setiap tempat buku ini menulis
-`C:\msys64`.
+::: warn
+Kalau `wsl --install` atau peluncuran pertama Ubuntu berhenti dengan pesan
+yang menyebut virtualization, berarti dukungan virtualisasi prosesor sedang
+mati. Dukungan ini dinyalakan di pengaturan BIOS/UEFI komputer, biasanya
+dengan nama **Intel Virtualization Technology (VT-x)**, **Intel VT**, atau
+**SVM Mode** di prosesor AMD. Cara membuka pengaturan itu tergantung
+pembuat komputernya; cari nama model komputermu ditambah "enable
+virtualization". Setelah dinyalakan, jalankan `wsl --install` lagi.
 :::
 
 ## 2. Instal GCC
 
-MSYS2 menginstal paket dengan perintahnya sendiri, `pacman`, yang berjalan di
-terminal MSYS2, bukan di PowerShell.
+Ubuntu menginstal software dengan `apt`, package manager-nya. Mulai dari
+sini, semuanya diketik di jendela Ubuntu, bukan di PowerShell.
 
-1. Tekan **tombol Windows**, ketik **`MSYS2 UCRT64`**, dan buka. Sebuah jendela
-   terminal terbuka dengan prompt yang berakhiran `$`.
-2. Ketik perintah ini dan tekan **Enter**:
+Di buku ini, baris yang diawali `$ ` adalah perintah yang kamu ketik di
+terminal Ubuntu. `$` mewakili prompt (`budi@LAPTOP:~$`); jangan ikut
+diketik. Baris tanpa `$` adalah yang dicetak terminal sebagai balasan.
 
-        pacman -S mingw-w64-ucrt-x86_64-gcc
+1. Perbarui daftar paket yang tersedia di Ubuntu:
 
-3. `pacman` menampilkan daftar yang akan diinstal dan bertanya
-   `Proceed with installation? [Y/n]`. Tekan **Enter** untuk menyetujui.
-   `pacman` mengunduh dan menginstal GCC, yang memakan waktu satu atau dua
-   menit.
-4. Tutup jendela MSYS2 setelah prompt muncul lagi. Kamu tidak akan
-   membutuhkannya lagi untuk buku ini.
+        $ sudo apt update
 
-::: warn
-Ketik nama paketnya persis: `mingw-w64-ucrt-x86_64-gcc`. MSYS2 punya beberapa
-lingkungan, dan masing-masing punya GCC sendiri. Menu Start menampilkan entri
-seperti **MSYS2 MSYS** dan **MSYS2 MINGW64** di samping **MSYS2 UCRT64**. Buku
-ini memakai UCRT64. Nama paket yang berbeda menaruh GCC di folder lain, dan
-langkah berikutnya tidak akan menemukannya.
-:::
+    `sudo` menjalankan perintah sebagai administrator. Pertama kali, `sudo`
+    bertanya `[sudo] password for budi:`. Ketik password Linux dari langkah
+    1 (sekali lagi, tidak terlihat) lalu tekan **Enter**.
 
-## 3. Tambahkan GCC ke PATH
+2. Instal GCC:
 
-`PATH` adalah daftar folder tempat Windows mencari program saat kamu mengetik
-sebuah perintah. GCC sekarang ada di `C:\msys64\ucrt64\bin`, yang belum masuk
-daftar itu, jadi PowerShell belum bisa menemukannya. Untuk menambahkannya:
+        $ sudo apt install build-essential
 
-1. Tekan **tombol Windows**, ketik **`environment`**, dan pilih
-   **Edit environment variables for your account**.
-2. Di kotak atas, **User variables**, pilih baris **Path** dan klik
-   **Edit...**.
-3. Klik **New** dan ketik:
+    `build-essential` adalah paket yang membawa GCC, `make`, dan file yang
+    dibutuhkan program C untuk di-compile. `apt` menampilkan daftar yang
+    akan diinstal dan bertanya `Do you want to continue? [Y/n]`. Tekan
+    **Enter** untuk menyetujui. `apt` mengunduh dan menginstal semuanya,
+    yang memakan waktu satu atau dua menit.
 
-        C:\msys64\ucrt64\bin
+3. Verifikasi instalasi:
 
-4. Klik **OK** di jendela ini, lalu **OK** di jendela di belakangnya.
-5. Tutup semua jendela PowerShell yang terbuka, lalu buka yang baru. Jendela
-   yang sudah terbuka sebelumnya masih memakai `PATH` yang lama.
-6. Verifikasi instalasi:
-
-        gcc --version
+        $ gcc --version
 
     Kamu harusnya melihat beberapa baris. Baris pertama dimulai dengan
-    `gcc.exe (` dan berisi `Built by MSYS2 project`, diikuti nomor versi.
-    Kalau sudah muncul, GCC sudah terinstal.
+    `gcc (Ubuntu`, diikuti nomor versi. Lalu cek `make`, yang dipakai di
+    Bab 40:
+
+        $ make --version
+
+    Baris pertamanya dimulai dengan `GNU Make`. Kalau keduanya muncul, GCC
+    sudah terinstal.
 
 ::: warn
-Kalau `gcc --version` menampilkan `'gcc' is not recognized as the name of a
-cmdlet, function, script file, or operable program`, berarti PowerShell tidak
-menemukan GCC. Pastikan kamu sudah membuka jendela baru. Lalu buka folder
-`C:\msys64\ucrt64\bin` di File Explorer dan pastikan `gcc.exe` ada di sana.
-Kalau tidak ada, ulangi langkah 2 dan periksa nama paketnya. Kalau ada, buka
-lagi daftar **Path** dan periksa baris yang kamu tambahkan, siapa tahu ada salah
-ketik.
+Kalau `gcc --version` menampilkan `Command 'gcc' not found` atau
+`gcc: command not found`, paket `build-essential` belum terinstal.
+Jalankan lagi kedua perintah di langkah ini dan periksa pesan error di
+bagian akhir output `apt`.
 :::
 
-## 4. Instal editor kode
+## 3. Terminal
+
+Jendela Ubuntu adalah terminal yang menjalankan **bash**, program yang
+membaca perintahmu. Buka kapan saja dari menu Start dengan mengetik
+**`Ubuntu`**. Beberapa perintah sudah cukup untuk buku ini:
+
+- `pwd` mencetak folder tempatmu berada ("print working directory").
+- `ls` menampilkan daftar file di folder saat ini.
+- `cd nama` masuk ke folder `nama`; `cd ..` naik satu tingkat.
+- `mkdir nama` membuat folder baru bernama `nama`.
+- `cd ~` kembali ke home folder-mu. `~` adalah singkatannya.
+
+**Home folder**-mu adalah `/home/budi` (dengan username-mu). Linux menulis
+path folder dengan garis miring biasa, `/`, sedangkan Windows memakai `\`.
+
+Coba:
+
+    $ cd ~
+    $ pwd
+    /home/budi
+
+Di terminal inilah kamu meng-compile program dengan `gcc` lalu
+menjalankannya; output-nya muncul di jendela yang sama.
+
+## 4. Folder kerja
+
+Semua pekerjaan C di buku ini dilakukan di satu folder, `c-work`, di dalam
+home folder-mu. Buat folder itu lalu masuk ke dalamnya:
+
+    $ mkdir ~/c-work
+    $ cd ~/c-work
+    $ pwd
+    /home/budi/c-work
+
+`mkdir` cukup sekali. Mulai sekarang, awali setiap sesi dengan
+`cd ~/c-work`.
+
+Folder ini ada di dalam sistem file Linux, bukan di drive `C:`. Untuk
+melihatnya dari Windows, buka File Explorer di `\\wsl$\Ubuntu\home\budi`,
+atau ketik ini di terminal Ubuntu saat berada di dalam folder itu:
+
+    $ explorer.exe .
+
+`.` artinya "folder saat ini". Windows bisa membaca dan menyalin file di
+sana seperti di folder lain.
+
+Ubuntu juga bisa menjangkau drive Windows: drive `C:` adalah `/mnt/c`, jadi
+folder Downloads Windows-mu adalah `/mnt/c/Users/<nama>/Downloads`, dengan
+`<nama>` adalah nama user Windows-mu. Ini berguna untuk menyalin file masuk.
+
+::: note
+Simpan file C-mu di `~/c-work`, bukan di folder di bawah `/mnt/c`. Program
+Linux mengakses file di drive Windows lewat jalur yang lebih lambat, dan
+meng-compile di sana terasa jauh lebih lama.
+:::
+
+## 5. Instal editor kode
 
 Gunakan **Visual Studio Code** (*VS Code* disingkat). Gratis, berjalan di
-Windows, dan dipakai oleh sebagian besar programmer profesional.
+Windows, dan dipakai oleh sebagian besar programmer profesional. VS Code
+diinstal di Windows, dan ekstensi **WSL**-nya membuat VS Code bisa membuka
+dan mengedit file di Ubuntu.
 
-1. Buka <https://code.visualstudio.com> dan unduh installer-nya.
+1. Buka <https://code.visualstudio.com> dan unduh installer untuk Windows.
 2. Jalankan. Di layar **Select Additional Tasks**, centang **Add to
    PATH** dan **Register Code as an editor for supported file types**.
-3. Buka VS Code setelah instalasi selesai. Kalau VS Code sudah terbuka saat
-   kamu mengubah `PATH`, tutup sepenuhnya lalu buka lagi supaya terminalnya
-   mengenali GCC.
-4. Instal ekstensi bahasa C:
+3. Buka VS Code setelah instalasi selesai dan instal ekstensi WSL:
     - Klik ikon **Extensions** di bilah kiri (atau tekan
       **Ctrl + Shift + X**).
-    - Ketik **`c/c++`** di kotak pencarian.
-    - Temukan ekstensi bernama **C/C++** yang diterbitkan oleh **Microsoft**
+    - Ketik **`wsl`** di kotak pencarian.
+    - Temukan ekstensi bernama **WSL** yang diterbitkan oleh **Microsoft**
       (nama penerbit terlihat di bawah judul).
     - Klik **Install**.
+4. Tutup VS Code. Tutup juga jendela Ubuntu, lalu buka yang baru, supaya
+   perintah `code` dikenali.
+5. Di jendela Ubuntu yang baru, buka folder kerjamu di VS Code:
+
+        $ cd ~/c-work
+        $ code .
+
+    Pertama kali, Ubuntu mengunduh bagian server kecil dari VS Code, yang
+    makan waktu sebentar. Lalu VS Code terbuka dengan `c-work` di daftar
+    file sebelah kiri, dan pojok kiri bawah menampilkan **WSL: Ubuntu**.
+    Label itu berarti VS Code sedang bekerja dengan file di dalam Ubuntu.
+
+6. Instal ekstensi bahasa C di jendela ini:
+    - Buka lagi **Extensions** dan ketik **`c/c++`** di kotak pencarian.
+    - Temukan ekstensi bernama **C/C++** yang diterbitkan oleh
+      **Microsoft**.
+    - Klik **Install** (tombolnya mungkin bertuliskan **Install in WSL:
+      Ubuntu**). Ekstensi untuk kode diinstal di sisi Ubuntu, terpisah dari
+      ekstensi WSL.
 
 Ini menambahkan pewarnaan sintaks, autocomplete, dan petunjuk error untuk file
 `.c`. Ekstensi ini tidak meng-compile programmu. Itu kamu lakukan sendiri di
 terminal, dengan perintah yang diberikan buku ini.
 
-::: note
-Ekstensi ini mungkin menambahkan tombol play dengan **Run C/C++ File** di kanan
-atas editor. Jangan dipakai untuk buku ini. Tombol itu meng-compile dengan
-pengaturannya sendiri, yang berbeda dari yang dipakai buku ini, jadi warning
-yang muncul bisa berbeda atau tidak muncul sama sekali.
+::: warn
+Kalau `code .` menampilkan `code: command not found`, Ubuntu tidak menemukan
+VS Code. Pastikan VS Code terinstal di Windows dengan **Add to PATH**
+dicentang (jalankan installer-nya lagi kalau ragu), lalu tutup semua jendela
+Ubuntu dan buka yang baru. Jendela yang sudah terbuka sebelumnya tidak melihat
+perubahannya.
 :::
 
-## 5. Terminal
+::: note
+Ekstensi C/C++ mungkin menambahkan tombol play dengan **Run C/C++ File** di
+kanan atas editor. Jangan dipakai untuk buku ini. Tombol itu meng-compile
+dengan pengaturannya sendiri, yang berbeda dari yang dipakai buku ini, jadi
+warning yang muncul bisa berbeda atau tidak muncul sama sekali.
+:::
 
-VS Code punya terminal bawaan. Buka dengan **Ctrl + `** (tombol backtick,
-biasanya di bawah `Esc`). Di Windows, terminal ini menjalankan PowerShell, jadi
-semua yang ada di langkah 3 juga berlaku di sana.
-
-Di sinilah kamu meng-compile program dengan `gcc` lalu menjalankannya;
-output-nya muncul di terminal yang sama.
+VS Code juga punya terminal bawaan. Buka dengan **Ctrl + `** (tombol
+backtick, biasanya di bawah `Esc`). Di jendela yang dibuka dengan `code .`,
+terminal ini adalah terminal bash di Ubuntu yang dimulai di `~/c-work`, jadi
+bisa kamu pakai sebagai ganti jendela Ubuntu yang terpisah.
 
 ## 6. Verifikasi semua berfungsi
 
-Buka VS Code dan buat folder kerja:
-
-1. Pilih **File → Open Folder...**, klik **New Folder**, beri nama
-   `c-work`, klik **Select Folder**.
-2. Tekan **Ctrl + N** untuk membuat file baru.
-3. Ketik:
+1. Di jendela VS Code dari langkah 5, tekan **Ctrl + N** untuk membuat file
+   baru.
+2. Ketik:
 
         #include <stdio.h>
 
@@ -178,24 +245,27 @@ Buka VS Code dan buat folder kerja:
             return 0;
         }
 
-4. Simpan sebagai `hello.c` di dalam folder tersebut (**Ctrl + S**).
-5. Buka terminal (**Ctrl + `**) dan ketik:
+3. Simpan sebagai `hello.c` di `c-work` (**Ctrl + S**; dialog simpan dimulai
+   di `/home/budi/c-work`).
+4. Buka terminal (**Ctrl + `**) dan ketik:
 
-        gcc -std=c17 -Wall -Wextra -pedantic -o hello hello.c
+        $ gcc -std=c17 -Wall -Wextra -pedantic -o hello hello.c
 
     Kalau GCC tidak menemukan kesalahan, GCC tidak mencetak apa pun dan prompt
-    muncul lagi. Sebuah file baru, `hello.exe`, muncul di folder.
+    muncul lagi. Sebuah file baru, `hello`, muncul di folder:
 
-6. Jalankan program barunya:
+        $ ls
+        hello  hello.c
 
-        .\hello.exe
+5. Jalankan program barunya:
 
-Kamu harusnya melihat:
+        $ ./hello
+        Hello, world!
 
-    Hello, world!
-
-Kalau sudah muncul, seluruh persiapan berfungsi. Bab 7 menjelaskan apa yang
-dilakukan setiap bagian dari perintah dan program tersebut.
+Kalau `Hello, world!` sudah muncul, seluruh persiapan berfungsi. `./` artinya
+"program di folder ini"; tanpa itu, bash tidak mencari di folder saat ini.
+Bab 7 menjelaskan apa yang dilakukan setiap bagian dari perintah dan program
+tersebut.
 
 ## Bagaimana kode contoh diorganisasi
 
@@ -203,12 +273,18 @@ Semua file latihan tersedia di bagian **Exercises** buku ini — kamu bisa
 melihatnya secara online atau mengunduh file mana pun untuk dijalankan secara
 lokal.
 
-Untuk mengambil semua file sekaligus, unduh [`c-101-files.zip`](../c-101-files.zip), simpan di
-folder `c-work`, lalu ketik ini di terminal VS Code:
+Untuk mengambil semua file sekaligus, unduh [`c-101-files.zip`](../c-101-files.zip)
+di browser Windows. File itu masuk ke folder Downloads Windows-mu. Salin ke
+`c-work` lalu ekstrak di sana. `unzip` belum terinstal di Ubuntu secara
+bawaan, jadi instal dulu (sekali saja):
 
-    Expand-Archive c-101-files.zip -DestinationPath .
+    $ sudo apt install unzip
+    $ cd ~/c-work
+    $ cp /mnt/c/Users/<nama>/Downloads/c-101-files.zip .
+    $ unzip c-101-files.zip
 
-Sekarang folder `c-work` berisi `exercises/` dan `projects/`.
+Ganti `<nama>` dengan nama user Windows-mu. Sekarang folder `c-work` berisi
+`exercises/` dan `projects/`.
 
 Setiap bab yang punya kode mendapat folder tersendiri di bawah `exercises/`,
 **diberi nomor sesuai bab**: kode Bab 7 ada di `exercises/07/`, Bab 8 ada di
@@ -226,38 +302,51 @@ Folder setiap bab menyimpan tiga jenis file:
   setiap soal PR. Coba dulu sendiri — jawaban ada di sana kalau kamu stuck atau
   ingin mengecek pekerjaanmu.
 
-Kalau bab berkata "buka `exercises/08/homework/01-annotate.c`", temukan
-file tersebut di bagian Exercises, unduh, dan simpan di path yang sama di
-dalam folder `c-work` kamu. Jalankan setiap perintah dari folder `c-work`,
-yaitu tempat terminal VS Code dimulai.
+Kalau bab berkata "buka `exercises/08/homework/01-annotate.c`", file itu
+sudah ada kalau kamu mengekstrak zip-nya. Untuk mengambil satu file saja,
+temukan file tersebut di bagian Exercises, unduh, lalu salin dari Downloads
+ke path yang sama di dalam `c-work`, buat dulu folder-nya kalau perlu:
+
+    $ mkdir -p ~/c-work/exercises/08/homework
+    $ cp /mnt/c/Users/<nama>/Downloads/01-annotate.c ~/c-work/exercises/08/homework/
+
+(`-p` membuat `mkdir` membuat setiap folder yang belum ada di path itu, dan
+diam saja kalau folder-nya sudah ada.) Jalankan setiap perintah dari folder
+`c-work`, yaitu tempat terminal VS Code dimulai.
 
 Komentar di bagian atas setiap file memberikan perintah untuk meng-compile-nya,
 misalnya:
 
-    gcc -std=c17 -Wall -Wextra -pedantic -o hello exercises/07/01-hello.c
-    .\hello.exe
+    $ gcc -std=c17 -Wall -Wextra -pedantic -o hello exercises/07/01-hello.c
+    $ ./hello
 
 ::: note
 Setiap file adalah program lengkap dengan `main`-nya sendiri. `gcc` hanya
-meng-compile file yang kamu sebutkan, jadi ini tidak menimbulkan masalah. File
-`.exe` yang dihasilkan masuk ke `c-work`, dengan nama sesuai yang ditulis
-setelah `-o`. Meng-compile lagi dengan nama yang sama menimpa `.exe` yang lama.
-File `.exe` boleh kamu hapus kapan saja; yang penting adalah file `.c`-nya.
+meng-compile file yang kamu sebutkan, jadi ini tidak menimbulkan masalah.
+Program yang dihasilkan masuk ke `c-work`, dengan nama sesuai yang ditulis
+setelah `-o`. Meng-compile lagi dengan nama yang sama menimpa program yang
+lama. Program itu boleh kamu hapus kapan saja; yang penting adalah file
+`.c`-nya.
 :::
 
 ## Apa yang tidak dicakup bab ini
 
 - **Compiler lain.** Visual Studio dari Microsoft datang dengan compiler C
-  sendiri, MSVC, dan Clang adalah compiler lain yang juga umum. Keduanya bisa
-  dipakai, tapi perintah, opsi, dan pesannya berbeda dari GCC. Buku ini memakai
-  GCC dari awal sampai akhir.
+  sendiri, MSVC, dan Clang adalah compiler lain yang juga umum. GCC juga bisa
+  berjalan langsung di Windows, lewat MSYS2. Semuanya bisa dipakai, tapi
+  perintah, opsi, dan pesannya berbeda dari yang ditunjukkan buku ini. Buku
+  ini memakai GCC di WSL2 dari awal sampai akhir.
 - **Alat build.** Program C yang lebih besar di-build dengan alat seperti
-  `make`, bukan dengan perintah `gcc` yang diketik. Bab 40 membahasnya. Sampai
-  saat itu, setiap program cukup satu perintah.
-- **Linux dan macOS.** Di Linux, instal GCC dengan package manager sistemnya.
-  Di macOS, `xcode-select --install` menginstal compiler yang bisa dipanggil
-  dengan `gcc` (sebenarnya Clang). Perintah `gcc`-nya sama; jalankan programnya
-  dengan `./hello`, bukan `.\hello.exe`.
-- **Editor lain.** Editor lain juga bisa dipakai (Notepad++, Sublime Text), tapi
-  buku ini mengasumsikan VS Code mulai dari sini. Dengan editor berbeda, pintasan
-  keyboard berubah, tapi kodenya identik.
+  `make`, bukan dengan perintah `gcc` yang diketik. `build-essential` sudah
+  menginstalnya; Bab 40 membahasnya. Sampai saat itu, setiap program cukup
+  satu perintah.
+- **Linux dan macOS.** Di komputer yang langsung menjalankan Linux, lewati
+  langkah 1 dan instal GCC dengan package manager sistemnya (di Ubuntu,
+  perintah `apt` yang sama dengan langkah 2). Di macOS,
+  `xcode-select --install` menginstal compiler yang bisa dipanggil dengan
+  `gcc` (sebenarnya Clang). Perintah di buku ini sama; pesan compiler-nya
+  bisa berbeda kata-katanya.
+- **Editor lain.** Editor lain juga bisa dipakai, tapi buku ini mengasumsikan
+  VS Code mulai dari sini. Dengan editor berbeda, pintasan keyboard berubah,
+  tapi kodenya identik. Editor Windows tanpa dukungan WSL tetap bisa membuka
+  file lewat `\\wsl$\Ubuntu\home\<user>`.

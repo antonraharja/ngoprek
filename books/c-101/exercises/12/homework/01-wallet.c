@@ -9,7 +9,7 @@
 //   Doubled: 230
 //
 // Compile: gcc -std=c17 -Wall -Wextra -pedantic -o wallet exercises/12/homework/01-wallet.c
-// Run:     .\wallet.exe
+// Run:     ./wallet
 
 #include <stdio.h>
 

@@ -1,7 +1,7 @@
 // Chapter 09 example: a table lined up with field widths.
 //
 // Compile: gcc -std=c17 -Wall -Wextra -pedantic -o table exercises/09/02-aligned-table.c
-// Run:     .\table.exe
+// Run:     ./table
 
 #include <stdio.h>
 

@@ -42,7 +42,7 @@ In the VS Code terminal, in your `c-work` folder, compile and run your
 version with:
 
     gcc -std=c17 -Wall -Wextra -pedantic -o banner projects/01-name-banner/starter.c
-    .\banner.exe
+    ./banner
 
 ## Hints
 

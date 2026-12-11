@@ -1,7 +1,7 @@
 // Part 2 mini-project: ASCII Name Banner -- finished version.
 //
 // Compile: gcc -std=c17 -Wall -Wextra -pedantic -o banner projects/01-name-banner/finished.c
-// Run:     .\banner.exe
+// Run:     ./banner
 
 // Banner for: Keiko
 // Written on: 2026-12-11

@@ -1,7 +1,7 @@
 // Chapter 14 example: comparing strings with strcmp.
 //
 // Compile: gcc -std=c17 -Wall -Wextra -pedantic -o compare exercises/14/04-compare.c
-// Run:     .\compare.exe
+// Run:     ./compare
 
 #include <stdio.h>
 #include <string.h>

@@ -72,9 +72,10 @@ number.
 
 ::: warn
 Dividing an `int` by zero, with `/` or `%`, stops the program on the
-spot. GCC warns only when it can see the zero in the code, such as
-`10 / 0`; with a variable that happens to hold `0`, it cannot. Chapter 16
-shows how to check a value before dividing.
+spot, and the shell reports `Floating point exception` (possibly
+followed by `(core dumped)`). GCC warns only when it can see the zero
+in the code, such as `10 / 0`; with a variable that happens to hold `0`,
+it cannot. Chapter 16 shows how to check a value before dividing.
 :::
 
 ## Order of operations
@@ -311,15 +312,19 @@ The compile line for a program that uses `<math.h>` ends with `-lm`:
 
 `-lm` tells GCC to **link** the math library, the file that contains the
 code of `sqrt`, `pow` and the others. The header only describes the
-functions; the library holds them. On Linux the math library is separate,
-and without `-lm` the build fails at the last step:
+functions; the library holds them. On Linux the math library is a
+separate file, and without `-lm` the build fails at the last step:
 
     undefined reference to `sqrt'
 
-MSYS2 on Windows includes the math functions in the standard library, so
-there the build works with or without `-lm`. The `// Compile:` lines in
-this book keep `-lm` anyway, so the same command works on both. It has to
-come **after** the `.c` file name.
+`04-math-functions.c` is an exception that can be confusing: it builds
+even without `-lm`. Every call in it has fixed values, such as
+`sqrt(16)`, and GCC works out those results itself while compiling, so
+the program never calls the library. A call on a value known only when
+the program runs, such as a variable, needs the library, and then
+`-lm` is required. The `// Compile:` lines in this book always end with
+`-lm` when the file uses `<math.h>`, so the command works whatever the
+calls look like. It has to come **after** the `.c` file name.
 
 ## How big can an `int` get?
 
@@ -339,13 +344,14 @@ Output:
     long long: -9223372036854775808 to 9223372036854775807
 
 About plus or minus 2.1 billion for `int`, and 9.2 billion billion for
-`long long`. These values are the same on Windows and Linux with GCC.
+`long long`. Both types have these sizes on Linux and on Windows.
 
 ::: note
-C also has a type called `long`. On 64-bit Linux it is 8 bytes; on
-Windows it is 4 bytes, the same as `int`. Code that relies on `long` for
-large numbers breaks when it moves from one to the other. Use `long long`
-when `int` is too small.
+C also has a type called `long`. On 64-bit Linux, and so in WSL, it is
+8 bytes, the same as `long long`. With Windows compilers it is 4 bytes,
+the same as `int`. Code that relies on `long` for large numbers breaks
+when it moves to Windows. This book uses `long long` when `int` is too
+small, because it is 8 bytes on both.
 :::
 
 Going past the end is called **overflow**. For `int`, the C standard
@@ -415,7 +421,7 @@ int main(void) {
 }
 ```
 
-Output (one run on Linux):
+Output (one run):
 
     rand():          1305050472
     RAND_MAX:        2147483647
@@ -435,10 +441,11 @@ This is `exercises/12/06-random.c`. What each part does:
   `0` to `5`. Adding `1` shifts it to `1` to `6`. In general,
   **`rand() % n + 1`** gives a whole number from `1` to `n`.
 
-`RAND_MAX` differs between systems. With MSYS2 on Windows it is `32767`,
-so `rand()` alone gives smaller numbers there than on Linux. The
-`rand() % n + 1` pattern works on both, as long as `n` is much smaller
-than `RAND_MAX`.
+`RAND_MAX` is the largest number `rand` can return. With glibc, the C
+library on Ubuntu, it is 2147483647, the same as `INT_MAX`. The C
+standard only promises at least 32767, and some C libraries stop there.
+The `rand() % n + 1` pattern works with either, as long as `n` is much
+smaller than `RAND_MAX`.
 
 ::: try-this
 Compile and run `exercises/12/06-random.c` several times. Then put `//`

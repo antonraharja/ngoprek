@@ -64,7 +64,7 @@ In the VS Code terminal, in your `c-work` folder, compile and run your
 version with:
 
     gcc -std=c17 -Wall -Wextra -pedantic -o sheet projects/02-character-sheet/starter.c
-    .\sheet.exe
+    ./sheet
 
 ## Hints
 
@@ -103,5 +103,5 @@ version with:
 
 If the sheet shows every answer with a label, Power and HP per level are
 correct, and the program compiles without warnings, you are done. Move
-on to [Chapter 16 — if, else and switch](16-if-else-switch.html), where
+on to [Chapter 16 — if, else and switch](16-if-else-switch.md), where
 your programs start making decisions.

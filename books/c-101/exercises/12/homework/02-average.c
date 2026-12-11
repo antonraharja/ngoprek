@@ -5,7 +5,7 @@
 // Keep the three scores as int.
 //
 // Compile: gcc -std=c17 -Wall -Wextra -pedantic -o average exercises/12/homework/02-average.c
-// Run:     .\average.exe
+// Run:     ./average
 
 #include <stdio.h>
 

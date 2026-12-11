@@ -36,7 +36,7 @@ Output:
 
 - Values in the wrong order. `printf` fills placeholders strictly left to
   right, so `"Keiko", 7, 95` prints `Keiko has 7 HP at level 95`.
-- Forgetting the `\n`. The line prints, but the PowerShell prompt that
+- Forgetting the `\n`. The line prints, but the terminal's prompt that
   comes after it is stuck to its end.
 - Quoting the numbers. `"95"` is a string, and `%d` needs a number. GCC
   warns, and the program prints a meaningless number.
@@ -97,7 +97,7 @@ Each `"` that is part of the text becomes `\"`, and each `\` becomes
 #include <stdio.h>
 
 int main(void) {
-    puts("Keiko said \"GCC lives in C:\\msys64\\ucrt64\\bin\"");
+    puts("Keiko said \"Windows reaches Ubuntu at \\\\wsl.localhost\\Ubuntu\"");
     puts("Done.");
     return 0;
 }
@@ -105,14 +105,16 @@ int main(void) {
 
 Output:
 
-    Keiko said "GCC lives in C:\msys64\ucrt64\bin"
+    Keiko said "Windows reaches Ubuntu at \\wsl.localhost\Ubuntu"
     Done.
 
 **Common mistakes.**
 
-- Writing `C:\msys64` with single backslashes. `\m` and `\u` are not
-  valid escape sequences; GCC reports `unknown escape sequence: '\m'` for
-  the first and an error for `\u`, which starts a different kind of escape.
+- Writing the path with single backslashes. `\w` and `\U` are not
+  valid escape sequences; GCC reports `unknown escape sequence: '\w'` for
+  the first and an error for `\U`, which starts a different kind of escape.
+- Writing `\\` for the two backslashes at the start. That prints one.
+  Each of the two needs its own `\\`, so the string has four.
 - Forgetting to escape the last `"` before the closing quote. The string
   then ends early and the line does not compile.
 

@@ -9,7 +9,7 @@
 // and compare them with your predictions.
 //
 // Compile: gcc -std=c17 -Wall -Wextra -pedantic -o cmp exercises/14/homework/03-compare.c
-// Run:     .\cmp.exe
+// Run:     ./cmp
 
 #include <stdio.h>
 #include <string.h>

@@ -5,7 +5,7 @@
 // Do not change the text in quotes.
 //
 // Compile: gcc -std=c17 -Wall -Wextra -pedantic -o room exercises/13/homework/04-room-for-the-end.c
-// Run:     .\room.exe
+// Run:     ./room
 
 #include <stdio.h>
 

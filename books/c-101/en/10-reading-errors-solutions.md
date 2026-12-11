@@ -18,7 +18,7 @@ match it to one of the messages in the chapter. The starter is:
 // Keiko.
 //
 // Compile: gcc -std=c17 -Wall -Wextra -pedantic -o name exercises/10/homework/01-name-the-error.c
-// Run:     .\name.exe
+// Run:     ./name
 
 int main(void) {
     printf("Hello, %s!\n", "Keiko");
@@ -168,7 +168,7 @@ int main(void) {
 //   Accuracy: 90%
 //
 // Compile: gcc -std=c17 -Wall -Wextra -pedantic -o warnings exercises/10/homework/04-fix-the-warnings.c
-// Run:     .\warnings.exe
+// Run:     ./warnings
 
 #include <stdio.h>
 
@@ -250,7 +250,7 @@ The starter is:
 //   done
 //
 // Compile: gcc -std=c17 -Wall -Wextra -pedantic -o three exercises/10/homework/05-three-in-a-row.c
-// Run:     .\three.exe
+// Run:     ./three
 
 #include <stdio.h>
 
@@ -300,9 +300,9 @@ reaches end of non-void function`, also follows from it: GCC lost the
 Add the closing `"` and compile again. Now there is no `In function`
 line and no line number in your file:
 
-    ...ld.exe: ...libmingw32.a(lib64_libmingw32_a-crtexewin.o): in function `main':
-    ...crtexewin.c:66:(.text.startup+0xb3): undefined reference to `WinMain'
-    collect2.exe: error: ld returned 1 exit status
+    /usr/bin/x86_64-linux-gnu-ld.bfd: .../Scrt1.o: in function `_start':
+    (.text+0x1b): undefined reference to `main'
+    collect2: error: ld returned 1 exit status
 
 The code compiles; the linker cannot find `main`. Rename `mian` to `main`
 for the last pass. The loop, working as intended.

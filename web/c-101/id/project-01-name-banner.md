@@ -43,7 +43,7 @@ Di terminal VS Code, di folder `c-work`-mu, compile dan jalankan versimu
 dengan:
 
     gcc -std=c17 -Wall -Wextra -pedantic -o banner projects/01-name-banner/starter.c
-    .\banner.exe
+    ./banner
 
 ## Petunjuk
 

@@ -1,7 +1,7 @@
 // Chapter 11 example: one variable of each basic type.
 //
 // Compile: gcc -std=c17 -Wall -Wextra -pedantic -o types exercises/11/02-types.c
-// Run:     .\types.exe
+// Run:     ./types
 
 #include <stdbool.h>
 #include <stdio.h>

@@ -7,7 +7,7 @@
 // follow them.
 //
 // Compile: gcc -std=c17 -Wall -Wextra -pedantic -o initials exercises/13/homework/05-initials.c
-// Run:     .\initials.exe
+// Run:     ./initials
 
 #include <ctype.h>
 #include <stdio.h>

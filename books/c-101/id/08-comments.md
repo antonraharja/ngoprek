@@ -58,7 +58,7 @@ file ini. Compile dan jalankan — output-nya tidak boleh berubah.
 ## Komentar tidak ikut di-compile
 
 GCC membuang setiap komentar sebelum meng-compile sisanya. Komentar tidak pernah
-masuk ke `.exe`, jadi program dengan seratus baris komentar sama cepat dan sama
+masuk ke executable, jadi program dengan seratus baris komentar sama cepat dan sama
 besarnya dengan program yang sama tanpa komentar. Menulis komentar yang berguna
 tidak ada ruginya.
 

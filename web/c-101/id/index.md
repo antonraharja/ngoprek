@@ -28,7 +28,7 @@ itu, sehingga pembaca tidak pernah diminta menggunakan fitur yang belum dipelaja
   program, menelusuri program secara manual, serta memberi nama dan memecah
   masalah menjadi langkah. Tidak perlu komputer. **Lewati bagian ini jika kamu
   sudah pernah menulis kode sebelumnya.**
-- **Bagian 2.** Memulai: menginstal GCC lewat MSYS2, meng-compile dan menjalankan
+- **Bagian 2.** Memulai: menginstal GCC di WSL2 Ubuntu, meng-compile dan menjalankan
   program pertama, komentar, mencetak dengan `printf`, membaca error dan warning
   compiler.
 - **Bagian 3.** Dasar-dasar: variabel dan tipe, angka dan matematika, karakter dan
@@ -65,7 +65,8 @@ Setiap bab memiliki struktur yang sama:
 
 - Untuk Bagian 1: hanya selembar kertas dan pensil.
 - Untuk Bagian 2 dan seterusnya: komputer dengan Windows 10 atau 11,
-  koneksi internet untuk menginstal MSYS2 dengan GCC dan editor teks, dan keyboard.
+  koneksi internet untuk menginstal WSL2 dengan Ubuntu, GCC, dan editor teks, dan
+  keyboard.
 
 Bab berikutnya memulai Bagian 1 dengan menanyakan apa sebenarnya sebuah program.
 Jika kamu sudah pernah menulis kode dan ingin melewatinya, bab

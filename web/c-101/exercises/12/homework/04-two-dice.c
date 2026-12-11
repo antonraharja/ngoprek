@@ -8,7 +8,7 @@
 // You need #include <stdlib.h> and #include <time.h>.
 //
 // Compile: gcc -std=c17 -Wall -Wextra -pedantic -o dice exercises/12/homework/04-two-dice.c
-// Run:     .\dice.exe
+// Run:     ./dice
 
 #include <stdio.h>
 

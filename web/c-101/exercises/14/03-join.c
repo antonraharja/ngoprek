@@ -1,7 +1,7 @@
 // Chapter 14 example: joining text with strcat, strncat and snprintf.
 //
 // Compile: gcc -std=c17 -Wall -Wextra -pedantic -o join exercises/14/03-join.c
-// Run:     .\join.exe
+// Run:     ./join
 
 #include <stdio.h>
 #include <string.h>

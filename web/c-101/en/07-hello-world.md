@@ -12,7 +12,7 @@ Open `exercises/07/01-hello.c` in VS Code. The file contains this:
 ```c
 // Chapter 07 example: the first program.
 // Compile: gcc -std=c17 -Wall -Wextra -pedantic -o hello exercises/07/01-hello.c
-// Run:     .\hello.exe
+// Run:     ./hello
 
 #include <stdio.h>
 
@@ -28,7 +28,7 @@ In the VS Code terminal, compile it:
 
 Then run it:
 
-    .\hello.exe
+    ./hello
 
 The terminal prints:
 
@@ -49,8 +49,8 @@ and every C program in this part of the book has the same parts:
   about the library parts a file asks for.
 - **`int main(void) { ... }`** is where the program starts. C runs the
   lines between the curly braces `{` and `}`, from top to bottom.
-- **`return 0;`** ends the program and reports back to Windows that it
-  finished without a problem. `0` means "success".
+- **`return 0;`** ends the program and reports back to the system that
+  it finished without a problem. `0` means "success".
 
 For now, treat these parts as a frame you copy into every file. You
 write your own code inside `main`, above `return 0;`. Chapter 21 explains
@@ -81,23 +81,25 @@ that has the other parts.
 
 C is a **compiled** language. The computer cannot run the text in a `.c`
 file directly, so a program called the **compiler** first translates the
-whole file into a form the computer can run. On Windows, that form is an
-`.exe` file.
+whole file into a form the computer can run: an **executable** file, a
+file of machine instructions.
 
 Making and running a C program is two separate steps:
 
 1. **Compile.** `gcc` reads the `.c` file. If it finds a mistake anywhere
-   in the file, it prints an error and stops, and no `.exe` is made. If
-   the file is fine, it writes the `.exe` and prints nothing.
-2. **Run.** `.\hello.exe` runs the program the compiler made.
+   in the file, it prints an error and stops, and no executable is made.
+   If the file is fine, it writes the executable, here a file named
+   `hello`, and prints nothing.
+2. **Run.** `./hello` runs the program the compiler made.
 
-The `.exe` stays in your folder after it runs. You can run it again as
-often as you like without compiling again. Copy it to another Windows
-computer and it runs there too, without GCC.
+The executable stays in your folder after it runs. Type `ls` to list the
+folder, and `hello` is there next to `exercises`. You can run it again as
+often as you like without compiling again. Copy it to another computer
+with the same kind of Linux and it runs there too, without GCC.
 
 ::: warn
-The `.exe` is a snapshot of the `.c` file at the moment you compiled it.
-If you edit and save the `.c` file and then run `.\hello.exe` again, you
+The executable is a snapshot of the `.c` file at the moment you compiled
+it. If you edit and save the `.c` file and then run `./hello` again, you
 run the **old** program. After every change: save, compile, run.
 :::
 
@@ -109,16 +111,16 @@ The compile command is long, but every part has a job:
 | `-std=c17` | Uses the 2017 edition of the C standard, the one this book follows. |
 | `-Wall -Wextra` | Turns on **warnings**: messages about code that compiles but is probably a mistake. |
 | `-pedantic` | Also warns about code that only works in GCC and is not standard C. |
-| `-o hello` | Names the output `hello`. GCC adds `.exe` on Windows. |
+| `-o hello` | Names the output file `hello`. |
 | `exercises/07/01-hello.c` | The file to compile. |
 
-Without `-o hello`, GCC names the program `a.exe`. Without the `-W`
+Without `-o hello`, GCC names the program `a.out`. Without the `-W`
 options, GCC stays quiet about many mistakes that the book wants you to
 see. Type the whole command every time; in the VS Code terminal, the
 **Up arrow** key brings back the last command, so you rarely type it out
 in full.
 
-The `.\` in front of `hello.exe` means "in this folder". PowerShell only
+The `./` in front of `hello` means "in this folder". The shell only
 runs a program from the current folder if you say so.
 
 ## What `printf` does
@@ -211,7 +213,7 @@ string has three `\n` in it.
 ::: try-this
 In `01-hello.c`, delete the `\n` so the line reads
 `printf("Hello, world!");`. Compile and run it. Where does the
-PowerShell prompt appear now? Put the `\n` back afterwards.
+terminal's prompt appear now? Put the `\n` back afterwards.
 :::
 
 ## `puts`: one line at a time
@@ -271,7 +273,7 @@ quote so the line reads:
 printf("Hello, world!\n);
 ```
 
-Save and compile it. GCC refuses to make the `.exe` and prints this:
+Save and compile it. GCC refuses to make the program and prints this:
 
     exercises/07/01-hello.c: In function 'main':
     exercises/07/01-hello.c:8:12: warning: missing terminating " character
@@ -377,9 +379,7 @@ the first line and the author's name on the second line in this format:
 
 The double quotes around the quote must appear in the output. (Exact
 spacing before the author does not matter, as long as the quote is on
-one line and the author is on the next. Stick to the characters on an
-English keyboard: letters such as `é` or a long dash `—` can show up
-garbled in PowerShell.)
+one line and the author is on the next.)
 
 ### Problem 3 — Fix the error
 

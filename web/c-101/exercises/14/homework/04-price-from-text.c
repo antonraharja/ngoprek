@@ -4,7 +4,7 @@
 //   4 x 3.50 = 14.00
 //
 // Compile: gcc -std=c17 -Wall -Wextra -pedantic -o pricetext exercises/14/homework/04-price-from-text.c
-// Run:     .\pricetext.exe
+// Run:     ./pricetext
 
 #include <stdio.h>
 #include <stdlib.h>

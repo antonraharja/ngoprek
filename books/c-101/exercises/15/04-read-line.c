@@ -1,6 +1,6 @@
 // Chapter 15 example: read a whole line with fgets and remove the newline.
 // Compile: gcc -std=c17 -Wall -Wextra -pedantic -o read-line exercises/15/04-read-line.c
-// Run:     .\read-line.exe
+// Run:     ./read-line
 
 #include <stdio.h>
 #include <string.h>

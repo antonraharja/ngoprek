@@ -11,7 +11,7 @@
 // quote inside a string.
 //
 // Compile: gcc -std=c17 -Wall -Wextra -pedantic -o quote exercises/07/homework/02-print-quote.c
-// Run:     .\quote.exe
+// Run:     ./quote
 
 #include <stdio.h>
 

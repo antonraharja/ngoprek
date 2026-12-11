@@ -9,13 +9,13 @@ and often suggests the fix. This chapter teaches you to read it.
 ## Compiling comes before running
 
 GCC checks your code while **compiling**, before any of it runs. If it
-finds an error, it does not create the `.exe` at all. That is why a
+finds an error, it does not create the program file at all. That is why a
 program with one mistake on its last line prints nothing, not even the
 output of the lines above it: there is no new program to run.
 
 ::: warn
-If an older `hello.exe` from an earlier successful compile is still in
-the folder, `.\hello.exe` runs that old version. After a failed compile,
+If an older `hello` from an earlier successful compile is still in the
+folder, `./hello` runs that old version. After a failed compile,
 do not run the program. Fix the error, compile again, and run only when
 GCC finishes without errors.
 :::
@@ -77,9 +77,10 @@ the messages for exercise files start with that path:
 
 ## Errors, warnings and notes
 
-- An **error** means GCC cannot build the program. No `.exe` is created.
+- An **error** means GCC cannot build the program. No program file is
+  created.
 - A **warning** means the code is valid C, so GCC builds the program, but
-  it looks like a mistake. The `.exe` is created, and it may print wrong
+  it looks like a mistake. The program file is created, and it may print wrong
   values or stop.
 - A **note** adds detail to the error or warning just above it, such as
   where a missing piece should go. It is never a problem on its own.
@@ -275,7 +276,7 @@ int main(void) {
 `%d` wants a whole number (`int`), but the value is the string `"7"`
 (`char *` is how GCC writes "string" here; Part 6 explains why). The
 drawing under the code labels each side with its type, and the `%s` at
-the bottom is GCC's suggestion. Because it is only a warning, the `.exe`
+the bottom is GCC's suggestion. Because it is only a warning, the program
 is built, and running it prints a meaningless number in place of `7`.
 Fix: either use `%s`, or pass the number `7` without quotes.
 
@@ -284,7 +285,7 @@ The same check, `-Wformat`, catches a placeholder that has no value. In
 
     hello.c:4:18: warning: format '%d' expects a matching 'int' argument [-Wformat=]
 
-### undefined reference to WinMain
+### undefined reference to main
 
 You misspelled `main`.
 
@@ -297,26 +298,26 @@ int mian(void) {
 }
 ```
 
-On Windows with MSYS2, GCC prints (the long folder paths at the start of
-the first two lines are shortened to `...` here):
+GCC prints (the long folder path in the middle of the first line is
+shortened to `...` here; it depends on the GCC version):
 
-    ...ld.exe: ...libmingw32.a(lib64_libmingw32_a-crtexewin.o): in function `main':
-    ...crtexewin.c:66:(.text.startup+0xb3): undefined reference to `WinMain'
-    collect2.exe: error: ld returned 1 exit status
+    /usr/bin/x86_64-linux-gnu-ld.bfd: .../Scrt1.o: in function `_start':
+    (.text+0x1b): undefined reference to `main'
+    collect2: error: ld returned 1 exit status
 
 This message looks different because it comes from a different step.
 Building a program has two steps: **compiling** turns your code into
 machine code, then **linking** joins it with the C library into one
-`.exe`. The `gcc` command runs both. The **linker**, `ld`, needs a
+program file. The `gcc` command runs both. The **linker**, `ld`, needs a
 function called `main` to start the program. `mian` compiles fine, but
 there is no `main`, so linking fails.
 
-On Windows the message names `WinMain`, the start function of Windows
-graphical programs, which the linker looks for when `main` is missing.
-On Linux the same mistake says ``undefined reference to `main'``. In both
-cases there is no line number pointing into your file, because the linker
-does not read your source code. The words to look for are `undefined
-reference to`, followed by the name it could not find. Fix: spell `main`.
+The first line names `_start`: the start-up code that the C library
+adds to every program, and the code that calls `main`. It is `_start`
+that cannot find `main`. There is no line number pointing into your
+file, because the linker does not read your source code. The words to
+look for are `undefined reference to`, followed by the name it could
+not find. Fix: spell `main`.
 
 ## The edit–compile–fix loop
 

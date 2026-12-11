@@ -16,7 +16,7 @@ Ini program lengkapnya, dari `exercises/15/01-read-age.c`:
 ```c
 // Chapter 15 example: read a whole number with scanf.
 // Compile: gcc -std=c17 -Wall -Wextra -pedantic -o read-age exercises/15/01-read-age.c
-// Run:     .\read-age.exe
+// Run:     ./read-age
 
 #include <stdio.h>
 
@@ -74,13 +74,9 @@ Dengan `%f`, GCC memberi warning `format '%f' expects argument of type
 **Mengapa prompt muncul sebelum program menunggu.** `printf` tidak selalu
 langsung mengirim teks ke layar. Ia bisa mengumpulkannya di tempat
 penampungan, yang disebut *buffer*, dan mengirimnya nanti, biasanya saat
-ada `\n`. Prompt tidak punya `\n`. Di terminal PowerShell di VS Code, dan
-di terminal Linux, prompt tetap muncul sebelum program menunggu input,
-jadi buku ini menulis prompt dengan `printf` biasa saja. Kalau kamu
-menjalankan program di tempat yang pertanyaannya baru muncul setelah kamu
-mengetik jawaban (jendela terminal MSYS2 bisa begitu), taruh
-`fflush(stdout);` di baris setelah prompt. Perintah itu langsung mengirim
-apa pun yang sedang ditahan `printf` ke layar.
+ada `\n`. Prompt tidak punya `\n`. Di terminal Ubuntu prompt tetap muncul
+sebelum program menunggu input, jadi buku ini menulis prompt dengan `printf`
+biasa saja.
 :::
 
 ::: try-this
@@ -97,7 +93,7 @@ peringatan di akhir bab ini.
 ```c
 // Chapter 15 example: read one word with scanf and a width.
 // Compile: gcc -std=c17 -Wall -Wextra -pedantic -o read-word exercises/15/02-read-word.c
-// Run:     .\read-word.exe
+// Run:     ./read-word
 
 #include <stdio.h>
 
@@ -172,7 +168,7 @@ bug ini dengan sengaja:
 // Chapter 15 example: the newline that scanf leaves behind.
 // This program has a bug on purpose: it never waits for the city.
 // Compile: gcc -std=c17 -Wall -Wextra -pedantic -o leftover exercises/15/03-leftover-newline.c
-// Run:     .\leftover.exe
+// Run:     ./leftover
 
 #include <stdio.h>
 #include <string.h>
@@ -214,7 +210,7 @@ Perbaikannya adalah tidak mencampur keduanya: baca setiap jawaban dengan
 ```c
 // Chapter 15 example: read a whole line with fgets and remove the newline.
 // Compile: gcc -std=c17 -Wall -Wextra -pedantic -o read-line exercises/15/04-read-line.c
-// Run:     .\read-line.exe
+// Run:     ./read-line
 
 #include <stdio.h>
 #include <string.h>
@@ -251,11 +247,8 @@ int main(void) {
 
 `fgets` berhenti setelah baris baru dan **menyimpannya** di dalam string.
 Baris `Raw` memperlihatkannya: `]` penutup jatuh ke baris berikutnya,
-karena `name` diakhiri `'\n'`. Di Windows, Enter menghasilkan dua
-karakter, `\r\n`, tapi C membaca keyboard dalam *text mode* dan
-mengubahnya menjadi satu `'\n'` sebelum programmu melihatnya. Jadi `'\n'`
-adalah satu-satunya karakter yang perlu dihapus, di Windows maupun di
-Linux.
+karena `name` diakhiri `'\n'`. Enter menambahkan satu karakter itu saja,
+jadi `'\n'` adalah satu-satunya karakter yang perlu dihapus.
 
 ### Menghapus baris baru
 
@@ -308,7 +301,7 @@ mendapatkan angka, konversi teksnya dengan `atoi` atau `atof` dari
 ```c
 // Chapter 15 example: read lines with fgets, convert with atoi and atof.
 // Compile: gcc -std=c17 -Wall -Wextra -pedantic -o line-number exercises/15/05-line-to-number.c
-// Run:     .\line-number.exe
+// Run:     ./line-number
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -356,7 +349,7 @@ dengan `fgets`, lalu ambil nilainya dengan `sscanf`. Ini
 ```c
 // Chapter 15 example: read one line, then take two numbers from it with sscanf.
 // Compile: gcc -std=c17 -Wall -Wextra -pedantic -o read-size exercises/15/06-sscanf.c
-// Run:     .\read-size.exe
+// Run:     ./read-size
 
 #include <stdio.h>
 

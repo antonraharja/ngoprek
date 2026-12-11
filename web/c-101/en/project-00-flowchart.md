@@ -73,7 +73,7 @@ Find the three patterns:
 When you read that project's code, you will recognise this shape:
 
 ```c
-while (1) {
+while (true) {
     int guess = read_guess();
     attempts++;
     if (guess < target) {
@@ -88,8 +88,9 @@ while (1) {
 ```
 
 `read_guess()` is not part of C. It stands in for the few lines that
-read a number from the keyboard, which Chapter 15 teaches. In C, `1`
-counts as true, so `while (1)` repeats forever, and `break` leaves the
+read a number from the keyboard, which Chapter 15 teaches. `true`
+comes from `<stdbool.h>` and never stops being true, so `while (true)`
+repeats forever, and `break` leaves the
 loop; together they are the loop arrow. The `if/else if/else` is the two decisions. The
 two lines above it are the sequence in the loop body. The flowchart
 became code, almost step for step.
@@ -119,5 +120,5 @@ explaining your own flowchart is a great test of whether you
 understood it.
 
 The next chapter — [Chapter 06 — Setup](06-setup.md) — installs
-GCC (through MSYS2) and a code editor on your Windows machine. After that, you
+WSL2 with Ubuntu, GCC and a code editor on your Windows machine. After that, you
 start turning flowcharts into real code.

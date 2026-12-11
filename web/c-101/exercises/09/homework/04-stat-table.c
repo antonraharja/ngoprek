@@ -8,7 +8,7 @@
 // 7 characters. One printf call per row.
 //
 // Compile: gcc -std=c17 -Wall -Wextra -pedantic -o stats exercises/09/homework/04-stat-table.c
-// Run:     .\stats.exe
+// Run:     ./stats
 
 #include <stdio.h>
 

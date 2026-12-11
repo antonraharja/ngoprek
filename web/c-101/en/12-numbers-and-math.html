@@ -210,10 +210,12 @@ ones, and <code>n % 10</code> is the last digit of a positive
 number.</p>
 <div class="warn">
 <p>Dividing an <code>int</code> by zero, with <code>/</code> or
-<code>%</code>, stops the program on the spot. GCC warns only when it
-can see the zero in the code, such as <code>10 / 0</code>; with a
-variable that happens to hold <code>0</code>, it cannot. Chapter 16
-shows how to check a value before dividing.</p>
+<code>%</code>, stops the program on the spot, and the shell reports
+<code>Floating point exception</code> (possibly followed by
+<code>(core dumped)</code>). GCC warns only when it can see the zero in
+the code, such as <code>10 / 0</code>; with a variable that happens to
+hold <code>0</code>, it cannot. Chapter 16 shows how to check a value
+before dividing.</p>
 </div>
 <h2 id="order-of-operations">Order of operations</h2>
 <p>C follows the order from mathematics. <code>*</code>, <code>/</code>
@@ -470,13 +472,18 @@ ends with <code>-lm</code>:</p>
 <p><code>-lm</code> tells GCC to <strong>link</strong> the math library,
 the file that contains the code of <code>sqrt</code>, <code>pow</code>
 and the others. The header only describes the functions; the library
-holds them. On Linux the math library is separate, and without
+holds them. On Linux the math library is a separate file, and without
 <code>-lm</code> the build fails at the last step:</p>
 <pre><code>undefined reference to `sqrt&#39;</code></pre>
-<p>MSYS2 on Windows includes the math functions in the standard library,
-so there the build works with or without <code>-lm</code>. The
-<code>// Compile:</code> lines in this book keep <code>-lm</code>
-anyway, so the same command works on both. It has to come
+<p><code>04-math-functions.c</code> is an exception that can be
+confusing: it builds even without <code>-lm</code>. Every call in it has
+fixed values, such as <code>sqrt(16)</code>, and GCC works out those
+results itself while compiling, so the program never calls the library.
+A call on a value known only when the program runs, such as a variable,
+needs the library, and then <code>-lm</code> is required. The
+<code>// Compile:</code> lines in this book always end with
+<code>-lm</code> when the file uses <code>&lt;math.h&gt;</code>, so the
+command works whatever the calls look like. It has to come
 <strong>after</strong> the <code>.c</code> file name.</p>
 <h2 id="how-big-can-an-int-get">How big can an <code>int</code>
 get?</h2>
@@ -492,14 +499,15 @@ whole numbers there is <code>long long</code>, 8 bytes, printed with
 <pre><code>int:       -2147483648 to 2147483647
 long long: -9223372036854775808 to 9223372036854775807</code></pre>
 <p>About plus or minus 2.1 billion for <code>int</code>, and 9.2 billion
-billion for <code>long long</code>. These values are the same on Windows
-and Linux with GCC.</p>
+billion for <code>long long</code>. Both types have these sizes on Linux
+and on Windows.</p>
 <div class="note">
-<p>C also has a type called <code>long</code>. On 64-bit Linux it is 8
-bytes; on Windows it is 4 bytes, the same as <code>int</code>. Code that
-relies on <code>long</code> for large numbers breaks when it moves from
-one to the other. Use <code>long long</code> when <code>int</code> is
-too small.</p>
+<p>C also has a type called <code>long</code>. On 64-bit Linux, and so
+in WSL, it is 8 bytes, the same as <code>long long</code>. With Windows
+compilers it is 4 bytes, the same as <code>int</code>. Code that relies
+on <code>long</code> for large numbers breaks when it moves to Windows.
+This book uses <code>long long</code> when <code>int</code> is too
+small, because it is 8 bytes on both.</p>
 </div>
 <p>Going past the end is called <strong>overflow</strong>. For
 <code>int</code>, the C standard says the result of an overflow is
@@ -555,7 +563,7 @@ time:</p>
 <span id="cb29-11"><a href="#cb29-11" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;1 to 100:        </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> rand<span class="op">()</span> <span class="op">%</span> <span class="dv">100</span> <span class="op">+</span> <span class="dv">1</span><span class="op">);</span></span>
 <span id="cb29-12"><a href="#cb29-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
 <span id="cb29-13"><a href="#cb29-13" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
-<p>Output (one run on Linux):</p>
+<p>Output (one run):</p>
 <pre><code>rand():          1305050472
 RAND_MAX:        2147483647
 die (1 to 6):    6
@@ -578,10 +586,11 @@ it to <code>1</code> to <code>6</code>. In general,
 <strong><code>rand() % n + 1</code></strong> gives a whole number from
 <code>1</code> to <code>n</code>.</li>
 </ul>
-<p><code>RAND_MAX</code> differs between systems. With MSYS2 on Windows
-it is <code>32767</code>, so <code>rand()</code> alone gives smaller
-numbers there than on Linux. The <code>rand() % n + 1</code> pattern
-works on both, as long as <code>n</code> is much smaller than
+<p><code>RAND_MAX</code> is the largest number <code>rand</code> can
+return. With glibc, the C library on Ubuntu, it is 2147483647, the same
+as <code>INT_MAX</code>. The C standard only promises at least 32767,
+and some C libraries stop there. The <code>rand() % n + 1</code> pattern
+works with either, as long as <code>n</code> is much smaller than
 <code>RAND_MAX</code>.</p>
 <div class="try-this">
 <p>Compile and run <a class="src-link" href="../exercises/12/06-random.c" target="_blank" rel="noopener"><code>exercises/12/06-random.c</code></a> several times.

@@ -5,7 +5,7 @@
 // variable.
 //
 // Compile: gcc -std=c17 -Wall -Wextra -pedantic -o swap exercises/11/homework/04-swap.c
-// Run:     .\swap.exe
+// Run:     ./swap
 
 #include <stdio.h>
 

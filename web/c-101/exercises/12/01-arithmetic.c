@@ -2,7 +2,7 @@
 // Predict each line before you run the program.
 //
 // Compile: gcc -std=c17 -Wall -Wextra -pedantic -o arithmetic exercises/12/01-arithmetic.c
-// Run:     .\arithmetic.exe
+// Run:     ./arithmetic
 
 #include <stdio.h>
 

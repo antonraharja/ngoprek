@@ -5,7 +5,7 @@
 // using strlen for the number.
 //
 // Compile: gcc -std=c17 -Wall -Wextra -pedantic -o fullname exercises/14/homework/01-full-name.c
-// Run:     .\fullname.exe
+// Run:     ./fullname
 
 #include <stdio.h>
 #include <string.h>

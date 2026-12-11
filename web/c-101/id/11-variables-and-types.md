@@ -362,7 +362,7 @@ bisa disimpannya: 4 byte memberi `int` jangkauan sekitar plus atau minus dua
 miliar. Bab 12 menunjukkan batas tepatnya dan apa yang terjadi kalau batas itu
 terlewati. Standar C hanya menetapkan `sizeof(char)` sama dengan 1; ukuran yang
 lain bergantung pada compiler dan komputernya, dan karena itulah `sizeof` ada.
-Nilai di atas adalah yang diberikan GCC di Windows dan Linux 64-bit.
+Nilai di atas adalah yang diberikan GCC di Linux 64-bit, seperti di WSL.
 
 ::: note
 `sizeof` terlihat seperti fungsi tapi sebenarnya operator, bagian dari bahasa

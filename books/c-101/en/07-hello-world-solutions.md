@@ -48,7 +48,7 @@ Three `puts` calls without `\n` give the same output.
 **Common mistakes.**
 
 - Forgetting the `\n`. Everything then lands on **one** line,
-  `Hello there!KeikoMinecraft`, with the PowerShell prompt stuck to the
+  `Hello there!KeikoMinecraft`, with the terminal's prompt stuck to the
   end.
 - Writing `/n` instead of `\n`. The slash leans the wrong way, so it is
   not an escape sequence; `/n` prints as the two characters `/` and `n`.
@@ -129,7 +129,7 @@ Do not try to spot every mistake by eye first. Errors are free hints.
 //   All good now.
 //
 // Compile: gcc -std=c17 -Wall -Wextra -pedantic -o fix exercises/07/homework/03-fix-the-error.c
-// Run:     .\fix.exe
+// Run:     ./fix
 
 #include <studio.h>
 
@@ -183,9 +183,9 @@ counts.)
 
 **Common mistakes.**
 
-- Fixing one thing and running the old `.exe` instead of compiling
-  again. If GCC failed, there is no new `.exe`, and `.\fix.exe` either
-  does not exist or is left over from an earlier compile.
+- Fixing one thing and running the old program instead of compiling
+  again. If GCC failed, there is no new `fix`, and `./fix` either does
+  not exist or is left over from an earlier compile.
 - Fixing `Printf` by inventing some other name. `stdio.h` only has the
   names it has. When in doubt, type the name slowly and check it
   against the book, or take GCC's `did you mean` suggestion.

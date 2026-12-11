@@ -10,14 +10,14 @@ membacanya.
 ## Compile terjadi sebelum program dijalankan
 
 GCC memeriksa kodemu saat **compile**, sebelum bagian mana pun dari kodemu
-berjalan. Kalau GCC menemukan error, file `.exe` sama sekali tidak dibuat.
+berjalan. Kalau GCC menemukan error, file program sama sekali tidak dibuat.
 Itulah sebabnya program dengan satu kesalahan di baris terakhirnya tidak
 mencetak apa pun, bahkan output dari baris-baris di atasnya: tidak ada program
 baru yang bisa dijalankan.
 
 ::: warn
-Kalau `hello.exe` lama dari compile sebelumnya yang berhasil masih ada di
-folder, `.\hello.exe` menjalankan versi lama itu. Setelah compile gagal, jangan
+Kalau `hello` lama dari compile sebelumnya yang berhasil masih ada di folder,
+`./hello` menjalankan versi lama itu. Setelah compile gagal, jangan
 jalankan programnya. Perbaiki error-nya, compile lagi, dan jalankan hanya
 setelah GCC selesai tanpa error.
 :::
@@ -81,10 +81,10 @@ untuk file latihan diawali path itu:
 
 ## Error, warning, dan note
 
-- **Error** berarti GCC tidak bisa membuat programnya. Tidak ada `.exe` yang
-  dibuat.
+- **Error** berarti GCC tidak bisa membuat programnya. Tidak ada file program
+  yang dibuat.
 - **Warning** berarti kodenya C yang valid, jadi GCC membuat programnya, tapi
-  kodenya terlihat seperti kesalahan. File `.exe` dibuat, dan program itu bisa
+  kodenya terlihat seperti kesalahan. File program dibuat, dan program itu bisa
   mencetak nilai yang salah atau berhenti.
 - **Note** menambahkan detail untuk error atau warning tepat di atasnya,
   misalnya di mana bagian yang hilang harus ditaruh. Note tidak pernah menjadi
@@ -283,7 +283,7 @@ int main(void) {
 `%d` menginginkan bilangan bulat (`int`), tapi nilainya adalah string `"7"`
 (`char *` adalah cara GCC menulis "string" di sini; Bagian 6 menjelaskan
 alasannya). Gambar di bawah kode memberi label tipe di setiap sisi, dan `%s` di
-paling bawah adalah saran GCC. Karena ini hanya warning, file `.exe` tetap
+paling bawah adalah saran GCC. Karena ini hanya warning, programnya tetap
 dibuat, dan menjalankannya mencetak angka yang tidak bermakna di tempat `7`.
 Perbaikan: pakai `%s`, atau berikan angka `7` tanpa tanda kutip.
 
@@ -292,7 +292,7 @@ Pemeriksaan yang sama, `-Wformat`, menangkap penanda yang tidak punya nilai. Di
 
     hello.c:4:18: warning: format '%d' expects a matching 'int' argument [-Wformat=]
 
-### undefined reference to WinMain
+### undefined reference to main
 
 Kamu salah mengeja `main`.
 
@@ -305,26 +305,26 @@ int mian(void) {
 }
 ```
 
-Di Windows dengan MSYS2, GCC mencetak (path folder yang panjang di awal dua
-baris pertama disingkat menjadi `...` di sini):
+GCC mencetak (path folder yang panjang di tengah baris pertama disingkat
+menjadi `...` di sini; isinya bergantung pada versi GCC):
 
-    ...ld.exe: ...libmingw32.a(lib64_libmingw32_a-crtexewin.o): in function `main':
-    ...crtexewin.c:66:(.text.startup+0xb3): undefined reference to `WinMain'
-    collect2.exe: error: ld returned 1 exit status
+    /usr/bin/x86_64-linux-gnu-ld.bfd: .../Scrt1.o: in function `_start':
+    (.text+0x1b): undefined reference to `main'
+    collect2: error: ld returned 1 exit status
 
 Pesan ini terlihat berbeda karena berasal dari tahap yang berbeda. Membuat
 program punya dua tahap: **compile** mengubah kodemu menjadi kode mesin, lalu
-**link** menggabungkannya dengan library C menjadi satu `.exe`. Perintah `gcc`
-menjalankan keduanya. **Linker**, yaitu `ld`, butuh fungsi bernama `main` untuk
+**link** menggabungkannya dengan library C menjadi satu file program.
+Perintah `gcc` menjalankan keduanya. **Linker**, yaitu `ld`, butuh fungsi bernama `main` untuk
 memulai program. `mian` bisa di-compile tanpa masalah, tapi tidak ada `main`,
 jadi tahap link gagal.
 
-Di Windows pesannya menyebut `WinMain`, fungsi awal untuk program Windows
-bergrafis, yang dicari linker ketika `main` tidak ada. Di Linux kesalahan yang
-sama berbunyi ``undefined reference to `main'``. Di kedua kasus tidak ada nomor
-baris yang menunjuk ke file-mu, karena linker tidak membaca source code-mu.
-Kata-kata yang perlu dicari adalah `undefined reference to`, diikuti nama yang
-tidak ditemukan. Perbaikan: eja `main`.
+Baris pertama menyebut `_start`: kode awal yang ditambahkan library C ke
+setiap program, dan kode yang memanggil `main`. `_start`-lah yang tidak
+menemukan `main`. Tidak ada nomor baris yang menunjuk ke file-mu, karena
+linker tidak membaca source code-mu. Kata-kata yang perlu dicari adalah
+`undefined reference to`, diikuti nama yang tidak ditemukan. Perbaikan: eja
+`main`.
 
 ## Siklus edit–compile–perbaiki
 

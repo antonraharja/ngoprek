@@ -68,9 +68,9 @@ int main(void) {
 
 - Deleting the line instead of commenting it. Commenting keeps it in
   case you want it back.
-- Editing the `.c` file and running the old `.exe` without compiling
-  again. The extra line still prints, because the `.exe` was made before
-  the change.
+- Editing the `.c` file and running the old program without compiling
+  again. The extra line still prints, because the program was made
+  before the change.
 
 ## Problem 3 — Switch off a block
 
@@ -106,7 +106,7 @@ Output:
 
 - Forgetting the closing `*/`. The comment then swallows the rest of the
   file, including `return 0;` and the closing `}`. GCC stops with
-  `unterminated comment` and makes no `.exe`.
+  `unterminated comment` and makes no program.
 - Putting the `*/` below `printf("last\n");`. The file compiles, but
   `last` is switched off too.
 

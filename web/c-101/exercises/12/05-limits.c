@@ -1,7 +1,7 @@
 // Chapter 12 example: the range of int, and what happens past it.
 //
 // Compile: gcc -std=c17 -Wall -Wextra -pedantic -o limits exercises/12/05-limits.c
-// Run:     .\limits.exe
+// Run:     ./limits
 
 #include <limits.h>
 #include <stdio.h>

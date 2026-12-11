@@ -3,7 +3,7 @@
 // then fix the file by giving score a starting value of 0.
 //
 // Compile: gcc -std=c17 -Wall -Wextra -pedantic -o uninit exercises/11/04-uninitialized.c
-// Run:     .\uninit.exe
+// Run:     ./uninit
 
 #include <stdio.h>
 

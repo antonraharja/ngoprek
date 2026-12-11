@@ -6,7 +6,7 @@
 // The maximum HP stays 100.
 //
 // Compile: gcc -std=c17 -Wall -Wextra -pedantic -o fix exercises/11/homework/03-fix-the-errors.c
-// Run:     .\fix.exe
+// Run:     ./fix
 
 #include <stdio.h>
 

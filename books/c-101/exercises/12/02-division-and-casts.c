@@ -1,7 +1,7 @@
 // Chapter 12 example: integer division, mixing int and double, casts.
 //
 // Compile: gcc -std=c17 -Wall -Wextra -pedantic -o division exercises/12/02-division-and-casts.c
-// Run:     .\division.exe
+// Run:     ./division
 
 #include <stdio.h>
 

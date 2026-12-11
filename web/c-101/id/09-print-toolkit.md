@@ -140,17 +140,18 @@ sequence**:
 
 ```c
 puts("She said \"hi\"");
-puts("C:\\msys64\\ucrt64\\bin");
+puts("C:\\Users\\Keiko\\Documents");
 ```
 
 Output:
 
     She said "hi"
-    C:\msys64\ucrt64\bin
+    C:\Users\Keiko\Documents
 
 Escape sequence adalah bagian dari string itu sendiri, bukan bagian dari
 `printf`, jadi bekerja sama saja di `puts`. Path Windows adalah jebakan yang
-umum: setiap `\` di dalam path harus ditulis `\\`.
+umum: path Linux memakai `/`, tapi setiap `\` di dalam path Windows harus
+ditulis `\\`.
 
 Tab berpindah ke **tab stop** berikutnya, yang di sebagian besar terminal ada
 setiap 8 kolom. Hasilnya hanya rapi selama setiap potongan teks lebih pendek
@@ -293,7 +294,7 @@ dan `10`.
 Buka `exercises/09/homework/03-escapes.c`. Cetak dua baris ini dengan tepat,
 satu panggilan `puts` per baris:
 
-    Keiko said "GCC lives in C:\msys64\ucrt64\bin"
+    Keiko said "Windows reaches Ubuntu at \\wsl.localhost\Ubuntu"
     Done.
 
 ### Soal 4 — Tabel stat

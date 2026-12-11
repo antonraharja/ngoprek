@@ -1,6 +1,6 @@
 // Chapter 15 example: read lines with fgets, convert with atoi and atof.
 // Compile: gcc -std=c17 -Wall -Wextra -pedantic -o line-number exercises/15/05-line-to-number.c
-// Run:     .\line-number.exe
+// Run:     ./line-number
 
 #include <stdio.h>
 #include <stdlib.h>

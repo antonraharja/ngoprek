@@ -1,7 +1,7 @@
 // Chapter 13 example: toupper, tolower, isalpha and isdigit from <ctype.h>.
 //
 // Compile: gcc -std=c17 -Wall -Wextra -pedantic -o ctype exercises/13/02-ctype.c
-// Run:     .\ctype.exe
+// Run:     ./ctype
 
 #include <ctype.h>
 #include <stdbool.h>

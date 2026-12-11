@@ -1,7 +1,7 @@
 // Chapter 11 example: constants with const.
 //
 // Compile: gcc -std=c17 -Wall -Wextra -pedantic -o constants exercises/11/05-constants.c
-// Run:     .\constants.exe
+// Run:     ./constants
 
 #include <stdio.h>
 

@@ -5,7 +5,7 @@
 // Let C add up the total: write 3.50 + 2.25 + 4.00, not the answer.
 //
 // Compile: gcc -std=c17 -Wall -Wextra -pedantic -o receipt exercises/09/homework/05-receipt.c
-// Run:     .\receipt.exe
+// Run:     ./receipt
 
 #include <stdio.h>
 

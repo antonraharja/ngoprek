@@ -66,7 +66,7 @@ Di terminal VS Code, di folder `c-work`-mu, compile dan jalankan versimu
 dengan:
 
     gcc -std=c17 -Wall -Wextra -pedantic -o sheet projects/02-character-sheet/starter.c
-    .\sheet.exe
+    ./sheet
 
 ## Petunjuk
 
@@ -107,5 +107,5 @@ dengan:
 
 Kalau lembarnya menampilkan setiap jawaban dengan label, Power dan HP per
 level benar, dan program di-compile tanpa warning, kamu selesai. Lanjut ke
-[Bab 16 — if, else dan switch](16-if-else-switch.html), tempat programmu
+[Bab 16 — if, else dan switch](16-if-else-switch.md), tempat programmu
 mulai membuat keputusan.

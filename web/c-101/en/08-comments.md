@@ -58,7 +58,7 @@ Compile and run it — the output should not change.
 ## Comments are not compiled
 
 GCC removes every comment before it compiles the rest. A comment never
-ends up in the `.exe`, so a program with a hundred lines of comments is
+ends up in the executable, so a program with a hundred lines of comments is
 exactly as fast and as large as the same program without them. There is
 no cost to writing a useful comment.
 

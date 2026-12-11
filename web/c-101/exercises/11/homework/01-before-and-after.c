@@ -6,7 +6,7 @@
 // line again with the same printf call.
 //
 // Compile: gcc -std=c17 -Wall -Wextra -pedantic -o before exercises/11/homework/01-before-and-after.c
-// Run:     .\before.exe
+// Run:     ./before
 
 #include <stdio.h>
 

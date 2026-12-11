@@ -67,7 +67,7 @@ Temukan ketiga polanya:
 Saat membaca kode proyek itu nanti, kamu akan mengenali bentuk ini:
 
 ```c
-while (1) {
+while (true) {
     int guess = read_guess();
     attempts++;
     if (guess < target) {
@@ -82,8 +82,8 @@ while (1) {
 ```
 
 `read_guess()` bukan bagian dari C. Ia mewakili beberapa baris untuk membaca angka dari
-keyboard, yang diajarkan di Bab 15. Di C, `1` dianggap benar, jadi `while (1)` berulang
-terus, dan `break` keluar dari loop; keduanya bersama-sama adalah panah loop. `if/else
+keyboard, yang diajarkan di Bab 15. `true` berasal dari `<stdbool.h>` dan selalu benar,
+jadi `while (true)` berulang terus, dan `break` keluar dari loop; keduanya bersama-sama adalah panah loop. `if/else
 if/else` adalah dua keputusan itu. Dua baris di atasnya adalah urutan dalam isi loop.
 Diagram alir menjadi kode, nyaris langkah demi langkah.
 
@@ -107,5 +107,5 @@ Kalau diagram alirmu lulus test *baca dengan suara keras* dan punya ketiga pola,
 Tunjukkan kepada seseorang kalau mau; menjelaskan diagram alirmu sendiri adalah cara yang baik
 untuk mengetes apakah kamu memahaminya.
 
-Bab berikutnya, [Bab 06 — Persiapan](06-setup.html), menginstal GCC (lewat MSYS2) dan editor kode di komputer
-Windows-mu. Setelah itu, kamu mulai mengubah diagram alir menjadi kode sungguhan.
+Bab berikutnya, [Bab 06 — Persiapan](06-setup.html), menginstal WSL2 dengan Ubuntu, GCC, dan editor kode di
+komputer Windows-mu. Setelah itu, kamu mulai mengubah diagram alir menjadi kode sungguhan.

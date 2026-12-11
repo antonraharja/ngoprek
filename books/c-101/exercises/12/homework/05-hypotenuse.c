@@ -8,7 +8,7 @@
 // You need #include <math.h>, and -lm in the compile command.
 //
 // Compile: gcc -std=c17 -Wall -Wextra -pedantic -o hypotenuse exercises/12/homework/05-hypotenuse.c -lm
-// Run:     .\hypotenuse.exe
+// Run:     ./hypotenuse
 
 #include <stdio.h>
 

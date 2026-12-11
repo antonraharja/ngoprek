@@ -72,10 +72,11 @@ dan `1` untuk bilangan ganjil positif, dan `n % 10` adalah digit terakhir
 bilangan positif.
 
 ::: warn
-Membagi `int` dengan nol, dengan `/` atau `%`, langsung menghentikan program.
-GCC hanya memberi warning kalau nolnya terlihat di kode, seperti `10 / 0`;
-dengan variabel yang kebetulan berisi `0`, GCC tidak bisa melihatnya. Bab 16
-menunjukkan cara memeriksa nilai sebelum membagi.
+Membagi `int` dengan nol, dengan `/` atau `%`, langsung menghentikan program,
+dan shell melaporkan `Floating point exception` (mungkin diikuti
+`(core dumped)`). GCC hanya memberi warning kalau nolnya terlihat di kode,
+seperti `10 / 0`; dengan variabel yang kebetulan berisi `0`, GCC tidak bisa
+melihatnya. Bab 16 menunjukkan cara memeriksa nilai sebelum membagi.
 :::
 
 ## Urutan operasi
@@ -313,15 +314,19 @@ Baris compile untuk program yang memakai `<math.h>` diakhiri dengan `-lm`:
 
 `-lm` memberi tahu GCC untuk me-**link** library matematika, file yang berisi
 kode `sqrt`, `pow`, dan yang lainnya. Header hanya menjelaskan fungsinya;
-library-lah yang berisi fungsinya. Di Linux, library matematika terpisah, dan
-tanpa `-lm` build-nya gagal di langkah terakhir:
+library-lah yang berisi fungsinya. Di Linux, library matematika adalah file
+terpisah, dan tanpa `-lm` build-nya gagal di langkah terakhir:
 
     undefined reference to `sqrt'
 
-MSYS2 di Windows menyertakan fungsi-fungsi matematika di library standar, jadi
-di sana build-nya berhasil dengan atau tanpa `-lm`. Baris `// Compile:` di buku
-ini tetap menyertakan `-lm`, supaya perintah yang sama bekerja di keduanya.
-`-lm` harus datang **setelah** nama file `.c`.
+`04-math-functions.c` adalah pengecualian yang bisa membingungkan: file itu
+tetap bisa di-build tanpa `-lm`. Setiap panggilan di dalamnya memakai nilai
+tetap, seperti `sqrt(16)`, dan GCC menghitung sendiri hasilnya saat
+meng-compile, jadi programnya tidak pernah memanggil library. Panggilan pada
+nilai yang baru diketahui saat program berjalan, seperti variabel, butuh
+library-nya, dan saat itu `-lm` wajib. Baris `// Compile:` di buku ini selalu
+diakhiri `-lm` kalau file-nya memakai `<math.h>`, jadi perintahnya bekerja
+apa pun bentuk panggilannya. `-lm` harus datang **setelah** nama file `.c`.
 
 ## Seberapa besar `int` bisa menjadi?
 
@@ -341,13 +346,14 @@ Output:
     long long: -9223372036854775808 to 9223372036854775807
 
 Sekitar plus atau minus 2,1 miliar untuk `int`, dan 9,2 miliar miliar untuk
-`long long`. Nilai-nilai ini sama di Windows dan Linux dengan GCC.
+`long long`. Kedua tipe ini punya ukuran tersebut di Linux maupun Windows.
 
 ::: note
-C juga punya tipe bernama `long`. Di Linux 64-bit ukurannya 8 byte; di
-Windows 4 byte, sama dengan `int`. Kode yang mengandalkan `long` untuk angka
-besar akan rusak ketika dipindah dari satu sistem ke sistem lainnya. Pakai
-`long long` kalau `int` terlalu kecil.
+C juga punya tipe bernama `long`. Di Linux 64-bit, dan karena itu di WSL,
+ukurannya 8 byte, sama dengan `long long`. Dengan compiler Windows ukurannya
+4 byte, sama dengan `int`. Kode yang mengandalkan `long` untuk angka besar
+akan rusak ketika dipindah ke Windows. Buku ini memakai `long long` kalau
+`int` terlalu kecil, karena ukurannya 8 byte di keduanya.
 :::
 
 Melewati batas disebut **overflow**. Untuk `int`, standar C menyatakan hasil
@@ -418,7 +424,7 @@ int main(void) {
 }
 ```
 
-Output (satu run di Linux):
+Output (satu run):
 
     rand():          1305050472
     RAND_MAX:        2147483647
@@ -438,9 +444,10 @@ Ini adalah `exercises/12/06-random.c`. Apa yang dilakukan setiap bagian:
   Menambahkan `1` menggesernya menjadi `1` sampai `6`. Secara umum,
   **`rand() % n + 1`** memberi bilangan bulat dari `1` sampai `n`.
 
-`RAND_MAX` berbeda di setiap sistem. Dengan MSYS2 di Windows nilainya `32767`,
-jadi `rand()` saja memberi angka yang lebih kecil di sana daripada di Linux.
-Pola `rand() % n + 1` bekerja di keduanya, selama `n` jauh lebih kecil daripada
+`RAND_MAX` adalah angka terbesar yang bisa dikembalikan `rand`. Dengan glibc,
+library C di Ubuntu, nilainya 2147483647, sama dengan `INT_MAX`. Standar C hanya
+menjamin paling sedikit 32767, dan sebagian library C berhenti di situ. Pola
+`rand() % n + 1` bekerja dengan keduanya, selama `n` jauh lebih kecil daripada
 `RAND_MAX`.
 
 ::: try-this

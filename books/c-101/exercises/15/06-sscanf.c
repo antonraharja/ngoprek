@@ -1,6 +1,6 @@
 // Chapter 15 example: read one line, then take two numbers from it with sscanf.
 // Compile: gcc -std=c17 -Wall -Wextra -pedantic -o read-size exercises/15/06-sscanf.c
-// Run:     .\read-size.exe
+// Run:     ./read-size
 
 #include <stdio.h>
 

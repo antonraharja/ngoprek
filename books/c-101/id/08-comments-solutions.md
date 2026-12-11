@@ -67,8 +67,8 @@ int main(void) {
 
 - Menghapus baris daripada mengomentarinya. Mengomentari mempertahankannya
   kalau-kalau kamu membutuhkannya lagi.
-- Mengubah file `.c` lalu menjalankan `.exe` yang lama tanpa meng-compile lagi.
-  Baris tambahan itu tetap tercetak, karena `.exe`-nya dibuat sebelum
+- Mengubah file `.c` lalu menjalankan program yang lama tanpa meng-compile
+  lagi. Baris tambahan itu tetap tercetak, karena programnya dibuat sebelum
   perubahan.
 
 ## Soal 3 — Matikan satu blok
@@ -105,7 +105,7 @@ Output:
 
 - Lupa penutup `*/`. Komentarnya lalu menelan sisa file, termasuk `return 0;`
   dan `}` penutup. GCC berhenti dengan `unterminated comment` dan tidak membuat
-  `.exe`.
+  program.
 - Menaruh `*/` di bawah `printf("last\n");`. File-nya bisa di-compile, tapi
   `last` ikut mati.
 

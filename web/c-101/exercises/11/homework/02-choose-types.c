@@ -13,7 +13,7 @@
 //   Seats: 40
 //
 // Compile: gcc -std=c17 -Wall -Wextra -pedantic -o choose exercises/11/homework/02-choose-types.c
-// Run:     .\choose.exe
+// Run:     ./choose
 
 #include <stdio.h>
 

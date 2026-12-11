@@ -8,7 +8,7 @@
 // Keep the fgets call for the name as it is.
 //
 // Compile: gcc -std=c17 -Wall -Wextra -pedantic -o skipped exercises/15/homework/03-skipped-question.c
-// Run:     .\skipped.exe
+// Run:     ./skipped
 
 #include <stdio.h>
 #include <stdlib.h>

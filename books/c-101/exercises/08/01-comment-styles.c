@@ -2,7 +2,7 @@
 // The three lines in main just print. Adding comments of any style
 // will not change what they print.
 // Compile: gcc -std=c17 -Wall -Wextra -pedantic -o styles exercises/08/01-comment-styles.c
-// Run:     .\styles.exe
+// Run:     ./styles
 
 #include <stdio.h>
 

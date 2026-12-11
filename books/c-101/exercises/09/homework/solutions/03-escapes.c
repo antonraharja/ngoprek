@@ -6,7 +6,7 @@
 #include <stdio.h>
 
 int main(void) {
-    puts("Keiko said \"GCC lives in C:\\msys64\\ucrt64\\bin\"");
+    puts("Keiko said \"Windows reaches Ubuntu at \\\\wsl.localhost\\Ubuntu\"");
     puts("Done.");
     return 0;
 }

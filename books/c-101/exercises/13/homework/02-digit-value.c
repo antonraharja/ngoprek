@@ -6,7 +6,7 @@
 // Change digit to '4' and run again: the lines must follow it.
 //
 // Compile: gcc -std=c17 -Wall -Wextra -pedantic -o digit exercises/13/homework/02-digit-value.c
-// Run:     .\digit.exe
+// Run:     ./digit
 
 #include <stdio.h>
 

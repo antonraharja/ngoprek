@@ -1,7 +1,7 @@
 // Chapter 14 example: building a line of text with snprintf.
 //
 // Compile: gcc -std=c17 -Wall -Wextra -pedantic -o buildline exercises/14/02-build-line.c
-// Run:     .\buildline.exe
+// Run:     ./buildline
 
 #include <stdio.h>
 #include <string.h>

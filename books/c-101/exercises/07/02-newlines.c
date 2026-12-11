@@ -1,7 +1,7 @@
 // Chapter 07 example: printf prints exactly what is in the string.
 // It only starts a new line where the string contains \n.
 // Compile: gcc -std=c17 -Wall -Wextra -pedantic -o newlines exercises/07/02-newlines.c
-// Run:     .\newlines.exe
+// Run:     ./newlines
 
 #include <stdio.h>
 

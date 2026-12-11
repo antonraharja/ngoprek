@@ -2,7 +2,7 @@
 // ++ and --.
 //
 // Compile: gcc -std=c17 -Wall -Wextra -pedantic -o updating exercises/12/03-updating.c
-// Run:     .\updating.exe
+// Run:     ./updating
 
 #include <stdio.h>
 

@@ -6,7 +6,7 @@
 //   All good now.
 //
 // Compile: gcc -std=c17 -Wall -Wextra -pedantic -o fix exercises/07/homework/03-fix-the-error.c
-// Run:     .\fix.exe
+// Run:     ./fix
 
 #include <studio.h>
 

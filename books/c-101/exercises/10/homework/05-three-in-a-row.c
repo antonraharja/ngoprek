@@ -6,7 +6,7 @@
 //   done
 //
 // Compile: gcc -std=c17 -Wall -Wextra -pedantic -o three exercises/10/homework/05-three-in-a-row.c
-// Run:     .\three.exe
+// Run:     ./three
 
 #include <stdio.h>
 

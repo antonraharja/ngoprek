@@ -121,158 +121,220 @@ programs you can run). This book uses <strong>GCC</strong>.</li>
 <li>A terminal for typing commands.</li>
 </ol>
 <p>This chapter sets up all three on Windows 10 or 11.</p>
-<p>On Windows, GCC comes from <strong>MSYS2</strong>, a collection of
-tools that brings GCC and other programs from the Linux world to
-Windows. The setup has three steps: install MSYS2, use it to install
-GCC, then tell Windows where GCC is so you can use it from any
-terminal.</p>
-<h2 id="1-install-msys2">1. Install MSYS2</h2>
-<p>There is more than one way to install MSYS2. Pick
-<strong>one</strong> of the two methods below. If the first fails, try
-the second.</p>
-<h3 id="method-a-winget">Method A: winget</h3>
-<p>Windows 10 and 11 ship with <code>winget</code>, a tool that installs
-software from the command line. To use it:</p>
+<p>The compiler does not run directly on Windows. It runs in
+<strong>WSL2</strong> (Windows Subsystem for Linux), a feature of
+Windows that runs a real Linux system inside Windows, next to your other
+programs. The Linux system this book uses is <strong>Ubuntu</strong>.
+GCC is installed in Ubuntu, your C programs are compiled and run there,
+and you type the commands in an Ubuntu terminal window. The editor stays
+a normal Windows program that opens the files inside Ubuntu. The setup
+has four steps: install WSL2 and Ubuntu, install GCC in Ubuntu, learn a
+few terminal commands, then install the editor.</p>
+<h2 id="1-install-wsl2-and-ubuntu">1. Install WSL2 and Ubuntu</h2>
+<p>WSL2 needs Windows 10 version 2004 or later (build 19041 or later),
+or Windows 11. To check, press <strong>Windows key + R</strong>, type
+<strong><code>winver</code></strong> and press <strong>Enter</strong>.
+The window that opens shows the version and the build number.</p>
 <ol type="1">
-<li><p>Press the <strong>Windows key</strong>, type
-<strong><code>PowerShell</code></strong>, and open it.</p></li>
-<li><p>Type:</p>
-<pre><code> winget search MSYS2</code></pre>
-<p>A table appears listing packages whose name or description matches.
-Look for the package called <strong>MSYS2</strong>. Copy the value in
-the <strong>Id</strong> column for that row (it will look something like
-<code>MSYS2.MSYS2</code>).</p></li>
-<li><p>Install it with:</p>
-<pre><code> winget install --id &lt;paste-the-id-here&gt;</code></pre>
-<p>For example, if the Id is <code>MSYS2.MSYS2</code>, the command is
-<code>winget install --id MSYS2.MSYS2</code>.</p></li>
-<li><p>When it finishes, open <strong>File Explorer</strong> and check
-that the folder <code>C:\msys64</code> exists. That is where MSYS2
-lives. If it is there, skip to step 2.</p></li>
-</ol>
-<h3 id="method-b-download-from-msys2org">Method B: download from
-msys2.org</h3>
-<p>If <code>winget</code> did not work, install MSYS2 manually:</p>
-<ol type="1">
-<li>Go to <a href="https://www.msys2.org/">https://www.msys2.org/</a>
-and download the installer (the file name starts with
-<code>msys2-x86_64-</code> and ends in <code>.exe</code>).</li>
-<li>Run the downloaded installer.</li>
-<li>Keep the default installation folder, <code>C:\msys64</code>, and
-click through to the end.</li>
-<li>If the last screen offers to run MSYS2 now, you can untick it. The
-next step opens the right window by name.</li>
-</ol>
-<div class="note">
-<p>The rest of this book assumes MSYS2 is in <code>C:\msys64</code>. If
-you installed it somewhere else, use your folder wherever the book
-writes <code>C:\msys64</code>.</p>
-</div>
-<h2 id="2-install-gcc">2. Install GCC</h2>
-<p>MSYS2 installs packages with its own command, <code>pacman</code>,
-which runs in an MSYS2 terminal, not in PowerShell.</p>
-<ol type="1">
-<li><p>Press the <strong>Windows key</strong>, type
-<strong><code>MSYS2 UCRT64</code></strong>, and open it. A terminal
-window opens with a prompt ending in <code>$</code>.</p></li>
+<li><p>Press the <strong>Windows key</strong> and type
+<strong><code>PowerShell</code></strong>. In the list on the right,
+choose <strong>Run as administrator</strong>, and answer
+<strong>Yes</strong> when Windows asks whether to allow it.</p></li>
 <li><p>Type this command and press <strong>Enter</strong>:</p>
-<pre><code> pacman -S mingw-w64-ucrt-x86_64-gcc</code></pre></li>
-<li><p><code>pacman</code> lists what it is about to install and asks
-<code>Proceed with installation? [Y/n]</code>. Press
-<strong>Enter</strong> to accept. It downloads and installs GCC, which
-takes a minute or two.</p></li>
-<li><p>Close the MSYS2 window when the prompt comes back. You will not
-need it again for this book.</p></li>
+<pre><code> wsl --install</code></pre>
+<p>This turns on the WSL2 feature and downloads <strong>Ubuntu</strong>,
+the default distribution <code>wsl --install</code> installs. It takes a
+few minutes.</p></li>
+<li><p>When it finishes, restart the computer.</p></li>
+<li><p>After the restart, an Ubuntu window may open by itself to finish
+the install. If it does not, press the <strong>Windows key</strong>,
+type <strong><code>Ubuntu</code></strong>, and open it.</p></li>
+<li><p>The first launch asks you to create a Linux user: first a
+username, then a password, typed twice. Use a short lowercase username
+with no spaces, for example <code>budi</code>. This account belongs to
+Ubuntu only. It does not have to match your Windows name or
+password.</p></li>
 </ol>
 <div class="warn">
-<p>Type the package name exactly:
-<code>mingw-w64-ucrt-x86_64-gcc</code>. MSYS2 has several environments,
-and each has its own GCC. The Start menu shows entries such as
-<strong>MSYS2 MSYS</strong> and <strong>MSYS2 MINGW64</strong> next to
-<strong>MSYS2 UCRT64</strong>. This book uses UCRT64. A different
-package name puts GCC in a different folder, and the next step will not
-find it.</p>
+<p>While you type the password, nothing appears on the screen: no
+letters, no dots. This is normal for Linux terminals. Type it and press
+<strong>Enter</strong>. Remember it: Ubuntu asks for it whenever you
+install software.</p>
 </div>
-<h2 id="3-add-gcc-to-path">3. Add GCC to PATH</h2>
-<p><code>PATH</code> is a list of folders where Windows looks for
-programs when you type a command. GCC is now in
-<code>C:\msys64\ucrt64\bin</code>, which is not on that list yet, so
-PowerShell cannot find it. To add it:</p>
+<p>When the prompt appears, Ubuntu is ready. It looks like this, with
+your username and your computer's name:</p>
+<pre><code>budi@LAPTOP:~$</code></pre>
+<div class="warn">
+<p>If <code>wsl --install</code> or the first launch of Ubuntu stops
+with a message that mentions virtualization, the processor's
+virtualization support is turned off. It is switched on in the
+computer's BIOS/UEFI settings, where it is usually called <strong>Intel
+Virtualization Technology (VT-x)</strong>, <strong>Intel VT</strong>, or
+<strong>SVM Mode</strong> on AMD processors. How to open those settings
+depends on the computer's maker; search for your model's name and
+"enable virtualization". After turning it on, run
+<code>wsl --install</code> again.</p>
+</div>
+<h2 id="2-install-gcc">2. Install GCC</h2>
+<p>Ubuntu installs software with <code>apt</code>, its package manager.
+Everything from here on is typed in the Ubuntu window, not in
+PowerShell.</p>
+<p>In this book, a line that starts with <code>$ </code> is a command
+you type in the Ubuntu terminal. The <code>$</code> stands for the
+prompt (<code>budi@LAPTOP:~$</code>); do not type it. Lines without
+<code>$</code> are what the terminal prints back.</p>
 <ol type="1">
-<li><p>Press the <strong>Windows key</strong>, type
-<strong><code>environment</code></strong>, and choose <strong>Edit
-environment variables for your account</strong>.</p></li>
-<li><p>In the top box, <strong>User variables</strong>, select the line
-<strong>Path</strong> and click <strong>Edit...</strong>.</p></li>
-<li><p>Click <strong>New</strong> and type:</p>
-<pre><code> C:\msys64\ucrt64\bin</code></pre></li>
-<li><p>Click <strong>OK</strong> in this window, then
-<strong>OK</strong> in the window behind it.</p></li>
-<li><p>Close every open PowerShell window, then open a new one. A window
-that was already open keeps the old <code>PATH</code>.</p></li>
+<li><p>Update Ubuntu's list of available packages:</p>
+<pre><code> $ sudo apt update</code></pre>
+<p><code>sudo</code> runs a command as administrator. The first time, it
+asks <code>[sudo] password for budi:</code>. Type the Linux password
+from step 1 (again, it does not show) and press
+<strong>Enter</strong>.</p></li>
+<li><p>Install GCC:</p>
+<pre><code> $ sudo apt install build-essential</code></pre>
+<p><code>build-essential</code> is a package that brings GCC,
+<code>make</code>, and the files C programs need to compile.
+<code>apt</code> lists what it is about to install and asks
+<code>Do you want to continue? [Y/n]</code>. Press
+<strong>Enter</strong> to accept. It downloads and installs everything,
+which takes a minute or two.</p></li>
 <li><p>Verify the install:</p>
-<pre><code> gcc --version</code></pre>
+<pre><code> $ gcc --version</code></pre>
 <p>You should see a few lines. The first starts with
-<code>gcc.exe (</code> and contains <code>Built by MSYS2 project</code>,
-followed by the version number. If you see that, GCC is
-installed.</p></li>
+<code>gcc (Ubuntu</code>, followed by the version number. Then check
+<code>make</code>, which Chapter 40 uses:</p>
+<pre><code> $ make --version</code></pre>
+<p>The first line starts with <code>GNU Make</code>. If you see both,
+GCC is installed.</p></li>
 </ol>
 <div class="warn">
 <p>If <code>gcc --version</code> prints
-<code>'gcc' is not recognized as the name of a cmdlet, function, script file, or operable program</code>,
-PowerShell cannot find GCC. Check that you opened a new window. Then
-open the folder <code>C:\msys64\ucrt64\bin</code> in File Explorer and
-check that <code>gcc.exe</code> is in it. If it is not, repeat step 2
-and check the package name. If it is, open the <strong>Path</strong>
-list again and check the line you added for typing mistakes.</p>
+<code>Command 'gcc' not found</code> or
+<code>gcc: command not found</code>, the <code>build-essential</code>
+package is not installed. Run the two commands of this step again and
+check for error messages at the end of the <code>apt</code> output.</p>
 </div>
-<h2 id="4-install-a-code-editor">4. Install a code editor</h2>
+<h2 id="3-the-terminal">3. The terminal</h2>
+<p>The Ubuntu window is a terminal running <strong>bash</strong>, the
+program that reads your commands. Open it at any time from the Start
+menu by typing <strong><code>Ubuntu</code></strong>. A few commands are
+enough for this book:</p>
+<ul>
+<li><code>pwd</code> prints the folder you are in ("print working
+directory").</li>
+<li><code>ls</code> lists the files in the current folder.</li>
+<li><code>cd name</code> moves into the folder <code>name</code>;
+<code>cd ..</code> moves up one level.</li>
+<li><code>mkdir name</code> creates a new folder called
+<code>name</code>.</li>
+<li><code>cd ~</code> goes back to your home folder. <code>~</code> is
+short for it.</li>
+</ul>
+<p>Your <strong>home folder</strong> is <code>/home/budi</code> (with
+your username). Linux writes folder paths with forward slashes,
+<code>/</code>, where Windows uses <code>\</code>.</p>
+<p>Try them:</p>
+<pre><code>$ cd ~
+$ pwd
+/home/budi</code></pre>
+<p>The terminal is where you compile a program with <code>gcc</code> and
+then run it; its output appears in the same window.</p>
+<h2 id="4-your-working-folder">4. Your working folder</h2>
+<p>All the C work in this book happens in one folder,
+<code>c-work</code>, in your home folder. Create it and move into
+it:</p>
+<pre><code>$ mkdir ~/c-work
+$ cd ~/c-work
+$ pwd
+/home/budi/c-work</code></pre>
+<p><code>mkdir</code> is needed only once. From now on, start each
+session with <code>cd ~/c-work</code>.</p>
+<p>This folder is inside the Linux file system, not on drive
+<code>C:</code>. To see it from Windows, open File Explorer at
+<code>\\wsl$\Ubuntu\home\budi</code>, or type this in the Ubuntu
+terminal while inside the folder:</p>
+<pre><code>$ explorer.exe .</code></pre>
+<p>The <code>.</code> means "the current folder". Windows can read and
+copy files there like in any other folder.</p>
+<p>Ubuntu can also reach your Windows drives: drive <code>C:</code> is
+<code>/mnt/c</code>, so your Windows Downloads folder is
+<code>/mnt/c/Users/&lt;name&gt;/Downloads</code>, where
+<code>&lt;name&gt;</code> is your Windows user name. That is useful for
+copying files in.</p>
+<div class="note">
+<p>Keep your C files in <code>~/c-work</code>, not in a folder under
+<code>/mnt/c</code>. Linux programs reach files on the Windows drive
+through a slower path, and compiling there takes noticeably longer.</p>
+</div>
+<h2 id="5-install-a-code-editor">5. Install a code editor</h2>
 <p>Use <strong>Visual Studio Code</strong> (<em>VS Code</em> for short).
 It is free, runs on Windows, and is the same editor most professionals
-use.</p>
+use. It is installed on Windows, and its <strong>WSL</strong> extension
+lets it open and edit the files in Ubuntu.</p>
 <ol type="1">
-<li>Open <a
+<li><p>Open <a
 href="https://code.visualstudio.com">https://code.visualstudio.com</a>
-and download the installer.</li>
-<li>Run it. On the <strong>Select Additional Tasks</strong> screen, tick
-<strong>Add to PATH</strong> and <strong>Register Code as an editor for
-supported file types</strong>.</li>
-<li>Open VS Code once the install finishes. If VS Code was already open
-while you changed <code>PATH</code>, close it completely and open it
-again so its terminal sees GCC.</li>
-<li>Install the C language extension:
+and download the Windows installer.</p></li>
+<li><p>Run it. On the <strong>Select Additional Tasks</strong> screen,
+tick <strong>Add to PATH</strong> and <strong>Register Code as an editor
+for supported file types</strong>.</p></li>
+<li><p>Open VS Code once the install finishes and install the WSL
+extension:</p>
 <ul>
 <li>Click the <strong>Extensions</strong> icon in the left bar (or press
 <strong>Ctrl + Shift + X</strong>).</li>
-<li>Type <strong><code>c/c++</code></strong> in the search box.</li>
-<li>Find the extension called <strong>C/C++</strong> published by
+<li>Type <strong><code>wsl</code></strong> in the search box.</li>
+<li>Find the extension called <strong>WSL</strong> published by
 <strong>Microsoft</strong> (the publisher's name is shown under the
 title).</li>
 <li>Click <strong>Install</strong>.</li>
+</ul></li>
+<li><p>Close VS Code. Close the Ubuntu window too, and open a new one,
+so that it sees the <code>code</code> command.</p></li>
+<li><p>In the new Ubuntu window, open your working folder in VS
+Code:</p>
+<pre><code> $ cd ~/c-work
+ $ code .</code></pre>
+<p>The first time, Ubuntu downloads a small server part of VS Code,
+which takes a moment. VS Code then opens with <code>c-work</code> in the
+file list on the left, and the bottom left corner shows <strong>WSL:
+Ubuntu</strong>. That label means VS Code is working on the files inside
+Ubuntu.</p></li>
+<li><p>Install the C language extension in this window:</p>
+<ul>
+<li>Open <strong>Extensions</strong> again and type
+<strong><code>c/c++</code></strong> in the search box.</li>
+<li>Find the extension called <strong>C/C++</strong> published by
+<strong>Microsoft</strong>.</li>
+<li>Click <strong>Install</strong> (the button may read <strong>Install
+in WSL: Ubuntu</strong>). Extensions for code are installed on the
+Ubuntu side, separately from the WSL extension.</li>
 </ul></li>
 </ol>
 <p>This adds syntax colouring, autocomplete, and inline error hints for
 <code>.c</code> files. It does not compile your programs. You do that
 yourself in the terminal, with the command this book gives.</p>
+<div class="warn">
+<p>If <code>code .</code> prints <code>code: command not found</code>,
+Ubuntu cannot find VS Code. Check that VS Code is installed on Windows
+with <strong>Add to PATH</strong> ticked (run the installer again if you
+are not sure), then close every Ubuntu window and open a new one. A
+window that was already open does not see the change.</p>
+</div>
 <div class="note">
-<p>The extension may add a play button with <strong>Run C/C++
+<p>The C/C++ extension may add a play button with <strong>Run C/C++
 File</strong> to the top right of the editor. Do not use it for this
 book. It compiles with its own settings, which are not the ones the book
 uses, so you may see different warnings or none at all.</p>
 </div>
-<h2 id="5-the-terminal">5. The terminal</h2>
-<p>VS Code has a built in terminal. Open it with **Ctrl +
-<code>** (the backtick key, usually under </code>Esc`). On Windows it
-runs PowerShell, so everything from step 3 works there too.</p>
-<p>This is where you compile a program with <code>gcc</code> and then
-run it; its output appears in the same terminal.</p>
+<p>VS Code also has a built in terminal. Open it with **Ctrl +
+<code>** (the backtick key, usually under </code>Esc<code>). In a window opened with </code>code
+.<code>, it is a bash terminal in Ubuntu that starts in </code>~/c-work`,
+so you can use it instead of the separate Ubuntu window.</p>
 <h2 id="6-verify-everything-works">6. Verify everything works</h2>
-<p>Open VS Code and create a working folder:</p>
 <ol type="1">
-<li><p>Choose <strong>File → Open Folder...</strong>, click <strong>New
-Folder</strong>, name it <code>c-work</code>, click <strong>Select
-Folder</strong>.</p></li>
-<li><p>Press <strong>Ctrl + N</strong> to create a new file.</p></li>
+<li><p>In the VS Code window from step 5, press <strong>Ctrl +
+N</strong> to create a new file.</p></li>
 <li><p>Type:</p>
 <pre><code> #include &lt;stdio.h&gt;
 
@@ -280,31 +342,39 @@ Folder</strong>.</p></li>
      printf(&quot;Hello, world!\n&quot;);
      return 0;
  }</code></pre></li>
-<li><p>Save it as <code>hello.c</code> inside the folder (<strong>Ctrl +
-S</strong>).</p></li>
+<li><p>Save it as <code>hello.c</code> in <code>c-work</code>
+(<strong>Ctrl + S</strong>; the save dialog starts in
+<code>/home/budi/c-work</code>).</p></li>
 <li><p>Open the terminal (<strong>Ctrl + `</strong>) and type:</p>
-<pre><code> gcc -std=c17 -Wall -Wextra -pedantic -o hello hello.c</code></pre>
+<pre><code> $ gcc -std=c17 -Wall -Wextra -pedantic -o hello hello.c</code></pre>
 <p>If GCC finds nothing wrong, it prints nothing and the prompt comes
-back. A new file, <code>hello.exe</code>, appears in the
-folder.</p></li>
+back. A new file, <code>hello</code>, appears in the folder:</p>
+<pre><code> $ ls
+ hello  hello.c</code></pre></li>
 <li><p>Run the new program:</p>
-<pre><code> .\hello.exe</code></pre></li>
+<pre><code> $ ./hello
+ Hello, world!</code></pre></li>
 </ol>
-<p>You should see:</p>
-<pre><code>Hello, world!</code></pre>
-<p>If you do, the whole setup is working. Chapter 7 explains what each
-part of that command and that program does.</p>
+<p>If you see <code>Hello, world!</code>, the whole setup is working.
+<code>./</code> means "the program in this folder"; without it, bash
+does not look in the current folder. Chapter 7 explains what each part
+of that command and that program does.</p>
 <h2 id="how-the-example-code-is-organised">How the example code is
 organised</h2>
 <p>All exercise files are in the <strong>Exercises</strong> section of
 this book — browse them online or download any file to run it
 locally.</p>
 <p>To get every file at once, download <a
-href="../c-101-files.zip"><code>c-101-files.zip</code></a>, save it in
-your <code>c-work</code> folder, and type this in the VS Code
-terminal:</p>
-<pre><code>Expand-Archive c-101-files.zip -DestinationPath .</code></pre>
-<p>Your <code>c-work</code> folder now holds <a class="src-link" href="../exercises/" target="_blank" rel="noopener"><code>exercises/</code></a> and
+href="../c-101-files.zip"><code>c-101-files.zip</code></a> in your
+Windows browser. It lands in your Windows Downloads folder. Copy it into
+<code>c-work</code> and unpack it there. <code>unzip</code> is not
+installed in Ubuntu by default, so install it first (once):</p>
+<pre><code>$ sudo apt install unzip
+$ cd ~/c-work
+$ cp /mnt/c/Users/&lt;name&gt;/Downloads/c-101-files.zip .
+$ unzip c-101-files.zip</code></pre>
+<p>Replace <code>&lt;name&gt;</code> with your Windows user name. Your
+<code>c-work</code> folder now holds <a class="src-link" href="../exercises/" target="_blank" rel="noopener"><code>exercises/</code></a> and
 <a class="src-link" href="../projects/" target="_blank" rel="noopener"><code>projects/</code></a>.</p>
 <p>Every chapter with code gets a matching folder under
 <a class="src-link" href="../exercises/" target="_blank" rel="noopener"><code>exercises/</code></a>, <strong>numbered to match the chapter</strong>:
@@ -327,43 +397,52 @@ first — the answers are there for when you get stuck or want to check
 your work.</li>
 </ul>
 <p>When a chapter says "open
-<a class="src-link" href="../exercises/08/homework/01-annotate.c" target="_blank" rel="noopener"><code>exercises/08/homework/01-annotate.c</code></a>", find that file in the
-Exercises section, download it, and save it in the same path inside your
-<code>c-work</code> folder. Run every command from the
-<code>c-work</code> folder, which is where the VS Code terminal
+<a class="src-link" href="../exercises/08/homework/01-annotate.c" target="_blank" rel="noopener"><code>exercises/08/homework/01-annotate.c</code></a>", the file is already
+there if you unpacked the zip. To get a single file instead, find it in
+the Exercises section, download it, and copy it from Downloads into the
+same path inside <code>c-work</code>, creating the folders first if
+needed:</p>
+<pre><code>$ mkdir -p ~/c-work/exercises/08/homework
+$ cp /mnt/c/Users/&lt;name&gt;/Downloads/01-annotate.c ~/c-work/exercises/08/homework/</code></pre>
+<p>(<code>-p</code> makes <code>mkdir</code> create every missing folder
+on the path, and say nothing if they already exist.) Run every command
+from the <code>c-work</code> folder, which is where the VS Code terminal
 starts.</p>
 <p>The comment at the top of each file gives the command that compiles
 it, for example:</p>
-<pre><code>gcc -std=c17 -Wall -Wextra -pedantic -o hello exercises/07/01-hello.c
-.\hello.exe</code></pre>
+<pre><code>$ gcc -std=c17 -Wall -Wextra -pedantic -o hello exercises/07/01-hello.c
+$ ./hello</code></pre>
 <div class="note">
 <p>Each file is a complete program with its own <code>main</code>.
 <code>gcc</code> compiles only the file you name, so this causes no
-trouble. The <code>.exe</code> files it makes land in
-<code>c-work</code>, named after whatever follows <code>-o</code>.
-Compiling again with the same name replaces the old <code>.exe</code>.
-You can delete them at any time; the <code>.c</code> file is the one
-that matters.</p>
+trouble. The programs it makes land in <code>c-work</code>, named after
+whatever follows <code>-o</code>. Compiling again with the same name
+replaces the old program. You can delete them at any time; the
+<code>.c</code> file is the one that matters.</p>
 </div>
 <h2 id="what-this-chapter-did-not-cover">What this chapter did not
 cover</h2>
 <ul>
 <li><strong>Other compilers.</strong> Microsoft's Visual Studio comes
-with its own C compiler, MSVC, and Clang is another common one. Both
-work, but their commands, options and messages differ from GCC's. This
-book uses GCC throughout.</li>
+with its own C compiler, MSVC, and Clang is another common one. GCC can
+also run directly on Windows, through MSYS2. All of these work, but
+their commands, options and messages differ from what this book shows.
+This book uses GCC in WSL2 throughout.</li>
 <li><strong>Build tools.</strong> Larger C programs are built with a
 tool such as <code>make</code> instead of a typed <code>gcc</code>
-command. Chapter 40 covers it. Until then, every program is one
-command.</li>
-<li><strong>Linux and macOS.</strong> On Linux, install GCC with the
-system's package manager. On macOS, <code>xcode-select --install</code>
-installs a compiler that answers to <code>gcc</code> (it is Clang
-underneath). The <code>gcc</code> command is the same; run the program
-with <code>./hello</code> instead of <code>.\hello.exe</code>.</li>
-<li><strong>Other editors.</strong> Others work fine (Notepad++, Sublime
-Text), but the book assumes VS Code from here on. With a different
-editor the keyboard shortcuts change, but the code is identical.</li>
+command. <code>build-essential</code> already installed it; Chapter 40
+covers it. Until then, every program is one command.</li>
+<li><strong>Linux and macOS.</strong> On a computer that runs Linux
+directly, skip step 1 and install GCC with the system's package manager
+(on Ubuntu, the same <code>apt</code> commands as step 2). On macOS,
+<code>xcode-select --install</code> installs a compiler that answers to
+<code>gcc</code> (it is Clang underneath). The commands in the book are
+the same; the compiler messages may be worded differently.</li>
+<li><strong>Other editors.</strong> Others work fine, but the book
+assumes VS Code from here on. With a different editor the keyboard
+shortcuts change, but the code is identical. A Windows editor without
+WSL support can still open the files through
+<code>\\wsl$\Ubuntu\home\&lt;user&gt;</code>.</li>
 </ul>
 
     </article>

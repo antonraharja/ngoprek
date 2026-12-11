@@ -1,7 +1,7 @@
 // Chapter 11 example: how many bytes each type takes, with sizeof.
 //
 // Compile: gcc -std=c17 -Wall -Wextra -pedantic -o sizes exercises/11/03-sizes.c
-// Run:     .\sizes.exe
+// Run:     ./sizes
 
 #include <stdbool.h>
 #include <stdio.h>

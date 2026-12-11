@@ -66,7 +66,7 @@ Di terminal VS Code, di folder `c-work`-mu, compile dan jalankan versimu
 dengan:
 
     gcc -std=c17 -Wall -Wextra -pedantic -o sheet projects/02-character-sheet/starter.c
-    .\sheet.exe
+    ./sheet
 
 ## Petunjuk
 

@@ -36,7 +36,7 @@ Output:
 
 - Urutan nilai yang salah. `printf` mengisi penanda dari kiri ke kanan, jadi
   `"Keiko", 7, 95` mencetak `Keiko has 7 HP at level 95`.
-- Lupa `\n`. Barisnya tercetak, tapi prompt PowerShell yang muncul setelahnya
+- Lupa `\n`. Barisnya tercetak, tapi prompt terminal yang muncul setelahnya
   menempel di ujung baris itu.
 - Memberi tanda kutip pada angka. `"95"` adalah string, dan `%d` butuh angka.
   GCC memberi warning, dan program mencetak angka yang tidak bermakna.
@@ -97,7 +97,7 @@ menambahkan baris baru, jadi `\n` tidak diperlukan.
 #include <stdio.h>
 
 int main(void) {
-    puts("Keiko said \"GCC lives in C:\\msys64\\ucrt64\\bin\"");
+    puts("Keiko said \"Windows reaches Ubuntu at \\\\wsl.localhost\\Ubuntu\"");
     puts("Done.");
     return 0;
 }
@@ -105,15 +105,17 @@ int main(void) {
 
 Output:
 
-    Keiko said "GCC lives in C:\msys64\ucrt64\bin"
+    Keiko said "Windows reaches Ubuntu at \\wsl.localhost\Ubuntu"
     Done.
 
 **Kesalahan umum.**
 
-- Menulis `C:\msys64` dengan backslash tunggal. `\m` dan `\u` bukan escape
-  sequence yang valid; GCC melaporkan `unknown escape sequence: '\m'` untuk
-  yang pertama dan sebuah error untuk `\u`, yang memulai jenis escape yang
+- Menulis path-nya dengan backslash tunggal. `\w` dan `\U` bukan escape
+  sequence yang valid; GCC melaporkan `unknown escape sequence: '\w'` untuk
+  yang pertama dan sebuah error untuk `\U`, yang memulai jenis escape yang
   lain.
+- Menulis `\\` untuk dua backslash di awal. Hasilnya hanya satu. Masing-masing
+  butuh `\\` sendiri, jadi string-nya berisi empat.
 - Lupa memberi escape pada `"` terakhir sebelum tanda kutip penutup. String-nya
   lalu berakhir terlalu cepat dan barisnya tidak bisa di-compile.
 

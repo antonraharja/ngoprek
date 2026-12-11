@@ -2,7 +2,7 @@
 // Run it several times: the numbers change each second.
 //
 // Compile: gcc -std=c17 -Wall -Wextra -pedantic -o random exercises/12/06-random.c
-// Run:     .\random.exe
+// Run:     ./random
 
 #include <stdio.h>
 #include <stdlib.h>

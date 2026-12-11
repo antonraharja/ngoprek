@@ -4,7 +4,7 @@
 //   Accuracy: 90%
 //
 // Compile: gcc -std=c17 -Wall -Wextra -pedantic -o warnings exercises/10/homework/04-fix-the-warnings.c
-// Run:     .\warnings.exe
+// Run:     ./warnings
 
 #include <stdio.h>
 

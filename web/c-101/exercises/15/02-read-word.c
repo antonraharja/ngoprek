@@ -1,6 +1,6 @@
 // Chapter 15 example: read one word with scanf and a width.
 // Compile: gcc -std=c17 -Wall -Wextra -pedantic -o read-word exercises/15/02-read-word.c
-// Run:     .\read-word.exe
+// Run:     ./read-word
 
 #include <stdio.h>
 

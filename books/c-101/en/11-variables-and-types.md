@@ -359,7 +359,7 @@ hold: 4 bytes give an `int` a range of about plus or minus two billion.
 Chapter 12 shows the exact limits and what happens past them. The C
 standard fixes only `sizeof(char)` at 1; the other sizes depend on the
 compiler and the computer, which is why `sizeof` exists. The values
-above are what GCC gives on 64-bit Windows and Linux.
+above are what GCC gives on 64-bit Linux, as in WSL.
 
 ::: note
 `sizeof` looks like a function but is an operator, part of the language.

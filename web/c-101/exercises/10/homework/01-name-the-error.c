@@ -4,7 +4,7 @@
 // Keiko.
 //
 // Compile: gcc -std=c17 -Wall -Wextra -pedantic -o name exercises/10/homework/01-name-the-error.c
-// Run:     .\name.exe
+// Run:     ./name
 
 int main(void) {
     printf("Hello, %s!\n", "Keiko");

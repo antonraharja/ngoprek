@@ -8,7 +8,7 @@
 // must read AMA-007.
 //
 // Compile: gcc -std=c17 -Wall -Wextra -pedantic -o badge exercises/14/homework/05-badge.c
-// Run:     .\badge.exe
+// Run:     ./badge
 
 #include <ctype.h>
 #include <stdio.h>

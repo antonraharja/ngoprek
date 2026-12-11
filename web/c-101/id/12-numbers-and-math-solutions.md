@@ -270,8 +270,10 @@ perkalian biasa lebih pendek dan hasilnya tepat.
 - `a ^ 2 + b ^ 2`. `^` bukan operator pangkat. GCC memberi warning `suggest
   parentheses around arithmetic in operand of '^'`, yang tidak menunjuk
   masalah sebenarnya, dan hasilnya salah.
-- Lupa `-lm`. Di Linux build-nya gagal dengan ``undefined reference to
-  `sqrt'``. Dengan MSYS2 build-nya berhasil dengan atau tanpa `-lm`.
+- Lupa `-lm`. Build-nya gagal dengan ``undefined reference to `sqrt'``, dan
+  hal yang sama untuk `round`. Di sini `sqrt` bekerja pada variabel `a` dan
+  `b`, jadi GCC tidak bisa menghitungnya saat meng-compile, dan programnya
+  butuh library matematika.
 
 ## Selesai?
 

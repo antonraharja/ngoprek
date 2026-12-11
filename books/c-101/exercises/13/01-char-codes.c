@@ -1,7 +1,7 @@
 // Chapter 13 example: a char is a small number.
 //
 // Compile: gcc -std=c17 -Wall -Wextra -pedantic -o codes exercises/13/01-char-codes.c
-// Run:     .\codes.exe
+// Run:     ./codes
 
 #include <stdio.h>
 

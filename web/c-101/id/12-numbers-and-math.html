@@ -211,10 +211,12 @@ bilangan ganjil positif, dan <code>n % 10</code> adalah digit terakhir
 bilangan positif.</p>
 <div class="warn">
 <p>Membagi <code>int</code> dengan nol, dengan <code>/</code> atau
-<code>%</code>, langsung menghentikan program. GCC hanya memberi warning
-kalau nolnya terlihat di kode, seperti <code>10 / 0</code>; dengan
-variabel yang kebetulan berisi <code>0</code>, GCC tidak bisa
-melihatnya. Bab 16 menunjukkan cara memeriksa nilai sebelum membagi.</p>
+<code>%</code>, langsung menghentikan program, dan shell melaporkan
+<code>Floating point exception</code> (mungkin diikuti
+<code>(core dumped)</code>). GCC hanya memberi warning kalau nolnya
+terlihat di kode, seperti <code>10 / 0</code>; dengan variabel yang
+kebetulan berisi <code>0</code>, GCC tidak bisa melihatnya. Bab 16
+menunjukkan cara memeriksa nilai sebelum membagi.</p>
 </div>
 <h2 id="urutan-operasi">Urutan operasi</h2>
 <p>C mengikuti urutan dari matematika. <code>*</code>, <code>/</code>,
@@ -478,16 +480,21 @@ diakhiri dengan <code>-lm</code>:</p>
 <p><code>-lm</code> memberi tahu GCC untuk me-<strong>link</strong>
 library matematika, file yang berisi kode <code>sqrt</code>,
 <code>pow</code>, dan yang lainnya. Header hanya menjelaskan fungsinya;
-library-lah yang berisi fungsinya. Di Linux, library matematika
-terpisah, dan tanpa <code>-lm</code> build-nya gagal di langkah
+library-lah yang berisi fungsinya. Di Linux, library matematika adalah
+file terpisah, dan tanpa <code>-lm</code> build-nya gagal di langkah
 terakhir:</p>
 <pre><code>undefined reference to `sqrt&#39;</code></pre>
-<p>MSYS2 di Windows menyertakan fungsi-fungsi matematika di library
-standar, jadi di sana build-nya berhasil dengan atau tanpa
-<code>-lm</code>. Baris <code>// Compile:</code> di buku ini tetap
-menyertakan <code>-lm</code>, supaya perintah yang sama bekerja di
-keduanya. <code>-lm</code> harus datang <strong>setelah</strong> nama
-file <code>.c</code>.</p>
+<p><code>04-math-functions.c</code> adalah pengecualian yang bisa
+membingungkan: file itu tetap bisa di-build tanpa <code>-lm</code>.
+Setiap panggilan di dalamnya memakai nilai tetap, seperti
+<code>sqrt(16)</code>, dan GCC menghitung sendiri hasilnya saat
+meng-compile, jadi programnya tidak pernah memanggil library. Panggilan
+pada nilai yang baru diketahui saat program berjalan, seperti variabel,
+butuh library-nya, dan saat itu <code>-lm</code> wajib. Baris
+<code>// Compile:</code> di buku ini selalu diakhiri <code>-lm</code>
+kalau file-nya memakai <code>&lt;math.h&gt;</code>, jadi perintahnya
+bekerja apa pun bentuk panggilannya. <code>-lm</code> harus datang
+<strong>setelah</strong> nama file <code>.c</code>.</p>
 <h2 id="seberapa-besar-int-bisa-menjadi">Seberapa besar <code>int</code>
 bisa menjadi?</h2>
 <p>Bab 11 menunjukkan bahwa <code>int</code> memakai 4 byte. Itu
@@ -503,14 +510,16 @@ lebih besar ada <code>long long</code>, 8 byte, dicetak dengan
 <pre><code>int:       -2147483648 to 2147483647
 long long: -9223372036854775808 to 9223372036854775807</code></pre>
 <p>Sekitar plus atau minus 2,1 miliar untuk <code>int</code>, dan 9,2
-miliar miliar untuk <code>long long</code>. Nilai-nilai ini sama di
-Windows dan Linux dengan GCC.</p>
+miliar miliar untuk <code>long long</code>. Kedua tipe ini punya ukuran
+tersebut di Linux maupun Windows.</p>
 <div class="note">
-<p>C juga punya tipe bernama <code>long</code>. Di Linux 64-bit
-ukurannya 8 byte; di Windows 4 byte, sama dengan <code>int</code>. Kode
-yang mengandalkan <code>long</code> untuk angka besar akan rusak ketika
-dipindah dari satu sistem ke sistem lainnya. Pakai
-<code>long long</code> kalau <code>int</code> terlalu kecil.</p>
+<p>C juga punya tipe bernama <code>long</code>. Di Linux 64-bit, dan
+karena itu di WSL, ukurannya 8 byte, sama dengan <code>long long</code>.
+Dengan compiler Windows ukurannya 4 byte, sama dengan <code>int</code>.
+Kode yang mengandalkan <code>long</code> untuk angka besar akan rusak
+ketika dipindah ke Windows. Buku ini memakai <code>long long</code>
+kalau <code>int</code> terlalu kecil, karena ukurannya 8 byte di
+keduanya.</p>
 </div>
 <p>Melewati batas disebut <strong>overflow</strong>. Untuk
 <code>int</code>, standar C menyatakan hasil overflow sebagai
@@ -566,7 +575,7 @@ saat ini:</p>
 <span id="cb29-11"><a href="#cb29-11" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;1 to 100:        </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> rand<span class="op">()</span> <span class="op">%</span> <span class="dv">100</span> <span class="op">+</span> <span class="dv">1</span><span class="op">);</span></span>
 <span id="cb29-12"><a href="#cb29-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
 <span id="cb29-13"><a href="#cb29-13" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
-<p>Output (satu run di Linux):</p>
+<p>Output (satu run):</p>
 <pre><code>rand():          1305050472
 RAND_MAX:        2147483647
 die (1 to 6):    6
@@ -590,11 +599,12 @@ menggesernya menjadi <code>1</code> sampai <code>6</code>. Secara umum,
 <strong><code>rand() % n + 1</code></strong> memberi bilangan bulat dari
 <code>1</code> sampai <code>n</code>.</li>
 </ul>
-<p><code>RAND_MAX</code> berbeda di setiap sistem. Dengan MSYS2 di
-Windows nilainya <code>32767</code>, jadi <code>rand()</code> saja
-memberi angka yang lebih kecil di sana daripada di Linux. Pola
-<code>rand() % n + 1</code> bekerja di keduanya, selama <code>n</code>
-jauh lebih kecil daripada <code>RAND_MAX</code>.</p>
+<p><code>RAND_MAX</code> adalah angka terbesar yang bisa dikembalikan
+<code>rand</code>. Dengan glibc, library C di Ubuntu, nilainya
+2147483647, sama dengan <code>INT_MAX</code>. Standar C hanya menjamin
+paling sedikit 32767, dan sebagian library C berhenti di situ. Pola
+<code>rand() % n + 1</code> bekerja dengan keduanya, selama
+<code>n</code> jauh lebih kecil daripada <code>RAND_MAX</code>.</p>
 <div class="try-this">
 <p>Compile dan jalankan <a class="src-link" href="../exercises/12/06-random.c" target="_blank" rel="noopener"><code>exercises/12/06-random.c</code></a> beberapa
 kali. Lalu taruh <code>//</code> di depan baris <code>srand</code>,

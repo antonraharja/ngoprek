@@ -6,7 +6,7 @@
 // where a, b and c are the actual values.
 //
 // Compile: gcc -std=c17 -Wall -Wextra -pedantic -o sum exercises/15/homework/02-sum-of-two.c
-// Run:     .\sum.exe
+// Run:     ./sum
 
 #include <stdio.h>
 #include <stdlib.h>

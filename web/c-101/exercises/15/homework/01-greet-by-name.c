@@ -6,7 +6,7 @@
 // A name with a space in it, such as Keiko Tanaka, must work.
 //
 // Compile: gcc -std=c17 -Wall -Wextra -pedantic -o greet exercises/15/homework/01-greet-by-name.c
-// Run:     .\greet.exe
+// Run:     ./greet
 
 #include <stdio.h>
 #include <string.h>

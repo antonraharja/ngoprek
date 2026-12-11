@@ -25,8 +25,9 @@ gcc -std=c17 -Wall -Wextra -pedantic -o /tmp/hello exercises/07/01-hello.c   # c
 ## Toolchain
 
 - **Standard**: C17. Every example compiles with `gcc -std=c17 -Wall -Wextra -pedantic` without warnings, unless a chapter shows a warning on purpose.
-- **Compiler**: GCC. Readers compile with `gcc -std=c17 -Wall -Wextra -pedantic -o <name> <file>.c` and run `.\<name>.exe`.
-- **Windows toolchain**: MSYS2, UCRT64 environment, package `mingw-w64-ucrt-x86_64-gcc`; `C:\msys64\ucrt64\bin` on `PATH` so `gcc` works from PowerShell.
+- **Platform**: WSL2 with Ubuntu on Windows 10/11 (`wsl --install`), packages from `sudo apt install build-essential` (GCC, make). Readers work in `~/c-work` in the Ubuntu terminal, editing with VS Code and its WSL extension (`code .`).
+- **Commands**: compile with `gcc -std=c17 -Wall -Wextra -pedantic -o <name> exercises/NN/<file>.c` (`-lm` at the end when `<math.h>` is used), run with `./<name>`. End of keyboard input is Ctrl+D.
+- Outputs and compiler messages shown in pages come from real runs with GCC and glibc on Ubuntu, captured with `LC_ALL=C`.
 
 ## Versioning
 
@@ -34,4 +35,4 @@ gcc -std=c17 -Wall -Wextra -pedantic -o /tmp/hello exercises/07/01-hello.c   # c
 
 ## Audience note
 
-Readers work on Windows; the build runs on Linux. Keep reader-facing setup instructions Windows-oriented and build/dev instructions Linux-oriented.
+Readers use Windows and do all C work inside WSL2 Ubuntu; the build also runs on Linux. Only the WSL2 install steps in chapter 06 are Windows-side.

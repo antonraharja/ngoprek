@@ -4,7 +4,7 @@
 // page (project-01-name-banner.html) for the full spec.
 //
 // Compile: gcc -std=c17 -Wall -Wextra -pedantic -o banner projects/01-name-banner/starter.c
-// Run:     .\banner.exe
+// Run:     ./banner
 
 // TODO: replace this comment block with one that says who the
 // banner is for and the date you wrote the file.

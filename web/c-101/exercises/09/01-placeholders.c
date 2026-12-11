@@ -1,7 +1,7 @@
 // Chapter 09 example: one printf call per placeholder type.
 //
 // Compile: gcc -std=c17 -Wall -Wextra -pedantic -o placeholders exercises/09/01-placeholders.c
-// Run:     .\placeholders.exe
+// Run:     ./placeholders
 
 #include <stdio.h>
 

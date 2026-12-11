@@ -1,7 +1,7 @@
 // Chapter 13 example: changing a string one position at a time.
 //
 // Compile: gcc -std=c17 -Wall -Wextra -pedantic -o change exercises/13/04-change-letters.c
-// Run:     .\change.exe
+// Run:     ./change
 
 #include <ctype.h>
 #include <stdio.h>

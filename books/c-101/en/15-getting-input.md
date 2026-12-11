@@ -16,7 +16,7 @@ Here is the whole program, from `exercises/15/01-read-age.c`:
 ```c
 // Chapter 15 example: read a whole number with scanf.
 // Compile: gcc -std=c17 -Wall -Wextra -pedantic -o read-age exercises/15/01-read-age.c
-// Run:     .\read-age.exe
+// Run:     ./read-age
 
 #include <stdio.h>
 
@@ -73,13 +73,9 @@ argument 2 has type 'double *'` and even suggests `%lf` under the code.
 **Why the prompt appears before the program waits.** `printf` does not
 always send text to the screen at once. It can collect it in a waiting
 area, called a *buffer*, and send it later, usually at a `\n`. A prompt
-has no `\n`. In the PowerShell terminal of VS Code, and in Linux
-terminals, the prompt still appears before the program waits for input,
-so this book writes prompts with a plain `printf` and nothing else. If
-you run a program somewhere where the question appears only after you
-have typed the answer (the MSYS2 terminal window can do this), put
-`fflush(stdout);` on the line after the prompt. It sends whatever
-`printf` is holding to the screen immediately.
+has no `\n`. In the Ubuntu terminal the prompt still appears before the
+program waits for input, so this book writes prompts with a plain
+`printf` and nothing else.
 :::
 
 ::: try-this
@@ -96,7 +92,7 @@ the warning at the end of this chapter.
 ```c
 // Chapter 15 example: read one word with scanf and a width.
 // Compile: gcc -std=c17 -Wall -Wextra -pedantic -o read-word exercises/15/02-read-word.c
-// Run:     .\read-word.exe
+// Run:     ./read-word
 
 #include <stdio.h>
 
@@ -170,7 +166,7 @@ bug on purpose:
 // Chapter 15 example: the newline that scanf leaves behind.
 // This program has a bug on purpose: it never waits for the city.
 // Compile: gcc -std=c17 -Wall -Wextra -pedantic -o leftover exercises/15/03-leftover-newline.c
-// Run:     .\leftover.exe
+// Run:     ./leftover
 
 #include <stdio.h>
 #include <string.h>
@@ -212,7 +208,7 @@ of this chapter shows how.
 ```c
 // Chapter 15 example: read a whole line with fgets and remove the newline.
 // Compile: gcc -std=c17 -Wall -Wextra -pedantic -o read-line exercises/15/04-read-line.c
-// Run:     .\read-line.exe
+// Run:     ./read-line
 
 #include <stdio.h>
 #include <string.h>
@@ -249,10 +245,8 @@ int main(void) {
 
 `fgets` stops after the newline and **keeps it** in the string. The
 `Raw` line shows it: the closing `]` lands on the next line, because
-`name` ends with `'\n'`. On Windows, Enter produces two characters,
-`\r\n`, but C reads the keyboard in *text mode* and turns them into a
-single `'\n'` before your program sees them. So `'\n'` is the only
-character to remove, on Windows and on Linux.
+`name` ends with `'\n'`. Enter adds that one character and nothing
+else, so `'\n'` is the only character to remove.
 
 ### Removing the newline
 
@@ -302,7 +296,7 @@ number, convert the text with `atoi` or `atof` from `<stdlib.h>`
 ```c
 // Chapter 15 example: read lines with fgets, convert with atoi and atof.
 // Compile: gcc -std=c17 -Wall -Wextra -pedantic -o line-number exercises/15/05-line-to-number.c
-// Run:     .\line-number.exe
+// Run:     ./line-number
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -348,7 +342,7 @@ line with `fgets`, then take the values out of it with `sscanf`. This is
 ```c
 // Chapter 15 example: read one line, then take two numbers from it with sscanf.
 // Compile: gcc -std=c17 -Wall -Wextra -pedantic -o read-size exercises/15/06-sscanf.c
-// Run:     .\read-size.exe
+// Run:     ./read-size
 
 #include <stdio.h>
 

@@ -3,7 +3,7 @@
 // Build it with one printf call, using %s and %d for Keiko, 95 and 7.
 //
 // Compile: gcc -std=c17 -Wall -Wextra -pedantic -o polished exercises/09/homework/01-polished-line.c
-// Run:     .\polished.exe
+// Run:     ./polished
 
 #include <stdio.h>
 

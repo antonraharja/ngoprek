@@ -1,7 +1,7 @@
 // Chapter 11 example: declare two variables, print them, change one.
 //
 // Compile: gcc -std=c17 -Wall -Wextra -pedantic -o variables exercises/11/01-variables.c
-// Run:     .\variables.exe
+// Run:     ./variables
 
 #include <stdio.h>
 

@@ -30,7 +30,7 @@ reader is never asked to use a feature they have not seen yet.
   every program is made of, tracing a program by hand, naming and
   breaking a problem into steps. No computer needed. **Skip this part
   if you have written code before.**
-- **Part 2.** Getting started: installing GCC through MSYS2, compiling
+- **Part 2.** Getting started: installing GCC in WSL2 Ubuntu, compiling
   and running your first program, comments, printing with `printf`,
   reading compiler errors and warnings.
 - **Part 3.** The basics: variables and types, numbers and math,
@@ -70,8 +70,8 @@ Each chapter has the same shape:
 
 - For Part 1: just a sheet of paper and a pencil.
 - For Parts 2 onwards: a computer running Windows 10 or 11, an
-  internet connection long enough to install MSYS2 with GCC and a text
-  editor, and a keyboard.
+  internet connection long enough to install WSL2 with Ubuntu, GCC and a
+  text editor, and a keyboard.
 
 The next chapter starts Part 1 by asking what a program actually
 is. If you have written code before and want to skip ahead, the

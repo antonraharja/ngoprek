@@ -3,7 +3,7 @@
 // Use one printf call with %s, %.2f and %d for "Coffee", 3.5 and 10.
 //
 // Compile: gcc -std=c17 -Wall -Wextra -pedantic -o price exercises/09/homework/02-price-tag.c
-// Run:     .\price.exe
+// Run:     ./price
 
 #include <stdio.h>
 

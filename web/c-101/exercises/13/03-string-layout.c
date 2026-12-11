@@ -1,7 +1,7 @@
 // Chapter 13 example: what is inside char name[20] = "Ana".
 //
 // Compile: gcc -std=c17 -Wall -Wextra -pedantic -o layout exercises/13/03-string-layout.c
-// Run:     .\layout.exe
+// Run:     ./layout
 
 #include <stdio.h>
 #include <string.h>

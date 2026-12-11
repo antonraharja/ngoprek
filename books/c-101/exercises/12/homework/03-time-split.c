@@ -5,7 +5,7 @@
 // not type 2, 3 or 4 yourself.
 //
 // Compile: gcc -std=c17 -Wall -Wextra -pedantic -o timesplit exercises/12/homework/03-time-split.c
-// Run:     .\timesplit.exe
+// Run:     ./timesplit
 
 #include <stdio.h>
 

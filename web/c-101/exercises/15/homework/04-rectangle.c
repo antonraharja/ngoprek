@@ -7,7 +7,7 @@
 //   Perimeter: 18
 //
 // Compile: gcc -std=c17 -Wall -Wextra -pedantic -o rectangle exercises/15/homework/04-rectangle.c
-// Run:     .\rectangle.exe
+// Run:     ./rectangle
 
 #include <stdio.h>
 

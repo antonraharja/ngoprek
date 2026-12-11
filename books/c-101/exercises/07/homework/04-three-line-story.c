@@ -12,7 +12,7 @@
 // comment block.
 //
 // Compile: gcc -std=c17 -Wall -Wextra -pedantic -o story exercises/07/homework/04-three-line-story.c
-// Run:     .\story.exe
+// Run:     ./story
 
 #include <stdio.h>
 

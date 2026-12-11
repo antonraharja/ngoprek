@@ -138,17 +138,17 @@ sequence**:
 
 ```c
 puts("She said \"hi\"");
-puts("C:\\msys64\\ucrt64\\bin");
+puts("C:\\Users\\Keiko\\Documents");
 ```
 
 Output:
 
     She said "hi"
-    C:\msys64\ucrt64\bin
+    C:\Users\Keiko\Documents
 
 Escape sequences belong to the string itself, not to `printf`, so they
-work the same in `puts`. Windows paths are the common trap: every `\` in
-the path has to be written `\\`.
+work the same in `puts`. Windows paths are the common trap: Linux paths
+use `/`, but every `\` in a Windows path has to be written `\\`.
 
 A tab moves to the next **tab stop**, which in most terminals is every 8
 columns. That lines things up only while every piece of text is shorter
@@ -290,7 +290,7 @@ with one `printf` call, using placeholders for `"Coffee"`, `3.5` and `10`.
 Open `exercises/09/homework/03-escapes.c`. Print these two lines exactly,
 with one `puts` call per line:
 
-    Keiko said "GCC lives in C:\msys64\ucrt64\bin"
+    Keiko said "Windows reaches Ubuntu at \\wsl.localhost\Ubuntu"
     Done.
 
 ### Problem 4 — A stat table

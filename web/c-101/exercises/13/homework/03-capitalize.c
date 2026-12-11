@@ -6,7 +6,7 @@
 //   5 letters in an array of 20
 //
 // Compile: gcc -std=c17 -Wall -Wextra -pedantic -o capitalize exercises/13/homework/03-capitalize.c
-// Run:     .\capitalize.exe
+// Run:     ./capitalize
 
 #include <ctype.h>
 #include <stdio.h>

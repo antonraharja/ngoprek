@@ -13,7 +13,7 @@ Buka `exercises/07/01-hello.c` di VS Code. File tersebut berisi ini:
 ```c
 // Chapter 07 example: the first program.
 // Compile: gcc -std=c17 -Wall -Wextra -pedantic -o hello exercises/07/01-hello.c
-// Run:     .\hello.exe
+// Run:     ./hello
 
 #include <stdio.h>
 
@@ -29,7 +29,7 @@ Di terminal VS Code, compile programnya:
 
 Lalu jalankan:
 
-    .\hello.exe
+    ./hello
 
 Terminal mencetak:
 
@@ -50,7 +50,7 @@ dan setiap program C di bagian buku ini punya bagian-bagian yang sama:
   library yang diminta oleh sebuah file.
 - **`int main(void) { ... }`** adalah tempat program dimulai. C menjalankan
   baris-baris di antara kurung kurawal `{` dan `}`, dari atas ke bawah.
-- **`return 0;`** mengakhiri program dan melaporkan ke Windows bahwa program
+- **`return 0;`** mengakhiri program dan melaporkan ke sistem bahwa program
   selesai tanpa masalah. `0` berarti "berhasil".
 
 Untuk sekarang, anggap bagian-bagian ini sebagai bingkai yang kamu salin ke
@@ -83,23 +83,26 @@ pada file yang punya bagian-bagian lainnya.
 
 C adalah bahasa yang **di-compile**. Komputer tidak bisa langsung menjalankan
 teks di dalam file `.c`, jadi sebuah program bernama **compiler** lebih dulu
-menerjemahkan seluruh file ke bentuk yang bisa dijalankan komputer. Di Windows,
-bentuk itu adalah file `.exe`.
+menerjemahkan seluruh file ke bentuk yang bisa dijalankan komputer: file
+**executable**, yaitu file berisi instruksi mesin.
 
 Membuat dan menjalankan program C terdiri dari dua langkah terpisah:
 
 1. **Compile.** `gcc` membaca file `.c`. Kalau menemukan kesalahan di mana pun
-   dalam file, `gcc` mencetak error dan berhenti, dan tidak ada `.exe` yang
-   dibuat. Kalau file-nya benar, `gcc` menulis `.exe` dan tidak mencetak apa pun.
-2. **Jalankan.** `.\hello.exe` menjalankan program yang dibuat compiler.
+   dalam file, `gcc` mencetak error dan berhenti, dan tidak ada executable yang
+   dibuat. Kalau file-nya benar, `gcc` menulis executable, di sini file bernama
+   `hello`, dan tidak mencetak apa pun.
+2. **Jalankan.** `./hello` menjalankan program yang dibuat compiler.
 
-File `.exe` tetap ada di foldermu setelah dijalankan. Kamu bisa menjalankannya
-lagi sesering yang kamu mau tanpa meng-compile ulang. Salin ke komputer Windows
-lain dan program itu juga berjalan di sana, tanpa GCC.
+Executable itu tetap ada di foldermu setelah dijalankan. Ketik `ls` untuk
+melihat isi folder, dan `hello` ada di sana di sebelah `exercises`. Kamu bisa
+menjalankannya lagi sesering yang kamu mau tanpa meng-compile ulang. Salin ke
+komputer lain dengan jenis Linux yang sama dan program itu juga berjalan di
+sana, tanpa GCC.
 
 ::: warn
-File `.exe` adalah potret file `.c` pada saat kamu meng-compile-nya. Kalau kamu
-mengubah dan menyimpan file `.c` lalu menjalankan `.\hello.exe` lagi, yang
+Executable adalah potret file `.c` pada saat kamu meng-compile-nya. Kalau kamu
+mengubah dan menyimpan file `.c` lalu menjalankan `./hello` lagi, yang
 berjalan adalah program yang **lama**. Setiap kali ada perubahan: simpan,
 compile, jalankan.
 :::
@@ -112,16 +115,16 @@ Perintah compile-nya panjang, tapi setiap bagiannya punya tugas:
 | `-std=c17` | Memakai standar C edisi 2017, yang diikuti buku ini. |
 | `-Wall -Wextra` | Menyalakan **warning**: pesan tentang kode yang bisa di-compile tapi kemungkinan besar salah. |
 | `-pedantic` | Juga memberi warning untuk kode yang hanya jalan di GCC dan bukan C standar. |
-| `-o hello` | Memberi nama `hello` pada hasilnya. GCC menambahkan `.exe` di Windows. |
+| `-o hello` | Memberi nama file `hello` pada hasilnya. |
 | `exercises/07/01-hello.c` | File yang di-compile. |
 
-Tanpa `-o hello`, GCC menamai programnya `a.exe`. Tanpa opsi `-W`, GCC diam
+Tanpa `-o hello`, GCC menamai programnya `a.out`. Tanpa opsi `-W`, GCC diam
 saja tentang banyak kesalahan yang ingin buku ini tunjukkan padamu. Ketik
 perintah lengkapnya setiap kali; di terminal VS Code, tombol **panah atas**
 memunculkan perintah terakhir, jadi kamu jarang perlu mengetiknya utuh.
 
-`.\` di depan `hello.exe` berarti "di folder ini". PowerShell hanya menjalankan
-program dari folder saat ini kalau kamu menyebutkannya.
+`./` di depan `hello` berarti "di folder ini". Shell hanya menjalankan program
+dari folder saat ini kalau kamu menyebutkannya.
 
 ## Apa yang dilakukan `printf`
 
@@ -212,7 +215,7 @@ tiga `\n`.
 
 ::: try-this
 Di `01-hello.c`, hapus `\n` sehingga barisnya menjadi
-`printf("Hello, world!");`. Compile dan jalankan. Di mana prompt PowerShell
+`printf("Hello, world!");`. Compile dan jalankan. Di mana prompt terminal
 muncul sekarang? Kembalikan `\n`-nya setelah itu.
 :::
 
@@ -275,7 +278,7 @@ sehingga barisnya menjadi:
 printf("Hello, world!\n);
 ```
 
-Simpan dan compile. GCC menolak membuat `.exe` dan mencetak ini:
+Simpan dan compile. GCC menolak membuat programnya dan mencetak ini:
 
     exercises/07/01-hello.c: In function 'main':
     exercises/07/01-hello.c:8:12: warning: missing terminating " character
@@ -383,9 +386,7 @@ di baris pertama dan nama pengarangnya di baris kedua dalam format ini:
 
 Tanda kutip ganda di sekitar quote harus muncul di output. (Spasi sebelum nama
 pengarang tidak harus persis, asalkan quote ada di satu baris dan pengarang ada
-di baris berikutnya. Pakai karakter yang ada di keyboard bahasa Inggris saja:
-huruf seperti `é` atau tanda pisah panjang `—` bisa tampil berantakan di
-PowerShell.)
+di baris berikutnya.)
 
 ### Soal 3 — Perbaiki error-nya
 

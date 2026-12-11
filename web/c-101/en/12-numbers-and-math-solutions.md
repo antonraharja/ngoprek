@@ -270,8 +270,10 @@ square, plain multiplication is shorter and exact.
 - `a ^ 2 + b ^ 2`. `^` is not a power operator. GCC warns `suggest
   parentheses around arithmetic in operand of '^'`, which does not point
   at the real problem, and the result is wrong.
-- Forgetting `-lm`. On Linux the build fails with ``undefined reference
-  to `sqrt'``. With MSYS2 it builds either way.
+- Forgetting `-lm`. The build fails with ``undefined reference to
+  `sqrt'``, and the same for `round`. Here `sqrt` works on the variables
+  `a` and `b`, so GCC cannot compute it while compiling, and the program
+  needs the math library.
 
 ## Done?
 

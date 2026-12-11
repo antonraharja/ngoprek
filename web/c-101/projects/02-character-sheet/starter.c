@@ -5,7 +5,7 @@
 // the full spec.
 //
 // Compile: gcc -std=c17 -Wall -Wextra -pedantic -o sheet projects/02-character-sheet/starter.c
-// Run:     .\sheet.exe
+// Run:     ./sheet
 
 #include <stdio.h>
 #include <stdlib.h>

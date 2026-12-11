@@ -1,9 +1,10 @@
 // Chapter 12 example: functions from math.h.
-// On Linux, -lm at the end of the compile command links the math
-// library. MSYS2 does not need it, but it does no harm there.
+// -lm at the end of the compile command links the math library.
+// This file builds without it, because GCC works out calls with fixed
+// values itself; a call on a value known only at run time needs -lm.
 //
 // Compile: gcc -std=c17 -Wall -Wextra -pedantic -o mathfn exercises/12/04-math-functions.c -lm
-// Run:     .\mathfn.exe
+// Run:     ./mathfn
 
 #include <math.h>
 #include <stdio.h>

@@ -1,6 +1,6 @@
 // Chapter 15 example: read a whole number with scanf.
 // Compile: gcc -std=c17 -Wall -Wextra -pedantic -o read-age exercises/15/01-read-age.c
-// Run:     .\read-age.exe
+// Run:     ./read-age
 
 #include <stdio.h>
 

@@ -7,7 +7,7 @@
 //   3. the name of your favourite game.
 //
 // Compile: gcc -std=c17 -Wall -Wextra -pedantic -o greet exercises/07/homework/01-greet-yourself.c
-// Run:     .\greet.exe
+// Run:     ./greet
 
 #include <stdio.h>
 

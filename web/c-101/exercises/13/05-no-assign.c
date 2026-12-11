@@ -6,7 +6,7 @@
 //   Bo
 //
 // Compile: gcc -std=c17 -Wall -Wextra -pedantic -o noassign exercises/13/05-no-assign.c
-// Run:     .\noassign.exe
+// Run:     ./noassign
 
 #include <stdio.h>
 

@@ -6,7 +6,7 @@
 // Change letter to 'p' and run again: the lines must follow it.
 //
 // Compile: gcc -std=c17 -Wall -Wextra -pedantic -o neighbours exercises/13/homework/01-neighbours.c
-// Run:     .\neighbours.exe
+// Run:     ./neighbours
 
 #include <stdio.h>
 

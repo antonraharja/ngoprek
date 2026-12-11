@@ -6,7 +6,7 @@
 // using the result of snprintf and strlen for the two numbers.
 //
 // Compile: gcc -std=c17 -Wall -Wextra -pedantic -o nametag exercises/14/homework/02-name-tag.c
-// Run:     .\nametag.exe
+// Run:     ./nametag
 
 #include <stdio.h>
 #include <string.h>

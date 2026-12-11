@@ -5,7 +5,7 @@
 //   All fixed!
 //
 // Compile: gcc -std=c17 -Wall -Wextra -pedantic -o bugs exercises/10/01-three-bugs.c
-// Run:     .\bugs.exe
+// Run:     ./bugs
 
 #include <stdio.h>
 

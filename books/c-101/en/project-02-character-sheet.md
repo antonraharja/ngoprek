@@ -64,7 +64,7 @@ In the VS Code terminal, in your `c-work` folder, compile and run your
 version with:
 
     gcc -std=c17 -Wall -Wextra -pedantic -o sheet projects/02-character-sheet/starter.c
-    .\sheet.exe
+    ./sheet
 
 ## Hints
 

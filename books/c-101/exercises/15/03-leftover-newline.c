@@ -1,7 +1,7 @@
 // Chapter 15 example: the newline that scanf leaves behind.
 // This program has a bug on purpose: it never waits for the city.
 // Compile: gcc -std=c17 -Wall -Wextra -pedantic -o leftover exercises/15/03-leftover-newline.c
-// Run:     .\leftover.exe
+// Run:     ./leftover
 
 #include <stdio.h>
 #include <string.h>

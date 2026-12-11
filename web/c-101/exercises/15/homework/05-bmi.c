@@ -7,7 +7,7 @@
 //   Keiko Tanaka, your BMI is 22.9
 //
 // Compile: gcc -std=c17 -Wall -Wextra -pedantic -o bmi exercises/15/homework/05-bmi.c
-// Run:     .\bmi.exe
+// Run:     ./bmi
 
 #include <stdio.h>
 #include <stdlib.h>

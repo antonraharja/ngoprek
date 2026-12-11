@@ -2,7 +2,7 @@
 // text with snprintf.
 //
 // Compile: gcc -std=c17 -Wall -Wextra -pedantic -o textnum exercises/14/05-text-and-numbers.c
-// Run:     .\textnum.exe
+// Run:     ./textnum
 
 #include <stdio.h>
 #include <stdlib.h>
