@@ -4,7 +4,29 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Final project: To-do Tool — C 101</title>
-  <meta name="robots" content="noindex, follow">
+  <meta name="description" content="C 101: The last project of the book is a real command-line tool: todo, a to-do list that lives in a text file.">
+  <meta name="author" content="Anton Raharja via Claude">
+  <link rel="canonical" href="https://ngoprek.org/c-101/en/project-07-todo-cli.html">
+  <meta property="og:site_name" content="Ngoprek/Learn">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Final project: To-do Tool — C 101">
+  <meta property="og:description" content="C 101: The last project of the book is a real command-line tool: todo, a to-do list that lives in a text file.">
+  <meta property="og:url" content="https://ngoprek.org/c-101/en/project-07-todo-cli.html">
+  <meta property="og:image" content="https://ngoprek.org/og-image.png?v=74f27f6198">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ngoprek/Learn: programming and informatics learning books, in English and Bahasa Indonesia">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="alternate" type="text/markdown" href="project-07-todo-cli.md">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="id_ID">
+  <link rel="alternate" hreflang="en" href="https://ngoprek.org/c-101/en/project-07-todo-cli.html">
+  <link rel="alternate" hreflang="id" href="https://ngoprek.org/c-101/id/project-07-todo-cli.html">
+  <link rel="alternate" hreflang="x-default" href="https://ngoprek.org/c-101/en/project-07-todo-cli.html">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ngoprek/Learn", "item": "https://ngoprek.org/"}, {"@type": "ListItem", "position": 2, "name": "C 101", "item": "https://ngoprek.org/c-101/en/index.html"}, {"@type": "ListItem", "position": 3, "name": "Final project: To-do Tool", "item": "https://ngoprek.org/c-101/en/project-07-todo-cli.html"}]}, {"@type": "TechArticle", "headline": "Final project: To-do Tool", "description": "C 101: The last project of the book is a real command-line tool: todo, a to-do list that lives in a text file.", "url": "https://ngoprek.org/c-101/en/project-07-todo-cli.html", "inLanguage": "en", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/", "isPartOf": {"@type": "Book", "name": "C 101", "url": "https://ngoprek.org/c-101/en/index.html", "inLanguage": "en", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/"}}]}</script>
   <link rel="stylesheet" href="../assets/style.css?v=c9fb7c59ec">
 </head>
 <body>
@@ -90,8 +112,682 @@
   </aside>
   <main>
     <article>
-      <h1>Final project: To-do Tool</h1>
-<p>This page is not yet available.</p>
+      <h1 id="final-project-to-do-tool">Final project: To-do Tool</h1>
+<p>The last project of the book is a real command-line tool:
+<code>todo</code>, a to-do list that lives in a text file. It uses all
+of Part 8: a file read line by line and written back (Chapter 36), a
+command and options from <code>argv</code> (Chapter 37),
+<code>parse_int</code>, messages on <code>stderr</code> and the exit
+status (Chapter 38), unit tests and end-to-end tests (Chapter 39), and a
+<code>Makefile</code> that builds and tests everything with one command
+(Chapter 40). Inside, it is built from the tools of the earlier parts:
+an opaque module around a growable array of structs (Parts 6 and 7),
+split into headers and source files (Part 5).</p>
+<h2 id="what-you-build">What you build</h2>
+<p>A program <code>todo</code> with five commands and a help option:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Command</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>add TEXT</code></td>
+<td>adds a task at the end of the list</td>
+</tr>
+<tr>
+<td><code>list</code></td>
+<td>shows every task with its number, and <code>[x]</code> for a done
+task</td>
+</tr>
+<tr>
+<td><code>done N</code></td>
+<td>marks task N as done</td>
+</tr>
+<tr>
+<td><code>remove N</code></td>
+<td>removes task N; the tasks after it move up by one number</td>
+</tr>
+<tr>
+<td><code>clear-done</code></td>
+<td>removes every done task</td>
+</tr>
+<tr>
+<td><code>--help</code></td>
+<td>shows the help</td>
+</tr>
+</tbody>
+</table></div>
+<p>The rules:</p>
+<ul>
+<li>Tasks are numbered from 1, in the order they were added. The numbers
+are positions in the list, not stored with the tasks: after
+<code>remove 1</code>, task 2 becomes task 1.</li>
+<li>The tasks are kept in <code>todo.txt</code> in the current folder,
+the folder you run <code>todo</code> from. The option
+<code>-f FILE</code>, before the command, uses another file. A file that
+does not exist yet is an empty list.</li>
+<li>The text of a task must not be empty and must not contain a line
+break. It is one argument, so text with spaces goes in quotes.</li>
+<li>Like the tools of Chapter 38, <code>todo</code> prints nothing when
+it works, except for <code>list</code> and <code>--help</code>. A
+<code>list</code> of an empty list prints nothing either.</li>
+<li>Every problem prints one line to <code>stderr</code> in the form
+<code>todo: what failed: reason</code>, and ends with
+<code>EXIT_FAILURE</code>. A mistake in how the tool was run also prints
+the usage line.</li>
+</ul>
+<p>A session with the finished tool, in its folder:</p>
+<pre><code>$ make
+gcc -std=c17 -Wall -Wextra -pedantic -MMD -MP -g -fsanitize=address -c -o main.o main.c
+gcc -std=c17 -Wall -Wextra -pedantic -MMD -MP -g -fsanitize=address -c -o task_list.o task_list.c
+gcc -std=c17 -Wall -Wextra -pedantic -MMD -MP -g -fsanitize=address -c -o storage.o storage.c
+gcc -std=c17 -Wall -Wextra -pedantic -MMD -MP -g -fsanitize=address -c -o read_line.o read_line.c
+gcc -std=c17 -Wall -Wextra -pedantic -MMD -MP -g -fsanitize=address -c -o parse.o parse.c
+gcc -g -fsanitize=address -o todo main.o task_list.o storage.o read_line.o parse.o 
+$ ./todo add &quot;buy milk&quot;
+$ ./todo add &quot;call Arif&quot;
+$ ./todo add &quot;water the plants&quot;
+$ ./todo list
+  1 [ ] buy milk
+  2 [ ] call Arif
+  3 [ ] water the plants
+$ ./todo done 2
+$ ./todo list
+  1 [ ] buy milk
+  2 [x] call Arif
+  3 [ ] water the plants
+$ cat todo.txt
+todo|buy milk
+done|call Arif
+todo|water the plants
+$ ./todo remove 1
+$ ./todo list
+  1 [x] call Arif
+  2 [ ] water the plants
+$ ./todo add &quot;pay the electricity bill&quot;
+$ ./todo done 2
+$ ./todo clear-done
+$ ./todo list
+  1 [ ] pay the electricity bill</code></pre>
+<p>Each run is a separate program: it loads <code>todo.txt</code>, does
+one command, saves the file if the command changed the list, and ends.
+The list survives between runs only because it is in the file.</p>
+<p>And the mistakes:</p>
+<pre><code>$ ./todo done 5
+todo: task 5: no such task
+$ echo $?
+1
+$ ./todo done two
+todo: two: not a task number
+$ ./todo add buy bread
+todo: add: needs one argument, the text in quotes
+usage: ./todo [-f FILE] COMMAND [ARGUMENT]
+$ ./todo fly
+todo: fly: unknown command
+usage: ./todo [-f FILE] COMMAND [ARGUMENT]
+$ ./todo
+usage: ./todo [-f FILE] COMMAND [ARGUMENT]</code></pre>
+<p><code>add buy bread</code> without quotes reaches the program as two
+arguments, <code>buy</code> and <code>bread</code> (Chapter 37). The
+tool refuses it rather than guess whether you meant one task or two.</p>
+<p>The help, and a second list in another file:</p>
+<pre><code>$ ./todo --help
+usage: ./todo [-f FILE] COMMAND [ARGUMENT]
+Keeps a to-do list in a text file.
+Commands:
+  add TEXT     add a task; put TEXT in quotes
+  list         show every task with its number
+  done N       mark task N as done
+  remove N     remove task N; the tasks after it move up
+  clear-done   remove every done task
+Options:
+  -f FILE      the task file (default: todo.txt in the current folder)
+  --help       show this help
+$ ./todo -f work.txt add &quot;send the report&quot;
+$ ./todo -f work.txt list
+  1 [ ] send the report
+$ ./todo list
+  1 [ ] pay the electricity bill</code></pre>
+<h2 id="the-task-file">The task file</h2>
+<p>The file has one task per line: the state, <code>todo</code> or
+<code>done</code>, a <code>|</code>, and the text. This is the record
+format of Chapter 36:</p>
+<pre><code>todo|buy milk
+done|call Arif</code></pre>
+<p>The text is everything after the <strong>first</strong>
+<code>|</code>, so a task such as <code>compare prices | Toko A</code>
+is stored and read back correctly. A line break cannot be part of a
+text, because it ends the record; that is why <code>add</code> refuses
+one. Lines that end with <code>"\r\n"</code>, from a Windows editor, are
+read the same way, and empty lines are skipped.</p>
+<p>You can open the file in VS Code and change it. If you break a line,
+<code>todo</code> refuses to work with the file and says where the
+problem is, as <code>path:line:</code> from Chapter 36:</p>
+<pre><code>$ ./todo -f bad.txt list
+todo: bad.txt:2: state is not todo or done</code></pre>
+<h2 id="file-layout">File layout</h2>
+<p>Both versions are in <a class="src-link" href="../projects/07-todo-cli/" target="_blank" rel="noopener"><code>projects/07-todo-cli/</code></a>, with the
+same files:</p>
+<pre><code>starter/  and  finished/
+    Makefile
+    main.c
+    task_list.h     task_list.c     test_task_list.c
+    storage.h       storage.c       test_storage.c
+    read_line.h     read_line.c
+    parse.h         parse.c
+    check.h         check.c
+    run-tests.sh
+    tests/</code></pre>
+<ul>
+<li><strong><code>task_list</code></strong>: the list of tasks, an
+opaque module in the style of Chapter 35. It knows nothing about files
+or the command line.</li>
+<li><strong><code>storage</code></strong>: loading a list from a file
+and saving it to one.</li>
+<li><strong><code>read_line</code></strong>: <code>read_line</code> of
+Chapter 36, which reads a line of any length, with the result enum of
+Chapter 38, so that a caller can tell the end of the file from a memory
+failure.</li>
+<li><strong><code>parse</code></strong>: <code>parse_int</code> from
+Chapter 38, for the task number.</li>
+<li><strong><code>main.c</code></strong>: reads the options and the
+command, prints the list and the messages, and decides the exit
+status.</li>
+<li><strong><code>check</code></strong>: the test module of Chapter 39,
+unchanged.</li>
+<li><strong><code>test_task_list.c</code></strong>,
+<strong><code>test_storage.c</code></strong>: unit tests for the two
+modules. <strong><code>run-tests.sh</code></strong> and
+<strong><code>tests/</code></strong>: end-to-end tests of the whole
+tool.</li>
+</ul>
+<p>The <code>Makefile</code> is the one from Chapter 40, with the object
+files of this project. In your <code>~/c-work</code> folder, go into the
+starter and build it:</p>
+<pre><code>cd projects/07-todo-cli/starter
+make
+./todo list</code></pre>
+<p><code>make</code> builds <code>todo</code>, <code>make test</code>
+builds and runs all the tests, and <code>make clean</code> removes what
+<code>make</code> made. Everything is built with
+<code>-g -fsanitize=address</code>, as in Chapter 40.
+<code>todo.txt</code> is created in the folder you run
+<code>./todo</code> from, here the <code>starter/</code> folder.</p>
+<h3 id="what-is-finished-in-the-starter">What is finished in the
+starter</h3>
+<p>The starter compiles without warnings and runs. All headers,
+<code>main.c</code>, <code>read_line.c</code>, <code>parse.c</code>, the
+check module, the tests and the <code>Makefile</code> are finished. The
+work is in two files:</p>
+<ul>
+<li><strong><a class="src-link" href="../projects/07-todo-cli/starter/task_list.c" target="_blank" rel="noopener"><code>task_list.c</code></a></strong>:
+<code>task_text_is_valid</code>, <code>task_list_add</code> (with two
+helpers you write above it, <code>grow</code> and
+<code>copy_string</code>), <code>task_list_mark_done</code>,
+<code>task_list_remove_at</code> and <code>task_list_clear_done</code>.
+The struct, <code>task_list_new</code>, <code>task_list_free</code>,
+<code>task_list_count</code> and <code>task_list_get</code> are
+written.</li>
+<li><strong><a class="src-link" href="../projects/07-todo-cli/starter/storage.c" target="_blank" rel="noopener"><code>storage.c</code></a></strong>:
+<code>storage_load</code> (with a helper <code>parse_record</code>) and
+<code>storage_save</code>.</li>
+</ul>
+<p>Each unfinished function returns a failure value: <code>false</code>,
+<code>0</code>, or <code>NULL</code> with a <code>TODO</code> message.
+So the tool stops at once:</p>
+<pre><code>$ ./todo list
+todo: todo.txt: TODO: storage_load is not written yet</code></pre>
+<p>And <code>make test</code> shows how far you are. In the starter, the
+first test program fails 48 of its 66 checks, and <code>make</code>
+stops there, because a command in the recipe failed (Chapter 40):</p>
+<pre><code>$ make test
+...
+./test-task-list
+test_task_list.c:24: check failed: task_text_is_valid(&quot;buy milk&quot;)
+test_task_list.c:25: check failed: task_text_is_valid(&quot; &quot;)
+test_task_list.c:26: check failed: task_text_is_valid(&quot;a|b&quot;)
+test_task_list.c:52: check failed: task_list_add(list, text, false)
+...
+test_task_list.c:151: check failed: task_is(list, 99, &quot;task 99&quot;, false)
+48 of 66 checks failed.
+make: *** [Makefile:30: test] Error 1</code></pre>
+<p>When <code>task_list.c</code> is done, <code>make test</code> gets
+one step further and runs <code>./test-storage</code>, which then fails
+12 of its 30 checks, until <code>storage.c</code> is done too. Your job
+is to make <code>make test</code> end with
+<code>All tests passed.</code></p>
+<h2 id="the-plan">The plan</h2>
+<p>Before writing code, the design decisions, and why.</p>
+<p><strong>Who does what.</strong> <code>main.c</code> is the only file
+that knows about <code>argv</code> and the only one that prints.
+<code>task_list</code> and <code>storage</code> take and return values.
+That split is what makes them testable (Chapter 39): a test calls
+<code>task_list_remove_at</code> directly and checks the result, with no
+command line and no output to compare. The flow of one run, in
+<code>main</code>:</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span> error<span class="op">[</span>ERROR_SIZE<span class="op">]</span> <span class="op">=</span> <span class="st">&quot;&quot;</span><span class="op">;</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> task_list <span class="op">*</span>list <span class="op">=</span> storage_load<span class="op">(</span>path<span class="op">,</span> error<span class="op">,</span> <span class="kw">sizeof</span> error<span class="op">);</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>list <span class="op">==</span> NULL<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>        fprintf<span class="op">(</span>stderr<span class="op">,</span> <span class="st">&quot;todo: </span><span class="sc">%s\n</span><span class="st">&quot;</span><span class="op">,</span> error<span class="op">);</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> EXIT_FAILURE<span class="op">;</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> changed <span class="op">=</span> <span class="kw">false</span><span class="op">;</span></span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> ok <span class="op">=</span> run_command<span class="op">(</span>list<span class="op">,</span> argv<span class="op">[</span><span class="dv">0</span><span class="op">],</span> argv<span class="op">[</span>i<span class="op">],</span> <span class="op">&amp;</span>argv<span class="op">[</span>i <span class="op">+</span> <span class="dv">1</span><span class="op">],</span> argc <span class="op">-</span> i <span class="op">-</span> <span class="dv">1</span><span class="op">,</span> <span class="op">&amp;</span>changed<span class="op">);</span></span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>ok <span class="op">&amp;&amp;</span> changed <span class="op">&amp;&amp;</span> <span class="op">!</span>storage_save<span class="op">(</span>path<span class="op">,</span> list<span class="op">,</span> error<span class="op">,</span> <span class="kw">sizeof</span> error<span class="op">))</span> <span class="op">{</span></span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>        fprintf<span class="op">(</span>stderr<span class="op">,</span> <span class="st">&quot;todo: </span><span class="sc">%s\n</span><span class="st">&quot;</span><span class="op">,</span> error<span class="op">);</span></span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a>        ok <span class="op">=</span> <span class="kw">false</span><span class="op">;</span></span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a>    task_list_free<span class="op">(</span>list<span class="op">);</span></span></code></pre></div>
+<p><code>&amp;argv[i + 1]</code> is the array of arguments after the
+command, and <code>argc - i - 1</code> how many there are (Chapter 27:
+an array parameter is a pointer to its first element). <code>list</code>
+and a failed <code>done</code> do not change the list, so they do not
+write the file.</p>
+<p><strong>Task numbers are positions.</strong> A task could carry an
+<code>id</code> that never changes, but then <code>remove</code> leaves
+gaps (1, 2, 4), and the file has to store the id, and <code>add</code>
+has to find the highest one. With positions, task N is
+<code>tasks[N - 1]</code>, the file stores only state and text, and the
+numbers on the screen are always 1, 2, 3. The price: a number is only
+valid until the next <code>remove</code> or <code>clear-done</code>, so
+run <code>list</code> again before using the numbers. For a list that
+one person edits by hand, that is the better trade.</p>
+<p><strong><code>struct task_list</code> is opaque,
+<code>struct task</code> is not.</strong> As in the Inventory project:
+the list owns memory and has rules, so only <code>task_list.c</code> can
+change it; <code>main.c</code> needs both members of a task to print it,
+so <code>struct task</code> is in the header, and the functions hand out
+<code>const struct task *</code>.</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> task <span class="op">{</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> done<span class="op">;</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span> <span class="op">*</span>text<span class="op">;</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> task_list<span class="op">;</span></span></code></pre></div>
+<p><strong>The modules do not print, and storage has many ways to
+fail.</strong> A failed load can be a missing permission, a bad line 3,
+or no memory, and the user needs to know which.
+<code>storage_load</code> and <code>storage_save</code> take a buffer
+<code>char *error, size_t error_size</code> and write the message into
+it with <code>snprintf</code>, for example
+<code>todo.txt:3: empty task text</code>. <code>main.c</code> prints it
+after <code>todo: </code>. A test can compare the message with
+<code>strcmp</code>, which it could not do with a message printed to
+<code>stderr</code>.</p>
+<p><strong>A bad line stops the load.</strong> Chapter 36's
+<code>load_items</code> reported a bad line and skipped it. That is fine
+for a program that only reads. <code>todo</code> writes the list back
+after every change, and a skipped line is not in the list, so the next
+<code>add</code> would delete it from the file without a word. Stopping,
+with the line number, leaves the file as it is until you fix it.</p>
+<p><strong>Saving goes through a temporary file.</strong>
+<code>fopen(path, "w")</code> empties the file at once. If anything goes
+wrong after that, the disk is full, the program crashes, the computer
+loses power, the old list is gone and the new one is half written. So
+<code>storage_save</code> writes the whole list to a second file,
+<code>path</code> with <code>.tmp</code> added
+(<code>todo.txt.tmp</code>), checks every <code>fprintf</code> and the
+<code>fclose</code> (Chapter 36: the last buffered lines are written by
+<code>fclose</code>), and only then puts the new file in place of the
+old one with <code>rename</code> from <code>&lt;stdio.h&gt;</code>:</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>rename<span class="op">(</span>temp_path<span class="op">,</span> path<span class="op">)</span> <span class="op">!=</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>        snprintf<span class="op">(</span>error<span class="op">,</span> error_size<span class="op">,</span> <span class="st">&quot;</span><span class="sc">%s</span><span class="st">: </span><span class="sc">%s</span><span class="st">&quot;</span><span class="op">,</span> path<span class="op">,</span> strerror<span class="op">(</span>errno<span class="op">));</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>        <span class="cf">goto</span> cleanup<span class="op">;</span></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span></code></pre></div>
+<p><code>rename(old, new)</code> gives the file <code>old</code> the
+name <code>new</code> and returns 0 when it works. On Linux, when
+<code>new</code> exists already, it is replaced in one step: any program
+that opens <code>todo.txt</code> sees either the old file or the new
+one, never a half-written one. (The C standard leaves the case of an
+existing <code>new</code> to the system; Linux and other POSIX systems
+replace it.) When a step fails, <code>storage_save</code> deletes the
+temporary file with <code>remove(temp_path)</code>, also from
+<code>&lt;stdio.h&gt;</code>, and <code>todo.txt</code> is untouched.
+Both files are in the same folder, which matters: <code>rename</code>
+cannot move a file to another disk.</p>
+<p>One way to make a save fail is a folder that does not exist:</p>
+<pre><code>$ ./todo -f no-such-folder/todo.txt add &quot;x&quot;
+todo: no-such-folder/todo.txt.tmp: No such file or directory</code></pre>
+<h2 id="step-by-step">Step by step</h2>
+<p>Read <a class="src-link" href="../projects/07-todo-cli/starter/task_list.h" target="_blank" rel="noopener"><code>task_list.h</code></a>
+and <a class="src-link" href="../projects/07-todo-cli/starter/storage.h" target="_blank" rel="noopener"><code>storage.h</code></a>
+first: they describe every function exactly, and the tests check what
+the comments promise. Then work in this order, running
+<code>make test</code> after each function.</p>
+<h3 id="1-task_listc">1. <code>task_list.c</code></h3>
+<ul>
+<li><p><strong><code>task_text_is_valid</code></strong>: not empty
+(<code>text[0] != '\0'</code>), and <code>strchr</code> (Chapter 28)
+finds neither <code>'\n'</code> nor <code>'\r'</code>.</p></li>
+<li><p><strong><code>copy_string</code></strong> is the one from Chapter
+29, and <strong><code>grow</code></strong> is the <code>grow</code> of
+the Inventory project with <code>struct task</code>: 4 at first, then
+twice as many, <code>realloc</code> into <code>bigger</code>.</p></li>
+<li><p><strong><code>task_list_add</code></strong>: grow when
+<code>count == capacity</code>, then copy the text, then fill
+<code>tasks[count]</code> and count it. If either step fails, return
+<code>false</code> with nothing changed.</p></li>
+<li><p><strong><code>task_list_mark_done</code></strong> and
+<strong><code>task_list_remove_at</code></strong> check
+<code>index &gt;= list-&gt;count</code> first and return
+<code>false</code> then. Remove frees the text, then moves each later
+task one place down with struct assignment, the loop of Chapter 23, as
+in <code>inventory_remove</code>.</p></li>
+<li><p><strong><code>task_list_clear_done</code></strong> removes
+several tasks in one pass, without calling
+<code>task_list_remove_at</code> for each one. It walks the tasks with
+<code>i</code> and keeps a second index, <code>kept</code>, where the
+next task that stays goes:</p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="dt">size_t</span> kept <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="dt">size_t</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> list<span class="op">-&gt;</span>count<span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>list<span class="op">-&gt;</span>tasks<span class="op">[</span>i<span class="op">].</span>done<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>        free<span class="op">(</span>list<span class="op">-&gt;</span>tasks<span class="op">[</span>i<span class="op">].</span>text<span class="op">);</span></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span> <span class="cf">else</span> <span class="op">{</span></span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>        list<span class="op">-&gt;</span>tasks<span class="op">[</span>kept<span class="op">]</span> <span class="op">=</span> list<span class="op">-&gt;</span>tasks<span class="op">[</span>i<span class="op">];</span></span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>        kept<span class="op">++;</span></span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>At the end, <code>count - kept</code> tasks were removed, and
+<code>kept</code> is the new count. Trace it by hand (Chapter 4) on
+<code>x a x b</code> (x = done) before you trust it.</p></li>
+</ul>
+<p>When <code>./test-task-list</code> says
+<code>All 66 checks passed.</code> with no report from AddressSanitizer,
+go on.</p>
+<h3 id="2-storage_load">2. <code>storage_load</code></h3>
+<ul>
+<li><strong><code>parse_record(char *line, bool *done, char **text)</code></strong>
+returns <code>NULL</code> for a good line, or a short description of
+what is wrong. Find the <code>|</code> with <code>strchr</code>; no
+<code>|</code> is the problem
+<code>"no '|' between state and text"</code>. Write <code>'\0'</code>
+over the <code>|</code>: now <code>line</code> is the state alone, and
+<code>bar + 1</code> is the text. Compare the state with
+<code>"todo"</code> and <code>"done"</code> (otherwise
+<code>"state is not todo or done"</code>), and refuse an empty text
+(<code>"empty task text"</code>). The exact texts are in
+<code>test_storage.c</code>.</li>
+<li><strong><code>storage_load</code></strong> holds three resources:
+the list, the open file, and the current line. That is the case for one
+exit path with <code>goto cleanup</code> (Chapter 38). Set all three to
+<code>NULL</code> first. Then:
+<ul>
+<li>make the list with <code>task_list_new</code>;</li>
+<li><code>fopen(path, "r")</code>; when it fails and
+<code>errno == ENOENT</code>, the file does not exist yet, which is a
+success with an empty list (Chapter 36's solutions page did the same
+check); any other error is <code>"%s: %s"</code> with <code>path</code>
+and <code>strerror(errno)</code>;</li>
+<li>read with <code>read_line(in, &amp;line)</code> until it returns
+<code>READ_END</code>; count every line, empty ones too, so the line
+numbers match what the user sees in the editor; skip an empty line; give
+the others to <code>parse_record</code> and <code>task_list_add</code>;
+free each line after use and set <code>line</code> back to
+<code>NULL</code>, so <code>cleanup</code> does not free it twice;</li>
+<li>after the loop, <code>ferror(in)</code> tells a read error from the
+end of the file;</li>
+<li>at <code>cleanup:</code>, free the line, close the file, and on
+failure free the list and return <code>NULL</code>.</li>
+</ul></li>
+</ul>
+<h3 id="3-storage_save">3. <code>storage_save</code></h3>
+<ul>
+<li>Build the temporary name in a block from <code>malloc</code>:
+<code>strlen(path) + sizeof ".tmp"</code> bytes.
+<code>sizeof ".tmp"</code> is 5, the four letters and the
+<code>'\0'</code>, so the size is exact. Then
+<code>snprintf(temp_path, size, "%s.tmp", path)</code>.</li>
+<li>Open it with <code>"w"</code>, write each task as
+<code>"%s|%s\n"</code> with <code>"todo"</code> or <code>"done"</code>,
+and check that <code>fprintf</code> did not return a negative
+number.</li>
+<li>Check <code>fclose</code>. Set <code>out</code> to <code>NULL</code>
+right after the call, whether it worked or not, so that
+<code>cleanup</code> does not close it again.</li>
+<li><code>rename</code>, as above.</li>
+<li>At <code>cleanup:</code>, close <code>out</code> if it is still
+open, <code>remove</code> the temporary file on failure, and free the
+name.</li>
+</ul>
+<h3 id="4-mainc">4. <code>main.c</code></h3>
+<p><a class="src-link" href="../projects/07-todo-cli/finished/main.c" target="_blank" rel="noopener"><code>main.c</code></a>
+is finished; read it once the modules work. The option loop is the one
+of <code>repeat</code> in Chapter 37. <code>run_command</code> checks
+the number of arguments for each command with
+<code>check_arguments</code>, and turns a task number into an index with
+<code>task_index</code>, which uses <code>parse_int</code> and then
+checks the range. <code>parse_int</code> accepts <code>" 1"</code>, with
+a space in front (Chapter 38), and refuses <code>1x</code>,
+<code>1.5</code> and a number too large for an <code>int</code>. A
+number below 1 or above the count is <code>no such task</code>.</p>
+<h2 id="testing">Testing</h2>
+<p><code>make test</code> runs three things, in order, and stops at the
+first that fails:</p>
+<pre><code>$ make test
+...
+./test-task-list
+All 66 checks passed.
+./test-storage
+All 40 checks passed.
+bash run-tests.sh
+pass: add-list
+pass: bad-file
+pass: bad-numbers
+pass: clear-done
+pass: crlf
+pass: done
+pass: no-file
+pass: remove
+pass: text
+pass: usage
+All tests passed.</code></pre>
+<ul>
+<li><p><strong><code>test_task_list.c</code></strong> checks the list
+module: valid and invalid texts, an empty list, the order after
+<code>add</code>, <code>done</code> twice, removing the first, the
+middle, the last and the only task, <code>clear-done</code> with some,
+none and all done, and 100 tasks so that the array grows several
+times.</p></li>
+<li><p><strong><code>test_storage.c</code></strong> writes small files
+and loads them: a missing file, <code>"\r\n"</code> line ends, an empty
+line, a <code>|</code> in the text, a last line without
+<code>"\n"</code>, each kind of bad line with its exact message, a save
+followed by a load, the saved bytes, that no <code>.tmp</code> file is
+left behind, and a save that fails. It writes
+<code>test-storage.txt</code> in the current folder and removes it at
+the end.</p></li>
+<li><p><strong><code>run-tests.sh</code></strong> tests the whole tool,
+from the outside, in the style of Chapter 39. Because <code>todo</code>
+takes its input from arguments and a file, not from <code>stdin</code>,
+each <code>tests/NAME-input.txt</code> holds commands, one per line,
+without the program name:</p>
+<pre><code>add &quot;buy milk&quot;
+add &quot;call Arif&quot;
+done 2
+list
+done 2
+done 3
+list</code></pre>
+<p>The script runs each line as
+<code>./todo -f test-todo.txt LINE</code> and collects the command, its
+output and messages, and its exit status; at the end it adds the task
+file as it is then. That is compared with
+<code>tests/NAME-expected.txt</code>:</p>
+<pre><code>$ todo add &quot;buy milk&quot;
+exit status 0
+$ todo add &quot;call Arif&quot;
+exit status 0
+$ todo done 2
+exit status 0
+$ todo list
+  1 [ ] buy milk
+  2 [x] call Arif
+exit status 0
+$ todo done 2
+exit status 0
+$ todo done 3
+todo: task 3: no such task
+exit status 1
+$ todo list
+  1 [ ] buy milk
+  2 [x] call Arif
+exit status 0
+--- test-todo.txt
+todo|buy milk
+done|call Arif</code></pre>
+<p>When there is a <code>tests/NAME-data.txt</code>, the task file
+starts as a copy of it; that is how <code>crlf</code> and
+<code>bad-file</code> start from a file with Windows line ends, or with
+a broken line. The new part of the script is this loop:</p>
+<div class="sourceCode" id="cb18"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="cf">while</span> <span class="va">IFS</span><span class="op">=</span> <span class="bu">read</span> <span class="at">-r</span> <span class="va">command</span><span class="kw">;</span> <span class="cf">do</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>    <span class="bu">echo</span> <span class="st">&quot;</span><span class="dt">\$</span><span class="st"> todo </span><span class="va">$command</span><span class="st">&quot;</span></span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>    <span class="bu">eval</span> <span class="st">&quot;./todo -f </span><span class="va">$data</span><span class="st"> </span><span class="va">$command</span><span class="st">&quot;</span> <span class="dv">2</span><span class="op">&gt;&amp;</span><span class="dv">1</span></span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>    <span class="bu">echo</span> <span class="st">&quot;exit status </span><span class="va">$?</span><span class="st">&quot;</span></span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a><span class="cf">done</span> <span class="op">&lt;</span> <span class="st">&quot;</span><span class="va">$input</span><span class="st">&quot;</span> <span class="op">&gt;</span> actual.txt</span></code></pre></div>
+<p><code>read -r command</code> reads one line of the input file into
+<code>command</code> (<code>IFS=</code> and <code>-r</code> keep spaces
+and backslashes as they are). <code>eval</code> runs a line as if it had
+been typed in the shell, so the quotes in <code>add "buy milk"</code>
+group the words exactly as on the command line.</p></li>
+</ul>
+<p>Since everything is built with AddressSanitizer, every test also
+checks memory. Leave out the <code>free</code> of the text in
+<code>task_list_remove_at</code>, and every check still passes, but the
+run does not:</p>
+<pre><code>$ make test
+...
+./test-task-list
+All 66 checks passed.
+
+=================================================================
+==322559==ERROR: LeakSanitizer: detected memory leaks
+...
+SUMMARY: AddressSanitizer: 8 byte(s) leaked in 4 allocation(s).
+make: *** [Makefile:30: test] Error 1</code></pre>
+<p>The leak changes the exit status of <code>test-task-list</code> to 1
+(Chapter 30), and <code>make</code> stops. In <code>run-tests.sh</code>
+the same leak would show as <code>exit status 1</code> where the
+expected file says 0.</p>
+<p>Then use the tool for real, as in the session above. Try the cases
+that the tests cannot see: open <code>todo.txt</code> in VS Code, break
+a line, and run <code>./todo list</code>; make the folder read-only with
+<code>chmod a-w .</code> and try an <code>add</code> (put it back with
+<code>chmod u+w .</code>).</p>
+<div class="note">
+<p>For a <code>todo</code> to keep and use every day, build it without
+AddressSanitizer, as Chapter 40 showed: <code>make clean</code>, then
+<code>make SANITIZE=</code>. The program is smaller and starts faster.
+Wherever you run it from, it uses the <code>todo.txt</code> of the
+current folder, or the file you name with <code>-f</code>.</p>
+</div>
+<h2 id="a-stretch-optional">A stretch (optional)</h2>
+<ul>
+<li><strong>Undo.</strong> Add <code>undone N</code>, which marks a done
+task as not done. It needs a function in the module: write its comment
+and prototype in <code>task_list.h</code> and its tests first.</li>
+<li><strong>Edit.</strong> Add <code>edit N TEXT</code>, which changes
+the text of a task, with the same check as <code>add</code>. The new
+text must be copied before the old one is freed (Chapter 32).</li>
+<li><strong>Filter.</strong> Add <code>list --todo</code>, which shows
+only the tasks not done yet, with their real numbers.</li>
+<li><strong>Priorities.</strong> Give each task a priority,
+<code>high</code> or <code>normal</code>, as a third field in the file:
+<code>todo|high|buy milk</code>. Old files with two fields should still
+load. Write the test cases for both formats before you change
+<code>parse_record</code>.</li>
+</ul>
+<p>None of these is required to finish the project.</p>
+<h2 id="what-the-book-covered">What the book covered</h2>
+<p>This is the last page of C 101. Looking back over the eight
+parts:</p>
+<ul>
+<li><strong>Part 1, before you write code</strong>: what a program is,
+solving a problem on paper and drawing it as a flowchart, the three
+building blocks (sequence, decision, repetition), tracing a program by
+hand, naming things and breaking a problem into steps.</li>
+<li><strong>Part 2, getting started</strong>: WSL2 with Ubuntu, GCC and
+VS Code; the first program; comments; <code>printf</code> and its
+formats; reading the compiler's errors and warnings instead of fearing
+them.</li>
+<li><strong>Part 3, the basics</strong>: variables and types, integer
+and floating point math, characters and strings as arrays of
+<code>char</code> ending in <code>'\0'</code>, working with text, and
+reading input with <code>fgets</code>.</li>
+<li><strong>Part 4, decisions and repeating</strong>: <code>if</code>,
+<code>else</code> and <code>switch</code>, boolean logic,
+<code>while</code>, <code>for</code> and <code>do ... while</code>,
+nested loops, and the common loop patterns: count, sum, find, the
+largest, validate.</li>
+<li><strong>Part 5, functions and arrays</strong>: functions with
+parameters and return values, arrays and the size that travels with
+them, scope and lifetime, and splitting a program into headers and
+source files.</li>
+<li><strong>Part 6, pointers and memory</strong>: addresses and
+pointers, how arrays and strings are pointers in disguise,
+<code>malloc</code>, <code>realloc</code> and <code>free</code>, and
+finding memory bugs with AddressSanitizer.</li>
+<li><strong>Part 7, structs</strong>: structs and pointers to them,
+<code>enum</code>, <code>typedef</code> and <code>union</code>, linked
+lists, and designing a module with an opaque type and an interface that
+says who owns what.</li>
+<li><strong>Part 8, command-line tools</strong>: files, command-line
+arguments, handling every error and reporting it the way tools do,
+testing with unit tests and end-to-end tests, and building with
+<code>make</code>.</li>
+</ul>
+<p>The To-do Tool uses something from every part: it was planned before
+it was written (Part 1), and every one of its functions is made of
+sequence, decisions and loops, on strings, structs and memory that it
+manages itself.</p>
+<h2 id="where-to-go-next">Where to go next</h2>
+<p>You can now write small command-line tools in C on your own. A few
+directions from here:</p>
+<ul>
+<li><strong>Read more about C.</strong> <em>The C Programming
+Language</em> by Brian Kernighan and Dennis Ritchie, known as K&amp;R,
+is the classic book by the authors of C. Its second edition is from 1988
+and describes the C of that time, without <code>bool</code>,
+<code>//</code> comments or declarations in the middle of a block, but
+its examples and exercises are still excellent practice. <em>Modern
+C</em> by Jens Gustedt covers the current standards and goes deeper into
+the language than this book did.</li>
+<li><strong>Use the reference.</strong> The C pages of cppreference.com
+(<code>https://en.cppreference.com/w/c</code>) describe every standard
+library function: its parameters, its return value, and what it does on
+failure. In Ubuntu, <code>sudo apt install manpages-dev</code> installs
+the manual pages of the library functions, and <code>man 3 fopen</code>
+shows the one for <code>fopen</code> right in the terminal.</li>
+<li><strong>Build small tools.</strong> Pick something you would use
+yourself, keep it small, and give it tests and a <code>Makefile</code>
+from the start. Some ideas:
+<ul>
+<li><code>wc</code>, <code>head</code>, <code>tail</code> or
+<code>uniq</code>: copies of standard tools, whose real versions you can
+compare your output against;</li>
+<li>a <code>grep</code> for fixed text, with <code>-i</code> for
+ignoring case and <code>-n</code> for line numbers;</li>
+<li>a hex dump that prints the bytes of any file in hexadecimal;</li>
+<li>a tool that sums or averages one column of a CSV file;</li>
+<li>a flashcard quiz that reads questions and answers from a file and
+remembers which ones you got wrong;</li>
+<li>a calculator for expressions such as <code>2 * (3 + 4)</code>.</li>
+</ul></li>
+<li><strong>Read other people's C.</strong> Small, well-known programs
+are a good start: the source of the tools you use in the terminal is
+public. You will see the patterns of this book everywhere: checked
+calls, <code>goto cleanup</code>, opaque types, and a
+<code>Makefile</code> next to the code.</li>
+</ul>
+<h2 id="done">Done?</h2>
+<p>When <code>make test</code> ends with <code>All tests passed.</code>,
+and your <code>todo</code> keeps your tasks from one run to the next,
+the project is complete, and so is C 101.</p>
 
     </article>
     <nav class="pager">

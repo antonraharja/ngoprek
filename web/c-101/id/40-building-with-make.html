@@ -3,8 +3,30 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>40 Build dengan make — C 101</title>
-  <meta name="robots" content="noindex, follow">
+  <title>40. Build dengan make — C 101</title>
+  <meta name="description" content="C 101: Program test di Bab 39 di-compile dengan perintah ini: dan program yang di-test-nya dengan perintah lain, lalu run-tests.sh setelah itu.">
+  <meta name="author" content="Anton Raharja via Claude">
+  <link rel="canonical" href="https://ngoprek.org/c-101/id/40-building-with-make.html">
+  <meta property="og:site_name" content="Ngoprek/Learn">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="40. Build dengan make — C 101">
+  <meta property="og:description" content="C 101: Program test di Bab 39 di-compile dengan perintah ini: dan program yang di-test-nya dengan perintah lain, lalu run-tests.sh setelah itu.">
+  <meta property="og:url" content="https://ngoprek.org/c-101/id/40-building-with-make.html">
+  <meta property="og:image" content="https://ngoprek.org/og-image.png?v=74f27f6198">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ngoprek/Learn: programming and informatics learning books, in English and Bahasa Indonesia">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="alternate" type="text/markdown" href="40-building-with-make.md">
+  <meta property="og:locale" content="id_ID">
+  <meta property="og:locale:alternate" content="en_US">
+  <link rel="alternate" hreflang="en" href="https://ngoprek.org/c-101/en/40-building-with-make.html">
+  <link rel="alternate" hreflang="id" href="https://ngoprek.org/c-101/id/40-building-with-make.html">
+  <link rel="alternate" hreflang="x-default" href="https://ngoprek.org/c-101/en/40-building-with-make.html">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ngoprek/Learn", "item": "https://ngoprek.org/"}, {"@type": "ListItem", "position": 2, "name": "C 101", "item": "https://ngoprek.org/c-101/id/index.html"}, {"@type": "ListItem", "position": 3, "name": "40. Build dengan make", "item": "https://ngoprek.org/c-101/id/40-building-with-make.html"}]}, {"@type": "TechArticle", "headline": "40. Build dengan make", "description": "C 101: Program test di Bab 39 di-compile dengan perintah ini: dan program yang di-test-nya dengan perintah lain, lalu run-tests.sh setelah itu.", "url": "https://ngoprek.org/c-101/id/40-building-with-make.html", "inLanguage": "id", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/", "isPartOf": {"@type": "Book", "name": "C 101", "url": "https://ngoprek.org/c-101/id/index.html", "inLanguage": "id", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/"}}]}</script>
   <link rel="stylesheet" href="../assets/style.css?v=c9fb7c59ec">
 </head>
 <body>
@@ -90,8 +112,783 @@
   </aside>
   <main>
     <article>
-      <h1>40 Build dengan make</h1>
-<p>Halaman ini belum tersedia dalam Bahasa Indonesia. Baca versi <a href="../en/40-building-with-make.html">English</a>.</p>
+      <h1 id="40-build-dengan-make">40. Build dengan make</h1>
+<p>Program test di Bab 39 di-compile dengan perintah ini:</p>
+<pre><code>gcc -std=c17 -Wall -Wextra -pedantic -g -fsanitize=address -o test-parse exercises/39/03-test-parse/test_parse.c exercises/39/03-test-parse/parse.c exercises/39/03-test-parse/check.c</code></pre>
+<p>dan program yang di-test-nya dengan perintah lain, lalu
+<code>run-tests.sh</code> setelah itu. Mengetik baris-baris itu, atau
+mencarinya lagi di history shell, mulai menjemukan setelah kali ketiga,
+dan satu huruf yang salah mem-build hal yang salah. Perintah itu juga
+meng-compile setiap file <code>.c</code> setiap kali, walaupun hanya
+satu yang berubah. Bab 25 menunjukkan cara meng-compile file secara
+terpisah dengan <code>-c</code> lalu me-link object file-nya sesudahnya,
+supaya hanya file yang berubah yang di-compile ulang, dan membiarkan
+terbuka siapa yang mencatat file mana yang berubah.</p>
+<p><strong>make</strong> mengerjakan kedua tugas itu. Ia membaca file
+bernama <code>Makefile</code> yang mengatakan apa yang di-build, dari
+file apa, dengan perintah apa. Lalu <code>make</code> membandingkan
+waktu perubahan file-file itu dan hanya menjalankan perintah yang
+hasilnya sudah usang. <code>make</code> sudah terpasang bersama
+<code>build-essential</code> di Bab 06; <code>make --version</code>
+menunjukkan bahwa ia ada.</p>
+<p>Bab ini membahas:</p>
+<ol type="1">
+<li><code>Makefile</code> pertama: rule, prerequisite dan recipe, dan
+tab.</li>
+<li>Variabel: <code>CC</code>, <code>CFLAGS</code>,
+<code>LDLIBS</code>.</li>
+<li>Object file dan compile terpisah, dengan variabel otomatis dan
+pattern rule.</li>
+<li><code>all</code>, <code>clean</code>, <code>.PHONY</code>, dan
+<code>make -n</code> untuk melihat sebelum menjalankan.</li>
+<li>Timestamp: apa yang di-build ulang setelah perubahan, dan dependensi
+header, ditulis dengan tangan dan dicari oleh <code>gcc</code> dengan
+<code>-MMD -MP</code>.</li>
+<li>Target <code>test</code> yang mem-build test lalu menjalankannya,
+dan berhenti kalau ada yang gagal.</li>
+<li>Build dengan AddressSanitizer, dan <code>make -j</code>.</li>
+</ol>
+<p>Contoh-contohnya ada di <a class="src-link" href="../exercises/40/" target="_blank" rel="noopener"><code>exercises/40/</code></a>. Setiap contoh
+adalah folder dengan <code>Makefile</code>-nya sendiri.</p>
+<h2 id="menjalankan-make-di-sebuah-folder">Menjalankan make di sebuah
+folder</h2>
+<p><code>make</code> mencari file bernama <code>Makefile</code> di
+folder tempat ia dijalankan. Sampai sekarang setiap perintah di buku ini
+dijalankan dari <code>~/c-work</code>. Di bab ini, masuk dulu ke folder
+contohnya:</p>
+<pre><code>$ cd exercises/40/01-first-makefile
+$ ls
+Makefile  main.c  parse.c  parse.h</code></pre>
+<p>Program dan object file yang di-build <code>make</code> muncul di
+folder itu, di sebelah source-nya. <code>cd ~/c-work</code> membawamu
+kembali.</p>
+<p>File <code>.c</code> tetap punya komentar header-nya. Di folder yang
+punya <code>Makefile</code>, baris Compile di <code>main.c</code> adalah
+perintah yang mem-build-nya, dijalankan dari <code>~/c-work</code>
+seperti setiap baris Compile, dan baris Run dijalankan dari folder
+itu:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: cd exercises/40/01-first-makefile &amp;&amp; make</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     printf &#39;5\n7\n&#39; | ./sum</span></span></code></pre></div>
+<p><code>&amp;&amp;</code> menjalankan perintah kedua hanya kalau yang
+pertama berhasil (Bab 38). Sesudahnya, terminal berada di folder
+itu.</p>
+<h2 id="makefile-pertama">Makefile pertama</h2>
+<p><a class="src-link" href="../exercises/40/01-first-makefile/" target="_blank" rel="noopener"><code>exercises/40/01-first-makefile/</code></a> berisi <code>sum</code>
+dari Bab 39, yang menjumlahkan satu bilangan bulat per baris:
+<code>main.c</code>, dan modul parse, <code>parse.c</code> dan
+<code>parse.h</code>. Ketiganya tidak diubah. Ini
+<code>Makefile</code>-nya:</p>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode makefile"><code class="sourceCode makefile"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Chapter 40 example: builds sum from main.c and parse.c with one rule.</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Run make in this folder: cd exercises/40/01-first-makefile &amp;&amp; make</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="dv">sum:</span><span class="dt"> main.c parse.c parse.h</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="er">    </span>gcc -std=c17 -Wall -Wextra -pedantic -o sum main.c parse.c</span></code></pre></div>
+<p>Baris yang diawali <code>#</code> adalah komentar. Setiap
+<code>Makefile</code> di buku ini diawali satu komentar yang menyebut
+bab dan apa yang di-build. Sisanya adalah satu <strong>rule</strong>
+(aturan):</p>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode makefile"><code class="sourceCode makefile"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="dv">sum:</span><span class="dt"> main.c parse.c parse.h</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="er">    </span>gcc -std=c17 -Wall -Wextra -pedantic -o sum main.c parse.c</span></code></pre></div>
+<ul>
+<li><strong><code>sum</code></strong>, sebelum titik dua, adalah
+<strong>target</strong>: file yang dibuat rule ini.</li>
+<li><strong><code>main.c parse.c parse.h</code></strong>, sesudah titik
+dua, adalah <strong>prerequisite</strong>: file-file asal target itu
+dibuat. <code>parse.h</code> ada di antaranya, karena kedua file
+<code>.c</code> meng-include-nya, jadi perubahan padanya bisa mengubah
+programnya.</li>
+<li><strong>Baris di bawahnya</strong>, yang diindentasi dengan satu
+karakter tab, adalah <strong>recipe</strong>: perintah shell yang
+membuat target. Sebuah rule bisa punya beberapa baris recipe;
+masing-masing diawali tab.</li>
+</ul>
+<p>Jalankan:</p>
+<pre><code>$ make
+gcc -std=c17 -Wall -Wextra -pedantic -o sum main.c parse.c
+$ printf &#39;5\n7\n&#39; | ./sum
+12</code></pre>
+<p><code>make</code> tanpa nama mem-build target dari rule pertama di
+file, dan mencetak setiap baris recipe sebelum menjalankannya. Jalankan
+sekali lagi:</p>
+<pre><code>$ make
+make: &#39;sum&#39; is up to date.</code></pre>
+<p>Tidak ada yang di-compile. Inilah inti <code>make</code>: setiap file
+punya waktu perubahan, saat ia terakhir ditulis, dan <code>ls -l</code>
+menampilkannya. Sebuah target <strong>usang</strong> (out of date) kalau
+ia belum ada, atau kalau salah satu prerequisite-nya lebih baru darinya.
+<code>sum</code> ditulis setelah ketiga file source, jadi ia up to date.
+Simpan <code>main.c</code> di editor, atau ubah waktunya dengan
+<code>touch</code>, yang mengatur waktu perubahan file menjadi sekarang
+tanpa mengubah isinya:</p>
+<pre><code>$ touch main.c
+$ make
+gcc -std=c17 -Wall -Wextra -pedantic -o sum main.c parse.c</code></pre>
+<p><code>main.c</code> sekarang lebih baru daripada <code>sum</code>,
+jadi <code>make</code> menjalankan recipe-nya lagi.</p>
+<h3 id="kalau-sebuah-perintah-gagal">Kalau sebuah perintah gagal</h3>
+<p><code>make</code> memeriksa exit status setiap perintah yang
+dijalankannya (Bab 38). Hapus <code>;</code> sesudah
+<code>sum += number</code> di <code>main.c</code> lalu jalankan
+<code>make</code>:</p>
+<pre><code>$ make
+gcc -std=c17 -Wall -Wextra -pedantic -o sum main.c parse.c
+main.c: In function &#39;main&#39;:
+main.c:30:22: error: expected &#39;;&#39; before &#39;}&#39; token
+   30 |         sum += number
+      |                      ^
+      |                      ;
+   31 |     }
+      |     ~
+make: *** [Makefile:5: sum] Error 1
+$ echo $?
+2</code></pre>
+<p>Error-nya dari GCC, seperti di Bab 10. Path-nya sekarang
+<code>main.c</code>, bukan
+<a class="src-link" href="../exercises/40/01-first-makefile/main.c" target="_blank" rel="noopener"><code>exercises/40/01-first-makefile/main.c</code></a>, karena
+<code>gcc</code> berjalan di folder itu. Baris terakhir dari
+<code>make</code>: recipe di baris 5 <code>Makefile</code>, untuk target
+<code>sum</code>, gagal dengan exit status 1 ("Error 1"), dan
+<code>make</code> berhenti. <code>make</code> sendiri lalu keluar dengan
+status 2. Kembalikan <code>;</code> itu.</p>
+<h3 id="tab">Tab</h3>
+<p>Baris recipe harus diawali karakter tab, bukan spasi. Ini aturan
+<code>make</code> yang pernah menjebak semua orang. Ganti tab sebelum
+<code>gcc</code> dengan empat spasi lalu jalankan <code>make</code>:</p>
+<pre><code>$ make
+Makefile:5: *** missing separator.  Stop.</code></pre>
+<p><code>make</code> membaca baris yang diawali spasi sebagai rule atau
+variabel baru, tidak menemukan <code>:</code> atau <code>=</code> di
+dalamnya, dan berhenti di baris 5. Kalau kamu melihat
+<code>missing separator</code>, periksa indentasi baris itu.</p>
+<p>VS Code tahu aturan ini: di file bernama <code>Makefile</code>,
+tombol Tab memasukkan tab sungguhan. Kode yang di-copy dari halaman web
+bisa datang dengan spasi sebagai ganti tab; halaman ini menampilkan
+<code>Makefile</code> seperti yang ada di <a class="src-link" href="../exercises/40/" target="_blank" rel="noopener"><code>exercises/40/</code></a>,
+jadi pakai file-file itu, atau ketik tab-nya sendiri.</p>
+<div class="try-this">
+<p>Tambahkan baris recipe kedua di bawah baris <code>gcc</code>, juga
+diawali tab: <code>ls -l sum</code>. Jalankan <code>make</code> (tidak
+terjadi apa-apa: <code>sum</code> up to date), lalu
+<code>touch parse.h</code> dan jalankan lagi. Kedua baris berjalan,
+berurutan.</p>
+</div>
+<h2 id="variabel">Variabel</h2>
+<p>Compiler dan opsinya muncul di setiap recipe. Sebuah
+<strong>variabel</strong> menyimpannya di satu tempat:</p>
+<div class="sourceCode" id="cb11"><pre
+class="sourceCode makefile"><code class="sourceCode makefile"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="dt">CC</span> <span class="ch">=</span><span class="st"> gcc</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="dt">CFLAGS</span> <span class="ch">=</span><span class="st"> -std=c17 -Wall -Wextra -pedantic</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="dv">sum:</span><span class="dt"> main.c parse.c parse.h</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a><span class="er">    </span><span class="ch">$(</span><span class="dt">CC</span><span class="ch">)</span> <span class="ch">$(</span><span class="dt">CFLAGS</span><span class="ch">)</span> -o sum main.c parse.c</span></code></pre></div>
+<p><code>NAMA = teks</code> mendefinisikan variabel, dan
+<code>$(NAMA)</code> diganti dengan teksnya sebelum perintah dijalankan.
+<code>make</code> mencetak perintah setelah penggantian, jadi output-nya
+sama seperti sebelumnya:</p>
+<pre><code>$ make
+gcc -std=c17 -Wall -Wextra -pedantic -o sum main.c parse.c</code></pre>
+<p>Nama-nama ini adalah konvensi yang diikuti hampir setiap
+<code>Makefile</code> C, dan rule bawaan <code>make</code> sendiri juga
+memakainya:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Variabel</th>
+<th>Berisi</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>CC</code></td>
+<td>compiler C</td>
+</tr>
+<tr>
+<td><code>CFLAGS</code></td>
+<td>opsi untuk meng-compile C: standar, warning, <code>-g</code></td>
+</tr>
+<tr>
+<td><code>LDLIBS</code></td>
+<td>library untuk langkah link, seperti <code>-lm</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Variabel bisa diatur di command line, yang menang atas
+<code>Makefile</code>:</p>
+<pre><code>$ make -B CFLAGS=-O2
+gcc -O2 -o sum main.c parse.c</code></pre>
+<p><code>-B</code> mem-build semuanya, juga yang sudah up to date.
+Tanpanya, <code>make</code> akan bilang <code>sum</code> up to date:
+<code>make</code> membandingkan waktu, dan tidak menyadari bahwa opsinya
+berubah. Bagian tentang AddressSanitizer kembali ke hal ini.</p>
+<h2 id="object-file">Object file</h2>
+<p>Bab 25 meng-compile setiap file <code>.c</code> menjadi object file
+dengan <code>-c</code>, lalu me-link object file-object file itu menjadi
+program. Setelah perubahan di <code>main.c</code>, hanya
+<code>main.c</code> yang perlu di-compile ulang. Di
+<code>Makefile</code>, setiap object file menjadi target tersendiri:</p>
+<div class="sourceCode" id="cb14"><pre
+class="sourceCode makefile"><code class="sourceCode makefile"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="dt">CC</span> <span class="ch">=</span><span class="st"> gcc</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="dt">CFLAGS</span> <span class="ch">=</span><span class="st"> -std=c17 -Wall -Wextra -pedantic</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a><span class="dv">sum:</span><span class="dt"> main.o parse.o</span></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a><span class="er">    </span><span class="ch">$(</span><span class="dt">CC</span><span class="ch">)</span> -o sum main.o parse.o</span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a><span class="dv">main.o:</span><span class="dt"> main.c parse.h</span></span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a><span class="er">    </span><span class="ch">$(</span><span class="dt">CC</span><span class="ch">)</span> <span class="ch">$(</span><span class="dt">CFLAGS</span><span class="ch">)</span> -c -o main.o main.c</span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a><span class="dv">parse.o:</span><span class="dt"> parse.c parse.h</span></span>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a><span class="er">    </span><span class="ch">$(</span><span class="dt">CC</span><span class="ch">)</span> <span class="ch">$(</span><span class="dt">CFLAGS</span><span class="ch">)</span> -c -o parse.o parse.c</span></code></pre></div>
+<p>Rule-rule itu membentuk rantai. Untuk mem-build <code>sum</code>,
+<code>make</code> butuh <code>main.o</code> dan <code>parse.o</code>;
+masing-masing punya rule sendiri, jadi <code>make</code> memeriksa
+keduanya lebih dulu, beserta prerequisite-nya, lalu bekerja naik
+kembali:</p>
+<pre><code>$ make
+gcc -std=c17 -Wall -Wextra -pedantic -c -o main.o main.c
+gcc -std=c17 -Wall -Wextra -pedantic -c -o parse.o parse.c
+gcc -o sum main.o parse.o
+$ touch main.c
+$ make
+gcc -std=c17 -Wall -Wextra -pedantic -c -o main.o main.c
+gcc -o sum main.o parse.o</code></pre>
+<p>Setelah perubahan di <code>main.c</code>, <code>main.o</code> usang
+dan di-compile ulang. <code>parse.o</code> lebih baru daripada
+<code>parse.c</code> dan <code>parse.h</code>, jadi ia tetap.
+<code>sum</code> sekarang lebih tua daripada <code>main.o</code> yang
+baru, jadi ia di-link ulang. Langkah link menerima object file, bukan C,
+jadi ia tidak butuh <code>CFLAGS</code>. <code>-o</code> menamai file
+output, yang untuk <code>-c</code> memang nama <code>.o</code>;
+menuliskannya membuat rule-nya menyebut apa yang dibuatnya.</p>
+<p>Setiap object file bergantung pada file <code>.c</code>-nya sendiri
+<strong>dan pada setiap header yang di-include file itu</strong>.
+<code>main.c</code> meng-include <code>parse.h</code>, jadi perubahan
+pada prototype <code>parse_int</code> juga harus membuat
+<code>main.o</code> usang.</p>
+<h3 id="variabel-otomatis">Variabel otomatis</h3>
+<p>Rule object file mengulang nama file-nya: target di <code>-o</code>,
+source sesudahnya. Di dalam recipe, <code>make</code> mengisi tiga
+<strong>variabel otomatis</strong> dengan nama-nama dari rule yang
+sedang berjalan:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Variabel</th>
+<th>Diganti dengan</th>
+<th>Di <code>main.o: main.c parse.h</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>$@</code></td>
+<td>target</td>
+<td><code>main.o</code></td>
+</tr>
+<tr>
+<td><code>$&lt;</code></td>
+<td>prerequisite pertama</td>
+<td><code>main.c</code></td>
+</tr>
+<tr>
+<td><code>$^</code></td>
+<td>semua prerequisite, tanpa pengulangan</td>
+<td><code>main.c parse.h</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Jadi rule link-nya adalah <code>$(CC) -o $@ $^</code>: target, dibuat
+dari semua object file, berapa pun jumlahnya. Rule compile-nya adalah
+<code>$(CC) $(CFLAGS) -c -o $@ $&lt;</code>: hanya prerequisite pertama,
+file <code>.c</code>, yang di-compile. Header didaftar sebagai
+prerequisite tapi tidak diberikan ke <code>gcc</code>; ia membacanya
+lewat <code>#include</code>.</p>
+<h3 id="pattern-rule">Pattern rule</h3>
+<p>Dengan variabel otomatis, kedua rule compile punya recipe yang sama.
+Sebuah <strong>pattern rule</strong> menuliskannya sekali:</p>
+<div class="sourceCode" id="cb16"><pre
+class="sourceCode makefile"><code class="sourceCode makefile"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="dv">%.o:</span><span class="dt"> %.c</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="er">    </span><span class="ch">$(</span><span class="dt">CC</span><span class="ch">)</span> <span class="ch">$(</span><span class="dt">CFLAGS</span><span class="ch">)</span> -c -o <span class="ch">$@</span> <span class="ch">$&lt;</span></span></code></pre></div>
+<p><code>%</code> cocok dengan nama apa saja. Rule ini berkata: file
+<code>NAMA.o</code> dibuat dari <code>NAMA.c</code> dengan recipe ini.
+<code>make</code> memakainya untuk <code>main.o</code> dan
+<code>parse.o</code>, dan untuk object file apa pun yang ditambahkan
+nanti.</p>
+<p>Header tetap harus didaftar. Rule tanpa recipe hanya menambahkan
+prerequisite ke sebuah target, dan <code>make</code> mengumpulkan semua
+prerequisite sebuah target dari setiap rule yang menyebutnya:</p>
+<div class="sourceCode" id="cb17"><pre
+class="sourceCode makefile"><code class="sourceCode makefile"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="dv">main.o:</span><span class="dt"> parse.h</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="dv">parse.o:</span><span class="dt"> parse.h</span></span></code></pre></div>
+<p>Bersama pattern rule, <code>main.o</code> bergantung pada
+<code>main.c</code> dan <code>parse.h</code>, dan dibuat oleh recipe
+dari pattern rule.</p>
+<h2 id="all-clean-dan-phony">all, clean dan .PHONY</h2>
+<p>Ini seluruh <code>Makefile</code> dari
+<a class="src-link" href="../exercises/40/02-objects/" target="_blank" rel="noopener"><code>exercises/40/02-objects/</code></a>:</p>
+<div class="sourceCode" id="cb18"><pre
+class="sourceCode makefile"><code class="sourceCode makefile"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Chapter 40 example: builds sum from main.c and parse.c. Each .c file</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="co"># is compiled to an object file of its own, so make compiles again only</span></span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a><span class="co"># what changed. make clean removes everything make made.</span></span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Run make in this folder: cd exercises/40/02-objects &amp;&amp; make</span></span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a><span class="dt">CC</span> <span class="ch">=</span><span class="st"> gcc</span></span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a><span class="dt">CFLAGS</span> <span class="ch">=</span><span class="st"> -std=c17 -Wall -Wextra -pedantic</span></span>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Libraries for the link step: -lm when the program uses &lt;math.h&gt;.</span></span>
+<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a><span class="co"># sum uses none.</span></span>
+<span id="cb18-10"><a href="#cb18-10" aria-hidden="true" tabindex="-1"></a><span class="dt">LDLIBS</span> <span class="ch">=</span></span>
+<span id="cb18-11"><a href="#cb18-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-12"><a href="#cb18-12" aria-hidden="true" tabindex="-1"></a><span class="ot">.PHONY:</span><span class="dt"> all clean</span></span>
+<span id="cb18-13"><a href="#cb18-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-14"><a href="#cb18-14" aria-hidden="true" tabindex="-1"></a><span class="dv">all:</span><span class="dt"> sum</span></span>
+<span id="cb18-15"><a href="#cb18-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-16"><a href="#cb18-16" aria-hidden="true" tabindex="-1"></a><span class="dv">sum:</span><span class="dt"> main.o parse.o</span></span>
+<span id="cb18-17"><a href="#cb18-17" aria-hidden="true" tabindex="-1"></a><span class="er">    </span><span class="ch">$(</span><span class="dt">CC</span><span class="ch">)</span> -o <span class="ch">$@</span> <span class="ch">$^</span> <span class="ch">$(</span><span class="dt">LDLIBS</span><span class="ch">)</span></span>
+<span id="cb18-18"><a href="#cb18-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-19"><a href="#cb18-19" aria-hidden="true" tabindex="-1"></a><span class="dv">%.o:</span><span class="dt"> %.c</span></span>
+<span id="cb18-20"><a href="#cb18-20" aria-hidden="true" tabindex="-1"></a><span class="er">    </span><span class="ch">$(</span><span class="dt">CC</span><span class="ch">)</span> <span class="ch">$(</span><span class="dt">CFLAGS</span><span class="ch">)</span> -c -o <span class="ch">$@</span> <span class="ch">$&lt;</span></span>
+<span id="cb18-21"><a href="#cb18-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-22"><a href="#cb18-22" aria-hidden="true" tabindex="-1"></a><span class="co"># Which headers each object file depends on, written by hand.</span></span>
+<span id="cb18-23"><a href="#cb18-23" aria-hidden="true" tabindex="-1"></a><span class="dv">main.o:</span><span class="dt"> parse.h</span></span>
+<span id="cb18-24"><a href="#cb18-24" aria-hidden="true" tabindex="-1"></a><span class="dv">parse.o:</span><span class="dt"> parse.h</span></span>
+<span id="cb18-25"><a href="#cb18-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-26"><a href="#cb18-26" aria-hidden="true" tabindex="-1"></a><span class="dv">clean:</span></span>
+<span id="cb18-27"><a href="#cb18-27" aria-hidden="true" tabindex="-1"></a><span class="er">    </span>rm -f sum *.o</span></code></pre></div>
+<p>Selain pattern rule dan baris header, ada tiga bagian baru.</p>
+<p><strong><code>all</code></strong> adalah rule pertama, jadi
+<code>make</code> biasa mem-build-nya. Ia tidak punya recipe; ia hanya
+bergantung pada <code>sum</code>. Tidak ada file bernama
+<code>all</code>, jadi <code>all</code> selalu usang, dan
+<code>make</code> memastikan semua yang menjadi tumpuannya up to date.
+Folder dengan dua program mendaftar keduanya:
+<code>all: sum other</code>.</p>
+<p><strong><code>clean</code></strong> punya recipe dan tidak punya
+prerequisite. Ia menghapus semua yang di-build <code>make</code>, supaya
+<code>make</code> berikutnya mulai dari nol. <code>rm -f</code> tidak
+protes soal file yang tidak ada.</p>
+<pre><code>$ make
+gcc -std=c17 -Wall -Wextra -pedantic -c -o main.o main.c
+gcc -std=c17 -Wall -Wextra -pedantic -c -o parse.o parse.c
+gcc -o sum main.o parse.o
+$ make
+make: Nothing to be done for &#39;all&#39;.
+$ make clean
+rm -f sum *.o
+$ ls
+Makefile  main.c  parse.c  parse.h</code></pre>
+<p><code>make clean</code> menyebut sebuah target. <code>make sum</code>
+atau <code>make parse.o</code> mem-build target itu saja, beserta yang
+dibutuhkannya.</p>
+<p><strong><code>.PHONY: all clean</code></strong> memberi tahu
+<code>make</code> bahwa <code>all</code> dan <code>clean</code> adalah
+nama pekerjaan, bukan file. Tanpanya, file bernama <code>clean</code> di
+folder itu akan up to date (ia tidak punya prerequisite yang bisa lebih
+baru), dan <code>make clean</code> tidak akan melakukan apa-apa. Soal PR
+4 menunjukkannya.</p>
+<p><strong><code>LDLIBS</code></strong> kosong di sini: <code>sum</code>
+tidak butuh library. Program yang memakai <code>&lt;math.h&gt;</code>
+mengatur <code>LDLIBS = -lm</code>. Ia ada di akhir perintah link,
+sesudah object file yang memakai library itu, yang memang tempat
+<code>-lm</code> seharusnya (Bab 12).</p>
+<div class="note">
+<p><code>make</code> punya rule bawaan, termasuk satu untuk
+<code>%.o: %.c</code> yang memakai <code>CC</code> dan
+<code>CFLAGS</code>. <code>Makefile</code> di buku ini tetap menulis
+pattern rule-nya sendiri, supaya setiap perintah yang berjalan terlihat
+di file-nya.</p>
+</div>
+<h2 id="lihat-sebelum-menjalankan-make--n">Lihat sebelum menjalankan:
+make -n</h2>
+<p><code>make -n</code> mencetak perintah yang akan dijalankan
+<code>make</code>, dan tidak menjalankan satu pun. Ia menunjukkan biaya
+sebuah perubahan sebelum kamu membayarnya:</p>
+<pre><code>$ touch main.c
+$ make -n
+gcc -std=c17 -Wall -Wextra -pedantic -c -o main.o main.c
+gcc -o sum main.o parse.o</code></pre>
+<p>Pakai ia setelah mengedit <code>Makefile</code>, dan di folder baru
+sebelum menjalankan <code>clean</code> yang ditulis orang lain:
+<code>make -n clean</code> menunjukkan apa yang dihapusnya.</p>
+<h2 id="timestamp-apa-yang-di-build-ulang">Timestamp: apa yang di-build
+ulang</h2>
+<p>Setiap perubahan membuat kumpulan file yang berbeda menjadi usang. Di
+<a class="src-link" href="../exercises/40/02-objects/" target="_blank" rel="noopener"><code>exercises/40/02-objects/</code></a>, setelah <code>make</code>
+pertama:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Kamu mengubah</th>
+<th><code>make</code> meng-compile</th>
+<th>lalu me-link</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>main.c</code></td>
+<td><code>main.o</code></td>
+<td><code>sum</code></td>
+</tr>
+<tr>
+<td><code>parse.c</code></td>
+<td><code>parse.o</code></td>
+<td><code>sum</code></td>
+</tr>
+<tr>
+<td><code>parse.h</code></td>
+<td><code>main.o</code> dan <code>parse.o</code></td>
+<td><code>sum</code></td>
+</tr>
+<tr>
+<td>tidak ada</td>
+<td>tidak ada</td>
+<td>tidak ada</td>
+</tr>
+</tbody>
+</table></div>
+<pre><code>$ touch parse.h
+$ make
+gcc -std=c17 -Wall -Wextra -pedantic -c -o main.o main.c
+gcc -std=c17 -Wall -Wextra -pedantic -c -o parse.o parse.c
+gcc -o sum main.o parse.o</code></pre>
+<p>Header ditempelkan ke setiap file yang meng-include-nya (Bab 25),
+jadi perubahan padanya mengubah semua file itu. Kalau baris
+<code>main.o: parse.h</code> tidak ada, <code>make</code> akan
+meng-compile <code>parse.c</code> setelah perubahan di
+<code>parse.h</code>, tapi me-link-nya dengan <code>main.o</code> yang
+lama, yang di-compile dengan header yang lama. Sebuah konstanta di
+header bisa punya satu nilai di <code>main.o</code> dan nilai lain di
+<code>parse.o</code>. <strong>Build basi</strong> (stale build) seperti
+ini ter-compile tanpa warning dan berjalan salah, dan
+<code>make clean</code> lalu <code>make</code> menghilangkannya, yang
+menyembunyikan penyebabnya. Soal PR 2 punya satu.</p>
+<div class="try-this">
+<p>Di <a class="src-link" href="../exercises/40/02-objects/" target="_blank" rel="noopener"><code>exercises/40/02-objects/</code></a>, tebak apa yang di-compile
+<code>make</code> setelah <code>touch parse.c</code>, lalu periksa
+dengan <code>make -n</code>. Lalu <code>touch main.o</code> dan jalankan
+<code>make -n</code> lagi. Kenapa hanya <code>sum</code> yang
+di-link?</p>
+</div>
+<h2 id="membiarkan-gcc-mencari-dependensi-header">Membiarkan gcc mencari
+dependensi header</h2>
+<p>Baris header ditulis dengan tangan, dan harus diubah dengan tangan
+setiap kali sebuah <code>#include</code> ditambah atau dihapus. Di
+program yang lebih besar, satu akan terlupa. <code>gcc</code> memang
+sudah membaca setiap header yang di-include sebuah file, jadi ia bisa
+menulis daftarnya sendiri. Dua opsi melakukannya:</p>
+<ul>
+<li><strong><code>-MMD</code></strong>: sambil meng-compile
+<code>main.c</code> menjadi <code>main.o</code>, juga menulis
+<code>main.d</code>, file kecil berbentuk <code>Makefile</code> yang
+mendaftar header yang di-include <code>main.c</code>. Header sistem
+seperti <code>&lt;stdio.h&gt;</code> tidak dimasukkan; mereka tidak
+berubah.</li>
+<li><strong><code>-MP</code></strong>: menambahkan rule kosong untuk
+setiap header ke file <code>.d</code>. Kalau sebuah header nanti
+dihapus, beserta <code>#include</code>-nya, <code>make</code> kalau
+tidak begitu akan berhenti dengan "No rule to make target" untuk file
+yang sudah tidak penting.</li>
+</ul>
+<p><a class="src-link" href="../exercises/40/03-tests/" target="_blank" rel="noopener"><code>exercises/40/03-tests/</code></a> memakainya. Opsinya masuk ke
+<code>CFLAGS</code>, dan satu baris di akhir membaca file
+<code>.d</code>:</p>
+<div class="sourceCode" id="cb22"><pre
+class="sourceCode makefile"><code class="sourceCode makefile"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="dt">CFLAGS</span> <span class="ch">=</span><span class="st"> -std=c17 -Wall -Wextra -pedantic -MMD -MP </span><span class="ch">$(</span><span class="dt">SANITIZE</span><span class="ch">)</span></span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a><span class="kw">-include</span> main.d parse.d check.d test_parse.d</span></code></pre></div>
+<p><code>include</code> membaca file lain sebagai bagian dari
+<code>Makefile</code>. Tanda <code>-</code> di depannya membuatnya diam
+kalau file-nya tidak ada, yang terjadi sebelum build pertama. Setelah
+<code>make</code>, folder itu punya <code>main.d</code> dan
+<code>parse.d</code>:</p>
+<pre><code>$ cat main.d
+main.o: main.c parse.h
+parse.h:
+$ cat parse.d
+parse.o: parse.c parse.h
+parse.h:</code></pre>
+<p>Baris pertama persis dependensi yang sebelumnya ditulis dengan
+tangan; baris kedua adalah rule kosong dari <code>-MP</code>. Sekarang
+<code>#include</code> yang ditambahkan ikut tercatat saat file itu
+di-compile berikutnya, dan <code>Makefile</code> tidak punya baris
+header sama sekali. <code>make clean</code> menghapus file
+<code>.d</code> bersama yang lain.</p>
+<p>Kenapa benar kalau build pertama tidak punya file <code>.d</code>?
+Saat itu belum ada object file juga, jadi semuanya di-compile. Daftar
+header baru dibutuhkan mulai build kedua, dan saat itu ia sudah ada.</p>
+<h2 id="target-test">Target test</h2>
+<p>Bab 39 berakhir dengan tiga perintah yang dijalankan setelah setiap
+perubahan: build programnya, build dan jalankan <code>test-parse</code>,
+dan jalankan <code>run-tests.sh</code>.
+<a class="src-link" href="../exercises/40/03-tests/" target="_blank" rel="noopener"><code>exercises/40/03-tests/</code></a> berisi <code>sum</code>, modul
+parse, modul check, <code>test_parse.c</code>, dan
+<code>run-tests.sh</code> dengan folder <code>tests/</code>-nya,
+semuanya dari Bab 39. (Kasus <code>crlf</code> tidak di-copy.) Ini
+<code>Makefile</code>-nya:</p>
+<div class="sourceCode" id="cb24"><pre
+class="sourceCode makefile"><code class="sourceCode makefile"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Chapter 40 example: builds sum and its tests. make builds sum, make</span></span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a><span class="co"># test builds test-parse and runs it and run-tests.sh, make clean</span></span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a><span class="co"># removes everything make made. gcc finds the header dependencies</span></span>
+<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a><span class="co"># (-MMD -MP). Everything is built with AddressSanitizer; after make</span></span>
+<span id="cb24-5"><a href="#cb24-5" aria-hidden="true" tabindex="-1"></a><span class="co"># clean, make SANITIZE= builds without it.</span></span>
+<span id="cb24-6"><a href="#cb24-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Run make in this folder: cd exercises/40/03-tests &amp;&amp; make</span></span>
+<span id="cb24-7"><a href="#cb24-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-8"><a href="#cb24-8" aria-hidden="true" tabindex="-1"></a><span class="dt">CC</span> <span class="ch">=</span><span class="st"> gcc</span></span>
+<span id="cb24-9"><a href="#cb24-9" aria-hidden="true" tabindex="-1"></a><span class="dt">SANITIZE</span> <span class="ch">=</span><span class="st"> -g -fsanitize=address</span></span>
+<span id="cb24-10"><a href="#cb24-10" aria-hidden="true" tabindex="-1"></a><span class="dt">CFLAGS</span> <span class="ch">=</span><span class="st"> -std=c17 -Wall -Wextra -pedantic -MMD -MP </span><span class="ch">$(</span><span class="dt">SANITIZE</span><span class="ch">)</span></span>
+<span id="cb24-11"><a href="#cb24-11" aria-hidden="true" tabindex="-1"></a><span class="dt">LDLIBS</span> <span class="ch">=</span></span>
+<span id="cb24-12"><a href="#cb24-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-13"><a href="#cb24-13" aria-hidden="true" tabindex="-1"></a><span class="ot">.PHONY:</span><span class="dt"> all test clean</span></span>
+<span id="cb24-14"><a href="#cb24-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-15"><a href="#cb24-15" aria-hidden="true" tabindex="-1"></a><span class="dv">all:</span><span class="dt"> sum</span></span>
+<span id="cb24-16"><a href="#cb24-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-17"><a href="#cb24-17" aria-hidden="true" tabindex="-1"></a><span class="dv">sum:</span><span class="dt"> main.o parse.o</span></span>
+<span id="cb24-18"><a href="#cb24-18" aria-hidden="true" tabindex="-1"></a><span class="er">    </span><span class="ch">$(</span><span class="dt">CC</span><span class="ch">)</span> <span class="ch">$(</span><span class="dt">SANITIZE</span><span class="ch">)</span> -o <span class="ch">$@</span> <span class="ch">$^</span> <span class="ch">$(</span><span class="dt">LDLIBS</span><span class="ch">)</span></span>
+<span id="cb24-19"><a href="#cb24-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-20"><a href="#cb24-20" aria-hidden="true" tabindex="-1"></a><span class="dv">test-parse:</span><span class="dt"> test_parse.o parse.o check.o</span></span>
+<span id="cb24-21"><a href="#cb24-21" aria-hidden="true" tabindex="-1"></a><span class="er">    </span><span class="ch">$(</span><span class="dt">CC</span><span class="ch">)</span> <span class="ch">$(</span><span class="dt">SANITIZE</span><span class="ch">)</span> -o <span class="ch">$@</span> <span class="ch">$^</span> <span class="ch">$(</span><span class="dt">LDLIBS</span><span class="ch">)</span></span>
+<span id="cb24-22"><a href="#cb24-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-23"><a href="#cb24-23" aria-hidden="true" tabindex="-1"></a><span class="dv">%.o:</span><span class="dt"> %.c</span></span>
+<span id="cb24-24"><a href="#cb24-24" aria-hidden="true" tabindex="-1"></a><span class="er">    </span><span class="ch">$(</span><span class="dt">CC</span><span class="ch">)</span> <span class="ch">$(</span><span class="dt">CFLAGS</span><span class="ch">)</span> -c -o <span class="ch">$@</span> <span class="ch">$&lt;</span></span>
+<span id="cb24-25"><a href="#cb24-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-26"><a href="#cb24-26" aria-hidden="true" tabindex="-1"></a><span class="dv">test:</span><span class="dt"> sum test-parse</span></span>
+<span id="cb24-27"><a href="#cb24-27" aria-hidden="true" tabindex="-1"></a><span class="er">    </span>./test-parse</span>
+<span id="cb24-28"><a href="#cb24-28" aria-hidden="true" tabindex="-1"></a>    bash run-tests.sh</span>
+<span id="cb24-29"><a href="#cb24-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-30"><a href="#cb24-30" aria-hidden="true" tabindex="-1"></a><span class="dv">clean:</span></span>
+<span id="cb24-31"><a href="#cb24-31" aria-hidden="true" tabindex="-1"></a><span class="er">    </span>rm -f sum test-parse *.o *.d</span>
+<span id="cb24-32"><a href="#cb24-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-33"><a href="#cb24-33" aria-hidden="true" tabindex="-1"></a><span class="co"># The .d files that gcc writes with -MMD. The - in front tells make to</span></span>
+<span id="cb24-34"><a href="#cb24-34" aria-hidden="true" tabindex="-1"></a><span class="co"># go on when they do not exist yet.</span></span>
+<span id="cb24-35"><a href="#cb24-35" aria-hidden="true" tabindex="-1"></a><span class="kw">-include</span> main.d parse.d check.d test_parse.d</span></code></pre></div>
+<p>Ada dua program, masing-masing dengan rule link yang mendaftar object
+file-nya sendiri. <code>parse.o</code> ada di kedua daftar, dan
+di-compile sekali. Target <code>test</code> bergantung pada kedua
+program, jadi keduanya di-build lebih dulu, dan recipe-nya menjalankan
+test:</p>
+<pre><code>$ make test
+gcc -std=c17 -Wall -Wextra -pedantic -MMD -MP -g -fsanitize=address -c -o main.o main.c
+gcc -std=c17 -Wall -Wextra -pedantic -MMD -MP -g -fsanitize=address -c -o parse.o parse.c
+gcc -g -fsanitize=address -o sum main.o parse.o
+gcc -std=c17 -Wall -Wextra -pedantic -MMD -MP -g -fsanitize=address -c -o test_parse.o test_parse.c
+gcc -std=c17 -Wall -Wextra -pedantic -MMD -MP -g -fsanitize=address -c -o check.o check.c
+gcc -g -fsanitize=address -o test-parse test_parse.o parse.o check.o
+./test-parse
+All 25 checks passed.
+bash run-tests.sh
+pass: bad-line
+pass: blank-lines
+pass: empty
+pass: large
+pass: simple
+All tests passed.</code></pre>
+<p>Satu perintah mem-build yang usang, dan menjalankan setiap test.
+<code>test</code> adalah <code>.PHONY</code>: ia pekerjaan, bukan file,
+jadi ia berjalan setiap kali. Jalankan <code>make test</code> lagi:
+tidak ada yang di-compile, dan kedua jalannya test diulang.</p>
+<h3 id="make-berhenti-kalau-test-gagal">make berhenti kalau test
+gagal</h3>
+<p><code>make</code> berhenti di baris recipe yang gagal, dan program
+test gagal lewat exit status-nya: <code>check_summary</code>
+mengembalikan <code>EXIT_FAILURE</code>, dan <code>run-tests.sh</code>
+berakhir dengan <code>exit 1</code>. Untuk itulah Bab 39 membuat exit
+status. Hapus pemeriksaan <code>if (*end != '\0')</code> dari
+<code>parse.c</code>, seperti di Bab 39, lalu jalankan test-nya:</p>
+<pre><code>$ make test
+gcc -std=c17 -Wall -Wextra -pedantic -MMD -MP -g -fsanitize=address -c -o parse.o parse.c
+gcc -g -fsanitize=address -o sum main.o parse.o
+gcc -g -fsanitize=address -o test-parse test_parse.o parse.o check.o
+./test-parse
+test_parse.c:24: check failed: !parse_int(&quot;8 &quot;, &amp;n)
+test_parse.c:33: check failed: !parse_int(&quot;12abc&quot;, &amp;n)
+test_parse.c:34: check failed: !parse_int(&quot;4.5&quot;, &amp;n)
+test_parse.c:35: check failed: !parse_int(&quot;0x1F&quot;, &amp;n)
+test_parse.c:36: check failed: !parse_int(&quot;1 2&quot;, &amp;n)
+test_parse.c:37: check failed: !parse_int(&quot;12\n&quot;, &amp;n)
+6 of 25 checks failed.
+make: *** [Makefile:27: test] Error 1</code></pre>
+<p><code>make</code> hanya meng-compile ulang <code>parse.c</code>,
+me-link kedua program, menjalankan <code>test-parse</code>, melihat exit
+status 1, dan berhenti. <code>run-tests.sh</code> tidak dijalankan:
+begitu modulnya diketahui rusak, sisanya tidak layak dijalankan.
+Kembalikan pemeriksaan itu. Lalu, seperti di Bab 39, jadikan
+<code>sum</code> sebuah <code>int</code> di <code>main.c</code> dan
+cetak dengan <code>%d</code>:</p>
+<pre><code>$ make test
+gcc -std=c17 -Wall -Wextra -pedantic -MMD -MP -g -fsanitize=address -c -o main.o main.c
+gcc -std=c17 -Wall -Wextra -pedantic -MMD -MP -g -fsanitize=address -c -o parse.o parse.c
+gcc -g -fsanitize=address -o sum main.o parse.o
+gcc -g -fsanitize=address -o test-parse test_parse.o parse.o check.o
+./test-parse
+All 25 checks passed.
+bash run-tests.sh
+pass: bad-line
+pass: blank-lines
+pass: empty
+1c1
+&lt; 4294967294
+---
+&gt; -2
+FAIL: large
+pass: simple
+1 test(s) failed.
+make: *** [Makefile:28: test] Error 1</code></pre>
+<p><code>parse.c</code> di-compile ulang karena mengembalikan
+pemeriksaan tadi mengubahnya. Test modulnya lolos, test end-to-end
+menemukan overflow, dan <code>make</code> melaporkan baris 28, baris
+<code>run-tests.sh</code>. Batalkan perubahan itu.</p>
+<p>Hal yang sama berlaku untuk AddressSanitizer: laporan leak membuat
+exit status 1 (Bab 30), jadi jalannya test dengan leak menghentikan
+<code>make</code> walaupun setiap pemeriksaan lolos.</p>
+<h2 id="build-dengan-addresssanitizer">Build dengan
+AddressSanitizer</h2>
+<p>Aturan Bab 39 adalah setiap jalannya test berada di bawah
+AddressSanitizer. <a class="src-link" href="../exercises/40/03-tests/" target="_blank" rel="noopener"><code>exercises/40/03-tests/</code></a> mem-build semuanya
+dengannya, lewat satu variabel:</p>
+<div class="sourceCode" id="cb28"><pre
+class="sourceCode makefile"><code class="sourceCode makefile"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="dt">SANITIZE</span> <span class="ch">=</span><span class="st"> -g -fsanitize=address</span></span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a><span class="dt">CFLAGS</span> <span class="ch">=</span><span class="st"> -std=c17 -Wall -Wextra -pedantic -MMD -MP </span><span class="ch">$(</span><span class="dt">SANITIZE</span><span class="ch">)</span></span></code></pre></div>
+<p><code>$(SANITIZE)</code> ada di <code>CFLAGS</code>, untuk compile,
+dan di kedua rule link: <code>-fsanitize=address</code> juga harus
+diberikan saat link, supaya library AddressSanitizer ikut di-link. Satu
+variabel bisa memakai variabel lain: <code>$(SANITIZE)</code> di dalam
+<code>CFLAGS</code> diganti saat sebuah perintah memakai
+<code>CFLAGS</code>.</p>
+<p>Untuk build tanpa AddressSanitizer, untuk program yang berjalan
+dengan kecepatan penuh, atur variabel itu menjadi kosong di command
+line. Tapi <code>make clean</code> dulu, dan lihat alasannya:</p>
+<pre><code>$ make SANITIZE=
+make: Nothing to be done for &#39;all&#39;.
+$ make clean
+rm -f sum test-parse *.o *.d
+$ make SANITIZE=
+gcc -std=c17 -Wall -Wextra -pedantic -MMD -MP  -c -o main.o main.c
+gcc -std=c17 -Wall -Wextra -pedantic -MMD -MP  -c -o parse.o parse.c
+gcc  -o sum main.o parse.o</code></pre>
+<p><code>make SANITIZE=</code> yang pertama tidak melakukan apa-apa:
+<code>make</code> membandingkan waktu, bukan opsi, dan setiap file up to
+date. Hal yang sama terjadi sebaliknya: setelah build tanpanya,
+<code>make</code> biasa berkata "Nothing to be done", dan programnya
+tetap tanpa AddressSanitizer. <strong>Setelah mengubah opsi,
+<code>make clean</code> dulu.</strong> (Spasi ganda di perintahnya
+adalah tempat <code>$(SANITIZE)</code> diganti dengan kosong.)</p>
+<p>Build dengan AddressSanitizer sebagai default berarti setiap jalannya
+program selama pengembangan diperiksa, bukan hanya jalannya test.
+<code>make SANITIZE=</code> untuk versi yang kamu berikan ke orang
+lain.</p>
+<h2 id="make--j">make -j</h2>
+<p>Kedua object file <code>sum</code> tidak saling bergantung, jadi
+keduanya bisa di-compile bersamaan. <code>make -j4</code> menjalankan
+sampai empat recipe sekaligus, di beberapa core prosesor:</p>
+<pre><code>$ make clean
+rm -f sum test-parse *.o *.d
+$ make -j4 test
+gcc -std=c17 -Wall -Wextra -pedantic -MMD -MP -g -fsanitize=address -c -o main.o main.c
+gcc -std=c17 -Wall -Wextra -pedantic -MMD -MP -g -fsanitize=address -c -o parse.o parse.c
+gcc -std=c17 -Wall -Wextra -pedantic -MMD -MP -g -fsanitize=address -c -o test_parse.o test_parse.c
+gcc -std=c17 -Wall -Wextra -pedantic -MMD -MP -g -fsanitize=address -c -o check.o check.c
+gcc -g -fsanitize=address -o sum main.o parse.o
+gcc -g -fsanitize=address -o test-parse test_parse.o parse.o check.o
+./test-parse
+All 25 checks passed.
+bash run-tests.sh
+pass: bad-line
+pass: blank-lines
+pass: empty
+pass: large
+pass: simple
+All tests passed.</code></pre>
+<p>Keempat object file di-compile sebelum link pertama; urutan
+baris-baris itu bisa berbeda dari satu jalan ke jalan berikutnya.
+<code>make</code> tetap menunggu prerequisite sebuah target sebelum
+menjalankan recipe-nya, dan baris-baris satu recipe tetap berjalan satu
+demi satu, jadi test berjalan setelah kedua program ada. Untuk program
+tiga file bedanya tidak terasa; untuk lima puluh file bedanya besar.
+<code>-j</code> hanya bekerja kalau prerequisite-nya lengkap: dependensi
+yang hilang, yang tidak pernah bermasalah selama urutannya tetap, bisa
+membuat build paralel memakai file sebelum file itu selesai ditulis.</p>
+<h2 id="makefile-untuk-programmu-sendiri">Makefile untuk programmu
+sendiri</h2>
+<p><code>Makefile</code> dari <a class="src-link" href="../exercises/40/03-tests/" target="_blank" rel="noopener"><code>exercises/40/03-tests/</code></a> adalah
+template untuk program apa pun di buku ini:</p>
+<ol type="1">
+<li>Atur <code>CC</code>, <code>CFLAGS</code> (dengan
+<code>-MMD -MP</code> dan <code>$(SANITIZE)</code>), dan
+<code>LDLIBS</code> kalau butuh library.</li>
+<li><code>all</code> paling dulu, bergantung pada programnya.</li>
+<li>Satu rule link per program, mendaftar object file-nya.</li>
+<li>Pattern rule <code>%.o: %.c</code>.</li>
+<li>Target <code>test</code> yang bergantung pada program test, dengan
+satu baris recipe per test.</li>
+<li><code>clean</code>, menghapus program, <code>*.o</code> dan
+<code>*.d</code>.</li>
+<li><code>.PHONY</code> untuk <code>all</code>, <code>test</code> dan
+<code>clean</code>, dan <code>-include</code> untuk file
+<code>.d</code>.</li>
+</ol>
+<p>Proyek akhir, To-do Tool, di-build dengan cara ini.</p>
+<h2 id="yang-tidak-dibahas-bab-ini">Yang tidak dibahas bab ini</h2>
+<p><code>make</code> bisa jauh lebih banyak: fungsi seperti
+<code>$(wildcard *.c)</code> yang mencari file source, kondisi, rule
+yang berjalan di folder lain (<code>make -C folder</code> menjalankan
+<code>make</code> di sana tanpa <code>cd</code>), dan target instalasi.
+Proyek yang lebih besar sering memakai alat yang menulis
+<code>Makefile</code>-nya, seperti CMake atau Meson. Untuk program
+seukuran di buku ini, <code>Makefile</code> seperti di atas sudah cukup,
+dan setiap barisnya bisa dibaca.</p>
+<h2 id="pr">PR</h2>
+<p>File PR ada di <a class="src-link" href="../exercises/40/homework/" target="_blank" rel="noopener"><code>exercises/40/homework/</code></a>, satu folder per
+soal. Jalankan <code>make</code> di dalam folder-nya. Kode C di setiap
+soal sudah jadi; tugasnya ada di <code>Makefile</code>, yang komentar di
+atasnya menjelaskannya.</p>
+<div class="homework">
+<h3 id="soal-1--tulis-sebuah-makefile">Soal 1 — Tulis sebuah
+Makefile</h3>
+<p>Folder: <a class="src-link" href="../exercises/40/homework/01-write-makefile/" target="_blank" rel="noopener"><code>exercises/40/homework/01-write-makefile/</code></a>.
+<code>distance</code> membaca baris berisi empat angka dan mencetak
+jarak antara kedua titik. <code>geometry.c</code> memakai
+<code>sqrt</code>. Tulis <code>Makefile</code>-nya: variabel,
+<code>all</code>, rule link dengan <code>LDLIBS</code>, pattern rule,
+dependensi header yang ditulis dengan tangan, <code>clean</code>, dan
+<code>.PHONY</code>. Menjalankan <code>make</code> dua kali harus
+berakhir dengan:</p>
+<pre><code>make: Nothing to be done for &#39;all&#39;.</code></pre>
+<h3 id="soal-2--perbaiki-makefile-nya">Soal 2 — Perbaiki
+Makefile-nya</h3>
+<p>Folder: <a class="src-link" href="../exercises/40/homework/02-fix-makefile/" target="_blank" rel="noopener"><code>exercises/40/homework/02-fix-makefile/</code></a>.
+<code>make</code> langsung berhenti. Perbaiki itu, lalu jalankan
+<code>./chart</code>, ubah <code>BAR_WIDTH</code> di <code>bar.h</code>
+dari 20 menjadi 30, jalankan <code>make</code> dan <code>./chart</code>
+lagi, dan lihat penggarisnya. Temukan bug kedua dan perbaiki, supaya
+perubahan di <code>bar.h</code> mem-build ulang semua yang
+memakainya.</p>
+<h3 id="soal-3--tambahkan-target-test">Soal 3 — Tambahkan target
+test</h3>
+<p>Folder: <a class="src-link" href="../exercises/40/homework/03-add-test/" target="_blank" rel="noopener"><code>exercises/40/homework/03-add-test/</code></a>.
+<code>Makefile</code>-nya mem-build <code>trim</code>. Tambahkan rule
+untuk <code>test-text</code>, dan target <code>test</code> yang
+mem-build lalu menjalankannya. Lalu rusak <code>text_trim</code> dengan
+sengaja dan periksa bahwa <code>make test</code> gagal dengan
+<code>Error 1</code>.</p>
+<h3 id="soal-4--tambahkan-clean">Soal 4 — Tambahkan clean</h3>
+<p>Folder: <a class="src-link" href="../exercises/40/homework/04-add-clean/" target="_blank" rel="noopener"><code>exercises/40/homework/04-add-clean/</code></a>.
+<code>Makefile</code>-nya mem-build <code>stack</code> dari Bab 35, tapi
+tidak bisa menghapus yang di-build-nya. Tambahkan <code>clean</code>.
+Lalu <code>touch clean</code>, jalankan <code>make clean</code> lagi,
+jelaskan apa yang dikatakan <code>make</code>, dan perbaiki.</p>
+<h3 id="tantangan--dependensi-otomatis">Tantangan — Dependensi
+otomatis</h3>
+<p>Folder: <a class="src-link" href="../exercises/40/homework/05-auto-deps/" target="_blank" rel="noopener"><code>exercises/40/homework/05-auto-deps/</code></a>.
+<code>rpn</code> adalah kalkulator untuk ekspresi seperti
+<code>3 4 + 2 *</code>, terdiri dari <code>main.c</code> dan tiga modul:
+<code>rpn</code>, <code>stack</code> dan <code>parse</code>. Tulis
+<code>Makefile</code> yang tidak mendaftar satu header pun dengan
+tangan, memakai <code>-MMD -MP</code>. Lalu periksa: setelah
+<code>touch stack.h</code>, <code>make -n</code> harus menunjukkan
+<code>stack.o</code> dan <code>rpn.o</code> di-compile,
+<code>main.o</code> dan <code>parse.o</code> tidak.</p>
+</div>
+<p>Stuck atau sudah selesai? Buka <a
+href="40-building-with-make-solutions.html">halaman solusi PR</a>.</p>
 
     </article>
     <nav class="pager">

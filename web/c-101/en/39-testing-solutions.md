@@ -573,6 +573,6 @@ macro that reports file, line and condition; test a module from its own
 `test_<module>.c`; choose cases at the edges, including the error
 paths; run every test under AddressSanitizer; test a whole program with
 input files and `diff`; and write the tests before the code. The next
-chapter, [Building with make](40-building-with-make.html), builds the
+chapter, [Building with make](40-building-with-make.md), builds the
 program and its tests with one command, so that running them is never
 too much work.

@@ -583,6 +583,6 @@ Sekarang kamu bisa menulis program test tanpa framework, dengan macro
 `test_<module>.c`-nya sendiri; memilih kasus di tepi, termasuk jalur
 error; menjalankan setiap test di bawah AddressSanitizer; men-test
 seluruh program dengan file input dan `diff`; dan menulis test sebelum
-kodenya. Bab berikutnya, [Build dengan make](40-building-with-make.html),
+kodenya. Bab berikutnya, [Build dengan make](40-building-with-make.md),
 mem-build program dan test-nya dengan satu perintah, supaya
 menjalankannya tidak pernah terlalu merepotkan.

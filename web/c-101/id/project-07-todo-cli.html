@@ -4,7 +4,29 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Proyek akhir: Alat To-do — C 101</title>
-  <meta name="robots" content="noindex, follow">
+  <meta name="description" content="C 101: Proyek terakhir buku ini adalah alat command-line sungguhan: todo, daftar tugas yang disimpan di file teks.">
+  <meta name="author" content="Anton Raharja via Claude">
+  <link rel="canonical" href="https://ngoprek.org/c-101/id/project-07-todo-cli.html">
+  <meta property="og:site_name" content="Ngoprek/Learn">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Proyek akhir: Alat To-do — C 101">
+  <meta property="og:description" content="C 101: Proyek terakhir buku ini adalah alat command-line sungguhan: todo, daftar tugas yang disimpan di file teks.">
+  <meta property="og:url" content="https://ngoprek.org/c-101/id/project-07-todo-cli.html">
+  <meta property="og:image" content="https://ngoprek.org/og-image.png?v=74f27f6198">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ngoprek/Learn: programming and informatics learning books, in English and Bahasa Indonesia">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="alternate" type="text/markdown" href="project-07-todo-cli.md">
+  <meta property="og:locale" content="id_ID">
+  <meta property="og:locale:alternate" content="en_US">
+  <link rel="alternate" hreflang="en" href="https://ngoprek.org/c-101/en/project-07-todo-cli.html">
+  <link rel="alternate" hreflang="id" href="https://ngoprek.org/c-101/id/project-07-todo-cli.html">
+  <link rel="alternate" hreflang="x-default" href="https://ngoprek.org/c-101/en/project-07-todo-cli.html">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ngoprek/Learn", "item": "https://ngoprek.org/"}, {"@type": "ListItem", "position": 2, "name": "C 101", "item": "https://ngoprek.org/c-101/id/index.html"}, {"@type": "ListItem", "position": 3, "name": "Proyek akhir: Alat To-do", "item": "https://ngoprek.org/c-101/id/project-07-todo-cli.html"}]}, {"@type": "TechArticle", "headline": "Proyek akhir: Alat To-do", "description": "C 101: Proyek terakhir buku ini adalah alat command-line sungguhan: todo, daftar tugas yang disimpan di file teks.", "url": "https://ngoprek.org/c-101/id/project-07-todo-cli.html", "inLanguage": "id", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/", "isPartOf": {"@type": "Book", "name": "C 101", "url": "https://ngoprek.org/c-101/id/index.html", "inLanguage": "id", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/"}}]}</script>
   <link rel="stylesheet" href="../assets/style.css?v=c9fb7c59ec">
 </head>
 <body>
@@ -90,8 +112,711 @@
   </aside>
   <main>
     <article>
-      <h1>Proyek akhir: Alat To-do</h1>
-<p>Halaman ini belum tersedia dalam Bahasa Indonesia. Baca versi <a href="../en/project-07-todo-cli.html">English</a>.</p>
+      <h1 id="proyek-akhir-alat-to-do">Proyek akhir: Alat To-do</h1>
+<p>Proyek terakhir buku ini adalah alat command-line sungguhan:
+<code>todo</code>, daftar tugas yang disimpan di file teks. Proyek ini
+memakai seluruh Bagian 8: file yang dibaca baris demi baris lalu ditulis
+kembali (Bab 36), perintah dan opsi dari <code>argv</code> (Bab 37),
+<code>parse_int</code>, pesan di <code>stderr</code> dan exit status
+(Bab 38), unit test dan test end-to-end (Bab 39), serta
+<code>Makefile</code> yang mem-build dan men-test semuanya dengan satu
+perintah (Bab 40). Di dalamnya, ia dibangun dari alat-alat bagian-bagian
+sebelumnya: modul opaque di sekitar array struct yang bisa membesar
+(Bagian 6 dan 7), dipecah menjadi header dan file sumber (Bagian 5).</p>
+<h2 id="apa-yang-kamu-buat">Apa yang kamu buat</h2>
+<p>Program <code>todo</code> dengan lima perintah dan satu opsi
+bantuan:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Perintah</th>
+<th>Yang dilakukan</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>add TEXT</code></td>
+<td>menambah tugas di akhir daftar</td>
+</tr>
+<tr>
+<td><code>list</code></td>
+<td>menampilkan setiap tugas dengan nomornya, dan <code>[x]</code> untuk
+tugas yang sudah selesai</td>
+</tr>
+<tr>
+<td><code>done N</code></td>
+<td>menandai tugas N sebagai selesai</td>
+</tr>
+<tr>
+<td><code>remove N</code></td>
+<td>menghapus tugas N; tugas-tugas sesudahnya naik satu nomor</td>
+</tr>
+<tr>
+<td><code>clear-done</code></td>
+<td>menghapus setiap tugas yang sudah selesai</td>
+</tr>
+<tr>
+<td><code>--help</code></td>
+<td>menampilkan bantuan</td>
+</tr>
+</tbody>
+</table></div>
+<p>Aturannya:</p>
+<ul>
+<li>Tugas diberi nomor mulai dari 1, sesuai urutan ditambahkannya. Nomor
+itu adalah posisi di daftar, bukan sesuatu yang disimpan bersama
+tugasnya: sesudah <code>remove 1</code>, tugas 2 menjadi tugas 1.</li>
+<li>Tugas-tugas disimpan di <code>todo.txt</code> di folder saat ini,
+yaitu folder tempat kamu menjalankan <code>todo</code>. Opsi
+<code>-f FILE</code>, sebelum perintahnya, memakai file lain. File yang
+belum ada dianggap daftar kosong.</li>
+<li>Teks sebuah tugas tidak boleh kosong dan tidak boleh berisi ganti
+baris. Teks itu satu argumen, jadi teks yang berisi spasi ditulis di
+dalam tanda kutip.</li>
+<li>Seperti alat-alat di Bab 38, <code>todo</code> tidak mencetak apa
+pun kalau berhasil, kecuali untuk <code>list</code> dan
+<code>--help</code>. <code>list</code> dari daftar kosong juga tidak
+mencetak apa pun.</li>
+<li>Setiap masalah mencetak satu baris ke <code>stderr</code> dengan
+bentuk <code>todo: what failed: reason</code>, dan berakhir dengan
+<code>EXIT_FAILURE</code>. Kesalahan dalam cara menjalankan alatnya juga
+mencetak baris usage.</li>
+</ul>
+<p>Sebuah sesi dengan alat yang sudah jadi, di folder-nya:</p>
+<pre><code>$ make
+gcc -std=c17 -Wall -Wextra -pedantic -MMD -MP -g -fsanitize=address -c -o main.o main.c
+gcc -std=c17 -Wall -Wextra -pedantic -MMD -MP -g -fsanitize=address -c -o task_list.o task_list.c
+gcc -std=c17 -Wall -Wextra -pedantic -MMD -MP -g -fsanitize=address -c -o storage.o storage.c
+gcc -std=c17 -Wall -Wextra -pedantic -MMD -MP -g -fsanitize=address -c -o read_line.o read_line.c
+gcc -std=c17 -Wall -Wextra -pedantic -MMD -MP -g -fsanitize=address -c -o parse.o parse.c
+gcc -g -fsanitize=address -o todo main.o task_list.o storage.o read_line.o parse.o 
+$ ./todo add &quot;buy milk&quot;
+$ ./todo add &quot;call Arif&quot;
+$ ./todo add &quot;water the plants&quot;
+$ ./todo list
+  1 [ ] buy milk
+  2 [ ] call Arif
+  3 [ ] water the plants
+$ ./todo done 2
+$ ./todo list
+  1 [ ] buy milk
+  2 [x] call Arif
+  3 [ ] water the plants
+$ cat todo.txt
+todo|buy milk
+done|call Arif
+todo|water the plants
+$ ./todo remove 1
+$ ./todo list
+  1 [x] call Arif
+  2 [ ] water the plants
+$ ./todo add &quot;pay the electricity bill&quot;
+$ ./todo done 2
+$ ./todo clear-done
+$ ./todo list
+  1 [ ] pay the electricity bill</code></pre>
+<p>Setiap kali dijalankan, ia adalah program yang terpisah: ia memuat
+<code>todo.txt</code>, mengerjakan satu perintah, menyimpan file-nya
+kalau perintah itu mengubah daftar, lalu selesai. Daftarnya bertahan
+dari satu jalannya program ke berikutnya hanya karena ada di file.</p>
+<p>Dan kesalahan-kesalahannya:</p>
+<pre><code>$ ./todo done 5
+todo: task 5: no such task
+$ echo $?
+1
+$ ./todo done two
+todo: two: not a task number
+$ ./todo add buy bread
+todo: add: needs one argument, the text in quotes
+usage: ./todo [-f FILE] COMMAND [ARGUMENT]
+$ ./todo fly
+todo: fly: unknown command
+usage: ./todo [-f FILE] COMMAND [ARGUMENT]
+$ ./todo
+usage: ./todo [-f FILE] COMMAND [ARGUMENT]</code></pre>
+<p><code>add buy bread</code> tanpa tanda kutip sampai ke program
+sebagai dua argumen, <code>buy</code> dan <code>bread</code> (Bab 37).
+Alatnya menolak, daripada menebak apakah maksudmu satu tugas atau
+dua.</p>
+<p>Bantuannya, dan daftar kedua di file lain:</p>
+<pre><code>$ ./todo --help
+usage: ./todo [-f FILE] COMMAND [ARGUMENT]
+Keeps a to-do list in a text file.
+Commands:
+  add TEXT     add a task; put TEXT in quotes
+  list         show every task with its number
+  done N       mark task N as done
+  remove N     remove task N; the tasks after it move up
+  clear-done   remove every done task
+Options:
+  -f FILE      the task file (default: todo.txt in the current folder)
+  --help       show this help
+$ ./todo -f work.txt add &quot;send the report&quot;
+$ ./todo -f work.txt list
+  1 [ ] send the report
+$ ./todo list
+  1 [ ] pay the electricity bill</code></pre>
+<h2 id="file-tugas">File tugas</h2>
+<p>File-nya berisi satu tugas per baris: status, <code>todo</code> atau
+<code>done</code>, sebuah <code>|</code>, lalu teksnya. Ini format
+record dari Bab 36:</p>
+<pre><code>todo|buy milk
+done|call Arif</code></pre>
+<p>Teksnya adalah semua yang ada sesudah <code>|</code> yang
+<strong>pertama</strong>, jadi tugas seperti
+<code>compare prices | Toko A</code> disimpan dan dibaca kembali dengan
+benar. Ganti baris tidak bisa menjadi bagian teks, karena ia mengakhiri
+record; itulah sebabnya <code>add</code> menolaknya. Baris yang berakhir
+dengan <code>"\r\n"</code>, dari editor Windows, dibaca dengan cara yang
+sama, dan baris kosong dilewati.</p>
+<p>Kamu bisa membuka file-nya di VS Code dan mengubahnya. Kalau kamu
+merusak sebuah baris, <code>todo</code> menolak bekerja dengan file itu
+dan menyebutkan letak masalahnya, sebagai <code>path:line:</code> dari
+Bab 36:</p>
+<pre><code>$ ./todo -f bad.txt list
+todo: bad.txt:2: state is not todo or done</code></pre>
+<h2 id="susunan-file">Susunan file</h2>
+<p>Kedua versinya ada di <a class="src-link" href="../projects/07-todo-cli/" target="_blank" rel="noopener"><code>projects/07-todo-cli/</code></a>, dengan file
+yang sama:</p>
+<pre><code>starter/  dan  finished/
+    Makefile
+    main.c
+    task_list.h     task_list.c     test_task_list.c
+    storage.h       storage.c       test_storage.c
+    read_line.h     read_line.c
+    parse.h         parse.c
+    check.h         check.c
+    run-tests.sh
+    tests/</code></pre>
+<ul>
+<li><strong><code>task_list</code></strong>: daftar tugas, modul opaque
+dengan gaya Bab 35. Ia tidak tahu apa-apa tentang file atau command
+line.</li>
+<li><strong><code>storage</code></strong>: memuat daftar dari file dan
+menyimpannya ke file.</li>
+<li><strong><code>read_line</code></strong>: <code>read_line</code> dari
+Bab 36, yang membaca baris sepanjang apa pun, dengan enum hasil dari Bab
+38, supaya pemanggilnya bisa membedakan akhir file dari kegagalan
+memori.</li>
+<li><strong><code>parse</code></strong>: <code>parse_int</code> dari Bab
+38, untuk nomor tugas.</li>
+<li><strong><code>main.c</code></strong>: membaca opsi dan perintah,
+mencetak daftar dan pesan-pesannya, dan menentukan exit status.</li>
+<li><strong><code>check</code></strong>: modul test dari Bab 39, tidak
+diubah.</li>
+<li><strong><code>test_task_list.c</code></strong>,
+<strong><code>test_storage.c</code></strong>: unit test untuk kedua
+modul. <strong><code>run-tests.sh</code></strong> dan
+<strong><code>tests/</code></strong>: test end-to-end untuk seluruh
+alat.</li>
+</ul>
+<p><code>Makefile</code>-nya adalah yang dari Bab 40, dengan file objek
+proyek ini. Di folder <code>~/c-work</code>-mu, masuk ke starter dan
+build:</p>
+<pre><code>cd projects/07-todo-cli/starter
+make
+./todo list</code></pre>
+<p><code>make</code> mem-build <code>todo</code>, <code>make test</code>
+mem-build dan menjalankan semua test, dan <code>make clean</code>
+menghapus apa yang dibuat <code>make</code>. Semuanya di-build dengan
+<code>-g -fsanitize=address</code>, seperti di Bab 40.
+<code>todo.txt</code> dibuat di folder tempat kamu menjalankan
+<code>./todo</code>, di sini folder <code>starter/</code>.</p>
+<h3 id="apa-yang-sudah-selesai-di-starter">Apa yang sudah selesai di
+starter</h3>
+<p>Starter-nya bisa di-compile tanpa warning dan bisa dijalankan. Semua
+header, <code>main.c</code>, <code>read_line.c</code>,
+<code>parse.c</code>, modul check, test-test dan <code>Makefile</code>
+sudah selesai. Pekerjaannya ada di dua file:</p>
+<ul>
+<li><strong><a class="src-link" href="../projects/07-todo-cli/starter/task_list.c" target="_blank" rel="noopener"><code>task_list.c</code></a></strong>:
+<code>task_text_is_valid</code>, <code>task_list_add</code> (dengan dua
+fungsi pembantu yang kamu tulis di atasnya, <code>grow</code> dan
+<code>copy_string</code>), <code>task_list_mark_done</code>,
+<code>task_list_remove_at</code> dan <code>task_list_clear_done</code>.
+Struct-nya, <code>task_list_new</code>, <code>task_list_free</code>,
+<code>task_list_count</code> dan <code>task_list_get</code> sudah
+ditulis.</li>
+<li><strong><a class="src-link" href="../projects/07-todo-cli/starter/storage.c" target="_blank" rel="noopener"><code>storage.c</code></a></strong>:
+<code>storage_load</code> (dengan fungsi pembantu
+<code>parse_record</code>) dan <code>storage_save</code>.</li>
+</ul>
+<p>Setiap fungsi yang belum selesai mengembalikan nilai gagal:
+<code>false</code>, <code>0</code>, atau <code>NULL</code> dengan pesan
+<code>TODO</code>. Jadi alatnya langsung berhenti:</p>
+<pre><code>$ ./todo list
+todo: todo.txt: TODO: storage_load is not written yet</code></pre>
+<p>Dan <code>make test</code> menunjukkan sejauh mana kamu sudah sampai.
+Di starter, program test pertama gagal di 48 dari 66 pemeriksaannya, dan
+<code>make</code> berhenti di situ, karena sebuah perintah di recipe-nya
+gagal (Bab 40):</p>
+<pre><code>$ make test
+...
+./test-task-list
+test_task_list.c:24: check failed: task_text_is_valid(&quot;buy milk&quot;)
+test_task_list.c:25: check failed: task_text_is_valid(&quot; &quot;)
+test_task_list.c:26: check failed: task_text_is_valid(&quot;a|b&quot;)
+test_task_list.c:52: check failed: task_list_add(list, text, false)
+...
+test_task_list.c:151: check failed: task_is(list, 99, &quot;task 99&quot;, false)
+48 of 66 checks failed.
+make: *** [Makefile:30: test] Error 1</code></pre>
+<p>Kalau <code>task_list.c</code> sudah selesai, <code>make test</code>
+maju satu langkah dan menjalankan <code>./test-storage</code>, yang lalu
+gagal di 12 dari 30 pemeriksaannya, sampai <code>storage.c</code> juga
+selesai. Tugasmu adalah membuat <code>make test</code> berakhir dengan
+<code>All tests passed.</code></p>
+<h2 id="rencananya">Rencananya</h2>
+<p>Sebelum menulis kode, keputusan-keputusan desainnya, dan
+alasannya.</p>
+<p><strong>Siapa mengerjakan apa.</strong> <code>main.c</code> adalah
+satu-satunya file yang tahu tentang <code>argv</code> dan satu-satunya
+yang mencetak. <code>task_list</code> dan <code>storage</code> menerima
+dan mengembalikan nilai. Pembagian itulah yang membuat keduanya bisa
+di-test (Bab 39): sebuah test memanggil <code>task_list_remove_at</code>
+langsung dan memeriksa hasilnya, tanpa command line dan tanpa output
+yang harus dibandingkan. Alur satu kali jalan, di <code>main</code>:</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span> error<span class="op">[</span>ERROR_SIZE<span class="op">]</span> <span class="op">=</span> <span class="st">&quot;&quot;</span><span class="op">;</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> task_list <span class="op">*</span>list <span class="op">=</span> storage_load<span class="op">(</span>path<span class="op">,</span> error<span class="op">,</span> <span class="kw">sizeof</span> error<span class="op">);</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>list <span class="op">==</span> NULL<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>        fprintf<span class="op">(</span>stderr<span class="op">,</span> <span class="st">&quot;todo: </span><span class="sc">%s\n</span><span class="st">&quot;</span><span class="op">,</span> error<span class="op">);</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> EXIT_FAILURE<span class="op">;</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> changed <span class="op">=</span> <span class="kw">false</span><span class="op">;</span></span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> ok <span class="op">=</span> run_command<span class="op">(</span>list<span class="op">,</span> argv<span class="op">[</span><span class="dv">0</span><span class="op">],</span> argv<span class="op">[</span>i<span class="op">],</span> <span class="op">&amp;</span>argv<span class="op">[</span>i <span class="op">+</span> <span class="dv">1</span><span class="op">],</span> argc <span class="op">-</span> i <span class="op">-</span> <span class="dv">1</span><span class="op">,</span> <span class="op">&amp;</span>changed<span class="op">);</span></span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>ok <span class="op">&amp;&amp;</span> changed <span class="op">&amp;&amp;</span> <span class="op">!</span>storage_save<span class="op">(</span>path<span class="op">,</span> list<span class="op">,</span> error<span class="op">,</span> <span class="kw">sizeof</span> error<span class="op">))</span> <span class="op">{</span></span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>        fprintf<span class="op">(</span>stderr<span class="op">,</span> <span class="st">&quot;todo: </span><span class="sc">%s\n</span><span class="st">&quot;</span><span class="op">,</span> error<span class="op">);</span></span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a>        ok <span class="op">=</span> <span class="kw">false</span><span class="op">;</span></span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a>    task_list_free<span class="op">(</span>list<span class="op">);</span></span></code></pre></div>
+<p><code>&amp;argv[i + 1]</code> adalah array argumen sesudah
+perintahnya, dan <code>argc - i - 1</code> banyaknya (Bab 27: parameter
+array adalah pointer ke elemen pertamanya). <code>list</code> dan
+<code>done</code> yang gagal tidak mengubah daftar, jadi tidak menulis
+file.</p>
+<p><strong>Nomor tugas adalah posisi.</strong> Sebuah tugas bisa membawa
+<code>id</code> yang tidak pernah berubah, tapi lalu <code>remove</code>
+meninggalkan celah (1, 2, 4), file-nya harus menyimpan id itu, dan
+<code>add</code> harus mencari yang paling besar. Dengan posisi, tugas N
+adalah <code>tasks[N - 1]</code>, file-nya hanya menyimpan status dan
+teks, dan nomor di layar selalu 1, 2, 3. Harganya: sebuah nomor hanya
+berlaku sampai <code>remove</code> atau <code>clear-done</code>
+berikutnya, jadi jalankan <code>list</code> lagi sebelum memakai
+nomor-nomornya. Untuk daftar yang diubah satu orang dengan tangan, itu
+pertukaran yang lebih baik.</p>
+<p><strong><code>struct task_list</code> opaque,
+<code>struct task</code> tidak.</strong> Seperti di proyek Inventaris:
+daftarnya memiliki memori dan punya aturan, jadi hanya
+<code>task_list.c</code> yang boleh mengubahnya; <code>main.c</code>
+butuh kedua member sebuah tugas untuk mencetaknya, jadi
+<code>struct task</code> ada di header, dan fungsi-fungsinya memberikan
+<code>const struct task *</code>.</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> task <span class="op">{</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> done<span class="op">;</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span> <span class="op">*</span>text<span class="op">;</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> task_list<span class="op">;</span></span></code></pre></div>
+<p><strong>Modul-modulnya tidak mencetak, dan storage bisa gagal dengan
+banyak cara.</strong> Pemuatan yang gagal bisa karena izin yang tidak
+ada, baris 3 yang rusak, atau memori yang habis, dan pengguna perlu tahu
+yang mana. <code>storage_load</code> dan <code>storage_save</code>
+menerima buffer <code>char *error, size_t error_size</code> dan menulis
+pesannya ke situ dengan <code>snprintf</code>, misalnya
+<code>todo.txt:3: empty task text</code>. <code>main.c</code>
+mencetaknya sesudah <code>todo: </code>. Sebuah test bisa membandingkan
+pesan itu dengan <code>strcmp</code>, yang tidak bisa dilakukannya
+dengan pesan yang dicetak ke <code>stderr</code>.</p>
+<p><strong>Baris yang rusak menghentikan pemuatan.</strong>
+<code>load_items</code> di Bab 36 melaporkan baris yang rusak lalu
+melewatinya. Itu tidak masalah untuk program yang hanya membaca.
+<code>todo</code> menulis kembali daftarnya sesudah setiap perubahan,
+dan baris yang dilewati tidak ada di daftar, jadi <code>add</code>
+berikutnya akan menghapusnya dari file tanpa sepatah kata pun. Berhenti,
+dengan nomor barisnya, membiarkan file-nya seperti apa adanya sampai
+kamu memperbaikinya.</p>
+<p><strong>Penyimpanan lewat file sementara.</strong>
+<code>fopen(path, "w")</code> langsung mengosongkan file. Kalau ada yang
+salah sesudah itu, disk penuh, program crash, komputer mati listrik,
+daftar lama hilang dan yang baru baru setengah tertulis. Jadi
+<code>storage_save</code> menulis seluruh daftar ke file kedua,
+<code>path</code> ditambah <code>.tmp</code>
+(<code>todo.txt.tmp</code>), memeriksa setiap <code>fprintf</code> dan
+<code>fclose</code> (Bab 36: baris-baris terakhir di buffer ditulis oleh
+<code>fclose</code>), dan baru sesudah itu menaruh file baru di tempat
+file lama dengan <code>rename</code> dari
+<code>&lt;stdio.h&gt;</code>:</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>rename<span class="op">(</span>temp_path<span class="op">,</span> path<span class="op">)</span> <span class="op">!=</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>        snprintf<span class="op">(</span>error<span class="op">,</span> error_size<span class="op">,</span> <span class="st">&quot;</span><span class="sc">%s</span><span class="st">: </span><span class="sc">%s</span><span class="st">&quot;</span><span class="op">,</span> path<span class="op">,</span> strerror<span class="op">(</span>errno<span class="op">));</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>        <span class="cf">goto</span> cleanup<span class="op">;</span></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span></code></pre></div>
+<p><code>rename(old, new)</code> memberi file <code>old</code> nama
+<code>new</code> dan mengembalikan 0 kalau berhasil. Di Linux, kalau
+<code>new</code> sudah ada, ia diganti dalam satu langkah: program mana
+pun yang membuka <code>todo.txt</code> melihat file lama atau file baru,
+tidak pernah yang setengah tertulis. (Standar C menyerahkan kasus
+<code>new</code> yang sudah ada kepada sistemnya; Linux dan sistem POSIX
+lain menggantinya.) Kalau sebuah langkah gagal,
+<code>storage_save</code> menghapus file sementara dengan
+<code>remove(temp_path)</code>, juga dari <code>&lt;stdio.h&gt;</code>,
+dan <code>todo.txt</code> tidak tersentuh. Kedua file ada di folder yang
+sama, dan itu penting: <code>rename</code> tidak bisa memindahkan file
+ke disk lain.</p>
+<p>Salah satu cara membuat penyimpanan gagal adalah folder yang tidak
+ada:</p>
+<pre><code>$ ./todo -f no-such-folder/todo.txt add &quot;x&quot;
+todo: no-such-folder/todo.txt.tmp: No such file or directory</code></pre>
+<h2 id="langkah-demi-langkah">Langkah demi langkah</h2>
+<p>Baca dulu <a class="src-link" href="../projects/07-todo-cli/starter/task_list.h" target="_blank" rel="noopener"><code>task_list.h</code></a>
+dan <a class="src-link" href="../projects/07-todo-cli/starter/storage.h" target="_blank" rel="noopener"><code>storage.h</code></a>:
+keduanya menjelaskan setiap fungsi dengan tepat, dan test-test memeriksa
+apa yang dijanjikan komentarnya. Lalu kerjakan dengan urutan ini, dan
+jalankan <code>make test</code> sesudah setiap fungsi.</p>
+<h3 id="1-task_listc">1. <code>task_list.c</code></h3>
+<ul>
+<li><p><strong><code>task_text_is_valid</code></strong>: tidak kosong
+(<code>text[0] != '\0'</code>), dan <code>strchr</code> (Bab 28) tidak
+menemukan <code>'\n'</code> maupun <code>'\r'</code>.</p></li>
+<li><p><strong><code>copy_string</code></strong> adalah yang dari Bab
+29, dan <strong><code>grow</code></strong> adalah <code>grow</code> dari
+proyek Inventaris dengan <code>struct task</code>: 4 di awal, lalu dua
+kali lipat, <code>realloc</code> ke <code>bigger</code>.</p></li>
+<li><p><strong><code>task_list_add</code></strong>: perbesar kalau
+<code>count == capacity</code>, lalu salin teksnya, lalu isi
+<code>tasks[count]</code> dan hitung. Kalau salah satu langkah gagal,
+kembalikan <code>false</code> tanpa mengubah apa pun.</p></li>
+<li><p><strong><code>task_list_mark_done</code></strong> dan
+<strong><code>task_list_remove_at</code></strong> memeriksa
+<code>index &gt;= list-&gt;count</code> lebih dulu dan mengembalikan
+<code>false</code> dalam kasus itu. Remove membebaskan teksnya, lalu
+memindahkan setiap tugas sesudahnya satu tempat ke bawah dengan
+assignment struct, loop dari Bab 23, seperti di
+<code>inventory_remove</code>.</p></li>
+<li><p><strong><code>task_list_clear_done</code></strong> menghapus
+beberapa tugas dalam satu kali jalan, tanpa memanggil
+<code>task_list_remove_at</code> untuk masing-masing. Ia menelusuri
+tugas-tugas dengan <code>i</code> dan menyimpan indeks kedua,
+<code>kept</code>, tempat tugas berikutnya yang tetap tinggal
+diletakkan:</p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="dt">size_t</span> kept <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="dt">size_t</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> list<span class="op">-&gt;</span>count<span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>list<span class="op">-&gt;</span>tasks<span class="op">[</span>i<span class="op">].</span>done<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>        free<span class="op">(</span>list<span class="op">-&gt;</span>tasks<span class="op">[</span>i<span class="op">].</span>text<span class="op">);</span></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span> <span class="cf">else</span> <span class="op">{</span></span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>        list<span class="op">-&gt;</span>tasks<span class="op">[</span>kept<span class="op">]</span> <span class="op">=</span> list<span class="op">-&gt;</span>tasks<span class="op">[</span>i<span class="op">];</span></span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>        kept<span class="op">++;</span></span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Di akhir, <code>count - kept</code> tugas sudah dihapus, dan
+<code>kept</code> adalah jumlah yang baru. Telusuri dengan tangan (Bab
+4) pada <code>x a x b</code> (x = selesai) sebelum kamu
+memercayainya.</p></li>
+</ul>
+<p>Kalau <code>./test-task-list</code> berkata
+<code>All 66 checks passed.</code> tanpa laporan dari AddressSanitizer,
+lanjutkan.</p>
+<h3 id="2-storage_load">2. <code>storage_load</code></h3>
+<ul>
+<li><strong><code>parse_record(char *line, bool *done, char **text)</code></strong>
+mengembalikan <code>NULL</code> untuk baris yang baik, atau deskripsi
+singkat tentang apa yang salah. Cari <code>|</code> dengan
+<code>strchr</code>; tidak ada <code>|</code> adalah masalah
+<code>"no '|' between state and text"</code>. Tulis <code>'\0'</code> di
+atas <code>|</code>: sekarang <code>line</code> hanya berisi status, dan
+<code>bar + 1</code> adalah teksnya. Bandingkan status dengan
+<code>"todo"</code> dan <code>"done"</code> (selain itu
+<code>"state is not todo or done"</code>), dan tolak teks kosong
+(<code>"empty task text"</code>). Teks persisnya ada di
+<code>test_storage.c</code>.</li>
+<li><strong><code>storage_load</code></strong> memegang tiga sumber
+daya: daftarnya, file yang terbuka, dan baris saat ini. Itulah kasus
+untuk satu jalan keluar dengan <code>goto cleanup</code> (Bab 38). Isi
+ketiganya dengan <code>NULL</code> lebih dulu. Lalu:
+<ul>
+<li>buat daftarnya dengan <code>task_list_new</code>;</li>
+<li><code>fopen(path, "r")</code>; kalau gagal dan
+<code>errno == ENOENT</code>, file-nya belum ada, dan itu berhasil
+dengan daftar kosong (halaman solusi Bab 36 melakukan pemeriksaan yang
+sama); error lain menjadi <code>"%s: %s"</code> dengan <code>path</code>
+dan <code>strerror(errno)</code>;</li>
+<li>baca dengan <code>read_line(in, &amp;line)</code> sampai ia
+mengembalikan <code>READ_END</code>; hitung setiap baris, termasuk yang
+kosong, supaya nomor barisnya cocok dengan yang dilihat pengguna di
+editor; lewati baris kosong; berikan yang lain ke
+<code>parse_record</code> dan <code>task_list_add</code>; bebaskan
+setiap baris sesudah dipakai dan kembalikan <code>line</code> ke
+<code>NULL</code>, supaya <code>cleanup</code> tidak membebaskannya dua
+kali;</li>
+<li>sesudah loop, <code>ferror(in)</code> membedakan error baca dari
+akhir file;</li>
+<li>di <code>cleanup:</code>, bebaskan barisnya, tutup file-nya, dan
+kalau gagal bebaskan daftarnya lalu kembalikan <code>NULL</code>.</li>
+</ul></li>
+</ul>
+<h3 id="3-storage_save">3. <code>storage_save</code></h3>
+<ul>
+<li>Buat nama sementaranya di blok dari <code>malloc</code>:
+<code>strlen(path) + sizeof ".tmp"</code> byte.
+<code>sizeof ".tmp"</code> adalah 5, empat huruf dan <code>'\0'</code>,
+jadi ukurannya pas. Lalu
+<code>snprintf(temp_path, size, "%s.tmp", path)</code>.</li>
+<li>Buka dengan <code>"w"</code>, tulis setiap tugas sebagai
+<code>"%s|%s\n"</code> dengan <code>"todo"</code> atau
+<code>"done"</code>, dan periksa bahwa <code>fprintf</code> tidak
+mengembalikan bilangan negatif.</li>
+<li>Periksa <code>fclose</code>. Isi <code>out</code> dengan
+<code>NULL</code> tepat sesudah pemanggilan itu, berhasil atau tidak,
+supaya <code>cleanup</code> tidak menutupnya lagi.</li>
+<li><code>rename</code>, seperti di atas.</li>
+<li>Di <code>cleanup:</code>, tutup <code>out</code> kalau masih
+terbuka, hapus file sementara dengan <code>remove</code> kalau gagal,
+dan bebaskan namanya.</li>
+</ul>
+<h3 id="4-mainc">4. <code>main.c</code></h3>
+<p><a class="src-link" href="../projects/07-todo-cli/finished/main.c" target="_blank" rel="noopener"><code>main.c</code></a>
+sudah selesai; bacalah begitu modul-modulnya bekerja. Loop opsinya
+adalah loop <code>repeat</code> dari Bab 37. <code>run_command</code>
+memeriksa jumlah argumen setiap perintah dengan
+<code>check_arguments</code>, dan mengubah nomor tugas menjadi indeks
+dengan <code>task_index</code>, yang memakai <code>parse_int</code> lalu
+memeriksa rentangnya. <code>parse_int</code> menerima <code>" 1"</code>,
+dengan spasi di depan (Bab 38), dan menolak <code>1x</code>,
+<code>1.5</code> dan bilangan yang terlalu besar untuk <code>int</code>.
+Bilangan di bawah 1 atau di atas jumlah tugas menjadi
+<code>no such task</code>.</p>
+<h2 id="men-test">Men-test</h2>
+<p><code>make test</code> menjalankan tiga hal, berurutan, dan berhenti
+di yang pertama gagal:</p>
+<pre><code>$ make test
+...
+./test-task-list
+All 66 checks passed.
+./test-storage
+All 40 checks passed.
+bash run-tests.sh
+pass: add-list
+pass: bad-file
+pass: bad-numbers
+pass: clear-done
+pass: crlf
+pass: done
+pass: no-file
+pass: remove
+pass: text
+pass: usage
+All tests passed.</code></pre>
+<ul>
+<li><p><strong><code>test_task_list.c</code></strong> memeriksa modul
+daftar: teks yang valid dan tidak valid, daftar kosong, urutan sesudah
+<code>add</code>, <code>done</code> dua kali, menghapus tugas pertama,
+tengah, terakhir dan satu-satunya, <code>clear-done</code> dengan
+sebagian, tidak ada, dan semua tugas selesai, dan 100 tugas supaya
+array-nya membesar beberapa kali.</p></li>
+<li><p><strong><code>test_storage.c</code></strong> menulis file-file
+kecil lalu memuatnya: file yang tidak ada, akhir baris
+<code>"\r\n"</code>, baris kosong, <code>|</code> di dalam teks, baris
+terakhir tanpa <code>"\n"</code>, setiap jenis baris rusak dengan pesan
+persisnya, penyimpanan yang diikuti pemuatan, byte-byte yang tersimpan,
+bahwa tidak ada file <code>.tmp</code> yang tertinggal, dan penyimpanan
+yang gagal. Ia menulis <code>test-storage.txt</code> di folder saat ini
+dan menghapusnya di akhir.</p></li>
+<li><p><strong><code>run-tests.sh</code></strong> men-test seluruh alat
+dari luar, dengan gaya Bab 39. Karena <code>todo</code> mengambil
+input-nya dari argumen dan file, bukan dari <code>stdin</code>, setiap
+<code>tests/NAME-input.txt</code> berisi perintah, satu per baris, tanpa
+nama programnya:</p>
+<pre><code>add &quot;buy milk&quot;
+add &quot;call Arif&quot;
+done 2
+list
+done 2
+done 3
+list</code></pre>
+<p>Script-nya menjalankan setiap baris sebagai
+<code>./todo -f test-todo.txt LINE</code> dan mengumpulkan perintahnya,
+output dan pesannya, serta exit status-nya; di akhir ia menambahkan file
+tugas seperti keadaannya saat itu. Hasilnya dibandingkan dengan
+<code>tests/NAME-expected.txt</code>:</p>
+<pre><code>$ todo add &quot;buy milk&quot;
+exit status 0
+$ todo add &quot;call Arif&quot;
+exit status 0
+$ todo done 2
+exit status 0
+$ todo list
+  1 [ ] buy milk
+  2 [x] call Arif
+exit status 0
+$ todo done 2
+exit status 0
+$ todo done 3
+todo: task 3: no such task
+exit status 1
+$ todo list
+  1 [ ] buy milk
+  2 [x] call Arif
+exit status 0
+--- test-todo.txt
+todo|buy milk
+done|call Arif</code></pre>
+<p>Kalau ada <code>tests/NAME-data.txt</code>, file tugasnya dimulai
+sebagai salinannya; begitulah <code>crlf</code> dan
+<code>bad-file</code> dimulai dari file dengan akhir baris Windows, atau
+dengan baris yang rusak. Bagian baru dari script-nya adalah loop
+ini:</p>
+<div class="sourceCode" id="cb18"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="cf">while</span> <span class="va">IFS</span><span class="op">=</span> <span class="bu">read</span> <span class="at">-r</span> <span class="va">command</span><span class="kw">;</span> <span class="cf">do</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>    <span class="bu">echo</span> <span class="st">&quot;</span><span class="dt">\$</span><span class="st"> todo </span><span class="va">$command</span><span class="st">&quot;</span></span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>    <span class="bu">eval</span> <span class="st">&quot;./todo -f </span><span class="va">$data</span><span class="st"> </span><span class="va">$command</span><span class="st">&quot;</span> <span class="dv">2</span><span class="op">&gt;&amp;</span><span class="dv">1</span></span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>    <span class="bu">echo</span> <span class="st">&quot;exit status </span><span class="va">$?</span><span class="st">&quot;</span></span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a><span class="cf">done</span> <span class="op">&lt;</span> <span class="st">&quot;</span><span class="va">$input</span><span class="st">&quot;</span> <span class="op">&gt;</span> actual.txt</span></code></pre></div>
+<p><code>read -r command</code> membaca satu baris file input ke
+<code>command</code> (<code>IFS=</code> dan <code>-r</code> membiarkan
+spasi dan backslash apa adanya). <code>eval</code> menjalankan sebuah
+baris seolah-olah diketik di shell, jadi tanda kutip di
+<code>add "buy milk"</code> mengelompokkan kata-katanya persis seperti
+di command line.</p></li>
+</ul>
+<p>Karena semuanya di-build dengan AddressSanitizer, setiap test juga
+memeriksa memori. Hilangkan <code>free</code> untuk teks di
+<code>task_list_remove_at</code>, dan setiap pemeriksaan tetap lulus,
+tapi jalannya tidak:</p>
+<pre><code>$ make test
+...
+./test-task-list
+All 66 checks passed.
+
+=================================================================
+==322559==ERROR: LeakSanitizer: detected memory leaks
+...
+SUMMARY: AddressSanitizer: 8 byte(s) leaked in 4 allocation(s).
+make: *** [Makefile:30: test] Error 1</code></pre>
+<p>Kebocoran itu mengubah exit status <code>test-task-list</code>
+menjadi 1 (Bab 30), dan <code>make</code> berhenti. Di
+<code>run-tests.sh</code>, kebocoran yang sama akan terlihat sebagai
+<code>exit status 1</code> di tempat file expected berkata 0.</p>
+<p>Lalu pakai alatnya sungguhan, seperti di sesi di atas. Coba
+kasus-kasus yang tidak bisa dilihat test: buka <code>todo.txt</code> di
+VS Code, rusak sebuah baris, lalu jalankan <code>./todo list</code>;
+buat folder-nya read-only dengan <code>chmod a-w .</code> dan coba
+<code>add</code> (kembalikan dengan <code>chmod u+w .</code>).</p>
+<div class="note">
+<p>Untuk <code>todo</code> yang akan kamu simpan dan pakai setiap hari,
+build tanpa AddressSanitizer, seperti yang ditunjukkan Bab 40:
+<code>make clean</code>, lalu <code>make SANITIZE=</code>. Programnya
+lebih kecil dan mulai lebih cepat. Dari mana pun kamu menjalankannya, ia
+memakai <code>todo.txt</code> di folder saat ini, atau file yang kamu
+sebut dengan <code>-f</code>.</p>
+</div>
+<h2 id="tantangan-tambahan-opsional">Tantangan tambahan (opsional)</h2>
+<ul>
+<li><strong>Undo.</strong> Tambahkan <code>undone N</code>, yang
+menandai tugas yang sudah selesai sebagai belum selesai. Ini butuh
+fungsi baru di modulnya: tulis komentar dan prototype-nya di
+<code>task_list.h</code> serta test-nya lebih dulu.</li>
+<li><strong>Edit.</strong> Tambahkan <code>edit N TEXT</code>, yang
+mengubah teks sebuah tugas, dengan pemeriksaan yang sama seperti
+<code>add</code>. Teks baru harus disalin sebelum teks lama dibebaskan
+(Bab 32).</li>
+<li><strong>Filter.</strong> Tambahkan <code>list --todo</code>, yang
+hanya menampilkan tugas yang belum selesai, dengan nomor aslinya.</li>
+<li><strong>Prioritas.</strong> Beri setiap tugas prioritas,
+<code>high</code> atau <code>normal</code>, sebagai field ketiga di
+file: <code>todo|high|buy milk</code>. File lama dengan dua field harus
+tetap bisa dimuat. Tulis kasus test untuk kedua format sebelum kamu
+mengubah <code>parse_record</code>.</li>
+</ul>
+<p>Tidak satu pun dari ini wajib untuk menyelesaikan proyeknya.</p>
+<h2 id="apa-yang-dibahas-buku-ini">Apa yang dibahas buku ini</h2>
+<p>Ini halaman terakhir C 101. Melihat kembali kedelapan bagiannya:</p>
+<ul>
+<li><strong>Bagian 1, sebelum menulis kode</strong>: apa itu program,
+memecahkan masalah di kertas dan menggambarkannya sebagai flowchart,
+tiga balok penyusun (urutan, keputusan, pengulangan), menelusuri program
+dengan tangan, memberi nama dan memecah masalah menjadi
+langkah-langkah.</li>
+<li><strong>Bagian 2, memulai</strong>: WSL2 dengan Ubuntu, GCC dan VS
+Code; program pertama; komentar; <code>printf</code> dan
+format-formatnya; membaca error dan warning compiler alih-alih takut
+padanya.</li>
+<li><strong>Bagian 3, dasar-dasar</strong>: variabel dan tipe,
+matematika bilangan bulat dan floating point, karakter dan string
+sebagai array <code>char</code> yang diakhiri <code>'\0'</code>, bekerja
+dengan teks, dan membaca input dengan <code>fgets</code>.</li>
+<li><strong>Bagian 4, keputusan dan pengulangan</strong>:
+<code>if</code>, <code>else</code> dan <code>switch</code>, logika
+boolean, <code>while</code>, <code>for</code> dan
+<code>do ... while</code>, nested loop, dan pola-pola loop yang umum:
+menghitung, menjumlah, mencari, yang terbesar, memvalidasi.</li>
+<li><strong>Bagian 5, fungsi dan array</strong>: fungsi dengan parameter
+dan nilai kembalian, array dan ukuran yang harus ikut dibawa, scope dan
+masa hidup, serta memecah program menjadi header dan file sumber.</li>
+<li><strong>Bagian 6, pointer dan memori</strong>: alamat dan pointer,
+bagaimana array dan string sebenarnya adalah pointer,
+<code>malloc</code>, <code>realloc</code> dan <code>free</code>, serta
+mencari bug memori dengan AddressSanitizer.</li>
+<li><strong>Bagian 7, struct</strong>: struct dan pointer ke struct,
+<code>enum</code>, <code>typedef</code> dan <code>union</code>, linked
+list, dan merancang modul dengan tipe opaque dan interface yang
+menyatakan siapa memiliki apa.</li>
+<li><strong>Bagian 8, alat command-line</strong>: file, argumen
+command-line, menangani setiap error dan melaporkannya seperti alat-alat
+lain, testing dengan unit test dan test end-to-end, dan build dengan
+<code>make</code>.</li>
+</ul>
+<p>Alat To-do memakai sesuatu dari setiap bagian: ia direncanakan
+sebelum ditulis (Bagian 1), dan setiap fungsinya tersusun dari urutan,
+keputusan dan loop, atas string, struct dan memori yang dikelolanya
+sendiri.</p>
+<h2 id="ke-mana-sesudah-ini">Ke mana sesudah ini</h2>
+<p>Sekarang kamu bisa menulis alat command-line kecil dalam C sendiri.
+Beberapa arah dari sini:</p>
+<ul>
+<li><strong>Baca lebih banyak tentang C.</strong> <em>The C Programming
+Language</em> karya Brian Kernighan dan Dennis Ritchie, dikenal sebagai
+K&amp;R, adalah buku klasik dari para pembuat C. Edisi keduanya dari
+tahun 1988 dan menjelaskan C pada masa itu, tanpa <code>bool</code>,
+komentar <code>//</code> atau deklarasi di tengah blok, tapi contoh dan
+latihannya tetap latihan yang sangat baik. <em>Modern C</em> karya Jens
+Gustedt membahas standar-standar yang sekarang dan masuk lebih dalam ke
+bahasanya daripada buku ini.</li>
+<li><strong>Pakai referensinya.</strong> Halaman C di cppreference.com
+(<code>https://en.cppreference.com/w/c</code>) menjelaskan setiap fungsi
+library standar: parameternya, nilai kembaliannya, dan apa yang
+dilakukannya kalau gagal. Di Ubuntu,
+<code>sudo apt install manpages-dev</code> memasang halaman manual
+fungsi-fungsi library, dan <code>man 3 fopen</code> menampilkan halaman
+untuk <code>fopen</code> langsung di terminal.</li>
+<li><strong>Buat alat-alat kecil.</strong> Pilih sesuatu yang akan kamu
+pakai sendiri, buat tetap kecil, dan beri test dan <code>Makefile</code>
+sejak awal. Beberapa ide:
+<ul>
+<li><code>wc</code>, <code>head</code>, <code>tail</code> atau
+<code>uniq</code>: tiruan alat-alat standar, yang versi aslinya bisa
+kamu jadikan pembanding output-mu;</li>
+<li><code>grep</code> untuk teks tetap, dengan <code>-i</code> untuk
+mengabaikan huruf besar kecil dan <code>-n</code> untuk nomor
+baris;</li>
+<li>hex dump yang mencetak byte-byte file apa pun dalam
+heksadesimal;</li>
+<li>alat yang menjumlah atau merata-rata satu kolom file CSV;</li>
+<li>kuis flashcard yang membaca pertanyaan dan jawaban dari file dan
+mengingat mana yang kamu jawab salah;</li>
+<li>kalkulator untuk ekspresi seperti <code>2 * (3 + 4)</code>.</li>
+</ul></li>
+<li><strong>Baca C milik orang lain.</strong> Program-program kecil yang
+terkenal adalah awal yang baik: kode sumber alat-alat yang kamu pakai di
+terminal terbuka untuk umum. Kamu akan melihat pola-pola buku ini di
+mana-mana: pemanggilan yang diperiksa, <code>goto cleanup</code>, tipe
+opaque, dan <code>Makefile</code> di samping kodenya.</li>
+</ul>
+<h2 id="selesai">Selesai?</h2>
+<p>Kalau <code>make test</code> berakhir dengan
+<code>All tests passed.</code>, dan <code>todo</code>-mu menyimpan
+tugas-tugasmu dari satu jalannya program ke berikutnya, proyek ini
+selesai, dan begitu juga C 101.</p>
 
     </article>
     <nav class="pager">
