@@ -194,7 +194,7 @@ yang tidak `const`.
 - Struct (Bab 31). Satu struct per ruangan akan menyimpan nama,
   deskripsi, dan jalan keluarnya bersama-sama; untuk sekarang, array
   paralel sudah cukup.
-- Pointer (Bab 26). Fungsi tidak mengembalikan teks; `world.c` mencetak
+- Pointer dan string (Bab 26 dan 28). Fungsi tidak mengembalikan teks; `world.c` mencetak
   nama-namanya sendiri, dan `main.c` bekerja dengan angka.
 
 ## Tantangan tambahan (opsional)

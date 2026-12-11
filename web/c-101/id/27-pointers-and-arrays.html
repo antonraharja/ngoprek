@@ -3,8 +3,30 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>27 Pointer dan array — C 101</title>
-  <meta name="robots" content="noindex, follow">
+  <title>27. Pointer dan array — C 101</title>
+  <meta name="description" content="C 101: Bab 22 meninggalkan beberapa pertanyaan. Kenapa fungsi yang menerima array melihat elemen milik pemanggil dan bukan salinannya?">
+  <meta name="author" content="Anton Raharja via Claude">
+  <link rel="canonical" href="https://ngoprek.org/c-101/id/27-pointers-and-arrays.html">
+  <meta property="og:site_name" content="Ngoprek/Learn">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="27. Pointer dan array — C 101">
+  <meta property="og:description" content="C 101: Bab 22 meninggalkan beberapa pertanyaan. Kenapa fungsi yang menerima array melihat elemen milik pemanggil dan bukan salinannya?">
+  <meta property="og:url" content="https://ngoprek.org/c-101/id/27-pointers-and-arrays.html">
+  <meta property="og:image" content="https://ngoprek.org/og-image.png?v=74f27f6198">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ngoprek/Learn: programming and informatics learning books, in English and Bahasa Indonesia">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="alternate" type="text/markdown" href="27-pointers-and-arrays.md">
+  <meta property="og:locale" content="id_ID">
+  <meta property="og:locale:alternate" content="en_US">
+  <link rel="alternate" hreflang="en" href="https://ngoprek.org/c-101/en/27-pointers-and-arrays.html">
+  <link rel="alternate" hreflang="id" href="https://ngoprek.org/c-101/id/27-pointers-and-arrays.html">
+  <link rel="alternate" hreflang="x-default" href="https://ngoprek.org/c-101/en/27-pointers-and-arrays.html">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ngoprek/Learn", "item": "https://ngoprek.org/"}, {"@type": "ListItem", "position": 2, "name": "C 101", "item": "https://ngoprek.org/c-101/id/index.html"}, {"@type": "ListItem", "position": 3, "name": "27. Pointer dan array", "item": "https://ngoprek.org/c-101/id/27-pointers-and-arrays.html"}]}, {"@type": "TechArticle", "headline": "27. Pointer dan array", "description": "C 101: Bab 22 meninggalkan beberapa pertanyaan. Kenapa fungsi yang menerima array melihat elemen milik pemanggil dan bukan salinannya?", "url": "https://ngoprek.org/c-101/id/27-pointers-and-arrays.html", "inLanguage": "id", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/", "isPartOf": {"@type": "Book", "name": "C 101", "url": "https://ngoprek.org/c-101/id/index.html", "inLanguage": "id", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/"}}]}</script>
   <link rel="stylesheet" href="../assets/style.css?v=c9fb7c59ec">
 </head>
 <body>
@@ -90,8 +112,654 @@
   </aside>
   <main>
     <article>
-      <h1>27 Pointer dan array</h1>
-<p>Halaman ini belum tersedia dalam Bahasa Indonesia. Baca versi <a href="../en/27-pointers-and-arrays.html">English</a>.</p>
+      <h1 id="27-pointer-dan-array">27. Pointer dan array</h1>
+<p>Bab 22 meninggalkan beberapa pertanyaan. Kenapa fungsi yang menerima
+array melihat elemen milik pemanggil dan bukan salinannya? Kenapa
+<code>sizeof</code> pada parameter array menghasilkan 8, ukuran sebuah
+pointer? Kenapa GCC menulis <code>values[i]</code> sebagai
+<code>*(values + (sizetype)(i * 4))</code> di pesan error? Dan Bab 15
+bertanya kenapa <code>scanf</code> butuh <code>&amp;</code> untuk
+<code>int</code> tapi tidak untuk array <code>char</code>.</p>
+<p>Jawaban keempatnya: di hampir setiap ekspresi, nama array mewakili
+<strong>pointer ke elemen pertamanya</strong>. Bab ini menunjukkan apa
+artinya, cara memindahkan pointer di sepanjang array, dan cara
+mengurutkan array apa pun dengan fungsi library <code>qsort</code>.
+Contoh-contohnya ada di <a class="src-link" href="../exercises/27/" target="_blank" rel="noopener"><code>exercises/27/</code></a>.</p>
+<h2 id="nama-array-menjadi-pointer">Nama array menjadi pointer</h2>
+<p>Elemen-elemen sebuah array terletak berdampingan di memori, tanpa
+celah. Saat kamu memakai nama array di dalam ekspresi, C mengubahnya
+menjadi alamat elemen 0. Ini disebut <strong>array decay</strong>: array
+"meluruh" menjadi pointer. Ini <a class="src-link" href="../exercises/27/01-decay.c" target="_blank" rel="noopener"><code>exercises/27/01-decay.c</code></a>:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 27 example: an array name used in an expression becomes a</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="co">// pointer to its first element.</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -o decay exercises/27/01-decay.c</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./decay</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> scores<span class="op">[</span><span class="dv">5</span><span class="op">]</span> <span class="op">=</span> <span class="op">{</span><span class="dv">90</span><span class="op">,</span> <span class="dv">85</span><span class="op">,</span> <span class="dv">72</span><span class="op">,</span> <span class="dv">64</span><span class="op">,</span> <span class="dv">99</span><span class="op">};</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> <span class="op">*</span>p <span class="op">=</span> scores<span class="op">;</span>            <span class="co">// the same as p = &amp;scores[0]</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;scores:     </span><span class="sc">%p\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="op">(</span><span class="dt">void</span> <span class="op">*)</span> scores<span class="op">);</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;&amp;scores[0]: </span><span class="sc">%p\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="op">(</span><span class="dt">void</span> <span class="op">*)</span> <span class="op">&amp;</span>scores<span class="op">[</span><span class="dv">0</span><span class="op">]);</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;p:          </span><span class="sc">%p\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="op">(</span><span class="dt">void</span> <span class="op">*)</span> p<span class="op">);</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;*p = </span><span class="sc">%d</span><span class="st">, p[1] = </span><span class="sc">%d</span><span class="st">, p[4] = </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="op">*</span>p<span class="op">,</span> p<span class="op">[</span><span class="dv">1</span><span class="op">],</span> p<span class="op">[</span><span class="dv">4</span><span class="op">]);</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>    p<span class="op">[</span><span class="dv">1</span><span class="op">]</span> <span class="op">=</span> <span class="dv">80</span><span class="op">;</span>                  <span class="co">// changes scores[1]</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;scores[1] = </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> scores<span class="op">[</span><span class="dv">1</span><span class="op">]);</span></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;sizeof(scores): </span><span class="sc">%zu\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="kw">sizeof</span><span class="op">(</span>scores<span class="op">));</span></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;sizeof(p):      </span><span class="sc">%zu\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="kw">sizeof</span><span class="op">(</span>p<span class="op">));</span></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Satu kali jalan (alamatnya berbeda setiap kali):</p>
+<pre><code>scores:     0x7ffeabb4aec0
+&amp;scores[0]: 0x7ffeabb4aec0
+p:          0x7ffeabb4aec0
+*p = 90, p[1] = 85, p[4] = 99
+scores[1] = 80
+sizeof(scores): 20
+sizeof(p):      8</code></pre>
+<ul>
+<li><strong><code>int *p = scores;</code></strong> tidak butuh
+<code>&amp;</code>. <code>scores</code> menjadi
+<code>&amp;scores[0]</code>, sebuah <code>int *</code>, dan ketiga
+alamat yang dicetak sama.</li>
+<li><strong><code>p[1]</code></strong> bekerja pada pointer sama seperti
+pada array, dan <code>p[1] = 80</code> mengubah <code>scores[1]</code>:
+<code>p</code> menunjuk ke dalam <code>scores</code>; ia bukan
+salinan.</li>
+<li><strong><code>sizeof(scores)</code></strong> bernilai 20, seluruh
+array. <code>sizeof</code> adalah salah satu tempat di mana array
+<em>tidak</em> meluruh; <code>&amp;scores</code> adalah tempat yang
+lain. <code>sizeof(p)</code> adalah ukuran pointer-nya, 8.</li>
+</ul>
+<p>Ini menjelaskan dua aturan dari Bab 22. <code>copy = original;</code>
+tidak bisa menyalin array: <code>original</code> di kanan menjadi
+alamat, dan <code>copy</code> di kiri bukan variabel pointer yang bisa
+menerimanya. Array adalah elemen-elemennya sendiri, dan C tidak punya
+<code>=</code> untuk semuanya sekaligus. Dan
+<code>sizeof(a) / sizeof(a[0])</code> hanya berlaku di tempat array itu
+sendiri dideklarasikan: di tempat lain kamu hanya punya pointer.</p>
+<h2 id="aritmetika-pointer">Aritmetika pointer</h2>
+<p>Pointer ke sebuah elemen bisa dipindahkan di sepanjang array dengan
+<code>+</code> dan <code>-</code>. <code>p + 1</code> bukan byte
+berikutnya, melainkan <strong>elemen berikutnya</strong>: compiler
+mengalikannya dengan ukuran elemen. Untuk <code>int *</code> itu 4 byte
+lebih jauh, untuk <code>double *</code> 8 byte. Ini
+<a class="src-link" href="../exercises/27/02-arithmetic.c" target="_blank" rel="noopener"><code>exercises/27/02-arithmetic.c</code></a>:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 27 example: pointer arithmetic counts in elements, not bytes.</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="co">// a[i] is the same as *(a + i).</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -o arithmetic exercises/27/02-arithmetic.c</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./arithmetic</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> numbers<span class="op">[</span><span class="dv">4</span><span class="op">]</span> <span class="op">=</span> <span class="op">{</span><span class="dv">10</span><span class="op">,</span> <span class="dv">20</span><span class="op">,</span> <span class="dv">30</span><span class="op">,</span> <span class="dv">40</span><span class="op">};</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>    <span class="dt">double</span> prices<span class="op">[</span><span class="dv">4</span><span class="op">]</span> <span class="op">=</span> <span class="op">{</span><span class="fl">1.50</span><span class="op">,</span> <span class="fl">2.25</span><span class="op">,</span> <span class="fl">0.99</span><span class="op">,</span> <span class="fl">4.00</span><span class="op">};</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">size_t</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> <span class="dv">4</span><span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;numbers + </span><span class="sc">%zu</span><span class="st"> = </span><span class="sc">%p</span><span class="st">, *(numbers + </span><span class="sc">%zu</span><span class="st">) = </span><span class="sc">%d</span><span class="st">, numbers[</span><span class="sc">%zu</span><span class="st">] = </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>               i<span class="op">,</span> <span class="op">(</span><span class="dt">void</span> <span class="op">*)</span> <span class="op">(</span>numbers <span class="op">+</span> i<span class="op">),</span> i<span class="op">,</span> <span class="op">*(</span>numbers <span class="op">+</span> i<span class="op">),</span> i<span class="op">,</span> numbers<span class="op">[</span>i<span class="op">]);</span></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">size_t</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> <span class="dv">4</span><span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;prices + </span><span class="sc">%zu</span><span class="st"> = </span><span class="sc">%p</span><span class="st">, *(prices + </span><span class="sc">%zu</span><span class="st">) = </span><span class="sc">%.2f\n</span><span class="st">&quot;</span><span class="op">,</span></span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>               i<span class="op">,</span> <span class="op">(</span><span class="dt">void</span> <span class="op">*)</span> <span class="op">(</span>prices <span class="op">+</span> i<span class="op">),</span> i<span class="op">,</span> <span class="op">*(</span>prices <span class="op">+</span> i<span class="op">));</span></span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> <span class="op">*</span>first <span class="op">=</span> <span class="op">&amp;</span>numbers<span class="op">[</span><span class="dv">0</span><span class="op">];</span></span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> <span class="op">*</span>last <span class="op">=</span> <span class="op">&amp;</span>numbers<span class="op">[</span><span class="dv">3</span><span class="op">];</span></span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;last - first = </span><span class="sc">%td</span><span class="st"> elements</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> last <span class="op">-</span> first<span class="op">);</span></span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Satu kali jalan:</p>
+<pre><code>numbers + 0 = 0x7ffec8581750, *(numbers + 0) = 10, numbers[0] = 10
+numbers + 1 = 0x7ffec8581754, *(numbers + 1) = 20, numbers[1] = 20
+numbers + 2 = 0x7ffec8581758, *(numbers + 2) = 30, numbers[2] = 30
+numbers + 3 = 0x7ffec858175c, *(numbers + 3) = 40, numbers[3] = 40
+prices + 0 = 0x7ffec8581760, *(prices + 0) = 1.50
+prices + 1 = 0x7ffec8581768, *(prices + 1) = 2.25
+prices + 2 = 0x7ffec8581770, *(prices + 2) = 0.99
+prices + 3 = 0x7ffec8581778, *(prices + 3) = 4.00
+last - first = 3 elements</code></pre>
+<p>Alamat <code>int</code> naik 4 (<code>...50</code>,
+<code>...54</code>, <code>...58</code>, <code>...5c</code>), alamat
+<code>double</code> naik 8. Programnya selalu hanya menambah 1.</p>
+<p><code>*(numbers + i)</code> dan <code>numbers[i]</code> memberi nilai
+yang sama di setiap baris. Itu bukan kebetulan:
+<strong><code>a[i]</code> didefinisikan sebagai
+<code>*(a + i)</code></strong>. Kurung siku adalah cara singkat untuk
+menulis "maju <code>i</code> elemen dari <code>a</code>, lalu ambil
+elemen di sana". Jadi indeks bekerja pada pointer apa pun ke dalam
+array, dan indeks array sebenarnya adalah jarak dari awal.</p>
+<p>Sekarang pesan error dari Bab 22 bisa dibaca:</p>
+<pre><code>error: assignment of read-only location &#39;*(values + (sizetype)(i * 4))&#39;</code></pre>
+<p>GCC menulis <code>values[i]</code> dalam bentuk panjangnya, dengan
+perkalian dengan ukuran elemen, 4, ditulis terang-terangan.
+<code>sizetype</code> adalah nama GCC sendiri untuk tipe yang dipakainya
+untuk ukuran.</p>
+<p><strong>Mengurangkan</strong> dua pointer ke dalam array yang sama
+menghasilkan jumlah elemen di antara keduanya: <code>last - first</code>
+bernilai 3. Hasilnya bertipe <code>ptrdiff_t</code>, bilangan bulat
+bertanda, dicetak dengan <code>%td</code>.</p>
+<p>Aritmetika pointer hanya valid di dalam satu array, ditambah posisi
+<strong>satu setelah elemen terakhir</strong>, yang boleh dihitung dan
+dibandingkan tapi tidak boleh di-dereference. Lebih jauh dari itu sudah
+di luar batas, dengan undefined behavior yang sama seperti
+<code>scores[5]</code> di Bab 22.</p>
+<div class="try-this">
+<p>Tambahkan <code>char letters[4] = "abc";</code> ke
+<a class="src-link" href="../exercises/27/02-arithmetic.c" target="_blank" rel="noopener"><code>exercises/27/02-arithmetic.c</code></a> dan cetak
+<code>letters + i</code> untuk <code>i</code> dari 0 sampai 3.
+Alamat-alamat ini naik berapa?</p>
+</div>
+<h2 id="parameter-array-adalah-pointer">Parameter array adalah
+pointer</h2>
+<p>Saat array dikirim ke fungsi, ia meluruh seperti di tempat lain:
+fungsinya menerima alamat elemen 0. Karena itulah C membolehkan dua cara
+menulis parameternya, dan <strong>artinya persis sama</strong>:</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> sum<span class="op">(</span><span class="dt">const</span> <span class="dt">int</span> values<span class="op">[],</span> <span class="dt">size_t</span> count<span class="op">)</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> sum<span class="op">(</span><span class="dt">const</span> <span class="dt">int</span> <span class="op">*</span>values<span class="op">,</span> <span class="dt">size_t</span> count<span class="op">)</span></span></code></pre></div>
+<p>Kurung siku adalah pengingat bagi pembaca bahwa yang diharapkan
+adalah array; compiler mengubah <code>const int values[]</code> menjadi
+<code>const int *values</code>. Ini
+<a class="src-link" href="../exercises/27/03-parameters.c" target="_blank" rel="noopener"><code>exercises/27/03-parameters.c</code></a>:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 27 example: int values[] and int *values are the same</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="co">// parameter. The function receives a pointer to the first element.</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -o parameters exercises/27/03-parameters.c</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./parameters</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> sum_brackets<span class="op">(</span><span class="dt">const</span> <span class="dt">int</span> values<span class="op">[],</span> <span class="dt">size_t</span> count<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> total <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">size_t</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> count<span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>        total <span class="op">+=</span> values<span class="op">[</span>i<span class="op">];</span></span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> total<span class="op">;</span></span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> sum_pointer<span class="op">(</span><span class="dt">const</span> <span class="dt">int</span> <span class="op">*</span>values<span class="op">,</span> <span class="dt">size_t</span> count<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> total <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">size_t</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> count<span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a>        total <span class="op">+=</span> values<span class="op">[</span>i<span class="op">];</span></span>
+<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> total<span class="op">;</span></span>
+<span id="cb7-22"><a href="#cb7-22" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb7-23"><a href="#cb7-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-24"><a href="#cb7-24" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb7-25"><a href="#cb7-25" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> week<span class="op">[</span><span class="dv">7</span><span class="op">]</span> <span class="op">=</span> <span class="op">{</span><span class="dv">3</span><span class="op">,</span> <span class="dv">5</span><span class="op">,</span> <span class="dv">2</span><span class="op">,</span> <span class="dv">8</span><span class="op">,</span> <span class="dv">6</span><span class="op">,</span> <span class="dv">4</span><span class="op">,</span> <span class="dv">7</span><span class="op">};</span></span>
+<span id="cb7-26"><a href="#cb7-26" aria-hidden="true" tabindex="-1"></a>    <span class="dt">size_t</span> count <span class="op">=</span> <span class="kw">sizeof</span><span class="op">(</span>week<span class="op">)</span> <span class="op">/</span> <span class="kw">sizeof</span><span class="op">(</span>week<span class="op">[</span><span class="dv">0</span><span class="op">]);</span></span>
+<span id="cb7-27"><a href="#cb7-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-28"><a href="#cb7-28" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;sum_brackets: </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> sum_brackets<span class="op">(</span>week<span class="op">,</span> count<span class="op">));</span></span>
+<span id="cb7-29"><a href="#cb7-29" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;sum_pointer:  </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> sum_pointer<span class="op">(</span>week<span class="op">,</span> count<span class="op">));</span></span>
+<span id="cb7-30"><a href="#cb7-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-31"><a href="#cb7-31" aria-hidden="true" tabindex="-1"></a>    <span class="co">// Only the last three days: start at element 4.</span></span>
+<span id="cb7-32"><a href="#cb7-32" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;Last three:   </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> sum_pointer<span class="op">(</span>week <span class="op">+</span> <span class="dv">4</span><span class="op">,</span> <span class="dv">3</span><span class="op">));</span></span>
+<span id="cb7-33"><a href="#cb7-33" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;Last three:   </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> sum_brackets<span class="op">(&amp;</span>week<span class="op">[</span><span class="dv">4</span><span class="op">],</span> <span class="dv">3</span><span class="op">));</span></span>
+<span id="cb7-34"><a href="#cb7-34" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb7-35"><a href="#cb7-35" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>sum_brackets: 35
+sum_pointer:  35
+Last three:   17
+Last three:   17</code></pre>
+<ul>
+<li><strong>Kedua fungsi</strong> menerima pemanggilan yang sama dan
+memberi hasil yang sama. Badan <code>sum_pointer</code> juga memakai
+<code>values[i]</code>: indeks bekerja pada pointer.</li>
+<li><strong><code>week + 4</code></strong> dan
+<strong><code>&amp;week[4]</code></strong> adalah alamat yang sama.
+Fungsi yang menerimanya melihat array yang dimulai di
+<code>week[4]</code>; dengan jumlah 3 ia menjumlahkan 6, 4, dan 7.
+Bagian mana pun dari array bisa dikirim dengan cara ini.</li>
+</ul>
+<p>Inilah yang terjadi di balik <code>add_bonus</code> di Bab 22:
+fungsinya menerima alamat elemen pertama milik pemanggil, jadi
+<code>values[i] += bonus</code> adalah
+<code>*(values + i) += bonus</code>, perubahan pada elemen milik
+pemanggil. Parameter pointer seperti di Bab 26, hanya ditulis dengan
+kurung siku.</p>
+<p>Ini juga alasan <code>sizeof</code> tidak bisa menghitung elemen di
+dalam fungsi. <code>sizeof(values)</code> mengukur pointer-nya. Dengan
+<code>printf("sizeof(values): %zu\n", sizeof(values));</code> sebagai
+baris pertama <code>sum_brackets</code>, GCC memberi warning seperti di
+Bab 22:</p>
+<pre><code>exercises/27/03-parameters.c: In function &#39;sum_brackets&#39;:
+exercises/27/03-parameters.c:9:43: warning: &#39;sizeof&#39; on array function parameter &#39;values&#39; will return size of &#39;const int *&#39; [-Wsizeof-array-argument]
+    9 |     printf(&quot;sizeof(values): %zu\n&quot;, sizeof(values));
+      |                                           ^
+exercises/27/03-parameters.c:8:28: note: declared here
+    8 | int sum_brackets(const int values[], size_t count) {
+      |                  ~~~~~~~~~~^~~~~~~~</code></pre>
+<p>Dengan
+<code>printf("elements: %zu\n", sizeof(values) / sizeof(values[0]));</code>
+juga ditambahkan sebagai baris pertama <code>sum_pointer</code>, bentuk
+pointer mendapat warning lain:</p>
+<pre><code>exercises/27/03-parameters.c: In function &#39;sum_pointer&#39;:
+exercises/27/03-parameters.c:18:46: warning: division &#39;sizeof (const int *) / sizeof (int)&#39; does not compute the number of array elements [-Wsizeof-pointer-div]
+   18 |     printf(&quot;elements: %zu\n&quot;, sizeof(values) / sizeof(values[0]));
+      |                                              ^
+exercises/27/03-parameters.c:17:28: note: first &#39;sizeof&#39; operand was declared here
+   17 | int sum_pointer(const int *values, size_t count) {
+      |                 ~~~~~~~~~~~^~~~~~</code></pre>
+<p>dan mencetak <code>elements: 2</code>: 8 byte pointer dibagi 4 byte
+<code>int</code>. Jumlah elemennya harus datang dari pemanggil.</p>
+<p><strong>Bentuk mana yang ditulis?</strong> Buku ini tetap memakai
+<code>const int values[]</code> untuk parameter yang menerima seluruh
+array, karena bentuk itu berkata "array" kepada pembaca, dan memakai
+<code>const int *</code> untuk pointer yang dipindahkan di sepanjang
+array, seperti di bagian berikutnya. Keduanya bisa dipakai untuk kedua
+kasus.</p>
+<h2 id="menelusuri-array-dengan-pointer">Menelusuri array dengan
+pointer</h2>
+<p>Alih-alih indeks, sebuah loop bisa memindahkan pointer dari elemen ke
+elemen. Loop berhenti di posisi satu setelah elemen terakhir,
+<code>values + count</code>. Ini
+<a class="src-link" href="../exercises/27/04-walk.c" target="_blank" rel="noopener"><code>exercises/27/04-walk.c</code></a>:</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 27 example: walk through an array with a pointer instead of</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="co">// an index. The loop stops when the pointer reaches one past the end.</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -o walk exercises/27/04-walk.c</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./walk</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> print_values<span class="op">(</span><span class="dt">const</span> <span class="dt">int</span> <span class="op">*</span>values<span class="op">,</span> <span class="dt">size_t</span> count<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>    <span class="dt">const</span> <span class="dt">int</span> <span class="op">*</span>end <span class="op">=</span> values <span class="op">+</span> count<span class="op">;</span></span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">const</span> <span class="dt">int</span> <span class="op">*</span>p <span class="op">=</span> values<span class="op">;</span> p <span class="op">&lt;</span> end<span class="op">;</span> p<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%d</span><span class="st"> &quot;</span><span class="op">,</span> <span class="op">*</span>p<span class="op">);</span></span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">);</span></span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> add_bonus<span class="op">(</span><span class="dt">int</span> <span class="op">*</span>values<span class="op">,</span> <span class="dt">size_t</span> count<span class="op">,</span> <span class="dt">int</span> bonus<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb11-17"><a href="#cb11-17" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> <span class="op">*</span>end <span class="op">=</span> values <span class="op">+</span> count<span class="op">;</span></span>
+<span id="cb11-18"><a href="#cb11-18" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> <span class="op">*</span>p <span class="op">=</span> values<span class="op">;</span> p <span class="op">&lt;</span> end<span class="op">;</span> p<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb11-19"><a href="#cb11-19" aria-hidden="true" tabindex="-1"></a>        <span class="op">*</span>p <span class="op">+=</span> bonus<span class="op">;</span></span>
+<span id="cb11-20"><a href="#cb11-20" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb11-21"><a href="#cb11-21" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb11-22"><a href="#cb11-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-23"><a href="#cb11-23" aria-hidden="true" tabindex="-1"></a><span class="dt">const</span> <span class="dt">int</span> <span class="op">*</span>find_highest<span class="op">(</span><span class="dt">const</span> <span class="dt">int</span> <span class="op">*</span>values<span class="op">,</span> <span class="dt">size_t</span> count<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb11-24"><a href="#cb11-24" aria-hidden="true" tabindex="-1"></a>    <span class="dt">const</span> <span class="dt">int</span> <span class="op">*</span>highest <span class="op">=</span> values<span class="op">;</span></span>
+<span id="cb11-25"><a href="#cb11-25" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">const</span> <span class="dt">int</span> <span class="op">*</span>p <span class="op">=</span> values <span class="op">+</span> <span class="dv">1</span><span class="op">;</span> p <span class="op">&lt;</span> values <span class="op">+</span> count<span class="op">;</span> p<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb11-26"><a href="#cb11-26" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(*</span>p <span class="op">&gt;</span> <span class="op">*</span>highest<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb11-27"><a href="#cb11-27" aria-hidden="true" tabindex="-1"></a>            highest <span class="op">=</span> p<span class="op">;</span></span>
+<span id="cb11-28"><a href="#cb11-28" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb11-29"><a href="#cb11-29" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb11-30"><a href="#cb11-30" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> highest<span class="op">;</span></span>
+<span id="cb11-31"><a href="#cb11-31" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb11-32"><a href="#cb11-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-33"><a href="#cb11-33" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb11-34"><a href="#cb11-34" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> scores<span class="op">[</span><span class="dv">6</span><span class="op">]</span> <span class="op">=</span> <span class="op">{</span><span class="dv">70</span><span class="op">,</span> <span class="dv">82</span><span class="op">,</span> <span class="dv">64</span><span class="op">,</span> <span class="dv">91</span><span class="op">,</span> <span class="dv">58</span><span class="op">,</span> <span class="dv">77</span><span class="op">};</span></span>
+<span id="cb11-35"><a href="#cb11-35" aria-hidden="true" tabindex="-1"></a>    <span class="dt">size_t</span> count <span class="op">=</span> <span class="kw">sizeof</span><span class="op">(</span>scores<span class="op">)</span> <span class="op">/</span> <span class="kw">sizeof</span><span class="op">(</span>scores<span class="op">[</span><span class="dv">0</span><span class="op">]);</span></span>
+<span id="cb11-36"><a href="#cb11-36" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-37"><a href="#cb11-37" aria-hidden="true" tabindex="-1"></a>    print_values<span class="op">(</span>scores<span class="op">,</span> count<span class="op">);</span></span>
+<span id="cb11-38"><a href="#cb11-38" aria-hidden="true" tabindex="-1"></a>    add_bonus<span class="op">(</span>scores<span class="op">,</span> count<span class="op">,</span> <span class="dv">5</span><span class="op">);</span></span>
+<span id="cb11-39"><a href="#cb11-39" aria-hidden="true" tabindex="-1"></a>    print_values<span class="op">(</span>scores<span class="op">,</span> count<span class="op">);</span></span>
+<span id="cb11-40"><a href="#cb11-40" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-41"><a href="#cb11-41" aria-hidden="true" tabindex="-1"></a>    <span class="dt">const</span> <span class="dt">int</span> <span class="op">*</span>best <span class="op">=</span> find_highest<span class="op">(</span>scores<span class="op">,</span> count<span class="op">);</span></span>
+<span id="cb11-42"><a href="#cb11-42" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;Highest: </span><span class="sc">%d</span><span class="st"> at index </span><span class="sc">%td\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="op">*</span>best<span class="op">,</span> best <span class="op">-</span> scores<span class="op">);</span></span>
+<span id="cb11-43"><a href="#cb11-43" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb11-44"><a href="#cb11-44" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>70 82 64 91 58 77 
+75 87 69 96 63 82 
+Highest: 96 at index 3</code></pre>
+<ul>
+<li><strong><code>p++</code></strong> memajukan pointer satu elemen,
+seperti <code>i++</code> memajukan indeks. Yang berubah <code>p</code>,
+bukan elemennya.</li>
+<li><strong><code>p &lt; end</code></strong> membandingkan dua pointer
+ke dalam array yang sama: yang lebih dekat ke awal lebih kecil.
+<code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code>, dan
+<code>&gt;=</code> hanya terdefinisi untuk pointer ke dalam array yang
+sama (atau satu setelah ujungnya); membandingkan pointer ke dua variabel
+berbeda dengan <code>&lt;</code> adalah undefined behavior.
+<code>==</code> dan <code>!=</code> bekerja untuk dua pointer bertipe
+sama mana pun, dan untuk pointer dengan <code>NULL</code>.</li>
+<li><strong><code>end</code></strong> adalah posisi satu setelah elemen
+terakhir. Ia dibandingkan, tidak pernah di-dereference.</li>
+<li><strong><code>const int *</code></strong> di
+<code>print_values</code> dan <code>find_highest</code> berarti "membaca
+elemen", seperti <code>const int values[]</code> dulu.
+<code>add_bonus</code> mengubahnya, jadi ia menerima
+<code>int *</code>.</li>
+<li><strong><code>find_highest</code> mengembalikan pointer</strong> ke
+elemen tertinggi. Itu aman: elemennya milik array pemanggil, yang masih
+ada setelah fungsi selesai. Bab 26 hanya melarang alamat variabel lokal
+milik fungsi itu sendiri. Pemanggil mendapat nilainya dengan
+<code>*best</code> dan indeksnya dengan <code>best - scores</code>.</li>
+</ul>
+<p>Indeks dan pointer mengerjakan tugas yang sama di sini. Pakai yang
+lebih jelas dibaca; untuk sebagian besar loop di buku ini itu tetap
+indeks. Loop pointer muncul di kode library, di fungsi string (Bab 28),
+dan setiap kali fungsi harus bekerja pada "elemen dari sini sampai
+sana".</p>
+<div class="try-this">
+<p>Tambahkan
+<code>const int *find_lowest(const int *values, size_t count)</code> ke
+<a class="src-link" href="../exercises/27/04-walk.c" target="_blank" rel="noopener"><code>exercises/27/04-walk.c</code></a> dan cetak skor terendah beserta
+indeksnya.</p>
+</div>
+<h2 id="kenapa-array-char-tidak-memakai--di-scanf">Kenapa array
+<code>char</code> tidak memakai <code>&amp;</code> di
+<code>scanf</code></h2>
+<p>Bab 15 berkata: tulis <code>&amp;</code> sebelum variabel
+<code>int</code> atau <code>double</code> yang dikirim ke
+<code>scanf</code>, dan jangan tulis untuk array <code>char</code>.
+Kedua aturan itu berakar pada hal yang sama: <code>scanf</code> dan
+<code>sscanf</code> butuh <strong>alamat</strong> untuk menyimpan.</p>
+<ul>
+<li>Untuk <code>int age</code>, nilai <code>age</code> bukan alamat,
+jadi pemanggilannya mengirim <code>&amp;age</code>, sebuah
+<code>int *</code>.</li>
+<li>Untuk <code>char name[20]</code>, nama <code>name</code> sudah
+meluruh menjadi <code>&amp;name[0]</code>, sebuah <code>char *</code>:
+alamat tempat karakter pertama disimpan.</li>
+</ul>
+<p>Ini <a class="src-link" href="../exercises/27/05-read-name.c" target="_blank" rel="noopener"><code>exercises/27/05-read-name.c</code></a>:</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 27 example: why sscanf and scanf need &amp; for an int but not</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="co">// for a char array. The array name already is an address.</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -o read-name exercises/27/05-read-name.c</span></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./read-name</span></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span> line<span class="op">[</span><span class="dv">50</span><span class="op">]</span> <span class="op">=</span> <span class="st">&quot;&quot;</span><span class="op">;</span></span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span> name<span class="op">[</span><span class="dv">20</span><span class="op">]</span> <span class="op">=</span> <span class="st">&quot;&quot;</span><span class="op">;</span></span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> age <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;Name and age: &quot;</span><span class="op">);</span></span>
+<span id="cb13-14"><a href="#cb13-14" aria-hidden="true" tabindex="-1"></a>    fgets<span class="op">(</span>line<span class="op">,</span> <span class="kw">sizeof</span> line<span class="op">,</span> stdin<span class="op">);</span></span>
+<span id="cb13-15"><a href="#cb13-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-16"><a href="#cb13-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>sscanf<span class="op">(</span>line<span class="op">,</span> <span class="st">&quot;</span><span class="sc">%19s</span><span class="st"> </span><span class="sc">%d</span><span class="st">&quot;</span><span class="op">,</span> name<span class="op">,</span> <span class="op">&amp;</span>age<span class="op">)</span> <span class="op">!=</span> <span class="dv">2</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb13-17"><a href="#cb13-17" aria-hidden="true" tabindex="-1"></a>        puts<span class="op">(</span><span class="st">&quot;Please type a name and a number.&quot;</span><span class="op">);</span></span>
+<span id="cb13-18"><a href="#cb13-18" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb13-19"><a href="#cb13-19" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb13-20"><a href="#cb13-20" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%s</span><span class="st"> is </span><span class="sc">%d</span><span class="st">.</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> name<span class="op">,</span> age<span class="op">);</span></span>
+<span id="cb13-21"><a href="#cb13-21" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb13-22"><a href="#cb13-22" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Dua kali jalan:</p>
+<pre><code>Name and age: Keiko 34
+Keiko is 34.
+
+Name and age: Keiko
+Please type a name and a number.</code></pre>
+<p><code>fgets(line, sizeof line, stdin)</code> mengikuti aturan yang
+sama: <code>line</code> dikirim tanpa <code>&amp;</code>, dan
+<code>fgets</code> menyimpan ke dalamnya lewat alamat itu.</p>
+<p>Kalau <code>&amp;name</code> tetap ditulis, muncul warning:</p>
+<pre><code>exercises/27/05-read-name.c: In function &#39;main&#39;:
+exercises/27/05-read-name.c:16:26: warning: format &#39;%s&#39; expects argument of type &#39;char *&#39;, but argument 3 has type &#39;char (*)[20]&#39; [-Wformat=]
+   16 |     if (sscanf(line, &quot;%19s %d&quot;, &amp;name, &amp;age) != 2) {
+      |                       ~~~^      ~~~~~
+      |                          |      |
+      |                          char * char (*)[20]</code></pre>
+<p><code>&amp;name</code> adalah salah satu dari dua tempat di mana
+array tidak meluruh. Ia menghasilkan alamat seluruh array, bertipe
+<code>char (*)[20]</code>, "pointer ke array berisi 20
+<code>char</code>". Angkanya sama dengan <code>&amp;name[0]</code>, jadi
+programnya kebetulan berjalan, tapi tipenya salah. Perbaiki warning-nya:
+hilangkan <code>&amp;</code>.</p>
+<h2 id="mengurutkan-dengan-qsort">Mengurutkan dengan
+<code>qsort</code></h2>
+<p>Bab 23 mengurutkan dengan selection sort, yang ditulis untuk satu
+tipe array dan satu urutan. Library C punya fungsi pengurutan umum,
+<code>qsort</code>, dideklarasikan di <code>&lt;stdlib.h&gt;</code>. Ia
+mengurutkan array bertipe apa pun, dengan urutan apa pun, dan jauh lebih
+cepat untuk array besar. Deklarasinya:</p>
+<div class="sourceCode" id="cb16"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> qsort<span class="op">(</span><span class="dt">void</span> <span class="op">*</span>base<span class="op">,</span> <span class="dt">size_t</span> count<span class="op">,</span> <span class="dt">size_t</span> size<span class="op">,</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>           <span class="dt">int</span> <span class="op">(*</span>compare<span class="op">)(</span><span class="dt">const</span> <span class="dt">void</span> <span class="op">*,</span> <span class="dt">const</span> <span class="dt">void</span> <span class="op">*));</span></span></code></pre></div>
+<p>Empat argumennya:</p>
+<ul>
+<li><strong><code>base</code></strong>: array-nya. Tipe
+<code>void *</code> berarti "alamat dari apa saja". <code>qsort</code>
+tidak tahu tipe elemennya, jadi ia menerima pointer apa pun, dan array
+<code>int</code> meluruh menjadi <code>int *</code>, yang berubah
+menjadi <code>void *</code> tanpa cast. Cast <code>(void *)</code> untuk
+<code>%p</code> di Bab 26 memakai tipe yang sama.</li>
+<li><strong><code>count</code></strong>: jumlah elemen.</li>
+<li><strong><code>size</code></strong>: ukuran satu elemen dalam byte,
+<code>sizeof(numbers[0])</code>. Dengan alamat dan ukuran itu,
+<code>qsort</code> bisa menemukan dan memindahkan setiap elemen tanpa
+tahu isinya.</li>
+<li><strong><code>compare</code></strong>: sebuah
+<strong>fungsi</strong> yang dipanggil <code>qsort</code> setiap kali ia
+perlu tahu mana dari dua elemen yang lebih dulu. Kamu yang menulisnya,
+dan mengirim namanya.</li>
+</ul>
+<p>Fungsi pembanding selalu berbentuk seperti ini:</p>
+<div class="sourceCode" id="cb17"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> compare_ints<span class="op">(</span><span class="dt">const</span> <span class="dt">void</span> <span class="op">*</span>a<span class="op">,</span> <span class="dt">const</span> <span class="dt">void</span> <span class="op">*</span>b<span class="op">)</span></span></code></pre></div>
+<p><code>qsort</code> mengirim alamat dua elemen kepadanya, sebagai
+<code>const void *</code>. Fungsi itu mengembalikan bilangan negatif
+kalau elemen di <code>a</code> harus lebih dulu, bilangan positif kalau
+elemen di <code>b</code> harus lebih dulu, dan 0 kalau keduanya sama,
+seperti <code>strcmp</code> (Bab 14). Ini
+<a class="src-link" href="../exercises/27/06-qsort.c" target="_blank" rel="noopener"><code>exercises/27/06-qsort.c</code></a>:</p>
+<div class="sourceCode" id="cb18"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 27 example: sort with qsort from &lt;stdlib.h&gt;. qsort calls a</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="co">// comparison function that we write and pass to it by name.</span></span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -o qsort exercises/27/06-qsort.c</span></span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./qsort</span></span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdlib.h&gt;</span></span>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> print_values<span class="op">(</span><span class="dt">const</span> <span class="dt">int</span> values<span class="op">[],</span> <span class="dt">size_t</span> count<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb18-10"><a href="#cb18-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">size_t</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> count<span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb18-11"><a href="#cb18-11" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%d</span><span class="st"> &quot;</span><span class="op">,</span> values<span class="op">[</span>i<span class="op">]);</span></span>
+<span id="cb18-12"><a href="#cb18-12" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb18-13"><a href="#cb18-13" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">);</span></span>
+<span id="cb18-14"><a href="#cb18-14" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb18-15"><a href="#cb18-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-16"><a href="#cb18-16" aria-hidden="true" tabindex="-1"></a><span class="co">// Negative when a comes first, positive when b comes first, 0 when equal.</span></span>
+<span id="cb18-17"><a href="#cb18-17" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> compare_ints<span class="op">(</span><span class="dt">const</span> <span class="dt">void</span> <span class="op">*</span>a<span class="op">,</span> <span class="dt">const</span> <span class="dt">void</span> <span class="op">*</span>b<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb18-18"><a href="#cb18-18" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> x <span class="op">=</span> <span class="op">*(</span><span class="dt">const</span> <span class="dt">int</span> <span class="op">*)</span> a<span class="op">;</span></span>
+<span id="cb18-19"><a href="#cb18-19" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> y <span class="op">=</span> <span class="op">*(</span><span class="dt">const</span> <span class="dt">int</span> <span class="op">*)</span> b<span class="op">;</span></span>
+<span id="cb18-20"><a href="#cb18-20" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>x <span class="op">&lt;</span> y<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb18-21"><a href="#cb18-21" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="op">-</span><span class="dv">1</span><span class="op">;</span></span>
+<span id="cb18-22"><a href="#cb18-22" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb18-23"><a href="#cb18-23" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>x <span class="op">&gt;</span> y<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb18-24"><a href="#cb18-24" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb18-25"><a href="#cb18-25" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb18-26"><a href="#cb18-26" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb18-27"><a href="#cb18-27" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb18-28"><a href="#cb18-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-29"><a href="#cb18-29" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> compare_ints_descending<span class="op">(</span><span class="dt">const</span> <span class="dt">void</span> <span class="op">*</span>a<span class="op">,</span> <span class="dt">const</span> <span class="dt">void</span> <span class="op">*</span>b<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb18-30"><a href="#cb18-30" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> compare_ints<span class="op">(</span>b<span class="op">,</span> a<span class="op">);</span></span>
+<span id="cb18-31"><a href="#cb18-31" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb18-32"><a href="#cb18-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-33"><a href="#cb18-33" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb18-34"><a href="#cb18-34" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> numbers<span class="op">[</span><span class="dv">8</span><span class="op">]</span> <span class="op">=</span> <span class="op">{</span><span class="dv">29</span><span class="op">,</span> <span class="dv">10</span><span class="op">,</span> <span class="dv">14</span><span class="op">,</span> <span class="dv">37</span><span class="op">,</span> <span class="dv">13</span><span class="op">,</span> <span class="dv">5</span><span class="op">,</span> <span class="dv">37</span><span class="op">,</span> <span class="op">-</span><span class="dv">4</span><span class="op">};</span></span>
+<span id="cb18-35"><a href="#cb18-35" aria-hidden="true" tabindex="-1"></a>    <span class="dt">size_t</span> count <span class="op">=</span> <span class="kw">sizeof</span><span class="op">(</span>numbers<span class="op">)</span> <span class="op">/</span> <span class="kw">sizeof</span><span class="op">(</span>numbers<span class="op">[</span><span class="dv">0</span><span class="op">]);</span></span>
+<span id="cb18-36"><a href="#cb18-36" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-37"><a href="#cb18-37" aria-hidden="true" tabindex="-1"></a>    print_values<span class="op">(</span>numbers<span class="op">,</span> count<span class="op">);</span></span>
+<span id="cb18-38"><a href="#cb18-38" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-39"><a href="#cb18-39" aria-hidden="true" tabindex="-1"></a>    qsort<span class="op">(</span>numbers<span class="op">,</span> count<span class="op">,</span> <span class="kw">sizeof</span><span class="op">(</span>numbers<span class="op">[</span><span class="dv">0</span><span class="op">]),</span> compare_ints<span class="op">);</span></span>
+<span id="cb18-40"><a href="#cb18-40" aria-hidden="true" tabindex="-1"></a>    print_values<span class="op">(</span>numbers<span class="op">,</span> count<span class="op">);</span></span>
+<span id="cb18-41"><a href="#cb18-41" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-42"><a href="#cb18-42" aria-hidden="true" tabindex="-1"></a>    qsort<span class="op">(</span>numbers<span class="op">,</span> count<span class="op">,</span> <span class="kw">sizeof</span><span class="op">(</span>numbers<span class="op">[</span><span class="dv">0</span><span class="op">]),</span> compare_ints_descending<span class="op">);</span></span>
+<span id="cb18-43"><a href="#cb18-43" aria-hidden="true" tabindex="-1"></a>    print_values<span class="op">(</span>numbers<span class="op">,</span> count<span class="op">);</span></span>
+<span id="cb18-44"><a href="#cb18-44" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb18-45"><a href="#cb18-45" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>29 10 14 37 13 5 37 -4 
+-4 5 10 13 14 29 37 37 
+37 37 29 14 13 10 5 -4 </code></pre>
+<p><strong>Di dalam <code>compare_ints</code>.</strong>
+<code>void *</code> tidak bisa di-dereference: ia tidak punya tipe
+elemen, jadi <code>*a</code> tidak tahu berapa byte yang harus dibaca.
+Fungsinya tahu bahwa elemennya <code>int</code>, jadi ia mengembalikan
+pointer itu ke tipe aslinya, <code>(const int *) a</code>, lalu
+men-dereference hasilnya: <code>*(const int *) a</code> adalah
+<code>int</code> di <code>a</code>. Lalu ia membandingkan kedua nilai
+dan mengembalikan -1, 1, atau 0.</p>
+<p><strong><code>compare_ints</code> tanpa <code>()</code>.</strong> Di
+<code>qsort(numbers, count, sizeof(numbers[0]), compare_ints)</code>,
+fungsinya tidak dipanggil; namanya yang dikirim, sebagai <strong>pointer
+ke fungsi</strong>. <code>qsort</code> memanggilnya lewat pointer itu,
+sesering yang ia butuhkan. Bagian deklarasi yang aneh,
+<code>int (*compare)(const void *, const void *)</code>, adalah tipe
+pointer seperti itu: "pointer ke fungsi yang menerima dua
+<code>const void *</code> dan mengembalikan <code>int</code>". Kamu
+cukup menulis fungsi yang cocok dengannya.</p>
+<p><strong>Urutan menurun</strong> hanya butuh fungsi pembanding kedua.
+<code>compare_ints_descending</code> memanggil <code>compare_ints</code>
+dengan <code>a</code> dan <code>b</code> ditukar, jadi setiap jawabannya
+terbalik.</p>
+<p>Fungsi pembanding harus persis cocok dengan tipe itu. Fungsi yang
+menerima parameter <code>const int *</code>, yang terasa lebih wajar,
+ditolak:</p>
+<pre><code>exercises/27/06-qsort.c: In function &#39;main&#39;:
+exercises/27/06-qsort.c:39:47: error: passing argument 4 of &#39;qsort&#39; from incompatible pointer type [-Wincompatible-pointer-types]
+   39 |     qsort(numbers, count, sizeof(numbers[0]), compare_ints);
+      |                                               ^~~~~~~~~~~~
+      |                                               |
+      |                                               int (*)(const int *, const int *)
+In file included from exercises/27/06-qsort.c:7:
+/usr/include/stdlib.h:999:34: note: expected &#39;__compar_fn_t&#39; {aka &#39;int (*)(const void *, const void *)&#39;} but argument is of type &#39;int (*)(const int *, const int *)&#39;
+  999 |                    __compar_fn_t __compar) __nonnull ((1, 4));
+      |                    ~~~~~~~~~~~~~~^~~~~~~~
+exercises/27/06-qsort.c:17:5: note: &#39;compare_ints&#39; declared here
+   17 | int compare_ints(const int *a, const int *b) {
+      |     ^~~~~~~~~~~~
+/usr/include/stdlib.h:970:15: note: &#39;__compar_fn_t&#39; declared here
+  970 | typedef int (*__compar_fn_t) (const void *, const void *);
+      |               ^~~~~~~~~~~~~</code></pre>
+<p>Pesan-pesannya menunjuk ke <code>/usr/include/stdlib.h</code>, tempat
+glibc mendeklarasikan <code>qsort</code>; <code>__compar_fn_t</code>
+adalah nama glibc untuk tipe pointer fungsi itu. Baris yang penting
+adalah note pertama: yang diharapkan
+<code>int (*)(const void *, const void *)</code>.</p>
+<div class="warn">
+<p>Jalan pintas yang sering dipakai adalah <code>return x - y;</code> di
+fungsi pembanding. Cara itu gagal kalau pengurangannya overflow: untuk
+<code>x</code> = 2000000000 dan <code>y</code> = -2000000000 selisihnya
+tidak muat di <code>int</code>, dan hasilnya bisa menjadi negatif.
+Bandingkan dengan <code>&lt;</code> dan <code>&gt;</code> seperti
+<code>compare_ints</code>. Untuk nilai <code>double</code>,
+<code>x - y</code> salah bahkan tanpa overflow: selisih 0.5 yang diubah
+menjadi <code>int</code> adalah 0.</p>
+</div>
+<div class="try-this">
+<p>Tulis
+<code>int compare_last_digit(const void *a, const void *b)</code> untuk
+<a class="src-link" href="../exercises/27/06-qsort.c" target="_blank" rel="noopener"><code>exercises/27/06-qsort.c</code></a>, yang mengurutkan angka berdasarkan
+digit terakhirnya (<code>x % 10</code>), lalu urutkan dengannya. Angka
+dengan digit terakhir yang sama boleh keluar dengan urutan apa pun:
+<code>qsort</code> tidak menjanjikan urutan asli elemen-elemen yang sama
+tetap terjaga.</p>
+</div>
+<h2 id="array-dua-dimensi-dan-pointer">Array dua dimensi dan
+pointer</h2>
+<p>Array dua dimensi adalah array berisi baris (Bab 23). Baris-barisnya
+terletak berurutan di memori, dan setiap baris adalah array tersendiri.
+Jadi <code>points[1]</code> adalah sebuah <code>int[4]</code>, yang
+meluruh seperti array lain: menjadi pointer ke elemen pertamanya,
+<code>&amp;points[1][0]</code>. Fungsi yang ditulis untuk array
+<code>int</code> biasa karena itu bisa bekerja pada satu baris. Ini
+<a class="src-link" href="../exercises/27/07-grid.c" target="_blank" rel="noopener"><code>exercises/27/07-grid.c</code></a>:</p>
+<div class="sourceCode" id="cb21"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 27 example: a 2D array is an array of rows. Its name becomes</span></span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a><span class="co">// a pointer to the first row, and the rows lie one after the other.</span></span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -o grid exercises/27/07-grid.c</span></span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./grid</span></span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> row_total<span class="op">(</span><span class="dt">const</span> <span class="dt">int</span> <span class="op">*</span>row<span class="op">,</span> <span class="dt">size_t</span> cols<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb21-9"><a href="#cb21-9" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> total <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb21-10"><a href="#cb21-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">size_t</span> col <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> col <span class="op">&lt;</span> cols<span class="op">;</span> col<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb21-11"><a href="#cb21-11" aria-hidden="true" tabindex="-1"></a>        total <span class="op">+=</span> row<span class="op">[</span>col<span class="op">];</span></span>
+<span id="cb21-12"><a href="#cb21-12" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb21-13"><a href="#cb21-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> total<span class="op">;</span></span>
+<span id="cb21-14"><a href="#cb21-14" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb21-15"><a href="#cb21-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-16"><a href="#cb21-16" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb21-17"><a href="#cb21-17" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> points<span class="op">[</span><span class="dv">3</span><span class="op">][</span><span class="dv">4</span><span class="op">]</span> <span class="op">=</span> <span class="op">{</span></span>
+<span id="cb21-18"><a href="#cb21-18" aria-hidden="true" tabindex="-1"></a>        <span class="op">{</span><span class="dv">5</span><span class="op">,</span> <span class="dv">3</span><span class="op">,</span> <span class="dv">8</span><span class="op">,</span> <span class="dv">2</span><span class="op">},</span></span>
+<span id="cb21-19"><a href="#cb21-19" aria-hidden="true" tabindex="-1"></a>        <span class="op">{</span><span class="dv">7</span><span class="op">,</span> <span class="dv">7</span><span class="op">,</span> <span class="dv">1</span><span class="op">,</span> <span class="dv">6</span><span class="op">},</span></span>
+<span id="cb21-20"><a href="#cb21-20" aria-hidden="true" tabindex="-1"></a>        <span class="op">{</span><span class="dv">4</span><span class="op">,</span> <span class="dv">9</span><span class="op">,</span> <span class="dv">3</span><span class="op">,</span> <span class="dv">5</span><span class="op">}</span></span>
+<span id="cb21-21"><a href="#cb21-21" aria-hidden="true" tabindex="-1"></a>    <span class="op">};</span></span>
+<span id="cb21-22"><a href="#cb21-22" aria-hidden="true" tabindex="-1"></a>    <span class="dt">size_t</span> rows <span class="op">=</span> <span class="kw">sizeof</span><span class="op">(</span>points<span class="op">)</span> <span class="op">/</span> <span class="kw">sizeof</span><span class="op">(</span>points<span class="op">[</span><span class="dv">0</span><span class="op">]);</span></span>
+<span id="cb21-23"><a href="#cb21-23" aria-hidden="true" tabindex="-1"></a>    <span class="dt">size_t</span> cols <span class="op">=</span> <span class="kw">sizeof</span><span class="op">(</span>points<span class="op">[</span><span class="dv">0</span><span class="op">])</span> <span class="op">/</span> <span class="kw">sizeof</span><span class="op">(</span>points<span class="op">[</span><span class="dv">0</span><span class="op">][</span><span class="dv">0</span><span class="op">]);</span></span>
+<span id="cb21-24"><a href="#cb21-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-25"><a href="#cb21-25" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">size_t</span> row <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> row <span class="op">&lt;</span> rows<span class="op">;</span> row<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb21-26"><a href="#cb21-26" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;Row </span><span class="sc">%zu</span><span class="st"> starts at </span><span class="sc">%p</span><span class="st">, total </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span></span>
+<span id="cb21-27"><a href="#cb21-27" aria-hidden="true" tabindex="-1"></a>               row<span class="op">,</span> <span class="op">(</span><span class="dt">void</span> <span class="op">*)</span> points<span class="op">[</span>row<span class="op">],</span> row_total<span class="op">(</span>points<span class="op">[</span>row<span class="op">],</span> cols<span class="op">));</span></span>
+<span id="cb21-28"><a href="#cb21-28" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb21-29"><a href="#cb21-29" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;sizeof(points[0]): </span><span class="sc">%zu\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="kw">sizeof</span><span class="op">(</span>points<span class="op">[</span><span class="dv">0</span><span class="op">]));</span></span>
+<span id="cb21-30"><a href="#cb21-30" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb21-31"><a href="#cb21-31" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Satu kali jalan:</p>
+<pre><code>Row 0 starts at 0x7ffd3cb77d60, total 18
+Row 1 starts at 0x7ffd3cb77d70, total 21
+Row 2 starts at 0x7ffd3cb77d80, total 21
+sizeof(points[0]): 16</code></pre>
+<p>Baris-barisnya dimulai dengan jarak 16 byte (<code>...60</code>,
+<code>...70</code>, <code>...80</code>): satu baris berisi 4
+<code>int</code> masing-masing 4 byte.
+<code>row_total(points[row], cols)</code> mengirim satu baris sebagai
+array <code>int</code> biasa.</p>
+<p>Nama <code>points</code> sendiri juga meluruh, menjadi pointer ke
+elemen pertamanya, yaitu satu baris utuh. Tipenya
+<code>int (*)[4]</code>, "pointer ke array berisi 4 <code>int</code>".
+Karena itulah fungsi yang menerima seluruh tabel harus menyebut jumlah
+kolomnya, <code>int points[][4]</code>: parameternya sebenarnya
+<code>int (*points)[4]</code>, dan <code>points + 1</code> harus tahu
+bahwa ia melompati satu baris berisi 4. Kamu jarang menulis bentuk
+<code>(*)[4]</code> sendiri, tapi kamu akan melihatnya di pesan GCC,
+seperti di warning <code>char (*)[20]</code> di atas.</p>
+<h2 id="pr">PR</h2>
+<p>File PR ada di <a class="src-link" href="../exercises/27/homework/" target="_blank" rel="noopener"><code>exercises/27/homework/</code></a>. Setiap starter
+bisa langsung di-compile dan dijalankan. Ganti bagian <code>TODO</code>
+dengan kodemu sendiri.</p>
+<div class="homework">
+<h3 id="soal-1--jumlah-sebuah-rentang">Soal 1 — Jumlah sebuah
+rentang</h3>
+<p>Buka <a class="src-link" href="../exercises/27/homework/01-range-sum.c" target="_blank" rel="noopener"><code>exercises/27/homework/01-range-sum.c</code></a>. Tulis
+<code>int sum_range(const int *start, const int *end)</code>, yang
+menjumlahkan elemen dari <code>start</code> sampai, tapi tidak termasuk,
+<code>end</code>. Telusuri dengan pointer, tanpa indeks:</p>
+<pre><code>Whole week: 35
+Days 3 to 5: 16
+Empty range: 0</code></pre>
+<h3 id="soal-2--membalik-di-tempat">Soal 2 — Membalik di tempat</h3>
+<p>Buka <a class="src-link" href="../exercises/27/homework/02-reverse.c" target="_blank" rel="noopener"><code>exercises/27/homework/02-reverse.c</code></a>. Tulis
+<code>void reverse(int *values, size_t count)</code> dengan dua pointer,
+satu dari setiap ujung, yang saling menukar dan bergerak mendekat sampai
+bertemu:</p>
+<pre><code>1 2 3 4 5 -&gt; 5 4 3 2 1
+10 20 30 40 -&gt; 40 30 20 10
+7 -&gt; 7</code></pre>
+<h3 id="soal-3--mengurutkan-harga">Soal 3 — Mengurutkan harga</h3>
+<p>Buka <a class="src-link" href="../exercises/27/homework/03-sort-prices.c" target="_blank" rel="noopener"><code>exercises/27/homework/03-sort-prices.c</code></a>. Tulis
+<code>int compare_doubles(const void *a, const void *b)</code> dan
+urutkan harga-harganya dengan <code>qsort</code>, termurah lebih
+dulu:</p>
+<pre><code>Sorted: 0.45 0.99 1.20 1.25 2.25 3.80 4.00
+Cheapest three: 0.45 0.99 1.20
+Most expensive: 4.00</code></pre>
+<h3 id="soal-4--cari-lalu-ubah">Soal 4 — Cari lalu ubah</h3>
+<p>Buka <a class="src-link" href="../exercises/27/homework/04-find.c" target="_blank" rel="noopener"><code>exercises/27/homework/04-find.c</code></a>. Tulis
+<code>int *find_first(int *values, size_t count, int target)</code>,
+yang mengembalikan pointer ke elemen pertama yang cocok, atau
+<code>NULL</code>. Pakai pointer itu untuk mencetak indeksnya dan
+mengubah elemennya menjadi 0:</p>
+<pre><code>64 found at index 2
+100 not found
+[70, 82, 0, 64, 58, 64]</code></pre>
+<h3 id="tantangan--mengurutkan-kata">Tantangan — Mengurutkan kata</h3>
+<p>Buka <a class="src-link" href="../exercises/27/homework/05-sort-words.c" target="_blank" rel="noopener"><code>exercises/27/homework/05-sort-words.c</code></a>. Urutkan
+array <code>char</code> dua dimensi berisi kata-kata dengan
+<code>qsort</code>, pertama menurut abjad, lalu menurut panjang dengan
+kata yang sama panjang tetap urut abjad:</p>
+<pre><code>Alphabetical: apple fig kiwi lemon mango pear plum
+By length: fig kiwi pear plum apple lemon mango</code></pre>
+</div>
+<p>Stuck atau sudah selesai? Buka <a
+href="27-pointers-and-arrays-solutions.html">halaman solusi PR</a>.</p>
 
     </article>
     <nav class="pager">

@@ -3,8 +3,30 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>28 String dan pointer — C 101</title>
-  <meta name="robots" content="noindex, follow">
+  <title>28. String dan pointer — C 101</title>
+  <meta name="description" content="C 101: String di C adalah array char yang diakhiri &#x27;\0&#x27; (Bab 13). Bab 27 menunjukkan bahwa array yang dikirim ke fungsi berubah menjadi pointer ke...">
+  <meta name="author" content="Anton Raharja via Claude">
+  <link rel="canonical" href="https://ngoprek.org/c-101/id/28-strings-and-pointers.html">
+  <meta property="og:site_name" content="Ngoprek/Learn">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="28. String dan pointer — C 101">
+  <meta property="og:description" content="C 101: String di C adalah array char yang diakhiri &#x27;\0&#x27; (Bab 13). Bab 27 menunjukkan bahwa array yang dikirim ke fungsi berubah menjadi pointer ke...">
+  <meta property="og:url" content="https://ngoprek.org/c-101/id/28-strings-and-pointers.html">
+  <meta property="og:image" content="https://ngoprek.org/og-image.png?v=74f27f6198">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ngoprek/Learn: programming and informatics learning books, in English and Bahasa Indonesia">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="alternate" type="text/markdown" href="28-strings-and-pointers.md">
+  <meta property="og:locale" content="id_ID">
+  <meta property="og:locale:alternate" content="en_US">
+  <link rel="alternate" hreflang="en" href="https://ngoprek.org/c-101/en/28-strings-and-pointers.html">
+  <link rel="alternate" hreflang="id" href="https://ngoprek.org/c-101/id/28-strings-and-pointers.html">
+  <link rel="alternate" hreflang="x-default" href="https://ngoprek.org/c-101/en/28-strings-and-pointers.html">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ngoprek/Learn", "item": "https://ngoprek.org/"}, {"@type": "ListItem", "position": 2, "name": "C 101", "item": "https://ngoprek.org/c-101/id/index.html"}, {"@type": "ListItem", "position": 3, "name": "28. String dan pointer", "item": "https://ngoprek.org/c-101/id/28-strings-and-pointers.html"}]}, {"@type": "TechArticle", "headline": "28. String dan pointer", "description": "C 101: String di C adalah array char yang diakhiri '\\0' (Bab 13). Bab 27 menunjukkan bahwa array yang dikirim ke fungsi berubah menjadi pointer ke...", "url": "https://ngoprek.org/c-101/id/28-strings-and-pointers.html", "inLanguage": "id", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/", "isPartOf": {"@type": "Book", "name": "C 101", "url": "https://ngoprek.org/c-101/id/index.html", "inLanguage": "id", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/"}}]}</script>
   <link rel="stylesheet" href="../assets/style.css?v=c9fb7c59ec">
 </head>
 <body>
@@ -90,8 +112,799 @@
   </aside>
   <main>
     <article>
-      <h1>28 String dan pointer</h1>
-<p>Halaman ini belum tersedia dalam Bahasa Indonesia. Baca versi <a href="../en/28-strings-and-pointers.html">English</a>.</p>
+      <h1 id="28-string-dan-pointer">28. String dan pointer</h1>
+<p>String di C adalah array <code>char</code> yang diakhiri
+<code>'\0'</code> (Bab 13). Bab 27 menunjukkan bahwa array yang dikirim
+ke fungsi berubah menjadi pointer ke elemen pertamanya. Gabungkan
+keduanya, dan sebagian besar pengolahan string di C menjadi urusan
+pointer: <code>const char *</code> di prototipe <code>printf</code> (Bab
+25), fungsi pencarian <code>strchr</code> dan <code>strstr</code> yang
+dijanjikan di Bab 14, dan daftar nama tanpa menyalin teks.</p>
+<p>Bab ini membahas:</p>
+<ol type="1">
+<li>Perbedaan <code>char text[]</code> dan <code>char *text</code>.</li>
+<li>Kenapa string literal tidak boleh diubah, dan bagaimana
+<code>const char *</code> melindunginya.</li>
+<li>Menelusuri string dengan pointer.</li>
+<li><code>strchr</code>, <code>strrchr</code> dan <code>strstr</code>,
+dan posisi dari pengurangan pointer.</li>
+<li>Memecah teks menjadi field, dan kenapa buku ini tidak memakai
+<code>strtok</code>.</li>
+<li>Daftar string sebagai array berisi pointer, dan mengurutkannya
+dengan <code>qsort</code>.</li>
+<li>Menyusun string sepotong demi sepotong dengan <code>snprintf</code>
+di sebuah offset.</li>
+</ol>
+<p>Contoh-contohnya ada di <a class="src-link" href="../exercises/28/" target="_blank" rel="noopener"><code>exercises/28/</code></a>.</p>
+<h2 id="char-atau-char-"><code>char[]</code> atau
+<code>char *</code></h2>
+<p>Dua baris ini mirip, tapi membuat dua hal yang berbeda:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="dt">char</span> word<span class="op">[]</span> <span class="op">=</span> <span class="st">&quot;lamp&quot;</span><span class="op">;</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>label <span class="op">=</span> <span class="st">&quot;lamp&quot;</span><span class="op">;</span></span></code></pre></div>
+<ul>
+<li><strong><code>word</code></strong> adalah array berisi 5
+<code>char</code>, <code>'l' 'a' 'm' 'p' '\0'</code>. Literal-nya hanya
+nilai awal: karakternya <strong>disalin</strong> ke array, dan array itu
+milik fungsinya, seperti variabel lokal lain.</li>
+<li><strong><code>label</code></strong> adalah satu pointer. Literal
+<code>"lamp"</code> disimpan sekali, di bagian memori program yang hidup
+selama program berjalan, dan <code>label</code> menyimpan alamat
+karakter pertamanya. Tidak ada yang disalin.</li>
+</ul>
+<p>Ini <a class="src-link" href="../exercises/28/01-array-or-pointer.c" target="_blank" rel="noopener"><code>exercises/28/01-array-or-pointer.c</code></a>:</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 28 example: a char array holds its own copy of the text; a</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="co">// char pointer only holds the address of text stored somewhere else.</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -o array-or-pointer exercises/28/01-array-or-pointer.c</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./array-or-pointer</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span> word<span class="op">[]</span> <span class="op">=</span> <span class="st">&quot;lamp&quot;</span><span class="op">;</span>               <span class="co">// an array of 5 chars, a copy</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>    <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>label <span class="op">=</span> <span class="st">&quot;lamp&quot;</span><span class="op">;</span>         <span class="co">// a pointer to the literal</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;sizeof(word):  </span><span class="sc">%zu\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="kw">sizeof</span><span class="op">(</span>word<span class="op">));</span></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;sizeof(label): </span><span class="sc">%zu\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="kw">sizeof</span><span class="op">(</span>label<span class="op">));</span></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>    word<span class="op">[</span><span class="dv">0</span><span class="op">]</span> <span class="op">=</span> <span class="ch">&#39;d&#39;</span><span class="op">;</span>                      <span class="co">// the copy can be changed</span></span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;word:  </span><span class="sc">%s\n</span><span class="st">&quot;</span><span class="op">,</span> word<span class="op">);</span></span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>    label <span class="op">=</span> <span class="st">&quot;lantern&quot;</span><span class="op">;</span>                  <span class="co">// the pointer can point elsewhere</span></span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;label: </span><span class="sc">%s\n</span><span class="st">&quot;</span><span class="op">,</span> label<span class="op">);</span></span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;label[1]: </span><span class="sc">%c\n</span><span class="st">&quot;</span><span class="op">,</span> label<span class="op">[</span><span class="dv">1</span><span class="op">]);</span></span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>sizeof(word):  5
+sizeof(label): 8
+word:  damp
+label: lantern
+label[1]: a</code></pre>
+<ul>
+<li><strong><code>sizeof(word)</code></strong> adalah ukuran array: 4
+huruf dan <code>'\0'</code>.</li>
+<li><strong><code>sizeof(label)</code></strong> adalah ukuran sebuah
+pointer, 8 byte di Ubuntu 64-bit, apa pun teks yang ditunjuknya. Ini
+jebakan <code>sizeof</code> dari Bab 27 lagi: hanya array yang tahu
+ukurannya sendiri.</li>
+<li><strong><code>word[0] = 'd'</code></strong> mengubah array, yang
+merupakan salinan milik program sendiri.</li>
+<li><strong><code>label = "lantern"</code></strong> membuat pointer-nya
+menunjuk ke literal lain. Array tidak bisa begitu:
+<code>word = "lantern";</code> adalah error, seperti yang ditunjukkan
+Bab 13.</li>
+<li><strong><code>label[1]</code></strong> berjalan karena
+<code>a[i]</code> adalah <code>*(a + i)</code> untuk pointer apa pun
+(Bab 27), bukan hanya untuk array.</li>
+</ul>
+<p>Pakai array kalau program perlu mengubah teksnya atau mengisinya,
+misalnya dengan <code>fgets</code>. Pakai <code>const char *</code>
+kalau teksnya tetap, seperti pesan atau nama di sebuah tabel.</p>
+<h2 id="string-literal-hanya-bisa-dibaca">String literal hanya bisa
+dibaca</h2>
+<p>Compiler menyimpan literal di memori yang hanya boleh dibaca oleh
+program. Menulis ke literal tidak diperbolehkan, tapi C tidak
+menghentikanmu saat compile kecuali kamu menulis <code>const</code>. Ini
+<a class="src-link" href="../exercises/28/02-change-literal.c" target="_blank" rel="noopener"><code>exercises/28/02-change-literal.c</code></a>:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 28 example: changing a string literal through a char pointer.</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="co">// It compiles without a warning, and the program crashes when it runs.</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -o change-literal exercises/28/02-change-literal.c</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./change-literal</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span> <span class="op">*</span>name <span class="op">=</span> <span class="st">&quot;keiko&quot;</span><span class="op">;</span>               <span class="co">// should be const char *</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;Before: </span><span class="sc">%s\n</span><span class="st">&quot;</span><span class="op">,</span> name<span class="op">);</span></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>    name<span class="op">[</span><span class="dv">0</span><span class="op">]</span> <span class="op">=</span> <span class="ch">&#39;K&#39;</span><span class="op">;</span>                      <span class="co">// writes into read-only memory</span></span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;After:  </span><span class="sc">%s\n</span><span class="st">&quot;</span><span class="op">,</span> name<span class="op">);</span></span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Program ini bisa di-compile tanpa warning, dan jalannya berakhir
+seperti ini:</p>
+<pre><code>$ ./change-literal
+Before: keiko
+Segmentation fault (core dumped)</code></pre>
+<p><strong>Segmentation fault</strong> adalah sistem operasi yang
+menghentikan program karena menyentuh memori dengan cara yang tidak
+boleh, di sini menulis ke halaman memori yang hanya bisa dibaca.
+<code>printf</code> kedua tidak pernah tercapai.</p>
+<p>Tipe string literal adalah <code>char[]</code> karena alasan sejarah,
+lebih tua dari <code>const</code>, jadi
+<code>char *name = "keiko";</code> diterima. Tulis
+<code>const char *</code>, dan compiler menangkap kesalahannya:</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>name <span class="op">=</span> <span class="st">&quot;keiko&quot;</span><span class="op">;</span></span></code></pre></div>
+<pre><code>exercises/28/02-change-literal.c: In function &#39;main&#39;:
+exercises/28/02-change-literal.c:12:13: error: assignment of read-only location &#39;*name&#39;
+   12 |     name[0] = &#39;K&#39;;                      // writes into read-only memory
+      |             ^</code></pre>
+<p>Ini error yang ditunjukkan Bab 26 untuk <code>const int *</code>.
+<strong>Pointer ke string literal di buku ini selalu
+<code>const char *</code>.</strong> Untuk mendapatkan teks yang bisa
+diubah, salin ke array: <code>char name[] = "keiko";</code>.</p>
+<div class="note">
+<p>GCC punya opsi yang membuat tipe literal menjadi
+<code>const char[]</code>, sehingga <code>char *name = "keiko";</code>
+memberi warning: <code>-Wwrite-strings</code>. Opsi itu tidak termasuk
+dalam <code>-Wall</code> atau <code>-Wextra</code>. Menulis
+<code>const</code> sendiri sudah cukup.</p>
+</div>
+<h2 id="parameter-const-char-">Parameter <code>const char *</code></h2>
+<p>Sejak Bab 22, fungsi yang membaca string ditulis dengan parameter
+seperti <code>const char text[]</code>. Bab 27 menunjukkan bahwa
+parameter array sebenarnya pointer, jadi dua baris ini artinya persis
+sama:</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="dt">size_t</span> count_char<span class="op">(</span><span class="dt">const</span> <span class="dt">char</span> text<span class="op">[],</span> <span class="dt">char</span> wanted<span class="op">);</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="dt">size_t</span> count_char<span class="op">(</span><span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>text<span class="op">,</span> <span class="dt">char</span> wanted<span class="op">);</span></span></code></pre></div>
+<p>Mulai sekarang buku ini menulis
+<strong><code>const char *</code></strong>, bentuk yang dipakai di
+library C dan dokumentasinya. Bab 25 menemukannya di prototipe
+<code>printf</code>. Aturan sebelumnya tetap berlaku:</p>
+<ul>
+<li><strong><code>const char *text</code></strong>: fungsinya membaca
+string. Pemanggil bisa mengirim array, literal, atau
+<code>const char *</code> lain.</li>
+<li><strong><code>char *out, size_t size</code></strong>: fungsinya
+menulis ke array milik pemanggil dan butuh ukurannya, yang tidak bisa
+diketahui dari pointer-nya.</li>
+</ul>
+<p>String tidak butuh parameter jumlah, karena <code>'\0'</code>
+menandai ujungnya.</p>
+<h2 id="menelusuri-string-dengan-pointer">Menelusuri string dengan
+pointer</h2>
+<p>Loop di Bab 22 memakai indeks, <code>text[i]</code>, sampai
+<code>text[i]</code> bernilai <code>'\0'</code>. Dengan pointer,
+loop-nya menggeser pointer itu sendiri, satu <code>char</code> setiap
+kali, dan membaca <code>*p</code>. Ini
+<a class="src-link" href="../exercises/28/03-walk.c" target="_blank" rel="noopener"><code>exercises/28/03-walk.c</code></a>:</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 28 example: walking through a string with a pointer instead</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="co">// of an index. The loop stops at the &#39;\0&#39; at the end.</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -o walk exercises/28/03-walk.c</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./walk</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;ctype.h&gt;</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a><span class="dt">size_t</span> count_char<span class="op">(</span><span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>text<span class="op">,</span> <span class="dt">char</span> wanted<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>    <span class="dt">size_t</span> count <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>p <span class="op">=</span> text<span class="op">;</span> <span class="op">*</span>p <span class="op">!=</span> <span class="ch">&#39;</span><span class="sc">\0</span><span class="ch">&#39;</span><span class="op">;</span> p<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(*</span>p <span class="op">==</span> wanted<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>            count<span class="op">++;</span></span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> count<span class="op">;</span></span>
+<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> make_upper<span class="op">(</span><span class="dt">char</span> <span class="op">*</span>text<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb9-20"><a href="#cb9-20" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">char</span> <span class="op">*</span>p <span class="op">=</span> text<span class="op">;</span> <span class="op">*</span>p <span class="op">!=</span> <span class="ch">&#39;</span><span class="sc">\0</span><span class="ch">&#39;</span><span class="op">;</span> p<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb9-21"><a href="#cb9-21" aria-hidden="true" tabindex="-1"></a>        <span class="op">*</span>p <span class="op">=</span> toupper<span class="op">(*</span>p<span class="op">);</span></span>
+<span id="cb9-22"><a href="#cb9-22" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb9-23"><a href="#cb9-23" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb9-24"><a href="#cb9-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-25"><a href="#cb9-25" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> print_spaced<span class="op">(</span><span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>text<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb9-26"><a href="#cb9-26" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> <span class="op">(*</span>text <span class="op">!=</span> <span class="ch">&#39;</span><span class="sc">\0</span><span class="ch">&#39;</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb9-27"><a href="#cb9-27" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%c</span><span class="st"> &quot;</span><span class="op">,</span> <span class="op">*</span>text<span class="op">);</span></span>
+<span id="cb9-28"><a href="#cb9-28" aria-hidden="true" tabindex="-1"></a>        text<span class="op">++;</span>                         <span class="co">// moves the local copy only</span></span>
+<span id="cb9-29"><a href="#cb9-29" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb9-30"><a href="#cb9-30" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">);</span></span>
+<span id="cb9-31"><a href="#cb9-31" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb9-32"><a href="#cb9-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-33"><a href="#cb9-33" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb9-34"><a href="#cb9-34" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span> name<span class="op">[</span><span class="dv">20</span><span class="op">]</span> <span class="op">=</span> <span class="st">&quot;banana bread&quot;</span><span class="op">;</span></span>
+<span id="cb9-35"><a href="#cb9-35" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-36"><a href="#cb9-36" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;&#39;a&#39; appears </span><span class="sc">%zu</span><span class="st"> times</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> count_char<span class="op">(</span>name<span class="op">,</span> <span class="ch">&#39;a&#39;</span><span class="op">));</span></span>
+<span id="cb9-37"><a href="#cb9-37" aria-hidden="true" tabindex="-1"></a>    print_spaced<span class="op">(</span>name<span class="op">);</span></span>
+<span id="cb9-38"><a href="#cb9-38" aria-hidden="true" tabindex="-1"></a>    make_upper<span class="op">(</span>name<span class="op">);</span></span>
+<span id="cb9-39"><a href="#cb9-39" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%s\n</span><span class="st">&quot;</span><span class="op">,</span> name<span class="op">);</span></span>
+<span id="cb9-40"><a href="#cb9-40" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb9-41"><a href="#cb9-41" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>&#39;a&#39; appears 4 times
+b a n a n a   b r e a d 
+BANANA BREAD</code></pre>
+<ul>
+<li><strong><code>for (const char *p = text; *p != '\0'; p++)</code></strong>:
+<code>p</code> mulai di karakter pertama dan pindah ke karakter
+berikutnya setiap putaran. <code>*p</code> adalah karakter yang
+ditunjuknya. Loop-nya tidak butuh indeks maupun panjang.</li>
+<li><strong><code>make_upper</code></strong> menulis lewat pointer,
+<code>*p = toupper(*p);</code>, jadi parameternya <code>char *</code>
+tanpa <code>const</code>.</li>
+<li><strong><code>print_spaced</code></strong> menggeser parameternya
+sendiri, <code>text++</code>. Parameter adalah salinan (Bab 21), jadi
+ini hanya menggeser pointer milik fungsi itu; <code>name</code> di
+<code>main</code> tetap menunjuk ke awal.</li>
+</ul>
+<p>Loop dengan indeks dan dengan pointer menghasilkan kode yang hampir
+sama. Pakai yang lebih jelas dibaca; loop pointer umum di kode C yang
+akan kamu baca, dan menjadi pilihan wajar ketika sebuah fungsi
+mengembalikan posisi di dalam string, seperti fungsi-fungsi
+pencarian.</p>
+<div class="try-this">
+<p>Tulis <code>size_t count_vowels(const char *text)</code> di
+<a class="src-link" href="../exercises/28/03-walk.c" target="_blank" rel="noopener"><code>exercises/28/03-walk.c</code></a> dengan loop pointer, dan panggil
+dari <code>main</code>. Lalu coba ubah <code>*p</code> di dalam
+<code>count_char</code>. Apa kata GCC?</p>
+</div>
+<h2 id="mencari-strchr-strrchr-strstr">Mencari: <code>strchr</code>,
+<code>strrchr</code>, <code>strstr</code></h2>
+<p>Bab 14 menunda fungsi-fungsi ini, karena hasilnya pointer. Ketiganya
+ada di <code>&lt;string.h&gt;</code>:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Fungsi</th>
+<th>Mencari</th>
+<th>Mengembalikan</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>strchr(text, c)</code></td>
+<td><code>c</code> pertama di <code>text</code></td>
+<td>pointer ke sana, atau <code>NULL</code></td>
+</tr>
+<tr>
+<td><code>strrchr(text, c)</code></td>
+<td><code>c</code> terakhir di <code>text</code></td>
+<td>pointer ke sana, atau <code>NULL</code></td>
+</tr>
+<tr>
+<td><code>strstr(text, part)</code></td>
+<td>tempat pertama <code>part</code> dimulai</td>
+<td>pointer ke sana, atau <code>NULL</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Pointer ke hasil temuan lebih berguna daripada ya atau tidak: dari
+situ program bisa mencetak teks sesudahnya, melanjutkan pencarian
+sesudahnya, atau menghitung posisinya. Ini
+<a class="src-link" href="../exercises/28/04-search.c" target="_blank" rel="noopener"><code>exercises/28/04-search.c</code></a>:</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 28 example: strchr, strrchr and strstr return a pointer to</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="co">// the match, or NULL. Pointer subtraction turns a match into a position.</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -o search exercises/28/04-search.c</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./search</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stddef.h&gt;</span></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;string.h&gt;</span></span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>    <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>email <span class="op">=</span> <span class="st">&quot;budi.santoso@mail.example.com&quot;</span><span class="op">;</span></span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a>    <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>at <span class="op">=</span> strchr<span class="op">(</span>email<span class="op">,</span> <span class="ch">&#39;@&#39;</span><span class="op">);</span></span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>at <span class="op">!=</span> NULL<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a>        <span class="dt">ptrdiff_t</span> position <span class="op">=</span> at <span class="op">-</span> email<span class="op">;</span></span>
+<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;&#39;@&#39; at position </span><span class="sc">%td\n</span><span class="st">&quot;</span><span class="op">,</span> position<span class="op">);</span></span>
+<span id="cb11-17"><a href="#cb11-17" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;Domain: </span><span class="sc">%s\n</span><span class="st">&quot;</span><span class="op">,</span> at <span class="op">+</span> <span class="dv">1</span><span class="op">);</span></span>
+<span id="cb11-18"><a href="#cb11-18" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;User:   </span><span class="sc">%.*s\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="op">(</span><span class="dt">int</span><span class="op">)</span> position<span class="op">,</span> email<span class="op">);</span></span>
+<span id="cb11-19"><a href="#cb11-19" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb11-20"><a href="#cb11-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-21"><a href="#cb11-21" aria-hidden="true" tabindex="-1"></a>    <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>last_dot <span class="op">=</span> strrchr<span class="op">(</span>email<span class="op">,</span> <span class="ch">&#39;.&#39;</span><span class="op">);</span></span>
+<span id="cb11-22"><a href="#cb11-22" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>last_dot <span class="op">!=</span> NULL<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb11-23"><a href="#cb11-23" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;Last &#39;.&#39; at position </span><span class="sc">%td</span><span class="st">, ending: </span><span class="sc">%s\n</span><span class="st">&quot;</span><span class="op">,</span> last_dot <span class="op">-</span> email<span class="op">,</span> last_dot<span class="op">);</span></span>
+<span id="cb11-24"><a href="#cb11-24" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb11-25"><a href="#cb11-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-26"><a href="#cb11-26" aria-hidden="true" tabindex="-1"></a>    <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>found <span class="op">=</span> strstr<span class="op">(</span>email<span class="op">,</span> <span class="st">&quot;example&quot;</span><span class="op">);</span></span>
+<span id="cb11-27"><a href="#cb11-27" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>found <span class="op">!=</span> NULL<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb11-28"><a href="#cb11-28" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">\&quot;</span><span class="st">example</span><span class="sc">\&quot;</span><span class="st"> starts at position </span><span class="sc">%td\n</span><span class="st">&quot;</span><span class="op">,</span> found <span class="op">-</span> email<span class="op">);</span></span>
+<span id="cb11-29"><a href="#cb11-29" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb11-30"><a href="#cb11-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-31"><a href="#cb11-31" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>strchr<span class="op">(</span>email<span class="op">,</span> <span class="ch">&#39;#&#39;</span><span class="op">)</span> <span class="op">==</span> NULL<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb11-32"><a href="#cb11-32" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;No &#39;#&#39; in the address</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">);</span></span>
+<span id="cb11-33"><a href="#cb11-33" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb11-34"><a href="#cb11-34" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb11-35"><a href="#cb11-35" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>&#39;@&#39; at position 12
+Domain: mail.example.com
+User:   budi.santoso
+Last &#39;.&#39; at position 25, ending: .com
+&quot;example&quot; starts at position 18
+No &#39;#&#39; in the address</code></pre>
+<ul>
+<li><strong>Periksa <code>NULL</code> dulu.</strong> Kalau tidak ada
+yang cocok, hasilnya <code>NULL</code>, dan <code>at + 1</code> atau
+<code>printf("%s", at)</code> akan memakai pointer ke tidak ada apa-apa
+(Bab 26).</li>
+<li><strong><code>at + 1</code></strong> menunjuk satu karakter sesudah
+<code>@</code>, jadi <code>%s</code> mencetak sisa string dari situ:
+domain-nya. Tidak ada salinan; teksnya sama, dibaca dari titik awal yang
+lebih belakang.</li>
+<li><strong><code>at - email</code></strong> mengurangkan dua pointer ke
+string yang sama, yang menghasilkan jumlah elemen di antara keduanya:
+posisi <code>@</code>, sebagai indeks. Tipe selisih pointer adalah
+<strong><code>ptrdiff_t</code></strong>, dari
+<code>&lt;stddef.h&gt;</code>, tipe integer bertanda;
+<code>printf</code> mencetaknya dengan
+<strong><code>%td</code></strong>. Mengurangkan pointer ke dua array
+yang berbeda tidak diperbolehkan dan memberi angka tanpa arti.</li>
+<li><strong><code>%.*s</code></strong> mencetak paling banyak sejumlah
+karakter dari sebuah string. Tanda <code>.</code> dari <code>%.2f</code>
+(Bab 9) juga berlaku untuk <code>%s</code>, di mana ia membatasi jumlah
+karakter, dan <code>*</code> berarti "ambil angkanya dari argumen
+berikutnya", yang harus berupa <code>int</code>. Jadi
+<code>printf("%.*s", 12, email)</code> mencetak 12 karakter pertama:
+bagian sebelum <code>@</code>, tanpa menyalinnya ke mana pun.</li>
+</ul>
+<p>Hasil <code>strchr</code> pada <code>const char *</code> kembali
+sebagai <code>char *</code>, karena alasan sejarah yang sama dengan tipe
+literal. Simpan di <code>const char *</code>, seperti di atas, supaya
+<code>const</code>-nya tidak hilang.</p>
+<div class="try-this">
+<p>Di <a class="src-link" href="../exercises/28/04-search.c" target="_blank" rel="noopener"><code>exercises/28/04-search.c</code></a>, cetak bagian domain sebelum
+<code>.</code> pertamanya dengan <code>strchr(at, '.')</code> dan
+<code>%.*s</code>. Lalu ubah <code>email</code> menjadi teks tanpa
+<code>@</code> dan jalankan lagi.</p>
+</div>
+<h2 id="memecah-teks-menjadi-field">Memecah teks menjadi field</h2>
+<p>Baris seperti <code>Budi,12,,Bandung</code> berisi field yang
+dipisahkan koma. Untuk memecahnya, cari setiap koma dengan
+<code>strchr</code>, dan pakai bagian dari awal saat ini sampai koma
+itu. Field berikutnya mulai tepat sesudah koma. Ini
+<a class="src-link" href="../exercises/28/05-split.c" target="_blank" rel="noopener"><code>exercises/28/05-split.c</code></a>:</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 28 example: split a line at every comma with strchr, without</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="co">// changing the line. Each field is a start pointer and a length.</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -o split exercises/28/05-split.c</span></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./split</span></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdbool.h&gt;</span></span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;string.h&gt;</span></span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> print_fields<span class="op">(</span><span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>line<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a>    <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>start <span class="op">=</span> line<span class="op">;</span></span>
+<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> number <span class="op">=</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-14"><a href="#cb13-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> <span class="op">(</span><span class="kw">true</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb13-15"><a href="#cb13-15" aria-hidden="true" tabindex="-1"></a>        <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>comma <span class="op">=</span> strchr<span class="op">(</span>start<span class="op">,</span> <span class="ch">&#39;,&#39;</span><span class="op">);</span></span>
+<span id="cb13-16"><a href="#cb13-16" aria-hidden="true" tabindex="-1"></a>        <span class="dt">size_t</span> length <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb13-17"><a href="#cb13-17" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>comma <span class="op">!=</span> NULL<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb13-18"><a href="#cb13-18" aria-hidden="true" tabindex="-1"></a>            length <span class="op">=</span> comma <span class="op">-</span> start<span class="op">;</span></span>
+<span id="cb13-19"><a href="#cb13-19" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span> <span class="cf">else</span> <span class="op">{</span></span>
+<span id="cb13-20"><a href="#cb13-20" aria-hidden="true" tabindex="-1"></a>            length <span class="op">=</span> strlen<span class="op">(</span>start<span class="op">);</span>     <span class="co">// the last field</span></span>
+<span id="cb13-21"><a href="#cb13-21" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb13-22"><a href="#cb13-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-23"><a href="#cb13-23" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%d</span><span class="st">: [</span><span class="sc">%.*s</span><span class="st">]</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> number<span class="op">,</span> <span class="op">(</span><span class="dt">int</span><span class="op">)</span> length<span class="op">,</span> start<span class="op">);</span></span>
+<span id="cb13-24"><a href="#cb13-24" aria-hidden="true" tabindex="-1"></a>        number<span class="op">++;</span></span>
+<span id="cb13-25"><a href="#cb13-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-26"><a href="#cb13-26" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>comma <span class="op">==</span> NULL<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb13-27"><a href="#cb13-27" aria-hidden="true" tabindex="-1"></a>            <span class="cf">break</span><span class="op">;</span></span>
+<span id="cb13-28"><a href="#cb13-28" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb13-29"><a href="#cb13-29" aria-hidden="true" tabindex="-1"></a>        start <span class="op">=</span> comma <span class="op">+</span> <span class="dv">1</span><span class="op">;</span>              <span class="co">// the next field starts after it</span></span>
+<span id="cb13-30"><a href="#cb13-30" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb13-31"><a href="#cb13-31" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb13-32"><a href="#cb13-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-33"><a href="#cb13-33" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb13-34"><a href="#cb13-34" aria-hidden="true" tabindex="-1"></a>    <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>line <span class="op">=</span> <span class="st">&quot;Budi,12,,Bandung&quot;</span><span class="op">;</span></span>
+<span id="cb13-35"><a href="#cb13-35" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-36"><a href="#cb13-36" aria-hidden="true" tabindex="-1"></a>    print_fields<span class="op">(</span>line<span class="op">);</span></span>
+<span id="cb13-37"><a href="#cb13-37" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;Line afterwards: </span><span class="sc">%s\n</span><span class="st">&quot;</span><span class="op">,</span> line<span class="op">);</span></span>
+<span id="cb13-38"><a href="#cb13-38" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb13-39"><a href="#cb13-39" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>1: [Budi]
+2: [12]
+3: []
+4: [Bandung]
+Line afterwards: Budi,12,,Bandung</code></pre>
+<p>Sebuah field digambarkan oleh dua nilai: pointer ke awalnya, dan
+panjangnya. <code>comma - start</code> adalah panjangnya, karena
+<code>comma</code> selalu berada di <code>start</code> atau sesudahnya.
+Field terakhir tidak punya koma sesudahnya, jadi panjangnya adalah sisa
+string. Tidak ada yang disalin dan barisnya tidak diubah, karena itu ia
+bisa berupa <code>const char *</code> ke sebuah literal.</p>
+<p>Field kosong di antara dua koma keluar sebagai <code>[]</code>, jadi
+program tahu field ketiga tidak diisi. Pada data seperti tabel (Bab 36
+membaca file jenis ini), itu penting: field keempat tetap field
+keempat.</p>
+<p>Untuk menyimpan field sebagai string tersendiri, salin ke array:
+<code>snprintf(field, sizeof(field), "%.*s", (int) length, start);</code>
+menulis paling banyak <code>length</code> karakter dan menambahkan
+<code>'\0'</code>.</p>
+<h2 id="strtok-untuk-dikenali"><code>strtok</code>, untuk dikenali</h2>
+<p><code>&lt;string.h&gt;</code> punya fungsi yang dibuat untuk memecah:
+<code>strtok</code>. Kamu akan menemuinya di kode orang lain, jadi
+berikut cara kerjanya dan kenapa buku ini tidak memakainya. Ini
+<a class="src-link" href="../exercises/28/06-strtok.c" target="_blank" rel="noopener"><code>exercises/28/06-strtok.c</code></a>:</p>
+<div class="sourceCode" id="cb15"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 28 example: strtok, for recognition. It writes &#39;\0&#39; into the</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="co">// line, skips empty fields, and keeps its position in a hidden variable.</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -o strtok exercises/28/06-strtok.c</span></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./strtok</span></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;string.h&gt;</span></span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span> line<span class="op">[</span><span class="dv">50</span><span class="op">]</span> <span class="op">=</span> <span class="st">&quot;Budi,12,,Bandung&quot;</span><span class="op">;</span>     <span class="co">// an array: strtok changes it</span></span>
+<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span> <span class="op">*</span>field <span class="op">=</span> strtok<span class="op">(</span>line<span class="op">,</span> <span class="st">&quot;,&quot;</span><span class="op">);</span>        <span class="co">// first call: the line</span></span>
+<span id="cb15-13"><a href="#cb15-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> <span class="op">(</span>field <span class="op">!=</span> NULL<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb15-14"><a href="#cb15-14" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;[</span><span class="sc">%s</span><span class="st">]</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> field<span class="op">);</span></span>
+<span id="cb15-15"><a href="#cb15-15" aria-hidden="true" tabindex="-1"></a>        field <span class="op">=</span> strtok<span class="op">(</span>NULL<span class="op">,</span> <span class="st">&quot;,&quot;</span><span class="op">);</span>          <span class="co">// later calls: NULL</span></span>
+<span id="cb15-16"><a href="#cb15-16" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb15-17"><a href="#cb15-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-18"><a href="#cb15-18" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;Line afterwards: </span><span class="sc">%s\n</span><span class="st">&quot;</span><span class="op">,</span> line<span class="op">);</span></span>
+<span id="cb15-19"><a href="#cb15-19" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb15-20"><a href="#cb15-20" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>[Budi]
+[12]
+[Bandung]
+Line afterwards: Budi</code></pre>
+<p>Tiga masalah terlihat dari jalannya yang singkat ini:</p>
+<ul>
+<li><strong>Ia mengubah input-nya.</strong> <code>strtok</code> menulis
+<code>'\0'</code> di atas setiap pemisah yang ditemukannya. Sesudahnya
+<code>line</code> berakhir setelah <code>Budi</code>. Ia sama sekali
+tidak bisa dipakai pada literal atau <code>const char *</code>: itu
+crash dari awal bab ini.</li>
+<li><strong>Ia melewati field kosong.</strong> Dua koma berurutan
+dihitung satu, jadi field ketiga yang kosong hilang dan
+<code>Bandung</code> terlihat seperti field ke-3.</li>
+<li><strong>Ia menyimpan state tersembunyi.</strong> Panggilan pertama
+menerima barisnya; panggilan berikutnya mengirim <code>NULL</code> dan
+<code>strtok</code> melanjutkan dari posisi yang disimpannya di variabel
+<code>static</code> tersembunyi (Bab 24). Hanya satu pemecahan yang bisa
+berjalan dalam satu waktu: memecah setiap field lagi dengan
+<code>strtok</code> di dalam loop-nya akan menimpa posisi yang disimpan
+untuk pemecahan luar.</li>
+</ul>
+<p>Loop dengan <code>strchr</code> tidak punya satu pun masalah ini,
+jadi buku ini memecah teks dengan cara itu.</p>
+<h2 id="daftar-string-pointer-atau-baris">Daftar string: pointer atau
+baris</h2>
+<p>Bab 23 menyimpan daftar string di array <code>char</code> dua dimensi
+seperti <code>char names[3][20]</code>. Untuk daftar teks yang tetap ada
+cara yang lebih ringan: <strong>array berisi pointer</strong>,
+masing-masing menunjuk ke sebuah literal. Ini
+<a class="src-link" href="../exercises/28/07-name-lists.c" target="_blank" rel="noopener"><code>exercises/28/07-name-lists.c</code></a>:</p>
+<div class="sourceCode" id="cb17"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 28 example: two ways to keep a list of strings. An array of</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="co">// const char pointers to literals, and a 2D char array with copies.</span></span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -o name-lists exercises/28/07-name-lists.c</span></span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./name-lists</span></span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> print_list<span class="op">(</span><span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>items<span class="op">[],</span> <span class="dt">size_t</span> count<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">size_t</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> count<span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb17-10"><a href="#cb17-10" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;  </span><span class="sc">%zu</span><span class="st">. </span><span class="sc">%s\n</span><span class="st">&quot;</span><span class="op">,</span> i <span class="op">+</span> <span class="dv">1</span><span class="op">,</span> items<span class="op">[</span>i<span class="op">]);</span></span>
+<span id="cb17-11"><a href="#cb17-11" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb17-12"><a href="#cb17-12" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb17-13"><a href="#cb17-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-14"><a href="#cb17-14" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb17-15"><a href="#cb17-15" aria-hidden="true" tabindex="-1"></a>    <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>moves<span class="op">[]</span> <span class="op">=</span> <span class="op">{</span><span class="st">&quot;rock&quot;</span><span class="op">,</span> <span class="st">&quot;paper&quot;</span><span class="op">,</span> <span class="st">&quot;scissors&quot;</span><span class="op">,</span> <span class="st">&quot;lizard&quot;</span><span class="op">,</span> <span class="st">&quot;Spock&quot;</span><span class="op">};</span></span>
+<span id="cb17-16"><a href="#cb17-16" aria-hidden="true" tabindex="-1"></a>    <span class="dt">size_t</span> move_count <span class="op">=</span> <span class="kw">sizeof</span><span class="op">(</span>moves<span class="op">)</span> <span class="op">/</span> <span class="kw">sizeof</span><span class="op">(</span>moves<span class="op">[</span><span class="dv">0</span><span class="op">]);</span></span>
+<span id="cb17-17"><a href="#cb17-17" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span> names<span class="op">[</span><span class="dv">3</span><span class="op">][</span><span class="dv">20</span><span class="op">]</span> <span class="op">=</span> <span class="op">{</span><span class="st">&quot;Ana&quot;</span><span class="op">,</span> <span class="st">&quot;Budi&quot;</span><span class="op">,</span> <span class="st">&quot;Keiko&quot;</span><span class="op">};</span></span>
+<span id="cb17-18"><a href="#cb17-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-19"><a href="#cb17-19" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;sizeof(moves): </span><span class="sc">%zu</span><span class="st"> (</span><span class="sc">%zu</span><span class="st"> pointers)</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="kw">sizeof</span><span class="op">(</span>moves<span class="op">),</span> move_count<span class="op">);</span></span>
+<span id="cb17-20"><a href="#cb17-20" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;sizeof(names): </span><span class="sc">%zu</span><span class="st"> (3 rows of 20)</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="kw">sizeof</span><span class="op">(</span>names<span class="op">));</span></span>
+<span id="cb17-21"><a href="#cb17-21" aria-hidden="true" tabindex="-1"></a>    print_list<span class="op">(</span>moves<span class="op">,</span> move_count<span class="op">);</span></span>
+<span id="cb17-22"><a href="#cb17-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-23"><a href="#cb17-23" aria-hidden="true" tabindex="-1"></a>    <span class="co">// Swapping two pointers moves no text.</span></span>
+<span id="cb17-24"><a href="#cb17-24" aria-hidden="true" tabindex="-1"></a>    <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>temp <span class="op">=</span> moves<span class="op">[</span><span class="dv">0</span><span class="op">];</span></span>
+<span id="cb17-25"><a href="#cb17-25" aria-hidden="true" tabindex="-1"></a>    moves<span class="op">[</span><span class="dv">0</span><span class="op">]</span> <span class="op">=</span> moves<span class="op">[</span><span class="dv">4</span><span class="op">];</span></span>
+<span id="cb17-26"><a href="#cb17-26" aria-hidden="true" tabindex="-1"></a>    moves<span class="op">[</span><span class="dv">4</span><span class="op">]</span> <span class="op">=</span> temp<span class="op">;</span></span>
+<span id="cb17-27"><a href="#cb17-27" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;After the swap:</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">);</span></span>
+<span id="cb17-28"><a href="#cb17-28" aria-hidden="true" tabindex="-1"></a>    print_list<span class="op">(</span>moves<span class="op">,</span> move_count<span class="op">);</span></span>
+<span id="cb17-29"><a href="#cb17-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-30"><a href="#cb17-30" aria-hidden="true" tabindex="-1"></a>    <span class="co">// Each row of names is its own copy, so it can be changed.</span></span>
+<span id="cb17-31"><a href="#cb17-31" aria-hidden="true" tabindex="-1"></a>    names<span class="op">[</span><span class="dv">1</span><span class="op">][</span><span class="dv">0</span><span class="op">]</span> <span class="op">=</span> <span class="ch">&#39;R&#39;</span><span class="op">;</span></span>
+<span id="cb17-32"><a href="#cb17-32" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;names[1]: </span><span class="sc">%s\n</span><span class="st">&quot;</span><span class="op">,</span> names<span class="op">[</span><span class="dv">1</span><span class="op">]);</span></span>
+<span id="cb17-33"><a href="#cb17-33" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb17-34"><a href="#cb17-34" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>sizeof(moves): 40 (5 pointers)
+sizeof(names): 60 (3 rows of 20)
+  1. rock
+  2. paper
+  3. scissors
+  4. lizard
+  5. Spock
+After the swap:
+  1. Spock
+  2. paper
+  3. scissors
+  4. lizard
+  5. rock
+names[1]: Rudi</code></pre>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th><code>const char *moves[5]</code></th>
+<th><code>char names[3][20]</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Berisi</td>
+<td>5 alamat literal</td>
+<td>3 baris berisi 20 <code>char</code> dengan salinan</td>
+</tr>
+<tr>
+<td>Panjang tiap string</td>
+<td>bebas</td>
+<td>paling banyak 19</td>
+</tr>
+<tr>
+<td>Teks bisa diubah</td>
+<td>tidak</td>
+<td>ya</td>
+</tr>
+<tr>
+<td>Menukar dua entri</td>
+<td>tukar dua pointer</td>
+<td>salin dua string</td>
+</tr>
+<tr>
+<td>Cocok untuk</td>
+<td>daftar tetap: menu, nama gerakan</td>
+<td>teks yang dibaca saat program jalan</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong><code>const char *moves[]</code></strong> tidak menulis
+ukurannya; initialiser-nya punya 5 entri, jadi array-nya punya 5 elemen,
+masing-masing pointer berukuran 8 byte. Setiap string boleh punya
+panjang sendiri; tidak ada baris yang harus muat untuk yang
+terpanjang.</li>
+<li><strong>Menukar</strong> dua entri berarti menukar dua alamat dengan
+pointer sementara. Teksnya tetap di tempatnya.</li>
+<li><strong><code>print_list(const char *items[], size_t count)</code></strong>
+adalah parameter array biasa: array berisi <code>const char *</code>.
+Bandingkan dengan <code>const char items[][9]</code> di Bab 23, yang
+menetapkan panjang setiap baris.</li>
+<li><strong><code>names</code></strong> menyimpan salinannya sendiri,
+jadi <code>names[1][0] = 'R'</code> diperbolehkan. Perubahan yang sama
+lewat <code>moves[1]</code> akan menulis ke sebuah literal.</li>
+</ul>
+<p>Teks yang dibaca program, dengan <code>fgets</code> misalnya, butuh
+memori sendiri; array berisi pointer hanya bisa dipakai untuknya kalau
+setiap pointer punya sesuatu untuk ditunjuk. Bab 29 memberi setiap
+string memorinya sendiri dengan <code>malloc</code>.</p>
+<h2 id="mengurutkan-string-dengan-qsort">Mengurutkan string dengan
+<code>qsort</code></h2>
+<p>Bab 27 mengurutkan angka dengan <code>qsort</code> dan fungsi
+pembanding yang menerima dua pointer <code>const void *</code> ke
+elemen. Untuk string, fungsi pembanding menyerahkan kedua string ke
+<code>strcmp</code> (Bab 14), yang hasilnya sudah punya tanda yang
+dibutuhkan <code>qsort</code>. Apa yang ditunjuk pointer itu bergantung
+pada cara daftarnya disimpan. Ini
+<a class="src-link" href="../exercises/28/08-sort-strings.c" target="_blank" rel="noopener"><code>exercises/28/08-sort-strings.c</code></a>:</p>
+<div class="sourceCode" id="cb19"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 28 example: sorting strings with qsort. The compare function</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a><span class="co">// receives pointers to two elements and passes the strings to strcmp.</span></span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -o sort-strings exercises/28/08-sort-strings.c</span></span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./sort-strings</span></span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdlib.h&gt;</span></span>
+<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;string.h&gt;</span></span>
+<span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-10"><a href="#cb19-10" aria-hidden="true" tabindex="-1"></a><span class="co">// For an array of const char *: each element is a pointer, so qsort</span></span>
+<span id="cb19-11"><a href="#cb19-11" aria-hidden="true" tabindex="-1"></a><span class="co">// passes a pointer to a pointer.</span></span>
+<span id="cb19-12"><a href="#cb19-12" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> compare_pointers<span class="op">(</span><span class="dt">const</span> <span class="dt">void</span> <span class="op">*</span>a<span class="op">,</span> <span class="dt">const</span> <span class="dt">void</span> <span class="op">*</span>b<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb19-13"><a href="#cb19-13" aria-hidden="true" tabindex="-1"></a>    <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span><span class="dt">const</span> <span class="op">*</span>left <span class="op">=</span> a<span class="op">;</span></span>
+<span id="cb19-14"><a href="#cb19-14" aria-hidden="true" tabindex="-1"></a>    <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span><span class="dt">const</span> <span class="op">*</span>right <span class="op">=</span> b<span class="op">;</span></span>
+<span id="cb19-15"><a href="#cb19-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> strcmp<span class="op">(*</span>left<span class="op">,</span> <span class="op">*</span>right<span class="op">);</span></span>
+<span id="cb19-16"><a href="#cb19-16" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb19-17"><a href="#cb19-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-18"><a href="#cb19-18" aria-hidden="true" tabindex="-1"></a><span class="co">// For a 2D char array: each element is a row, so qsort passes the</span></span>
+<span id="cb19-19"><a href="#cb19-19" aria-hidden="true" tabindex="-1"></a><span class="co">// address of the row, which is where the string starts.</span></span>
+<span id="cb19-20"><a href="#cb19-20" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> compare_rows<span class="op">(</span><span class="dt">const</span> <span class="dt">void</span> <span class="op">*</span>a<span class="op">,</span> <span class="dt">const</span> <span class="dt">void</span> <span class="op">*</span>b<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb19-21"><a href="#cb19-21" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> strcmp<span class="op">(</span>a<span class="op">,</span> b<span class="op">);</span></span>
+<span id="cb19-22"><a href="#cb19-22" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb19-23"><a href="#cb19-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-24"><a href="#cb19-24" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb19-25"><a href="#cb19-25" aria-hidden="true" tabindex="-1"></a>    <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>cities<span class="op">[]</span> <span class="op">=</span> <span class="op">{</span><span class="st">&quot;Medan&quot;</span><span class="op">,</span> <span class="st">&quot;Bandung&quot;</span><span class="op">,</span> <span class="st">&quot;Surabaya&quot;</span><span class="op">,</span> <span class="st">&quot;Ambon&quot;</span><span class="op">,</span> <span class="st">&quot;Denpasar&quot;</span><span class="op">};</span></span>
+<span id="cb19-26"><a href="#cb19-26" aria-hidden="true" tabindex="-1"></a>    <span class="dt">size_t</span> city_count <span class="op">=</span> <span class="kw">sizeof</span><span class="op">(</span>cities<span class="op">)</span> <span class="op">/</span> <span class="kw">sizeof</span><span class="op">(</span>cities<span class="op">[</span><span class="dv">0</span><span class="op">]);</span></span>
+<span id="cb19-27"><a href="#cb19-27" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span> names<span class="op">[</span><span class="dv">4</span><span class="op">][</span><span class="dv">20</span><span class="op">]</span> <span class="op">=</span> <span class="op">{</span><span class="st">&quot;Keiko&quot;</span><span class="op">,</span> <span class="st">&quot;Ana&quot;</span><span class="op">,</span> <span class="st">&quot;Mei&quot;</span><span class="op">,</span> <span class="st">&quot;Budi&quot;</span><span class="op">};</span></span>
+<span id="cb19-28"><a href="#cb19-28" aria-hidden="true" tabindex="-1"></a>    <span class="dt">size_t</span> name_count <span class="op">=</span> <span class="kw">sizeof</span><span class="op">(</span>names<span class="op">)</span> <span class="op">/</span> <span class="kw">sizeof</span><span class="op">(</span>names<span class="op">[</span><span class="dv">0</span><span class="op">]);</span></span>
+<span id="cb19-29"><a href="#cb19-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-30"><a href="#cb19-30" aria-hidden="true" tabindex="-1"></a>    qsort<span class="op">(</span>cities<span class="op">,</span> city_count<span class="op">,</span> <span class="kw">sizeof</span><span class="op">(</span>cities<span class="op">[</span><span class="dv">0</span><span class="op">]),</span> compare_pointers<span class="op">);</span></span>
+<span id="cb19-31"><a href="#cb19-31" aria-hidden="true" tabindex="-1"></a>    qsort<span class="op">(</span>names<span class="op">,</span> name_count<span class="op">,</span> <span class="kw">sizeof</span><span class="op">(</span>names<span class="op">[</span><span class="dv">0</span><span class="op">]),</span> compare_rows<span class="op">);</span></span>
+<span id="cb19-32"><a href="#cb19-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-33"><a href="#cb19-33" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">size_t</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> city_count<span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb19-34"><a href="#cb19-34" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%s</span><span class="st"> &quot;</span><span class="op">,</span> cities<span class="op">[</span>i<span class="op">]);</span></span>
+<span id="cb19-35"><a href="#cb19-35" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb19-36"><a href="#cb19-36" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">);</span></span>
+<span id="cb19-37"><a href="#cb19-37" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">size_t</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> name_count<span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb19-38"><a href="#cb19-38" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%s</span><span class="st"> &quot;</span><span class="op">,</span> names<span class="op">[</span>i<span class="op">]);</span></span>
+<span id="cb19-39"><a href="#cb19-39" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb19-40"><a href="#cb19-40" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">);</span></span>
+<span id="cb19-41"><a href="#cb19-41" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb19-42"><a href="#cb19-42" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>Ambon Bandung Denpasar Medan Surabaya 
+Ana Budi Keiko Mei </code></pre>
+<ul>
+<li><strong>Array berisi pointer.</strong> Setiap elemen adalah
+<code>const char *</code>. <code>qsort</code> mengirim alamat elemen,
+jadi fungsi pembanding menerima pointer ke pointer:
+<code>const char *const *</code> dibaca "pointer ke elemen
+<code>const</code>, yang berupa pointer ke <code>const char</code>".
+<code>*left</code> lalu adalah string-nya. Menyimpan <code>a</code> di
+pointer bertipe sama dengan cast <code>(const int *) a</code> di Bab 27:
+<code>const void *</code> berubah tanpa cast. <code>qsort</code> menukar
+pointer-nya, bukan teksnya.</li>
+<li><strong>Array <code>char</code> 2D.</strong> Setiap elemen adalah
+satu baris, dan alamat sebuah baris adalah alamat <code>char</code>
+pertamanya. Pointer yang dikirim <code>qsort</code> adalah string-nya
+sendiri, jadi <code>strcmp(a, b)</code> langsung berjalan.
+<code>qsort</code> menyalin baris utuh 20 byte untuk menukarnya.</li>
+</ul>
+<div class="warn">
+<p>Mencampur keduanya bisa di-compile tanpa warning, karena
+<code>const void *</code> bisa diubah ke tipe pointer apa pun.
+<code>strcmp(a, b)</code> pada array berisi pointer membandingkan byte
+alamatnya seolah-olah teks, dan urutannya keluar salah. Periksa apa
+sebenarnya satu elemen sebelum menulis fungsi pembandingnya.</p>
+</div>
+<p><code>strcmp</code> membandingkan kode karakter, jadi semua huruf
+besar diurutkan sebelum semua huruf kecil (Bab 14): <code>Zoe</code>
+datang sebelum <code>ana</code>.</p>
+<h2 id="menyusun-teks-di-sebuah-offset">Menyusun teks di sebuah
+offset</h2>
+<p>Bab 14 menggabungkan string dengan
+<code>snprintf(dst, sizeof(dst), "%s%s", a, b)</code>, yang menulis
+seluruh hasilnya sekaligus. Untuk menambahkan potongan satu per satu di
+dalam loop, program perlu menulis di ujung teks yang sudah ada. Dengan
+pointer itu adalah <code>buf + len</code>: alamat <code>'\0'</code>
+sesudah <code>len</code> karakter. Tempat yang tersisa dari situ adalah
+<code>sizeof(buf) - len</code>:</p>
+<div class="sourceCode" id="cb21"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>snprintf<span class="op">(</span>buf <span class="op">+</span> len<span class="op">,</span> <span class="kw">sizeof</span><span class="op">(</span>buf<span class="op">)</span> <span class="op">-</span> len<span class="op">,</span> <span class="st">&quot; </span><span class="sc">%s</span><span class="st">&quot;</span><span class="op">,</span> word<span class="op">);</span></span></code></pre></div>
+<p><code>snprintf</code> mengembalikan berapa karakter yang
+<strong>ingin</strong> ditulisnya, tanpa menghitung <code>'\0'</code>.
+Kalau angka itu paling sedikit sama dengan tempat yang tersisa,
+potongannya tidak muat dan terpotong. Ini
+<a class="src-link" href="../exercises/28/09-append.c" target="_blank" rel="noopener"><code>exercises/28/09-append.c</code></a>:</p>
+<div class="sourceCode" id="cb22"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 28 example: build a line piece by piece with snprintf at an</span></span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a><span class="co">// offset. out + *len is where the next piece goes, size - *len is the</span></span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a><span class="co">// room left.</span></span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -o append exercises/28/09-append.c</span></span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./append</span></span>
+<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdbool.h&gt;</span></span>
+<span id="cb22-8"><a href="#cb22-8" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb22-9"><a href="#cb22-9" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;string.h&gt;</span></span>
+<span id="cb22-10"><a href="#cb22-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-11"><a href="#cb22-11" aria-hidden="true" tabindex="-1"></a><span class="co">// Adds a space and word to out, which holds *len characters, and</span></span>
+<span id="cb22-12"><a href="#cb22-12" aria-hidden="true" tabindex="-1"></a><span class="co">// updates *len. Returns false, and leaves out as it was, when the</span></span>
+<span id="cb22-13"><a href="#cb22-13" aria-hidden="true" tabindex="-1"></a><span class="co">// word does not fit.</span></span>
+<span id="cb22-14"><a href="#cb22-14" aria-hidden="true" tabindex="-1"></a><span class="dt">bool</span> append_word<span class="op">(</span><span class="dt">char</span> <span class="op">*</span>out<span class="op">,</span> <span class="dt">size_t</span> size<span class="op">,</span> <span class="dt">size_t</span> <span class="op">*</span>len<span class="op">,</span> <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>word<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb22-15"><a href="#cb22-15" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> written <span class="op">=</span> snprintf<span class="op">(</span>out <span class="op">+</span> <span class="op">*</span>len<span class="op">,</span> size <span class="op">-</span> <span class="op">*</span>len<span class="op">,</span> <span class="st">&quot; </span><span class="sc">%s</span><span class="st">&quot;</span><span class="op">,</span> word<span class="op">);</span></span>
+<span id="cb22-16"><a href="#cb22-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>written <span class="op">&lt;</span> <span class="dv">0</span> <span class="op">||</span> <span class="op">(</span><span class="dt">size_t</span><span class="op">)</span> written <span class="op">&gt;=</span> size <span class="op">-</span> <span class="op">*</span>len<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb22-17"><a href="#cb22-17" aria-hidden="true" tabindex="-1"></a>        out<span class="op">[*</span>len<span class="op">]</span> <span class="op">=</span> <span class="ch">&#39;</span><span class="sc">\0</span><span class="ch">&#39;</span><span class="op">;</span>               <span class="co">// cut off the partial word</span></span>
+<span id="cb22-18"><a href="#cb22-18" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="kw">false</span><span class="op">;</span></span>
+<span id="cb22-19"><a href="#cb22-19" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb22-20"><a href="#cb22-20" aria-hidden="true" tabindex="-1"></a>    <span class="op">*</span>len <span class="op">+=</span> written<span class="op">;</span></span>
+<span id="cb22-21"><a href="#cb22-21" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="kw">true</span><span class="op">;</span></span>
+<span id="cb22-22"><a href="#cb22-22" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb22-23"><a href="#cb22-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-24"><a href="#cb22-24" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb22-25"><a href="#cb22-25" aria-hidden="true" tabindex="-1"></a>    <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>items<span class="op">[]</span> <span class="op">=</span> <span class="op">{</span><span class="st">&quot;rope&quot;</span><span class="op">,</span> <span class="st">&quot;lamp&quot;</span><span class="op">,</span> <span class="st">&quot;map&quot;</span><span class="op">,</span> <span class="st">&quot;bread&quot;</span><span class="op">,</span> <span class="st">&quot;compass&quot;</span><span class="op">,</span> <span class="st">&quot;torch&quot;</span><span class="op">};</span></span>
+<span id="cb22-26"><a href="#cb22-26" aria-hidden="true" tabindex="-1"></a>    <span class="dt">size_t</span> count <span class="op">=</span> <span class="kw">sizeof</span><span class="op">(</span>items<span class="op">)</span> <span class="op">/</span> <span class="kw">sizeof</span><span class="op">(</span>items<span class="op">[</span><span class="dv">0</span><span class="op">]);</span></span>
+<span id="cb22-27"><a href="#cb22-27" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span> line<span class="op">[</span><span class="dv">32</span><span class="op">]</span> <span class="op">=</span> <span class="st">&quot;Bag:&quot;</span><span class="op">;</span></span>
+<span id="cb22-28"><a href="#cb22-28" aria-hidden="true" tabindex="-1"></a>    <span class="dt">size_t</span> len <span class="op">=</span> strlen<span class="op">(</span>line<span class="op">);</span></span>
+<span id="cb22-29"><a href="#cb22-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-30"><a href="#cb22-30" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">size_t</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> count<span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb22-31"><a href="#cb22-31" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(!</span>append_word<span class="op">(</span>line<span class="op">,</span> <span class="kw">sizeof</span><span class="op">(</span>line<span class="op">),</span> <span class="op">&amp;</span>len<span class="op">,</span> items<span class="op">[</span>i<span class="op">]))</span> <span class="op">{</span></span>
+<span id="cb22-32"><a href="#cb22-32" aria-hidden="true" tabindex="-1"></a>            printf<span class="op">(</span><span class="st">&quot;No room for </span><span class="sc">%s\n</span><span class="st">&quot;</span><span class="op">,</span> items<span class="op">[</span>i<span class="op">]);</span></span>
+<span id="cb22-33"><a href="#cb22-33" aria-hidden="true" tabindex="-1"></a>            <span class="cf">break</span><span class="op">;</span></span>
+<span id="cb22-34"><a href="#cb22-34" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb22-35"><a href="#cb22-35" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb22-36"><a href="#cb22-36" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%s</span><span class="st"> (</span><span class="sc">%zu</span><span class="st"> characters)</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> line<span class="op">,</span> len<span class="op">);</span></span>
+<span id="cb22-37"><a href="#cb22-37" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb22-38"><a href="#cb22-38" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>No room for compass
+Bag: rope lamp map bread (24 characters)</code></pre>
+<ul>
+<li><strong><code>len</code></strong> disimpan oleh pemanggil dan
+dikirim lewat alamatnya, jadi <code>append_word</code> bisa
+memajukannya: pola "pointer ke jumlah" dari Bab 26.</li>
+<li><strong><code>written &lt; 0</code></strong> adalah
+<code>snprintf</code> melaporkan error, yang tidak terjadi dengan
+<code>%s</code> tapi tidak ada ruginya diperiksa. Cast di
+<code>(size_t) written</code> aman sesudah pemeriksaan itu.</li>
+<li><strong>Kalau gagal</strong>, potongan yang terpotong dibuang dengan
+menulis <code>'\0'</code> kembali di <code>len</code>, jadi barisnya
+hanya berisi kata yang utuh. <code>" compass"</code> butuh 8 karakter
+ditambah <code>'\0'</code>, dan hanya tersisa 32 - 24 = 8 tempat.</li>
+<li><strong><code>len</code> disimpan</strong>, tidak dicari ulang
+dengan <code>strlen</code> setiap kali. Keduanya benar; menyimpannya
+menghindari membaca seluruh baris lagi untuk setiap kata.</li>
+</ul>
+<p>Tanpa pemeriksaan, <code>len</code> akan tumbuh melewati
+<code>sizeof(buf)</code> sesudah sebuah potongan terpotong, dan
+<code>sizeof(buf) - len</code> akan berputar menjadi <code>size_t</code>
+yang sangat besar: <code>snprintf</code> berikutnya akan menulis jauh
+melewati ujung array.</p>
+<h2 id="pr">PR</h2>
+<p>File PR ada di <a class="src-link" href="../exercises/28/homework/" target="_blank" rel="noopener"><code>exercises/28/homework/</code></a>. Setiap starter
+bisa langsung di-compile dan dijalankan. Ganti bagian <code>TODO</code>
+dengan kodemu sendiri.</p>
+<div class="homework">
+<h3 id="soal-1--panjang-dengan-pointer">Soal 1 — Panjang dengan
+pointer</h3>
+<p>Buka <a class="src-link" href="../exercises/28/homework/01-pointer-length.c" target="_blank" rel="noopener"><code>exercises/28/homework/01-pointer-length.c</code></a>. Tulis
+<code>size_t text_length(const char *text)</code>, yang menggeser
+pointer sampai <code>'\0'</code> dan mengembalikan panjangnya lewat
+pengurangan pointer, dan
+<code>const char *skip_spaces(const char *text)</code>, yang
+mengembalikan pointer ke karakter pertama yang bukan spasi. Jangan pakai
+<code>strlen</code> maupun indeks:</p>
+<pre><code>[hello] length 5
+[   two words] length 12, without leading spaces: [two words]
+[    ] length 4, without leading spaces: []</code></pre>
+<h3 id="soal-2--ekstensi-file">Soal 2 — Ekstensi file</h3>
+<p>Buka <a class="src-link" href="../exercises/28/homework/02-extension.c" target="_blank" rel="noopener"><code>exercises/28/homework/02-extension.c</code></a>. Tulis
+<code>const char *extension(const char *filename)</code>, yang
+mengembalikan teks sesudah <code>.</code> terakhir, atau string kosong
+kalau tidak ada <code>.</code> atau kalau satu-satunya <code>.</code>
+adalah karakter pertama. Jangan pernah mengembalikan
+<code>NULL</code>:</p>
+<pre><code>notes.txt -&gt; [txt]
+archive.tar.gz -&gt; [gz]
+README -&gt; []
+.bashrc -&gt; []
+photo. -&gt; []</code></pre>
+<h3 id="soal-3--menghitung-kata">Soal 3 — Menghitung kata</h3>
+<p>Buka <a class="src-link" href="../exercises/28/homework/03-count-word.c" target="_blank" rel="noopener"><code>exercises/28/homework/03-count-word.c</code></a>. Tulis
+<code>size_t count_occurrences(const char *text, const char *word)</code>
+dengan <code>strstr</code>. Temuan tidak boleh tumpang tindih, dan kata
+kosong dihitung 0:</p>
+<pre><code>&quot;the&quot;: 3
+&quot;at&quot;: 4
+&quot;dog&quot;: 0
+&quot;&quot;: 0
+&quot;aa&quot; in &quot;aaaaa&quot;: 2</code></pre>
+<h3 id="soal-4--baris-pengaturan">Soal 4 — Baris pengaturan</h3>
+<p>Buka <a class="src-link" href="../exercises/28/homework/04-settings.c" target="_blank" rel="noopener"><code>exercises/28/homework/04-settings.c</code></a>. Pecah
+<code>name=Budi;level=3;class=mage;;color;home=Bandung</code> di setiap
+<code>;</code> tanpa <code>strtok</code> dan tanpa mengubahnya. Cetak
+setiap field <code>key=value</code> sebagai
+<code>key -&gt; value</code>, lewati field kosong, dan cetak
+<code>no value: </code> untuk field tanpa <code>=</code>:</p>
+<pre><code>name -&gt; Budi
+level -&gt; 3
+class -&gt; mage
+no value: color
+home -&gt; Bandung</code></pre>
+<h3 id="tantangan--mengurutkan-kata">Tantangan — Mengurutkan kata</h3>
+<p>Buka <a class="src-link" href="../exercises/28/homework/05-sort-words.c" target="_blank" rel="noopener"><code>exercises/28/homework/05-sort-words.c</code></a>. Baca satu
+baris, pecah menjadi kata di tempat dengan menulis <code>'\0'</code> di
+atas spasinya, dan simpan pointer ke awal setiap kata di
+<code>char *words[20]</code>. Beberapa spasi berurutan tidak
+menghasilkan kata kosong. Urutkan pointer-nya dengan
+<code>qsort</code>:</p>
+<pre><code>Line: the quick brown fox jumps over the lazy dog
+9 words: brown dog fox jumps lazy over quick the the</code></pre>
+</div>
+<p>Stuck atau sudah selesai? Buka <a
+href="28-strings-and-pointers-solutions.html">halaman solusi PR</a>.</p>
 
     </article>
     <nav class="pager">

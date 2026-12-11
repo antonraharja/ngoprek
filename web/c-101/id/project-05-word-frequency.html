@@ -3,8 +3,30 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Mini-proyek: Frekuensi Kata — C 101</title>
-  <meta name="robots" content="noindex, follow">
+  <title>Mini-proyek Bagian 6: Frekuensi Kata — C 101</title>
+  <meta name="description" content="C 101: Sebuah alat kecil yang membaca teks dan memberi tahu kata mana yang paling sering dipakai.">
+  <meta name="author" content="Anton Raharja via Claude">
+  <link rel="canonical" href="https://ngoprek.org/c-101/id/project-05-word-frequency.html">
+  <meta property="og:site_name" content="Ngoprek/Learn">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Mini-proyek Bagian 6: Frekuensi Kata — C 101">
+  <meta property="og:description" content="C 101: Sebuah alat kecil yang membaca teks dan memberi tahu kata mana yang paling sering dipakai.">
+  <meta property="og:url" content="https://ngoprek.org/c-101/id/project-05-word-frequency.html">
+  <meta property="og:image" content="https://ngoprek.org/og-image.png?v=74f27f6198">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ngoprek/Learn: programming and informatics learning books, in English and Bahasa Indonesia">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="alternate" type="text/markdown" href="project-05-word-frequency.md">
+  <meta property="og:locale" content="id_ID">
+  <meta property="og:locale:alternate" content="en_US">
+  <link rel="alternate" hreflang="en" href="https://ngoprek.org/c-101/en/project-05-word-frequency.html">
+  <link rel="alternate" hreflang="id" href="https://ngoprek.org/c-101/id/project-05-word-frequency.html">
+  <link rel="alternate" hreflang="x-default" href="https://ngoprek.org/c-101/en/project-05-word-frequency.html">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ngoprek/Learn", "item": "https://ngoprek.org/"}, {"@type": "ListItem", "position": 2, "name": "C 101", "item": "https://ngoprek.org/c-101/id/index.html"}, {"@type": "ListItem", "position": 3, "name": "Mini-proyek Bagian 6: Frekuensi Kata", "item": "https://ngoprek.org/c-101/id/project-05-word-frequency.html"}]}, {"@type": "TechArticle", "headline": "Mini-proyek Bagian 6: Frekuensi Kata", "description": "C 101: Sebuah alat kecil yang membaca teks dan memberi tahu kata mana yang paling sering dipakai.", "url": "https://ngoprek.org/c-101/id/project-05-word-frequency.html", "inLanguage": "id", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/", "isPartOf": {"@type": "Book", "name": "C 101", "url": "https://ngoprek.org/c-101/id/index.html", "inLanguage": "id", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/"}}]}</script>
   <link rel="stylesheet" href="../assets/style.css?v=c9fb7c59ec">
 </head>
 <body>
@@ -90,8 +112,237 @@
   </aside>
   <main>
     <article>
-      <h1>Mini-proyek: Frekuensi Kata</h1>
-<p>Halaman ini belum tersedia dalam Bahasa Indonesia. Baca versi <a href="../en/project-05-word-frequency.html">English</a>.</p>
+      <h1 id="mini-proyek-bagian-6-frekuensi-kata">Mini-proyek Bagian 6:
+Frekuensi Kata</h1>
+<p>Sebuah alat kecil yang membaca teks dan memberi tahu kata mana yang
+paling sering dipakai. Proyek ini butuh setiap ide Bagian 6: pointer
+yang berjalan menyusuri teks, string yang disalin ke heap, daftar yang
+membesar dengan <code>realloc</code>, pemilik yang jelas untuk setiap
+blok, dan pemeriksaan dengan AddressSanitizer di akhir.</p>
+<h2 id="apa-yang-harus-dibuat">Apa yang harus dibuat</h2>
+<p>Program yang:</p>
+<ol type="1">
+<li>Membaca teks dari standard input, baris demi baris, sampai akhir
+input. Barisnya boleh sepanjang apa pun.</li>
+<li>Memecah setiap baris menjadi <strong>kata</strong>: kata adalah
+deretan huruf. Angka, spasi dan tanda baca memisahkan kata. Setiap kata
+diubah ke huruf kecil, jadi <code>The</code> dan <code>the</code>
+dihitung sebagai kata yang sama.</li>
+<li>Menghitung berapa kali setiap kata yang <strong>berbeda</strong>
+muncul.</li>
+<li>Mengurutkan kata-katanya: hitungan tertinggi lebih dulu, dan kata
+dengan hitungan yang sama menurut urutan abjad.</li>
+<li>Mencetak berapa kata yang dibacanya dan berapa yang berbeda, lalu 10
+kata yang paling sering beserta hitungannya.</li>
+<li>Membebaskan setiap blok sebelum selesai, supaya jalannya di bawah
+AddressSanitizer berakhir tanpa laporan.</li>
+</ol>
+<p>Teksnya datang dari file lewat <strong>pengalihan input</strong>:
+<code>&lt;</code> di shell mengirim sebuah file ke standard input
+program, seolah-olah diketik. Programnya sendiri tidak membuka file apa
+pun (itu Bab 36). Dengan teks contoh di folder proyek:</p>
+<pre><code>$ ./word-frequency &lt; projects/05-word-frequency/sample.txt
+182 words, 105 different
+ 1. the          29
+ 2. and          9
+ 3. in           5
+ 4. river        5
+ 5. a            4
+ 6. is           4
+ 7. market       4
+ 8. of           4
+ 9. at           3
+10. bananas      3</code></pre>
+<p><code>in</code> dan <code>river</code> sama-sama muncul 5 kali, jadi
+keduanya tampil menurut urutan abjad. Input yang diketik juga bisa:
+jalankan <code>./word-frequency</code>, ketik beberapa baris, dan akhiri
+dengan Ctrl+D.</p>
+<pre><code>$ printf &#39;Hello hello HELLO world&#39; | ./word-frequency
+4 words, 2 different
+ 1. hello        3
+ 2. world        1</code></pre>
+<p>Tanpa kata sama sekali, program mencetak
+<code>0 words, 0 different</code> dan tidak ada yang lain.</p>
+<h2 id="susunan-file">Susunan file</h2>
+<p>Semuanya ada di <a class="src-link" href="../projects/05-word-frequency/" target="_blank" rel="noopener"><code>projects/05-word-frequency/</code></a>:</p>
+<pre><code>finished.c
+sample.txt
+starter.c</code></pre>
+<p><code>sample.txt</code> adalah teks pendek untuk menguji. Di folder
+<code>~/c-work</code>-mu, compile dan jalankan starter-nya dengan:</p>
+<pre><code>gcc -std=c17 -Wall -Wextra -pedantic -g -fsanitize=address -o word-frequency projects/05-word-frequency/starter.c
+./word-frequency &lt; projects/05-word-frequency/sample.txt</code></pre>
+<p>Baris compile-nya memakai <code>-g -fsanitize=address</code> sejak
+awal (Bab 30), jadi setiap kali menguji sekaligus memeriksa memori.
+Starter-nya bisa langsung di-compile dan dijalankan: ia menghitung
+kata-katanya tapi tidak menyimpan satu pun, jadi ia hanya mencetak
+<code>182 words, 0 different</code>.</p>
+<p>Bagian-bagian ini sudah selesai:</p>
+<ul>
+<li><code>read_line</code>, dari
+<a class="src-link" href="../exercises/29/07-read-line.c" target="_blank" rel="noopener"><code>exercises/29/07-read-line.c</code></a>.</li>
+<li><code>next_word</code>, yang mencari deretan huruf berikutnya di
+sebuah baris.</li>
+<li><code>free_entries</code>, yang membebaskan kata-katanya dan kedua
+array.</li>
+<li>Loop pembacaan dan pencetakan di <code>main</code>.</li>
+</ul>
+<p>Pekerjaannya ada di lima tempat, masing-masing ditandai
+<code>TODO</code>:</p>
+<ul>
+<li><code>lower_copy</code>: salinan sebuah kata di heap, dalam huruf
+kecil.</li>
+<li><code>find_word</code>: indeks sebuah kata di daftar, atau -1.</li>
+<li><code>comes_before</code> dan <code>sort_entries</code>:
+urutannya.</li>
+<li>Di <code>main</code>: salin setiap kata, hitung atau tambahkan ke
+daftar, dan besarkan daftarnya kalau penuh; lalu urutkan.</li>
+</ul>
+<p>Untuk menjalankan versi selesai, pakai perintah yang sama dengan
+<code>finished</code> menggantikan <code>starter</code>.</p>
+<h2 id="bagaimana-hitungannya-disimpan">Bagaimana hitungannya
+disimpan</h2>
+<p>Belum ada struct (Bab 31), jadi sebuah kata dan hitungannya tidak
+bisa menjadi satu nilai. Keduanya adalah dua <strong>array
+paralel</strong> (Bab 23), sekarang di heap, dengan satu count dan satu
+kapasitas untuk keduanya:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="dt">char</span> <span class="op">**</span>words <span class="op">=</span> NULL<span class="op">;</span>    <span class="co">// the different words, each a heap copy</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> <span class="op">*</span>counts <span class="op">=</span> NULL<span class="op">;</span>     <span class="co">// counts[i] is how often words[i] appears</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="dt">size_t</span> count <span class="op">=</span> <span class="dv">0</span><span class="op">;</span>       <span class="co">// used in both arrays</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="dt">size_t</span> capacity <span class="op">=</span> <span class="dv">0</span><span class="op">;</span>    <span class="co">// room in both arrays</span></span></code></pre></div>
+<p><code>words[i]</code> dan <code>counts[i]</code> saling berpasangan.
+Setiap perubahan menjaga keduanya tetap sejalan: kata baru masuk ke
+<code>words[count]</code> dengan <code>counts[count] = 1</code>, dan
+kedua array membesar bersamaan ke kapasitas yang sama.</p>
+<p><strong>Kepemilikan.</strong> <code>words</code> memiliki setiap
+string di dalamnya. <code>lower_copy</code> mengembalikan blok baru
+untuk setiap kata yang dibaca. Kalau kata itu sudah ada di daftar,
+salinannya tidak dibutuhkan: ia langsung dibebaskan, dan hitungan kata
+yang sudah ada bertambah. Kalau katanya baru, pointer-nya disimpan di
+<code>words</code>, dan sejak itu daftarlah pemiliknya. Di akhir,
+<code>free_entries</code> membebaskan setiap string, lalu kedua
+array.</p>
+<h2 id="petunjuk">Petunjuk</h2>
+<ul>
+<li><strong><code>next_word</code></strong> mengembalikan pointer ke
+huruf pertama kata berikutnya dan menyimpan panjangnya lewat sebuah
+<code>size_t *</code>; ia mengembalikan <code>NULL</code> kalau baris
+itu tidak punya huruf lagi. Loop di <code>main</code> meminta kata
+berikutnya mulai dari <code>start + length</code>, tepat sesudah kata
+yang baru diproses. Kata itu bukan string tersendiri: ia adalah
+<code>length</code> karakter di dalam <code>line</code>, tanpa
+<code>'\0'</code> sesudahnya. <code>lower_copy</code> yang menjadikannya
+string.</li>
+<li><strong><code>lower_copy</code></strong> adalah
+<code>copy_string</code> dari Bab 29 dengan dua perubahan: panjangnya
+diberikan, dan setiap karakter melewati <code>tolower</code>. Ingat
+<code>+ 1</code> dan <code>'\0'</code>.</li>
+<li><strong><code>find_word</code></strong> adalah pencarian linear dari
+Bab 23 dengan <code>strcmp</code>, pada daftar pointer. Parameter
+<code>char *const words[]</code> menyatakan bahwa fungsinya tidak
+mengubah pointer-pointer di daftar.</li>
+<li><strong>Membesarkan dua array.</strong> Besarkan keduanya ketika
+<code>count == capacity</code>: mulai dengan 16, lalu berlipat dua.
+Setiap <code>realloc</code> masuk ke pointer sementaranya sendiri. Kalau
+yang pertama berhasil, langsung simpan: blok lamanya mungkin sudah tidak
+ada. Kalau salah satunya gagal, bebaskan kata baru, baris dan
+entri-entri, lalu return 1. Ini dikerjakan di <code>main</code> karena
+fungsi yang membesarkan <code>words</code> akan butuh alamatnya, sebuah
+<code>char ***</code>; Bab 31 membuat itu tidak perlu.</li>
+<li><strong>Urutannya.</strong> <code>qsort</code> mengurutkan satu
+array, dan fungsi pembandingnya hanya melihat dua elemen dari array itu.
+Mengurutkan <code>words</code> dengan <code>qsort</code> akan
+memindahkan kata-katanya tapi membiarkan hitungannya di tempat semula,
+dan pasangannya rusak. Jadi proyek ini mengurutkan dengan selection sort
+dari Bab 23, di <code>sort_entries</code>, dan setiap pertukaran
+memindahkan sebuah kata <strong>dan</strong> hitungannya.
+<code>comes_before(words, counts, a, b)</code> menentukan urutannya:
+kalau hitungannya berbeda, hitungan yang lebih tinggi lebih dulu; kalau
+tidak, <code>strcmp(words[a], words[b]) &lt; 0</code>. Ketika Bab 31
+menaruh kata dan hitungannya dalam satu struct, <code>qsort</code> bisa
+mengurutkan keduanya bersama-sama.</li>
+<li><strong>10 teratas.</strong> Cetak <code>TOP_COUNT</code> entri,
+atau lebih sedikit kalau kata yang berbeda lebih sedikit.
+<code>%-12s</code> mengisi kata sampai 12 karakter, supaya hitungannya
+sejajar.</li>
+<li><strong>Loop di <code>main</code> membebaskan <code>line</code>
+sekali per baris</strong>, sesudah kata terakhirnya diproses.
+<code>start</code> menunjuk ke dalam <code>line</code>, jadi
+<code>line</code> tidak boleh dibebaskan sebelum loop dalamnya
+selesai.</li>
+</ul>
+<h2 id="memeriksa-dengan-addresssanitizer">Memeriksa dengan
+AddressSanitizer</h2>
+<p>Program yang sudah selesai, di-compile dengan baris di atas, mencetak
+output yang sama dengan awal halaman ini, dan tidak ada yang lain: tidak
+ada laporan. Itu tujuannya.</p>
+<p>Kesalahan yang khas adalah lupa <code>free(word);</code> kalau kata
+itu sudah ada di daftar. Output-nya tidak berubah. LeakSanitizer
+melaporkannya di akhir:</p>
+<pre><code>=================================================================
+==194489==ERROR: LeakSanitizer: detected memory leaks
+
+Direct leak of 363 byte(s) in 77 object(s) allocated from:
+    #0 0x7fdb4392b60f in malloc ../../../../src/libsanitizer/asan/asan_malloc_linux.cpp:67
+    #1 0x61d986f707d9 in lower_copy projects/05-word-frequency/finished.c:77
+    #2 0x61d986f7100d in main projects/05-word-frequency/finished.c:155
+    #3 0x7fdb4342a600 in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:59
+    #4 0x7fdb4342a717 in __libc_start_main_impl ../csu/libc-start.c:360
+    #5 0x61d986f70324 in _start (/home/budi/c-work/word-frequency+0x1324) (BuildId: 66b020334bc52ebd4ba64d255693e9cc63224a46)
+
+SUMMARY: AddressSanitizer: 363 byte(s) leaked in 77 allocation(s).</code></pre>
+<p>77 adalah 182 kata dikurangi 105 yang berbeda: satu salinan bocor
+untuk setiap kata yang sudah ada di daftar. (Nomor baris di programmu
+sendiri akan berbeda.)</p>
+<p>Test juga input yang tidak biasa, semuanya di bawah ASan:</p>
+<ul>
+<li>input kosong: <code>./word-frequency &lt; /dev/null</code>
+(<code>/dev/null</code> adalah file yang selalu kosong);</li>
+<li>baris tanpa huruf:
+<code>printf '123 ... !!\n' | ./word-frequency</code>;</li>
+<li>lebih dari 16 kata berbeda, supaya array-nya membesar paling tidak
+sekali (teks contohnya sudah begitu);</li>
+<li>satu baris yang sangat panjang, supaya <code>read_line</code>
+membesar.</li>
+</ul>
+<p>Kalau programnya sudah selesai, build tanpa ASan untuk pemakaian
+biasa:</p>
+<pre><code>gcc -std=c17 -Wall -Wextra -pedantic -O2 -o word-frequency projects/05-word-frequency/finished.c</code></pre>
+<h2 id="apa-yang-belum-boleh-kamu-gunakan">Apa yang belum boleh kamu
+gunakan</h2>
+<ul>
+<li>Struct (Bab 31). Satu struct per kata akan menyimpan kata dan
+hitungannya bersama-sama, dan <code>qsort</code> bisa mengurutkan array
+struct seperti itu.</li>
+<li>Membuka file berdasarkan nama (Bab 36), dan mengambil nama file atau
+angka 10 dari command line (Bab 37). Untuk sekarang, teksnya datang
+lewat <code>&lt;</code>, dan angkanya adalah
+<code>TOP_COUNT</code>.</li>
+</ul>
+<h2 id="tantangan-tambahan-opsional">Tantangan tambahan (opsional)</h2>
+<ul>
+<li>Pertahankan apostrof di dalam kata, supaya <code>night's</code>
+menjadi satu kata, bukan <code>night</code> dan <code>s</code>. Apostrof
+dihitung sebagai bagian kata hanya kalau ada huruf sebelum dan
+sesudahnya.</li>
+<li>Lewati kata umum yang pendek (<code>the</code>, <code>and</code>,
+<code>a</code>, <code>of</code>, ...) dengan daftar stop word dan
+<code>find_word</code>.</li>
+<li>Cetak batang <code>*</code>, satu per kemunculan, sesudah setiap
+hitungan.</li>
+<li>Coba teks yang besar, misalnya sebuah buku yang disimpan sebagai
+teks biasa. Programnya makin lambat seiring bertambahnya kata yang
+berbeda: <code>find_word</code> menelusuri seluruh daftar untuk setiap
+kata. Ukur berapa lama dengan
+<code>time ./word-frequency &lt; book.txt</code>.</li>
+</ul>
+<p>Tidak satu pun dari ini wajib untuk menyelesaikan proyeknya.</p>
+<h2 id="selesai">Selesai?</h2>
+<p>Kalau programnya mencetak 10 teratas yang benar untuk teks contoh dan
+untuk teks-teksmu sendiri, menangani input kosong, dan berjalan di bawah
+AddressSanitizer tanpa laporan, proyeknya selesai, begitu juga Bagian 6.
+Lanjut ke <a href="31-structs.html">Bab 31 — Struct</a>, yang memulai
+Bagian 7.</p>
 
     </article>
     <nav class="pager">

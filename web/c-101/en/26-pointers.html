@@ -3,8 +3,30 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>26 Pointers — C 101</title>
-  <meta name="robots" content="noindex, follow">
+  <title>26. Pointers — C 101</title>
+  <meta name="description" content="C 101: Several things in the earlier chapters were left with &quot;later&quot;: the &amp; in scanf(&quot;%d&quot;, &amp;age), the NULL that fgets gives back at the end of the...">
+  <meta name="author" content="Anton Raharja via Claude">
+  <link rel="canonical" href="https://ngoprek.org/c-101/en/26-pointers.html">
+  <meta property="og:site_name" content="Ngoprek/Learn">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="26. Pointers — C 101">
+  <meta property="og:description" content="C 101: Several things in the earlier chapters were left with &quot;later&quot;: the &amp; in scanf(&quot;%d&quot;, &amp;age), the NULL that fgets gives back at the end of the...">
+  <meta property="og:url" content="https://ngoprek.org/c-101/en/26-pointers.html">
+  <meta property="og:image" content="https://ngoprek.org/og-image.png?v=74f27f6198">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ngoprek/Learn: programming and informatics learning books, in English and Bahasa Indonesia">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="alternate" type="text/markdown" href="26-pointers.md">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="id_ID">
+  <link rel="alternate" hreflang="en" href="https://ngoprek.org/c-101/en/26-pointers.html">
+  <link rel="alternate" hreflang="id" href="https://ngoprek.org/c-101/id/26-pointers.html">
+  <link rel="alternate" hreflang="x-default" href="https://ngoprek.org/c-101/en/26-pointers.html">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ngoprek/Learn", "item": "https://ngoprek.org/"}, {"@type": "ListItem", "position": 2, "name": "C 101", "item": "https://ngoprek.org/c-101/en/index.html"}, {"@type": "ListItem", "position": 3, "name": "26. Pointers", "item": "https://ngoprek.org/c-101/en/26-pointers.html"}]}, {"@type": "TechArticle", "headline": "26. Pointers", "description": "C 101: Several things in the earlier chapters were left with \"later\": the & in scanf(\"%d\", &age), the NULL that fgets gives back at the end of the...", "url": "https://ngoprek.org/c-101/en/26-pointers.html", "inLanguage": "en", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/", "isPartOf": {"@type": "Book", "name": "C 101", "url": "https://ngoprek.org/c-101/en/index.html", "inLanguage": "en", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/"}}]}</script>
   <link rel="stylesheet" href="../assets/style.css?v=c9fb7c59ec">
 </head>
 <body>
@@ -90,8 +112,858 @@
   </aside>
   <main>
     <article>
-      <h1>26 Pointers</h1>
-<p>This page is not yet available.</p>
+      <h1 id="26-pointers">26. Pointers</h1>
+<p>Several things in the earlier chapters were left with "later": the
+<code>&amp;</code> in <code>scanf("%d", &amp;age)</code>, the
+<code>NULL</code> that <code>fgets</code> gives back at the end of the
+input, the <code>int *</code> in GCC's messages, and the rule that a
+function gets copies of its arguments and cannot change the caller's
+variables. All of them come down to one idea: a value can say
+<strong>where</strong> another value is kept. Such a value is a
+<strong>pointer</strong>.</p>
+<p>This chapter covers what an address is, how to store one in a pointer
+variable, and how a function uses pointers to change its caller's
+variables and to hand back more than one result. The examples are in
+<a class="src-link" href="../exercises/26/" target="_blank" rel="noopener"><code>exercises/26/</code></a>.</p>
+<h2 id="memory-and-addresses">Memory and addresses</h2>
+<p>While a program runs, its variables live in the computer's memory.
+Think of memory as a very long row of numbered boxes, each holding one
+byte. The number of a box is its <strong>address</strong>.</p>
+<p>A variable takes as many boxes as its type needs: an <code>int</code>
+takes 4 (Chapter 11 measured that with <code>sizeof</code>), a
+<code>double</code> takes 8. The address of a variable is the number of
+its first box. The program decides where each variable goes; you never
+choose the number yourself, but you can ask for it.</p>
+<h2 id="getting-an-address-with-">Getting an address with
+<code>&amp;</code></h2>
+<p>The operator <code>&amp;</code> in front of a variable gives its
+address. <code>printf</code> prints an address with <code>%p</code>.
+This is <a class="src-link" href="../exercises/26/01-addresses.c" target="_blank" rel="noopener"><code>exercises/26/01-addresses.c</code></a>:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 26 example: every variable has an address. &amp; gives it, and</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="co">// printf prints it with %p.</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -o addresses exercises/26/01-addresses.c</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./addresses</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> score <span class="op">=</span> <span class="dv">90</span><span class="op">;</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> lives <span class="op">=</span> <span class="dv">3</span><span class="op">;</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>    <span class="dt">double</span> price <span class="op">=</span> <span class="fl">2.50</span><span class="op">;</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;score = </span><span class="sc">%d</span><span class="st">, stored at </span><span class="sc">%p\n</span><span class="st">&quot;</span><span class="op">,</span> score<span class="op">,</span> <span class="op">(</span><span class="dt">void</span> <span class="op">*)</span> <span class="op">&amp;</span>score<span class="op">);</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;lives = </span><span class="sc">%d</span><span class="st">, stored at </span><span class="sc">%p\n</span><span class="st">&quot;</span><span class="op">,</span> lives<span class="op">,</span> <span class="op">(</span><span class="dt">void</span> <span class="op">*)</span> <span class="op">&amp;</span>lives<span class="op">);</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;price = </span><span class="sc">%.2f</span><span class="st">, stored at </span><span class="sc">%p\n</span><span class="st">&quot;</span><span class="op">,</span> price<span class="op">,</span> <span class="op">(</span><span class="dt">void</span> <span class="op">*)</span> <span class="op">&amp;</span>price<span class="op">);</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;sizeof(score):  </span><span class="sc">%zu\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="kw">sizeof</span><span class="op">(</span>score<span class="op">));</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;sizeof(&amp;score): </span><span class="sc">%zu\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="kw">sizeof</span><span class="op">(&amp;</span>score<span class="op">));</span></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;sizeof(&amp;price): </span><span class="sc">%zu\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="kw">sizeof</span><span class="op">(&amp;</span>price<span class="op">));</span></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>A run:</p>
+<pre><code>score = 90, stored at 0x7ffed1c1f188
+lives = 3, stored at 0x7ffed1c1f18c
+price = 2.50, stored at 0x7ffed1c1f190
+sizeof(score):  4
+sizeof(&amp;score): 8
+sizeof(&amp;price): 8</code></pre>
+<ul>
+<li><p><strong>The addresses</strong> are printed in hexadecimal, with
+the prefix <code>0x</code>. They change from run to run: the system
+places the program's memory somewhere else each time, as a protection
+against attacks. Your numbers will differ from these.</p></li>
+<li><p><strong><code>lives</code> comes 4 boxes after
+<code>score</code></strong>: <code>...188</code> and <code>...18c</code>
+differ by 4 (<code>c</code> is 12 in hexadecimal), the size of an
+<code>int</code>. The compiler chose to put them side by side here; it
+does not have to.</p></li>
+<li><p><strong>An address takes 8 bytes</strong> on 64-bit Ubuntu,
+whatever type it belongs to.</p></li>
+<li><p><strong><code>(void *)</code></strong> is a cast, like the
+<code>(double)</code> of Chapter 12. <code>%p</code> expects an address
+of type <code>void *</code>, a general "address of anything" that
+Chapter 27 comes back to. Without the cast, <code>-pedantic</code> makes
+GCC warn:</p>
+<pre><code>exercises/26/01-addresses.c:13:36: warning: format &#39;%p&#39; expects argument of type &#39;void *&#39;, but argument 3 has type &#39;int *&#39; [-Wformat=]</code></pre>
+<p>Write the cast every time you print an address.</p></li>
+</ul>
+<p><code>int *</code> in that warning is the type of
+<code>&amp;score</code>: "address of an <code>int</code>". Chapter 15
+showed the same type in the warning for a <code>scanf</code> call
+without <code>&amp;</code>.</p>
+<h2 id="pointer-variables">Pointer variables</h2>
+<p>An address can be stored in a variable. A variable that holds the
+address of an <code>int</code> is declared with a <code>*</code> between
+the type and the name:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> <span class="op">*</span>p <span class="op">=</span> <span class="op">&amp;</span>score<span class="op">;</span></span></code></pre></div>
+<p>Read it from the name outward: <code>p</code> is a pointer
+(<code>*</code>) to an <code>int</code>. Its type is <code>int *</code>.
+One says "<code>p</code> points to <code>score</code>".</p>
+<p>With a pointer you can reach the variable it points to.
+<code>*p</code>, with the <code>*</code> in front of a pointer, means
+"the variable at the address in <code>p</code>". This is called
+<strong>dereferencing</strong> the pointer. <code>*p</code> works like
+the variable itself: you can read it, assign to it and use it in
+arithmetic. This is <a class="src-link" href="../exercises/26/02-first-pointer.c" target="_blank" rel="noopener"><code>exercises/26/02-first-pointer.c</code></a>:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 26 example: a pointer variable holds an address. * reads and</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="co">// changes the variable it points to.</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -o first-pointer exercises/26/02-first-pointer.c</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./first-pointer</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> score <span class="op">=</span> <span class="dv">90</span><span class="op">;</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> <span class="op">*</span>p <span class="op">=</span> <span class="op">&amp;</span>score<span class="op">;</span>            <span class="co">// p holds the address of score</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;score:    </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> score<span class="op">);</span></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;&amp;score:   </span><span class="sc">%p\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="op">(</span><span class="dt">void</span> <span class="op">*)</span> <span class="op">&amp;</span>score<span class="op">);</span></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;p:        </span><span class="sc">%p\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="op">(</span><span class="dt">void</span> <span class="op">*)</span> p<span class="op">);</span></span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;*p:       </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="op">*</span>p<span class="op">);</span></span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>    <span class="op">*</span>p <span class="op">=</span> <span class="dv">75</span><span class="op">;</span>                    <span class="co">// changes score, through p</span></span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;score is now </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> score<span class="op">);</span></span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>    <span class="op">*</span>p <span class="op">+=</span> <span class="dv">10</span><span class="op">;</span></span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;score is now </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> score<span class="op">);</span></span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> bonus <span class="op">=</span> <span class="dv">5</span><span class="op">;</span></span>
+<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a>    p <span class="op">=</span> <span class="op">&amp;</span>bonus<span class="op">;</span>                 <span class="co">// p now points to another variable</span></span>
+<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a>    <span class="op">*</span>p <span class="op">=</span> <span class="dv">20</span><span class="op">;</span></span>
+<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;score </span><span class="sc">%d</span><span class="st">, bonus </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> score<span class="op">,</span> bonus<span class="op">);</span></span>
+<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>A run:</p>
+<pre><code>score:    90
+&amp;score:   0x7ffe292ec048
+p:        0x7ffe292ec048
+*p:       90
+score is now 75
+score is now 85
+score 85, bonus 20</code></pre>
+<ul>
+<li><strong><code>p</code> holds the same number as
+<code>&amp;score</code>.</strong> That is all a pointer is: a variable
+whose value is an address.</li>
+<li><strong><code>*p = 75;</code></strong> stores 75 in the box that
+<code>p</code> points to, which is <code>score</code>. The line never
+names <code>score</code>, and still <code>score</code> changes.</li>
+<li><strong><code>p = &amp;bonus;</code></strong> (without
+<code>*</code>) changes the pointer itself: from then on it points to
+<code>bonus</code>, and <code>*p = 20</code> changes
+<code>bonus</code>.</li>
+</ul>
+<p>The <code>*</code> has two jobs, and the place it stands tells them
+apart:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Where</th>
+<th>Meaning</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>In a declaration</td>
+<td>"this variable is a pointer"</td>
+<td><code>int *p = &amp;score;</code></td>
+</tr>
+<tr>
+<td>In front of a pointer, elsewhere</td>
+<td>"the variable it points to"</td>
+<td><code>*p = 75;</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><code>&amp;</code> and <code>*</code> undo each other:
+<code>*&amp;score</code> is <code>score</code>, and <code>&amp;*p</code>
+is <code>p</code>.</p>
+<p>Chapter 11 showed the message
+<code>initialization of 'int' from 'char *'</code> for
+<code>int score = "fifty";</code>. Now the type can be read:
+<code>char *</code> is a pointer to a <code>char</code>. A string
+literal hands over the address of its first character. Chapter 28 covers
+strings and pointers.</p>
+<div class="try-this">
+<p>Add a second pointer, <code>int *q = &amp;score;</code>, to
+<a class="src-link" href="../exercises/26/02-first-pointer.c" target="_blank" rel="noopener"><code>exercises/26/02-first-pointer.c</code></a>. Change <code>score</code>
+through <code>q</code> and print <code>*p</code> before <code>p</code>
+moves to <code>bonus</code>. Two pointers to the same variable see the
+same value.</p>
+</div>
+<h2 id="a-pointer-must-point-somewhere">A pointer must point
+somewhere</h2>
+<p>A pointer declared without a value holds garbage, like any
+uninitialised variable (Chapter 11). Dereferencing it reads or writes
+some random place in memory. With <code>int *p;</code> in place of
+<code>int *p = &amp;score;</code> in
+<a class="src-link" href="../exercises/26/02-first-pointer.c" target="_blank" rel="noopener"><code>exercises/26/02-first-pointer.c</code></a>, GCC warns:</p>
+<pre><code>exercises/26/02-first-pointer.c: In function &#39;main&#39;:
+exercises/26/02-first-pointer.c:14:5: warning: &#39;p&#39; is used uninitialized [-Wuninitialized]
+   14 |     printf(&quot;p:        %p\n&quot;, (void *) p);
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+exercises/26/02-first-pointer.c:10:10: note: &#39;p&#39; was declared here
+   10 |     int *p;
+      |          ^</code></pre>
+<p>Run anyway, it printed:</p>
+<pre><code>score:    90
+&amp;score:   0x7ffc72cf9188
+p:        (nil)
+Segmentation fault (core dumped)</code></pre>
+<p><code>p</code> happened to be 0 here, which glibc prints as
+<code>(nil)</code>. <code>*p</code> then asked for box number 0, which
+no program may use, and the system stopped the program.
+<strong>Segmentation fault</strong> is the system's name for "this
+program touched memory that is not its own". Another time the garbage
+can be an address that <em>is</em> in use, and the program overwrites
+one of its own variables without any message. So: <strong>give every
+pointer a value when you declare it.</strong> If there is nothing to
+point to yet, use <code>NULL</code>, described below.</p>
+<h2 id="the-type-must-match">The type must match</h2>
+<p>An <code>int *</code> points to an <code>int</code>, a
+<code>double *</code> to a <code>double</code>. The type says how many
+bytes <code>*p</code> covers and how to read them, so GCC does not let
+you mix them. With <code>double *p = &amp;score;</code> in
+<a class="src-link" href="../exercises/26/02-first-pointer.c" target="_blank" rel="noopener"><code>exercises/26/02-first-pointer.c</code></a>, the first message is:</p>
+<pre><code>exercises/26/02-first-pointer.c: In function &#39;main&#39;:
+exercises/26/02-first-pointer.c:10:17: error: initialization of &#39;double *&#39; from incompatible pointer type &#39;int *&#39; [-Wincompatible-pointer-types]
+   10 |     double *p = &amp;score;
+      |                 ^</code></pre>
+<p>Older GCC versions only warned here. Since GCC 14 it is an error, and
+the program is not built. Through a <code>double *</code>,
+<code>*p</code> would read 8 bytes as a <code>double</code> where only a
+4-byte <code>int</code> is stored.</p>
+<h2 id="changing-the-callers-variables">Changing the caller's
+variables</h2>
+<p>Chapter 21 showed that a function gets a copy of each argument. A
+function that should swap two of its caller's variables cannot do it
+with copies. It can with their addresses: an address leads to the
+caller's variable itself. This is
+<a class="src-link" href="../exercises/26/03-swap.c" target="_blank" rel="noopener"><code>exercises/26/03-swap.c</code></a>:</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 26 example: swap two of the caller&#39;s variables. The first</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="co">// version gets copies and changes nothing; the second gets addresses.</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -o swap exercises/26/03-swap.c</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./swap</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> swap_copies<span class="op">(</span><span class="dt">int</span> a<span class="op">,</span> <span class="dt">int</span> b<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> temp <span class="op">=</span> a<span class="op">;</span></span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>    a <span class="op">=</span> b<span class="op">;</span></span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>    b <span class="op">=</span> temp<span class="op">;</span></span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;Inside swap_copies: a = </span><span class="sc">%d</span><span class="st">, b = </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> a<span class="op">,</span> b<span class="op">);</span></span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> swap<span class="op">(</span><span class="dt">int</span> <span class="op">*</span>a<span class="op">,</span> <span class="dt">int</span> <span class="op">*</span>b<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> temp <span class="op">=</span> <span class="op">*</span>a<span class="op">;</span></span>
+<span id="cb10-17"><a href="#cb10-17" aria-hidden="true" tabindex="-1"></a>    <span class="op">*</span>a <span class="op">=</span> <span class="op">*</span>b<span class="op">;</span></span>
+<span id="cb10-18"><a href="#cb10-18" aria-hidden="true" tabindex="-1"></a>    <span class="op">*</span>b <span class="op">=</span> temp<span class="op">;</span></span>
+<span id="cb10-19"><a href="#cb10-19" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb10-20"><a href="#cb10-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-21"><a href="#cb10-21" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb10-22"><a href="#cb10-22" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> x <span class="op">=</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb10-23"><a href="#cb10-23" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> y <span class="op">=</span> <span class="dv">2</span><span class="op">;</span></span>
+<span id="cb10-24"><a href="#cb10-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-25"><a href="#cb10-25" aria-hidden="true" tabindex="-1"></a>    swap_copies<span class="op">(</span>x<span class="op">,</span> y<span class="op">);</span></span>
+<span id="cb10-26"><a href="#cb10-26" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;After swap_copies: x = </span><span class="sc">%d</span><span class="st">, y = </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> x<span class="op">,</span> y<span class="op">);</span></span>
+<span id="cb10-27"><a href="#cb10-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-28"><a href="#cb10-28" aria-hidden="true" tabindex="-1"></a>    swap<span class="op">(&amp;</span>x<span class="op">,</span> <span class="op">&amp;</span>y<span class="op">);</span></span>
+<span id="cb10-29"><a href="#cb10-29" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;After swap:        x = </span><span class="sc">%d</span><span class="st">, y = </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> x<span class="op">,</span> y<span class="op">);</span></span>
+<span id="cb10-30"><a href="#cb10-30" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb10-31"><a href="#cb10-31" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>Inside swap_copies: a = 2, b = 1
+After swap_copies: x = 1, y = 2
+After swap:        x = 2, y = 1</code></pre>
+<p><code>swap_copies</code> swapped its own copies, and <code>x</code>
+and <code>y</code> were untouched. <code>swap</code> works
+differently:</p>
+<ol type="1">
+<li>The call <code>swap(&amp;x, &amp;y)</code> passes the addresses of
+<code>x</code> and <code>y</code>.</li>
+<li>The parameters <code>int *a</code> and <code>int *b</code> receive
+those addresses. They are still copies, but copies of addresses:
+<code>a</code> points to <code>x</code>, <code>b</code> to
+<code>y</code>.</li>
+<li><code>*a</code> and <code>*b</code> are <code>x</code> and
+<code>y</code> themselves, so the three assignments swap the caller's
+variables.</li>
+</ol>
+<p>The swap is the same three steps as the swap in the selection sort of
+Chapter 23, with <code>*a</code> and <code>*b</code> in place of two
+array elements.</p>
+<p>Leaving out the <code>&amp;</code> in the call,
+<code>swap(x, y)</code>, passes two <code>int</code> values where
+addresses are expected. GCC stops with an error for each argument; the
+first one is:</p>
+<pre><code>exercises/26/03-swap.c: In function &#39;main&#39;:
+exercises/26/03-swap.c:28:10: error: passing argument 1 of &#39;swap&#39; makes pointer from integer without a cast [-Wint-conversion]
+   28 |     swap(x, y);
+      |          ^
+      |          |
+      |          int
+exercises/26/03-swap.c:28:10: note: possible fix: take the address with &#39;&amp;&#39;
+   28 |     swap(x, y);
+      |          ^
+      |          &amp;
+exercises/26/03-swap.c:15:16: note: expected &#39;int *&#39; but argument is of type &#39;int&#39;
+   15 | void swap(int *a, int *b) {
+      |           ~~~~~^</code></pre>
+<p>"Makes pointer from integer" means an <code>int</code> was given
+where an <code>int *</code> belongs, and the note even suggests the
+<code>&amp;</code>.</p>
+<p>Chapter 24 rewrote a shop without a global variable: the functions
+only computed, and <code>main</code> changed <code>gold</code>. A
+function such as <code>void earn(int *gold, int amount)</code> could now
+change <code>main</code>'s <code>gold</code> directly. Both styles work.
+Returning a value keeps every change visible in the caller
+(<code>gold = earn(gold, 30);</code>); a pointer parameter is the tool
+when there is more than one thing to change, as in
+<code>swap</code>.</p>
+<div class="try-this">
+<p>In <a class="src-link" href="../exercises/26/03-swap.c" target="_blank" rel="noopener"><code>exercises/26/03-swap.c</code></a>, add a function
+<code>void make_positive(int *n)</code> that turns a negative number
+into a positive one, and call it on a variable that holds
+<code>-5</code>. Then remove the <code>&amp;</code> from your call and
+read the error.</p>
+</div>
+<h2 id="the--in-scanf-and-sscanf">The <code>&amp;</code> in
+<code>scanf</code> and <code>sscanf</code></h2>
+<p>Now the <code>&amp;</code> of Chapter 15 can be explained.
+<code>scanf("%d", &amp;age)</code> has to store a number in
+<code>age</code>. Like any function, <code>scanf</code> receives copies
+of its arguments, so the value of <code>age</code> would be no use to
+it. It needs the address of <code>age</code>, and stores the number
+through that pointer, the way <code>swap</code> stores through
+<code>a</code> and <code>b</code>. The warning in Chapter 15,
+<code>format '%d' expects argument of type 'int *'</code>, said exactly
+that.</p>
+<p><code>sscanf(line, "%d %d", &amp;total, &amp;people)</code> from
+Chapter 16 does the same with two pointers: it has two results to hand
+back, and a return value that says how many it found. A function of your
+own can follow that pattern: <strong>the return value says whether it
+worked, and the result goes out through a pointer.</strong></p>
+<p>Chapter 21's <code>read_in_range</code> returned <code>low - 1</code>
+to say "the input ended", because its single return value had to carry
+the number and the end-of-input signal. With a pointer parameter, the
+two are separate. This is <a class="src-link" href="../exercises/26/04-read-int.c" target="_blank" rel="noopener"><code>exercises/26/04-read-int.c</code></a>:</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 26 example: read_in_range from Chapter 21 with a pointer</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="co">// parameter. The return value says whether a number was read; the</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="co">// number itself goes to the caller&#39;s variable.</span></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -o read-int exercises/26/04-read-int.c</span></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./read-int</span></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdbool.h&gt;</span></span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a><span class="dt">bool</span> read_in_range<span class="op">(</span><span class="dt">const</span> <span class="dt">char</span> prompt<span class="op">[],</span> <span class="dt">int</span> low<span class="op">,</span> <span class="dt">int</span> high<span class="op">,</span> <span class="dt">int</span> <span class="op">*</span>result<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span> line<span class="op">[</span><span class="dv">50</span><span class="op">]</span> <span class="op">=</span> <span class="st">&quot;&quot;</span><span class="op">;</span></span>
+<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> number <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-14"><a href="#cb13-14" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%s</span><span class="st">&quot;</span><span class="op">,</span> prompt<span class="op">);</span></span>
+<span id="cb13-15"><a href="#cb13-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> <span class="op">(</span><span class="kw">true</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb13-16"><a href="#cb13-16" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>fgets<span class="op">(</span>line<span class="op">,</span> <span class="kw">sizeof</span> line<span class="op">,</span> stdin<span class="op">)</span> <span class="op">==</span> NULL<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb13-17"><a href="#cb13-17" aria-hidden="true" tabindex="-1"></a>            printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">);</span></span>
+<span id="cb13-18"><a href="#cb13-18" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> <span class="kw">false</span><span class="op">;</span></span>
+<span id="cb13-19"><a href="#cb13-19" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb13-20"><a href="#cb13-20" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>sscanf<span class="op">(</span>line<span class="op">,</span> <span class="st">&quot;</span><span class="sc">%d</span><span class="st">&quot;</span><span class="op">,</span> <span class="op">&amp;</span>number<span class="op">)</span> <span class="op">==</span> <span class="dv">1</span> <span class="op">&amp;&amp;</span> number <span class="op">&gt;=</span> low <span class="op">&amp;&amp;</span> number <span class="op">&lt;=</span> high<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb13-21"><a href="#cb13-21" aria-hidden="true" tabindex="-1"></a>            <span class="op">*</span>result <span class="op">=</span> number<span class="op">;</span></span>
+<span id="cb13-22"><a href="#cb13-22" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> <span class="kw">true</span><span class="op">;</span></span>
+<span id="cb13-23"><a href="#cb13-23" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb13-24"><a href="#cb13-24" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;Enter a number from </span><span class="sc">%d</span><span class="st"> to </span><span class="sc">%d</span><span class="st">: &quot;</span><span class="op">,</span> low<span class="op">,</span> high<span class="op">);</span></span>
+<span id="cb13-25"><a href="#cb13-25" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb13-26"><a href="#cb13-26" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb13-27"><a href="#cb13-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-28"><a href="#cb13-28" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb13-29"><a href="#cb13-29" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> level <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb13-30"><a href="#cb13-30" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> lives <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb13-31"><a href="#cb13-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-32"><a href="#cb13-32" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(!</span>read_in_range<span class="op">(</span><span class="st">&quot;Level (1 to 99): &quot;</span><span class="op">,</span> <span class="dv">1</span><span class="op">,</span> <span class="dv">99</span><span class="op">,</span> <span class="op">&amp;</span>level<span class="op">))</span> <span class="op">{</span></span>
+<span id="cb13-33"><a href="#cb13-33" aria-hidden="true" tabindex="-1"></a>        puts<span class="op">(</span><span class="st">&quot;No level given.&quot;</span><span class="op">);</span></span>
+<span id="cb13-34"><a href="#cb13-34" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb13-35"><a href="#cb13-35" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb13-36"><a href="#cb13-36" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(!</span>read_in_range<span class="op">(</span><span class="st">&quot;Lives (1 to 5): &quot;</span><span class="op">,</span> <span class="dv">1</span><span class="op">,</span> <span class="dv">5</span><span class="op">,</span> <span class="op">&amp;</span>lives<span class="op">))</span> <span class="op">{</span></span>
+<span id="cb13-37"><a href="#cb13-37" aria-hidden="true" tabindex="-1"></a>        puts<span class="op">(</span><span class="st">&quot;No lives given.&quot;</span><span class="op">);</span></span>
+<span id="cb13-38"><a href="#cb13-38" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb13-39"><a href="#cb13-39" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb13-40"><a href="#cb13-40" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-41"><a href="#cb13-41" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;Starting at level </span><span class="sc">%d</span><span class="st"> with </span><span class="sc">%d</span><span class="st"> lives</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> level<span class="op">,</span> lives<span class="op">);</span></span>
+<span id="cb13-42"><a href="#cb13-42" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb13-43"><a href="#cb13-43" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>A run:</p>
+<pre><code>Level (1 to 99): 0
+Enter a number from 1 to 99: 150
+Enter a number from 1 to 99: 12
+Lives (1 to 5): three
+Enter a number from 1 to 5: 4
+Starting at level 12 with 4 lives</code></pre>
+<p>And a run that ends the input with Ctrl+D at the second question:</p>
+<pre><code>Level (1 to 99): 7
+Lives (1 to 5): 
+No lives given.</code></pre>
+<ul>
+<li><strong><code>int *result</code></strong> is where the number goes.
+The function writes <code>*result</code> only when it has a valid
+number; at the end of the input it leaves the caller's variable alone
+and returns <code>false</code>.</li>
+<li><strong>The call</strong> reads well in an <code>if</code>: "if no
+level could be read, stop".</li>
+<li><strong>No value is reserved as a signal.</strong> The old version
+could not allow <code>low - 1</code> as an answer; this one could accept
+any range.</li>
+</ul>
+<h2 id="null-a-pointer-to-nothing"><code>NULL</code>: a pointer to
+nothing</h2>
+<p>Sometimes a pointer has nothing to point to. C has a special pointer
+value for that: <strong><code>NULL</code></strong>, defined in
+<code>&lt;stdio.h&gt;</code>, <code>&lt;stdlib.h&gt;</code>,
+<code>&lt;string.h&gt;</code> and a few other headers. It is the address
+0, which no variable ever has. In Chapter 25 the preprocessor output
+showed <code>NULL</code> as <code>((void *)0)</code>: the number 0 cast
+to a pointer.</p>
+<p><code>NULL</code> is used in two directions:</p>
+<ul>
+<li><strong>A function returns <code>NULL</code> to say "no
+result".</strong> <code>fgets</code> returns a pointer to the array it
+filled when it read a line, and <code>NULL</code> when there was nothing
+left to read. That is why <code>fgets(...) == NULL</code> means "end of
+input" since Chapter 18.</li>
+<li><strong>A caller passes <code>NULL</code> to say "I do not need
+this".</strong> <code>time</code> from Chapter 12 can store the current
+time through a pointer parameter as well as return it.
+<code>time(NULL)</code> says "do not store it anywhere, just return
+it".</li>
+</ul>
+<p>A function that accepts <code>NULL</code> must check for it before
+using <code>*</code>. This is <a class="src-link" href="../exercises/26/05-null.c" target="_blank" rel="noopener"><code>exercises/26/05-null.c</code></a>:</p>
+<div class="sourceCode" id="cb16"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 26 example: NULL is a pointer that points to nothing. A</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="co">// function can accept NULL for a result the caller does not want, and</span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a><span class="co">// must check for it before using the pointer.</span></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -o null exercises/26/05-null.c</span></span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./null</span></span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a><span class="co">// Returns the number of words. When longest is not NULL, the length of</span></span>
+<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a><span class="co">// the longest word is stored there.</span></span>
+<span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a><span class="dt">size_t</span> count_words<span class="op">(</span><span class="dt">const</span> <span class="dt">char</span> text<span class="op">[],</span> <span class="dt">size_t</span> <span class="op">*</span>longest<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb16-12"><a href="#cb16-12" aria-hidden="true" tabindex="-1"></a>    <span class="dt">size_t</span> words <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb16-13"><a href="#cb16-13" aria-hidden="true" tabindex="-1"></a>    <span class="dt">size_t</span> length <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb16-14"><a href="#cb16-14" aria-hidden="true" tabindex="-1"></a>    <span class="dt">size_t</span> max_length <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb16-15"><a href="#cb16-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-16"><a href="#cb16-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">size_t</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> text<span class="op">[</span>i<span class="op">]</span> <span class="op">!=</span> <span class="ch">&#39;</span><span class="sc">\0</span><span class="ch">&#39;</span><span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb16-17"><a href="#cb16-17" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>text<span class="op">[</span>i<span class="op">]</span> <span class="op">==</span> <span class="ch">&#39; &#39;</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb16-18"><a href="#cb16-18" aria-hidden="true" tabindex="-1"></a>            length <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb16-19"><a href="#cb16-19" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span> <span class="cf">else</span> <span class="op">{</span></span>
+<span id="cb16-20"><a href="#cb16-20" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> <span class="op">(</span>length <span class="op">==</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb16-21"><a href="#cb16-21" aria-hidden="true" tabindex="-1"></a>                words<span class="op">++;</span></span>
+<span id="cb16-22"><a href="#cb16-22" aria-hidden="true" tabindex="-1"></a>            <span class="op">}</span></span>
+<span id="cb16-23"><a href="#cb16-23" aria-hidden="true" tabindex="-1"></a>            length<span class="op">++;</span></span>
+<span id="cb16-24"><a href="#cb16-24" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> <span class="op">(</span>length <span class="op">&gt;</span> max_length<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb16-25"><a href="#cb16-25" aria-hidden="true" tabindex="-1"></a>                max_length <span class="op">=</span> length<span class="op">;</span></span>
+<span id="cb16-26"><a href="#cb16-26" aria-hidden="true" tabindex="-1"></a>            <span class="op">}</span></span>
+<span id="cb16-27"><a href="#cb16-27" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb16-28"><a href="#cb16-28" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb16-29"><a href="#cb16-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-30"><a href="#cb16-30" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>longest <span class="op">!=</span> NULL<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb16-31"><a href="#cb16-31" aria-hidden="true" tabindex="-1"></a>        <span class="op">*</span>longest <span class="op">=</span> max_length<span class="op">;</span></span>
+<span id="cb16-32"><a href="#cb16-32" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb16-33"><a href="#cb16-33" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> words<span class="op">;</span></span>
+<span id="cb16-34"><a href="#cb16-34" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb16-35"><a href="#cb16-35" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-36"><a href="#cb16-36" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb16-37"><a href="#cb16-37" aria-hidden="true" tabindex="-1"></a>    <span class="dt">const</span> <span class="dt">char</span> text<span class="op">[]</span> <span class="op">=</span> <span class="st">&quot;the quick brown fox jumped&quot;</span><span class="op">;</span></span>
+<span id="cb16-38"><a href="#cb16-38" aria-hidden="true" tabindex="-1"></a>    <span class="dt">size_t</span> longest <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb16-39"><a href="#cb16-39" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> <span class="op">*</span>nowhere <span class="op">=</span> NULL<span class="op">;</span></span>
+<span id="cb16-40"><a href="#cb16-40" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-41"><a href="#cb16-41" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;Words: </span><span class="sc">%zu\n</span><span class="st">&quot;</span><span class="op">,</span> count_words<span class="op">(</span>text<span class="op">,</span> NULL<span class="op">));</span></span>
+<span id="cb16-42"><a href="#cb16-42" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-43"><a href="#cb16-43" aria-hidden="true" tabindex="-1"></a>    <span class="dt">size_t</span> words <span class="op">=</span> count_words<span class="op">(</span>text<span class="op">,</span> <span class="op">&amp;</span>longest<span class="op">);</span></span>
+<span id="cb16-44"><a href="#cb16-44" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;Words: </span><span class="sc">%zu</span><span class="st">, longest: </span><span class="sc">%zu</span><span class="st"> letters</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> words<span class="op">,</span> longest<span class="op">);</span></span>
+<span id="cb16-45"><a href="#cb16-45" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-46"><a href="#cb16-46" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>nowhere <span class="op">==</span> NULL<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb16-47"><a href="#cb16-47" aria-hidden="true" tabindex="-1"></a>        puts<span class="op">(</span><span class="st">&quot;nowhere points to nothing.&quot;</span><span class="op">);</span></span>
+<span id="cb16-48"><a href="#cb16-48" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb16-49"><a href="#cb16-49" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb16-50"><a href="#cb16-50" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>Words: 5
+Words: 5, longest: 6 letters
+nowhere points to nothing.</code></pre>
+<ul>
+<li><strong>The first call</strong> only wants the count, so it passes
+<code>NULL</code>. <code>count_words</code> sees that
+<code>longest</code> is <code>NULL</code> and skips the store.</li>
+<li><strong>The second call</strong> passes <code>&amp;longest</code>
+and gets both results.</li>
+<li><strong><code>int *nowhere = NULL;</code></strong> is the way to
+declare a pointer that has nothing to point to yet. Unlike an
+uninitialised pointer, its value is known, and
+<code>nowhere == NULL</code> can test it.</li>
+</ul>
+<p>Dereferencing <code>NULL</code> is the same mistake as dereferencing
+garbage. <code>*nowhere = 5;</code> added before <code>return 0;</code>
+compiles without a warning, and the program prints its three lines and
+then stops with:</p>
+<pre><code>Segmentation fault (core dumped)</code></pre>
+<p>Check before you use: <code>if (p != NULL)</code>, as
+<code>count_words</code> does. A function that can return
+<code>NULL</code>, such as <code>fgets</code>, is always checked before
+its result is used.</p>
+<div class="try-this">
+<p>Call <code>count_words</code> in <a class="src-link" href="../exercises/26/05-null.c" target="_blank" rel="noopener"><code>exercises/26/05-null.c</code></a>
+with an empty text, <code>""</code>. What are the two results? Then take
+the <code>if (longest != NULL)</code> out of <code>count_words</code>
+and run the program again.</p>
+</div>
+<h2 id="const-and-pointers"><code>const</code> and pointers</h2>
+<p>A pointer parameter lets a function change the caller's variable.
+When the function should only read it, say so with <code>const</code>,
+as for array parameters in Chapter 22. With pointers, <code>const</code>
+can stand in two places, and they mean different things. This is
+<a class="src-link" href="../exercises/26/06-const.c" target="_blank" rel="noopener"><code>exercises/26/06-const.c</code></a>:</p>
+<div class="sourceCode" id="cb19"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 26 example: const with pointers. A pointer to const int can</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a><span class="co">// read but not change the variable; a const pointer cannot be moved.</span></span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -o const exercises/26/06-const.c</span></span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./const</span></span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> show<span class="op">(</span><span class="dt">const</span> <span class="dt">int</span> <span class="op">*</span>value<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;Value: </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="op">*</span>value<span class="op">);</span></span>
+<span id="cb19-10"><a href="#cb19-10" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb19-11"><a href="#cb19-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-12"><a href="#cb19-12" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb19-13"><a href="#cb19-13" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> health <span class="op">=</span> <span class="dv">100</span><span class="op">;</span></span>
+<span id="cb19-14"><a href="#cb19-14" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> mana <span class="op">=</span> <span class="dv">40</span><span class="op">;</span></span>
+<span id="cb19-15"><a href="#cb19-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-16"><a href="#cb19-16" aria-hidden="true" tabindex="-1"></a>    <span class="dt">const</span> <span class="dt">int</span> <span class="op">*</span>reader <span class="op">=</span> <span class="op">&amp;</span>health<span class="op">;</span>    <span class="co">// may not change health through reader</span></span>
+<span id="cb19-17"><a href="#cb19-17" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;reader sees </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="op">*</span>reader<span class="op">);</span></span>
+<span id="cb19-18"><a href="#cb19-18" aria-hidden="true" tabindex="-1"></a>    reader <span class="op">=</span> <span class="op">&amp;</span>mana<span class="op">;</span>                 <span class="co">// may point somewhere else</span></span>
+<span id="cb19-19"><a href="#cb19-19" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;reader sees </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="op">*</span>reader<span class="op">);</span></span>
+<span id="cb19-20"><a href="#cb19-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-21"><a href="#cb19-21" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> <span class="op">*</span><span class="dt">const</span> fixed <span class="op">=</span> <span class="op">&amp;</span>health<span class="op">;</span>     <span class="co">// always points to health</span></span>
+<span id="cb19-22"><a href="#cb19-22" aria-hidden="true" tabindex="-1"></a>    <span class="op">*</span>fixed <span class="op">=</span> <span class="dv">80</span><span class="op">;</span>                    <span class="co">// may change health</span></span>
+<span id="cb19-23"><a href="#cb19-23" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;health is </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> health<span class="op">);</span></span>
+<span id="cb19-24"><a href="#cb19-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-25"><a href="#cb19-25" aria-hidden="true" tabindex="-1"></a>    show<span class="op">(&amp;</span>health<span class="op">);</span></span>
+<span id="cb19-26"><a href="#cb19-26" aria-hidden="true" tabindex="-1"></a>    show<span class="op">(&amp;</span>mana<span class="op">);</span></span>
+<span id="cb19-27"><a href="#cb19-27" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb19-28"><a href="#cb19-28" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>reader sees 100
+reader sees 40
+health is 80
+Value: 80
+Value: 40</code></pre>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Declaration</th>
+<th><code>*p = ...</code></th>
+<th><code>p = ...</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>const int *p</code></td>
+<td>not allowed</td>
+<td>allowed</td>
+</tr>
+<tr>
+<td><code>int *const p</code></td>
+<td>allowed</td>
+<td>not allowed</td>
+</tr>
+</tbody>
+</table></div>
+<p>Read the declaration from the name to the left: <code>reader</code>
+is a pointer (<code>*</code>) to an <code>int</code> that is
+<code>const</code>; <code>fixed</code> is a <code>const</code> pointer
+(<code>*</code>) to an <code>int</code>. Trying the forbidden one gives
+an error. <code>*reader = 0;</code>:</p>
+<pre><code>exercises/26/06-const.c: In function &#39;main&#39;:
+exercises/26/06-const.c:18:13: error: assignment of read-only location &#39;*reader&#39;
+   18 |     *reader = 0;
+      |             ^</code></pre>
+<p>and <code>fixed = &amp;mana;</code>:</p>
+<pre><code>exercises/26/06-const.c: In function &#39;main&#39;:
+exercises/26/06-const.c:22:11: error: assignment of read-only variable &#39;fixed&#39;
+   22 |     fixed = &amp;mana;
+      |           ^</code></pre>
+<p>The first form is the one you will use:
+<strong><code>const int *</code> on a parameter promises that the
+function only reads through it</strong>, like <code>show</code> above.
+It is the type GCC named in Chapter 22's <code>sizeof</code> warning,
+<code>'const int *'</code>: an array parameter
+<code>const int values[]</code> is really this pointer, as the next
+chapter explains. <code>int *const</code> is rare; it is shown here so
+you can read it.</p>
+<h2 id="several-results-through-pointer-parameters">Several results
+through pointer parameters</h2>
+<p>A function returns one value. To hand back two, the caller passes two
+addresses. This is <a class="src-link" href="../exercises/26/07-min-max.c" target="_blank" rel="noopener"><code>exercises/26/07-min-max.c</code></a>:</p>
+<div class="sourceCode" id="cb23"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 26 example: a function with two results. The lowest and the</span></span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a><span class="co">// highest value go to the caller&#39;s variables through two pointers.</span></span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -o min-max exercises/26/07-min-max.c</span></span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./min-max</span></span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb23-7"><a href="#cb23-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-8"><a href="#cb23-8" aria-hidden="true" tabindex="-1"></a><span class="co">// count must be at least 1.</span></span>
+<span id="cb23-9"><a href="#cb23-9" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> min_max<span class="op">(</span><span class="dt">const</span> <span class="dt">int</span> values<span class="op">[],</span> <span class="dt">size_t</span> count<span class="op">,</span> <span class="dt">int</span> <span class="op">*</span>min<span class="op">,</span> <span class="dt">int</span> <span class="op">*</span>max<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb23-10"><a href="#cb23-10" aria-hidden="true" tabindex="-1"></a>    <span class="op">*</span>min <span class="op">=</span> values<span class="op">[</span><span class="dv">0</span><span class="op">];</span></span>
+<span id="cb23-11"><a href="#cb23-11" aria-hidden="true" tabindex="-1"></a>    <span class="op">*</span>max <span class="op">=</span> values<span class="op">[</span><span class="dv">0</span><span class="op">];</span></span>
+<span id="cb23-12"><a href="#cb23-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">size_t</span> i <span class="op">=</span> <span class="dv">1</span><span class="op">;</span> i <span class="op">&lt;</span> count<span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb23-13"><a href="#cb23-13" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>values<span class="op">[</span>i<span class="op">]</span> <span class="op">&lt;</span> <span class="op">*</span>min<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb23-14"><a href="#cb23-14" aria-hidden="true" tabindex="-1"></a>            <span class="op">*</span>min <span class="op">=</span> values<span class="op">[</span>i<span class="op">];</span></span>
+<span id="cb23-15"><a href="#cb23-15" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb23-16"><a href="#cb23-16" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>values<span class="op">[</span>i<span class="op">]</span> <span class="op">&gt;</span> <span class="op">*</span>max<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb23-17"><a href="#cb23-17" aria-hidden="true" tabindex="-1"></a>            <span class="op">*</span>max <span class="op">=</span> values<span class="op">[</span>i<span class="op">];</span></span>
+<span id="cb23-18"><a href="#cb23-18" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb23-19"><a href="#cb23-19" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb23-20"><a href="#cb23-20" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb23-21"><a href="#cb23-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-22"><a href="#cb23-22" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb23-23"><a href="#cb23-23" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> temps<span class="op">[</span><span class="dv">7</span><span class="op">]</span> <span class="op">=</span> <span class="op">{</span><span class="dv">21</span><span class="op">,</span> <span class="dv">25</span><span class="op">,</span> <span class="dv">19</span><span class="op">,</span> <span class="dv">28</span><span class="op">,</span> <span class="dv">22</span><span class="op">,</span> <span class="dv">17</span><span class="op">,</span> <span class="dv">24</span><span class="op">};</span></span>
+<span id="cb23-24"><a href="#cb23-24" aria-hidden="true" tabindex="-1"></a>    <span class="dt">size_t</span> count <span class="op">=</span> <span class="kw">sizeof</span><span class="op">(</span>temps<span class="op">)</span> <span class="op">/</span> <span class="kw">sizeof</span><span class="op">(</span>temps<span class="op">[</span><span class="dv">0</span><span class="op">]);</span></span>
+<span id="cb23-25"><a href="#cb23-25" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> lowest <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb23-26"><a href="#cb23-26" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> highest <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb23-27"><a href="#cb23-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-28"><a href="#cb23-28" aria-hidden="true" tabindex="-1"></a>    min_max<span class="op">(</span>temps<span class="op">,</span> count<span class="op">,</span> <span class="op">&amp;</span>lowest<span class="op">,</span> <span class="op">&amp;</span>highest<span class="op">);</span></span>
+<span id="cb23-29"><a href="#cb23-29" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;Lowest </span><span class="sc">%d</span><span class="st">, highest </span><span class="sc">%d</span><span class="st">, range </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> lowest<span class="op">,</span> highest<span class="op">,</span> highest <span class="op">-</span> lowest<span class="op">);</span></span>
+<span id="cb23-30"><a href="#cb23-30" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb23-31"><a href="#cb23-31" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>Lowest 17, highest 28, range 11</code></pre>
+<p>This is the min-max loop of Chapter 20, but the running lowest and
+highest are kept in the caller's variables, through <code>*min</code>
+and <code>*max</code>. Parameters that exist to receive results are
+called <strong>output parameters</strong>. Give them names that say what
+comes out, and write the inputs first and the outputs last, as here.</p>
+<div class="try-this">
+<p>Add a third output parameter, <code>double *average</code>, to
+<code>min_max</code> in <a class="src-link" href="../exercises/26/07-min-max.c" target="_blank" rel="noopener"><code>exercises/26/07-min-max.c</code></a>, and
+print the average with one decimal.</p>
+</div>
+<h2 id="a-pointer-to-the-count">A pointer to the count</h2>
+<p>Chapter 23's <code>insert_at</code> and <code>remove_at</code>
+returned the new count, and the caller had to write
+<code>count = insert_at(...)</code>. Forgetting <code>count =</code>
+compiled without a warning and left <code>count</code> wrong. With a
+pointer to the count, the functions update it themselves, and the return
+value is free to say whether anything happened. This is
+<a class="src-link" href="../exercises/26/08-count-pointer.c" target="_blank" rel="noopener"><code>exercises/26/08-count-pointer.c</code></a>:</p>
+<div class="sourceCode" id="cb25"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 26 example: insert_at and remove_at from Chapter 23, with a</span></span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a><span class="co">// pointer to the count. The functions update the caller&#39;s count</span></span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a><span class="co">// themselves and return whether they did anything.</span></span>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -o count-pointer exercises/26/08-count-pointer.c</span></span>
+<span id="cb25-5"><a href="#cb25-5" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./count-pointer</span></span>
+<span id="cb25-6"><a href="#cb25-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-7"><a href="#cb25-7" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdbool.h&gt;</span></span>
+<span id="cb25-8"><a href="#cb25-8" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb25-9"><a href="#cb25-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-10"><a href="#cb25-10" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> print_list<span class="op">(</span><span class="dt">const</span> <span class="dt">int</span> values<span class="op">[],</span> <span class="dt">size_t</span> count<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb25-11"><a href="#cb25-11" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;[&quot;</span><span class="op">);</span></span>
+<span id="cb25-12"><a href="#cb25-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">size_t</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> count<span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb25-13"><a href="#cb25-13" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>i <span class="op">&gt;</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb25-14"><a href="#cb25-14" aria-hidden="true" tabindex="-1"></a>            printf<span class="op">(</span><span class="st">&quot;, &quot;</span><span class="op">);</span></span>
+<span id="cb25-15"><a href="#cb25-15" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb25-16"><a href="#cb25-16" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%d</span><span class="st">&quot;</span><span class="op">,</span> values<span class="op">[</span>i<span class="op">]);</span></span>
+<span id="cb25-17"><a href="#cb25-17" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb25-18"><a href="#cb25-18" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;] (</span><span class="sc">%zu</span><span class="st"> used)</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> count<span class="op">);</span></span>
+<span id="cb25-19"><a href="#cb25-19" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb25-20"><a href="#cb25-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-21"><a href="#cb25-21" aria-hidden="true" tabindex="-1"></a><span class="dt">bool</span> insert_at<span class="op">(</span><span class="dt">int</span> values<span class="op">[],</span> <span class="dt">size_t</span> <span class="op">*</span>count<span class="op">,</span> <span class="dt">size_t</span> capacity<span class="op">,</span> <span class="dt">size_t</span> pos<span class="op">,</span> <span class="dt">int</span> value<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb25-22"><a href="#cb25-22" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(*</span>count <span class="op">==</span> capacity <span class="op">||</span> pos <span class="op">&gt;</span> <span class="op">*</span>count<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb25-23"><a href="#cb25-23" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="kw">false</span><span class="op">;</span></span>
+<span id="cb25-24"><a href="#cb25-24" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb25-25"><a href="#cb25-25" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">size_t</span> i <span class="op">=</span> <span class="op">*</span>count<span class="op">;</span> i <span class="op">&gt;</span> pos<span class="op">;</span> i<span class="op">--)</span> <span class="op">{</span></span>
+<span id="cb25-26"><a href="#cb25-26" aria-hidden="true" tabindex="-1"></a>        values<span class="op">[</span>i<span class="op">]</span> <span class="op">=</span> values<span class="op">[</span>i <span class="op">-</span> <span class="dv">1</span><span class="op">];</span></span>
+<span id="cb25-27"><a href="#cb25-27" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb25-28"><a href="#cb25-28" aria-hidden="true" tabindex="-1"></a>    values<span class="op">[</span>pos<span class="op">]</span> <span class="op">=</span> value<span class="op">;</span></span>
+<span id="cb25-29"><a href="#cb25-29" aria-hidden="true" tabindex="-1"></a>    <span class="op">(*</span>count<span class="op">)++;</span></span>
+<span id="cb25-30"><a href="#cb25-30" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="kw">true</span><span class="op">;</span></span>
+<span id="cb25-31"><a href="#cb25-31" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb25-32"><a href="#cb25-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-33"><a href="#cb25-33" aria-hidden="true" tabindex="-1"></a><span class="dt">bool</span> remove_at<span class="op">(</span><span class="dt">int</span> values<span class="op">[],</span> <span class="dt">size_t</span> <span class="op">*</span>count<span class="op">,</span> <span class="dt">size_t</span> pos<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb25-34"><a href="#cb25-34" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>pos <span class="op">&gt;=</span> <span class="op">*</span>count<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb25-35"><a href="#cb25-35" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="kw">false</span><span class="op">;</span></span>
+<span id="cb25-36"><a href="#cb25-36" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb25-37"><a href="#cb25-37" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">size_t</span> i <span class="op">=</span> pos<span class="op">;</span> i <span class="op">+</span> <span class="dv">1</span> <span class="op">&lt;</span> <span class="op">*</span>count<span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb25-38"><a href="#cb25-38" aria-hidden="true" tabindex="-1"></a>        values<span class="op">[</span>i<span class="op">]</span> <span class="op">=</span> values<span class="op">[</span>i <span class="op">+</span> <span class="dv">1</span><span class="op">];</span></span>
+<span id="cb25-39"><a href="#cb25-39" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb25-40"><a href="#cb25-40" aria-hidden="true" tabindex="-1"></a>    <span class="op">(*</span>count<span class="op">)--;</span></span>
+<span id="cb25-41"><a href="#cb25-41" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="kw">true</span><span class="op">;</span></span>
+<span id="cb25-42"><a href="#cb25-42" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb25-43"><a href="#cb25-43" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-44"><a href="#cb25-44" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb25-45"><a href="#cb25-45" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> list<span class="op">[</span><span class="dv">5</span><span class="op">]</span> <span class="op">=</span> <span class="op">{</span><span class="dv">0</span><span class="op">};</span></span>
+<span id="cb25-46"><a href="#cb25-46" aria-hidden="true" tabindex="-1"></a>    <span class="dt">const</span> <span class="dt">size_t</span> CAPACITY <span class="op">=</span> <span class="kw">sizeof</span><span class="op">(</span>list<span class="op">)</span> <span class="op">/</span> <span class="kw">sizeof</span><span class="op">(</span>list<span class="op">[</span><span class="dv">0</span><span class="op">]);</span></span>
+<span id="cb25-47"><a href="#cb25-47" aria-hidden="true" tabindex="-1"></a>    <span class="dt">size_t</span> count <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb25-48"><a href="#cb25-48" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-49"><a href="#cb25-49" aria-hidden="true" tabindex="-1"></a>    insert_at<span class="op">(</span>list<span class="op">,</span> <span class="op">&amp;</span>count<span class="op">,</span> CAPACITY<span class="op">,</span> count<span class="op">,</span> <span class="dv">30</span><span class="op">);</span></span>
+<span id="cb25-50"><a href="#cb25-50" aria-hidden="true" tabindex="-1"></a>    insert_at<span class="op">(</span>list<span class="op">,</span> <span class="op">&amp;</span>count<span class="op">,</span> CAPACITY<span class="op">,</span> count<span class="op">,</span> <span class="dv">50</span><span class="op">);</span></span>
+<span id="cb25-51"><a href="#cb25-51" aria-hidden="true" tabindex="-1"></a>    insert_at<span class="op">(</span>list<span class="op">,</span> <span class="op">&amp;</span>count<span class="op">,</span> CAPACITY<span class="op">,</span> <span class="dv">0</span><span class="op">,</span> <span class="dv">10</span><span class="op">);</span></span>
+<span id="cb25-52"><a href="#cb25-52" aria-hidden="true" tabindex="-1"></a>    print_list<span class="op">(</span>list<span class="op">,</span> count<span class="op">);</span></span>
+<span id="cb25-53"><a href="#cb25-53" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-54"><a href="#cb25-54" aria-hidden="true" tabindex="-1"></a>    remove_at<span class="op">(</span>list<span class="op">,</span> <span class="op">&amp;</span>count<span class="op">,</span> <span class="dv">1</span><span class="op">);</span></span>
+<span id="cb25-55"><a href="#cb25-55" aria-hidden="true" tabindex="-1"></a>    print_list<span class="op">(</span>list<span class="op">,</span> count<span class="op">);</span></span>
+<span id="cb25-56"><a href="#cb25-56" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-57"><a href="#cb25-57" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> value <span class="op">=</span> <span class="dv">60</span><span class="op">;</span> value <span class="op">&lt;=</span> <span class="dv">100</span><span class="op">;</span> value <span class="op">+=</span> <span class="dv">10</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb25-58"><a href="#cb25-58" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(!</span>insert_at<span class="op">(</span>list<span class="op">,</span> <span class="op">&amp;</span>count<span class="op">,</span> CAPACITY<span class="op">,</span> count<span class="op">,</span> value<span class="op">))</span> <span class="op">{</span></span>
+<span id="cb25-59"><a href="#cb25-59" aria-hidden="true" tabindex="-1"></a>            printf<span class="op">(</span><span class="st">&quot;No room for </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> value<span class="op">);</span></span>
+<span id="cb25-60"><a href="#cb25-60" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb25-61"><a href="#cb25-61" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb25-62"><a href="#cb25-62" aria-hidden="true" tabindex="-1"></a>    print_list<span class="op">(</span>list<span class="op">,</span> count<span class="op">);</span></span>
+<span id="cb25-63"><a href="#cb25-63" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-64"><a href="#cb25-64" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(!</span>remove_at<span class="op">(</span>list<span class="op">,</span> <span class="op">&amp;</span>count<span class="op">,</span> <span class="dv">7</span><span class="op">))</span> <span class="op">{</span></span>
+<span id="cb25-65"><a href="#cb25-65" aria-hidden="true" tabindex="-1"></a>        puts<span class="op">(</span><span class="st">&quot;Nothing at position 7&quot;</span><span class="op">);</span></span>
+<span id="cb25-66"><a href="#cb25-66" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb25-67"><a href="#cb25-67" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb25-68"><a href="#cb25-68" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>[10, 30, 50] (3 used)
+[10, 50] (2 used)
+No room for 90
+No room for 100
+[10, 50, 60, 70, 80] (5 used)
+Nothing at position 7</code></pre>
+<ul>
+<li><strong><code>size_t *count</code></strong> points to the caller's
+count. Inside, <code>*count</code> is that count:
+<code>*count == capacity</code>, <code>values[*count]</code>,
+<code>i + 1 &lt; *count</code>.</li>
+<li><strong>The call</strong> passes <code>&amp;count</code>. A call
+without <code>&amp;</code> does not compile, so the count can no longer
+be forgotten.</li>
+<li><strong>The return value</strong> is <code>true</code> or
+<code>false</code>. A caller that does not care ignores it, as the first
+calls do; the loop uses it to report a full list.</li>
+</ul>
+<p>Note the brackets in <strong><code>(*count)++;</code></strong>.
+Without them, <code>*count++</code> means <code>*(count++)</code>:
+<code>++</code> belongs to <code>count</code>, so it moves the
+<em>pointer</em> one step on and reads the value it pointed to, without
+changing it. GCC warns:</p>
+<pre><code>exercises/26/08-count-pointer.c: In function &#39;insert_at&#39;:
+exercises/26/08-count-pointer.c:29:5: warning: value computed is not used [-Wunused-value]
+   29 |     *count++;
+      |     ^~~~~~~~</code></pre>
+<p>and the program prints <code>[] (0 used)</code> three times: every
+insert put its value at index 0 and left the caller's count at 0. The
+same holds for <code>--</code>, and for <code>+=</code>, where
+<code>*count += 1</code> works without brackets because <code>*</code>
+binds before <code>+=</code>. When in doubt, write the brackets.</p>
+<div class="warn">
+<p><code>++</code> and <code>--</code> bind tighter than the
+<code>*</code> in front of them. To add 1 to the variable a pointer
+points to, write <code>(*p)++</code>, never <code>*p++</code>.</p>
+</div>
+<h2 id="never-return-the-address-of-a-local-variable">Never return the
+address of a local variable</h2>
+<p>Chapter 24 explained that a local variable ends when its function
+returns. Its address still exists as a number, but the memory behind it
+no longer belongs to the variable. A function that returns such an
+address hands its caller a pointer to nothing valid. Suppose this
+function were added to <a class="src-link" href="../exercises/26/07-min-max.c" target="_blank" rel="noopener"><code>exercises/26/07-min-max.c</code></a>:</p>
+<div class="sourceCode" id="cb28"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> <span class="op">*</span>lowest_of<span class="op">(</span><span class="dt">const</span> <span class="dt">int</span> values<span class="op">[],</span> <span class="dt">size_t</span> count<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> lowest <span class="op">=</span> values<span class="op">[</span><span class="dv">0</span><span class="op">];</span></span>
+<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">size_t</span> i <span class="op">=</span> <span class="dv">1</span><span class="op">;</span> i <span class="op">&lt;</span> count<span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb28-4"><a href="#cb28-4" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>values<span class="op">[</span>i<span class="op">]</span> <span class="op">&lt;</span> lowest<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb28-5"><a href="#cb28-5" aria-hidden="true" tabindex="-1"></a>            lowest <span class="op">=</span> values<span class="op">[</span>i<span class="op">];</span></span>
+<span id="cb28-6"><a href="#cb28-6" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb28-7"><a href="#cb28-7" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb28-8"><a href="#cb28-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="op">&amp;</span>lowest<span class="op">;</span></span>
+<span id="cb28-9"><a href="#cb28-9" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>with <code>int *p = lowest_of(temps, count);</code> and
+<code>printf("lowest_of: %d\n", *p);</code> in <code>main</code>. GCC
+warns:</p>
+<pre><code>exercises/26/07-min-max.c: In function &#39;lowest_of&#39;:
+exercises/26/07-min-max.c:29:12: warning: function returns address of local variable [-Wreturn-local-addr]
+   29 |     return &amp;lowest;
+      |            ^~~~~~~</code></pre>
+<p>Run anyway, the program prints nothing and stops with
+<code>Segmentation fault (core dumped)</code>. GCC knows the address is
+useless and returns <code>NULL</code> in its place, so <code>*p</code>
+crashes right away. Without that replacement, the program would read
+whatever happens to be in that memory by then. Either way, the result is
+wrong.</p>
+<p>There are three right ways:</p>
+<ul>
+<li><strong>Return the value, not its address</strong>:
+<code>int lowest_of(...)</code> with <code>return lowest;</code>. This
+is what Chapter 21 did.</li>
+<li><strong>Let the caller own the variable</strong> and pass its
+address in, as <code>min_max</code> does with
+<code>&amp;lowest</code>.</li>
+<li><strong>Return the address of something that outlives the
+function</strong>, such as an element of the caller's array (Chapter
+27), or memory from <code>malloc</code>, which Chapter 29
+introduces.</li>
+</ul>
+<h2 id="homework">Homework</h2>
+<p>Homework files are in <a class="src-link" href="../exercises/26/homework/" target="_blank" rel="noopener"><code>exercises/26/homework/</code></a>. Each
+starter compiles and runs as it is, except Problem 4. Replace the
+<code>TODO</code> parts with your own code.</p>
+<div class="homework">
+<h3 id="problem-1--double-it">Problem 1 — Double it</h3>
+<p>Open <a class="src-link" href="../exercises/26/homework/01-double-it.c" target="_blank" rel="noopener"><code>exercises/26/homework/01-double-it.c</code></a>. Write
+<code>void double_it(int *value)</code>, which doubles the caller's
+variable, and <code>void add_to(int *total, int amount)</code>, which
+adds <code>amount</code> to it. Use them so that the program prints:</p>
+<pre><code>coins: 7
+coins after double_it: 14
+coins after double_it: 28
+total: 25</code></pre>
+<h3 id="problem-2--sort-three">Problem 2 — Sort three</h3>
+<p>Open <a class="src-link" href="../exercises/26/homework/02-sort-three.c" target="_blank" rel="noopener"><code>exercises/26/homework/02-sort-three.c</code></a>. Write
+<code>void sort_three(int *a, int *b, int *c)</code>, which puts the
+caller's three variables in order, <code>*a &lt;= *b &lt;= *c</code>,
+using the <code>swap</code> function in the file:</p>
+<pre><code>3 1 2 -&gt; 1 2 3
+9 8 7 -&gt; 7 8 9
+5 5 1 -&gt; 1 5 5</code></pre>
+<h3 id="problem-3--divide-with-a-remainder">Problem 3 — Divide with a
+remainder</h3>
+<p>Open <a class="src-link" href="../exercises/26/homework/03-divide.c" target="_blank" rel="noopener"><code>exercises/26/homework/03-divide.c</code></a>. Write
+<code>bool divide(int dividend, int divisor, int *quotient, int *remainder)</code>.
+It stores both results and returns <code>true</code>, or returns
+<code>false</code> for a divisor of 0. The program reads two numbers per
+line until the input ends:</p>
+<pre><code>Two numbers: 17 5
+17 / 5 = 3 remainder 2
+Two numbers: 8 0
+Cannot divide by zero.</code></pre>
+<h3 id="problem-4--fix-the-pointers">Problem 4 — Fix the pointers</h3>
+<p>Open <a class="src-link" href="../exercises/26/homework/04-fix-the-pointers.c" target="_blank" rel="noopener"><code>exercises/26/homework/04-fix-the-pointers.c</code></a>. It
+does not compile. Fix every error and warning, compiling again after
+each fix, until it compiles with no warnings and prints:</p>
+<pre><code>Health 100, gold 50
+Health 70, gold 65
+Potions: 2</code></pre>
+<h3 id="challenge--a-stack-of-numbers">Challenge — A stack of
+numbers</h3>
+<p>Open <a class="src-link" href="../exercises/26/homework/05-stack.c" target="_blank" rel="noopener"><code>exercises/26/homework/05-stack.c</code></a>. A
+<strong>stack</strong> adds values at the end and takes them off from
+the end. Write
+<code>bool push(int values[], size_t *count, size_t capacity, int value)</code>
+and <code>bool pop(int values[], size_t *count, int *value)</code>, then
+handle the commands <code>push N</code>, <code>pop</code> and
+<code>show</code>:</p>
+<pre><code>A stack of up to 4 numbers.
+&gt; pop
+Stack is empty.
+&gt; push 3
+&gt; push 8
+&gt; show
+Stack: 3 8 (2)
+&gt; pop
+Popped 8</code></pre>
+</div>
+<p>Stuck or finished? Open the <a
+href="26-pointers-solutions.html">homework solutions page</a>.</p>
 
     </article>
     <nav class="pager">

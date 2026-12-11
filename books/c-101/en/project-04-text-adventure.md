@@ -187,7 +187,7 @@ without `const`.
 
 - Structs (Chapter 31). One struct per room would hold its name,
   description and exits together; for now, parallel arrays do the job.
-- Pointers (Chapter 26). Functions do not return text; `world.c` prints
+- Pointers and strings (Chapters 26 and 28). Functions do not return text; `world.c` prints
   the names itself, and `main.c` works with numbers.
 
 ## A stretch (optional)

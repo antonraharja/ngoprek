@@ -3,8 +3,30 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>29 Memori dinamis — C 101</title>
-  <meta name="robots" content="noindex, follow">
+  <title>29. Memori dinamis — C 101</title>
+  <meta name="description" content="C 101: Setiap array sejauh ini ditulis ukurannya di program: int scores[8], char line[50].">
+  <meta name="author" content="Anton Raharja via Claude">
+  <link rel="canonical" href="https://ngoprek.org/c-101/id/29-dynamic-memory.html">
+  <meta property="og:site_name" content="Ngoprek/Learn">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="29. Memori dinamis — C 101">
+  <meta property="og:description" content="C 101: Setiap array sejauh ini ditulis ukurannya di program: int scores[8], char line[50].">
+  <meta property="og:url" content="https://ngoprek.org/c-101/id/29-dynamic-memory.html">
+  <meta property="og:image" content="https://ngoprek.org/og-image.png?v=74f27f6198">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ngoprek/Learn: programming and informatics learning books, in English and Bahasa Indonesia">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="alternate" type="text/markdown" href="29-dynamic-memory.md">
+  <meta property="og:locale" content="id_ID">
+  <meta property="og:locale:alternate" content="en_US">
+  <link rel="alternate" hreflang="en" href="https://ngoprek.org/c-101/en/29-dynamic-memory.html">
+  <link rel="alternate" hreflang="id" href="https://ngoprek.org/c-101/id/29-dynamic-memory.html">
+  <link rel="alternate" hreflang="x-default" href="https://ngoprek.org/c-101/en/29-dynamic-memory.html">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ngoprek/Learn", "item": "https://ngoprek.org/"}, {"@type": "ListItem", "position": 2, "name": "C 101", "item": "https://ngoprek.org/c-101/id/index.html"}, {"@type": "ListItem", "position": 3, "name": "29. Memori dinamis", "item": "https://ngoprek.org/c-101/id/29-dynamic-memory.html"}]}, {"@type": "TechArticle", "headline": "29. Memori dinamis", "description": "C 101: Setiap array sejauh ini ditulis ukurannya di program: int scores[8], char line[50].", "url": "https://ngoprek.org/c-101/id/29-dynamic-memory.html", "inLanguage": "id", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/", "isPartOf": {"@type": "Book", "name": "C 101", "url": "https://ngoprek.org/c-101/id/index.html", "inLanguage": "id", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/"}}]}</script>
   <link rel="stylesheet" href="../assets/style.css?v=c9fb7c59ec">
 </head>
 <body>
@@ -90,8 +112,876 @@
   </aside>
   <main>
     <article>
-      <h1>29 Memori dinamis</h1>
-<p>Halaman ini belum tersedia dalam Bahasa Indonesia. Baca versi <a href="../en/29-dynamic-memory.html">English</a>.</p>
+      <h1 id="29-memori-dinamis">29. Memori dinamis</h1>
+<p>Setiap array sejauh ini ditulis ukurannya di program:
+<code>int scores[8]</code>, <code>char line[50]</code>. Ukurannya harus
+dipilih sebelum program berjalan, cukup besar untuk kasus terburuk dan
+terbuang di kasus biasa. Dan fungsi tidak bisa menyerahkan array atau
+string yang dibuatnya, karena variabel lokalnya berakhir saat fungsi
+kembali (Bab 24 dan 26).</p>
+<p>Bab ini mengambil memori saat program berjalan, dengan ukuran yang
+tepat dibutuhkan, dan menyimpannya selama program mau:</p>
+<ol type="1">
+<li>Tempat variabel tinggal: stack dan heap.</li>
+<li><code>malloc</code>, <code>calloc</code> dan <code>free</code>.</li>
+<li>Membesarkan blok dengan <code>realloc</code>, dan daftar yang
+bertambah seiring nilai masuk.</li>
+<li>Fungsi yang mengembalikan memori, dan siapa yang harus
+membebaskannya.</li>
+<li>Menyalin string, dan membaca baris sepanjang apa pun.</li>
+<li>Kesalahan yang datang bersama semua ini, berikut namanya.</li>
+</ol>
+<p>Contoh-contohnya ada di <a class="src-link" href="../exercises/29/" target="_blank" rel="noopener"><code>exercises/29/</code></a>.</p>
+<h2 id="stack-dan-heap">Stack dan heap</h2>
+<p>Model sederhana sudah cukup untuk memakai memori dengan baik. Program
+C yang berjalan menyimpan datanya di dua tempat utama:</p>
+<ul>
+<li><strong>Stack</strong> menyimpan variabel lokal dan parameter dari
+fungsi-fungsi yang sedang berjalan. Sebuah panggilan mendapat tempatnya
+saat mulai, dan tempat itu diambil kembali otomatis saat fungsinya
+kembali. Itu sebabnya alamat variabel lokal tidak berguna lagi sesudah
+return (Bab 26). Stack itu kecil: 8 MB secara default di Ubuntu, dipakai
+bersama oleh semua panggilan. Rekursi yang dalam kehabisan stack (Bab
+21), begitu juga array lokal berisi jutaan elemen.</li>
+<li><strong>Heap</strong> adalah kumpulan memori besar yang diminta
+program dengan sebuah pemanggilan fungsi dan dikembalikan dengan
+pemanggilan lain. Blok dari heap tidak punya nama, hanya alamat, dan ia
+tetap ada sampai program mengembalikannya, berapa pun fungsi yang
+kembali di antaranya.</li>
+</ul>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>Stack</th>
+<th>Heap</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Diambil dengan</td>
+<td>mendeklarasikan variabel lokal</td>
+<td><code>malloc</code>, <code>calloc</code>, <code>realloc</code></td>
+</tr>
+<tr>
+<td>Dikembalikan</td>
+<td>otomatis, saat fungsinya kembali</td>
+<td>dengan <code>free</code></td>
+</tr>
+<tr>
+<td>Ukuran</td>
+<td>tetap saat program ditulis</td>
+<td>dipilih saat program jalan</td>
+</tr>
+<tr>
+<td>Hidup</td>
+<td>sampai fungsinya kembali</td>
+<td>sampai <code>free</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>String literal dan variabel global tinggal di tempat ketiga, yang ada
+selama program ada. Buku ini tidak butuh rincian lebih dari itu.</p>
+<h2 id="malloc-dan-free"><code>malloc</code> dan <code>free</code></h2>
+<p><code>malloc(size)</code>, dari <code>&lt;stdlib.h&gt;</code>,
+meminta blok sebesar <code>size</code> byte dan mengembalikan alamat
+byte pertamanya, atau <code>NULL</code> kalau memorinya tidak cukup.
+<code>free(pointer)</code> mengembalikan bloknya. Ini
+<a class="src-link" href="../exercises/29/01-malloc.c" target="_blank" rel="noopener"><code>exercises/29/01-malloc.c</code></a>, yang menyimpan sebanyak pembacaan
+yang diminta pengguna:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 29 example: an array whose size is known only when the</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="co">// program runs, taken from the heap with malloc and given back with free.</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -o malloc exercises/29/01-malloc.c</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./malloc</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdlib.h&gt;</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span> line<span class="op">[</span><span class="dv">50</span><span class="op">]</span> <span class="op">=</span> <span class="st">&quot;&quot;</span><span class="op">;</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> count <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;How many readings? &quot;</span><span class="op">);</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>fgets<span class="op">(</span>line<span class="op">,</span> <span class="kw">sizeof</span> line<span class="op">,</span> stdin<span class="op">)</span> <span class="op">==</span> NULL<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">);</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>sscanf<span class="op">(</span>line<span class="op">,</span> <span class="st">&quot;</span><span class="sc">%d</span><span class="st">&quot;</span><span class="op">,</span> <span class="op">&amp;</span>count<span class="op">)</span> <span class="op">!=</span> <span class="dv">1</span> <span class="op">||</span> count <span class="op">&lt;</span> <span class="dv">1</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>        puts<span class="op">(</span><span class="st">&quot;Need a whole number of at least 1.&quot;</span><span class="op">);</span></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> <span class="op">*</span>readings <span class="op">=</span> malloc<span class="op">(</span>count <span class="op">*</span> <span class="kw">sizeof</span> <span class="op">*</span>readings<span class="op">);</span></span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>readings <span class="op">==</span> NULL<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>        puts<span class="op">(</span><span class="st">&quot;Not enough memory.&quot;</span><span class="op">);</span></span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> total <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> count<span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;Reading </span><span class="sc">%d</span><span class="st">: &quot;</span><span class="op">,</span> i <span class="op">+</span> <span class="dv">1</span><span class="op">);</span></span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>fgets<span class="op">(</span>line<span class="op">,</span> <span class="kw">sizeof</span> line<span class="op">,</span> stdin<span class="op">)</span> <span class="op">==</span> NULL<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a>            printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">);</span></span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a>            free<span class="op">(</span>readings<span class="op">);</span></span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a>        readings<span class="op">[</span>i<span class="op">]</span> <span class="op">=</span> atoi<span class="op">(</span>line<span class="op">);</span></span>
+<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a>        total <span class="op">+=</span> readings<span class="op">[</span>i<span class="op">];</span></span>
+<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a>    <span class="dt">double</span> average <span class="op">=</span> <span class="op">(</span><span class="dt">double</span><span class="op">)</span> total <span class="op">/</span> count<span class="op">;</span></span>
+<span id="cb1-42"><a href="#cb1-42" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;Average: </span><span class="sc">%.1f\n</span><span class="st">Above average:&quot;</span><span class="op">,</span> average<span class="op">);</span></span>
+<span id="cb1-43"><a href="#cb1-43" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> count<span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb1-44"><a href="#cb1-44" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>readings<span class="op">[</span>i<span class="op">]</span> <span class="op">&gt;</span> average<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb1-45"><a href="#cb1-45" aria-hidden="true" tabindex="-1"></a>            printf<span class="op">(</span><span class="st">&quot; </span><span class="sc">%d</span><span class="st">&quot;</span><span class="op">,</span> readings<span class="op">[</span>i<span class="op">]);</span></span>
+<span id="cb1-46"><a href="#cb1-46" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb1-47"><a href="#cb1-47" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb1-48"><a href="#cb1-48" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">);</span></span>
+<span id="cb1-49"><a href="#cb1-49" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-50"><a href="#cb1-50" aria-hidden="true" tabindex="-1"></a>    free<span class="op">(</span>readings<span class="op">);</span></span>
+<span id="cb1-51"><a href="#cb1-51" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb1-52"><a href="#cb1-52" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Satu kali jalan:</p>
+<pre><code>How many readings? 5
+Reading 1: 18
+Reading 2: 22
+Reading 3: 19
+Reading 4: 25
+Reading 5: 21
+Average: 21.0
+Above average: 22 25</code></pre>
+<p>Baris-baris yang penting:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> <span class="op">*</span>readings <span class="op">=</span> malloc<span class="op">(</span>count <span class="op">*</span> <span class="kw">sizeof</span> <span class="op">*</span>readings<span class="op">);</span></span></code></pre></div>
+<ul>
+<li><strong>Ukurannya dalam byte</strong>: jumlah elemen dikali ukuran
+satu elemen. <code>sizeof *readings</code> adalah ukuran yang ditunjuk
+<code>readings</code>, sebuah <code>int</code>. Artinya sama dengan
+<code>sizeof(int)</code>, tapi tetap benar kalau tipe
+<code>readings</code> diubah nanti. <code>sizeof</code> tidak menghitung
+operand-nya, jadi <code>*readings</code> tidak pernah dibaca; hanya
+tipenya yang dipakai. Tanda kurung yang ditulis buku ini sesudah
+<code>sizeof</code> diperlukan untuk nama tipe, bukan untuk ekspresi,
+jadi <code>sizeof *readings</code> adalah cara biasa menulisnya.</li>
+<li><strong>Hasilnya <code>void *</code></strong>, alamat tanpa tipe. Di
+C ia berubah menjadi <code>int *</code> tanpa cast.</li>
+<li><strong>Bloknya dipakai seperti array</strong>:
+<code>readings[i]</code> adalah <code>*(readings + i)</code> (Bab 27).
+Ia tidak punya nama dan tidak punya <code>sizeof</code> sendiri:
+<code>sizeof(readings)</code> adalah 8, ukuran pointer-nya. Program
+menyimpan jumlahnya sendiri.</li>
+</ul>
+<div class="sourceCode" id="cb4"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="op">(</span>readings <span class="op">==</span> NULL<span class="op">)</span> <span class="op">{</span></span></code></pre></div>
+<ul>
+<li><strong>Selalu periksa <code>NULL</code>.</strong>
+<code>malloc</code> mengembalikan <code>NULL</code> kalau tidak bisa
+memberi memorinya, dan memakai <code>NULL</code> itu sebagai array
+membuat program crash. Di komputer desktop ini jarang, tapi terjadi
+dengan ukuran yang sangat besar, misalnya dari perhitungan yang salah,
+dan pemeriksaannya hanya satu baris.</li>
+</ul>
+<div class="sourceCode" id="cb5"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>free<span class="op">(</span>readings<span class="op">);</span></span></code></pre></div>
+<ul>
+<li><strong>Setiap blok dibebaskan sekali</strong>, ketika program tidak
+membutuhkannya lagi. Setiap jalan keluar program sesudah
+<code>malloc</code> membebaskannya, termasuk <code>return 1;</code> di
+akhir input di dalam loop pembacaan. Ketika program berakhir, sistem
+operasi tetap mengambil kembali semua memorinya, tapi program yang
+berjalan lama, atau fungsi yang dipanggil berkali-kali, harus
+mengembalikan apa yang diambilnya. Membebaskan semuanya adalah kebiasaan
+yang menjaga keduanya tetap benar.</li>
+</ul>
+<p>Memori yang dikembalikan <code>malloc</code> <strong>tidak
+diinisialisasi</strong>: isinya apa saja yang ada di sana sebelumnya,
+seperti variabel lokal yang tidak diinisialisasi (Bab 11). Program ini
+menulis setiap elemen sebelum membacanya.</p>
+<div class="try-this">
+<p>Jalankan <a class="src-link" href="../exercises/29/01-malloc.c" target="_blank" rel="noopener"><code>exercises/29/01-malloc.c</code></a> dan jawab
+<code>0</code>, lalu <code>-3</code>, lalu <code>abc</code> untuk
+pertanyaan pertama. Lalu ketik <code>3</code> dan akhiri input dengan
+Ctrl+D sesudah pembacaan pertama. <code>return</code> mana yang diambil
+setiap kali jalan?</p>
+</div>
+<h2 id="calloc-memori-berisi-nol"><code>calloc</code>: memori berisi
+nol</h2>
+<p><code>calloc(count, size)</code> meminta <code>count</code> elemen
+masing-masing <code>size</code> byte, dan mengisi setiap byte dengan
+nol. Untuk penghitung dan total, yang harus mulai dari 0, ini menghemat
+satu loop. Ini <a class="src-link" href="../exercises/29/02-calloc.c" target="_blank" rel="noopener"><code>exercises/29/02-calloc.c</code></a>:</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 29 example: calloc gives memory that is already set to zero,</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="co">// here one counter per letter of the alphabet.</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -o calloc exercises/29/02-calloc.c</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./calloc</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;ctype.h&gt;</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdbool.h&gt;</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdlib.h&gt;</span></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>    <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>text <span class="op">=</span> <span class="st">&quot;She sells sea shells by the sea shore&quot;</span><span class="op">;</span></span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>    <span class="dt">size_t</span> <span class="op">*</span>counts <span class="op">=</span> calloc<span class="op">(</span><span class="dv">26</span><span class="op">,</span> <span class="kw">sizeof</span> <span class="op">*</span>counts<span class="op">);</span></span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>counts <span class="op">==</span> NULL<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>        puts<span class="op">(</span><span class="st">&quot;Not enough memory.&quot;</span><span class="op">);</span></span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>p <span class="op">=</span> text<span class="op">;</span> <span class="op">*</span>p <span class="op">!=</span> <span class="ch">&#39;</span><span class="sc">\0</span><span class="ch">&#39;</span><span class="op">;</span> p<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a>        <span class="dt">bool</span> is_letter <span class="op">=</span> isalpha<span class="op">(*</span>p<span class="op">);</span></span>
+<span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>is_letter<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb6-22"><a href="#cb6-22" aria-hidden="true" tabindex="-1"></a>            counts<span class="op">[</span>tolower<span class="op">(*</span>p<span class="op">)</span> <span class="op">-</span> <span class="ch">&#39;a&#39;</span><span class="op">]++;</span></span>
+<span id="cb6-23"><a href="#cb6-23" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb6-24"><a href="#cb6-24" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb6-25"><a href="#cb6-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-26"><a href="#cb6-26" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">size_t</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> <span class="dv">26</span><span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb6-27"><a href="#cb6-27" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>counts<span class="op">[</span>i<span class="op">]</span> <span class="op">&gt;</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb6-28"><a href="#cb6-28" aria-hidden="true" tabindex="-1"></a>            printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%c</span><span class="st">: </span><span class="sc">%zu\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="op">(</span><span class="dt">char</span><span class="op">)</span> <span class="op">(</span><span class="ch">&#39;a&#39;</span> <span class="op">+</span> i<span class="op">),</span> counts<span class="op">[</span>i<span class="op">]);</span></span>
+<span id="cb6-29"><a href="#cb6-29" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb6-30"><a href="#cb6-30" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb6-31"><a href="#cb6-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-32"><a href="#cb6-32" aria-hidden="true" tabindex="-1"></a>    free<span class="op">(</span>counts<span class="op">);</span></span>
+<span id="cb6-33"><a href="#cb6-33" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb6-34"><a href="#cb6-34" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>a: 2
+b: 1
+e: 7
+h: 4
+l: 4
+o: 1
+r: 1
+s: 8
+t: 1
+y: 1</code></pre>
+<ul>
+<li><strong><code>calloc(26, sizeof *counts)</code></strong> menerima
+jumlah dan ukuran elemen secara terpisah dan mengalikannya sendiri;
+kalau hasil kalinya terlalu besar untuk <code>size_t</code>, ia
+mengembalikan <code>NULL</code> dan bukan blok yang terlalu kecil.</li>
+<li><strong><code>tolower(*p) - 'a'</code></strong> mengubah huruf
+menjadi 0 sampai 25: kode <code>a</code> sampai <code>z</code> berurutan
+(Bab 13).</li>
+<li><strong><code>counts[...]++</code></strong> adalah pernyataan
+tersendiri, jadi <code>++</code> boleh menurut aturan buku ini.</li>
+</ul>
+<p>Di sini ukurannya selalu 26, jadi
+<code>size_t counts[26] = {0};</code> di stack akan sama saja.
+<code>calloc</code> untuk kasus ketika angkanya datang dari input.</p>
+<h2 id="membesarkan-blok-dengan-realloc">Membesarkan blok dengan
+<code>realloc</code></h2>
+<p>Sering kali program tidak tahu jumlahnya bahkan saat mulai membaca:
+ia membaca angka sampai input berakhir. Jawabannya adalah mulai dengan
+blok kecil dan membesarkannya ketika penuh.
+<code>realloc(pointer, new_size)</code> melakukan itu: ia mengembalikan
+alamat blok sebesar <code>new_size</code> byte yang diawali isi lama. Ia
+bisa membesarkan blok di tempatnya, atau mengambil blok baru, menyalin
+isinya dan membebaskan yang lama, jadi alamatnya bisa berubah. Ini
+<a class="src-link" href="../exercises/29/03-grow.c" target="_blank" rel="noopener"><code>exercises/29/03-grow.c</code></a>:</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 29 example: a list that grows as numbers come in. When it is</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="co">// full, realloc doubles its capacity. The result goes into a temporary</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="co">// pointer first, so the old block is not lost if realloc fails.</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -o grow exercises/29/03-grow.c</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./grow</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="co">// End the input with Ctrl+D on a new line.</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdlib.h&gt;</span></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>    <span class="dt">size_t</span> capacity <span class="op">=</span> <span class="dv">4</span><span class="op">;</span></span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>    <span class="dt">size_t</span> count <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> <span class="op">*</span>numbers <span class="op">=</span> malloc<span class="op">(</span>capacity <span class="op">*</span> <span class="kw">sizeof</span> <span class="op">*</span>numbers<span class="op">);</span></span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>numbers <span class="op">==</span> NULL<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a>        puts<span class="op">(</span><span class="st">&quot;Not enough memory.&quot;</span><span class="op">);</span></span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span> line<span class="op">[</span><span class="dv">50</span><span class="op">]</span> <span class="op">=</span> <span class="st">&quot;&quot;</span><span class="op">;</span></span>
+<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> value <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;Type numbers, one per line. End with Ctrl+D.</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">);</span></span>
+<span id="cb8-23"><a href="#cb8-23" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> <span class="op">(</span>fgets<span class="op">(</span>line<span class="op">,</span> <span class="kw">sizeof</span> line<span class="op">,</span> stdin<span class="op">)</span> <span class="op">!=</span> NULL<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb8-24"><a href="#cb8-24" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>sscanf<span class="op">(</span>line<span class="op">,</span> <span class="st">&quot;</span><span class="sc">%d</span><span class="st">&quot;</span><span class="op">,</span> <span class="op">&amp;</span>value<span class="op">)</span> <span class="op">!=</span> <span class="dv">1</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb8-25"><a href="#cb8-25" aria-hidden="true" tabindex="-1"></a>            puts<span class="op">(</span><span class="st">&quot;Skipped.&quot;</span><span class="op">);</span></span>
+<span id="cb8-26"><a href="#cb8-26" aria-hidden="true" tabindex="-1"></a>            <span class="cf">continue</span><span class="op">;</span></span>
+<span id="cb8-27"><a href="#cb8-27" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb8-28"><a href="#cb8-28" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>count <span class="op">==</span> capacity<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb8-29"><a href="#cb8-29" aria-hidden="true" tabindex="-1"></a>            <span class="dt">size_t</span> new_capacity <span class="op">=</span> capacity <span class="op">*</span> <span class="dv">2</span><span class="op">;</span></span>
+<span id="cb8-30"><a href="#cb8-30" aria-hidden="true" tabindex="-1"></a>            <span class="dt">int</span> <span class="op">*</span>bigger <span class="op">=</span> realloc<span class="op">(</span>numbers<span class="op">,</span> new_capacity <span class="op">*</span> <span class="kw">sizeof</span> <span class="op">*</span>numbers<span class="op">);</span></span>
+<span id="cb8-31"><a href="#cb8-31" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> <span class="op">(</span>bigger <span class="op">==</span> NULL<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb8-32"><a href="#cb8-32" aria-hidden="true" tabindex="-1"></a>                puts<span class="op">(</span><span class="st">&quot;Not enough memory; keeping what was read.&quot;</span><span class="op">);</span></span>
+<span id="cb8-33"><a href="#cb8-33" aria-hidden="true" tabindex="-1"></a>                <span class="cf">break</span><span class="op">;</span></span>
+<span id="cb8-34"><a href="#cb8-34" aria-hidden="true" tabindex="-1"></a>            <span class="op">}</span></span>
+<span id="cb8-35"><a href="#cb8-35" aria-hidden="true" tabindex="-1"></a>            numbers <span class="op">=</span> bigger<span class="op">;</span></span>
+<span id="cb8-36"><a href="#cb8-36" aria-hidden="true" tabindex="-1"></a>            capacity <span class="op">=</span> new_capacity<span class="op">;</span></span>
+<span id="cb8-37"><a href="#cb8-37" aria-hidden="true" tabindex="-1"></a>            printf<span class="op">(</span><span class="st">&quot;(capacity now </span><span class="sc">%zu</span><span class="st">)</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> capacity<span class="op">);</span></span>
+<span id="cb8-38"><a href="#cb8-38" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb8-39"><a href="#cb8-39" aria-hidden="true" tabindex="-1"></a>        numbers<span class="op">[</span>count<span class="op">]</span> <span class="op">=</span> value<span class="op">;</span></span>
+<span id="cb8-40"><a href="#cb8-40" aria-hidden="true" tabindex="-1"></a>        count<span class="op">++;</span></span>
+<span id="cb8-41"><a href="#cb8-41" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb8-42"><a href="#cb8-42" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-43"><a href="#cb8-43" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%zu</span><span class="st"> numbers:&quot;</span><span class="op">,</span> count<span class="op">);</span></span>
+<span id="cb8-44"><a href="#cb8-44" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">size_t</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> count<span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb8-45"><a href="#cb8-45" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot; </span><span class="sc">%d</span><span class="st">&quot;</span><span class="op">,</span> numbers<span class="op">[</span>i<span class="op">]);</span></span>
+<span id="cb8-46"><a href="#cb8-46" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb8-47"><a href="#cb8-47" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">);</span></span>
+<span id="cb8-48"><a href="#cb8-48" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-49"><a href="#cb8-49" aria-hidden="true" tabindex="-1"></a>    free<span class="op">(</span>numbers<span class="op">);</span></span>
+<span id="cb8-50"><a href="#cb8-50" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb8-51"><a href="#cb8-51" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Satu kali jalan:</p>
+<pre><code>Type numbers, one per line. End with Ctrl+D.
+5
+8
+13
+abc
+Skipped.
+2
+7
+(capacity now 8)
+1
+9
+4
+8 numbers: 5 8 13 2 7 1 9 4</code></pre>
+<p>Daftarnya adalah tiga variabel: <code>numbers</code> (bloknya),
+<code>count</code> (berapa yang terpakai) dan <code>capacity</code>
+(berapa yang muat). Ini kapasitas dan jumlah dari Bab 23, dengan satu
+perbedaan: ketika <code>count</code> mencapai <code>capacity</code>,
+daftarnya membesar alih-alih menolak.</p>
+<p><strong>Hasil <code>realloc</code> masuk ke pointer
+sementara.</strong> Kalau <code>realloc</code> tidak bisa mendapat
+memorinya, ia mengembalikan <code>NULL</code> dan membiarkan blok lama
+seperti semula. Kalau ditulis</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>numbers <span class="op">=</span> realloc<span class="op">(</span>numbers<span class="op">,</span> new_capacity <span class="op">*</span> <span class="kw">sizeof</span> <span class="op">*</span>numbers<span class="op">);</span>   <span class="co">// wrong</span></span></code></pre></div>
+<p>kegagalan akan menimpa <code>numbers</code> dengan <code>NULL</code>.
+Blok lamanya masih ada, tapi tidak ada lagi yang menyimpan alamatnya:
+angka-angka yang sudah dibaca hilang, dan bloknya tidak pernah bisa
+dibebaskan. Dengan <code>bigger</code>, program bisa menyimpan apa yang
+sudah dimilikinya. Sesudah <code>realloc</code> berhasil, hanya alamat
+baru yang boleh dipakai; alamat lama mungkin menunjuk ke blok yang sudah
+dibebaskan.</p>
+<p><strong>Kapasitasnya berlipat dua</strong>: 4, 8, 16, 32. Menambah
+satu elemen setiap kali akan memanggil <code>realloc</code> untuk setiap
+angka, dan setiap panggilan mungkin menyalin seluruh daftar. Dengan
+berlipat dua, elemen yang disalin sepanjang program berjumlah kurang
+dari kapasitas terakhir, dan sesudah pembesaran pertama paling sedikit
+separuh blok terpakai.</p>
+<div class="try-this">
+<p>Ubah kapasitas awal di <a class="src-link" href="../exercises/29/03-grow.c" target="_blank" rel="noopener"><code>exercises/29/03-grow.c</code></a> menjadi 1
+dan ketik 10 angka. Berapa kali baris kapasitas muncul? Lalu ubah
+<code>capacity * 2</code> menjadi <code>capacity + 1</code> dan hitung
+lagi.</p>
+</div>
+<h2 id="daftar-sebagai-fungsi">Daftar sebagai fungsi</h2>
+<p>Supaya daftar bisa dipakai di lebih dari satu tempat, kodenya masuk
+ke fungsi. Struct, yang menyatukan ketiga variabel menjadi satu, datang
+di Bab 31. Sampai saat itu ketiganya tetap terpisah, dan fungsi yang
+mengubahnya butuh alamatnya, seperti pointer ke jumlah di Bab 26. Ini
+<a class="src-link" href="../exercises/29/04-list-functions.c" target="_blank" rel="noopener"><code>exercises/29/04-list-functions.c</code></a>:</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 29 example: the growable list as functions. The list is three</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="co">// variables in main; the functions receive their addresses so they can</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="co">// change them, including the pointer to the data itself (int **).</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -o list-functions exercises/29/04-list-functions.c</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./list-functions</span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdbool.h&gt;</span></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdlib.h&gt;</span></span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a><span class="co">// Adds value at the end, growing the block when it is full. Returns</span></span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a><span class="co">// false, and changes nothing, when there is not enough memory.</span></span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a><span class="dt">bool</span> list_append<span class="op">(</span><span class="dt">int</span> <span class="op">**</span>data<span class="op">,</span> <span class="dt">size_t</span> <span class="op">*</span>count<span class="op">,</span> <span class="dt">size_t</span> <span class="op">*</span>capacity<span class="op">,</span> <span class="dt">int</span> value<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(*</span>count <span class="op">==</span> <span class="op">*</span>capacity<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a>        <span class="dt">size_t</span> new_capacity <span class="op">=</span> <span class="dv">4</span><span class="op">;</span></span>
+<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(*</span>capacity <span class="op">&gt;</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb11-17"><a href="#cb11-17" aria-hidden="true" tabindex="-1"></a>            new_capacity <span class="op">=</span> <span class="op">*</span>capacity <span class="op">*</span> <span class="dv">2</span><span class="op">;</span></span>
+<span id="cb11-18"><a href="#cb11-18" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb11-19"><a href="#cb11-19" aria-hidden="true" tabindex="-1"></a>        <span class="dt">int</span> <span class="op">*</span>bigger <span class="op">=</span> realloc<span class="op">(*</span>data<span class="op">,</span> new_capacity <span class="op">*</span> <span class="kw">sizeof</span> <span class="op">**</span>data<span class="op">);</span></span>
+<span id="cb11-20"><a href="#cb11-20" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>bigger <span class="op">==</span> NULL<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb11-21"><a href="#cb11-21" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> <span class="kw">false</span><span class="op">;</span></span>
+<span id="cb11-22"><a href="#cb11-22" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb11-23"><a href="#cb11-23" aria-hidden="true" tabindex="-1"></a>        <span class="op">*</span>data <span class="op">=</span> bigger<span class="op">;</span></span>
+<span id="cb11-24"><a href="#cb11-24" aria-hidden="true" tabindex="-1"></a>        <span class="op">*</span>capacity <span class="op">=</span> new_capacity<span class="op">;</span></span>
+<span id="cb11-25"><a href="#cb11-25" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb11-26"><a href="#cb11-26" aria-hidden="true" tabindex="-1"></a>    <span class="op">(*</span>data<span class="op">)[*</span>count<span class="op">]</span> <span class="op">=</span> value<span class="op">;</span></span>
+<span id="cb11-27"><a href="#cb11-27" aria-hidden="true" tabindex="-1"></a>    <span class="op">(*</span>count<span class="op">)++;</span></span>
+<span id="cb11-28"><a href="#cb11-28" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="kw">true</span><span class="op">;</span></span>
+<span id="cb11-29"><a href="#cb11-29" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb11-30"><a href="#cb11-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-31"><a href="#cb11-31" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> list_print<span class="op">(</span><span class="dt">const</span> <span class="dt">int</span> <span class="op">*</span>data<span class="op">,</span> <span class="dt">size_t</span> count<span class="op">,</span> <span class="dt">size_t</span> capacity<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb11-32"><a href="#cb11-32" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;[&quot;</span><span class="op">);</span></span>
+<span id="cb11-33"><a href="#cb11-33" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">size_t</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> count<span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb11-34"><a href="#cb11-34" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>i <span class="op">&gt;</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb11-35"><a href="#cb11-35" aria-hidden="true" tabindex="-1"></a>            printf<span class="op">(</span><span class="st">&quot;, &quot;</span><span class="op">);</span></span>
+<span id="cb11-36"><a href="#cb11-36" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb11-37"><a href="#cb11-37" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%d</span><span class="st">&quot;</span><span class="op">,</span> data<span class="op">[</span>i<span class="op">]);</span></span>
+<span id="cb11-38"><a href="#cb11-38" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb11-39"><a href="#cb11-39" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;] (</span><span class="sc">%zu</span><span class="st"> used, capacity </span><span class="sc">%zu</span><span class="st">)</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> count<span class="op">,</span> capacity<span class="op">);</span></span>
+<span id="cb11-40"><a href="#cb11-40" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb11-41"><a href="#cb11-41" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-42"><a href="#cb11-42" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb11-43"><a href="#cb11-43" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> <span class="op">*</span>squares <span class="op">=</span> NULL<span class="op">;</span>                <span class="co">// empty list: no block yet</span></span>
+<span id="cb11-44"><a href="#cb11-44" aria-hidden="true" tabindex="-1"></a>    <span class="dt">size_t</span> count <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb11-45"><a href="#cb11-45" aria-hidden="true" tabindex="-1"></a>    <span class="dt">size_t</span> capacity <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb11-46"><a href="#cb11-46" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-47"><a href="#cb11-47" aria-hidden="true" tabindex="-1"></a>    list_print<span class="op">(</span>squares<span class="op">,</span> count<span class="op">,</span> capacity<span class="op">);</span></span>
+<span id="cb11-48"><a href="#cb11-48" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> n <span class="op">=</span> <span class="dv">1</span><span class="op">;</span> n <span class="op">&lt;=</span> <span class="dv">9</span><span class="op">;</span> n<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb11-49"><a href="#cb11-49" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(!</span>list_append<span class="op">(&amp;</span>squares<span class="op">,</span> <span class="op">&amp;</span>count<span class="op">,</span> <span class="op">&amp;</span>capacity<span class="op">,</span> n <span class="op">*</span> n<span class="op">))</span> <span class="op">{</span></span>
+<span id="cb11-50"><a href="#cb11-50" aria-hidden="true" tabindex="-1"></a>            puts<span class="op">(</span><span class="st">&quot;Not enough memory.&quot;</span><span class="op">);</span></span>
+<span id="cb11-51"><a href="#cb11-51" aria-hidden="true" tabindex="-1"></a>            <span class="cf">break</span><span class="op">;</span></span>
+<span id="cb11-52"><a href="#cb11-52" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb11-53"><a href="#cb11-53" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>n <span class="op">==</span> <span class="dv">1</span> <span class="op">||</span> n <span class="op">==</span> <span class="dv">5</span> <span class="op">||</span> n <span class="op">==</span> <span class="dv">9</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb11-54"><a href="#cb11-54" aria-hidden="true" tabindex="-1"></a>            list_print<span class="op">(</span>squares<span class="op">,</span> count<span class="op">,</span> capacity<span class="op">);</span></span>
+<span id="cb11-55"><a href="#cb11-55" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb11-56"><a href="#cb11-56" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb11-57"><a href="#cb11-57" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-58"><a href="#cb11-58" aria-hidden="true" tabindex="-1"></a>    free<span class="op">(</span>squares<span class="op">);</span></span>
+<span id="cb11-59"><a href="#cb11-59" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb11-60"><a href="#cb11-60" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>[] (0 used, capacity 0)
+[1] (1 used, capacity 4)
+[1, 4, 9, 16, 25] (5 used, capacity 8)
+[1, 4, 9, 16, 25, 36, 49, 64, 81] (9 used, capacity 16)</code></pre>
+<ul>
+<li><strong><code>int **data</code></strong> adalah pointer ke pointer.
+<code>list_append</code> bisa memindahkan bloknya, dan saat itu
+<code>squares</code> milik pemanggil harus berubah. Untuk mengubah
+variabel <code>int</code> milik pemanggil, <code>count</code>, fungsinya
+butuh <code>int *</code>; untuk mengubah variabel <code>int *</code>
+milik pemanggil, <code>squares</code>, ia butuh <code>int **</code>.
+Panggilannya mengirim <code>&amp;squares</code>, alamat variabel
+pointer-nya.</li>
+<li><strong>Di dalamnya</strong>, <code>*data</code> adalah pointer
+milik pemanggil, jadi <code>*data = bigger;</code> menyimpan alamat baru
+di <code>squares</code>. <code>(*data)[*count]</code> adalah elemen di
+ujung. Tanda kurungnya perlu: <code>[]</code> mengikat lebih kuat
+daripada <code>*</code>, jadi <code>*data[*count]</code> berarti
+<code>*(data[*count])</code>. Begitu juga <code>(*count)++;</code>;
+<code>*count++</code> akan menggeser pointer <code>count</code> dan
+bukan menambah 1 ke jumlahnya.</li>
+<li><strong>Daftar kosong adalah <code>NULL</code> dengan jumlah dan
+kapasitas 0.</strong> <code>realloc(NULL, size)</code> bekerja seperti
+<code>malloc(size)</code>, jadi tambahan pertama tidak butuh kasus
+khusus. Kapasitas pertama 4; sesudah itu berlipat dua.</li>
+<li><strong><code>list_print</code> hanya membaca</strong>, jadi ia
+menerima bloknya sebagai <code>const int *data</code> dan jumlah serta
+kapasitasnya sebagai nilai. Dengan daftar kosong ia menerima
+<code>NULL</code>, dan itu tidak masalah karena loop-nya tidak pernah
+membaca lewat pointer itu.</li>
+<li><strong><code>main</code> membebaskan bloknya sekali, di
+akhir.</strong> <code>free(NULL)</code> tidak melakukan apa-apa, jadi
+ini benar bahkan kalau tidak pernah ada yang ditambahkan.</li>
+</ul>
+<h2 id="mengembalikan-memori-dari-fungsi">Mengembalikan memori dari
+fungsi</h2>
+<p>Bab 26 menunjukkan apa yang salah ketika fungsi mengembalikan alamat
+variabel lokal. Fungsi yang sama dengan array lokal:</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> <span class="op">*</span>make_range<span class="op">(</span><span class="dt">int</span> first<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> values<span class="op">[</span><span class="dv">5</span><span class="op">];</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> <span class="dv">5</span><span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>        values<span class="op">[</span>i<span class="op">]</span> <span class="op">=</span> first <span class="op">+</span> i<span class="op">;</span></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> values<span class="op">;</span></span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>local.c: In function &#39;make_range&#39;:
+local.c:8:12: warning: function returns address of local variable [-Wreturn-local-addr]
+    8 |     return values;
+      |            ^~~~~~</code></pre>
+<p><code>values</code> ada di stack dan berakhir bersama panggilannya.
+Blok dari heap tidak: ia tetap ada sampai <code>free</code>, jadi
+alamatnya masih berlaku sesudah return. Ini
+<a class="src-link" href="../exercises/29/05-return-heap.c" target="_blank" rel="noopener"><code>exercises/29/05-return-heap.c</code></a>:</p>
+<div class="sourceCode" id="cb15"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 29 example: functions that return memory from the heap. The</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="co">// block stays alive after the function returns; the caller owns it and</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="co">// must free it.</span></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -o return-heap exercises/29/05-return-heap.c</span></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./return-heap</span></span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdlib.h&gt;</span></span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;string.h&gt;</span></span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a><span class="co">// Returns a new array of count numbers starting at first, or NULL.</span></span>
+<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a><span class="co">// The caller must free it.</span></span>
+<span id="cb15-13"><a href="#cb15-13" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> <span class="op">*</span>make_range<span class="op">(</span><span class="dt">int</span> first<span class="op">,</span> <span class="dt">size_t</span> count<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb15-14"><a href="#cb15-14" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> <span class="op">*</span>values <span class="op">=</span> malloc<span class="op">(</span>count <span class="op">*</span> <span class="kw">sizeof</span> <span class="op">*</span>values<span class="op">);</span></span>
+<span id="cb15-15"><a href="#cb15-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>values <span class="op">==</span> NULL<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb15-16"><a href="#cb15-16" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> NULL<span class="op">;</span></span>
+<span id="cb15-17"><a href="#cb15-17" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb15-18"><a href="#cb15-18" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">size_t</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> count<span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb15-19"><a href="#cb15-19" aria-hidden="true" tabindex="-1"></a>        values<span class="op">[</span>i<span class="op">]</span> <span class="op">=</span> first <span class="op">+</span> <span class="op">(</span><span class="dt">int</span><span class="op">)</span> i<span class="op">;</span></span>
+<span id="cb15-20"><a href="#cb15-20" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb15-21"><a href="#cb15-21" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> values<span class="op">;</span></span>
+<span id="cb15-22"><a href="#cb15-22" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb15-23"><a href="#cb15-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-24"><a href="#cb15-24" aria-hidden="true" tabindex="-1"></a><span class="co">// Returns a new string with text written times times, or NULL.</span></span>
+<span id="cb15-25"><a href="#cb15-25" aria-hidden="true" tabindex="-1"></a><span class="co">// The caller must free it.</span></span>
+<span id="cb15-26"><a href="#cb15-26" aria-hidden="true" tabindex="-1"></a><span class="dt">char</span> <span class="op">*</span>repeat<span class="op">(</span><span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>text<span class="op">,</span> <span class="dt">size_t</span> times<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb15-27"><a href="#cb15-27" aria-hidden="true" tabindex="-1"></a>    <span class="dt">size_t</span> length <span class="op">=</span> strlen<span class="op">(</span>text<span class="op">);</span></span>
+<span id="cb15-28"><a href="#cb15-28" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span> <span class="op">*</span>result <span class="op">=</span> malloc<span class="op">(</span>length <span class="op">*</span> times <span class="op">+</span> <span class="dv">1</span><span class="op">);</span>     <span class="co">// + 1 for the &#39;\0&#39;</span></span>
+<span id="cb15-29"><a href="#cb15-29" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>result <span class="op">==</span> NULL<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb15-30"><a href="#cb15-30" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> NULL<span class="op">;</span></span>
+<span id="cb15-31"><a href="#cb15-31" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb15-32"><a href="#cb15-32" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">size_t</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> times<span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb15-33"><a href="#cb15-33" aria-hidden="true" tabindex="-1"></a>        memcpy<span class="op">(</span>result <span class="op">+</span> i <span class="op">*</span> length<span class="op">,</span> text<span class="op">,</span> length<span class="op">);</span></span>
+<span id="cb15-34"><a href="#cb15-34" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb15-35"><a href="#cb15-35" aria-hidden="true" tabindex="-1"></a>    result<span class="op">[</span>length <span class="op">*</span> times<span class="op">]</span> <span class="op">=</span> <span class="ch">&#39;</span><span class="sc">\0</span><span class="ch">&#39;</span><span class="op">;</span></span>
+<span id="cb15-36"><a href="#cb15-36" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> result<span class="op">;</span></span>
+<span id="cb15-37"><a href="#cb15-37" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb15-38"><a href="#cb15-38" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-39"><a href="#cb15-39" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb15-40"><a href="#cb15-40" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> <span class="op">*</span>range <span class="op">=</span> make_range<span class="op">(</span><span class="dv">10</span><span class="op">,</span> <span class="dv">5</span><span class="op">);</span></span>
+<span id="cb15-41"><a href="#cb15-41" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span> <span class="op">*</span>line <span class="op">=</span> repeat<span class="op">(</span><span class="st">&quot;=-&quot;</span><span class="op">,</span> <span class="dv">12</span><span class="op">);</span></span>
+<span id="cb15-42"><a href="#cb15-42" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>range <span class="op">==</span> NULL <span class="op">||</span> line <span class="op">==</span> NULL<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb15-43"><a href="#cb15-43" aria-hidden="true" tabindex="-1"></a>        puts<span class="op">(</span><span class="st">&quot;Not enough memory.&quot;</span><span class="op">);</span></span>
+<span id="cb15-44"><a href="#cb15-44" aria-hidden="true" tabindex="-1"></a>        free<span class="op">(</span>range<span class="op">);</span></span>
+<span id="cb15-45"><a href="#cb15-45" aria-hidden="true" tabindex="-1"></a>        free<span class="op">(</span>line<span class="op">);</span></span>
+<span id="cb15-46"><a href="#cb15-46" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb15-47"><a href="#cb15-47" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb15-48"><a href="#cb15-48" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-49"><a href="#cb15-49" aria-hidden="true" tabindex="-1"></a>    puts<span class="op">(</span>line<span class="op">);</span></span>
+<span id="cb15-50"><a href="#cb15-50" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">size_t</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> <span class="dv">5</span><span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb15-51"><a href="#cb15-51" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%d</span><span class="st"> &quot;</span><span class="op">,</span> range<span class="op">[</span>i<span class="op">]);</span></span>
+<span id="cb15-52"><a href="#cb15-52" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb15-53"><a href="#cb15-53" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">);</span></span>
+<span id="cb15-54"><a href="#cb15-54" aria-hidden="true" tabindex="-1"></a>    puts<span class="op">(</span>line<span class="op">);</span></span>
+<span id="cb15-55"><a href="#cb15-55" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-56"><a href="#cb15-56" aria-hidden="true" tabindex="-1"></a>    free<span class="op">(</span>range<span class="op">);</span></span>
+<span id="cb15-57"><a href="#cb15-57" aria-hidden="true" tabindex="-1"></a>    free<span class="op">(</span>line<span class="op">);</span></span>
+<span id="cb15-58"><a href="#cb15-58" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb15-59"><a href="#cb15-59" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>=-=-=-=-=-=-=-=-=-=-=-=-
+10 11 12 13 14 
+=-=-=-=-=-=-=-=-=-=-=-=-</code></pre>
+<ul>
+<li><strong><code>make_range</code></strong> mengambil blok, mengisinya,
+dan mengembalikan alamatnya. Variabel lokal <code>values</code>
+(pointer-nya) berakhir bersama panggilannya, tapi blok yang ditunjuknya
+tidak.</li>
+<li><strong><code>repeat</code></strong> menyusun string:
+<code>length * times</code> karakter ditambah satu byte untuk
+<code>'\0'</code>. <code>memcpy(destination, source, n)</code> dari
+<code>&lt;string.h&gt;</code> menyalin tepat <code>n</code> byte; di
+sini ia menyalin teks tanpa <code>'\0'</code>-nya, yang ditulis sekali
+di akhir.</li>
+<li><strong>Keduanya mengembalikan <code>NULL</code> kalau
+<code>malloc</code> gagal</strong>, dan pemanggil memeriksanya. Kalau
+satu panggilan berhasil dan yang lain gagal, jalur error-nya membebaskan
+keduanya: <code>free</code> pada yang <code>NULL</code> tidak melakukan
+apa-apa.</li>
+<li><strong>Komentar di atas setiap fungsi menyatakan bahwa pemanggil
+harus membebaskan hasilnya.</strong> Tidak ada apa pun di tipe
+<code>int *</code> yang menyatakannya; pointer ke blok dari
+<code>malloc</code>, ke array lokal, dan ke literal semuanya terlihat
+sama.</li>
+</ul>
+<p>Ini jalan keluar keempat dari masalah di Bab 26: kembalikan memori
+yang hidup lebih lama dari fungsinya, dan jadikan pemanggil yang
+bertanggung jawab atasnya.</p>
+<h2 id="menyalin-string">Menyalin string</h2>
+<p>Pekerjaan yang umum adalah menyimpan salinan string yang aslinya akan
+berubah, seperti buffer baris yang dipakai ulang oleh
+<code>fgets</code>. Banyak library C punya <code>strdup</code> untuk
+itu. Fungsi itu bukan bagian dari C17 (ia ada di C23 dan di POSIX), jadi
+dengan opsi buku ini GCC tidak mengenalnya:</p>
+<pre><code>copy.c: In function &#39;main&#39;:
+copy.c:6:18: error: implicit declaration of function &#39;strdup&#39;; did you mean &#39;strcmp&#39;? [-Wimplicit-function-declaration]
+    6 |     char *copy = strdup(&quot;Keiko&quot;);
+      |                  ^~~~~~
+      |                  strcmp
+copy.c:6:18: error: initialization of &#39;char *&#39; from &#39;int&#39; makes pointer from integer without a cast [-Wint-conversion]</code></pre>
+<p>Fungsinya hanya dua baris dengan <code>malloc</code> dan
+<code>memcpy</code>, jadi buku ini menulisnya sendiri. Ini
+<a class="src-link" href="../exercises/29/06-copy-string.c" target="_blank" rel="noopener"><code>exercises/29/06-copy-string.c</code></a>:</p>
+<div class="sourceCode" id="cb18"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 29 example: copy_string, a heap copy of a string. Each name</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="co">// read into the one line buffer is copied, so the list keeps its own</span></span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a><span class="co">// text when the buffer is reused.</span></span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -o copy-string exercises/29/06-copy-string.c</span></span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./copy-string</span></span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdlib.h&gt;</span></span>
+<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;string.h&gt;</span></span>
+<span id="cb18-10"><a href="#cb18-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-11"><a href="#cb18-11" aria-hidden="true" tabindex="-1"></a><span class="co">// Returns a new copy of text, or NULL. The caller must free it.</span></span>
+<span id="cb18-12"><a href="#cb18-12" aria-hidden="true" tabindex="-1"></a><span class="dt">char</span> <span class="op">*</span>copy_string<span class="op">(</span><span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>text<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb18-13"><a href="#cb18-13" aria-hidden="true" tabindex="-1"></a>    <span class="dt">size_t</span> size <span class="op">=</span> strlen<span class="op">(</span>text<span class="op">)</span> <span class="op">+</span> <span class="dv">1</span><span class="op">;</span>     <span class="co">// the characters and the &#39;\0&#39;</span></span>
+<span id="cb18-14"><a href="#cb18-14" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span> <span class="op">*</span>copy <span class="op">=</span> malloc<span class="op">(</span>size<span class="op">);</span></span>
+<span id="cb18-15"><a href="#cb18-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>copy <span class="op">!=</span> NULL<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb18-16"><a href="#cb18-16" aria-hidden="true" tabindex="-1"></a>        memcpy<span class="op">(</span>copy<span class="op">,</span> text<span class="op">,</span> size<span class="op">);</span></span>
+<span id="cb18-17"><a href="#cb18-17" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb18-18"><a href="#cb18-18" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> copy<span class="op">;</span></span>
+<span id="cb18-19"><a href="#cb18-19" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb18-20"><a href="#cb18-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-21"><a href="#cb18-21" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb18-22"><a href="#cb18-22" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span> line<span class="op">[</span><span class="dv">50</span><span class="op">]</span> <span class="op">=</span> <span class="st">&quot;&quot;</span><span class="op">;</span></span>
+<span id="cb18-23"><a href="#cb18-23" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span> <span class="op">*</span>names<span class="op">[</span><span class="dv">3</span><span class="op">]</span> <span class="op">=</span> <span class="op">{</span>NULL<span class="op">};</span></span>
+<span id="cb18-24"><a href="#cb18-24" aria-hidden="true" tabindex="-1"></a>    <span class="dt">size_t</span> count <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb18-25"><a href="#cb18-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-26"><a href="#cb18-26" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> <span class="op">(</span>count <span class="op">&lt;</span> <span class="dv">3</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb18-27"><a href="#cb18-27" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;Name </span><span class="sc">%zu</span><span class="st">: &quot;</span><span class="op">,</span> count <span class="op">+</span> <span class="dv">1</span><span class="op">);</span></span>
+<span id="cb18-28"><a href="#cb18-28" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>fgets<span class="op">(</span>line<span class="op">,</span> <span class="kw">sizeof</span> line<span class="op">,</span> stdin<span class="op">)</span> <span class="op">==</span> NULL<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb18-29"><a href="#cb18-29" aria-hidden="true" tabindex="-1"></a>            printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">);</span></span>
+<span id="cb18-30"><a href="#cb18-30" aria-hidden="true" tabindex="-1"></a>            <span class="cf">break</span><span class="op">;</span></span>
+<span id="cb18-31"><a href="#cb18-31" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb18-32"><a href="#cb18-32" aria-hidden="true" tabindex="-1"></a>        line<span class="op">[</span>strcspn<span class="op">(</span>line<span class="op">,</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">)]</span> <span class="op">=</span> <span class="ch">&#39;</span><span class="sc">\0</span><span class="ch">&#39;</span><span class="op">;</span></span>
+<span id="cb18-33"><a href="#cb18-33" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-34"><a href="#cb18-34" aria-hidden="true" tabindex="-1"></a>        names<span class="op">[</span>count<span class="op">]</span> <span class="op">=</span> copy_string<span class="op">(</span>line<span class="op">);</span></span>
+<span id="cb18-35"><a href="#cb18-35" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>names<span class="op">[</span>count<span class="op">]</span> <span class="op">==</span> NULL<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb18-36"><a href="#cb18-36" aria-hidden="true" tabindex="-1"></a>            puts<span class="op">(</span><span class="st">&quot;Not enough memory.&quot;</span><span class="op">);</span></span>
+<span id="cb18-37"><a href="#cb18-37" aria-hidden="true" tabindex="-1"></a>            <span class="cf">break</span><span class="op">;</span></span>
+<span id="cb18-38"><a href="#cb18-38" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb18-39"><a href="#cb18-39" aria-hidden="true" tabindex="-1"></a>        count<span class="op">++;</span></span>
+<span id="cb18-40"><a href="#cb18-40" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb18-41"><a href="#cb18-41" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-42"><a href="#cb18-42" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">size_t</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> count<span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb18-43"><a href="#cb18-43" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%zu</span><span class="st">. </span><span class="sc">%s\n</span><span class="st">&quot;</span><span class="op">,</span> i <span class="op">+</span> <span class="dv">1</span><span class="op">,</span> names<span class="op">[</span>i<span class="op">]);</span></span>
+<span id="cb18-44"><a href="#cb18-44" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb18-45"><a href="#cb18-45" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-46"><a href="#cb18-46" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">size_t</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> count<span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb18-47"><a href="#cb18-47" aria-hidden="true" tabindex="-1"></a>        free<span class="op">(</span>names<span class="op">[</span>i<span class="op">]);</span>                 <span class="co">// main owns every copy</span></span>
+<span id="cb18-48"><a href="#cb18-48" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb18-49"><a href="#cb18-49" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb18-50"><a href="#cb18-50" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Satu kali jalan:</p>
+<pre><code>Name 1: Keiko
+Name 2: Budi
+Name 3: Ana
+1. Keiko
+2. Budi
+3. Ana</code></pre>
+<ul>
+<li><strong><code>strlen(text) + 1</code></strong>: salinannya butuh
+tempat untuk <code>'\0'</code>, dan <code>memcpy</code> menyalinnya
+bersama karakter lain.</li>
+<li><strong><code>names[count] = copy_string(line);</code></strong>
+menyimpan alamat blok baru, jadi setiap nama punya memorinya sendiri.
+Ini array berisi pointer dari Bab 28, sekarang dengan teks yang dibaca
+saat program jalan, dan dengan nama sepanjang apa pun sampai ukuran
+barisnya.</li>
+<li><strong>Setiap salinan dibebaskan</strong> dalam loop di akhir, satu
+<code>free</code> untuk setiap <code>copy_string</code>.</li>
+</ul>
+<div class="try-this">
+<p>Di <a class="src-link" href="../exercises/29/06-copy-string.c" target="_blank" rel="noopener"><code>exercises/29/06-copy-string.c</code></a>, ganti
+<code>copy_string(line)</code> dengan <code>line</code>, dan hapus loop
+<code>free</code>-nya. Ketik tiga nama. Apa isi daftarnya, dan
+kenapa?</p>
+</div>
+<h2 id="kepemilikan-siapa-yang-membebaskan">Kepemilikan: siapa yang
+membebaskan</h2>
+<p>Setiap blok harus dibebaskan tepat sekali, jadi untuk setiap pointer
+ke blok heap program harus tahu bagian kode mana yang bertanggung jawab
+atasnya. Bagian itu adalah <strong>pemilik</strong> bloknya. Aturan yang
+diikuti buku ini:</p>
+<ul>
+<li><strong>Fungsi yang mengembalikan blok baru menyerahkannya ke
+pemanggil.</strong> Pemanggil memilikinya dan harus membebaskannya, dan
+komentar fungsinya menyatakan hal itu: <code>make_range</code>,
+<code>repeat</code>, <code>copy_string</code>.</li>
+<li><strong>Fungsi yang menerima pointer hanya memakainya</strong>,
+kecuali nama dan komentarnya menyatakan lain. <code>list_print</code>
+dan <code>strlen</code> tidak pernah membebaskan argumennya.</li>
+<li><strong>Siapa yang menyimpan pointer di sebuah daftar memiliki apa
+yang ditunjuknya</strong> sampai dibebaskan atau diserahkan.
+<code>main</code> di <code>06-copy-string.c</code> memiliki setiap
+salinan di <code>names</code>.</li>
+<li><strong>Fungsi yang menerima dan mengubah pointer milik
+pemilik</strong>, seperti <code>list_append</code> lewat
+<code>int **</code>, membiarkan kepemilikannya tetap di pemanggil; ia
+hanya mengganti satu blok dengan blok lain.</li>
+</ul>
+<p>Kalau tidak jelas siapa pemilik sebuah blok, dua bagian kode akan
+membebaskannya, atau tidak ada yang membebaskannya.</p>
+<h2 id="membaca-baris-sepanjang-apa-pun">Membaca baris sepanjang apa
+pun</h2>
+<p><code>fgets</code> dengan array 50 byte memotong baris yang lebih
+panjang, dan Bab 18 membuang sisanya. Dengan <code>realloc</code>,
+buffer-nya bisa membesar sampai seluruh baris muat. Ini
+<a class="src-link" href="../exercises/29/07-read-line.c" target="_blank" rel="noopener"><code>exercises/29/07-read-line.c</code></a>, yang membaca satu karakter
+setiap kali dengan <code>getchar</code>:</p>
+<div class="sourceCode" id="cb20"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 29 example: read a line of any length. The buffer starts</span></span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a><span class="co">// small and doubles with realloc whenever it is full.</span></span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -o read-line exercises/29/07-read-line.c</span></span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./read-line</span></span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a><span class="co">// End the input with Ctrl+D on a new line.</span></span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdbool.h&gt;</span></span>
+<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb20-9"><a href="#cb20-9" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdlib.h&gt;</span></span>
+<span id="cb20-10"><a href="#cb20-10" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;string.h&gt;</span></span>
+<span id="cb20-11"><a href="#cb20-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-12"><a href="#cb20-12" aria-hidden="true" tabindex="-1"></a><span class="co">// Returns the next line from stdin without its &#39;\n&#39;, in a new block the</span></span>
+<span id="cb20-13"><a href="#cb20-13" aria-hidden="true" tabindex="-1"></a><span class="co">// caller must free. Returns NULL at the end of input (when no character</span></span>
+<span id="cb20-14"><a href="#cb20-14" aria-hidden="true" tabindex="-1"></a><span class="co">// was read) and when memory runs out.</span></span>
+<span id="cb20-15"><a href="#cb20-15" aria-hidden="true" tabindex="-1"></a><span class="dt">char</span> <span class="op">*</span>read_line<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb20-16"><a href="#cb20-16" aria-hidden="true" tabindex="-1"></a>    <span class="dt">size_t</span> capacity <span class="op">=</span> <span class="dv">16</span><span class="op">;</span></span>
+<span id="cb20-17"><a href="#cb20-17" aria-hidden="true" tabindex="-1"></a>    <span class="dt">size_t</span> length <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb20-18"><a href="#cb20-18" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span> <span class="op">*</span>text <span class="op">=</span> malloc<span class="op">(</span>capacity<span class="op">);</span></span>
+<span id="cb20-19"><a href="#cb20-19" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>text <span class="op">==</span> NULL<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb20-20"><a href="#cb20-20" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> NULL<span class="op">;</span></span>
+<span id="cb20-21"><a href="#cb20-21" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb20-22"><a href="#cb20-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-23"><a href="#cb20-23" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> c <span class="op">=</span> getchar<span class="op">();</span></span>
+<span id="cb20-24"><a href="#cb20-24" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>c <span class="op">==</span> EOF<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb20-25"><a href="#cb20-25" aria-hidden="true" tabindex="-1"></a>        free<span class="op">(</span>text<span class="op">);</span></span>
+<span id="cb20-26"><a href="#cb20-26" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> NULL<span class="op">;</span></span>
+<span id="cb20-27"><a href="#cb20-27" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb20-28"><a href="#cb20-28" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> <span class="op">(</span>c <span class="op">!=</span> <span class="ch">&#39;</span><span class="sc">\n</span><span class="ch">&#39;</span> <span class="op">&amp;&amp;</span> c <span class="op">!=</span> EOF<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb20-29"><a href="#cb20-29" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>length <span class="op">+</span> <span class="dv">1</span> <span class="op">==</span> capacity<span class="op">)</span> <span class="op">{</span>   <span class="co">// keep room for the &#39;\0&#39;</span></span>
+<span id="cb20-30"><a href="#cb20-30" aria-hidden="true" tabindex="-1"></a>            <span class="dt">char</span> <span class="op">*</span>bigger <span class="op">=</span> realloc<span class="op">(</span>text<span class="op">,</span> capacity <span class="op">*</span> <span class="dv">2</span><span class="op">);</span></span>
+<span id="cb20-31"><a href="#cb20-31" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> <span class="op">(</span>bigger <span class="op">==</span> NULL<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb20-32"><a href="#cb20-32" aria-hidden="true" tabindex="-1"></a>                free<span class="op">(</span>text<span class="op">);</span></span>
+<span id="cb20-33"><a href="#cb20-33" aria-hidden="true" tabindex="-1"></a>                <span class="cf">return</span> NULL<span class="op">;</span></span>
+<span id="cb20-34"><a href="#cb20-34" aria-hidden="true" tabindex="-1"></a>            <span class="op">}</span></span>
+<span id="cb20-35"><a href="#cb20-35" aria-hidden="true" tabindex="-1"></a>            text <span class="op">=</span> bigger<span class="op">;</span></span>
+<span id="cb20-36"><a href="#cb20-36" aria-hidden="true" tabindex="-1"></a>            capacity <span class="op">*=</span> <span class="dv">2</span><span class="op">;</span></span>
+<span id="cb20-37"><a href="#cb20-37" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb20-38"><a href="#cb20-38" aria-hidden="true" tabindex="-1"></a>        text<span class="op">[</span>length<span class="op">]</span> <span class="op">=</span> <span class="op">(</span><span class="dt">char</span><span class="op">)</span> c<span class="op">;</span></span>
+<span id="cb20-39"><a href="#cb20-39" aria-hidden="true" tabindex="-1"></a>        length<span class="op">++;</span></span>
+<span id="cb20-40"><a href="#cb20-40" aria-hidden="true" tabindex="-1"></a>        c <span class="op">=</span> getchar<span class="op">();</span></span>
+<span id="cb20-41"><a href="#cb20-41" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb20-42"><a href="#cb20-42" aria-hidden="true" tabindex="-1"></a>    text<span class="op">[</span>length<span class="op">]</span> <span class="op">=</span> <span class="ch">&#39;</span><span class="sc">\0</span><span class="ch">&#39;</span><span class="op">;</span></span>
+<span id="cb20-43"><a href="#cb20-43" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> text<span class="op">;</span></span>
+<span id="cb20-44"><a href="#cb20-44" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb20-45"><a href="#cb20-45" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-46"><a href="#cb20-46" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb20-47"><a href="#cb20-47" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> number <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb20-48"><a href="#cb20-48" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-49"><a href="#cb20-49" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> <span class="op">(</span><span class="kw">true</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb20-50"><a href="#cb20-50" aria-hidden="true" tabindex="-1"></a>        <span class="dt">char</span> <span class="op">*</span>line <span class="op">=</span> read_line<span class="op">();</span></span>
+<span id="cb20-51"><a href="#cb20-51" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>line <span class="op">==</span> NULL<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb20-52"><a href="#cb20-52" aria-hidden="true" tabindex="-1"></a>            <span class="cf">break</span><span class="op">;</span></span>
+<span id="cb20-53"><a href="#cb20-53" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb20-54"><a href="#cb20-54" aria-hidden="true" tabindex="-1"></a>        number<span class="op">++;</span></span>
+<span id="cb20-55"><a href="#cb20-55" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%d</span><span class="st">: </span><span class="sc">%zu</span><span class="st"> characters, starts </span><span class="sc">\&quot;%.10s\&quot;\n</span><span class="st">&quot;</span><span class="op">,</span> number<span class="op">,</span> strlen<span class="op">(</span>line<span class="op">),</span> line<span class="op">);</span></span>
+<span id="cb20-56"><a href="#cb20-56" aria-hidden="true" tabindex="-1"></a>        free<span class="op">(</span>line<span class="op">);</span></span>
+<span id="cb20-57"><a href="#cb20-57" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb20-58"><a href="#cb20-58" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%d</span><span class="st"> lines</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> number<span class="op">);</span></span>
+<span id="cb20-59"><a href="#cb20-59" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb20-60"><a href="#cb20-60" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Satu kali jalan dengan input dari <code>printf</code>, di mana
+<code>%0300d</code> mencetak angka 0 yang diisi nol sampai 300 karakter,
+dan baris terakhir tidak punya <code>\n</code>:</p>
+<pre><code>$ (echo short; printf &#39;%0300d\n&#39; 0; echo; printf &#39;no newline at end&#39;) | ./read-line
+1: 5 characters, starts &quot;short&quot;
+2: 300 characters, starts &quot;0000000000&quot;
+3: 0 characters, starts &quot;&quot;
+4: 17 characters, starts &quot;no newline&quot;
+4 lines</code></pre>
+<ul>
+<li><strong>Buffer-nya mulai dari 16 byte</strong> dan berlipat dua
+ketika hanya tersisa satu tempat, yang disimpan untuk <code>'\0'</code>.
+Baris 300 karakter membuatnya tumbuh menjadi 32, 64, 128, 256 dan
+512.</li>
+<li><strong>Akhir input</strong> menjadi <code>NULL</code> hanya kalau
+tidak ada karakter yang terbaca sama sekali. Baris kosong mengembalikan
+string kosong, dan baris terakhir tanpa <code>\n</code> tetap
+dikembalikan.</li>
+<li><strong><code>read_line</code> mengembalikan blok baru di setiap
+panggilan</strong>, dan pemanggil membebaskan masing-masing ketika
+selesai memakainya. Loop di <code>main</code> membebaskan
+<code>line</code> sebelum membaca baris berikutnya.</li>
+<li><strong><code>c</code> bertipe <code>int</code></strong>, karena
+<code>getchar</code> mengembalikan <code>EOF</code>, yang bukan nilai
+<code>char</code> (Bab 18). Ia disimpan sebagai <code>(char) c</code>
+hanya sesudah pemeriksaan.</li>
+</ul>
+<p>Hal yang sama bisa dilakukan dengan <code>fgets</code>
+sepotong-sepotong: baca ke array tetap, tambahkan ke buffer yang
+membesar, dan ulangi sampai potongannya diakhiri <code>'\n'</code>. Satu
+karakter setiap kali lebih pendek ditulis, dan untuk input yang diketik
+atau dialirkan ke program sudah cukup cepat.</p>
+<h2 id="kesalahan-dengan-memori-heap">Kesalahan dengan memori heap</h2>
+<p>Compiler hampir tidak memeriksa satu pun dari ini.
+Kesalahan-kesalahan ini punya nama, karena setiap programmer C
+menemuinya:</p>
+<ul>
+<li><strong>Leak</strong> (kebocoran): blok yang tidak pernah
+dibebaskan, biasanya karena pointer terakhir ke blok itu ditimpa atau
+keluar dari scope. <code>malloc</code> di dalam loop tanpa
+<code>free</code> pasangannya bocor sekali setiap putaran.</li>
+<li><strong>Use after free</strong>: membaca atau menulis blok sesudah
+<code>free</code>. Pointer-nya masih menyimpan alamat lama, tapi
+memorinya mungkin sudah diberikan ke <code>malloc</code> lain. Satu
+kebiasaan membantu: isi pointer dengan <code>NULL</code> tepat sesudah
+membebaskannya, kalau pointer itu masih dipakai, supaya pemakaian
+berikutnya langsung crash dan bukan membaca data basi.</li>
+<li><strong>Double free</strong>: membebaskan blok yang sama dua kali.
+glibc sering menyadarinya dan menghentikan program dengan
+<code>free(): double free detected in tcache 2</code> dan
+<code>Aborted (core dumped)</code>, tapi tidak selalu.</li>
+<li><strong>Buffer overrun</strong>: menulis melewati ujung blok, paling
+sering karena lupa <code>+ 1</code> untuk <code>'\0'</code> atau
+<code>* sizeof *p</code>. Byte sesudah blok mungkin milik catatan
+internal heap, dan program gagal belakangan, di sebuah
+<code>malloc</code> atau <code>free</code> yang jauh dari
+kesalahannya.</li>
+<li><strong>Membebaskan yang bukan dari <code>malloc</code></strong>:
+array lokal, literal, atau pointer ke tengah sebuah blok.</li>
+</ul>
+<p>Setiap kesalahan ini bisa membuat program mencetak output yang benar
+saat dicoba dan gagal belakangan. GCC memberi warning untuk beberapa
+kasus sederhana saat compile, seperti pointer yang dipakai tepat sesudah
+<code>free</code> di fungsi yang sama. Bab 30 menunjukkan alat yang
+menemukan sisanya saat program berjalan: AddressSanitizer.</p>
+<h2 id="pr">PR</h2>
+<p>File PR ada di <a class="src-link" href="../exercises/29/homework/" target="_blank" rel="noopener"><code>exercises/29/homework/</code></a>. Setiap starter
+bisa langsung di-compile dan dijalankan, kecuali Soal 4, yang berjenis
+"perbaiki error".</p>
+<div class="homework">
+<h3 id="soal-1--salinan-terbalik">Soal 1 — Salinan terbalik</h3>
+<p>Buka <a class="src-link" href="../exercises/29/homework/01-reversed-copy.c" target="_blank" rel="noopener"><code>exercises/29/homework/01-reversed-copy.c</code></a>. Tulis
+<code>int *reversed_copy(const int *values, size_t count)</code>, yang
+mengembalikan array heap baru berisi angka-angkanya dengan urutan
+terbalik, atau <code>NULL</code>. <code>main</code> mencetaknya dan
+membebaskannya:</p>
+<pre><code>Original: 3 1 4 1 5 9 2 6
+Reversed: 6 2 9 5 1 4 1 3</code></pre>
+<h3 id="soal-2--menggabungkan-dengan-ukuran-tepat">Soal 2 —
+Menggabungkan dengan ukuran tepat</h3>
+<p>Buka <a class="src-link" href="../exercises/29/homework/02-join.c" target="_blank" rel="noopener"><code>exercises/29/homework/02-join.c</code></a>. Tulis
+<code>char *join(const char *words[], size_t count, const char *separator)</code>,
+yang menjumlahkan panjangnya dulu, mengambil satu blok dengan ukuran
+yang tepat, dan mengisinya. Gabungkan ketiga gerakan, lalu satu, lalu
+tidak ada:</p>
+<pre><code>[rock, paper, scissors] (21 characters)
+[rock] (4 characters)
+[] (0 characters)</code></pre>
+<h3 id="soal-3--angka-di-atas-rata-rata">Soal 3 — Angka di atas
+rata-rata</h3>
+<p>Buka <a class="src-link" href="../exercises/29/homework/03-number-list.c" target="_blank" rel="noopener"><code>exercises/29/homework/03-number-list.c</code></a>. Baca
+bilangan bulat sampai akhir input ke daftar yang mulai dengan kapasitas
+2 dan berlipat dua. Lewati baris yang bukan angka. Cetak jumlahnya,
+kapasitasnya, rata-ratanya, dan angka-angka di atasnya. Untuk input
+<code>12</code>, <code>7</code>, <code>x</code>, <code>30</code>,
+<code>18</code>, <code>3</code>:</p>
+<pre><code>Skipped.
+5 numbers, capacity 8
+Average: 14.0
+Above average: 30 18</code></pre>
+<h3 id="soal-4--perbaiki-kesalahan-memori">Soal 4 — Perbaiki kesalahan
+memori</h3>
+<p>Buka <a class="src-link" href="../exercises/29/homework/04-fix-memory.c" target="_blank" rel="noopener"><code>exercises/29/homework/04-fix-memory.c</code></a>. Ada empat
+kesalahan: <code>malloc</code> yang tidak diperiksa, leak, use after
+free, dan <code>realloc</code> yang kehilangan blok lama kalau gagal.
+GCC memberi warning untuk salah satunya. Perbaiki keempatnya supaya
+programnya mencetak:</p>
+<pre><code>Hello, Keiko!
+Hello, Budi!
+Scores: 70 85 90 95</code></pre>
+<h3 id="tantangan--baris-terbalik">Tantangan — Baris terbalik</h3>
+<p>Buka <a class="src-link" href="../exercises/29/homework/05-reverse-lines.c" target="_blank" rel="noopener"><code>exercises/29/homework/05-reverse-lines.c</code></a>. Baca
+setiap baris, sepanjang apa pun, dengan <code>read_line</code>, ke array
+<code>char *</code> yang bisa membesar. Di akhir input, cetak
+baris-barisnya dengan urutan terbalik beserta nomor aslinya, lalu
+bebaskan semuanya:</p>
+<pre><code>3: three
+2: two
+1: one</code></pre>
+</div>
+<p>Stuck atau sudah selesai? Buka <a
+href="29-dynamic-memory-solutions.html">halaman solusi PR</a>.</p>
 
     </article>
     <nav class="pager">

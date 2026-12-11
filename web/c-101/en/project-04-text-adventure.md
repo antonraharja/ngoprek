@@ -187,7 +187,7 @@ without `const`.
 
 - Structs (Chapter 31). One struct per room would hold its name,
   description and exits together; for now, parallel arrays do the job.
-- Pointers (Chapter 26). Functions do not return text; `world.c` prints
+- Pointers and strings (Chapters 26 and 28). Functions do not return text; `world.c` prints
   the names itself, and `main.c` works with numbers.
 
 ## A stretch (optional)
@@ -208,4 +208,4 @@ None of these is required to finish the project.
 When you can walk through every room, see the items and exits listed
 correctly, pick items up, list them with `inv`, and win with the gold
 coin, the project is complete, and so is Part 5. Move on to
-[Chapter 26 — Pointers](26-pointers.html), which starts Part 6.
+[Chapter 26 — Pointers](26-pointers.md), which starts Part 6.

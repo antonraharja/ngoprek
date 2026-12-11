@@ -3,8 +3,30 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>30 Menemukan bug memori — C 101</title>
-  <meta name="robots" content="noindex, follow">
+  <title>30. Menemukan bug memori — C 101</title>
+  <meta name="description" content="C 101: Bab 22 sampai 29 terus bertemu masalah yang sama: program C bisa membaca melewati ujung array, memakai blok sesudah free, atau lupa...">
+  <meta name="author" content="Anton Raharja via Claude">
+  <link rel="canonical" href="https://ngoprek.org/c-101/id/30-memory-bugs.html">
+  <meta property="og:site_name" content="Ngoprek/Learn">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="30. Menemukan bug memori — C 101">
+  <meta property="og:description" content="C 101: Bab 22 sampai 29 terus bertemu masalah yang sama: program C bisa membaca melewati ujung array, memakai blok sesudah free, atau lupa...">
+  <meta property="og:url" content="https://ngoprek.org/c-101/id/30-memory-bugs.html">
+  <meta property="og:image" content="https://ngoprek.org/og-image.png?v=74f27f6198">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ngoprek/Learn: programming and informatics learning books, in English and Bahasa Indonesia">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="alternate" type="text/markdown" href="30-memory-bugs.md">
+  <meta property="og:locale" content="id_ID">
+  <meta property="og:locale:alternate" content="en_US">
+  <link rel="alternate" hreflang="en" href="https://ngoprek.org/c-101/en/30-memory-bugs.html">
+  <link rel="alternate" hreflang="id" href="https://ngoprek.org/c-101/id/30-memory-bugs.html">
+  <link rel="alternate" hreflang="x-default" href="https://ngoprek.org/c-101/en/30-memory-bugs.html">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ngoprek/Learn", "item": "https://ngoprek.org/"}, {"@type": "ListItem", "position": 2, "name": "C 101", "item": "https://ngoprek.org/c-101/id/index.html"}, {"@type": "ListItem", "position": 3, "name": "30. Menemukan bug memori", "item": "https://ngoprek.org/c-101/id/30-memory-bugs.html"}]}, {"@type": "TechArticle", "headline": "30. Menemukan bug memori", "description": "C 101: Bab 22 sampai 29 terus bertemu masalah yang sama: program C bisa membaca melewati ujung array, memakai blok sesudah free, atau lupa...", "url": "https://ngoprek.org/c-101/id/30-memory-bugs.html", "inLanguage": "id", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/", "isPartOf": {"@type": "Book", "name": "C 101", "url": "https://ngoprek.org/c-101/id/index.html", "inLanguage": "id", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/"}}]}</script>
   <link rel="stylesheet" href="../assets/style.css?v=c9fb7c59ec">
 </head>
 <body>
@@ -90,8 +112,944 @@
   </aside>
   <main>
     <article>
-      <h1>30 Menemukan bug memori</h1>
-<p>Halaman ini belum tersedia dalam Bahasa Indonesia. Baca versi <a href="../en/30-memory-bugs.html">English</a>.</p>
+      <h1 id="30-menemukan-bug-memori">30. Menemukan bug memori</h1>
+<p>Bab 22 sampai 29 terus bertemu masalah yang sama: program C bisa
+membaca melewati ujung array, memakai blok sesudah <code>free</code>,
+atau lupa membebaskannya, dan tetap mencetak output yang benar. Tidak
+ada yang menghentikannya, dan kesalahannya baru muncul belakangan, di
+tempat lain, atau di mesin lain.</p>
+<p>Bab ini tentang menemukan kesalahan-kesalahan itu dengan sengaja,
+sebelum mereka menemukanmu:</p>
+<ol type="1">
+<li>Warning compiler dulu: apa yang sudah ditangkap GCC.</li>
+<li>AddressSanitizer, pemeriksa yang ada di dalam GCC dan mengawasi
+setiap akses memori saat program berjalan.</li>
+<li>Membaca laporannya, dari atas ke bawah.</li>
+<li>Satu laporan nyata untuk setiap kesalahan dari Bab 29, dan untuk
+loop off-by-one dari Bab 22.</li>
+<li>Apa yang tidak ditemukannya: variabel yang belum
+diinisialisasi.</li>
+<li>Kebiasaan yang mencegah bug-bug ini sejak awal.</li>
+</ol>
+<p>Contoh-contohnya ada di <a class="src-link" href="../exercises/30/" target="_blank" rel="noopener"><code>exercises/30/</code></a>. Setiap contoh
+sengaja berisi bug.</p>
+<h2 id="warning-compiler-dulu">Warning compiler dulu</h2>
+<p>Pemeriksaan termurah adalah yang sudah kamu jalankan.
+<code>-Wall -Wextra</code> sudah beberapa kali menangkap kesalahan
+memori di buku ini:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Warning</th>
+<th>Kesalahan</th>
+<th>Bab</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>'p' is used uninitialized</code></td>
+<td>pointer atau variabel dibaca sebelum punya nilai</td>
+<td>26</td>
+</tr>
+<tr>
+<td><code>function returns address of local variable</code></td>
+<td><code>return &amp;lowest;</code></td>
+<td>26, 29</td>
+</tr>
+<tr>
+<td><code>pointer 'scores' used after 'free'</code></td>
+<td>use after free di fungsi yang sama</td>
+<td>29</td>
+</tr>
+<tr>
+<td><code>'free' called on unallocated object</code></td>
+<td><code>free</code> pada array lokal</td>
+<td>bab ini</td>
+</tr>
+</tbody>
+</table></div>
+<p>Bab 22 menambahkan <code>-O2</code>. Untuk membuat program lebih
+cepat, GCC menganalisisnya lebih teliti, dan beberapa warning hanya
+keluar dari analisis itu:
+<code>iteration 5 invokes undefined behavior</code> untuk loop
+off-by-one, dan <code>array subscript 5 is above array bounds</code>.
+Jadi compile sesekali dengan <code>-O2</code>, meskipun kamu tidak butuh
+kecepatannya. Warning adalah laporan bug yang gratis; baca setiap
+warning, dan perbaiki sebelum mencari yang lain.</p>
+<p>Yang tidak bisa dilihat compiler adalah segala sesuatu yang
+bergantung pada nilai saat program berjalan: indeks yang diketik
+pengguna, ukuran yang keluar dari perhitungan, pointer yang dibebaskan
+di dalam fungsi lain. Untuk itu, pemeriksaannya harus terjadi saat
+program berjalan.</p>
+<h2 id="addresssanitizer">AddressSanitizer</h2>
+<p><strong>AddressSanitizer</strong>, disingkat ASan, adalah bagian dari
+GCC. Ia sudah ter-install bersama <code>build-essential</code> di Bab 6.
+Menyalakannya cukup dengan dua opsi tambahan di baris compile:</p>
+<pre><code>gcc -std=c17 -Wall -Wextra -pedantic -g -fsanitize=address -o off-by-one exercises/22/04-off-by-one.c</code></pre>
+<ul>
+<li><strong><code>-fsanitize=address</code></strong> membuat GCC
+menambahkan pemeriksaan sebelum setiap akses memori di kodemu, dan
+menyertakan library yang mengganti <code>malloc</code> dan
+<code>free</code> dengan versi yang mencatat setiap blok. Ia menaruh
+beberapa byte yang tidak dipakai, <strong>red zone</strong>, di sekitar
+setiap array dan setiap blok. Menyentuh red zone, atau blok yang sudah
+dibebaskan, menghentikan program dengan sebuah laporan.</li>
+<li><strong><code>-g</code></strong> menyimpan <strong>informasi
+debug</strong> di dalam program: instruksi mesin mana berasal dari file,
+baris dan fungsi mana. Tanpanya, laporan hanya bisa menyebut nama
+fungsi, bukan baris. Opsi ini tidak mengubah apa yang dilakukan
+program.</li>
+</ul>
+<p>Program pertama yang diperiksa adalah loop off-by-one dari Bab 22,
+<a class="src-link" href="../exercises/22/04-off-by-one.c" target="_blank" rel="noopener"><code>exercises/22/04-off-by-one.c</code></a>, tanpa diubah. Loop-nya
+berjalan selama <code>i &lt;= count</code>, jadi putaran terakhir
+membaca <code>scores[5]</code> dari array berisi lima elemen. Di-compile
+biasa, program itu mencetak <code>Total: 410</code> dan terlihat
+baik-baik saja. Dengan AddressSanitizer:</p>
+<pre><code>$ gcc -std=c17 -Wall -Wextra -pedantic -g -fsanitize=address -o off-by-one exercises/22/04-off-by-one.c
+$ ./off-by-one
+=================================================================
+==195205==ERROR: AddressSanitizer: stack-buffer-overflow on address 0x74e2347f0034 at pc 0x5fa1b27ae481 bp 0x7fff0c0338b0 sp 0x7fff0c0338a0
+READ of size 4 at 0x74e2347f0034 thread T0
+    #0 0x5fa1b27ae480 in main exercises/22/04-off-by-one.c:17
+    #1 0x78e23682a600 in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:59
+    #2 0x78e23682a717 in __libc_start_main_impl ../csu/libc-start.c:360
+    #3 0x5fa1b27ae184 in _start (/home/budi/c-work/off-by-one+0x1184) (BuildId: ca8dd3f33f128d807085020f93f5ca14ccc8a2ef)
+
+Address 0x74e2347f0034 is located in stack of thread T0 at offset 52 in frame
+    #0 0x5fa1b27ae258 in main exercises/22/04-off-by-one.c:11
+
+  This frame has 1 object(s):
+    [32, 52) &#39;scores&#39; (line 12) &lt;== Memory access at offset 52 overflows this variable
+HINT: this may be a false positive if your program uses some custom stack unwind mechanism, swapcontext or vfork
+      (longjmp and C++ exceptions *are* supported)
+SUMMARY: AddressSanitizer: stack-buffer-overflow exercises/22/04-off-by-one.c:17 in main
+Shadow bytes around the buggy address:
+  0x74e2347efd80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  ...
+==195205==ABORTING</code></pre>
+<p>Laporan di sini dipotong: bagian "Shadow bytes" adalah tabel sekitar
+tiga puluh baris, yang di sini hanya ditampilkan baris pertamanya dan
+<code>...</code>. Program berhenti di pembacaan yang salah, jadi
+<code>Total:</code> tidak pernah tercetak, dan exit status-nya 1. Di
+terminal, laporannya berwarna.</p>
+<p>Angka-angka yang diawali <code>0x</code> adalah alamat, dan
+<code>195205</code> adalah <strong>process ID</strong>, nomor yang
+diberikan sistem untuk satu kali jalan ini. Keduanya berubah setiap kali
+program dijalankan, jadi laporanmu tidak akan sama persis digit demi
+digit. Selebihnya akan sama.</p>
+<div class="note">
+<p>Path di laporan-laporan bab ini ditampilkan seperti di mesin pembaca
+dari Bab 6, user <code>budi</code>, yang bekerja di
+<code>~/c-work</code>.</p>
+</div>
+<h2 id="membaca-laporan">Membaca laporan</h2>
+<p>Laporannya terlihat panjang, tapi dibaca dengan urutan yang tetap,
+dan sebagian besarnya boleh dilewati. Dari atas:</p>
+<ol type="1">
+<li><strong>Baris error.</strong>
+<code>ERROR: AddressSanitizer: stack-buffer-overflow</code> adalah jenis
+kesalahannya. Sisa baris itu berisi alamat dan boleh diabaikan.</li>
+<li><strong>Apa yang dilakukan program.</strong>
+<code>READ of size 4</code> adalah pembacaan 4 byte, satu
+<code>int</code>. <code>WRITE</code> berarti penugasan. Ukurannya
+membantu menemukan statement-nya: 4 adalah <code>int</code>, 1 sebuah
+<code>char</code>, 8 sebuah pointer atau <code>double</code>.</li>
+<li><strong>Stack trace</strong>, baris-baris bernomor <code>#0</code>,
+<code>#1</code>, ...: rantai pemanggilan yang berujung pada akses itu,
+yang paling dalam lebih dulu. Setiap baris menyebut sebuah fungsi dan,
+berkat <code>-g</code>, file dan barisnya. Baca ke bawah sampai baris
+pertama di file <strong>milikmu</strong>. Di sini itu <code>#0</code>,
+<code>main</code> di <code><a class="src-link" href="../exercises/22/04-off-by-one.c" target="_blank" rel="noopener">exercises/22/04-off-by-one.c</a>:17</code>, yaitu
+<code>total += scores[i];</code>. Baris-baris di bawahnya
+(<code>__libc_start_call_main</code>, <code>_start</code>) adalah
+library C yang memulai <code>main</code>; isinya sama di setiap
+laporan.</li>
+<li><strong>Di mana memorinya.</strong> Untuk array lokal: di variabel
+fungsi mana ia berada, dan daftar variabel itu beserta tempatnya.
+<code>[32, 52) 'scores'</code> berarti <code>scores</code> menempati
+byte 32 sampai, tapi tidak termasuk, 52: 20 byte, lima <code>int</code>.
+Aksesnya di 52, byte pertama sesudahnya. Untuk blok heap, bagian ini
+menyebut besar bloknya dan di mana ia dialokasikan.</li>
+<li><strong><code>SUMMARY:</code></strong> mengulang jenis dan tempatnya
+dalam satu baris. Kalau laporannya bergulir lewat, baris inilah yang
+dicari.</li>
+</ol>
+<p>Sisanya, <code>HINT</code> dan shadow bytes, untuk program yang tidak
+biasa dan untuk orang yang mengerjakan AddressSanitizer itu sendiri.
+Buku ini tidak pernah membutuhkannya.</p>
+<p>Jadi laporan ini berkata: di <code>main</code>, di baris 17, program
+membaca 4 byte tepat sesudah ujung <code>scores</code>. Itu bug dari Bab
+22, ditemukan saat program berjalan, tanpa menebak.</p>
+<div class="try-this">
+<p>Tanpa <code>-g</code>, compile
+<a class="src-link" href="../exercises/22/04-off-by-one.c" target="_blank" rel="noopener"><code>exercises/22/04-off-by-one.c</code></a> dengan
+<code>-fsanitize=address</code> lalu jalankan. Apa yang ditampilkan
+baris <code>#0</code> dan baris <code>SUMMARY</code> sebagai ganti
+<code><a class="src-link" href="../exercises/22/04-off-by-one.c" target="_blank" rel="noopener">exercises/22/04-off-by-one.c</a>:17</code>?</p>
+</div>
+<h2 id="heap-buffer-overflow">Heap buffer overflow</h2>
+<p>Kesalahan yang sama dengan blok dari <code>malloc</code> adalah
+<strong>heap-buffer-overflow</strong>. Penyebab yang paling umum adalah
+yang sudah diperingatkan Bab 29: lupa <code>+ 1</code> untuk
+<code>'\0'</code>. Ini <a class="src-link" href="../exercises/30/01-heap-overflow.c" target="_blank" rel="noopener"><code>exercises/30/01-heap-overflow.c</code></a>:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 30 example: this program has a bug on purpose. copy_string</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="co">// forgets the + 1 for the &#39;\0&#39;, so memcpy writes one byte past the end</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="co">// of the block. The program still prints the right text. Compile it with</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="co">// AddressSanitizer to see the bug.</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -g -fsanitize=address -o heap-overflow exercises/30/01-heap-overflow.c</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./heap-overflow</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdlib.h&gt;</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;string.h&gt;</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a><span class="co">// Returns a new copy of text, or NULL. The caller must free it.</span></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a><span class="dt">char</span> <span class="op">*</span>copy_string<span class="op">(</span><span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>text<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>    <span class="dt">size_t</span> length <span class="op">=</span> strlen<span class="op">(</span>text<span class="op">);</span></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span> <span class="op">*</span>copy <span class="op">=</span> malloc<span class="op">(</span>length<span class="op">);</span>            <span class="co">// </span><span class="al">BUG</span><span class="co">: no room for the &#39;\0&#39;</span></span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>copy <span class="op">!=</span> NULL<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>        memcpy<span class="op">(</span>copy<span class="op">,</span> text<span class="op">,</span> length <span class="op">+</span> <span class="dv">1</span><span class="op">);</span></span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> copy<span class="op">;</span></span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span> <span class="op">*</span>city <span class="op">=</span> copy_string<span class="op">(</span><span class="st">&quot;Bandung&quot;</span><span class="op">);</span></span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>city <span class="op">==</span> NULL<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a>        puts<span class="op">(</span><span class="st">&quot;Not enough memory.&quot;</span><span class="op">);</span></span>
+<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-29"><a href="#cb3-29" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;City: </span><span class="sc">%s\n</span><span class="st">&quot;</span><span class="op">,</span> city<span class="op">);</span></span>
+<span id="cb3-30"><a href="#cb3-30" aria-hidden="true" tabindex="-1"></a>    free<span class="op">(</span>city<span class="op">);</span></span>
+<span id="cb3-31"><a href="#cb3-31" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb3-32"><a href="#cb3-32" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Di-compile seperti biasa, tanpa <code>-g -fsanitize=address</code>,
+program ini mencetak <code>City: Bandung</code> dan selesai normal.
+Dengan AddressSanitizer (mulai dari sini shadow bytes tidak
+ditampilkan):</p>
+<pre><code>=================================================================
+==186245==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x708c297e0017 at pc 0x746c2a928d2d bp 0x7fff34756260 sp 0x7fff34755a08
+WRITE of size 8 at 0x708c297e0017 thread T0
+    #0 0x746c2a928d2c in memcpy ../../../../src/libsanitizer/sanitizer_common/sanitizer_common_interceptors_memintrinsics.inc:117
+    #1 0x57a6ec5672ba in copy_string exercises/30/01-heap-overflow.c:17
+    #2 0x57a6ec5672db in main exercises/30/01-heap-overflow.c:23
+    #3 0x746c2a42a600 in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:59
+    #4 0x746c2a42a717 in __libc_start_main_impl ../csu/libc-start.c:360
+    #5 0x57a6ec5671a4 in _start (/home/budi/c-work/heap-overflow+0x11a4) (BuildId: fc6e474984432519b94fd092ae6a08aa897bef4b)
+
+0x708c297e0017 is located 0 bytes after 7-byte region [0x708c297e0010,0x708c297e0017)
+allocated by thread T0 here:
+    #0 0x746c2a92b60f in malloc ../../../../src/libsanitizer/asan/asan_malloc_linux.cpp:67
+    #1 0x57a6ec567294 in copy_string exercises/30/01-heap-overflow.c:15
+    #2 0x57a6ec5672db in main exercises/30/01-heap-overflow.c:23
+    #3 0x746c2a42a600 in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:59
+    #4 0x746c2a42a717 in __libc_start_main_impl ../csu/libc-start.c:360
+    #5 0x57a6ec5671a4 in _start (/home/budi/c-work/heap-overflow+0x11a4) (BuildId: fc6e474984432519b94fd092ae6a08aa897bef4b)
+
+SUMMARY: AddressSanitizer: heap-buffer-overflow exercises/30/01-heap-overflow.c:17 in copy_string
+...
+==186245==ABORTING</code></pre>
+<p>Baca dengan urutan yang sama:</p>
+<ul>
+<li><strong>Jenis</strong>: <code>heap-buffer-overflow</code>, melewati
+ujung blok dari heap.</li>
+<li><strong>Akses</strong>: <code>WRITE of size 8</code>.
+<code>memcpy</code> diminta menyalin 8 byte, 7 huruf
+<code>Bandung</code> dan <code>'\0'</code>.</li>
+<li><strong>Stack trace</strong>: <code>#0</code> adalah
+<code>memcpy</code>, di file library sanitizer, bukan file milikmu. ASan
+mengganti <code>memcpy</code> dengan versi yang memeriksa, jadi
+error-nya ditemukan di dalamnya. Baca ke bawah: <code>#1</code> adalah
+baris pertama di kodemu, <code>copy_string</code> di baris 17, panggilan
+<code>memcpy</code>. <code>#2</code> menunjukkan siapa yang memanggil
+<code>copy_string</code>: <code>main</code>, baris 23.</li>
+<li><strong>Bloknya</strong>: <code>0 bytes after 7-byte region</code>.
+Bloknya 7 byte, dan penulisannya mengenai byte tepat sesudahnya.
+<strong><code>allocated by thread T0 here</code></strong> adalah stack
+trace kedua: dari mana blok itu berasal. <code>copy_string</code>, baris
+15, <code>malloc(length)</code>. Tujuh byte untuk string 8 byte:
+<code>+ 1</code>-nya hilang.</li>
+</ul>
+<p>"0 bytes after" sebuah blok berarti byte pertama sesudah ujungnya:
+hampir selalu off-by-one atau <code>'\0'</code> yang hilang. Angka yang
+lebih besar, seperti <code>36 bytes after 4-byte region</code>, biasanya
+berarti ukuran dalam elemen padahal yang dibutuhkan byte, seperti
+<code>malloc(count)</code> tanpa <code>* sizeof *p</code>.</p>
+<p>Perbaikannya adalah <code>malloc(length + 1)</code>. ASan
+menghentikan program di dalam <code>copy_string</code>, jadi
+<code>City:</code> tidak pernah tercetak: <strong>program berhenti di
+error pertama</strong>. Sesudah satu laporan diperbaiki, jalankan lagi;
+mungkin ada laporan lain di belakangnya.</p>
+<div class="try-this">
+<p>Bab 13 berkata bahwa <code>word[10] = 'x';</code> menulis di luar
+array 10 karakter tanpa komentar dari GCC. Tambahkan baris itu ke
+<a class="src-link" href="../exercises/13/04-change-letters.c" target="_blank" rel="noopener"><code>exercises/13/04-change-letters.c</code></a> sesudah
+<code>printf</code> pertama, lalu compile dan jalankan dengan
+<code>-g -fsanitize=address</code>. Apa jenis error-nya, READ atau
+WRITE, dan berapa ukurannya?</p>
+</div>
+<h2 id="use-after-free">Use after free</h2>
+<p><a class="src-link" href="../exercises/30/02-use-after-free.c" target="_blank" rel="noopener"><code>exercises/30/02-use-after-free.c</code></a> menyimpan daftar
+salinan nama dan mencari yang terpanjang. Lalu ia membebaskan
+nama-namanya satu statement terlalu cepat:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 30 example: this program has a bug on purpose. main frees the</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="co">// names, then prints the longest one, which was one of the freed blocks.</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="co">// GCC does not warn, because the free happens inside another function.</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -g -fsanitize=address -o use-after-free exercises/30/02-use-after-free.c</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./use-after-free</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdlib.h&gt;</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;string.h&gt;</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a><span class="co">// Returns a new copy of text, or NULL. The caller must free it.</span></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a><span class="dt">char</span> <span class="op">*</span>copy_string<span class="op">(</span><span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>text<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>    <span class="dt">size_t</span> size <span class="op">=</span> strlen<span class="op">(</span>text<span class="op">)</span> <span class="op">+</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span> <span class="op">*</span>copy <span class="op">=</span> malloc<span class="op">(</span>size<span class="op">);</span></span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>copy <span class="op">!=</span> NULL<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>        memcpy<span class="op">(</span>copy<span class="op">,</span> text<span class="op">,</span> size<span class="op">);</span></span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> copy<span class="op">;</span></span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> free_names<span class="op">(</span><span class="dt">char</span> <span class="op">*</span>names<span class="op">[],</span> <span class="dt">size_t</span> count<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">size_t</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> count<span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a>        free<span class="op">(</span>names<span class="op">[</span>i<span class="op">]);</span></span>
+<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a><span class="co">// Returns the longest name. It points into the list; it is not a copy.</span></span>
+<span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a><span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>longest_name<span class="op">(</span><span class="dt">char</span> <span class="op">*</span>names<span class="op">[],</span> <span class="dt">size_t</span> count<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb5-29"><a href="#cb5-29" aria-hidden="true" tabindex="-1"></a>    <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>longest <span class="op">=</span> names<span class="op">[</span><span class="dv">0</span><span class="op">];</span></span>
+<span id="cb5-30"><a href="#cb5-30" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">size_t</span> i <span class="op">=</span> <span class="dv">1</span><span class="op">;</span> i <span class="op">&lt;</span> count<span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb5-31"><a href="#cb5-31" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>strlen<span class="op">(</span>names<span class="op">[</span>i<span class="op">])</span> <span class="op">&gt;</span> strlen<span class="op">(</span>longest<span class="op">))</span> <span class="op">{</span></span>
+<span id="cb5-32"><a href="#cb5-32" aria-hidden="true" tabindex="-1"></a>            longest <span class="op">=</span> names<span class="op">[</span>i<span class="op">];</span></span>
+<span id="cb5-33"><a href="#cb5-33" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb5-34"><a href="#cb5-34" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb5-35"><a href="#cb5-35" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> longest<span class="op">;</span></span>
+<span id="cb5-36"><a href="#cb5-36" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb5-37"><a href="#cb5-37" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-38"><a href="#cb5-38" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb5-39"><a href="#cb5-39" aria-hidden="true" tabindex="-1"></a>    <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>originals<span class="op">[</span><span class="dv">3</span><span class="op">]</span> <span class="op">=</span> <span class="op">{</span><span class="st">&quot;Ana&quot;</span><span class="op">,</span> <span class="st">&quot;Keiko&quot;</span><span class="op">,</span> <span class="st">&quot;Budi&quot;</span><span class="op">};</span></span>
+<span id="cb5-40"><a href="#cb5-40" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span> <span class="op">*</span>names<span class="op">[</span><span class="dv">3</span><span class="op">]</span> <span class="op">=</span> <span class="op">{</span>NULL<span class="op">};</span></span>
+<span id="cb5-41"><a href="#cb5-41" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-42"><a href="#cb5-42" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">size_t</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> <span class="dv">3</span><span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb5-43"><a href="#cb5-43" aria-hidden="true" tabindex="-1"></a>        names<span class="op">[</span>i<span class="op">]</span> <span class="op">=</span> copy_string<span class="op">(</span>originals<span class="op">[</span>i<span class="op">]);</span></span>
+<span id="cb5-44"><a href="#cb5-44" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>names<span class="op">[</span>i<span class="op">]</span> <span class="op">==</span> NULL<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb5-45"><a href="#cb5-45" aria-hidden="true" tabindex="-1"></a>            puts<span class="op">(</span><span class="st">&quot;Not enough memory.&quot;</span><span class="op">);</span></span>
+<span id="cb5-46"><a href="#cb5-46" aria-hidden="true" tabindex="-1"></a>            free_names<span class="op">(</span>names<span class="op">,</span> i<span class="op">);</span></span>
+<span id="cb5-47"><a href="#cb5-47" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb5-48"><a href="#cb5-48" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb5-49"><a href="#cb5-49" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb5-50"><a href="#cb5-50" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-51"><a href="#cb5-51" aria-hidden="true" tabindex="-1"></a>    <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>longest <span class="op">=</span> longest_name<span class="op">(</span>names<span class="op">,</span> <span class="dv">3</span><span class="op">);</span></span>
+<span id="cb5-52"><a href="#cb5-52" aria-hidden="true" tabindex="-1"></a>    free_names<span class="op">(</span>names<span class="op">,</span> <span class="dv">3</span><span class="op">);</span></span>
+<span id="cb5-53"><a href="#cb5-53" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;Longest: </span><span class="sc">%s\n</span><span class="st">&quot;</span><span class="op">,</span> longest<span class="op">);</span>    <span class="co">// </span><span class="al">BUG</span><span class="co">: longest was freed above</span></span>
+<span id="cb5-54"><a href="#cb5-54" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb5-55"><a href="#cb5-55" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Tanpa ASan, satu kali jalan mencetak <code>Longest: </code> diikuti
+beberapa byte sampah. Blok yang sudah dibebaskan itu sudah dipakai ulang
+oleh library C untuk catatan internalnya. Jalan yang lain, atau program
+yang lain, bisa mencetak <code>Keiko</code> dan menyembunyikan bug-nya
+sama sekali. Dengan ASan:</p>
+<pre><code>=================================================================
+==186249==ERROR: AddressSanitizer: heap-use-after-free on address 0x77d02f7e0030 at pc 0x7bb0308d0cae bp 0x7fffb772b330 sp 0x7fffb772aaa8
+READ of size 2 at 0x77d02f7e0030 thread T0
+    #0 0x7bb0308d0cad in printf_common ../../../../src/libsanitizer/sanitizer_common/sanitizer_common_interceptors_format.inc:567
+    #1 0x7bb0308f18d3 in vprintf ../../../../src/libsanitizer/sanitizer_common/sanitizer_common_interceptors.inc:1731
+    #2 0x7bb0308f3aa4 in printf ../../../../src/libsanitizer/sanitizer_common/sanitizer_common_interceptors.inc:1791
+    #3 0x6475f0ece7b6 in main exercises/30/02-use-after-free.c:53
+    #4 0x7bb03042a600 in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:59
+    #5 0x7bb03042a717 in __libc_start_main_impl ../csu/libc-start.c:360
+    #6 0x6475f0ece244 in _start (/home/budi/c-work/use-after-free+0x1244) (BuildId: 186c42b5d2b5ecd073f2319f4f43b0b8d3d644f6)
+
+0x77d02f7e0030 is located 0 bytes inside of 6-byte region [0x77d02f7e0030,0x77d02f7e0036)
+freed by thread T0 here:
+    #0 0x7bb03092a3ff in free ../../../../src/libsanitizer/asan/asan_malloc_linux.cpp:51
+    #1 0x6475f0ece3bc in free_names exercises/30/02-use-after-free.c:23
+    #2 0x6475f0ece798 in main exercises/30/02-use-after-free.c:52
+    #3 0x7bb03042a600 in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:59
+    #4 0x7bb03042a717 in __libc_start_main_impl ../csu/libc-start.c:360
+    #5 0x6475f0ece244 in _start (/home/budi/c-work/use-after-free+0x1244) (BuildId: 186c42b5d2b5ecd073f2319f4f43b0b8d3d644f6)
+
+previously allocated by thread T0 here:
+    #0 0x7bb03092b60f in malloc ../../../../src/libsanitizer/asan/asan_malloc_linux.cpp:67
+    #1 0x6475f0ece338 in copy_string exercises/30/02-use-after-free.c:14
+    #2 0x6475f0ece6e1 in main exercises/30/02-use-after-free.c:43
+    #3 0x7bb03042a600 in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:59
+    #4 0x7bb03042a717 in __libc_start_main_impl ../csu/libc-start.c:360
+    #5 0x6475f0ece244 in _start (/home/budi/c-work/use-after-free+0x1244) (BuildId: 186c42b5d2b5ecd073f2319f4f43b0b8d3d644f6)
+
+SUMMARY: AddressSanitizer: heap-use-after-free exercises/30/02-use-after-free.c:53 in main
+...
+==186249==ABORTING</code></pre>
+<p>Laporan ini punya <strong>tiga</strong> stack trace, dan bersama-sama
+ketiganya menceritakan seluruh riwayat blok itu:</p>
+<ul>
+<li><strong>Aksesnya</strong>: <code>printf</code> membaca blok itu
+(<code>#0</code> sampai <code>#2</code> ada di dalam
+<code>printf</code>), dipanggil dari <code>main</code> di baris 53,
+yaitu <code>printf("Longest: ...")</code>.</li>
+<li><strong><code>freed by thread T0 here</code></strong>:
+<code>free</code> dipanggil di <code>free_names</code> di baris 23, yang
+dipanggil <code>main</code> di baris 52.</li>
+<li><strong><code>previously allocated by thread T0 here</code></strong>:
+bloknya dibuat oleh <code>malloc</code> di <code>copy_string</code> di
+baris 14, dipanggil dari <code>main</code> di baris 43. Region-nya 6
+byte: <code>Keiko</code> dan <code>'\0'</code>-nya.</li>
+</ul>
+<p><code>READ of size 2</code> adalah apa yang hendak dibaca
+<code>printf</code> dari byte-byte yang sudah dibebaskan. Untuk use
+after free, ukurannya tidak banyak berarti; jenis dan ketiga tempat
+itulah yang menjelaskan semuanya. Perbaikannya adalah memindahkan
+<code>free_names(names, 3);</code> ke sesudah <code>printf</code>:
+pemakaian terakhir sebuah blok harus datang sebelum
+<code>free</code>-nya.</p>
+<p>GCC memberi warning untuk use after free di Bab 29, ketika
+<code>free</code> dan pemakaiannya ada di fungsi yang sama. Di sini
+<code>free</code> ada di dalam <code>free_names</code>, jadi GCC tidak
+melihatnya. ASan tidak peduli di mana <code>free</code> itu terjadi.</p>
+<h2 id="double-free">Double free</h2>
+<p>Sebuah blok harus dibebaskan tepat satu kali.
+<a class="src-link" href="../exercises/30/03-double-free.c" target="_blank" rel="noopener"><code>exercises/30/03-double-free.c</code></a> punya dua pointer ke nama
+yang sama dan membebaskan lewat keduanya:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 30 example: this program has a bug on purpose. winner is a</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="co">// second pointer to one of the names, and the program frees through</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="co">// both: the list frees every name, then winner frees one of them again.</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -g -fsanitize=address -o double-free exercises/30/03-double-free.c</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./double-free</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdlib.h&gt;</span></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;string.h&gt;</span></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a><span class="co">// Returns a new copy of text, or NULL. The caller must free it.</span></span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a><span class="dt">char</span> <span class="op">*</span>copy_string<span class="op">(</span><span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>text<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>    <span class="dt">size_t</span> size <span class="op">=</span> strlen<span class="op">(</span>text<span class="op">)</span> <span class="op">+</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span> <span class="op">*</span>copy <span class="op">=</span> malloc<span class="op">(</span>size<span class="op">);</span></span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>copy <span class="op">!=</span> NULL<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a>        memcpy<span class="op">(</span>copy<span class="op">,</span> text<span class="op">,</span> size<span class="op">);</span></span>
+<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> copy<span class="op">;</span></span>
+<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> free_names<span class="op">(</span><span class="dt">char</span> <span class="op">*</span>names<span class="op">[],</span> <span class="dt">size_t</span> count<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb7-22"><a href="#cb7-22" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">size_t</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> count<span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb7-23"><a href="#cb7-23" aria-hidden="true" tabindex="-1"></a>        free<span class="op">(</span>names<span class="op">[</span>i<span class="op">]);</span></span>
+<span id="cb7-24"><a href="#cb7-24" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb7-25"><a href="#cb7-25" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb7-26"><a href="#cb7-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-27"><a href="#cb7-27" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb7-28"><a href="#cb7-28" aria-hidden="true" tabindex="-1"></a>    <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>originals<span class="op">[</span><span class="dv">3</span><span class="op">]</span> <span class="op">=</span> <span class="op">{</span><span class="st">&quot;Ana&quot;</span><span class="op">,</span> <span class="st">&quot;Keiko&quot;</span><span class="op">,</span> <span class="st">&quot;Budi&quot;</span><span class="op">};</span></span>
+<span id="cb7-29"><a href="#cb7-29" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> scores<span class="op">[</span><span class="dv">3</span><span class="op">]</span> <span class="op">=</span> <span class="op">{</span><span class="dv">82</span><span class="op">,</span> <span class="dv">91</span><span class="op">,</span> <span class="dv">67</span><span class="op">};</span></span>
+<span id="cb7-30"><a href="#cb7-30" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span> <span class="op">*</span>names<span class="op">[</span><span class="dv">3</span><span class="op">]</span> <span class="op">=</span> <span class="op">{</span>NULL<span class="op">};</span></span>
+<span id="cb7-31"><a href="#cb7-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-32"><a href="#cb7-32" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">size_t</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> <span class="dv">3</span><span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb7-33"><a href="#cb7-33" aria-hidden="true" tabindex="-1"></a>        names<span class="op">[</span>i<span class="op">]</span> <span class="op">=</span> copy_string<span class="op">(</span>originals<span class="op">[</span>i<span class="op">]);</span></span>
+<span id="cb7-34"><a href="#cb7-34" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>names<span class="op">[</span>i<span class="op">]</span> <span class="op">==</span> NULL<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb7-35"><a href="#cb7-35" aria-hidden="true" tabindex="-1"></a>            puts<span class="op">(</span><span class="st">&quot;Not enough memory.&quot;</span><span class="op">);</span></span>
+<span id="cb7-36"><a href="#cb7-36" aria-hidden="true" tabindex="-1"></a>            free_names<span class="op">(</span>names<span class="op">,</span> i<span class="op">);</span></span>
+<span id="cb7-37"><a href="#cb7-37" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb7-38"><a href="#cb7-38" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb7-39"><a href="#cb7-39" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb7-40"><a href="#cb7-40" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-41"><a href="#cb7-41" aria-hidden="true" tabindex="-1"></a>    <span class="dt">size_t</span> best <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb7-42"><a href="#cb7-42" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">size_t</span> i <span class="op">=</span> <span class="dv">1</span><span class="op">;</span> i <span class="op">&lt;</span> <span class="dv">3</span><span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb7-43"><a href="#cb7-43" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>scores<span class="op">[</span>i<span class="op">]</span> <span class="op">&gt;</span> scores<span class="op">[</span>best<span class="op">])</span> <span class="op">{</span></span>
+<span id="cb7-44"><a href="#cb7-44" aria-hidden="true" tabindex="-1"></a>            best <span class="op">=</span> i<span class="op">;</span></span>
+<span id="cb7-45"><a href="#cb7-45" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb7-46"><a href="#cb7-46" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb7-47"><a href="#cb7-47" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span> <span class="op">*</span>winner <span class="op">=</span> names<span class="op">[</span>best<span class="op">];</span></span>
+<span id="cb7-48"><a href="#cb7-48" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;Winner: </span><span class="sc">%s\n</span><span class="st">&quot;</span><span class="op">,</span> winner<span class="op">);</span></span>
+<span id="cb7-49"><a href="#cb7-49" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-50"><a href="#cb7-50" aria-hidden="true" tabindex="-1"></a>    free_names<span class="op">(</span>names<span class="op">,</span> <span class="dv">3</span><span class="op">);</span></span>
+<span id="cb7-51"><a href="#cb7-51" aria-hidden="true" tabindex="-1"></a>    free<span class="op">(</span>winner<span class="op">);</span>                       <span class="co">// </span><span class="al">BUG</span><span class="co">: names[best] is already freed</span></span>
+<span id="cb7-52"><a href="#cb7-52" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb7-53"><a href="#cb7-53" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Tanpa ASan, glibc menyadari yang satu ini:</p>
+<pre><code>Winner: Keiko
+free(): double free detected in tcache 2
+Aborted (core dumped)</code></pre>
+<p>Pesan itu menyebut apa yang terjadi, tapi tidak di mana. Dengan
+ASan:</p>
+<pre><code>Winner: Keiko
+=================================================================
+==186254==ERROR: AddressSanitizer: attempting double-free on 0x7a6c593e0030 in thread T0:
+    #0 0x7e4c5a52a3ff in free ../../../../src/libsanitizer/asan/asan_malloc_linux.cpp:51
+    #1 0x613f9c8e68fd in main exercises/30/03-double-free.c:51
+    #2 0x7e4c5a02a600 in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:59
+    #3 0x7e4c5a02a717 in __libc_start_main_impl ../csu/libc-start.c:360
+    #4 0x613f9c8e6284 in _start (/home/budi/c-work/double-free+0x1284) (BuildId: 77754dce12ef8a4102d3593646906168a11304be)
+
+0x7a6c593e0030 is located 0 bytes inside of 6-byte region [0x7a6c593e0030,0x7a6c593e0036)
+freed by thread T0 here:
+    #0 0x7e4c5a52a3ff in free ../../../../src/libsanitizer/asan/asan_malloc_linux.cpp:51
+    #1 0x613f9c8e63fc in free_names exercises/30/03-double-free.c:23
+    #2 0x613f9c8e68ee in main exercises/30/03-double-free.c:50
+    #3 0x7e4c5a02a600 in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:59
+    #4 0x7e4c5a02a717 in __libc_start_main_impl ../csu/libc-start.c:360
+    #5 0x613f9c8e6284 in _start (/home/budi/c-work/double-free+0x1284) (BuildId: 77754dce12ef8a4102d3593646906168a11304be)
+
+previously allocated by thread T0 here:
+    #0 0x7e4c5a52b60f in malloc ../../../../src/libsanitizer/asan/asan_malloc_linux.cpp:67
+    #1 0x613f9c8e6378 in copy_string exercises/30/03-double-free.c:14
+    #2 0x613f9c8e66fc in main exercises/30/03-double-free.c:33
+    #3 0x7e4c5a02a600 in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:59
+    #4 0x7e4c5a02a717 in __libc_start_main_impl ../csu/libc-start.c:360
+    #5 0x613f9c8e6284 in _start (/home/budi/c-work/double-free+0x1284) (BuildId: 77754dce12ef8a4102d3593646906168a11304be)
+
+SUMMARY: AddressSanitizer: attempting double-free exercises/30/03-double-free.c:51 in main
+==186254==ABORTING</code></pre>
+<p>Stack trace pertama adalah <code>free</code> yang kedua, baris 51.
+<code>freed by</code> adalah yang pertama, di dalam
+<code>free_names</code>. Dua tempat membebaskan blok yang sama, jadi
+pertanyaannya adalah pertanyaan dari Bab 29: <strong>siapa
+pemiliknya?</strong> Daftar itu memiliki setiap nama;
+<code>winner</code> hanya meminjam satu untuk dicetak. Perbaikannya
+adalah menghapus <code>free(winner);</code>. Supaya peminjaman itu
+terlihat di tipenya, <code>winner</code> bisa dibuat
+<code>const char *</code>: maka <code>free(winner)</code> mendapat
+warning tentang <code>const</code> yang dibuang.</p>
+<p><code>Winner: Keiko</code> muncul lebih dulu di sini karena program
+mencetaknya sebelum <code>free</code> yang salah. Output yang datang
+sebelum laporan adalah program yang bekerja normal sampai bug-nya.</p>
+<h2 id="memory-leak">Memory leak</h2>
+<p>Leak tidak merusak apa pun saat ia terjadi, jadi tidak ada akses yang
+bisa dihentikan. Sebagai gantinya, ASan menyertakan
+<strong>LeakSanitizer</strong>, yang berjalan saat program selesai: ia
+mencari blok yang tidak pernah dibebaskan dan yang sudah tidak ditunjuk
+pointer mana pun di program. Di Linux ia menyala secara default dengan
+<code>-fsanitize=address</code>.</p>
+<p><a class="src-link" href="../exercises/30/04-leak.c" target="_blank" rel="noopener"><code>exercises/30/04-leak.c</code></a> punya dua leak:</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 30 example: this program has two leaks on purpose. Each</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="co">// shouted copy is printed and never freed, and at the end neither the</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="co">// names nor the array that holds them are freed. The output is right;</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="co">// LeakSanitizer reports the leaks when the program ends.</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -g -fsanitize=address -o leak exercises/30/04-leak.c</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./leak</span></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;ctype.h&gt;</span></span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdlib.h&gt;</span></span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;string.h&gt;</span></span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a><span class="co">// Returns a new copy of text, or NULL. The caller must free it.</span></span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a><span class="dt">char</span> <span class="op">*</span>copy_string<span class="op">(</span><span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>text<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a>    <span class="dt">size_t</span> size <span class="op">=</span> strlen<span class="op">(</span>text<span class="op">)</span> <span class="op">+</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span> <span class="op">*</span>copy <span class="op">=</span> malloc<span class="op">(</span>size<span class="op">);</span></span>
+<span id="cb10-17"><a href="#cb10-17" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>copy <span class="op">!=</span> NULL<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb10-18"><a href="#cb10-18" aria-hidden="true" tabindex="-1"></a>        memcpy<span class="op">(</span>copy<span class="op">,</span> text<span class="op">,</span> size<span class="op">);</span></span>
+<span id="cb10-19"><a href="#cb10-19" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb10-20"><a href="#cb10-20" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> copy<span class="op">;</span></span>
+<span id="cb10-21"><a href="#cb10-21" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb10-22"><a href="#cb10-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-23"><a href="#cb10-23" aria-hidden="true" tabindex="-1"></a><span class="co">// Returns a new upper-case copy of text, or NULL. The caller must free it.</span></span>
+<span id="cb10-24"><a href="#cb10-24" aria-hidden="true" tabindex="-1"></a><span class="dt">char</span> <span class="op">*</span>shout<span class="op">(</span><span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>text<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb10-25"><a href="#cb10-25" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span> <span class="op">*</span>loud <span class="op">=</span> copy_string<span class="op">(</span>text<span class="op">);</span></span>
+<span id="cb10-26"><a href="#cb10-26" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>loud <span class="op">==</span> NULL<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb10-27"><a href="#cb10-27" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> NULL<span class="op">;</span></span>
+<span id="cb10-28"><a href="#cb10-28" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb10-29"><a href="#cb10-29" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">char</span> <span class="op">*</span>p <span class="op">=</span> loud<span class="op">;</span> <span class="op">*</span>p <span class="op">!=</span> <span class="ch">&#39;</span><span class="sc">\0</span><span class="ch">&#39;</span><span class="op">;</span> p<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb10-30"><a href="#cb10-30" aria-hidden="true" tabindex="-1"></a>        <span class="op">*</span>p <span class="op">=</span> <span class="op">(</span><span class="dt">char</span><span class="op">)</span> toupper<span class="op">(*</span>p<span class="op">);</span></span>
+<span id="cb10-31"><a href="#cb10-31" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb10-32"><a href="#cb10-32" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> loud<span class="op">;</span></span>
+<span id="cb10-33"><a href="#cb10-33" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb10-34"><a href="#cb10-34" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-35"><a href="#cb10-35" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb10-36"><a href="#cb10-36" aria-hidden="true" tabindex="-1"></a>    <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>originals<span class="op">[</span><span class="dv">3</span><span class="op">]</span> <span class="op">=</span> <span class="op">{</span><span class="st">&quot;Ana&quot;</span><span class="op">,</span> <span class="st">&quot;Keiko&quot;</span><span class="op">,</span> <span class="st">&quot;Budi&quot;</span><span class="op">};</span></span>
+<span id="cb10-37"><a href="#cb10-37" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span> <span class="op">**</span>names <span class="op">=</span> malloc<span class="op">(</span><span class="dv">3</span> <span class="op">*</span> <span class="kw">sizeof</span> <span class="op">*</span>names<span class="op">);</span></span>
+<span id="cb10-38"><a href="#cb10-38" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>names <span class="op">==</span> NULL<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb10-39"><a href="#cb10-39" aria-hidden="true" tabindex="-1"></a>        puts<span class="op">(</span><span class="st">&quot;Not enough memory.&quot;</span><span class="op">);</span></span>
+<span id="cb10-40"><a href="#cb10-40" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb10-41"><a href="#cb10-41" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb10-42"><a href="#cb10-42" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-43"><a href="#cb10-43" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">size_t</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> <span class="dv">3</span><span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb10-44"><a href="#cb10-44" aria-hidden="true" tabindex="-1"></a>        names<span class="op">[</span>i<span class="op">]</span> <span class="op">=</span> copy_string<span class="op">(</span>originals<span class="op">[</span>i<span class="op">]);</span></span>
+<span id="cb10-45"><a href="#cb10-45" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>names<span class="op">[</span>i<span class="op">]</span> <span class="op">==</span> NULL<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb10-46"><a href="#cb10-46" aria-hidden="true" tabindex="-1"></a>            puts<span class="op">(</span><span class="st">&quot;Not enough memory.&quot;</span><span class="op">);</span></span>
+<span id="cb10-47"><a href="#cb10-47" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb10-48"><a href="#cb10-48" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb10-49"><a href="#cb10-49" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb10-50"><a href="#cb10-50" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-51"><a href="#cb10-51" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">size_t</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> <span class="dv">3</span><span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb10-52"><a href="#cb10-52" aria-hidden="true" tabindex="-1"></a>        <span class="dt">char</span> <span class="op">*</span>loud <span class="op">=</span> shout<span class="op">(</span>names<span class="op">[</span>i<span class="op">]);</span></span>
+<span id="cb10-53"><a href="#cb10-53" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>loud <span class="op">==</span> NULL<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb10-54"><a href="#cb10-54" aria-hidden="true" tabindex="-1"></a>            puts<span class="op">(</span><span class="st">&quot;Not enough memory.&quot;</span><span class="op">);</span></span>
+<span id="cb10-55"><a href="#cb10-55" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb10-56"><a href="#cb10-56" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb10-57"><a href="#cb10-57" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%s</span><span class="st">! &quot;</span><span class="op">,</span> loud<span class="op">);</span>           <span class="co">// </span><span class="al">BUG</span><span class="co">: loud is never freed</span></span>
+<span id="cb10-58"><a href="#cb10-58" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb10-59"><a href="#cb10-59" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">);</span></span>
+<span id="cb10-60"><a href="#cb10-60" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-61"><a href="#cb10-61" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span>                           <span class="co">// </span><span class="al">BUG</span><span class="co">: names and the array leak</span></span>
+<span id="cb10-62"><a href="#cb10-62" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Seluruh jalannya, dengan output program sendiri lebih dulu:</p>
+<pre><code>ANA! KEIKO! BUDI! 
+
+=================================================================
+==186256==ERROR: LeakSanitizer: detected memory leaks
+
+Direct leak of 24 byte(s) in 1 object(s) allocated from:
+    #0 0x7eadec92b60f in malloc ../../../../src/libsanitizer/asan/asan_malloc_linux.cpp:67
+    #1 0x60306686958d in main exercises/30/04-leak.c:37
+    #2 0x7eadec42a600 in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:59
+    #3 0x7eadec42a717 in __libc_start_main_impl ../csu/libc-start.c:360
+    #4 0x603066869264 in _start (/home/budi/c-work/leak+0x1264) (BuildId: 1caf04a11a509f634454b7e43a94c389ed6bdd49)
+
+Direct leak of 15 byte(s) in 3 object(s) allocated from:
+    #0 0x7eadec92b60f in malloc ../../../../src/libsanitizer/asan/asan_malloc_linux.cpp:67
+    #1 0x603066869358 in copy_string exercises/30/04-leak.c:16
+    #2 0x60306686939c in shout exercises/30/04-leak.c:25
+    #3 0x60306686970c in main exercises/30/04-leak.c:52
+    #4 0x7eadec42a600 in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:59
+    #5 0x7eadec42a717 in __libc_start_main_impl ../csu/libc-start.c:360
+    #6 0x603066869264 in _start (/home/budi/c-work/leak+0x1264) (BuildId: 1caf04a11a509f634454b7e43a94c389ed6bdd49)
+
+Indirect leak of 15 byte(s) in 3 object(s) allocated from:
+    #0 0x7eadec92b60f in malloc ../../../../src/libsanitizer/asan/asan_malloc_linux.cpp:67
+    #1 0x603066869358 in copy_string exercises/30/04-leak.c:16
+    #2 0x603066869625 in main exercises/30/04-leak.c:44
+    #3 0x7eadec42a600 in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:59
+    #4 0x7eadec42a717 in __libc_start_main_impl ../csu/libc-start.c:360
+    #5 0x603066869264 in _start (/home/budi/c-work/leak+0x1264) (BuildId: 1caf04a11a509f634454b7e43a94c389ed6bdd49)
+
+SUMMARY: AddressSanitizer: 54 byte(s) leaked in 7 allocation(s).</code></pre>
+<p>Laporan leak adalah daftar kelompok. Blok-blok yang bocor dari tempat
+yang sama dihitung bersama, dan setiap kelompok punya satu stack trace:
+di mana blok-blok itu dialokasikan. Laporan ini tidak bisa menyebut di
+mana seharusnya blok itu dibebaskan; itu kamu yang memutuskan, dengan
+aturan kepemilikan dari Bab 29.</p>
+<ul>
+<li><strong><code>Direct leak of 24 byte(s) in 1 object(s)</code></strong>,
+dari <code>main</code> baris 37: array <code>names</code>, 3 pointer
+masing-masing 8 byte. Tidak ada pointer di mana pun yang masih
+menunjuknya, jadi ini leak <strong>langsung</strong> (direct).</li>
+<li><strong><code>Direct leak of 15 byte(s) in 3 object(s)</code></strong>,
+dari <code>copy_string</code>, dipanggil oleh <code>shout</code>,
+dipanggil oleh <code>main</code> di baris 52: tiga salinan yang
+diteriakkan, <code>ANA</code>, <code>KEIKO</code> dan <code>BUDI</code>,
+4 + 6 + 5 byte. Satu per putaran loop; setiap putaran menimpa
+<code>loud</code> dan kehilangan blok dari putaran sebelumnya.</li>
+<li><strong><code>Indirect leak of 15 byte(s) in 3 object(s)</code></strong>,
+dari <code>copy_string</code> yang dipanggil <code>main</code> di baris
+44: ketiga nama. Masih ada yang menunjuk ke sana, yaitu array
+<code>names</code> yang bocor, tapi tidak ada yang menunjuk ke array
+itu. Leak <strong>tidak langsung</strong> (indirect) adalah blok yang
+hanya bisa dicapai dari blok lain yang bocor. Perbaiki leak langsung
+lebih dulu: membebaskan array dengan benar (setiap nama, lalu array-nya)
+ikut memperbaiki leak ini.</li>
+</ul>
+<p>Dua perbaikannya: <code>free(loud);</code> sesudah
+<code>printf</code> di dalam loop, dan sebelum <code>return 0;</code>
+sebuah loop yang membebaskan <code>names[i]</code>, lalu
+<code>free(names);</code>.</p>
+<p>Perhatikan bahwa laporan leak mengubah <strong>exit status</strong>
+menjadi 1, meskipun <code>main</code> me-return 0. Bab 38 menunjukkan di
+mana exit status dipakai.</p>
+<div class="try-this">
+<p>Perbaiki hanya leak kedua di <a class="src-link" href="../exercises/30/04-leak.c" target="_blank" rel="noopener"><code>exercises/30/04-leak.c</code></a>:
+bebaskan setiap nama, lalu array-nya, di akhir <code>main</code>.
+Jalankan lagi. Kelompok mana yang tersisa? Lalu bebaskan
+<code>names</code> tapi tidak nama-nama di dalamnya: leak jenis apa
+nama-nama itu sekarang, dan kenapa?</p>
+</div>
+<h2 id="mengembalikan-alamat-variabel-lokal">Mengembalikan alamat
+variabel lokal</h2>
+<p>Bab 26 menunjukkan <code>return &amp;lowest;</code>, yang ditangkap
+GCC dengan warning dan diubah menjadi <code>NULL</code>. Lewat satu
+pointer tambahan, GCC tidak lagi melihatnya. Ini
+<a class="src-link" href="../exercises/30/05-return-local.c" target="_blank" rel="noopener"><code>exercises/30/05-return-local.c</code></a>:</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 30 example: this program has a bug on purpose. lowest_of</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="co">// returns the address of its local variable lowest, through a second</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="co">// pointer, so GCC does not warn. Without AddressSanitizer the program</span></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a><span class="co">// prints the right number, because nothing has reused that memory yet.</span></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -g -fsanitize=address -o return-local exercises/30/05-return-local.c</span></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./return-local</span></span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> <span class="op">*</span>lowest_of<span class="op">(</span><span class="dt">const</span> <span class="dt">int</span> values<span class="op">[],</span> <span class="dt">size_t</span> count<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> lowest <span class="op">=</span> values<span class="op">[</span><span class="dv">0</span><span class="op">];</span></span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">size_t</span> i <span class="op">=</span> <span class="dv">1</span><span class="op">;</span> i <span class="op">&lt;</span> count<span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>values<span class="op">[</span>i<span class="op">]</span> <span class="op">&lt;</span> lowest<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a>            lowest <span class="op">=</span> values<span class="op">[</span>i<span class="op">];</span></span>
+<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb12-16"><a href="#cb12-16" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb12-17"><a href="#cb12-17" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> <span class="op">*</span>result <span class="op">=</span> <span class="op">&amp;</span>lowest<span class="op">;</span></span>
+<span id="cb12-18"><a href="#cb12-18" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> result<span class="op">;</span>                      <span class="co">// </span><span class="al">BUG</span><span class="co">: lowest ends with the call</span></span>
+<span id="cb12-19"><a href="#cb12-19" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb12-20"><a href="#cb12-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-21"><a href="#cb12-21" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb12-22"><a href="#cb12-22" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> temps<span class="op">[</span><span class="dv">5</span><span class="op">]</span> <span class="op">=</span> <span class="op">{</span><span class="dv">31</span><span class="op">,</span> <span class="dv">28</span><span class="op">,</span> <span class="dv">33</span><span class="op">,</span> <span class="dv">27</span><span class="op">,</span> <span class="dv">30</span><span class="op">};</span></span>
+<span id="cb12-23"><a href="#cb12-23" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> <span class="op">*</span>lowest <span class="op">=</span> lowest_of<span class="op">(</span>temps<span class="op">,</span> <span class="dv">5</span><span class="op">);</span></span>
+<span id="cb12-24"><a href="#cb12-24" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;Lowest: </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="op">*</span>lowest<span class="op">);</span></span>
+<span id="cb12-25"><a href="#cb12-25" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb12-26"><a href="#cb12-26" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Program ini di-compile tanpa warning, dan build biasa mencetak
+<code>Lowest: 27</code>, jawaban yang benar, dari memori yang sudah
+bukan milik siapa-siapa. Dengan ASan:</p>
+<pre><code>=================================================================
+==186260==ERROR: AddressSanitizer: stack-use-after-return on address 0x6c90926f0020 at pc 0x594c8d5926ff bp 0x7ffe3b5e4c10 sp 0x7ffe3b5e4c00
+READ of size 4 at 0x6c90926f0020 thread T0
+    #0 0x594c8d5926fe in main exercises/30/05-return-local.c:24
+    #1 0x70909482a600 in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:59
+    #2 0x70909482a717 in __libc_start_main_impl ../csu/libc-start.c:360
+    #3 0x594c8d5921a4 in _start (/home/budi/c-work/return-local+0x11a4) (BuildId: c20fbe2fa2a01753bf83804ae59861d404f39340)
+
+Address 0x6c90926f0020 is located in stack of thread T0 at offset 32 in frame
+    #0 0x594c8d592278 in lowest_of exercises/30/05-return-local.c:10
+
+  This frame has 1 object(s):
+    [32, 36) &#39;lowest&#39; (line 11) &lt;== Memory access at offset 32 is inside this variable
+HINT: this may be a false positive if your program uses some custom stack unwind mechanism, swapcontext or vfork
+      (longjmp and C++ exceptions *are* supported)
+SUMMARY: AddressSanitizer: stack-use-after-return exercises/30/05-return-local.c:24 in main
+...
+==186260==ABORTING</code></pre>
+<p><strong><code>stack-use-after-return</code></strong>:
+<code>main</code>, baris 24, membaca 4 byte yang dulunya variabel
+<code>lowest</code> milik <code>lowest_of</code> (dideklarasikan di
+baris 11), sesudah <code>lowest_of</code> kembali.</p>
+<p>Pemeriksaan ini lebih mahal daripada yang lain, jadi ASan punya opsi
+run-time untuknya. Di GCC pada Ubuntu buku ini, opsi itu menyala secara
+default. Opsi run-time ditaruh di environment variable
+<code>ASAN_OPTIONS</code>, dan <code>help=1</code> menampilkan semuanya
+beserta nilainya saat ini:</p>
+<pre><code>$ ASAN_OPTIONS=help=1 ./return-local
+...
+    detect_stack_use_after_return
+        - Enables stack-use-after-return checking at run-time. (Current Value: true)
+...</code></pre>
+<p>Kalau punyamu menunjukkan <code>false</code> (versi GCC yang lebih
+lama mematikannya), nyalakan untuk satu kali jalan:</p>
+<pre><code>ASAN_OPTIONS=detect_stack_use_after_return=1 ./return-local</code></pre>
+<p>Dengan pemeriksaan itu dimatikan
+(<code>detect_stack_use_after_return=0</code>), program ini juga
+mencetak <code>Lowest: 27</code> di bawah ASan, tanpa laporan.</p>
+<h2 id="yang-tidak-ditemukan-addresssanitizer">Yang tidak ditemukan
+AddressSanitizer</h2>
+<p>ASan memeriksa di mana memori dibaca dan ditulis. Ia
+<strong>tidak</strong> memeriksa apakah sebuah nilai pernah diberikan.
+<a class="src-link" href="../exercises/30/06-uninitialised.c" target="_blank" rel="noopener"><code>exercises/30/06-uninitialised.c</code></a>:</p>
+<div class="sourceCode" id="cb16"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 30 example: this program has a bug on purpose. total is never</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="co">// set to 0, so the sum starts from whatever was in that memory.</span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a><span class="co">// AddressSanitizer does not report it; -O2 makes GCC warn about it.</span></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -g -fsanitize=address -o uninitialised exercises/30/06-uninitialised.c</span></span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./uninitialised</span></span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> sum<span class="op">(</span><span class="dt">const</span> <span class="dt">int</span> <span class="op">*</span>values<span class="op">,</span> <span class="dt">size_t</span> count<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> total<span class="op">;</span>                          <span class="co">// </span><span class="al">BUG</span><span class="co">: should be int total = 0;</span></span>
+<span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">size_t</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> count<span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb16-12"><a href="#cb16-12" aria-hidden="true" tabindex="-1"></a>        total <span class="op">+=</span> values<span class="op">[</span>i<span class="op">];</span></span>
+<span id="cb16-13"><a href="#cb16-13" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb16-14"><a href="#cb16-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> total<span class="op">;</span></span>
+<span id="cb16-15"><a href="#cb16-15" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb16-16"><a href="#cb16-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-17"><a href="#cb16-17" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb16-18"><a href="#cb16-18" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> scores<span class="op">[</span><span class="dv">4</span><span class="op">]</span> <span class="op">=</span> <span class="op">{</span><span class="dv">70</span><span class="op">,</span> <span class="dv">85</span><span class="op">,</span> <span class="dv">90</span><span class="op">,</span> <span class="dv">95</span><span class="op">};</span></span>
+<span id="cb16-19"><a href="#cb16-19" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;Total: </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> sum<span class="op">(</span>scores<span class="op">,</span> <span class="dv">4</span><span class="op">));</span></span>
+<span id="cb16-20"><a href="#cb16-20" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb16-21"><a href="#cb16-21" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Program ini di-compile tanpa warning, dengan atau tanpa ASan. Satu
+kali jalan biasa mencetak <code>Total: 480</code>; dengan ASan,
+<code>Total: 33104</code>. Keduanya salah (jawabannya 340), dan tidak
+satu pun punya laporan: <code>total</code> adalah variabel sungguhan di
+dalam memori <code>sum</code>, jadi setiap akses ke sana diizinkan.
+Dengan <code>-O2</code>, GCC menemukannya:</p>
+<pre><code>$ gcc -std=c17 -Wall -Wextra -pedantic -O2 -o uninitialised exercises/30/06-uninitialised.c
+exercises/30/06-uninitialised.c: In function &#39;sum&#39;:
+exercises/30/06-uninitialised.c:12:15: warning: &#39;total&#39; may be used uninitialized [-Wmaybe-uninitialized]
+   12 |         total += values[i];
+      |         ~~~~~~^~~~~~~~~~~~
+exercises/30/06-uninitialised.c:10:9: note: &#39;total&#39; was declared here
+   10 |     int total;                          // BUG: should be int total = 0;
+      |         ^~~~~
+exercises/30/06-uninitialised.c: In function &#39;main&#39;:
+exercises/30/06-uninitialised.c:10:9: warning: &#39;total&#39; is used uninitialized [-Wuninitialized]</code></pre>
+<p>Warning kedua datang dari <code>main</code> karena <code>-O2</code>
+menyalin <code>sum</code> ke dalam <code>main</code>, tempat ia
+dipanggil. Hal yang sama berlaku untuk memori dari <code>malloc</code>,
+yang juga tidak diinisialisasi (Bab 29): membacanya sebelum menulisnya
+tidak menghasilkan laporan ASan.</p>
+<p>Dua pertahanan, dan yang kedua selalu berhasil:</p>
+<ul>
+<li><strong>Compile sesekali dengan <code>-O2</code></strong> dan baca
+warning-nya. GCC tidak menemukan setiap kasus.</li>
+<li><strong>Beri setiap variabel nilai di tempat ia
+dideklarasikan</strong>: <code>int total = 0;</code>,
+<code>char *line = NULL;</code>, <code>char buffer[50] = "";</code>.
+Buku ini melakukannya sejak Bab 11, persis karena alasan ini. Pakai
+<code>calloc</code> kalau sebuah blok harus mulai dari nol.</li>
+</ul>
+<p>ASan juga hanya menemukan bug <strong>di jalur yang dilalui
+program</strong>. Kalau off-by-one-nya ada di cabang yang hanya berjalan
+untuk baris kosong, test tanpa baris kosong berjalan bersih. Test juga
+dengan input yang tidak biasa: kosong, satu item, baris kosong, baris
+yang sangat panjang, tepat di ukuran tempat sebuah buffer membesar.</p>
+<h2 id="dua-build">Dua build</h2>
+<p>ASan membuat program lebih lambat, sering sekitar dua kali lebih
+lambat, dan memakai memori jauh lebih banyak, untuk red zone dan untuk
+menahan blok yang sudah dibebaskan supaya tidak langsung dipakai ulang,
+agar use after free bisa tertangkap. Jadi simpan dua baris compile:</p>
+<pre><code>gcc -std=c17 -Wall -Wextra -pedantic -g -fsanitize=address -o word-count word-count.c
+gcc -std=c17 -Wall -Wextra -pedantic -O2 -o word-count word-count.c</code></pre>
+<p>Yang pertama untuk menulis dan menguji: jalankan setiap test dengan
+build itu. Yang kedua adalah build biasa, untuk memakai programnya, dan
+sekaligus memberi warning <code>-O2</code>. Program yang benar
+berperilaku sama di kedua build. Mulai dari sini, contoh-contoh di buku
+ini tetap memakai baris compile biasa, dan kamu bisa menambahkan
+<code>-g -fsanitize=address</code> setiap kali menguji.</p>
+<p>Jalan yang bersih di bawah ASan tidak mencetak apa pun tambahan.
+<code>read_line</code> dari Bab 29, dengan input yang membuat buffer-nya
+membesar lima kali:</p>
+<pre><code>$ gcc -std=c17 -Wall -Wextra -pedantic -g -fsanitize=address -o read-line exercises/29/07-read-line.c
+$ (echo short; printf &#39;%0300d\n&#39; 0; echo; printf &#39;no newline at end&#39;) | ./read-line
+1: 5 characters, starts &quot;short&quot;
+2: 300 characters, starts &quot;0000000000&quot;
+3: 0 characters, starts &quot;&quot;
+4: 17 characters, starts &quot;no newline&quot;
+4 lines</code></pre>
+<p>Tidak ada laporan, tidak ada leak, exit status 0.</p>
+<h2 id="nama-namanya-dalam-satu-tabel">Nama-namanya, dalam satu
+tabel</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Laporan berkata</th>
+<th>Kesalahan</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>stack-buffer-overflow</code></td>
+<td>indeks melewati ujung (atau sebelum awal) array lokal</td>
+</tr>
+<tr>
+<td><code>global-buffer-overflow</code></td>
+<td>sama, untuk array global atau <code>static</code></td>
+</tr>
+<tr>
+<td><code>heap-buffer-overflow</code></td>
+<td>melewati ujung blok dari <code>malloc</code>: <code>+ 1</code> atau
+<code>* sizeof *p</code> yang hilang</td>
+</tr>
+<tr>
+<td><code>heap-use-after-free</code></td>
+<td>blok dipakai sesudah <code>free</code>, atau sesudah
+<code>realloc</code> memindahkannya</td>
+</tr>
+<tr>
+<td><code>attempting double-free</code></td>
+<td>blok dibebaskan dua kali: dua pemilik</td>
+</tr>
+<tr>
+<td><code>attempting free on address which was not malloc()-ed</code></td>
+<td><code>free</code> pada array lokal, literal, atau tengah sebuah
+blok</td>
+</tr>
+<tr>
+<td><code>stack-use-after-return</code></td>
+<td>pointer ke variabel lokal dipakai sesudah fungsinya kembali</td>
+</tr>
+<tr>
+<td><code>LeakSanitizer: detected memory leaks</code></td>
+<td>blok yang tidak pernah dibebaskan</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="kebiasaan">Kebiasaan</h2>
+<p>ASan menemukan bug sesudah bug itu ditulis. Kebiasaan-kebiasaan ini
+mencegah sebagian besarnya ditulis:</p>
+<ul>
+<li><strong>Inisialisasi setiap variabel di tempat ia
+dideklarasikan.</strong> Angka dengan <code>0</code>, pointer dengan
+<code>NULL</code> atau dengan yang akan ditunjuknya, buffer dengan
+<code>""</code>. Inilah satu-satunya pertahanan terhadap bug yang tidak
+bisa dilihat ASan.</li>
+<li><strong>Periksa setiap <code>malloc</code>, <code>calloc</code> dan
+<code>realloc</code>.</strong> Dan taruh hasil <code>realloc</code> di
+pointer sementara.</li>
+<li><strong>Ukur blok dengan <code>count * sizeof *p</code>, dan string
+dengan <code>+ 1</code>.</strong></li>
+<li><strong>Satu pemilik membebaskan setiap blok.</strong> Tulis di
+komentar fungsi kalau pemanggil harus membebaskan hasilnya. Pointer
+kedua ke sebuah blok hanya meminjamnya.</li>
+<li><strong>Isi pointer dengan <code>NULL</code> sesudah
+<code>free</code></strong> kalau variabelnya masih dipakai.
+<code>free</code> berikutnya pada pointer itu tidak melakukan apa-apa,
+dan pemakaian berikutnya langsung crash alih-alih membaca data
+basi.</li>
+<li><strong>Jangan simpan pointer ke dalam blok yang bisa
+membesar.</strong> <code>realloc</code> bisa memindahkannya; simpan
+indeks saja.</li>
+<li><strong>Perbaiki warning lebih dulu</strong>, dengan
+<code>-Wall -Wextra</code>, dan lihat <code>-O2</code> sesekali.</li>
+<li><strong>Test dengan ASan sebelum kamu menyebut programnya
+selesai</strong>, termasuk input yang tidak biasa. Perbaiki laporan
+pertama, lalu jalankan lagi.</li>
+</ul>
+<h2 id="pr">PR</h2>
+<p>File PR ada di <a class="src-link" href="../exercises/30/homework/" target="_blank" rel="noopener"><code>exercises/30/homework/</code></a>. Setiap starter
+bisa di-compile tanpa warning dan dijalankan, dan sengaja berisi bug:
+tugasnya adalah menemukannya dengan AddressSanitizer (Soal 4: dengan
+compiler) dan memperbaikinya. Compile setiap file dengan
+<code>-g -fsanitize=address</code>, seperti di baris Compile-nya.</p>
+<div class="homework">
+<h3 id="soal-1--baca-laporannya">Soal 1 — Baca laporannya</h3>
+<p>Buka <a class="src-link" href="../exercises/30/homework/01-average.c" target="_blank" rel="noopener"><code>exercises/30/homework/01-average.c</code></a>. Jalankan dengan
+ASan, dan sebelum mengubah apa pun, catat dari laporannya: jenis
+error-nya, READ atau WRITE dan ukurannya, file, baris dan fungsi tempat
+terjadinya, serta baris tempat bloknya dialokasikan dan ukurannya. Lalu
+perbaiki:</p>
+<pre><code>Readings: 18 22 19 25 21
+Average: 21.0</code></pre>
+<h3 id="soal-2--tambal-leak-nya">Soal 2 — Tambal leak-nya</h3>
+<p>Buka <a class="src-link" href="../exercises/30/homework/02-tags.c" target="_blank" rel="noopener"><code>exercises/30/homework/02-tags.c</code></a>. Output-nya benar,
+dan LeakSanitizer melaporkan dua kelompok leak di akhir. Tambahkan
+pemanggilan <code>free</code> yang hilang, termasuk di jalur "Not enough
+memory.", supaya jalannya berakhir tanpa laporan:</p>
+<pre><code>#red #green #blue
+3 tags</code></pre>
+<h3 id="soal-3--pointer-ke-blok-yang-sudah-pindah">Soal 3 — Pointer ke
+blok yang sudah pindah</h3>
+<p>Buka <a class="src-link" href="../exercises/30/homework/03-stale-pointer.c" target="_blank" rel="noopener"><code>exercises/30/homework/03-stale-pointer.c</code></a>. Program
+ini menyimpan pointer ke angka terbesar di daftar yang terus membesar.
+Jalankan dengan ASan dan ketik 7, 3, 42, 5, 8, 1, 9, 6, 2, satu per
+baris. Fungsi apa yang disebut bagian <code>freed by</code>? Perbaiki
+programnya dengan menyimpan indeks angka terbesar, bukan pointer:</p>
+<pre><code>9 numbers, capacity 16
+Largest: 42 (number 3)</code></pre>
+<h3 id="soal-4--bug-yang-tidak-dilihat-asan">Soal 4 — Bug yang tidak
+dilihat ASan</h3>
+<p>Buka <a class="src-link" href="../exercises/30/homework/04-quiet-bug.c" target="_blank" rel="noopener"><code>exercises/30/homework/04-quiet-bug.c</code></a>. Di bawah ASan
+total-nya salah dan tidak ada laporan. Compile dengan <code>-O2</code>
+(tanpa <code>-fsanitize=address</code>), baca warning-nya, dan perbaiki
+bug-nya:</p>
+<pre><code>banana: 3
+sky: 0
+queue: 4
+Total: 7</code></pre>
+<h3 id="tantangan--buat-jalannya-bersih">Tantangan — Buat jalannya
+bersih</h3>
+<p>Buka <a class="src-link" href="../exercises/30/homework/05-sorted-lines.c" target="_blank" rel="noopener"><code>exercises/30/homework/05-sorted-lines.c</code></a>. Program
+ini membaca baris-baris, melewati yang kosong, mengurutkan sisanya dan
+mencetak setiap baris yang berbeda satu kali. Ada empat bug memori di
+dalamnya. Jalankan dengan input test dari komentar header-nya, perbaiki
+bug di laporan pertama, jalankan lagi, dan ulangi sampai jalannya
+berakhir tanpa laporan. Catat jenis setiap bug sambil jalan:</p>
+<pre><code>$ printf &#39;pear\napple\n\nwatermelon juice\npear\nfig\n&#39; | ./sorted-lines
+apple
+fig
+pear
+watermelon juice
+4 different lines</code></pre>
+</div>
+<p>Stuck atau sudah selesai? Buka <a
+href="30-memory-bugs-solutions.html">halaman solusi PR</a>.</p>
 
     </article>
     <nav class="pager">

@@ -3,8 +3,30 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>28 Solusi PR — C 101</title>
-  <meta name="robots" content="noindex, follow">
+  <title>28. String dan pointer — Solusi PR — C 101</title>
+  <meta name="description" content="C 101: 28. String dan pointer — Solusi PR">
+  <meta name="author" content="Anton Raharja via Claude">
+  <link rel="canonical" href="https://ngoprek.org/c-101/id/28-strings-and-pointers-solutions.html">
+  <meta property="og:site_name" content="Ngoprek/Learn">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="28. String dan pointer — Solusi PR — C 101">
+  <meta property="og:description" content="C 101: 28. String dan pointer — Solusi PR">
+  <meta property="og:url" content="https://ngoprek.org/c-101/id/28-strings-and-pointers-solutions.html">
+  <meta property="og:image" content="https://ngoprek.org/og-image.png?v=74f27f6198">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ngoprek/Learn: programming and informatics learning books, in English and Bahasa Indonesia">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="alternate" type="text/markdown" href="28-strings-and-pointers-solutions.md">
+  <meta property="og:locale" content="id_ID">
+  <meta property="og:locale:alternate" content="en_US">
+  <link rel="alternate" hreflang="en" href="https://ngoprek.org/c-101/en/28-strings-and-pointers-solutions.html">
+  <link rel="alternate" hreflang="id" href="https://ngoprek.org/c-101/id/28-strings-and-pointers-solutions.html">
+  <link rel="alternate" hreflang="x-default" href="https://ngoprek.org/c-101/en/28-strings-and-pointers-solutions.html">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ngoprek/Learn", "item": "https://ngoprek.org/"}, {"@type": "ListItem", "position": 2, "name": "C 101", "item": "https://ngoprek.org/c-101/id/index.html"}, {"@type": "ListItem", "position": 3, "name": "28. String dan pointer — Solusi PR", "item": "https://ngoprek.org/c-101/id/28-strings-and-pointers-solutions.html"}]}, {"@type": "TechArticle", "headline": "28. String dan pointer — Solusi PR", "description": "C 101: 28. String dan pointer — Solusi PR", "url": "https://ngoprek.org/c-101/id/28-strings-and-pointers-solutions.html", "inLanguage": "id", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/", "isPartOf": {"@type": "Book", "name": "C 101", "url": "https://ngoprek.org/c-101/id/index.html", "inLanguage": "id", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/"}}]}</script>
   <link rel="stylesheet" href="../assets/style.css?v=c9fb7c59ec">
 </head>
 <body>
@@ -90,8 +112,386 @@
   </aside>
   <main>
     <article>
-      <h1>28 Solusi PR</h1>
-<p>Halaman ini belum tersedia dalam Bahasa Indonesia. Baca versi <a href="../en/28-strings-and-pointers-solutions.html">English</a>.</p>
+      <h1 id="28-string-dan-pointer--solusi-pr">28. String dan pointer —
+Solusi PR</h1>
+<p>File solusi <code>.c</code> ada di
+<a class="src-link" href="../exercises/28/homework/solutions/" target="_blank" rel="noopener"><code>exercises/28/homework/solutions/</code></a>.</p>
+<h2 id="soal-1--panjang-dengan-pointer">Soal 1 — Panjang dengan
+pointer</h2>
+<p><strong>Soal.</strong> Cari panjang string dan lewati spasi di
+depannya, hanya dengan pointer.</p>
+<p><strong>Cara berpikir.</strong> Simpan awalnya di <code>text</code>
+dan geser pointer kedua, <code>end</code>, sampai mencapai
+<code>'\0'</code>. Setiap langkah menggesernya satu <code>char</code>,
+jadi jumlah langkahnya adalah <code>end - text</code>: panjangnya. Untuk
+<code>skip_spaces</code>, parameternya sudah merupakan salinan pointer
+milik pemanggil, jadi fungsinya bisa menggesernya melewati spasi dan
+mengembalikannya.</p>
+<p><strong>Solusi yang dikerjakan.</strong></p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Homework 28, problem 1 -- solution.</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="co">//</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="co">// end starts at text and moves until it points at the &#39;\0&#39;. The number</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="co">// of steps it took is end - text. skip_spaces moves its own copy of the</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="co">// pointer and returns it; the caller&#39;s pointer does not change.</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="dt">size_t</span> text_length<span class="op">(</span><span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>text<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>end <span class="op">=</span> text<span class="op">;</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> <span class="op">(*</span>end <span class="op">!=</span> <span class="ch">&#39;</span><span class="sc">\0</span><span class="ch">&#39;</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>        end<span class="op">++;</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> end <span class="op">-</span> text<span class="op">;</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a><span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>skip_spaces<span class="op">(</span><span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>text<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> <span class="op">(*</span>text <span class="op">==</span> <span class="ch">&#39; &#39;</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>        text<span class="op">++;</span></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> text<span class="op">;</span></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>    <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>samples<span class="op">[]</span> <span class="op">=</span> <span class="op">{</span><span class="st">&quot;hello&quot;</span><span class="op">,</span> <span class="st">&quot;   two words&quot;</span><span class="op">,</span> <span class="st">&quot;    &quot;</span><span class="op">};</span></span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;[</span><span class="sc">%s</span><span class="st">] length </span><span class="sc">%zu\n</span><span class="st">&quot;</span><span class="op">,</span> samples<span class="op">[</span><span class="dv">0</span><span class="op">],</span> text_length<span class="op">(</span>samples<span class="op">[</span><span class="dv">0</span><span class="op">]));</span></span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">size_t</span> i <span class="op">=</span> <span class="dv">1</span><span class="op">;</span> i <span class="op">&lt;</span> <span class="dv">3</span><span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;[</span><span class="sc">%s</span><span class="st">] length </span><span class="sc">%zu</span><span class="st">, without leading spaces: [</span><span class="sc">%s</span><span class="st">]</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span></span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>               samples<span class="op">[</span>i<span class="op">],</span> text_length<span class="op">(</span>samples<span class="op">[</span>i<span class="op">]),</span> skip_spaces<span class="op">(</span>samples<span class="op">[</span>i<span class="op">]));</span></span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>[hello] length 5
+[   two words] length 12, without leading spaces: [two words]
+[    ] length 4, without leading spaces: []</code></pre>
+<p><code>end - text</code> bertipe <code>ptrdiff_t</code>;
+mengembalikannya sebagai <code>size_t</code> aman karena
+<code>end</code> tidak pernah berada sebelum <code>text</code>.
+<code>skip_spaces</code> mengembalikan pointer ke dalam string milik
+pemanggil, bukan salinan: untuk <code>"    "</code> ia menunjuk ke
+<code>'\0'</code>, yang tercetak sebagai string kosong. Tipe
+kembaliannya <code>const char *</code> karena teks yang ditunjuknya
+<code>const</code>.</p>
+<p><strong>Kesalahan umum.</strong></p>
+<ul>
+<li>Menggeser <code>text</code> sendiri di <code>text_length</code> lalu
+mengembalikan <code>end - text</code>. Kedua pointer lalu menunjuk ke
+<code>'\0'</code> dan hasilnya selalu 0.</li>
+<li><code>return end - text + 1;</code>. <code>'\0'</code> bukan bagian
+dari panjang.</li>
+<li><code>while (text != ' ')</code>. Itu membandingkan pointer dengan
+karakter; GCC memberi warning
+<code>comparison between pointer and integer</code>. Karakternya adalah
+<code>*text</code>.</li>
+</ul>
+<h2 id="soal-2--ekstensi-file">Soal 2 — Ekstensi file</h2>
+<p><strong>Soal.</strong> Kembalikan teks sesudah <code>.</code>
+terakhir sebuah nama file, atau string kosong.</p>
+<p><strong>Cara berpikir.</strong> "Terakhir" mengarah ke
+<code>strrchr</code>. Hasilnya punya tiga kemungkinan: <code>NULL</code>
+(tidak ada titik), awal nama (file tersembunyi seperti
+<code>.bashrc</code>), atau titik di tempat lain. Dua yang pertama tidak
+punya ekstensi. String kosongnya tetap harus pointer yang sah, dan
+selalu ada satu: <code>'\0'</code> di ujung <code>filename</code>.</p>
+<p><strong>Solusi yang dikerjakan.</strong></p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Homework 28, problem 2 -- solution.</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="co">//</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="co">// strrchr finds the last &#39;.&#39;. Two cases have no extension: no &#39;.&#39; at</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="co">// all (NULL), and a &#39;.&#39; at position 0 (dot == filename). In both, the</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="co">// function returns filename + strlen(filename), the address of the &#39;\0&#39;,</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="co">// which is an empty string.</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;string.h&gt;</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a><span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>extension<span class="op">(</span><span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>filename<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>    <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>dot <span class="op">=</span> strrchr<span class="op">(</span>filename<span class="op">,</span> <span class="ch">&#39;.&#39;</span><span class="op">);</span></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>dot <span class="op">==</span> NULL <span class="op">||</span> dot <span class="op">==</span> filename<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> filename <span class="op">+</span> strlen<span class="op">(</span>filename<span class="op">);</span></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> dot <span class="op">+</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>    <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>files<span class="op">[]</span> <span class="op">=</span> <span class="op">{</span><span class="st">&quot;notes.txt&quot;</span><span class="op">,</span> <span class="st">&quot;archive.tar.gz&quot;</span><span class="op">,</span> <span class="st">&quot;README&quot;</span><span class="op">,</span> <span class="st">&quot;.bashrc&quot;</span><span class="op">,</span> <span class="st">&quot;photo.&quot;</span><span class="op">};</span></span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>    <span class="dt">size_t</span> count <span class="op">=</span> <span class="kw">sizeof</span><span class="op">(</span>files<span class="op">)</span> <span class="op">/</span> <span class="kw">sizeof</span><span class="op">(</span>files<span class="op">[</span><span class="dv">0</span><span class="op">]);</span></span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">size_t</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> count<span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%s</span><span class="st"> -&gt; [</span><span class="sc">%s</span><span class="st">]</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> files<span class="op">[</span>i<span class="op">],</span> extension<span class="op">(</span>files<span class="op">[</span>i<span class="op">]));</span></span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>notes.txt -&gt; [txt]
+archive.tar.gz -&gt; [gz]
+README -&gt; []
+.bashrc -&gt; []
+photo. -&gt; []</code></pre>
+<p><code>dot == filename</code> membandingkan dua alamat: titiknya
+adalah karakter pertama. Untuk <code>photo.</code>, <code>dot + 1</code>
+menunjuk ke <code>'\0'</code>, jadi ekstensi kosong tidak butuh kasus
+tambahan. Mengembalikan <code>""</code> juga benar, karena literal hidup
+selama program berjalan; mengembalikan ujung <code>filename</code>
+membuat setiap hasil tetap di dalam string milik pemanggil.</p>
+<p><strong>Kesalahan umum.</strong></p>
+<ul>
+<li>Memakai <code>strchr</code>. <code>archive.tar.gz</code> lalu
+memberi <code>tar.gz</code>.</li>
+<li>Mengembalikan <code>NULL</code> untuk "tidak ada ekstensi".
+<code>printf("%s", NULL)</code> tidak diperbolehkan; glibc kebetulan
+mencetak <code>(null)</code>, library lain crash.</li>
+<li>Mengembalikan <code>dot</code> dan bukan <code>dot + 1</code>.
+Setiap ekstensi dimulai dengan <code>.</code>.</li>
+</ul>
+<h2 id="soal-3--menghitung-kata">Soal 3 — Menghitung kata</h2>
+<p><strong>Soal.</strong> Hitung tempat-tempat yang tidak tumpang tindih
+di mana sebuah kata muncul di teks.</p>
+<p><strong>Cara berpikir.</strong> <code>strstr</code> menemukan
+kecocokan pertama dari titik awal tertentu. Simpan titik awal itu di
+pointer, <code>from</code>. Sesudah setiap temuan, pencarian berikutnya
+mulai sesudah temuan itu: <code>found + strlen(word)</code>. Kalau
+<code>strstr</code> mengembalikan <code>NULL</code>, tidak ada lagi.</p>
+<p><strong>Solusi yang dikerjakan.</strong></p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Homework 28, problem 3 -- solution.</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="co">//</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="co">// from is where the next search starts. After a match at found, the</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="co">// search continues at found + strlen(word), so matches do not overlap.</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="co">// strstr finds an empty word at once, without moving, so an empty word</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="co">// would loop forever: the function returns 0 before the loop.</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdbool.h&gt;</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;string.h&gt;</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a><span class="dt">size_t</span> count_occurrences<span class="op">(</span><span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>text<span class="op">,</span> <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>word<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>    <span class="dt">size_t</span> word_length <span class="op">=</span> strlen<span class="op">(</span>word<span class="op">);</span></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>word_length <span class="op">==</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>    <span class="dt">size_t</span> count <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>    <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>from <span class="op">=</span> text<span class="op">;</span></span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> <span class="op">(</span><span class="kw">true</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>        <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>found <span class="op">=</span> strstr<span class="op">(</span>from<span class="op">,</span> word<span class="op">);</span></span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>found <span class="op">==</span> NULL<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a>            <span class="cf">break</span><span class="op">;</span></span>
+<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a>        count<span class="op">++;</span></span>
+<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a>        from <span class="op">=</span> found <span class="op">+</span> word_length<span class="op">;</span></span>
+<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> count<span class="op">;</span></span>
+<span id="cb5-29"><a href="#cb5-29" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb5-30"><a href="#cb5-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-31"><a href="#cb5-31" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb5-32"><a href="#cb5-32" aria-hidden="true" tabindex="-1"></a>    <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>text <span class="op">=</span> <span class="st">&quot;the cat and the hat sat on the mat&quot;</span><span class="op">;</span></span>
+<span id="cb5-33"><a href="#cb5-33" aria-hidden="true" tabindex="-1"></a>    <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>words<span class="op">[]</span> <span class="op">=</span> <span class="op">{</span><span class="st">&quot;the&quot;</span><span class="op">,</span> <span class="st">&quot;at&quot;</span><span class="op">,</span> <span class="st">&quot;dog&quot;</span><span class="op">,</span> <span class="st">&quot;&quot;</span><span class="op">};</span></span>
+<span id="cb5-34"><a href="#cb5-34" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-35"><a href="#cb5-35" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">size_t</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> <span class="dv">4</span><span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb5-36"><a href="#cb5-36" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">\&quot;%s\&quot;</span><span class="st">: </span><span class="sc">%zu\n</span><span class="st">&quot;</span><span class="op">,</span> words<span class="op">[</span>i<span class="op">],</span> count_occurrences<span class="op">(</span>text<span class="op">,</span> words<span class="op">[</span>i<span class="op">]));</span></span>
+<span id="cb5-37"><a href="#cb5-37" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb5-38"><a href="#cb5-38" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">\&quot;</span><span class="st">aa</span><span class="sc">\&quot;</span><span class="st"> in </span><span class="sc">\&quot;</span><span class="st">aaaaa</span><span class="sc">\&quot;</span><span class="st">: </span><span class="sc">%zu\n</span><span class="st">&quot;</span><span class="op">,</span> count_occurrences<span class="op">(</span><span class="st">&quot;aaaaa&quot;</span><span class="op">,</span> <span class="st">&quot;aa&quot;</span><span class="op">));</span></span>
+<span id="cb5-39"><a href="#cb5-39" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb5-40"><a href="#cb5-40" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>&quot;the&quot;: 3
+&quot;at&quot;: 4
+&quot;dog&quot;: 0
+&quot;&quot;: 0
+&quot;aa&quot; in &quot;aaaaa&quot;: 2</code></pre>
+<p>Hitungan <code>"at"</code> termasuk <code>at</code> di dalam
+<code>cat</code>, <code>hat</code>, <code>sat</code> dan
+<code>mat</code>: <code>strstr</code> mencari teks, bukan kata utuh. Di
+<code>aaaaa</code>, temuannya ada di posisi 0 dan 2; di posisi 4 hanya
+tersisa satu <code>a</code>.</p>
+<p><strong>Kesalahan umum.</strong></p>
+<ul>
+<li>Tidak memeriksa kata kosong. <code>strstr(from, "")</code>
+mengembalikan <code>from</code>, dan <code>from + 0</code> adalah
+<code>from</code> lagi: loop-nya tidak pernah berhenti.</li>
+<li>Melanjutkan di <code>found + 1</code>. Temuannya lalu bisa tumpang
+tindih, dan <code>aa</code> di <code>aaaaa</code> terhitung 4.</li>
+<li>Mencari dari <code>text</code> setiap putaran dan bukan dari
+<code>from</code>. Temuan pertama ditemukan lagi dan lagi.</li>
+</ul>
+<h2 id="soal-4--baris-pengaturan">Soal 4 — Baris pengaturan</h2>
+<p><strong>Soal.</strong> Pecah baris di <code>;</code> dan setiap field
+di <code>=</code>, tanpa <code>strtok</code> dan tanpa mengubah
+barisnya.</p>
+<p><strong>Cara berpikir.</strong> Loop luarnya adalah pemecahan dari
+<a class="src-link" href="../exercises/28/05-split.c" target="_blank" rel="noopener"><code>exercises/28/05-split.c</code></a> dengan <code>;</code>. Setiap field
+adalah awal dan panjang. Field bukan string tersendiri: ujungnya hanya
+ditandai oleh panjangnya. Jadi pencarian <code>=</code> harus tetap di
+dalamnya. <code>strchr</code> hanya berhenti di <code>'\0'</code>, dan
+pada field <code>color</code> ia akan menemukan <code>=</code> milik
+<code>home=Bandung</code>. <code>memchr(start, '=', length)</code> dari
+<code>&lt;string.h&gt;</code> melihat tepat <code>length</code> karakter
+dan mengembalikan pointer atau <code>NULL</code>, seperti
+<code>strchr</code>.</p>
+<p><strong>Solusi yang dikerjakan.</strong></p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Homework 28, problem 4 -- solution.</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="co">//</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="co">// The outer split is the one from exercises/28/05-split.c. A field is</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="co">// not a string on its own (it does not end with &#39;\0&#39;), so print_setting</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="co">// cannot use strchr on it: strchr would run past the field into the</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="co">// next ones. It looks for &#39;=&#39; with memchr, which searches only the</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a><span class="co">// given number of characters.</span></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdbool.h&gt;</span></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;string.h&gt;</span></span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> print_setting<span class="op">(</span><span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>start<span class="op">,</span> <span class="dt">size_t</span> length<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>length <span class="op">==</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span><span class="op">;</span></span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a>    <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>equals <span class="op">=</span> memchr<span class="op">(</span>start<span class="op">,</span> <span class="ch">&#39;=&#39;</span><span class="op">,</span> length<span class="op">);</span></span>
+<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>equals <span class="op">==</span> NULL<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;no value: </span><span class="sc">%.*s\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="op">(</span><span class="dt">int</span><span class="op">)</span> length<span class="op">,</span> start<span class="op">);</span></span>
+<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span><span class="op">;</span></span>
+<span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb7-22"><a href="#cb7-22" aria-hidden="true" tabindex="-1"></a>    <span class="dt">size_t</span> key_length <span class="op">=</span> equals <span class="op">-</span> start<span class="op">;</span></span>
+<span id="cb7-23"><a href="#cb7-23" aria-hidden="true" tabindex="-1"></a>    <span class="dt">size_t</span> value_length <span class="op">=</span> length <span class="op">-</span> key_length <span class="op">-</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb7-24"><a href="#cb7-24" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%.*s</span><span class="st"> -&gt; </span><span class="sc">%.*s\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="op">(</span><span class="dt">int</span><span class="op">)</span> key_length<span class="op">,</span> start<span class="op">,</span> <span class="op">(</span><span class="dt">int</span><span class="op">)</span> value_length<span class="op">,</span> equals <span class="op">+</span> <span class="dv">1</span><span class="op">);</span></span>
+<span id="cb7-25"><a href="#cb7-25" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb7-26"><a href="#cb7-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-27"><a href="#cb7-27" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb7-28"><a href="#cb7-28" aria-hidden="true" tabindex="-1"></a>    <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>line <span class="op">=</span> <span class="st">&quot;name=Budi;level=3;class=mage;;color;home=Bandung&quot;</span><span class="op">;</span></span>
+<span id="cb7-29"><a href="#cb7-29" aria-hidden="true" tabindex="-1"></a>    <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>start <span class="op">=</span> line<span class="op">;</span></span>
+<span id="cb7-30"><a href="#cb7-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-31"><a href="#cb7-31" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> <span class="op">(</span><span class="kw">true</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb7-32"><a href="#cb7-32" aria-hidden="true" tabindex="-1"></a>        <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>semicolon <span class="op">=</span> strchr<span class="op">(</span>start<span class="op">,</span> <span class="ch">&#39;;&#39;</span><span class="op">);</span></span>
+<span id="cb7-33"><a href="#cb7-33" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>semicolon <span class="op">==</span> NULL<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb7-34"><a href="#cb7-34" aria-hidden="true" tabindex="-1"></a>            print_setting<span class="op">(</span>start<span class="op">,</span> strlen<span class="op">(</span>start<span class="op">));</span></span>
+<span id="cb7-35"><a href="#cb7-35" aria-hidden="true" tabindex="-1"></a>            <span class="cf">break</span><span class="op">;</span></span>
+<span id="cb7-36"><a href="#cb7-36" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb7-37"><a href="#cb7-37" aria-hidden="true" tabindex="-1"></a>        print_setting<span class="op">(</span>start<span class="op">,</span> semicolon <span class="op">-</span> start<span class="op">);</span></span>
+<span id="cb7-38"><a href="#cb7-38" aria-hidden="true" tabindex="-1"></a>        start <span class="op">=</span> semicolon <span class="op">+</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb7-39"><a href="#cb7-39" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb7-40"><a href="#cb7-40" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb7-41"><a href="#cb7-41" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>name -&gt; Budi
+level -&gt; 3
+class -&gt; mage
+no value: color
+home -&gt; Bandung</code></pre>
+<p>Key-nya berjalan dari <code>start</code> sampai <code>equals</code>,
+dan value-nya dari <code>equals + 1</code> sampai ujung field.
+Panjangnya adalah sisa sesudah key dan <code>=</code>:
+<code>length - key_length - 1</code>. Keduanya dicetak dengan
+<code>%.*s</code>, yang butuh <code>int</code>, karena itu ada cast-nya.
+Field kosong di antara <code>;;</code> panjangnya 0 dan langsung
+kembali.</p>
+<p><strong>Kesalahan umum.</strong></p>
+<ul>
+<li><code>strchr(start, '=')</code> di <code>print_setting</code>.
+<code>color</code> tercetak sebagai key dengan value
+<code>Bandung</code>, dan bagian key-nya berlanjut ke field
+berikutnya.</li>
+<li>Menyalin barisnya ke array dan memakai <code>strtok</code>.
+Output-nya sama di sini, tapi soalnya meminta baris yang tidak diubah,
+dan field kosong di tengah tidak akan terlihat.</li>
+<li>Melupakan field sesudah <code>;</code> terakhir.
+<code>home -&gt; Bandung</code> tidak ada.</li>
+</ul>
+<h2 id="tantangan--mengurutkan-kata">Tantangan — Mengurutkan kata</h2>
+<p><strong>Soal.</strong> Pecah baris menjadi kata di tempat, simpan
+pointer ke kata-katanya, dan urutkan pointer-nya.</p>
+<p><strong>Cara berpikir.</strong> Telusuri barisnya dengan pointer dan
+ingat apakah karakter sebelumnya bagian dari kata, seperti
+<code>count_words</code> di PR Bab 25. Di spasi, tulis
+<code>'\0'</code>: itu mengakhiri kata sebelumnya. Di karakter bukan
+spasi pertama sesudah spasi, sebuah kata dimulai: simpan alamatnya.
+Setiap pointer yang disimpan lalu menunjuk ke string yang utuh di dalam
+<code>line</code>. Urutkan seperti di
+<a class="src-link" href="../exercises/28/08-sort-strings.c" target="_blank" rel="noopener"><code>exercises/28/08-sort-strings.c</code></a>.</p>
+<p><strong>Solusi yang dikerjakan.</strong></p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Homework 28, challenge -- solution.</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="co">//</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="co">// in_word says whether the previous character belonged to a word. A</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="co">// word starts at a character that is not a space after a space (or at</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="co">// the start); its address goes into words. Every space becomes &#39;\0&#39;,</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a><span class="co">// which ends the word before it. The pointers point into line, so line</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a><span class="co">// must stay alive while words is used. qsort moves only the pointers.</span></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdbool.h&gt;</span></span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdlib.h&gt;</span></span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;string.h&gt;</span></span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> compare_words<span class="op">(</span><span class="dt">const</span> <span class="dt">void</span> <span class="op">*</span>a<span class="op">,</span> <span class="dt">const</span> <span class="dt">void</span> <span class="op">*</span>b<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span> <span class="op">*</span><span class="dt">const</span> <span class="op">*</span>left <span class="op">=</span> a<span class="op">;</span></span>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span> <span class="op">*</span><span class="dt">const</span> <span class="op">*</span>right <span class="op">=</span> b<span class="op">;</span></span>
+<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> strcmp<span class="op">(*</span>left<span class="op">,</span> <span class="op">*</span>right<span class="op">);</span></span>
+<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-20"><a href="#cb9-20" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb9-21"><a href="#cb9-21" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span> line<span class="op">[</span><span class="dv">100</span><span class="op">]</span> <span class="op">=</span> <span class="st">&quot;&quot;</span><span class="op">;</span></span>
+<span id="cb9-22"><a href="#cb9-22" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span> <span class="op">*</span>words<span class="op">[</span><span class="dv">20</span><span class="op">]</span> <span class="op">=</span> <span class="op">{</span>NULL<span class="op">};</span></span>
+<span id="cb9-23"><a href="#cb9-23" aria-hidden="true" tabindex="-1"></a>    <span class="dt">const</span> <span class="dt">size_t</span> CAPACITY <span class="op">=</span> <span class="kw">sizeof</span><span class="op">(</span>words<span class="op">)</span> <span class="op">/</span> <span class="kw">sizeof</span><span class="op">(</span>words<span class="op">[</span><span class="dv">0</span><span class="op">]);</span></span>
+<span id="cb9-24"><a href="#cb9-24" aria-hidden="true" tabindex="-1"></a>    <span class="dt">size_t</span> count <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb9-25"><a href="#cb9-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-26"><a href="#cb9-26" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;Line: &quot;</span><span class="op">);</span></span>
+<span id="cb9-27"><a href="#cb9-27" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>fgets<span class="op">(</span>line<span class="op">,</span> <span class="kw">sizeof</span> line<span class="op">,</span> stdin<span class="op">)</span> <span class="op">==</span> NULL<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb9-28"><a href="#cb9-28" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">);</span></span>
+<span id="cb9-29"><a href="#cb9-29" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb9-30"><a href="#cb9-30" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb9-31"><a href="#cb9-31" aria-hidden="true" tabindex="-1"></a>    line<span class="op">[</span>strcspn<span class="op">(</span>line<span class="op">,</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">)]</span> <span class="op">=</span> <span class="ch">&#39;</span><span class="sc">\0</span><span class="ch">&#39;</span><span class="op">;</span></span>
+<span id="cb9-32"><a href="#cb9-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-33"><a href="#cb9-33" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> in_word <span class="op">=</span> <span class="kw">false</span><span class="op">;</span></span>
+<span id="cb9-34"><a href="#cb9-34" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">char</span> <span class="op">*</span>p <span class="op">=</span> line<span class="op">;</span> <span class="op">*</span>p <span class="op">!=</span> <span class="ch">&#39;</span><span class="sc">\0</span><span class="ch">&#39;</span><span class="op">;</span> p<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb9-35"><a href="#cb9-35" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(*</span>p <span class="op">==</span> <span class="ch">&#39; &#39;</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb9-36"><a href="#cb9-36" aria-hidden="true" tabindex="-1"></a>            <span class="op">*</span>p <span class="op">=</span> <span class="ch">&#39;</span><span class="sc">\0</span><span class="ch">&#39;</span><span class="op">;</span></span>
+<span id="cb9-37"><a href="#cb9-37" aria-hidden="true" tabindex="-1"></a>            in_word <span class="op">=</span> <span class="kw">false</span><span class="op">;</span></span>
+<span id="cb9-38"><a href="#cb9-38" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span> <span class="cf">else</span> <span class="cf">if</span> <span class="op">(!</span>in_word<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb9-39"><a href="#cb9-39" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> <span class="op">(</span>count <span class="op">==</span> CAPACITY<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb9-40"><a href="#cb9-40" aria-hidden="true" tabindex="-1"></a>                puts<span class="op">(</span><span class="st">&quot;Too many words.&quot;</span><span class="op">);</span></span>
+<span id="cb9-41"><a href="#cb9-41" aria-hidden="true" tabindex="-1"></a>                <span class="cf">break</span><span class="op">;</span></span>
+<span id="cb9-42"><a href="#cb9-42" aria-hidden="true" tabindex="-1"></a>            <span class="op">}</span></span>
+<span id="cb9-43"><a href="#cb9-43" aria-hidden="true" tabindex="-1"></a>            words<span class="op">[</span>count<span class="op">]</span> <span class="op">=</span> p<span class="op">;</span></span>
+<span id="cb9-44"><a href="#cb9-44" aria-hidden="true" tabindex="-1"></a>            count<span class="op">++;</span></span>
+<span id="cb9-45"><a href="#cb9-45" aria-hidden="true" tabindex="-1"></a>            in_word <span class="op">=</span> <span class="kw">true</span><span class="op">;</span></span>
+<span id="cb9-46"><a href="#cb9-46" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb9-47"><a href="#cb9-47" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb9-48"><a href="#cb9-48" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-49"><a href="#cb9-49" aria-hidden="true" tabindex="-1"></a>    qsort<span class="op">(</span>words<span class="op">,</span> count<span class="op">,</span> <span class="kw">sizeof</span><span class="op">(</span>words<span class="op">[</span><span class="dv">0</span><span class="op">]),</span> compare_words<span class="op">);</span></span>
+<span id="cb9-50"><a href="#cb9-50" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-51"><a href="#cb9-51" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%zu</span><span class="st"> words:&quot;</span><span class="op">,</span> count<span class="op">);</span></span>
+<span id="cb9-52"><a href="#cb9-52" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">size_t</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> count<span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb9-53"><a href="#cb9-53" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot; </span><span class="sc">%s</span><span class="st">&quot;</span><span class="op">,</span> words<span class="op">[</span>i<span class="op">]);</span></span>
+<span id="cb9-54"><a href="#cb9-54" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb9-55"><a href="#cb9-55" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">);</span></span>
+<span id="cb9-56"><a href="#cb9-56" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb9-57"><a href="#cb9-57" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>Line: the quick brown fox jumps over the lazy dog
+9 words: brown dog fox jumps lazy over quick the the</code></pre>
+<p>Elemennya di sini <code>char *</code>, bukan
+<code>const char *</code>, karena menunjuk ke dalam <code>line</code>,
+yang diubah program. Fungsi pembanding menerima pointer ke elemen itu,
+<code>char *const *</code>. Hanya pointer-nya yang berpindah;
+<code>line</code> menyimpan kata-katanya di tempat lama, masing-masing
+diakhiri <code>'\0'</code> sendiri.</p>
+<p>Inilah yang dikerjakan <code>strtok</code> di dalamnya, bedanya
+state-nya ada di variabel lokal yang bisa kamu lihat.</p>
+<p><strong>Kesalahan umum.</strong></p>
+<ul>
+<li>Menyimpan pointer di setiap karakter bukan spasi. Setiap huruf
+memulai "kata": <code>uick</code>, <code>ick</code>, <code>ck</code> dan
+seterusnya.</li>
+<li><code>strcmp(a, b)</code> di fungsi pembanding. Yang dibandingkan
+adalah byte pointer-nya, dan kata-katanya keluar dengan urutan tanpa
+arti.</li>
+<li>Memeriksa kapasitas sesudah menyimpan. Pointer ke-21 ditulis ke
+<code>words[20]</code>, yang tidak ada.</li>
+<li>Memecah sebelum membuang <code>'\n'</code>. Kata terakhir lalu
+diakhiri baris baru dan diurutkan di tempat yang salah.</li>
+</ul>
+<h2 id="selesai">Selesai?</h2>
+<p>Sekarang kamu bisa membedakan array <code>char</code> dari pointer ke
+teks, melindungi literal dengan <code>const</code>, mencari dengan
+<code>strchr</code>, <code>strrchr</code> dan <code>strstr</code>,
+memecah teks tanpa <code>strtok</code>, menyimpan dan mengurutkan daftar
+string, dan menyusun teks di sebuah offset. Bab berikutnya,
+<strong>Memori dinamis</strong>, mengambil memori saat program berjalan,
+untuk data yang ukurannya tidak diketahui sebelumnya: daftar yang
+bertambah, salinan setiap nama, baris sepanjang apa pun.</p>
 
     </article>
     <nav class="pager">

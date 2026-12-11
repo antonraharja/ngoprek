@@ -3,8 +3,30 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Mini-project: Word Frequency — C 101</title>
-  <meta name="robots" content="noindex, follow">
+  <title>Part 6 mini-project: Word Frequency — C 101</title>
+  <meta name="description" content="C 101: A small tool that reads a text and tells which words it uses most. It needs every Part 6 idea: pointers that walk through text, strings that are...">
+  <meta name="author" content="Anton Raharja via Claude">
+  <link rel="canonical" href="https://ngoprek.org/c-101/en/project-05-word-frequency.html">
+  <meta property="og:site_name" content="Ngoprek/Learn">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Part 6 mini-project: Word Frequency — C 101">
+  <meta property="og:description" content="C 101: A small tool that reads a text and tells which words it uses most. It needs every Part 6 idea: pointers that walk through text, strings that are...">
+  <meta property="og:url" content="https://ngoprek.org/c-101/en/project-05-word-frequency.html">
+  <meta property="og:image" content="https://ngoprek.org/og-image.png?v=74f27f6198">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ngoprek/Learn: programming and informatics learning books, in English and Bahasa Indonesia">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="alternate" type="text/markdown" href="project-05-word-frequency.md">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="id_ID">
+  <link rel="alternate" hreflang="en" href="https://ngoprek.org/c-101/en/project-05-word-frequency.html">
+  <link rel="alternate" hreflang="id" href="https://ngoprek.org/c-101/id/project-05-word-frequency.html">
+  <link rel="alternate" hreflang="x-default" href="https://ngoprek.org/c-101/en/project-05-word-frequency.html">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ngoprek/Learn", "item": "https://ngoprek.org/"}, {"@type": "ListItem", "position": 2, "name": "C 101", "item": "https://ngoprek.org/c-101/en/index.html"}, {"@type": "ListItem", "position": 3, "name": "Part 6 mini-project: Word Frequency", "item": "https://ngoprek.org/c-101/en/project-05-word-frequency.html"}]}, {"@type": "TechArticle", "headline": "Part 6 mini-project: Word Frequency", "description": "C 101: A small tool that reads a text and tells which words it uses most. It needs every Part 6 idea: pointers that walk through text, strings that are...", "url": "https://ngoprek.org/c-101/en/project-05-word-frequency.html", "inLanguage": "en", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/", "isPartOf": {"@type": "Book", "name": "C 101", "url": "https://ngoprek.org/c-101/en/index.html", "inLanguage": "en", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/"}}]}</script>
   <link rel="stylesheet" href="../assets/style.css?v=c9fb7c59ec">
 </head>
 <body>
@@ -90,8 +112,224 @@
   </aside>
   <main>
     <article>
-      <h1>Mini-project: Word Frequency</h1>
-<p>This page is not yet available.</p>
+      <h1 id="part-6-mini-project-word-frequency">Part 6 mini-project: Word
+Frequency</h1>
+<p>A small tool that reads a text and tells which words it uses most. It
+needs every Part 6 idea: pointers that walk through text, strings that
+are copied to the heap, lists that grow with <code>realloc</code>, a
+clear owner for every block, and a check with AddressSanitizer at the
+end.</p>
+<h2 id="what-to-build">What to build</h2>
+<p>A program that:</p>
+<ol type="1">
+<li>Reads text from standard input, line by line, until the end of
+input. Lines can be of any length.</li>
+<li>Splits each line into <strong>words</strong>: a word is a run of
+letters. Digits, spaces and punctuation separate words. Each word is
+turned to lower case, so <code>The</code> and <code>the</code> count as
+the same word.</li>
+<li>Counts how often each <strong>different</strong> word appears.</li>
+<li>Sorts the words: the highest count first, and words with the same
+count in alphabetical order.</li>
+<li>Prints how many words it read and how many were different, then the
+10 most frequent words with their counts.</li>
+<li>Frees every block before it ends, so a run under AddressSanitizer
+ends with no report.</li>
+</ol>
+<p>The text comes from a file through <strong>input
+redirection</strong>: <code>&lt;</code> in the shell sends a file to the
+program's standard input, as if it were typed. The program itself does
+not open any file (that is Chapter 36). With the sample text in the
+project folder:</p>
+<pre><code>$ ./word-frequency &lt; projects/05-word-frequency/sample.txt
+182 words, 105 different
+ 1. the          29
+ 2. and          9
+ 3. in           5
+ 4. river        5
+ 5. a            4
+ 6. is           4
+ 7. market       4
+ 8. of           4
+ 9. at           3
+10. bananas      3</code></pre>
+<p><code>in</code> and <code>river</code> both appear 5 times, so they
+come in alphabetical order. Typed input works too: run
+<code>./word-frequency</code>, type some lines, and end with Ctrl+D.</p>
+<pre><code>$ printf &#39;Hello hello HELLO world&#39; | ./word-frequency
+4 words, 2 different
+ 1. hello        3
+ 2. world        1</code></pre>
+<p>With no words at all, the program prints
+<code>0 words, 0 different</code> and nothing else.</p>
+<h2 id="file-layout">File layout</h2>
+<p>Everything is in <a class="src-link" href="../projects/05-word-frequency/" target="_blank" rel="noopener"><code>projects/05-word-frequency/</code></a>:</p>
+<pre><code>finished.c
+sample.txt
+starter.c</code></pre>
+<p><code>sample.txt</code> is a short text to test with. In your
+<code>~/c-work</code> folder, compile and run the starter with:</p>
+<pre><code>gcc -std=c17 -Wall -Wextra -pedantic -g -fsanitize=address -o word-frequency projects/05-word-frequency/starter.c
+./word-frequency &lt; projects/05-word-frequency/sample.txt</code></pre>
+<p>The compile line has <code>-g -fsanitize=address</code> from the
+start (Chapter 30), so every test run is also a memory check. The
+starter compiles and runs as it is: it counts the words but keeps none,
+so it prints only <code>182 words, 0 different</code>.</p>
+<p>These parts are finished:</p>
+<ul>
+<li><code>read_line</code>, from
+<a class="src-link" href="../exercises/29/07-read-line.c" target="_blank" rel="noopener"><code>exercises/29/07-read-line.c</code></a>.</li>
+<li><code>next_word</code>, which finds the next run of letters in a
+line.</li>
+<li><code>free_entries</code>, which frees the words and both
+arrays.</li>
+<li>The reading loops and the printing in <code>main</code>.</li>
+</ul>
+<p>The work is in five places, each marked <code>TODO</code>:</p>
+<ul>
+<li><code>lower_copy</code>: a heap copy of a word, in lower case.</li>
+<li><code>find_word</code>: the index of a word in the list, or -1.</li>
+<li><code>comes_before</code> and <code>sort_entries</code>: the
+order.</li>
+<li>In <code>main</code>: copy each word, count it or add it to the
+list, and grow the list when it is full; then sort.</li>
+</ul>
+<p>To run the finished version, use the same commands with
+<code>finished</code> in place of <code>starter</code>.</p>
+<h2 id="how-the-counts-are-stored">How the counts are stored</h2>
+<p>There are no structs yet (Chapter 31), so a word and its count cannot
+be one value. They are two <strong>parallel arrays</strong> (Chapter
+23), now on the heap, with one count and one capacity for both:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="dt">char</span> <span class="op">**</span>words <span class="op">=</span> NULL<span class="op">;</span>    <span class="co">// the different words, each a heap copy</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> <span class="op">*</span>counts <span class="op">=</span> NULL<span class="op">;</span>     <span class="co">// counts[i] is how often words[i] appears</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="dt">size_t</span> count <span class="op">=</span> <span class="dv">0</span><span class="op">;</span>       <span class="co">// used in both arrays</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="dt">size_t</span> capacity <span class="op">=</span> <span class="dv">0</span><span class="op">;</span>    <span class="co">// room in both arrays</span></span></code></pre></div>
+<p><code>words[i]</code> and <code>counts[i]</code> belong together.
+Every change keeps them in step: a new word goes into
+<code>words[count]</code> with <code>counts[count] = 1</code>, and both
+arrays grow at the same time to the same capacity.</p>
+<p><strong>Ownership.</strong> <code>words</code> owns every string in
+it. <code>lower_copy</code> returns a new block for each word read. If
+the word is already in the list, that copy is not needed: it is freed
+right away, and the count of the existing word goes up. If the word is
+new, the pointer is stored in <code>words</code>, and from then on the
+list owns it. At the end, <code>free_entries</code> frees each string,
+then the two arrays.</p>
+<h2 id="hints">Hints</h2>
+<ul>
+<li><strong><code>next_word</code></strong> returns a pointer to the
+first letter of the next word and stores its length through a
+<code>size_t *</code>; it returns <code>NULL</code> when the line has no
+more letters. The loop in <code>main</code> asks for the next word
+starting at <code>start + length</code>, right after the one just
+handled. The word is not a string of its own: it is <code>length</code>
+characters inside <code>line</code>, with no <code>'\0'</code> after it.
+<code>lower_copy</code> makes it one.</li>
+<li><strong><code>lower_copy</code></strong> is <code>copy_string</code>
+from Chapter 29 with two changes: the length is given, and each
+character goes through <code>tolower</code>. Remember the
+<code>+ 1</code> and the <code>'\0'</code>.</li>
+<li><strong><code>find_word</code></strong> is the linear search of
+Chapter 23 with <code>strcmp</code>, on a list of pointers. The
+parameter <code>char *const words[]</code> says the function does not
+change the pointers in the list.</li>
+<li><strong>Growing two arrays.</strong> Grow both when
+<code>count == capacity</code>: start with 16, then double. Each
+<code>realloc</code> goes into its own temporary pointer. If the first
+succeeds, store it at once: the old block may be gone. If either fails,
+free the new word, the line and the entries, and return 1. This is done
+in <code>main</code> because a function that grows <code>words</code>
+would need its address, a <code>char ***</code>; Chapter 31 makes that
+unnecessary.</li>
+<li><strong>The order.</strong> <code>qsort</code> sorts one array, and
+its compare function only sees two elements of that array. Sorting
+<code>words</code> with <code>qsort</code> would move the words but
+leave their counts where they were, and the pairs would be broken. So
+this project sorts with the selection sort of Chapter 23, in
+<code>sort_entries</code>, and every swap moves a word
+<strong>and</strong> its count.
+<code>comes_before(words, counts, a, b)</code> decides the order: if the
+counts differ, the higher count comes first; otherwise
+<code>strcmp(words[a], words[b]) &lt; 0</code>. When Chapter 31 puts a
+word and its count in one struct, <code>qsort</code> can sort them
+together.</li>
+<li><strong>Top 10.</strong> Print <code>TOP_COUNT</code> entries, or
+fewer when there are fewer different words. <code>%-12s</code> pads a
+word to 12 characters, so the counts line up.</li>
+<li><strong>The loops in <code>main</code> free <code>line</code> once
+per line</strong>, after its last word has been handled.
+<code>start</code> points into <code>line</code>, so <code>line</code>
+must not be freed before the inner loop ends.</li>
+</ul>
+<h2 id="checking-with-addresssanitizer">Checking with
+AddressSanitizer</h2>
+<p>The finished program, compiled with the line above, prints the same
+output as the start of this page, and nothing else: no report. That is
+the goal.</p>
+<p>A typical mistake is to forget <code>free(word);</code> when the word
+is already in the list. The output does not change. LeakSanitizer
+reports it at the end:</p>
+<pre><code>=================================================================
+==194489==ERROR: LeakSanitizer: detected memory leaks
+
+Direct leak of 363 byte(s) in 77 object(s) allocated from:
+    #0 0x7fdb4392b60f in malloc ../../../../src/libsanitizer/asan/asan_malloc_linux.cpp:67
+    #1 0x61d986f707d9 in lower_copy projects/05-word-frequency/finished.c:77
+    #2 0x61d986f7100d in main projects/05-word-frequency/finished.c:155
+    #3 0x7fdb4342a600 in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:59
+    #4 0x7fdb4342a717 in __libc_start_main_impl ../csu/libc-start.c:360
+    #5 0x61d986f70324 in _start (/home/budi/c-work/word-frequency+0x1324) (BuildId: 66b020334bc52ebd4ba64d255693e9cc63224a46)
+
+SUMMARY: AddressSanitizer: 363 byte(s) leaked in 77 allocation(s).</code></pre>
+<p>77 is 182 words minus 105 different ones: one leaked copy for every
+word that was already in the list. (Line numbers in your own program
+will differ.)</p>
+<p>Test the unusual inputs too, all under ASan:</p>
+<ul>
+<li>an empty input: <code>./word-frequency &lt; /dev/null</code>
+(<code>/dev/null</code> is a file that is always empty);</li>
+<li>a line with no letters:
+<code>printf '123 ... !!\n' | ./word-frequency</code>;</li>
+<li>more than 16 different words, so the arrays grow at least once (the
+sample text does this);</li>
+<li>one very long line, so <code>read_line</code> grows.</li>
+</ul>
+<p>When the program is finished, build it without ASan for normal
+use:</p>
+<pre><code>gcc -std=c17 -Wall -Wextra -pedantic -O2 -o word-frequency projects/05-word-frequency/finished.c</code></pre>
+<h2 id="what-you-cannot-use-yet">What you cannot use yet</h2>
+<ul>
+<li>Structs (Chapter 31). One struct per word would hold the word and
+its count together, and <code>qsort</code> could sort an array of
+them.</li>
+<li>Opening files by name (Chapter 36), and taking the file name or the
+number 10 from the command line (Chapter 37). For now, the text comes
+through <code>&lt;</code>, and the number is
+<code>TOP_COUNT</code>.</li>
+</ul>
+<h2 id="a-stretch-optional">A stretch (optional)</h2>
+<ul>
+<li>Keep apostrophes inside a word, so <code>night's</code> is one word
+and not <code>night</code> and <code>s</code>. An apostrophe counts as
+part of a word only when a letter comes before and after it.</li>
+<li>Skip short common words (<code>the</code>, <code>and</code>,
+<code>a</code>, <code>of</code>, ...) with a list of stop words and
+<code>find_word</code>.</li>
+<li>Print a bar of <code>*</code>, one per occurrence, after each
+count.</li>
+<li>Try a large text, such as a book saved as plain text. The program
+gets slower as the number of different words grows:
+<code>find_word</code> looks through the whole list for every word.
+Count how long it takes with
+<code>time ./word-frequency &lt; book.txt</code>.</li>
+</ul>
+<p>None of these is required to finish the project.</p>
+<h2 id="done">Done?</h2>
+<p>When the program prints the right top 10 for the sample text and for
+your own texts, handles empty input, and runs under AddressSanitizer
+with no report, the project is complete, and so is Part 6. Move on to <a
+href="31-structs.html">Chapter 31 — Structs</a>, which starts Part
+7.</p>
 
     </article>
     <nav class="pager">
