@@ -72,10 +72,13 @@ the call.
 
 **Worked solution.** After the first `Dial` in `[dial-out]`, the two
 results `BUSY` and `NOANSWER` already jump away. What is left is a failure
-of the provider. So the new line goes directly above the label `full`:
+of the provider. So the new lines go directly above the label `full`. The result of
+the second attempt is checked in the same way:
 
         same = n,GotoIf($["${DIALSTATUS}" = "NOANSWER"]?noanswer)
         same = n,Dial(PJSIP/${ARG1}@provider2,60)
+        same = n,GotoIf($["${DIALSTATUS}" = "BUSY"]?busy)
+        same = n,GotoIf($["${DIALSTATUS}" = "NOANSWER"]?noanswer)
         same = n(full),Playback(all-circuits-busy-now)
 
 **Common mistakes.** Adding the second `Dial` directly after the first. A

@@ -13,8 +13,10 @@ perbaikan keamanan selama satu tahun setelahnya. Untuk sistem telepon yang
 harus berjalan bertahun-tahun, pilih rilis LTS.
 
 Versi di Ubuntu bukan versi 22 yang paling baru, tapi Ubuntu mengujinya
-bersama bagian sistem yang lain dan `apt upgrade` memperbaruinya. Buku-buku
-lama meng-compile Asterisk dari kode sumber. Itu hanya perlu kalau kamu ingin
+bersama bagian sistem yang lain dan `apt upgrade` memperbaruinya. Paketnya
+ada di bagian Ubuntu yang bernama *universe*, yang dirawat oleh komunitas,
+jadi perbaikan keamanannya bisa datang lebih lambat daripada untuk bagian
+sistem yang lain. Bab 30 membahasnya lagi. Buku-buku lama meng-compile Asterisk dari kode sumber. Itu hanya perlu kalau kamu ingin
 versi yang lebih baru atau bagian yang tidak disertakan dalam paketnya.
 
 ## Pasang

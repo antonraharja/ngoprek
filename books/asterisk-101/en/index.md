@@ -70,4 +70,6 @@ protected is found and abused within hours, and the bill is yours.
 :::
 
 If you have a Linux server and know SSH already, skip to
-[Chapter 5](05-installing-asterisk.html), which installs Asterisk.
+[Chapter 5](05-installing-asterisk.html), which installs Asterisk. Copy the
+exercise files to the server first, as in
+[Chapter 4](04-remote-access-ssh.html).

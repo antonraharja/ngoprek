@@ -6,7 +6,8 @@ book. You do not have to remember them all: come back here when you need
 one.
 
 You can practise in any Linux terminal. If you have none yet, read this
-chapter once, build the server in Chapter 3, then do the homework.
+chapter once and go on. Come back for the homework after Chapter 4, when the
+server is ready and the exercise files are on it.
 
 A line that starts with `$ ` is a command. Type it without the `$`. Lines
 without `$` are output.
@@ -57,7 +58,7 @@ commands that need it.
 Each file has an owner, a group, and permissions:
 
     $ ls -l /etc/asterisk/pjsip.conf
-    -rw-r----- 1 asterisk root 61422 Aug 29  2025 /etc/asterisk/pjsip.conf
+    -rw-r----- 1 asterisk root 90196 Aug 29  2025 /etc/asterisk/pjsip.conf
 
 Read the first column in groups of three after the first character. The
 owner (`asterisk`) may read and write, `rw-`. The group may read, `r--`.

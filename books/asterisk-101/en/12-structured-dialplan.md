@@ -57,7 +57,7 @@ you add one line.
 | `phones.conf` | `[office]`, `[store]`, `[warehouse]` | what each group may dial |
 | `internal.conf` | `[internal]` | 5501 to 5504 |
 | `services.conf` | `[services]` | 1000, 77, 78, 86, 88, 89 |
-| `invalid.conf` | `[invalid]` | everything else |
+| `invalid.conf` | `[invalid]` | every other number with two or more digits |
 
 New in `services.conf`: 88 tells the time, and 77 records a message which
 78 plays back:
@@ -106,17 +106,17 @@ nothing there, it goes through the includes **from top to bottom and takes
 the first context that has a match**. Within one context, the most specific
 pattern wins. Between includes, only the order counts.
 
-That is why `invalid` must be last. It matches everything, so nothing
-below it is ever reached.
+That is why `invalid` must be last. It matches almost every number, so
+nothing below it is ever reached.
 
 Ask Asterisk in which order it looks:
 
     $ sudo asterisk -rx "dialplan show 88@office"
     [ Included context 'services' created by 'pbx_config' ]
-      '88' =>           1. Answer()                        [services.conf:85]
-                        2. Wait(1)                         [services.conf:86]
-                        3. SayUnixTime()                   [services.conf:87]
-                        4. Hangup()                        [services.conf:88]
+      '88' =>           1. Answer()                        [services.conf:74]
+                        2. Wait(1)                         [services.conf:75]
+                        3. SayUnixTime()                   [services.conf:76]
+                        4. Hangup()                        [services.conf:77]
 
     [ Included context 'invalid' created by 'pbx_config' ]
       '_X.' =>          1. NoOp(${CALLERID(num)} may not dial ${EXTEN}, ...
@@ -131,8 +131,10 @@ The first match is the one that will run.
     $ sudo asterisk -rx "dialplan reload"
 
 If homework files from Chapters 9 and 10 are still there, remove them too:
-`sudo rm /etc/asterisk/extensions.d/hw*.conf`. They add extensions to
-`[office]` directly, which is the thing this chapter avoids.
+`sudo sh -c 'rm /etc/asterisk/extensions.d/hw*.conf'`. They add extensions to
+`[office]` directly, which is the thing this chapter avoids. The
+`sh -c '...'` is needed because of the `*`. Your own shell may not look into
+this directory, so it cannot find the files. The shell started by `sudo` can.
 
 Test it from the warehouse, phone 104. Dial 88:
 

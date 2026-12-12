@@ -130,9 +130,12 @@ are *notices*, *warnings* and *errors*. These appear at any level.
 | ports and transports | `core restart now` |
 | nothing, but you want to restart after the last call has ended | `core restart when convenient` |
 
-Reload after every change, and read what the console prints. A typing
-mistake produces a warning at that moment, and you still know what you
-changed.
+Reload after every change. A typing mistake produces a warning at that
+moment, and you still know what you changed. But `asterisk -rx` does not show
+the warning: it may say `reloaded successfully` while half of the phones are
+gone. So keep a console open in a second window, or look after each reload:
+
+    $ sudo tail /var/log/asterisk/messages.log
 
 ## Homework
 

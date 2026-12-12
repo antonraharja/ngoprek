@@ -102,8 +102,8 @@ can find the ones you forgot with one command:
 
     $ sudo grep -rn CHANGE-ME /etc/asterisk
 
-Now install both files and restart Asterisk. A restart is needed this
-time, because Asterisk opens its network ports only when it starts:
+Now install both files and restart Asterisk. A restart is the
+safe choice when ports and transports change:
 
     $ sudo install -o asterisk -g asterisk -m 640 exercises/06/*.conf /etc/asterisk/
     $ sudo asterisk -rx "core restart now"
@@ -188,8 +188,10 @@ Type `exit` to leave the console. Asterisk keeps running.
 | `rejected because extension not found in context 'office'` | Was `extensions.conf` copied? Does `dialplan show office` list 1000? |
 | The call connects and there is no sound | The volume of the phone. In a home network this is rarely Asterisk. Otherwise, Chapter 16. |
 
-`No matching endpoint found` also appears for a moment when a phone with a
-wrong password registers. Look at the last message, not at the first.
+With an unknown username, `Failed to authenticate` appears as well, after
+`No matching endpoint found`. So if `No matching endpoint found` appears at
+all, look at the username. If only `Failed to authenticate` appears, the
+password is wrong.
 
 ## Homework
 

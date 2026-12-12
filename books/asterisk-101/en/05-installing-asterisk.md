@@ -14,7 +14,9 @@ release.
 
 The version in Ubuntu is not the newest version 22 there is, but Ubuntu
 tests it together with the rest of the system and `apt upgrade` updates
-it. Older books compile Asterisk from source code. That is only needed if
+it. The package is in the part of Ubuntu named *universe*. The community looks
+after it, so security fixes may come later than for the rest of the system.
+Chapter 30 comes back to this. Older books compile Asterisk from source code. That is only needed if
 you want a newer version or a part that the package leaves out.
 
 ## Install

@@ -34,7 +34,7 @@ need the mailbox with its voicemail context.
 
 ```ini
 ; ---- add to [office] in voicemail.conf ----
-; 5500 = CHANGE-ME,Office
+5500 = CHANGE-ME,Office
 
 ; ---- copy to extensions.d/hw28-2.conf ----
 [services]

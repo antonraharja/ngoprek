@@ -105,7 +105,7 @@ messages go to the mailbox of the front desk.
 `exercises/28/extensions.d/voicemail.conf`:
 
 ```ini
-[services]
+[voicemail]
 ; 71: the caller's own mailbox. Asks only for the PIN.
 exten = 71,1,Answer()
     same = n,Wait(1)
@@ -124,6 +124,12 @@ exten = 72,1,Answer()
 desk. Both always ask for the PIN. In the mailbox, 1 plays the messages, 7
 deletes, and 0 leads to the options, where you record your own greeting and
 change the PIN. `*` is the help.
+
+The two numbers have a context of their own, because the warehouse may not
+use `[services]` but has a mailbox too. Add this line to all three groups in
+`/etc/asterisk/extensions.d/phones.conf`, above `include = invalid`:
+
+    include = voicemail
 
 ## The lamp on the phone
 
@@ -147,6 +153,12 @@ moh_suggest=company
 `NOTIFY` to the phone.
 
 ## Install it
+
+::: warn
+`phones.conf` and `internal.conf` replace the files you have. If you added
+something there since Chapter 13, such as the pickup groups from Chapter 25
+or your own prompts and hold music, put it into the new files as well.
+:::
 
     $ nano exercises/28/voicemail.conf
     $ nano exercises/28/pjsip.d/phones.conf

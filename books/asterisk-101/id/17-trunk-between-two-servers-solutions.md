@@ -88,7 +88,8 @@ karena setiap context hanya mengirim panggilan ke cabang yang *lain*. Panggilan
 ke 56XX dari cabang 1 tidak menemukan apa-apa di `from-branch` dan ditolak.
 
 **Kesalahan umum.** Meng-include `to-branch` dan `to-branch2` sekaligus di
-kedua context. Itu berhasil, sampai ada yang menekan nomor yang tidak ada.
+kedua context. Itu berhasil, sampai salah satu cabang juga mengirim nomor yang
+tidak dikenal kembali ke kantor pusat. Nomor yang salah lalu berputar-putar.
 
 ## Selesai?
 

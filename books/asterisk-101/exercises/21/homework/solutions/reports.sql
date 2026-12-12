@@ -18,7 +18,8 @@ ORDER BY calls DESC;
 -- Problem 3
 SELECT DATE(start) AS day,
        COUNT(DISTINCT linkedid) AS calls,
-       ROUND(100 * COUNT(DISTINCT IF(disposition = 'ANSWERED', linkedid, NULL))
+       ROUND(100 * COUNT(DISTINCT IF(disposition = 'ANSWERED' AND dstchannel <> '',
+                                      linkedid, NULL))
                  / COUNT(DISTINCT linkedid), 1) AS answered_percent
 FROM cdr
 GROUP BY day

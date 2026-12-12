@@ -71,4 +71,5 @@ hitungan jam, dan kamu yang menanggung tagihannya.
 :::
 
 Kalau kamu sudah punya server Linux dan sudah mengenal SSH, langsung saja ke
-[Bab 5](05-installing-asterisk.html), yang menginstal Asterisk.
+[Bab 5](05-installing-asterisk.html), yang menginstal Asterisk. Salin dulu file
+latihannya ke server, seperti di [Bab 4](04-remote-access-ssh.html).

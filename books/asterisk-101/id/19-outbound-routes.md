@@ -15,7 +15,7 @@ lain, pattern-nya berubah, tapi idenya tetap sama.
 
 | Yang ditekan | Jenis | Pattern |
 |---|---|---|
-| 110, 112, 113, 118 | darurat | `_11[0238]` |
+| 110, 112, 113, 115, 118, 119 | darurat | `_11[023589]` |
 | 9 2000000 | lokal | `_9NXXXXX.` |
 | 9 021 00001234 | interlokal | `_90[2-79]XXXXX.` |
 | 9 0840 00000001 | seluler | `_908XXXXXXX.` |
@@ -80,11 +80,11 @@ melakukan dua panggilan sekaligus, bukan dua ratus.
 
 ```ini
 [out-emergency]
-exten = _11[0238],1,NoOp(EMERGENCY call from ${CALLERID(num)} to ${EXTEN})
+exten = _11[023589],1,NoOp(EMERGENCY call from ${CALLERID(num)} to ${EXTEN})
     same = n,Set(CALLERID(num)=${OUR_NUMBER})
     same = n,Dial(PJSIP/${EXTEN}@provider,60)
     same = n,Hangup()
-exten = _911[0238],1,Goto(${EXTEN:1},1)
+exten = _911[023589],1,Goto(${EXTEN:1},1)
 ```
 
 Nomor-nomor ini berbeda dari semua yang lain:
@@ -92,9 +92,13 @@ Nomor-nomor ini berbeda dari semua yang lain:
 - Bisa dipakai **dengan dan tanpa** angka 9. Dalam keadaan darurat, tidak ada
   yang ingat angka 9.
 - Tidak dihitung dan tidak dibatasi.
-- **Setiap** telepon bisa menghubunginya, termasuk gudang dan lobi.
+- **Setiap** telepon bisa menghubunginya, termasuk gudang. Kalau kamu
+  menambahkan context sendiri, seperti lobi di Bab 12, include `out-emergency`
+  di sana juga.
 
 ::: warn
+Nomor mana yang berfungsi, dan siapa yang menjawabnya, berbeda di setiap
+daerah. Periksa daftar resmi untuk daerahmu dan sesuaikan pattern-nya.
 Tanyakan ke provider-mu apakah panggilan darurat memang disambungkan, dan
 alamat mana yang dilihat layanan darurat. Banyak provider internet tidak
 menyambungkannya, atau mengirimnya ke kota yang salah. Sediakan ponsel atau

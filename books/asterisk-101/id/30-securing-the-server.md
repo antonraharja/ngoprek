@@ -203,14 +203,22 @@ Siapkan semuanya walaupun kamu percaya pada konfigurasimu.
     $ sudo apt update
     $ sudo apt upgrade
 
-Ubuntu menginstal pembaruan keamanan sendiri setiap hari kalau paket
-`unattended-upgrades` aktif, dan itu default di server. Pembaruan Asterisk
-me-restart Asterisk dan memutus panggilan yang sedang berjalan. Baca catatan
-rilis sebulan sekali, dan reboot kalau `/var/run/reboot-required` ada.
+Ubuntu menginstal pembaruan keamanan untuk paket-paket utamanya sendiri setiap
+hari (`unattended-upgrades`). Jangan mengandalkan ini untuk Asterisk. Asterisk
+ada di bagian Ubuntu yang bernama *universe*, yang dirawat oleh komunitas, dan
+perbaikannya bisa datang terlambat atau hanya lewat Ubuntu Pro. Jadi jalankan
+kedua perintah itu secara rutin, dan baca pengumuman keamanan proyek Asterisk
+di <https://github.com/asterisk/asterisk/security/advisories> sebulan sekali.
+Kalau salah satunya menyangkut module yang tidak kamu pakai, matikan module
+itu.
+
+Pembaruan Asterisk me-restart Asterisk dan memutus panggilan yang sedang
+berjalan. Pilih jam yang sepi, dan reboot kalau `/var/run/reboot-required` ada.
 
 ::: try-this
 Matikan firewall sebentar dengan `sudo ufw disable` dan lihat server-mu dari
-komputer lain di jaringan dengan `nmap -sU -p 4569,5060 192.168.1.12`.
+komputer lain di jaringan. Instal `nmap` di sana, lalu jalankan
+`sudo nmap -sU -p 4569,5060 192.168.1.12`.
 Nyalakan lagi dan ulangi. Pindai hanya komputer milikmu sendiri.
 :::
 

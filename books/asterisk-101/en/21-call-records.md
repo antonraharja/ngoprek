@@ -11,7 +11,7 @@ Without any configuration, Asterisk writes one line per record to
 `/var/log/asterisk/cdr-csv/Master.csv`:
 
     $ sudo tail -n 1 /var/log/asterisk/cdr-csv/Master.csv
-    "5501","5501","5502","office","""Front Desk"" <5501>","PJSIP/101-0000000b","PJSIP/102-0000000c","Dial","PJSIP/102,20","2026-12-12 01:58:01",,"2026-12-12 01:58:01",0,0,"BUSY",...
+    "","5501","5502","office","""Front Desk"" <5501>","PJSIP/101-0000000b","PJSIP/102-0000000c","Dial","PJSIP/102,20","2026-12-12 01:58:01",,"2026-12-12 01:58:01",0,0,"BUSY",...
 
 That is enough for a quick look. The times in this file are in UTC, not in
 your time zone. For questions, a database is better.
@@ -35,8 +35,9 @@ Two things surprise most people:
 
 - One call can produce **several records**. If `Dial` rings two phones, there
   is one for each.
-- A call answered by *voicemail* or by the echo test is `ANSWERED`. The
-  record tells you that Asterisk answered, not that a person did.
+- A call answered by *voicemail*, by the echo test or by a recorded message
+  is `ANSWERED`. The record tells you that Asterisk answered, not that a
+  person did. When a person answered, `dstchannel` is filled in as well.
 
 ## Install the database
 
@@ -172,7 +173,8 @@ To count *calls* and not rows, count the different values of `linkedid`:
     SELECT COUNT(*) AS rows_found, COUNT(DISTINCT linkedid) AS calls FROM cdr;
 
 ::: try-this
-Call 5502, let it ring until nobody answers, and look at the record. Then
+Call 5502, let it ring until nobody answers, and look at the
+records. There are two: one for the ringing, one for the message. Then
 call 88 and hang up after three seconds. Compare `duration` and
 `billsec` of both.
 :::

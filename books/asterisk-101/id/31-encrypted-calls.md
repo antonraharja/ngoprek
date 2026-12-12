@@ -44,6 +44,9 @@ Siapa pun yang punya `ca.key` bisa membuat sertifikat yang dipercaya
 telepon-teleponmu. Salin file itu ke USB stick, simpan di laci, dan hapus
 file-nya dari server. Kamu hanya membutuhkannya saat membuat sertifikat baru.
 Sertifikat untuk server berlaku 825 hari. Catat tanggalnya di kalendermu.
+Untuk memperbaruinya, salin `ca.key` kembali dan jalankan script-nya lagi.
+CA-nya tetap sama, jadi telepon tidak butuh file baru. Lalu restart Asterisk
+dan hapus `ca.key` lagi.
 :::
 
 Kalau server-mu punya nama publik, sertifikat dari CA publik seperti Let's
@@ -155,9 +158,11 @@ Calls, Play*. Apa yang kamu dengar?
 - Enkripsi tidak menggantikan password yang bagus.
 
 Kalau provider-mu menawarkan TLS, pakai: `transport=transport-tls` dan
-`media_encryption=sdes` di endpoint-nya, dan
-`sip:address:5061\;transport=tls` di `server_uri` dan `contact`. Backslash
-dibutuhkan karena titik koma memulai komentar.
+`media_encryption=sdes` di endpoint-nya, `transport=transport-tls` di section
+`type=registration`-nya, dan `sip:address:5061\;transport=tls` di `server_uri`
+dan `contact`. Backslash dibutuhkan karena titik koma memulai komentar.
+Asterisk tidak memeriksa sertifikat provider, kecuali kalau kamu menambahkan
+`verify_server=yes` dan `ca_list_file` ke transport-nya.
 
 ## Kalau tidak berhasil
 

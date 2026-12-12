@@ -52,8 +52,8 @@ exten = 3242,1,Answer()
 Dengan `record_file_timestamp=yes`, setiap rekaman mendapat waktu di namanya,
 dan rekaman baru tidak menimpa yang sebelumnya.
 
-**Kesalahan umum.** Memilih direktori yang tidak ada. Konferensinya berjalan,
-tapi tidak ada rekaman. Error-nya ada di `messages.log`.
+**Kesalahan umum.** Memilih direktori yang tidak boleh ditulisi Asterisk.
+Konferensinya berjalan, tapi tidak ada rekaman. Error-nya ada di `messages.log`.
 
 Di banyak negara kamu harus meminta izin sebelum merekam. Dengan memberi tahu
 orang-orang, mereka punya kesempatan untuk keluar.
@@ -69,7 +69,7 @@ argumennya sudah cukup.
 **Solusi yang dikerjakan.**
 
     [services]
-    exten = 3243,1,Originate(PJSIP/103,app,ConfBridge,"6105,small-room,open-user,guest-menu",20)
+    exten = 3243,1,Originate(PJSIP/103,app,ConfBridge,"6105,small-room,open-user,guest-menu",,20)
         same = n,Goto(6105,1)
 
 Baris kedua membawa host masuk ke ruang itu juga.

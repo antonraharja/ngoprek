@@ -24,8 +24,8 @@ Requirements:
 - 86 is an echo test and 88 tells the time, but not for the warehouse.
 - `*72` with an extension forwards the caller's calls, `*73` ends it. Not
   for the warehouse.
-- Any other number plays a message.
-- No setting appears in two accounts. Use templates.
+- Any other number with two or more digits plays a message.
+- No setting that all phones share is written in an account. Use templates.
 
 ## Files
 
@@ -38,7 +38,7 @@ In `projects/02-office-phone-system/`:
 Make a backup with the script from the last project, then copy your files
 to the server:
 
-    $ sudo rm /etc/asterisk/extensions.d/*.conf /etc/asterisk/pjsip.d/*.conf
+    $ sudo sh -c 'rm /etc/asterisk/extensions.d/*.conf /etc/asterisk/pjsip.d/*.conf'
     $ cd projects/02-office-phone-system/starter
     $ sudo install -o asterisk -g asterisk -m 640 *.conf /etc/asterisk/
     $ sudo install -o asterisk -g asterisk -m 640 pjsip.d/*.conf /etc/asterisk/pjsip.d/
@@ -59,7 +59,7 @@ to the server:
 | From | Dial | Expected |
 |---|---|---|
 | 101 | 5503 | the store rings |
-| 103 | 5501, reject it there | busy tone |
+| 103 | 5501, reject it there | busy tone or a message, depending on the phone (Chapter 9) |
 | 101 | 5504, do not answer | a message after 20 seconds |
 | 104 | 88 | "cannot be completed" |
 | 103 | 88 | the time |

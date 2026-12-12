@@ -40,7 +40,7 @@ melakukannya. Asterisk hanya meneruskan paketnya. Jadi:
 
 - Kedua telepon harus mendukung codec video yang **sama**. Kalau tidak,
   panggilan punya suara tapi tidak punya gambar.
-- Voicemail, queue, dan menu suara tidak punya gambar.
+- Voicemail, menu suara, dan waktu menunggu di queue tidak punya gambar.
 - Jaringan telepon juga tidak punya gambar. Panggilan lewat provider hanya
   berisi suara.
 

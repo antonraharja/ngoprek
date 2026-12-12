@@ -67,7 +67,7 @@ kamu menjalankan ketiga server.
 | 201 | 92000000 | provider membacakan kembali 2000000 |
 | 201 | 900, lalu sepuluh digit | "cannot be completed" |
 | 103 | 5500, 101 tidak menjawab | setelah 15 detik cabang berdering |
-| 201 | 5501, Asterisk dihentikan di kantor pusat | sebuah pesan |
+| 201 | 5501, Asterisk dihentikan di kantor pusat | sebuah pesan. Pada menit pertama, pesannya baru muncul setelah menunggu sekitar 30 detik. |
 
 ## Yang belum bisa kamu pakai
 

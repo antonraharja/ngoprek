@@ -113,8 +113,9 @@ Ada tiga hal yang berubah dibandingkan Bab 7:
 ::: warn
 Template harus dibaca sebelum section yang memakainya. File di `pjsip.d/`
 dibaca menurut abjad, jadi template di `phones.conf` belum ada bagi file
-bernama `branch.conf`. Satu section saja yang merujuk ke template yang tidak
-dikenal membuat Asterisk menolak **seluruh** konfigurasi SIP. Itulah sebabnya
+bernama `branch.conf`. Kalau sebuah section merujuk ke template yang tidak
+dikenal, Asterisk berhenti membaca di baris itu. Semua yang ada setelahnya
+hilang, **termasuk akun di file lain**. Itulah sebabnya
 template ditaruh di `pjsip.conf`, di atas `#include`.
 :::
 

@@ -82,6 +82,9 @@ dengan benar di slot, dan cari namanya di daftar hardware yang didukung.
 
 ## Atur driver
 
+Driver-nya harus sudah dimuat. Restart server sekali setelah instalasi, atau
+muat driver yang disebut `dahdi_hardware` dengan `sudo modprobe`. Lalu:
+
     $ sudo dahdi_genconf
     $ sudo dahdi_cfg -vv
 
@@ -90,11 +93,16 @@ dengan benar di slot, dan cari namanya di daftar hardware yang didukung.
 `/etc/asterisk/dahdi-channels.conf` untuk Asterisk. `dahdi_cfg` menerapkan file
 pertama dan menampilkan daftar channel-nya.
 
-Setiap negara punya nada pilih dan nada sibuknya sendiri. Tentukan negaramu di
-`/etc/dahdi/system.conf`, lalu jalankan `dahdi_cfg` lagi:
+Setiap negara punya nada pilih dan nada sibuknya sendiri. `dahdi_genconf` sudah
+menulis dua baris tentang ini di akhir `/etc/dahdi/system.conf`:
 
-    loadzone = id
-    defaultzone = id
+    loadzone = us
+    defaultzone = us
+
+Ganti `us` dengan negaramu dan jalankan `dahdi_cfg` lagi. DAHDI tidak mengenal
+semua negara. Indonesia (`id`) tidak ada. Pilih yang nada sibuknya mirip,
+misalnya coba `sg` atau `my`, dan uji apakah `busydetect` di bawah mengenali
+akhir sebuah panggilan.
 
 ## Atur Asterisk
 

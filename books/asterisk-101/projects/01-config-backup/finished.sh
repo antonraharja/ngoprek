@@ -17,6 +17,8 @@ FILE="$FOLDER/asterisk-$(date +%F-%H%M).tar.gz"
 tar -czf "$FILE" -C / etc/asterisk
 
 # A backup that cannot be read is not a backup.
+# On its own line first: in a pipe, bash only looks at the last command.
+tar -tzf "$FILE" > /dev/null
 COUNT="$(tar -tzf "$FILE" | grep -vc '/$')"
 
 # Keep 30 days. The pattern makes sure only our own archives are deleted.

@@ -28,7 +28,8 @@ Ini keluhan dari orang-orang yang bekerja di sana:
    (104)
 4. "Setiap nomor layanan bilang panggilannya tidak bisa diselesaikan." (101)
 5. "Pelanggan mengeluh kita tutup sepanjang hari." (5500)
-6. "Tes echo-nya jalan, tapi dulu ada ucapan lebih dulu."
+6. "Tes echo-nya jalan, tapi dulu ada ucapan lebih dulu." (Ini baru bisa
+   kamu dengar setelah nomor 4 diperbaiki.)
 
 ## File
 
@@ -74,5 +75,13 @@ Sebagai pemeriksaan terakhir, itulah alat yang tepat.
 
 Kamu sudah menemukan enam kerusakan dengan log, trace SIP, dan perintah
 dialplan. Di server sungguhan, kamu tidak membutuhkan yang lain untuk sembilan
-dari sepuluh masalah. Bagian 5 keluar dari kantor:
+dari sepuluh masalah.
+
+Kantor kecil ini tidak punya penerusan panggilan. Pasang lagi file dari Bab 13
+sebelum melanjutkan:
+
+    $ sudo install -o asterisk -g asterisk -m 640 ~/exercises/13/extensions.d/*.conf /etc/asterisk/extensions.d/
+    $ sudo asterisk -rx "dialplan reload"
+
+Bagian 5 keluar dari kantor:
 [Bab 17](17-trunk-between-two-servers.html).

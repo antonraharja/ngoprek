@@ -99,7 +99,9 @@ Lima bagian dengan satu nama. Baca menurut tujuannya:
       provider. Dengan nomor telepon kita di sini, dialplan bisa melihat nomor
       mana yang dihubungi.
     - `retry_interval` dan `forbidden_retry_interval`: berapa detik harus
-      menunggu setelah percobaan yang gagal.
+      menunggu setelah percobaan yang gagal. Setelah password yang salah
+      (`401`), Asterisk tidak mencoba lagi sampai kamu memperbaikinya dan
+      me-reload.
 - **auth**: username dan password yang sama, untuk registrasi dan untuk setiap
   panggilan.
 - **endpoint**: panggilannya.
@@ -156,8 +158,11 @@ tersambung ke nomor mahal atas biayamu.
 
      provider/sip:192.168.1.22                               provider                    Registered
 
-`Registered` adalah kata yang ingin kamu lihat. `Rejected` berarti username
-atau password salah. `Unregistered` berarti tidak ada jawaban.
+`Registered` adalah kata yang ingin kamu lihat. `Unregistered` berarti belum
+login: tunggu beberapa detik lalu lihat lagi. `Rejected` berarti percobaannya
+gagal. `messages.log` menjelaskan sebabnya: `Fatal response '401'` berarti
+username atau password salah, `No response received` berarti provider tidak
+menjawab.
 
 Sekarang telepon dirimu sendiri dari luar: di telepon 201, yang terdaftar di
 server kedua, tekan 02100001000. Di server pusat:

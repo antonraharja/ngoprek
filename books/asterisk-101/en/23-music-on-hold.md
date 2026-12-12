@@ -53,6 +53,8 @@ exten = 87,1,Answer()
 ## Your own music
 
     $ sox song.mp3 -r 8000 -c 1 -b 16 song.wav norm -6
+    $ sudo install -o asterisk -g asterisk -m 644 song.wav /var/lib/asterisk/moh/company/
+    $ sudo asterisk -rx "moh reload"
 
 `sox` needs `libsox-fmt-mp3` for MP3 files. `norm -6` sets the volume a
 little below the maximum. Loud music sounds distorted on a phone. Calm
@@ -67,7 +69,7 @@ countries. Use music whose licence allows it, or record your own.
 
 A recorded sentence between two pieces is useful: "We will be with you
 shortly. Our opening hours are ...". Save it as a file in the same
-directory.
+directory. Asterisk only finds new files after `moh reload`.
 
 ## Who hears which class?
 

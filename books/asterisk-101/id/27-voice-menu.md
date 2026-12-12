@@ -37,7 +37,7 @@ exten = 1,1,Goto(services,2100,1)
 
 ; Ask for a room number and join that open room.
 exten = 2,1,Read(ROOM,conf-getconfno,2,,2,10)
-    same = n,GotoIf($["${ROOM}" = ""]?s,menu)
+    same = n,GotoIf($[${LEN(${ROOM})} != 2]?s,menu)
     same = n,Goto(services,61${ROOM},1)
 
 exten = 0,1,Goto(internal,5501,1)

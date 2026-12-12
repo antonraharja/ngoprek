@@ -202,15 +202,21 @@ Set them up even if you trust your configuration.
     $ sudo apt update
     $ sudo apt upgrade
 
-Ubuntu installs security updates by itself every day if the package
-`unattended-upgrades` is active, which is the default on a server. An
-update of Asterisk restarts it and ends running calls. Read the release
-notes once a month, and reboot when `/var/run/reboot-required` exists.
+Ubuntu installs security updates for its main packages by itself every day
+(`unattended-upgrades`). Do not rely on this for Asterisk. It is in the part
+of Ubuntu named *universe*, which the community looks after, and fixes may
+come late or only with Ubuntu Pro. So run the two commands regularly, and
+read the security advisories of the Asterisk project at
+<https://github.com/asterisk/asterisk/security/advisories> once a month. If
+one concerns a module you do not use, switch the module off.
+
+An update of Asterisk restarts it and ends running calls. Choose a quiet
+hour, and reboot when `/var/run/reboot-required` exists.
 
 ::: try-this
 Switch off the firewall for a moment with `sudo ufw disable` and look at
-your server from another computer in the network with `nmap -sU -p
-4569,5060 192.168.1.12`. Turn it on again and repeat. Only scan
+your server from another computer in the network. Install `nmap` there, and run
+`sudo nmap -sU -p 4569,5060 192.168.1.12`. Turn it on again and repeat. Only scan
 computers that belong to you.
 :::
 

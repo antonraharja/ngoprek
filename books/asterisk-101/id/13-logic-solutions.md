@@ -6,7 +6,7 @@ rentang secara bergantian, lalu reload.
 
 ## Soal 1 — Istirahat makan siang
 
-**Soal.** Buat 101 berdering di pagi dan siang hari, putar satu pesan saat
+**Soal.** Buat 101 berdering di pagi dan sore hari, putar satu pesan saat
 makan siang dan pesan lain di luar jam kerja.
 
 **Cara berpikir.** Gambar hari itu sebagai garis dan tandai rentangnya. Setiap

@@ -134,9 +134,13 @@ mana pun.
 | port dan transport | `core restart now` |
 | tidak ada, tapi kamu ingin restart setelah panggilan terakhir berakhir | `core restart when convenient` |
 
-Reload setelah setiap perubahan, dan baca apa yang dicetak console. Salah ketik
-menghasilkan peringatan saat itu juga, dan kamu masih ingat apa yang baru saja
-kamu ubah.
+Reload setelah setiap perubahan. Salah ketik menghasilkan peringatan saat itu
+juga, dan kamu masih ingat apa yang baru saja kamu ubah. Tapi `asterisk -rx`
+tidak menampilkan peringatan itu: bisa saja tertulis `reloaded successfully`
+padahal separuh telepon sudah hilang. Jadi biarkan sebuah console terbuka di
+jendela kedua, atau periksa setiap kali setelah reload:
+
+    $ sudo tail /var/log/asterisk/messages.log
 
 ## PR
 

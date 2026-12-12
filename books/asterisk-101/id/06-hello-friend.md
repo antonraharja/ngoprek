@@ -104,8 +104,8 @@ kamu bisa mencari yang terlupa dengan satu perintah:
 
     $ sudo grep -rn CHANGE-ME /etc/asterisk
 
-Sekarang pasang kedua file dan restart Asterisk. Kali ini restart diperlukan,
-karena Asterisk hanya membuka port jaringannya saat mulai berjalan:
+Sekarang pasang kedua file dan restart Asterisk. Restart adalah pilihan
+yang aman kalau port dan transport berubah:
 
     $ sudo install -o asterisk -g asterisk -m 640 exercises/06/*.conf /etc/asterisk/
     $ sudo asterisk -rx "core restart now"
@@ -191,8 +191,10 @@ Ketik `exit` untuk keluar dari console. Asterisk tetap berjalan.
 | `rejected because extension not found in context 'office'` | Apakah `extensions.conf` sudah disalin? Apakah `dialplan show office` menampilkan 1000? |
 | Panggilan tersambung tapi tidak ada suara | Volume telepon. Di jaringan rumah, penyebabnya jarang Asterisk. Kalau bukan itu, lihat Bab 16. |
 
-`No matching endpoint found` juga muncul sebentar saat telepon dengan password
-yang salah melakukan registrasi. Lihat pesan terakhir, bukan yang pertama.
+Kalau username-nya tidak dikenal, `Failed to authenticate` juga muncul, setelah
+`No matching endpoint found`. Jadi kalau `No matching endpoint found` muncul,
+periksa username-nya. Kalau hanya `Failed to authenticate` yang muncul,
+password-nya yang salah.
 
 ## PR
 

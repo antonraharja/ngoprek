@@ -91,9 +91,10 @@ password=CHANGE-ME-107
 2. Nama opsinya `username`, bukan `user`.
 3. Nama template-nya `phone-aor`, bukan `phone_aor`.
 
-**Kesalahan umum.** Memperbaiki dua yang pertama lalu kaget karena *semua*
-telepon berhenti bekerja. Template yang tidak dikenal di nomor 3 membuat
-Asterisk menolak seluruh file.
+**Kesalahan umum.** Memperbaiki dua yang pertama lalu kaget karena telepon lain
+berhenti bekerja. Di template yang tidak dikenal pada nomor 3, Asterisk
+berhenti membaca. `phones.conf` urutannya lebih belakang menurut abjad, jadi
+101 sampai 104 hilang.
 
 ## Tantangan — Satu password untuk menemukan semuanya
 

@@ -6,7 +6,8 @@ yang dipakai di buku ini. Kamu tidak perlu menghafal semuanya: kembali ke
 sini saat kamu membutuhkannya.
 
 Kamu bisa berlatih di terminal Linux mana pun. Kalau belum punya, baca bab
-ini sekali, bangun server di Bab 3, lalu kerjakan PR-nya.
+ini sekali lalu lanjutkan. Kembali untuk mengerjakan PR-nya setelah Bab 4, saat
+server sudah siap dan file latihannya sudah ada di sana.
 
 Baris yang diawali `$ ` adalah perintah. Ketik tanpa `$`. Baris tanpa `$`
 adalah output.
@@ -57,7 +58,7 @@ perintah yang membutuhkannya.
 Setiap file punya pemilik, grup, dan izin:
 
     $ ls -l /etc/asterisk/pjsip.conf
-    -rw-r----- 1 asterisk root 61422 Aug 29  2025 /etc/asterisk/pjsip.conf
+    -rw-r----- 1 asterisk root 90196 Aug 29  2025 /etc/asterisk/pjsip.conf
 
 Baca kolom pertama per tiga karakter, setelah karakter pertamanya. Pemilik
 (`asterisk`) boleh membaca dan menulis, `rw-`. Grup boleh membaca, `r--`.

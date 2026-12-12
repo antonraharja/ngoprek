@@ -15,7 +15,7 @@ elsewhere, the patterns change, and the idea stays.
 
 | Dialled | Kind | Pattern |
 |---|---|---|
-| 110, 112, 113, 118 | emergency | `_11[0238]` |
+| 110, 112, 113, 115, 118, 119 | emergency | `_11[023589]` |
 | 9 2000000 | local | `_9NXXXXX.` |
 | 9 021 00001234 | long distance | `_90[2-79]XXXXX.` |
 | 9 0840 00000001 | mobile | `_908XXXXXXX.` |
@@ -80,11 +80,11 @@ two calls at a time instead of two hundred.
 
 ```ini
 [out-emergency]
-exten = _11[0238],1,NoOp(EMERGENCY call from ${CALLERID(num)} to ${EXTEN})
+exten = _11[023589],1,NoOp(EMERGENCY call from ${CALLERID(num)} to ${EXTEN})
     same = n,Set(CALLERID(num)=${OUR_NUMBER})
     same = n,Dial(PJSIP/${EXTEN}@provider,60)
     same = n,Hangup()
-exten = _911[0238],1,Goto(${EXTEN:1},1)
+exten = _911[023589],1,Goto(${EXTEN:1},1)
 ```
 
 They are different from all others:
@@ -92,10 +92,13 @@ They are different from all others:
 - They work **with and without** the 9. In an emergency nobody remembers
   the 9.
 - They are not counted and not limited.
-- **Every** phone can dial them, including the warehouse and the lobby.
+- **Every** phone can dial them, including the warehouse. If you added a
+  context of your own, such as the lobby in Chapter 12, include
+  `out-emergency` there too.
 
 ::: warn
-Find out from your provider whether it connects emergency calls at all,
+Which numbers work, and who answers them, differs from region to region.
+Check the official list for your area and adapt the pattern. Find out from your provider whether it connects emergency calls at all,
 and which address the emergency service sees. Many internet providers do
 not connect them, or send them to the wrong city. Keep a mobile phone or
 an ordinary line for emergencies, and put a label on the phones. Never

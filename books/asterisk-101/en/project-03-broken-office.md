@@ -27,7 +27,8 @@ These are the complaints of the people who work there:
 3. "People say that they call me, but my phone does not ring." (104)
 4. "Every service number says that it cannot be completed." (101)
 5. "Customers complain that we are closed all day." (5500)
-6. "The echo test works, but it used to say something first."
+6. "The echo test works, but it used to say something first." (You can only
+   hear this one after number 4 is repaired.)
 
 ## Files
 
@@ -71,5 +72,13 @@ a last check it is the right tool.
 
 You have found six faults with the log, the SIP trace and the dialplan
 commands. On a real server you will need nothing else for nine out of ten
-problems. Part 5 leaves the office:
+problems.
+
+This small office has no call forwarding. Install the files from Chapter 13
+again before you go on:
+
+    $ sudo install -o asterisk -g asterisk -m 640 ~/exercises/13/extensions.d/*.conf /etc/asterisk/extensions.d/
+    $ sudo asterisk -rx "dialplan reload"
+
+Part 5 leaves the office:
 [Chapter 17](17-trunk-between-two-servers.html).

@@ -34,7 +34,7 @@ butuh mailbox beserta context voicemail-nya.
 
 ```ini
 ; ---- add to [office] in voicemail.conf ----
-; 5500 = CHANGE-ME,Office
+5500 = CHANGE-ME,Office
 
 ; ---- copy to extensions.d/hw28-2.conf ----
 [services]
