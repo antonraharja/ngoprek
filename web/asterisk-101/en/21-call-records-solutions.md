@@ -2,7 +2,7 @@
 
 Try every problem on your own first. Build a query in steps: first select
 the rows, look at them, then group and count. All solutions are in
-`exercises/21/homework/solutions/reports.sql`.
+`exercises/21/homework/solutions/reports.sql.txt`.
 
 ## Problem 1 — Today
 

@@ -46,7 +46,7 @@ Two things surprise most people:
 MariaDB is the database. **ODBC** is the standard connection that Asterisk
 uses to reach it.
 
-`exercises/21/cdr.sql` creates the database, one table, and two users:
+`exercises/21/cdr.sql.txt` creates the database, one table, and two users:
 
 ```sql
 -- Asterisk can only add records.
@@ -62,8 +62,8 @@ GRANT SELECT ON asteriskcdr.cdr TO 'cdrreader'@'localhost';
 only read. If a report has a mistake, it cannot damage anything. Set both
 passwords, then run the file:
 
-    $ nano exercises/21/cdr.sql
-    $ sudo mariadb < exercises/21/cdr.sql
+    $ nano exercises/21/cdr.sql.txt
+    $ sudo mariadb < exercises/21/cdr.sql.txt
 
 ## Connect Asterisk
 
@@ -187,10 +187,10 @@ colleagues that they exist. Many countries have laws about this.
 
 ## Homework
 
-Write the queries into `exercises/21/homework/reports.sql` and run the
+Write the queries into `exercises/21/homework/reports.sql.txt` and run the
 file:
 
-    $ mariadb -t -u cdrreader -p asteriskcdr < exercises/21/homework/reports.sql
+    $ mariadb -t -u cdrreader -p asteriskcdr < exercises/21/homework/reports.sql.txt
 
 ::: homework
 ### Problem 1 — Today

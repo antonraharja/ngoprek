@@ -47,7 +47,7 @@ Dua hal mengejutkan kebanyakan orang:
 MariaDB adalah database-nya. **ODBC** adalah koneksi standar yang dipakai
 Asterisk untuk menghubunginya.
 
-`exercises/21/cdr.sql` membuat database, satu tabel, dan dua pengguna:
+`exercises/21/cdr.sql.txt` membuat database, satu tabel, dan dua pengguna:
 
 ```sql
 -- Asterisk can only add records.
@@ -64,8 +64,8 @@ mengubahnya. `cdrreader` hanya boleh membaca. Kalau ada kesalahan di sebuah
 laporan, tidak ada yang bisa rusak. Isi kedua password, lalu jalankan
 file-nya:
 
-    $ nano exercises/21/cdr.sql
-    $ sudo mariadb < exercises/21/cdr.sql
+    $ nano exercises/21/cdr.sql.txt
+    $ sudo mariadb < exercises/21/cdr.sql.txt
 
 ## Menghubungkan Asterisk
 
@@ -191,10 +191,10 @@ Banyak negara punya undang-undang tentang hal ini.
 
 ## PR
 
-Tulis query-nya ke `exercises/21/homework/reports.sql` lalu jalankan
+Tulis query-nya ke `exercises/21/homework/reports.sql.txt` lalu jalankan
 file-nya:
 
-    $ mariadb -t -u cdrreader -p asteriskcdr < exercises/21/homework/reports.sql
+    $ mariadb -t -u cdrreader -p asteriskcdr < exercises/21/homework/reports.sql.txt
 
 ::: homework
 ### Soal 1 — Hari ini

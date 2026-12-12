@@ -46,7 +46,7 @@ In `projects/05-support-desk/` you find one solution:
 - `projects/05-support-desk/extensions.d/support.conf`
 - `projects/05-support-desk/queues.conf`
 - `projects/05-support-desk/voicemail.conf`
-- `projects/05-support-desk/report.sql`
+- `projects/05-support-desk/report.sql.txt`
 
 There is no starter. Draw the flowchart with the names of your contexts
 first. Then write the dialplan, and only then look.

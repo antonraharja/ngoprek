@@ -46,7 +46,7 @@ Di `projects/05-support-desk/` kamu menemukan satu solusi:
 - `projects/05-support-desk/extensions.d/support.conf`
 - `projects/05-support-desk/queues.conf`
 - `projects/05-support-desk/voicemail.conf`
-- `projects/05-support-desk/report.sql`
+- `projects/05-support-desk/report.sql.txt`
 
 Tidak ada file awal. Gambar dulu flowchart-nya dengan nama-nama context-mu.
 Lalu tulis dialplan-nya, dan baru setelah itu lihat solusinya.
