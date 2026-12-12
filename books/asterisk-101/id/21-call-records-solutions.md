@@ -2,7 +2,7 @@
 
 Coba setiap soal sendiri dulu. Susun query secara bertahap: pilih dulu
 baris-barisnya, lihat hasilnya, baru kelompokkan dan hitung. Semua solusi
-ada di `exercises/21/homework/solutions/reports.sql`.
+ada di `exercises/21/homework/solutions/reports.sql.txt`.
 
 ## Soal 1 — Hari ini
 

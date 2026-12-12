@@ -41,6 +41,7 @@ A book about building an office phone system with Asterisk, plus the configurati
 - **Pedagogy pattern**: each chapter has a "Try this" and a "Homework" section. Chapters whose homework has checkable answers have a solutions page. Each part ends with a project that uses only what was taught up to that point. `project-NN-*` has NN = part number minus one.
 - **Exercise layout**: `exercises/NN/` mirrors `/etc/asterisk` (`pjsip.d/`, `extensions.d/`). The first comment lines of each file name its destination. `homework/` holds the starters, `homework/solutions/` the answers.
 - **File layout on the server**: `pjsip.conf` (transport, templates, then `#include "pjsip.d/*.conf"`) and `extensions.conf` (`#include "extensions.d/*.conf"`). Templates must stay above the include: files are read in alphabetical order and Asterisk stops reading at the first unknown template, so later files are lost.
+- SQL files are named `*.sql.txt`: the web host answers 403 for `.sql`.
 - Later chapters replace earlier files (`internal.conf` in 12, 13, 28; `phones.conf` in 12, 17, 19). Check the chapters after a change.
 
 ## Versioning
