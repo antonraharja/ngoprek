@@ -59,7 +59,7 @@ Open an issue or send an email to the address on the [contact page](https://ngop
 
 ## Author
 
-Written by Anton Raharja with the help of Claude, an AI model by Anthropic.
+The books are written by Claude, an AI model by Anthropic, with guidance and prompts from Anton Raharja.
 
 ## License
 
