@@ -1,0 +1,48 @@
+# CLAUDE.md
+
+Guidance for this book's content. The build, formats, and site are described in the repository root `CLAUDE.md`.
+
+## What this is
+
+A book about building an office phone system with Asterisk, plus the configuration files that go with it. The reader starts with an empty server and ends with phones in several departments, a trunk, a voice menu, queues, voicemail, conference rooms, call records, TLS/SRTP, a firewall and fail2ban. No knowledge of telephony or Linux is assumed. The topics follow an earlier book of the same name from 2016; its text and configuration were not reused.
+
+```bash
+../../book.sh rebuild asterisk-101    # build this book
+```
+
+## Platform
+
+- Asterisk 22 LTS from the Ubuntu Server 26.04 package (22.5.2), in a VirtualBox VM with a bridged network. No source builds.
+- PJSIP only. `chan_sip`, `app_macro` and `app_meetme` do not exist in this version.
+- The Ubuntu package loads `app_voicemail.so` and `app_voicemail_odbc.so`; without a `noload` for the second, `VoiceMail()` may be missing (Chapter 28).
+- Phones are softphones (Linphone). The practice provider and the branch are a second VM with Asterisk.
+- Outputs shown in pages come from real runs. Chapter 20 (DAHDI hardware), Chapter 29 (video) and Chapter 33 (FreePBX) were not run; each of these chapters has a note that says so.
+
+## Example office
+
+| Item | Value |
+|---|---|
+| Main server, branch or provider, second branch | 192.168.1.12, 192.168.1.22, 192.168.1.32 |
+| Server user | `budi` |
+| Accounts and extensions | 101-104 are 5501-5504 (Front Desk, Office Two, Store, Warehouse); 201 is 5601 at the branch |
+| Contexts for phones | `office`, `store`, `warehouse` |
+| Services | 1000 hello, 70 menu, 71/72 voicemail, `*72`/`*73` forwarding, 75XX/76XX prompts, 77/78 record, 86 echo, 87 music, 88 time, 89 monkeys, 2001-2003 ring groups, 2100 queue, 2200 support desk, `*80`/`*81` queue login, 6000/6001 and 61XX rooms |
+| Homework extensions | 3, chapter, problem: 3131 is Chapter 13, problem 1 |
+| Outside line | 9, with Indonesian number formats |
+
+- **No real data**: phone numbers must be ones that are not in use. Use `021 0000 XXXX` and `0840 0000 0001` style numbers, never a plausible real one. `02155...` and `0812...` are in use. Addresses are private or from the documentation ranges (192.0.2.0/24, 198.51.100.0/24, 203.0.113.0/24). Domains are `example.com`.
+- **Passwords and PINs** in files are `CHANGE-ME...` placeholders. Chapters 06, 11 and 30 teach `grep CHANGE-ME`, and `projects/06-office-pbx/check.sh` tests for it.
+
+## Content conventions
+
+- **Languages**: English in `en/`, Indonesian in `id/`, with the same filenames in both.
+- **Indonesian terms**: keep common technical terms in English, with a hyphen before Indonesian affixes (`di-install`, `server-nya`): server, endpoint, extension, context, dialplan, trunk, channel, codec, queue, voicemail, firewall, file, password, log, port, template, homework labels excepted. Code blocks keep the English comments of the files.
+- **Numbering**: chapters, their exercise folders, and homework share a zero-padded number.
+- **Pedagogy pattern**: each chapter has a "Try this" and a "Homework" section. Chapters whose homework has checkable answers have a solutions page. Each part ends with a project that uses only what was taught up to that point. `project-NN-*` has NN = part number minus one.
+- **Exercise layout**: `exercises/NN/` mirrors `/etc/asterisk` (`pjsip.d/`, `extensions.d/`). The first comment lines of each file name its destination. `homework/` holds the starters, `homework/solutions/` the answers.
+- **File layout on the server**: `pjsip.conf` (transport, templates, then `#include "pjsip.d/*.conf"`) and `extensions.conf` (`#include "extensions.d/*.conf"`). Templates must stay above the include: files are read in alphabetical order and one unknown template makes Asterisk reject the whole SIP configuration.
+- Later chapters replace earlier files (`internal.conf` in 12, 13, 28; `phones.conf` in 12, 17, 19). Check the chapters after a change.
+
+## Versioning
+
+`version` holds `1.A.B` (A = major, B = minor; both unbounded positive ints, not capped at 9). Keep `version`, the git tag (prefixed with the book name, for example `asterisk-101/v1.2.3`), and the top `changelog.md` entry in sync on every release; the commit subject convention is a short description ending in `bump to X.Y.Z`.
