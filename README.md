@@ -63,7 +63,13 @@ Written by Anton Raharja with the help of Claude, an AI model by Anthropic.
 
 ## License
 
+Copyright 2026 Ngoprek.org contributors. See [`CONTRIBUTORS.md`](CONTRIBUTORS.md).
+
+The project is licensed under the [Apache License 2.0](LICENSE), except the books, which each have their own `license.md`:
+
 - Book text: [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/)
-- Code in `exercises/` and `projects/`: [Apache License 2.0](site/licenses/apache-2.0.txt)
+- Code in `exercises/` and `projects/`: [Apache License 2.0](LICENSE)
+
+The same applies to the copies of the books in `web/`.
 
 See the [terms](https://ngoprek.org/terms.html) for attribution details.

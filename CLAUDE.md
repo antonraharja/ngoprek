@@ -21,7 +21,7 @@ Each book's own `CLAUDE.md` covers its subject, content conventions, and version
 
 ## Naming
 
-All file and directory names are lowercase, including docs (`readme.md`, `changelog.md`, `version`, `summary.md`). Exception: `CLAUDE.md`, which Claude Code only loads under that name. A book's directory name in `books/` is also its path under `web/`.
+All file and directory names are lowercase, including docs (`readme.md`, `changelog.md`, `version`, `summary.md`). Exceptions: `CLAUDE.md`, which Claude Code only loads under that name, and the repository root files `README.md`, `LICENSE`, `CONTRIBUTORS.md` and `SECURITY.md`. A book's directory name in `books/` is also its path under `web/`.
 
 ## Commands
 
@@ -65,7 +65,7 @@ The page shell is assembled in Python, not by pandoc:
 - Solution pages (`*-solutions.md`) are kept out of the sidebar (`is_solution`) but stay reachable through the in-page link at the end of each chapter and prev/next. When viewing a solution, the sidebar highlights its parent chapter (`highlight_href_for`).
 - Pages listed in `summary.md` but missing on disk become stubs with a warning (placeholders are allowed).
 - `exercises/` and `projects/` are also packed into `<book>-files.zip`, linked from the book root page. Entries are sorted with a fixed timestamp, so unchanged sources give an identical file.
-- Licenses: book text is CC BY 4.0, code in `exercises/` and `projects/` is Apache 2.0 (`site/site.json` `license`). Every book page and the landing page show a license line (`license` in `formats/strings.json` for book pages), the print cover carries it too, and the JSON-LD has a `license` URL. The code license text is written as `license.txt` into each copied `exercises/` and `projects/` and into the zip; a source `license.txt` there stops the build.
+- Licenses: the project is Apache 2.0 (`LICENSE`, copyright "Ngoprek.org contributors", listed in `CONTRIBUTORS.md`); each book has its own `license.md`, which `book.sh add` writes. Book text is CC BY 4.0, code in `exercises/` and `projects/` is Apache 2.0 (`site/site.json` `license`). Every book page and the landing page show a license line (`license` in `formats/strings.json` for book pages), the print cover carries it too, and the JSON-LD has a `license` URL. The code license text is written as `license.txt` into each copied `exercises/` and `projects/` and into the zip; a source `license.txt` there stops the build.
 - `exercises/` and `projects/` are copied to the output with a generated `index.html` per directory (`dir-listing` / `dir-breadcrumb` / `dir-list` classes); Apache autoindex is not relied on.
 - The PDF build concatenates all chapters into `print.html` and uses Chrome's `--print-to-pdf`, so inline SVG flowcharts are preserved. `gs` stamps page numbers. Relative links in `print.html` are rewritten to the live site (`absolute_links`), so the PDF has no `file://` links.
 - The language switcher links to `../<lang>/<same-name>.html`, so pages must use the same filename in every language.

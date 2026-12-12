@@ -142,6 +142,14 @@ PY
 	printf '%s\n' "$config" > "$book/book.json"
 	printf '%s\n' "$version" > "$book/version"
 	: > "$book/changelog.md"
+	cat > "$book/license.md" <<-EOF
+	# License
+
+	Copyright $(date +%Y) Ngoprek.org contributors. See [\`CONTRIBUTORS.md\`](../../CONTRIBUTORS.md).
+
+	- Book text: [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/)
+	- Code in \`exercises/\` and \`projects/\`: [Apache License 2.0](../../LICENSE)
+	EOF
 	local i code
 	for ((i = 0; i < ${#langs[@]}; i += 2)); do
 		code="${langs[i]}"
