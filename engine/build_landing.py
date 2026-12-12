@@ -12,6 +12,8 @@ Generates from site/site.json and books/:
   web/<page>.html         from site/page.html and site/pages/<page>.html, one per entry
                           in site.json "pages"; an empty fragment gives a noindex page
                           that is left out of the sitemap and llms.txt
+  web/<lang>/             index.html and the pages above in each language of site.json
+                          "translations", from site/pages/<lang>/<page>.html
   web/llms.txt            site summary and key links in llms.txt format
   web/index.md            the same text, served for "/" when Accept asks for text/markdown
   web/books.json          every book, language and indexable page; read by the WebMCP
@@ -39,15 +41,47 @@ SITEMAP_TEMPLATE = ROOT / "site" / "sitemap-page.html"
 PAGE_TEMPLATE = ROOT / "site" / "page.html"
 PAGES_DIR = ROOT / "site" / "pages"
 SITE = json.loads((ROOT / "site" / "site.json").read_text(encoding="utf-8"))
+STRINGS = json.loads((ROOT / "formats" / "strings.json").read_text(encoding="utf-8"))
 BASE_URL = SITE["base_url"].rstrip("/")
+# The site's own pages are in English at the root; translations go to <lang>/.
+DEFAULT_LANG = "en"
+SITE_LANGS = [DEFAULT_LANG, *SITE.get("translations", {})]
 NOINDEX_MARK = '<meta name="robots" content="noindex'
 SITEMAP_NS = "http://www.sitemaps.org/schemas/sitemap/0.9"
 
 
-def landing_subtitle(config):
-    """The page is in English; use the book's first language if it has no English."""
+def site_text(key, lang):
+    """A site.json value in one language. A missing translation stops the build."""
+    if lang == DEFAULT_LANG:
+        return SITE[key]
+    try:
+        return SITE["translations"][lang][key]
+    except KeyError:
+        sys.exit(f'error: site.json translations.{lang} has no "{key}"')
+
+
+def lang_prefix(lang):
+    return "" if lang == DEFAULT_LANG else f"{lang}/"
+
+
+def landing_subtitle(config, lang=DEFAULT_LANG):
+    """The subtitle in the page's language, else the book's first language."""
     subtitle = config["subtitle"]
-    return subtitle.get("en") or subtitle[config["languages"][0]]
+    return subtitle.get(lang) or subtitle[config["languages"][0]]
+
+
+def render_lang_switcher(current, path):
+    """Links to the same page in the other site languages. path is the file
+    name, empty for the homepage."""
+    parts = []
+    for lang in SITE_LANGS:
+        name = html.escape(STRINGS[lang]["language_name"])
+        if lang == current:
+            parts.append(f"<strong>{name}</strong>")
+        else:
+            parts.append(f'<a href="/{lang_prefix(lang)}{html.escape(path)}" '
+                         f'lang="{lang}" hreflang="{lang}">{name}</a>')
+    return '<p class="lang-switcher">' + " / ".join(parts) + "</p>"
 
 
 def site_organization():
@@ -69,42 +103,51 @@ def site_organization():
     return org
 
 
-def book_collection(books):
+def book_collection(books, lang):
     """CollectionPage node for the homepage JSON-LD: the listed books as an
     ItemList of Book nodes, in the order shown on the page."""
     author = {"@type": "Person", "name": SITE["author"]}
     items = []
-    for i, (title, name, subtitle, config) in enumerate(sorted(books, key=lambda b: b[:3]), 1):
+    for i, (title, name, _, config) in enumerate(sorted(books, key=lambda b: b[:3]), 1):
         items.append({"@type": "ListItem", "position": i, "item": {
             "@type": "Book", "@id": f"{BASE_URL}/{name}/#book", "name": title,
-            "url": f"{BASE_URL}/{name}/", "description": subtitle,
+            "url": f"{BASE_URL}/{name}/", "description": landing_subtitle(config, lang),
             "inLanguage": config["languages"], "bookFormat": "https://schema.org/EBook",
             "isAccessibleForFree": True, "author": author,
             "publisher": {"@id": f"{BASE_URL}/#org"},
             "license": SITE["license"]["content"]["url"]}})
-    return {"@type": "CollectionPage", "@id": f"{BASE_URL}/#page", "url": f"{BASE_URL}/",
-            "name": SITE["site_name"], "description": SITE["description"],
+    url = f"{BASE_URL}/{lang_prefix(lang)}"
+    return {"@type": "CollectionPage", "@id": f"{url}#page", "url": url,
+            "name": SITE["site_name"], "description": site_text("description", lang),
+            "inLanguage": lang,
             "isPartOf": {"@id": f"{BASE_URL}/#website"},
             "mainEntity": {"@type": "ItemList", "numberOfItems": len(items),
                            "itemListElement": items}}
 
 
-def seo_head(title, path, ld_type, noindex=False, books=()):
-    name, description, author = SITE["site_name"], SITE["description"], SITE["author"]
-    url = f"{BASE_URL}/{path}"
+def seo_head(title, path, ld_type, noindex=False, books=(), lang=DEFAULT_LANG,
+             translated=False):
+    """path is the file name without the language directory. translated adds
+    hreflang links to the same page in every site language."""
+    name, author = SITE["site_name"], SITE["author"]
+    description = site_text("description", lang)
+    url = f"{BASE_URL}/{lang_prefix(lang)}{path}"
     image_bytes = (ROOT / "site" / SITE["share_image"]).read_bytes()
     image_url = (f"{BASE_URL}/{SITE['share_image']}"
                  f"?v={hashlib.sha256(image_bytes).hexdigest()[:10]}")
     data = {"@context": "https://schema.org", "@type": ld_type, "name": title,
-            "url": url, "description": description,
+            "url": url, "description": description, "inLanguage": lang,
             "author": {"@type": "Person", "name": author},
             "license": SITE["license"]["content"]["url"]}
     if path == "" and SITE.get("contact"):
         data = {"@context": "https://schema.org", "@graph": [
             {**{k: v for k, v in data.items() if k != "@context"},
-             "@id": f"{BASE_URL}/#website", "publisher": {"@id": f"{BASE_URL}/#org"}},
-            site_organization()] + ([book_collection(books)] if books else [])}
+             "url": f"{BASE_URL}/", "description": SITE["description"],
+             "inLanguage": SITE_LANGS, "@id": f"{BASE_URL}/#website", "publisher": {"@id": f"{BASE_URL}/#org"}},
+            site_organization()] + ([book_collection(books, lang)] if books else [])}
     ld = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
+    alternates = [(code, f"{BASE_URL}/{lang_prefix(code)}{path}") for code in SITE_LANGS]
+    alternates.append(("x-default", f"{BASE_URL}/{path}"))
     return "\n".join(([] if not noindex else
                        ['<meta name="robots" content="noindex, follow">']) + [
         f'<meta name="description" content="{html.escape(description)}">',
@@ -113,6 +156,9 @@ def seo_head(title, path, ld_type, noindex=False, books=()):
         '<link rel="icon" href="/favicon.svg" type="image/svg+xml">',
         '<link rel="apple-touch-icon" href="/apple-touch-icon.png">',
         f'<link rel="canonical" href="{html.escape(url)}">',
+        *([f'<link rel="alternate" hreflang="{code}" href="{html.escape(href)}">'
+           for code, href in alternates] if translated else []),
+        f'<meta property="og:locale" content="{STRINGS[lang]["og_locale"]}">',
         f'<meta property="og:site_name" content="{html.escape(name)}">',
         '<meta property="og:type" content="website">',
         f'<meta property="og:title" content="{html.escape(title)}">',
@@ -121,64 +167,86 @@ def seo_head(title, path, ld_type, noindex=False, books=()):
         f'<meta property="og:image" content="{html.escape(image_url)}">',
         '<meta property="og:image:width" content="1200">',
         '<meta property="og:image:height" content="630">',
-        f'<meta property="og:image:alt" content="{html.escape(SITE["share_image_alt"])}">',
+        f'<meta property="og:image:alt" content="{html.escape(site_text("share_image_alt", lang))}">',
         '<meta name="twitter:card" content="summary_large_image">',
         f'<script type="application/ld+json">{ld}</script>',
     ])
 
 
-def site_pages():
-    """[(file name, title, body HTML)] from site.json "pages" and site/pages/."""
+def site_pages(lang=DEFAULT_LANG):
+    """[(file name, title, body HTML)] from site.json "pages" and site/pages/,
+    or from the language's "pages" and site/pages/<lang>/."""
     out = []
-    for name, title in SITE.get("pages", {}).items():
-        path = PAGES_DIR / name
+    titles = site_text("pages", lang) if SITE.get("pages") else {}
+    for name in SITE.get("pages", {}):
+        if name not in titles:
+            sys.exit(f"error: site.json translations.{lang}.pages has no {name}")
+        title = titles[name]
+        path = PAGES_DIR / lang_prefix(lang) / name
         if not path.is_file():
             sys.exit(f"error: site.json lists page {name} but {path} does not exist")
         out.append((name, title, path.read_text(encoding="utf-8").strip()))
     return out
 
 
-def write_site_pages(pages):
+def write_site_pages(pages, lang):
     template = PAGE_TEMPLATE.read_text(encoding="utf-8")
     for name, title, body in pages:
         if not body:
-            print(f"warning: {PAGES_DIR / name} is empty, writing it as noindex",
+            print(f"warning: {PAGES_DIR / lang_prefix(lang) / name} is empty, writing it as noindex",
                   file=sys.stderr)
         full_title = f"{title} - {SITE['site_name']}"
         page = template.replace("$seo_head$",
-                                seo_head(full_title, name, "WebPage", noindex=not body))
+                                seo_head(full_title, name, "WebPage", noindex=not body,
+                                         lang=lang, translated=True))
+        page = page.replace("$lang$", lang)
+        page = page.replace("$lang_switcher$", render_lang_switcher(lang, name))
+        page = page.replace("$home$", f"/{lang_prefix(lang)}")
         page = page.replace("$title$", html.escape(full_title))
         page = page.replace("$site_name$", html.escape(SITE["site_name"]))
         page = page.replace("$heading$", html.escape(title))
         page = page.replace("$content$", body)
-        (WEB / name).write_text(page, encoding="utf-8")
-        print(f"wrote {WEB / name}")
+        out = WEB / lang_prefix(lang) / name
+        out.write_text(page, encoding="utf-8")
+        print(f"wrote {out}")
 
 
-def license_html():
+def license_html(lang):
     def link(lic):
         return (f'<a href="{html.escape(lic["url"])}" rel="license">'
                 f'{html.escape(lic["name"])}</a>')
     lic = SITE["license"]
-    return (f'Text licensed under {link(lic["content"])}. '
-            f'Code in exercises and projects licensed under {link(lic["code"])}.')
+    return STRINGS[lang]["license"].format(content=link(lic["content"]),
+                                           code=link(lic["code"]))
 
 
-def write_landing(books, pages):
+def write_landing(books, pages, lang):
+    def book_href(name, config):
+        # English links to the book's language picker, a translation straight
+        # to the book in that language when it has one.
+        if lang == DEFAULT_LANG:
+            return f"{name}/"
+        return f"/{name}/{lang}/" if lang in config["languages"] else f"/{name}/"
+
     links = "\n".join(
-        f'<div class="book"><a href="{name}/">{html.escape(title)}</a>'
-        f'<span>{html.escape(subtitle)}</span></div>'
-        for title, name, subtitle, _ in sorted(books, key=lambda b: b[:3]))
+        f'<div class="book"><a href="{book_href(name, config)}">{html.escape(title)}</a>'
+        f'<span>{html.escape(landing_subtitle(config, lang))}</span></div>'
+        for title, name, _, config in sorted(books, key=lambda b: b[:3]))
     page = TEMPLATE.read_text(encoding="utf-8")
-    page = page.replace("$seo_head$", seo_head(SITE["site_name"], "", "WebSite", books=books))
+    page = page.replace("$seo_head$", seo_head(SITE["site_name"], "", "WebSite", books=books,
+                                                 lang=lang, translated=True))
+    page = page.replace("$lang$", lang)
+    page = page.replace("$lang_switcher$", render_lang_switcher(lang, ""))
     page = page.replace("$site_name$", html.escape(SITE["site_name"]))
     page = page.replace("$books$", links)
     footer = [f'<a href="{html.escape(n)}">{html.escape(t)}</a>' for n, t, _ in pages]
-    footer.append('<a href="sitemap.html">Sitemap</a>')
+    sitemap = "Sitemap" if lang == DEFAULT_LANG else html.escape(site_text("sitemap", lang))
+    footer.append(f'<a href="/sitemap.html">{sitemap}</a>')
     page = page.replace("$footer$", " &middot; ".join(footer))
-    page = page.replace("$license$", license_html())
-    (WEB / "index.html").write_text(page, encoding="utf-8")
-    print(f"wrote {WEB / 'index.html'} ({len(books)} books)")
+    page = page.replace("$license$", license_html(lang))
+    out = WEB / lang_prefix(lang) / "index.html"
+    out.write_text(page, encoding="utf-8")
+    print(f"wrote {out} ({len(books)} books)")
 
 
 def last_commit_dates(book):
@@ -222,14 +290,16 @@ def write_urlset(path, urls):
     print(f"wrote {path} ({len(urls)} URLs)")
 
 
-def write_sitemaps(books, pages):
+def write_sitemaps(books, pages_by_lang):
     """Writes one sitemap per book under its own directory, a sitemap for the
     root pages, and web/sitemap.xml as the index of all of them. A book's
     sitemap only lists URLs under its directory, as the protocol requires."""
     entries = []
     write_urlset(WEB / "sitemap-site.xml",
                  [(f"{BASE_URL}/", None), (f"{BASE_URL}/sitemap.html", None)]
-                 + [(f"{BASE_URL}/{n}", None) for n, _, body in pages if body])
+                 + [(f"{BASE_URL}/{lang_prefix(lang)}", None) for lang in SITE_LANGS[1:]]
+                 + [(f"{BASE_URL}/{lang_prefix(lang)}{n}", None)
+                    for lang, pages in pages_by_lang.items() for n, _, body in pages if body])
     entries.append((f"{BASE_URL}/sitemap-site.xml", None))
     for _, name, _, config in sorted(books, key=lambda b: b[1]):
         urls = [(f"{BASE_URL}/{name}/", None)]
@@ -419,11 +489,17 @@ def main():
     if not books:
         sys.exit("error: no built books for the landing page")
 
-    pages = site_pages()
-    write_landing(books, pages)
-    write_site_pages(pages)
+    for lang in SITE_LANGS:
+        if lang not in STRINGS:
+            sys.exit(f"error: no entry for {lang} in formats/strings.json")
+    pages_by_lang = {lang: site_pages(lang) for lang in SITE_LANGS}
+    for lang, lang_pages in pages_by_lang.items():
+        (WEB / lang_prefix(lang)).mkdir(exist_ok=True)
+        write_landing(books, lang_pages, lang)
+        write_site_pages(lang_pages, lang)
+    pages = pages_by_lang[DEFAULT_LANG]
     write_sitemap_page(books)
-    write_sitemaps(books, pages)
+    write_sitemaps(books, pages_by_lang)
     write_books_json(books)
     write_llms(books, pages)
     write_robots()
