@@ -242,6 +242,8 @@ def write_landing(books, pages, lang):
     footer = [f'<a href="{html.escape(n)}">{html.escape(t)}</a>' for n, t, _ in pages]
     sitemap = "Sitemap" if lang == DEFAULT_LANG else html.escape(site_text("sitemap", lang))
     footer.append(f'<a href="/sitemap.html">{sitemap}</a>')
+    if SITE.get("repo_url"):
+        footer.append(f'<a href="{html.escape(SITE["repo_url"])}">GitHub</a>')
     page = page.replace("$footer$", " &middot; ".join(footer))
     page = page.replace("$license$", license_html(lang))
     out = WEB / lang_prefix(lang) / "index.html"
