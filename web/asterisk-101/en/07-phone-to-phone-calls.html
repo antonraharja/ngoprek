@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>07. Phone-to-phone calls — Asterisk 101</title>
+  <meta name="description" content="Asterisk 101: One phone can talk to the server. Now several phones talk to each other.">
+  <meta name="author" content="Anton Raharja via Claude">
+  <meta name="keywords" content="asterisk, asterisk 22, pbx, ip pbx, voip, sip, pjsip, learn asterisk, asterisk tutorial, dialplan, voicemail, call queue, ivr, sip trunk, freepbx, ubuntu server">
+  <link rel="canonical" href="https://ngoprek.org/asterisk-101/en/07-phone-to-phone-calls.html">
+  <meta property="og:site_name" content="Ngoprek/Learn">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="07. Phone-to-phone calls — Asterisk 101">
+  <meta property="og:description" content="Asterisk 101: One phone can talk to the server. Now several phones talk to each other.">
+  <meta property="og:url" content="https://ngoprek.org/asterisk-101/en/07-phone-to-phone-calls.html">
+  <meta property="og:image" content="https://ngoprek.org/og-image.png?v=74f27f6198">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ngoprek/Learn: programming and informatics learning books, in English and Bahasa Indonesia">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="alternate" type="text/markdown" href="07-phone-to-phone-calls.md">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="id_ID">
+  <link rel="alternate" hreflang="en" href="https://ngoprek.org/asterisk-101/en/07-phone-to-phone-calls.html">
+  <link rel="alternate" hreflang="id" href="https://ngoprek.org/asterisk-101/id/07-phone-to-phone-calls.html">
+  <link rel="alternate" hreflang="x-default" href="https://ngoprek.org/asterisk-101/en/07-phone-to-phone-calls.html">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ngoprek/Learn", "item": "https://ngoprek.org/"}, {"@type": "ListItem", "position": 2, "name": "Asterisk 101", "item": "https://ngoprek.org/asterisk-101/en/index.html"}, {"@type": "ListItem", "position": 3, "name": "07. Phone-to-phone calls", "item": "https://ngoprek.org/asterisk-101/en/07-phone-to-phone-calls.html"}]}, {"@type": "TechArticle", "headline": "07. Phone-to-phone calls", "description": "Asterisk 101: One phone can talk to the server. Now several phones talk to each other.", "url": "https://ngoprek.org/asterisk-101/en/07-phone-to-phone-calls.html", "inLanguage": "en", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/", "isPartOf": {"@type": "Book", "name": "Asterisk 101", "url": "https://ngoprek.org/asterisk-101/en/index.html", "inLanguage": "en", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/"}}]}</script>
+  <link rel="stylesheet" href="../assets/style.css?v=38dd2a7799">
+</head>
+<body>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" hidden>
+<div class="layout">
+  <label for="nav-toggle" class="nav-burger" aria-label="Open menu" title="Menu">
+    <span></span><span></span><span></span>
+  </label>
+  <label for="nav-toggle" class="nav-backdrop" aria-label="Close menu"></label>
+  <aside class="sidebar">
+    <a class="home-link" href="../../index.html">All books</a>
+    <p class="book-title"><a href="../index.html">Asterisk 101</a></p>
+    <ul>
+<li><a href="index.html">Introduction</a></li>
+</ul>
+<details class="nav-section"><summary>Part 1 — Getting ready</summary><ul>
+<li><a href="01-what-is-a-pbx.html">01 What is a phone system?</a></li>
+<li><a href="02-linux-command-line.html">02 The Linux command line</a></li>
+<li><a href="03-ubuntu-server.html">03 Ubuntu Server and a fixed address</a></li>
+<li><a href="04-remote-access-ssh.html">04 Remote access with SSH</a></li>
+<li><a href="project-00-office-plan.html">Mini-project: Office plan</a></li>
+</ul></details>
+<details class="nav-section" open><summary>Part 2 — First calls</summary><ul>
+<li><a href="05-installing-asterisk.html">05 Installing Asterisk</a></li>
+<li><a href="06-hello-friend.html">06 Hello, Friend</a></li>
+<li><a href="07-phone-to-phone-calls.html" class="current">07 Phone-to-phone calls</a></li>
+<li><a href="08-asterisk-console.html">08 The Asterisk console</a></li>
+<li><a href="project-01-config-backup.html">Mini-project: Configuration backup</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 3 — The dialplan</summary><ul>
+<li><a href="09-writing-a-dialplan.html">09 Writing a dialplan</a></li>
+<li><a href="10-patterns-and-variables.html">10 Patterns and variables</a></li>
+<li><a href="11-files-and-templates.html">11 Files and templates</a></li>
+<li><a href="12-structured-dialplan.html">12 A structured dialplan</a></li>
+<li><a href="13-logic.html">13 Logic in the dialplan</a></li>
+<li><a href="project-02-office-phone-system.html">Mini-project: Office phone system</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 4 — Finding problems</summary><ul>
+<li><a href="14-log-files.html">14 Log files</a></li>
+<li><a href="15-reading-sip.html">15 Reading SIP</a></li>
+<li><a href="16-no-audio.html">16 No sound</a></li>
+<li><a href="project-03-broken-office.html">Mini-project: The broken office</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 5 — The outside world</summary><ul>
+<li><a href="17-trunk-between-two-servers.html">17 A trunk between two servers</a></li>
+<li><a href="18-registering-to-a-provider.html">18 Registering with a provider</a></li>
+<li><a href="19-outbound-routes.html">19 Calls to the outside</a></li>
+<li><a href="20-dahdi-cards.html">20 Analog phones and lines with DAHDI</a></li>
+<li><a href="project-04-two-offices.html">Mini-project: Two offices, one phone line</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 6 — Services</summary><ul>
+<li><a href="21-call-records.html">21 Call records</a></li>
+<li><a href="22-recording-prompts.html">22 Recording your own prompts</a></li>
+<li><a href="23-music-on-hold.html">23 Music on hold</a></li>
+<li><a href="24-conference-rooms.html">24 Conference rooms</a></li>
+<li><a href="25-ring-groups.html">25 Ring groups</a></li>
+<li><a href="26-queues.html">26 Queues</a></li>
+<li><a href="27-voice-menu.html">27 A voice menu</a></li>
+<li><a href="28-voicemail.html">28 Voicemail</a></li>
+<li><a href="29-video-calls.html">29 Video calls</a></li>
+<li><a href="project-05-support-desk.html">Mini-project: The support desk</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 7 — Running it safely</summary><ul>
+<li><a href="30-securing-the-server.html">30 Securing the server</a></li>
+<li><a href="31-encrypted-calls.html">31 Encrypted calls</a></li>
+<li><a href="32-fail2ban.html">32 Fail2ban</a></li>
+<li><a href="33-freepbx.html">33 FreePBX</a></li>
+<li><a href="project-06-office-pbx.html">Final project: Office PBX</a></li>
+</ul></details>
+    <div class="lang-switcher"><span class="lang-current">English</span> / <a href="../id/07-phone-to-phone-calls.html">Bahasa Indonesia</a></div>
+  </aside>
+  <main>
+    <article>
+      <h1 id="07-phone-to-phone-calls">07. Phone-to-phone calls</h1>
+<p>One phone can talk to the server. Now several phones talk to each
+other. You also meet the idea that the rest of the book is built on: a
+phone can only dial what its context contains.</p>
+<h2 id="three-accounts">Three accounts</h2>
+<p><a class="src-link" href="../exercises/07/pjsip.conf" target="_blank" rel="noopener"><code>exercises/07/pjsip.conf</code></a> has the account from Chapter 6
+and two more:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Account</th>
+<th>Name</th>
+<th>Context</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>101</td>
+<td>Front Desk</td>
+<td><code>office</code></td>
+</tr>
+<tr>
+<td>102</td>
+<td>Office Two</td>
+<td><code>office</code></td>
+</tr>
+<tr>
+<td>103</td>
+<td>Store</td>
+<td><code>store</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Each consists of the same three sections. That is a lot of
+repetition. Chapter 11 removes it.</p>
+<h2 id="the-dialplan">The dialplan</h2>
+<p><a class="src-link" href="../exercises/07/extensions.conf" target="_blank" rel="noopener"><code>exercises/07/extensions.conf</code></a> contains two contexts:</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode ini"><code class="sourceCode ini"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">; Phones in the office can call every phone, and the test number 1000.</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="kw">[office]</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="dt">exten </span><span class="ot">=</span><span class="st"> 1000,1,Answer()</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Wait(1)</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Playback(hello-world)</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Hangup()</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="dt">exten </span><span class="ot">=</span><span class="st"> 101,1,Dial(PJSIP/101,20)</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Hangup()</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="dt">exten </span><span class="ot">=</span><span class="st"> 102,1,Dial(PJSIP/102,20)</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Hangup()</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="dt">exten </span><span class="ot">=</span><span class="st"> 103,1,Dial(PJSIP/103,20)</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Hangup()</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a><span class="co">; The store phone can only call the front desk.</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a><span class="kw">[store]</span></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a><span class="dt">exten </span><span class="ot">=</span><span class="st"> 101,1,Dial(PJSIP/101,20)</span></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Hangup()</span></span></code></pre></div>
+<p><code>Dial(PJSIP/102,20)</code> does the main work of a phone system:
+it calls the endpoint 102, waits up to 20 seconds for an answer, and
+connects the two legs. <code>PJSIP</code> is the name of the driver.</p>
+<p>Phones 101 and 102 start in <code>[office]</code> and find four
+extensions there. Phone 103 starts in <code>[store]</code> and finds
+one. For the store, 102 does not exist.</p>
+<h2 id="try-it">Try it</h2>
+<p>Set your own passwords, install the files and reload:</p>
+<pre><code>$ nano exercises/07/pjsip.conf
+$ sudo install -o asterisk -g asterisk -m 640 exercises/07/*.conf /etc/asterisk/
+$ sudo asterisk -rx &quot;pjsip reload&quot;
+$ sudo asterisk -rx &quot;dialplan reload&quot;</code></pre>
+<p>Connect a second device as 102, for example the app on your mobile
+phone if 101 is the program on your computer. Open the console, and call
+102 from 101:</p>
+<pre><code>-- Executing [102@office:1] Dial(&quot;PJSIP/101-00000000&quot;, &quot;PJSIP/102,20&quot;) in new stack
+-- Called PJSIP/102
+-- PJSIP/102-00000001 is ringing
+-- PJSIP/102-00000001 answered PJSIP/101-00000000
+-- Channel PJSIP/102-00000001 joined &#39;simple_bridge&#39; basic-bridge &lt;1084328e-...&gt;
+-- Channel PJSIP/101-00000000 joined &#39;simple_bridge&#39; basic-bridge &lt;1084328e-...&gt;</code></pre>
+<p>There are two channels, one for each leg. When 102 answers, both join
+a <strong>bridge</strong>, the thing that lets them hear each other. The
+rest of the long name in angle brackets is a random identification.</p>
+<div class="note">
+<p>With only two devices, change the account of one of them when you
+need 103. Delete the account on the phone and enter the other one.</p>
+</div>
+<h2 id="a-call-that-is-refused">A call that is refused</h2>
+<p>Connect a phone as 103 and dial 102:</p>
+<pre><code>NOTICE: ... 103: Call (UDP:192.168.1.101:5060) to extension &#39;102&#39; rejected
+because extension not found in context &#39;store&#39;.</code></pre>
+<p>No line starts with <code>Executing</code>. There was nothing to
+execute. This is how permissions work in Asterisk: there is no list of
+forbidden numbers, only contexts that contain a number or do not.</p>
+<div class="try-this">
+<p>Call from 103 to 101, then from 101 to 103. Which of the two would
+stop working if you removed the context <code>[store]</code>? Try
+it.</p>
+</div>
+<h2 id="what-a-context-is-not">What a context is not</h2>
+<p>The context of a phone decides what the phone can
+<strong>dial</strong>. It does not decide who can dial the phone. 103 is
+in <code>store</code>, but the office can call it, because
+<code>[office]</code> contains a line for 103.</p>
+<p>Remember the direction:</p>
+<div class="flowchart"><svg class="fc" width="774" height="180" viewBox="-19 -8 774 180" role="img" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="fc-arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" class="fc-arrowhead"/></marker></defs>
+<path class="fc-edge" d="M 42.0,70.0 L 42.0,42.0 L 186.6,42.0" fill="none" marker-end="url(#fc-arrow)"/>
+<path class="fc-edge" d="M 252.0,70.0 L 252.0,42.0 L 401.2,42.0" fill="none" marker-end="url(#fc-arrow)"/>
+<path class="fc-edge" d="M 522.8,42.0 L 672.0,42.0 L 672.0,22.0" fill="none" marker-end="url(#fc-arrow)"/><text class="fc-label" x="597" y="38" text-anchor="middle">yes</text>
+<path class="fc-edge" d="M 462.0,78.0 L 462.0,118.0" fill="none" marker-end="url(#fc-arrow)"/><text class="fc-label" x="462" y="94" text-anchor="middle">no</text>
+<ellipse class="fc-term" cx="42" cy="42" rx="47" ry="28"/><text class="fc-text" text-anchor="middle" dominant-baseline="central"><tspan x="42" y="33.5">Phone 103</tspan><tspan x="42" y="50.5">dials 101</tspan></text>
+<rect class="fc-action" x="187" y="14" width="131" height="56" rx="6"/><text class="fc-text" text-anchor="middle" dominant-baseline="central"><tspan x="252" y="33.5">context of 103</tspan><tspan x="252" y="50.5">[store]</tspan></text>
+<polygon class="fc-decision" points="462,6 523,42 462,78 401,42"/><text class="fc-text" text-anchor="middle" dominant-baseline="central"><tspan x="462" y="33.5">101 in</tspan><tspan x="462" y="50.5">[store]?</tspan></text>
+<rect class="fc-action" x="603" y="22" width="138" height="40" rx="6"/><text class="fc-text" text-anchor="middle" dominant-baseline="central"><tspan x="672" y="42.0">Dial(PJSIP/101)</tspan></text>
+<ellipse class="fc-term" cx="462" cy="138" rx="40" ry="20"/><text class="fc-text" text-anchor="middle" dominant-baseline="central"><tspan x="462" y="138.0">refused</tspan></text>
+</svg></div>
+
+<h2 id="answered-busy-no-answer">Answered, busy, no answer</h2>
+<p>Try three calls from 101 to 102 and watch the console:</p>
+<ul>
+<li>Reject the call on 102:
+<code>Everyone is busy/congested at this time</code>.</li>
+<li>Let it ring: after 20 seconds,
+<code>Nobody picked up in 20000 ms</code>.</li>
+<li>Switch off the app on 102 and wait for two minutes: Asterisk does
+not even try. It has no address for 102.</li>
+</ul>
+<p>In all three cases the caller simply hears the call end. Chapter 9
+gives them an explanation.</p>
+<h2 id="homework">Homework</h2>
+<div class="homework">
+<h3 id="problem-1--a-fourth-phone">Problem 1 — A fourth phone</h3>
+<p>Add an account 104, named "Warehouse", in the context
+<code>warehouse</code>. Start from
+<a class="src-link" href="../exercises/07/homework/01-phone-104.conf" target="_blank" rel="noopener"><code>exercises/07/homework/01-phone-104.conf</code></a>.</p>
+<h3 id="problem-2--who-may-call-the-warehouse">Problem 2 — Who may call
+the warehouse?</h3>
+<p>Change the dialplan:</p>
+<ul>
+<li>The office can call 104.</li>
+<li>The store can call 104 as well as 101.</li>
+<li>The warehouse can call 101 and 103, nobody else.</li>
+</ul>
+<p>Start from
+<a class="src-link" href="../exercises/07/homework/02-warehouse-calls.conf" target="_blank" rel="noopener"><code>exercises/07/homework/02-warehouse-calls.conf</code></a>.</p>
+<h3 id="challenge--test-every-pair">Challenge — Test every pair</h3>
+<p>Draw a table with the four phones as rows (who calls) and as columns
+(who is called). Fill in what should work. Then find out for every cell
+without making a single call. The command is
+<code>dialplan show 102@store</code>.</p>
+</div>
+<p>Stuck or finished? Open the <a
+href="07-phone-to-phone-calls-solutions.html">homework solutions
+page</a>.</p>
+
+    </article>
+    <nav class="pager">
+      <a class="prev" href="06-hello-friend-solutions.html">06 Homework solutions</a>
+      <a class="next" href="07-phone-to-phone-calls-solutions.html">07 Homework solutions</a>
+    </nav>
+    <p class="license">Text licensed under <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>. Code in exercises and projects licensed under <a href="https://www.apache.org/licenses/LICENSE-2.0" rel="license">Apache License 2.0</a>.</p>
+  </main>
+</div>
+<script>
+document.querySelectorAll('pre').forEach(function(pre) {
+  var wrap = document.createElement('div');
+  wrap.className = 'code-block';
+  pre.parentNode.insertBefore(wrap, pre);
+  wrap.appendChild(pre);
+
+  var btn = document.createElement('button');
+  btn.className = 'copy-btn';
+  btn.textContent = 'Copy';
+  wrap.appendChild(btn);
+
+  btn.addEventListener('click', function() {
+    var code = pre.querySelector('code') || pre;
+    navigator.clipboard.writeText(code.innerText).then(function() {
+      btn.textContent = 'Copied';
+      btn.classList.add('copied');
+      setTimeout(function() {
+        btn.textContent = 'Copy';
+        btn.classList.remove('copied');
+      }, 1500);
+    }).catch(function() {
+      var range = document.createRange();
+      range.selectNodeContents(code);
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    });
+  });
+});
+</script>
+</body>
+</html>

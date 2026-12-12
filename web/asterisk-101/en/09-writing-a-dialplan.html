@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>09. Writing a dialplan — Asterisk 101</title>
+  <meta name="description" content="Asterisk 101: The dialplan decides what happens to every call. You have used two small ones.">
+  <meta name="author" content="Anton Raharja via Claude">
+  <meta name="keywords" content="asterisk, asterisk 22, pbx, ip pbx, voip, sip, pjsip, learn asterisk, asterisk tutorial, dialplan, voicemail, call queue, ivr, sip trunk, freepbx, ubuntu server">
+  <link rel="canonical" href="https://ngoprek.org/asterisk-101/en/09-writing-a-dialplan.html">
+  <meta property="og:site_name" content="Ngoprek/Learn">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="09. Writing a dialplan — Asterisk 101">
+  <meta property="og:description" content="Asterisk 101: The dialplan decides what happens to every call. You have used two small ones.">
+  <meta property="og:url" content="https://ngoprek.org/asterisk-101/en/09-writing-a-dialplan.html">
+  <meta property="og:image" content="https://ngoprek.org/og-image.png?v=74f27f6198">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ngoprek/Learn: programming and informatics learning books, in English and Bahasa Indonesia">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="alternate" type="text/markdown" href="09-writing-a-dialplan.md">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="id_ID">
+  <link rel="alternate" hreflang="en" href="https://ngoprek.org/asterisk-101/en/09-writing-a-dialplan.html">
+  <link rel="alternate" hreflang="id" href="https://ngoprek.org/asterisk-101/id/09-writing-a-dialplan.html">
+  <link rel="alternate" hreflang="x-default" href="https://ngoprek.org/asterisk-101/en/09-writing-a-dialplan.html">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ngoprek/Learn", "item": "https://ngoprek.org/"}, {"@type": "ListItem", "position": 2, "name": "Asterisk 101", "item": "https://ngoprek.org/asterisk-101/en/index.html"}, {"@type": "ListItem", "position": 3, "name": "09. Writing a dialplan", "item": "https://ngoprek.org/asterisk-101/en/09-writing-a-dialplan.html"}]}, {"@type": "TechArticle", "headline": "09. Writing a dialplan", "description": "Asterisk 101: The dialplan decides what happens to every call. You have used two small ones.", "url": "https://ngoprek.org/asterisk-101/en/09-writing-a-dialplan.html", "inLanguage": "en", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/", "isPartOf": {"@type": "Book", "name": "Asterisk 101", "url": "https://ngoprek.org/asterisk-101/en/index.html", "inLanguage": "en", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/"}}]}</script>
+  <link rel="stylesheet" href="../assets/style.css?v=38dd2a7799">
+</head>
+<body>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" hidden>
+<div class="layout">
+  <label for="nav-toggle" class="nav-burger" aria-label="Open menu" title="Menu">
+    <span></span><span></span><span></span>
+  </label>
+  <label for="nav-toggle" class="nav-backdrop" aria-label="Close menu"></label>
+  <aside class="sidebar">
+    <a class="home-link" href="../../index.html">All books</a>
+    <p class="book-title"><a href="../index.html">Asterisk 101</a></p>
+    <ul>
+<li><a href="index.html">Introduction</a></li>
+</ul>
+<details class="nav-section"><summary>Part 1 — Getting ready</summary><ul>
+<li><a href="01-what-is-a-pbx.html">01 What is a phone system?</a></li>
+<li><a href="02-linux-command-line.html">02 The Linux command line</a></li>
+<li><a href="03-ubuntu-server.html">03 Ubuntu Server and a fixed address</a></li>
+<li><a href="04-remote-access-ssh.html">04 Remote access with SSH</a></li>
+<li><a href="project-00-office-plan.html">Mini-project: Office plan</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 2 — First calls</summary><ul>
+<li><a href="05-installing-asterisk.html">05 Installing Asterisk</a></li>
+<li><a href="06-hello-friend.html">06 Hello, Friend</a></li>
+<li><a href="07-phone-to-phone-calls.html">07 Phone-to-phone calls</a></li>
+<li><a href="08-asterisk-console.html">08 The Asterisk console</a></li>
+<li><a href="project-01-config-backup.html">Mini-project: Configuration backup</a></li>
+</ul></details>
+<details class="nav-section" open><summary>Part 3 — The dialplan</summary><ul>
+<li><a href="09-writing-a-dialplan.html" class="current">09 Writing a dialplan</a></li>
+<li><a href="10-patterns-and-variables.html">10 Patterns and variables</a></li>
+<li><a href="11-files-and-templates.html">11 Files and templates</a></li>
+<li><a href="12-structured-dialplan.html">12 A structured dialplan</a></li>
+<li><a href="13-logic.html">13 Logic in the dialplan</a></li>
+<li><a href="project-02-office-phone-system.html">Mini-project: Office phone system</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 4 — Finding problems</summary><ul>
+<li><a href="14-log-files.html">14 Log files</a></li>
+<li><a href="15-reading-sip.html">15 Reading SIP</a></li>
+<li><a href="16-no-audio.html">16 No sound</a></li>
+<li><a href="project-03-broken-office.html">Mini-project: The broken office</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 5 — The outside world</summary><ul>
+<li><a href="17-trunk-between-two-servers.html">17 A trunk between two servers</a></li>
+<li><a href="18-registering-to-a-provider.html">18 Registering with a provider</a></li>
+<li><a href="19-outbound-routes.html">19 Calls to the outside</a></li>
+<li><a href="20-dahdi-cards.html">20 Analog phones and lines with DAHDI</a></li>
+<li><a href="project-04-two-offices.html">Mini-project: Two offices, one phone line</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 6 — Services</summary><ul>
+<li><a href="21-call-records.html">21 Call records</a></li>
+<li><a href="22-recording-prompts.html">22 Recording your own prompts</a></li>
+<li><a href="23-music-on-hold.html">23 Music on hold</a></li>
+<li><a href="24-conference-rooms.html">24 Conference rooms</a></li>
+<li><a href="25-ring-groups.html">25 Ring groups</a></li>
+<li><a href="26-queues.html">26 Queues</a></li>
+<li><a href="27-voice-menu.html">27 A voice menu</a></li>
+<li><a href="28-voicemail.html">28 Voicemail</a></li>
+<li><a href="29-video-calls.html">29 Video calls</a></li>
+<li><a href="project-05-support-desk.html">Mini-project: The support desk</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 7 — Running it safely</summary><ul>
+<li><a href="30-securing-the-server.html">30 Securing the server</a></li>
+<li><a href="31-encrypted-calls.html">31 Encrypted calls</a></li>
+<li><a href="32-fail2ban.html">32 Fail2ban</a></li>
+<li><a href="33-freepbx.html">33 FreePBX</a></li>
+<li><a href="project-06-office-pbx.html">Final project: Office PBX</a></li>
+</ul></details>
+    <div class="lang-switcher"><span class="lang-current">English</span> / <a href="../id/09-writing-a-dialplan.html">Bahasa Indonesia</a></div>
+  </aside>
+  <main>
+    <article>
+      <h1 id="09-writing-a-dialplan">09. Writing a dialplan</h1>
+<p>The dialplan decides what happens to every call. You have used two
+small ones. This chapter explains the form of a line, adds steps that
+depend on how a call ended, and splits the dialplan into several
+files.</p>
+<h2 id="one-line-word-by-word">One line, word by word</h2>
+<pre><code>exten = 1000,1,Answer()
+    same = n,Wait(1)</code></pre>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Name</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>exten =</code></td>
+<td></td>
+<td>Here starts an extension.</td>
+</tr>
+<tr>
+<td><code>1000</code></td>
+<td>extension</td>
+<td>The number that was dialled.</td>
+</tr>
+<tr>
+<td><code>1</code></td>
+<td>priority</td>
+<td>The number of the step. The first one must be 1.</td>
+</tr>
+<tr>
+<td><code>Answer()</code></td>
+<td>application</td>
+<td>What to do.</td>
+</tr>
+<tr>
+<td><code>same =</code></td>
+<td></td>
+<td>The same extension as the line above.</td>
+</tr>
+<tr>
+<td><code>n</code></td>
+<td>priority</td>
+<td><em>next</em>: the previous number plus one.</td>
+</tr>
+<tr>
+<td><code>Wait(1)</code></td>
+<td></td>
+<td>An application with an argument in parentheses.</td>
+</tr>
+</tbody>
+</table></div>
+<p>You will also see <code>exten =&gt;</code> instead of
+<code>exten =</code>. Both are the same. The indentation is for the
+reader, Asterisk ignores it.</p>
+<p>The steps run in order, 1, 2, 3, until the call ends or there is no
+next step.</p>
+<h2 id="the-applications-used-so-far">The applications used so far</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Application</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Answer()</code></td>
+<td>Answers the call. Before that, the caller still hears ringing.</td>
+</tr>
+<tr>
+<td><code>Wait(1)</code></td>
+<td>Waits one second. After <code>Answer</code>, this gives the sound
+time to start, so that the first word is not cut off.</td>
+</tr>
+<tr>
+<td><code>Playback(name)</code></td>
+<td>Plays a sound file.</td>
+</tr>
+<tr>
+<td><code>Dial(PJSIP/101,20)</code></td>
+<td>Calls an endpoint and connects it, for at most 20 seconds of
+ringing.</td>
+</tr>
+<tr>
+<td><code>Echo()</code></td>
+<td>Sends everything back to the caller.</td>
+</tr>
+<tr>
+<td><code>Busy(10)</code></td>
+<td>Plays the busy tone, for up to 10 seconds.</td>
+</tr>
+<tr>
+<td><code>Hangup()</code></td>
+<td>Ends the call.</td>
+</tr>
+<tr>
+<td><code>NoOp(text)</code></td>
+<td>Does nothing. The text appears in the console, which is useful for
+finding problems.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="how-did-the-call-end">How did the call end?</h2>
+<p>In Chapter 7, the caller heard nothing when 102 was busy.
+<code>Dial</code> stores its result in the variable
+<code>DIALSTATUS</code>:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Value</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ANSWER</code></td>
+<td>The call was answered.</td>
+</tr>
+<tr>
+<td><code>BUSY</code></td>
+<td>The phone was busy, or the call was rejected.</td>
+</tr>
+<tr>
+<td><code>NOANSWER</code></td>
+<td>It rang until the time was over.</td>
+</tr>
+<tr>
+<td><code>CHANUNAVAIL</code></td>
+<td>The phone is not connected.</td>
+</tr>
+<tr>
+<td><code>CONGESTION</code></td>
+<td>The call could not be completed.</td>
+</tr>
+<tr>
+<td><code>CANCEL</code></td>
+<td>The caller hung up while it was ringing.</td>
+</tr>
+</tbody>
+</table></div>
+<p>When a call is answered and then ends, Asterisk does not go on to the
+next step, because the caller is gone. The steps after <code>Dial</code>
+only run when nobody answered:</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode ini"><code class="sourceCode ini"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="dt">exten </span><span class="ot">=</span><span class="st"> 102,1,NoOp(Call from ${CALLERID(num)} to 102)</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Dial(PJSIP/102,20)</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,NoOp(Dial ended with ${DIALSTATUS})</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,GotoIf($[&quot;${DIALSTATUS}&quot; = &quot;BUSY&quot;]?busy)</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Playback(vm-nobodyavail)</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Hangup()</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n(busy),Busy(10)</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Hangup()</span></span></code></pre></div>
+<p><code>${NAME}</code> is replaced by the value of a variable.
+<code>GotoIf</code> jumps when a condition is true:</p>
+<pre><code>GotoIf(condition?label)</code></pre>
+<p>The condition is written as <code>$[ ... ]</code>. It compares two
+texts, both in quotes so that an empty value does not break the line.
+<code>(busy)</code> after a priority is a <strong>label</strong>, a name
+for this step. Without a jump, the call simply continues with the next
+line.</p>
+<p>With 102 busy, the console shows:</p>
+<pre><code>-- Executing [102@office:2] Dial(&quot;PJSIP/101-00000000&quot;, &quot;PJSIP/102,20&quot;) in new stack
+-- Called PJSIP/102
+  == Everyone is busy/congested at this time (1:1/0/0)
+-- Executing [102@office:3] NoOp(&quot;PJSIP/101-00000000&quot;, &quot;Dial ended with BUSY&quot;) in new stack
+-- Executing [102@office:4] GotoIf(&quot;PJSIP/101-00000000&quot;, &quot;1?busy&quot;) in new stack
+-- Goto (office,102,7)
+-- Executing [102@office:7] Busy(&quot;PJSIP/101-00000000&quot;, &quot;10&quot;) in new stack</code></pre>
+<p><code>1?busy</code> means the condition was true. A false one shows
+<code>0?busy</code>.</p>
+<h2 id="split-the-dialplan-into-files">Split the dialplan into
+files</h2>
+<p>A dialplan grows. Instead of one long file, this book uses a short
+main file, <a class="src-link" href="../exercises/09/extensions.conf" target="_blank" rel="noopener"><code>exercises/09/extensions.conf</code></a>:</p>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode ini"><code class="sourceCode ini"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[general]</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="dt">static</span><span class="ot">=</span><span class="kw">yes</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="dt">writeprotect</span><span class="ot">=</span><span class="kw">no</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="dt">clearglobalvars</span><span class="ot">=</span><span class="kw">no</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="kw">[globals]</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="co">; Everything else is in its own file in /etc/asterisk/extensions.d/</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a><span class="co">#include &quot;extensions.d/*.conf&quot;</span></span></code></pre></div>
+<p><code>#include</code> reads other files as if their text were in this
+place. The path is relative to <code>/etc/asterisk</code>.
+<code>#</code> does not start a comment here.</p>
+<ul>
+<li><code>[general]</code> and <code>[globals]</code> are special
+sections. <code>[globals]</code> holds variables for the whole dialplan.
+It is empty for now.</li>
+<li><code>static=yes</code> and <code>writeprotect=no</code> are the
+usual settings. <code>clearglobalvars=no</code> keeps global variables
+during a reload.</li>
+</ul>
+<p>Install the new files. The first one replaces your old dialplan:</p>
+<pre><code>$ sudo install -o asterisk -g asterisk -m 640 exercises/09/extensions.conf /etc/asterisk/
+$ sudo install -o asterisk -g asterisk -m 640 exercises/09/extensions.d/09-basics.conf /etc/asterisk/extensions.d/
+$ sudo asterisk -rx &quot;dialplan reload&quot;</code></pre>
+<div class="warn">
+<p>There must always be at least one file that matches
+<code>extensions.d/*.conf</code>. If the directory is empty, Asterisk
+refuses to read the whole dialplan and says that the include "does not
+exist".</p>
+</div>
+<p>The same context can appear in several files. Asterisk puts the parts
+together. The homework uses that: each starter file adds one extension
+to <code>[office]</code>.</p>
+<div class="try-this">
+<p>Dial 1001, the echo test, and speak. You hear yourself with a short
+delay. That is the time your voice needs to go to the server and back.
+Press <code>#</code> to leave. The echo test tells you whether sound
+works in <em>both</em> directions, so it is the first thing to try when
+somebody complains about sound.</p>
+</div>
+<h2 id="reading-a-dialplan-of-somebody-else">Reading a dialplan of
+somebody else</h2>
+<p>Read it like a program: find the context of the phone, find the
+number, and follow the steps with your finger. When a condition comes,
+decide which value it has and jump. Then compare with the console. If
+they differ, look at the last step where they agreed.</p>
+<h2 id="homework">Homework</h2>
+<p>Copy each file to <code>/etc/asterisk/extensions.d/</code> under the
+name in its first lines, and reload.</p>
+<div class="homework">
+<h3 id="problem-1--opening-hours">Problem 1 — Opening hours</h3>
+<p>3091 answers, waits a second, says "hours", then 8, then 17.
+<a class="src-link" href="../exercises/09/homework/01-shop-hours.conf" target="_blank" rel="noopener"><code>exercises/09/homework/01-shop-hours.conf</code></a>.</p>
+<h3 id="problem-2--second-chance">Problem 2 — Second chance</h3>
+<p>3092 rings phone 102 for ten seconds, then 101 for ten seconds. If
+nobody answers, it plays <code>vm-nobodyavail</code>.
+<a class="src-link" href="../exercises/09/homework/02-second-chance.conf" target="_blank" rel="noopener"><code>exercises/09/homework/02-second-chance.conf</code></a>.</p>
+<h3 id="problem-3--fix-the-dialplan">Problem 3 — Fix the dialplan</h3>
+<p>3093 should say "hello world" and the number 2026. It has three
+mistakes.
+<a class="src-link" href="../exercises/09/homework/03-fix-the-dialplan.conf" target="_blank" rel="noopener"><code>exercises/09/homework/03-fix-the-dialplan.conf</code></a>.</p>
+<h3 id="challenge--countdown">Challenge — Countdown</h3>
+<p>3094 counts from 5 down to 1 and then beeps, with a label and a jump
+backwards. <a class="src-link" href="../exercises/09/homework/04-countdown.conf" target="_blank" rel="noopener"><code>exercises/09/homework/04-countdown.conf</code></a>.</p>
+</div>
+<p>Stuck or finished? Open the <a
+href="09-writing-a-dialplan-solutions.html">homework solutions
+page</a>.</p>
+
+    </article>
+    <nav class="pager">
+      <a class="prev" href="project-01-config-backup.html">Mini-project: Configuration backup</a>
+      <a class="next" href="09-writing-a-dialplan-solutions.html">09 Homework solutions</a>
+    </nav>
+    <p class="license">Text licensed under <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>. Code in exercises and projects licensed under <a href="https://www.apache.org/licenses/LICENSE-2.0" rel="license">Apache License 2.0</a>.</p>
+  </main>
+</div>
+<script>
+document.querySelectorAll('pre').forEach(function(pre) {
+  var wrap = document.createElement('div');
+  wrap.className = 'code-block';
+  pre.parentNode.insertBefore(wrap, pre);
+  wrap.appendChild(pre);
+
+  var btn = document.createElement('button');
+  btn.className = 'copy-btn';
+  btn.textContent = 'Copy';
+  wrap.appendChild(btn);
+
+  btn.addEventListener('click', function() {
+    var code = pre.querySelector('code') || pre;
+    navigator.clipboard.writeText(code.innerText).then(function() {
+      btn.textContent = 'Copied';
+      btn.classList.add('copied');
+      setTimeout(function() {
+        btn.textContent = 'Copy';
+        btn.classList.remove('copied');
+      }, 1500);
+    }).catch(function() {
+      var range = document.createRange();
+      range.selectNodeContents(code);
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    });
+  });
+});
+</script>
+</body>
+</html>

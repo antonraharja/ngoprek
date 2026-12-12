@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>20. Telepon dan saluran analog dengan DAHDI — Asterisk 101</title>
+  <meta name="description" content="Asterisk 101: Tidak semua gedung hanya punya telepon SIP. Mungkin ada mesin faks, telepon analog lama, atau saluran tembaga dari perusahaan telepon.">
+  <meta name="author" content="Anton Raharja via Claude">
+  <meta name="keywords" content="asterisk, asterisk 22, pbx, ip pbx, voip, sip, pjsip, belajar asterisk, tutorial asterisk, dialplan, voicemail, antrean telepon, ivr, sip trunk, freepbx, ubuntu server">
+  <link rel="canonical" href="https://ngoprek.org/asterisk-101/id/20-dahdi-cards.html">
+  <meta property="og:site_name" content="Ngoprek/Learn">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="20. Telepon dan saluran analog dengan DAHDI — Asterisk 101">
+  <meta property="og:description" content="Asterisk 101: Tidak semua gedung hanya punya telepon SIP. Mungkin ada mesin faks, telepon analog lama, atau saluran tembaga dari perusahaan telepon.">
+  <meta property="og:url" content="https://ngoprek.org/asterisk-101/id/20-dahdi-cards.html">
+  <meta property="og:image" content="https://ngoprek.org/og-image.png?v=74f27f6198">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ngoprek/Learn: programming and informatics learning books, in English and Bahasa Indonesia">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="alternate" type="text/markdown" href="20-dahdi-cards.md">
+  <meta property="og:locale" content="id_ID">
+  <meta property="og:locale:alternate" content="en_US">
+  <link rel="alternate" hreflang="en" href="https://ngoprek.org/asterisk-101/en/20-dahdi-cards.html">
+  <link rel="alternate" hreflang="id" href="https://ngoprek.org/asterisk-101/id/20-dahdi-cards.html">
+  <link rel="alternate" hreflang="x-default" href="https://ngoprek.org/asterisk-101/en/20-dahdi-cards.html">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ngoprek/Learn", "item": "https://ngoprek.org/"}, {"@type": "ListItem", "position": 2, "name": "Asterisk 101", "item": "https://ngoprek.org/asterisk-101/id/index.html"}, {"@type": "ListItem", "position": 3, "name": "20. Telepon dan saluran analog dengan DAHDI", "item": "https://ngoprek.org/asterisk-101/id/20-dahdi-cards.html"}]}, {"@type": "TechArticle", "headline": "20. Telepon dan saluran analog dengan DAHDI", "description": "Asterisk 101: Tidak semua gedung hanya punya telepon SIP. Mungkin ada mesin faks, telepon analog lama, atau saluran tembaga dari perusahaan telepon.", "url": "https://ngoprek.org/asterisk-101/id/20-dahdi-cards.html", "inLanguage": "id", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/", "isPartOf": {"@type": "Book", "name": "Asterisk 101", "url": "https://ngoprek.org/asterisk-101/id/index.html", "inLanguage": "id", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/"}}]}</script>
+  <link rel="stylesheet" href="../assets/style.css?v=38dd2a7799">
+</head>
+<body>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" hidden>
+<div class="layout">
+  <label for="nav-toggle" class="nav-burger" aria-label="Buka menu" title="Menu">
+    <span></span><span></span><span></span>
+  </label>
+  <label for="nav-toggle" class="nav-backdrop" aria-label="Tutup menu"></label>
+  <aside class="sidebar">
+    <a class="home-link" href="../../index.html">Semua buku</a>
+    <p class="book-title"><a href="../index.html">Asterisk 101</a></p>
+    <ul>
+<li><a href="index.html">Pengantar</a></li>
+</ul>
+<details class="nav-section"><summary>Bagian 1 — Persiapan</summary><ul>
+<li><a href="01-what-is-a-pbx.html">01 Apa itu sistem telepon?</a></li>
+<li><a href="02-linux-command-line.html">02 Baris perintah Linux</a></li>
+<li><a href="03-ubuntu-server.html">03 Ubuntu Server dan alamat tetap</a></li>
+<li><a href="04-remote-access-ssh.html">04 Akses jarak jauh dengan SSH</a></li>
+<li><a href="project-00-office-plan.html">Mini-proyek: Rencana kantor</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 2 — Panggilan pertama</summary><ul>
+<li><a href="05-installing-asterisk.html">05 Menginstal Asterisk</a></li>
+<li><a href="06-hello-friend.html">06 Halo, Teman</a></li>
+<li><a href="07-phone-to-phone-calls.html">07 Panggilan antartelepon</a></li>
+<li><a href="08-asterisk-console.html">08 Console Asterisk</a></li>
+<li><a href="project-01-config-backup.html">Mini-proyek: Backup konfigurasi</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 3 — Dialplan</summary><ul>
+<li><a href="09-writing-a-dialplan.html">09 Menulis dialplan</a></li>
+<li><a href="10-patterns-and-variables.html">10 Pattern dan variabel</a></li>
+<li><a href="11-files-and-templates.html">11 File dan template</a></li>
+<li><a href="12-structured-dialplan.html">12 Dialplan yang terstruktur</a></li>
+<li><a href="13-logic.html">13 Logika dalam dialplan</a></li>
+<li><a href="project-02-office-phone-system.html">Mini-proyek: Sistem telepon kantor</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 4 — Mencari masalah</summary><ul>
+<li><a href="14-log-files.html">14 File log</a></li>
+<li><a href="15-reading-sip.html">15 Membaca SIP</a></li>
+<li><a href="16-no-audio.html">16 Tidak ada suara</a></li>
+<li><a href="project-03-broken-office.html">Mini-proyek: Kantor yang rusak</a></li>
+</ul></details>
+<details class="nav-section" open><summary>Bagian 5 — Dunia luar</summary><ul>
+<li><a href="17-trunk-between-two-servers.html">17 Trunk antara dua server</a></li>
+<li><a href="18-registering-to-a-provider.html">18 Registrasi ke provider</a></li>
+<li><a href="19-outbound-routes.html">19 Panggilan keluar</a></li>
+<li><a href="20-dahdi-cards.html" class="current">20 Telepon dan saluran analog dengan DAHDI</a></li>
+<li><a href="project-04-two-offices.html">Mini-proyek: Dua kantor, satu saluran telepon</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 6 — Layanan</summary><ul>
+<li><a href="21-call-records.html">21 Catatan panggilan</a></li>
+<li><a href="22-recording-prompts.html">22 Merekam prompt sendiri</a></li>
+<li><a href="23-music-on-hold.html">23 Musik tunggu</a></li>
+<li><a href="24-conference-rooms.html">24 Ruang konferensi</a></li>
+<li><a href="25-ring-groups.html">25 Ring group</a></li>
+<li><a href="26-queues.html">26 Queue</a></li>
+<li><a href="27-voice-menu.html">27 Menu suara</a></li>
+<li><a href="28-voicemail.html">28 Voicemail</a></li>
+<li><a href="29-video-calls.html">29 Panggilan video</a></li>
+<li><a href="project-05-support-desk.html">Mini-proyek: Meja dukungan</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 7 — Menjalankannya dengan aman</summary><ul>
+<li><a href="30-securing-the-server.html">30 Mengamankan server</a></li>
+<li><a href="31-encrypted-calls.html">31 Panggilan terenkripsi</a></li>
+<li><a href="32-fail2ban.html">32 Fail2ban</a></li>
+<li><a href="33-freepbx.html">33 FreePBX</a></li>
+<li><a href="project-06-office-pbx.html">Proyek akhir: PBX kantor</a></li>
+</ul></details>
+    <div class="lang-switcher"><a href="../en/20-dahdi-cards.html">English</a> / <span class="lang-current">Bahasa Indonesia</span></div>
+  </aside>
+  <main>
+    <article>
+      <h1 id="20-telepon-dan-saluran-analog-dengan-dahdi">20. Telepon dan
+saluran analog dengan DAHDI</h1>
+<p>Tidak semua gedung hanya punya telepon SIP. Mungkin ada mesin faks,
+telepon analog lama, atau saluran tembaga dari perusahaan telepon.
+Sebuah kartu dengan soket telepon menghubungkan semua itu ke server.
+Driver untuk kartu seperti ini disebut <strong>DAHDI</strong> (Digium
+Asterisk Hardware Device Interface).</p>
+<p>Baca bab ini kalau kamu punya kartu seperti itu. Kalau tidak,
+langsung saja ke <a href="project-04-two-offices.html">proyek Bagian
+5</a>. Tidak ada bab setelah ini yang bergantung padanya.</p>
+<div class="note">
+<p>Konfigurasi di bab ini tidak diuji dengan kartu sungguhan. Paket
+software-nya diinstal dan driver-nya di-build di Ubuntu 26.04. Output
+<code>dahdi_hardware</code> dan <code>dahdi_cfg</code> tergantung
+kartumu, jadi di sini output itu dijelaskan, bukan ditampilkan.</p>
+</div>
+<h2 id="apakah-kamu-butuh-kartu">Apakah kamu butuh kartu?</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Kamu punya</th>
+<th>Solusi yang lebih sederhana</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dua telepon analog atau satu faks</td>
+<td><strong>ATA</strong>, kotak kecil dengan soket jaringan dan soket
+telepon. Alat ini registrasi seperti telepon SIP.</td>
+</tr>
+<tr>
+<td>Satu saluran analog</td>
+<td>Gateway FXO, kotak sejenis untuk arah sebaliknya.</td>
+</tr>
+<tr>
+<td>Saluran digital dengan 30 channel (E1)</td>
+<td>Kartu, atau gateway.</td>
+</tr>
+</tbody>
+</table></div>
+<p>ATA atau gateway bisa dipakai dengan mesin virtual dan tidak
+membutuhkan driver. Kartu membutuhkan server fisik dengan slot kosong.
+VirtualBox tidak bisa meneruskan kartu seperti itu ke mesin virtual.
+Untuk instalasi baru, sebaiknya pilih kotaknya. Bab ini untuk kartu yang
+sudah ada.</p>
+<h2 id="fxs-dan-fxo">FXS dan FXO</h2>
+<p>Saluran analog punya dua ujung yang tidak sama:</p>
+<ul>
+<li>Ujung yang memberi daya dan membuat telepon berdering adalah
+<strong>FXS</strong> (<em>station</em>). Telepon dicolokkan ke soket
+FXS.</li>
+<li>Ujung yang menerima dering adalah <strong>FXO</strong>
+(<em>office</em>). Saluran dari perusahaan telepon dicolokkan ke soket
+FXO.</li>
+</ul>
+<div class="flowchart"><svg class="fc" width="1013" height="84" viewBox="-37 0 1013 84" role="img" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="fc-arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" class="fc-arrowhead"/></marker></defs>
+<path class="fc-edge" d="M 42.0,62.0 L 42.0,42.0 L 208.2,42.0" fill="none" marker-end="url(#fc-arrow)"/>
+<path class="fc-edge" d="M 252.0,62.0 L 252.0,42.0 L 418.2,42.0" fill="none" marker-end="url(#fc-arrow)"/>
+<path class="fc-edge" d="M 462.0,62.0 L 462.0,42.0 L 628.2,42.0" fill="none" marker-end="url(#fc-arrow)"/>
+<path class="fc-edge" d="M 672.0,62.0 L 672.0,42.0 L 802.2,42.0" fill="none" marker-end="url(#fc-arrow)"/>
+<ellipse class="fc-term" cx="42" cy="42" rx="65" ry="20"/><text class="fc-text" text-anchor="middle" dominant-baseline="central"><tspan x="42" y="42.0">Telepon analog</tspan></text>
+<rect class="fc-action" x="208" y="22" width="88" height="40" rx="6"/><text class="fc-text" text-anchor="middle" dominant-baseline="central"><tspan x="252" y="42.0">Port FXS</tspan></text>
+<rect class="fc-action" x="418" y="22" width="88" height="40" rx="6"/><text class="fc-text" text-anchor="middle" dominant-baseline="central"><tspan x="462" y="42.0">Asterisk</tspan></text>
+<rect class="fc-action" x="628" y="22" width="88" height="40" rx="6"/><text class="fc-text" text-anchor="middle" dominant-baseline="central"><tspan x="672" y="42.0">Port FXO</tspan></text>
+<ellipse class="fc-term" cx="882" cy="42" rx="80" ry="28"/><text class="fc-text" text-anchor="middle" dominant-baseline="central"><tspan x="882" y="33.5">Saluran dari</tspan><tspan x="882" y="50.5">perusahaan telepon</tspan></text>
+</svg></div>
+
+<div class="warn">
+<p>Jangan pernah mencolokkan saluran dari perusahaan telepon atau soket
+dinding ke port FXS. Kedua sisi memberi daya, dan kartunya bisa
+rusak.</p>
+</div>
+<p>Konfigurasinya memakai nama-nama ini secara terbalik: port untuk
+telepon memakai <strong>signalling</strong> <code>fxo</code>, karena
+port itu harus berbicara dengan perangkat yang berperilaku seperti FXO.
+Kalau jenis port-nya FXS, tulis <code>fxo_ks</code>. Kalau FXO, tulis
+<code>fxs_ks</code>.</p>
+<h2 id="instal">Instal</h2>
+<pre><code>$ sudo apt install dahdi dahdi-dkms asterisk-dahdi linux-headers-generic</code></pre>
+<ul>
+<li><code>dahdi-dkms</code> mem-build driver kernel di server-mu. Driver
+itu di-build lagi setelah setiap pembaruan kernel, karena itu header
+kernel dibutuhkan.</li>
+<li><code>dahdi</code> berisi alat-alatnya.</li>
+<li><code>asterisk-dahdi</code> menghubungkan keduanya ke Asterisk.</li>
+</ul>
+<p>Beberapa kartu juga membutuhkan <code>dahdi-firmware-nonfree</code>.
+Kalau sebuah module mengeluh soal firmware yang tidak ada, instal paket
+itu.</p>
+<p>Cari kartunya:</p>
+<pre><code>$ sudo dahdi_hardware</code></pre>
+<p>Perintah ini mencetak satu baris per kartu, dengan nama driver-nya.
+Kalau tidak mencetak apa-apa, kartunya tidak dikenali: periksa apakah
+kartunya terpasang dengan benar di slot, dan cari namanya di daftar
+hardware yang didukung.</p>
+<h2 id="atur-driver">Atur driver</h2>
+<pre><code>$ sudo dahdi_genconf
+$ sudo dahdi_cfg -vv</code></pre>
+<p><code>dahdi_genconf</code> memeriksa hardware dan menulis dua file:
+<code>/etc/dahdi/system.conf</code> untuk driver dan
+<code>/etc/asterisk/dahdi-channels.conf</code> untuk Asterisk.
+<code>dahdi_cfg</code> menerapkan file pertama dan menampilkan daftar
+channel-nya.</p>
+<p>Setiap negara punya nada pilih dan nada sibuknya sendiri. Tentukan
+negaramu di <code>/etc/dahdi/system.conf</code>, lalu jalankan
+<code>dahdi_cfg</code> lagi:</p>
+<pre><code>loadzone = id
+defaultzone = id</code></pre>
+<h2 id="atur-asterisk">Atur Asterisk</h2>
+<p><a class="src-link" href="../exercises/20/chan_dahdi.conf" target="_blank" rel="noopener"><code>exercises/20/chan_dahdi.conf</code></a> meng-include file yang
+dihasilkan tadi:</p>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode ini"><code class="sourceCode ini"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[trunkgroups]</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="kw">[channels]</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="dt">usecallerid</span><span class="ot">=</span><span class="kw">yes</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="dt">hidecallerid</span><span class="ot">=</span><span class="kw">no</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="dt">echocancel</span><span class="ot">=</span><span class="kw">yes</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="dt">echocancelwhenbridged</span><span class="ot">=</span><span class="kw">no</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a><span class="co">; Analog lines do not say &quot;the caller hung up&quot;. Listen for the busy tone.</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a><span class="dt">busydetect</span><span class="ot">=</span><span class="kw">yes</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a><span class="dt">busycount</span><span class="ot">=</span><span class="dv">6</span></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a><span class="co">; The file that dahdi_genconf writes.</span></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a><span class="co">#include dahdi-channels.conf</span></span></code></pre></div>
+<p>Saluran analog tidak memberi tahu bahwa sisi lain sudah menutup
+telepon. Saluran itu hanya memutar nada sibuk. <code>busydetect</code>
+mendengarkan nada itu. Tanpanya, sebuah saluran bisa tetap terpakai
+berjam-jam setelah panggilan berakhir.</p>
+<p>Seperti inilah kira-kira isi file yang dihasilkan untuk kartu dengan
+dua telepon dan dua saluran, setelah kamu mengubah <code>context</code>,
+<code>callerid</code> dan <code>group</code>:</p>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode ini"><code class="sourceCode ini"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co">; Port 1: an analog phone. A port for a phone uses fxo signalling.</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="dt">signalling</span><span class="ot">=</span><span class="st">fxo_ks</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="dt">callerid</span><span class="ot">=</span><span class="st">&quot;Analog Phone 1&quot; &lt;5511&gt;</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="dt">context</span><span class="ot">=</span><span class="st">office</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="dt">channel </span><span class="ot">=</span><span class="st">&gt; 1</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a><span class="co">; Port 2: another analog phone.</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a><span class="dt">signalling</span><span class="ot">=</span><span class="st">fxo_ks</span></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a><span class="dt">callerid</span><span class="ot">=</span><span class="st">&quot;Analog Phone 2&quot; &lt;5512&gt;</span></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a><span class="dt">context</span><span class="ot">=</span><span class="st">office</span></span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a><span class="dt">channel </span><span class="ot">=</span><span class="st">&gt; 2</span></span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a><span class="co">; Ports 3 and 4: lines from the phone company. They use fxs signalling.</span></span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a><span class="dt">signalling</span><span class="ot">=</span><span class="st">fxs_ks</span></span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a><span class="dt">callerid</span><span class="ot">=</span><span class="st">asreceived</span></span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a><span class="dt">group</span><span class="ot">=</span><span class="dv">0</span></span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a><span class="dt">context</span><span class="ot">=</span><span class="st">from-pstn</span></span>
+<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a><span class="dt">channel </span><span class="ot">=</span><span class="st">&gt; 3-4</span></span></code></pre></div>
+<p><code>channel =&gt; 1</code> memakai semua pengaturan yang ditulis
+<strong>di atasnya</strong>. Di file ini, urutan itu penting.
+<code>group=0</code> memasukkan kedua saluran ke satu grup, supaya
+sebuah panggilan memakai saluran yang kosong.</p>
+<p>Restart Asterisk dan lihat:</p>
+<pre><code>$ sudo install -o asterisk -g asterisk -m 640 exercises/20/chan_dahdi.conf /etc/asterisk/
+$ sudo chown asterisk:asterisk /etc/asterisk/dahdi-channels.conf
+$ sudo asterisk -rx &quot;core restart now&quot;
+$ sudo asterisk -rx &quot;dahdi show channels&quot;</code></pre>
+<h2 id="dialplan">Dialplan</h2>
+<div class="sourceCode" id="cb8"><pre
+class="sourceCode ini"><code class="sourceCode ini"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[internal]</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="dt">exten </span><span class="ot">=</span><span class="st"> _551[12],1,NoOp(Internal call from ${CALLERID(num)} to ${EXTEN})</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Dial(DAHDI/$[${EXTEN} - 5510],20)</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Playback(vm-nobodyavail)</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Hangup()</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="co">; An analog line does not say which number was dialled, so every call arrives</span></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a><span class="co">; at the extension s.</span></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a><span class="kw">[from-pstn]</span></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a><span class="dt">exten </span><span class="ot">=</span><span class="st"> s,1,NoOp(Call from the phone line, caller ${CALLERID(num)})</span></span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Goto(internal,5500,1)</span></span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a><span class="co">; Local numbers through the first free line of group 0.</span></span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a><span class="co">; Use this context instead of [out-local] from Chapter 19.</span></span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a><span class="kw">[out-local-dahdi]</span></span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a><span class="dt">exten </span><span class="ot">=</span><span class="st"> _9NXXXXX.,1,NoOp(Local call from ${CALLERID(num)} to ${EXTEN:1})</span></span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Dial(DAHDI/g0/${EXTEN:1},60)</span></span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Playback(all-circuits-busy-now)</span></span>
+<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Hangup()</span></span></code></pre></div>
+<ul>
+<li><code>Dial(DAHDI/1,20)</code> membunyikan telepon di port 1. 5511
+dikurangi 5510 hasilnya 1.</li>
+<li><code>DAHDI/g0/number</code> mengambil saluran kosong pertama dari
+grup 0 dan menghubungi nomornya di sana. <code>G0</code> mencari dari
+saluran terakhir ke yang pertama.</li>
+<li>Panggilan dari saluran analog tiba di extension <code>s</code>.
+Perusahaan telepon tidak memberi tahu nomor mana yang dihubungi, karena
+nomornya hanya satu.</li>
+</ul>
+<p>Untuk memakai saluran itu sebagai pengganti provider SIP untuk
+panggilan lokal, ganti <code>out-local</code> dengan
+<code>out-local-dahdi</code> di <code>phones.conf</code>. Saluran
+tembaga juga pilihan yang baik untuk panggilan darurat. Saluran itu
+biasanya tetap berfungsi saat internet mati.</p>
+<h2 id="kalau-tidak-berhasil">Kalau tidak berhasil</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Yang kamu lihat</th>
+<th>Yang perlu diperiksa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>dahdi_hardware</code> tidak menampilkan apa-apa</td>
+<td>Slotnya, dan <code>sudo dmesg</code> untuk pesan tentang kartu
+itu.</td>
+</tr>
+<tr>
+<td><code>dahdi_cfg</code> melaporkan error untuk sebuah channel</td>
+<td><code>fxs</code> dan <code>fxo</code> tertukar di
+<code>system.conf</code>.</td>
+</tr>
+<tr>
+<td>Module tidak dimuat setelah pembaruan kernel</td>
+<td><code>sudo dkms status</code>, dan apakah header untuk kernel yang
+baru sudah terinstal.</td>
+</tr>
+<tr>
+<td>Kamu mendengar suaramu sendiri</td>
+<td>Gema. Peredam gema diatur di <code>system.conf</code>, misalnya
+<code>echocanceller=mg2,3-4</code>.</td>
+</tr>
+<tr>
+<td>Saluran tetap sibuk setelah panggilan</td>
+<td><code>busydetect</code>, dan <code>defaultzone</code> untuk nada di
+negaramu.</td>
+</tr>
+<tr>
+<td>Asterisk tidak mengenal <code>DAHDI</code></td>
+<td><code>module show like dahdi</code>. Apakah
+<code>asterisk-dahdi</code> sudah terinstal?</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="pr">PR</h2>
+<p>Bab ini tidak punya halaman solusi.</p>
+<div class="homework">
+<h3 id="soal-1--apa-dicolokkan-ke-mana">Soal 1 — Apa dicolokkan ke
+mana?</h3>
+<p>Gambar sebuah kartu dengan empat port dan tulis FXS atau FXO di
+samping masing-masing: satu mesin faks, satu telepon analog di gudang,
+dua saluran dari perusahaan telepon. Tambahkan signalling yang harus
+ditulis di file.</p>
+<h3 id="soal-2--dua-jalan-ke-luar">Soal 2 — Dua jalan ke luar</h3>
+<p>Tulis <code>[dial-out]</code> dari Bab 19 supaya panggilan lokal
+memakai <code>DAHDI/g0</code> dulu, dan provider SIP kalau semua saluran
+sibuk. Nilai <code>DIALSTATUS</code> mana yang kamu perkirakan saat
+tidak ada saluran yang kosong?</p>
+<h3 id="tantangan--tanpa-kartu">Tantangan — Tanpa kartu</h3>
+<p>Cari harga dan manual sebuah ATA dengan dua soket. Tulis akun yang
+dibutuhkannya di <code>pjsip.d/phones.conf</code>. Apa bedanya dengan
+akun untuk softphone?</p>
+</div>
+<p>Lanjutkan ke <a href="project-04-two-offices.html">proyek Bagian
+5</a>.</p>
+
+    </article>
+    <nav class="pager">
+      <a class="prev" href="19-outbound-routes-solutions.html">19 Solusi PR</a>
+      <a class="next" href="project-04-two-offices.html">Mini-proyek: Dua kantor, satu saluran telepon</a>
+    </nav>
+    <p class="license">Teks berlisensi <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>. Kode di latihan dan proyek berlisensi <a href="https://www.apache.org/licenses/LICENSE-2.0" rel="license">Apache License 2.0</a>.</p>
+  </main>
+</div>
+<script>
+document.querySelectorAll('pre').forEach(function(pre) {
+  var wrap = document.createElement('div');
+  wrap.className = 'code-block';
+  pre.parentNode.insertBefore(wrap, pre);
+  wrap.appendChild(pre);
+
+  var btn = document.createElement('button');
+  btn.className = 'copy-btn';
+  btn.textContent = 'Salin';
+  wrap.appendChild(btn);
+
+  btn.addEventListener('click', function() {
+    var code = pre.querySelector('code') || pre;
+    navigator.clipboard.writeText(code.innerText).then(function() {
+      btn.textContent = 'Disalin';
+      btn.classList.add('copied');
+      setTimeout(function() {
+        btn.textContent = 'Salin';
+        btn.classList.remove('copied');
+      }, 1500);
+    }).catch(function() {
+      var range = document.createRange();
+      range.selectNodeContents(code);
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    });
+  });
+});
+</script>
+</body>
+</html>

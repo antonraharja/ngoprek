@@ -4,6 +4,7 @@
 
 ## Books
 
+- [Asterisk 101](https://ngoprek.org/asterisk-101/): A hands-on book about building an office phone system with Asterisk, from the first call to a secured server. Languages: [English](https://ngoprek.org/asterisk-101/en/), [Bahasa Indonesia](https://ngoprek.org/asterisk-101/id/)
 - [C 101](https://ngoprek.org/c-101/): A C programming book for new programmers, from first steps to small command-line tools. Languages: [English](https://ngoprek.org/c-101/en/), [Bahasa Indonesia](https://ngoprek.org/c-101/id/)
 - [Go 101](https://ngoprek.org/go-101/): A Go programming book for new programmers, from first steps to small useful apps: command-line tools, concurrency, web servers and JSON APIs. Languages: [English](https://ngoprek.org/go-101/en/), [Bahasa Indonesia](https://ngoprek.org/go-101/id/)
 - [Lua 101](https://ngoprek.org/lua-101/): A Lua 5.4 programming book for new programmers, building toward scripting in Roblox. Languages: [English](https://ngoprek.org/lua-101/en/), [Bahasa Indonesia](https://ngoprek.org/lua-101/id/)

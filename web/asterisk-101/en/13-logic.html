@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>13. Logic in the dialplan — Asterisk 101</title>
+  <meta name="description" content="Asterisk 101: The office closes at five. A colleague forwards calls while travelling.">
+  <meta name="author" content="Anton Raharja via Claude">
+  <meta name="keywords" content="asterisk, asterisk 22, pbx, ip pbx, voip, sip, pjsip, learn asterisk, asterisk tutorial, dialplan, voicemail, call queue, ivr, sip trunk, freepbx, ubuntu server">
+  <link rel="canonical" href="https://ngoprek.org/asterisk-101/en/13-logic.html">
+  <meta property="og:site_name" content="Ngoprek/Learn">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="13. Logic in the dialplan — Asterisk 101">
+  <meta property="og:description" content="Asterisk 101: The office closes at five. A colleague forwards calls while travelling.">
+  <meta property="og:url" content="https://ngoprek.org/asterisk-101/en/13-logic.html">
+  <meta property="og:image" content="https://ngoprek.org/og-image.png?v=74f27f6198">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ngoprek/Learn: programming and informatics learning books, in English and Bahasa Indonesia">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="alternate" type="text/markdown" href="13-logic.md">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="id_ID">
+  <link rel="alternate" hreflang="en" href="https://ngoprek.org/asterisk-101/en/13-logic.html">
+  <link rel="alternate" hreflang="id" href="https://ngoprek.org/asterisk-101/id/13-logic.html">
+  <link rel="alternate" hreflang="x-default" href="https://ngoprek.org/asterisk-101/en/13-logic.html">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ngoprek/Learn", "item": "https://ngoprek.org/"}, {"@type": "ListItem", "position": 2, "name": "Asterisk 101", "item": "https://ngoprek.org/asterisk-101/en/index.html"}, {"@type": "ListItem", "position": 3, "name": "13. Logic in the dialplan", "item": "https://ngoprek.org/asterisk-101/en/13-logic.html"}]}, {"@type": "TechArticle", "headline": "13. Logic in the dialplan", "description": "Asterisk 101: The office closes at five. A colleague forwards calls while travelling.", "url": "https://ngoprek.org/asterisk-101/en/13-logic.html", "inLanguage": "en", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/", "isPartOf": {"@type": "Book", "name": "Asterisk 101", "url": "https://ngoprek.org/asterisk-101/en/index.html", "inLanguage": "en", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/"}}]}</script>
+  <link rel="stylesheet" href="../assets/style.css?v=38dd2a7799">
+</head>
+<body>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" hidden>
+<div class="layout">
+  <label for="nav-toggle" class="nav-burger" aria-label="Open menu" title="Menu">
+    <span></span><span></span><span></span>
+  </label>
+  <label for="nav-toggle" class="nav-backdrop" aria-label="Close menu"></label>
+  <aside class="sidebar">
+    <a class="home-link" href="../../index.html">All books</a>
+    <p class="book-title"><a href="../index.html">Asterisk 101</a></p>
+    <ul>
+<li><a href="index.html">Introduction</a></li>
+</ul>
+<details class="nav-section"><summary>Part 1 — Getting ready</summary><ul>
+<li><a href="01-what-is-a-pbx.html">01 What is a phone system?</a></li>
+<li><a href="02-linux-command-line.html">02 The Linux command line</a></li>
+<li><a href="03-ubuntu-server.html">03 Ubuntu Server and a fixed address</a></li>
+<li><a href="04-remote-access-ssh.html">04 Remote access with SSH</a></li>
+<li><a href="project-00-office-plan.html">Mini-project: Office plan</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 2 — First calls</summary><ul>
+<li><a href="05-installing-asterisk.html">05 Installing Asterisk</a></li>
+<li><a href="06-hello-friend.html">06 Hello, Friend</a></li>
+<li><a href="07-phone-to-phone-calls.html">07 Phone-to-phone calls</a></li>
+<li><a href="08-asterisk-console.html">08 The Asterisk console</a></li>
+<li><a href="project-01-config-backup.html">Mini-project: Configuration backup</a></li>
+</ul></details>
+<details class="nav-section" open><summary>Part 3 — The dialplan</summary><ul>
+<li><a href="09-writing-a-dialplan.html">09 Writing a dialplan</a></li>
+<li><a href="10-patterns-and-variables.html">10 Patterns and variables</a></li>
+<li><a href="11-files-and-templates.html">11 Files and templates</a></li>
+<li><a href="12-structured-dialplan.html">12 A structured dialplan</a></li>
+<li><a href="13-logic.html" class="current">13 Logic in the dialplan</a></li>
+<li><a href="project-02-office-phone-system.html">Mini-project: Office phone system</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 4 — Finding problems</summary><ul>
+<li><a href="14-log-files.html">14 Log files</a></li>
+<li><a href="15-reading-sip.html">15 Reading SIP</a></li>
+<li><a href="16-no-audio.html">16 No sound</a></li>
+<li><a href="project-03-broken-office.html">Mini-project: The broken office</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 5 — The outside world</summary><ul>
+<li><a href="17-trunk-between-two-servers.html">17 A trunk between two servers</a></li>
+<li><a href="18-registering-to-a-provider.html">18 Registering with a provider</a></li>
+<li><a href="19-outbound-routes.html">19 Calls to the outside</a></li>
+<li><a href="20-dahdi-cards.html">20 Analog phones and lines with DAHDI</a></li>
+<li><a href="project-04-two-offices.html">Mini-project: Two offices, one phone line</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 6 — Services</summary><ul>
+<li><a href="21-call-records.html">21 Call records</a></li>
+<li><a href="22-recording-prompts.html">22 Recording your own prompts</a></li>
+<li><a href="23-music-on-hold.html">23 Music on hold</a></li>
+<li><a href="24-conference-rooms.html">24 Conference rooms</a></li>
+<li><a href="25-ring-groups.html">25 Ring groups</a></li>
+<li><a href="26-queues.html">26 Queues</a></li>
+<li><a href="27-voice-menu.html">27 A voice menu</a></li>
+<li><a href="28-voicemail.html">28 Voicemail</a></li>
+<li><a href="29-video-calls.html">29 Video calls</a></li>
+<li><a href="project-05-support-desk.html">Mini-project: The support desk</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 7 — Running it safely</summary><ul>
+<li><a href="30-securing-the-server.html">30 Securing the server</a></li>
+<li><a href="31-encrypted-calls.html">31 Encrypted calls</a></li>
+<li><a href="32-fail2ban.html">32 Fail2ban</a></li>
+<li><a href="33-freepbx.html">33 FreePBX</a></li>
+<li><a href="project-06-office-pbx.html">Final project: Office PBX</a></li>
+</ul></details>
+    <div class="lang-switcher"><span class="lang-current">English</span> / <a href="../id/13-logic.html">Bahasa Indonesia</a></div>
+  </aside>
+  <main>
+    <article>
+      <h1 id="13-logic-in-the-dialplan">13. Logic in the dialplan</h1>
+<p>The office closes at five. A colleague forwards calls while
+travelling. To handle this, the dialplan has to look at the clock,
+remember values, and reuse steps without copying them.</p>
+<h2 id="time">Time</h2>
+<p><code>GotoIfTime</code> jumps when the current time is inside a
+range:</p>
+<pre><code>GotoIfTime(times,weekdays,days of the month,months?label)</code></pre>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Example</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>08:00-17:00,mon-fri,*,*</code></td>
+<td>Monday to Friday, 8 to 17</td>
+</tr>
+<tr>
+<td><code>*,sat&amp;sun,*,*</code></td>
+<td>the weekend</td>
+</tr>
+<tr>
+<td><code>*,*,17,aug</code></td>
+<td>17 August</td>
+</tr>
+<tr>
+<td><code>*,*,24-31,dec</code></td>
+<td>the last week of December</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>*</code> means <em>any</em>. The last minute of a time range
+still counts: <code>08:00-17:00</code> ends when the clock shows
+17:01.</p>
+<p>The office number 5500 rings the front desk during office hours. At
+other times it says that the number is not in service:</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode ini"><code class="sourceCode ini"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="dt">exten </span><span class="ot">=</span><span class="st"> 5500,1,GotoIfTime(08:00-17:00,mon-fri,*,*?open)</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Playback(ss-noservice)</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Hangup()</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n(open),Gosub(ring-phone,s,1(101,20))</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Hangup()</span></span></code></pre></div>
+<p>The server's clock and time zone decide, so check <code>date</code>
+if 5500 does the wrong thing.</p>
+<h2 id="a-subroutine">A subroutine</h2>
+<p>"Ring a phone, then handle busy and no answer" is needed for 5501 to
+5504 and for 5500. Write it once, and call it with
+<code>Gosub</code>:</p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode ini"><code class="sourceCode ini"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[ring-phone]</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="dt">exten </span><span class="ot">=</span><span class="st"> s,1,Dial(PJSIP/${ARG1},${ARG2})</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,GotoIf($[&quot;${DIALSTATUS}&quot; = &quot;BUSY&quot;]?busy)</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Playback(vm-nobodyavail)</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Return()</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n(busy),Busy(10)</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Return()</span></span></code></pre></div>
+<pre><code>Gosub(context,extension,priority(argument1,argument2))</code></pre>
+<p><code>Gosub(ring-phone,s,1(101,20))</code> jumps to extension
+<code>s</code> in <code>[ring-phone]</code>. There, <code>${ARG1}</code>
+is <code>101</code> and <code>${ARG2}</code> is <code>20</code>.
+<code>Return()</code> goes back to the step after the
+<code>Gosub</code>. <code>s</code> is the usual name for an extension
+that is not dialled by anybody.</p>
+<p>In old examples you will find <code>Macro()</code> for this purpose.
+It was removed in Asterisk 21.</p>
+<h2 id="remember-something">Remember something</h2>
+<p>Channel variables disappear when the call ends.
+<strong>AstDB</strong> is a small database inside Asterisk that keeps
+values, even after a restart. A value has a family and a key, like a
+folder and a file name:</p>
+<pre><code>Set(DB(forward/5502)=5503)        ; store
+${DB(forward/5502)}               ; read, empty if it does not exist
+${DB_DELETE(forward/5502)}        ; read and delete</code></pre>
+<p>With this, people can forward their calls from their own phone:
+<code>*725503</code> forwards to 5503, <code>*73</code> ends it.</p>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode ini"><code class="sourceCode ini"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[services]</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="dt">exten </span><span class="ot">=</span><span class="st"> _*72550[1-4],1,Answer()</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Set(DB(forward/${CALLERID(num)})=${EXTEN:3})</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Wait(1)</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Playback(call-forwarding&amp;is-set-to)</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,SayDigits(${EXTEN:3})</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Hangup()</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a><span class="dt">exten </span><span class="ot">=</span><span class="st"> *73,1,Answer()</span></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Set(OLD=${DB_DELETE(forward/${CALLERID(num)})})</span></span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Wait(1)</span></span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Playback(call-forwarding&amp;de-activated)</span></span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Hangup()</span></span></code></pre></div>
+<p><code>${CALLERID(num)}</code> is the extension of the phone that
+dials, so everybody can only forward their own number. The pattern
+<code>_*72550[1-4]</code> accepts only our own extensions as the target.
+Without that limit, somebody could forward the office phone to an
+expensive number in another country.</p>
+<h2 id="use-what-was-stored">Use what was stored</h2>
+<p><code>[internal]</code> looks in the database before it rings:</p>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode ini"><code class="sourceCode ini"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[internal]</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="dt">exten </span><span class="ot">=</span><span class="st"> _550[1-4],1,NoOp(Internal call from ${CALLERID(num)} to ${EXTEN})</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Set(TARGET=${EXTEN})</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,ExecIf($[&quot;${DB(forward/${EXTEN})}&quot; != &quot;&quot;]?Set(TARGET=${DB(forward/${EXTEN})}))</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Gosub(ring-phone,s,1(1${TARGET:2},20))</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Hangup()</span></span></code></pre></div>
+<p><code>ExecIf(condition?application)</code> runs one application if
+the condition is true, and goes on with the next line in any case. So
+<code>TARGET</code> is the number that was dialled, unless there is a
+forwarding.</p>
+<h2 id="install-and-try">Install and try</h2>
+<pre><code>$ sudo install -o asterisk -g asterisk -m 640 exercises/13/extensions.d/*.conf /etc/asterisk/extensions.d/
+$ sudo asterisk -rx &quot;dialplan reload&quot;</code></pre>
+<p>From 102, dial <code>*725503</code>. You hear "call forwarding is set
+to", and the number. Look into the database:</p>
+<pre><code>$ sudo asterisk -rx &quot;database show forward&quot;
+/forward/5502                                     : 5503
+1 results found.</code></pre>
+<p>Now call 5502 from 101:</p>
+<pre><code>-- Executing [5502@office:2] Set(&quot;PJSIP/101-00000001&quot;, &quot;TARGET=5502&quot;) in new stack
+-- Executing [5502@office:3] ExecIf(&quot;PJSIP/101-00000001&quot;, &quot;1?Set(TARGET=5503)&quot;) in new stack
+-- Executing [5502@office:4] Gosub(&quot;PJSIP/101-00000001&quot;, &quot;ring-phone,s,1(103,20)&quot;) in new stack
+-- Executing [s@ring-phone:1] Dial(&quot;PJSIP/101-00000001&quot;, &quot;PJSIP/103,20&quot;) in new stack</code></pre>
+<p>Dial <code>*73</code> from 102 to end it.</p>
+<div class="note">
+<p>Some phones keep <code>*</code> codes for themselves and do not send
+them. If nothing appears in the console, look for "feature codes" or
+"dial plan" in the settings of the phone.</p>
+</div>
+<div class="try-this">
+<p>Forward 5502 to 5503, and 5503 to 5502. What happens when somebody
+calls 5502? Predict it from the dialplan, then try.</p>
+</div>
+<h2 id="the-four-tools">The four tools</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>Question it answers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GotoIf</code></td>
+<td>Is this condition true? Then jump.</td>
+</tr>
+<tr>
+<td><code>ExecIf</code></td>
+<td>Is this condition true? Then do one thing.</td>
+</tr>
+<tr>
+<td><code>GotoIfTime</code></td>
+<td>Is it this time of the day or week? Then jump.</td>
+</tr>
+<tr>
+<td><code>Gosub</code></td>
+<td>Can I reuse these steps?</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="homework">Homework</h2>
+<div class="homework">
+<h3 id="problem-1--lunch-break">Problem 1 — Lunch break</h3>
+<p>3131 rings 101 from 08:00 to 12:00 and 13:00 to 17:00. During lunch
+it plays <code>please-try-call-later</code>, at other times
+<code>ss-noservice</code>.
+<a class="src-link" href="../exercises/13/homework/01-lunch-break.conf" target="_blank" rel="noopener"><code>exercises/13/homework/01-lunch-break.conf</code></a>.</p>
+<h3 id="problem-2--do-not-disturb">Problem 2 — Do not disturb</h3>
+<p><code>*78</code> turns "do not disturb" on for the caller's
+extension, <code>*79</code> turns it off. 3132 rings 5502 unless it is
+on. <a class="src-link" href="../exercises/13/homework/02-do-not-disturb.conf" target="_blank" rel="noopener"><code>exercises/13/homework/02-do-not-disturb.conf</code></a>.</p>
+<h3 id="challenge--count-the-calls">Challenge — Count the calls</h3>
+<p>Every call to 3134 adds one to a number in the database and says it.
+<a class="src-link" href="../exercises/13/homework/03-visitor-counter.conf" target="_blank" rel="noopener"><code>exercises/13/homework/03-visitor-counter.conf</code></a>.</p>
+</div>
+<p>Stuck or finished? Open the <a
+href="13-logic-solutions.html">homework solutions page</a>.</p>
+
+    </article>
+    <nav class="pager">
+      <a class="prev" href="12-structured-dialplan-solutions.html">12 Homework solutions</a>
+      <a class="next" href="13-logic-solutions.html">13 Homework solutions</a>
+    </nav>
+    <p class="license">Text licensed under <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>. Code in exercises and projects licensed under <a href="https://www.apache.org/licenses/LICENSE-2.0" rel="license">Apache License 2.0</a>.</p>
+  </main>
+</div>
+<script>
+document.querySelectorAll('pre').forEach(function(pre) {
+  var wrap = document.createElement('div');
+  wrap.className = 'code-block';
+  pre.parentNode.insertBefore(wrap, pre);
+  wrap.appendChild(pre);
+
+  var btn = document.createElement('button');
+  btn.className = 'copy-btn';
+  btn.textContent = 'Copy';
+  wrap.appendChild(btn);
+
+  btn.addEventListener('click', function() {
+    var code = pre.querySelector('code') || pre;
+    navigator.clipboard.writeText(code.innerText).then(function() {
+      btn.textContent = 'Copied';
+      btn.classList.add('copied');
+      setTimeout(function() {
+        btn.textContent = 'Copy';
+        btn.classList.remove('copied');
+      }, 1500);
+    }).catch(function() {
+      var range = document.createRange();
+      range.selectNodeContents(code);
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    });
+  });
+});
+</script>
+</body>
+</html>

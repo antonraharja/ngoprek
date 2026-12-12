@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>19. Panggilan keluar — Asterisk 101</title>
+  <meta name="description" content="Asterisk 101: Setiap panggilan keluar memakan biaya, dan harganya tergantung nomornya.">
+  <meta name="author" content="Anton Raharja via Claude">
+  <meta name="keywords" content="asterisk, asterisk 22, pbx, ip pbx, voip, sip, pjsip, belajar asterisk, tutorial asterisk, dialplan, voicemail, antrean telepon, ivr, sip trunk, freepbx, ubuntu server">
+  <link rel="canonical" href="https://ngoprek.org/asterisk-101/id/19-outbound-routes.html">
+  <meta property="og:site_name" content="Ngoprek/Learn">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="19. Panggilan keluar — Asterisk 101">
+  <meta property="og:description" content="Asterisk 101: Setiap panggilan keluar memakan biaya, dan harganya tergantung nomornya.">
+  <meta property="og:url" content="https://ngoprek.org/asterisk-101/id/19-outbound-routes.html">
+  <meta property="og:image" content="https://ngoprek.org/og-image.png?v=74f27f6198">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ngoprek/Learn: programming and informatics learning books, in English and Bahasa Indonesia">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="alternate" type="text/markdown" href="19-outbound-routes.md">
+  <meta property="og:locale" content="id_ID">
+  <meta property="og:locale:alternate" content="en_US">
+  <link rel="alternate" hreflang="en" href="https://ngoprek.org/asterisk-101/en/19-outbound-routes.html">
+  <link rel="alternate" hreflang="id" href="https://ngoprek.org/asterisk-101/id/19-outbound-routes.html">
+  <link rel="alternate" hreflang="x-default" href="https://ngoprek.org/asterisk-101/en/19-outbound-routes.html">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ngoprek/Learn", "item": "https://ngoprek.org/"}, {"@type": "ListItem", "position": 2, "name": "Asterisk 101", "item": "https://ngoprek.org/asterisk-101/id/index.html"}, {"@type": "ListItem", "position": 3, "name": "19. Panggilan keluar", "item": "https://ngoprek.org/asterisk-101/id/19-outbound-routes.html"}]}, {"@type": "TechArticle", "headline": "19. Panggilan keluar", "description": "Asterisk 101: Setiap panggilan keluar memakan biaya, dan harganya tergantung nomornya.", "url": "https://ngoprek.org/asterisk-101/id/19-outbound-routes.html", "inLanguage": "id", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/", "isPartOf": {"@type": "Book", "name": "Asterisk 101", "url": "https://ngoprek.org/asterisk-101/id/index.html", "inLanguage": "id", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/"}}]}</script>
+  <link rel="stylesheet" href="../assets/style.css?v=38dd2a7799">
+</head>
+<body>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" hidden>
+<div class="layout">
+  <label for="nav-toggle" class="nav-burger" aria-label="Buka menu" title="Menu">
+    <span></span><span></span><span></span>
+  </label>
+  <label for="nav-toggle" class="nav-backdrop" aria-label="Tutup menu"></label>
+  <aside class="sidebar">
+    <a class="home-link" href="../../index.html">Semua buku</a>
+    <p class="book-title"><a href="../index.html">Asterisk 101</a></p>
+    <ul>
+<li><a href="index.html">Pengantar</a></li>
+</ul>
+<details class="nav-section"><summary>Bagian 1 — Persiapan</summary><ul>
+<li><a href="01-what-is-a-pbx.html">01 Apa itu sistem telepon?</a></li>
+<li><a href="02-linux-command-line.html">02 Baris perintah Linux</a></li>
+<li><a href="03-ubuntu-server.html">03 Ubuntu Server dan alamat tetap</a></li>
+<li><a href="04-remote-access-ssh.html">04 Akses jarak jauh dengan SSH</a></li>
+<li><a href="project-00-office-plan.html">Mini-proyek: Rencana kantor</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 2 — Panggilan pertama</summary><ul>
+<li><a href="05-installing-asterisk.html">05 Menginstal Asterisk</a></li>
+<li><a href="06-hello-friend.html">06 Halo, Teman</a></li>
+<li><a href="07-phone-to-phone-calls.html">07 Panggilan antartelepon</a></li>
+<li><a href="08-asterisk-console.html">08 Console Asterisk</a></li>
+<li><a href="project-01-config-backup.html">Mini-proyek: Backup konfigurasi</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 3 — Dialplan</summary><ul>
+<li><a href="09-writing-a-dialplan.html">09 Menulis dialplan</a></li>
+<li><a href="10-patterns-and-variables.html">10 Pattern dan variabel</a></li>
+<li><a href="11-files-and-templates.html">11 File dan template</a></li>
+<li><a href="12-structured-dialplan.html">12 Dialplan yang terstruktur</a></li>
+<li><a href="13-logic.html">13 Logika dalam dialplan</a></li>
+<li><a href="project-02-office-phone-system.html">Mini-proyek: Sistem telepon kantor</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 4 — Mencari masalah</summary><ul>
+<li><a href="14-log-files.html">14 File log</a></li>
+<li><a href="15-reading-sip.html">15 Membaca SIP</a></li>
+<li><a href="16-no-audio.html">16 Tidak ada suara</a></li>
+<li><a href="project-03-broken-office.html">Mini-proyek: Kantor yang rusak</a></li>
+</ul></details>
+<details class="nav-section" open><summary>Bagian 5 — Dunia luar</summary><ul>
+<li><a href="17-trunk-between-two-servers.html">17 Trunk antara dua server</a></li>
+<li><a href="18-registering-to-a-provider.html">18 Registrasi ke provider</a></li>
+<li><a href="19-outbound-routes.html" class="current">19 Panggilan keluar</a></li>
+<li><a href="20-dahdi-cards.html">20 Telepon dan saluran analog dengan DAHDI</a></li>
+<li><a href="project-04-two-offices.html">Mini-proyek: Dua kantor, satu saluran telepon</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 6 — Layanan</summary><ul>
+<li><a href="21-call-records.html">21 Catatan panggilan</a></li>
+<li><a href="22-recording-prompts.html">22 Merekam prompt sendiri</a></li>
+<li><a href="23-music-on-hold.html">23 Musik tunggu</a></li>
+<li><a href="24-conference-rooms.html">24 Ruang konferensi</a></li>
+<li><a href="25-ring-groups.html">25 Ring group</a></li>
+<li><a href="26-queues.html">26 Queue</a></li>
+<li><a href="27-voice-menu.html">27 Menu suara</a></li>
+<li><a href="28-voicemail.html">28 Voicemail</a></li>
+<li><a href="29-video-calls.html">29 Panggilan video</a></li>
+<li><a href="project-05-support-desk.html">Mini-proyek: Meja dukungan</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 7 — Menjalankannya dengan aman</summary><ul>
+<li><a href="30-securing-the-server.html">30 Mengamankan server</a></li>
+<li><a href="31-encrypted-calls.html">31 Panggilan terenkripsi</a></li>
+<li><a href="32-fail2ban.html">32 Fail2ban</a></li>
+<li><a href="33-freepbx.html">33 FreePBX</a></li>
+<li><a href="project-06-office-pbx.html">Proyek akhir: PBX kantor</a></li>
+</ul></details>
+    <div class="lang-switcher"><a href="../en/19-outbound-routes.html">English</a> / <span class="lang-current">Bahasa Indonesia</span></div>
+  </aside>
+  <main>
+    <article>
+      <h1 id="19-panggilan-keluar">19. Panggilan keluar</h1>
+<p>Setiap panggilan keluar memakan biaya, dan harganya tergantung
+nomornya. Di bab ini kamu mengelompokkan nomor, menentukan siapa yang
+boleh memakai kelompok mana, dan membatasi kerugian kalau ada yang
+salah.</p>
+<h2 id="9-untuk-saluran-luar">9 untuk saluran luar</h2>
+<p>Untuk menelepon ke luar, orang menekan 9 dulu. Tanpa itu, Asterisk
+tidak bisa tahu apakah 5501 adalah seorang rekan kerja atau awal dari
+sebuah nomor di kota itu. Angka 9 dibuang sebelum nomornya dikirim.</p>
+<p>Bab ini memakai cara penulisan nomor di Indonesia. Kalau kamu tinggal
+di tempat lain, pattern-nya berubah, tapi idenya tetap sama.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Yang ditekan</th>
+<th>Jenis</th>
+<th>Pattern</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>110, 112, 113, 118</td>
+<td>darurat</td>
+<td><code>_11[0238]</code></td>
+</tr>
+<tr>
+<td>9 2000000</td>
+<td>lokal</td>
+<td><code>_9NXXXXX.</code></td>
+</tr>
+<tr>
+<td>9 021 00001234</td>
+<td>interlokal</td>
+<td><code>_90[2-79]XXXXX.</code></td>
+</tr>
+<tr>
+<td>9 0840 00000001</td>
+<td>seluler</td>
+<td><code>_908XXXXXXX.</code></td>
+</tr>
+<tr>
+<td>9 00 ...</td>
+<td>internasional</td>
+<td><code>_900ZXXXXX.</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="satu-context-untuk-setiap-jenis">Satu context untuk setiap
+jenis</h2>
+<p><a class="src-link" href="../exercises/19/extensions.d/outbound.conf" target="_blank" rel="noopener"><code>exercises/19/extensions.d/outbound.conf</code></a> dimulai dengan
+tiga variabel global, lalu punya satu context untuk setiap kelompok
+harga:</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode ini"><code class="sourceCode ini"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[globals]</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="co">; The number other people see when we call them.</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="dt">OUR_NUMBER</span><span class="ot">=</span><span class="dv">02100001000</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="co">; How many outside calls may run at the same time.</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="dt">MAX_OUTSIDE_CALLS</span><span class="ot">=</span><span class="dv">2</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="co">; Callers must enter this PIN for international calls. Use digits only.</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="dt">INTERNATIONAL_PIN</span><span class="ot">=</span><span class="st">CHANGE-ME</span></span></code></pre></div>
+<p>Yang paling kecil:</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode ini"><code class="sourceCode ini"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[out-local]</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="dt">exten </span><span class="ot">=</span><span class="st"> _9NXXXXX.,1,Gosub(dial-out,s,1(${EXTEN:1}))</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Hangup()</span></span></code></pre></div>
+<p><code>${EXTEN:1}</code> membuang angka 9. Semua yang lain terjadi di
+sebuah subrutin yang dipakai bersama oleh semua kelompok:</p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode ini"><code class="sourceCode ini"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[dial-out]</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="dt">exten </span><span class="ot">=</span><span class="st"> s,1,NoOp(Outside call from ${CALLERID(num)} to ${ARG1})</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Set(GROUP()=outside)</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,GotoIf($[${GROUP_COUNT(outside)} &gt; ${MAX_OUTSIDE_CALLS}]?full)</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Set(CALLERID(num)=${OUR_NUMBER})</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Dial(PJSIP/${ARG1}@provider,60)</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,GotoIf($[&quot;${DIALSTATUS}&quot; = &quot;BUSY&quot;]?busy)</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,GotoIf($[&quot;${DIALSTATUS}&quot; = &quot;NOANSWER&quot;]?noanswer)</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n(full),Playback(all-circuits-busy-now)</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Return()</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n(busy),Busy(10)</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Return()</span></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n(noanswer),Playback(number-not-answering)</span></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Return()</span></span></code></pre></div>
+<ol type="1">
+<li><code>GROUP()=outside</code> memasukkan panggilan ini ke grup
+bernama <code>outside</code>.</li>
+<li><code>GROUP_COUNT(outside)</code> adalah jumlah panggilan di grup
+itu. Kalau lebih dari yang diizinkan, penelepon mendengar bahwa semua
+saluran sibuk.</li>
+<li>Caller ID diganti menjadi nomor kantor. 5501 tidak berarti apa-apa
+bagi orang di luar, dan sebagian besar provider menolak nomor yang bukan
+milikmu.</li>
+<li><code>Dial</code> mengirim panggilan melalui provider.</li>
+<li>Setiap hasil mendapat jawabannya sendiri.</li>
+</ol>
+<p>Batas ini punya dua tujuan. Koneksi internetmu hanya sanggup membawa
+sejumlah panggilan tertentu. Dan kalau ada yang mencuri sebuah password,
+ia hanya bisa melakukan dua panggilan sekaligus, bukan dua ratus.</p>
+<h2 id="nomor-darurat">Nomor darurat</h2>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode ini"><code class="sourceCode ini"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[out-emergency]</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="dt">exten </span><span class="ot">=</span><span class="st"> _11[0238],1,NoOp(EMERGENCY call from ${CALLERID(num)} to ${EXTEN})</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Set(CALLERID(num)=${OUR_NUMBER})</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Dial(PJSIP/${EXTEN}@provider,60)</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Hangup()</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="dt">exten </span><span class="ot">=</span><span class="st"> _911[0238],1,Goto(${EXTEN:1},1)</span></span></code></pre></div>
+<p>Nomor-nomor ini berbeda dari semua yang lain:</p>
+<ul>
+<li>Bisa dipakai <strong>dengan dan tanpa</strong> angka 9. Dalam
+keadaan darurat, tidak ada yang ingat angka 9.</li>
+<li>Tidak dihitung dan tidak dibatasi.</li>
+<li><strong>Setiap</strong> telepon bisa menghubunginya, termasuk gudang
+dan lobi.</li>
+</ul>
+<div class="warn">
+<p>Tanyakan ke provider-mu apakah panggilan darurat memang disambungkan,
+dan alamat mana yang dilihat layanan darurat. Banyak provider internet
+tidak menyambungkannya, atau mengirimnya ke kota yang salah. Sediakan
+ponsel atau saluran telepon biasa untuk keadaan darurat, dan tempelkan
+label di telepon. Jangan pernah menguji dengan menghubungi nomor
+aslinya. Tanyakan ke provider.</p>
+</div>
+<h2 id="panggilan-internasional-dengan-pin">Panggilan internasional
+dengan PIN</h2>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode ini"><code class="sourceCode ini"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[out-international]</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="dt">exten </span><span class="ot">=</span><span class="st"> _900ZXXXXX.,1,Answer()</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Authenticate(${INTERNATIONAL_PIN},,4)</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Gosub(dial-out,s,1(${EXTEN:1}))</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Hangup()</span></span></code></pre></div>
+<p><code>Authenticate</code> meminta PIN, di sini empat digit (argumen
+terakhir), dan mengakhiri panggilan setelah tiga kali salah. Ganti
+PIN-nya sebelum kamu memasang file ini. PIN harus terdiri dari digit.
+<code>CHANGE-ME</code> tidak bisa diketik di telepon, jadi panggilan
+internasional tetap tertutup sampai kamu mengisinya.</p>
+<p>Penipuan hampir selalu menuju nomor di negara lain. Kalau tidak ada
+orang di kantormu yang menelepon ke luar negeri, jangan pakai
+<code>out-international</code>, dan minta provider memblokir panggilan
+ini juga di sisi mereka.</p>
+<h2 id="siapa-boleh-menghubungi-apa">Siapa boleh menghubungi apa</h2>
+<p><a class="src-link" href="../exercises/19/extensions.d/phones.conf" target="_blank" rel="noopener"><code>exercises/19/extensions.d/phones.conf</code></a> sekarang berisi
+rencana lengkap untuk kantor:</p>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode ini"><code class="sourceCode ini"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[office]</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="dt">include </span><span class="ot">=</span><span class="st"> out-emergency</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="dt">include </span><span class="ot">=</span><span class="st"> internal</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="dt">include </span><span class="ot">=</span><span class="st"> services</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="dt">include </span><span class="ot">=</span><span class="st"> to-branch</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a><span class="dt">include </span><span class="ot">=</span><span class="st"> out-local</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a><span class="dt">include </span><span class="ot">=</span><span class="st"> out-long-distance</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a><span class="dt">include </span><span class="ot">=</span><span class="st"> out-mobile</span></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a><span class="dt">include </span><span class="ot">=</span><span class="st"> out-international</span></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a><span class="dt">include </span><span class="ot">=</span><span class="st"> invalid</span></span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a><span class="kw">[store]</span></span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a><span class="dt">include </span><span class="ot">=</span><span class="st"> out-emergency</span></span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a><span class="dt">include </span><span class="ot">=</span><span class="st"> internal</span></span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a><span class="dt">include </span><span class="ot">=</span><span class="st"> services</span></span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a><span class="dt">include </span><span class="ot">=</span><span class="st"> to-branch</span></span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a><span class="dt">include </span><span class="ot">=</span><span class="st"> out-local</span></span>
+<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a><span class="dt">include </span><span class="ot">=</span><span class="st"> invalid</span></span>
+<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a><span class="kw">[warehouse]</span></span>
+<span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1"></a><span class="dt">include </span><span class="ot">=</span><span class="st"> out-emergency</span></span>
+<span id="cb6-22"><a href="#cb6-22" aria-hidden="true" tabindex="-1"></a><span class="dt">include </span><span class="ot">=</span><span class="st"> internal</span></span>
+<span id="cb6-23"><a href="#cb6-23" aria-hidden="true" tabindex="-1"></a><span class="dt">include </span><span class="ot">=</span><span class="st"> invalid</span></span></code></pre></div>
+<p>Bandingkan dengan tabel di <a
+href="project-00-office-plan.html">proyek Bagian 1</a>.
+<code>out-emergency</code> ada di urutan pertama di setiap context,
+<code>invalid</code> di urutan terakhir.</p>
+<h2 id="pasang-dan-uji">Pasang dan uji</h2>
+<p>Isi PIN-nya, lalu:</p>
+<pre><code>$ nano exercises/19/extensions.d/outbound.conf
+$ sudo install -o asterisk -g asterisk -m 640 exercises/19/extensions.d/*.conf /etc/asterisk/extensions.d/
+$ sudo asterisk -rx &quot;dialplan reload&quot;</code></pre>
+<p>Provider latihan menjawab setiap nomor dan membacakannya kembali:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Dari</th>
+<th>Tekan</th>
+<th>Hasil yang diharapkan</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>101</td>
+<td>92000000</td>
+<td>"you entered", lalu 2000000</td>
+</tr>
+<tr>
+<td>101</td>
+<td>902100009999</td>
+<td>nada sibuk</td>
+</tr>
+<tr>
+<td>103</td>
+<td>92000000</td>
+<td>berhasil</td>
+</tr>
+<tr>
+<td>103</td>
+<td>9084000000001</td>
+<td>"cannot be completed"</td>
+</tr>
+<tr>
+<td>104</td>
+<td>92000000</td>
+<td>"cannot be completed"</td>
+</tr>
+<tr>
+<td>104</td>
+<td>112</td>
+<td>berhasil (dengan provider latihan)</td>
+</tr>
+<tr>
+<td>101</td>
+<td>900999000000</td>
+<td>meminta PIN</td>
+</tr>
+</tbody>
+</table></div>
+<div class="warn">
+<p>Uji nomor darurat <strong>hanya</strong> selama trunk-nya menuju ke
+provider latihanmu sendiri.</p>
+</div>
+<p>Untuk memeriksa izinnya, tidak perlu ada yang menelepon:</p>
+<pre><code>$ sudo asterisk -rx &quot;dialplan show 9084000000001@store&quot;</code></pre>
+<p>Entri pertama harus yang berasal dari <code>[invalid]</code>.</p>
+<div class="try-this">
+<p>Ubah menjadi <code>MAX_OUTSIDE_CALLS=1</code>, reload, dan lakukan
+dua panggilan keluar pada saat yang sama. Apa yang didengar penelepon
+kedua? Kembalikan setelah itu.</p>
+</div>
+<h2 id="pr">PR</h2>
+<div class="homework">
+<h3 id="soal-1--context-mana">Soal 1 — Context mana?</h3>
+<p>Context mana yang menangani setiap nomor, dan siapa yang boleh
+menekannya: kantor, toko, atau gudang?</p>
+<ol type="1">
+<li>9118</li>
+<li>900999000000</li>
+<li>93000000</li>
+<li>9022000001</li>
+<li>5601</li>
+</ol>
+<h3 id="soal-2--bebas-pulsa">Soal 2 — Bebas pulsa</h3>
+<p>Nomor yang dimulai dengan 0800 tidak memakan biaya bagi penelepon.
+Izinkan setiap telepon menghubunginya.
+<a class="src-link" href="../exercises/19/homework/01-toll-free.conf" target="_blank" rel="noopener"><code>exercises/19/homework/01-toll-free.conf</code></a>.</p>
+<h3 id="soal-3--jangan-terlalu-lama">Soal 3 — Jangan terlalu lama</h3>
+<p>3193 menghubungi 02100001234 selama paling lama 60 detik, dengan
+peringatan 20 detik sebelum berakhir.
+<a class="src-link" href="../exercises/19/homework/02-time-limit.conf" target="_blank" rel="noopener"><code>exercises/19/homework/02-time-limit.conf</code></a>.</p>
+<h3 id="tantangan--provider-kedua">Tantangan — Provider kedua</h3>
+<p>Kalau provider pertama tidak menjawab, panggilan harus lewat provider
+kedua, <code>provider2</code>. Nilai <code>DIALSTATUS</code> mana yang
+menunjukkan bahwa provider-nya yang gagal, bukan orang yang kamu
+hubungi? Tulis perubahannya untuk <code>[dial-out]</code>.</p>
+</div>
+<p>Stuck atau sudah selesai? Buka <a
+href="19-outbound-routes-solutions.html">halaman solusi PR</a>.</p>
+
+    </article>
+    <nav class="pager">
+      <a class="prev" href="18-registering-to-a-provider-solutions.html">18 Solusi PR</a>
+      <a class="next" href="19-outbound-routes-solutions.html">19 Solusi PR</a>
+    </nav>
+    <p class="license">Teks berlisensi <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>. Kode di latihan dan proyek berlisensi <a href="https://www.apache.org/licenses/LICENSE-2.0" rel="license">Apache License 2.0</a>.</p>
+  </main>
+</div>
+<script>
+document.querySelectorAll('pre').forEach(function(pre) {
+  var wrap = document.createElement('div');
+  wrap.className = 'code-block';
+  pre.parentNode.insertBefore(wrap, pre);
+  wrap.appendChild(pre);
+
+  var btn = document.createElement('button');
+  btn.className = 'copy-btn';
+  btn.textContent = 'Salin';
+  wrap.appendChild(btn);
+
+  btn.addEventListener('click', function() {
+    var code = pre.querySelector('code') || pre;
+    navigator.clipboard.writeText(code.innerText).then(function() {
+      btn.textContent = 'Disalin';
+      btn.classList.add('copied');
+      setTimeout(function() {
+        btn.textContent = 'Salin';
+        btn.classList.remove('copied');
+      }, 1500);
+    }).catch(function() {
+      var range = document.createRange();
+      range.selectNodeContents(code);
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    });
+  });
+});
+</script>
+</body>
+</html>

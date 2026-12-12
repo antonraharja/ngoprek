@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>30. Mengamankan server — Asterisk 101</title>
+  <meta name="description" content="Asterisk 101: Server telepon bisa menghabiskan uang. Karena itu, server telepon menjadi sasaran yang menarik.">
+  <meta name="author" content="Anton Raharja via Claude">
+  <meta name="keywords" content="asterisk, asterisk 22, pbx, ip pbx, voip, sip, pjsip, belajar asterisk, tutorial asterisk, dialplan, voicemail, antrean telepon, ivr, sip trunk, freepbx, ubuntu server">
+  <link rel="canonical" href="https://ngoprek.org/asterisk-101/id/30-securing-the-server.html">
+  <meta property="og:site_name" content="Ngoprek/Learn">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="30. Mengamankan server — Asterisk 101">
+  <meta property="og:description" content="Asterisk 101: Server telepon bisa menghabiskan uang. Karena itu, server telepon menjadi sasaran yang menarik.">
+  <meta property="og:url" content="https://ngoprek.org/asterisk-101/id/30-securing-the-server.html">
+  <meta property="og:image" content="https://ngoprek.org/og-image.png?v=74f27f6198">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ngoprek/Learn: programming and informatics learning books, in English and Bahasa Indonesia">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="alternate" type="text/markdown" href="30-securing-the-server.md">
+  <meta property="og:locale" content="id_ID">
+  <meta property="og:locale:alternate" content="en_US">
+  <link rel="alternate" hreflang="en" href="https://ngoprek.org/asterisk-101/en/30-securing-the-server.html">
+  <link rel="alternate" hreflang="id" href="https://ngoprek.org/asterisk-101/id/30-securing-the-server.html">
+  <link rel="alternate" hreflang="x-default" href="https://ngoprek.org/asterisk-101/en/30-securing-the-server.html">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ngoprek/Learn", "item": "https://ngoprek.org/"}, {"@type": "ListItem", "position": 2, "name": "Asterisk 101", "item": "https://ngoprek.org/asterisk-101/id/index.html"}, {"@type": "ListItem", "position": 3, "name": "30. Mengamankan server", "item": "https://ngoprek.org/asterisk-101/id/30-securing-the-server.html"}]}, {"@type": "TechArticle", "headline": "30. Mengamankan server", "description": "Asterisk 101: Server telepon bisa menghabiskan uang. Karena itu, server telepon menjadi sasaran yang menarik.", "url": "https://ngoprek.org/asterisk-101/id/30-securing-the-server.html", "inLanguage": "id", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/", "isPartOf": {"@type": "Book", "name": "Asterisk 101", "url": "https://ngoprek.org/asterisk-101/id/index.html", "inLanguage": "id", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/"}}]}</script>
+  <link rel="stylesheet" href="../assets/style.css?v=38dd2a7799">
+</head>
+<body>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" hidden>
+<div class="layout">
+  <label for="nav-toggle" class="nav-burger" aria-label="Buka menu" title="Menu">
+    <span></span><span></span><span></span>
+  </label>
+  <label for="nav-toggle" class="nav-backdrop" aria-label="Tutup menu"></label>
+  <aside class="sidebar">
+    <a class="home-link" href="../../index.html">Semua buku</a>
+    <p class="book-title"><a href="../index.html">Asterisk 101</a></p>
+    <ul>
+<li><a href="index.html">Pengantar</a></li>
+</ul>
+<details class="nav-section"><summary>Bagian 1 — Persiapan</summary><ul>
+<li><a href="01-what-is-a-pbx.html">01 Apa itu sistem telepon?</a></li>
+<li><a href="02-linux-command-line.html">02 Baris perintah Linux</a></li>
+<li><a href="03-ubuntu-server.html">03 Ubuntu Server dan alamat tetap</a></li>
+<li><a href="04-remote-access-ssh.html">04 Akses jarak jauh dengan SSH</a></li>
+<li><a href="project-00-office-plan.html">Mini-proyek: Rencana kantor</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 2 — Panggilan pertama</summary><ul>
+<li><a href="05-installing-asterisk.html">05 Menginstal Asterisk</a></li>
+<li><a href="06-hello-friend.html">06 Halo, Teman</a></li>
+<li><a href="07-phone-to-phone-calls.html">07 Panggilan antartelepon</a></li>
+<li><a href="08-asterisk-console.html">08 Console Asterisk</a></li>
+<li><a href="project-01-config-backup.html">Mini-proyek: Backup konfigurasi</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 3 — Dialplan</summary><ul>
+<li><a href="09-writing-a-dialplan.html">09 Menulis dialplan</a></li>
+<li><a href="10-patterns-and-variables.html">10 Pattern dan variabel</a></li>
+<li><a href="11-files-and-templates.html">11 File dan template</a></li>
+<li><a href="12-structured-dialplan.html">12 Dialplan yang terstruktur</a></li>
+<li><a href="13-logic.html">13 Logika dalam dialplan</a></li>
+<li><a href="project-02-office-phone-system.html">Mini-proyek: Sistem telepon kantor</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 4 — Mencari masalah</summary><ul>
+<li><a href="14-log-files.html">14 File log</a></li>
+<li><a href="15-reading-sip.html">15 Membaca SIP</a></li>
+<li><a href="16-no-audio.html">16 Tidak ada suara</a></li>
+<li><a href="project-03-broken-office.html">Mini-proyek: Kantor yang rusak</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 5 — Dunia luar</summary><ul>
+<li><a href="17-trunk-between-two-servers.html">17 Trunk antara dua server</a></li>
+<li><a href="18-registering-to-a-provider.html">18 Registrasi ke provider</a></li>
+<li><a href="19-outbound-routes.html">19 Panggilan keluar</a></li>
+<li><a href="20-dahdi-cards.html">20 Telepon dan saluran analog dengan DAHDI</a></li>
+<li><a href="project-04-two-offices.html">Mini-proyek: Dua kantor, satu saluran telepon</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 6 — Layanan</summary><ul>
+<li><a href="21-call-records.html">21 Catatan panggilan</a></li>
+<li><a href="22-recording-prompts.html">22 Merekam prompt sendiri</a></li>
+<li><a href="23-music-on-hold.html">23 Musik tunggu</a></li>
+<li><a href="24-conference-rooms.html">24 Ruang konferensi</a></li>
+<li><a href="25-ring-groups.html">25 Ring group</a></li>
+<li><a href="26-queues.html">26 Queue</a></li>
+<li><a href="27-voice-menu.html">27 Menu suara</a></li>
+<li><a href="28-voicemail.html">28 Voicemail</a></li>
+<li><a href="29-video-calls.html">29 Panggilan video</a></li>
+<li><a href="project-05-support-desk.html">Mini-proyek: Meja dukungan</a></li>
+</ul></details>
+<details class="nav-section" open><summary>Bagian 7 — Menjalankannya dengan aman</summary><ul>
+<li><a href="30-securing-the-server.html" class="current">30 Mengamankan server</a></li>
+<li><a href="31-encrypted-calls.html">31 Panggilan terenkripsi</a></li>
+<li><a href="32-fail2ban.html">32 Fail2ban</a></li>
+<li><a href="33-freepbx.html">33 FreePBX</a></li>
+<li><a href="project-06-office-pbx.html">Proyek akhir: PBX kantor</a></li>
+</ul></details>
+    <div class="lang-switcher"><a href="../en/30-securing-the-server.html">English</a> / <span class="lang-current">Bahasa Indonesia</span></div>
+  </aside>
+  <main>
+    <article>
+      <h1 id="30-mengamankan-server">30. Mengamankan server</h1>
+<p>Server telepon bisa menghabiskan uang. Karena itu, server telepon
+menjadi sasaran yang menarik. Ada program yang mencari server SIP di
+seluruh internet, mencoba berbagai password, dan beberapa menit setelah
+berhasil mulai menelepon nomor-nomor mahal, biasanya pada malam hari
+atau akhir pekan. Bab ini menutup setiap pintu yang tidak kamu
+butuhkan.</p>
+<h2 id="tiga-lapisan">Tiga lapisan</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Lapisan</th>
+<th>Pertanyaan</th>
+<th>Di mana</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Firewall</td>
+<td>Siapa yang bisa menjangkau server?</td>
+<td><code>ufw</code></td>
+</tr>
+<tr>
+<td>Asterisk</td>
+<td>Apa yang ditawarkan, dan kepada siapa?</td>
+<td>module, password, context</td>
+</tr>
+<tr>
+<td>Uang</td>
+<td>Berapa kerugian paling besar?</td>
+<td>batas, juga di provider-mu</td>
+</tr>
+</tbody>
+</table></div>
+<p>Tidak ada lapisan yang sempurna. Bersama-sama, ketiganya cukup baik
+untuk membuat penyerang mencari sasaran lain.</p>
+<h2 id="apa-yang-sedang-mendengarkan">Apa yang sedang mendengarkan?</h2>
+<pre><code>$ sudo ss -lntup | grep asterisk</code></pre>
+<p>Setiap baris adalah port tempat Asterisk menerima lalu lintas data.
+Setelah instalasi, ada satu yang tidak pernah kamu minta:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Port</th>
+<th>Protokol</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>5060/udp</td>
+<td>SIP. Dibutuhkan.</td>
+</tr>
+<tr>
+<td>4569/udp</td>
+<td>IAX2, cara lama untuk menghubungkan server Asterisk. Tidak
+dibutuhkan.</td>
+</tr>
+<tr>
+<td>127.0.0.1:5038</td>
+<td>Antarmuka manager. Hanya bisa dijangkau dari server itu
+sendiri.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Masing-masing berasal dari sebuah <strong>module</strong>, bagian
+dari Asterisk yang dimuat saat mulai. Module lain menunggu file
+konfigurasi sebelum membuka port. Yang tidak dimuat tidak bisa diserang.
+<a class="src-link" href="../exercises/30/modules.conf" target="_blank" rel="noopener"><code>exercises/30/modules.conf</code></a>:</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode ini"><code class="sourceCode ini"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[modules]</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="dt">autoload</span><span class="ot">=</span><span class="kw">yes</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="co">; Other phone protocols. Each one opens a network port.</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="dt">noload </span><span class="ot">=</span><span class="st"> chan_iax2.so</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="dt">noload </span><span class="ot">=</span><span class="st"> chan_unistim.so</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="dt">noload </span><span class="ot">=</span><span class="st"> chan_ooh323.so</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="dt">noload </span><span class="ot">=</span><span class="st"> chan_motif.so</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="dt">noload </span><span class="ot">=</span><span class="st"> pbx_dundi.so</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a><span class="co">; Other dialplan languages. Their sample files add contexts we never wrote.</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a><span class="dt">noload </span><span class="ot">=</span><span class="st"> pbx_ael.so</span></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a><span class="dt">noload </span><span class="ot">=</span><span class="st"> pbx_lua.so</span></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a><span class="co">; The same voicemail application twice: keep app_voicemail.so.</span></span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a><span class="dt">noload </span><span class="ot">=</span><span class="st"> app_voicemail_odbc.so</span></span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a><span class="dt">noload </span><span class="ot">=</span><span class="st"> app_voicemail_imap.so</span></span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a><span class="co">; Sound cards: a server has no headset.</span></span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a><span class="dt">noload </span><span class="ot">=</span><span class="st"> chan_alsa.so</span></span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a><span class="dt">noload </span><span class="ot">=</span><span class="st"> chan_console.so</span></span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a><span class="co">; Packet capture export and databases that are not set up.</span></span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a><span class="dt">noload </span><span class="ot">=</span><span class="st"> res_hep.so</span></span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a><span class="dt">noload </span><span class="ot">=</span><span class="st"> res_hep_pjsip.so</span></span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a><span class="dt">noload </span><span class="ot">=</span><span class="st"> res_hep_rtcp.so</span></span>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a><span class="dt">noload </span><span class="ot">=</span><span class="st"> cdr_pgsql.so</span></span>
+<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a><span class="dt">noload </span><span class="ot">=</span><span class="st"> cdr_radius.so</span></span>
+<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a><span class="dt">noload </span><span class="ot">=</span><span class="st"> cdr_tds.so</span></span>
+<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a><span class="dt">noload </span><span class="ot">=</span><span class="st"> cel_pgsql.so</span></span>
+<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a><span class="dt">noload </span><span class="ot">=</span><span class="st"> cel_radius.so</span></span>
+<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a><span class="dt">noload </span><span class="ot">=</span><span class="st"> cel_tds.so</span></span>
+<span id="cb2-33"><a href="#cb2-33" aria-hidden="true" tabindex="-1"></a><span class="dt">noload </span><span class="ot">=</span><span class="st"> cdr_sqlite3_custom.so</span></span>
+<span id="cb2-34"><a href="#cb2-34" aria-hidden="true" tabindex="-1"></a><span class="dt">noload </span><span class="ot">=</span><span class="st"> cel_sqlite3_custom.so</span></span>
+<span id="cb2-35"><a href="#cb2-35" aria-hidden="true" tabindex="-1"></a><span class="dt">noload </span><span class="ot">=</span><span class="st"> res_config_pgsql.so</span></span>
+<span id="cb2-36"><a href="#cb2-36" aria-hidden="true" tabindex="-1"></a><span class="dt">noload </span><span class="ot">=</span><span class="st"> res_config_ldap.so</span></span></code></pre></div>
+<p><code>autoload=yes</code> memuat semuanya, dan <code>noload</code>
+membuat pengecualian. Tidak semuanya tentang port. <code>pbx_ael</code>
+dan <code>pbx_lua</code> memuat contoh dialplan bawaan paket, dengan
+context yang tidak pernah kamu tulis. <code>app_voicemail_odbc</code>
+adalah baris dari Bab 28.</p>
+<pre><code>$ sudo install -o asterisk -g asterisk -m 640 exercises/30/modules.conf /etc/asterisk/
+$ sudo systemctl restart asterisk
+$ sudo ss -lntup | grep asterisk</code></pre>
+<p>Bandingkan dengan daftar yang kamu buat di Bab 5. 5060 dan 5038 tetap
+ada. Satu atau dua port UDP dengan nomor acak yang besar juga tetap ada.
+Asterisk memakainya untuk <em>mengirim</em> permintaan, misalnya untuk
+mencari nama. Firewall menutupnya dari luar.</p>
+<div class="note">
+<p>Kalau kamu memakai kartu DAHDI atau IAX2, hapus baris yang mematikan
+module-nya.</p>
+</div>
+<h2 id="firewall">Firewall</h2>
+<p><code>ufw</code> adalah firewall sederhana milik Ubuntu.
+<a class="src-link" href="../exercises/30/firewall.sh" target="_blank" rel="noopener"><code>exercises/30/firewall.sh</code></a> menyiapkannya:</p>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="bu">set</span> <span class="at">-eu</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="va">LAN</span><span class="op">=</span>192.168.1.0/24</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="va">PROVIDER</span><span class="op">=</span>192.168.1.22</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="ex">ufw</span> default deny incoming</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="ex">ufw</span> default allow outgoing</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a><span class="co"># SSH, only from the office.</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a><span class="ex">ufw</span> allow from <span class="st">&quot;</span><span class="va">$LAN</span><span class="st">&quot;</span> to any port 22 proto tcp comment <span class="st">&#39;SSH from the office&#39;</span></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a><span class="co"># SIP, from the office phones and from the provider.</span></span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a><span class="ex">ufw</span> allow from <span class="st">&quot;</span><span class="va">$LAN</span><span class="st">&quot;</span> to any port 5060 proto udp comment <span class="st">&#39;SIP from the office&#39;</span></span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a><span class="ex">ufw</span> allow from <span class="st">&quot;</span><span class="va">$PROVIDER</span><span class="st">&quot;</span> to any port 5060 proto udp comment <span class="st">&#39;SIP from the provider&#39;</span></span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a><span class="co"># Audio. The ports are the ones in rtp.conf (Chapter 16).</span></span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a><span class="ex">ufw</span> allow 10000:10200/udp comment <span class="st">&#39;RTP&#39;</span></span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a><span class="ex">ufw</span> logging low</span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a><span class="ex">ufw</span> enable</span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a><span class="ex">ufw</span> status verbose</span></code></pre></div>
+<p>Aturan pertama melarang semua yang masuk. Aturan lainnya adalah
+pengecualian:</p>
+<ul>
+<li>SSH dan SIP hanya dari jaringan kantor.</li>
+<li>SIP dari provider. Kalau provider memakai beberapa alamat, tambahkan
+satu aturan untuk masing-masing.</li>
+<li>Port audio dari mana saja, karena provider sering mengirim suara
+dari alamat yang berbeda dengan SIP. Port ini hanya mendengarkan selama
+ada panggilan yang berjalan.</li>
+</ul>
+<p>Sesuaikan kedua alamat di bagian atas, lalu jalankan:</p>
+<pre><code>$ nano exercises/30/firewall.sh
+$ sudo bash exercises/30/firewall.sh</code></pre>
+<div class="warn">
+<p>Kalau kamu terhubung dengan SSH dari luar <code>LAN</code>, script
+ini membuatmu tidak bisa masuk lagi. Periksa alamatnya dua kali. Biarkan
+jendela SSH kedua tetap terbuka sampai kamu sudah mencoba login
+baru.</p>
+</div>
+<p><code>sudo ufw status numbered</code> menampilkan daftar aturan,
+<code>sudo ufw delete 3</code> menghapus nomor 3. Paket yang ditolak ada
+di log: <code>sudo journalctl -k | grep UFW</code>.</p>
+<h2 id="telepon-di-luar-kantor">Telepon di luar kantor</h2>
+<p>Rekan kerja di rumah punya alamat yang berubah-ubah. Ada dua
+pilihan:</p>
+<ol type="1">
+<li><strong>VPN</strong>, misalnya WireGuard. Telepon atau laptop
+menjadi bagian dari jaringan kantor, dan firewall tetap tertutup.
+Utamakan yang ini.</li>
+<li>Buka port untuk SIP terenkripsi, 5061, bagi semua orang, dan
+lindungi dengan dua bab berikutnya.</li>
+</ol>
+<p>Jangan pernah membuka 5060/udp ke seluruh internet.</p>
+<h2 id="password">Password</h2>
+<pre><code>$ sudo grep -rnE &#39;^[^;]*CHANGE-ME&#39; /etc/asterisk</code></pre>
+<p>Hasilnya harus kosong. Untuk setiap akun:</p>
+<ul>
+<li>minimal 16 karakter acak: <code>openssl rand -base64 18</code></li>
+<li>berbeda untuk setiap telepon</li>
+<li>tidak disimpan di dokumen bersama</li>
+</ul>
+<p>Tidak ada yang harus mengingat password ini. Password cukup diketik
+sekali di telepon.</p>
+<p>Periksa juga siapa yang boleh membaca konfigurasi. Semua password ada
+di sana:</p>
+<pre><code>$ sudo chmod -R o-rwx /etc/asterisk</code></pre>
+<h2 id="dialplan-adalah-bagian-dari-keamanan">Dialplan adalah bagian
+dari keamanan</h2>
+<p>Ajukan pertanyaan-pertanyaan ini tentang dialplan-mu sendiri:</p>
+<ol type="1">
+<li>Context mana yang bisa dijangkau panggilan dari luar?
+<code>from-provider</code>, menu suara, dan semua yang di-include di
+dalamnya tidak boleh berisi context yang dimulai dengan
+<code>out-</code>.</li>
+<li>Telepon mana yang bisa menelepon ke luar negeri? Apakah memang
+perlu?</li>
+<li>Berapa panggilan keluar yang bisa berjalan bersamaan?
+<code>MAX_OUTSIDE_CALLS</code> adalah batas kerugianmu per menit.</li>
+<li>Bisakah seseorang meneruskan telepon ke nomor luar? Di Bab 13,
+pattern-nya mencegah hal itu.</li>
+<li>Apa yang bisa dilakukan telepon di lobi?</li>
+</ol>
+<h2 id="batasi-kerugian">Batasi kerugian</h2>
+<p>Beberapa hal hanya bisa dilakukan provider-mu:</p>
+<ul>
+<li>Memblokir negara lain, atau hanya mengizinkan negara yang kamu
+butuhkan.</li>
+<li>Menetapkan batas jumlah uang per hari.</li>
+<li>Memakai pulsa prabayar. Kalau habis, panggilan berhenti.</li>
+<li>Mengirim pesan saat batas tercapai.</li>
+</ul>
+<p>Siapkan semuanya walaupun kamu percaya pada konfigurasimu.</p>
+<h2 id="jaga-agar-tetap-terbaru">Jaga agar tetap terbaru</h2>
+<pre><code>$ sudo apt update
+$ sudo apt upgrade</code></pre>
+<p>Ubuntu menginstal pembaruan keamanan sendiri setiap hari kalau paket
+<code>unattended-upgrades</code> aktif, dan itu default di server.
+Pembaruan Asterisk me-restart Asterisk dan memutus panggilan yang sedang
+berjalan. Baca catatan rilis sebulan sekali, dan reboot kalau
+<code>/var/run/reboot-required</code> ada.</p>
+<div class="try-this">
+<p>Matikan firewall sebentar dengan <code>sudo ufw disable</code> dan
+lihat server-mu dari komputer lain di jaringan dengan
+<code>nmap -sU -p 4569,5060 192.168.1.12</code>. Nyalakan lagi dan
+ulangi. Pindai hanya komputer milikmu sendiri.</p>
+</div>
+<h2 id="pr">PR</h2>
+<div class="homework">
+<h3 id="soal-1--baca-aturannya">Soal 1 — Baca aturannya</h3>
+<p><code>firewall.sh</code> dijalankan tanpa perubahan. Tentukan untuk
+masing-masing apakah diizinkan:</p>
+<ol type="1">
+<li>Telepon dengan alamat 192.168.1.101 melakukan registrasi di
+5060/udp.</li>
+<li>Seseorang di kafe mencoba SSH.</li>
+<li>Provider di 192.168.1.22 mengirim panggilan masuk.</li>
+<li>Telepon di kantor membuka halaman web router.</li>
+</ol>
+<h3 id="soal-2--temukan-celahnya">Soal 2 — Temukan celahnya</h3>
+<p>Seorang rekan kerja menulis context ini. Apa yang bisa dilakukan
+penelepon dari luar, dan bagaimana kamu memperbaikinya?</p>
+<pre><code>[from-provider]
+include = office
+exten = 02100001000,1,Goto(ivr-main,s,1)</code></pre>
+<h3 id="tantangan--daftarmu-sendiri">Tantangan — Daftarmu sendiri</h3>
+<p>Tulis daftar periksa berisi sepuluh baris untuk server-mu yang bisa
+kamu selesaikan dalam sepuluh menit. Untuk setiap baris, catat
+perintahnya dan hasil yang kamu harapkan. Kamu akan membutuhkannya untuk
+proyek akhir.</p>
+</div>
+<p>Stuck atau sudah selesai? Buka <a
+href="30-securing-the-server-solutions.html">halaman solusi PR</a>.</p>
+
+    </article>
+    <nav class="pager">
+      <a class="prev" href="project-05-support-desk.html">Mini-proyek: Meja dukungan</a>
+      <a class="next" href="30-securing-the-server-solutions.html">30 Solusi PR</a>
+    </nav>
+    <p class="license">Teks berlisensi <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>. Kode di latihan dan proyek berlisensi <a href="https://www.apache.org/licenses/LICENSE-2.0" rel="license">Apache License 2.0</a>.</p>
+  </main>
+</div>
+<script>
+document.querySelectorAll('pre').forEach(function(pre) {
+  var wrap = document.createElement('div');
+  wrap.className = 'code-block';
+  pre.parentNode.insertBefore(wrap, pre);
+  wrap.appendChild(pre);
+
+  var btn = document.createElement('button');
+  btn.className = 'copy-btn';
+  btn.textContent = 'Salin';
+  wrap.appendChild(btn);
+
+  btn.addEventListener('click', function() {
+    var code = pre.querySelector('code') || pre;
+    navigator.clipboard.writeText(code.innerText).then(function() {
+      btn.textContent = 'Disalin';
+      btn.classList.add('copied');
+      setTimeout(function() {
+        btn.textContent = 'Salin';
+        btn.classList.remove('copied');
+      }, 1500);
+    }).catch(function() {
+      var range = document.createRange();
+      range.selectNodeContents(code);
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    });
+  });
+});
+</script>
+</body>
+</html>

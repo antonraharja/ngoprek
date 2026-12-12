@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>17. Trunk antara dua server — Asterisk 101</title>
+  <meta name="description" content="Asterisk 101: Perusahaan membuka kantor cabang dengan server Asterisk sendiri. Orang di kedua tempat harus bisa saling menelepon dengan empat digit.">
+  <meta name="author" content="Anton Raharja via Claude">
+  <meta name="keywords" content="asterisk, asterisk 22, pbx, ip pbx, voip, sip, pjsip, belajar asterisk, tutorial asterisk, dialplan, voicemail, antrean telepon, ivr, sip trunk, freepbx, ubuntu server">
+  <link rel="canonical" href="https://ngoprek.org/asterisk-101/id/17-trunk-between-two-servers.html">
+  <meta property="og:site_name" content="Ngoprek/Learn">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="17. Trunk antara dua server — Asterisk 101">
+  <meta property="og:description" content="Asterisk 101: Perusahaan membuka kantor cabang dengan server Asterisk sendiri. Orang di kedua tempat harus bisa saling menelepon dengan empat digit.">
+  <meta property="og:url" content="https://ngoprek.org/asterisk-101/id/17-trunk-between-two-servers.html">
+  <meta property="og:image" content="https://ngoprek.org/og-image.png?v=74f27f6198">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ngoprek/Learn: programming and informatics learning books, in English and Bahasa Indonesia">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="alternate" type="text/markdown" href="17-trunk-between-two-servers.md">
+  <meta property="og:locale" content="id_ID">
+  <meta property="og:locale:alternate" content="en_US">
+  <link rel="alternate" hreflang="en" href="https://ngoprek.org/asterisk-101/en/17-trunk-between-two-servers.html">
+  <link rel="alternate" hreflang="id" href="https://ngoprek.org/asterisk-101/id/17-trunk-between-two-servers.html">
+  <link rel="alternate" hreflang="x-default" href="https://ngoprek.org/asterisk-101/en/17-trunk-between-two-servers.html">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ngoprek/Learn", "item": "https://ngoprek.org/"}, {"@type": "ListItem", "position": 2, "name": "Asterisk 101", "item": "https://ngoprek.org/asterisk-101/id/index.html"}, {"@type": "ListItem", "position": 3, "name": "17. Trunk antara dua server", "item": "https://ngoprek.org/asterisk-101/id/17-trunk-between-two-servers.html"}]}, {"@type": "TechArticle", "headline": "17. Trunk antara dua server", "description": "Asterisk 101: Perusahaan membuka kantor cabang dengan server Asterisk sendiri. Orang di kedua tempat harus bisa saling menelepon dengan empat digit.", "url": "https://ngoprek.org/asterisk-101/id/17-trunk-between-two-servers.html", "inLanguage": "id", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/", "isPartOf": {"@type": "Book", "name": "Asterisk 101", "url": "https://ngoprek.org/asterisk-101/id/index.html", "inLanguage": "id", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/"}}]}</script>
+  <link rel="stylesheet" href="../assets/style.css?v=38dd2a7799">
+</head>
+<body>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" hidden>
+<div class="layout">
+  <label for="nav-toggle" class="nav-burger" aria-label="Buka menu" title="Menu">
+    <span></span><span></span><span></span>
+  </label>
+  <label for="nav-toggle" class="nav-backdrop" aria-label="Tutup menu"></label>
+  <aside class="sidebar">
+    <a class="home-link" href="../../index.html">Semua buku</a>
+    <p class="book-title"><a href="../index.html">Asterisk 101</a></p>
+    <ul>
+<li><a href="index.html">Pengantar</a></li>
+</ul>
+<details class="nav-section"><summary>Bagian 1 — Persiapan</summary><ul>
+<li><a href="01-what-is-a-pbx.html">01 Apa itu sistem telepon?</a></li>
+<li><a href="02-linux-command-line.html">02 Baris perintah Linux</a></li>
+<li><a href="03-ubuntu-server.html">03 Ubuntu Server dan alamat tetap</a></li>
+<li><a href="04-remote-access-ssh.html">04 Akses jarak jauh dengan SSH</a></li>
+<li><a href="project-00-office-plan.html">Mini-proyek: Rencana kantor</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 2 — Panggilan pertama</summary><ul>
+<li><a href="05-installing-asterisk.html">05 Menginstal Asterisk</a></li>
+<li><a href="06-hello-friend.html">06 Halo, Teman</a></li>
+<li><a href="07-phone-to-phone-calls.html">07 Panggilan antartelepon</a></li>
+<li><a href="08-asterisk-console.html">08 Console Asterisk</a></li>
+<li><a href="project-01-config-backup.html">Mini-proyek: Backup konfigurasi</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 3 — Dialplan</summary><ul>
+<li><a href="09-writing-a-dialplan.html">09 Menulis dialplan</a></li>
+<li><a href="10-patterns-and-variables.html">10 Pattern dan variabel</a></li>
+<li><a href="11-files-and-templates.html">11 File dan template</a></li>
+<li><a href="12-structured-dialplan.html">12 Dialplan yang terstruktur</a></li>
+<li><a href="13-logic.html">13 Logika dalam dialplan</a></li>
+<li><a href="project-02-office-phone-system.html">Mini-proyek: Sistem telepon kantor</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 4 — Mencari masalah</summary><ul>
+<li><a href="14-log-files.html">14 File log</a></li>
+<li><a href="15-reading-sip.html">15 Membaca SIP</a></li>
+<li><a href="16-no-audio.html">16 Tidak ada suara</a></li>
+<li><a href="project-03-broken-office.html">Mini-proyek: Kantor yang rusak</a></li>
+</ul></details>
+<details class="nav-section" open><summary>Bagian 5 — Dunia luar</summary><ul>
+<li><a href="17-trunk-between-two-servers.html" class="current">17 Trunk antara dua server</a></li>
+<li><a href="18-registering-to-a-provider.html">18 Registrasi ke provider</a></li>
+<li><a href="19-outbound-routes.html">19 Panggilan keluar</a></li>
+<li><a href="20-dahdi-cards.html">20 Telepon dan saluran analog dengan DAHDI</a></li>
+<li><a href="project-04-two-offices.html">Mini-proyek: Dua kantor, satu saluran telepon</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 6 — Layanan</summary><ul>
+<li><a href="21-call-records.html">21 Catatan panggilan</a></li>
+<li><a href="22-recording-prompts.html">22 Merekam prompt sendiri</a></li>
+<li><a href="23-music-on-hold.html">23 Musik tunggu</a></li>
+<li><a href="24-conference-rooms.html">24 Ruang konferensi</a></li>
+<li><a href="25-ring-groups.html">25 Ring group</a></li>
+<li><a href="26-queues.html">26 Queue</a></li>
+<li><a href="27-voice-menu.html">27 Menu suara</a></li>
+<li><a href="28-voicemail.html">28 Voicemail</a></li>
+<li><a href="29-video-calls.html">29 Panggilan video</a></li>
+<li><a href="project-05-support-desk.html">Mini-proyek: Meja dukungan</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 7 — Menjalankannya dengan aman</summary><ul>
+<li><a href="30-securing-the-server.html">30 Mengamankan server</a></li>
+<li><a href="31-encrypted-calls.html">31 Panggilan terenkripsi</a></li>
+<li><a href="32-fail2ban.html">32 Fail2ban</a></li>
+<li><a href="33-freepbx.html">33 FreePBX</a></li>
+<li><a href="project-06-office-pbx.html">Proyek akhir: PBX kantor</a></li>
+</ul></details>
+    <div class="lang-switcher"><a href="../en/17-trunk-between-two-servers.html">English</a> / <span class="lang-current">Bahasa Indonesia</span></div>
+  </aside>
+  <main>
+    <article>
+      <h1 id="17-trunk-antara-dua-server">17. Trunk antara dua server</h1>
+<p>Perusahaan membuka kantor cabang dengan server Asterisk sendiri.
+Orang di kedua tempat harus bisa saling menelepon dengan empat digit.
+Sambungan antara dua sistem telepon disebut <strong>trunk</strong>.
+Setelah kamu bisa membuat trunk ke server keduamu sendiri, trunk ke
+perusahaan telepon hanya tinggal satu langkah kecil.</p>
+<h2 id="server-kedua">Server kedua</h2>
+<p>Buat salinan mesin virtualmu. Matikan, klik kanan di VirtualBox, lalu
+pilih <strong>Clone</strong>. Pilih <em>Full clone</em> dan <em>Generate
+new MAC addresses for all network adapters</em>. Jalankan <strong>hanya
+hasil clone-nya</strong> dan ubah:</p>
+<pre><code>$ sudo hostnamectl set-hostname branch
+$ sudo nano /etc/netplan/50-office.yaml      (192.168.1.22, bukan 192.168.1.12)
+$ sudo reboot</code></pre>
+<p>Lalu jalankan lagi yang pertama.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>Kantor pusat</th>
+<th>Cabang</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Nama</td>
+<td><code>pbx</code></td>
+<td><code>branch</code></td>
+</tr>
+<tr>
+<td>Alamat</td>
+<td>192.168.1.12</td>
+<td>192.168.1.22</td>
+</tr>
+<tr>
+<td>Telepon</td>
+<td>101 sampai 104</td>
+<td>201</td>
+</tr>
+<tr>
+<td>Extension</td>
+<td>5501 sampai 5504</td>
+<td>5601</td>
+</tr>
+</tbody>
+</table></div>
+<p>Extension adalah kunci untuk solusi yang sederhana: 55XX selalu
+kantor pusat dan 56XX selalu cabang. Dari dua digit pertama, setiap
+server tahu ke mana sebuah panggilan harus pergi.</p>
+<h2 id="trunk-di-pjsipconf">Trunk di pjsip.conf</h2>
+<p>Trunk adalah endpoint, sama seperti telepon, dengan satu perbedaan:
+sisi lain punya alamat tetap dan tidak melakukan registrasi. Di server
+pusat, <a class="src-link" href="../exercises/17/main/pjsip.d/branch.conf" target="_blank" rel="noopener"><code>exercises/17/main/pjsip.d/branch.conf</code></a>:</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode ini"><code class="sourceCode ini"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[branch]</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="dt">type</span><span class="ot">=</span><span class="st">endpoint</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="dt">context</span><span class="ot">=</span><span class="st">from-branch</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="dt">disallow</span><span class="ot">=</span><span class="st">all</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="dt">allow</span><span class="ot">=</span><span class="st">g722,ulaw,alaw</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="dt">direct_media</span><span class="ot">=</span><span class="kw">no</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="dt">aors</span><span class="ot">=</span><span class="st">branch</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="co">; Where to send calls: a fixed address instead of a registration.</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="kw">[branch]</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a><span class="dt">type</span><span class="ot">=</span><span class="st">aor</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a><span class="dt">contact</span><span class="ot">=</span><span class="st">sip:192.168.1.22:5060</span></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a><span class="dt">qualify_frequency</span><span class="ot">=</span><span class="dv">60</span></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a><span class="co">; Requests from this address belong to the endpoint &quot;branch&quot;.</span></span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a><span class="kw">[branch]</span></span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a><span class="dt">type</span><span class="ot">=</span><span class="st">identify</span></span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a><span class="dt">endpoint</span><span class="ot">=</span><span class="st">branch</span></span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a><span class="dt">match</span><span class="ot">=</span><span class="st">192.168.1.22</span></span></code></pre></div>
+<ul>
+<li><strong>aor</strong> punya <code>contact</code>. Telepon memberi
+tahu alamatnya ke Asterisk, di sini kamu yang menuliskannya.</li>
+<li><strong>identify</strong> bekerja ke arah sebaliknya. Saat sebuah
+request datang dari 192.168.1.22, request itu milik endpoint
+<code>branch</code>. Tanpa bagian ini, Asterisk tidak tahu siapa yang
+menelepon dan menolaknya.</li>
+<li>Tidak ada <code>auth</code>. Alamatnya adalah buktinya. Itu bisa
+diterima di dalam jaringanmu sendiri. Lewat internet, pakai VPN di
+antara kedua kantor, atau TLS dan password.</li>
+<li><code>context=from-branch</code>: apa yang boleh dilakukan panggilan
+dari cabang di sini.</li>
+</ul>
+<p>File untuk cabang,
+<a class="src-link" href="../exercises/17/branch/pjsip.d/main.conf" target="_blank" rel="noopener"><code>exercises/17/branch/pjsip.d/main.conf</code></a>, adalah kebalikannya:
+sebuah endpoint <code>main</code> dengan alamat 192.168.1.12.</p>
+<h2 id="trunk-di-dialplan">Trunk di dialplan</h2>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode ini"><code class="sourceCode ini"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[to-branch]</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="dt">exten </span><span class="ot">=</span><span class="st"> _56XX,1,NoOp(Call from ${CALLERID(num)} to the branch: ${EXTEN})</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Dial(PJSIP/${EXTEN}@branch,30)</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Hangup()</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="co">; Calls that arrive from the branch may only reach our phones.</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="kw">[from-branch]</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="dt">include </span><span class="ot">=</span><span class="st"> internal</span></span></code></pre></div>
+<p><code>Dial(PJSIP/5601@branch)</code> berarti: hubungi 5601 melalui
+endpoint <code>branch</code>. Bandingkan dengan
+<code>Dial(PJSIP/101)</code>, yang menghubungi endpoint itu sendiri.</p>
+<p><code>[from-branch]</code> hanya meng-include <code>internal</code>.
+Cabang bisa menghubungi telepon kita dan tidak lebih dari itu. Yang
+terpenting, <code>to-branch</code> tidak di-include di sana. Panggilan
+yang datang dari sebuah server tidak boleh kembali ke server itu. Kalau
+kedua sisi mengizinkannya, panggilan ke nomor yang salah bisa
+bolak-balik di antara kedua server sampai semua channel terpakai.</p>
+<div class="warn">
+<p>Selalu beri trunk masuk context-nya sendiri. Kalau sebuah trunk mulai
+di <code>[office]</code>, semua orang di sisi lain bisa melakukan semua
+yang bisa dilakukan kantormu, termasuk panggilan yang memakan biaya.</p>
+</div>
+<p>Context <code>to-branch</code> di-include di <code>[office]</code>
+dan <code>[store]</code>, di
+<a class="src-link" href="../exercises/17/main/extensions.d/phones.conf" target="_blank" rel="noopener"><code>exercises/17/main/extensions.d/phones.conf</code></a>.</p>
+<h2 id="pasang">Pasang</h2>
+<p>Di <strong>server pusat</strong>:</p>
+<pre><code>$ sudo install -o asterisk -g asterisk -m 640 exercises/17/main/pjsip.d/*.conf /etc/asterisk/pjsip.d/
+$ sudo install -o asterisk -g asterisk -m 640 exercises/17/main/extensions.d/*.conf /etc/asterisk/extensions.d/
+$ sudo asterisk -rx &quot;core reload&quot;</code></pre>
+<p>Di <strong>server cabang</strong>, hapus dulu file-file milik kantor
+pusat:</p>
+<pre><code>$ sudo rm /etc/asterisk/pjsip.d/*.conf /etc/asterisk/extensions.d/*.conf
+$ sudo install -o asterisk -g asterisk -m 640 exercises/17/branch/pjsip.d/*.conf /etc/asterisk/pjsip.d/
+$ sudo install -o asterisk -g asterisk -m 640 exercises/17/branch/extensions.d/*.conf /etc/asterisk/extensions.d/
+$ sudo asterisk -rx &quot;core restart now&quot;</code></pre>
+<p><code>pjsip.conf</code> dan <code>extensions.conf</code> sudah ikut
+dari hasil clone dan tidak perlu diubah. Registrasikan salah satu
+perangkatmu sebagai 201 di 192.168.1.22.</p>
+<p>Periksa di kedua sisi:</p>
+<pre><code>$ sudo asterisk -rx &quot;pjsip show contacts&quot;
+
+  Contact:  branch/sip:192.168.1.22:5060       718788686f Avail         0.412</code></pre>
+<p><code>Avail</code> berarti server yang lain menjawab.</p>
+<h2 id="lakukan-panggilan">Lakukan panggilan</h2>
+<p>Dari 101, tekan 5601. Di server pusat:</p>
+<pre><code>-- Executing [5601@office:1] NoOp(&quot;PJSIP/101-00000000&quot;, &quot;Call from 5501 to the branch: 5601&quot;) in new stack
+-- Executing [5601@office:2] Dial(&quot;PJSIP/101-00000000&quot;, &quot;PJSIP/5601@branch,30&quot;) in new stack
+-- Called PJSIP/5601@branch
+-- PJSIP/branch-00000001 answered PJSIP/101-00000000</code></pre>
+<p>Dari 201, tekan 5503. Di server pusat lagi:</p>
+<pre><code>-- Executing [5503@from-branch:1] NoOp(&quot;PJSIP/branch-00000002&quot;, &quot;Internal call from 5601 to 5503&quot;) in new stack</code></pre>
+<p>Panggilannya tiba di <code>from-branch</code>. Caller ID-nya 5601,
+jadi toko bisa menelepon balik.</p>
+<div class="try-this">
+<p>Nyalakan <code>pjsip set logger on</code> di kedua server dan lakukan
+panggilan dari 101 ke 5601. Berapa request <code>INVITE</code> yang
+dikirim seluruhnya, dan di antara siapa saja? Telepon juga dihitung.</p>
+</div>
+<h2 id="kalau-tidak-berhasil">Kalau tidak berhasil</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Yang kamu lihat</th>
+<th>Yang perlu diperiksa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Contact-nya <code>Unavail</code></td>
+<td>Alamatnya, <code>ping</code>, dan apakah Asterisk berjalan di sisi
+lain.</td>
+</tr>
+<tr>
+<td><code>No matching endpoint found</code> di sisi penerima</td>
+<td><code>match=</code> di <code>identify</code>. Lihat alamat di
+pesannya.</td>
+</tr>
+<tr>
+<td><code>extension not found in context 'from-main'</code></td>
+<td>Trunk-nya bekerja. Dialplan cabang tidak berisi nomor itu.</td>
+</tr>
+<tr>
+<td>Panggilan hanya berhasil di satu arah</td>
+<td>Setiap arah membutuhkan file-nya sendiri. Periksa sisi yang
+menerima.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="pr">PR</h2>
+<div class="homework">
+<h3 id="soal-1--lacak-satu-panggilan">Soal 1 — Lacak satu panggilan</h3>
+<p>Sebuah telepon di cabang menekan 5502. Tulis setiap context dan
+extension yang dilewati panggilan itu, di kedua server, sampai
+teleponnya berdering.</p>
+<h3 id="soal-2--cabang-kedua">Soal 2 — Cabang kedua</h3>
+<p>Satu cabang lagi dibuka di 192.168.1.32 dengan extension 57XX. Tulis
+file-file untuk server pusat.
+<a class="src-link" href="../exercises/17/homework/01-second-branch.conf" target="_blank" rel="noopener"><code>exercises/17/homework/01-second-branch.conf</code></a>.</p>
+<h3 id="tantangan--cabang-ke-cabang">Tantangan — Cabang ke cabang</h3>
+<p>Cabang 1 (56XX) menekan 5701, sebuah telepon di cabang 2. Tidak ada
+trunk di antara kedua cabang. Apa yang harus ditambahkan di server pusat
+supaya server itu menghubungkan keduanya? Kenapa ini tidak menimbulkan
+loop?</p>
+</div>
+<p>Stuck atau sudah selesai? Buka <a
+href="17-trunk-between-two-servers-solutions.html">halaman solusi
+PR</a>.</p>
+
+    </article>
+    <nav class="pager">
+      <a class="prev" href="project-03-broken-office.html">Mini-proyek: Kantor yang rusak</a>
+      <a class="next" href="17-trunk-between-two-servers-solutions.html">17 Solusi PR</a>
+    </nav>
+    <p class="license">Teks berlisensi <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>. Kode di latihan dan proyek berlisensi <a href="https://www.apache.org/licenses/LICENSE-2.0" rel="license">Apache License 2.0</a>.</p>
+  </main>
+</div>
+<script>
+document.querySelectorAll('pre').forEach(function(pre) {
+  var wrap = document.createElement('div');
+  wrap.className = 'code-block';
+  pre.parentNode.insertBefore(wrap, pre);
+  wrap.appendChild(pre);
+
+  var btn = document.createElement('button');
+  btn.className = 'copy-btn';
+  btn.textContent = 'Salin';
+  wrap.appendChild(btn);
+
+  btn.addEventListener('click', function() {
+    var code = pre.querySelector('code') || pre;
+    navigator.clipboard.writeText(code.innerText).then(function() {
+      btn.textContent = 'Disalin';
+      btn.classList.add('copied');
+      setTimeout(function() {
+        btn.textContent = 'Salin';
+        btn.classList.remove('copied');
+      }, 1500);
+    }).catch(function() {
+      var range = document.createRange();
+      range.selectNodeContents(code);
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    });
+  });
+});
+</script>
+</body>
+</html>

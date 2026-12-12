@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>21. Catatan panggilan — Asterisk 101</title>
+  <meta name="description" content="Asterisk 101: Berapa panggilan yang tidak terjawab minggu lalu? Siapa yang menelepon ke kota lain selama dua jam?">
+  <meta name="author" content="Anton Raharja via Claude">
+  <meta name="keywords" content="asterisk, asterisk 22, pbx, ip pbx, voip, sip, pjsip, belajar asterisk, tutorial asterisk, dialplan, voicemail, antrean telepon, ivr, sip trunk, freepbx, ubuntu server">
+  <link rel="canonical" href="https://ngoprek.org/asterisk-101/id/21-call-records.html">
+  <meta property="og:site_name" content="Ngoprek/Learn">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="21. Catatan panggilan — Asterisk 101">
+  <meta property="og:description" content="Asterisk 101: Berapa panggilan yang tidak terjawab minggu lalu? Siapa yang menelepon ke kota lain selama dua jam?">
+  <meta property="og:url" content="https://ngoprek.org/asterisk-101/id/21-call-records.html">
+  <meta property="og:image" content="https://ngoprek.org/og-image.png?v=74f27f6198">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ngoprek/Learn: programming and informatics learning books, in English and Bahasa Indonesia">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="alternate" type="text/markdown" href="21-call-records.md">
+  <meta property="og:locale" content="id_ID">
+  <meta property="og:locale:alternate" content="en_US">
+  <link rel="alternate" hreflang="en" href="https://ngoprek.org/asterisk-101/en/21-call-records.html">
+  <link rel="alternate" hreflang="id" href="https://ngoprek.org/asterisk-101/id/21-call-records.html">
+  <link rel="alternate" hreflang="x-default" href="https://ngoprek.org/asterisk-101/en/21-call-records.html">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ngoprek/Learn", "item": "https://ngoprek.org/"}, {"@type": "ListItem", "position": 2, "name": "Asterisk 101", "item": "https://ngoprek.org/asterisk-101/id/index.html"}, {"@type": "ListItem", "position": 3, "name": "21. Catatan panggilan", "item": "https://ngoprek.org/asterisk-101/id/21-call-records.html"}]}, {"@type": "TechArticle", "headline": "21. Catatan panggilan", "description": "Asterisk 101: Berapa panggilan yang tidak terjawab minggu lalu? Siapa yang menelepon ke kota lain selama dua jam?", "url": "https://ngoprek.org/asterisk-101/id/21-call-records.html", "inLanguage": "id", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/", "isPartOf": {"@type": "Book", "name": "Asterisk 101", "url": "https://ngoprek.org/asterisk-101/id/index.html", "inLanguage": "id", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/"}}]}</script>
+  <link rel="stylesheet" href="../assets/style.css?v=38dd2a7799">
+</head>
+<body>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" hidden>
+<div class="layout">
+  <label for="nav-toggle" class="nav-burger" aria-label="Buka menu" title="Menu">
+    <span></span><span></span><span></span>
+  </label>
+  <label for="nav-toggle" class="nav-backdrop" aria-label="Tutup menu"></label>
+  <aside class="sidebar">
+    <a class="home-link" href="../../index.html">Semua buku</a>
+    <p class="book-title"><a href="../index.html">Asterisk 101</a></p>
+    <ul>
+<li><a href="index.html">Pengantar</a></li>
+</ul>
+<details class="nav-section"><summary>Bagian 1 — Persiapan</summary><ul>
+<li><a href="01-what-is-a-pbx.html">01 Apa itu sistem telepon?</a></li>
+<li><a href="02-linux-command-line.html">02 Baris perintah Linux</a></li>
+<li><a href="03-ubuntu-server.html">03 Ubuntu Server dan alamat tetap</a></li>
+<li><a href="04-remote-access-ssh.html">04 Akses jarak jauh dengan SSH</a></li>
+<li><a href="project-00-office-plan.html">Mini-proyek: Rencana kantor</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 2 — Panggilan pertama</summary><ul>
+<li><a href="05-installing-asterisk.html">05 Menginstal Asterisk</a></li>
+<li><a href="06-hello-friend.html">06 Halo, Teman</a></li>
+<li><a href="07-phone-to-phone-calls.html">07 Panggilan antartelepon</a></li>
+<li><a href="08-asterisk-console.html">08 Console Asterisk</a></li>
+<li><a href="project-01-config-backup.html">Mini-proyek: Backup konfigurasi</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 3 — Dialplan</summary><ul>
+<li><a href="09-writing-a-dialplan.html">09 Menulis dialplan</a></li>
+<li><a href="10-patterns-and-variables.html">10 Pattern dan variabel</a></li>
+<li><a href="11-files-and-templates.html">11 File dan template</a></li>
+<li><a href="12-structured-dialplan.html">12 Dialplan yang terstruktur</a></li>
+<li><a href="13-logic.html">13 Logika dalam dialplan</a></li>
+<li><a href="project-02-office-phone-system.html">Mini-proyek: Sistem telepon kantor</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 4 — Mencari masalah</summary><ul>
+<li><a href="14-log-files.html">14 File log</a></li>
+<li><a href="15-reading-sip.html">15 Membaca SIP</a></li>
+<li><a href="16-no-audio.html">16 Tidak ada suara</a></li>
+<li><a href="project-03-broken-office.html">Mini-proyek: Kantor yang rusak</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 5 — Dunia luar</summary><ul>
+<li><a href="17-trunk-between-two-servers.html">17 Trunk antara dua server</a></li>
+<li><a href="18-registering-to-a-provider.html">18 Registrasi ke provider</a></li>
+<li><a href="19-outbound-routes.html">19 Panggilan keluar</a></li>
+<li><a href="20-dahdi-cards.html">20 Telepon dan saluran analog dengan DAHDI</a></li>
+<li><a href="project-04-two-offices.html">Mini-proyek: Dua kantor, satu saluran telepon</a></li>
+</ul></details>
+<details class="nav-section" open><summary>Bagian 6 — Layanan</summary><ul>
+<li><a href="21-call-records.html" class="current">21 Catatan panggilan</a></li>
+<li><a href="22-recording-prompts.html">22 Merekam prompt sendiri</a></li>
+<li><a href="23-music-on-hold.html">23 Musik tunggu</a></li>
+<li><a href="24-conference-rooms.html">24 Ruang konferensi</a></li>
+<li><a href="25-ring-groups.html">25 Ring group</a></li>
+<li><a href="26-queues.html">26 Queue</a></li>
+<li><a href="27-voice-menu.html">27 Menu suara</a></li>
+<li><a href="28-voicemail.html">28 Voicemail</a></li>
+<li><a href="29-video-calls.html">29 Panggilan video</a></li>
+<li><a href="project-05-support-desk.html">Mini-proyek: Meja dukungan</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 7 — Menjalankannya dengan aman</summary><ul>
+<li><a href="30-securing-the-server.html">30 Mengamankan server</a></li>
+<li><a href="31-encrypted-calls.html">31 Panggilan terenkripsi</a></li>
+<li><a href="32-fail2ban.html">32 Fail2ban</a></li>
+<li><a href="33-freepbx.html">33 FreePBX</a></li>
+<li><a href="project-06-office-pbx.html">Proyek akhir: PBX kantor</a></li>
+</ul></details>
+    <div class="lang-switcher"><a href="../en/21-call-records.html">English</a> / <span class="lang-current">Bahasa Indonesia</span></div>
+  </aside>
+  <main>
+    <article>
+      <h1 id="21-catatan-panggilan">21. Catatan panggilan</h1>
+<p>Berapa panggilan yang tidak terjawab minggu lalu? Siapa yang
+menelepon ke kota lain selama dua jam? Asterisk menulis sebuah
+<strong>CDR</strong> (call detail record) untuk setiap panggilan. Di bab
+ini kamu mencari catatan itu, menyimpannya di database, dan mengajukan
+pertanyaan.</p>
+<h2 id="file-yang-sudah-ada">File yang sudah ada</h2>
+<p>Tanpa konfigurasi apa pun, Asterisk menulis satu baris per catatan ke
+<code>/var/log/asterisk/cdr-csv/Master.csv</code>:</p>
+<pre><code>$ sudo tail -n 1 /var/log/asterisk/cdr-csv/Master.csv
+&quot;5501&quot;,&quot;5501&quot;,&quot;5502&quot;,&quot;office&quot;,&quot;&quot;&quot;Front Desk&quot;&quot; &lt;5501&gt;&quot;,&quot;PJSIP/101-0000000b&quot;,&quot;PJSIP/102-0000000c&quot;,&quot;Dial&quot;,&quot;PJSIP/102,20&quot;,&quot;2026-12-12 01:58:01&quot;,,&quot;2026-12-12 01:58:01&quot;,0,0,&quot;BUSY&quot;,...</code></pre>
+<p>Itu cukup untuk melihat sekilas. Waktu di file ini memakai UTC, bukan
+zona waktumu. Untuk mengajukan pertanyaan, database lebih cocok.</p>
+<h2 id="isi-sebuah-catatan">Isi sebuah catatan</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Arti</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>start</code>, <code>answer</code>, <code>end</code></td>
+<td>Kapan panggilan dimulai, dijawab, dan berakhir.</td>
+</tr>
+<tr>
+<td><code>src</code>, <code>dst</code></td>
+<td>Nomor penelepon dan nomor yang dihubungi.</td>
+</tr>
+<tr>
+<td><code>clid</code></td>
+<td>Nama dan nomor penelepon.</td>
+</tr>
+<tr>
+<td><code>channel</code>, <code>dstchannel</code></td>
+<td>Kedua leg.</td>
+</tr>
+<tr>
+<td><code>lastapp</code>, <code>lastdata</code></td>
+<td>Aplikasi terakhir, misalnya <code>Dial</code>.</td>
+</tr>
+<tr>
+<td><code>duration</code></td>
+<td>Jumlah detik dari awal sampai akhir.</td>
+</tr>
+<tr>
+<td><code>billsec</code></td>
+<td>Jumlah detik bicara, dari saat dijawab sampai akhir.</td>
+</tr>
+<tr>
+<td><code>disposition</code></td>
+<td><code>ANSWERED</code>, <code>NO ANSWER</code>, <code>BUSY</code>
+atau <code>FAILED</code>.</td>
+</tr>
+<tr>
+<td><code>accountcode</code></td>
+<td>Teks pilihanmu sendiri yang melekat pada telepon.</td>
+</tr>
+<tr>
+<td><code>linkedid</code></td>
+<td>Sama untuk semua catatan yang termasuk satu panggilan.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Dua hal mengejutkan kebanyakan orang:</p>
+<ul>
+<li>Satu panggilan bisa menghasilkan <strong>beberapa catatan</strong>.
+Kalau <code>Dial</code> membunyikan dua telepon, ada satu catatan untuk
+masing-masing.</li>
+<li>Panggilan yang dijawab oleh <em>voicemail</em> atau oleh tes echo
+tercatat <code>ANSWERED</code>. Catatan itu memberi tahu bahwa Asterisk
+menjawab, bukan bahwa ada orang yang menjawab.</li>
+</ul>
+<h2 id="menginstal-database">Menginstal database</h2>
+<pre><code>$ sudo apt install mariadb-server odbc-mariadb</code></pre>
+<p>MariaDB adalah database-nya. <strong>ODBC</strong> adalah koneksi
+standar yang dipakai Asterisk untuk menghubunginya.</p>
+<p><a class="src-link" href="../exercises/21/cdr.sql" target="_blank" rel="noopener"><code>exercises/21/cdr.sql</code></a> membuat database, satu tabel, dan
+dua pengguna:</p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode sql"><code class="sourceCode sql"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co">-- Asterisk can only add records.</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="kw">CREATE</span> <span class="fu">USER</span> <span class="st">&#39;asterisk&#39;</span>@<span class="st">&#39;localhost&#39;</span> <span class="kw">IDENTIFIED</span> <span class="kw">BY</span> <span class="st">&#39;CHANGE-ME-writer&#39;</span>;</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="kw">GRANT</span> <span class="kw">SELECT</span>, <span class="kw">INSERT</span> <span class="kw">ON</span> asteriskcdr.cdr <span class="kw">TO</span> <span class="st">&#39;asterisk&#39;</span>@<span class="st">&#39;localhost&#39;</span>;</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="co">-- People and reports can only read them.</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="kw">CREATE</span> <span class="fu">USER</span> <span class="st">&#39;cdrreader&#39;</span>@<span class="st">&#39;localhost&#39;</span> <span class="kw">IDENTIFIED</span> <span class="kw">BY</span> <span class="st">&#39;CHANGE-ME-reader&#39;</span>;</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="kw">GRANT</span> <span class="kw">SELECT</span> <span class="kw">ON</span> asteriskcdr.cdr <span class="kw">TO</span> <span class="st">&#39;cdrreader&#39;</span>@<span class="st">&#39;localhost&#39;</span>;</span></code></pre></div>
+<p><code>asterisk</code> boleh menambah catatan, tapi tidak boleh
+menghapus atau mengubahnya. <code>cdrreader</code> hanya boleh membaca.
+Kalau ada kesalahan di sebuah laporan, tidak ada yang bisa rusak. Isi
+kedua password, lalu jalankan file-nya:</p>
+<pre><code>$ nano exercises/21/cdr.sql
+$ sudo mariadb &lt; exercises/21/cdr.sql</code></pre>
+<h2 id="menghubungkan-asterisk">Menghubungkan Asterisk</h2>
+<p>Tiga file kecil:</p>
+<ol type="1">
+<li><a class="src-link" href="../exercises/21/odbc.ini" target="_blank" rel="noopener"><code>exercises/21/odbc.ini</code></a> memberi tahu ODBC di mana
+database berada.</li>
+</ol>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode ini"><code class="sourceCode ini"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[asteriskcdr]</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="dt">Description </span><span class="ot">=</span><span class="st"> Asterisk call records</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="dt">Driver      </span><span class="ot">=</span><span class="st"> MariaDB Unicode</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="dt">Server      </span><span class="ot">=</span><span class="st"> </span><span class="kw">localhost</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="dt">Socket      </span><span class="ot">=</span><span class="st"> /run/mysqld/mysqld.sock</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="dt">Database    </span><span class="ot">=</span><span class="st"> asteriskcdr</span></span></code></pre></div>
+<ol start="2" type="1">
+<li><a class="src-link" href="../exercises/21/res_odbc.conf" target="_blank" rel="noopener"><code>exercises/21/res_odbc.conf</code></a> memberi Asterisk nama
+database, pengguna dan password.</li>
+</ol>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode ini"><code class="sourceCode ini"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[asteriskcdr]</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="dt">enabled </span><span class="ot">=</span><span class="st">&gt; yes</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="dt">dsn </span><span class="ot">=</span><span class="st">&gt; asteriskcdr</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="dt">username </span><span class="ot">=</span><span class="st">&gt; asterisk</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="dt">password </span><span class="ot">=</span><span class="st">&gt; CHANGE-ME-writer</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a><span class="dt">pre-connect </span><span class="ot">=</span><span class="st">&gt; yes</span></span></code></pre></div>
+<ol start="3" type="1">
+<li><a class="src-link" href="../exercises/21/cdr_adaptive_odbc.conf" target="_blank" rel="noopener"><code>exercises/21/cdr_adaptive_odbc.conf</code></a> menentukan tabel
+mana yang diisi.</li>
+</ol>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode ini"><code class="sourceCode ini"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[asteriskcdr]</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="dt">connection</span><span class="ot">=</span><span class="st">asteriskcdr</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="dt">table</span><span class="ot">=</span><span class="st">cdr</span></span></code></pre></div>
+<p><em>Adaptive</em> berarti Asterisk melihat kolom-kolom di tabel dan
+mengisi kolom yang namanya ia kenal.</p>
+<pre><code>$ nano exercises/21/res_odbc.conf
+$ sudo install -m 644 exercises/21/odbc.ini /etc/odbc.ini
+$ sudo install -o asterisk -g asterisk -m 640 exercises/21/res_odbc.conf exercises/21/cdr_adaptive_odbc.conf /etc/asterisk/
+$ sudo asterisk -rx &quot;core restart now&quot;
+$ sudo asterisk -rx &quot;odbc show&quot;
+...
+    Number of active connections: 1 (out of 1)</code></pre>
+<p>Koneksi <code>0</code> dan adanya
+<code>Last fail connection attempt</code> berarti tidak berhasil.
+Penyebabnya ada di <code>messages.log</code>. Biasanya password-nya.</p>
+<h2 id="siapa-yang-menelepon">Siapa yang menelepon?</h2>
+<p>Untuk panggilan keluar, Bab 19 mengganti caller ID dengan nomor
+kantor. Jadi <code>src</code> sama untuk semuanya. Beri setiap telepon
+sebuah <strong>account code</strong>, yang tidak diubah oleh dialplan
+mana pun. Tambahkan satu baris ke setiap endpoint di
+<code>/etc/asterisk/pjsip.d/phones.conf</code>:</p>
+<pre><code>[101](phone)
+context=office
+accountcode=5501
+...</code></pre>
+<p>dengan 5502 untuk 102 dan seterusnya, lalu jalankan
+<code>pjsip reload</code>.</p>
+<h2 id="mengajukan-pertanyaan">Mengajukan pertanyaan</h2>
+<p>Buat beberapa panggilan, lalu buka database. <code>-p</code> membuat
+perintah ini meminta password <code>cdrreader</code>:</p>
+<pre><code>$ mariadb -u cdrreader -p asteriskcdr
+
+SELECT start, src, dst, disposition, duration, billsec FROM cdr;
+
++---------------------+-------------+--------------+-------------+----------+---------+
+| start               | src         | dst          | disposition | duration | billsec |
++---------------------+-------------+--------------+-------------+----------+---------+
+| 2026-12-12 09:00:33 | 5503        | 5501         | ANSWERED    |       11 |       9 |
+| 2026-12-12 09:00:41 | 5501        | 88           | ANSWERED    |        9 |       9 |
+| 2026-12-12 09:00:59 | 02100001000 | 902100009999 | BUSY        |        0 |       0 |
+| 2026-12-12 09:00:50 | 02100001000 | 92000000     | ANSWERED    |       11 |       9 |
+| 2026-12-12 09:01:07 | 5504        | 88           | ANSWERED    |        8 |       8 |
+| 2026-12-12 09:01:15 | 5503        | 2002         | ANSWERED    |       11 |       9 |
+| 2026-12-12 09:01:15 | 5503        | 2002         | NO ANSWER   |        2 |       0 |
++---------------------+-------------+--------------+-------------+----------+---------+</code></pre>
+<p>Ini <strong>SQL</strong>, bahasa untuk database. Baca seperti
+kalimat: pilih kolom-kolom ini dari tabel ini. Dua baris terakhir adalah
+satu panggilan ke nomor yang membunyikan dua telepon (Bab 25). Satu
+telepon menjawab, yang lain tidak.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Bagian</th>
+<th>Arti</th>
+<th>Contoh</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>WHERE</code></td>
+<td>hanya baris-baris ini</td>
+<td><code>WHERE disposition = 'NO ANSWER'</code></td>
+</tr>
+<tr>
+<td><code>ORDER BY</code></td>
+<td>urutkan</td>
+<td><code>ORDER BY start DESC</code> (terbaru dulu)</td>
+</tr>
+<tr>
+<td><code>LIMIT</code></td>
+<td>paling banyak sekian</td>
+<td><code>LIMIT 10</code></td>
+</tr>
+<tr>
+<td><code>COUNT</code>, <code>SUM</code>, <code>AVG</code></td>
+<td>hitung dari banyak baris</td>
+<td><code>SUM(billsec)</code></td>
+</tr>
+<tr>
+<td><code>GROUP BY</code></td>
+<td>satu kali untuk setiap nilai</td>
+<td><code>GROUP BY src</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Berapa lama setiap telepon berbicara ke luar?</p>
+<pre><code>SELECT accountcode, SUM(billsec) AS seconds
+FROM cdr
+WHERE dstchannel LIKE &#39;PJSIP/provider%&#39;
+GROUP BY accountcode;</code></pre>
+<p>Untuk menghitung <em>panggilan</em>, bukan baris, hitung nilai
+<code>linkedid</code> yang berbeda:</p>
+<pre><code>SELECT COUNT(*) AS rows_found, COUNT(DISTINCT linkedid) AS calls FROM cdr;</code></pre>
+<div class="try-this">
+<p>Hubungi 5502, biarkan berdering sampai jelas tidak ada yang menjawab,
+lalu lihat catatannya. Setelah itu hubungi 88 dan tutup telepon setelah
+tiga detik. Bandingkan <code>duration</code> dan <code>billsec</code>
+keduanya.</p>
+</div>
+<div class="warn">
+<p>Catatan panggilan adalah data pribadi. Isinya menunjukkan siapa
+berbicara dengan siapa dan kapan. Tentukan siapa yang boleh membacanya
+dan kapan catatan itu dihapus, dan beri tahu rekan-rekanmu bahwa catatan
+ini ada. Banyak negara punya undang-undang tentang hal ini.</p>
+</div>
+<h2 id="pr">PR</h2>
+<p>Tulis query-nya ke <a class="src-link" href="../exercises/21/homework/reports.sql" target="_blank" rel="noopener"><code>exercises/21/homework/reports.sql</code></a>
+lalu jalankan file-nya:</p>
+<pre><code>$ mariadb -t -u cdrreader -p asteriskcdr &lt; exercises/21/homework/reports.sql</code></pre>
+<div class="homework">
+<h3 id="soal-1--hari-ini">Soal 1 — Hari ini</h3>
+<p>Semua panggilan hari ini, terbaru dulu, dengan waktu, penelepon,
+nomor, hasil dan jumlah detik bicara.</p>
+<h3 id="soal-2--siapa-yang-paling-sering-menelepon">Soal 2 — Siapa yang
+paling sering menelepon?</h3>
+<p>Jumlah panggilan yang dibuat setiap telepon, yang paling sering lebih
+dulu. Pakai <code>accountcode</code>.</p>
+<h3 id="soal-3--berapa-yang-dijawab">Soal 3 — Berapa yang dijawab?</h3>
+<p>Untuk setiap hari, jumlah panggilan dan bagian yang dijawab, dalam
+persen.</p>
+<h3 id="tantangan--jam-tersibuk">Tantangan — Jam tersibuk</h3>
+<p>Jumlah panggilan untuk setiap jam dalam sehari, 0 sampai 23.</p>
+</div>
+<p>Stuck atau sudah selesai? Buka <a
+href="21-call-records-solutions.html">halaman solusi PR</a>.</p>
+
+    </article>
+    <nav class="pager">
+      <a class="prev" href="project-04-two-offices.html">Mini-proyek: Dua kantor, satu saluran telepon</a>
+      <a class="next" href="21-call-records-solutions.html">21 Solusi PR</a>
+    </nav>
+    <p class="license">Teks berlisensi <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>. Kode di latihan dan proyek berlisensi <a href="https://www.apache.org/licenses/LICENSE-2.0" rel="license">Apache License 2.0</a>.</p>
+  </main>
+</div>
+<script>
+document.querySelectorAll('pre').forEach(function(pre) {
+  var wrap = document.createElement('div');
+  wrap.className = 'code-block';
+  pre.parentNode.insertBefore(wrap, pre);
+  wrap.appendChild(pre);
+
+  var btn = document.createElement('button');
+  btn.className = 'copy-btn';
+  btn.textContent = 'Salin';
+  wrap.appendChild(btn);
+
+  btn.addEventListener('click', function() {
+    var code = pre.querySelector('code') || pre;
+    navigator.clipboard.writeText(code.innerText).then(function() {
+      btn.textContent = 'Disalin';
+      btn.classList.add('copied');
+      setTimeout(function() {
+        btn.textContent = 'Salin';
+        btn.classList.remove('copied');
+      }, 1500);
+    }).catch(function() {
+      var range = document.createRange();
+      range.selectNodeContents(code);
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    });
+  });
+});
+</script>
+</body>
+</html>

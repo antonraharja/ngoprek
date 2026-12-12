@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>09. Menulis dialplan — Asterisk 101</title>
+  <meta name="description" content="Asterisk 101: Dialplan menentukan apa yang terjadi pada setiap panggilan. Kamu sudah memakai dua dialplan kecil.">
+  <meta name="author" content="Anton Raharja via Claude">
+  <meta name="keywords" content="asterisk, asterisk 22, pbx, ip pbx, voip, sip, pjsip, belajar asterisk, tutorial asterisk, dialplan, voicemail, antrean telepon, ivr, sip trunk, freepbx, ubuntu server">
+  <link rel="canonical" href="https://ngoprek.org/asterisk-101/id/09-writing-a-dialplan.html">
+  <meta property="og:site_name" content="Ngoprek/Learn">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="09. Menulis dialplan — Asterisk 101">
+  <meta property="og:description" content="Asterisk 101: Dialplan menentukan apa yang terjadi pada setiap panggilan. Kamu sudah memakai dua dialplan kecil.">
+  <meta property="og:url" content="https://ngoprek.org/asterisk-101/id/09-writing-a-dialplan.html">
+  <meta property="og:image" content="https://ngoprek.org/og-image.png?v=74f27f6198">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ngoprek/Learn: programming and informatics learning books, in English and Bahasa Indonesia">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="alternate" type="text/markdown" href="09-writing-a-dialplan.md">
+  <meta property="og:locale" content="id_ID">
+  <meta property="og:locale:alternate" content="en_US">
+  <link rel="alternate" hreflang="en" href="https://ngoprek.org/asterisk-101/en/09-writing-a-dialplan.html">
+  <link rel="alternate" hreflang="id" href="https://ngoprek.org/asterisk-101/id/09-writing-a-dialplan.html">
+  <link rel="alternate" hreflang="x-default" href="https://ngoprek.org/asterisk-101/en/09-writing-a-dialplan.html">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ngoprek/Learn", "item": "https://ngoprek.org/"}, {"@type": "ListItem", "position": 2, "name": "Asterisk 101", "item": "https://ngoprek.org/asterisk-101/id/index.html"}, {"@type": "ListItem", "position": 3, "name": "09. Menulis dialplan", "item": "https://ngoprek.org/asterisk-101/id/09-writing-a-dialplan.html"}]}, {"@type": "TechArticle", "headline": "09. Menulis dialplan", "description": "Asterisk 101: Dialplan menentukan apa yang terjadi pada setiap panggilan. Kamu sudah memakai dua dialplan kecil.", "url": "https://ngoprek.org/asterisk-101/id/09-writing-a-dialplan.html", "inLanguage": "id", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/", "isPartOf": {"@type": "Book", "name": "Asterisk 101", "url": "https://ngoprek.org/asterisk-101/id/index.html", "inLanguage": "id", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/"}}]}</script>
+  <link rel="stylesheet" href="../assets/style.css?v=38dd2a7799">
+</head>
+<body>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" hidden>
+<div class="layout">
+  <label for="nav-toggle" class="nav-burger" aria-label="Buka menu" title="Menu">
+    <span></span><span></span><span></span>
+  </label>
+  <label for="nav-toggle" class="nav-backdrop" aria-label="Tutup menu"></label>
+  <aside class="sidebar">
+    <a class="home-link" href="../../index.html">Semua buku</a>
+    <p class="book-title"><a href="../index.html">Asterisk 101</a></p>
+    <ul>
+<li><a href="index.html">Pengantar</a></li>
+</ul>
+<details class="nav-section"><summary>Bagian 1 — Persiapan</summary><ul>
+<li><a href="01-what-is-a-pbx.html">01 Apa itu sistem telepon?</a></li>
+<li><a href="02-linux-command-line.html">02 Baris perintah Linux</a></li>
+<li><a href="03-ubuntu-server.html">03 Ubuntu Server dan alamat tetap</a></li>
+<li><a href="04-remote-access-ssh.html">04 Akses jarak jauh dengan SSH</a></li>
+<li><a href="project-00-office-plan.html">Mini-proyek: Rencana kantor</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 2 — Panggilan pertama</summary><ul>
+<li><a href="05-installing-asterisk.html">05 Menginstal Asterisk</a></li>
+<li><a href="06-hello-friend.html">06 Halo, Teman</a></li>
+<li><a href="07-phone-to-phone-calls.html">07 Panggilan antartelepon</a></li>
+<li><a href="08-asterisk-console.html">08 Console Asterisk</a></li>
+<li><a href="project-01-config-backup.html">Mini-proyek: Backup konfigurasi</a></li>
+</ul></details>
+<details class="nav-section" open><summary>Bagian 3 — Dialplan</summary><ul>
+<li><a href="09-writing-a-dialplan.html" class="current">09 Menulis dialplan</a></li>
+<li><a href="10-patterns-and-variables.html">10 Pattern dan variabel</a></li>
+<li><a href="11-files-and-templates.html">11 File dan template</a></li>
+<li><a href="12-structured-dialplan.html">12 Dialplan yang terstruktur</a></li>
+<li><a href="13-logic.html">13 Logika dalam dialplan</a></li>
+<li><a href="project-02-office-phone-system.html">Mini-proyek: Sistem telepon kantor</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 4 — Mencari masalah</summary><ul>
+<li><a href="14-log-files.html">14 File log</a></li>
+<li><a href="15-reading-sip.html">15 Membaca SIP</a></li>
+<li><a href="16-no-audio.html">16 Tidak ada suara</a></li>
+<li><a href="project-03-broken-office.html">Mini-proyek: Kantor yang rusak</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 5 — Dunia luar</summary><ul>
+<li><a href="17-trunk-between-two-servers.html">17 Trunk antara dua server</a></li>
+<li><a href="18-registering-to-a-provider.html">18 Registrasi ke provider</a></li>
+<li><a href="19-outbound-routes.html">19 Panggilan keluar</a></li>
+<li><a href="20-dahdi-cards.html">20 Telepon dan saluran analog dengan DAHDI</a></li>
+<li><a href="project-04-two-offices.html">Mini-proyek: Dua kantor, satu saluran telepon</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 6 — Layanan</summary><ul>
+<li><a href="21-call-records.html">21 Catatan panggilan</a></li>
+<li><a href="22-recording-prompts.html">22 Merekam prompt sendiri</a></li>
+<li><a href="23-music-on-hold.html">23 Musik tunggu</a></li>
+<li><a href="24-conference-rooms.html">24 Ruang konferensi</a></li>
+<li><a href="25-ring-groups.html">25 Ring group</a></li>
+<li><a href="26-queues.html">26 Queue</a></li>
+<li><a href="27-voice-menu.html">27 Menu suara</a></li>
+<li><a href="28-voicemail.html">28 Voicemail</a></li>
+<li><a href="29-video-calls.html">29 Panggilan video</a></li>
+<li><a href="project-05-support-desk.html">Mini-proyek: Meja dukungan</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 7 — Menjalankannya dengan aman</summary><ul>
+<li><a href="30-securing-the-server.html">30 Mengamankan server</a></li>
+<li><a href="31-encrypted-calls.html">31 Panggilan terenkripsi</a></li>
+<li><a href="32-fail2ban.html">32 Fail2ban</a></li>
+<li><a href="33-freepbx.html">33 FreePBX</a></li>
+<li><a href="project-06-office-pbx.html">Proyek akhir: PBX kantor</a></li>
+</ul></details>
+    <div class="lang-switcher"><a href="../en/09-writing-a-dialplan.html">English</a> / <span class="lang-current">Bahasa Indonesia</span></div>
+  </aside>
+  <main>
+    <article>
+      <h1 id="09-menulis-dialplan">09. Menulis dialplan</h1>
+<p>Dialplan menentukan apa yang terjadi pada setiap panggilan. Kamu
+sudah memakai dua dialplan kecil. Bab ini menjelaskan bentuk sebuah
+baris, menambahkan langkah yang bergantung pada bagaimana sebuah
+panggilan berakhir, dan memecah dialplan menjadi beberapa file.</p>
+<h2 id="satu-baris-kata-demi-kata">Satu baris, kata demi kata</h2>
+<pre><code>exten = 1000,1,Answer()
+    same = n,Wait(1)</code></pre>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Bagian</th>
+<th>Nama</th>
+<th>Arti</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>exten =</code></td>
+<td></td>
+<td>Di sini sebuah extension dimulai.</td>
+</tr>
+<tr>
+<td><code>1000</code></td>
+<td>extension</td>
+<td>Nomor yang ditekan.</td>
+</tr>
+<tr>
+<td><code>1</code></td>
+<td>priority</td>
+<td>Nomor langkah. Yang pertama harus 1.</td>
+</tr>
+<tr>
+<td><code>Answer()</code></td>
+<td>aplikasi</td>
+<td>Apa yang harus dilakukan.</td>
+</tr>
+<tr>
+<td><code>same =</code></td>
+<td></td>
+<td>Extension yang sama dengan baris di atasnya.</td>
+</tr>
+<tr>
+<td><code>n</code></td>
+<td>priority</td>
+<td><em>next</em>: nomor sebelumnya ditambah satu.</td>
+</tr>
+<tr>
+<td><code>Wait(1)</code></td>
+<td></td>
+<td>Aplikasi dengan argumen di dalam tanda kurung.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Kamu juga akan melihat <code>exten =&gt;</code> sebagai ganti
+<code>exten =</code>. Keduanya sama. Indentasinya untuk pembaca,
+Asterisk mengabaikannya.</p>
+<p>Langkah-langkahnya dijalankan berurutan, 1, 2, 3, sampai panggilan
+berakhir atau tidak ada langkah berikutnya.</p>
+<h2 id="aplikasi-yang-sudah-dipakai-sejauh-ini">Aplikasi yang sudah
+dipakai sejauh ini</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Aplikasi</th>
+<th>Yang dilakukan</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Answer()</code></td>
+<td>Menjawab panggilan. Sebelum itu, penelepon masih mendengar nada
+dering.</td>
+</tr>
+<tr>
+<td><code>Wait(1)</code></td>
+<td>Menunggu satu detik. Setelah <code>Answer</code>, ini memberi waktu
+bagi suara untuk mulai mengalir, supaya kata pertama tidak
+terpotong.</td>
+</tr>
+<tr>
+<td><code>Playback(name)</code></td>
+<td>Memutar file suara.</td>
+</tr>
+<tr>
+<td><code>Dial(PJSIP/101,20)</code></td>
+<td>Memanggil sebuah endpoint dan menghubungkannya, dengan waktu
+berdering paling lama 20 detik.</td>
+</tr>
+<tr>
+<td><code>Echo()</code></td>
+<td>Mengirim semuanya kembali ke penelepon.</td>
+</tr>
+<tr>
+<td><code>Busy(10)</code></td>
+<td>Memutar nada sibuk, sampai 10 detik.</td>
+</tr>
+<tr>
+<td><code>Hangup()</code></td>
+<td>Mengakhiri panggilan.</td>
+</tr>
+<tr>
+<td><code>NoOp(text)</code></td>
+<td>Tidak melakukan apa-apa. Teksnya muncul di console, dan itu berguna
+untuk mencari masalah.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="bagaimana-panggilannya-berakhir">Bagaimana panggilannya
+berakhir?</h2>
+<p>Di Bab 7, penelepon tidak mendengar apa-apa saat 102 sibuk.
+<code>Dial</code> menyimpan hasilnya di variabel
+<code>DIALSTATUS</code>:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Nilai</th>
+<th>Arti</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ANSWER</code></td>
+<td>Panggilan dijawab.</td>
+</tr>
+<tr>
+<td><code>BUSY</code></td>
+<td>Telepon sedang sibuk, atau panggilan ditolak.</td>
+</tr>
+<tr>
+<td><code>NOANSWER</code></td>
+<td>Telepon berdering sampai waktunya habis.</td>
+</tr>
+<tr>
+<td><code>CHANUNAVAIL</code></td>
+<td>Telepon tidak tersambung.</td>
+</tr>
+<tr>
+<td><code>CONGESTION</code></td>
+<td>Panggilan tidak bisa tersambung.</td>
+</tr>
+<tr>
+<td><code>CANCEL</code></td>
+<td>Penelepon menutup telepon saat masih berdering.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Saat sebuah panggilan dijawab lalu berakhir, Asterisk tidak lanjut ke
+langkah berikutnya, karena peneleponnya sudah pergi. Langkah-langkah
+setelah <code>Dial</code> hanya dijalankan kalau tidak ada yang
+menjawab:</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode ini"><code class="sourceCode ini"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="dt">exten </span><span class="ot">=</span><span class="st"> 102,1,NoOp(Call from ${CALLERID(num)} to 102)</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Dial(PJSIP/102,20)</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,NoOp(Dial ended with ${DIALSTATUS})</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,GotoIf($[&quot;${DIALSTATUS}&quot; = &quot;BUSY&quot;]?busy)</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Playback(vm-nobodyavail)</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Hangup()</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n(busy),Busy(10)</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Hangup()</span></span></code></pre></div>
+<p><code>${NAME}</code> diganti dengan nilai sebuah variabel.
+<code>GotoIf</code> melompat saat sebuah kondisi benar:</p>
+<pre><code>GotoIf(condition?label)</code></pre>
+<p>Kondisinya ditulis sebagai <code>$[ ... ]</code>. Di sini kondisi itu
+membandingkan dua teks, keduanya di dalam tanda kutip supaya nilai
+kosong tidak merusak barisnya. <code>(busy)</code> setelah sebuah
+priority adalah <strong>label</strong>, yaitu nama untuk langkah ini.
+Kalau tidak ada lompatan, panggilan lanjut saja ke baris berikutnya.</p>
+<p>Saat 102 sibuk, console menampilkan:</p>
+<pre><code>-- Executing [102@office:2] Dial(&quot;PJSIP/101-00000000&quot;, &quot;PJSIP/102,20&quot;) in new stack
+-- Called PJSIP/102
+  == Everyone is busy/congested at this time (1:1/0/0)
+-- Executing [102@office:3] NoOp(&quot;PJSIP/101-00000000&quot;, &quot;Dial ended with BUSY&quot;) in new stack
+-- Executing [102@office:4] GotoIf(&quot;PJSIP/101-00000000&quot;, &quot;1?busy&quot;) in new stack
+-- Goto (office,102,7)
+-- Executing [102@office:7] Busy(&quot;PJSIP/101-00000000&quot;, &quot;10&quot;) in new stack</code></pre>
+<p><code>1?busy</code> berarti kondisinya benar. Kondisi yang salah
+menampilkan <code>0?busy</code>.</p>
+<h2 id="pecah-dialplan-menjadi-beberapa-file">Pecah dialplan menjadi
+beberapa file</h2>
+<p>Dialplan bertambah panjang. Sebagai ganti satu file panjang, buku ini
+memakai file utama yang pendek,
+<a class="src-link" href="../exercises/09/extensions.conf" target="_blank" rel="noopener"><code>exercises/09/extensions.conf</code></a>:</p>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode ini"><code class="sourceCode ini"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[general]</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="dt">static</span><span class="ot">=</span><span class="kw">yes</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="dt">writeprotect</span><span class="ot">=</span><span class="kw">no</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="dt">clearglobalvars</span><span class="ot">=</span><span class="kw">no</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="kw">[globals]</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="co">; Everything else is in its own file in /etc/asterisk/extensions.d/</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a><span class="co">#include &quot;extensions.d/*.conf&quot;</span></span></code></pre></div>
+<p><code>#include</code> membaca file lain seolah-olah teksnya ada di
+tempat ini. Path-nya relatif terhadap <code>/etc/asterisk</code>. Di
+sini <code>#</code> tidak memulai komentar.</p>
+<ul>
+<li><code>[general]</code> dan <code>[globals]</code> adalah bagian
+khusus. <code>[globals]</code> menyimpan variabel untuk seluruh
+dialplan. Untuk sekarang isinya kosong.</li>
+<li><code>static=yes</code> dan <code>writeprotect=no</code> adalah
+pengaturan yang biasa dipakai. <code>clearglobalvars=no</code>
+mempertahankan variabel global saat reload.</li>
+</ul>
+<p>Ganti dialplan lama dengan memasang file-file baru:</p>
+<pre><code>$ sudo install -o asterisk -g asterisk -m 640 exercises/09/extensions.conf /etc/asterisk/
+$ sudo install -o asterisk -g asterisk -m 640 exercises/09/extensions.d/09-basics.conf /etc/asterisk/extensions.d/
+$ sudo asterisk -rx &quot;dialplan reload&quot;</code></pre>
+<div class="warn">
+<p>Harus selalu ada paling sedikit satu file yang cocok dengan
+<code>extensions.d/*.conf</code>. Kalau direktorinya kosong, Asterisk
+menolak membaca seluruh dialplan dan mengatakan bahwa include itu "does
+not exist".</p>
+</div>
+<p>Context yang sama boleh muncul di beberapa file. Asterisk
+menggabungkan bagian-bagiannya. PR memanfaatkan hal itu: setiap file
+awal menambahkan satu extension ke <code>[office]</code>.</p>
+<div class="try-this">
+<p>Tekan 1001, tes echo, lalu bicara. Kamu mendengar suaramu sendiri
+dengan sedikit jeda. Itulah waktu yang dibutuhkan suaramu untuk pergi ke
+server dan kembali. Tekan <code>#</code> untuk keluar. Tes echo
+memberitahumu apakah suara berfungsi di <em>kedua</em> arah, jadi ini
+hal pertama yang dicoba saat seseorang mengeluhkan suara.</p>
+</div>
+<h2 id="membaca-dialplan-orang-lain">Membaca dialplan orang lain</h2>
+<p>Baca seperti sebuah program: cari context teleponnya, cari nomornya,
+lalu ikuti langkah-langkahnya dengan jarimu. Saat ada kondisi, tentukan
+nilainya lalu lompat. Setelah itu bandingkan dengan console. Kalau
+keduanya berbeda, lihat langkah terakhir yang masih sama.</p>
+<h2 id="pr">PR</h2>
+<p>Salin setiap file ke <code>/etc/asterisk/extensions.d/</code> dengan
+nama yang tertulis di baris-baris pertamanya, lalu reload.</p>
+<div class="homework">
+<h3 id="soal-1--jam-buka">Soal 1 — Jam buka</h3>
+<p>3091 menjawab, menunggu satu detik, mengucapkan "hours", lalu 8, lalu
+17. <a class="src-link" href="../exercises/09/homework/01-shop-hours.conf" target="_blank" rel="noopener"><code>exercises/09/homework/01-shop-hours.conf</code></a>.</p>
+<h3 id="soal-2--kesempatan-kedua">Soal 2 — Kesempatan kedua</h3>
+<p>3092 membunyikan telepon 102 selama sepuluh detik, lalu 101 selama
+sepuluh detik. Kalau tidak ada yang menjawab, 3092 memutar
+<code>vm-nobodyavail</code>.
+<a class="src-link" href="../exercises/09/homework/02-second-chance.conf" target="_blank" rel="noopener"><code>exercises/09/homework/02-second-chance.conf</code></a>.</p>
+<h3 id="soal-3--perbaiki-dialplan-nya">Soal 3 — Perbaiki
+dialplan-nya</h3>
+<p>3093 seharusnya mengucapkan "hello world" dan angka 2026. Ada tiga
+kesalahan di dalamnya.
+<a class="src-link" href="../exercises/09/homework/03-fix-the-dialplan.conf" target="_blank" rel="noopener"><code>exercises/09/homework/03-fix-the-dialplan.conf</code></a>.</p>
+<h3 id="tantangan--hitung-mundur">Tantangan — Hitung mundur</h3>
+<p>3094 menghitung dari 5 turun ke 1 lalu berbunyi bip, dengan sebuah
+label dan lompatan ke belakang.
+<a class="src-link" href="../exercises/09/homework/04-countdown.conf" target="_blank" rel="noopener"><code>exercises/09/homework/04-countdown.conf</code></a>.</p>
+</div>
+<p>Stuck atau sudah selesai? Buka <a
+href="09-writing-a-dialplan-solutions.html">halaman solusi PR</a>.</p>
+
+    </article>
+    <nav class="pager">
+      <a class="prev" href="project-01-config-backup.html">Mini-proyek: Backup konfigurasi</a>
+      <a class="next" href="09-writing-a-dialplan-solutions.html">09 Solusi PR</a>
+    </nav>
+    <p class="license">Teks berlisensi <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>. Kode di latihan dan proyek berlisensi <a href="https://www.apache.org/licenses/LICENSE-2.0" rel="license">Apache License 2.0</a>.</p>
+  </main>
+</div>
+<script>
+document.querySelectorAll('pre').forEach(function(pre) {
+  var wrap = document.createElement('div');
+  wrap.className = 'code-block';
+  pre.parentNode.insertBefore(wrap, pre);
+  wrap.appendChild(pre);
+
+  var btn = document.createElement('button');
+  btn.className = 'copy-btn';
+  btn.textContent = 'Salin';
+  wrap.appendChild(btn);
+
+  btn.addEventListener('click', function() {
+    var code = pre.querySelector('code') || pre;
+    navigator.clipboard.writeText(code.innerText).then(function() {
+      btn.textContent = 'Disalin';
+      btn.classList.add('copied');
+      setTimeout(function() {
+        btn.textContent = 'Salin';
+        btn.classList.remove('copied');
+      }, 1500);
+    }).catch(function() {
+      var range = document.createRange();
+      range.selectNodeContents(code);
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    });
+  });
+});
+</script>
+</body>
+</html>

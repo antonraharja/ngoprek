@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>31. Encrypted calls — Asterisk 101</title>
+  <meta name="description" content="Asterisk 101: SIP and RTP are sent in the clear. Anybody who can read the traffic, in the Wi-Fi of a café or on a switch in the office, can see who...">
+  <meta name="author" content="Anton Raharja via Claude">
+  <meta name="keywords" content="asterisk, asterisk 22, pbx, ip pbx, voip, sip, pjsip, learn asterisk, asterisk tutorial, dialplan, voicemail, call queue, ivr, sip trunk, freepbx, ubuntu server">
+  <link rel="canonical" href="https://ngoprek.org/asterisk-101/en/31-encrypted-calls.html">
+  <meta property="og:site_name" content="Ngoprek/Learn">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="31. Encrypted calls — Asterisk 101">
+  <meta property="og:description" content="Asterisk 101: SIP and RTP are sent in the clear. Anybody who can read the traffic, in the Wi-Fi of a café or on a switch in the office, can see who...">
+  <meta property="og:url" content="https://ngoprek.org/asterisk-101/en/31-encrypted-calls.html">
+  <meta property="og:image" content="https://ngoprek.org/og-image.png?v=74f27f6198">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ngoprek/Learn: programming and informatics learning books, in English and Bahasa Indonesia">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="alternate" type="text/markdown" href="31-encrypted-calls.md">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="id_ID">
+  <link rel="alternate" hreflang="en" href="https://ngoprek.org/asterisk-101/en/31-encrypted-calls.html">
+  <link rel="alternate" hreflang="id" href="https://ngoprek.org/asterisk-101/id/31-encrypted-calls.html">
+  <link rel="alternate" hreflang="x-default" href="https://ngoprek.org/asterisk-101/en/31-encrypted-calls.html">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ngoprek/Learn", "item": "https://ngoprek.org/"}, {"@type": "ListItem", "position": 2, "name": "Asterisk 101", "item": "https://ngoprek.org/asterisk-101/en/index.html"}, {"@type": "ListItem", "position": 3, "name": "31. Encrypted calls", "item": "https://ngoprek.org/asterisk-101/en/31-encrypted-calls.html"}]}, {"@type": "TechArticle", "headline": "31. Encrypted calls", "description": "Asterisk 101: SIP and RTP are sent in the clear. Anybody who can read the traffic, in the Wi-Fi of a café or on a switch in the office, can see who...", "url": "https://ngoprek.org/asterisk-101/en/31-encrypted-calls.html", "inLanguage": "en", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/", "isPartOf": {"@type": "Book", "name": "Asterisk 101", "url": "https://ngoprek.org/asterisk-101/en/index.html", "inLanguage": "en", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/"}}]}</script>
+  <link rel="stylesheet" href="../assets/style.css?v=38dd2a7799">
+</head>
+<body>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" hidden>
+<div class="layout">
+  <label for="nav-toggle" class="nav-burger" aria-label="Open menu" title="Menu">
+    <span></span><span></span><span></span>
+  </label>
+  <label for="nav-toggle" class="nav-backdrop" aria-label="Close menu"></label>
+  <aside class="sidebar">
+    <a class="home-link" href="../../index.html">All books</a>
+    <p class="book-title"><a href="../index.html">Asterisk 101</a></p>
+    <ul>
+<li><a href="index.html">Introduction</a></li>
+</ul>
+<details class="nav-section"><summary>Part 1 — Getting ready</summary><ul>
+<li><a href="01-what-is-a-pbx.html">01 What is a phone system?</a></li>
+<li><a href="02-linux-command-line.html">02 The Linux command line</a></li>
+<li><a href="03-ubuntu-server.html">03 Ubuntu Server and a fixed address</a></li>
+<li><a href="04-remote-access-ssh.html">04 Remote access with SSH</a></li>
+<li><a href="project-00-office-plan.html">Mini-project: Office plan</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 2 — First calls</summary><ul>
+<li><a href="05-installing-asterisk.html">05 Installing Asterisk</a></li>
+<li><a href="06-hello-friend.html">06 Hello, Friend</a></li>
+<li><a href="07-phone-to-phone-calls.html">07 Phone-to-phone calls</a></li>
+<li><a href="08-asterisk-console.html">08 The Asterisk console</a></li>
+<li><a href="project-01-config-backup.html">Mini-project: Configuration backup</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 3 — The dialplan</summary><ul>
+<li><a href="09-writing-a-dialplan.html">09 Writing a dialplan</a></li>
+<li><a href="10-patterns-and-variables.html">10 Patterns and variables</a></li>
+<li><a href="11-files-and-templates.html">11 Files and templates</a></li>
+<li><a href="12-structured-dialplan.html">12 A structured dialplan</a></li>
+<li><a href="13-logic.html">13 Logic in the dialplan</a></li>
+<li><a href="project-02-office-phone-system.html">Mini-project: Office phone system</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 4 — Finding problems</summary><ul>
+<li><a href="14-log-files.html">14 Log files</a></li>
+<li><a href="15-reading-sip.html">15 Reading SIP</a></li>
+<li><a href="16-no-audio.html">16 No sound</a></li>
+<li><a href="project-03-broken-office.html">Mini-project: The broken office</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 5 — The outside world</summary><ul>
+<li><a href="17-trunk-between-two-servers.html">17 A trunk between two servers</a></li>
+<li><a href="18-registering-to-a-provider.html">18 Registering with a provider</a></li>
+<li><a href="19-outbound-routes.html">19 Calls to the outside</a></li>
+<li><a href="20-dahdi-cards.html">20 Analog phones and lines with DAHDI</a></li>
+<li><a href="project-04-two-offices.html">Mini-project: Two offices, one phone line</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 6 — Services</summary><ul>
+<li><a href="21-call-records.html">21 Call records</a></li>
+<li><a href="22-recording-prompts.html">22 Recording your own prompts</a></li>
+<li><a href="23-music-on-hold.html">23 Music on hold</a></li>
+<li><a href="24-conference-rooms.html">24 Conference rooms</a></li>
+<li><a href="25-ring-groups.html">25 Ring groups</a></li>
+<li><a href="26-queues.html">26 Queues</a></li>
+<li><a href="27-voice-menu.html">27 A voice menu</a></li>
+<li><a href="28-voicemail.html">28 Voicemail</a></li>
+<li><a href="29-video-calls.html">29 Video calls</a></li>
+<li><a href="project-05-support-desk.html">Mini-project: The support desk</a></li>
+</ul></details>
+<details class="nav-section" open><summary>Part 7 — Running it safely</summary><ul>
+<li><a href="30-securing-the-server.html">30 Securing the server</a></li>
+<li><a href="31-encrypted-calls.html" class="current">31 Encrypted calls</a></li>
+<li><a href="32-fail2ban.html">32 Fail2ban</a></li>
+<li><a href="33-freepbx.html">33 FreePBX</a></li>
+<li><a href="project-06-office-pbx.html">Final project: Office PBX</a></li>
+</ul></details>
+    <div class="lang-switcher"><span class="lang-current">English</span> / <a href="../id/31-encrypted-calls.html">Bahasa Indonesia</a></div>
+  </aside>
+  <main>
+    <article>
+      <h1 id="31-encrypted-calls">31. Encrypted calls</h1>
+<p>SIP and RTP are sent in the clear. Anybody who can read the traffic,
+in the Wi-Fi of a café or on a switch in the office, can see who calls
+whom and listen to the call. In this chapter you encrypt both.</p>
+<h2 id="two-parts-again">Two parts again</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Traffic</th>
+<th>Encrypted version</th>
+<th>What it hides</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SIP</td>
+<td><strong>TLS</strong>, the same as for <code>https://</code></td>
+<td>numbers, names, who calls whom</td>
+</tr>
+<tr>
+<td>RTP</td>
+<td><strong>SRTP</strong></td>
+<td>the sound</td>
+</tr>
+</tbody>
+</table></div>
+<p>You need both. SRTP uses a key, and this key is in the SDP of the SIP
+message. If SIP is not encrypted, everybody can read the key.</p>
+<h2 id="a-certificate">A certificate</h2>
+<p>With TLS, the server proves who it is with a
+<strong>certificate</strong>. The phone checks that a
+<strong>certificate authority</strong> (CA) has signed it. A server in
+an office network with an address such as 192.168.1.12 cannot get a
+certificate from a public CA, so you make your own:</p>
+<ol type="1">
+<li>A CA with a key that you keep secret. Its certificate
+<code>ca.crt</code> goes on each phone.</li>
+<li>A certificate for the server, signed by your CA.</li>
+</ol>
+<p><a class="src-link" href="../exercises/31/make-certs.sh" target="_blank" rel="noopener"><code>exercises/31/make-certs.sh</code></a> does both with
+<code>openssl</code>:</p>
+<pre><code>$ sudo bash exercises/31/make-certs.sh 192.168.1.12
+$ sudo openssl x509 -in /etc/asterisk/keys/asterisk.crt -noout -subject -issuer -ext subjectAltName
+subject=CN=192.168.1.12
+issuer=CN=Office Phone CA
+X509v3 Subject Alternative Name:
+    IP Address:192.168.1.12</code></pre>
+<p>The address in the certificate must be exactly what the phones use as
+the server. If they use a name, run the script with the name.</p>
+<div class="warn">
+<p>Whoever has <code>ca.key</code> can create certificates that your
+phones trust. Copy it to a USB stick, put that in a drawer, and delete
+the file from the server. You only need it when you make a new
+certificate. The one for the server is valid for 825 days. Write the
+date into your calendar.</p>
+</div>
+<p>If your server has a public name, a certificate from a public CA such
+as Let's Encrypt is simpler, because the phones know it already.</p>
+<h2 id="asterisk">Asterisk</h2>
+<p><a class="src-link" href="../exercises/31/pjsip.conf" target="_blank" rel="noopener"><code>exercises/31/pjsip.conf</code></a> has a second transport:</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode ini"><code class="sourceCode ini"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[transport-tls]</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="dt">type</span><span class="ot">=</span><span class="st">transport</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="dt">protocol</span><span class="ot">=</span><span class="st">tls</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="dt">bind</span><span class="ot">=</span><span class="st">0.0.0.0:5061</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="dt">cert_file</span><span class="ot">=</span><span class="st">/etc/asterisk/keys/asterisk.crt</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="dt">priv_key_file</span><span class="ot">=</span><span class="st">/etc/asterisk/keys/asterisk.key</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="dt">method</span><span class="ot">=</span><span class="st">tlsv1_2</span></span></code></pre></div>
+<p>and two new lines in the template <code>[phone]</code>:</p>
+<pre><code>transport=transport-tls
+media_encryption=sdes</code></pre>
+<p><code>sdes</code> is the way of exchanging the key in SDP. Phones
+that do not encrypt get no call any more. The trunk to the provider is
+not based on <code>[phone]</code> and keeps using UDP.</p>
+<p>The firewall does not know the new port yet:</p>
+<pre><code>$ sudo install -o asterisk -g asterisk -m 640 exercises/31/pjsip.conf /etc/asterisk/
+$ sudo ufw allow from 192.168.1.0/24 to any port 5061 proto tcp comment &#39;SIP over TLS from the office&#39;
+$ sudo systemctl restart asterisk</code></pre>
+<p>If you added settings to your own <code>pjsip.conf</code>, for NAT or
+video, put them into the new file as well.</p>
+<h2 id="the-phones">The phones</h2>
+<p>Copy <code>ca.crt</code> to your computer. It is not a secret:</p>
+<pre><code>ssh pbx &quot;cat /etc/asterisk/keys/ca.crt&quot; &gt; ca.crt</code></pre>
+<p>This fails if <code>budi</code> may not enter the directory. Then run
+<code>sudo cp /etc/asterisk/keys/ca.crt /home/budi/</code> on the server
+first, and copy it from there with <code>scp</code>.</p>
+<p>On each phone:</p>
+<ol type="1">
+<li>Install <code>ca.crt</code> as a trusted certificate. Where this is
+depends on the phone: on a desk phone, in its web page under
+<em>security</em> or <em>trusted certificates</em>. Linphone on a
+computer uses the file named in its settings or the certificates of the
+operating system.</li>
+<li>Transport: <strong>TLS</strong>, port 5061.</li>
+<li>Media encryption: <strong>SRTP</strong>, and <em>mandatory</em> if
+there is such an option.</li>
+</ol>
+<p>Check on the server:</p>
+<pre><code>$ sudo asterisk -rx &quot;pjsip show contacts&quot;
+
+  Contact:  101/sip:ph101@192.168.1.101:48505;transport=TL e722db11f9 Avail        10.678</code></pre>
+<p><code>transport=TLS</code> (cut off here) shows that the phone came
+through the encrypted door.</p>
+<p>When all phones use TLS, close the old door for them. The provider
+keeps its own rule:</p>
+<pre><code>$ sudo ufw delete allow from 192.168.1.0/24 to any port 5060 proto udp</code></pre>
+<div class="note">
+<p><code>transport=transport-tls</code> in the endpoint does not forbid
+a phone to <em>register</em> over UDP. It would register, and calls to
+it would fail with the contact shown as <code>Unavail</code>. The
+firewall rule is what really closes the door.</p>
+</div>
+<h2 id="is-it-really-encrypted">Is it really encrypted?</h2>
+<p>Look at a call with <code>pjsip set logger on</code>. Asterisk prints
+the message before it is encrypted, so you can read it:</p>
+<pre><code>&lt;--- Received SIP request (1080 bytes) from TLS:192.168.1.101:48505 ---&gt;
+...
+m=audio 16274 RTP/SAVP 0 9 101
+a=crypto:1 AES_CM_128_HMAC_SHA1_80 inline:...</code></pre>
+<ul>
+<li><code>from TLS</code>: SIP is encrypted on the network.</li>
+<li><code>RTP/SAVP</code> instead of <code>RTP/AVP</code>: the
+<strong>S</strong> stands for <em>secure</em>.</li>
+<li><code>a=crypto</code> is the key for the sound.</li>
+</ul>
+<p>Now look from the outside with <code>sudo sngrep</code>. It sees
+nothing of this call any more, because it reads from the network.</p>
+<div class="try-this">
+<p>Record a call with <code>tcpdump</code> (Chapter 15), once without
+and once with encryption. Open both files in Wireshark and try
+<em>Telephony, VoIP Calls, Play</em>. What do you hear?</p>
+</div>
+<h2 id="what-it-does-not-protect">What it does not protect</h2>
+<ul>
+<li>Asterisk decrypts each leg. Whoever controls the server can hear
+everything. The call is encrypted between the phone and the server, not
+from person to person.</li>
+<li>The second leg may be unprotected. A call to a normal number goes
+through the provider, often without encryption, and always in the clear
+through the telephone network.</li>
+<li>Encryption does not replace a good password.</li>
+</ul>
+<p>If your provider offers TLS, use it:
+<code>transport=transport-tls</code> and
+<code>media_encryption=sdes</code> in its endpoint, and
+<code>sip:address:5061\;transport=tls</code> in <code>server_uri</code>
+and <code>contact</code>. The backslash is needed because a semicolon
+starts a comment.</p>
+<h2 id="when-it-does-not-work">When it does not work</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>What you see</th>
+<th>What to check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The phone does not connect, nothing in the log</td>
+<td>Port 5061/tcp in the firewall.</td>
+</tr>
+<tr>
+<td>The phone says that the certificate is not trusted</td>
+<td><code>ca.crt</code> on the phone, and whether the server address on
+the phone is the one in the certificate.</td>
+</tr>
+<tr>
+<td><code>Error loading certificate</code> when Asterisk starts</td>
+<td><code>asterisk.key</code> must be readable by the user
+<code>asterisk</code>.</td>
+</tr>
+<tr>
+<td>Registered, and calls end with <code>488</code></td>
+<td>SRTP is off on the phone.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="homework">Homework</h2>
+<p>This chapter has no solutions page.</p>
+<div class="homework">
+<h3 id="problem-1--what-can-they-see">Problem 1 — What can they
+see?</h3>
+<p>Somebody records all traffic in the office Wi-Fi. What do they learn
+about a call from 101 to a mobile number, with and without this chapter?
+What about the part between your server and the provider?</p>
+<h3 id="problem-2--an-expired-certificate">Problem 2 — An expired
+certificate</h3>
+<p><code>sudo openssl x509 -in /etc/asterisk/keys/asterisk.crt -noout -enddate</code>
+prints the last day. Write a line for <code>cron</code> that logs a
+warning 30 days before. Look at the option <code>-checkend</code>.</p>
+<h3 id="challenge--one-phone-at-a-time">Challenge — One phone at a
+time</h3>
+<p>With twenty phones, you cannot change all of them in the same minute.
+Create a second template <code>[phone-tls]</code> based on
+<code>[phone]</code>, so that both kinds work side by side, and move
+phone 101 to it.</p>
+</div>
+<p>Continue with <a href="32-fail2ban.html">Chapter 32</a>.</p>
+
+    </article>
+    <nav class="pager">
+      <a class="prev" href="30-securing-the-server-solutions.html">30 Homework solutions</a>
+      <a class="next" href="32-fail2ban.html">32 Fail2ban</a>
+    </nav>
+    <p class="license">Text licensed under <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>. Code in exercises and projects licensed under <a href="https://www.apache.org/licenses/LICENSE-2.0" rel="license">Apache License 2.0</a>.</p>
+  </main>
+</div>
+<script>
+document.querySelectorAll('pre').forEach(function(pre) {
+  var wrap = document.createElement('div');
+  wrap.className = 'code-block';
+  pre.parentNode.insertBefore(wrap, pre);
+  wrap.appendChild(pre);
+
+  var btn = document.createElement('button');
+  btn.className = 'copy-btn';
+  btn.textContent = 'Copy';
+  wrap.appendChild(btn);
+
+  btn.addEventListener('click', function() {
+    var code = pre.querySelector('code') || pre;
+    navigator.clipboard.writeText(code.innerText).then(function() {
+      btn.textContent = 'Copied';
+      btn.classList.add('copied');
+      setTimeout(function() {
+        btn.textContent = 'Copy';
+        btn.classList.remove('copied');
+      }, 1500);
+    }).catch(function() {
+      var range = document.createRange();
+      range.selectNodeContents(code);
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    });
+  });
+});
+</script>
+</body>
+</html>

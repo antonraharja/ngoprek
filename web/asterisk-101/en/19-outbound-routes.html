@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>19. Calls to the outside — Asterisk 101</title>
+  <meta name="description" content="Asterisk 101: Every call to the outside costs money, and the price depends on the number.">
+  <meta name="author" content="Anton Raharja via Claude">
+  <meta name="keywords" content="asterisk, asterisk 22, pbx, ip pbx, voip, sip, pjsip, learn asterisk, asterisk tutorial, dialplan, voicemail, call queue, ivr, sip trunk, freepbx, ubuntu server">
+  <link rel="canonical" href="https://ngoprek.org/asterisk-101/en/19-outbound-routes.html">
+  <meta property="og:site_name" content="Ngoprek/Learn">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="19. Calls to the outside — Asterisk 101">
+  <meta property="og:description" content="Asterisk 101: Every call to the outside costs money, and the price depends on the number.">
+  <meta property="og:url" content="https://ngoprek.org/asterisk-101/en/19-outbound-routes.html">
+  <meta property="og:image" content="https://ngoprek.org/og-image.png?v=74f27f6198">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ngoprek/Learn: programming and informatics learning books, in English and Bahasa Indonesia">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="alternate" type="text/markdown" href="19-outbound-routes.md">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="id_ID">
+  <link rel="alternate" hreflang="en" href="https://ngoprek.org/asterisk-101/en/19-outbound-routes.html">
+  <link rel="alternate" hreflang="id" href="https://ngoprek.org/asterisk-101/id/19-outbound-routes.html">
+  <link rel="alternate" hreflang="x-default" href="https://ngoprek.org/asterisk-101/en/19-outbound-routes.html">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ngoprek/Learn", "item": "https://ngoprek.org/"}, {"@type": "ListItem", "position": 2, "name": "Asterisk 101", "item": "https://ngoprek.org/asterisk-101/en/index.html"}, {"@type": "ListItem", "position": 3, "name": "19. Calls to the outside", "item": "https://ngoprek.org/asterisk-101/en/19-outbound-routes.html"}]}, {"@type": "TechArticle", "headline": "19. Calls to the outside", "description": "Asterisk 101: Every call to the outside costs money, and the price depends on the number.", "url": "https://ngoprek.org/asterisk-101/en/19-outbound-routes.html", "inLanguage": "en", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/", "isPartOf": {"@type": "Book", "name": "Asterisk 101", "url": "https://ngoprek.org/asterisk-101/en/index.html", "inLanguage": "en", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/"}}]}</script>
+  <link rel="stylesheet" href="../assets/style.css?v=38dd2a7799">
+</head>
+<body>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" hidden>
+<div class="layout">
+  <label for="nav-toggle" class="nav-burger" aria-label="Open menu" title="Menu">
+    <span></span><span></span><span></span>
+  </label>
+  <label for="nav-toggle" class="nav-backdrop" aria-label="Close menu"></label>
+  <aside class="sidebar">
+    <a class="home-link" href="../../index.html">All books</a>
+    <p class="book-title"><a href="../index.html">Asterisk 101</a></p>
+    <ul>
+<li><a href="index.html">Introduction</a></li>
+</ul>
+<details class="nav-section"><summary>Part 1 — Getting ready</summary><ul>
+<li><a href="01-what-is-a-pbx.html">01 What is a phone system?</a></li>
+<li><a href="02-linux-command-line.html">02 The Linux command line</a></li>
+<li><a href="03-ubuntu-server.html">03 Ubuntu Server and a fixed address</a></li>
+<li><a href="04-remote-access-ssh.html">04 Remote access with SSH</a></li>
+<li><a href="project-00-office-plan.html">Mini-project: Office plan</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 2 — First calls</summary><ul>
+<li><a href="05-installing-asterisk.html">05 Installing Asterisk</a></li>
+<li><a href="06-hello-friend.html">06 Hello, Friend</a></li>
+<li><a href="07-phone-to-phone-calls.html">07 Phone-to-phone calls</a></li>
+<li><a href="08-asterisk-console.html">08 The Asterisk console</a></li>
+<li><a href="project-01-config-backup.html">Mini-project: Configuration backup</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 3 — The dialplan</summary><ul>
+<li><a href="09-writing-a-dialplan.html">09 Writing a dialplan</a></li>
+<li><a href="10-patterns-and-variables.html">10 Patterns and variables</a></li>
+<li><a href="11-files-and-templates.html">11 Files and templates</a></li>
+<li><a href="12-structured-dialplan.html">12 A structured dialplan</a></li>
+<li><a href="13-logic.html">13 Logic in the dialplan</a></li>
+<li><a href="project-02-office-phone-system.html">Mini-project: Office phone system</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 4 — Finding problems</summary><ul>
+<li><a href="14-log-files.html">14 Log files</a></li>
+<li><a href="15-reading-sip.html">15 Reading SIP</a></li>
+<li><a href="16-no-audio.html">16 No sound</a></li>
+<li><a href="project-03-broken-office.html">Mini-project: The broken office</a></li>
+</ul></details>
+<details class="nav-section" open><summary>Part 5 — The outside world</summary><ul>
+<li><a href="17-trunk-between-two-servers.html">17 A trunk between two servers</a></li>
+<li><a href="18-registering-to-a-provider.html">18 Registering with a provider</a></li>
+<li><a href="19-outbound-routes.html" class="current">19 Calls to the outside</a></li>
+<li><a href="20-dahdi-cards.html">20 Analog phones and lines with DAHDI</a></li>
+<li><a href="project-04-two-offices.html">Mini-project: Two offices, one phone line</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 6 — Services</summary><ul>
+<li><a href="21-call-records.html">21 Call records</a></li>
+<li><a href="22-recording-prompts.html">22 Recording your own prompts</a></li>
+<li><a href="23-music-on-hold.html">23 Music on hold</a></li>
+<li><a href="24-conference-rooms.html">24 Conference rooms</a></li>
+<li><a href="25-ring-groups.html">25 Ring groups</a></li>
+<li><a href="26-queues.html">26 Queues</a></li>
+<li><a href="27-voice-menu.html">27 A voice menu</a></li>
+<li><a href="28-voicemail.html">28 Voicemail</a></li>
+<li><a href="29-video-calls.html">29 Video calls</a></li>
+<li><a href="project-05-support-desk.html">Mini-project: The support desk</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 7 — Running it safely</summary><ul>
+<li><a href="30-securing-the-server.html">30 Securing the server</a></li>
+<li><a href="31-encrypted-calls.html">31 Encrypted calls</a></li>
+<li><a href="32-fail2ban.html">32 Fail2ban</a></li>
+<li><a href="33-freepbx.html">33 FreePBX</a></li>
+<li><a href="project-06-office-pbx.html">Final project: Office PBX</a></li>
+</ul></details>
+    <div class="lang-switcher"><span class="lang-current">English</span> / <a href="../id/19-outbound-routes.html">Bahasa Indonesia</a></div>
+  </aside>
+  <main>
+    <article>
+      <h1 id="19-calls-to-the-outside">19. Calls to the outside</h1>
+<p>Every call to the outside costs money, and the price depends on the
+number. In this chapter you sort numbers into groups, decide who may use
+which, and limit the damage if something goes wrong.</p>
+<h2 id="9-for-an-outside-line">9 for an outside line</h2>
+<p>To call outside, people dial 9 first. Without it, Asterisk could not
+know whether 5501 is a colleague or the beginning of a number in the
+city. The 9 is removed before the number is sent.</p>
+<p>This chapter uses the way numbers are written in Indonesia. If you
+live elsewhere, the patterns change, and the idea stays.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Dialled</th>
+<th>Kind</th>
+<th>Pattern</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>110, 112, 113, 118</td>
+<td>emergency</td>
+<td><code>_11[0238]</code></td>
+</tr>
+<tr>
+<td>9 2000000</td>
+<td>local</td>
+<td><code>_9NXXXXX.</code></td>
+</tr>
+<tr>
+<td>9 021 00001234</td>
+<td>long distance</td>
+<td><code>_90[2-79]XXXXX.</code></td>
+</tr>
+<tr>
+<td>9 0840 00000001</td>
+<td>mobile</td>
+<td><code>_908XXXXXXX.</code></td>
+</tr>
+<tr>
+<td>9 00 ...</td>
+<td>international</td>
+<td><code>_900ZXXXXX.</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="one-context-for-each-kind">One context for each kind</h2>
+<p><a class="src-link" href="../exercises/19/extensions.d/outbound.conf" target="_blank" rel="noopener"><code>exercises/19/extensions.d/outbound.conf</code></a> starts with
+three global variables, and then has one context for each price
+group:</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode ini"><code class="sourceCode ini"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[globals]</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="co">; The number other people see when we call them.</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="dt">OUR_NUMBER</span><span class="ot">=</span><span class="dv">02100001000</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="co">; How many outside calls may run at the same time.</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="dt">MAX_OUTSIDE_CALLS</span><span class="ot">=</span><span class="dv">2</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="co">; Callers must enter this PIN for international calls. Use digits only.</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="dt">INTERNATIONAL_PIN</span><span class="ot">=</span><span class="st">CHANGE-ME</span></span></code></pre></div>
+<p>The smallest one:</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode ini"><code class="sourceCode ini"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[out-local]</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="dt">exten </span><span class="ot">=</span><span class="st"> _9NXXXXX.,1,Gosub(dial-out,s,1(${EXTEN:1}))</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Hangup()</span></span></code></pre></div>
+<p><code>${EXTEN:1}</code> removes the 9. Everything else happens in a
+subroutine that all groups share:</p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode ini"><code class="sourceCode ini"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[dial-out]</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="dt">exten </span><span class="ot">=</span><span class="st"> s,1,NoOp(Outside call from ${CALLERID(num)} to ${ARG1})</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Set(GROUP()=outside)</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,GotoIf($[${GROUP_COUNT(outside)} &gt; ${MAX_OUTSIDE_CALLS}]?full)</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Set(CALLERID(num)=${OUR_NUMBER})</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Dial(PJSIP/${ARG1}@provider,60)</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,GotoIf($[&quot;${DIALSTATUS}&quot; = &quot;BUSY&quot;]?busy)</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,GotoIf($[&quot;${DIALSTATUS}&quot; = &quot;NOANSWER&quot;]?noanswer)</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n(full),Playback(all-circuits-busy-now)</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Return()</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n(busy),Busy(10)</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Return()</span></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n(noanswer),Playback(number-not-answering)</span></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Return()</span></span></code></pre></div>
+<ol type="1">
+<li><code>GROUP()=outside</code> puts this call into a group named
+<code>outside</code>.</li>
+<li><code>GROUP_COUNT(outside)</code> is the number of calls in the
+group. If there are more than allowed, the caller hears that all lines
+are busy.</li>
+<li>The caller ID becomes the number of the office. 5501 means nothing
+to people outside, and most providers reject numbers that are not
+yours.</li>
+<li><code>Dial</code> sends the call through the provider.</li>
+<li>Each result gets its own answer.</li>
+</ol>
+<p>The limit has two purposes. Your internet connection can only carry a
+certain number of calls. And if somebody steals a password, they can run
+two calls at a time instead of two hundred.</p>
+<h2 id="emergency-numbers">Emergency numbers</h2>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode ini"><code class="sourceCode ini"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[out-emergency]</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="dt">exten </span><span class="ot">=</span><span class="st"> _11[0238],1,NoOp(EMERGENCY call from ${CALLERID(num)} to ${EXTEN})</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Set(CALLERID(num)=${OUR_NUMBER})</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Dial(PJSIP/${EXTEN}@provider,60)</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Hangup()</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="dt">exten </span><span class="ot">=</span><span class="st"> _911[0238],1,Goto(${EXTEN:1},1)</span></span></code></pre></div>
+<p>They are different from all others:</p>
+<ul>
+<li>They work <strong>with and without</strong> the 9. In an emergency
+nobody remembers the 9.</li>
+<li>They are not counted and not limited.</li>
+<li><strong>Every</strong> phone can dial them, including the warehouse
+and the lobby.</li>
+</ul>
+<div class="warn">
+<p>Find out from your provider whether it connects emergency calls at
+all, and which address the emergency service sees. Many internet
+providers do not connect them, or send them to the wrong city. Keep a
+mobile phone or an ordinary line for emergencies, and put a label on the
+phones. Never test by calling the real number. Ask the provider.</p>
+</div>
+<h2 id="international-calls-with-a-pin">International calls with a
+PIN</h2>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode ini"><code class="sourceCode ini"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[out-international]</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="dt">exten </span><span class="ot">=</span><span class="st"> _900ZXXXXX.,1,Answer()</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Authenticate(${INTERNATIONAL_PIN},,4)</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Gosub(dial-out,s,1(${EXTEN:1}))</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Hangup()</span></span></code></pre></div>
+<p><code>Authenticate</code> asks for the PIN, four digits here (the
+last argument), and ends the call after three wrong attempts. Change the
+PIN before you install the file. It must consist of digits.
+<code>CHANGE-ME</code> cannot be typed on a phone, so international
+calls stay closed until you set it.</p>
+<p>Fraud almost always goes to numbers in other countries. If nobody in
+your office calls abroad, leave <code>out-international</code> out, and
+ask the provider to block these calls on their side as well.</p>
+<h2 id="who-may-call-what">Who may call what</h2>
+<p><a class="src-link" href="../exercises/19/extensions.d/phones.conf" target="_blank" rel="noopener"><code>exercises/19/extensions.d/phones.conf</code></a> now contains the
+complete plan of the office:</p>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode ini"><code class="sourceCode ini"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[office]</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="dt">include </span><span class="ot">=</span><span class="st"> out-emergency</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="dt">include </span><span class="ot">=</span><span class="st"> internal</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="dt">include </span><span class="ot">=</span><span class="st"> services</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="dt">include </span><span class="ot">=</span><span class="st"> to-branch</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a><span class="dt">include </span><span class="ot">=</span><span class="st"> out-local</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a><span class="dt">include </span><span class="ot">=</span><span class="st"> out-long-distance</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a><span class="dt">include </span><span class="ot">=</span><span class="st"> out-mobile</span></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a><span class="dt">include </span><span class="ot">=</span><span class="st"> out-international</span></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a><span class="dt">include </span><span class="ot">=</span><span class="st"> invalid</span></span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a><span class="kw">[store]</span></span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a><span class="dt">include </span><span class="ot">=</span><span class="st"> out-emergency</span></span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a><span class="dt">include </span><span class="ot">=</span><span class="st"> internal</span></span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a><span class="dt">include </span><span class="ot">=</span><span class="st"> services</span></span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a><span class="dt">include </span><span class="ot">=</span><span class="st"> to-branch</span></span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a><span class="dt">include </span><span class="ot">=</span><span class="st"> out-local</span></span>
+<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a><span class="dt">include </span><span class="ot">=</span><span class="st"> invalid</span></span>
+<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a><span class="kw">[warehouse]</span></span>
+<span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1"></a><span class="dt">include </span><span class="ot">=</span><span class="st"> out-emergency</span></span>
+<span id="cb6-22"><a href="#cb6-22" aria-hidden="true" tabindex="-1"></a><span class="dt">include </span><span class="ot">=</span><span class="st"> internal</span></span>
+<span id="cb6-23"><a href="#cb6-23" aria-hidden="true" tabindex="-1"></a><span class="dt">include </span><span class="ot">=</span><span class="st"> invalid</span></span></code></pre></div>
+<p>Compare it with the table of the <a
+href="project-00-office-plan.html">Part 1 project</a>.
+<code>out-emergency</code> is first in every context,
+<code>invalid</code> is last.</p>
+<h2 id="install-and-test">Install and test</h2>
+<p>Set the PIN, then:</p>
+<pre><code>$ nano exercises/19/extensions.d/outbound.conf
+$ sudo install -o asterisk -g asterisk -m 640 exercises/19/extensions.d/*.conf /etc/asterisk/extensions.d/
+$ sudo asterisk -rx &quot;dialplan reload&quot;</code></pre>
+<p>The practice provider answers every number and reads it back:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>From</th>
+<th>Dial</th>
+<th>Expected</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>101</td>
+<td>92000000</td>
+<td>"you entered", then 2000000</td>
+</tr>
+<tr>
+<td>101</td>
+<td>902100009999</td>
+<td>busy tone</td>
+</tr>
+<tr>
+<td>103</td>
+<td>92000000</td>
+<td>works</td>
+</tr>
+<tr>
+<td>103</td>
+<td>9084000000001</td>
+<td>"cannot be completed"</td>
+</tr>
+<tr>
+<td>104</td>
+<td>92000000</td>
+<td>"cannot be completed"</td>
+</tr>
+<tr>
+<td>104</td>
+<td>112</td>
+<td>works (with the practice provider)</td>
+</tr>
+<tr>
+<td>101</td>
+<td>900999000000</td>
+<td>asks for the PIN</td>
+</tr>
+</tbody>
+</table></div>
+<div class="warn">
+<p>Test emergency numbers <strong>only</strong> while the trunk goes to
+your own practice provider.</p>
+</div>
+<p>Nobody has to make a call to check the permissions:</p>
+<pre><code>$ sudo asterisk -rx &quot;dialplan show 9084000000001@store&quot;</code></pre>
+<p>The first entry must be the one from <code>[invalid]</code>.</p>
+<div class="try-this">
+<p>Set <code>MAX_OUTSIDE_CALLS=1</code>, reload, and make two outside
+calls at the same time. What does the second caller hear? Set it back
+afterwards.</p>
+</div>
+<h2 id="homework">Homework</h2>
+<div class="homework">
+<h3 id="problem-1--which-context">Problem 1 — Which context?</h3>
+<p>Which context handles each number, and who may dial it: the office,
+the store, the warehouse?</p>
+<ol type="1">
+<li>9118</li>
+<li>900999000000</li>
+<li>93000000</li>
+<li>9022000001</li>
+<li>5601</li>
+</ol>
+<h3 id="problem-2--toll-free">Problem 2 — Toll-free</h3>
+<p>Numbers that start with 0800 cost the caller nothing. Let every phone
+dial them. <a class="src-link" href="../exercises/19/homework/01-toll-free.conf" target="_blank" rel="noopener"><code>exercises/19/homework/01-toll-free.conf</code></a>.</p>
+<h3 id="problem-3--not-too-long">Problem 3 — Not too long</h3>
+<p>3193 calls 02100001234 for at most 60 seconds, with a warning 20
+seconds before the end.
+<a class="src-link" href="../exercises/19/homework/02-time-limit.conf" target="_blank" rel="noopener"><code>exercises/19/homework/02-time-limit.conf</code></a>.</p>
+<h3 id="challenge--a-second-provider">Challenge — A second provider</h3>
+<p>If the first provider does not answer, the call should go through a
+second one, <code>provider2</code>. Which value of
+<code>DIALSTATUS</code> tells you that the provider failed, and not the
+person you called? Write the change to <code>[dial-out]</code>.</p>
+</div>
+<p>Stuck or finished? Open the <a
+href="19-outbound-routes-solutions.html">homework solutions
+page</a>.</p>
+
+    </article>
+    <nav class="pager">
+      <a class="prev" href="18-registering-to-a-provider-solutions.html">18 Homework solutions</a>
+      <a class="next" href="19-outbound-routes-solutions.html">19 Homework solutions</a>
+    </nav>
+    <p class="license">Text licensed under <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>. Code in exercises and projects licensed under <a href="https://www.apache.org/licenses/LICENSE-2.0" rel="license">Apache License 2.0</a>.</p>
+  </main>
+</div>
+<script>
+document.querySelectorAll('pre').forEach(function(pre) {
+  var wrap = document.createElement('div');
+  wrap.className = 'code-block';
+  pre.parentNode.insertBefore(wrap, pre);
+  wrap.appendChild(pre);
+
+  var btn = document.createElement('button');
+  btn.className = 'copy-btn';
+  btn.textContent = 'Copy';
+  wrap.appendChild(btn);
+
+  btn.addEventListener('click', function() {
+    var code = pre.querySelector('code') || pre;
+    navigator.clipboard.writeText(code.innerText).then(function() {
+      btn.textContent = 'Copied';
+      btn.classList.add('copied');
+      setTimeout(function() {
+        btn.textContent = 'Copy';
+        btn.classList.remove('copied');
+      }, 1500);
+    }).catch(function() {
+      var range = document.createRange();
+      range.selectNodeContents(code);
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    });
+  });
+});
+</script>
+</body>
+</html>

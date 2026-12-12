@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>31. Panggilan terenkripsi — Asterisk 101</title>
+  <meta name="description" content="Asterisk 101: SIP dan RTP dikirim apa adanya, tanpa enkripsi. Siapa pun yang bisa membaca lalu lintas datanya, di Wi-Fi kafe atau di switch kantor,...">
+  <meta name="author" content="Anton Raharja via Claude">
+  <meta name="keywords" content="asterisk, asterisk 22, pbx, ip pbx, voip, sip, pjsip, belajar asterisk, tutorial asterisk, dialplan, voicemail, antrean telepon, ivr, sip trunk, freepbx, ubuntu server">
+  <link rel="canonical" href="https://ngoprek.org/asterisk-101/id/31-encrypted-calls.html">
+  <meta property="og:site_name" content="Ngoprek/Learn">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="31. Panggilan terenkripsi — Asterisk 101">
+  <meta property="og:description" content="Asterisk 101: SIP dan RTP dikirim apa adanya, tanpa enkripsi. Siapa pun yang bisa membaca lalu lintas datanya, di Wi-Fi kafe atau di switch kantor,...">
+  <meta property="og:url" content="https://ngoprek.org/asterisk-101/id/31-encrypted-calls.html">
+  <meta property="og:image" content="https://ngoprek.org/og-image.png?v=74f27f6198">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ngoprek/Learn: programming and informatics learning books, in English and Bahasa Indonesia">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="alternate" type="text/markdown" href="31-encrypted-calls.md">
+  <meta property="og:locale" content="id_ID">
+  <meta property="og:locale:alternate" content="en_US">
+  <link rel="alternate" hreflang="en" href="https://ngoprek.org/asterisk-101/en/31-encrypted-calls.html">
+  <link rel="alternate" hreflang="id" href="https://ngoprek.org/asterisk-101/id/31-encrypted-calls.html">
+  <link rel="alternate" hreflang="x-default" href="https://ngoprek.org/asterisk-101/en/31-encrypted-calls.html">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ngoprek/Learn", "item": "https://ngoprek.org/"}, {"@type": "ListItem", "position": 2, "name": "Asterisk 101", "item": "https://ngoprek.org/asterisk-101/id/index.html"}, {"@type": "ListItem", "position": 3, "name": "31. Panggilan terenkripsi", "item": "https://ngoprek.org/asterisk-101/id/31-encrypted-calls.html"}]}, {"@type": "TechArticle", "headline": "31. Panggilan terenkripsi", "description": "Asterisk 101: SIP dan RTP dikirim apa adanya, tanpa enkripsi. Siapa pun yang bisa membaca lalu lintas datanya, di Wi-Fi kafe atau di switch kantor,...", "url": "https://ngoprek.org/asterisk-101/id/31-encrypted-calls.html", "inLanguage": "id", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/", "isPartOf": {"@type": "Book", "name": "Asterisk 101", "url": "https://ngoprek.org/asterisk-101/id/index.html", "inLanguage": "id", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/"}}]}</script>
+  <link rel="stylesheet" href="../assets/style.css?v=38dd2a7799">
+</head>
+<body>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" hidden>
+<div class="layout">
+  <label for="nav-toggle" class="nav-burger" aria-label="Buka menu" title="Menu">
+    <span></span><span></span><span></span>
+  </label>
+  <label for="nav-toggle" class="nav-backdrop" aria-label="Tutup menu"></label>
+  <aside class="sidebar">
+    <a class="home-link" href="../../index.html">Semua buku</a>
+    <p class="book-title"><a href="../index.html">Asterisk 101</a></p>
+    <ul>
+<li><a href="index.html">Pengantar</a></li>
+</ul>
+<details class="nav-section"><summary>Bagian 1 — Persiapan</summary><ul>
+<li><a href="01-what-is-a-pbx.html">01 Apa itu sistem telepon?</a></li>
+<li><a href="02-linux-command-line.html">02 Baris perintah Linux</a></li>
+<li><a href="03-ubuntu-server.html">03 Ubuntu Server dan alamat tetap</a></li>
+<li><a href="04-remote-access-ssh.html">04 Akses jarak jauh dengan SSH</a></li>
+<li><a href="project-00-office-plan.html">Mini-proyek: Rencana kantor</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 2 — Panggilan pertama</summary><ul>
+<li><a href="05-installing-asterisk.html">05 Menginstal Asterisk</a></li>
+<li><a href="06-hello-friend.html">06 Halo, Teman</a></li>
+<li><a href="07-phone-to-phone-calls.html">07 Panggilan antartelepon</a></li>
+<li><a href="08-asterisk-console.html">08 Console Asterisk</a></li>
+<li><a href="project-01-config-backup.html">Mini-proyek: Backup konfigurasi</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 3 — Dialplan</summary><ul>
+<li><a href="09-writing-a-dialplan.html">09 Menulis dialplan</a></li>
+<li><a href="10-patterns-and-variables.html">10 Pattern dan variabel</a></li>
+<li><a href="11-files-and-templates.html">11 File dan template</a></li>
+<li><a href="12-structured-dialplan.html">12 Dialplan yang terstruktur</a></li>
+<li><a href="13-logic.html">13 Logika dalam dialplan</a></li>
+<li><a href="project-02-office-phone-system.html">Mini-proyek: Sistem telepon kantor</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 4 — Mencari masalah</summary><ul>
+<li><a href="14-log-files.html">14 File log</a></li>
+<li><a href="15-reading-sip.html">15 Membaca SIP</a></li>
+<li><a href="16-no-audio.html">16 Tidak ada suara</a></li>
+<li><a href="project-03-broken-office.html">Mini-proyek: Kantor yang rusak</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 5 — Dunia luar</summary><ul>
+<li><a href="17-trunk-between-two-servers.html">17 Trunk antara dua server</a></li>
+<li><a href="18-registering-to-a-provider.html">18 Registrasi ke provider</a></li>
+<li><a href="19-outbound-routes.html">19 Panggilan keluar</a></li>
+<li><a href="20-dahdi-cards.html">20 Telepon dan saluran analog dengan DAHDI</a></li>
+<li><a href="project-04-two-offices.html">Mini-proyek: Dua kantor, satu saluran telepon</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 6 — Layanan</summary><ul>
+<li><a href="21-call-records.html">21 Catatan panggilan</a></li>
+<li><a href="22-recording-prompts.html">22 Merekam prompt sendiri</a></li>
+<li><a href="23-music-on-hold.html">23 Musik tunggu</a></li>
+<li><a href="24-conference-rooms.html">24 Ruang konferensi</a></li>
+<li><a href="25-ring-groups.html">25 Ring group</a></li>
+<li><a href="26-queues.html">26 Queue</a></li>
+<li><a href="27-voice-menu.html">27 Menu suara</a></li>
+<li><a href="28-voicemail.html">28 Voicemail</a></li>
+<li><a href="29-video-calls.html">29 Panggilan video</a></li>
+<li><a href="project-05-support-desk.html">Mini-proyek: Meja dukungan</a></li>
+</ul></details>
+<details class="nav-section" open><summary>Bagian 7 — Menjalankannya dengan aman</summary><ul>
+<li><a href="30-securing-the-server.html">30 Mengamankan server</a></li>
+<li><a href="31-encrypted-calls.html" class="current">31 Panggilan terenkripsi</a></li>
+<li><a href="32-fail2ban.html">32 Fail2ban</a></li>
+<li><a href="33-freepbx.html">33 FreePBX</a></li>
+<li><a href="project-06-office-pbx.html">Proyek akhir: PBX kantor</a></li>
+</ul></details>
+    <div class="lang-switcher"><a href="../en/31-encrypted-calls.html">English</a> / <span class="lang-current">Bahasa Indonesia</span></div>
+  </aside>
+  <main>
+    <article>
+      <h1 id="31-panggilan-terenkripsi">31. Panggilan terenkripsi</h1>
+<p>SIP dan RTP dikirim apa adanya, tanpa enkripsi. Siapa pun yang bisa
+membaca lalu lintas datanya, di Wi-Fi kafe atau di switch kantor, bisa
+melihat siapa menelepon siapa dan mendengarkan panggilannya. Di bab ini
+kamu mengenkripsi keduanya.</p>
+<h2 id="lagi-lagi-dua-bagian">Lagi-lagi dua bagian</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Lalu lintas data</th>
+<th>Versi terenkripsi</th>
+<th>Yang disembunyikan</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SIP</td>
+<td><strong>TLS</strong>, sama seperti untuk <code>https://</code></td>
+<td>nomor, nama, siapa menelepon siapa</td>
+</tr>
+<tr>
+<td>RTP</td>
+<td><strong>SRTP</strong></td>
+<td>suaranya</td>
+</tr>
+</tbody>
+</table></div>
+<p>Kamu butuh keduanya. SRTP memakai sebuah kunci, dan kunci itu ada di
+SDP di dalam pesan SIP. Kalau SIP tidak dienkripsi, semua orang bisa
+membaca kuncinya.</p>
+<h2 id="sertifikat">Sertifikat</h2>
+<p>Dengan TLS, server membuktikan identitasnya dengan
+<strong>sertifikat</strong>. Telepon memeriksa apakah sertifikat itu
+ditandatangani oleh sebuah <strong>certificate authority</strong> (CA).
+Server di jaringan kantor dengan alamat seperti 192.168.1.12 tidak bisa
+mendapat sertifikat dari CA publik, jadi kamu membuatnya sendiri:</p>
+<ol type="1">
+<li>Sebuah CA dengan kunci yang kamu rahasiakan. Sertifikatnya,
+<code>ca.crt</code>, dipasang di setiap telepon.</li>
+<li>Sertifikat untuk server, ditandatangani oleh CA-mu.</li>
+</ol>
+<p><a class="src-link" href="../exercises/31/make-certs.sh" target="_blank" rel="noopener"><code>exercises/31/make-certs.sh</code></a> mengerjakan keduanya dengan
+<code>openssl</code>:</p>
+<pre><code>$ sudo bash exercises/31/make-certs.sh 192.168.1.12
+$ sudo openssl x509 -in /etc/asterisk/keys/asterisk.crt -noout -subject -issuer -ext subjectAltName
+subject=CN=192.168.1.12
+issuer=CN=Office Phone CA
+X509v3 Subject Alternative Name:
+    IP Address:192.168.1.12</code></pre>
+<p>Alamat di sertifikat harus persis sama dengan alamat server yang
+dipakai telepon. Kalau telepon memakai nama, jalankan script-nya dengan
+nama itu.</p>
+<div class="warn">
+<p>Siapa pun yang punya <code>ca.key</code> bisa membuat sertifikat yang
+dipercaya telepon-teleponmu. Salin file itu ke USB stick, simpan di
+laci, dan hapus file-nya dari server. Kamu hanya membutuhkannya saat
+membuat sertifikat baru. Sertifikat untuk server berlaku 825 hari. Catat
+tanggalnya di kalendermu.</p>
+</div>
+<p>Kalau server-mu punya nama publik, sertifikat dari CA publik seperti
+Let's Encrypt lebih sederhana, karena telepon sudah mengenalnya.</p>
+<h2 id="asterisk">Asterisk</h2>
+<p><a class="src-link" href="../exercises/31/pjsip.conf" target="_blank" rel="noopener"><code>exercises/31/pjsip.conf</code></a> punya transport kedua:</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode ini"><code class="sourceCode ini"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[transport-tls]</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="dt">type</span><span class="ot">=</span><span class="st">transport</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="dt">protocol</span><span class="ot">=</span><span class="st">tls</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="dt">bind</span><span class="ot">=</span><span class="st">0.0.0.0:5061</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="dt">cert_file</span><span class="ot">=</span><span class="st">/etc/asterisk/keys/asterisk.crt</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="dt">priv_key_file</span><span class="ot">=</span><span class="st">/etc/asterisk/keys/asterisk.key</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="dt">method</span><span class="ot">=</span><span class="st">tlsv1_2</span></span></code></pre></div>
+<p>dan dua baris baru di template <code>[phone]</code>:</p>
+<pre><code>transport=transport-tls
+media_encryption=sdes</code></pre>
+<p><code>sdes</code> adalah cara bertukar kunci di dalam SDP. Telepon
+yang tidak memakai enkripsi tidak bisa lagi melakukan panggilan. Trunk
+ke provider tidak didasarkan pada <code>[phone]</code> dan tetap memakai
+UDP.</p>
+<p>Firewall belum mengenal port baru ini:</p>
+<pre><code>$ sudo install -o asterisk -g asterisk -m 640 exercises/31/pjsip.conf /etc/asterisk/
+$ sudo ufw allow from 192.168.1.0/24 to any port 5061 proto tcp comment &#39;SIP over TLS from the office&#39;
+$ sudo systemctl restart asterisk</code></pre>
+<p>Kalau kamu pernah menambahkan setelan ke <code>pjsip.conf</code>
+milikmu sendiri, untuk NAT atau video, masukkan juga setelan itu ke file
+yang baru.</p>
+<h2 id="telepon">Telepon</h2>
+<p>Salin <code>ca.crt</code> ke komputermu. File ini bukan rahasia:</p>
+<pre><code>ssh pbx &quot;cat /etc/asterisk/keys/ca.crt&quot; &gt; ca.crt</code></pre>
+<p>Perintah ini gagal kalau <code>budi</code> tidak boleh masuk ke
+direktori itu. Kalau begitu, jalankan dulu
+<code>sudo cp /etc/asterisk/keys/ca.crt /home/budi/</code> di server,
+lalu salin dari sana dengan <code>scp</code>.</p>
+<p>Di setiap telepon:</p>
+<ol type="1">
+<li>Pasang <code>ca.crt</code> sebagai sertifikat tepercaya. Tempatnya
+tergantung teleponnya: di telepon meja, ada di halaman web-nya di bawah
+<em>security</em> atau <em>trusted certificates</em>. Linphone di
+komputer memakai file yang disebut di setelannya atau sertifikat dari
+sistem operasi.</li>
+<li>Transport: <strong>TLS</strong>, port 5061.</li>
+<li>Enkripsi media: <strong>SRTP</strong>, dan <em>mandatory</em> kalau
+ada opsi seperti itu.</li>
+</ol>
+<p>Periksa di server:</p>
+<pre><code>$ sudo asterisk -rx &quot;pjsip show contacts&quot;
+
+  Contact:  101/sip:ph101@192.168.1.101:48505;transport=TL e722db11f9 Avail        10.678</code></pre>
+<p><code>transport=TLS</code> (terpotong di sini) menunjukkan bahwa
+telepon masuk lewat pintu yang terenkripsi.</p>
+<p>Saat semua telepon sudah memakai TLS, tutup pintu lama untuk
+telepon-telepon itu. Provider tetap punya aturannya sendiri:</p>
+<pre><code>$ sudo ufw delete allow from 192.168.1.0/24 to any port 5060 proto udp</code></pre>
+<div class="note">
+<p><code>transport=transport-tls</code> di endpoint tidak melarang
+telepon melakukan <em>registrasi</em> lewat UDP. Telepon itu tetap bisa
+registrasi, tapi panggilan ke sana gagal dan contact-nya ditampilkan
+sebagai <code>Unavail</code>. Yang benar-benar menutup pintunya adalah
+aturan firewall.</p>
+</div>
+<h2 id="apakah-benar-benar-terenkripsi">Apakah benar-benar
+terenkripsi?</h2>
+<p>Lihat sebuah panggilan dengan <code>pjsip set logger on</code>.
+Asterisk mencetak pesan sebelum dienkripsi, jadi kamu bisa
+membacanya:</p>
+<pre><code>&lt;--- Received SIP request (1080 bytes) from TLS:192.168.1.101:48505 ---&gt;
+...
+m=audio 16274 RTP/SAVP 0 9 101
+a=crypto:1 AES_CM_128_HMAC_SHA1_80 inline:...</code></pre>
+<ul>
+<li><code>from TLS</code>: SIP terenkripsi di jaringan.</li>
+<li><code>RTP/SAVP</code>, bukan <code>RTP/AVP</code>: huruf
+<strong>S</strong> adalah singkatan dari <em>secure</em>.</li>
+<li><code>a=crypto</code> adalah kunci untuk suaranya.</li>
+</ul>
+<p>Sekarang lihat dari luar dengan <code>sudo sngrep</code>. Program itu
+tidak lagi melihat apa pun dari panggilan ini, karena membacanya dari
+jaringan.</p>
+<div class="try-this">
+<p>Rekam sebuah panggilan dengan <code>tcpdump</code> (Bab 15), sekali
+tanpa enkripsi dan sekali dengan enkripsi. Buka kedua file di Wireshark
+dan coba <em>Telephony, VoIP Calls, Play</em>. Apa yang kamu dengar?</p>
+</div>
+<h2 id="yang-tidak-dilindungi">Yang tidak dilindungi</h2>
+<ul>
+<li>Asterisk mendekripsi setiap leg. Siapa pun yang menguasai server
+bisa mendengar semuanya. Panggilan terenkripsi antara telepon dan
+server, bukan dari orang ke orang.</li>
+<li>Leg kedua mungkin tidak terlindungi. Panggilan ke nomor biasa
+melewati provider, sering kali tanpa enkripsi, dan selalu tanpa enkripsi
+saat melewati jaringan telepon.</li>
+<li>Enkripsi tidak menggantikan password yang bagus.</li>
+</ul>
+<p>Kalau provider-mu menawarkan TLS, pakai:
+<code>transport=transport-tls</code> dan
+<code>media_encryption=sdes</code> di endpoint-nya, dan
+<code>sip:address:5061\;transport=tls</code> di <code>server_uri</code>
+dan <code>contact</code>. Backslash dibutuhkan karena titik koma memulai
+komentar.</p>
+<h2 id="kalau-tidak-berhasil">Kalau tidak berhasil</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Yang kamu lihat</th>
+<th>Yang perlu diperiksa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Telepon tidak terhubung, tidak ada apa-apa di log</td>
+<td>Port 5061/tcp di firewall.</td>
+</tr>
+<tr>
+<td>Telepon mengatakan sertifikatnya tidak tepercaya</td>
+<td><code>ca.crt</code> di telepon, dan apakah alamat server di telepon
+sama dengan yang ada di sertifikat.</td>
+</tr>
+<tr>
+<td><code>Error loading certificate</code> saat Asterisk mulai</td>
+<td><code>asterisk.key</code> harus bisa dibaca pengguna
+<code>asterisk</code>.</td>
+</tr>
+<tr>
+<td>Sudah registrasi, dan panggilan berakhir dengan
+<code>488</code></td>
+<td>SRTP mati di telepon.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="pr">PR</h2>
+<p>Bab ini tidak punya halaman solusi.</p>
+<div class="homework">
+<h3 id="soal-1--apa-yang-bisa-mereka-lihat">Soal 1 — Apa yang bisa
+mereka lihat?</h3>
+<p>Seseorang merekam semua lalu lintas data di Wi-Fi kantor. Apa yang
+mereka ketahui tentang panggilan dari 101 ke nomor ponsel, dengan dan
+tanpa bab ini? Bagaimana dengan bagian antara server-mu dan
+provider?</p>
+<h3 id="soal-2--sertifikat-yang-kedaluwarsa">Soal 2 — Sertifikat yang
+kedaluwarsa</h3>
+<p><code>sudo openssl x509 -in /etc/asterisk/keys/asterisk.crt -noout -enddate</code>
+mencetak hari terakhirnya. Tulis satu baris untuk <code>cron</code> yang
+mencatat peringatan di log 30 hari sebelumnya. Lihat opsi
+<code>-checkend</code>.</p>
+<h3 id="tantangan--satu-per-satu">Tantangan — Satu per satu</h3>
+<p>Dengan dua puluh telepon, kamu tidak bisa mengubah semuanya pada
+menit yang sama. Buat template kedua <code>[phone-tls]</code> yang
+didasarkan pada <code>[phone]</code>, sehingga kedua jenis bisa berjalan
+berdampingan, lalu pindahkan telepon 101 ke sana.</p>
+</div>
+<p>Lanjutkan dengan <a href="32-fail2ban.html">Bab 32</a>.</p>
+
+    </article>
+    <nav class="pager">
+      <a class="prev" href="30-securing-the-server-solutions.html">30 Solusi PR</a>
+      <a class="next" href="32-fail2ban.html">32 Fail2ban</a>
+    </nav>
+    <p class="license">Teks berlisensi <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>. Kode di latihan dan proyek berlisensi <a href="https://www.apache.org/licenses/LICENSE-2.0" rel="license">Apache License 2.0</a>.</p>
+  </main>
+</div>
+<script>
+document.querySelectorAll('pre').forEach(function(pre) {
+  var wrap = document.createElement('div');
+  wrap.className = 'code-block';
+  pre.parentNode.insertBefore(wrap, pre);
+  wrap.appendChild(pre);
+
+  var btn = document.createElement('button');
+  btn.className = 'copy-btn';
+  btn.textContent = 'Salin';
+  wrap.appendChild(btn);
+
+  btn.addEventListener('click', function() {
+    var code = pre.querySelector('code') || pre;
+    navigator.clipboard.writeText(code.innerText).then(function() {
+      btn.textContent = 'Disalin';
+      btn.classList.add('copied');
+      setTimeout(function() {
+        btn.textContent = 'Salin';
+        btn.classList.remove('copied');
+      }, 1500);
+    }).catch(function() {
+      var range = document.createRange();
+      range.selectNodeContents(code);
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    });
+  });
+});
+</script>
+</body>
+</html>

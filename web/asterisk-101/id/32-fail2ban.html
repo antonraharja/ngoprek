@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>32. Fail2ban — Asterisk 101</title>
+  <meta name="description" content="Asterisk 101: Firewall mengizinkan masuk siapa pun yang alamatnya kamu kenal. Seseorang di dalam jaringan, atau semua orang, kalau kamu membuka port...">
+  <meta name="author" content="Anton Raharja via Claude">
+  <meta name="keywords" content="asterisk, asterisk 22, pbx, ip pbx, voip, sip, pjsip, belajar asterisk, tutorial asterisk, dialplan, voicemail, antrean telepon, ivr, sip trunk, freepbx, ubuntu server">
+  <link rel="canonical" href="https://ngoprek.org/asterisk-101/id/32-fail2ban.html">
+  <meta property="og:site_name" content="Ngoprek/Learn">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="32. Fail2ban — Asterisk 101">
+  <meta property="og:description" content="Asterisk 101: Firewall mengizinkan masuk siapa pun yang alamatnya kamu kenal. Seseorang di dalam jaringan, atau semua orang, kalau kamu membuka port...">
+  <meta property="og:url" content="https://ngoprek.org/asterisk-101/id/32-fail2ban.html">
+  <meta property="og:image" content="https://ngoprek.org/og-image.png?v=74f27f6198">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ngoprek/Learn: programming and informatics learning books, in English and Bahasa Indonesia">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="alternate" type="text/markdown" href="32-fail2ban.md">
+  <meta property="og:locale" content="id_ID">
+  <meta property="og:locale:alternate" content="en_US">
+  <link rel="alternate" hreflang="en" href="https://ngoprek.org/asterisk-101/en/32-fail2ban.html">
+  <link rel="alternate" hreflang="id" href="https://ngoprek.org/asterisk-101/id/32-fail2ban.html">
+  <link rel="alternate" hreflang="x-default" href="https://ngoprek.org/asterisk-101/en/32-fail2ban.html">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ngoprek/Learn", "item": "https://ngoprek.org/"}, {"@type": "ListItem", "position": 2, "name": "Asterisk 101", "item": "https://ngoprek.org/asterisk-101/id/index.html"}, {"@type": "ListItem", "position": 3, "name": "32. Fail2ban", "item": "https://ngoprek.org/asterisk-101/id/32-fail2ban.html"}]}, {"@type": "TechArticle", "headline": "32. Fail2ban", "description": "Asterisk 101: Firewall mengizinkan masuk siapa pun yang alamatnya kamu kenal. Seseorang di dalam jaringan, atau semua orang, kalau kamu membuka port...", "url": "https://ngoprek.org/asterisk-101/id/32-fail2ban.html", "inLanguage": "id", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/", "isPartOf": {"@type": "Book", "name": "Asterisk 101", "url": "https://ngoprek.org/asterisk-101/id/index.html", "inLanguage": "id", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/"}}]}</script>
+  <link rel="stylesheet" href="../assets/style.css?v=38dd2a7799">
+</head>
+<body>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" hidden>
+<div class="layout">
+  <label for="nav-toggle" class="nav-burger" aria-label="Buka menu" title="Menu">
+    <span></span><span></span><span></span>
+  </label>
+  <label for="nav-toggle" class="nav-backdrop" aria-label="Tutup menu"></label>
+  <aside class="sidebar">
+    <a class="home-link" href="../../index.html">Semua buku</a>
+    <p class="book-title"><a href="../index.html">Asterisk 101</a></p>
+    <ul>
+<li><a href="index.html">Pengantar</a></li>
+</ul>
+<details class="nav-section"><summary>Bagian 1 — Persiapan</summary><ul>
+<li><a href="01-what-is-a-pbx.html">01 Apa itu sistem telepon?</a></li>
+<li><a href="02-linux-command-line.html">02 Baris perintah Linux</a></li>
+<li><a href="03-ubuntu-server.html">03 Ubuntu Server dan alamat tetap</a></li>
+<li><a href="04-remote-access-ssh.html">04 Akses jarak jauh dengan SSH</a></li>
+<li><a href="project-00-office-plan.html">Mini-proyek: Rencana kantor</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 2 — Panggilan pertama</summary><ul>
+<li><a href="05-installing-asterisk.html">05 Menginstal Asterisk</a></li>
+<li><a href="06-hello-friend.html">06 Halo, Teman</a></li>
+<li><a href="07-phone-to-phone-calls.html">07 Panggilan antartelepon</a></li>
+<li><a href="08-asterisk-console.html">08 Console Asterisk</a></li>
+<li><a href="project-01-config-backup.html">Mini-proyek: Backup konfigurasi</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 3 — Dialplan</summary><ul>
+<li><a href="09-writing-a-dialplan.html">09 Menulis dialplan</a></li>
+<li><a href="10-patterns-and-variables.html">10 Pattern dan variabel</a></li>
+<li><a href="11-files-and-templates.html">11 File dan template</a></li>
+<li><a href="12-structured-dialplan.html">12 Dialplan yang terstruktur</a></li>
+<li><a href="13-logic.html">13 Logika dalam dialplan</a></li>
+<li><a href="project-02-office-phone-system.html">Mini-proyek: Sistem telepon kantor</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 4 — Mencari masalah</summary><ul>
+<li><a href="14-log-files.html">14 File log</a></li>
+<li><a href="15-reading-sip.html">15 Membaca SIP</a></li>
+<li><a href="16-no-audio.html">16 Tidak ada suara</a></li>
+<li><a href="project-03-broken-office.html">Mini-proyek: Kantor yang rusak</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 5 — Dunia luar</summary><ul>
+<li><a href="17-trunk-between-two-servers.html">17 Trunk antara dua server</a></li>
+<li><a href="18-registering-to-a-provider.html">18 Registrasi ke provider</a></li>
+<li><a href="19-outbound-routes.html">19 Panggilan keluar</a></li>
+<li><a href="20-dahdi-cards.html">20 Telepon dan saluran analog dengan DAHDI</a></li>
+<li><a href="project-04-two-offices.html">Mini-proyek: Dua kantor, satu saluran telepon</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 6 — Layanan</summary><ul>
+<li><a href="21-call-records.html">21 Catatan panggilan</a></li>
+<li><a href="22-recording-prompts.html">22 Merekam prompt sendiri</a></li>
+<li><a href="23-music-on-hold.html">23 Musik tunggu</a></li>
+<li><a href="24-conference-rooms.html">24 Ruang konferensi</a></li>
+<li><a href="25-ring-groups.html">25 Ring group</a></li>
+<li><a href="26-queues.html">26 Queue</a></li>
+<li><a href="27-voice-menu.html">27 Menu suara</a></li>
+<li><a href="28-voicemail.html">28 Voicemail</a></li>
+<li><a href="29-video-calls.html">29 Panggilan video</a></li>
+<li><a href="project-05-support-desk.html">Mini-proyek: Meja dukungan</a></li>
+</ul></details>
+<details class="nav-section" open><summary>Bagian 7 — Menjalankannya dengan aman</summary><ul>
+<li><a href="30-securing-the-server.html">30 Mengamankan server</a></li>
+<li><a href="31-encrypted-calls.html">31 Panggilan terenkripsi</a></li>
+<li><a href="32-fail2ban.html" class="current">32 Fail2ban</a></li>
+<li><a href="33-freepbx.html">33 FreePBX</a></li>
+<li><a href="project-06-office-pbx.html">Proyek akhir: PBX kantor</a></li>
+</ul></details>
+    <div class="lang-switcher"><a href="../en/32-fail2ban.html">English</a> / <span class="lang-current">Bahasa Indonesia</span></div>
+  </aside>
+  <main>
+    <article>
+      <h1 id="32-fail2ban">32. Fail2ban</h1>
+<p>Firewall mengizinkan masuk siapa pun yang alamatnya kamu kenal.
+Seseorang di dalam jaringan, atau semua orang, kalau kamu membuka port
+5061 ke seluruh dunia, masih bisa mencoba-coba password.
+<strong>Fail2ban</strong> membaca log, dan saat alamat yang sama gagal
+beberapa kali, program ini menambahkan aturan firewall untuk
+memblokirnya.</p>
+<h2 id="apa-yang-dibaca">Apa yang dibaca</h2>
+<p>Di Bab 14 kamu membuat <code>/var/log/asterisk/security.log</code>.
+Password yang salah terlihat seperti ini di sana (dipersingkat):</p>
+<pre><code>[2026-12-12 09:11:50] SECURITY[...] SecurityEvent=&quot;InvalidPassword&quot;,Severity=&quot;Error&quot;,
+Service=&quot;PJSIP&quot;,AccountID=&quot;101&quot;,RemoteAddress=&quot;IPV4/UDP/192.168.1.66/5060&quot;,...</code></pre>
+<p>Isinya semua yang dibutuhkan: apa yang terjadi, ke akun mana, dan
+dari alamat mana.</p>
+<h2 id="jail">Jail</h2>
+<pre><code>$ sudo apt install fail2ban</code></pre>
+<p><strong>Jail</strong> menghubungkan file log, filter yang mengenali
+kegagalan, dan sebuah tindakan. Fail2ban membawa filter untuk Asterisk.
+Contoh jail bawaannya dimatikan dan membaca file yang tidak ada di
+Ubuntu. Jadi kamu menulis sendiri,
+<a class="src-link" href="../exercises/32/asterisk.local" target="_blank" rel="noopener"><code>exercises/32/asterisk.local</code></a>:</p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode ini"><code class="sourceCode ini"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[asterisk]</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="dt">enabled  </span><span class="ot">=</span><span class="st"> </span><span class="kw">true</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="dt">backend  </span><span class="ot">=</span><span class="st"> auto</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="dt">logpath  </span><span class="ot">=</span><span class="st"> /var/log/asterisk/security.log</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="dt">maxretry </span><span class="ot">=</span><span class="st"> </span><span class="dv">5</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="dt">findtime </span><span class="ot">=</span><span class="st"> 10m</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="dt">bantime  </span><span class="ot">=</span><span class="st"> 1d</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Never ban the server itself or the office network.</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a><span class="dt">ignoreip </span><span class="ot">=</span><span class="st"> 127.0.0.1/8 ::1 192.168.1.0/24</span></span></code></pre></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Setelan</th>
+<th>Arti</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>backend = auto</code></td>
+<td>Baca sebuah file. Default di Ubuntu adalah journal sistem, dan
+Asterisk tidak menulis pesan keamanannya di sana.</td>
+</tr>
+<tr>
+<td><code>maxretry</code>, <code>findtime</code></td>
+<td>Lima kegagalan dalam sepuluh menit ...</td>
+</tr>
+<tr>
+<td><code>bantime</code></td>
+<td>... dan alamatnya diblokir selama satu hari.</td>
+</tr>
+<tr>
+<td><code>ignoreip</code></td>
+<td>Alamat-alamat ini tidak pernah diblokir.</td>
+</tr>
+</tbody>
+</table></div>
+<div class="warn">
+<p><code>ignoreip</code> sengaja berisi jaringan kantor. Bayangkan
+seseorang mengganti password sebuah telepon di server tapi tidak di
+teleponnya. Telepon itu mencoba lagi setiap menit, dan setelah lima
+menit diblokir. Kalau semua telepon di kantor cabang memakai satu alamat
+publik yang sama, semuanya ikut diblokir. Tambahkan alamat
+cabang-cabangmu dan alamat provider-mu.</p>
+</div>
+<p>Pasang dan periksa filter-nya dengan log-mu sendiri:</p>
+<pre><code>$ sudo install -m 644 exercises/32/asterisk.local /etc/fail2ban/jail.d/
+$ sudo systemctl restart fail2ban
+$ sudo fail2ban-client status asterisk
+$ sudo fail2ban-regex /var/log/asterisk/security.log asterisk</code></pre>
+<p>Perintah terakhir menguji filter tanpa memblokir siapa pun. Hasilnya
+menunjukkan berapa baris yang cocok.</p>
+<h2 id="lihat-cara-kerjanya">Lihat cara kerjanya</h2>
+<p>Untuk uji coba ini, hapus <code>192.168.1.0/24</code> dari
+<code>ignoreip</code>, restart fail2ban, lalu coba registrasi dari
+perangkat <em>selain yang kamu pakai untuk SSH</em>, lima kali dengan
+password yang salah:</p>
+<pre><code>$ sudo fail2ban-client status asterisk
+Status for the jail: asterisk
+|- Filter
+|  |- Currently failed: 0
+|  |- Total failed:     5
+|  `- File list:        /var/log/asterisk/security.log
+`- Actions
+   |- Currently banned: 1
+   |- Total banned:     1
+   `- Banned IP list:   192.168.1.66</code></pre>
+<p><code>/var/log/fail2ban.log</code> menceritakan kejadiannya:</p>
+<pre><code>09:11:53 ... [asterisk] Found 192.168.1.66
+09:11:54 ... [asterisk] Found 192.168.1.66
+09:11:54 ... NOTICE  [asterisk] Ban 192.168.1.66</code></pre>
+<p>Lepaskan alamat itu dan masukkan kembali jaringan kantor ke
+<code>ignoreip</code>:</p>
+<pre><code>$ sudo fail2ban-client set asterisk unbanip 192.168.1.66</code></pre>
+<h2 id="urutan-aturan">Urutan aturan</h2>
+<p>Blokir dari Fail2ban berada sebelum aturan <code>ufw</code>. Alamat
+yang diblokir tidak bisa lagi menjangkau port 5060 dan 5061, walaupun
+<code>ufw</code> mengizinkannya. Port lain, misalnya SSH, tidak
+terpengaruh. Untuk itu fail2ban di Ubuntu punya jail bernama
+<code>sshd</code>, yang aktif secara default:
+<code>sudo fail2ban-client status</code> menampilkan semua jail yang
+aktif.</p>
+<h2 id="yang-tidak-bisa-dilakukan">Yang tidak bisa dilakukan</h2>
+<ul>
+<li>Penyerang dengan seribu alamat mencoba lima password dari
+masing-masing alamat. Hanya password yang bagus yang membantu.</li>
+<li>Orang yang tahu password-nya tidak akan gagal. Perhatikan catatan
+panggilanmu untuk panggilan pada jam yang tidak biasa.</li>
+<li>Dengan UDP, alamat pengirim bisa dipalsukan. Seseorang bisa membuat
+alamat yang tidak bersalah diblokir. Itu satu alasan lagi untuk
+memasukkan provider-mu ke <code>ignoreip</code>, dan untuk memakai
+TLS.</li>
+</ul>
+<h2 id="ketahui-saat-hal-itu-terjadi">Ketahui saat hal itu terjadi</h2>
+<p>Laporan singkat setiap pagi membantumu melihat perubahan:</p>
+<pre><code>$ sudo zgrep -h &#39;NOTICE.*Ban&#39; /var/log/fail2ban.log* | awk &#39;{print $NF}&#39; | sort | uniq -c | sort -rn | head</code></pre>
+<p>Kamu sudah mengenal setiap bagian baris ini dari Bab 2, kecuali
+<code>awk '{print $NF}'</code>, yang mencetak kata terakhir dari sebuah
+baris.</p>
+<div class="try-this">
+<p>Biarkan <code>sudo tail -f /var/log/asterisk/security.log</code>
+berjalan saat sebuah telepon melakukan registrasi. Event apa saja yang
+kamu lihat untuk registrasi yang <em>berhasil</em>? Mengapa salah
+satunya menyebut challenge?</p>
+</div>
+<h2 id="pr">PR</h2>
+<p>Bab ini tidak punya halaman solusi.</p>
+<div class="homework">
+<h3 id="soal-1--lebih-ketat-atau-lebih-longgar">Soal 1 — Lebih ketat
+atau lebih longgar?</h3>
+<p>Apa yang berubah bagi penyerang dan bagi rekan kerja yang salah
+mengetik password kalau kamu menyetel <code>maxretry = 2</code>? Dan
+dengan <code>bantime = 10m</code>?</p>
+<h3 id="soal-2--makin-lama-setiap-kali">Soal 2 — Makin lama setiap
+kali</h3>
+<p>Cari tahu apa yang dilakukan <code>bantime.increment</code>
+(<code>man jail.conf</code>), lalu pakai supaya alamat yang kembali lagi
+diblokir makin lama setiap kalinya.</p>
+<h3 id="tantangan--akun-mana-yang-diserang">Tantangan — Akun mana yang
+diserang?</h3>
+<p>Tulis perintah yang menampilkan, dari <code>security.log</code>, nama
+akun mana saja yang dicoba tanpa hasil dan seberapa sering. Nama apa
+yang dicoba penyerang padahal tidak kamu punya?</p>
+</div>
+<p>Lanjutkan dengan <a href="33-freepbx.html">Bab 33</a>.</p>
+
+    </article>
+    <nav class="pager">
+      <a class="prev" href="31-encrypted-calls.html">31 Panggilan terenkripsi</a>
+      <a class="next" href="33-freepbx.html">33 FreePBX</a>
+    </nav>
+    <p class="license">Teks berlisensi <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>. Kode di latihan dan proyek berlisensi <a href="https://www.apache.org/licenses/LICENSE-2.0" rel="license">Apache License 2.0</a>.</p>
+  </main>
+</div>
+<script>
+document.querySelectorAll('pre').forEach(function(pre) {
+  var wrap = document.createElement('div');
+  wrap.className = 'code-block';
+  pre.parentNode.insertBefore(wrap, pre);
+  wrap.appendChild(pre);
+
+  var btn = document.createElement('button');
+  btn.className = 'copy-btn';
+  btn.textContent = 'Salin';
+  wrap.appendChild(btn);
+
+  btn.addEventListener('click', function() {
+    var code = pre.querySelector('code') || pre;
+    navigator.clipboard.writeText(code.innerText).then(function() {
+      btn.textContent = 'Disalin';
+      btn.classList.add('copied');
+      setTimeout(function() {
+        btn.textContent = 'Salin';
+        btn.classList.remove('copied');
+      }, 1500);
+    }).catch(function() {
+      var range = document.createRange();
+      range.selectNodeContents(code);
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    });
+  });
+});
+</script>
+</body>
+</html>

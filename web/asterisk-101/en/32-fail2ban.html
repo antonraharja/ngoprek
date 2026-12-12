@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>32. Fail2ban — Asterisk 101</title>
+  <meta name="description" content="Asterisk 101: The firewall lets in those whose address you know. Somebody inside the network, or everybody, if you opened port 5061 to the world, can...">
+  <meta name="author" content="Anton Raharja via Claude">
+  <meta name="keywords" content="asterisk, asterisk 22, pbx, ip pbx, voip, sip, pjsip, learn asterisk, asterisk tutorial, dialplan, voicemail, call queue, ivr, sip trunk, freepbx, ubuntu server">
+  <link rel="canonical" href="https://ngoprek.org/asterisk-101/en/32-fail2ban.html">
+  <meta property="og:site_name" content="Ngoprek/Learn">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="32. Fail2ban — Asterisk 101">
+  <meta property="og:description" content="Asterisk 101: The firewall lets in those whose address you know. Somebody inside the network, or everybody, if you opened port 5061 to the world, can...">
+  <meta property="og:url" content="https://ngoprek.org/asterisk-101/en/32-fail2ban.html">
+  <meta property="og:image" content="https://ngoprek.org/og-image.png?v=74f27f6198">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ngoprek/Learn: programming and informatics learning books, in English and Bahasa Indonesia">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="alternate" type="text/markdown" href="32-fail2ban.md">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="id_ID">
+  <link rel="alternate" hreflang="en" href="https://ngoprek.org/asterisk-101/en/32-fail2ban.html">
+  <link rel="alternate" hreflang="id" href="https://ngoprek.org/asterisk-101/id/32-fail2ban.html">
+  <link rel="alternate" hreflang="x-default" href="https://ngoprek.org/asterisk-101/en/32-fail2ban.html">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ngoprek/Learn", "item": "https://ngoprek.org/"}, {"@type": "ListItem", "position": 2, "name": "Asterisk 101", "item": "https://ngoprek.org/asterisk-101/en/index.html"}, {"@type": "ListItem", "position": 3, "name": "32. Fail2ban", "item": "https://ngoprek.org/asterisk-101/en/32-fail2ban.html"}]}, {"@type": "TechArticle", "headline": "32. Fail2ban", "description": "Asterisk 101: The firewall lets in those whose address you know. Somebody inside the network, or everybody, if you opened port 5061 to the world, can...", "url": "https://ngoprek.org/asterisk-101/en/32-fail2ban.html", "inLanguage": "en", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/", "isPartOf": {"@type": "Book", "name": "Asterisk 101", "url": "https://ngoprek.org/asterisk-101/en/index.html", "inLanguage": "en", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/"}}]}</script>
+  <link rel="stylesheet" href="../assets/style.css?v=38dd2a7799">
+</head>
+<body>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" hidden>
+<div class="layout">
+  <label for="nav-toggle" class="nav-burger" aria-label="Open menu" title="Menu">
+    <span></span><span></span><span></span>
+  </label>
+  <label for="nav-toggle" class="nav-backdrop" aria-label="Close menu"></label>
+  <aside class="sidebar">
+    <a class="home-link" href="../../index.html">All books</a>
+    <p class="book-title"><a href="../index.html">Asterisk 101</a></p>
+    <ul>
+<li><a href="index.html">Introduction</a></li>
+</ul>
+<details class="nav-section"><summary>Part 1 — Getting ready</summary><ul>
+<li><a href="01-what-is-a-pbx.html">01 What is a phone system?</a></li>
+<li><a href="02-linux-command-line.html">02 The Linux command line</a></li>
+<li><a href="03-ubuntu-server.html">03 Ubuntu Server and a fixed address</a></li>
+<li><a href="04-remote-access-ssh.html">04 Remote access with SSH</a></li>
+<li><a href="project-00-office-plan.html">Mini-project: Office plan</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 2 — First calls</summary><ul>
+<li><a href="05-installing-asterisk.html">05 Installing Asterisk</a></li>
+<li><a href="06-hello-friend.html">06 Hello, Friend</a></li>
+<li><a href="07-phone-to-phone-calls.html">07 Phone-to-phone calls</a></li>
+<li><a href="08-asterisk-console.html">08 The Asterisk console</a></li>
+<li><a href="project-01-config-backup.html">Mini-project: Configuration backup</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 3 — The dialplan</summary><ul>
+<li><a href="09-writing-a-dialplan.html">09 Writing a dialplan</a></li>
+<li><a href="10-patterns-and-variables.html">10 Patterns and variables</a></li>
+<li><a href="11-files-and-templates.html">11 Files and templates</a></li>
+<li><a href="12-structured-dialplan.html">12 A structured dialplan</a></li>
+<li><a href="13-logic.html">13 Logic in the dialplan</a></li>
+<li><a href="project-02-office-phone-system.html">Mini-project: Office phone system</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 4 — Finding problems</summary><ul>
+<li><a href="14-log-files.html">14 Log files</a></li>
+<li><a href="15-reading-sip.html">15 Reading SIP</a></li>
+<li><a href="16-no-audio.html">16 No sound</a></li>
+<li><a href="project-03-broken-office.html">Mini-project: The broken office</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 5 — The outside world</summary><ul>
+<li><a href="17-trunk-between-two-servers.html">17 A trunk between two servers</a></li>
+<li><a href="18-registering-to-a-provider.html">18 Registering with a provider</a></li>
+<li><a href="19-outbound-routes.html">19 Calls to the outside</a></li>
+<li><a href="20-dahdi-cards.html">20 Analog phones and lines with DAHDI</a></li>
+<li><a href="project-04-two-offices.html">Mini-project: Two offices, one phone line</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 6 — Services</summary><ul>
+<li><a href="21-call-records.html">21 Call records</a></li>
+<li><a href="22-recording-prompts.html">22 Recording your own prompts</a></li>
+<li><a href="23-music-on-hold.html">23 Music on hold</a></li>
+<li><a href="24-conference-rooms.html">24 Conference rooms</a></li>
+<li><a href="25-ring-groups.html">25 Ring groups</a></li>
+<li><a href="26-queues.html">26 Queues</a></li>
+<li><a href="27-voice-menu.html">27 A voice menu</a></li>
+<li><a href="28-voicemail.html">28 Voicemail</a></li>
+<li><a href="29-video-calls.html">29 Video calls</a></li>
+<li><a href="project-05-support-desk.html">Mini-project: The support desk</a></li>
+</ul></details>
+<details class="nav-section" open><summary>Part 7 — Running it safely</summary><ul>
+<li><a href="30-securing-the-server.html">30 Securing the server</a></li>
+<li><a href="31-encrypted-calls.html">31 Encrypted calls</a></li>
+<li><a href="32-fail2ban.html" class="current">32 Fail2ban</a></li>
+<li><a href="33-freepbx.html">33 FreePBX</a></li>
+<li><a href="project-06-office-pbx.html">Final project: Office PBX</a></li>
+</ul></details>
+    <div class="lang-switcher"><span class="lang-current">English</span> / <a href="../id/32-fail2ban.html">Bahasa Indonesia</a></div>
+  </aside>
+  <main>
+    <article>
+      <h1 id="32-fail2ban">32. Fail2ban</h1>
+<p>The firewall lets in those whose address you know. Somebody inside
+the network, or everybody, if you opened port 5061 to the world, can
+still try passwords. <strong>Fail2ban</strong> reads the log, and when
+the same address fails several times, it adds a firewall rule against
+it.</p>
+<h2 id="what-it-reads">What it reads</h2>
+<p>In Chapter 14 you created
+<code>/var/log/asterisk/security.log</code>. A wrong password looks like
+this there (shortened):</p>
+<pre><code>[2026-12-12 09:11:50] SECURITY[...] SecurityEvent=&quot;InvalidPassword&quot;,Severity=&quot;Error&quot;,
+Service=&quot;PJSIP&quot;,AccountID=&quot;101&quot;,RemoteAddress=&quot;IPV4/UDP/192.168.1.66/5060&quot;,...</code></pre>
+<p>It contains what is needed: what happened, to which account, and from
+which address.</p>
+<h2 id="a-jail">A jail</h2>
+<pre><code>$ sudo apt install fail2ban</code></pre>
+<p>A <strong>jail</strong> connects a log file, a filter that recognises
+failures, and an action. Fail2ban brings a filter for Asterisk. Its
+example jail is switched off and reads a file that does not exist on
+Ubuntu. So you write your own,
+<a class="src-link" href="../exercises/32/asterisk.local" target="_blank" rel="noopener"><code>exercises/32/asterisk.local</code></a>:</p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode ini"><code class="sourceCode ini"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[asterisk]</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="dt">enabled  </span><span class="ot">=</span><span class="st"> </span><span class="kw">true</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="dt">backend  </span><span class="ot">=</span><span class="st"> auto</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="dt">logpath  </span><span class="ot">=</span><span class="st"> /var/log/asterisk/security.log</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="dt">maxretry </span><span class="ot">=</span><span class="st"> </span><span class="dv">5</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="dt">findtime </span><span class="ot">=</span><span class="st"> 10m</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="dt">bantime  </span><span class="ot">=</span><span class="st"> 1d</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Never ban the server itself or the office network.</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a><span class="dt">ignoreip </span><span class="ot">=</span><span class="st"> 127.0.0.1/8 ::1 192.168.1.0/24</span></span></code></pre></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>backend = auto</code></td>
+<td>Read a file. Ubuntu's default is the system journal, and Asterisk
+does not write its security messages there.</td>
+</tr>
+<tr>
+<td><code>maxretry</code>, <code>findtime</code></td>
+<td>Five failures within ten minutes ...</td>
+</tr>
+<tr>
+<td><code>bantime</code></td>
+<td>... and the address is blocked for one day.</td>
+</tr>
+<tr>
+<td><code>ignoreip</code></td>
+<td>These addresses are never blocked.</td>
+</tr>
+</tbody>
+</table></div>
+<div class="warn">
+<p><code>ignoreip</code> contains the office network on purpose. Imagine
+that somebody changes the password of a phone on the server and not on
+the phone. The phone tries again every minute, and after five minutes it
+is blocked. If all phones of a branch office share one public address,
+all of them are blocked. Add the addresses of your branches and of your
+provider.</p>
+</div>
+<p>Install it and check the filter against your own log:</p>
+<pre><code>$ sudo install -m 644 exercises/32/asterisk.local /etc/fail2ban/jail.d/
+$ sudo systemctl restart fail2ban
+$ sudo fail2ban-client status asterisk
+$ sudo fail2ban-regex /var/log/asterisk/security.log asterisk</code></pre>
+<p>The last command tests the filter without blocking anybody. It says
+how many lines match.</p>
+<h2 id="watch-it-work">Watch it work</h2>
+<p>For this test, remove <code>192.168.1.0/24</code> from
+<code>ignoreip</code>, restart fail2ban, and try to register from a
+device <em>other than the one you use for SSH</em>, five times with a
+wrong password:</p>
+<pre><code>$ sudo fail2ban-client status asterisk
+Status for the jail: asterisk
+|- Filter
+|  |- Currently failed: 0
+|  |- Total failed:     5
+|  `- File list:        /var/log/asterisk/security.log
+`- Actions
+   |- Currently banned: 1
+   |- Total banned:     1
+   `- Banned IP list:   192.168.1.66</code></pre>
+<p><code>/var/log/fail2ban.log</code> tells the story:</p>
+<pre><code>09:11:53 ... [asterisk] Found 192.168.1.66
+09:11:54 ... [asterisk] Found 192.168.1.66
+09:11:54 ... NOTICE  [asterisk] Ban 192.168.1.66</code></pre>
+<p>Release the address and put the office back into
+<code>ignoreip</code>:</p>
+<pre><code>$ sudo fail2ban-client set asterisk unbanip 192.168.1.66</code></pre>
+<h2 id="the-order-of-the-rules">The order of the rules</h2>
+<p>Fail2ban's blocks come before the rules of <code>ufw</code>. An
+address that is blocked cannot reach port 5060 and 5061 any more, even
+if <code>ufw</code> allows it. Other ports, such as SSH, are not
+affected. Ubuntu's fail2ban has a jail named <code>sshd</code> for
+those, which is on by default: <code>sudo fail2ban-client status</code>
+lists all that are active.</p>
+<h2 id="what-it-cannot-do">What it cannot do</h2>
+<ul>
+<li>An attacker with a thousand addresses tries five passwords from
+each. Only a good password helps.</li>
+<li>Somebody who knows the password does not fail. Watch your call
+records for calls at unusual hours.</li>
+<li>With UDP, the address of a sender can be forged. Somebody could have
+an innocent address blocked. That is one more reason to list your
+provider in <code>ignoreip</code>, and to use TLS.</li>
+</ul>
+<h2 id="know-when-it-happens">Know when it happens</h2>
+<p>A short report every morning helps you notice changes:</p>
+<pre><code>$ sudo zgrep -h &#39;NOTICE.*Ban&#39; /var/log/fail2ban.log* | awk &#39;{print $NF}&#39; | sort | uniq -c | sort -rn | head</code></pre>
+<p>You know every part of this line from Chapter 2, except
+<code>awk '{print $NF}'</code>, which prints the last word of a
+line.</p>
+<div class="try-this">
+<p>Let <code>sudo tail -f /var/log/asterisk/security.log</code> run
+while a phone registers. Which events do you see for a
+<em>successful</em> registration? Why does one of them mention a
+challenge?</p>
+</div>
+<h2 id="homework">Homework</h2>
+<p>This chapter has no solutions page.</p>
+<div class="homework">
+<h3 id="problem-1--stricter-or-more-relaxed">Problem 1 — Stricter or
+more relaxed?</h3>
+<p>What changes for an attacker and for a colleague who mistypes a
+password if you set <code>maxretry = 2</code>? And with
+<code>bantime = 10m</code>?</p>
+<h3 id="problem-2--longer-each-time">Problem 2 — Longer each time</h3>
+<p>Find out what <code>bantime.increment</code> does
+(<code>man jail.conf</code>), and use it so that an address that comes
+back is blocked longer each time.</p>
+<h3 id="challenge--which-accounts-are-attacked">Challenge — Which
+accounts are attacked?</h3>
+<p>Write a command that lists, from <code>security.log</code>, which
+account names were tried without success and how often. Which names do
+attackers try that you do not have?</p>
+</div>
+<p>Continue with <a href="33-freepbx.html">Chapter 33</a>.</p>
+
+    </article>
+    <nav class="pager">
+      <a class="prev" href="31-encrypted-calls.html">31 Encrypted calls</a>
+      <a class="next" href="33-freepbx.html">33 FreePBX</a>
+    </nav>
+    <p class="license">Text licensed under <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>. Code in exercises and projects licensed under <a href="https://www.apache.org/licenses/LICENSE-2.0" rel="license">Apache License 2.0</a>.</p>
+  </main>
+</div>
+<script>
+document.querySelectorAll('pre').forEach(function(pre) {
+  var wrap = document.createElement('div');
+  wrap.className = 'code-block';
+  pre.parentNode.insertBefore(wrap, pre);
+  wrap.appendChild(pre);
+
+  var btn = document.createElement('button');
+  btn.className = 'copy-btn';
+  btn.textContent = 'Copy';
+  wrap.appendChild(btn);
+
+  btn.addEventListener('click', function() {
+    var code = pre.querySelector('code') || pre;
+    navigator.clipboard.writeText(code.innerText).then(function() {
+      btn.textContent = 'Copied';
+      btn.classList.add('copied');
+      setTimeout(function() {
+        btn.textContent = 'Copy';
+        btn.classList.remove('copied');
+      }, 1500);
+    }).catch(function() {
+      var range = document.createRange();
+      range.selectNodeContents(code);
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    });
+  });
+});
+</script>
+</body>
+</html>

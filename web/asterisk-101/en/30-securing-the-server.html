@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>30. Securing the server — Asterisk 101</title>
+  <meta name="description" content="Asterisk 101: A phone server can spend money. That makes it an interesting target. Programs search the whole internet for SIP servers, try passwords,...">
+  <meta name="author" content="Anton Raharja via Claude">
+  <meta name="keywords" content="asterisk, asterisk 22, pbx, ip pbx, voip, sip, pjsip, learn asterisk, asterisk tutorial, dialplan, voicemail, call queue, ivr, sip trunk, freepbx, ubuntu server">
+  <link rel="canonical" href="https://ngoprek.org/asterisk-101/en/30-securing-the-server.html">
+  <meta property="og:site_name" content="Ngoprek/Learn">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="30. Securing the server — Asterisk 101">
+  <meta property="og:description" content="Asterisk 101: A phone server can spend money. That makes it an interesting target. Programs search the whole internet for SIP servers, try passwords,...">
+  <meta property="og:url" content="https://ngoprek.org/asterisk-101/en/30-securing-the-server.html">
+  <meta property="og:image" content="https://ngoprek.org/og-image.png?v=74f27f6198">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ngoprek/Learn: programming and informatics learning books, in English and Bahasa Indonesia">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="alternate" type="text/markdown" href="30-securing-the-server.md">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="id_ID">
+  <link rel="alternate" hreflang="en" href="https://ngoprek.org/asterisk-101/en/30-securing-the-server.html">
+  <link rel="alternate" hreflang="id" href="https://ngoprek.org/asterisk-101/id/30-securing-the-server.html">
+  <link rel="alternate" hreflang="x-default" href="https://ngoprek.org/asterisk-101/en/30-securing-the-server.html">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ngoprek/Learn", "item": "https://ngoprek.org/"}, {"@type": "ListItem", "position": 2, "name": "Asterisk 101", "item": "https://ngoprek.org/asterisk-101/en/index.html"}, {"@type": "ListItem", "position": 3, "name": "30. Securing the server", "item": "https://ngoprek.org/asterisk-101/en/30-securing-the-server.html"}]}, {"@type": "TechArticle", "headline": "30. Securing the server", "description": "Asterisk 101: A phone server can spend money. That makes it an interesting target. Programs search the whole internet for SIP servers, try passwords,...", "url": "https://ngoprek.org/asterisk-101/en/30-securing-the-server.html", "inLanguage": "en", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/", "isPartOf": {"@type": "Book", "name": "Asterisk 101", "url": "https://ngoprek.org/asterisk-101/en/index.html", "inLanguage": "en", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/"}}]}</script>
+  <link rel="stylesheet" href="../assets/style.css?v=38dd2a7799">
+</head>
+<body>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" hidden>
+<div class="layout">
+  <label for="nav-toggle" class="nav-burger" aria-label="Open menu" title="Menu">
+    <span></span><span></span><span></span>
+  </label>
+  <label for="nav-toggle" class="nav-backdrop" aria-label="Close menu"></label>
+  <aside class="sidebar">
+    <a class="home-link" href="../../index.html">All books</a>
+    <p class="book-title"><a href="../index.html">Asterisk 101</a></p>
+    <ul>
+<li><a href="index.html">Introduction</a></li>
+</ul>
+<details class="nav-section"><summary>Part 1 — Getting ready</summary><ul>
+<li><a href="01-what-is-a-pbx.html">01 What is a phone system?</a></li>
+<li><a href="02-linux-command-line.html">02 The Linux command line</a></li>
+<li><a href="03-ubuntu-server.html">03 Ubuntu Server and a fixed address</a></li>
+<li><a href="04-remote-access-ssh.html">04 Remote access with SSH</a></li>
+<li><a href="project-00-office-plan.html">Mini-project: Office plan</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 2 — First calls</summary><ul>
+<li><a href="05-installing-asterisk.html">05 Installing Asterisk</a></li>
+<li><a href="06-hello-friend.html">06 Hello, Friend</a></li>
+<li><a href="07-phone-to-phone-calls.html">07 Phone-to-phone calls</a></li>
+<li><a href="08-asterisk-console.html">08 The Asterisk console</a></li>
+<li><a href="project-01-config-backup.html">Mini-project: Configuration backup</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 3 — The dialplan</summary><ul>
+<li><a href="09-writing-a-dialplan.html">09 Writing a dialplan</a></li>
+<li><a href="10-patterns-and-variables.html">10 Patterns and variables</a></li>
+<li><a href="11-files-and-templates.html">11 Files and templates</a></li>
+<li><a href="12-structured-dialplan.html">12 A structured dialplan</a></li>
+<li><a href="13-logic.html">13 Logic in the dialplan</a></li>
+<li><a href="project-02-office-phone-system.html">Mini-project: Office phone system</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 4 — Finding problems</summary><ul>
+<li><a href="14-log-files.html">14 Log files</a></li>
+<li><a href="15-reading-sip.html">15 Reading SIP</a></li>
+<li><a href="16-no-audio.html">16 No sound</a></li>
+<li><a href="project-03-broken-office.html">Mini-project: The broken office</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 5 — The outside world</summary><ul>
+<li><a href="17-trunk-between-two-servers.html">17 A trunk between two servers</a></li>
+<li><a href="18-registering-to-a-provider.html">18 Registering with a provider</a></li>
+<li><a href="19-outbound-routes.html">19 Calls to the outside</a></li>
+<li><a href="20-dahdi-cards.html">20 Analog phones and lines with DAHDI</a></li>
+<li><a href="project-04-two-offices.html">Mini-project: Two offices, one phone line</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 6 — Services</summary><ul>
+<li><a href="21-call-records.html">21 Call records</a></li>
+<li><a href="22-recording-prompts.html">22 Recording your own prompts</a></li>
+<li><a href="23-music-on-hold.html">23 Music on hold</a></li>
+<li><a href="24-conference-rooms.html">24 Conference rooms</a></li>
+<li><a href="25-ring-groups.html">25 Ring groups</a></li>
+<li><a href="26-queues.html">26 Queues</a></li>
+<li><a href="27-voice-menu.html">27 A voice menu</a></li>
+<li><a href="28-voicemail.html">28 Voicemail</a></li>
+<li><a href="29-video-calls.html">29 Video calls</a></li>
+<li><a href="project-05-support-desk.html">Mini-project: The support desk</a></li>
+</ul></details>
+<details class="nav-section" open><summary>Part 7 — Running it safely</summary><ul>
+<li><a href="30-securing-the-server.html" class="current">30 Securing the server</a></li>
+<li><a href="31-encrypted-calls.html">31 Encrypted calls</a></li>
+<li><a href="32-fail2ban.html">32 Fail2ban</a></li>
+<li><a href="33-freepbx.html">33 FreePBX</a></li>
+<li><a href="project-06-office-pbx.html">Final project: Office PBX</a></li>
+</ul></details>
+    <div class="lang-switcher"><span class="lang-current">English</span> / <a href="../id/30-securing-the-server.html">Bahasa Indonesia</a></div>
+  </aside>
+  <main>
+    <article>
+      <h1 id="30-securing-the-server">30. Securing the server</h1>
+<p>A phone server can spend money. That makes it an interesting target.
+Programs search the whole internet for SIP servers, try passwords, and
+within minutes of a success they start calls to expensive numbers,
+usually at night or on a weekend. This chapter closes every door you do
+not need.</p>
+<h2 id="three-layers">Three layers</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>Question</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Firewall</td>
+<td>Who can reach the server at all?</td>
+<td><code>ufw</code></td>
+</tr>
+<tr>
+<td>Asterisk</td>
+<td>What does it offer, and to whom?</td>
+<td>modules, passwords, contexts</td>
+</tr>
+<tr>
+<td>Money</td>
+<td>How much can be lost at worst?</td>
+<td>limits, at your provider too</td>
+</tr>
+</tbody>
+</table></div>
+<p>No layer is perfect. Together they are good enough that an attacker
+moves on.</p>
+<h2 id="what-is-listening">What is listening?</h2>
+<pre><code>$ sudo ss -lntup | grep asterisk</code></pre>
+<p>Each line is a port on which Asterisk accepts traffic. After the
+installation there is one you never asked for:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Port</th>
+<th>Protocol</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>5060/udp</td>
+<td>SIP. Needed.</td>
+</tr>
+<tr>
+<td>4569/udp</td>
+<td>IAX2, an older way to connect Asterisk servers. Not needed.</td>
+</tr>
+<tr>
+<td>127.0.0.1:5038</td>
+<td>The manager interface. Only reachable from the server itself.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each comes from a <strong>module</strong>, a part of Asterisk that is
+loaded at the start. Other modules wait for a configuration file before
+they open a port. What is not loaded cannot be attacked.
+<a class="src-link" href="../exercises/30/modules.conf" target="_blank" rel="noopener"><code>exercises/30/modules.conf</code></a>:</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode ini"><code class="sourceCode ini"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[modules]</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="dt">autoload</span><span class="ot">=</span><span class="kw">yes</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="co">; Other phone protocols. Each one opens a network port.</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="dt">noload </span><span class="ot">=</span><span class="st"> chan_iax2.so</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="dt">noload </span><span class="ot">=</span><span class="st"> chan_unistim.so</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="dt">noload </span><span class="ot">=</span><span class="st"> chan_ooh323.so</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="dt">noload </span><span class="ot">=</span><span class="st"> chan_motif.so</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="dt">noload </span><span class="ot">=</span><span class="st"> pbx_dundi.so</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a><span class="co">; Other dialplan languages. Their sample files add contexts we never wrote.</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a><span class="dt">noload </span><span class="ot">=</span><span class="st"> pbx_ael.so</span></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a><span class="dt">noload </span><span class="ot">=</span><span class="st"> pbx_lua.so</span></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a><span class="co">; The same voicemail application twice: keep app_voicemail.so.</span></span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a><span class="dt">noload </span><span class="ot">=</span><span class="st"> app_voicemail_odbc.so</span></span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a><span class="dt">noload </span><span class="ot">=</span><span class="st"> app_voicemail_imap.so</span></span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a><span class="co">; Sound cards: a server has no headset.</span></span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a><span class="dt">noload </span><span class="ot">=</span><span class="st"> chan_alsa.so</span></span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a><span class="dt">noload </span><span class="ot">=</span><span class="st"> chan_console.so</span></span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a><span class="co">; Packet capture export and databases that are not set up.</span></span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a><span class="dt">noload </span><span class="ot">=</span><span class="st"> res_hep.so</span></span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a><span class="dt">noload </span><span class="ot">=</span><span class="st"> res_hep_pjsip.so</span></span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a><span class="dt">noload </span><span class="ot">=</span><span class="st"> res_hep_rtcp.so</span></span>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a><span class="dt">noload </span><span class="ot">=</span><span class="st"> cdr_pgsql.so</span></span>
+<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a><span class="dt">noload </span><span class="ot">=</span><span class="st"> cdr_radius.so</span></span>
+<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a><span class="dt">noload </span><span class="ot">=</span><span class="st"> cdr_tds.so</span></span>
+<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a><span class="dt">noload </span><span class="ot">=</span><span class="st"> cel_pgsql.so</span></span>
+<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a><span class="dt">noload </span><span class="ot">=</span><span class="st"> cel_radius.so</span></span>
+<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a><span class="dt">noload </span><span class="ot">=</span><span class="st"> cel_tds.so</span></span>
+<span id="cb2-33"><a href="#cb2-33" aria-hidden="true" tabindex="-1"></a><span class="dt">noload </span><span class="ot">=</span><span class="st"> cdr_sqlite3_custom.so</span></span>
+<span id="cb2-34"><a href="#cb2-34" aria-hidden="true" tabindex="-1"></a><span class="dt">noload </span><span class="ot">=</span><span class="st"> cel_sqlite3_custom.so</span></span>
+<span id="cb2-35"><a href="#cb2-35" aria-hidden="true" tabindex="-1"></a><span class="dt">noload </span><span class="ot">=</span><span class="st"> res_config_pgsql.so</span></span>
+<span id="cb2-36"><a href="#cb2-36" aria-hidden="true" tabindex="-1"></a><span class="dt">noload </span><span class="ot">=</span><span class="st"> res_config_ldap.so</span></span></code></pre></div>
+<p><code>autoload=yes</code> loads everything, and <code>noload</code>
+makes exceptions. Not all of them are about ports. <code>pbx_ael</code>
+and <code>pbx_lua</code> load example dialplans that came with the
+package, with contexts you never wrote. <code>app_voicemail_odbc</code>
+is the line from Chapter 28.</p>
+<pre><code>$ sudo install -o asterisk -g asterisk -m 640 exercises/30/modules.conf /etc/asterisk/
+$ sudo systemctl restart asterisk
+$ sudo ss -lntup | grep asterisk</code></pre>
+<p>Compare with the list you made in Chapter 5. 5060 and 5038 remain.
+One or two UDP ports with high, random numbers also remain. Asterisk
+uses them to <em>send</em> requests, for example for names. The firewall
+closes them to the outside.</p>
+<div class="note">
+<p>If you use a DAHDI card or IAX2, remove the line that switches off
+its module.</p>
+</div>
+<h2 id="the-firewall">The firewall</h2>
+<p><code>ufw</code> is Ubuntu's simple firewall.
+<a class="src-link" href="../exercises/30/firewall.sh" target="_blank" rel="noopener"><code>exercises/30/firewall.sh</code></a> sets it up:</p>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="bu">set</span> <span class="at">-eu</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="va">LAN</span><span class="op">=</span>192.168.1.0/24</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="va">PROVIDER</span><span class="op">=</span>192.168.1.22</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="ex">ufw</span> default deny incoming</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="ex">ufw</span> default allow outgoing</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a><span class="co"># SSH, only from the office.</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a><span class="ex">ufw</span> allow from <span class="st">&quot;</span><span class="va">$LAN</span><span class="st">&quot;</span> to any port 22 proto tcp comment <span class="st">&#39;SSH from the office&#39;</span></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a><span class="co"># SIP, from the office phones and from the provider.</span></span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a><span class="ex">ufw</span> allow from <span class="st">&quot;</span><span class="va">$LAN</span><span class="st">&quot;</span> to any port 5060 proto udp comment <span class="st">&#39;SIP from the office&#39;</span></span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a><span class="ex">ufw</span> allow from <span class="st">&quot;</span><span class="va">$PROVIDER</span><span class="st">&quot;</span> to any port 5060 proto udp comment <span class="st">&#39;SIP from the provider&#39;</span></span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a><span class="co"># Audio. The ports are the ones in rtp.conf (Chapter 16).</span></span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a><span class="ex">ufw</span> allow 10000:10200/udp comment <span class="st">&#39;RTP&#39;</span></span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a><span class="ex">ufw</span> logging low</span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a><span class="ex">ufw</span> enable</span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a><span class="ex">ufw</span> status verbose</span></code></pre></div>
+<p>The first rule forbids everything that comes in. The others are
+exceptions:</p>
+<ul>
+<li>SSH and SIP only from the office network.</li>
+<li>SIP from the provider. If the provider uses several addresses, add a
+rule for each.</li>
+<li>The audio ports from everywhere, because the provider often sends
+sound from a different address than SIP. These ports only listen while a
+call is running.</li>
+</ul>
+<p>Adapt the two addresses at the top, then run it:</p>
+<pre><code>$ nano exercises/30/firewall.sh
+$ sudo bash exercises/30/firewall.sh</code></pre>
+<div class="warn">
+<p>If you are connected with SSH from outside <code>LAN</code>, the
+script locks you out. Check the address twice. Keep a second SSH window
+open until you have tested a new login.</p>
+</div>
+<p><code>sudo ufw status numbered</code> lists the rules,
+<code>sudo ufw delete 3</code> removes number 3. Rejected packets are in
+the log: <code>sudo journalctl -k | grep UFW</code>.</p>
+<h2 id="phones-outside-the-office">Phones outside the office</h2>
+<p>Colleagues at home have addresses that change. You have two
+choices:</p>
+<ol type="1">
+<li>A <strong>VPN</strong>, for example WireGuard. The phone or laptop
+becomes part of the office network, and the firewall stays closed.
+Prefer this one.</li>
+<li>Open the port for encrypted SIP, 5061, to everybody, and protect it
+with the next two chapters.</li>
+</ol>
+<p>Never open 5060/udp to the whole internet.</p>
+<h2 id="passwords">Passwords</h2>
+<pre><code>$ sudo grep -rnE &#39;^[^;]*CHANGE-ME&#39; /etc/asterisk</code></pre>
+<p>The result must be empty. For every account:</p>
+<ul>
+<li>at least 16 random characters:
+<code>openssl rand -base64 18</code></li>
+<li>a different one for each phone</li>
+<li>not stored in a shared document</li>
+</ul>
+<p>Nobody has to remember these passwords. They are typed into a phone
+once.</p>
+<p>Also check who may read the configuration. It contains all of
+them:</p>
+<pre><code>$ sudo chmod -R o-rwx /etc/asterisk</code></pre>
+<h2 id="the-dialplan-is-part-of-the-security">The dialplan is part of
+the security</h2>
+<p>Ask these questions about your own dialplan:</p>
+<ol type="1">
+<li>Which contexts can a call from outside reach?
+<code>from-provider</code>, the voice menu and everything they include
+must not contain a context that starts with <code>out-</code>.</li>
+<li>Which phones can call other countries? Do they really have to?</li>
+<li>How many outside calls can run at once?
+<code>MAX_OUTSIDE_CALLS</code> is the limit of your loss per
+minute.</li>
+<li>Can somebody forward a phone to an outside number? In Chapter 13 the
+pattern prevents it.</li>
+<li>What can the phone in the lobby do?</li>
+</ol>
+<h2 id="limit-the-loss">Limit the loss</h2>
+<p>Some things only your provider can do:</p>
+<ul>
+<li>Block other countries, or allow only those you need.</li>
+<li>Set a limit for the amount of money per day.</li>
+<li>Use prepaid credit. When it is used up, it stops.</li>
+<li>Send a message when a limit is reached.</li>
+</ul>
+<p>Set them up even if you trust your configuration.</p>
+<h2 id="keep-it-current">Keep it current</h2>
+<pre><code>$ sudo apt update
+$ sudo apt upgrade</code></pre>
+<p>Ubuntu installs security updates by itself every day if the package
+<code>unattended-upgrades</code> is active, which is the default on a
+server. An update of Asterisk restarts it and ends running calls. Read
+the release notes once a month, and reboot when
+<code>/var/run/reboot-required</code> exists.</p>
+<div class="try-this">
+<p>Switch off the firewall for a moment with
+<code>sudo ufw disable</code> and look at your server from another
+computer in the network with
+<code>nmap -sU -p 4569,5060 192.168.1.12</code>. Turn it on again and
+repeat. Only scan computers that belong to you.</p>
+</div>
+<h2 id="homework">Homework</h2>
+<div class="homework">
+<h3 id="problem-1--read-the-rules">Problem 1 — Read the rules</h3>
+<p><code>firewall.sh</code> was run without changes. Decide for each
+whether it is allowed:</p>
+<ol type="1">
+<li>A phone with the address 192.168.1.101 registers on 5060/udp.</li>
+<li>Somebody in a café tries SSH.</li>
+<li>The provider at 192.168.1.22 sends an incoming call.</li>
+<li>A phone in the office opens the web page of the router.</li>
+</ol>
+<h3 id="problem-2--find-the-hole">Problem 2 — Find the hole</h3>
+<p>A colleague has written this context. What can a caller from outside
+do, and how do you repair it?</p>
+<pre><code>[from-provider]
+include = office
+exten = 02100001000,1,Goto(ivr-main,s,1)</code></pre>
+<h3 id="challenge--your-own-list">Challenge — Your own list</h3>
+<p>Write a checklist of ten lines for your server that you can go
+through in ten minutes. For each line, note the command and the result
+you expect. You will need it for the final project.</p>
+</div>
+<p>Stuck or finished? Open the <a
+href="30-securing-the-server-solutions.html">homework solutions
+page</a>.</p>
+
+    </article>
+    <nav class="pager">
+      <a class="prev" href="project-05-support-desk.html">Mini-project: The support desk</a>
+      <a class="next" href="30-securing-the-server-solutions.html">30 Homework solutions</a>
+    </nav>
+    <p class="license">Text licensed under <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>. Code in exercises and projects licensed under <a href="https://www.apache.org/licenses/LICENSE-2.0" rel="license">Apache License 2.0</a>.</p>
+  </main>
+</div>
+<script>
+document.querySelectorAll('pre').forEach(function(pre) {
+  var wrap = document.createElement('div');
+  wrap.className = 'code-block';
+  pre.parentNode.insertBefore(wrap, pre);
+  wrap.appendChild(pre);
+
+  var btn = document.createElement('button');
+  btn.className = 'copy-btn';
+  btn.textContent = 'Copy';
+  wrap.appendChild(btn);
+
+  btn.addEventListener('click', function() {
+    var code = pre.querySelector('code') || pre;
+    navigator.clipboard.writeText(code.innerText).then(function() {
+      btn.textContent = 'Copied';
+      btn.classList.add('copied');
+      setTimeout(function() {
+        btn.textContent = 'Copy';
+        btn.classList.remove('copied');
+      }, 1500);
+    }).catch(function() {
+      var range = document.createRange();
+      range.selectNodeContents(code);
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    });
+  });
+});
+</script>
+</body>
+</html>

@@ -30,7 +30,7 @@ A book about building an office phone system with Asterisk, plus the configurati
 | Homework extensions | 3, chapter, problem: 3131 is Chapter 13, problem 1 |
 | Outside line | 9, with Indonesian number formats |
 
-- **No real data**: phone numbers must be ones that are not in use. Use `021 0000 XXXX` and `0840 0000 0001` style numbers, never a plausible real one. `02155...` and `0812...` are in use. Addresses are private or from the documentation ranges (192.0.2.0/24, 198.51.100.0/24, 203.0.113.0/24). Domains are `example.com`.
+- **No real data**: phone numbers must be visibly made up. Use `0210000XXXX` and `084000000001` style numbers, never one that looks like a real subscriber. Addresses are private or from the documentation ranges (192.0.2.0/24, 198.51.100.0/24, 203.0.113.0/24). Domains are `example.com`.
 - **Passwords and PINs** in files are `CHANGE-ME...` placeholders. Chapters 06, 11 and 30 teach `grep CHANGE-ME`, and `projects/06-office-pbx/check.sh` tests for it.
 
 ## Content conventions
