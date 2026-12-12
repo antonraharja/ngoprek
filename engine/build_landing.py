@@ -52,7 +52,8 @@ def landing_subtitle(config):
 
 def site_organization():
     """Organization node for the homepage JSON-LD, from site.json "contact"
-    (name, email) and the optional "same_as" list of profile URLs."""
+    (name, email, optional "same_as" list of the person's profile URLs) and the
+    optional top-level "same_as" list of the site's own profile URLs."""
     contact = SITE["contact"]
     person = {"@type": "Person", "name": contact["name"]}
     org = {"@type": "Organization", "@id": f"{BASE_URL}/#org", "name": SITE["site_name"],
@@ -61,12 +62,34 @@ def site_organization():
     if contact.get("email"):
         person["email"] = contact["email"]
         org["email"] = contact["email"]
+    if contact.get("same_as"):
+        person["sameAs"] = contact["same_as"]
     if SITE.get("same_as"):
         org["sameAs"] = SITE["same_as"]
     return org
 
 
-def seo_head(title, path, ld_type, noindex=False):
+def book_collection(books):
+    """CollectionPage node for the homepage JSON-LD: the listed books as an
+    ItemList of Book nodes, in the order shown on the page."""
+    author = {"@type": "Person", "name": SITE["author"]}
+    items = []
+    for i, (title, name, subtitle, config) in enumerate(sorted(books, key=lambda b: b[:3]), 1):
+        items.append({"@type": "ListItem", "position": i, "item": {
+            "@type": "Book", "@id": f"{BASE_URL}/{name}/#book", "name": title,
+            "url": f"{BASE_URL}/{name}/", "description": subtitle,
+            "inLanguage": config["languages"], "bookFormat": "https://schema.org/EBook",
+            "isAccessibleForFree": True, "author": author,
+            "publisher": {"@id": f"{BASE_URL}/#org"},
+            "license": SITE["license"]["content"]["url"]}})
+    return {"@type": "CollectionPage", "@id": f"{BASE_URL}/#page", "url": f"{BASE_URL}/",
+            "name": SITE["site_name"], "description": SITE["description"],
+            "isPartOf": {"@id": f"{BASE_URL}/#website"},
+            "mainEntity": {"@type": "ItemList", "numberOfItems": len(items),
+                           "itemListElement": items}}
+
+
+def seo_head(title, path, ld_type, noindex=False, books=()):
     name, description, author = SITE["site_name"], SITE["description"], SITE["author"]
     url = f"{BASE_URL}/{path}"
     image_bytes = (ROOT / "site" / SITE["share_image"]).read_bytes()
@@ -79,8 +102,8 @@ def seo_head(title, path, ld_type, noindex=False):
     if path == "" and SITE.get("contact"):
         data = {"@context": "https://schema.org", "@graph": [
             {**{k: v for k, v in data.items() if k != "@context"},
-             "publisher": {"@id": f"{BASE_URL}/#org"}},
-            site_organization()]}
+             "@id": f"{BASE_URL}/#website", "publisher": {"@id": f"{BASE_URL}/#org"}},
+            site_organization()] + ([book_collection(books)] if books else [])}
     ld = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
     return "\n".join(([] if not noindex else
                        ['<meta name="robots" content="noindex, follow">']) + [
@@ -147,7 +170,7 @@ def write_landing(books, pages):
         f'<span>{html.escape(subtitle)}</span></div>'
         for title, name, subtitle, _ in sorted(books, key=lambda b: b[:3]))
     page = TEMPLATE.read_text(encoding="utf-8")
-    page = page.replace("$seo_head$", seo_head(SITE["site_name"], "", "WebSite"))
+    page = page.replace("$seo_head$", seo_head(SITE["site_name"], "", "WebSite", books=books))
     page = page.replace("$site_name$", html.escape(SITE["site_name"]))
     page = page.replace("$books$", links)
     footer = [f'<a href="{html.escape(n)}">{html.escape(t)}</a>' for n, t, _ in pages]
