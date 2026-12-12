@@ -82,6 +82,10 @@ properly, and look for its name in the list of supported hardware.
 
 ## Configure the driver
 
+The driver must be loaded first. Restart the server once after the
+installation, or load the driver that `dahdi_hardware` named with
+`sudo modprobe`. Then:
+
     $ sudo dahdi_genconf
     $ sudo dahdi_cfg -vv
 
@@ -90,11 +94,16 @@ properly, and look for its name in the list of supported hardware.
 `/etc/asterisk/dahdi-channels.conf` for Asterisk. `dahdi_cfg` applies the
 first one and lists the channels.
 
-Each country has its own dial tone and busy tone. Set yours in
-`/etc/dahdi/system.conf`, then run `dahdi_cfg` again:
+Each country has its own dial tone and busy tone. `dahdi_genconf` has
+written two lines about this at the end of `/etc/dahdi/system.conf`:
 
-    loadzone = id
-    defaultzone = id
+    loadzone = us
+    defaultzone = us
+
+Change `us` to your country and run `dahdi_cfg` again. DAHDI does not know
+every country. Indonesia (`id`) is missing. Choose one whose busy tone sounds
+like yours, for example try `sg` or `my`, and test whether `busydetect`
+below recognises the end of a call.
 
 ## Configure Asterisk
 

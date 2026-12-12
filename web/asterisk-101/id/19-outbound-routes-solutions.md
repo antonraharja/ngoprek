@@ -74,10 +74,13 @@ menyelesaikan panggilannya.
 
 **Solusi yang dikerjakan.** Setelah `Dial` pertama di `[dial-out]`, dua hasil
 `BUSY` dan `NOANSWER` sudah melompat ke tempat lain. Yang tersisa adalah
-kegagalan provider. Jadi baris barunya ditaruh tepat di atas label `full`:
+kegagalan provider. Jadi baris-baris barunya ditaruh tepat di atas label
+`full`. Hasil percobaan kedua diperiksa dengan cara yang sama:
 
         same = n,GotoIf($["${DIALSTATUS}" = "NOANSWER"]?noanswer)
         same = n,Dial(PJSIP/${ARG1}@provider2,60)
+        same = n,GotoIf($["${DIALSTATUS}" = "BUSY"]?busy)
+        same = n,GotoIf($["${DIALSTATUS}" = "NOANSWER"]?noanswer)
         same = n(full),Playback(all-circuits-busy-now)
 
 **Kesalahan umum.** Menambahkan `Dial` kedua langsung setelah yang pertama.

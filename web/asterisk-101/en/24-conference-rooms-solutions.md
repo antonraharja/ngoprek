@@ -53,8 +53,8 @@ exten = 3242,1,Answer()
 With `record_file_timestamp=yes`, each recording gets the time in its
 name, and a new one does not overwrite the last.
 
-**Common mistakes.** Choosing a directory that does not exist. The
-conference works, and there is no recording. The error is in
+**Common mistakes.** Choosing a directory in which Asterisk may not
+write. The conference works, and there is no recording. The error is in
 `messages.log`.
 
 In many countries you must ask before you record. Telling people gives
@@ -71,7 +71,7 @@ arguments is enough.
 **Worked solution.**
 
     [services]
-    exten = 3243,1,Originate(PJSIP/103,app,ConfBridge,"6105,small-room,open-user,guest-menu",20)
+    exten = 3243,1,Originate(PJSIP/103,app,ConfBridge,"6105,small-room,open-user,guest-menu",,20)
         same = n,Goto(6105,1)
 
 The second line takes the host into the room as well.

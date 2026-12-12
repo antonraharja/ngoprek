@@ -106,7 +106,7 @@ Pesannya masuk ke mailbox meja depan.
 `exercises/28/extensions.d/voicemail.conf`:
 
 ```ini
-[services]
+[voicemail]
 ; 71: the caller's own mailbox. Asks only for the PIN.
 exten = 71,1,Answer()
     same = n,Wait(1)
@@ -125,6 +125,12 @@ mailbox lebih dulu, untuk orang yang sedang berada di meja lain. Keduanya
 selalu meminta PIN. Di dalam mailbox, 1 memutar pesan, 7 menghapus, dan 0
 membuka opsi, tempat kamu merekam salam sendiri dan mengganti PIN. `*` adalah
 bantuan.
+
+Kedua nomor ini punya context sendiri, karena gudang tidak boleh memakai
+`[services]` tapi juga punya mailbox. Tambahkan baris ini ke ketiga kelompok
+di `/etc/asterisk/extensions.d/phones.conf`, di atas `include = invalid`:
+
+    include = voicemail
 
 ## Lampu di telepon
 
@@ -147,6 +153,13 @@ moh_suggest=company
 Bab 23. Saat ada pesan masuk, Asterisk mengirim `NOTIFY` ke telepon.
 
 ## Pasang
+
+::: warn
+`phones.conf` dan `internal.conf` menggantikan file yang sudah kamu punya.
+Kalau kamu menambahkan sesuatu di sana sejak Bab 13, misalnya kelompok pickup
+dari Bab 25 atau prompt dan musik tunggu sendiri, masukkan juga ke file yang
+baru.
+:::
 
     $ nano exercises/28/voicemail.conf
     $ nano exercises/28/pjsip.d/phones.conf

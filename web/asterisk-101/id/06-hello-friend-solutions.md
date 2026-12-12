@@ -24,6 +24,9 @@ kamu akan melihat dua jenis pesan yang berbeda.
         NOTICE: ... Request 'REGISTER' from '<sip:110@192.168.1.12>' failed for
         '192.168.1.101:5060' ... - No matching endpoint found
 
+   Pesan ini muncul dua kali. Lalu ada baris ketiga dengan `Failed to
+   authenticate`. Yang berguna adalah pesan yang pertama.
+
 3. Extension tidak dikenal:
 
         NOTICE: ... 101: Call (UDP:192.168.1.101:5060) to extension '1005' rejected

@@ -176,7 +176,7 @@ Untuk mengizinkannya, kamu cukup menambahkan satu baris.</p>
 <tr>
 <td><code>invalid.conf</code></td>
 <td><code>[invalid]</code></td>
-<td>semua yang lain</td>
+<td>semua nomor lain dengan dua digit atau lebih</td>
 </tr>
 </tbody>
 </table></div>
@@ -221,15 +221,15 @@ ke bawah dan mengambil context pertama yang punya kecocokan</strong>. Di
 dalam satu context, pattern yang paling spesifik menang. Antar-include,
 hanya urutan yang menentukan.</p>
 <p>Itulah sebabnya <code>invalid</code> harus terakhir. Context itu
-cocok dengan semuanya, jadi apa pun yang ada di bawahnya tidak pernah
-tercapai.</p>
+cocok dengan hampir semua nomor, jadi apa pun yang ada di bawahnya tidak
+pernah tercapai.</p>
 <p>Tanyakan ke Asterisk bagaimana urutan pencariannya:</p>
 <pre><code>$ sudo asterisk -rx &quot;dialplan show 88@office&quot;
 [ Included context &#39;services&#39; created by &#39;pbx_config&#39; ]
-  &#39;88&#39; =&gt;           1. Answer()                        [services.conf:85]
-                    2. Wait(1)                         [services.conf:86]
-                    3. SayUnixTime()                   [services.conf:87]
-                    4. Hangup()                        [services.conf:88]
+  &#39;88&#39; =&gt;           1. Answer()                        [services.conf:74]
+                    2. Wait(1)                         [services.conf:75]
+                    3. SayUnixTime()                   [services.conf:76]
+                    4. Hangup()                        [services.conf:77]
 
 [ Included context &#39;invalid&#39; created by &#39;pbx_config&#39; ]
   &#39;_X.&#39; =&gt;          1. NoOp(${CALLERID(num)} may not dial ${EXTEN}, ...
@@ -240,9 +240,12 @@ tercapai.</p>
 $ sudo rm /etc/asterisk/extensions.d/10-patterns.conf
 $ sudo asterisk -rx &quot;dialplan reload&quot;</code></pre>
 <p>Kalau file PR dari Bab 9 dan 10 masih ada di sana, hapus juga:
-<code>sudo rm /etc/asterisk/extensions.d/hw*.conf</code>. File-file itu
-menambahkan extension langsung ke <code>[office]</code>, dan justru itu
-yang dihindari bab ini.</p>
+<code>sudo sh -c 'rm /etc/asterisk/extensions.d/hw*.conf'</code>.
+File-file itu menambahkan extension langsung ke <code>[office]</code>,
+dan justru itu yang dihindari bab ini. <code>sh -c '...'</code>
+dibutuhkan karena ada <code>*</code>. Shell-mu sendiri tidak boleh
+melihat isi direktori ini, jadi tidak bisa menemukan file-nya. Shell
+yang dijalankan oleh <code>sudo</code> bisa.</p>
 <p>Uji dari gudang, telepon 104. Tekan 88:</p>
 <pre><code>-- Executing [88@warehouse:1] NoOp(&quot;PJSIP/104-00000000&quot;, &quot;5504 may not dial 88, or it does not exist&quot;) in new stack
 -- Executing [88@warehouse:2] Playback(&quot;PJSIP/104-00000000&quot;, &quot;cannot-complete-as-dialed&quot;) in new stack</code></pre>

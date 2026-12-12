@@ -94,8 +94,8 @@ For a "no", Asterisk answers:
     $ sudo asterisk -rx "dialplan show 102@store"
     There is no existence of 102@store extension
 
-**Common mistakes.** Asking `dialplan show 102` without a context. It
-searches all contexts and finds the one in `office`.
+**Common mistakes.** Asking `dialplan show 102` without a context. Asterisk
+then looks for a *context* named 102, and says that it does not exist.
 
 ## Done?
 

@@ -35,9 +35,9 @@ Requirements:
   wait.
 - If nobody answers in time, the caller can leave a message.
 - All messages land in one shared mailbox, 5500.
-- A report shows for each day how many callers waited, how many of them
-  talked to somebody, and how long. A second list shows who left a
-  message.
+- A report shows for each day how many callers chose the queue, how many of
+  them talked to somebody, and how long. A second list shows who reached the
+  voicemail.
 
 ## Files
 
@@ -51,6 +51,13 @@ In `projects/05-support-desk/` you find one solution:
 There is no starter. Draw the flowchart with the names of your contexts
 first. Then write the dialplan, and only then look.
 
+`queues.conf` and `voicemail.conf` replace the files from Chapters 26 and
+28. If you want to keep your homework queue and your PINs, copy only the
+sections you need into your own files. So that customers get there, change
+the number 02100001000 in `/etc/asterisk/extensions.d/incoming.conf`:
+
+        same = n,Goto(support-desk,s,1)
+
 ## Hints
 
 - Record the prompts first (Chapter 22). The project files use 20 for the
@@ -63,7 +70,7 @@ first. Then write the dialplan, and only then look.
 - `joinempty=strict` and `leavewhenempty=strict` keep callers out of a queue
   that nobody can answer. With `no`, a phone that is switched off still
   counts as present.
-- For the report: what are `lastapp` and `dstchannel` when a caller was
+- For the report: what are `dst` and `dstchannel` when a caller was
   connected, and when not? Make one call of each kind and look at the rows.
 
 ## Test list

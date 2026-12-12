@@ -35,9 +35,9 @@ Persyaratan:
 - Kalau tidak ada yang menjawab sampai batas waktunya, penelepon bisa
   meninggalkan pesan.
 - Semua pesan masuk ke satu mailbox bersama, 5500.
-- Sebuah laporan menunjukkan untuk setiap hari berapa penelepon yang menunggu,
-  berapa di antaranya yang berbicara dengan seseorang, dan berapa lama. Daftar
-  kedua menunjukkan siapa yang meninggalkan pesan.
+- Sebuah laporan menunjukkan untuk setiap hari berapa penelepon yang memilih
+  queue, berapa di antaranya yang berbicara dengan seseorang, dan berapa lama.
+  Daftar kedua menunjukkan siapa yang sampai ke voicemail.
 
 ## File
 
@@ -51,6 +51,13 @@ Di `projects/05-support-desk/` kamu menemukan satu solusi:
 Tidak ada file awal. Gambar dulu flowchart-nya dengan nama-nama context-mu.
 Lalu tulis dialplan-nya, dan baru setelah itu lihat solusinya.
 
+`queues.conf` dan `voicemail.conf` menggantikan file dari Bab 26 dan 28. Kalau
+kamu mau menyimpan queue dari PR dan PIN-mu, salin hanya bagian yang kamu
+perlukan ke file-mu sendiri. Supaya pelanggan sampai ke sana, ubah nomor
+02100001000 di `/etc/asterisk/extensions.d/incoming.conf`:
+
+        same = n,Goto(support-desk,s,1)
+
 ## Petunjuk
 
 - Rekam prompt-nya dulu (Bab 22). File proyek memakai 20 untuk menu, 21 untuk
@@ -63,7 +70,7 @@ Lalu tulis dialplan-nya, dan baru setelah itu lihat solusinya.
 - `joinempty=strict` dan `leavewhenempty=strict` mencegah penelepon masuk ke
   queue yang tidak bisa dijawab siapa pun. Dengan `no`, telepon yang mati
   tetap dihitung ada.
-- Untuk laporan: apa isi `lastapp` dan `dstchannel` saat penelepon tersambung,
+- Untuk laporan: apa isi `dst` dan `dstchannel` saat penelepon tersambung,
   dan saat tidak? Lakukan satu panggilan untuk setiap jenis dan lihat
   barisnya.
 

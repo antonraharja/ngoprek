@@ -10,8 +10,10 @@ menjelaskan bagian-bagian yang penting.
     pbx*CLI> pjsip set logger on
 
 Sekarang setiap pesan muncul di console. Di server yang sibuk, pilih satu
-telepon saja:
+telepon saja. Matikan dulu log-nya, karena kalau tidak, semuanya tetap
+ditampilkan:
 
+    pbx*CLI> pjsip set logger off
     pbx*CLI> pjsip set logger host 192.168.1.101
 
 dan matikan kalau sudah selesai:
@@ -150,7 +152,7 @@ sebagai daftar panggilan dengan tanda panah:
 Setiap baris adalah satu percakapan. Pilih sebuah `INVITE` dengan tombol panah
 lalu tekan Enter. Kamu melihat pesan-pesannya sebagai panah di antara dua
 alamat, dan teks pesan yang dipilih di sebelah kanan. `Esc` untuk kembali,
-`F1` menampilkan daftar tombol, `F10` untuk keluar.
+dan untuk keluar kalau kamu berada di daftar. `F1` menampilkan daftar tombol.
 
 `sngrep` membaca langsung dari kartu jaringan. Jadi pesan yang tidak pernah
 dilihat atau diabaikan oleh Asterisk juga ditampilkan.

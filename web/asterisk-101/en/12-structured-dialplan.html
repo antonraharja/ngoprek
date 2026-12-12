@@ -174,7 +174,7 @@ class="sourceCode ini"><code class="sourceCode ini"><span id="cb2-1"><a href="#c
 <tr>
 <td><code>invalid.conf</code></td>
 <td><code>[invalid]</code></td>
-<td>everything else</td>
+<td>every other number with two or more digits</td>
 </tr>
 </tbody>
 </table></div>
@@ -216,15 +216,15 @@ finds nothing there, it goes through the includes <strong>from top to
 bottom and takes the first context that has a match</strong>. Within one
 context, the most specific pattern wins. Between includes, only the
 order counts.</p>
-<p>That is why <code>invalid</code> must be last. It matches everything,
-so nothing below it is ever reached.</p>
+<p>That is why <code>invalid</code> must be last. It matches almost
+every number, so nothing below it is ever reached.</p>
 <p>Ask Asterisk in which order it looks:</p>
 <pre><code>$ sudo asterisk -rx &quot;dialplan show 88@office&quot;
 [ Included context &#39;services&#39; created by &#39;pbx_config&#39; ]
-  &#39;88&#39; =&gt;           1. Answer()                        [services.conf:85]
-                    2. Wait(1)                         [services.conf:86]
-                    3. SayUnixTime()                   [services.conf:87]
-                    4. Hangup()                        [services.conf:88]
+  &#39;88&#39; =&gt;           1. Answer()                        [services.conf:74]
+                    2. Wait(1)                         [services.conf:75]
+                    3. SayUnixTime()                   [services.conf:76]
+                    4. Hangup()                        [services.conf:77]
 
 [ Included context &#39;invalid&#39; created by &#39;pbx_config&#39; ]
   &#39;_X.&#39; =&gt;          1. NoOp(${CALLERID(num)} may not dial ${EXTEN}, ...
@@ -235,9 +235,12 @@ so nothing below it is ever reached.</p>
 $ sudo rm /etc/asterisk/extensions.d/10-patterns.conf
 $ sudo asterisk -rx &quot;dialplan reload&quot;</code></pre>
 <p>If homework files from Chapters 9 and 10 are still there, remove them
-too: <code>sudo rm /etc/asterisk/extensions.d/hw*.conf</code>. They add
-extensions to <code>[office]</code> directly, which is the thing this
-chapter avoids.</p>
+too: <code>sudo sh -c 'rm /etc/asterisk/extensions.d/hw*.conf'</code>.
+They add extensions to <code>[office]</code> directly, which is the
+thing this chapter avoids. The <code>sh -c '...'</code> is needed
+because of the <code>*</code>. Your own shell may not look into this
+directory, so it cannot find the files. The shell started by
+<code>sudo</code> can.</p>
 <p>Test it from the warehouse, phone 104. Dial 88:</p>
 <pre><code>-- Executing [88@warehouse:1] NoOp(&quot;PJSIP/104-00000000&quot;, &quot;5504 may not dial 88, or it does not exist&quot;) in new stack
 -- Executing [88@warehouse:2] Playback(&quot;PJSIP/104-00000000&quot;, &quot;cannot-complete-as-dialed&quot;) in new stack</code></pre>

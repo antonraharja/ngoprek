@@ -68,7 +68,7 @@ server yang sudah kamu bangun. Buat mesin virtual baru:
 
 Debian 12 memakai `/etc/network/interfaces` untuk alamatnya, bukan netplan.
 Beri server nama lengkap dengan domain saat instalasi, misalnya
-`freepbx.example.com`. Script-nya meminta nama seperti itu.
+`freepbx.example.com`. Script-nya berhenti kalau nama itu tidak ada.
 
 ## Menginstal
 
@@ -116,8 +116,10 @@ Semua alatmu tetap berfungsi. FreePBX tidak punya Asterisk yang berbeda:
     # asterisk -rx "dialplan show from-internal"
 
 Panggilan dari telepon dimulai di `from-internal`, dan panggilan dari trunk di
-`from-trunk`. File yang dibuat otomatis punya `_additional` di namanya dan
-menyebutkan di bagian atas bahwa kamu tidak boleh mengeditnya. File yang
+`from-trunk`. Sebagian besar file yang dibuat otomatis punya `_additional` di
+namanya, tapi tidak semuanya, misalnya `pjsip.endpoint.conf`. Yang menentukan
+adalah teks di bagian atas, yang menyebutkan bahwa kamu tidak boleh mengedit
+file itu. File yang
 berakhiran `_custom.conf` disediakan untuk tambahanmu sendiri dan tidak
 ditimpa. Extension buatanmu sendiri ditaruh di `extensions_custom.conf`, di
 context `[from-internal-custom]`.

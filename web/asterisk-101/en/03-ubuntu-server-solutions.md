@@ -59,7 +59,7 @@ network:
 **Common mistakes.** Missing number 4. The file looks tidy, but it now has
 two `addresses` lists for the card, and an empty `nameservers`.
 
-`netplan` finds the second one for you. The third is worse: the file is
+`netplan` finds the second and the fourth one for you, one at a time. The third is worse: the file is
 valid, and the server simply has no way out.
 
 ## Challenge — Same network or not?

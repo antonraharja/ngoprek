@@ -111,8 +111,9 @@ Three things changed compared with Chapter 7:
 ::: warn
 Templates must be read before the sections that use them. Files in
 `pjsip.d/` are read in alphabetical order, so a template in `phones.conf`
-is missing for a file named `branch.conf`. One section that refers to an
-unknown template makes Asterisk reject the **whole** SIP configuration.
+is missing for a file named `branch.conf`. When a section refers to an
+unknown template, Asterisk stops reading at this line. Everything after it is
+missing, **also the accounts in other files**.
 That is why the templates are in `pjsip.conf`, above the `#include`.
 :::
 

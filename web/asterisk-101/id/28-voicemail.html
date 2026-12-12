@@ -205,7 +205,7 @@ voicemail. Pesannya masuk ke mailbox meja depan.</p>
 <h2 id="mendengarkan">Mendengarkan</h2>
 <p><a class="src-link" href="../exercises/28/extensions.d/voicemail.conf" target="_blank" rel="noopener"><code>exercises/28/extensions.d/voicemail.conf</code></a>:</p>
 <div class="sourceCode" id="cb7"><pre
-class="sourceCode ini"><code class="sourceCode ini"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[services]</span></span>
+class="sourceCode ini"><code class="sourceCode ini"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[voicemail]</span></span>
 <span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="co">; 71: the caller&#39;s own mailbox. Asks only for the PIN.</span></span>
 <span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="dt">exten </span><span class="ot">=</span><span class="st"> 71,1,Answer()</span></span>
 <span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Wait(1)</span></span>
@@ -222,24 +222,36 @@ meminta nomor mailbox lebih dulu, untuk orang yang sedang berada di meja
 lain. Keduanya selalu meminta PIN. Di dalam mailbox, 1 memutar pesan, 7
 menghapus, dan 0 membuka opsi, tempat kamu merekam salam sendiri dan
 mengganti PIN. <code>*</code> adalah bantuan.</p>
+<p>Kedua nomor ini punya context sendiri, karena gudang tidak boleh
+memakai <code>[services]</code> tapi juga punya mailbox. Tambahkan baris
+ini ke ketiga kelompok di
+<code>/etc/asterisk/extensions.d/phones.conf</code>, di atas
+<code>include = invalid</code>:</p>
+<pre><code>include = voicemail</code></pre>
 <h2 id="lampu-di-telepon">Lampu di telepon</h2>
 <p>Telepon seharusnya menunjukkan bahwa ada pesan. Untuk itu endpoint
 perlu tahu mailbox-nya. <a class="src-link" href="../exercises/28/pjsip.d/phones.conf" target="_blank" rel="noopener"><code>exercises/28/pjsip.d/phones.conf</code></a>
 adalah file dari Bab 11 dengan tiga baris tambahan untuk setiap
 telepon:</p>
-<div class="sourceCode" id="cb8"><pre
-class="sourceCode ini"><code class="sourceCode ini"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[101]</span><span class="dt">(phone)</span></span>
-<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="dt">context</span><span class="ot">=</span><span class="st">office</span></span>
-<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="dt">auth</span><span class="ot">=</span><span class="dv">101</span></span>
-<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="dt">aors</span><span class="ot">=</span><span class="dv">101</span></span>
-<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="dt">callerid</span><span class="ot">=</span><span class="st">&quot;Front Desk&quot; &lt;5501&gt;</span></span>
-<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="dt">accountcode</span><span class="ot">=</span><span class="dv">5501</span></span>
-<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="dt">mailboxes</span><span class="ot">=</span><span class="st">5501@office</span></span>
-<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a><span class="dt">moh_suggest</span><span class="ot">=</span><span class="st">company</span></span></code></pre></div>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode ini"><code class="sourceCode ini"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[101]</span><span class="dt">(phone)</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="dt">context</span><span class="ot">=</span><span class="st">office</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="dt">auth</span><span class="ot">=</span><span class="dv">101</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="dt">aors</span><span class="ot">=</span><span class="dv">101</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="dt">callerid</span><span class="ot">=</span><span class="st">&quot;Front Desk&quot; &lt;5501&gt;</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a><span class="dt">accountcode</span><span class="ot">=</span><span class="dv">5501</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a><span class="dt">mailboxes</span><span class="ot">=</span><span class="st">5501@office</span></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a><span class="dt">moh_suggest</span><span class="ot">=</span><span class="st">company</span></span></code></pre></div>
 <p><code>mailboxes</code> untuk lampunya, <code>accountcode</code> dari
 Bab 21, dan <code>moh_suggest</code> dari Bab 23. Saat ada pesan masuk,
 Asterisk mengirim <code>NOTIFY</code> ke telepon.</p>
 <h2 id="pasang">Pasang</h2>
+<div class="warn">
+<p><code>phones.conf</code> dan <code>internal.conf</code> menggantikan
+file yang sudah kamu punya. Kalau kamu menambahkan sesuatu di sana sejak
+Bab 13, misalnya kelompok pickup dari Bab 25 atau prompt dan musik
+tunggu sendiri, masukkan juga ke file yang baru.</p>
+</div>
 <pre><code>$ nano exercises/28/voicemail.conf
 $ nano exercises/28/pjsip.d/phones.conf
 $ sudo install -o asterisk -g asterisk -m 640 exercises/28/voicemail.conf /etc/asterisk/

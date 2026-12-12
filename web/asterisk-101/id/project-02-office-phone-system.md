@@ -24,8 +24,9 @@ Persyaratan:
 - 86 adalah tes echo dan 88 menyebutkan waktu, tapi tidak untuk gudang.
 - `*72` dengan sebuah extension meneruskan panggilan milik penelepon, `*73`
   mengakhirinya. Tidak untuk gudang.
-- Nomor lain apa pun memutar sebuah pesan.
-- Tidak ada pengaturan yang muncul di dua akun. Pakai template.
+- Nomor lain apa pun dengan dua digit atau lebih memutar sebuah pesan.
+- Pengaturan yang sama untuk semua telepon tidak ditulis di dalam akun. Pakai
+  template.
 
 ## File
 
@@ -38,7 +39,7 @@ Di `projects/02-office-phone-system/`:
 Buat backup dengan script dari proyek sebelumnya, lalu salin file-filemu ke
 server:
 
-    $ sudo rm /etc/asterisk/extensions.d/*.conf /etc/asterisk/pjsip.d/*.conf
+    $ sudo sh -c 'rm /etc/asterisk/extensions.d/*.conf /etc/asterisk/pjsip.d/*.conf'
     $ cd projects/02-office-phone-system/starter
     $ sudo install -o asterisk -g asterisk -m 640 *.conf /etc/asterisk/
     $ sudo install -o asterisk -g asterisk -m 640 pjsip.d/*.conf /etc/asterisk/pjsip.d/
@@ -58,7 +59,7 @@ server:
 | Dari | Tekan | Yang diharapkan |
 |---|---|---|
 | 101 | 5503 | toko berdering |
-| 103 | 5501, tolak di sana | nada sibuk |
+| 103 | 5501, tolak di sana | nada sibuk atau sebuah pesan, tergantung teleponnya (Bab 9) |
 | 101 | 5504, jangan dijawab | sebuah pesan setelah 20 detik |
 | 104 | 88 | "cannot be completed" |
 | 103 | 88 | waktu saat ini |

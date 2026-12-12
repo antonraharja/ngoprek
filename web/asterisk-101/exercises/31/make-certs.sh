@@ -17,14 +17,21 @@ KEYS=/etc/asterisk/keys
 # A certificate names an IP address as IP:..., a host name as DNS:...
 if [[ "$ADDRESS" =~ ^[0-9.]+$ ]]; then SAN="IP:$ADDRESS"; else SAN="DNS:$ADDRESS"; fi
 
-[ ! -e "$KEYS/ca.key" ] || { echo "$KEYS/ca.key already exists, stopping" >&2; exit 1; }
+# The phones trust ca.crt. Without its key, a new CA would lock all of them out.
+if [ -e "$KEYS/ca.crt" ] && [ ! -e "$KEYS/ca.key" ]; then
+	echo "$KEYS/ca.crt exists without ca.key. Copy ca.key back first." >&2
+	exit 1
+fi
 install -d -o asterisk -g asterisk -m 750 "$KEYS"
 cd "$KEYS"
 umask 077
 
 # 1. The CA: a key and a self-signed certificate, valid for ten years.
-openssl req -x509 -newkey rsa:3072 -nodes -days 3650 \
-	-keyout ca.key -out ca.crt -subj "/CN=Office Phone CA"
+#    If there is one already, keep it and only renew the server's certificate.
+if [ ! -e ca.key ]; then
+	openssl req -x509 -newkey rsa:3072 -nodes -days 3650 \
+		-keyout ca.key -out ca.crt -subj "/CN=Office Phone CA"
+fi
 
 # 2. The server: a key and a request, then the CA signs the request.
 openssl req -newkey rsa:3072 -nodes \

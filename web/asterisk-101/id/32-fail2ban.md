@@ -1,8 +1,8 @@
 # 32. Fail2ban
 
-Firewall mengizinkan masuk siapa pun yang alamatnya kamu kenal. Seseorang di
-dalam jaringan, atau semua orang, kalau kamu membuka port 5061 ke seluruh
-dunia, masih bisa mencoba-coba password. **Fail2ban** membaca log, dan saat
+Firewall mengizinkan masuk siapa pun yang alamatnya kamu kenal. Kalau kamu
+membuka port 5061 ke seluruh dunia, untuk rekan kerja di rumah, semua orang
+bisa mencoba-coba password di sana. **Fail2ban** membaca log, dan saat
 alamat yang sama gagal beberapa kali, program ini menambahkan aturan firewall
 untuk memblokirnya.
 
@@ -11,8 +11,8 @@ untuk memblokirnya.
 Di Bab 14 kamu membuat `/var/log/asterisk/security.log`. Password yang salah
 terlihat seperti ini di sana (dipersingkat):
 
-    [2026-12-12 09:11:50] SECURITY[...] SecurityEvent="InvalidPassword",Severity="Error",
-    Service="PJSIP",AccountID="101",RemoteAddress="IPV4/UDP/192.168.1.66/5060",...
+    [2026-12-12 09:11:50] SECURITY[...] SecurityEvent="ChallengeResponseFailed",Severity="Error",
+    Service="PJSIP",AccountID="101",RemoteAddress="IPV4/TLS/192.168.1.66/49683",...
 
 Isinya semua yang dibutuhkan: apa yang terjadi, ke akun mana, dan dari alamat
 mana.
@@ -52,6 +52,11 @@ password sebuah telepon di server tapi tidak di teleponnya. Telepon itu
 mencoba lagi setiap menit, dan setelah lima menit diblokir. Kalau semua
 telepon di kantor cabang memakai satu alamat publik yang sama, semuanya ikut
 diblokir. Tambahkan alamat cabang-cabangmu dan alamat provider-mu.
+
+Ini juga berarti bahwa percobaan menebak password dari dalam kantor dicatat di
+log tapi tidak diblokir. Selama firewall hanya mengizinkan kantor dan provider,
+jail ini tidak punya pekerjaan. Jail ini menjadi penting begitu kamu membuka
+port untuk alamat lain.
 :::
 
 Pasang dan periksa filter-nya dengan log-mu sendiri:

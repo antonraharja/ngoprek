@@ -23,6 +23,9 @@ read, because Asterisk does not accept the phone. The third one fails
         NOTICE: ... Request 'REGISTER' from '<sip:110@192.168.1.12>' failed for
         '192.168.1.101:5060' ... - No matching endpoint found
 
+   The message appears twice. A third line follows, with `Failed to
+   authenticate`. The first message is the useful one.
+
 3. Unknown extension:
 
         NOTICE: ... 101: Call (UDP:192.168.1.101:5060) to extension '1005' rejected

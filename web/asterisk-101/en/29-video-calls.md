@@ -40,7 +40,7 @@ It only passes the packets on. So:
 
 - Both phones must support the **same** video codec. Otherwise the call
   has sound and no picture.
-- Voicemail, queues and voice menus have no picture.
+- Voicemail, voice menus and the waiting time in a queue have no picture.
 - The telephone network has no picture either. A call through the provider
   is sound only.
 

@@ -51,7 +51,8 @@ akan terhitung tiga kali.
 **Soal.** Jumlah panggilan dan persentase yang dijawab untuk setiap hari.
 
 **Cara berpikir.** Hitung dua kali: semua panggilan, lalu hanya panggilan
-yang punya baris terjawab. `IF(condition, linkedid, NULL)` memberikan
+yang dijawab orang. Pesan rekaman juga `ANSWERED`, tapi `dstchannel`-nya
+kosong. `IF(condition, linkedid, NULL)` memberikan
 nomornya hanya kalau kondisinya benar, dan `COUNT` mengabaikan `NULL`.
 
 **Solusi yang dikerjakan.**
@@ -60,16 +61,17 @@ nomornya hanya kalau kondisinya benar, dan `COUNT` mengabaikan `NULL`.
 -- Problem 3
 SELECT DATE(start) AS day,
        COUNT(DISTINCT linkedid) AS calls,
-       ROUND(100 * COUNT(DISTINCT IF(disposition = 'ANSWERED', linkedid, NULL))
+       ROUND(100 * COUNT(DISTINCT IF(disposition = 'ANSWERED' AND dstchannel <> '',
+                                      linkedid, NULL))
                  / COUNT(DISTINCT linkedid), 1) AS answered_percent
 FROM cdr
 GROUP BY day
 ORDER BY day;
 ```
 
-**Kesalahan umum.** Lupa bahwa voicemail dihitung sebagai terjawab. Untuk
-melihat berapa panggilan yang benar-benar sampai ke orang, keluarkan baris
-dengan `lastapp = 'VoiceMail'` dari hitungan kedua.
+**Kesalahan umum.** Hanya memeriksa `disposition`. Voicemail dan pesan "tidak
+ada yang bisa menjawab" lalu dihitung sebagai terjawab, dan hasilnya terlihat
+jauh lebih baik daripada kenyataannya.
 
 ## Tantangan — Jam tersibuk
 

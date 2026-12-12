@@ -94,8 +94,8 @@ Untuk "tidak", Asterisk menjawab:
     $ sudo asterisk -rx "dialplan show 102@store"
     There is no existence of 102@store extension
 
-**Kesalahan umum.** Menanyakan `dialplan show 102` tanpa context. Perintah itu
-mencari di semua context dan menemukan yang ada di `office`.
+**Kesalahan umum.** Menanyakan `dialplan show 102` tanpa context. Asterisk lalu
+mencari *context* bernama 102, dan mengatakan bahwa context itu tidak ada.
 
 ## Selesai?
 

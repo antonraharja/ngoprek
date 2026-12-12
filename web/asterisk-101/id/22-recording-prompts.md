@@ -63,8 +63,8 @@ meng-include-nya. Tambahkan satu baris ke `[office]` di
     $ sudo install -o asterisk -g asterisk -m 640 exercises/22/extensions.d/prompts.conf /etc/asterisk/extensions.d/
     $ sudo asterisk -rx "dialplan reload"
 
-Tekan 7501 dan ucapkan: "Selamat datang. Tekan 1 untuk dukungan, 2 untuk
-ruang konferensi, atau 0 untuk meja depan." Tekan `#`. Lalu tekan 7601. Kamu
+Tekan 7501 dan ucapkan: "Selamat datang. Untuk dukungan, tekan 1. Untuk ruang
+konferensi, tekan 2. Untuk meja depan, tekan 0." Tekan `#`. Lalu tekan 7601. Kamu
 akan memakai prompt ini di Bab 27.
 
 ## Rekaman yang baik
@@ -93,8 +93,10 @@ yang lebih baik, tambahkan versi kedua dengan akhiran `.wav16` dan
 `-r 16000`:
 
     $ sox greeting.wav -r 16000 -c 1 -b 16 -t wav prompt-01.wav16
+    $ sudo install -o asterisk -g asterisk -m 644 prompt-01.wav16 /var/lib/asterisk/sounds/custom/
 
-Asterisk memilih file yang cocok dengan panggilannya.
+Asterisk memilih file yang cocok dengan panggilannya. Kalau nanti kamu
+mengganti salah satunya, ganti juga yang satunya lagi.
 
 ## Bahasa lain
 

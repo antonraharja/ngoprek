@@ -4,14 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>32. Fail2ban — Asterisk 101</title>
-  <meta name="description" content="Asterisk 101: The firewall lets in those whose address you know. Somebody inside the network, or everybody, if you opened port 5061 to the world, can...">
+  <meta name="description" content="Asterisk 101: The firewall lets in those whose address you know. If you opened port 5061 to the world, for colleagues at home, everybody can try...">
   <meta name="author" content="Anton Raharja via Claude">
   <meta name="keywords" content="asterisk, asterisk 22, pbx, ip pbx, voip, sip, pjsip, learn asterisk, asterisk tutorial, dialplan, voicemail, call queue, ivr, sip trunk, freepbx, ubuntu server">
   <link rel="canonical" href="https://ngoprek.org/asterisk-101/en/32-fail2ban.html">
   <meta property="og:site_name" content="Ngoprek/Learn">
   <meta property="og:type" content="article">
   <meta property="og:title" content="32. Fail2ban — Asterisk 101">
-  <meta property="og:description" content="Asterisk 101: The firewall lets in those whose address you know. Somebody inside the network, or everybody, if you opened port 5061 to the world, can...">
+  <meta property="og:description" content="Asterisk 101: The firewall lets in those whose address you know. If you opened port 5061 to the world, for colleagues at home, everybody can try...">
   <meta property="og:url" content="https://ngoprek.org/asterisk-101/en/32-fail2ban.html">
   <meta property="og:image" content="https://ngoprek.org/og-image.png?v=74f27f6198">
   <meta property="og:image:width" content="1200">
@@ -27,7 +27,7 @@
   <link rel="alternate" hreflang="en" href="https://ngoprek.org/asterisk-101/en/32-fail2ban.html">
   <link rel="alternate" hreflang="id" href="https://ngoprek.org/asterisk-101/id/32-fail2ban.html">
   <link rel="alternate" hreflang="x-default" href="https://ngoprek.org/asterisk-101/en/32-fail2ban.html">
-  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ngoprek/Learn", "item": "https://ngoprek.org/"}, {"@type": "ListItem", "position": 2, "name": "Asterisk 101", "item": "https://ngoprek.org/asterisk-101/en/index.html"}, {"@type": "ListItem", "position": 3, "name": "32. Fail2ban", "item": "https://ngoprek.org/asterisk-101/en/32-fail2ban.html"}]}, {"@type": "TechArticle", "headline": "32. Fail2ban", "description": "Asterisk 101: The firewall lets in those whose address you know. Somebody inside the network, or everybody, if you opened port 5061 to the world, can...", "url": "https://ngoprek.org/asterisk-101/en/32-fail2ban.html", "inLanguage": "en", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/", "isPartOf": {"@type": "Book", "name": "Asterisk 101", "url": "https://ngoprek.org/asterisk-101/en/index.html", "inLanguage": "en", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/"}}]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ngoprek/Learn", "item": "https://ngoprek.org/"}, {"@type": "ListItem", "position": 2, "name": "Asterisk 101", "item": "https://ngoprek.org/asterisk-101/en/index.html"}, {"@type": "ListItem", "position": 3, "name": "32. Fail2ban", "item": "https://ngoprek.org/asterisk-101/en/32-fail2ban.html"}]}, {"@type": "TechArticle", "headline": "32. Fail2ban", "description": "Asterisk 101: The firewall lets in those whose address you know. If you opened port 5061 to the world, for colleagues at home, everybody can try...", "url": "https://ngoprek.org/asterisk-101/en/32-fail2ban.html", "inLanguage": "en", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/", "isPartOf": {"@type": "Book", "name": "Asterisk 101", "url": "https://ngoprek.org/asterisk-101/en/index.html", "inLanguage": "en", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/"}}]}</script>
   <link rel="stylesheet" href="../assets/style.css?v=38dd2a7799">
 </head>
 <body>
@@ -102,17 +102,16 @@
   <main>
     <article>
       <h1 id="32-fail2ban">32. Fail2ban</h1>
-<p>The firewall lets in those whose address you know. Somebody inside
-the network, or everybody, if you opened port 5061 to the world, can
-still try passwords. <strong>Fail2ban</strong> reads the log, and when
-the same address fails several times, it adds a firewall rule against
-it.</p>
+<p>The firewall lets in those whose address you know. If you opened port
+5061 to the world, for colleagues at home, everybody can try passwords
+there. <strong>Fail2ban</strong> reads the log, and when the same
+address fails several times, it adds a firewall rule against it.</p>
 <h2 id="what-it-reads">What it reads</h2>
 <p>In Chapter 14 you created
 <code>/var/log/asterisk/security.log</code>. A wrong password looks like
 this there (shortened):</p>
-<pre><code>[2026-12-12 09:11:50] SECURITY[...] SecurityEvent=&quot;InvalidPassword&quot;,Severity=&quot;Error&quot;,
-Service=&quot;PJSIP&quot;,AccountID=&quot;101&quot;,RemoteAddress=&quot;IPV4/UDP/192.168.1.66/5060&quot;,...</code></pre>
+<pre><code>[2026-12-12 09:11:50] SECURITY[...] SecurityEvent=&quot;ChallengeResponseFailed&quot;,Severity=&quot;Error&quot;,
+Service=&quot;PJSIP&quot;,AccountID=&quot;101&quot;,RemoteAddress=&quot;IPV4/TLS/192.168.1.66/49683&quot;,...</code></pre>
 <p>It contains what is needed: what happened, to which account, and from
 which address.</p>
 <h2 id="a-jail">A jail</h2>
@@ -167,6 +166,10 @@ the phone. The phone tries again every minute, and after five minutes it
 is blocked. If all phones of a branch office share one public address,
 all of them are blocked. Add the addresses of your branches and of your
 provider.</p>
+<p>This also means that password guessing from inside the office is
+logged but not blocked. As long as the firewall only lets in the office
+and the provider, the jail has nothing to do. It matters as soon as you
+open a port to other addresses.</p>
 </div>
 <p>Install it and check the filter against your own log:</p>
 <pre><code>$ sudo install -m 644 exercises/32/asterisk.local /etc/fail2ban/jail.d/

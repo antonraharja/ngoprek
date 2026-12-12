@@ -111,7 +111,7 @@ there</h2>
 <p>Without any configuration, Asterisk writes one line per record to
 <code>/var/log/asterisk/cdr-csv/Master.csv</code>:</p>
 <pre><code>$ sudo tail -n 1 /var/log/asterisk/cdr-csv/Master.csv
-&quot;5501&quot;,&quot;5501&quot;,&quot;5502&quot;,&quot;office&quot;,&quot;&quot;&quot;Front Desk&quot;&quot; &lt;5501&gt;&quot;,&quot;PJSIP/101-0000000b&quot;,&quot;PJSIP/102-0000000c&quot;,&quot;Dial&quot;,&quot;PJSIP/102,20&quot;,&quot;2026-12-12 01:58:01&quot;,,&quot;2026-12-12 01:58:01&quot;,0,0,&quot;BUSY&quot;,...</code></pre>
+&quot;&quot;,&quot;5501&quot;,&quot;5502&quot;,&quot;office&quot;,&quot;&quot;&quot;Front Desk&quot;&quot; &lt;5501&gt;&quot;,&quot;PJSIP/101-0000000b&quot;,&quot;PJSIP/102-0000000c&quot;,&quot;Dial&quot;,&quot;PJSIP/102,20&quot;,&quot;2026-12-12 01:58:01&quot;,,&quot;2026-12-12 01:58:01&quot;,0,0,&quot;BUSY&quot;,...</code></pre>
 <p>That is enough for a quick look. The times in this file are in UTC,
 not in your time zone. For questions, a database is better.</p>
 <h2 id="what-a-record-contains">What a record contains</h2>
@@ -170,9 +170,10 @@ not in your time zone. For questions, a database is better.</p>
 <ul>
 <li>One call can produce <strong>several records</strong>. If
 <code>Dial</code> rings two phones, there is one for each.</li>
-<li>A call answered by <em>voicemail</em> or by the echo test is
-<code>ANSWERED</code>. The record tells you that Asterisk answered, not
-that a person did.</li>
+<li>A call answered by <em>voicemail</em>, by the echo test or by a
+recorded message is <code>ANSWERED</code>. The record tells you that
+Asterisk answered, not that a person did. When a person answered,
+<code>dstchannel</code> is filled in as well.</li>
 </ul>
 <h2 id="install-the-database">Install the database</h2>
 <pre><code>$ sudo apt install mariadb-server odbc-mariadb</code></pre>
@@ -315,9 +316,10 @@ GROUP BY accountcode;</code></pre>
 <code>linkedid</code>:</p>
 <pre><code>SELECT COUNT(*) AS rows_found, COUNT(DISTINCT linkedid) AS calls FROM cdr;</code></pre>
 <div class="try-this">
-<p>Call 5502, let it ring until nobody answers, and look at the record.
-Then call 88 and hang up after three seconds. Compare
-<code>duration</code> and <code>billsec</code> of both.</p>
+<p>Call 5502, let it ring until nobody answers, and look at the records.
+There are two: one for the ringing, one for the message. Then call 88
+and hang up after three seconds. Compare <code>duration</code> and
+<code>billsec</code> of both.</p>
 </div>
 <div class="warn">
 <p>Call records are personal data. They show who talked to whom and

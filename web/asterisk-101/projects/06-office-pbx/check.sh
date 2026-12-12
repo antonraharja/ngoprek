@@ -49,8 +49,9 @@ done
 
 echo "--- Phones and trunks"
 CONTACTS="$(ast 'pjsip show contacts')"
-COUNT="$(grep -c ' Avail ' <<< "$CONTACTS")"
-if [ "$COUNT" -gt 0 ]; then ok "$COUNT contacts can be reached"; else fail "no phone can be reached"; fi
+# The provider has a contact too, but it is not a phone.
+COUNT="$(grep ' Avail ' <<< "$CONTACTS" | grep -vc ' provider/')"
+if [ "$COUNT" -gt 0 ]; then ok "$COUNT phones can be reached"; else fail "no phone can be reached"; fi
 if ast 'pjsip show registrations' | grep -q ' Registered '; then
 	ok "registered with the provider"
 else

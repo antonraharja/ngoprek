@@ -30,7 +30,7 @@ atau tidak ada langkah berikutnya.
 
 | Aplikasi | Yang dilakukan |
 |---|---|
-| `Answer()` | Menjawab panggilan. Sebelum itu, penelepon masih mendengar nada dering. |
+| `Answer()` | Menjawab panggilan. Sebelum itu, panggilannya belum tersambung. |
 | `Wait(1)` | Menunggu satu detik. Setelah `Answer`, ini memberi waktu bagi suara untuk mulai mengalir, supaya kata pertama tidak terpotong. |
 | `Playback(name)` | Memutar file suara. |
 | `Dial(PJSIP/101,20)` | Memanggil sebuah endpoint dan menghubungkannya, dengan waktu berdering paling lama 20 detik. |
@@ -47,14 +47,18 @@ hasilnya di variabel `DIALSTATUS`:
 | Nilai | Arti |
 |---|---|
 | `ANSWER` | Panggilan dijawab. |
-| `BUSY` | Telepon sedang sibuk, atau panggilan ditolak. |
+| `BUSY` | Telepon sedang sibuk. |
 | `NOANSWER` | Telepon berdering sampai waktunya habis. |
-| `CHANUNAVAIL` | Telepon tidak tersambung. |
+| `CHANUNAVAIL` | Telepon tidak tersambung, atau menolak panggilan. |
 | `CONGESTION` | Panggilan tidak bisa tersambung. |
 | `CANCEL` | Penelepon menutup telepon saat masih berdering. |
 
-Saat sebuah panggilan dijawab lalu berakhir, Asterisk tidak lanjut ke langkah
-berikutnya, karena peneleponnya sudah pergi. Langkah-langkah setelah `Dial`
+Apa yang terjadi saat seseorang *menolak* panggilan tergantung teleponnya.
+Sebagian menjawab "busy here", yang menghasilkan `BUSY`. Yang lain menjawab
+"declined", yang menghasilkan `CHANUNAVAIL`.
+
+Saat sebuah panggilan dijawab lalu berakhir, Asterisk mengakhiri kedua leg dan
+tidak lanjut ke langkah berikutnya. Langkah-langkah setelah `Dial`
 hanya dijalankan kalau tidak ada yang menjawab:
 
 ```ini
@@ -160,6 +164,8 @@ baris-baris pertamanya, lalu reload.
 
 3092 membunyikan telepon 102 selama sepuluh detik, lalu 101 selama sepuluh
 detik. Kalau tidak ada yang menjawab, 3092 memutar `vm-nobodyavail`.
+Kalau kamu menelepon dari 101, teleponmu sendiri berdering di paruh kedua. Itu
+tidak masalah untuk uji coba.
 `exercises/09/homework/02-second-chance.conf`.
 
 ### Soal 3 — Perbaiki dialplan-nya

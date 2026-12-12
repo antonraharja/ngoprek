@@ -49,8 +49,9 @@ would count three times.
 
 **Problem.** Calls and the answered share for each day.
 
-**How to think about it.** Count twice: all calls, and only those with an
-answered row. `IF(condition, linkedid, NULL)` gives the number only when the
+**How to think about it.** Count twice: all calls, and only those that a
+person answered. A recorded message is `ANSWERED` too, but has no
+`dstchannel`. `IF(condition, linkedid, NULL)` gives the number only when the
 condition is true, and `COUNT` ignores `NULL`.
 
 **Worked solution.**
@@ -59,16 +60,17 @@ condition is true, and `COUNT` ignores `NULL`.
 -- Problem 3
 SELECT DATE(start) AS day,
        COUNT(DISTINCT linkedid) AS calls,
-       ROUND(100 * COUNT(DISTINCT IF(disposition = 'ANSWERED', linkedid, NULL))
+       ROUND(100 * COUNT(DISTINCT IF(disposition = 'ANSWERED' AND dstchannel <> '',
+                                      linkedid, NULL))
                  / COUNT(DISTINCT linkedid), 1) AS answered_percent
 FROM cdr
 GROUP BY day
 ORDER BY day;
 ```
 
-**Common mistakes.** Forgetting that voicemail counts as answered. To see
-how many people were reached, exclude rows with `lastapp = 'VoiceMail'`
-from the second count.
+**Common mistakes.** Checking only `disposition`. Voicemail and the message
+"nobody is available" then count as answered, and the result looks much
+better than it is.
 
 ## Challenge — The busiest hour
 

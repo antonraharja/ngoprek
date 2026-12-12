@@ -40,8 +40,10 @@ server. If they use a name, run the script with the name.
 ::: warn
 Whoever has `ca.key` can create certificates that your phones trust. Copy
 it to a USB stick, put that in a drawer, and delete the file from the
-server. You only need it when you make a new certificate. The one for the
-server is valid for 825 days. Write the date into your calendar.
+server. The certificate of the server is valid for 825 days. Write the date
+into your calendar. To renew it, copy `ca.key` back and run the script
+again. It keeps the CA, so the phones need nothing new. Then restart
+Asterisk and delete `ca.key` again.
 :::
 
 If your server has a public name, a certificate from a public CA such as
@@ -153,9 +155,11 @@ Play*. What do you hear?
 - Encryption does not replace a good password.
 
 If your provider offers TLS, use it: `transport=transport-tls` and
-`media_encryption=sdes` in its endpoint, and
-`sip:address:5061\;transport=tls` in `server_uri` and `contact`. The
-backslash is needed because a semicolon starts a comment.
+`media_encryption=sdes` in its endpoint, `transport=transport-tls` in its
+`type=registration` section, and `sip:address:5061\;transport=tls` in
+`server_uri` and `contact`. The backslash is needed because a semicolon
+starts a comment. Asterisk does not check the certificate of the provider
+unless you add `verify_server=yes` and `ca_list_file` to the transport.
 
 ## When it does not work
 

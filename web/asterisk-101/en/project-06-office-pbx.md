@@ -71,7 +71,7 @@ Run the check on the server:
     ok    port 4520 is closed
     ok    port 5000 is closed
     --- Phones and trunks
-    ok    3 contacts can be reached
+    ok    2 phones can be reached
     ok    registered with the provider
 
     All checks passed.

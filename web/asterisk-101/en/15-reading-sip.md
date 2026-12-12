@@ -9,8 +9,9 @@ chapter shows three ways to see them and explains the parts that matter.
     pbx*CLI> pjsip set logger on
 
 Now every message appears in the console. On a busy server, choose one
-phone:
+phone. Switch the log off first, otherwise it still shows everybody:
 
+    pbx*CLI> pjsip set logger off
     pbx*CLI> pjsip set logger host 192.168.1.101
 
 and switch it off when you are done:
@@ -148,8 +149,8 @@ of calls with arrows:
 
 Each line is one conversation. Choose an `INVITE` with the arrow keys and
 press Enter. You see the messages as arrows between the two addresses, and
-the text of the selected message on the right. `Esc` goes back, `F1`
-shows the keys, `F10` quits.
+the text of the selected message on the right. `Esc` goes back,
+and quits when you are in the list. `F1` shows the keys.
 
 `sngrep` reads directly from the network card. So it also shows messages
 that Asterisk never saw or ignored.

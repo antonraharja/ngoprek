@@ -111,7 +111,8 @@ Di **server pusat**:
 
 Di **server cabang**, hapus dulu file-file milik kantor pusat:
 
-    $ sudo rm /etc/asterisk/pjsip.d/*.conf /etc/asterisk/extensions.d/*.conf
+    $ sudo sh -c 'rm /etc/asterisk/pjsip.d/*.conf /etc/asterisk/extensions.d/*.conf'
+    $ nano exercises/17/branch/pjsip.d/phones.conf
     $ sudo install -o asterisk -g asterisk -m 640 exercises/17/branch/pjsip.d/*.conf /etc/asterisk/pjsip.d/
     $ sudo install -o asterisk -g asterisk -m 640 exercises/17/branch/extensions.d/*.conf /etc/asterisk/extensions.d/
     $ sudo asterisk -rx "core restart now"

@@ -59,7 +59,7 @@ mengizinkannya, kamu cukup menambahkan satu baris.
 | `phones.conf` | `[office]`, `[store]`, `[warehouse]` | apa yang boleh dihubungi setiap kelompok |
 | `internal.conf` | `[internal]` | 5501 sampai 5504 |
 | `services.conf` | `[services]` | 1000, 77, 78, 86, 88, 89 |
-| `invalid.conf` | `[invalid]` | semua yang lain |
+| `invalid.conf` | `[invalid]` | semua nomor lain dengan dua digit atau lebih |
 
 Yang baru di `services.conf`: 88 menyebutkan waktu, dan 77 merekam pesan yang
 diputar kembali oleh 78:
@@ -109,17 +109,17 @@ dan mengambil context pertama yang punya kecocokan**. Di dalam satu context,
 pattern yang paling spesifik menang. Antar-include, hanya urutan yang
 menentukan.
 
-Itulah sebabnya `invalid` harus terakhir. Context itu cocok dengan semuanya,
-jadi apa pun yang ada di bawahnya tidak pernah tercapai.
+Itulah sebabnya `invalid` harus terakhir. Context itu cocok dengan hampir semua
+nomor, jadi apa pun yang ada di bawahnya tidak pernah tercapai.
 
 Tanyakan ke Asterisk bagaimana urutan pencariannya:
 
     $ sudo asterisk -rx "dialplan show 88@office"
     [ Included context 'services' created by 'pbx_config' ]
-      '88' =>           1. Answer()                        [services.conf:85]
-                        2. Wait(1)                         [services.conf:86]
-                        3. SayUnixTime()                   [services.conf:87]
-                        4. Hangup()                        [services.conf:88]
+      '88' =>           1. Answer()                        [services.conf:74]
+                        2. Wait(1)                         [services.conf:75]
+                        3. SayUnixTime()                   [services.conf:76]
+                        4. Hangup()                        [services.conf:77]
 
     [ Included context 'invalid' created by 'pbx_config' ]
       '_X.' =>          1. NoOp(${CALLERID(num)} may not dial ${EXTEN}, ...
@@ -134,8 +134,11 @@ Kecocokan pertama adalah yang akan dijalankan.
     $ sudo asterisk -rx "dialplan reload"
 
 Kalau file PR dari Bab 9 dan 10 masih ada di sana, hapus juga:
-`sudo rm /etc/asterisk/extensions.d/hw*.conf`. File-file itu menambahkan
+`sudo sh -c 'rm /etc/asterisk/extensions.d/hw*.conf'`. File-file itu menambahkan
 extension langsung ke `[office]`, dan justru itu yang dihindari bab ini.
+`sh -c '...'` dibutuhkan karena ada `*`. Shell-mu sendiri tidak boleh melihat
+isi direktori ini, jadi tidak bisa menemukan file-nya. Shell yang dijalankan
+oleh `sudo` bisa.
 
 Uji dari gudang, telepon 104. Tekan 88:
 

@@ -8,6 +8,7 @@ one file, and you copy that file to another computer.
 
 A shell script that is called with the name of a folder:
 
+    $ cd ~/projects/01-config-backup
     $ sudo bash starter.sh /var/backups/asterisk
     wrote /var/backups/asterisk/asterisk-2026-12-12-0830.tar.gz: 109 files, 176K
 

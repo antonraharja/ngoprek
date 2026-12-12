@@ -205,7 +205,7 @@ too. Its messages go to the mailbox of the front desk.</p>
 <h2 id="listen">Listen</h2>
 <p><a class="src-link" href="../exercises/28/extensions.d/voicemail.conf" target="_blank" rel="noopener"><code>exercises/28/extensions.d/voicemail.conf</code></a>:</p>
 <div class="sourceCode" id="cb7"><pre
-class="sourceCode ini"><code class="sourceCode ini"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[services]</span></span>
+class="sourceCode ini"><code class="sourceCode ini"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[voicemail]</span></span>
 <span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="co">; 71: the caller&#39;s own mailbox. Asks only for the PIN.</span></span>
 <span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="dt">exten </span><span class="ot">=</span><span class="st"> 71,1,Answer()</span></span>
 <span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Wait(1)</span></span>
@@ -222,23 +222,35 @@ PIN. 72 asks for the mailbox number first, for people who are at a
 different desk. Both always ask for the PIN. In the mailbox, 1 plays the
 messages, 7 deletes, and 0 leads to the options, where you record your
 own greeting and change the PIN. <code>*</code> is the help.</p>
+<p>The two numbers have a context of their own, because the warehouse
+may not use <code>[services]</code> but has a mailbox too. Add this line
+to all three groups in
+<code>/etc/asterisk/extensions.d/phones.conf</code>, above
+<code>include = invalid</code>:</p>
+<pre><code>include = voicemail</code></pre>
 <h2 id="the-lamp-on-the-phone">The lamp on the phone</h2>
 <p>The phone should show that there is a message. The endpoint needs to
 know its mailbox. <a class="src-link" href="../exercises/28/pjsip.d/phones.conf" target="_blank" rel="noopener"><code>exercises/28/pjsip.d/phones.conf</code></a> is the
 file from Chapter 11 with three more lines for each phone:</p>
-<div class="sourceCode" id="cb8"><pre
-class="sourceCode ini"><code class="sourceCode ini"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[101]</span><span class="dt">(phone)</span></span>
-<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="dt">context</span><span class="ot">=</span><span class="st">office</span></span>
-<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="dt">auth</span><span class="ot">=</span><span class="dv">101</span></span>
-<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="dt">aors</span><span class="ot">=</span><span class="dv">101</span></span>
-<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="dt">callerid</span><span class="ot">=</span><span class="st">&quot;Front Desk&quot; &lt;5501&gt;</span></span>
-<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="dt">accountcode</span><span class="ot">=</span><span class="dv">5501</span></span>
-<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="dt">mailboxes</span><span class="ot">=</span><span class="st">5501@office</span></span>
-<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a><span class="dt">moh_suggest</span><span class="ot">=</span><span class="st">company</span></span></code></pre></div>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode ini"><code class="sourceCode ini"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[101]</span><span class="dt">(phone)</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="dt">context</span><span class="ot">=</span><span class="st">office</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="dt">auth</span><span class="ot">=</span><span class="dv">101</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="dt">aors</span><span class="ot">=</span><span class="dv">101</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="dt">callerid</span><span class="ot">=</span><span class="st">&quot;Front Desk&quot; &lt;5501&gt;</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a><span class="dt">accountcode</span><span class="ot">=</span><span class="dv">5501</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a><span class="dt">mailboxes</span><span class="ot">=</span><span class="st">5501@office</span></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a><span class="dt">moh_suggest</span><span class="ot">=</span><span class="st">company</span></span></code></pre></div>
 <p><code>mailboxes</code> is for the lamp, <code>accountcode</code> is
 from Chapter 21, and <code>moh_suggest</code> from Chapter 23. When a
 message arrives, Asterisk sends a <code>NOTIFY</code> to the phone.</p>
 <h2 id="install-it">Install it</h2>
+<div class="warn">
+<p><code>phones.conf</code> and <code>internal.conf</code> replace the
+files you have. If you added something there since Chapter 13, such as
+the pickup groups from Chapter 25 or your own prompts and hold music,
+put it into the new files as well.</p>
+</div>
 <pre><code>$ nano exercises/28/voicemail.conf
 $ nano exercises/28/pjsip.d/phones.conf
 $ sudo install -o asterisk -g asterisk -m 640 exercises/28/voicemail.conf /etc/asterisk/

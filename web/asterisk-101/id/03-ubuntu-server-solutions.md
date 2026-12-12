@@ -58,7 +58,7 @@ network:
 **Kesalahan umum.** Melewatkan nomor 4. File-nya terlihat rapi, tapi sekarang
 ada dua daftar `addresses` untuk kartu itu, dan `nameservers` yang kosong.
 
-`netplan` menemukan kesalahan kedua untukmu. Yang ketiga lebih parah:
+`netplan` menemukan kesalahan kedua dan keempat untukmu, satu per satu. Yang ketiga lebih parah:
 file-nya valid, tapi server tidak punya jalan keluar.
 
 ## Tantangan — Jaringan yang sama atau bukan?

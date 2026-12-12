@@ -104,7 +104,8 @@ Untuk 5502:
 3. `Dial` menghubungi `PJSIP/102`.
 
 Telepon baru 105 sekarang hanya membutuhkan akun, tanpa tambahan apa pun di
-dialplan. 5505 sudah langsung jalan.
+dialplan. 5505 sudah langsung jalan. (Mulai Bab 12, hanya extension yang ada
+yang bisa dihubungi.)
 
 ## Tiga macam variabel
 

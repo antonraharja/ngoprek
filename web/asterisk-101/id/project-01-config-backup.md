@@ -8,6 +8,7 @@ satu file, lalu menyalin file itu ke komputer lain.
 
 Sebuah shell script yang dipanggil dengan nama sebuah folder:
 
+    $ cd ~/projects/01-config-backup
     $ sudo bash starter.sh /var/backups/asterisk
     wrote /var/backups/asterisk/asterisk-2026-12-12-0830.tar.gz: 109 files, 176K
 

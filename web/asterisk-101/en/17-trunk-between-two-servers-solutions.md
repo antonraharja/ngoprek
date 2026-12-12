@@ -88,7 +88,8 @@ each context only sends calls to the *other* branch. A call to 56XX from
 branch 1 finds nothing in `from-branch` and is refused.
 
 **Common mistakes.** Including both `to-branch` and `to-branch2` in both
-contexts. It works, until somebody dials a number that does not exist.
+contexts. It works, until one of the branches sends unknown numbers back to
+the main office as well. Then a wrong number goes round in circles.
 
 ## Done?
 

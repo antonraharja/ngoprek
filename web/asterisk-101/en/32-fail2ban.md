@@ -1,8 +1,7 @@
 # 32. Fail2ban
 
-The firewall lets in those whose address you know. Somebody inside the
-network, or everybody, if you opened port 5061 to the world, can still try
-passwords. **Fail2ban** reads the log, and when the same address fails
+The firewall lets in those whose address you know. If you opened port 5061
+to the world, for colleagues at home, everybody can try passwords there. **Fail2ban** reads the log, and when the same address fails
 several times, it adds a firewall rule against it.
 
 ## What it reads
@@ -10,8 +9,8 @@ several times, it adds a firewall rule against it.
 In Chapter 14 you created `/var/log/asterisk/security.log`. A wrong
 password looks like this there (shortened):
 
-    [2026-12-12 09:11:50] SECURITY[...] SecurityEvent="InvalidPassword",Severity="Error",
-    Service="PJSIP",AccountID="101",RemoteAddress="IPV4/UDP/192.168.1.66/5060",...
+    [2026-12-12 09:11:50] SECURITY[...] SecurityEvent="ChallengeResponseFailed",Severity="Error",
+    Service="PJSIP",AccountID="101",RemoteAddress="IPV4/TLS/192.168.1.66/49683",...
 
 It contains what is needed: what happened, to which account, and from
 which address.
@@ -51,6 +50,11 @@ changes the password of a phone on the server and not on the phone. The
 phone tries again every minute, and after five minutes it is blocked. If
 all phones of a branch office share one public address, all of them are
 blocked. Add the addresses of your branches and of your provider.
+
+This also means that password guessing from inside the office is logged but
+not blocked. As long as the firewall only lets in the office and the
+provider, the jail has nothing to do. It matters as soon as you open a port
+to other addresses.
 :::
 
 Install it and check the filter against your own log:

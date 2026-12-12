@@ -67,7 +67,7 @@ to 192.168.1.32 if you run all three servers.
 | 201 | 92000000 | the provider reads back 2000000 |
 | 201 | 900, then ten digits | "cannot be completed" |
 | 103 | 5500, 101 does not answer | after 15 seconds the branch rings |
-| 201 | 5501, Asterisk stopped at the main office | a message |
+| 201 | 5501, Asterisk stopped at the main office | a message. In the first minute it comes after about 30 seconds of waiting. |
 
 ## What you cannot use yet
 

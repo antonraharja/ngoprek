@@ -11,7 +11,7 @@ Tanpa konfigurasi apa pun, Asterisk menulis satu baris per catatan ke
 `/var/log/asterisk/cdr-csv/Master.csv`:
 
     $ sudo tail -n 1 /var/log/asterisk/cdr-csv/Master.csv
-    "5501","5501","5502","office","""Front Desk"" <5501>","PJSIP/101-0000000b","PJSIP/102-0000000c","Dial","PJSIP/102,20","2026-12-12 01:58:01",,"2026-12-12 01:58:01",0,0,"BUSY",...
+    "","5501","5502","office","""Front Desk"" <5501>","PJSIP/101-0000000b","PJSIP/102-0000000c","Dial","PJSIP/102,20","2026-12-12 01:58:01",,"2026-12-12 01:58:01",0,0,"BUSY",...
 
 Itu cukup untuk melihat sekilas. Waktu di file ini memakai UTC, bukan zona
 waktumu. Untuk mengajukan pertanyaan, database lebih cocok.
@@ -35,9 +35,10 @@ Dua hal mengejutkan kebanyakan orang:
 
 - Satu panggilan bisa menghasilkan **beberapa catatan**. Kalau `Dial`
   membunyikan dua telepon, ada satu catatan untuk masing-masing.
-- Panggilan yang dijawab oleh *voicemail* atau oleh tes echo tercatat
-  `ANSWERED`. Catatan itu memberi tahu bahwa Asterisk menjawab, bukan bahwa
-  ada orang yang menjawab.
+- Panggilan yang dijawab oleh *voicemail*, tes echo, atau pesan rekaman
+  tercatat `ANSWERED`. Catatan itu memberi tahu bahwa Asterisk menjawab, bukan
+  bahwa ada orang yang menjawab. Kalau yang menjawab orang, `dstchannel` juga
+  terisi.
 
 ## Menginstal database
 
@@ -176,7 +177,8 @@ berbeda:
 
 ::: try-this
 Hubungi 5502, biarkan berdering sampai jelas tidak ada yang menjawab, lalu
-lihat catatannya. Setelah itu hubungi 88 dan tutup telepon setelah tiga
+lihat catatannya. Ada dua: satu untuk deringnya, satu untuk pesannya. Setelah
+itu hubungi 88 dan tutup telepon setelah tiga
 detik. Bandingkan `duration` dan `billsec` keduanya.
 :::
 

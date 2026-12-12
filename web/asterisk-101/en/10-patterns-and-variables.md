@@ -103,7 +103,8 @@ For 5502:
 3. `Dial` calls `PJSIP/102`.
 
 A new phone 105 now needs an account and nothing else in the dialplan.
-5505 works already.
+5505 works already. (From Chapter 12 on, only extensions that exist can be
+dialled.)
 
 ## Three kinds of variables
 

@@ -134,7 +134,8 @@ protected is found and abused within hours, and the bill is yours.</p>
 </div>
 <p>If you have a Linux server and know SSH already, skip to <a
 href="https://ngoprek.org/asterisk-101/en/05-installing-asterisk.html">Chapter 5</a>, which installs
-Asterisk.</p>
+Asterisk. Copy the exercise files to the server first, as in <a
+href="https://ngoprek.org/asterisk-101/en/04-remote-access-ssh.html">Chapter 4</a>.</p>
 
 </section>
 <section class="chapter" id="ch-01-what-is-a-pbx">
@@ -394,8 +395,8 @@ and you change text files. This chapter covers the commands used in this
 book. You do not have to remember them all: come back here when you need
 one.</p>
 <p>You can practise in any Linux terminal. If you have none yet, read
-this chapter once, build the server in Chapter 3, then do the
-homework.</p>
+this chapter once and go on. Come back for the homework after Chapter 4,
+when the server is ready and the exercise files are on it.</p>
 <p>A line that starts with <code>$ </code> is a command. Type it without
 the <code>$</code>. Lines without <code>$</code> are output.</p>
 <h2 id="files-and-directories">Files and directories</h2>
@@ -498,7 +499,7 @@ front of a command to run it as the administrator, called
 only for commands that need it.</p>
 <p>Each file has an owner, a group, and permissions:</p>
 <pre><code>$ ls -l /etc/asterisk/pjsip.conf
--rw-r----- 1 asterisk root 61422 Aug 29  2025 /etc/asterisk/pjsip.conf</code></pre>
+-rw-r----- 1 asterisk root 90196 Aug 29  2025 /etc/asterisk/pjsip.conf</code></pre>
 <p>Read the first column in groups of three after the first character.
 The owner (<code>asterisk</code>) may read and write, <code>rw-</code>.
 The group may read, <code>r--</code>. Everyone else may do nothing,
@@ -1086,8 +1087,9 @@ class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb1-1"><a href="
 <p><strong>Common mistakes.</strong> Missing number 4. The file looks
 tidy, but it now has two <code>addresses</code> lists for the card, and
 an empty <code>nameservers</code>.</p>
-<p><code>netplan</code> finds the second one for you. The third is
-worse: the file is valid, and the server simply has no way out.</p>
+<p><code>netplan</code> finds the second and the fourth one for you, one
+at a time. The third is worse: the file is valid, and the server simply
+has no way out.</p>
 <h2 id="challenge--same-network-or-not">Challenge — Same network or
 not?</h2>
 <p><strong>Problem.</strong> Which addresses can 192.168.1.12/24 reach
@@ -1307,9 +1309,12 @@ for one more year. For a phone system that should run for years, choose
 an LTS release.</p>
 <p>The version in Ubuntu is not the newest version 22 there is, but
 Ubuntu tests it together with the rest of the system and
-<code>apt upgrade</code> updates it. Older books compile Asterisk from
-source code. That is only needed if you want a newer version or a part
-that the package leaves out.</p>
+<code>apt upgrade</code> updates it. The package is in the part of
+Ubuntu named <em>universe</em>. The community looks after it, so
+security fixes may come later than for the rest of the system. Chapter
+30 comes back to this. Older books compile Asterisk from source code.
+That is only needed if you want a newer version or a part that the
+package leaves out.</p>
 <h2 id="install">Install</h2>
 <pre><code>$ sudo apt update
 $ sudo apt install asterisk
@@ -1572,8 +1577,8 @@ computer choose one: <code>openssl rand -base64 18</code>.</p>
 <code>CHANGE-ME</code>. That way you can find the ones you forgot with
 one command:</p>
 <pre><code>$ sudo grep -rn CHANGE-ME /etc/asterisk</code></pre>
-<p>Now install both files and restart Asterisk. A restart is needed this
-time, because Asterisk opens its network ports only when it starts:</p>
+<p>Now install both files and restart Asterisk. A restart is the safe
+choice when ports and transports change:</p>
 <pre><code>$ sudo install -o asterisk -g asterisk -m 640 exercises/06/*.conf /etc/asterisk/
 $ sudo asterisk -rx &quot;core restart now&quot;</code></pre>
 <p>Check that the account exists:</p>
@@ -1690,9 +1695,11 @@ Otherwise, Chapter 16.</td>
 </tr>
 </tbody>
 </table></div>
-<p><code>No matching endpoint found</code> also appears for a moment
-when a phone with a wrong password registers. Look at the last message,
-not at the first.</p>
+<p>With an unknown username, <code>Failed to authenticate</code> appears
+as well, after <code>No matching endpoint found</code>. So if
+<code>No matching endpoint found</code> appears at all, look at the
+username. If only <code>Failed to authenticate</code> appears, the
+password is wrong.</p>
 <h2 id="homework">Homework</h2>
 <div class="homework">
 <h3 id="problem-1--break-it-on-purpose">Problem 1 — Break it on
@@ -1742,7 +1749,10 @@ messages.</p>
  &#39;192.168.1.101:5060&#39; ... - Failed to authenticate</code></pre></li>
 <li><p>Unknown username:</p>
 <pre><code> NOTICE: ... Request &#39;REGISTER&#39; from &#39;&lt;sip:110@192.168.1.12&gt;&#39; failed for
- &#39;192.168.1.101:5060&#39; ... - No matching endpoint found</code></pre></li>
+ &#39;192.168.1.101:5060&#39; ... - No matching endpoint found</code></pre>
+<p>The message appears twice. A third line follows, with
+<code>Failed to authenticate</code>. The first message is the useful
+one.</p></li>
 <li><p>Unknown extension:</p>
 <pre><code> NOTICE: ... 101: Call (UDP:192.168.1.101:5060) to extension &#39;1005&#39; rejected
  because extension not found in context &#39;office&#39;.</code></pre></li>
@@ -2071,8 +2081,8 @@ answers that question.</p>
 <pre><code>$ sudo asterisk -rx &quot;dialplan show 102@store&quot;
 There is no existence of 102@store extension</code></pre>
 <p><strong>Common mistakes.</strong> Asking
-<code>dialplan show 102</code> without a context. It searches all
-contexts and finds the one in <code>office</code>.</p>
+<code>dialplan show 102</code> without a context. Asterisk then looks
+for a <em>context</em> named 102, and says that it does not exist.</p>
 <h2 id="done">Done?</h2>
 <p>You have a working phone system for an office with four people.
 Before it grows, <a href="https://ngoprek.org/asterisk-101/en/08-asterisk-console.html">Chapter 8</a> shows
@@ -2259,9 +2269,12 @@ appear at any level.</p>
 </tr>
 </tbody>
 </table></div>
-<p>Reload after every change, and read what the console prints. A typing
-mistake produces a warning at that moment, and you still know what you
-changed.</p>
+<p>Reload after every change. A typing mistake produces a warning at
+that moment, and you still know what you changed. But
+<code>asterisk -rx</code> does not show the warning: it may say
+<code>reloaded successfully</code> while half of the phones are gone. So
+keep a console open in a second window, or look after each reload:</p>
+<pre><code>$ sudo tail /var/log/asterisk/messages.log</code></pre>
 <h2 id="homework">Homework</h2>
 <div class="homework">
 <h3 id="problem-1--three-questions">Problem 1 — Three questions</h3>
@@ -2360,7 +2373,8 @@ Configuration backup</h1>
 packs it into one file, and you copy that file to another computer.</p>
 <h2 id="what-to-build">What to build</h2>
 <p>A shell script that is called with the name of a folder:</p>
-<pre><code>$ sudo bash starter.sh /var/backups/asterisk
+<pre><code>$ cd ~/projects/01-config-backup
+$ sudo bash starter.sh /var/backups/asterisk
 wrote /var/backups/asterisk/asterisk-2026-12-12-0830.tar.gz: 109 files, 176K</code></pre>
 <p>Requirements:</p>
 <ul>
@@ -2506,7 +2520,7 @@ next step.</p>
 <tbody>
 <tr>
 <td><code>Answer()</code></td>
-<td>Answers the call. Before that, the caller still hears ringing.</td>
+<td>Answers the call. Before that, the call is not connected yet.</td>
 </tr>
 <tr>
 <td><code>Wait(1)</code></td>
@@ -2559,7 +2573,7 @@ finding problems.</td>
 </tr>
 <tr>
 <td><code>BUSY</code></td>
-<td>The phone was busy, or the call was rejected.</td>
+<td>The phone was busy.</td>
 </tr>
 <tr>
 <td><code>NOANSWER</code></td>
@@ -2567,7 +2581,7 @@ finding problems.</td>
 </tr>
 <tr>
 <td><code>CHANUNAVAIL</code></td>
-<td>The phone is not connected.</td>
+<td>The phone is not connected, or it refused the call.</td>
 </tr>
 <tr>
 <td><code>CONGESTION</code></td>
@@ -2579,9 +2593,12 @@ finding problems.</td>
 </tr>
 </tbody>
 </table></div>
-<p>When a call is answered and then ends, Asterisk does not go on to the
-next step, because the caller is gone. The steps after <code>Dial</code>
-only run when nobody answered:</p>
+<p>What happens when somebody <em>rejects</em> a call depends on the
+phone. Some answer "busy here", which gives <code>BUSY</code>. Others
+answer "declined", which gives <code>CHANUNAVAIL</code>.</p>
+<p>When a call is answered and then ends, Asterisk ends both legs and
+does not go on to the next step. The steps after <code>Dial</code> only
+run when nobody answered:</p>
 <div class="sourceCode" id="cb2"><pre
 class="sourceCode ini"><code class="sourceCode ini"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="dt">exten </span><span class="ot">=</span><span class="st"> 102,1,NoOp(Call from ${CALLERID(num)} to 102)</span></span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Dial(PJSIP/102,20)</span></span>
@@ -2669,7 +2686,8 @@ name in its first lines, and reload.</p>
 <a class="src-link" href="https://ngoprek.org/asterisk-101/exercises/09/homework/01-shop-hours.conf" target="_blank" rel="noopener"><code>exercises/09/homework/01-shop-hours.conf</code></a>.</p>
 <h3 id="problem-2--second-chance">Problem 2 — Second chance</h3>
 <p>3092 rings phone 102 for ten seconds, then 101 for ten seconds. If
-nobody answers, it plays <code>vm-nobodyavail</code>.
+nobody answers, it plays <code>vm-nobodyavail</code>. If you call from
+101, your own phone rings in the second half. That is fine for a test.
 <a class="src-link" href="https://ngoprek.org/asterisk-101/exercises/09/homework/02-second-chance.conf" target="_blank" rel="noopener"><code>exercises/09/homework/02-second-chance.conf</code></a>.</p>
 <h3 id="problem-3--fix-the-dialplan">Problem 3 — Fix the dialplan</h3>
 <p>3093 should say "hello world" and the number 2026. It has three
@@ -2945,7 +2963,8 @@ class="sourceCode ini"><code class="sourceCode ini"><span id="cb4-1"><a href="#c
 <li><code>Dial</code> calls <code>PJSIP/102</code>.</li>
 </ol>
 <p>A new phone 105 now needs an account and nothing else in the
-dialplan. 5505 works already.</p>
+dialplan. 5505 works already. (From Chapter 12 on, only extensions that
+exist can be dialled.)</p>
 <h2 id="three-kinds-of-variables">Three kinds of variables</h2>
 <ul>
 <li><strong>Channel variables</strong> belong to one call and disappear
@@ -3200,9 +3219,10 @@ number they can dial back.</li>
 <p>Templates must be read before the sections that use them. Files in
 <code>pjsip.d/</code> are read in alphabetical order, so a template in
 <code>phones.conf</code> is missing for a file named
-<code>branch.conf</code>. One section that refers to an unknown template
-makes Asterisk reject the <strong>whole</strong> SIP configuration. That
-is why the templates are in <code>pjsip.conf</code>, above the
+<code>branch.conf</code>. When a section refers to an unknown template,
+Asterisk stops reading at this line. Everything after it is missing,
+<strong>also the accounts in other files</strong>. That is why the
+templates are in <code>pjsip.conf</code>, above the
 <code>#include</code>.</p>
 </div>
 <h2 id="install-it">Install it</h2>
@@ -3336,8 +3356,9 @@ class="sourceCode ini"><code class="sourceCode ini"><span id="cb3-1"><a href="#c
 <code>phone_aor</code>.</li>
 </ol>
 <p><strong>Common mistakes.</strong> Fixing the first two and being
-surprised that <em>all</em> phones stop working. The unknown template in
-number 3 makes Asterisk reject the complete file.</p>
+surprised that other phones stop working. At the unknown template in
+number 3, Asterisk stops reading. <code>phones.conf</code> comes later
+in the alphabet, so 101 to 104 are gone.</p>
 <h2 id="challenge--one-password-to-find-them-all">Challenge — One
 password to find them all</h2>
 <p><strong>Problem.</strong> Print the names of accounts with a
@@ -3435,7 +3456,7 @@ class="sourceCode ini"><code class="sourceCode ini"><span id="cb2-1"><a href="#c
 <tr>
 <td><code>invalid.conf</code></td>
 <td><code>[invalid]</code></td>
-<td>everything else</td>
+<td>every other number with two or more digits</td>
 </tr>
 </tbody>
 </table></div>
@@ -3477,15 +3498,15 @@ finds nothing there, it goes through the includes <strong>from top to
 bottom and takes the first context that has a match</strong>. Within one
 context, the most specific pattern wins. Between includes, only the
 order counts.</p>
-<p>That is why <code>invalid</code> must be last. It matches everything,
-so nothing below it is ever reached.</p>
+<p>That is why <code>invalid</code> must be last. It matches almost
+every number, so nothing below it is ever reached.</p>
 <p>Ask Asterisk in which order it looks:</p>
 <pre><code>$ sudo asterisk -rx &quot;dialplan show 88@office&quot;
 [ Included context &#39;services&#39; created by &#39;pbx_config&#39; ]
-  &#39;88&#39; =&gt;           1. Answer()                        [services.conf:85]
-                    2. Wait(1)                         [services.conf:86]
-                    3. SayUnixTime()                   [services.conf:87]
-                    4. Hangup()                        [services.conf:88]
+  &#39;88&#39; =&gt;           1. Answer()                        [services.conf:74]
+                    2. Wait(1)                         [services.conf:75]
+                    3. SayUnixTime()                   [services.conf:76]
+                    4. Hangup()                        [services.conf:77]
 
 [ Included context &#39;invalid&#39; created by &#39;pbx_config&#39; ]
   &#39;_X.&#39; =&gt;          1. NoOp(${CALLERID(num)} may not dial ${EXTEN}, ...
@@ -3496,9 +3517,12 @@ so nothing below it is ever reached.</p>
 $ sudo rm /etc/asterisk/extensions.d/10-patterns.conf
 $ sudo asterisk -rx &quot;dialplan reload&quot;</code></pre>
 <p>If homework files from Chapters 9 and 10 are still there, remove them
-too: <code>sudo rm /etc/asterisk/extensions.d/hw*.conf</code>. They add
-extensions to <code>[office]</code> directly, which is the thing this
-chapter avoids.</p>
+too: <code>sudo sh -c 'rm /etc/asterisk/extensions.d/hw*.conf'</code>.
+They add extensions to <code>[office]</code> directly, which is the
+thing this chapter avoids. The <code>sh -c '...'</code> is needed
+because of the <code>*</code>. Your own shell may not look into this
+directory, so it cannot find the files. The shell started by
+<code>sudo</code> can.</p>
 <p>Test it from the warehouse, phone 104. Dial 88:</p>
 <pre><code>-- Executing [88@warehouse:1] NoOp(&quot;PJSIP/104-00000000&quot;, &quot;5504 may not dial 88, or it does not exist&quot;) in new stack
 -- Executing [88@warehouse:2] Playback(&quot;PJSIP/104-00000000&quot;, &quot;cannot-complete-as-dialed&quot;) in new stack</code></pre>
@@ -3915,8 +3939,9 @@ other times it plays a message.</li>
 warehouse.</li>
 <li><code>*72</code> with an extension forwards the caller's calls,
 <code>*73</code> ends it. Not for the warehouse.</li>
-<li>Any other number plays a message.</li>
-<li>No setting appears in two accounts. Use templates.</li>
+<li>Any other number with two or more digits plays a message.</li>
+<li>No setting that all phones share is written in an account. Use
+templates.</li>
 </ul>
 <h2 id="files">Files</h2>
 <p>In <a class="src-link" href="https://ngoprek.org/asterisk-101/projects/02-office-phone-system/" target="_blank" rel="noopener"><code>projects/02-office-phone-system/</code></a>:</p>
@@ -3928,7 +3953,7 @@ complete.</li>
 </ul>
 <p>Make a backup with the script from the last project, then copy your
 files to the server:</p>
-<pre><code>$ sudo rm /etc/asterisk/extensions.d/*.conf /etc/asterisk/pjsip.d/*.conf
+<pre><code>$ sudo sh -c &#39;rm /etc/asterisk/extensions.d/*.conf /etc/asterisk/pjsip.d/*.conf&#39;
 $ cd projects/02-office-phone-system/starter
 $ sudo install -o asterisk -g asterisk -m 640 *.conf /etc/asterisk/
 $ sudo install -o asterisk -g asterisk -m 640 pjsip.d/*.conf /etc/asterisk/pjsip.d/
@@ -3961,7 +3986,7 @@ server.</li>
 <tr>
 <td>103</td>
 <td>5501, reject it there</td>
-<td>busy tone</td>
+<td>busy tone or a message, depending on the phone (Chapter 9)</td>
 </tr>
 <tr>
 <td>101</td>
@@ -4288,8 +4313,10 @@ matter.</p>
 <h2 id="switch-on-the-sip-log">Switch on the SIP log</h2>
 <pre><code>pbx*CLI&gt; pjsip set logger on</code></pre>
 <p>Now every message appears in the console. On a busy server, choose
-one phone:</p>
-<pre><code>pbx*CLI&gt; pjsip set logger host 192.168.1.101</code></pre>
+one phone. Switch the log off first, otherwise it still shows
+everybody:</p>
+<pre><code>pbx*CLI&gt; pjsip set logger off
+pbx*CLI&gt; pjsip set logger host 192.168.1.101</code></pre>
 <p>and switch it off when you are done:</p>
 <pre><code>pbx*CLI&gt; pjsip set logger off</code></pre>
 <h2 id="requests-and-responses">Requests and responses</h2>
@@ -4544,8 +4571,8 @@ $ sudo sngrep</code></pre>
 <p>Each line is one conversation. Choose an <code>INVITE</code> with the
 arrow keys and press Enter. You see the messages as arrows between the
 two addresses, and the text of the selected message on the right.
-<code>Esc</code> goes back, <code>F1</code> shows the keys,
-<code>F10</code> quits.</p>
+<code>Esc</code> goes back, and quits when you are in the list.
+<code>F1</code> shows the keys.</p>
 <p><code>sngrep</code> reads directly from the network card. So it also
 shows messages that Asterisk never saw or ignored.</p>
 <h2 id="save-it-for-later">Save it for later</h2>
@@ -4990,7 +5017,8 @@ line of this list is right:</p>
 (104)</li>
 <li>"Every service number says that it cannot be completed." (101)</li>
 <li>"Customers complain that we are closed all day." (5500)</li>
-<li>"The echo test works, but it used to say something first."</li>
+<li>"The echo test works, but it used to say something first." (You can
+only hear this one after number 4 is repaired.)</li>
 </ol>
 <h2 id="files">Files</h2>
 <p>In <a class="src-link" href="https://ngoprek.org/asterisk-101/projects/03-broken-office/" target="_blank" rel="noopener"><code>projects/03-broken-office/</code></a>:</p>
@@ -5032,7 +5060,12 @@ is cheating. As a last check it is the right tool.</p>
 <h2 id="done">Done?</h2>
 <p>You have found six faults with the log, the SIP trace and the
 dialplan commands. On a real server you will need nothing else for nine
-out of ten problems. Part 5 leaves the office: <a
+out of ten problems.</p>
+<p>This small office has no call forwarding. Install the files from
+Chapter 13 again before you go on:</p>
+<pre><code>$ sudo install -o asterisk -g asterisk -m 640 ~/exercises/13/extensions.d/*.conf /etc/asterisk/extensions.d/
+$ sudo asterisk -rx &quot;dialplan reload&quot;</code></pre>
+<p>Part 5 leaves the office: <a
 href="https://ngoprek.org/asterisk-101/en/17-trunk-between-two-servers.html">Chapter 17</a>.</p>
 
 </section>
@@ -5161,7 +5194,8 @@ $ sudo install -o asterisk -g asterisk -m 640 exercises/17/main/extensions.d/*.c
 $ sudo asterisk -rx &quot;core reload&quot;</code></pre>
 <p>On the <strong>branch server</strong>, remove the files of the main
 office first:</p>
-<pre><code>$ sudo rm /etc/asterisk/pjsip.d/*.conf /etc/asterisk/extensions.d/*.conf
+<pre><code>$ sudo sh -c &#39;rm /etc/asterisk/pjsip.d/*.conf /etc/asterisk/extensions.d/*.conf&#39;
+$ nano exercises/17/branch/pjsip.d/phones.conf
 $ sudo install -o asterisk -g asterisk -m 640 exercises/17/branch/pjsip.d/*.conf /etc/asterisk/pjsip.d/
 $ sudo install -o asterisk -g asterisk -m 640 exercises/17/branch/extensions.d/*.conf /etc/asterisk/extensions.d/
 $ sudo asterisk -rx &quot;core restart now&quot;</code></pre>
@@ -5323,7 +5357,8 @@ There is no loop, because each context only sends calls to the
 <code>from-branch</code> and is refused.</p>
 <p><strong>Common mistakes.</strong> Including both
 <code>to-branch</code> and <code>to-branch2</code> in both contexts. It
-works, until somebody dials a number that does not exist.</p>
+works, until one of the branches sends unknown numbers back to the main
+office as well. Then a wrong number goes round in circles.</p>
 <h2 id="done">Done?</h2>
 <p>Two offices are connected. The next trunk goes to the rest of the
 world: <a href="https://ngoprek.org/asterisk-101/en/18-registering-to-a-provider.html">Chapter 18</a>.</p>
@@ -5445,7 +5480,8 @@ sends incoming calls. With our phone number here, the dialplan can see
 which number was called.</li>
 <li><code>retry_interval</code> and
 <code>forbidden_retry_interval</code>: how many seconds to wait after a
-failed attempt.</li>
+failed attempt. After a wrong password (<code>401</code>) Asterisk does
+not try again until you correct it and reload.</li>
 </ul></li>
 <li><strong>auth</strong>: the same username and password, for the
 registration and for each call.</li>
@@ -5501,8 +5537,12 @@ $ sudo asterisk -rx &quot;pjsip show registrations&quot;
 
  provider/sip:192.168.1.22                               provider                    Registered</code></pre>
 <p><code>Registered</code> is the word you want to see.
-<code>Rejected</code> means a wrong username or password.
-<code>Unregistered</code> means there is no answer.</p>
+<code>Unregistered</code> means that it has not logged in yet: wait a
+few seconds and look again. <code>Rejected</code> means that the attempt
+failed. <code>messages.log</code> tells you why:
+<code>Fatal response '401'</code> is a wrong username or password,
+<code>No response received</code> means that the provider does not
+answer.</p>
 <p>Now call yourself from outside: on phone 201, registered at the
 second server, dial 02100001000. On the main server:</p>
 <pre><code>-- Executing [02100001000@from-provider:1] NoOp(&quot;PJSIP/provider-00000001&quot;, &quot;Outside call from 084000000001 to 02100001000&quot;) in new stack
@@ -5634,9 +5674,9 @@ live elsewhere, the patterns change, and the idea stays.</p>
 </thead>
 <tbody>
 <tr>
-<td>110, 112, 113, 118</td>
+<td>110, 112, 113, 115, 118, 119</td>
 <td>emergency</td>
-<td><code>_11[0238]</code></td>
+<td><code>_11[023589]</code></td>
 </tr>
 <tr>
 <td>9 2000000</td>
@@ -5712,25 +5752,28 @@ two calls at a time instead of two hundred.</p>
 <h2 id="emergency-numbers">Emergency numbers</h2>
 <div class="sourceCode" id="cb4"><pre
 class="sourceCode ini"><code class="sourceCode ini"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[out-emergency]</span></span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="dt">exten </span><span class="ot">=</span><span class="st"> _11[0238],1,NoOp(EMERGENCY call from ${CALLERID(num)} to ${EXTEN})</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="dt">exten </span><span class="ot">=</span><span class="st"> _11[023589],1,NoOp(EMERGENCY call from ${CALLERID(num)} to ${EXTEN})</span></span>
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Set(CALLERID(num)=${OUR_NUMBER})</span></span>
 <span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Dial(PJSIP/${EXTEN}@provider,60)</span></span>
 <span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Hangup()</span></span>
-<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="dt">exten </span><span class="ot">=</span><span class="st"> _911[0238],1,Goto(${EXTEN:1},1)</span></span></code></pre></div>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="dt">exten </span><span class="ot">=</span><span class="st"> _911[023589],1,Goto(${EXTEN:1},1)</span></span></code></pre></div>
 <p>They are different from all others:</p>
 <ul>
 <li>They work <strong>with and without</strong> the 9. In an emergency
 nobody remembers the 9.</li>
 <li>They are not counted and not limited.</li>
-<li><strong>Every</strong> phone can dial them, including the warehouse
-and the lobby.</li>
+<li><strong>Every</strong> phone can dial them, including the warehouse.
+If you added a context of your own, such as the lobby in Chapter 12,
+include <code>out-emergency</code> there too.</li>
 </ul>
 <div class="warn">
-<p>Find out from your provider whether it connects emergency calls at
-all, and which address the emergency service sees. Many internet
-providers do not connect them, or send them to the wrong city. Keep a
-mobile phone or an ordinary line for emergencies, and put a label on the
-phones. Never test by calling the real number. Ask the provider.</p>
+<p>Which numbers work, and who answers them, differs from region to
+region. Check the official list for your area and adapt the pattern.
+Find out from your provider whether it connects emergency calls at all,
+and which address the emergency service sees. Many internet providers do
+not connect them, or send them to the wrong city. Keep a mobile phone or
+an ordinary line for emergencies, and put a label on the phones. Never
+test by calling the real number. Ask the provider.</p>
 </div>
 <h2 id="international-calls-with-a-pin">International calls with a
 PIN</h2>
@@ -5937,10 +5980,13 @@ the call.</p>
 <p><strong>Worked solution.</strong> After the first <code>Dial</code>
 in <code>[dial-out]</code>, the two results <code>BUSY</code> and
 <code>NOANSWER</code> already jump away. What is left is a failure of
-the provider. So the new line goes directly above the label
-<code>full</code>:</p>
+the provider. So the new lines go directly above the label
+<code>full</code>. The result of the second attempt is checked in the
+same way:</p>
 <pre><code>    same = n,GotoIf($[&quot;${DIALSTATUS}&quot; = &quot;NOANSWER&quot;]?noanswer)
     same = n,Dial(PJSIP/${ARG1}@provider2,60)
+    same = n,GotoIf($[&quot;${DIALSTATUS}&quot; = &quot;BUSY&quot;]?busy)
+    same = n,GotoIf($[&quot;${DIALSTATUS}&quot; = &quot;NOANSWER&quot;]?noanswer)
     same = n(full),Playback(all-circuits-busy-now)</code></pre>
 <p><strong>Common mistakes.</strong> Adding the second <code>Dial</code>
 directly after the first. A busy number would be called twice, through
@@ -6046,17 +6092,25 @@ complains about missing firmware, install it.</p>
 prints nothing, the card is not recognised: check that it is in the slot
 properly, and look for its name in the list of supported hardware.</p>
 <h2 id="configure-the-driver">Configure the driver</h2>
+<p>The driver must be loaded first. Restart the server once after the
+installation, or load the driver that <code>dahdi_hardware</code> named
+with <code>sudo modprobe</code>. Then:</p>
 <pre><code>$ sudo dahdi_genconf
 $ sudo dahdi_cfg -vv</code></pre>
 <p><code>dahdi_genconf</code> looks at the hardware and writes two
 files: <code>/etc/dahdi/system.conf</code> for the driver and
 <code>/etc/asterisk/dahdi-channels.conf</code> for Asterisk.
 <code>dahdi_cfg</code> applies the first one and lists the channels.</p>
-<p>Each country has its own dial tone and busy tone. Set yours in
-<code>/etc/dahdi/system.conf</code>, then run <code>dahdi_cfg</code>
-again:</p>
-<pre><code>loadzone = id
-defaultzone = id</code></pre>
+<p>Each country has its own dial tone and busy tone.
+<code>dahdi_genconf</code> has written two lines about this at the end
+of <code>/etc/dahdi/system.conf</code>:</p>
+<pre><code>loadzone = us
+defaultzone = us</code></pre>
+<p>Change <code>us</code> to your country and run <code>dahdi_cfg</code>
+again. DAHDI does not know every country. Indonesia (<code>id</code>) is
+missing. Choose one whose busy tone sounds like yours, for example try
+<code>sg</code> or <code>my</code>, and test whether
+<code>busydetect</code> below recognises the end of a call.</p>
 <h2 id="configure-asterisk">Configure Asterisk</h2>
 <p><a class="src-link" href="https://ngoprek.org/asterisk-101/exercises/20/chan_dahdi.conf" target="_blank" rel="noopener"><code>exercises/20/chan_dahdi.conf</code></a> includes the generated
 file:</p>
@@ -6320,7 +6374,8 @@ branch.</li>
 <tr>
 <td>201</td>
 <td>5501, Asterisk stopped at the main office</td>
-<td>a message</td>
+<td>a message. In the first minute it comes after about 30 seconds of
+waiting.</td>
 </tr>
 </tbody>
 </table></div>
@@ -6344,7 +6399,7 @@ there</h2>
 <p>Without any configuration, Asterisk writes one line per record to
 <code>/var/log/asterisk/cdr-csv/Master.csv</code>:</p>
 <pre><code>$ sudo tail -n 1 /var/log/asterisk/cdr-csv/Master.csv
-&quot;5501&quot;,&quot;5501&quot;,&quot;5502&quot;,&quot;office&quot;,&quot;&quot;&quot;Front Desk&quot;&quot; &lt;5501&gt;&quot;,&quot;PJSIP/101-0000000b&quot;,&quot;PJSIP/102-0000000c&quot;,&quot;Dial&quot;,&quot;PJSIP/102,20&quot;,&quot;2026-12-12 01:58:01&quot;,,&quot;2026-12-12 01:58:01&quot;,0,0,&quot;BUSY&quot;,...</code></pre>
+&quot;&quot;,&quot;5501&quot;,&quot;5502&quot;,&quot;office&quot;,&quot;&quot;&quot;Front Desk&quot;&quot; &lt;5501&gt;&quot;,&quot;PJSIP/101-0000000b&quot;,&quot;PJSIP/102-0000000c&quot;,&quot;Dial&quot;,&quot;PJSIP/102,20&quot;,&quot;2026-12-12 01:58:01&quot;,,&quot;2026-12-12 01:58:01&quot;,0,0,&quot;BUSY&quot;,...</code></pre>
 <p>That is enough for a quick look. The times in this file are in UTC,
 not in your time zone. For questions, a database is better.</p>
 <h2 id="what-a-record-contains">What a record contains</h2>
@@ -6403,9 +6458,10 @@ not in your time zone. For questions, a database is better.</p>
 <ul>
 <li>One call can produce <strong>several records</strong>. If
 <code>Dial</code> rings two phones, there is one for each.</li>
-<li>A call answered by <em>voicemail</em> or by the echo test is
-<code>ANSWERED</code>. The record tells you that Asterisk answered, not
-that a person did.</li>
+<li>A call answered by <em>voicemail</em>, by the echo test or by a
+recorded message is <code>ANSWERED</code>. The record tells you that
+Asterisk answered, not that a person did. When a person answered,
+<code>dstchannel</code> is filled in as well.</li>
 </ul>
 <h2 id="install-the-database">Install the database</h2>
 <pre><code>$ sudo apt install mariadb-server odbc-mariadb</code></pre>
@@ -6548,9 +6604,10 @@ GROUP BY accountcode;</code></pre>
 <code>linkedid</code>:</p>
 <pre><code>SELECT COUNT(*) AS rows_found, COUNT(DISTINCT linkedid) AS calls FROM cdr;</code></pre>
 <div class="try-this">
-<p>Call 5502, let it ring until nobody answers, and look at the record.
-Then call 88 and hang up after three seconds. Compare
-<code>duration</code> and <code>billsec</code> of both.</p>
+<p>Call 5502, let it ring until nobody answers, and look at the records.
+There are two: one for the ringing, one for the message. Then call 88
+and hang up after three seconds. Compare <code>duration</code> and
+<code>billsec</code> of both.</p>
 </div>
 <div class="warn">
 <p>Call records are personal data. They show who talked to whom and
@@ -6622,7 +6679,8 @@ answered?</h2>
 <p><strong>Problem.</strong> Calls and the answered share for each
 day.</p>
 <p><strong>How to think about it.</strong> Count twice: all calls, and
-only those with an answered row.
+only those that a person answered. A recorded message is
+<code>ANSWERED</code> too, but has no <code>dstchannel</code>.
 <code>IF(condition, linkedid, NULL)</code> gives the number only when
 the condition is true, and <code>COUNT</code> ignores
 <code>NULL</code>.</p>
@@ -6631,14 +6689,16 @@ the condition is true, and <code>COUNT</code> ignores
 class="sourceCode sql"><code class="sourceCode sql"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co">-- Problem 3</span></span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> <span class="dt">DATE</span>(<span class="kw">start</span>) <span class="kw">AS</span> <span class="dt">day</span>,</span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>       <span class="fu">COUNT</span>(<span class="kw">DISTINCT</span> linkedid) <span class="kw">AS</span> calls,</span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>       <span class="fu">ROUND</span>(<span class="dv">100</span> <span class="op">*</span> <span class="fu">COUNT</span>(<span class="kw">DISTINCT</span> <span class="cf">IF</span>(disposition <span class="op">=</span> <span class="st">&#39;ANSWERED&#39;</span>, linkedid, <span class="kw">NULL</span>))</span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>                 <span class="op">/</span> <span class="fu">COUNT</span>(<span class="kw">DISTINCT</span> linkedid), <span class="dv">1</span>) <span class="kw">AS</span> answered_percent</span>
-<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> cdr</span>
-<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="kw">GROUP</span> <span class="kw">BY</span> <span class="dt">day</span></span>
-<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="kw">ORDER</span> <span class="kw">BY</span> <span class="dt">day</span>;</span></code></pre></div>
-<p><strong>Common mistakes.</strong> Forgetting that voicemail counts as
-answered. To see how many people were reached, exclude rows with
-<code>lastapp = 'VoiceMail'</code> from the second count.</p>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>       <span class="fu">ROUND</span>(<span class="dv">100</span> <span class="op">*</span> <span class="fu">COUNT</span>(<span class="kw">DISTINCT</span> <span class="cf">IF</span>(disposition <span class="op">=</span> <span class="st">&#39;ANSWERED&#39;</span> <span class="kw">AND</span> dstchannel <span class="op">&lt;&gt;</span> <span class="st">&#39;&#39;</span>,</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>                                      linkedid, <span class="kw">NULL</span>))</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>                 <span class="op">/</span> <span class="fu">COUNT</span>(<span class="kw">DISTINCT</span> linkedid), <span class="dv">1</span>) <span class="kw">AS</span> answered_percent</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> cdr</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="kw">GROUP</span> <span class="kw">BY</span> <span class="dt">day</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="kw">ORDER</span> <span class="kw">BY</span> <span class="dt">day</span>;</span></code></pre></div>
+<p><strong>Common mistakes.</strong> Checking only
+<code>disposition</code>. Voicemail and the message "nobody is
+available" then count as answered, and the result looks much better than
+it is.</p>
 <h2 id="challenge--the-busiest-hour">Challenge — The busiest hour</h2>
 <p><strong>Problem.</strong> Calls for each hour of the day.</p>
 <p><strong>How to think about it.</strong> <code>HOUR()</code> takes the
@@ -6731,9 +6791,9 @@ include = prompts
 
 $ sudo install -o asterisk -g asterisk -m 640 exercises/22/extensions.d/prompts.conf /etc/asterisk/extensions.d/
 $ sudo asterisk -rx &quot;dialplan reload&quot;</code></pre>
-<p>Dial 7501 and say: "Welcome. Press 1 for support, 2 for a conference
-room, or 0 for the front desk." Press <code>#</code>. Then dial 7601.
-You will use this prompt in Chapter 27.</p>
+<p>Dial 7501 and say: "Welcome. For support, press 1. For a conference
+room, press 2. For the front desk, press 0." Press <code>#</code>. Then
+dial 7601. You will use this prompt in Chapter 27.</p>
 <h2 id="a-good-recording">A good recording</h2>
 <ul>
 <li>Write the text down first and read it aloud twice.</li>
@@ -6755,8 +6815,10 @@ $ sudo install -o asterisk -g asterisk -m 644 prompt-01.wav /var/lib/asterisk/so
 <p>Phone calls with G.722 carry 16000 samples per second. For better
 quality, add a second version with the ending <code>.wav16</code> and
 <code>-r 16000</code>:</p>
-<pre><code>$ sox greeting.wav -r 16000 -c 1 -b 16 -t wav prompt-01.wav16</code></pre>
-<p>Asterisk chooses the file that fits the call.</p>
+<pre><code>$ sox greeting.wav -r 16000 -c 1 -b 16 -t wav prompt-01.wav16
+$ sudo install -o asterisk -g asterisk -m 644 prompt-01.wav16 /var/lib/asterisk/sounds/custom/</code></pre>
+<p>Asterisk chooses the file that fits the call. If you replace one of
+the two later, replace the other one as well.</p>
 <h2 id="other-languages">Other languages</h2>
 <p>The spoken messages that came with the package are English. Asterisk
 looks for sounds in a directory with the name of the language, for
@@ -6864,7 +6926,9 @@ class="sourceCode ini"><code class="sourceCode ini"><span id="cb3-1"><a href="#c
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,MusicOnHold(company,60)</span></span>
 <span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Hangup()</span></span></code></pre></div>
 <h2 id="your-own-music">Your own music</h2>
-<pre><code>$ sox song.mp3 -r 8000 -c 1 -b 16 song.wav norm -6</code></pre>
+<pre><code>$ sox song.mp3 -r 8000 -c 1 -b 16 song.wav norm -6
+$ sudo install -o asterisk -g asterisk -m 644 song.wav /var/lib/asterisk/moh/company/
+$ sudo asterisk -rx &quot;moh reload&quot;</code></pre>
 <p><code>sox</code> needs <code>libsox-fmt-mp3</code> for MP3 files.
 <code>norm -6</code> sets the volume a little below the maximum. Loud
 music sounds distorted on a phone. Calm pieces with few instruments work
@@ -6876,7 +6940,8 @@ countries. Use music whose licence allows it, or record your own.</p>
 </div>
 <p>A recorded sentence between two pieces is useful: "We will be with
 you shortly. Our opening hours are ...". Save it as a file in the same
-directory.</p>
+directory. Asterisk only finds new files after
+<code>moh reload</code>.</p>
 <h2 id="who-hears-which-class">Who hears which class?</h2>
 <div class="table-wrap"><table>
 <thead>
@@ -7180,9 +7245,9 @@ class="sourceCode ini"><code class="sourceCode ini"><span id="cb1-1"><a href="#c
 <span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Hangup()</span></span></code></pre></div>
 <p>With <code>record_file_timestamp=yes</code>, each recording gets the
 time in its name, and a new one does not overwrite the last.</p>
-<p><strong>Common mistakes.</strong> Choosing a directory that does not
-exist. The conference works, and there is no recording. The error is in
-<code>messages.log</code>.</p>
+<p><strong>Common mistakes.</strong> Choosing a directory in which
+Asterisk may not write. The conference works, and there is no recording.
+The error is in <code>messages.log</code>.</p>
 <p>In many countries you must ask before you record. Telling people
 gives them the chance to leave.</p>
 <h2 id="challenge--invite-somebody">Challenge — Invite somebody</h2>
@@ -7193,7 +7258,7 @@ to know whom to call and what to do when they answer. For the second
 part, an application with its arguments is enough.</p>
 <p><strong>Worked solution.</strong></p>
 <pre><code>[services]
-exten = 3243,1,Originate(PJSIP/103,app,ConfBridge,&quot;6105,small-room,open-user,guest-menu&quot;,20)
+exten = 3243,1,Originate(PJSIP/103,app,ConfBridge,&quot;6105,small-room,open-user,guest-menu&quot;,,20)
     same = n,Goto(6105,1)</code></pre>
 <p>The second line takes the host into the room as well.</p>
 <p><strong>Common mistakes.</strong> Writing the arguments of
@@ -7803,7 +7868,7 @@ class="sourceCode ini"><code class="sourceCode ini"><span id="cb1-1"><a href="#c
 <span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="co">; Ask for a room number and join that open room.</span></span>
 <span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="dt">exten </span><span class="ot">=</span><span class="st"> 2,1,Read(ROOM,conf-getconfno,2,,2,10)</span></span>
-<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,GotoIf($[&quot;${ROOM}&quot; = &quot;&quot;]?s,menu)</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,GotoIf($[${LEN(${ROOM})} != 2]?s,menu)</span></span>
 <span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Goto(services,61${ROOM},1)</span></span>
 <span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a><span class="dt">exten </span><span class="ot">=</span><span class="st"> 0,1,Goto(internal,5501,1)</span></span>
@@ -8121,7 +8186,7 @@ too. Its messages go to the mailbox of the front desk.</p>
 <h2 id="listen">Listen</h2>
 <p><a class="src-link" href="https://ngoprek.org/asterisk-101/exercises/28/extensions.d/voicemail.conf" target="_blank" rel="noopener"><code>exercises/28/extensions.d/voicemail.conf</code></a>:</p>
 <div class="sourceCode" id="cb7"><pre
-class="sourceCode ini"><code class="sourceCode ini"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[services]</span></span>
+class="sourceCode ini"><code class="sourceCode ini"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[voicemail]</span></span>
 <span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="co">; 71: the caller&#39;s own mailbox. Asks only for the PIN.</span></span>
 <span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="dt">exten </span><span class="ot">=</span><span class="st"> 71,1,Answer()</span></span>
 <span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Wait(1)</span></span>
@@ -8138,23 +8203,35 @@ PIN. 72 asks for the mailbox number first, for people who are at a
 different desk. Both always ask for the PIN. In the mailbox, 1 plays the
 messages, 7 deletes, and 0 leads to the options, where you record your
 own greeting and change the PIN. <code>*</code> is the help.</p>
+<p>The two numbers have a context of their own, because the warehouse
+may not use <code>[services]</code> but has a mailbox too. Add this line
+to all three groups in
+<code>/etc/asterisk/extensions.d/phones.conf</code>, above
+<code>include = invalid</code>:</p>
+<pre><code>include = voicemail</code></pre>
 <h2 id="the-lamp-on-the-phone">The lamp on the phone</h2>
 <p>The phone should show that there is a message. The endpoint needs to
 know its mailbox. <a class="src-link" href="https://ngoprek.org/asterisk-101/exercises/28/pjsip.d/phones.conf" target="_blank" rel="noopener"><code>exercises/28/pjsip.d/phones.conf</code></a> is the
 file from Chapter 11 with three more lines for each phone:</p>
-<div class="sourceCode" id="cb8"><pre
-class="sourceCode ini"><code class="sourceCode ini"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[101]</span><span class="dt">(phone)</span></span>
-<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="dt">context</span><span class="ot">=</span><span class="st">office</span></span>
-<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="dt">auth</span><span class="ot">=</span><span class="dv">101</span></span>
-<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="dt">aors</span><span class="ot">=</span><span class="dv">101</span></span>
-<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="dt">callerid</span><span class="ot">=</span><span class="st">&quot;Front Desk&quot; &lt;5501&gt;</span></span>
-<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="dt">accountcode</span><span class="ot">=</span><span class="dv">5501</span></span>
-<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="dt">mailboxes</span><span class="ot">=</span><span class="st">5501@office</span></span>
-<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a><span class="dt">moh_suggest</span><span class="ot">=</span><span class="st">company</span></span></code></pre></div>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode ini"><code class="sourceCode ini"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[101]</span><span class="dt">(phone)</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="dt">context</span><span class="ot">=</span><span class="st">office</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="dt">auth</span><span class="ot">=</span><span class="dv">101</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="dt">aors</span><span class="ot">=</span><span class="dv">101</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="dt">callerid</span><span class="ot">=</span><span class="st">&quot;Front Desk&quot; &lt;5501&gt;</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a><span class="dt">accountcode</span><span class="ot">=</span><span class="dv">5501</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a><span class="dt">mailboxes</span><span class="ot">=</span><span class="st">5501@office</span></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a><span class="dt">moh_suggest</span><span class="ot">=</span><span class="st">company</span></span></code></pre></div>
 <p><code>mailboxes</code> is for the lamp, <code>accountcode</code> is
 from Chapter 21, and <code>moh_suggest</code> from Chapter 23. When a
 message arrives, Asterisk sends a <code>NOTIFY</code> to the phone.</p>
 <h2 id="install-it">Install it</h2>
+<div class="warn">
+<p><code>phones.conf</code> and <code>internal.conf</code> replace the
+files you have. If you added something there since Chapter 13, such as
+the pickup groups from Chapter 25 or your own prompts and hold music,
+put it into the new files as well.</p>
+</div>
 <pre><code>$ nano exercises/28/voicemail.conf
 $ nano exercises/28/pjsip.d/phones.conf
 $ sudo install -o asterisk -g asterisk -m 640 exercises/28/voicemail.conf /etc/asterisk/
@@ -8249,7 +8326,7 @@ its voicemail context.</p>
 <p><strong>Worked solution.</strong></p>
 <div class="sourceCode" id="cb1"><pre
 class="sourceCode ini"><code class="sourceCode ini"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">; ---- add to [office] in voicemail.conf ----</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="co">; 5500 = CHANGE-ME,Office</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="dt">5500 </span><span class="ot">=</span><span class="st"> CHANGE-ME,Office</span></span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="co">; ---- copy to extensions.d/hw28-2.conf ----</span></span>
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="kw">[services]</span></span>
@@ -8324,7 +8401,8 @@ So:</p>
 <ul>
 <li>Both phones must support the <strong>same</strong> video codec.
 Otherwise the call has sound and no picture.</li>
-<li>Voicemail, queues and voice menus have no picture.</li>
+<li>Voicemail, voice menus and the waiting time in a queue have no
+picture.</li>
 <li>The telephone network has no picture either. A call through the
 provider is sound only.</li>
 </ul>
@@ -8445,9 +8523,9 @@ all phones of the queue are switched off or paused, the caller does not
 wait.</li>
 <li>If nobody answers in time, the caller can leave a message.</li>
 <li>All messages land in one shared mailbox, 5500.</li>
-<li>A report shows for each day how many callers waited, how many of
-them talked to somebody, and how long. A second list shows who left a
-message.</li>
+<li>A report shows for each day how many callers chose the queue, how
+many of them talked to somebody, and how long. A second list shows who
+reached the voicemail.</li>
 </ul>
 <h2 id="files">Files</h2>
 <p>In <a class="src-link" href="https://ngoprek.org/asterisk-101/projects/05-support-desk/" target="_blank" rel="noopener"><code>projects/05-support-desk/</code></a> you find one solution:</p>
@@ -8459,6 +8537,12 @@ message.</li>
 </ul>
 <p>There is no starter. Draw the flowchart with the names of your
 contexts first. Then write the dialplan, and only then look.</p>
+<p><code>queues.conf</code> and <code>voicemail.conf</code> replace the
+files from Chapters 26 and 28. If you want to keep your homework queue
+and your PINs, copy only the sections you need into your own files. So
+that customers get there, change the number 02100001000 in
+<code>/etc/asterisk/extensions.d/incoming.conf</code>:</p>
+<pre><code>    same = n,Goto(support-desk,s,1)</code></pre>
 <h2 id="hints">Hints</h2>
 <ul>
 <li>Record the prompts first (Chapter 22). The project files use 20 for
@@ -8473,7 +8557,7 @@ caller can dial it.</li>
 keep callers out of a queue that nobody can answer. With
 <code>no</code>, a phone that is switched off still counts as
 present.</li>
-<li>For the report: what are <code>lastapp</code> and
+<li>For the report: what are <code>dst</code> and
 <code>dstchannel</code> when a caller was connected, and when not? Make
 one call of each kind and look at the rows.</li>
 </ul>
@@ -8742,17 +8826,24 @@ pattern prevents it.</li>
 <h2 id="keep-it-current">Keep it current</h2>
 <pre><code>$ sudo apt update
 $ sudo apt upgrade</code></pre>
-<p>Ubuntu installs security updates by itself every day if the package
-<code>unattended-upgrades</code> is active, which is the default on a
-server. An update of Asterisk restarts it and ends running calls. Read
-the release notes once a month, and reboot when
-<code>/var/run/reboot-required</code> exists.</p>
+<p>Ubuntu installs security updates for its main packages by itself
+every day (<code>unattended-upgrades</code>). Do not rely on this for
+Asterisk. It is in the part of Ubuntu named <em>universe</em>, which the
+community looks after, and fixes may come late or only with Ubuntu Pro.
+So run the two commands regularly, and read the security advisories of
+the Asterisk project at <a
+href="https://github.com/asterisk/asterisk/security/advisories">https://github.com/asterisk/asterisk/security/advisories</a>
+once a month. If one concerns a module you do not use, switch the module
+off.</p>
+<p>An update of Asterisk restarts it and ends running calls. Choose a
+quiet hour, and reboot when <code>/var/run/reboot-required</code>
+exists.</p>
 <div class="try-this">
 <p>Switch off the firewall for a moment with
 <code>sudo ufw disable</code> and look at your server from another
-computer in the network with
-<code>nmap -sU -p 4569,5060 192.168.1.12</code>. Turn it on again and
-repeat. Only scan computers that belong to you.</p>
+computer in the network. Install <code>nmap</code> there, and run
+<code>sudo nmap -sU -p 4569,5060 192.168.1.12</code>. Turn it on again
+and repeat. Only scan computers that belong to you.</p>
 </div>
 <h2 id="homework">Homework</h2>
 <div class="homework">
@@ -8890,9 +8981,11 @@ the server. If they use a name, run the script with the name.</p>
 <div class="warn">
 <p>Whoever has <code>ca.key</code> can create certificates that your
 phones trust. Copy it to a USB stick, put that in a drawer, and delete
-the file from the server. You only need it when you make a new
-certificate. The one for the server is valid for 825 days. Write the
-date into your calendar.</p>
+the file from the server. The certificate of the server is valid for 825
+days. Write the date into your calendar. To renew it, copy
+<code>ca.key</code> back and run the script again. It keeps the CA, so
+the phones need nothing new. Then restart Asterisk and delete
+<code>ca.key</code> again.</p>
 </div>
 <p>If your server has a public name, a certificate from a public CA such
 as Let's Encrypt is simpler, because the phones know it already.</p>
@@ -8982,10 +9075,14 @@ through the telephone network.</li>
 </ul>
 <p>If your provider offers TLS, use it:
 <code>transport=transport-tls</code> and
-<code>media_encryption=sdes</code> in its endpoint, and
+<code>media_encryption=sdes</code> in its endpoint,
+<code>transport=transport-tls</code> in its
+<code>type=registration</code> section, and
 <code>sip:address:5061\;transport=tls</code> in <code>server_uri</code>
 and <code>contact</code>. The backslash is needed because a semicolon
-starts a comment.</p>
+starts a comment. Asterisk does not check the certificate of the
+provider unless you add <code>verify_server=yes</code> and
+<code>ca_list_file</code> to the transport.</p>
 <h2 id="when-it-does-not-work">When it does not work</h2>
 <div class="table-wrap"><table>
 <thead>
@@ -9040,17 +9137,16 @@ phone 101 to it.</p>
 </section>
 <section class="chapter" id="ch-32-fail2ban">
 <h1 id="32-fail2ban">32. Fail2ban</h1>
-<p>The firewall lets in those whose address you know. Somebody inside
-the network, or everybody, if you opened port 5061 to the world, can
-still try passwords. <strong>Fail2ban</strong> reads the log, and when
-the same address fails several times, it adds a firewall rule against
-it.</p>
+<p>The firewall lets in those whose address you know. If you opened port
+5061 to the world, for colleagues at home, everybody can try passwords
+there. <strong>Fail2ban</strong> reads the log, and when the same
+address fails several times, it adds a firewall rule against it.</p>
 <h2 id="what-it-reads">What it reads</h2>
 <p>In Chapter 14 you created
 <code>/var/log/asterisk/security.log</code>. A wrong password looks like
 this there (shortened):</p>
-<pre><code>[2026-12-12 09:11:50] SECURITY[...] SecurityEvent=&quot;InvalidPassword&quot;,Severity=&quot;Error&quot;,
-Service=&quot;PJSIP&quot;,AccountID=&quot;101&quot;,RemoteAddress=&quot;IPV4/UDP/192.168.1.66/5060&quot;,...</code></pre>
+<pre><code>[2026-12-12 09:11:50] SECURITY[...] SecurityEvent=&quot;ChallengeResponseFailed&quot;,Severity=&quot;Error&quot;,
+Service=&quot;PJSIP&quot;,AccountID=&quot;101&quot;,RemoteAddress=&quot;IPV4/TLS/192.168.1.66/49683&quot;,...</code></pre>
 <p>It contains what is needed: what happened, to which account, and from
 which address.</p>
 <h2 id="a-jail">A jail</h2>
@@ -9105,6 +9201,10 @@ the phone. The phone tries again every minute, and after five minutes it
 is blocked. If all phones of a branch office share one public address,
 all of them are blocked. Add the addresses of your branches and of your
 provider.</p>
+<p>This also means that password guessing from inside the office is
+logged but not blocked. As long as the firewall only lets in the office
+and the provider, the jail has nothing to do. It matters as soon as you
+open a port to other addresses.</p>
 </div>
 <p>Install it and check the filter against your own log:</p>
 <pre><code>$ sudo install -m 644 exercises/32/asterisk.local /etc/fail2ban/jail.d/
@@ -9335,7 +9435,7 @@ it on the server you have built. Create a new virtual machine:</p>
 <p>Debian 12 uses <code>/etc/network/interfaces</code> for the address,
 not netplan. Give the server a full name with a domain during the
 installation, for example <code>freepbx.example.com</code>. The script
-asks for one.</p>
+stops if there is none.</p>
 <h2 id="install">Install</h2>
 <p>Log in as root on the new server. Download the script, <strong>read
 it</strong>, and then run it:</p>
@@ -9373,11 +9473,13 @@ common mistake.</p>
 # asterisk -rx &quot;pjsip show endpoints&quot;
 # asterisk -rx &quot;dialplan show from-internal&quot;</code></pre>
 <p>Calls from phones start in <code>from-internal</code>, and calls from
-trunks in <code>from-trunk</code>. The generated files have
-<code>_additional</code> in their names and say at the top that you must
-not edit them. Files that end with <code>_custom.conf</code> are for
-your own additions and are not overwritten. An extension of your own
-goes into <code>extensions_custom.conf</code>, in the context
+trunks in <code>from-trunk</code>. Most generated files have
+<code>_additional</code> in their names, but not all, for example
+<code>pjsip.endpoint.conf</code>. What counts is the text at the top,
+which says that you must not edit the file. Files that end with
+<code>_custom.conf</code> are for your own additions and are not
+overwritten. An extension of your own goes into
+<code>extensions_custom.conf</code>, in the context
 <code>[from-internal-custom]</code>.</p>
 <h2 id="protect-it">Protect it</h2>
 <p>Chapter 30 applies twice, because there is a web interface:</p>
@@ -9485,7 +9587,7 @@ ok    port 2727 is closed
 ok    port 4520 is closed
 ok    port 5000 is closed
 --- Phones and trunks
-ok    3 contacts can be reached
+ok    2 phones can be reached
 ok    registered with the provider
 
 All checks passed.</code></pre>

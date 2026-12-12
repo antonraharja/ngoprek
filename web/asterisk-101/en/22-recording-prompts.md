@@ -63,8 +63,8 @@ it. Add one line to `[office]` in
     $ sudo install -o asterisk -g asterisk -m 640 exercises/22/extensions.d/prompts.conf /etc/asterisk/extensions.d/
     $ sudo asterisk -rx "dialplan reload"
 
-Dial 7501 and say: "Welcome. Press 1 for support, 2 for a conference room,
-or 0 for the front desk." Press `#`. Then dial 7601. You will use this
+Dial 7501 and say: "Welcome. For support, press 1. For a conference room,
+press 2. For the front desk, press 0." Press `#`. Then dial 7601. You will use this
 prompt in Chapter 27.
 
 ## A good recording
@@ -91,8 +91,10 @@ Phone calls with G.722 carry 16000 samples per second. For better quality,
 add a second version with the ending `.wav16` and `-r 16000`:
 
     $ sox greeting.wav -r 16000 -c 1 -b 16 -t wav prompt-01.wav16
+    $ sudo install -o asterisk -g asterisk -m 644 prompt-01.wav16 /var/lib/asterisk/sounds/custom/
 
-Asterisk chooses the file that fits the call.
+Asterisk chooses the file that fits the call. If you replace one of the two
+later, replace the other one as well.
 
 ## Other languages
 

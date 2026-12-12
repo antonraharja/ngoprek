@@ -29,7 +29,7 @@ step.
 
 | Application | What it does |
 |---|---|
-| `Answer()` | Answers the call. Before that, the caller still hears ringing. |
+| `Answer()` | Answers the call. Before that, the call is not connected yet. |
 | `Wait(1)` | Waits one second. After `Answer`, this gives the sound time to start, so that the first word is not cut off. |
 | `Playback(name)` | Plays a sound file. |
 | `Dial(PJSIP/101,20)` | Calls an endpoint and connects it, for at most 20 seconds of ringing. |
@@ -46,14 +46,18 @@ its result in the variable `DIALSTATUS`:
 | Value | Meaning |
 |---|---|
 | `ANSWER` | The call was answered. |
-| `BUSY` | The phone was busy, or the call was rejected. |
+| `BUSY` | The phone was busy. |
 | `NOANSWER` | It rang until the time was over. |
-| `CHANUNAVAIL` | The phone is not connected. |
+| `CHANUNAVAIL` | The phone is not connected, or it refused the call. |
 | `CONGESTION` | The call could not be completed. |
 | `CANCEL` | The caller hung up while it was ringing. |
 
-When a call is answered and then ends, Asterisk does not go on to the next
-step, because the caller is gone. The steps after `Dial` only run when
+What happens when somebody *rejects* a call depends on the phone. Some
+answer "busy here", which gives `BUSY`. Others answer "declined", which gives
+`CHANUNAVAIL`.
+
+When a call is answered and then ends, Asterisk ends both legs and does not
+go on to the next step. The steps after `Dial` only run when
 nobody answered:
 
 ```ini
@@ -159,7 +163,8 @@ first lines, and reload.
 ### Problem 2 — Second chance
 
 3092 rings phone 102 for ten seconds, then 101 for ten seconds. If nobody
-answers, it plays `vm-nobodyavail`.
+answers, it plays `vm-nobodyavail`. If you call from 101, your own phone
+rings in the second half. That is fine for a test.
 `exercises/09/homework/02-second-chance.conf`.
 
 ### Problem 3 — Fix the dialplan

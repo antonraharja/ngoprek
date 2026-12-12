@@ -99,7 +99,8 @@ Five sections with one name. Read them by purpose:
       calls. With our phone number here, the dialplan can see which number
       was called.
     - `retry_interval` and `forbidden_retry_interval`: how many seconds to
-      wait after a failed attempt.
+      wait after a failed attempt. After a wrong password (`401`) Asterisk
+      does not try again until you correct it and reload.
 - **auth**: the same username and password, for the registration and for
   each call.
 - **endpoint**: the calls.
@@ -157,8 +158,11 @@ expensive number at your cost.
 
      provider/sip:192.168.1.22                               provider                    Registered
 
-`Registered` is the word you want to see. `Rejected` means a wrong username
-or password. `Unregistered` means there is no answer.
+`Registered` is the word you want to see. `Unregistered` means that it has
+not logged in yet: wait a few seconds and look again. `Rejected` means that
+the attempt failed. `messages.log` tells you why: `Fatal response '401'` is
+a wrong username or password, `No response received` means that the provider
+does not answer.
 
 Now call yourself from outside: on phone 201, registered at the second
 server, dial 02100001000. On the main server:

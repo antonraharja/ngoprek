@@ -67,7 +67,7 @@ built. Create a new virtual machine:
 
 Debian 12 uses `/etc/network/interfaces` for the address, not netplan. Give
 the server a full name with a domain during the installation, for example
-`freepbx.example.com`. The script asks for one.
+`freepbx.example.com`. The script stops if there is none.
 
 ## Install
 
@@ -113,8 +113,9 @@ All your tools still work. FreePBX has no other Asterisk:
     # asterisk -rx "dialplan show from-internal"
 
 Calls from phones start in `from-internal`, and calls from trunks in
-`from-trunk`. The generated files have `_additional` in their names and say
-at the top that you must not edit them. Files that end with `_custom.conf`
+`from-trunk`. Most generated files have `_additional` in their names, but
+not all, for example `pjsip.endpoint.conf`. What counts is the text at the
+top, which says that you must not edit the file. Files that end with `_custom.conf`
 are for your own additions and are not overwritten. An extension of your own
 goes into `extensions_custom.conf`, in the context
 `[from-internal-custom]`.

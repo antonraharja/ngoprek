@@ -90,9 +90,9 @@ password=CHANGE-ME-107
 2. The option is `username`, not `user`.
 3. The template is called `phone-aor`, not `phone_aor`.
 
-**Common mistakes.** Fixing the first two and being surprised that *all*
-phones stop working. The unknown template in number 3 makes Asterisk
-reject the complete file.
+**Common mistakes.** Fixing the first two and being surprised that
+other phones stop working. At the unknown template in number 3, Asterisk stops
+reading. `phones.conf` comes later in the alphabet, so 101 to 104 are gone.
 
 ## Challenge — One password to find them all
 

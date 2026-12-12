@@ -53,6 +53,8 @@ exten = 87,1,Answer()
 ## Musikmu sendiri
 
     $ sox song.mp3 -r 8000 -c 1 -b 16 song.wav norm -6
+    $ sudo install -o asterisk -g asterisk -m 644 song.wav /var/lib/asterisk/moh/company/
+    $ sudo asterisk -rx "moh reload"
 
 `sox` membutuhkan `libsox-fmt-mp3` untuk file MP3. `norm -6` mengatur volume
 sedikit di bawah maksimum. Musik yang keras terdengar pecah di telepon. Lagu
@@ -68,6 +70,7 @@ rekam sendiri.
 
 Kalimat rekaman di antara dua lagu juga berguna: "Kami akan segera melayani
 Anda. Jam buka kami adalah ...". Simpan sebagai file di direktori yang sama.
+Asterisk baru menemukan file baru setelah `moh reload`.
 
 ## Siapa mendengar class yang mana?
 

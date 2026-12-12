@@ -126,7 +126,7 @@ berapa panggilan yang terjadi *pada saat yang sama*. Codec yang umum, G.711,
 butuh sekitar 90 kbit/s di setiap arah untuk setiap leg, termasuk header
 paketnya. Panggilan luar lewat koneksi internet memakai sebanyak itu satu
 kali di setiap arah. Sepuluh panggilan luar pada saat yang sama butuh sekitar
-900 kbit/s ke atas dan 900 kbit/s ke bawah. Mesin virtual kecil bisa
+900 kbit/s untuk upload dan 900 kbit/s untuk download. Mesin virtual kecil bisa
 menanganinya tanpa kesulitan.
 
 ## PR
