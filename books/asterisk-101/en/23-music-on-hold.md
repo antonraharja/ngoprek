@@ -71,6 +71,38 @@ A recorded sentence between two pieces is useful: "We will be with you
 shortly. Our opening hours are ...". Save it as a file in the same
 directory. Asterisk only finds new files after `moh reload`.
 
+## When there is no music
+
+Dial 87 with the console open. We put different mistakes into a class and looked at the result:
+
+| What was wrong | The caller hears | In the console |
+|---|---|---|
+| A WAV file in stereo | silence | `Not in mono 2` and `Unable to open file` |
+| An MP3 file, not converted | silence | `does not exist in any format` |
+| The directory is empty | the class `default` | `Music on Hold class '...' not found in memory` |
+| The name of the class is misspelled | the class `default` | the same |
+
+A file copied from a music collection, without `sox`, is the first case:
+
+    -- Started music on hold, class 'company', on channel 'PJSIP/101-0000003a'
+    WARNING[...] format_wav.c: Not in mono 2
+    WARNING[...] res_musiconhold.c: Unable to open file '/var/lib/asterisk/moh/company/song': No such file or directory
+    -- Stopped music on hold on PJSIP/101-0000003a
+
+The message `No such file or directory` is misleading: the file is there. Asterisk could not read it, so it tried
+the next format and found none. `soxi`, which comes with `sox`, shows what is in a file:
+
+    $ soxi song.wav
+    Channels       : 2
+    Sample Rate    : 44100
+    Precision      : 16-bit
+
+It should say 1, 8000 and 16-bit.
+
+The wrong music is a good sign. If callers hear the pieces from the package in place of yours,
+Asterisk did not find your class. `moh show classes` lists the ones it knows. A class without files
+is not in the list.
+
 ## Who hears which class?
 
 | Situation | Where the class is chosen |

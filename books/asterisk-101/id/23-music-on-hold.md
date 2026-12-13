@@ -72,6 +72,39 @@ Kalimat rekaman di antara dua lagu juga berguna: "Kami akan segera melayani
 Anda. Jam buka kami adalah ...". Simpan sebagai file di direktori yang sama.
 Asterisk baru menemukan file baru setelah `moh reload`.
 
+## Kalau tidak ada musik
+
+Tekan 87 dengan console terbuka. Kami membuat berbagai kesalahan di sebuah class dan melihat hasilnya:
+
+| Yang salah | Penelepon mendengar | Di console |
+|---|---|---|
+| File WAV stereo | hening | `Not in mono 2` dan `Unable to open file` |
+| File MP3 yang tidak dikonversi | hening | `does not exist in any format` |
+| Direktorinya kosong | class `default` | `Music on Hold class '...' not found in memory` |
+| Nama class salah ketik | class `default` | sama |
+
+File yang disalin dari koleksi musik tanpa `sox` adalah kasus pertama:
+
+    -- Started music on hold, class 'company', on channel 'PJSIP/101-0000003a'
+    WARNING[...] format_wav.c: Not in mono 2
+    WARNING[...] res_musiconhold.c: Unable to open file '/var/lib/asterisk/moh/company/song': No such file or directory
+    -- Stopped music on hold on PJSIP/101-0000003a
+
+Pesan `No such file or directory` menyesatkan: file-nya ada. Asterisk tidak bisa membacanya, jadi ia mencoba
+format berikutnya dan tidak menemukan apa-apa. `soxi`, yang terpasang bersama `sox`, menunjukkan isi sebuah
+file:
+
+    $ soxi song.wav
+    Channels       : 2
+    Sample Rate    : 44100
+    Precision      : 16-bit
+
+Seharusnya tertulis 1, 8000 dan 16-bit.
+
+Musik yang salah adalah pertanda baik. Kalau penelepon mendengar lagu dari paket, bukan lagumu, Asterisk tidak
+menemukan class-mu. `moh show classes` menampilkan class yang ia kenal. Class tanpa file tidak ada di daftar
+itu.
+
 ## Siapa mendengar class yang mana?
 
 | Situasi | Di mana class dipilih |

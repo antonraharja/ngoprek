@@ -24,11 +24,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Chapters 11, 23, 24, 25 and 29 have new sections with test results: which template
+  value wins, broken music files, conference flags and a log line for a wrong PIN, the
+  result of a ring group and pickup of one phone, and video offers and answers.
 - Chapters 02, 06, 07, 09, 10, 12 to 19, 21 and 26 to 28 link to their continuation pages. Chapter 12 also
   removes the practice files of Chapters 09 and 10.
 
 ### Fixed
 
+- Chapter 29: the exercise used `pjsip show channelstats` to look at video. It shows only
+  the sound. The exercise now uses the SIP log.
 - Chapter 26 and Projects 05 and 06: `strategy` was in the queue template. Asterisk
   uses the first `strategy` line it finds, so a queue could not choose another one,
   and the homework queue `sales` ran with `rrmemory` in place of `ringall`.
