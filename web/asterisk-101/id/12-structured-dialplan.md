@@ -133,8 +133,11 @@ Kecocokan pertama adalah yang akan dijalankan.
     $ sudo rm /etc/asterisk/extensions.d/10-patterns.conf
     $ sudo asterisk -rx "dialplan reload"
 
-Kalau file PR dari Bab 9 dan 10 masih ada di sana, hapus juga:
-`sudo sh -c 'rm /etc/asterisk/extensions.d/hw*.conf'`. File-file itu menambahkan
+Kalau file PR atau file latihan dari Bab 9 dan 10 masih ada di sana, hapus juga:
+
+    $ sudo sh -c 'cd /etc/asterisk/extensions.d && rm -f hw*.conf 09?-*.conf 10?-*.conf'
+
+File-file itu menambahkan
 extension langsung ke `[office]`, dan justru itu yang dihindari bab ini.
 `sh -c '...'` dibutuhkan karena ada `*`. Shell-mu sendiri tidak boleh melihat
 isi direktori ini, jadi tidak bisa menemukan file-nya. Shell yang dijalankan
@@ -163,6 +166,12 @@ telepon hanya mendapat yang dibutuhkannya. Di sistem telepon lama, ini
 disebut **class of service**. Kalau seseorang mengetahui password telepon
 gudang, dia bisa menghubungi nomor-nomor yang boleh dihubungi gudang, dan
 tidak lebih dari itu.
+
+## Lebih lanjut tentang bab ini
+
+Satu halaman membahasnya lebih dalam, dengan contoh dan PR tambahan:
+
+- [12a Tingkat izin untuk kantor yang lebih besar](12a-permission-levels.md)
 
 ## PR
 

@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>13c. A memory for the dialplan — Asterisk 101</title>
+  <meta name="description" content="Asterisk 101: In Chapter 13, AstDB remembered who forwards their calls. This page uses it for two more things that every office asks for, a night...">
+  <meta name="author" content="Anton Raharja via Claude">
+  <meta name="keywords" content="asterisk, asterisk 22, pbx, ip pbx, voip, sip, pjsip, learn asterisk, asterisk tutorial, dialplan, voicemail, call queue, ivr, sip trunk, freepbx, ubuntu server">
+  <link rel="canonical" href="https://ngoprek.org/asterisk-101/en/13c-astdb.html">
+  <meta property="og:site_name" content="Ngoprek/Learn">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="13c. A memory for the dialplan — Asterisk 101">
+  <meta property="og:description" content="Asterisk 101: In Chapter 13, AstDB remembered who forwards their calls. This page uses it for two more things that every office asks for, a night...">
+  <meta property="og:url" content="https://ngoprek.org/asterisk-101/en/13c-astdb.html">
+  <meta property="og:image" content="https://ngoprek.org/og-image.png?v=74f27f6198">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ngoprek/Learn: programming and informatics learning books, in English and Bahasa Indonesia">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="alternate" type="text/markdown" href="13c-astdb.md">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="id_ID">
+  <link rel="alternate" hreflang="en" href="https://ngoprek.org/asterisk-101/en/13c-astdb.html">
+  <link rel="alternate" hreflang="id" href="https://ngoprek.org/asterisk-101/id/13c-astdb.html">
+  <link rel="alternate" hreflang="x-default" href="https://ngoprek.org/asterisk-101/en/13c-astdb.html">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ngoprek/Learn", "item": "https://ngoprek.org/"}, {"@type": "ListItem", "position": 2, "name": "Asterisk 101", "item": "https://ngoprek.org/asterisk-101/en/index.html"}, {"@type": "ListItem", "position": 3, "name": "13c. A memory for the dialplan", "item": "https://ngoprek.org/asterisk-101/en/13c-astdb.html"}]}, {"@type": "TechArticle", "headline": "13c. A memory for the dialplan", "description": "Asterisk 101: In Chapter 13, AstDB remembered who forwards their calls. This page uses it for two more things that every office asks for, a night...", "url": "https://ngoprek.org/asterisk-101/en/13c-astdb.html", "inLanguage": "en", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/", "isPartOf": {"@type": "Book", "name": "Asterisk 101", "url": "https://ngoprek.org/asterisk-101/en/index.html", "inLanguage": "en", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/"}}]}</script>
+  <link rel="stylesheet" href="../assets/style.css?v=38dd2a7799">
+</head>
+<body>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" hidden>
+<div class="layout">
+  <label for="nav-toggle" class="nav-burger" aria-label="Open menu" title="Menu">
+    <span></span><span></span><span></span>
+  </label>
+  <label for="nav-toggle" class="nav-backdrop" aria-label="Close menu"></label>
+  <aside class="sidebar">
+    <a class="home-link" href="../../index.html">All books</a>
+    <p class="book-title"><a href="../index.html">Asterisk 101</a></p>
+    <ul>
+<li><a href="index.html">Introduction</a></li>
+</ul>
+<details class="nav-section"><summary>Part 1 — Getting ready</summary><ul>
+<li><a href="01-what-is-a-pbx.html">01 What is a phone system?</a></li>
+<li><a href="02-linux-command-line.html">02 The Linux command line</a></li>
+<li><a href="03-ubuntu-server.html">03 Ubuntu Server and a fixed address</a></li>
+<li><a href="04-remote-access-ssh.html">04 Remote access with SSH</a></li>
+<li><a href="project-00-office-plan.html">Mini-project: Office plan</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 2 — First calls</summary><ul>
+<li><a href="05-installing-asterisk.html">05 Installing Asterisk</a></li>
+<li><a href="06-hello-friend.html">06 Hello, Friend</a></li>
+<li><a href="07-phone-to-phone-calls.html">07 Phone-to-phone calls</a></li>
+<li><a href="08-asterisk-console.html">08 The Asterisk console</a></li>
+<li><a href="project-01-config-backup.html">Mini-project: Configuration backup</a></li>
+</ul></details>
+<details class="nav-section" open><summary>Part 3 — The dialplan</summary><ul>
+<li><a href="09-writing-a-dialplan.html">09 Writing a dialplan</a><ul>
+<li><a href="09a-labels-and-loops.html">09a Labels, jumps and loops</a></li>
+<li><a href="09b-reading-step-by-step.html">09b Reading a dialplan step by step</a></li>
+</ul></li>
+<li><a href="10-patterns-and-variables.html">10 Patterns and variables</a><ul>
+<li><a href="10a-which-pattern-wins.html">10a Which pattern wins</a></li>
+<li><a href="10b-working-with-values.html">10b Working with values</a></li>
+</ul></li>
+<li><a href="11-files-and-templates.html">11 Files and templates</a></li>
+<li><a href="12-structured-dialplan.html">12 A structured dialplan</a><ul>
+<li><a href="12a-permission-levels.html">12a Permission levels for a larger office</a></li>
+</ul></li>
+<li><a href="13-logic.html">13 Logic in the dialplan</a><ul>
+<li><a href="13a-opening-hours.html">13a Opening hours and holidays</a></li>
+<li><a href="13b-subroutines.html">13b Subroutines</a></li>
+<li><a href="13c-astdb.html" class="current">13c A memory for the dialplan</a></li>
+</ul></li>
+<li><a href="project-02-office-phone-system.html">Mini-project: Office phone system</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 4 — Finding problems</summary><ul>
+<li><a href="14-log-files.html">14 Log files</a><ul>
+<li><a href="14a-complaints-and-the-log.html">14a Five complaints and one log</a></li>
+</ul></li>
+<li><a href="15-reading-sip.html">15 Reading SIP</a><ul>
+<li><a href="15a-failed-calls.html">15a Failed calls, message by message</a></li>
+<li><a href="15b-agreeing-on-a-codec.html">15b Agreeing on a codec</a></li>
+</ul></li>
+<li><a href="16-no-audio.html">16 No sound</a><ul>
+<li><a href="16a-three-nat-cases.html">16a Three calls through a router</a></li>
+</ul></li>
+<li><a href="project-03-broken-office.html">Mini-project: The broken office</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 5 — The outside world</summary><ul>
+<li><a href="17-trunk-between-two-servers.html">17 A trunk between two servers</a></li>
+<li><a href="18-registering-to-a-provider.html">18 Registering with a provider</a></li>
+<li><a href="19-outbound-routes.html">19 Calls to the outside</a></li>
+<li><a href="20-dahdi-cards.html">20 Analog phones and lines with DAHDI</a></li>
+<li><a href="project-04-two-offices.html">Mini-project: Two offices, one phone line</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 6 — Services</summary><ul>
+<li><a href="21-call-records.html">21 Call records</a></li>
+<li><a href="22-recording-prompts.html">22 Recording your own prompts</a></li>
+<li><a href="23-music-on-hold.html">23 Music on hold</a></li>
+<li><a href="24-conference-rooms.html">24 Conference rooms</a></li>
+<li><a href="25-ring-groups.html">25 Ring groups</a></li>
+<li><a href="26-queues.html">26 Queues</a></li>
+<li><a href="27-voice-menu.html">27 A voice menu</a></li>
+<li><a href="28-voicemail.html">28 Voicemail</a></li>
+<li><a href="29-video-calls.html">29 Video calls</a></li>
+<li><a href="project-05-support-desk.html">Mini-project: The support desk</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 7 — Running it safely</summary><ul>
+<li><a href="30-securing-the-server.html">30 Securing the server</a></li>
+<li><a href="31-encrypted-calls.html">31 Encrypted calls</a></li>
+<li><a href="32-fail2ban.html">32 Fail2ban</a></li>
+<li><a href="33-freepbx.html">33 FreePBX</a></li>
+<li><a href="project-06-office-pbx.html">Final project: Office PBX</a></li>
+</ul></details>
+    <div class="lang-switcher"><span class="lang-current">English</span> / <a href="../id/13c-astdb.html">Bahasa Indonesia</a></div>
+  </aside>
+  <main>
+    <article>
+      <h1 id="13c-a-memory-for-the-dialplan">13c. A memory for the
+dialplan</h1>
+<p>In Chapter 13, AstDB remembered who forwards their calls. This page
+uses it for two more things that every office asks for, a night switch
+and short numbers, and shows how to look into the database, correct it,
+and back it up.</p>
+<p>The examples are in
+<a class="src-link" href="../exercises/13/practice/13c-astdb.conf" target="_blank" rel="noopener"><code>exercises/13/practice/13c-astdb.conf</code></a>:</p>
+<pre><code>$ sudo install -o asterisk -g asterisk -m 640 exercises/13/practice/13c-astdb.conf /etc/asterisk/extensions.d/
+$ sudo asterisk -rx &quot;dialplan reload&quot;</code></pre>
+<h2 id="where-to-keep-a-value">Where to keep a value</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>Lives until</th>
+<th>Same for all calls</th>
+<th>Changed by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Channel variable, <code>Set(X=1)</code></td>
+<td>the end of the call</td>
+<td>no</td>
+<td>the dialplan</td>
+</tr>
+<tr>
+<td>Global variable, <code>[globals]</code></td>
+<td>a restart or the next reload of the file</td>
+<td>yes</td>
+<td>you, with an editor</td>
+</tr>
+<tr>
+<td>AstDB, <code>Set(DB(a/b)=1)</code></td>
+<td>somebody deletes it</td>
+<td>yes</td>
+<td>the dialplan or the console</td>
+</tr>
+</tbody>
+</table></div>
+<p>If people should change a value <strong>with their phone</strong>, it
+belongs into AstDB.</p>
+<h2 id="four-operations">Four operations</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>In the dialplan</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Set(DB(office/closed)=yes)</code></td>
+<td>store, replaces an old value</td>
+</tr>
+<tr>
+<td><code>${DB(office/closed)}</code></td>
+<td>read, empty if it does not exist</td>
+</tr>
+<tr>
+<td><code>${DB_EXISTS(office/closed)}</code></td>
+<td><code>1</code> if it exists, otherwise <code>0</code></td>
+</tr>
+<tr>
+<td><code>${DB_DELETE(office/closed)}</code></td>
+<td>delete, and give back the old value</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>DB_DELETE</code> is a function, so it needs a line around it.
+That is the reason for <code>Set(OLD=${DB_DELETE(...)})</code>, even if
+nobody uses <code>OLD</code>.</p>
+<p>The same from the console:</p>
+<pre><code>$ sudo asterisk -rx &quot;database put office closed 5502&quot;
+$ sudo asterisk -rx &quot;database show office&quot;
+/office/closed                                    : 5502
+1 results found.
+$ sudo asterisk -rx &quot;database del office closed&quot;</code></pre>
+<p>In the dialplan, a slash separates family and key. In the console, it
+is a space.</p>
+<h2 id="a-night-switch">A night switch</h2>
+<p>The office closes earlier today. Somebody dials <code>*74</code>, and
+the office number says so until somebody dials <code>*74</code>
+again:</p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode ini"><code class="sourceCode ini"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="dt">exten </span><span class="ot">=</span><span class="st"> *74,1,Answer()</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Wait(1)</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,GotoIf(${DB_EXISTS(office/closed)}?reopen)</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Set(DB(office/closed)=${CALLERID(num)})</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Playback(activated)</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Hangup()</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n(reopen),Set(OLD=${DB_DELETE(office/closed)})</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Playback(de-activated)</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Hangup()</span></span></code></pre></div>
+<p>One number does both. If the value exists, it is deleted, otherwise
+it is created. The value is the extension of the person who closed,
+because a plain <code>yes</code> would say less.</p>
+<p>4137 is the office number with this question in front:</p>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode ini"><code class="sourceCode ini"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="dt">exten </span><span class="ot">=</span><span class="st"> 4137,1,GotoIf(${DB_EXISTS(office/closed)}?closed)</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Goto(internal,5500,1)</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n(closed),NoOp(Closed by ${DB(office/closed)})</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Playback(ss-noservice)</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Hangup()</span></span></code></pre></div>
+<p>102 dials <code>*74</code>, then 101 dials 4137:</p>
+<pre><code>-- Executing [4137@office:1] GotoIf(&quot;PJSIP/101-0000002c&quot;, &quot;1?closed&quot;) in new stack
+-- Goto (office,4137,3)
+-- Executing [4137@office:3] NoOp(&quot;PJSIP/101-0000002c&quot;, &quot;Closed by 5502&quot;) in new stack</code></pre>
+<div class="warn">
+<p>Somebody will forget to open again, and the whole next day callers
+hear that nobody is there. The value survives a restart. If you use a
+night switch, check it every morning:
+<code>database show office</code>.</p>
+</div>
+<h2 id="short-numbers-for-each-phone">Short numbers for each phone</h2>
+<p><code>*7515503</code> stores 5503 under the digit 1. From then on,
+<code>*761</code> calls it. Every phone has its own ten digits:</p>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode ini"><code class="sourceCode ini"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="dt">exten </span><span class="ot">=</span><span class="st"> _*75X550[1-4],1,Answer()</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Set(DB(short/${CALLERID(num)}/${EXTEN:3:1})=${EXTEN:4})</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Wait(1)</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Playback(speed-dial&amp;is-set-to)</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,SayDigits(${EXTEN:4})</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Hangup()</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a><span class="dt">exten </span><span class="ot">=</span><span class="st"> _*76X,1,Set(TARGET=${DB(short/${CALLERID(num)}/${EXTEN:3})})</span></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,GotoIf($[&quot;${TARGET}&quot; = &quot;&quot;]?empty)</span></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Goto(internal,${TARGET},1)</span></span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n(empty),Playback(speed-dial-empty)</span></span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Hangup()</span></span></code></pre></div>
+<p>The key has two parts, <code>short/5501/1</code>: who, and which
+digit. Because the number of the caller is in the key, two people can
+use the same digit without disturbing each other:</p>
+<pre><code>$ sudo asterisk -rx &quot;database show short&quot;
+/short/5501/1                                     : 5503</code></pre>
+<p>Cut <code>*7515503</code> into parts to see where the key comes
+from:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Written</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>code</td>
+<td><code>${EXTEN:0:3}</code></td>
+<td><code>*75</code></td>
+</tr>
+<tr>
+<td>digit</td>
+<td><code>${EXTEN:3:1}</code></td>
+<td><code>1</code></td>
+</tr>
+<tr>
+<td>target</td>
+<td><code>${EXTEN:4}</code></td>
+<td><code>5503</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>The pattern <code>550[1-4]</code> only lets in our own extensions,
+for the same reason as with forwarding: nobody can store an expensive
+number.</p>
+<h2 id="good-names">Good names</h2>
+<p>You choose the names of families and keys. A plan avoids trouble:</p>
+<ul>
+<li>One family for one purpose: <code>forward</code>, <code>dnd</code>,
+<code>short</code>, <code>holiday</code>.</li>
+<li>The key says <em>for whom or what</em>: an extension, a date.</li>
+<li>The same order everywhere. <code>short/5501/1</code> in one place
+and <code>short/1/5501</code> in another are two different values.</li>
+<li>Write the list of families into your office plan.</li>
+</ul>
+<h2 id="look-inside-and-repair">Look inside and repair</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>database show</code></td>
+<td>everything</td>
+</tr>
+<tr>
+<td><code>database show forward</code></td>
+<td>one family</td>
+</tr>
+<tr>
+<td><code>database showkey 5502</code></td>
+<td>everything stored under this key, in all families</td>
+</tr>
+<tr>
+<td><code>database deltree short/5501</code></td>
+<td>all short numbers of one phone</td>
+</tr>
+</tbody>
+</table></div>
+<p>When a colleague leaves, look for their extension and delete what
+belongs to it. Otherwise the next person at this desk wonders why their
+calls go somewhere else.</p>
+<p><code>database show</code> without a family also lists
+<code>/registrar/contact/...</code>. Asterisk stores the addresses of
+the registered phones there. Leave these entries alone.</p>
+<p>The whole database is one file,
+<code>/var/lib/asterisk/astdb.sqlite3</code>. It is not in
+<code>/etc/asterisk</code>, so the backup script from the <a
+href="project-01-config-backup.html">Part 2 project</a> does not contain
+it. Add it: forwardings and short numbers cannot be typed again by
+anybody but their owners.</p>
+<div class="try-this">
+<p>Store 5502 under digit 1 on phone 101 and 5504 under the same digit
+on phone 102. Predict the output of <code>database show short</code>,
+then check.</p>
+</div>
+<h2 id="clean-up">Clean up</h2>
+<p>Remove the practice files from this chapter before you start the
+project:</p>
+<pre><code>$ sudo sh -c &#39;rm -f /etc/asterisk/extensions.d/13?-*.conf /etc/asterisk/extensions.d/hw13*.conf&#39;
+$ sudo asterisk -rx &quot;database deltree office&quot;
+$ sudo asterisk -rx &quot;database deltree short&quot;
+$ sudo asterisk -rx &quot;dialplan reload&quot;</code></pre>
+<p>If you want to keep the night switch or the short numbers, copy them
+into a file with your own name, such as
+<code>office-extras.conf</code>.</p>
+<h2 id="homework">Homework</h2>
+<div class="homework">
+<h3 id="problem-1--which-kind">Problem 1 — Which kind?</h3>
+<p>Channel variable, global variable or AstDB?</p>
+<ol type="1">
+<li>The number of attempts in a loop.</li>
+<li>Whether the cleaner has finished the meeting room, set from the
+phone there.</li>
+<li>The number that the office shows to people outside.</li>
+<li>The extension that the caller has dialled, for use after a
+<code>Gosub</code>.</li>
+</ol>
+<h3 id="problem-2--call-back">Problem 2 — Call back</h3>
+<p>3139 and an extension calls it and remembers the caller. 3139 alone
+calls back the last person who called you this way.
+<a class="src-link" href="../exercises/13/homework/13c-01-call-back.conf" target="_blank" rel="noopener"><code>exercises/13/homework/13c-01-call-back.conf</code></a>.</p>
+<h3 id="challenge--open-again-by-itself">Challenge — Open again by
+itself</h3>
+<p>Change the night switch so that it stores the date, and only counts
+as closed on the same day. <code>STRFTIME</code> is explained in <a
+href="13a-opening-hours.html">13a</a>.</p>
+</div>
+<p>Stuck or finished? Open the <a
+href="13c-astdb-solutions.html">homework solutions page</a>.</p>
+
+    </article>
+    <nav class="pager">
+      <a class="prev" href="13b-subroutines-solutions.html">13b Homework solutions</a>
+      <a class="next" href="13c-astdb-solutions.html">13c Homework solutions</a>
+    </nav>
+    <p class="license">Text licensed under <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>. Code in exercises and projects licensed under <a href="https://www.apache.org/licenses/LICENSE-2.0" rel="license">Apache License 2.0</a>.</p>
+  </main>
+</div>
+<script>
+document.querySelectorAll('pre').forEach(function(pre) {
+  var wrap = document.createElement('div');
+  wrap.className = 'code-block';
+  pre.parentNode.insertBefore(wrap, pre);
+  wrap.appendChild(pre);
+
+  var btn = document.createElement('button');
+  btn.className = 'copy-btn';
+  btn.textContent = 'Copy';
+  wrap.appendChild(btn);
+
+  btn.addEventListener('click', function() {
+    var code = pre.querySelector('code') || pre;
+    navigator.clipboard.writeText(code.innerText).then(function() {
+      btn.textContent = 'Copied';
+      btn.classList.add('copied');
+      setTimeout(function() {
+        btn.textContent = 'Copy';
+        btn.classList.remove('copied');
+      }, 1500);
+    }).catch(function() {
+      var range = document.createRange();
+      range.selectNodeContents(code);
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    });
+  });
+});
+</script>
+</body>
+</html>

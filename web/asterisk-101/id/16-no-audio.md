@@ -189,6 +189,12 @@ beberapa detik. Bertambah berapa jumlah paket yang dikirim dan diterima? Dengan
 20 milidetik suara di setiap paket, seharusnya berapa paket per detik?
 :::
 
+## Lebih lanjut tentang bab ini
+
+Satu halaman membahasnya lebih dalam, dengan contoh dan PR tambahan:
+
+- [16a Tiga panggilan melalui router](16a-three-nat-cases.md)
+
 ## PR
 
 Bab ini tidak punya halaman solusi. Jawabannya bisa diperiksa di server-mu

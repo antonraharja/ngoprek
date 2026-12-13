@@ -163,6 +163,12 @@ Let somebody call you while you watch `full.log`. Can you tell from the
 file alone who hung up first?
 :::
 
+## More on this chapter
+
+One page goes deeper, with more examples and homework:
+
+- [14a Five complaints and one log](14a-complaints-and-the-log.html)
+
 ## Homework
 
 Use `exercises/14/sample-full.log`.

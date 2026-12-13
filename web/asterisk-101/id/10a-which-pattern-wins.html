@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>10a. Pattern mana yang menang — Asterisk 101</title>
+  <meta name="description" content="Asterisk 101: Di dialplan sungguhan, satu nomor sering cocok dengan beberapa pattern. Bab 10 mengatakan bahwa yang paling spesifik menang.">
+  <meta name="author" content="Anton Raharja via Claude">
+  <meta name="keywords" content="asterisk, asterisk 22, pbx, ip pbx, voip, sip, pjsip, belajar asterisk, tutorial asterisk, dialplan, voicemail, antrean telepon, ivr, sip trunk, freepbx, ubuntu server">
+  <link rel="canonical" href="https://ngoprek.org/asterisk-101/id/10a-which-pattern-wins.html">
+  <meta property="og:site_name" content="Ngoprek/Learn">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="10a. Pattern mana yang menang — Asterisk 101">
+  <meta property="og:description" content="Asterisk 101: Di dialplan sungguhan, satu nomor sering cocok dengan beberapa pattern. Bab 10 mengatakan bahwa yang paling spesifik menang.">
+  <meta property="og:url" content="https://ngoprek.org/asterisk-101/id/10a-which-pattern-wins.html">
+  <meta property="og:image" content="https://ngoprek.org/og-image.png?v=74f27f6198">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ngoprek/Learn: programming and informatics learning books, in English and Bahasa Indonesia">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="alternate" type="text/markdown" href="10a-which-pattern-wins.md">
+  <meta property="og:locale" content="id_ID">
+  <meta property="og:locale:alternate" content="en_US">
+  <link rel="alternate" hreflang="en" href="https://ngoprek.org/asterisk-101/en/10a-which-pattern-wins.html">
+  <link rel="alternate" hreflang="id" href="https://ngoprek.org/asterisk-101/id/10a-which-pattern-wins.html">
+  <link rel="alternate" hreflang="x-default" href="https://ngoprek.org/asterisk-101/en/10a-which-pattern-wins.html">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ngoprek/Learn", "item": "https://ngoprek.org/"}, {"@type": "ListItem", "position": 2, "name": "Asterisk 101", "item": "https://ngoprek.org/asterisk-101/id/index.html"}, {"@type": "ListItem", "position": 3, "name": "10a. Pattern mana yang menang", "item": "https://ngoprek.org/asterisk-101/id/10a-which-pattern-wins.html"}]}, {"@type": "TechArticle", "headline": "10a. Pattern mana yang menang", "description": "Asterisk 101: Di dialplan sungguhan, satu nomor sering cocok dengan beberapa pattern. Bab 10 mengatakan bahwa yang paling spesifik menang.", "url": "https://ngoprek.org/asterisk-101/id/10a-which-pattern-wins.html", "inLanguage": "id", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/", "isPartOf": {"@type": "Book", "name": "Asterisk 101", "url": "https://ngoprek.org/asterisk-101/id/index.html", "inLanguage": "id", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/"}}]}</script>
+  <link rel="stylesheet" href="../assets/style.css?v=38dd2a7799">
+</head>
+<body>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" hidden>
+<div class="layout">
+  <label for="nav-toggle" class="nav-burger" aria-label="Buka menu" title="Menu">
+    <span></span><span></span><span></span>
+  </label>
+  <label for="nav-toggle" class="nav-backdrop" aria-label="Tutup menu"></label>
+  <aside class="sidebar">
+    <a class="home-link" href="../../index.html">Semua buku</a>
+    <p class="book-title"><a href="../index.html">Asterisk 101</a></p>
+    <ul>
+<li><a href="index.html">Pengantar</a></li>
+</ul>
+<details class="nav-section"><summary>Bagian 1 — Persiapan</summary><ul>
+<li><a href="01-what-is-a-pbx.html">01 Apa itu sistem telepon?</a></li>
+<li><a href="02-linux-command-line.html">02 Baris perintah Linux</a></li>
+<li><a href="03-ubuntu-server.html">03 Ubuntu Server dan alamat tetap</a></li>
+<li><a href="04-remote-access-ssh.html">04 Akses jarak jauh dengan SSH</a></li>
+<li><a href="project-00-office-plan.html">Mini-proyek: Rencana kantor</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 2 — Panggilan pertama</summary><ul>
+<li><a href="05-installing-asterisk.html">05 Menginstal Asterisk</a></li>
+<li><a href="06-hello-friend.html">06 Halo, Teman</a></li>
+<li><a href="07-phone-to-phone-calls.html">07 Panggilan antartelepon</a></li>
+<li><a href="08-asterisk-console.html">08 Console Asterisk</a></li>
+<li><a href="project-01-config-backup.html">Mini-proyek: Backup konfigurasi</a></li>
+</ul></details>
+<details class="nav-section" open><summary>Bagian 3 — Dialplan</summary><ul>
+<li><a href="09-writing-a-dialplan.html">09 Menulis dialplan</a><ul>
+<li><a href="09a-labels-and-loops.html">09a Label, lompatan, dan perulangan</a></li>
+<li><a href="09b-reading-step-by-step.html">09b Membaca dialplan langkah demi langkah</a></li>
+</ul></li>
+<li><a href="10-patterns-and-variables.html">10 Pattern dan variabel</a><ul>
+<li><a href="10a-which-pattern-wins.html" class="current">10a Pattern mana yang menang</a></li>
+<li><a href="10b-working-with-values.html">10b Bekerja dengan nilai</a></li>
+</ul></li>
+<li><a href="11-files-and-templates.html">11 File dan template</a></li>
+<li><a href="12-structured-dialplan.html">12 Dialplan yang terstruktur</a><ul>
+<li><a href="12a-permission-levels.html">12a Tingkat izin untuk kantor yang lebih besar</a></li>
+</ul></li>
+<li><a href="13-logic.html">13 Logika dalam dialplan</a><ul>
+<li><a href="13a-opening-hours.html">13a Jam buka dan hari libur</a></li>
+<li><a href="13b-subroutines.html">13b Subrutin</a></li>
+<li><a href="13c-astdb.html">13c Ingatan untuk dialplan</a></li>
+</ul></li>
+<li><a href="project-02-office-phone-system.html">Mini-proyek: Sistem telepon kantor</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 4 — Mencari masalah</summary><ul>
+<li><a href="14-log-files.html">14 File log</a><ul>
+<li><a href="14a-complaints-and-the-log.html">14a Lima keluhan dan satu log</a></li>
+</ul></li>
+<li><a href="15-reading-sip.html">15 Membaca SIP</a><ul>
+<li><a href="15a-failed-calls.html">15a Panggilan gagal, pesan demi pesan</a></li>
+<li><a href="15b-agreeing-on-a-codec.html">15b Menyepakati codec</a></li>
+</ul></li>
+<li><a href="16-no-audio.html">16 Tidak ada suara</a><ul>
+<li><a href="16a-three-nat-cases.html">16a Tiga panggilan melalui router</a></li>
+</ul></li>
+<li><a href="project-03-broken-office.html">Mini-proyek: Kantor yang rusak</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 5 — Dunia luar</summary><ul>
+<li><a href="17-trunk-between-two-servers.html">17 Trunk antara dua server</a></li>
+<li><a href="18-registering-to-a-provider.html">18 Registrasi ke provider</a></li>
+<li><a href="19-outbound-routes.html">19 Panggilan keluar</a></li>
+<li><a href="20-dahdi-cards.html">20 Telepon dan saluran analog dengan DAHDI</a></li>
+<li><a href="project-04-two-offices.html">Mini-proyek: Dua kantor, satu saluran telepon</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 6 — Layanan</summary><ul>
+<li><a href="21-call-records.html">21 Catatan panggilan</a></li>
+<li><a href="22-recording-prompts.html">22 Merekam prompt sendiri</a></li>
+<li><a href="23-music-on-hold.html">23 Musik tunggu</a></li>
+<li><a href="24-conference-rooms.html">24 Ruang konferensi</a></li>
+<li><a href="25-ring-groups.html">25 Ring group</a></li>
+<li><a href="26-queues.html">26 Queue</a></li>
+<li><a href="27-voice-menu.html">27 Menu suara</a></li>
+<li><a href="28-voicemail.html">28 Voicemail</a></li>
+<li><a href="29-video-calls.html">29 Panggilan video</a></li>
+<li><a href="project-05-support-desk.html">Mini-proyek: Meja dukungan</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 7 — Menjalankannya dengan aman</summary><ul>
+<li><a href="30-securing-the-server.html">30 Mengamankan server</a></li>
+<li><a href="31-encrypted-calls.html">31 Panggilan terenkripsi</a></li>
+<li><a href="32-fail2ban.html">32 Fail2ban</a></li>
+<li><a href="33-freepbx.html">33 FreePBX</a></li>
+<li><a href="project-06-office-pbx.html">Proyek akhir: PBX kantor</a></li>
+</ul></details>
+    <div class="lang-switcher"><a href="../en/10a-which-pattern-wins.html">English</a> / <span class="lang-current">Bahasa Indonesia</span></div>
+  </aside>
+  <main>
+    <article>
+      <h1 id="10a-pattern-mana-yang-menang">10a. Pattern mana yang menang</h1>
+<p>Di dialplan sungguhan, satu nomor sering cocok dengan beberapa
+pattern. Bab 10 mengatakan bahwa yang paling spesifik menang. Halaman
+ini menjelaskan apa arti "spesifik", menunjukkan cara bertanya kepada
+Asterisk, dan cara memilih nomor supaya pertanyaan itu tidak muncul.</p>
+<p>Context-context-nya ada di
+<a class="src-link" href="../exercises/10/practice/10a-pattern-test.conf" target="_blank" rel="noopener"><code>exercises/10/practice/10a-pattern-test.conf</code></a>. Tidak ada
+telepon yang memakainya. Semuanya hanya untuk
+<code>dialplan show</code>:</p>
+<pre><code>$ sudo install -o asterisk -g asterisk -m 640 exercises/10/practice/10a-pattern-test.conf /etc/asterisk/extensions.d/
+$ sudo asterisk -rx &quot;dialplan reload&quot;</code></pre>
+<h2 id="enam-pattern-untuk-satu-nomor">Enam pattern untuk satu
+nomor</h2>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode ini"><code class="sourceCode ini"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[pattern-test]</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="dt">exten </span><span class="ot">=</span><span class="st"> _X.,1,NoOp(anything with two or more digits)</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="dt">exten </span><span class="ot">=</span><span class="st"> _5X.,1,NoOp(5 and at least two more)</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="dt">exten </span><span class="ot">=</span><span class="st"> _55XX,1,NoOp(55 and two digits)</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="dt">exten </span><span class="ot">=</span><span class="st"> _550X,1,NoOp(550 and one digit)</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="dt">exten </span><span class="ot">=</span><span class="st"> _550[1-4],1,NoOp(5501 to 5504)</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="dt">exten </span><span class="ot">=</span><span class="st"> 5501,1,NoOp(exactly 5501)</span></span></code></pre></div>
+<p>5501 cocok dengan semuanya. Tanyakan mana yang dipakai:</p>
+<pre><code>$ sudo asterisk -rx &quot;dialplan show 5501@pattern-test&quot;
+  &#39;5501&#39; =&gt;         1. NoOp(exactly 5501)
+  &#39;_550[1-4]&#39; =&gt;    1. NoOp(5501 to 5504)
+  &#39;_550X&#39; =&gt;        1. NoOp(550 and one digit)
+  &#39;_55XX&#39; =&gt;        1. NoOp(55 and two digits)
+  &#39;_5X.&#39; =&gt;         1. NoOp(5 and at least two more)
+  &#39;_X.&#39; =&gt;          1. NoOp(anything with two or more digits)</code></pre>
+<p><code>dialplan show</code> menampilkan semua yang cocok dalam urutan
+yang dipakai Asterisk. <strong>Baris pertama adalah yang
+dijalankan.</strong> Di file, urutannya terbalik. Urutan di dalam file
+tidak berpengaruh.</p>
+<p>Nomor lain gugur dari daftar mulai dari atas:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Nomor</th>
+<th>Yang pertama cocok</th>
+<th>Kenapa yang di atasnya tidak cocok</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>5501</td>
+<td><code>5501</code></td>
+<td></td>
+</tr>
+<tr>
+<td>5504</td>
+<td><code>_550[1-4]</code></td>
+<td>bukan 5501</td>
+</tr>
+<tr>
+<td>5507</td>
+<td><code>_550X</code></td>
+<td>7 tidak ada di <code>[1-4]</code></td>
+</tr>
+<tr>
+<td>5512</td>
+<td><code>_55XX</code></td>
+<td>digit ketiganya bukan 0</td>
+</tr>
+<tr>
+<td>55012</td>
+<td><code>_5X.</code></td>
+<td>punya lima digit, yang lain empat</td>
+</tr>
+<tr>
+<td>12</td>
+<td><code>_X.</code></td>
+<td>tidak diawali 5</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="aturannya">Aturannya</h2>
+<p>Bandingkan dua pattern dari kiri, karakter demi karakter. Di tempat
+pertama yang berbeda, yang <strong>mengizinkan lebih sedikit
+karakter</strong> menang. Apa yang ada setelah tempat itu tidak dihitung
+lagi.</p>
+<p>Dari kuat ke lemah:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Karakter</th>
+<th>Mengizinkan</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>sebuah digit, seperti <code>5</code></td>
+<td>1 karakter</td>
+</tr>
+<tr>
+<td>sebuah himpunan, seperti <code>[1-4]</code></td>
+<td>sebanyak isinya</td>
+</tr>
+<tr>
+<td><code>N</code></td>
+<td>8</td>
+</tr>
+<tr>
+<td><code>Z</code></td>
+<td>9</td>
+</tr>
+<tr>
+<td><code>X</code></td>
+<td>10</td>
+</tr>
+<tr>
+<td><code>.</code></td>
+<td>sisa apa pun, minimal satu karakter</td>
+</tr>
+<tr>
+<td><code>!</code></td>
+<td>sisa apa pun, boleh kosong</td>
+</tr>
+</tbody>
+</table></div>
+<p>Pada <code>_550[1-4]</code> dan <code>_550X</code>, tiga karakter
+pertamanya sama. Di tempat keempat, empat kemungkinan melawan
+sepuluh.</p>
+<p>"Dari kiri" itu penting. Mana yang menang untuk 5501?</p>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode ini"><code class="sourceCode ini"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[pattern-test-2]</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="dt">exten </span><span class="ot">=</span><span class="st"> _5X01,1,NoOp(5X01)</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="dt">exten </span><span class="ot">=</span><span class="st"> _55XX,1,NoOp(55XX)</span></span></code></pre></div>
+<p>Kebanyakan orang menjawab <code>_5X01</code>, karena punya tiga digit
+tetap sedangkan yang lain hanya dua. Asterisk menjawab:</p>
+<pre><code>$ sudo asterisk -rx &quot;dialplan show 5501@pattern-test-2&quot;
+  &#39;_55XX&#39; =&gt;        1. NoOp(55XX)
+  &#39;_5X01&#39; =&gt;        1. NoOp(5X01)</code></pre>
+<p>Karakter kedua yang menentukan: <code>5</code> lebih kuat dari
+<code>X</code>. Angka <code>01</code> di akhir tidak pernah
+dibandingkan.</p>
+<div class="try-this">
+<p>Tutup kolom kedua dan tentukan untuk setiap pasangan pattern mana
+yang menang. Lalu tulis pasangan-pasangan itu di sebuah context
+percobaan dan tanyakan kepada Asterisk.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Pasangan</th>
+<th>Pemenang</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>_55.</code> dan <code>_55XX</code></td>
+<td><code>_55XX</code>, di karakter ketiga</td>
+</tr>
+<tr>
+<td><code>_5N1</code> dan <code>_5X1</code></td>
+<td><code>_5N1</code>, 8 melawan 10</td>
+</tr>
+<tr>
+<td><code>_9X.</code> dan <code>_90X.</code></td>
+<td><code>_90X.</code>, di karakter kedua</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<h2 id="himpunan-adalah-daftar-karakter">Himpunan adalah daftar
+karakter</h2>
+<p>Sebuah himpunan di dalam kurung siku mewakili <strong>satu</strong>
+karakter:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Himpunan</th>
+<th>Cocok</th>
+<th>Tidak cocok</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>_[135]</code></td>
+<td>1, 3, 5</td>
+<td>13</td>
+</tr>
+<tr>
+<td><code>_[1-3]</code></td>
+<td>1, 2, 3</td>
+<td>4</td>
+</tr>
+<tr>
+<td><code>_[1-38]</code></td>
+<td>1, 2, 3, 8</td>
+<td>7, 38</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>[1-38]</code> tidak berarti "dari 1 sampai 38". Artinya rentang
+1 sampai 3, dan 8. Untuk 1 sampai 38 kamu membutuhkan tiga pattern:
+<code>_Z</code> untuk 1 sampai 9, <code>_[12]X</code> untuk 10 sampai
+29, dan <code>_3[0-8]</code> untuk 30 sampai 38.</p>
+<p>Ini cara umum untuk rentang yang tidak berakhir di angka bulat:
+potong menjadi bagian-bagian yang hanya berubah di digit-digit
+terakhirnya.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Rentang</th>
+<th>Pattern</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>200 sampai 299</td>
+<td><code>_2XX</code></td>
+</tr>
+<tr>
+<td>200 sampai 249</td>
+<td><code>_2[0-4]X</code></td>
+</tr>
+<tr>
+<td>200 sampai 255</td>
+<td><code>_2[0-4]X</code>, <code>_25[0-5]</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="pilih-nomor-yang-tidak-tumpang-tindih">Pilih nomor yang tidak
+tumpang tindih</h2>
+<p>Kalau setiap digit pertama punya satu arti, kamu tidak pernah
+membutuhkan aturan tadi:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Digit pertama</th>
+<th>Arti</th>
+<th>Pattern</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2</td>
+<td>grup dan queue</td>
+<td><code>_2XXX</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td>rekan kerja</td>
+<td><code>_55XX</code></td>
+</tr>
+<tr>
+<td>6</td>
+<td>ruang konferensi</td>
+<td><code>_61XX</code></td>
+</tr>
+<tr>
+<td>7, 8</td>
+<td>layanan</td>
+<td><code>_7X</code>, <code>_8X</code></td>
+</tr>
+<tr>
+<td>9</td>
+<td>nomor di luar</td>
+<td><code>_9X.</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Sisa buku ini mengikuti rencana tersebut. Dua aturan menjaganya tetap
+rapi:</p>
+<ul>
+<li>Jangan memberi rekan kerja nomor yang diawali 9. Angka 9 untuk
+panggilan ke luar.</li>
+<li>Sediakan lebih banyak dari yang dibutuhkan. Kantor dengan 30 orang
+mengambil 5500 sampai 5599, bukan 5501 sampai 5530.</li>
+</ul>
+<p>Tumpang tindih berguna dalam satu keadaan: aturan umum dengan
+pengecualian. <code>_55XX</code> membuat telepon berdering, dan
+<code>5555</code> adalah lift, yang dijawab oleh perusahaan lain. Nomor
+persis menang, jadi pengecualiannya tidak membutuhkan kondisi
+tambahan.</p>
+<h2 id="sebelum-mempercayai-sebuah-pattern">Sebelum mempercayai sebuah
+pattern</h2>
+<p>Uji dengan lebih dari satu nomor yang terpikir olehmu:</p>
+<ol type="1">
+<li>Sebuah nomor di tengah rentang.</li>
+<li>Nomor pertama dan terakhir.</li>
+<li>Nomor tepat sebelum dan sesudah rentang. Keduanya <strong>tidak
+boleh</strong> cocok.</li>
+<li>Nomor dengan satu digit lebih, dan satu digit kurang.</li>
+</ol>
+<p>Untuk <code>_550[1-4]</code> nomornya adalah 5502, 5501, 5504, 5500,
+5505, 55011, dan 550. Satu baris shell menanyakan semuanya dan hanya
+menampilkan pemenangnya:</p>
+<pre><code>$ for n in 5502 5501 5504 5500 5505 55011 550; do echo &quot;$n:&quot;; sudo asterisk -rx &quot;dialplan show $n@pattern-test&quot; | grep -m 1 &quot;=&gt;&quot;; done</code></pre>
+<p><code>grep -m 1</code> berhenti setelah kecocokan pertama. Tiga nomor
+pertama harus menampilkan <code>_550[1-4]</code> atau nomor persis
+<code>5501</code>, yang lainnya sesuatu yang lain.</p>
+<h2 id="pr">PR</h2>
+<div class="homework">
+<h3 id="soal-1--siapa-yang-menang">Soal 1 — Siapa yang menang?</h3>
+<p>Sebuah context berisi <code>_0X.</code>, <code>_08X.</code>,
+<code>_0[27]1X.</code>, <code>_021X.</code>, dan <code>_0N1X.</code>.
+Tulis untuk setiap nomor pattern mana saja yang cocok, dan mana yang
+menang.</p>
+<ol type="1">
+<li>0210000</li>
+<li>0840000</li>
+<li>0710000</li>
+<li>0550000</li>
+</ol>
+<h3 id="soal-2--telepon-di-lift">Soal 2 — Telepon di lift</h3>
+<p>5500 sampai 5549 adalah rekan kerja, 5550 sampai 5559 ruang rapat,
+5555 adalah lift. Nomor lainnya tidak boleh ada.
+<a class="src-link" href="../exercises/10/homework/10a-01-overlap.conf" target="_blank" rel="noopener"><code>exercises/10/homework/10a-01-overlap.conf</code></a>.</p>
+<h3 id="tantangan--dari-17-sampai-128">Tantangan — Dari 17 sampai
+128</h3>
+<p>Tulis pattern sesedikit mungkin untuk nomor 17 sampai 128.</p>
+</div>
+<p>Stuck atau sudah selesai? Buka <a
+href="10a-which-pattern-wins-solutions.html">halaman solusi PR</a>.</p>
+
+    </article>
+    <nav class="pager">
+      <a class="prev" href="10-patterns-and-variables-solutions.html">10 Solusi PR</a>
+      <a class="next" href="10a-which-pattern-wins-solutions.html">10a Solusi PR</a>
+    </nav>
+    <p class="license">Teks berlisensi <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>. Kode di latihan dan proyek berlisensi <a href="https://www.apache.org/licenses/LICENSE-2.0" rel="license">Apache License 2.0</a>.</p>
+  </main>
+</div>
+<script>
+document.querySelectorAll('pre').forEach(function(pre) {
+  var wrap = document.createElement('div');
+  wrap.className = 'code-block';
+  pre.parentNode.insertBefore(wrap, pre);
+  wrap.appendChild(pre);
+
+  var btn = document.createElement('button');
+  btn.className = 'copy-btn';
+  btn.textContent = 'Salin';
+  wrap.appendChild(btn);
+
+  btn.addEventListener('click', function() {
+    var code = pre.querySelector('code') || pre;
+    navigator.clipboard.writeText(code.innerText).then(function() {
+      btn.textContent = 'Disalin';
+      btn.classList.add('copied');
+      setTimeout(function() {
+        btn.textContent = 'Salin';
+        btn.classList.remove('copied');
+      }, 1500);
+    }).catch(function() {
+      var range = document.createRange();
+      range.selectNodeContents(code);
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    });
+  });
+});
+</script>
+</body>
+</html>

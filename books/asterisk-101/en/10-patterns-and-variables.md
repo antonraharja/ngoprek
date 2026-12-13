@@ -141,6 +141,13 @@ of `dialplan show` is correct, but the line number counts on from one
 file to the next.
 :::
 
+## More on this chapter
+
+Two pages go deeper, with more examples and homework:
+
+- [10a Which pattern wins](10a-which-pattern-wins.html)
+- [10b Working with values](10b-working-with-values.html)
+
 ## Homework
 
 The first two problems are on paper.

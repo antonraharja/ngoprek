@@ -149,6 +149,14 @@ and follow the steps with your finger. When a condition comes, decide
 which value it has and jump. Then compare with the console. If they
 differ, look at the last step where they agreed.
 
+## More on this chapter
+
+Two pages go deeper, with more examples and homework. Read them after the
+homework below, or come back to them later:
+
+- [09a Labels, jumps and loops](09a-labels-and-loops.md)
+- [09b Reading a dialplan step by step](09b-reading-step-by-step.md)
+
 ## Homework
 
 Copy each file to `/etc/asterisk/extensions.d/` under the name in its

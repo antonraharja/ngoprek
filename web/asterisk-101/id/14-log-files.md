@@ -169,6 +169,12 @@ Minta seseorang meneleponmu sementara kamu mengamati `full.log`. Bisakah kamu
 tahu dari file itu saja siapa yang lebih dulu menutup telepon?
 :::
 
+## Lebih lanjut tentang bab ini
+
+Satu halaman membahasnya lebih dalam, dengan contoh dan PR tambahan:
+
+- [14a Lima keluhan dan satu log](14a-complaints-and-the-log.md)
+
 ## PR
 
 Pakai `exercises/14/sample-full.log`.

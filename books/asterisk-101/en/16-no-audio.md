@@ -186,6 +186,12 @@ how much do the numbers of sent and received packets grow? With 20
 milliseconds of sound in each packet, how many should it be per second?
 :::
 
+## More on this chapter
+
+One page goes deeper, with more examples and homework:
+
+- [16a Three calls through a router](16a-three-nat-cases.html)
+
 ## Homework
 
 This chapter has no solutions page. The answers can be checked on your own

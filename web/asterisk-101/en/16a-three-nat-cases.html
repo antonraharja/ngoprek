@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>16a. Three calls through a router — Asterisk 101</title>
+  <meta name="description" content="Asterisk 101: Chapter 16 explained what NAT does to the SDP. This page goes through three calls, each first with the wrong settings and then with the...">
+  <meta name="author" content="Anton Raharja via Claude">
+  <meta name="keywords" content="asterisk, asterisk 22, pbx, ip pbx, voip, sip, pjsip, learn asterisk, asterisk tutorial, dialplan, voicemail, call queue, ivr, sip trunk, freepbx, ubuntu server">
+  <link rel="canonical" href="https://ngoprek.org/asterisk-101/en/16a-three-nat-cases.html">
+  <meta property="og:site_name" content="Ngoprek/Learn">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="16a. Three calls through a router — Asterisk 101">
+  <meta property="og:description" content="Asterisk 101: Chapter 16 explained what NAT does to the SDP. This page goes through three calls, each first with the wrong settings and then with the...">
+  <meta property="og:url" content="https://ngoprek.org/asterisk-101/en/16a-three-nat-cases.html">
+  <meta property="og:image" content="https://ngoprek.org/og-image.png?v=74f27f6198">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ngoprek/Learn: programming and informatics learning books, in English and Bahasa Indonesia">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="alternate" type="text/markdown" href="16a-three-nat-cases.md">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="id_ID">
+  <link rel="alternate" hreflang="en" href="https://ngoprek.org/asterisk-101/en/16a-three-nat-cases.html">
+  <link rel="alternate" hreflang="id" href="https://ngoprek.org/asterisk-101/id/16a-three-nat-cases.html">
+  <link rel="alternate" hreflang="x-default" href="https://ngoprek.org/asterisk-101/en/16a-three-nat-cases.html">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ngoprek/Learn", "item": "https://ngoprek.org/"}, {"@type": "ListItem", "position": 2, "name": "Asterisk 101", "item": "https://ngoprek.org/asterisk-101/en/index.html"}, {"@type": "ListItem", "position": 3, "name": "16a. Three calls through a router", "item": "https://ngoprek.org/asterisk-101/en/16a-three-nat-cases.html"}]}, {"@type": "TechArticle", "headline": "16a. Three calls through a router", "description": "Asterisk 101: Chapter 16 explained what NAT does to the SDP. This page goes through three calls, each first with the wrong settings and then with the...", "url": "https://ngoprek.org/asterisk-101/en/16a-three-nat-cases.html", "inLanguage": "en", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/", "isPartOf": {"@type": "Book", "name": "Asterisk 101", "url": "https://ngoprek.org/asterisk-101/en/index.html", "inLanguage": "en", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/"}}]}</script>
+  <link rel="stylesheet" href="../assets/style.css?v=38dd2a7799">
+</head>
+<body>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" hidden>
+<div class="layout">
+  <label for="nav-toggle" class="nav-burger" aria-label="Open menu" title="Menu">
+    <span></span><span></span><span></span>
+  </label>
+  <label for="nav-toggle" class="nav-backdrop" aria-label="Close menu"></label>
+  <aside class="sidebar">
+    <a class="home-link" href="../../index.html">All books</a>
+    <p class="book-title"><a href="../index.html">Asterisk 101</a></p>
+    <ul>
+<li><a href="index.html">Introduction</a></li>
+</ul>
+<details class="nav-section"><summary>Part 1 — Getting ready</summary><ul>
+<li><a href="01-what-is-a-pbx.html">01 What is a phone system?</a></li>
+<li><a href="02-linux-command-line.html">02 The Linux command line</a></li>
+<li><a href="03-ubuntu-server.html">03 Ubuntu Server and a fixed address</a></li>
+<li><a href="04-remote-access-ssh.html">04 Remote access with SSH</a></li>
+<li><a href="project-00-office-plan.html">Mini-project: Office plan</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 2 — First calls</summary><ul>
+<li><a href="05-installing-asterisk.html">05 Installing Asterisk</a></li>
+<li><a href="06-hello-friend.html">06 Hello, Friend</a></li>
+<li><a href="07-phone-to-phone-calls.html">07 Phone-to-phone calls</a></li>
+<li><a href="08-asterisk-console.html">08 The Asterisk console</a></li>
+<li><a href="project-01-config-backup.html">Mini-project: Configuration backup</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 3 — The dialplan</summary><ul>
+<li><a href="09-writing-a-dialplan.html">09 Writing a dialplan</a><ul>
+<li><a href="09a-labels-and-loops.html">09a Labels, jumps and loops</a></li>
+<li><a href="09b-reading-step-by-step.html">09b Reading a dialplan step by step</a></li>
+</ul></li>
+<li><a href="10-patterns-and-variables.html">10 Patterns and variables</a><ul>
+<li><a href="10a-which-pattern-wins.html">10a Which pattern wins</a></li>
+<li><a href="10b-working-with-values.html">10b Working with values</a></li>
+</ul></li>
+<li><a href="11-files-and-templates.html">11 Files and templates</a></li>
+<li><a href="12-structured-dialplan.html">12 A structured dialplan</a><ul>
+<li><a href="12a-permission-levels.html">12a Permission levels for a larger office</a></li>
+</ul></li>
+<li><a href="13-logic.html">13 Logic in the dialplan</a><ul>
+<li><a href="13a-opening-hours.html">13a Opening hours and holidays</a></li>
+<li><a href="13b-subroutines.html">13b Subroutines</a></li>
+<li><a href="13c-astdb.html">13c A memory for the dialplan</a></li>
+</ul></li>
+<li><a href="project-02-office-phone-system.html">Mini-project: Office phone system</a></li>
+</ul></details>
+<details class="nav-section" open><summary>Part 4 — Finding problems</summary><ul>
+<li><a href="14-log-files.html">14 Log files</a><ul>
+<li><a href="14a-complaints-and-the-log.html">14a Five complaints and one log</a></li>
+</ul></li>
+<li><a href="15-reading-sip.html">15 Reading SIP</a><ul>
+<li><a href="15a-failed-calls.html">15a Failed calls, message by message</a></li>
+<li><a href="15b-agreeing-on-a-codec.html">15b Agreeing on a codec</a></li>
+</ul></li>
+<li><a href="16-no-audio.html">16 No sound</a><ul>
+<li><a href="16a-three-nat-cases.html" class="current">16a Three calls through a router</a></li>
+</ul></li>
+<li><a href="project-03-broken-office.html">Mini-project: The broken office</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 5 — The outside world</summary><ul>
+<li><a href="17-trunk-between-two-servers.html">17 A trunk between two servers</a></li>
+<li><a href="18-registering-to-a-provider.html">18 Registering with a provider</a></li>
+<li><a href="19-outbound-routes.html">19 Calls to the outside</a></li>
+<li><a href="20-dahdi-cards.html">20 Analog phones and lines with DAHDI</a></li>
+<li><a href="project-04-two-offices.html">Mini-project: Two offices, one phone line</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 6 — Services</summary><ul>
+<li><a href="21-call-records.html">21 Call records</a></li>
+<li><a href="22-recording-prompts.html">22 Recording your own prompts</a></li>
+<li><a href="23-music-on-hold.html">23 Music on hold</a></li>
+<li><a href="24-conference-rooms.html">24 Conference rooms</a></li>
+<li><a href="25-ring-groups.html">25 Ring groups</a></li>
+<li><a href="26-queues.html">26 Queues</a></li>
+<li><a href="27-voice-menu.html">27 A voice menu</a></li>
+<li><a href="28-voicemail.html">28 Voicemail</a></li>
+<li><a href="29-video-calls.html">29 Video calls</a></li>
+<li><a href="project-05-support-desk.html">Mini-project: The support desk</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 7 — Running it safely</summary><ul>
+<li><a href="30-securing-the-server.html">30 Securing the server</a></li>
+<li><a href="31-encrypted-calls.html">31 Encrypted calls</a></li>
+<li><a href="32-fail2ban.html">32 Fail2ban</a></li>
+<li><a href="33-freepbx.html">33 FreePBX</a></li>
+<li><a href="project-06-office-pbx.html">Final project: Office PBX</a></li>
+</ul></details>
+    <div class="lang-switcher"><span class="lang-current">English</span> / <a href="../id/16a-three-nat-cases.html">Bahasa Indonesia</a></div>
+  </aside>
+  <main>
+    <article>
+      <h1 id="16a-three-calls-through-a-router">16a. Three calls through a
+router</h1>
+<p>Chapter 16 explained what NAT does to the SDP. This page goes through
+three calls, each first with the wrong settings and then with the right
+ones, so that you can recognise the pictures on your own server.</p>
+<p>The outputs are from a test network with the addresses of Chapter 16.
+The phone dials 86, the echo test, and after five seconds we count the
+packets.</p>
+<h2 id="three-things-to-look-at">Three things to look at</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Command</th>
+<th>Look at</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Where does the server think the phone is?</td>
+<td><code>pjsip show contacts</code></td>
+<td>the address after <code>@</code></td>
+</tr>
+<tr>
+<td>What did the server promise?</td>
+<td>SIP log, the <code>200 OK</code></td>
+<td><code>Contact:</code> and <code>c=</code></td>
+</tr>
+<tr>
+<td>Where does the sound really go?</td>
+<td><code>rtp set debug on</code></td>
+<td>the address after <code>Sent</code> and <code>Got</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Write the three answers side by side. In a healthy call, every
+address is one that the other side can reach.</p>
+<h2 id="case-1-the-phone-is-at-home">Case 1: the phone is at home</h2>
+<p>The server is on the internet with its own public address,
+203.0.113.50. Only the phone is behind a router. The three lines of the
+template are switched off:</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode ini"><code class="sourceCode ini"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="dt">rtp_symmetric</span><span class="ot">=</span><span class="kw">no</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="dt">force_rport</span><span class="ot">=</span><span class="kw">no</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="dt">rewrite_contact</span><span class="ot">=</span><span class="kw">no</span></span></code></pre></div>
+<pre><code>Contact:  102/sip:102@10.0.0.5:5060        Unavail
+
+Sent RTP packet to      10.0.0.5:20028
+Got  RTP packet from    198.51.100.7:48527
+
+Sent 246, Got 246</code></pre>
+<p>Both counters grow. <code>pjsip show channelstats</code> looks
+perfect, with no lost packets. And the phone hears nothing: not one of
+the 246 packets reached it. The server sent them to 10.0.0.5, the
+address from the SDP.</p>
+<div class="warn">
+<p><code>Sent</code> means "handed to the network", not "arrived".
+Asterisk does not notice when a packet is lost on its way out. Read the
+address, not the number.</p>
+</div>
+<p>The line with <code>Contact</code> shows a second problem. The
+address is private, so the check with <code>OPTIONS</code> gets no
+reply: <code>Unavail</code>. Calls <em>to</em> 102 fail with
+<code>CHANUNAVAIL</code>. The phone can call, but nobody can call
+it.</p>
+<p>With all three lines set to <code>yes</code>, as in the book:</p>
+<pre><code>Contact:  102/sip:102@198.51.100.7:41759   Avail
+
+Sent RTP packet to      198.51.100.7:43697
+Got  RTP packet from    198.51.100.7:43697</code></pre>
+<p><code>Sent</code> and <code>Got</code> show the same address and
+port. That is the sign that <code>rtp_symmetric</code> works. The SDP of
+the phone still says 10.0.0.5. The server just no longer believes
+it.</p>
+<p>The two ports, 41759 and 43697, were chosen by the router at home:
+one for SIP and one for the sound. The phone itself uses other ones.</p>
+<h2 id="case-2-the-server-is-behind-a-router-too">Case 2: the server is
+behind a router too</h2>
+<p>Now the server is in the office, at 192.168.1.12. The office router
+passes 5060 and the RTP ports on to it. The phone lines are right, but
+the <code>external_</code> lines are missing. The <code>200 OK</code>
+says:</p>
+<pre><code>Contact: &lt;sip:192.168.1.12:5060&gt;
+c=IN IP4 192.168.1.12
+m=audio 10178 RTP/AVP 9 0 8 101
+
+Sent RTP packet to      10.0.0.5:20188
+Sent 1100, Got 0      (at the end of the call)</code></pre>
+<p>The phone at home sends its sound to 192.168.1.12, and its router has
+no way to get it there. So nothing arrives at the server:
+<code>Got 0</code>.</p>
+<p>But why does the server send to 10.0.0.5, although
+<code>rtp_symmetric=yes</code> is set? The option means: send to where
+the sound <em>comes from</em>. No sound comes, so there is nothing to
+learn, and Asterisk keeps the address from the SDP. One wrong address
+makes <strong>both</strong> directions silent.</p>
+<div class="flowchart"><svg class="fc" width="202" height="372" viewBox="-59 0 202 372" role="img" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="fc-arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" class="fc-arrowhead"/></marker></defs>
+<path class="fc-edge" d="M 42.0,70.0 L 42.0,110.0" fill="none" marker-end="url(#fc-arrow)"/>
+<path class="fc-edge" d="M 42.0,166.0 L 42.0,206.0" fill="none" marker-end="url(#fc-arrow)"/>
+<path class="fc-edge" d="M 42.0,262.0 L 42.0,302.0" fill="none" marker-end="url(#fc-arrow)"/>
+<rect class="fc-action" x="-16" y="14" width="116" height="56" rx="6"/><text class="fc-text" text-anchor="middle" dominant-baseline="central"><tspan x="42" y="33.5">200 OK says</tspan><tspan x="42" y="50.5">192.168.1.12</tspan></text>
+<rect class="fc-action" x="-41" y="110" width="167" height="56" rx="6"/><text class="fc-text" text-anchor="middle" dominant-baseline="central"><tspan x="42" y="129.5">The phone sends its</tspan><tspan x="42" y="146.5">sound to nowhere</tspan></text>
+<rect class="fc-action" x="-31" y="206" width="145" height="56" rx="6"/><text class="fc-text" text-anchor="middle" dominant-baseline="central"><tspan x="42" y="225.5">The server gets</tspan><tspan x="42" y="242.5">no packet: Got 0</tspan></text>
+<rect class="fc-action" x="-45" y="302" width="174" height="56" rx="6"/><text class="fc-text" text-anchor="middle" dominant-baseline="central"><tspan x="42" y="321.5">rtp_symmetric learns</tspan><tspan x="42" y="338.5">nothing: 10.0.0.5</tspan></text>
+</svg></div>
+
+<p>Repair the server first. Changing the settings of the phone does not
+help here.</p>
+<p>There is a second sign. The <code>ACK</code> goes to the address in
+<code>Contact</code>, also 192.168.1.12, and is lost as well. The server
+repeats its <code>200 OK</code> again and again and gives up after 32
+seconds:</p>
+<pre><code>[11:31:40] Executing [86@office:1] Answer(&quot;PJSIP/102-00000000&quot;, &quot;&quot;)
+[11:32:12] Spawn extension (office, 86, 3) exited non-zero on &#39;PJSIP/102-00000000&#39;</code></pre>
+<p>A call that always ends after 32 seconds is a lost <code>ACK</code>.
+Remember the number.</p>
+<p>With the <code>external_</code> lines from Chapter 16:</p>
+<pre><code>Contact: &lt;sip:203.0.113.10:5060&gt;
+c=IN IP4 203.0.113.10
+
+Sent RTP packet to      198.51.100.7:43999
+Got  RTP packet from    198.51.100.7:43999
+Sent 246, Got 246</code></pre>
+<h2 id="case-3-the-forgotten-network">Case 3: the forgotten network</h2>
+<p>The phones at home work. A week later the warehouse gets its own
+network, 192.168.2.0/24. It is in the same building, without NAT in
+between. Phone 104 registers, calls 86, and hears that it may not dial
+this number. That is right for the warehouse. But its own sound does not
+arrive:</p>
+<pre><code>Contact:  104/sip:104@192.168.2.104:5060   Avail
+
+Contact: &lt;sip:203.0.113.10:5060&gt;
+c=IN IP4 203.0.113.10
+
+Sent RTP packet to      192.168.2.104:20126
+Sent 225, Got 0</code></pre>
+<p>The server tells a phone <em>inside the building</em> to send its
+sound to the public address. <code>local_net</code> only names
+192.168.1.0/24, so for Asterisk the warehouse is "outside". The packets
+go to the router from the wrong side, and most routers do not turn them
+around. The phone hears the server, and the server does not hear the
+phone. The <code>ACK</code> takes the same wrong way, so this call would
+end after 32 seconds too.</p>
+<p>One line is missing.
+<a class="src-link" href="../exercises/16/practice/16a-two-networks.conf" target="_blank" rel="noopener"><code>exercises/16/practice/16a-two-networks.conf</code></a>:</p>
+<div class="sourceCode" id="cb8"><pre
+class="sourceCode ini"><code class="sourceCode ini"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co">; Every network that reaches the server without NAT, one line for each.</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="dt">local_net</span><span class="ot">=</span><span class="st">192.168.1.0/24</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="dt">local_net</span><span class="ot">=</span><span class="st">192.168.2.0/24</span></span></code></pre></div>
+<p>After a restart of Asterisk:</p>
+<pre><code>c=IN IP4 192.168.1.12
+Sent 249, Got 250</code></pre>
+<p>Do not forget the networks that you do not see: a second building, a
+VPN, the network for the telephones. If a device reaches the server
+without NAT, its network belongs in this list.</p>
+<h2 id="the-three-pictures">The three pictures</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th><code>Sent</code> to</th>
+<th><code>Got</code></th>
+<th><code>c=</code> in our <code>200 OK</code></th>
+<th>Look at</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>private address of the phone</td>
+<td>yes</td>
+<td>right</td>
+<td><code>rtp_symmetric</code></td>
+</tr>
+<tr>
+<td>private address of the phone</td>
+<td>no</td>
+<td>private address of the server</td>
+<td><code>external_media_address</code></td>
+</tr>
+<tr>
+<td>right</td>
+<td>no</td>
+<td>public address, for a phone inside</td>
+<td><code>local_net</code></td>
+</tr>
+<tr>
+<td>private address of the phone</td>
+<td>no</td>
+<td>right</td>
+<td>RTP ports in router and firewall</td>
+</tr>
+<tr>
+<td>right, same as <code>Got</code></td>
+<td>yes</td>
+<td>right</td>
+<td>Not NAT. Test the phone itself.</td>
+</tr>
+</tbody>
+</table></div>
+<p>The fourth line looks like the second one. There is only one
+difference, the address in our own <code>200 OK</code>. That is why you
+need the SIP log as well as the RTP debug.</p>
+<div class="note">
+<p>For case 1 we could look at what arrives at the phone, because the
+phone was a computer. With a real phone you cannot. Its owner can tell
+you, though: "I hear nothing" and "they do not hear me" are two
+different faults.</p>
+</div>
+<div class="try-this">
+<p>Make a healthy call from a phone in your office and fill in the three
+answers from the top of the page. Keep the note. When something breaks,
+you can compare instead of guess.</p>
+</div>
+<h2 id="homework">Homework</h2>
+<div class="homework">
+<h3 id="problem-1--three-calls">Problem 1 — Three calls</h3>
+<p><a class="src-link" href="../exercises/16/homework/16a-01-three-calls.txt" target="_blank" rel="noopener"><code>exercises/16/homework/16a-01-three-calls.txt</code></a> shows three
+calls without sound. Which setting is wrong in each? Who hears
+something, and who does not?</p>
+<h3 id="problem-2--which-networks">Problem 2 — Which networks?</h3>
+<p>The server is 192.168.1.12 behind a router. These phones
+register:</p>
+<ol type="1">
+<li>192.168.1.0/24, the office.</li>
+<li>192.168.5.0/24, Wi-Fi in the same building, connected without
+NAT.</li>
+<li>10.8.0.0/24, colleagues on a VPN that ends in the office.</li>
+<li>A phone at home, whose router gives out 192.168.1.0/24 as well.</li>
+</ol>
+<p>Write the <code>local_net</code> lines. Is number 4 a problem?</p>
+<h3 id="challenge--32-seconds">Challenge — 32 seconds</h3>
+<p>Find a call in your log that ended after about 32 seconds, or look
+for one with <code>calls.sh</code> from <a
+href="14a-complaints-and-the-log.html">14a</a>. How can you prove that
+the <code>ACK</code> was lost, and that the caller did not simply hang
+up?</p>
+</div>
+<p>Stuck or finished? Open the <a
+href="16a-three-nat-cases-solutions.html">homework solutions
+page</a>.</p>
+
+    </article>
+    <nav class="pager">
+      <a class="prev" href="16-no-audio.html">16 No sound</a>
+      <a class="next" href="16a-three-nat-cases-solutions.html">16a Homework solutions</a>
+    </nav>
+    <p class="license">Text licensed under <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>. Code in exercises and projects licensed under <a href="https://www.apache.org/licenses/LICENSE-2.0" rel="license">Apache License 2.0</a>.</p>
+  </main>
+</div>
+<script>
+document.querySelectorAll('pre').forEach(function(pre) {
+  var wrap = document.createElement('div');
+  wrap.className = 'code-block';
+  pre.parentNode.insertBefore(wrap, pre);
+  wrap.appendChild(pre);
+
+  var btn = document.createElement('button');
+  btn.className = 'copy-btn';
+  btn.textContent = 'Copy';
+  wrap.appendChild(btn);
+
+  btn.addEventListener('click', function() {
+    var code = pre.querySelector('code') || pre;
+    navigator.clipboard.writeText(code.innerText).then(function() {
+      btn.textContent = 'Copied';
+      btn.classList.add('copied');
+      setTimeout(function() {
+        btn.textContent = 'Copy';
+        btn.classList.remove('copied');
+      }, 1500);
+    }).catch(function() {
+      var range = document.createRange();
+      range.selectNodeContents(code);
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    });
+  });
+});
+</script>
+</body>
+</html>

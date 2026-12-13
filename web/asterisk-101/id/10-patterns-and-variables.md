@@ -142,6 +142,13 @@ Kalau dialplan terdiri dari beberapa file, nama file di output
 file berikutnya.
 :::
 
+## Lebih lanjut tentang bab ini
+
+Dua halaman membahasnya lebih dalam, dengan contoh dan PR tambahan:
+
+- [10a Pattern mana yang menang](10a-which-pattern-wins.md)
+- [10b Bekerja dengan nilai](10b-working-with-values.md)
+
 ## PR
 
 Dua soal pertama dikerjakan di kertas.

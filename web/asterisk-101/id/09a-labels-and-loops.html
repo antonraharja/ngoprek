@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>09a. Label, lompatan, dan perulangan — Asterisk 101</title>
+  <meta name="description" content="Asterisk 101: Bab 9 memakai satu label dan satu GotoIf. Halaman ini melihat keduanya lebih dekat: bagaimana langkah diberi nomor, cara-cara menulis...">
+  <meta name="author" content="Anton Raharja via Claude">
+  <meta name="keywords" content="asterisk, asterisk 22, pbx, ip pbx, voip, sip, pjsip, belajar asterisk, tutorial asterisk, dialplan, voicemail, antrean telepon, ivr, sip trunk, freepbx, ubuntu server">
+  <link rel="canonical" href="https://ngoprek.org/asterisk-101/id/09a-labels-and-loops.html">
+  <meta property="og:site_name" content="Ngoprek/Learn">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="09a. Label, lompatan, dan perulangan — Asterisk 101">
+  <meta property="og:description" content="Asterisk 101: Bab 9 memakai satu label dan satu GotoIf. Halaman ini melihat keduanya lebih dekat: bagaimana langkah diberi nomor, cara-cara menulis...">
+  <meta property="og:url" content="https://ngoprek.org/asterisk-101/id/09a-labels-and-loops.html">
+  <meta property="og:image" content="https://ngoprek.org/og-image.png?v=74f27f6198">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ngoprek/Learn: programming and informatics learning books, in English and Bahasa Indonesia">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="alternate" type="text/markdown" href="09a-labels-and-loops.md">
+  <meta property="og:locale" content="id_ID">
+  <meta property="og:locale:alternate" content="en_US">
+  <link rel="alternate" hreflang="en" href="https://ngoprek.org/asterisk-101/en/09a-labels-and-loops.html">
+  <link rel="alternate" hreflang="id" href="https://ngoprek.org/asterisk-101/id/09a-labels-and-loops.html">
+  <link rel="alternate" hreflang="x-default" href="https://ngoprek.org/asterisk-101/en/09a-labels-and-loops.html">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ngoprek/Learn", "item": "https://ngoprek.org/"}, {"@type": "ListItem", "position": 2, "name": "Asterisk 101", "item": "https://ngoprek.org/asterisk-101/id/index.html"}, {"@type": "ListItem", "position": 3, "name": "09a. Label, lompatan, dan perulangan", "item": "https://ngoprek.org/asterisk-101/id/09a-labels-and-loops.html"}]}, {"@type": "TechArticle", "headline": "09a. Label, lompatan, dan perulangan", "description": "Asterisk 101: Bab 9 memakai satu label dan satu GotoIf. Halaman ini melihat keduanya lebih dekat: bagaimana langkah diberi nomor, cara-cara menulis...", "url": "https://ngoprek.org/asterisk-101/id/09a-labels-and-loops.html", "inLanguage": "id", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/", "isPartOf": {"@type": "Book", "name": "Asterisk 101", "url": "https://ngoprek.org/asterisk-101/id/index.html", "inLanguage": "id", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/"}}]}</script>
+  <link rel="stylesheet" href="../assets/style.css?v=38dd2a7799">
+</head>
+<body>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" hidden>
+<div class="layout">
+  <label for="nav-toggle" class="nav-burger" aria-label="Buka menu" title="Menu">
+    <span></span><span></span><span></span>
+  </label>
+  <label for="nav-toggle" class="nav-backdrop" aria-label="Tutup menu"></label>
+  <aside class="sidebar">
+    <a class="home-link" href="../../index.html">Semua buku</a>
+    <p class="book-title"><a href="../index.html">Asterisk 101</a></p>
+    <ul>
+<li><a href="index.html">Pengantar</a></li>
+</ul>
+<details class="nav-section"><summary>Bagian 1 — Persiapan</summary><ul>
+<li><a href="01-what-is-a-pbx.html">01 Apa itu sistem telepon?</a></li>
+<li><a href="02-linux-command-line.html">02 Baris perintah Linux</a></li>
+<li><a href="03-ubuntu-server.html">03 Ubuntu Server dan alamat tetap</a></li>
+<li><a href="04-remote-access-ssh.html">04 Akses jarak jauh dengan SSH</a></li>
+<li><a href="project-00-office-plan.html">Mini-proyek: Rencana kantor</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 2 — Panggilan pertama</summary><ul>
+<li><a href="05-installing-asterisk.html">05 Menginstal Asterisk</a></li>
+<li><a href="06-hello-friend.html">06 Halo, Teman</a></li>
+<li><a href="07-phone-to-phone-calls.html">07 Panggilan antartelepon</a></li>
+<li><a href="08-asterisk-console.html">08 Console Asterisk</a></li>
+<li><a href="project-01-config-backup.html">Mini-proyek: Backup konfigurasi</a></li>
+</ul></details>
+<details class="nav-section" open><summary>Bagian 3 — Dialplan</summary><ul>
+<li><a href="09-writing-a-dialplan.html">09 Menulis dialplan</a><ul>
+<li><a href="09a-labels-and-loops.html" class="current">09a Label, lompatan, dan perulangan</a></li>
+<li><a href="09b-reading-step-by-step.html">09b Membaca dialplan langkah demi langkah</a></li>
+</ul></li>
+<li><a href="10-patterns-and-variables.html">10 Pattern dan variabel</a><ul>
+<li><a href="10a-which-pattern-wins.html">10a Pattern mana yang menang</a></li>
+<li><a href="10b-working-with-values.html">10b Bekerja dengan nilai</a></li>
+</ul></li>
+<li><a href="11-files-and-templates.html">11 File dan template</a></li>
+<li><a href="12-structured-dialplan.html">12 Dialplan yang terstruktur</a><ul>
+<li><a href="12a-permission-levels.html">12a Tingkat izin untuk kantor yang lebih besar</a></li>
+</ul></li>
+<li><a href="13-logic.html">13 Logika dalam dialplan</a><ul>
+<li><a href="13a-opening-hours.html">13a Jam buka dan hari libur</a></li>
+<li><a href="13b-subroutines.html">13b Subrutin</a></li>
+<li><a href="13c-astdb.html">13c Ingatan untuk dialplan</a></li>
+</ul></li>
+<li><a href="project-02-office-phone-system.html">Mini-proyek: Sistem telepon kantor</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 4 — Mencari masalah</summary><ul>
+<li><a href="14-log-files.html">14 File log</a><ul>
+<li><a href="14a-complaints-and-the-log.html">14a Lima keluhan dan satu log</a></li>
+</ul></li>
+<li><a href="15-reading-sip.html">15 Membaca SIP</a><ul>
+<li><a href="15a-failed-calls.html">15a Panggilan gagal, pesan demi pesan</a></li>
+<li><a href="15b-agreeing-on-a-codec.html">15b Menyepakati codec</a></li>
+</ul></li>
+<li><a href="16-no-audio.html">16 Tidak ada suara</a><ul>
+<li><a href="16a-three-nat-cases.html">16a Tiga panggilan melalui router</a></li>
+</ul></li>
+<li><a href="project-03-broken-office.html">Mini-proyek: Kantor yang rusak</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 5 — Dunia luar</summary><ul>
+<li><a href="17-trunk-between-two-servers.html">17 Trunk antara dua server</a></li>
+<li><a href="18-registering-to-a-provider.html">18 Registrasi ke provider</a></li>
+<li><a href="19-outbound-routes.html">19 Panggilan keluar</a></li>
+<li><a href="20-dahdi-cards.html">20 Telepon dan saluran analog dengan DAHDI</a></li>
+<li><a href="project-04-two-offices.html">Mini-proyek: Dua kantor, satu saluran telepon</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 6 — Layanan</summary><ul>
+<li><a href="21-call-records.html">21 Catatan panggilan</a></li>
+<li><a href="22-recording-prompts.html">22 Merekam prompt sendiri</a></li>
+<li><a href="23-music-on-hold.html">23 Musik tunggu</a></li>
+<li><a href="24-conference-rooms.html">24 Ruang konferensi</a></li>
+<li><a href="25-ring-groups.html">25 Ring group</a></li>
+<li><a href="26-queues.html">26 Queue</a></li>
+<li><a href="27-voice-menu.html">27 Menu suara</a></li>
+<li><a href="28-voicemail.html">28 Voicemail</a></li>
+<li><a href="29-video-calls.html">29 Panggilan video</a></li>
+<li><a href="project-05-support-desk.html">Mini-proyek: Meja dukungan</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 7 — Menjalankannya dengan aman</summary><ul>
+<li><a href="30-securing-the-server.html">30 Mengamankan server</a></li>
+<li><a href="31-encrypted-calls.html">31 Panggilan terenkripsi</a></li>
+<li><a href="32-fail2ban.html">32 Fail2ban</a></li>
+<li><a href="33-freepbx.html">33 FreePBX</a></li>
+<li><a href="project-06-office-pbx.html">Proyek akhir: PBX kantor</a></li>
+</ul></details>
+    <div class="lang-switcher"><a href="../en/09a-labels-and-loops.html">English</a> / <span class="lang-current">Bahasa Indonesia</span></div>
+  </aside>
+  <main>
+    <article>
+      <h1 id="09a-label-lompatan-dan-perulangan">09a. Label, lompatan, dan
+perulangan</h1>
+<p>Bab 9 memakai satu label dan satu <code>GotoIf</code>. Halaman ini
+melihat keduanya lebih dekat: bagaimana langkah diberi nomor, cara-cara
+menulis lompatan, jawaban tersendiri untuk setiap hasil
+<code>Dial</code>, dan perulangan yang berhenti sendiri.</p>
+<p>Contoh-contohnya ada di
+<a class="src-link" href="../exercises/09/practice/09a-jumps.conf" target="_blank" rel="noopener"><code>exercises/09/practice/09a-jumps.conf</code></a>:</p>
+<pre><code>$ sudo install -o asterisk -g asterisk -m 640 exercises/09/practice/09a-jumps.conf /etc/asterisk/extensions.d/
+$ sudo asterisk -rx &quot;dialplan reload&quot;</code></pre>
+<div class="note">
+<p>Extension yang diawali 4 adalah untuk latihan: 4, nomor bab, sebuah
+angka. 4091 adalah yang pertama dari Bab 9.</p>
+</div>
+<h2 id="n-menjadi-berapa"><code>n</code> menjadi berapa?</h2>
+<p>Kamu menulis <code>n</code>, Asterisk yang menghitung.
+<code>dialplan show</code> menampilkan hasilnya:</p>
+<pre><code>$ sudo asterisk -rx &quot;dialplan show 4092@office&quot;
+  &#39;4092&#39; =&gt;         1. Set(TRY=1)
+     [ring]         2. NoOp(Attempt ${TRY} of 3)
+                    3. Dial(PJSIP/102,8)
+                    4. Set(TRY=$[${TRY} + 1])
+                    5. GotoIf($[${TRY} &gt; 3]?give-up)
+                    6. Playback(pls-hold-while-try)
+                    7. Goto(ring)
+     [give-up]      8. Playback(vm-nobodyavail)
+                    9. Hangup()</code></pre>
+<p>Nomor-nomor ini sama dengan yang ditampilkan console, seperti pada
+<code>[4092@office:3]</code>. Label ditulis di dalam kurung siku.</p>
+<p>Kamu bisa menulis <code>Goto(2)</code> sebagai ganti
+<code>Goto(ring)</code>. Jangan lakukan itu. Saat kamu menambahkan satu
+baris di atasnya, nomor 2 menjadi langkah yang lain, dan lompatannya
+salah tempat. Label ikut berpindah bersama barisnya.</p>
+<h2 id="tiga-cara-menulis-tujuan">Tiga cara menulis tujuan</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Ditulis</th>
+<th>Menuju</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Goto(ring)</code></td>
+<td>label di extension yang sama</td>
+</tr>
+<tr>
+<td><code>Goto(4092,ring)</code></td>
+<td>label di extension lain dalam context yang sama</td>
+</tr>
+<tr>
+<td><code>Goto(office,4092,1)</code></td>
+<td>langkah mana pun di context mana pun</td>
+</tr>
+</tbody>
+</table></div>
+<p>Makin banyak bagian yang tidak ditulis, makin dekat tujuannya. Bagian
+terakhir selalu berupa label atau nomor.</p>
+<p><code>GotoIf</code> menerima jenis tujuan yang sama, dan boleh punya
+dua:</p>
+<pre><code>GotoIf(condition?yes:no)</code></pre>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Ditulis</th>
+<th>Kondisi benar</th>
+<th>Kondisi salah</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GotoIf(...?busy)</code></td>
+<td>ke <code>busy</code></td>
+<td>baris berikutnya</td>
+</tr>
+<tr>
+<td><code>GotoIf(...?busy:free)</code></td>
+<td>ke <code>busy</code></td>
+<td>ke <code>free</code></td>
+</tr>
+<tr>
+<td><code>GotoIf(...?:free)</code></td>
+<td>baris berikutnya</td>
+<td>ke <code>free</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="satu-jawaban-untuk-setiap-hasil">Satu jawaban untuk setiap
+hasil</h2>
+<p>Bab 9 hanya membedakan <code>BUSY</code> dari yang lainnya. 4091
+punya jawaban untuk setiap hasil:</p>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode ini"><code class="sourceCode ini"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="dt">exten </span><span class="ot">=</span><span class="st"> 4091,1,NoOp(Each result has its own answer)</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Dial(PJSIP/102,10)</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,GotoIf($[&quot;${DIALSTATUS}&quot; = &quot;BUSY&quot;]?busy)</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,GotoIf($[&quot;${DIALSTATUS}&quot; = &quot;NOANSWER&quot;]?noanswer)</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,GotoIf($[&quot;${DIALSTATUS}&quot; = &quot;CHANUNAVAIL&quot;]?offline)</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Playback(something-terribly-wrong)</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Hangup()</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n(busy),Playback(extension&amp;is-in-use)</span></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Hangup()</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n(noanswer),Playback(vm-nobodyavail)</span></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Hangup()</span></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n(offline),Playback(extension&amp;vm-isunavail)</span></span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Hangup()</span></span></code></pre></div>
+<p>Bentuknya selalu sama:</p>
+<ol type="1">
+<li>Satu <code>GotoIf</code> untuk setiap kemungkinan.</li>
+<li>Setelah yang terakhir, apa yang terjadi kalau <em>tidak ada</em>
+yang cocok. Jangan pernah melewatkan ini. Di sini bagian itu menangani
+<code>CONGESTION</code>.</li>
+<li>Satu blok untuk setiap label, dan setiap blok diakhiri
+<code>Hangup()</code>.</li>
+</ol>
+<p>Saat 102 sibuk:</p>
+<pre><code>-- Executing [4091@office:2] Dial(&quot;PJSIP/101-00000003&quot;, &quot;PJSIP/102,10&quot;) in new stack
+-- Called PJSIP/102
+  == Everyone is busy/congested at this time (1:1/0/0)
+-- Executing [4091@office:3] GotoIf(&quot;PJSIP/101-00000003&quot;, &quot;1?busy&quot;) in new stack
+-- Goto (office,4091,8)
+-- Executing [4091@office:8] Playback(&quot;PJSIP/101-00000003&quot;, &quot;extension&amp;is-in-use&quot;) in new stack</code></pre>
+<p><code>ANSWER</code> dan <code>CANCEL</code> tidak perlu blok. Setelah
+panggilan dijawab, atau saat penelepon sudah menutup telepon, tidak ada
+lagi yang mendengarkan.</p>
+<div class="try-this">
+<p>Hubungi 4091 tiga kali: tolak panggilannya di 102, biarkan berdering,
+lalu matikan teleponnya. (Bab 7 menjelaskan kenapa setelah itu kamu
+harus menunggu dua menit.) Catat nilai sebelum <code>?</code> di setiap
+baris <code>GotoIf</code>.</p>
+</div>
+<h2 id="perulangan-dengan-batas">Perulangan dengan batas</h2>
+<p>4092 membuat telepon 102 berdering sampai tiga kali. Ini daftar di
+atas sebagai gambar:</p>
+<div class="flowchart"><svg class="fc" width="565" height="460" viewBox="2 8 565 460" role="img" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="fc-arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" class="fc-arrowhead"/></marker></defs>
+<path class="fc-edge" d="M 252.0,62.0 L 252.0,110.0" fill="none" marker-end="url(#fc-arrow)"/>
+<path class="fc-edge" d="M 252.0,166.0 L 252.0,214.0" fill="none" marker-end="url(#fc-arrow)"/>
+<path class="fc-edge" d="M 252.0,254.0 L 252.0,302.5" fill="none" marker-end="url(#fc-arrow)"/>
+<path class="fc-edge" d="M 252.0,357.5 L 252.0,398.0" fill="none" marker-end="url(#fc-arrow)"/><text class="fc-label" x="252" y="374" text-anchor="middle">tidak</text>
+<path class="fc-edge" d="M 312.8,330.0 L 462.0,330.0 L 462.0,406.0" fill="none" marker-end="url(#fc-arrow)"/><text class="fc-label" x="387" y="326" text-anchor="middle">ya</text>
+<path class="fc-edge" d="M 193.8,426.0 L 16.0,426.0 L 16.0,138.0 L 186.6,138.0" fill="none" marker-end="url(#fc-arrow)"/>
+<rect class="fc-action" x="212" y="22" width="80" height="40" rx="6"/><text class="fc-text" text-anchor="middle" dominant-baseline="central"><tspan x="252" y="42.0">TRY = 1</tspan></text>
+<rect class="fc-action" x="187" y="110" width="131" height="56" rx="6"/><text class="fc-text" text-anchor="middle" dominant-baseline="central"><tspan x="252" y="129.5">Bunyikan 102</tspan><tspan x="252" y="146.5">selama 8 detik</tspan></text>
+<rect class="fc-action" x="190" y="214" width="124" height="40" rx="6"/><text class="fc-text" text-anchor="middle" dominant-baseline="central"><tspan x="252" y="234.0">TRY = TRY + 1</tspan></text>
+<polygon class="fc-decision" points="252,302 313,330 252,358 191,330"/><text class="fc-text" text-anchor="middle" dominant-baseline="central"><tspan x="252" y="330.0">TRY &gt; 3?</tspan></text>
+<rect class="fc-action" x="194" y="398" width="116" height="56" rx="6"/><text class="fc-text" text-anchor="middle" dominant-baseline="central"><tspan x="252" y="417.5">&quot;Please hold</tspan><tspan x="252" y="434.5">while I try&quot;</tspan></text>
+<rect class="fc-action" x="371" y="406" width="181" height="40" rx="6"/><text class="fc-text" text-anchor="middle" dominant-baseline="central"><tspan x="462" y="426.0">&quot;Nobody is available&quot;</tspan></text>
+</svg></div>
+
+<p>Setiap perulangan membutuhkan empat bagian ini:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Bagian</th>
+<th>Di 4092</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>nilai awal, <strong>sebelum</strong> label</td>
+<td><code>Set(TRY=1)</code></td>
+</tr>
+<tr>
+<td>label tempat setiap putaran dimulai</td>
+<td><code>n(ring)</code></td>
+</tr>
+<tr>
+<td>perubahan di setiap putaran</td>
+<td><code>Set(TRY=$[${TRY} + 1])</code></td>
+</tr>
+<tr>
+<td>pemeriksaan untuk keluar dari perulangan</td>
+<td><code>GotoIf($[${TRY} &gt; 3]?give-up)</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Akhir putaran ketiga:</p>
+<pre><code>-- Executing [4092@office:2] NoOp(&quot;PJSIP/101-00000005&quot;, &quot;Attempt 3 of 3&quot;) in new stack
+-- Executing [4092@office:3] Dial(&quot;PJSIP/101-00000005&quot;, &quot;PJSIP/102,8&quot;) in new stack
+-- Nobody picked up in 8000 ms
+-- Executing [4092@office:4] Set(&quot;PJSIP/101-00000005&quot;, &quot;TRY=4&quot;) in new stack
+-- Executing [4092@office:5] GotoIf(&quot;PJSIP/101-00000005&quot;, &quot;1?give-up&quot;) in new stack
+-- Goto (office,4092,8)</code></pre>
+<p>Nilai <code>TRY</code> di akhir adalah 4, padahal teleponnya
+berdering tiga kali: pemeriksaannya ada setelah penambahan. Kalau sebuah
+perulangan berjalan satu kali terlalu banyak atau kurang, lihat nilai
+awalnya dan <code>&gt;</code> atau <code>&gt;=</code>-nya.</p>
+<div class="warn">
+<p>Perulangan tanpa akhir berjalan sampai penelepon menutup telepon.
+Kalau tidak ada yang memakan waktu di dalamnya, perulangan itu berjalan
+ribuan kali per detik dan membuat prosesor sibuk. <code>Wait(1)</code>
+di dalam perulangan membatasi kerugiannya. Sebuah penghitung
+mencegahnya.</p>
+</div>
+<h2 id="saat-langkahnya-habis">Saat langkahnya habis</h2>
+<p>4093 tidak punya <code>Hangup()</code> sebelum labelnya, dan tidak
+ada juga di akhir:</p>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode ini"><code class="sourceCode ini"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="dt">exten </span><span class="ot">=</span><span class="st"> 4093,1,GotoIf($[&quot;${CALLERID(num)}&quot; = &quot;101&quot;]?desk)</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Playback(beep)</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n(desk),Playback(hello-world)</span></span></code></pre></div>
+<p>Telepon 101 hanya mendengar "hello world", karena melompat. Telepon
+102 mendengar keduanya:</p>
+<pre><code>-- Executing [4093@office:1] GotoIf(&quot;PJSIP/102-0000004e&quot;, &quot;0?desk&quot;) in new stack
+-- Executing [4093@office:2] Playback(&quot;PJSIP/102-0000004e&quot;, &quot;beep&quot;) in new stack
+-- Executing [4093@office:3] Playback(&quot;PJSIP/102-0000004e&quot;, &quot;hello-world&quot;) in new stack
+-- Auto fallthrough, channel &#39;PJSIP/102-0000004e&#39; status is &#39;UNKNOWN&#39;</code></pre>
+<p>Label hanyalah sebuah nama. Label tidak menghentikan langkah-langkah
+di atasnya untuk terus masuk ke sana. <code>Auto fallthrough</code>
+berarti: tidak ada langkah berikutnya, jadi Asterisk mengakhiri
+panggilan. Panggilannya tetap berakhir, tapi tulislah
+<code>Hangup()</code>. Pembaca berikutnya jadi tahu bahwa itu memang
+maksudmu.</p>
+<h2 id="label-yang-tidak-ada">Label yang tidak ada</h2>
+<p>4094 melompat ke <code>goodbye</code>, padahal labelnya bernama
+<code>bye</code>:</p>
+<pre><code>-- Executing [4094@office:2] Goto(&quot;PJSIP/101-0000000a&quot;, &quot;goodbye&quot;) in new stack
+NOTICE[...]: pbx.c: No such label &#39;goodbye&#39; in extension &#39;4094&#39; in context &#39;office&#39;
+WARNING[...]: pbx.c: Priority &#39;goodbye&#39; must be a number &gt; 0, or valid label
+  == Spawn extension (office, 4094, 2) exited non-zero on &#39;PJSIP/101-0000000a&#39;</code></pre>
+<p>Panggilannya terputus. <code>dialplan reload</code> tidak mengeluh,
+karena Asterisk baru mencari label saat ada panggilan yang sampai di
+sana. Jadi setelah sebuah perubahan, coba setiap cabang satu kali, bukan
+hanya yang kamu perkirakan.</p>
+<h2 id="pr">PR</h2>
+<div class="homework">
+<h3 id="soal-1--sibuk-coba-lagi">Soal 1 — Sibuk, coba lagi</h3>
+<p>3095 membuat telepon 102 berdering. Kalau sibuk, 3095 mengucapkan
+<code>pls-hold-while-try</code>, menunggu lima detik, lalu mencoba lagi,
+paling banyak empat kali.
+<a class="src-link" href="../exercises/09/homework/09a-01-busy-retry.conf" target="_blank" rel="noopener"><code>exercises/09/homework/09a-01-busy-retry.conf</code></a>.</p>
+<h3 id="soal-2--perulangan-yang-tidak-pernah-selesai">Soal 2 —
+Perulangan yang tidak pernah selesai</h3>
+<p>3096 seharusnya mengucapkan 1, 2, 3, dan goodbye. Ada dua kesalahan
+di dalamnya. Tebak apa yang akan kamu dengar sebelum menelepon.
+<a class="src-link" href="../exercises/09/homework/09a-02-fix-the-loop.conf" target="_blank" rel="noopener"><code>exercises/09/homework/09a-02-fix-the-loop.conf</code></a>.</p>
+<h3 id="tantangan--balikkan">Tantangan — Balikkan</h3>
+<p>Tulis <code>GotoIf</code> pertama dari 4093 supaya bunyi bip hanya
+diputar untuk telepon 101, tanpa menambah baris. Tabel dengan
+<code>?yes:no</code> membantu.</p>
+</div>
+<p>Stuck atau sudah selesai? Buka <a
+href="09a-labels-and-loops-solutions.html">halaman solusi PR</a>.</p>
+
+    </article>
+    <nav class="pager">
+      <a class="prev" href="09-writing-a-dialplan-solutions.html">09 Solusi PR</a>
+      <a class="next" href="09a-labels-and-loops-solutions.html">09a Solusi PR</a>
+    </nav>
+    <p class="license">Teks berlisensi <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>. Kode di latihan dan proyek berlisensi <a href="https://www.apache.org/licenses/LICENSE-2.0" rel="license">Apache License 2.0</a>.</p>
+  </main>
+</div>
+<script>
+document.querySelectorAll('pre').forEach(function(pre) {
+  var wrap = document.createElement('div');
+  wrap.className = 'code-block';
+  pre.parentNode.insertBefore(wrap, pre);
+  wrap.appendChild(pre);
+
+  var btn = document.createElement('button');
+  btn.className = 'copy-btn';
+  btn.textContent = 'Salin';
+  wrap.appendChild(btn);
+
+  btn.addEventListener('click', function() {
+    var code = pre.querySelector('code') || pre;
+    navigator.clipboard.writeText(code.innerText).then(function() {
+      btn.textContent = 'Disalin';
+      btn.classList.add('copied');
+      setTimeout(function() {
+        btn.textContent = 'Salin';
+        btn.classList.remove('copied');
+      }, 1500);
+    }).catch(function() {
+      var range = document.createRange();
+      range.selectNodeContents(code);
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    });
+  });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>13c. Ingatan untuk dialplan — Asterisk 101</title>
+  <meta name="description" content="Asterisk 101: Di Bab 13, AstDB mengingat siapa yang meneruskan panggilannya. Halaman ini memakainya untuk dua hal lagi yang diminta setiap kantor,...">
+  <meta name="author" content="Anton Raharja via Claude">
+  <meta name="keywords" content="asterisk, asterisk 22, pbx, ip pbx, voip, sip, pjsip, belajar asterisk, tutorial asterisk, dialplan, voicemail, antrean telepon, ivr, sip trunk, freepbx, ubuntu server">
+  <link rel="canonical" href="https://ngoprek.org/asterisk-101/id/13c-astdb.html">
+  <meta property="og:site_name" content="Ngoprek/Learn">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="13c. Ingatan untuk dialplan — Asterisk 101">
+  <meta property="og:description" content="Asterisk 101: Di Bab 13, AstDB mengingat siapa yang meneruskan panggilannya. Halaman ini memakainya untuk dua hal lagi yang diminta setiap kantor,...">
+  <meta property="og:url" content="https://ngoprek.org/asterisk-101/id/13c-astdb.html">
+  <meta property="og:image" content="https://ngoprek.org/og-image.png?v=74f27f6198">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ngoprek/Learn: programming and informatics learning books, in English and Bahasa Indonesia">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="alternate" type="text/markdown" href="13c-astdb.md">
+  <meta property="og:locale" content="id_ID">
+  <meta property="og:locale:alternate" content="en_US">
+  <link rel="alternate" hreflang="en" href="https://ngoprek.org/asterisk-101/en/13c-astdb.html">
+  <link rel="alternate" hreflang="id" href="https://ngoprek.org/asterisk-101/id/13c-astdb.html">
+  <link rel="alternate" hreflang="x-default" href="https://ngoprek.org/asterisk-101/en/13c-astdb.html">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ngoprek/Learn", "item": "https://ngoprek.org/"}, {"@type": "ListItem", "position": 2, "name": "Asterisk 101", "item": "https://ngoprek.org/asterisk-101/id/index.html"}, {"@type": "ListItem", "position": 3, "name": "13c. Ingatan untuk dialplan", "item": "https://ngoprek.org/asterisk-101/id/13c-astdb.html"}]}, {"@type": "TechArticle", "headline": "13c. Ingatan untuk dialplan", "description": "Asterisk 101: Di Bab 13, AstDB mengingat siapa yang meneruskan panggilannya. Halaman ini memakainya untuk dua hal lagi yang diminta setiap kantor,...", "url": "https://ngoprek.org/asterisk-101/id/13c-astdb.html", "inLanguage": "id", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/", "isPartOf": {"@type": "Book", "name": "Asterisk 101", "url": "https://ngoprek.org/asterisk-101/id/index.html", "inLanguage": "id", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/"}}]}</script>
+  <link rel="stylesheet" href="../assets/style.css?v=38dd2a7799">
+</head>
+<body>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" hidden>
+<div class="layout">
+  <label for="nav-toggle" class="nav-burger" aria-label="Buka menu" title="Menu">
+    <span></span><span></span><span></span>
+  </label>
+  <label for="nav-toggle" class="nav-backdrop" aria-label="Tutup menu"></label>
+  <aside class="sidebar">
+    <a class="home-link" href="../../index.html">Semua buku</a>
+    <p class="book-title"><a href="../index.html">Asterisk 101</a></p>
+    <ul>
+<li><a href="index.html">Pengantar</a></li>
+</ul>
+<details class="nav-section"><summary>Bagian 1 — Persiapan</summary><ul>
+<li><a href="01-what-is-a-pbx.html">01 Apa itu sistem telepon?</a></li>
+<li><a href="02-linux-command-line.html">02 Baris perintah Linux</a></li>
+<li><a href="03-ubuntu-server.html">03 Ubuntu Server dan alamat tetap</a></li>
+<li><a href="04-remote-access-ssh.html">04 Akses jarak jauh dengan SSH</a></li>
+<li><a href="project-00-office-plan.html">Mini-proyek: Rencana kantor</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 2 — Panggilan pertama</summary><ul>
+<li><a href="05-installing-asterisk.html">05 Menginstal Asterisk</a></li>
+<li><a href="06-hello-friend.html">06 Halo, Teman</a></li>
+<li><a href="07-phone-to-phone-calls.html">07 Panggilan antartelepon</a></li>
+<li><a href="08-asterisk-console.html">08 Console Asterisk</a></li>
+<li><a href="project-01-config-backup.html">Mini-proyek: Backup konfigurasi</a></li>
+</ul></details>
+<details class="nav-section" open><summary>Bagian 3 — Dialplan</summary><ul>
+<li><a href="09-writing-a-dialplan.html">09 Menulis dialplan</a><ul>
+<li><a href="09a-labels-and-loops.html">09a Label, lompatan, dan perulangan</a></li>
+<li><a href="09b-reading-step-by-step.html">09b Membaca dialplan langkah demi langkah</a></li>
+</ul></li>
+<li><a href="10-patterns-and-variables.html">10 Pattern dan variabel</a><ul>
+<li><a href="10a-which-pattern-wins.html">10a Pattern mana yang menang</a></li>
+<li><a href="10b-working-with-values.html">10b Bekerja dengan nilai</a></li>
+</ul></li>
+<li><a href="11-files-and-templates.html">11 File dan template</a></li>
+<li><a href="12-structured-dialplan.html">12 Dialplan yang terstruktur</a><ul>
+<li><a href="12a-permission-levels.html">12a Tingkat izin untuk kantor yang lebih besar</a></li>
+</ul></li>
+<li><a href="13-logic.html">13 Logika dalam dialplan</a><ul>
+<li><a href="13a-opening-hours.html">13a Jam buka dan hari libur</a></li>
+<li><a href="13b-subroutines.html">13b Subrutin</a></li>
+<li><a href="13c-astdb.html" class="current">13c Ingatan untuk dialplan</a></li>
+</ul></li>
+<li><a href="project-02-office-phone-system.html">Mini-proyek: Sistem telepon kantor</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 4 — Mencari masalah</summary><ul>
+<li><a href="14-log-files.html">14 File log</a><ul>
+<li><a href="14a-complaints-and-the-log.html">14a Lima keluhan dan satu log</a></li>
+</ul></li>
+<li><a href="15-reading-sip.html">15 Membaca SIP</a><ul>
+<li><a href="15a-failed-calls.html">15a Panggilan gagal, pesan demi pesan</a></li>
+<li><a href="15b-agreeing-on-a-codec.html">15b Menyepakati codec</a></li>
+</ul></li>
+<li><a href="16-no-audio.html">16 Tidak ada suara</a><ul>
+<li><a href="16a-three-nat-cases.html">16a Tiga panggilan melalui router</a></li>
+</ul></li>
+<li><a href="project-03-broken-office.html">Mini-proyek: Kantor yang rusak</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 5 — Dunia luar</summary><ul>
+<li><a href="17-trunk-between-two-servers.html">17 Trunk antara dua server</a></li>
+<li><a href="18-registering-to-a-provider.html">18 Registrasi ke provider</a></li>
+<li><a href="19-outbound-routes.html">19 Panggilan keluar</a></li>
+<li><a href="20-dahdi-cards.html">20 Telepon dan saluran analog dengan DAHDI</a></li>
+<li><a href="project-04-two-offices.html">Mini-proyek: Dua kantor, satu saluran telepon</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 6 — Layanan</summary><ul>
+<li><a href="21-call-records.html">21 Catatan panggilan</a></li>
+<li><a href="22-recording-prompts.html">22 Merekam prompt sendiri</a></li>
+<li><a href="23-music-on-hold.html">23 Musik tunggu</a></li>
+<li><a href="24-conference-rooms.html">24 Ruang konferensi</a></li>
+<li><a href="25-ring-groups.html">25 Ring group</a></li>
+<li><a href="26-queues.html">26 Queue</a></li>
+<li><a href="27-voice-menu.html">27 Menu suara</a></li>
+<li><a href="28-voicemail.html">28 Voicemail</a></li>
+<li><a href="29-video-calls.html">29 Panggilan video</a></li>
+<li><a href="project-05-support-desk.html">Mini-proyek: Meja dukungan</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 7 — Menjalankannya dengan aman</summary><ul>
+<li><a href="30-securing-the-server.html">30 Mengamankan server</a></li>
+<li><a href="31-encrypted-calls.html">31 Panggilan terenkripsi</a></li>
+<li><a href="32-fail2ban.html">32 Fail2ban</a></li>
+<li><a href="33-freepbx.html">33 FreePBX</a></li>
+<li><a href="project-06-office-pbx.html">Proyek akhir: PBX kantor</a></li>
+</ul></details>
+    <div class="lang-switcher"><a href="../en/13c-astdb.html">English</a> / <span class="lang-current">Bahasa Indonesia</span></div>
+  </aside>
+  <main>
+    <article>
+      <h1 id="13c-ingatan-untuk-dialplan">13c. Ingatan untuk dialplan</h1>
+<p>Di Bab 13, AstDB mengingat siapa yang meneruskan panggilannya.
+Halaman ini memakainya untuk dua hal lagi yang diminta setiap kantor,
+yaitu sakelar malam dan nomor singkat, lalu menunjukkan cara melihat isi
+database, memperbaikinya, dan mem-backup-nya.</p>
+<p>Contoh-contohnya ada di
+<a class="src-link" href="../exercises/13/practice/13c-astdb.conf" target="_blank" rel="noopener"><code>exercises/13/practice/13c-astdb.conf</code></a>:</p>
+<pre><code>$ sudo install -o asterisk -g asterisk -m 640 exercises/13/practice/13c-astdb.conf /etc/asterisk/extensions.d/
+$ sudo asterisk -rx &quot;dialplan reload&quot;</code></pre>
+<h2 id="di-mana-menyimpan-sebuah-nilai">Di mana menyimpan sebuah
+nilai</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>Bertahan sampai</th>
+<th>Sama untuk semua panggilan</th>
+<th>Diubah oleh</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Variabel channel, <code>Set(X=1)</code></td>
+<td>akhir panggilan</td>
+<td>tidak</td>
+<td>dialplan</td>
+</tr>
+<tr>
+<td>Variabel global, <code>[globals]</code></td>
+<td>restart atau reload file berikutnya</td>
+<td>ya</td>
+<td>kamu, dengan editor</td>
+</tr>
+<tr>
+<td>AstDB, <code>Set(DB(a/b)=1)</code></td>
+<td>ada yang menghapusnya</td>
+<td>ya</td>
+<td>dialplan atau console</td>
+</tr>
+</tbody>
+</table></div>
+<p>Kalau orang harus bisa mengubah sebuah nilai <strong>dengan
+teleponnya</strong>, tempatnya di AstDB.</p>
+<h2 id="empat-operasi">Empat operasi</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Di dialplan</th>
+<th>Yang dilakukan</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Set(DB(office/closed)=yes)</code></td>
+<td>menyimpan, mengganti nilai lama</td>
+</tr>
+<tr>
+<td><code>${DB(office/closed)}</code></td>
+<td>membaca, kosong kalau tidak ada</td>
+</tr>
+<tr>
+<td><code>${DB_EXISTS(office/closed)}</code></td>
+<td><code>1</code> kalau ada, kalau tidak <code>0</code></td>
+</tr>
+<tr>
+<td><code>${DB_DELETE(office/closed)}</code></td>
+<td>menghapus, dan mengembalikan nilai lamanya</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>DB_DELETE</code> adalah fungsi, jadi membutuhkan sebuah baris
+di sekelilingnya. Itulah alasan adanya
+<code>Set(OLD=${DB_DELETE(...)})</code>, walaupun <code>OLD</code> tidak
+dipakai siapa pun.</p>
+<p>Hal yang sama dari console:</p>
+<pre><code>$ sudo asterisk -rx &quot;database put office closed 5502&quot;
+$ sudo asterisk -rx &quot;database show office&quot;
+/office/closed                                    : 5502
+1 results found.
+$ sudo asterisk -rx &quot;database del office closed&quot;</code></pre>
+<p>Di dialplan, family dan key dipisahkan garis miring. Di console,
+dipisahkan spasi.</p>
+<h2 id="sakelar-malam">Sakelar malam</h2>
+<p>Hari ini kantor tutup lebih awal. Seseorang menekan <code>*74</code>,
+dan nomor kantor mengatakannya sampai seseorang menekan <code>*74</code>
+lagi:</p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode ini"><code class="sourceCode ini"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="dt">exten </span><span class="ot">=</span><span class="st"> *74,1,Answer()</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Wait(1)</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,GotoIf(${DB_EXISTS(office/closed)}?reopen)</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Set(DB(office/closed)=${CALLERID(num)})</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Playback(activated)</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Hangup()</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n(reopen),Set(OLD=${DB_DELETE(office/closed)})</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Playback(de-activated)</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Hangup()</span></span></code></pre></div>
+<p>Satu nomor mengerjakan keduanya. Kalau nilainya ada, nilainya
+dihapus, kalau tidak, nilainya dibuat. Nilainya adalah extension orang
+yang menutup kantor, karena <code>yes</code> saja tidak mengatakan
+sebanyak itu.</p>
+<p>4137 adalah nomor kantor dengan pertanyaan ini di depannya:</p>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode ini"><code class="sourceCode ini"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="dt">exten </span><span class="ot">=</span><span class="st"> 4137,1,GotoIf(${DB_EXISTS(office/closed)}?closed)</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Goto(internal,5500,1)</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n(closed),NoOp(Closed by ${DB(office/closed)})</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Playback(ss-noservice)</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Hangup()</span></span></code></pre></div>
+<p>102 menekan <code>*74</code>, lalu 101 menekan 4137:</p>
+<pre><code>-- Executing [4137@office:1] GotoIf(&quot;PJSIP/101-0000002c&quot;, &quot;1?closed&quot;) in new stack
+-- Goto (office,4137,3)
+-- Executing [4137@office:3] NoOp(&quot;PJSIP/101-0000002c&quot;, &quot;Closed by 5502&quot;) in new stack</code></pre>
+<div class="warn">
+<p>Suatu saat ada yang lupa membuka kantor lagi, dan sepanjang hari
+berikutnya penelepon mendengar bahwa tidak ada orang. Nilainya bertahan
+setelah restart. Kalau kamu memakai sakelar malam, periksa setiap pagi:
+<code>database show office</code>.</p>
+</div>
+<h2 id="nomor-singkat-untuk-setiap-telepon">Nomor singkat untuk setiap
+telepon</h2>
+<p><code>*7515503</code> menyimpan 5503 di bawah angka 1. Setelah itu
+<code>*761</code> menghubunginya. Setiap telepon punya sepuluh angkanya
+sendiri:</p>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode ini"><code class="sourceCode ini"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="dt">exten </span><span class="ot">=</span><span class="st"> _*75X550[1-4],1,Answer()</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Set(DB(short/${CALLERID(num)}/${EXTEN:3:1})=${EXTEN:4})</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Wait(1)</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Playback(speed-dial&amp;is-set-to)</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,SayDigits(${EXTEN:4})</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Hangup()</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a><span class="dt">exten </span><span class="ot">=</span><span class="st"> _*76X,1,Set(TARGET=${DB(short/${CALLERID(num)}/${EXTEN:3})})</span></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,GotoIf($[&quot;${TARGET}&quot; = &quot;&quot;]?empty)</span></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Goto(internal,${TARGET},1)</span></span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n(empty),Playback(speed-dial-empty)</span></span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Hangup()</span></span></code></pre></div>
+<p>Key-nya punya dua bagian, <code>short/5501/1</code>: siapa, dan angka
+yang mana. Karena nomor penelepon ada di dalam key, dua orang bisa
+memakai angka yang sama tanpa saling mengganggu:</p>
+<pre><code>$ sudo asterisk -rx &quot;database show short&quot;
+/short/5501/1                                     : 5503</code></pre>
+<p>Potong <code>*7515503</code> menjadi beberapa bagian untuk melihat
+dari mana key-nya berasal:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Bagian</th>
+<th>Ditulis</th>
+<th>Nilai</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>kode</td>
+<td><code>${EXTEN:0:3}</code></td>
+<td><code>*75</code></td>
+</tr>
+<tr>
+<td>angka</td>
+<td><code>${EXTEN:3:1}</code></td>
+<td><code>1</code></td>
+</tr>
+<tr>
+<td>tujuan</td>
+<td><code>${EXTEN:4}</code></td>
+<td><code>5503</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Pattern <code>550[1-4]</code> hanya menerima extension kita sendiri,
+dengan alasan yang sama seperti pada penerusan: tidak ada yang bisa
+menyimpan nomor mahal.</p>
+<h2 id="nama-yang-baik">Nama yang baik</h2>
+<p>Kamu yang memilih nama family dan key. Sebuah rencana menghindarkan
+masalah:</p>
+<ul>
+<li>Satu family untuk satu keperluan: <code>forward</code>,
+<code>dnd</code>, <code>short</code>, <code>holiday</code>.</li>
+<li>Key mengatakan <em>untuk siapa atau apa</em>: sebuah extension,
+sebuah tanggal.</li>
+<li>Urutan yang sama di mana-mana. <code>short/5501/1</code> di satu
+tempat dan <code>short/1/5501</code> di tempat lain adalah dua nilai
+yang berbeda.</li>
+<li>Tulis daftar family-nya di rencana kantormu.</li>
+</ul>
+<h2 id="lihat-isinya-dan-perbaiki">Lihat isinya dan perbaiki</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Perintah</th>
+<th>Kegunaan</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>database show</code></td>
+<td>semuanya</td>
+</tr>
+<tr>
+<td><code>database show forward</code></td>
+<td>satu family</td>
+</tr>
+<tr>
+<td><code>database showkey 5502</code></td>
+<td>semua yang disimpan di bawah key ini, di semua family</td>
+</tr>
+<tr>
+<td><code>database deltree short/5501</code></td>
+<td>semua nomor singkat dari satu telepon</td>
+</tr>
+</tbody>
+</table></div>
+<p>Saat seorang rekan keluar, cari extension-nya dan hapus yang menjadi
+miliknya. Kalau tidak, orang berikutnya di meja itu akan heran kenapa
+panggilannya pergi ke tempat lain.</p>
+<p><code>database show</code> tanpa family juga menampilkan
+<code>/registrar/contact/...</code>. Di sana Asterisk menyimpan alamat
+telepon-telepon yang terdaftar. Jangan sentuh entri ini.</p>
+<p>Seluruh database adalah satu file,
+<code>/var/lib/asterisk/astdb.sqlite3</code>. File ini tidak ada di
+<code>/etc/asterisk</code>, jadi skrip backup dari <a
+href="project-01-config-backup.html">proyek Bagian 2</a> tidak
+menyertakannya. Tambahkan: penerusan dan nomor singkat tidak bisa
+diketik ulang oleh siapa pun selain pemiliknya.</p>
+<div class="try-this">
+<p>Simpan 5502 di bawah angka 1 pada telepon 101, dan 5504 di bawah
+angka yang sama pada telepon 102. Tebak keluaran
+<code>database show short</code>, lalu periksa.</p>
+</div>
+<h2 id="bersihkan">Bersihkan</h2>
+<p>Hapus file latihan dari bab ini sebelum memulai proyek:</p>
+<pre><code>$ sudo sh -c &#39;rm -f /etc/asterisk/extensions.d/13?-*.conf /etc/asterisk/extensions.d/hw13*.conf&#39;
+$ sudo asterisk -rx &quot;database deltree office&quot;
+$ sudo asterisk -rx &quot;database deltree short&quot;
+$ sudo asterisk -rx &quot;dialplan reload&quot;</code></pre>
+<p>Kalau kamu ingin tetap memakai sakelar malam atau nomor singkat,
+salin ke sebuah file dengan namamu sendiri, misalnya
+<code>office-extras.conf</code>.</p>
+<h2 id="pr">PR</h2>
+<div class="homework">
+<h3 id="soal-1--jenis-yang-mana">Soal 1 — Jenis yang mana?</h3>
+<p>Variabel channel, variabel global, atau AstDB?</p>
+<ol type="1">
+<li>Jumlah percobaan dalam sebuah perulangan.</li>
+<li>Apakah petugas kebersihan sudah selesai di ruang rapat, diisi dari
+telepon di sana.</li>
+<li>Nomor yang ditampilkan kantor kepada orang di luar.</li>
+<li>Extension yang ditekan penelepon, untuk dipakai setelah sebuah
+<code>Gosub</code>.</li>
+</ol>
+<h3 id="soal-2--telepon-balik">Soal 2 — Telepon balik</h3>
+<p>3139 dan sebuah extension menghubunginya dan mengingat peneleponnya.
+3139 saja menelepon balik orang terakhir yang menghubungimu dengan cara
+ini. <a class="src-link" href="../exercises/13/homework/13c-01-call-back.conf" target="_blank" rel="noopener"><code>exercises/13/homework/13c-01-call-back.conf</code></a>.</p>
+<h3 id="tantangan--buka-lagi-sendiri">Tantangan — Buka lagi sendiri</h3>
+<p>Ubah sakelar malam supaya menyimpan tanggalnya, dan hanya berarti
+tutup pada hari yang sama. <code>STRFTIME</code> dijelaskan di <a
+href="13a-opening-hours.html">13a</a>.</p>
+</div>
+<p>Stuck atau sudah selesai? Buka <a
+href="13c-astdb-solutions.html">halaman solusi PR</a>.</p>
+
+    </article>
+    <nav class="pager">
+      <a class="prev" href="13b-subroutines-solutions.html">13b Solusi PR</a>
+      <a class="next" href="13c-astdb-solutions.html">13c Solusi PR</a>
+    </nav>
+    <p class="license">Teks berlisensi <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>. Kode di latihan dan proyek berlisensi <a href="https://www.apache.org/licenses/LICENSE-2.0" rel="license">Apache License 2.0</a>.</p>
+  </main>
+</div>
+<script>
+document.querySelectorAll('pre').forEach(function(pre) {
+  var wrap = document.createElement('div');
+  wrap.className = 'code-block';
+  pre.parentNode.insertBefore(wrap, pre);
+  wrap.appendChild(pre);
+
+  var btn = document.createElement('button');
+  btn.className = 'copy-btn';
+  btn.textContent = 'Salin';
+  wrap.appendChild(btn);
+
+  btn.addEventListener('click', function() {
+    var code = pre.querySelector('code') || pre;
+    navigator.clipboard.writeText(code.innerText).then(function() {
+      btn.textContent = 'Disalin';
+      btn.classList.add('copied');
+      setTimeout(function() {
+        btn.textContent = 'Salin';
+        btn.classList.remove('copied');
+      }, 1500);
+    }).catch(function() {
+      var range = document.createRange();
+      range.selectNodeContents(code);
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    });
+  });
+});
+</script>
+</body>
+</html>

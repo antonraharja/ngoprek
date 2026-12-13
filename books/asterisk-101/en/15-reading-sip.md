@@ -184,6 +184,13 @@ the same one for you. Think of the two legs from Chapter 1.
 | `200 OK` is sent again and again, then the call ends | The `ACK` does not arrive: wrong address in `Contact`, usually NAT. |
 | Everything is right and there is no sound | Chapter 16. |
 
+## More on this chapter
+
+Two pages go deeper, with more examples and homework:
+
+- [15a Failed calls, message by message](15a-failed-calls.html)
+- [15b Agreeing on a codec](15b-agreeing-on-a-codec.html)
+
 ## Homework
 
 Each file is part of a SIP log. Answer on paper.

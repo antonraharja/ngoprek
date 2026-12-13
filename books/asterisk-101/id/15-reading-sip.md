@@ -186,6 +186,13 @@ meskipun bagimu keduanya satu panggilan yang sama. Ingat dua leg dari Bab 1.
 | `200 OK` dikirim berulang kali, lalu panggilan berakhir | `ACK` tidak sampai: alamat di `Contact` salah, biasanya karena NAT. |
 | Semuanya benar dan tidak ada suara | Bab 16. |
 
+## Lebih lanjut tentang bab ini
+
+Dua halaman membahasnya lebih dalam, dengan contoh dan PR tambahan:
+
+- [15a Panggilan gagal, pesan demi pesan](15a-failed-calls.html)
+- [15b Menyepakati codec](15b-agreeing-on-a-codec.html)
+
 ## PR
 
 Setiap file adalah potongan log SIP. Jawab di kertas.

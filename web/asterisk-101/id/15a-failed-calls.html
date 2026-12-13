@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>15a. Panggilan gagal, pesan demi pesan — Asterisk 101</title>
+  <meta name="description" content="Asterisk 101: Bab 15 membaca sebuah panggilan yang berhasil. Panggilan yang gagal lebih pendek, dan setiap jenisnya punya bentuk sendiri.">
+  <meta name="author" content="Anton Raharja via Claude">
+  <meta name="keywords" content="asterisk, asterisk 22, pbx, ip pbx, voip, sip, pjsip, belajar asterisk, tutorial asterisk, dialplan, voicemail, antrean telepon, ivr, sip trunk, freepbx, ubuntu server">
+  <link rel="canonical" href="https://ngoprek.org/asterisk-101/id/15a-failed-calls.html">
+  <meta property="og:site_name" content="Ngoprek/Learn">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="15a. Panggilan gagal, pesan demi pesan — Asterisk 101">
+  <meta property="og:description" content="Asterisk 101: Bab 15 membaca sebuah panggilan yang berhasil. Panggilan yang gagal lebih pendek, dan setiap jenisnya punya bentuk sendiri.">
+  <meta property="og:url" content="https://ngoprek.org/asterisk-101/id/15a-failed-calls.html">
+  <meta property="og:image" content="https://ngoprek.org/og-image.png?v=74f27f6198">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ngoprek/Learn: programming and informatics learning books, in English and Bahasa Indonesia">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="alternate" type="text/markdown" href="15a-failed-calls.md">
+  <meta property="og:locale" content="id_ID">
+  <meta property="og:locale:alternate" content="en_US">
+  <link rel="alternate" hreflang="en" href="https://ngoprek.org/asterisk-101/en/15a-failed-calls.html">
+  <link rel="alternate" hreflang="id" href="https://ngoprek.org/asterisk-101/id/15a-failed-calls.html">
+  <link rel="alternate" hreflang="x-default" href="https://ngoprek.org/asterisk-101/en/15a-failed-calls.html">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ngoprek/Learn", "item": "https://ngoprek.org/"}, {"@type": "ListItem", "position": 2, "name": "Asterisk 101", "item": "https://ngoprek.org/asterisk-101/id/index.html"}, {"@type": "ListItem", "position": 3, "name": "15a. Panggilan gagal, pesan demi pesan", "item": "https://ngoprek.org/asterisk-101/id/15a-failed-calls.html"}]}, {"@type": "TechArticle", "headline": "15a. Panggilan gagal, pesan demi pesan", "description": "Asterisk 101: Bab 15 membaca sebuah panggilan yang berhasil. Panggilan yang gagal lebih pendek, dan setiap jenisnya punya bentuk sendiri.", "url": "https://ngoprek.org/asterisk-101/id/15a-failed-calls.html", "inLanguage": "id", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/", "isPartOf": {"@type": "Book", "name": "Asterisk 101", "url": "https://ngoprek.org/asterisk-101/id/index.html", "inLanguage": "id", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/"}}]}</script>
+  <link rel="stylesheet" href="../assets/style.css?v=38dd2a7799">
+</head>
+<body>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" hidden>
+<div class="layout">
+  <label for="nav-toggle" class="nav-burger" aria-label="Buka menu" title="Menu">
+    <span></span><span></span><span></span>
+  </label>
+  <label for="nav-toggle" class="nav-backdrop" aria-label="Tutup menu"></label>
+  <aside class="sidebar">
+    <a class="home-link" href="../../index.html">Semua buku</a>
+    <p class="book-title"><a href="../index.html">Asterisk 101</a></p>
+    <ul>
+<li><a href="index.html">Pengantar</a></li>
+</ul>
+<details class="nav-section"><summary>Bagian 1 — Persiapan</summary><ul>
+<li><a href="01-what-is-a-pbx.html">01 Apa itu sistem telepon?</a></li>
+<li><a href="02-linux-command-line.html">02 Baris perintah Linux</a></li>
+<li><a href="03-ubuntu-server.html">03 Ubuntu Server dan alamat tetap</a></li>
+<li><a href="04-remote-access-ssh.html">04 Akses jarak jauh dengan SSH</a></li>
+<li><a href="project-00-office-plan.html">Mini-proyek: Rencana kantor</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 2 — Panggilan pertama</summary><ul>
+<li><a href="05-installing-asterisk.html">05 Menginstal Asterisk</a></li>
+<li><a href="06-hello-friend.html">06 Halo, Teman</a></li>
+<li><a href="07-phone-to-phone-calls.html">07 Panggilan antartelepon</a></li>
+<li><a href="08-asterisk-console.html">08 Console Asterisk</a></li>
+<li><a href="project-01-config-backup.html">Mini-proyek: Backup konfigurasi</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 3 — Dialplan</summary><ul>
+<li><a href="09-writing-a-dialplan.html">09 Menulis dialplan</a><ul>
+<li><a href="09a-labels-and-loops.html">09a Label, lompatan, dan perulangan</a></li>
+<li><a href="09b-reading-step-by-step.html">09b Membaca dialplan langkah demi langkah</a></li>
+</ul></li>
+<li><a href="10-patterns-and-variables.html">10 Pattern dan variabel</a><ul>
+<li><a href="10a-which-pattern-wins.html">10a Pattern mana yang menang</a></li>
+<li><a href="10b-working-with-values.html">10b Bekerja dengan nilai</a></li>
+</ul></li>
+<li><a href="11-files-and-templates.html">11 File dan template</a></li>
+<li><a href="12-structured-dialplan.html">12 Dialplan yang terstruktur</a><ul>
+<li><a href="12a-permission-levels.html">12a Tingkat izin untuk kantor yang lebih besar</a></li>
+</ul></li>
+<li><a href="13-logic.html">13 Logika dalam dialplan</a><ul>
+<li><a href="13a-opening-hours.html">13a Jam buka dan hari libur</a></li>
+<li><a href="13b-subroutines.html">13b Subrutin</a></li>
+<li><a href="13c-astdb.html">13c Ingatan untuk dialplan</a></li>
+</ul></li>
+<li><a href="project-02-office-phone-system.html">Mini-proyek: Sistem telepon kantor</a></li>
+</ul></details>
+<details class="nav-section" open><summary>Bagian 4 — Mencari masalah</summary><ul>
+<li><a href="14-log-files.html">14 File log</a><ul>
+<li><a href="14a-complaints-and-the-log.html">14a Lima keluhan dan satu log</a></li>
+</ul></li>
+<li><a href="15-reading-sip.html">15 Membaca SIP</a><ul>
+<li><a href="15a-failed-calls.html" class="current">15a Panggilan gagal, pesan demi pesan</a></li>
+<li><a href="15b-agreeing-on-a-codec.html">15b Menyepakati codec</a></li>
+</ul></li>
+<li><a href="16-no-audio.html">16 Tidak ada suara</a><ul>
+<li><a href="16a-three-nat-cases.html">16a Tiga panggilan melalui router</a></li>
+</ul></li>
+<li><a href="project-03-broken-office.html">Mini-proyek: Kantor yang rusak</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 5 — Dunia luar</summary><ul>
+<li><a href="17-trunk-between-two-servers.html">17 Trunk antara dua server</a></li>
+<li><a href="18-registering-to-a-provider.html">18 Registrasi ke provider</a></li>
+<li><a href="19-outbound-routes.html">19 Panggilan keluar</a></li>
+<li><a href="20-dahdi-cards.html">20 Telepon dan saluran analog dengan DAHDI</a></li>
+<li><a href="project-04-two-offices.html">Mini-proyek: Dua kantor, satu saluran telepon</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 6 — Layanan</summary><ul>
+<li><a href="21-call-records.html">21 Catatan panggilan</a></li>
+<li><a href="22-recording-prompts.html">22 Merekam prompt sendiri</a></li>
+<li><a href="23-music-on-hold.html">23 Musik tunggu</a></li>
+<li><a href="24-conference-rooms.html">24 Ruang konferensi</a></li>
+<li><a href="25-ring-groups.html">25 Ring group</a></li>
+<li><a href="26-queues.html">26 Queue</a></li>
+<li><a href="27-voice-menu.html">27 Menu suara</a></li>
+<li><a href="28-voicemail.html">28 Voicemail</a></li>
+<li><a href="29-video-calls.html">29 Panggilan video</a></li>
+<li><a href="project-05-support-desk.html">Mini-proyek: Meja dukungan</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 7 — Menjalankannya dengan aman</summary><ul>
+<li><a href="30-securing-the-server.html">30 Mengamankan server</a></li>
+<li><a href="31-encrypted-calls.html">31 Panggilan terenkripsi</a></li>
+<li><a href="32-fail2ban.html">32 Fail2ban</a></li>
+<li><a href="33-freepbx.html">33 FreePBX</a></li>
+<li><a href="project-06-office-pbx.html">Proyek akhir: PBX kantor</a></li>
+</ul></details>
+    <div class="lang-switcher"><a href="../en/15a-failed-calls.html">English</a> / <span class="lang-current">Bahasa Indonesia</span></div>
+  </aside>
+  <main>
+    <article>
+      <h1 id="15a-panggilan-gagal-pesan-demi-pesan">15a. Panggilan gagal,
+pesan demi pesan</h1>
+<p>Bab 15 membaca sebuah panggilan yang berhasil. Panggilan yang gagal
+lebih pendek, dan setiap jenisnya punya bentuk sendiri. Halaman ini
+menunjukkan enam di antaranya, supaya kamu langsung mengenali yang
+berikutnya.</p>
+<p>Rekamannya ada di <a class="src-link" href="../exercises/15/practice/" target="_blank" rel="noopener"><code>exercises/15/practice/</code></a>. Telepon 101
+beralamat 192.168.1.101, dan telepon 104, yang dihubungi, beralamat
+192.168.1.104.</p>
+<h2 id="satu-baris-untuk-setiap-pesan">Satu baris untuk setiap
+pesan</h2>
+<p>Log SIP dari panggilan pendek berisi 200 baris.
+<a class="src-link" href="../exercises/15/ladder.sh" target="_blank" rel="noopener"><code>exercises/15/ladder.sh</code></a> menyimpan baris pertama setiap
+pesan, arahnya, dan <code>CSeq</code>:</p>
+<pre><code>$ bash exercises/15/ladder.sh exercises/15/practice/15a-not-found.txt
+192.168.1.101   --&gt; server  INVITE *725505              17568 INVITE
+192.168.1.101   &lt;-- server  401 Unauthorized            17568 INVITE
+192.168.1.101   --&gt; server  ACK *725505                 17568 ACK
+192.168.1.101   --&gt; server  INVITE *725505              17569 INVITE
+192.168.1.101   &lt;-- server  404 Not Found               17569 INVITE
+192.168.1.101   --&gt; server  ACK *725505                 17569 ACK</code></pre>
+<p>Nomor di akhir memberitahumu sebuah jawaban milik pertanyaan yang
+mana. Empat baris pertama ada di setiap panggilan: telepon bertanya,
+diminta membuktikan siapa dirinya, lalu bertanya lagi. Di bawah ini
+baris-baris itu dihilangkan.</p>
+<p><strong>Not found.</strong> <code>404</code> datang dari server, dan
+hanya satu telepon yang muncul. Leg kedua tidak pernah dimulai. Nomornya
+tidak ada di context penelepon.</p>
+<h2 id="sibuk">Sibuk</h2>
+<pre><code>192.168.1.101   &lt;-- server  100 Trying                  14893 INVITE
+192.168.1.104   &lt;-- server  INVITE 104                  6382 INVITE
+192.168.1.104   --&gt; server  486 Busy Here               6382 INVITE
+192.168.1.104   &lt;-- server  ACK 104                     6382 ACK
+192.168.1.101   &lt;-- server  486 Busy Here               14893 INVITE
+192.168.1.101   --&gt; server  ACK 5504                    14893 ACK</code></pre>
+<p>Sekarang ada dua leg, dengan dua alamat dan dua nomor. Telepon
+mengatakan <code>486</code> ke server, dan server mengatakan
+<code>486</code> ke penelepon. Kelihatannya server meneruskan jawaban
+itu. Bukan begitu: dialplan menjalankan <code>Busy(10)</code>, dan
+<code>Busy</code> mengirim <code>486</code>. Dengan dialplan lain,
+penelepon akan mendapat sesuatu yang lain.</p>
+<h2 id="ditolak">Ditolak</h2>
+<pre><code>192.168.1.104   --&gt; server  180 Ringing                 18456 INVITE
+192.168.1.101   &lt;-- server  180 Ringing                 25918 INVITE
+192.168.1.104   --&gt; server  603 Decline                 18456 INVITE
+192.168.1.104   &lt;-- server  ACK 104                     18456 ACK
+192.168.1.101   &lt;-- server  200 OK                      25918 INVITE
+192.168.1.101   --&gt; server  ACK                         25918 ACK
+192.168.1.101   &lt;-- server  BYE 101                     1173 BYE</code></pre>
+<p>Teleponnya berdering, dan seseorang menekan tombol merah. Lihat apa
+yang didapat penelepon: <code>200 OK</code>. Bagi telepon penelepon,
+panggilan ini <em>dijawab</em>, dan layarnya menghitung detik. Itu
+dilakukan <code>Playback(vm-nobodyavail)</code>, karena
+<code>Playback</code> menjawab panggilan sebelum memutar suara.</p>
+<div class="warn">
+<p><code>200 OK</code> di leg pertama tidak berarti ada orang yang
+menjawab. Selalu lihat leg kedua. Kalau penelepon membayar panggilannya,
+pesan seperti "tidak ada orang" juga memakan biaya.</p>
+</div>
+<h2 id="penelepon-menyerah">Penelepon menyerah</h2>
+<pre><code>192.168.1.104   --&gt; server  180 Ringing                 32462 INVITE
+192.168.1.101   &lt;-- server  180 Ringing                 31555 INVITE
+192.168.1.101   --&gt; server  CANCEL 5504                 31555 CANCEL
+192.168.1.101   &lt;-- server  200 OK                      31555 CANCEL
+192.168.1.101   &lt;-- server  487 Request Terminated      31555 INVITE
+192.168.1.104   &lt;-- server  CANCEL 104                  32462 CANCEL
+192.168.1.104   --&gt; server  200 OK                      32462 CANCEL
+192.168.1.104   --&gt; server  487 Request Terminated      32462 INVITE</code></pre>
+<p><code>CANCEL</code> menghentikan panggilan yang belum dijawab. Pesan
+ini mendapat <em>dua</em> jawaban: <code>200 OK</code> berarti
+"CANCEL-nya saya mengerti", dan <code>487</code> menutup
+<code>INVITE</code>-nya sendiri. Nomor di akhir menunjukkan mana yang
+mana. Lalu hal yang sama terjadi di leg kedua.</p>
+<p><code>BYE</code> mengakhiri panggilan yang sudah dijawab,
+<code>CANCEL</code> mengakhiri panggilan yang masih berdering.</p>
+<h2 id="tidak-ada-jawaban-sama-sekali">Tidak ada jawaban sama
+sekali</h2>
+<pre><code>192.168.1.104   &lt;-- server  INVITE 104                  21571 INVITE
+192.168.1.104   &lt;-- server  INVITE 104                  21571 INVITE
+192.168.1.104   &lt;-- server  INVITE 104                  21571 INVITE
+192.168.1.104   &lt;-- server  INVITE 104                  21571 INVITE</code></pre>
+<p>Nomor yang sama empat kali: ini satu request yang dikirim
+berulang-ulang. UDP tidak menjanjikan sebuah paket sampai, jadi SIP
+mengulanginya, dengan jeda yang makin panjang, sampai ada yang kembali.
+Tidak ada yang kembali.</p>
+<p>Telepon itu baru saja kehilangan listrik atau jaringannya. Server
+masih menyimpan alamatnya, karena registrasinya belum habis masa
+berlakunya. Penelepon tidak pernah mendapat <code>180 Ringing</code> dan
+tidak mendengar apa-apa. Setelah 20 detik, <code>Dial</code>
+berhenti.</p>
+<p>Di log, panggilan ini terlihat hampir sama dengan panggilan yang
+tidak diangkat siapa pun. Hanya baris <code>is ringing</code> yang tidak
+ada.</p>
+<h2 id="dikirim-ke-tempat-lain">Dikirim ke tempat lain</h2>
+<p>Di rekaman terakhir, 5502 menghubungi 5504. Penerusan menyala, bukan
+dengan <code>*72</code> tapi di menu teleponnya sendiri:</p>
+<pre><code>192.168.1.104   &lt;-- server  INVITE 104                  10124 INVITE
+192.168.1.104   --&gt; server  302 Moved Temporarily       10124 INVITE
+192.168.1.101   &lt;-- server  181 Call Is Being Forwarded 20574 INVITE
+192.168.1.101   &lt;-- server  INVITE 101                  30919 INVITE</code></pre>
+<p><code>302</code> punya header <code>Contact</code> berisi tujuan yang
+baru, 5501. Di console:</p>
+<pre><code>-- Now forwarding PJSIP/102-00000000 to &#39;Local/5501@warehouse&#39; (thanks to PJSIP/104-00000001)</code></pre>
+<p>Asterisk mencari nomor yang baru di <code>warehouse</code>, context
+milik telepon yang meneruskan. Jadi 104 hanya bisa meneruskan ke nomor
+yang boleh dihubunginya sendiri. Gudang tidak bisa mengirim panggilan ke
+nomor mahal di luar. Tapi database tidak tahu apa-apa tentang penerusan
+ini: <code>database show forward</code> kosong. Kalau panggilan pergi ke
+tempat yang aneh dan database-nya kosong, periksa teleponnya.</p>
+<h2 id="dari-jawaban-ke-dialstatus">Dari jawaban ke
+<code>DIALSTATUS</code></h2>
+<p>Dialplan tidak melihat SIP. <code>Dial</code> menerjemahkan jawaban
+telepon:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Telepon menjawab</th>
+<th><code>DIALSTATUS</code></th>
+<th>Di log</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>486 Busy Here</code>, <code>600 Busy Everywhere</code></td>
+<td><code>BUSY</code></td>
+<td><code>1:1/0/0</code></td>
+</tr>
+<tr>
+<td><code>480 Temporarily Unavailable</code></td>
+<td><code>NOANSWER</code></td>
+<td><code>1:0/0/0</code></td>
+</tr>
+<tr>
+<td><code>403</code>, <code>404</code>, <code>408</code>,
+<code>488</code>, <code>500</code>, <code>603</code></td>
+<td><code>CHANUNAVAIL</code></td>
+<td><code>1:0/0/1</code></td>
+</tr>
+<tr>
+<td><code>503 Service Unavailable</code></td>
+<td><code>CONGESTION</code></td>
+<td><code>1:0/1/0</code></td>
+</tr>
+<tr>
+<td>tidak ada, sampai waktunya habis</td>
+<td><code>NOANSWER</code></td>
+<td><code>Nobody picked up</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Enam jawaban yang berbeda menjadi <code>CHANUNAVAIL</code>. Dialplan
+tidak bisa membedakannya dari nilai ini, dan kamu juga tidak. Itulah
+saatnya menyalakan log SIP.</p>
+<p>Angka yang tepat ada di variabel lain, <code>HANGUPCAUSE</code>: 17
+untuk sibuk, 21 untuk ditolak, 1 untuk <code>404</code>, 58 untuk
+<code>488</code>. Tambahkan satu baris setelah <code>Dial</code> untuk
+melihatnya:</p>
+<pre><code>same = n,NoOp(${DIALSTATUS} with cause ${HANGUPCAUSE})</code></pre>
+<h2 id="panggilanmu-sendiri">Panggilanmu sendiri</h2>
+<p>Selama log SIP menyala, pesan-pesannya juga masuk ke
+<code>full.log</code> dari Bab 14, dan skripnya bisa membacanya di
+sana:</p>
+<pre><code>$ sudo asterisk -rx &quot;pjsip set logger on&quot;
+(make the call)
+$ sudo asterisk -rx &quot;pjsip set logger off&quot;
+$ sudo bash exercises/15/ladder.sh /var/log/asterisk/full.log | tail -n 20</code></pre>
+<div class="try-this">
+<p>Hubungi telepon keduamu dan tolak panggilannya di sana. Nomor apa
+yang dikirimnya, 486 atau 603? Lalu nyalakan "do not disturb" dan
+hubungi lagi. Setiap telepon berbeda dalam hal ini, dan sekarang kamu
+tahu kenapa penelepon tidak selalu mendengar hal yang sama.</p>
+</div>
+<h2 id="pr">PR</h2>
+<div class="homework">
+<h3 id="soal-1--apa-yang-dikatakan-telepon">Soal 1 — Apa yang dikatakan
+telepon?</h3>
+<p>Buat ladder dari <a class="src-link" href="../exercises/15/homework/15a-01-call.txt" target="_blank" rel="noopener"><code>exercises/15/homework/15a-01-call.txt</code></a>.
+Apa jawaban telepon 104? Apakah teleponnya berdering?
+<code>DIALSTATUS</code> apa yang didapat dialplan, dan apa yang didengar
+penelepon dengan dialplan dari Bab 13?</p>
+<h3 id="soal-2--sebuah-penolakan">Soal 2 — Sebuah penolakan</h3>
+<p><a class="src-link" href="../exercises/15/homework/15a-02-call.txt" target="_blank" rel="noopener"><code>exercises/15/homework/15a-02-call.txt</code></a>. Kenapa panggilan
+ini gagal? Baris mana di file yang membuktikannya? Siapa yang harus
+mengubah sesuatu?</p>
+<h3 id="tantangan--sebutkan-alasannya">Tantangan — Sebutkan
+alasannya</h3>
+<p>Tulis sebuah extension 3155 yang menghubungi 102 lalu mengucapkan
+sesuatu yang berbeda untuk "ditolak" dan untuk "tidak terhubung".
+<code>DIALSTATUS</code>-nya sama untuk keduanya. Pakai
+<code>HANGUPCAUSE</code>.
+<a class="src-link" href="../exercises/15/homework/15a-03-say-the-reason.conf" target="_blank" rel="noopener"><code>exercises/15/homework/15a-03-say-the-reason.conf</code></a>.</p>
+</div>
+<p>Stuck atau sudah selesai? Buka <a
+href="15a-failed-calls-solutions.html">halaman solusi PR</a>.</p>
+
+    </article>
+    <nav class="pager">
+      <a class="prev" href="15-reading-sip-solutions.html">15 Solusi PR</a>
+      <a class="next" href="15a-failed-calls-solutions.html">15a Solusi PR</a>
+    </nav>
+    <p class="license">Teks berlisensi <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>. Kode di latihan dan proyek berlisensi <a href="https://www.apache.org/licenses/LICENSE-2.0" rel="license">Apache License 2.0</a>.</p>
+  </main>
+</div>
+<script>
+document.querySelectorAll('pre').forEach(function(pre) {
+  var wrap = document.createElement('div');
+  wrap.className = 'code-block';
+  pre.parentNode.insertBefore(wrap, pre);
+  wrap.appendChild(pre);
+
+  var btn = document.createElement('button');
+  btn.className = 'copy-btn';
+  btn.textContent = 'Salin';
+  wrap.appendChild(btn);
+
+  btn.addEventListener('click', function() {
+    var code = pre.querySelector('code') || pre;
+    navigator.clipboard.writeText(code.innerText).then(function() {
+      btn.textContent = 'Disalin';
+      btn.classList.add('copied');
+      setTimeout(function() {
+        btn.textContent = 'Salin';
+        btn.classList.remove('copied');
+      }, 1500);
+    }).catch(function() {
+      var range = document.createRange();
+      range.selectNodeContents(code);
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    });
+  });
+});
+</script>
+</body>
+</html>

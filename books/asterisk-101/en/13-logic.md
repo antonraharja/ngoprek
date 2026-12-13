@@ -151,6 +151,14 @@ Forward 5502 to 5503, and 5503 to 5502. What happens when somebody calls
 | `GotoIfTime` | Is it this time of the day or week? Then jump. |
 | `Gosub` | Can I reuse these steps? |
 
+## More on this chapter
+
+Three pages go deeper, with more examples and homework:
+
+- [13a Opening hours and holidays](13a-opening-hours.html)
+- [13b Subroutines](13b-subroutines.html)
+- [13c A memory for the dialplan](13c-astdb.html)
+
 ## Homework
 
 ::: homework

@@ -27,7 +27,8 @@ A book about building an office phone system with Asterisk, plus the configurati
 | Accounts and extensions | 101-104 are 5501-5504 (Front Desk, Office Two, Store, Warehouse); 201 is 5601 at the branch |
 | Contexts for phones | `office`, `store`, `warehouse` |
 | Services | 1000 hello, 70 menu, 71/72 voicemail, `*72`/`*73` forwarding, 75XX/76XX prompts, 77/78 record, 86 echo, 87 music, 88 time, 89 monkeys, 2001-2003 ring groups, 2100 queue, 2200 support desk, `*80`/`*81` queue login, 6000/6001 and 61XX rooms |
-| Homework extensions | 3, chapter, problem: 3131 is Chapter 13, problem 1 |
+| Homework extensions | 3, chapter, problem: 3131 is Chapter 13, problem 1. Continuation pages count on: 3135 to 3139, 3155 |
+| Practice extensions | 4, chapter, number, on continuation pages: 4091 is the first of Chapter 9. Also `*74` night switch, `*75`/`*76` short numbers |
 | Outside line | 9, with Indonesian number formats |
 
 - **No real data**: phone numbers must be visibly made up. Use `0210000XXXX` and `084000000001` style numbers, never one that looks like a real subscriber. Addresses are private or from the documentation ranges (192.0.2.0/24, 198.51.100.0/24, 203.0.113.0/24). Domains are `example.com`.
@@ -39,6 +40,7 @@ A book about building an office phone system with Asterisk, plus the configurati
 - **Indonesian terms**: keep common technical terms in English, with a hyphen before Indonesian affixes (`di-install`, `server-nya`): server, endpoint, extension, context, dialplan, trunk, channel, codec, queue, voicemail, firewall, file, password, log, port, template, homework labels excepted. Code blocks keep the English comments of the files.
 - **Numbering**: chapters, their exercise folders, and homework share a zero-padded number.
 - **Pedagogy pattern**: each chapter has a "Try this" and a "Homework" section. Chapters whose homework has checkable answers have a solutions page. Each part ends with a project that uses only what was taught up to that point. `project-NN-*` has NN = part number minus one.
+- **Continuation pages**: `NNa-slug.md`, `NNb-slug.md` expand Chapter NN without new numbering. In `summary.md` they are children of the chapter, each followed by its solutions page, and the chapter links to them under "More on this chapter". Their files are `exercises/NN/practice/NNa-*.conf` and `exercises/NN/homework/NNa-NN-*.conf`. Do not put them in `exercises/NN/extensions.d/`: chapters install that directory with a wildcard.
 - **Exercise layout**: `exercises/NN/` mirrors `/etc/asterisk` (`pjsip.d/`, `extensions.d/`). The first comment lines of each file name its destination. `homework/` holds the starters, `homework/solutions/` the answers.
 - **File layout on the server**: `pjsip.conf` (transport, templates, then `#include "pjsip.d/*.conf"`) and `extensions.conf` (`#include "extensions.d/*.conf"`). Templates must stay above the include: files are read in alphabetical order and Asterisk stops reading at the first unknown template, so later files are lost.
 - SQL files are named `*.sql.txt`: the web host answers 403 for `.sql`.

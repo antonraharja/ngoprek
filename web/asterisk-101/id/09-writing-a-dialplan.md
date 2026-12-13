@@ -149,6 +149,14 @@ langkah-langkahnya dengan jarimu. Saat ada kondisi, tentukan nilainya lalu
 lompat. Setelah itu bandingkan dengan console. Kalau keduanya berbeda, lihat
 langkah terakhir yang masih sama.
 
+## Lebih lanjut tentang bab ini
+
+Dua halaman membahasnya lebih dalam, dengan contoh dan PR tambahan. Baca setelah
+PR di bawah, atau kembali lagi nanti:
+
+- [09a Label, lompatan, dan perulangan](09a-labels-and-loops.md)
+- [09b Membaca dialplan langkah demi langkah](09b-reading-step-by-step.md)
+
 ## PR
 
 Salin setiap file ke `/etc/asterisk/extensions.d/` dengan nama yang tertulis di

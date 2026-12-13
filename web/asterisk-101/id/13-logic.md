@@ -152,6 +152,14 @@ menghubungi 5502? Tebak dulu dari dialplan, lalu coba.
 | `GotoIfTime` | Apakah sekarang jam atau hari yang ini? Kalau ya, lompat. |
 | `Gosub` | Bisakah langkah-langkah ini dipakai ulang? |
 
+## Lebih lanjut tentang bab ini
+
+Tiga halaman membahasnya lebih dalam, dengan contoh dan PR tambahan:
+
+- [13a Jam buka dan hari libur](13a-opening-hours.md)
+- [13b Subrutin](13b-subroutines.md)
+- [13c Ingatan untuk dialplan](13c-astdb.md)
+
 ## PR
 
 ::: homework

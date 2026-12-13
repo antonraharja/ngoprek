@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>15b. Agreeing on a codec — Asterisk 101</title>
+  <meta name="description" content="Asterisk 101: Chapter 15 said: one side offers codecs, the other side answers. This page looks at what exactly is agreed, who decides, and what happens...">
+  <meta name="author" content="Anton Raharja via Claude">
+  <meta name="keywords" content="asterisk, asterisk 22, pbx, ip pbx, voip, sip, pjsip, learn asterisk, asterisk tutorial, dialplan, voicemail, call queue, ivr, sip trunk, freepbx, ubuntu server">
+  <link rel="canonical" href="https://ngoprek.org/asterisk-101/en/15b-agreeing-on-a-codec.html">
+  <meta property="og:site_name" content="Ngoprek/Learn">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="15b. Agreeing on a codec — Asterisk 101">
+  <meta property="og:description" content="Asterisk 101: Chapter 15 said: one side offers codecs, the other side answers. This page looks at what exactly is agreed, who decides, and what happens...">
+  <meta property="og:url" content="https://ngoprek.org/asterisk-101/en/15b-agreeing-on-a-codec.html">
+  <meta property="og:image" content="https://ngoprek.org/og-image.png?v=74f27f6198">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ngoprek/Learn: programming and informatics learning books, in English and Bahasa Indonesia">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="alternate" type="text/markdown" href="15b-agreeing-on-a-codec.md">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="id_ID">
+  <link rel="alternate" hreflang="en" href="https://ngoprek.org/asterisk-101/en/15b-agreeing-on-a-codec.html">
+  <link rel="alternate" hreflang="id" href="https://ngoprek.org/asterisk-101/id/15b-agreeing-on-a-codec.html">
+  <link rel="alternate" hreflang="x-default" href="https://ngoprek.org/asterisk-101/en/15b-agreeing-on-a-codec.html">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ngoprek/Learn", "item": "https://ngoprek.org/"}, {"@type": "ListItem", "position": 2, "name": "Asterisk 101", "item": "https://ngoprek.org/asterisk-101/en/index.html"}, {"@type": "ListItem", "position": 3, "name": "15b. Agreeing on a codec", "item": "https://ngoprek.org/asterisk-101/en/15b-agreeing-on-a-codec.html"}]}, {"@type": "TechArticle", "headline": "15b. Agreeing on a codec", "description": "Asterisk 101: Chapter 15 said: one side offers codecs, the other side answers. This page looks at what exactly is agreed, who decides, and what happens...", "url": "https://ngoprek.org/asterisk-101/en/15b-agreeing-on-a-codec.html", "inLanguage": "en", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/", "isPartOf": {"@type": "Book", "name": "Asterisk 101", "url": "https://ngoprek.org/asterisk-101/en/index.html", "inLanguage": "en", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/"}}]}</script>
+  <link rel="stylesheet" href="../assets/style.css?v=38dd2a7799">
+</head>
+<body>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" hidden>
+<div class="layout">
+  <label for="nav-toggle" class="nav-burger" aria-label="Open menu" title="Menu">
+    <span></span><span></span><span></span>
+  </label>
+  <label for="nav-toggle" class="nav-backdrop" aria-label="Close menu"></label>
+  <aside class="sidebar">
+    <a class="home-link" href="../../index.html">All books</a>
+    <p class="book-title"><a href="../index.html">Asterisk 101</a></p>
+    <ul>
+<li><a href="index.html">Introduction</a></li>
+</ul>
+<details class="nav-section"><summary>Part 1 — Getting ready</summary><ul>
+<li><a href="01-what-is-a-pbx.html">01 What is a phone system?</a></li>
+<li><a href="02-linux-command-line.html">02 The Linux command line</a></li>
+<li><a href="03-ubuntu-server.html">03 Ubuntu Server and a fixed address</a></li>
+<li><a href="04-remote-access-ssh.html">04 Remote access with SSH</a></li>
+<li><a href="project-00-office-plan.html">Mini-project: Office plan</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 2 — First calls</summary><ul>
+<li><a href="05-installing-asterisk.html">05 Installing Asterisk</a></li>
+<li><a href="06-hello-friend.html">06 Hello, Friend</a></li>
+<li><a href="07-phone-to-phone-calls.html">07 Phone-to-phone calls</a></li>
+<li><a href="08-asterisk-console.html">08 The Asterisk console</a></li>
+<li><a href="project-01-config-backup.html">Mini-project: Configuration backup</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 3 — The dialplan</summary><ul>
+<li><a href="09-writing-a-dialplan.html">09 Writing a dialplan</a><ul>
+<li><a href="09a-labels-and-loops.html">09a Labels, jumps and loops</a></li>
+<li><a href="09b-reading-step-by-step.html">09b Reading a dialplan step by step</a></li>
+</ul></li>
+<li><a href="10-patterns-and-variables.html">10 Patterns and variables</a><ul>
+<li><a href="10a-which-pattern-wins.html">10a Which pattern wins</a></li>
+<li><a href="10b-working-with-values.html">10b Working with values</a></li>
+</ul></li>
+<li><a href="11-files-and-templates.html">11 Files and templates</a></li>
+<li><a href="12-structured-dialplan.html">12 A structured dialplan</a><ul>
+<li><a href="12a-permission-levels.html">12a Permission levels for a larger office</a></li>
+</ul></li>
+<li><a href="13-logic.html">13 Logic in the dialplan</a><ul>
+<li><a href="13a-opening-hours.html">13a Opening hours and holidays</a></li>
+<li><a href="13b-subroutines.html">13b Subroutines</a></li>
+<li><a href="13c-astdb.html">13c A memory for the dialplan</a></li>
+</ul></li>
+<li><a href="project-02-office-phone-system.html">Mini-project: Office phone system</a></li>
+</ul></details>
+<details class="nav-section" open><summary>Part 4 — Finding problems</summary><ul>
+<li><a href="14-log-files.html">14 Log files</a><ul>
+<li><a href="14a-complaints-and-the-log.html">14a Five complaints and one log</a></li>
+</ul></li>
+<li><a href="15-reading-sip.html">15 Reading SIP</a><ul>
+<li><a href="15a-failed-calls.html">15a Failed calls, message by message</a></li>
+<li><a href="15b-agreeing-on-a-codec.html" class="current">15b Agreeing on a codec</a></li>
+</ul></li>
+<li><a href="16-no-audio.html">16 No sound</a><ul>
+<li><a href="16a-three-nat-cases.html">16a Three calls through a router</a></li>
+</ul></li>
+<li><a href="project-03-broken-office.html">Mini-project: The broken office</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 5 — The outside world</summary><ul>
+<li><a href="17-trunk-between-two-servers.html">17 A trunk between two servers</a></li>
+<li><a href="18-registering-to-a-provider.html">18 Registering with a provider</a></li>
+<li><a href="19-outbound-routes.html">19 Calls to the outside</a></li>
+<li><a href="20-dahdi-cards.html">20 Analog phones and lines with DAHDI</a></li>
+<li><a href="project-04-two-offices.html">Mini-project: Two offices, one phone line</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 6 — Services</summary><ul>
+<li><a href="21-call-records.html">21 Call records</a></li>
+<li><a href="22-recording-prompts.html">22 Recording your own prompts</a></li>
+<li><a href="23-music-on-hold.html">23 Music on hold</a></li>
+<li><a href="24-conference-rooms.html">24 Conference rooms</a></li>
+<li><a href="25-ring-groups.html">25 Ring groups</a></li>
+<li><a href="26-queues.html">26 Queues</a></li>
+<li><a href="27-voice-menu.html">27 A voice menu</a></li>
+<li><a href="28-voicemail.html">28 Voicemail</a></li>
+<li><a href="29-video-calls.html">29 Video calls</a></li>
+<li><a href="project-05-support-desk.html">Mini-project: The support desk</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 7 — Running it safely</summary><ul>
+<li><a href="30-securing-the-server.html">30 Securing the server</a></li>
+<li><a href="31-encrypted-calls.html">31 Encrypted calls</a></li>
+<li><a href="32-fail2ban.html">32 Fail2ban</a></li>
+<li><a href="33-freepbx.html">33 FreePBX</a></li>
+<li><a href="project-06-office-pbx.html">Final project: Office PBX</a></li>
+</ul></details>
+    <div class="lang-switcher"><span class="lang-current">English</span> / <a href="../id/15b-agreeing-on-a-codec.html">Bahasa Indonesia</a></div>
+  </aside>
+  <main>
+    <article>
+      <h1 id="15b-agreeing-on-a-codec">15b. Agreeing on a codec</h1>
+<p>Chapter 15 said: one side offers codecs, the other side answers. This
+page looks at what exactly is agreed, who decides, and what happens when
+the two phones in a call do not speak the same codec.</p>
+<h2 id="four-offers">Four offers</h2>
+<p>The server has <code>allow=g722,ulaw,alaw</code> from Chapter 11. A
+phone calls 86 with different settings. These are the
+<code>m=audio</code> lines, without the port:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>The phone offers</th>
+<th><code>allow</code> on the server</th>
+<th>The server answers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>0 101</code></td>
+<td><code>g722,ulaw,alaw</code></td>
+<td><code>0 101</code></td>
+</tr>
+<tr>
+<td><code>0 9 101</code></td>
+<td><code>g722,ulaw,alaw</code></td>
+<td><code>9 0 101</code></td>
+</tr>
+<tr>
+<td><code>9 0 101</code></td>
+<td><code>alaw,ulaw</code></td>
+<td><code>0 101</code></td>
+</tr>
+<tr>
+<td><code>3 101</code></td>
+<td><code>g722,ulaw,alaw</code></td>
+<td><code>488</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>The numbers again: 0 is ulaw, 8 is alaw, 9 is g722, 3 is gsm. 101 is
+not a codec but the keys.</p>
+<ul>
+<li>The answer contains only codecs that <strong>both</strong> sides
+have.</li>
+<li>Their order is the order of <code>allow</code>, not the order of the
+phone. See the second line.</li>
+</ul>
+<h2 id="which-one-is-used">Which one is used?</h2>
+<p>The first one in the answer, if the phone follows the rules. But
+after the second line, <em>both</em> codecs are agreed, and each side
+may send either of them. We made this call with two kinds of phones:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>The phone</th>
+<th>It sends</th>
+<th>The server sends</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>takes the first codec of the answer</td>
+<td>g722</td>
+<td>g722</td>
+</tr>
+<tr>
+<td>keeps to its own order</td>
+<td>ulaw</td>
+<td>g722 at first, then ulaw</td>
+</tr>
+</tbody>
+</table></div>
+<p>The server starts with the first codec of its answer. When something
+else arrives, it follows the phone. So the order in <code>allow</code>
+is a wish that most phones respect. If you want to be <em>sure</em> that
+a codec is used, allow only that one.</p>
+<h2 id="two-legs-two-agreements">Two legs, two agreements</h2>
+<p>In a call between two phones, the server talks to each one
+separately. Recorded in
+<a class="src-link" href="../exercises/15/practice/15b-two-codecs.txt" target="_blank" rel="noopener"><code>exercises/15/practice/15b-two-codecs.txt</code></a>: 101 only knows
+g722, 104 only knows ulaw.</p>
+<div class="flowchart"><svg class="fc" width="543" height="84" viewBox="-19 0 543 84" role="img" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="fc-arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" class="fc-arrowhead"/></marker></defs>
+<path class="fc-edge" d="M 42.0,70.0 L 42.0,42.0 L 201.0,42.0" fill="none" marker-end="url(#fc-arrow)"/>
+<path class="fc-edge" d="M 252.0,70.0 L 252.0,42.0 L 414.6,42.0" fill="none" marker-end="url(#fc-arrow)"/>
+<ellipse class="fc-term" cx="42" cy="42" rx="47" ry="28"/><text class="fc-text" text-anchor="middle" dominant-baseline="central"><tspan x="42" y="33.5">Phone 101</tspan><tspan x="42" y="50.5">g722</tspan></text>
+<rect class="fc-action" x="201" y="14" width="102" height="56" rx="6"/><text class="fc-text" text-anchor="middle" dominant-baseline="central"><tspan x="252" y="33.5">Asterisk</tspan><tspan x="252" y="50.5">translates</tspan></text>
+<ellipse class="fc-term" cx="462" cy="42" rx="47" ry="28"/><text class="fc-text" text-anchor="middle" dominant-baseline="central"><tspan x="462" y="33.5">Phone 104</tspan><tspan x="462" y="50.5">ulaw</tspan></text>
+</svg></div>
+
+<pre><code>$ grep &#39;m=audio&#39; exercises/15/practice/15b-two-codecs.txt
+m=audio 20004 RTP/AVP 9 101
+m=audio 20004 RTP/AVP 9 101
+m=audio 12496 RTP/AVP 9 0 8 101
+m=audio 20012 RTP/AVP 0 101
+m=audio 18226 RTP/AVP 9 101</code></pre>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Line</th>
+<th>From</th>
+<th>To</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1, 2</td>
+<td>101</td>
+<td>server</td>
+<td>Offer: g722. Twice, because of the <code>401</code>.</td>
+</tr>
+<tr>
+<td>3</td>
+<td>server</td>
+<td>104</td>
+<td>Offer: g722, ulaw, alaw.</td>
+</tr>
+<tr>
+<td>4</td>
+<td>104</td>
+<td>server</td>
+<td>Answer: ulaw.</td>
+</tr>
+<tr>
+<td>5</td>
+<td>server</td>
+<td>101</td>
+<td>Answer: g722.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Both agreements succeeded, although the phones have nothing in
+common. Without Asterisk in the middle, this call would be
+impossible.</p>
+<h2 id="is-asterisk-translating">Is Asterisk translating?</h2>
+<p>During the call:</p>
+<pre><code>$ sudo asterisk -rx &quot;pjsip show channelstats&quot;
+ BridgeId ChannelId ........ UpTime.. Codec.   Count ...
+ 3b8879a2 101-00000072       00:00:05 g722      213 ...
+ 3b8879a2 104-00000073       00:00:05 ulaw      208 ...</code></pre>
+<p>Two legs of one bridge with two different codecs: yes, it translates.
+For details, ask for one of the channels:</p>
+<pre><code>$ sudo asterisk -rx &quot;core show channel PJSIP/104-00000073&quot;
+  NativeFormats: (ulaw)
+ WriteTranscode: Yes (slin@16000)-&gt;(slin@8000)-&gt;(ulaw@8000)
+  ReadTranscode: Yes (ulaw@8000)-&gt;(slin@8000)-&gt;(slin@16000)</code></pre>
+<p><code>slin</code> is sound without compression. Asterisk unpacks the
+sound, changes it from 16000 to 8000 values per second, and packs it
+again. When both phones use g722, both lines say <code>No</code>, and
+the packets are only passed on.</p>
+<p>Translation costs two things:</p>
+<ul>
+<li><strong>Work.</strong> With a few calls you do not notice it. With
+hundreds you do.</li>
+<li><strong>Quality.</strong> g722 carries more of the voice than ulaw.
+What 104 hears is ulaw quality, and 101 also hears only ulaw quality,
+because the voice of 104 was already cut on the way in. The weakest leg
+decides how the call sounds.</li>
+</ul>
+<p>ulaw and alaw have the same quality. Translating between them is
+harmless.</p>
+<h2 id="the-other-lines-of-the-sdp">The other lines of the SDP</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Line</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>a=rtpmap:9 G722/8000</code></td>
+<td>Number 9 is G722. The <code>8000</code> is a historical mistake in
+the standard: g722 has 16000 values per second.</td>
+</tr>
+<tr>
+<td><code>a=rtpmap:101 telephone-event/8000</code></td>
+<td>Keys are sent as their own packets, number 101.</td>
+</tr>
+<tr>
+<td><code>a=ptime:20</code></td>
+<td>20 milliseconds of sound in each packet.</td>
+</tr>
+<tr>
+<td><code>a=sendrecv</code></td>
+<td>I want to send and receive.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Instead of <code>sendrecv</code> you can find <code>sendonly</code>,
+<code>recvonly</code> or <code>inactive</code>. A phone sends a new
+<code>INVITE</code> with one of them when you press "hold". If a call is
+silent in one direction and the addresses are right, look at this
+line.</p>
+<p>If <code>telephone-event</code> is missing on one side, the keys do
+not arrive as keys. Voice menus then do not react, although you can hear
+each other perfectly.</p>
+<h2 id="how-much-network-does-a-call-need">How much network does a call
+need?</h2>
+<p>ulaw, alaw and g722 all produce 64 kbit per second. With 20 ms per
+packet, that is 160 bytes of sound, 50 times per second. Each packet
+also needs an envelope:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Bytes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sound</td>
+<td>160</td>
+</tr>
+<tr>
+<td>RTP</td>
+<td>12</td>
+</tr>
+<tr>
+<td>UDP</td>
+<td>8</td>
+</tr>
+<tr>
+<td>IP</td>
+<td>20</td>
+</tr>
+<tr>
+<td><strong>Together</strong></td>
+<td><strong>200</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>200 bytes times 8 bits times 50 packets is 80,000 bits per second:
+<strong>80 kbit/s in each direction</strong>, for each leg. Cable and
+Wi-Fi add a little more.</p>
+<p>gsm has only 33 bytes of sound per packet. With the same envelope,
+that is 73 bytes or 29 kbit/s. The envelope is now larger than the
+letter. This is why a codec with a quarter of the data does not need a
+quarter of the network.</p>
+<p>In the office network these numbers do not matter. They matter on the
+internet line, and there for the <em>upload</em>, which is often much
+smaller than the download.</p>
+<h2 id="which-list-should-i-use">Which list should I use?</h2>
+<ul>
+<li><code>g722,ulaw,alaw</code> for phones, as in the book. Good sound
+inside the office, and two codecs that every device knows.</li>
+<li>For a provider, what the provider asks for, usually alaw or ulaw.
+The public telephone network does not carry g722, so offering it gains
+nothing.</li>
+<li>Always <code>disallow=all</code> first. Without it,
+<code>allow</code> adds to a list that is already there.</li>
+<li>Do not collect codecs. Every additional one is another combination
+that you have to test.</li>
+</ul>
+<div class="try-this">
+<p>Switch off all codecs except alaw on one phone, and leave the other
+one as it is. Call it, and run <code>pjsip show channelstats</code>.
+Which codec does each leg use? Listen: do you hear the difference to a
+call with g722 on both sides? Switch them on again afterwards.</p>
+</div>
+<h2 id="homework">Homework</h2>
+<div class="homework">
+<h3 id="problem-1--who-answers-what">Problem 1 — Who answers what?</h3>
+<p><code>allow=alaw,g722,ulaw</code> on the server. What does the server
+answer, and which codec does a phone use that follows the rules, if it
+offers:</p>
+<ol type="1">
+<li><code>0 8 101</code></li>
+<li><code>9 0 101</code></li>
+<li><code>3 18 101</code></li>
+</ol>
+<h3 id="problem-2--a-line-for-five-calls">Problem 2 — A line for five
+calls</h3>
+<p>An office has an internet line with 10 Mbit/s download and 1 Mbit/s
+upload. Five people telephone with the outside at the same time, with
+alaw. How much of the upload do they use? How many calls would fill
+it?</p>
+<h3 id="challenge--needless-work">Challenge — Needless work</h3>
+<p>In <a class="src-link" href="../exercises/15/homework/15b-01-call.txt" target="_blank" rel="noopener"><code>exercises/15/homework/15b-01-call.txt</code></a>, 101 offers
+g722 and alaw, and 104 knows only alaw. Both know alaw, and Asterisk
+still translates. Why? What would you change for 101, and what would be
+the price?</p>
+</div>
+<p>Stuck or finished? Open the <a
+href="15b-agreeing-on-a-codec-solutions.html">homework solutions
+page</a>.</p>
+
+    </article>
+    <nav class="pager">
+      <a class="prev" href="15a-failed-calls-solutions.html">15a Homework solutions</a>
+      <a class="next" href="15b-agreeing-on-a-codec-solutions.html">15b Homework solutions</a>
+    </nav>
+    <p class="license">Text licensed under <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>. Code in exercises and projects licensed under <a href="https://www.apache.org/licenses/LICENSE-2.0" rel="license">Apache License 2.0</a>.</p>
+  </main>
+</div>
+<script>
+document.querySelectorAll('pre').forEach(function(pre) {
+  var wrap = document.createElement('div');
+  wrap.className = 'code-block';
+  pre.parentNode.insertBefore(wrap, pre);
+  wrap.appendChild(pre);
+
+  var btn = document.createElement('button');
+  btn.className = 'copy-btn';
+  btn.textContent = 'Copy';
+  wrap.appendChild(btn);
+
+  btn.addEventListener('click', function() {
+    var code = pre.querySelector('code') || pre;
+    navigator.clipboard.writeText(code.innerText).then(function() {
+      btn.textContent = 'Copied';
+      btn.classList.add('copied');
+      setTimeout(function() {
+        btn.textContent = 'Copy';
+        btn.classList.remove('copied');
+      }, 1500);
+    }).catch(function() {
+      var range = document.createRange();
+      range.selectNodeContents(code);
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    });
+  });
+});
+</script>
+</body>
+</html>

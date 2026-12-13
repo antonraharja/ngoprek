@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>14a. Lima keluhan dan satu log — Asterisk 101</title>
+  <meta name="description" content="Asterisk 101: Orang tidak melaporkan baris log. Mereka berkata &quot;tidak jalan&quot;. Halaman ini mengambil lima kalimat seperti itu dan mencari jawabannya di...">
+  <meta name="author" content="Anton Raharja via Claude">
+  <meta name="keywords" content="asterisk, asterisk 22, pbx, ip pbx, voip, sip, pjsip, belajar asterisk, tutorial asterisk, dialplan, voicemail, antrean telepon, ivr, sip trunk, freepbx, ubuntu server">
+  <link rel="canonical" href="https://ngoprek.org/asterisk-101/id/14a-complaints-and-the-log.html">
+  <meta property="og:site_name" content="Ngoprek/Learn">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="14a. Lima keluhan dan satu log — Asterisk 101">
+  <meta property="og:description" content="Asterisk 101: Orang tidak melaporkan baris log. Mereka berkata &quot;tidak jalan&quot;. Halaman ini mengambil lima kalimat seperti itu dan mencari jawabannya di...">
+  <meta property="og:url" content="https://ngoprek.org/asterisk-101/id/14a-complaints-and-the-log.html">
+  <meta property="og:image" content="https://ngoprek.org/og-image.png?v=74f27f6198">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ngoprek/Learn: programming and informatics learning books, in English and Bahasa Indonesia">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="alternate" type="text/markdown" href="14a-complaints-and-the-log.md">
+  <meta property="og:locale" content="id_ID">
+  <meta property="og:locale:alternate" content="en_US">
+  <link rel="alternate" hreflang="en" href="https://ngoprek.org/asterisk-101/en/14a-complaints-and-the-log.html">
+  <link rel="alternate" hreflang="id" href="https://ngoprek.org/asterisk-101/id/14a-complaints-and-the-log.html">
+  <link rel="alternate" hreflang="x-default" href="https://ngoprek.org/asterisk-101/en/14a-complaints-and-the-log.html">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ngoprek/Learn", "item": "https://ngoprek.org/"}, {"@type": "ListItem", "position": 2, "name": "Asterisk 101", "item": "https://ngoprek.org/asterisk-101/id/index.html"}, {"@type": "ListItem", "position": 3, "name": "14a. Lima keluhan dan satu log", "item": "https://ngoprek.org/asterisk-101/id/14a-complaints-and-the-log.html"}]}, {"@type": "TechArticle", "headline": "14a. Lima keluhan dan satu log", "description": "Asterisk 101: Orang tidak melaporkan baris log. Mereka berkata \"tidak jalan\". Halaman ini mengambil lima kalimat seperti itu dan mencari jawabannya di...", "url": "https://ngoprek.org/asterisk-101/id/14a-complaints-and-the-log.html", "inLanguage": "id", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/", "isPartOf": {"@type": "Book", "name": "Asterisk 101", "url": "https://ngoprek.org/asterisk-101/id/index.html", "inLanguage": "id", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/"}}]}</script>
+  <link rel="stylesheet" href="../assets/style.css?v=38dd2a7799">
+</head>
+<body>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" hidden>
+<div class="layout">
+  <label for="nav-toggle" class="nav-burger" aria-label="Buka menu" title="Menu">
+    <span></span><span></span><span></span>
+  </label>
+  <label for="nav-toggle" class="nav-backdrop" aria-label="Tutup menu"></label>
+  <aside class="sidebar">
+    <a class="home-link" href="../../index.html">Semua buku</a>
+    <p class="book-title"><a href="../index.html">Asterisk 101</a></p>
+    <ul>
+<li><a href="index.html">Pengantar</a></li>
+</ul>
+<details class="nav-section"><summary>Bagian 1 — Persiapan</summary><ul>
+<li><a href="01-what-is-a-pbx.html">01 Apa itu sistem telepon?</a></li>
+<li><a href="02-linux-command-line.html">02 Baris perintah Linux</a></li>
+<li><a href="03-ubuntu-server.html">03 Ubuntu Server dan alamat tetap</a></li>
+<li><a href="04-remote-access-ssh.html">04 Akses jarak jauh dengan SSH</a></li>
+<li><a href="project-00-office-plan.html">Mini-proyek: Rencana kantor</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 2 — Panggilan pertama</summary><ul>
+<li><a href="05-installing-asterisk.html">05 Menginstal Asterisk</a></li>
+<li><a href="06-hello-friend.html">06 Halo, Teman</a></li>
+<li><a href="07-phone-to-phone-calls.html">07 Panggilan antartelepon</a></li>
+<li><a href="08-asterisk-console.html">08 Console Asterisk</a></li>
+<li><a href="project-01-config-backup.html">Mini-proyek: Backup konfigurasi</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 3 — Dialplan</summary><ul>
+<li><a href="09-writing-a-dialplan.html">09 Menulis dialplan</a><ul>
+<li><a href="09a-labels-and-loops.html">09a Label, lompatan, dan perulangan</a></li>
+<li><a href="09b-reading-step-by-step.html">09b Membaca dialplan langkah demi langkah</a></li>
+</ul></li>
+<li><a href="10-patterns-and-variables.html">10 Pattern dan variabel</a><ul>
+<li><a href="10a-which-pattern-wins.html">10a Pattern mana yang menang</a></li>
+<li><a href="10b-working-with-values.html">10b Bekerja dengan nilai</a></li>
+</ul></li>
+<li><a href="11-files-and-templates.html">11 File dan template</a></li>
+<li><a href="12-structured-dialplan.html">12 Dialplan yang terstruktur</a><ul>
+<li><a href="12a-permission-levels.html">12a Tingkat izin untuk kantor yang lebih besar</a></li>
+</ul></li>
+<li><a href="13-logic.html">13 Logika dalam dialplan</a><ul>
+<li><a href="13a-opening-hours.html">13a Jam buka dan hari libur</a></li>
+<li><a href="13b-subroutines.html">13b Subrutin</a></li>
+<li><a href="13c-astdb.html">13c Ingatan untuk dialplan</a></li>
+</ul></li>
+<li><a href="project-02-office-phone-system.html">Mini-proyek: Sistem telepon kantor</a></li>
+</ul></details>
+<details class="nav-section" open><summary>Bagian 4 — Mencari masalah</summary><ul>
+<li><a href="14-log-files.html">14 File log</a><ul>
+<li><a href="14a-complaints-and-the-log.html" class="current">14a Lima keluhan dan satu log</a></li>
+</ul></li>
+<li><a href="15-reading-sip.html">15 Membaca SIP</a><ul>
+<li><a href="15a-failed-calls.html">15a Panggilan gagal, pesan demi pesan</a></li>
+<li><a href="15b-agreeing-on-a-codec.html">15b Menyepakati codec</a></li>
+</ul></li>
+<li><a href="16-no-audio.html">16 Tidak ada suara</a><ul>
+<li><a href="16a-three-nat-cases.html">16a Tiga panggilan melalui router</a></li>
+</ul></li>
+<li><a href="project-03-broken-office.html">Mini-proyek: Kantor yang rusak</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 5 — Dunia luar</summary><ul>
+<li><a href="17-trunk-between-two-servers.html">17 Trunk antara dua server</a></li>
+<li><a href="18-registering-to-a-provider.html">18 Registrasi ke provider</a></li>
+<li><a href="19-outbound-routes.html">19 Panggilan keluar</a></li>
+<li><a href="20-dahdi-cards.html">20 Telepon dan saluran analog dengan DAHDI</a></li>
+<li><a href="project-04-two-offices.html">Mini-proyek: Dua kantor, satu saluran telepon</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 6 — Layanan</summary><ul>
+<li><a href="21-call-records.html">21 Catatan panggilan</a></li>
+<li><a href="22-recording-prompts.html">22 Merekam prompt sendiri</a></li>
+<li><a href="23-music-on-hold.html">23 Musik tunggu</a></li>
+<li><a href="24-conference-rooms.html">24 Ruang konferensi</a></li>
+<li><a href="25-ring-groups.html">25 Ring group</a></li>
+<li><a href="26-queues.html">26 Queue</a></li>
+<li><a href="27-voice-menu.html">27 Menu suara</a></li>
+<li><a href="28-voicemail.html">28 Voicemail</a></li>
+<li><a href="29-video-calls.html">29 Panggilan video</a></li>
+<li><a href="project-05-support-desk.html">Mini-proyek: Meja dukungan</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 7 — Menjalankannya dengan aman</summary><ul>
+<li><a href="30-securing-the-server.html">30 Mengamankan server</a></li>
+<li><a href="31-encrypted-calls.html">31 Panggilan terenkripsi</a></li>
+<li><a href="32-fail2ban.html">32 Fail2ban</a></li>
+<li><a href="33-freepbx.html">33 FreePBX</a></li>
+<li><a href="project-06-office-pbx.html">Proyek akhir: PBX kantor</a></li>
+</ul></details>
+    <div class="lang-switcher"><a href="../en/14a-complaints-and-the-log.html">English</a> / <span class="lang-current">Bahasa Indonesia</span></div>
+  </aside>
+  <main>
+    <article>
+      <h1 id="14a-lima-keluhan-dan-satu-log">14a. Lima keluhan dan satu
+log</h1>
+<p>Orang tidak melaporkan baris log. Mereka berkata "tidak jalan".
+Halaman ini mengambil lima kalimat seperti itu dan mencari jawabannya di
+file yang sama. Setelah itu sebuah skrip mengubah file tersebut menjadi
+daftar panggilan.</p>
+<p>File-nya adalah <a class="src-link" href="../exercises/14/sample-day.log" target="_blank" rel="noopener"><code>exercises/14/sample-day.log</code></a>: sembilan
+menit di hari Sabtu, direkam di server dengan dialplan dari Bab 13.</p>
+<h2 id="caranya">Caranya</h2>
+<ol type="1">
+<li>Tanyakan <strong>siapa</strong> yang menelepon, <strong>nomor
+berapa</strong>, dan <strong>kapan</strong>.</li>
+<li>Temukan satu baris dari panggilan itu.</li>
+<li>Ambil semua baris dengan nomor <code>C-</code> yang sama.</li>
+<li>Baca dari akhir. Baris-baris terakhir mengatakan bagaimana panggilan
+berakhir, baris sebelumnya mengatakan kenapa.</li>
+</ol>
+<h2 id="5504-tidak-pernah-ada">"5504 tidak pernah ada"</h2>
+<p>Meja depan berkata: "Saya menghubungi gudang jam 10:54. Suaranya
+langsung mengatakan tidak ada orang. Berdering pun tidak."</p>
+<pre><code>$ grep &#39;to 5504&#39; exercises/14/sample-day.log | head -n 1
+[2026-12-12 10:54:11] VERBOSE[1473][C-00000002] pbx.c: Executing [5504@office:1] NoOp(...)
+$ grep C-00000002 exercises/14/sample-day.log
+
+NOTICE[1473][C-00000002] app_dial.c: Unable to create channel of type &#39;PJSIP&#39;
+(cause 3 - No route to destination)
+VERBOSE[1473][C-00000002] app_dial.c: Everyone is busy/congested at this time (1:0/0/1)</code></pre>
+<p>Tidak ada baris <code>Called PJSIP/104</code>. Asterisk tidak punya
+alamat untuk dihubungi. Ada dua baris lagi yang berkaitan, tapi tidak
+punya nomor panggilan, jadi <code>grep</code> melewatkannya. Lihat detik
+yang sama:</p>
+<pre><code>$ grep 10:54:11 exercises/14/sample-day.log | grep ERROR
+... Endpoint &#39;104&#39;: Could not create dialog to invalid URI &#39;104&#39;.  Is endpoint
+registered and reachable?</code></pre>
+<p><strong>Jawaban:</strong> telepon gudang tidak terdaftar. Teleponnya
+mati, atau tidak punya jaringan.</p>
+<div class="note">
+<p>Beberapa baris tidak punya nomor <code>C-</code>, karena bagian
+Asterisk yang menulisnya bekerja untuk semua panggilan. Kalau sebuah
+panggilan berakhir tanpa alasan, cari juga berdasarkan waktunya.</p>
+</div>
+<h2 id="saya-menghubungi-kantor-dan-yang-menjawab-toko">"Saya
+menghubungi kantor dan yang menjawab toko"</h2>
+<p>Meja depan menghubungi 5502 jam 10:55, dan yang menjawab adalah
+toko.</p>
+<pre><code>ExecIf(&quot;PJSIP/101-00000003&quot;, &quot;1?Set(TARGET=5503)&quot;)
+Gosub(&quot;PJSIP/101-00000003&quot;, &quot;ring-phone,s,1(103,20)&quot;)</code></pre>
+<p>Angka <code>1</code> sebelum <code>?</code> mengatakan bahwa
+kondisinya benar: ada nilai di database. Siapa yang menyimpannya? Cari
+tempat nilai itu ditulis:</p>
+<pre><code>$ grep &#39;DB(forward&#39; exercises/14/sample-day.log
+[2026-12-12 10:53:09] ... Set(&quot;PJSIP/102-00000000&quot;, &quot;DB(forward/5502)=5503&quot;)</code></pre>
+<p><strong>Jawaban:</strong> 102 menyalakan penerusan ke toko dua menit
+sebelumnya. Penyebab sebuah masalah sering ada di panggilan yang
+<em>lebih awal</em> daripada yang dikeluhkan orang.</p>
+<h2 id="78-tidak-bersuara">"78 tidak bersuara"</h2>
+<p>Rekan di 5502 ingin mendengar rekamannya dan tidak mendengar apa-apa.
+Panggilannya hanya satu detik. Kali ini <code>messages.log</code> sudah
+cukup, karena ada warning yang ditulis:</p>
+<pre><code>$ grep WARNING exercises/14/sample-day.log
+... file.c: File recordings/temp-5502 does not exist in any format
+... app_playback.c: Playback failed on PJSIP/102-00000005 for recordings/temp-5502</code></pre>
+<p><strong>Jawaban:</strong> belum pernah ada yang direkam di telepon
+ini. Tekan 77 dulu. Warning itu tidak menghentikan panggilan:
+<code>Playback</code> gagal, dan langkah berikutnya adalah
+<code>Hangup()</code>.</p>
+<h2 id="telepon-saya-berdering-dan-tidak-ada-siapa-siapa">"Telepon saya
+berdering, dan tidak ada siapa-siapa"</h2>
+<p>Toko mengatakan ini tentang dua panggilan, keduanya jam 10:56.
+Bandingkan akhirnya:</p>
+<pre><code>[10:56:04] [C-00000006] app_dial.c: PJSIP/103-00000007 is ringing
+[10:56:13] [C-00000006] pbx.c: Spawn extension (ring-phone, s, 1) exited non-zero ...
+
+[10:56:44] [C-00000007] app_dial.c: PJSIP/103-00000009 is ringing
+[10:57:04] [C-00000007] app_dial.c: Nobody picked up in 20000 ms
+[10:57:04] [C-00000007] pbx.c: Executing [s@ring-phone:2] GotoIf(...)</code></pre>
+<p>Di panggilan pertama tidak ada langkah berikutnya. Penelepon menutup
+telepon setelah sembilan detik, dan dialplan berakhir di tempatnya
+berada. Di panggilan kedua, 20 detiknya habis, dan dialplan melanjutkan
+ke pesannya.</p>
+<p><strong>Jawaban:</strong> penelepon yang satu tidak sabar, yang lain
+menunggu sampai akhir. Kata-kata <code>exited non-zero</code> bukan
+error. Itu muncul di akhir hampir setiap panggilan.</p>
+<h2 id="tidak-terjadi-apa-apa-saat-saya-menekan-nomor">"Tidak terjadi
+apa-apa saat saya menekan nomor"</h2>
+<p>Meja depan ingin meneruskan panggilan dan menekan sebuah kode.
+Teleponnya hanya menampilkan "not found". Tidak ada satu pun baris
+<code>Executing</code> untuknya. Cari peneleponnya di antara notice:</p>
+<pre><code>$ grep NOTICE exercises/14/sample-day.log | grep 101:
+... 101: Call (UDP:192.168.1.101:5060) to extension &#39;*725505&#39; rejected because
+extension not found in context &#39;office&#39;.</code></pre>
+<p><strong>Jawaban:</strong> 5505 tidak ada, dan pattern
+<code>_*72550[1-4]</code> tidak menerimanya. Context
+<code>invalid</code> juga tidak menjawab: pattern <code>_X.</code> di
+sana membutuhkan angka di awal, bukan bintang. Panggilan seperti itu
+tidak pernah menjadi panggilan, jadi tidak punya nomor.</p>
+<h2 id="semua-panggilan-sekaligus">Semua panggilan sekaligus</h2>
+<p>Membaca 144 baris untuk sembilan menit masih bisa. Untuk sehari penuh
+tidak. <a class="src-link" href="../exercises/14/calls.sh" target="_blank" rel="noopener"><code>exercises/14/calls.sh</code></a> mencetak satu baris untuk
+setiap panggilan:</p>
+<pre><code>$ bash exercises/14/calls.sh exercises/14/sample-day.log
+start     end       call        from      number         result
+10:53:09  10:53:16  C-00000001  102       *725503        -
+10:54:11  10:54:14  C-00000002  101       5504           failed (1:0/0/1)
+10:54:13  10:54:15  C-00000003  103       1000           -
+10:55:04  10:55:26  C-00000004  101       5502           answered
+10:55:13  10:55:14  C-00000005  102       78             sound file missing
+10:56:04  10:56:13  C-00000006  101       5503           gave up while ringing
+10:56:44  10:57:07  C-00000007  102       5503           no answer
+10:57:53  10:57:56  C-00000008  101       5503           failed (1:0/0/1)
+...</code></pre>
+<p>Skrip ini memakai <code>awk</code>, sebuah bahasa kecil untuk file
+teks. <code>awk</code> membaca baris demi baris, dan setiap aturannya
+berbentuk <em>kalau ini cocok, lakukan itu</em>:</p>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Each of these replaces the one before, so the last one stays.</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="ex">/</span> is ringing/           { result<span class="pp">[</span><span class="ss">id</span><span class="pp">]</span> = <span class="st">&quot;gave up while ringing&quot;</span> }</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="ex">/</span> answered PJSIP/       { result<span class="pp">[</span><span class="ss">id</span><span class="pp">]</span> = <span class="st">&quot;answered&quot;</span> }</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="ex">/Nobody</span> picked up/      { result<span class="pp">[</span><span class="ss">id</span><span class="pp">]</span> = <span class="st">&quot;no answer&quot;</span> }</span></code></pre></div>
+<p><code>id</code> adalah nomor <code>C-</code> dari baris itu, dan
+<code>result[id]</code> adalah sebuah kotak dengan nama tersebut.
+Kuncinya ada di urutan. Telepon yang berdering dicatat dulu sebagai
+"menyerah" (<em>gave up</em>). Kalau nanti ada yang menjawab, catatannya
+diganti. Kalau tidak ada lagi yang datang, catatan itu memang benar.</p>
+<p>Tanda <code>-</code> berarti tidak ada aturan yang cocok: misalnya,
+panggilannya menuju sebuah layanan, bukan telepon. Di server-mu:</p>
+<pre><code>$ sudo bash exercises/14/calls.sh /var/log/asterisk/full.log</code></pre>
+<p>Angka di <code>failed (1:0/0/1)</code> berasal dari log. Artinya:
+satu telepon dihubungi, di antaranya 0 sibuk, 0 padat, 1 tidak
+tersedia.</p>
+<div class="warn">
+<p>Skrip ini mencari kalimat. Versi Asterisk berikutnya mungkin
+menulisnya dengan cara lain. Untuk statistik dan tagihan, Bab 21 punya
+sumber yang lebih baik: catatan panggilan.</p>
+</div>
+<div class="try-this">
+<p>Buat tiga panggilan di server-mu: satu yang dijawab, satu yang kamu
+tutup saat masih berdering, dan satu ke 88. Tebak ketiga barisnya
+sebelum menjalankan skrip.</p>
+</div>
+<h2 id="pr">PR</h2>
+<p>Pakai <a class="src-link" href="../exercises/14/sample-day.log" target="_blank" rel="noopener"><code>exercises/14/sample-day.log</code></a>.</p>
+<div class="homework">
+<h3 id="soal-1--angka-yang-sama">Soal 1 — Angka yang sama</h3>
+<p>Panggilan <code>C-00000002</code> dan <code>C-00000008</code>
+sama-sama berakhir dengan <code>(1:0/0/1)</code>. Di salah satunya,
+teleponnya tidak terhubung. Apa yang terjadi di panggilan yang lain?
+Baris mana yang menunjukkan bedanya?</p>
+<h3 id="soal-2--sudah-kembali">Soal 2 — Sudah kembali</h3>
+<p>Sejak kapan telepon gudang bisa dihubungi lagi? Temukan barisnya, dan
+panggilan pertama yang membuktikannya.</p>
+<h3 id="soal-3--tutup">Soal 3 — Tutup</h3>
+<p>Jam 10:59 toko menghubungi 5500 dan mendengar bahwa tidak ada
+layanan, padahal masih pagi. Apakah ini kerusakan?</p>
+<h3 id="tantangan--hitung-hasilnya">Tantangan — Hitung hasilnya</h3>
+<p>Cetak berapa kali setiap hasil muncul di daftar itu.
+<code>sort</code> dan <code>uniq -c</code> menghitung baris yang
+sama.</p>
+</div>
+<p>Stuck atau sudah selesai? Buka <a
+href="14a-complaints-and-the-log-solutions.html">halaman solusi
+PR</a>.</p>
+
+    </article>
+    <nav class="pager">
+      <a class="prev" href="14-log-files-solutions.html">14 Solusi PR</a>
+      <a class="next" href="14a-complaints-and-the-log-solutions.html">14a Solusi PR</a>
+    </nav>
+    <p class="license">Teks berlisensi <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>. Kode di latihan dan proyek berlisensi <a href="https://www.apache.org/licenses/LICENSE-2.0" rel="license">Apache License 2.0</a>.</p>
+  </main>
+</div>
+<script>
+document.querySelectorAll('pre').forEach(function(pre) {
+  var wrap = document.createElement('div');
+  wrap.className = 'code-block';
+  pre.parentNode.insertBefore(wrap, pre);
+  wrap.appendChild(pre);
+
+  var btn = document.createElement('button');
+  btn.className = 'copy-btn';
+  btn.textContent = 'Salin';
+  wrap.appendChild(btn);
+
+  btn.addEventListener('click', function() {
+    var code = pre.querySelector('code') || pre;
+    navigator.clipboard.writeText(code.innerText).then(function() {
+      btn.textContent = 'Disalin';
+      btn.classList.add('copied');
+      setTimeout(function() {
+        btn.textContent = 'Salin';
+        btn.classList.remove('copied');
+      }, 1500);
+    }).catch(function() {
+      var range = document.createRange();
+      range.selectNodeContents(code);
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    });
+  });
+});
+</script>
+</body>
+</html>

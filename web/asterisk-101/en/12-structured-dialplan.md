@@ -130,8 +130,12 @@ The first match is the one that will run.
     $ sudo rm /etc/asterisk/extensions.d/10-patterns.conf
     $ sudo asterisk -rx "dialplan reload"
 
-If homework files from Chapters 9 and 10 are still there, remove them too:
-`sudo sh -c 'rm /etc/asterisk/extensions.d/hw*.conf'`. They add extensions to
+If homework or practice files from Chapters 9 and 10 are still there, remove
+them too:
+
+    $ sudo sh -c 'cd /etc/asterisk/extensions.d && rm -f hw*.conf 09?-*.conf 10?-*.conf'
+
+They add extensions to
 `[office]` directly, which is the thing this chapter avoids. The
 `sh -c '...'` is needed because of the `*`. Your own shell may not look into
 this directory, so it cannot find the files. The shell started by `sudo` can.
@@ -157,6 +161,12 @@ mobile, international. Each of them costs a different amount of money, and
 each phone gets only the ones it needs. In older phone systems this is
 called **class of service**. If somebody finds out the password of the
 warehouse phone, they can call the warehouse's numbers and nothing else.
+
+## More on this chapter
+
+One page goes deeper, with more examples and homework:
+
+- [12a Permission levels for a larger office](12a-permission-levels.md)
 
 ## Homework
 

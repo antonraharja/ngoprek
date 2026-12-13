@@ -5,6 +5,22 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- Continuation pages for Part 3, in English and Indonesian, with practice files,
+  homework and solutions: 09a, 09b, 10a, 10b, 12a, 13a, 13b, 13c.
+- Continuation pages for Part 4: 14a, 15a, 15b, 16a, with recorded logs and SIP
+  messages.
+- `exercises/14/calls.sh` (one line for each call in `full.log`) and
+  `exercises/15/ladder.sh` (one line for each SIP message).
+
+### Changed
+
+- Chapters 09, 10 and 12 to 16 link to their continuation pages. Chapter 12 also
+  removes the practice files of Chapters 09 and 10.
+
 ## [1.0.0] - 2026-12-12
 
 ### Added

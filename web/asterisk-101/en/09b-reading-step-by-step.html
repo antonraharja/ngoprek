@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>09b. Reading a dialplan step by step — Asterisk 101</title>
+  <meta name="description" content="Asterisk 101: You will read more dialplans than you write: your own from last year, or one that a colleague left behind.">
+  <meta name="author" content="Anton Raharja via Claude">
+  <meta name="keywords" content="asterisk, asterisk 22, pbx, ip pbx, voip, sip, pjsip, learn asterisk, asterisk tutorial, dialplan, voicemail, call queue, ivr, sip trunk, freepbx, ubuntu server">
+  <link rel="canonical" href="https://ngoprek.org/asterisk-101/en/09b-reading-step-by-step.html">
+  <meta property="og:site_name" content="Ngoprek/Learn">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="09b. Reading a dialplan step by step — Asterisk 101">
+  <meta property="og:description" content="Asterisk 101: You will read more dialplans than you write: your own from last year, or one that a colleague left behind.">
+  <meta property="og:url" content="https://ngoprek.org/asterisk-101/en/09b-reading-step-by-step.html">
+  <meta property="og:image" content="https://ngoprek.org/og-image.png?v=74f27f6198">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ngoprek/Learn: programming and informatics learning books, in English and Bahasa Indonesia">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="alternate" type="text/markdown" href="09b-reading-step-by-step.md">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="id_ID">
+  <link rel="alternate" hreflang="en" href="https://ngoprek.org/asterisk-101/en/09b-reading-step-by-step.html">
+  <link rel="alternate" hreflang="id" href="https://ngoprek.org/asterisk-101/id/09b-reading-step-by-step.html">
+  <link rel="alternate" hreflang="x-default" href="https://ngoprek.org/asterisk-101/en/09b-reading-step-by-step.html">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ngoprek/Learn", "item": "https://ngoprek.org/"}, {"@type": "ListItem", "position": 2, "name": "Asterisk 101", "item": "https://ngoprek.org/asterisk-101/en/index.html"}, {"@type": "ListItem", "position": 3, "name": "09b. Reading a dialplan step by step", "item": "https://ngoprek.org/asterisk-101/en/09b-reading-step-by-step.html"}]}, {"@type": "TechArticle", "headline": "09b. Reading a dialplan step by step", "description": "Asterisk 101: You will read more dialplans than you write: your own from last year, or one that a colleague left behind.", "url": "https://ngoprek.org/asterisk-101/en/09b-reading-step-by-step.html", "inLanguage": "en", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/", "isPartOf": {"@type": "Book", "name": "Asterisk 101", "url": "https://ngoprek.org/asterisk-101/en/index.html", "inLanguage": "en", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/"}}]}</script>
+  <link rel="stylesheet" href="../assets/style.css?v=38dd2a7799">
+</head>
+<body>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" hidden>
+<div class="layout">
+  <label for="nav-toggle" class="nav-burger" aria-label="Open menu" title="Menu">
+    <span></span><span></span><span></span>
+  </label>
+  <label for="nav-toggle" class="nav-backdrop" aria-label="Close menu"></label>
+  <aside class="sidebar">
+    <a class="home-link" href="../../index.html">All books</a>
+    <p class="book-title"><a href="../index.html">Asterisk 101</a></p>
+    <ul>
+<li><a href="index.html">Introduction</a></li>
+</ul>
+<details class="nav-section"><summary>Part 1 — Getting ready</summary><ul>
+<li><a href="01-what-is-a-pbx.html">01 What is a phone system?</a></li>
+<li><a href="02-linux-command-line.html">02 The Linux command line</a></li>
+<li><a href="03-ubuntu-server.html">03 Ubuntu Server and a fixed address</a></li>
+<li><a href="04-remote-access-ssh.html">04 Remote access with SSH</a></li>
+<li><a href="project-00-office-plan.html">Mini-project: Office plan</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 2 — First calls</summary><ul>
+<li><a href="05-installing-asterisk.html">05 Installing Asterisk</a></li>
+<li><a href="06-hello-friend.html">06 Hello, Friend</a></li>
+<li><a href="07-phone-to-phone-calls.html">07 Phone-to-phone calls</a></li>
+<li><a href="08-asterisk-console.html">08 The Asterisk console</a></li>
+<li><a href="project-01-config-backup.html">Mini-project: Configuration backup</a></li>
+</ul></details>
+<details class="nav-section" open><summary>Part 3 — The dialplan</summary><ul>
+<li><a href="09-writing-a-dialplan.html">09 Writing a dialplan</a><ul>
+<li><a href="09a-labels-and-loops.html">09a Labels, jumps and loops</a></li>
+<li><a href="09b-reading-step-by-step.html" class="current">09b Reading a dialplan step by step</a></li>
+</ul></li>
+<li><a href="10-patterns-and-variables.html">10 Patterns and variables</a><ul>
+<li><a href="10a-which-pattern-wins.html">10a Which pattern wins</a></li>
+<li><a href="10b-working-with-values.html">10b Working with values</a></li>
+</ul></li>
+<li><a href="11-files-and-templates.html">11 Files and templates</a></li>
+<li><a href="12-structured-dialplan.html">12 A structured dialplan</a><ul>
+<li><a href="12a-permission-levels.html">12a Permission levels for a larger office</a></li>
+</ul></li>
+<li><a href="13-logic.html">13 Logic in the dialplan</a><ul>
+<li><a href="13a-opening-hours.html">13a Opening hours and holidays</a></li>
+<li><a href="13b-subroutines.html">13b Subroutines</a></li>
+<li><a href="13c-astdb.html">13c A memory for the dialplan</a></li>
+</ul></li>
+<li><a href="project-02-office-phone-system.html">Mini-project: Office phone system</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 4 — Finding problems</summary><ul>
+<li><a href="14-log-files.html">14 Log files</a><ul>
+<li><a href="14a-complaints-and-the-log.html">14a Five complaints and one log</a></li>
+</ul></li>
+<li><a href="15-reading-sip.html">15 Reading SIP</a><ul>
+<li><a href="15a-failed-calls.html">15a Failed calls, message by message</a></li>
+<li><a href="15b-agreeing-on-a-codec.html">15b Agreeing on a codec</a></li>
+</ul></li>
+<li><a href="16-no-audio.html">16 No sound</a><ul>
+<li><a href="16a-three-nat-cases.html">16a Three calls through a router</a></li>
+</ul></li>
+<li><a href="project-03-broken-office.html">Mini-project: The broken office</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 5 — The outside world</summary><ul>
+<li><a href="17-trunk-between-two-servers.html">17 A trunk between two servers</a></li>
+<li><a href="18-registering-to-a-provider.html">18 Registering with a provider</a></li>
+<li><a href="19-outbound-routes.html">19 Calls to the outside</a></li>
+<li><a href="20-dahdi-cards.html">20 Analog phones and lines with DAHDI</a></li>
+<li><a href="project-04-two-offices.html">Mini-project: Two offices, one phone line</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 6 — Services</summary><ul>
+<li><a href="21-call-records.html">21 Call records</a></li>
+<li><a href="22-recording-prompts.html">22 Recording your own prompts</a></li>
+<li><a href="23-music-on-hold.html">23 Music on hold</a></li>
+<li><a href="24-conference-rooms.html">24 Conference rooms</a></li>
+<li><a href="25-ring-groups.html">25 Ring groups</a></li>
+<li><a href="26-queues.html">26 Queues</a></li>
+<li><a href="27-voice-menu.html">27 A voice menu</a></li>
+<li><a href="28-voicemail.html">28 Voicemail</a></li>
+<li><a href="29-video-calls.html">29 Video calls</a></li>
+<li><a href="project-05-support-desk.html">Mini-project: The support desk</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 7 — Running it safely</summary><ul>
+<li><a href="30-securing-the-server.html">30 Securing the server</a></li>
+<li><a href="31-encrypted-calls.html">31 Encrypted calls</a></li>
+<li><a href="32-fail2ban.html">32 Fail2ban</a></li>
+<li><a href="33-freepbx.html">33 FreePBX</a></li>
+<li><a href="project-06-office-pbx.html">Final project: Office PBX</a></li>
+</ul></details>
+    <div class="lang-switcher"><span class="lang-current">English</span> / <a href="../id/09b-reading-step-by-step.html">Bahasa Indonesia</a></div>
+  </aside>
+  <main>
+    <article>
+      <h1 id="09b-reading-a-dialplan-step-by-step">09b. Reading a dialplan
+step by step</h1>
+<p>You will read more dialplans than you write: your own from last year,
+or one that a colleague left behind. This page shows a method with a
+table, uses it on one extension three times, and then finds a mistake
+with it.</p>
+<p>The examples are in
+<a class="src-link" href="../exercises/09/practice/09b-reading.conf" target="_blank" rel="noopener"><code>exercises/09/practice/09b-reading.conf</code></a>:</p>
+<pre><code>$ sudo install -o asterisk -g asterisk -m 640 exercises/09/practice/09b-reading.conf /etc/asterisk/extensions.d/
+$ sudo asterisk -rx &quot;dialplan reload&quot;</code></pre>
+<h2 id="the-extension">The extension</h2>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode ini"><code class="sourceCode ini"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="dt">exten </span><span class="ot">=</span><span class="st"> 4095,1,NoOp(Reception, call from ${CALLERID(num)})</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Set(ROUND=1)</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n(start),Dial(PJSIP/102,5)</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,GotoIf($[&quot;${DIALSTATUS}&quot; = &quot;BUSY&quot;]?second)</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,GotoIf($[${ROUND} &gt;= 2]?nobody)</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Set(ROUND=$[${ROUND} + 1])</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Goto(start)</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n(second),Dial(PJSIP/103,5)</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,GotoIf($[&quot;${DIALSTATUS}&quot; = &quot;BUSY&quot;]?all-busy)</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n(nobody),Playback(vm-nobodyavail)</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Hangup()</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n(all-busy),Playback(tt-allbusy)</span></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Hangup()</span></span></code></pre></div>
+<p>Before you follow any call, do two things:</p>
+<ol type="1">
+<li><strong>Number the steps</strong>, or let
+<code>dialplan show 4095@office</code> do it.</li>
+<li><strong>Mark the labels</strong>: <code>start</code> is 3,
+<code>second</code> is 8, <code>nobody</code> is 10,
+<code>all-busy</code> is 12.</li>
+</ol>
+<p>Then say in one sentence what it is for: it rings 102 twice, or 103
+if 102 is busy. If you cannot say it yet, the tables below will tell
+you.</p>
+<h2 id="the-table">The table</h2>
+<p>One row for each step that runs. The columns are the step, what it
+does, and the variables that change. You decide what the phones do.</p>
+<p><strong>Call A: 102 is busy, 103 does not answer.</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>What happens</th>
+<th><code>ROUND</code></th>
+<th><code>DIALSTATUS</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1, 2</td>
+<td>start</td>
+<td>1</td>
+<td></td>
+</tr>
+<tr>
+<td>3</td>
+<td>102 is busy</td>
+<td>1</td>
+<td><code>BUSY</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td>is it <code>BUSY</code>? yes, go to 8</td>
+<td>1</td>
+<td><code>BUSY</code></td>
+</tr>
+<tr>
+<td>8</td>
+<td>103 rings for 5 seconds</td>
+<td>1</td>
+<td><code>NOANSWER</code></td>
+</tr>
+<tr>
+<td>9</td>
+<td>is it <code>BUSY</code>? no</td>
+<td>1</td>
+<td><code>NOANSWER</code></td>
+</tr>
+<tr>
+<td>10, 11</td>
+<td>"nobody is available", end</td>
+<td>1</td>
+<td><code>NOANSWER</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Step 8 gives <code>DIALSTATUS</code> a new value. The old one is
+gone. This is a frequent source of mistakes: after the second
+<code>Dial</code>, you cannot ask any more how the first one ended.</p>
+<p><strong>Call B: 102 does not answer.</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>What happens</th>
+<th><code>ROUND</code></th>
+<th><code>DIALSTATUS</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1, 2</td>
+<td>start</td>
+<td>1</td>
+<td></td>
+</tr>
+<tr>
+<td>3</td>
+<td>102 rings for 5 seconds</td>
+<td>1</td>
+<td><code>NOANSWER</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td>is it <code>BUSY</code>? no</td>
+<td>1</td>
+<td><code>NOANSWER</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td>is 1 &gt;= 2? no</td>
+<td>1</td>
+<td><code>NOANSWER</code></td>
+</tr>
+<tr>
+<td>6, 7</td>
+<td>add one, go to 3</td>
+<td>2</td>
+<td><code>NOANSWER</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>102 rings for 5 seconds</td>
+<td>2</td>
+<td><code>NOANSWER</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td>is it <code>BUSY</code>? no</td>
+<td>2</td>
+<td><code>NOANSWER</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td>is 2 &gt;= 2? yes, go to 10</td>
+<td>2</td>
+<td><code>NOANSWER</code></td>
+</tr>
+<tr>
+<td>10, 11</td>
+<td>"nobody is available", end</td>
+<td>2</td>
+<td><code>NOANSWER</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Phone 103 never rings. Perhaps that is intended, perhaps the author
+forgot it. The table does not tell you what is right. It tells you what
+happens, so that you can ask.</p>
+<p><strong>Call C: both are busy.</strong> Steps 1, 2, 3, 4, 8, 9, 12,
+13. Write this table yourself before you go on.</p>
+<h2 id="compare-with-the-console">Compare with the console</h2>
+<p>This is call C:</p>
+<pre><code>-- Executing [4095@office:1] NoOp(&quot;PJSIP/101-00000011&quot;, &quot;Reception, call from 101&quot;) in new stack
+-- Executing [4095@office:2] Set(&quot;PJSIP/101-00000011&quot;, &quot;ROUND=1&quot;) in new stack
+-- Executing [4095@office:3] Dial(&quot;PJSIP/101-00000011&quot;, &quot;PJSIP/102,5&quot;) in new stack
+  == Everyone is busy/congested at this time (1:1/0/0)
+-- Executing [4095@office:4] GotoIf(&quot;PJSIP/101-00000011&quot;, &quot;1?second&quot;) in new stack
+-- Goto (office,4095,8)
+-- Executing [4095@office:8] Dial(&quot;PJSIP/101-00000011&quot;, &quot;PJSIP/103,5&quot;) in new stack
+  == Everyone is busy/congested at this time (1:1/0/0)
+-- Executing [4095@office:9] GotoIf(&quot;PJSIP/101-00000011&quot;, &quot;1?all-busy&quot;) in new stack
+-- Goto (office,4095,12)
+-- Executing [4095@office:12] Playback(&quot;PJSIP/101-00000011&quot;, &quot;tt-allbusy&quot;) in new stack</code></pre>
+<p>The console is your table, written by Asterisk. Three things to look
+for:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>In the console</th>
+<th>Tells you</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>the number after the last colon, <code>:8]</code></td>
+<td>which step runs</td>
+</tr>
+<tr>
+<td><code>1?</code> or <code>0?</code> in a <code>GotoIf</code></td>
+<td>whether the condition was true</td>
+</tr>
+<tr>
+<td>the text in quotes</td>
+<td>the line <strong>after</strong> the variables were replaced</td>
+</tr>
+</tbody>
+</table></div>
+<p>In the file it says <code>Set(ROUND=$[${ROUND} + 1])</code>, in the
+console <code>ROUND=2</code>. If the console shows a value that you did
+not expect, go up to the line that set it.</p>
+<h2 id="find-a-mistake">Find a mistake</h2>
+<p>4096 should do the same as 4095. People report: "When 102 is busy,
+103 does not ring." Your table for this call says 1, 2, 3, 4,
+<strong>8</strong>. The console says:</p>
+<pre><code>-- Executing [4096@office:3] Dial(&quot;PJSIP/101-00000014&quot;, &quot;PJSIP/102,5&quot;) in new stack
+  == Everyone is busy/congested at this time (1:1/0/0)
+-- Executing [4096@office:4] GotoIf(&quot;PJSIP/101-00000014&quot;, &quot;0?second&quot;) in new stack
+-- Executing [4096@office:5] GotoIf(&quot;PJSIP/101-00000014&quot;, &quot;0?nobody&quot;) in new stack
+-- Executing [4096@office:6] Set(&quot;PJSIP/101-00000014&quot;, &quot;ROUND=2&quot;) in new stack</code></pre>
+<p>The last step that fits is 3. So the mistake is in step 4, and you do
+not have to read any other line. The condition gave <code>0</code>
+although the phone was busy. Step 4 in the file:</p>
+<pre><code>same = n,GotoIf($[&quot;${DIALSTATUS}&quot; = &quot;Busy&quot;]?second)</code></pre>
+<p><code>Busy</code> and <code>BUSY</code> are different texts.</p>
+<p>If you cannot see why a condition fails, print both sides right
+before it and reload:</p>
+<pre><code>same = n,NoOp(DIALSTATUS is [${DIALSTATUS}])</code></pre>
+<p>The square brackets are only there to make an empty value or a space
+visible. <code>[]</code> and <code>[BUSY ]</code> are easy to see, an
+empty line is not.</p>
+<div class="try-this">
+<p>Correct 4096, reload, and call it again with 102 busy. Then put
+<code>NoOp</code> lines with both variables before steps 4 and 5, and
+look at call B. You have built the table into the dialplan.</p>
+</div>
+<h2 id="the-method-in-short">The method in short</h2>
+<ol type="1">
+<li>Number the steps and mark the labels.</li>
+<li>Choose one call: who dials, and what does each phone do?</li>
+<li>Write the table until the call ends.</li>
+<li>Make the same call and compare with the console.</li>
+<li>The mistake is in the first step that differs, or in the line that
+set its variable.</li>
+</ol>
+<h2 id="homework">Homework</h2>
+<div class="homework">
+<h3 id="problem-1--on-paper">Problem 1 — On paper</h3>
+<p>Write the table for a call to 4095 with these results: 102 does not
+answer the first time, is busy the second time, and 103 is switched off
+(<code>CHANUNAVAIL</code>). What does the caller hear?</p>
+<h3 id="problem-2--three-mistakes">Problem 2 — Three mistakes</h3>
+<p>3097 should play one of two messages. Read it first and write down
+what you find. Then call it and check.
+<a class="src-link" href="../exercises/09/homework/09b-01-three-mistakes.conf" target="_blank" rel="noopener"><code>exercises/09/homework/09b-01-three-mistakes.conf</code></a>.</p>
+<h3 id="challenge--explain-it-to-somebody">Challenge — Explain it to
+somebody</h3>
+<p>Draw 4095 as a flowchart. Then ask somebody who has not read this
+book to tell you, from your drawing, what the caller hears when nobody
+is there.</p>
+</div>
+<p>Stuck or finished? Open the <a
+href="09b-reading-step-by-step-solutions.html">homework solutions
+page</a>.</p>
+
+    </article>
+    <nav class="pager">
+      <a class="prev" href="09a-labels-and-loops-solutions.html">09a Homework solutions</a>
+      <a class="next" href="09b-reading-step-by-step-solutions.html">09b Homework solutions</a>
+    </nav>
+    <p class="license">Text licensed under <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>. Code in exercises and projects licensed under <a href="https://www.apache.org/licenses/LICENSE-2.0" rel="license">Apache License 2.0</a>.</p>
+  </main>
+</div>
+<script>
+document.querySelectorAll('pre').forEach(function(pre) {
+  var wrap = document.createElement('div');
+  wrap.className = 'code-block';
+  pre.parentNode.insertBefore(wrap, pre);
+  wrap.appendChild(pre);
+
+  var btn = document.createElement('button');
+  btn.className = 'copy-btn';
+  btn.textContent = 'Copy';
+  wrap.appendChild(btn);
+
+  btn.addEventListener('click', function() {
+    var code = pre.querySelector('code') || pre;
+    navigator.clipboard.writeText(code.innerText).then(function() {
+      btn.textContent = 'Copied';
+      btn.classList.add('copied');
+      setTimeout(function() {
+        btn.textContent = 'Copy';
+        btn.classList.remove('copied');
+      }, 1500);
+    }).catch(function() {
+      var range = document.createRange();
+      range.selectNodeContents(code);
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    });
+  });
+});
+</script>
+</body>
+</html>
