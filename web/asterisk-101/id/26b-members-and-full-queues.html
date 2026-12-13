@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>26b. Anggota, istirahat dan queue yang penuh — Asterisk 101</title>
+  <meta name="description" content="Asterisk 101: Sebuah queue hanya sebaik daftar anggotanya. Pagi hari orang login, siang hari mereka makan, dan sore hari ada yang lupa logout.">
+  <meta name="author" content="Anton Raharja via Claude">
+  <meta name="keywords" content="asterisk, asterisk 22, pbx, ip pbx, voip, sip, pjsip, belajar asterisk, tutorial asterisk, dialplan, voicemail, antrean telepon, ivr, sip trunk, freepbx, ubuntu server">
+  <link rel="canonical" href="https://ngoprek.org/asterisk-101/id/26b-members-and-full-queues.html">
+  <meta property="og:site_name" content="Ngoprek/Learn">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="26b. Anggota, istirahat dan queue yang penuh — Asterisk 101">
+  <meta property="og:description" content="Asterisk 101: Sebuah queue hanya sebaik daftar anggotanya. Pagi hari orang login, siang hari mereka makan, dan sore hari ada yang lupa logout.">
+  <meta property="og:url" content="https://ngoprek.org/asterisk-101/id/26b-members-and-full-queues.html">
+  <meta property="og:image" content="https://ngoprek.org/og-image.png?v=74f27f6198">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ngoprek/Learn: programming and informatics learning books, in English and Bahasa Indonesia">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="alternate" type="text/markdown" href="26b-members-and-full-queues.md">
+  <meta property="og:locale" content="id_ID">
+  <meta property="og:locale:alternate" content="en_US">
+  <link rel="alternate" hreflang="en" href="https://ngoprek.org/asterisk-101/en/26b-members-and-full-queues.html">
+  <link rel="alternate" hreflang="id" href="https://ngoprek.org/asterisk-101/id/26b-members-and-full-queues.html">
+  <link rel="alternate" hreflang="x-default" href="https://ngoprek.org/asterisk-101/en/26b-members-and-full-queues.html">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ngoprek/Learn", "item": "https://ngoprek.org/"}, {"@type": "ListItem", "position": 2, "name": "Asterisk 101", "item": "https://ngoprek.org/asterisk-101/id/index.html"}, {"@type": "ListItem", "position": 3, "name": "26b. Anggota, istirahat dan queue yang penuh", "item": "https://ngoprek.org/asterisk-101/id/26b-members-and-full-queues.html"}]}, {"@type": "TechArticle", "headline": "26b. Anggota, istirahat dan queue yang penuh", "description": "Asterisk 101: Sebuah queue hanya sebaik daftar anggotanya. Pagi hari orang login, siang hari mereka makan, dan sore hari ada yang lupa logout.", "url": "https://ngoprek.org/asterisk-101/id/26b-members-and-full-queues.html", "inLanguage": "id", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/", "isPartOf": {"@type": "Book", "name": "Asterisk 101", "url": "https://ngoprek.org/asterisk-101/id/index.html", "inLanguage": "id", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/"}}]}</script>
+  <link rel="stylesheet" href="../assets/style.css?v=38dd2a7799">
+</head>
+<body>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" hidden>
+<div class="layout">
+  <label for="nav-toggle" class="nav-burger" aria-label="Buka menu" title="Menu">
+    <span></span><span></span><span></span>
+  </label>
+  <label for="nav-toggle" class="nav-backdrop" aria-label="Tutup menu"></label>
+  <aside class="sidebar">
+    <a class="home-link" href="../../index.html">Semua buku</a>
+    <p class="book-title"><a href="../index.html">Asterisk 101</a></p>
+    <ul>
+<li><a href="index.html">Pengantar</a></li>
+</ul>
+<details class="nav-section"><summary>Bagian 1 — Persiapan</summary><ul>
+<li><a href="01-what-is-a-pbx.html">01 Apa itu sistem telepon?</a></li>
+<li><a href="02-linux-command-line.html">02 Baris perintah Linux</a></li>
+<li><a href="03-ubuntu-server.html">03 Ubuntu Server dan alamat tetap</a></li>
+<li><a href="04-remote-access-ssh.html">04 Akses jarak jauh dengan SSH</a></li>
+<li><a href="project-00-office-plan.html">Mini-proyek: Rencana kantor</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 2 — Panggilan pertama</summary><ul>
+<li><a href="05-installing-asterisk.html">05 Menginstal Asterisk</a></li>
+<li><a href="06-hello-friend.html">06 Halo, Teman</a></li>
+<li><a href="07-phone-to-phone-calls.html">07 Panggilan antartelepon</a></li>
+<li><a href="08-asterisk-console.html">08 Console Asterisk</a></li>
+<li><a href="project-01-config-backup.html">Mini-proyek: Backup konfigurasi</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 3 — Dialplan</summary><ul>
+<li><a href="09-writing-a-dialplan.html">09 Menulis dialplan</a><ul>
+<li><a href="09a-labels-and-loops.html">09a Label, lompatan, dan perulangan</a></li>
+<li><a href="09b-reading-step-by-step.html">09b Membaca dialplan langkah demi langkah</a></li>
+</ul></li>
+<li><a href="10-patterns-and-variables.html">10 Pattern dan variabel</a><ul>
+<li><a href="10a-which-pattern-wins.html">10a Pattern mana yang menang</a></li>
+<li><a href="10b-working-with-values.html">10b Bekerja dengan nilai</a></li>
+</ul></li>
+<li><a href="11-files-and-templates.html">11 File dan template</a></li>
+<li><a href="12-structured-dialplan.html">12 Dialplan yang terstruktur</a><ul>
+<li><a href="12a-permission-levels.html">12a Tingkat izin untuk kantor yang lebih besar</a></li>
+</ul></li>
+<li><a href="13-logic.html">13 Logika dalam dialplan</a><ul>
+<li><a href="13a-opening-hours.html">13a Jam buka dan hari libur</a></li>
+<li><a href="13b-subroutines.html">13b Subrutin</a></li>
+<li><a href="13c-astdb.html">13c Ingatan untuk dialplan</a></li>
+</ul></li>
+<li><a href="project-02-office-phone-system.html">Mini-proyek: Sistem telepon kantor</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 4 — Mencari masalah</summary><ul>
+<li><a href="14-log-files.html">14 File log</a><ul>
+<li><a href="14a-complaints-and-the-log.html">14a Lima keluhan dan satu log</a></li>
+</ul></li>
+<li><a href="15-reading-sip.html">15 Membaca SIP</a><ul>
+<li><a href="15a-failed-calls.html">15a Panggilan gagal, pesan demi pesan</a></li>
+<li><a href="15b-agreeing-on-a-codec.html">15b Menyepakati codec</a></li>
+</ul></li>
+<li><a href="16-no-audio.html">16 Tidak ada suara</a><ul>
+<li><a href="16a-three-nat-cases.html">16a Tiga panggilan melalui router</a></li>
+</ul></li>
+<li><a href="project-03-broken-office.html">Mini-proyek: Kantor yang rusak</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 5 — Dunia luar</summary><ul>
+<li><a href="17-trunk-between-two-servers.html">17 Trunk antara dua server</a><ul>
+<li><a href="17a-one-call-two-servers.html">17a Satu panggilan, dua server</a></li>
+</ul></li>
+<li><a href="18-registering-to-a-provider.html">18 Registrasi ke provider</a><ul>
+<li><a href="18a-provider-variants.html">18a Tidak ada dua provider yang sama</a></li>
+</ul></li>
+<li><a href="19-outbound-routes.html">19 Panggilan keluar</a><ul>
+<li><a href="19a-patterns-for-your-numbers.html">19a Pattern untuk nomormu sendiri</a></li>
+<li><a href="19b-limits-and-second-provider.html">19b Batas, PIN pribadi dan provider kedua</a></li>
+</ul></li>
+<li><a href="20-dahdi-cards.html">20 Telepon dan saluran analog dengan DAHDI</a></li>
+<li><a href="project-04-two-offices.html">Mini-proyek: Dua kantor, satu saluran telepon</a></li>
+</ul></details>
+<details class="nav-section" open><summary>Bagian 6 — Layanan</summary><ul>
+<li><a href="21-call-records.html">21 Catatan panggilan</a><ul>
+<li><a href="21a-more-reports.html">21a Laporan untuk kantor</a></li>
+</ul></li>
+<li><a href="22-recording-prompts.html">22 Merekam prompt sendiri</a></li>
+<li><a href="23-music-on-hold.html">23 Musik tunggu</a></li>
+<li><a href="24-conference-rooms.html">24 Ruang konferensi</a></li>
+<li><a href="25-ring-groups.html">25 Ring group</a></li>
+<li><a href="26-queues.html">26 Queue</a><ul>
+<li><a href="26a-strategies-and-timing.html">26a Siapa yang berdering, dan kapan</a></li>
+<li><a href="26b-members-and-full-queues.html" class="current">26b Anggota, istirahat dan queue yang penuh</a></li>
+</ul></li>
+<li><a href="27-voice-menu.html">27 Menu suara</a><ul>
+<li><a href="27a-menus-and-opening-hours.html">27a Dua tingkat, jam buka dan tombol yang salah</a></li>
+</ul></li>
+<li><a href="28-voicemail.html">28 Voicemail</a><ul>
+<li><a href="28a-greetings-folders-options.html">28a Salam, folder dan opsi</a></li>
+</ul></li>
+<li><a href="29-video-calls.html">29 Panggilan video</a></li>
+<li><a href="project-05-support-desk.html">Mini-proyek: Meja dukungan</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 7 — Menjalankannya dengan aman</summary><ul>
+<li><a href="30-securing-the-server.html">30 Mengamankan server</a></li>
+<li><a href="31-encrypted-calls.html">31 Panggilan terenkripsi</a></li>
+<li><a href="32-fail2ban.html">32 Fail2ban</a></li>
+<li><a href="33-freepbx.html">33 FreePBX</a></li>
+<li><a href="project-06-office-pbx.html">Proyek akhir: PBX kantor</a></li>
+</ul></details>
+    <div class="lang-switcher"><a href="../en/26b-members-and-full-queues.html">English</a> / <span class="lang-current">Bahasa Indonesia</span></div>
+  </aside>
+  <main>
+    <article>
+      <h1 id="26b-anggota-istirahat-dan-queue-yang-penuh">26b. Anggota,
+istirahat dan queue yang penuh</h1>
+<p>Sebuah queue hanya sebaik daftar anggotanya. Pagi hari orang login,
+siang hari mereka makan, dan sore hari ada yang lupa logout. Halaman ini
+memberi mereka nomor pendek untuk semua itu, dan memberi penelepon
+jawaban yang masuk akal kalau tidak ada yang bisa mengangkat
+telepon.</p>
+<p>File-nya <a class="src-link" href="../exercises/26/practice/26b-queues.conf" target="_blank" rel="noopener"><code>exercises/26/practice/26b-queues.conf</code></a> dan
+<a class="src-link" href="../exercises/26/practice/26b-members.conf" target="_blank" rel="noopener"><code>exercises/26/practice/26b-members.conf</code></a>:</p>
+<pre><code>$ sudo install -o asterisk -g asterisk -m 640 exercises/26/practice/26b-queues.conf /etc/asterisk/
+$ sudo install -o asterisk -g asterisk -m 640 exercises/26/practice/26b-members.conf /etc/asterisk/extensions.d/
+$ sudo asterisk -rx &quot;queue reload all&quot;
+$ sudo asterisk -rx &quot;dialplan reload&quot;</code></pre>
+<p><code>queues.conf</code> membutuhkan baris
+<code>#include "26?-queues.conf"</code> dari <a
+href="26a-strategies-and-timing.html">26a</a>. Queue yang baru bernama
+<code>helpdesk</code>. Ia tidak punya anggota tetap.</p>
+<h2 id="satu-nomor-untuk-datang-dan-pergi">Satu nomor untuk datang dan
+pergi</h2>
+<p>Bab 26 punya <code>*80</code> dan <code>*81</code>. Satu nomor lebih
+mudah diingat:</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode ini"><code class="sourceCode ini"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="dt">exten </span><span class="ot">=</span><span class="st"> *84,1,Answer()</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Wait(1)</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Set(ME=PJSIP/${CHANNEL(endpoint)})</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,AddQueueMember(helpdesk,${ME},,,${CALLERID(name)})</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,GotoIf($[&quot;${AQMSTATUS}&quot; = &quot;MEMBERALREADY&quot;]?leave)</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Playback(agent-loginok)</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Hangup()</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n(leave),RemoveQueueMember(helpdesk,${ME})</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Playback(agent-loggedoff)</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Hangup()</span></span></code></pre></div>
+<p><code>AddQueueMember</code> menyimpan hasilnya di
+<code>AQMSTATUS</code>. Kalau teleponnya sudah ada di queue, nomor yang
+sama membuatnya logout. Argumen terakhir adalah sebuah nama. Dengan itu,
+<code>queue show</code> dan log menulis <code>Store</code> sebagai ganti
+<code>PJSIP/103</code>.</p>
+<h2 id="istirahat-dengan-alasan">Istirahat dengan alasan</h2>
+<p><code>*851</code> untuk kopi, <code>*852</code> makan siang,
+<code>*853</code> pekerjaan kertas, dan <code>*86</code> mengakhiri
+istirahat:</p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode ini"><code class="sourceCode ini"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="dt">exten </span><span class="ot">=</span><span class="st"> _*85[1-3],1,Answer()</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Wait(1)</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Set(REASON=${CUT(BREAKS,-,${EXTEN:3})})</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,PauseQueueMember(,PJSIP/${CHANNEL(endpoint)},,${REASON})</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,GotoIf($[&quot;${PQMSTATUS}&quot; = &quot;NOTFOUND&quot;]?nobody)</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Playback(activated)</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Hangup()</span></span></code></pre></div>
+<p><code>BREAKS</code> adalah variabel global dengan nilai
+<code>coffee-lunch-paperwork</code>. <code>CUT(BREAKS,-,2)</code>
+membaginya di setiap <code>-</code> dan mengambil bagian kedua,
+<code>lunch</code>. <code>CUT</code> meminta nama variabelnya, tanpa
+<code>${}</code>. Argumen pertama <code>PauseQueueMember</code>, yaitu
+queue-nya, kosong. Artinya <em>semua</em> queue milik telepon ini. Orang
+yang sedang makan siang tidak tersedia untuk queue mana pun.</p>
+<pre><code>Store (PJSIP/103) (dynamic) (paused:lunch was 7 secs ago) (Not in use) ...</code></pre>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th><code>*84</code>: logout</th>
+<th><code>*85</code>: istirahat</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Telepon berdering untuk queue</td>
+<td>tidak</td>
+<td>tidak</td>
+</tr>
+<tr>
+<td>Masih ada di daftar</td>
+<td>tidak</td>
+<td>ya, dengan alasannya</td>
+</tr>
+<tr>
+<td>Arti</td>
+<td>hari kerja selesai</td>
+<td>segera kembali</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="kapan-penelepon-boleh-menunggu">Kapan penelepon boleh
+menunggu?</h2>
+<p><code>joinempty</code> menentukan siapa yang boleh masuk, dan
+<code>leavewhenempty</code> siapa yang harus keluar. Apa arti
+<em>kosong</em>? Kami menghubungi queue dengan satu anggota dalam empat
+keadaan:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Satu-satunya anggota</th>
+<th><code>yes</code></th>
+<th><code>no</code></th>
+<th><code>strict</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>bebas</td>
+<td>menunggu</td>
+<td>menunggu</td>
+<td>menunggu</td>
+</tr>
+<tr>
+<td>sedang dalam panggilan</td>
+<td>menunggu</td>
+<td>menunggu</td>
+<td>menunggu</td>
+</tr>
+<tr>
+<td>dijeda</td>
+<td>menunggu</td>
+<td>ditolak</td>
+<td>ditolak</td>
+</tr>
+<tr>
+<td>teleponnya mati</td>
+<td>menunggu</td>
+<td><strong>menunggu</strong></td>
+<td>ditolak</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>no</code> tidak cukup. Kalau semua telepon dimatikan di malam
+hari dan tidak ada yang logout, penelepon menunggu sampai waktunya
+habis. <code>helpdesk</code> memakai <code>strict</code> untuk kedua
+pengaturan. Dengan itu, lupa logout tidak merugikan siapa pun.</p>
+<p><code>leavewhenempty</code> diperiksa di antara dua percobaan. Saat
+kedua anggota beristirahat di tengah sebuah panggilan, telepon yang
+sedang berdering berdering sampai selesai, lalu penelepon keluar dengan
+<code>LEAVEEMPTY</code>.</p>
+<h2 id="jawaban-untuk-setiap-akhir">Jawaban untuk setiap akhir</h2>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode ini"><code class="sourceCode ini"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="dt">exten </span><span class="ot">=</span><span class="st"> 4269,1,Answer()</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Set(WHO=${CALLERID(num)})</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Queue(helpdesk,,,,180)</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Log(NOTICE,Queue helpdesk ended for ${WHO}: ${QUEUESTATUS})</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,GotoIf($[&quot;${QUEUESTATUS}&quot; = &quot;FULL&quot;]?full)</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,GotoIf($[&quot;${QUEUESTATUS}&quot; = &quot;TIMEOUT&quot;]?timeout)</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Playback(vm-nobodyavail)</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Hangup()</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n(full),Playback(please-try-call-later)</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Hangup()</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n(timeout),Playback(vm-nobodyavail)</span></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Goto(helpdesk-keys,1,1)</span></span></code></pre></div>
+<p>Baris dengan <code>Log</code> hanya berjalan kalau tidak ada yang
+berbicara dengan penelepon. Jadi <code>messages.log</code> menjadi
+daftar semua orang yang tidak terlayani:</p>
+<pre><code>$ sudo grep &quot;Queue helpdesk ended&quot; /var/log/asterisk/messages.log
+... NOTICE[3797][C-0000001b] Ext. 4269: Queue helpdesk ended for 5501: JOINEMPTY
+... NOTICE[4093][C-0000002c] Ext. 4269: Queue helpdesk ended for 5501: LEAVEEMPTY</code></pre>
+<p>Suaranya berasal dari paket. Untuk pelanggan, rekam suaramu sendiri
+(Bab 22) yang menjelaskan apa yang harus mereka lakukan berikutnya.</p>
+<h2 id="tolong-telepon-saya-kembali">"Tolong telepon saya kembali"</h2>
+<p>Tidak ada yang suka menunggu. Pengaturan
+<code>context=helpdesk-keys</code> di queue mengizinkan tombol: kalau
+penelepon yang menunggu menekan salah satunya, Asterisk mencarinya di
+context ini.</p>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode ini"><code class="sourceCode ini"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[helpdesk-keys]</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="dt">exten </span><span class="ot">=</span><span class="st"> 1,1,Set(DB(callback/${STRFTIME(,,%Y%m%d-%H%M%S)})=${CALLERID(num)})</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Log(NOTICE,${CALLERID(num)} asks to be called back)</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Playback(auth-thankyou&amp;vm-goodbye)</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Hangup()</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="dt">exten </span><span class="ot">=</span><span class="st"> 0,1,Goto(internal,5501,1)</span></span></code></pre></div>
+<p>1 menyimpan nomornya dengan waktu sebagai key, 0 menuju meja
+depan.</p>
+<pre><code>$ sudo asterisk -rx &quot;database show callback&quot;
+/callback/20261212-152730                         : 5501</code></pre>
+<p>Ada dua syarat: penelepon harus tahu tentang tombolnya, jadi sebutkan
+di <code>periodic-announce</code>. Dan seseorang harus membaca daftarnya
+dan menghapus yang sudah selesai, dengan
+<code>database del callback</code> dan key-nya.</p>
+<h2 id="buku-harian-queue">Buku harian queue</h2>
+<p>Asterisk menulis setiap kejadian dari setiap queue ke
+<code>/var/log/asterisk/queue_log</code>:</p>
+<pre><code>1797132994|1797132994.401|helpdesk|NONE|ENTERQUEUE||084000000001|1
+1797132998|1797132994.401|helpdesk|Store|CONNECT|4|1797132994.402|4
+1797133029|1797132994.401|helpdesk|Store|COMPLETEAGENT|4|31|1</code></pre>
+<p>Kolomnya: waktu, nomor panggilan, queue, anggota, kejadian, dan
+rincian. Waktunya menghitung detik sejak 1970.
+<code>date -d @1797132994</code> menerjemahkannya.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Kejadian</th>
+<th>Rincian</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ENTERQUEUE</code></td>
+<td>(kosong), penelepon, posisi</td>
+</tr>
+<tr>
+<td><code>CONNECT</code></td>
+<td>detik menunggu, channel, detik berdering</td>
+</tr>
+<tr>
+<td><code>COMPLETEAGENT</code>, <code>COMPLETECALLER</code></td>
+<td>detik menunggu, detik berbicara, posisi di awal. Namanya menyebut
+siapa yang menutup telepon.</td>
+</tr>
+<tr>
+<td><code>RINGNOANSWER</code></td>
+<td>milidetik berdering</td>
+</tr>
+<tr>
+<td><code>RINGCANCELED</code></td>
+<td>milidetik berdering, sampai penelepon pergi</td>
+</tr>
+<tr>
+<td><code>ABANDON</code></td>
+<td>posisi, posisi di awal, detik menunggu. Penelepon menutup
+telepon.</td>
+</tr>
+<tr>
+<td><code>EXITWITHKEY</code>, <code>EXITWITHTIMEOUT</code>,
+<code>EXITEMPTY</code></td>
+<td>sebuah tombol, terlalu lama, tidak ada yang tersisa</td>
+</tr>
+<tr>
+<td><code>PAUSE</code>, <code>UNPAUSE</code></td>
+<td>alasannya</td>
+</tr>
+</tbody>
+</table></div>
+<p>Di sini, 084000000001 menunggu empat detik dan berbicara dengan toko
+selama 31 detik. Semua yang berasal dari satu penelepon punya kolom
+kedua yang sama:</p>
+<pre><code>$ sudo grep 1797132994.401 /var/log/asterisk/queue_log</code></pre>
+<p>Hitung yang ingin kamu ketahui:</p>
+<pre><code>$ sudo grep &quot;|helpdesk|&quot; /var/log/asterisk/queue_log | grep -c &quot;|ABANDON|&quot;
+$ sudo grep &quot;|RINGNOANSWER|&quot; /var/log/asterisk/queue_log | cut -d&#39;|&#39; -f4 | sort | uniq -c</code></pre>
+<p>Perintah kedua menunjukkan siapa yang membiarkan teleponnya
+berdering, dan seberapa sering. Cari alasannya dulu sebelum mencari
+siapa yang salah.</p>
+<div class="try-this">
+<p>Login dengan 102 dan 103. Hubungi 4269 dari 101, dan mulai istirahat
+di 102 dan 103 selama 101 menunggu. Apa yang didengar penelepon, dan
+kapan? Temukan panggilannya di <code>queue_log</code>.</p>
+</div>
+<h2 id="pr">PR</h2>
+<div class="homework">
+<h3 id="soal-1--baca-buku-hariannya">Soal 1 — Baca buku hariannya</h3>
+<p><a class="src-link" href="../exercises/26/homework/26b-01-queue-log.txt" target="_blank" rel="noopener"><code>exercises/26/homework/26b-01-queue-log.txt</code></a> adalah log
+dari waktu kurang dari dua menit. Ada berapa penelepon, dan apa yang
+terjadi pada masing-masing? Siapa yang ada di meja?</p>
+<h3 id="soal-2--ketua-tim">Soal 2 — Ketua tim</h3>
+<p>3266 menyebutkan tiga angka: berapa anggota yang login ke
+<code>helpdesk</code>, berapa yang bebas, dan berapa penelepon yang
+menunggu. Ia juga menulisnya ke log. Lihat <code>QUEUE_MEMBER</code> dan
+<code>QUEUE_WAITING_COUNT</code> dengan <code>core show function</code>.
+<a class="src-link" href="../exercises/26/homework/26b-02-team-leader.conf" target="_blank" rel="noopener"><code>exercises/26/homework/26b-02-team-leader.conf</code></a>.</p>
+<h3 id="tantangan--lampu-dimatikan">Tantangan — Lampu dimatikan</h3>
+<p>3267 mengeluarkan semua anggota <code>helpdesk</code>, siapa pun
+mereka. <code>QUEUE_MEMBER_LIST</code> memberikan nama-namanya, dengan
+koma di antaranya. <code>SHIFT</code> mengambil yang pertama dari daftar
+seperti itu.</p>
+</div>
+<p>Stuck atau sudah selesai? Buka <a
+href="26b-members-and-full-queues-solutions.html">halaman solusi
+PR</a>.</p>
+
+    </article>
+    <nav class="pager">
+      <a class="prev" href="26a-strategies-and-timing-solutions.html">26a Solusi PR</a>
+      <a class="next" href="26b-members-and-full-queues-solutions.html">26b Solusi PR</a>
+    </nav>
+    <p class="license">Teks berlisensi <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>. Kode di latihan dan proyek berlisensi <a href="https://www.apache.org/licenses/LICENSE-2.0" rel="license">Apache License 2.0</a>.</p>
+  </main>
+</div>
+<script>
+document.querySelectorAll('pre').forEach(function(pre) {
+  var wrap = document.createElement('div');
+  wrap.className = 'code-block';
+  pre.parentNode.insertBefore(wrap, pre);
+  wrap.appendChild(pre);
+
+  var btn = document.createElement('button');
+  btn.className = 'copy-btn';
+  btn.textContent = 'Salin';
+  wrap.appendChild(btn);
+
+  btn.addEventListener('click', function() {
+    var code = pre.querySelector('code') || pre;
+    navigator.clipboard.writeText(code.innerText).then(function() {
+      btn.textContent = 'Disalin';
+      btn.classList.add('copied');
+      setTimeout(function() {
+        btn.textContent = 'Salin';
+        btn.classList.remove('copied');
+      }, 1500);
+    }).catch(function() {
+      var range = document.createRange();
+      range.selectNodeContents(code);
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    });
+  });
+});
+</script>
+</body>
+</html>

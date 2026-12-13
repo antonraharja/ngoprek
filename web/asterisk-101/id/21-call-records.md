@@ -189,6 +189,12 @@ catatan itu dihapus, dan beri tahu rekan-rekanmu bahwa catatan ini ada.
 Banyak negara punya undang-undang tentang hal ini.
 :::
 
+## Lebih lanjut tentang bab ini
+
+Satu halaman membahasnya lebih dalam, dengan contoh dan PR tambahan:
+
+- [21a Laporan untuk kantor](21a-more-reports.md)
+
 ## PR
 
 Tulis query-nya ke `exercises/21/homework/reports.sql.txt` lalu jalankan

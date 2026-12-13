@@ -203,6 +203,12 @@ servers trust is a subject of its own and not part of this book. The usual
 way is a small program such as `msmtp` that passes the mail on to the
 mail account of your company.
 
+## More on this chapter
+
+One page goes deeper, with more examples and homework:
+
+- [28a Greetings, folders and options](28a-greetings-folders-options.md)
+
 ## Homework
 
 ::: homework

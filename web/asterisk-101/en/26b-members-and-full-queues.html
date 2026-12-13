@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>26b. Members, breaks and full queues — Asterisk 101</title>
+  <meta name="description" content="Asterisk 101: A queue works only as well as its list of members. In the morning people log in, at noon they eat, and in the evening somebody forgets to...">
+  <meta name="author" content="Anton Raharja via Claude">
+  <meta name="keywords" content="asterisk, asterisk 22, pbx, ip pbx, voip, sip, pjsip, learn asterisk, asterisk tutorial, dialplan, voicemail, call queue, ivr, sip trunk, freepbx, ubuntu server">
+  <link rel="canonical" href="https://ngoprek.org/asterisk-101/en/26b-members-and-full-queues.html">
+  <meta property="og:site_name" content="Ngoprek/Learn">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="26b. Members, breaks and full queues — Asterisk 101">
+  <meta property="og:description" content="Asterisk 101: A queue works only as well as its list of members. In the morning people log in, at noon they eat, and in the evening somebody forgets to...">
+  <meta property="og:url" content="https://ngoprek.org/asterisk-101/en/26b-members-and-full-queues.html">
+  <meta property="og:image" content="https://ngoprek.org/og-image.png?v=74f27f6198">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ngoprek/Learn: programming and informatics learning books, in English and Bahasa Indonesia">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="alternate" type="text/markdown" href="26b-members-and-full-queues.md">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="id_ID">
+  <link rel="alternate" hreflang="en" href="https://ngoprek.org/asterisk-101/en/26b-members-and-full-queues.html">
+  <link rel="alternate" hreflang="id" href="https://ngoprek.org/asterisk-101/id/26b-members-and-full-queues.html">
+  <link rel="alternate" hreflang="x-default" href="https://ngoprek.org/asterisk-101/en/26b-members-and-full-queues.html">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ngoprek/Learn", "item": "https://ngoprek.org/"}, {"@type": "ListItem", "position": 2, "name": "Asterisk 101", "item": "https://ngoprek.org/asterisk-101/en/index.html"}, {"@type": "ListItem", "position": 3, "name": "26b. Members, breaks and full queues", "item": "https://ngoprek.org/asterisk-101/en/26b-members-and-full-queues.html"}]}, {"@type": "TechArticle", "headline": "26b. Members, breaks and full queues", "description": "Asterisk 101: A queue works only as well as its list of members. In the morning people log in, at noon they eat, and in the evening somebody forgets to...", "url": "https://ngoprek.org/asterisk-101/en/26b-members-and-full-queues.html", "inLanguage": "en", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/", "isPartOf": {"@type": "Book", "name": "Asterisk 101", "url": "https://ngoprek.org/asterisk-101/en/index.html", "inLanguage": "en", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/"}}]}</script>
+  <link rel="stylesheet" href="../assets/style.css?v=38dd2a7799">
+</head>
+<body>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" hidden>
+<div class="layout">
+  <label for="nav-toggle" class="nav-burger" aria-label="Open menu" title="Menu">
+    <span></span><span></span><span></span>
+  </label>
+  <label for="nav-toggle" class="nav-backdrop" aria-label="Close menu"></label>
+  <aside class="sidebar">
+    <a class="home-link" href="../../index.html">All books</a>
+    <p class="book-title"><a href="../index.html">Asterisk 101</a></p>
+    <ul>
+<li><a href="index.html">Introduction</a></li>
+</ul>
+<details class="nav-section"><summary>Part 1 — Getting ready</summary><ul>
+<li><a href="01-what-is-a-pbx.html">01 What is a phone system?</a></li>
+<li><a href="02-linux-command-line.html">02 The Linux command line</a></li>
+<li><a href="03-ubuntu-server.html">03 Ubuntu Server and a fixed address</a></li>
+<li><a href="04-remote-access-ssh.html">04 Remote access with SSH</a></li>
+<li><a href="project-00-office-plan.html">Mini-project: Office plan</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 2 — First calls</summary><ul>
+<li><a href="05-installing-asterisk.html">05 Installing Asterisk</a></li>
+<li><a href="06-hello-friend.html">06 Hello, Friend</a></li>
+<li><a href="07-phone-to-phone-calls.html">07 Phone-to-phone calls</a></li>
+<li><a href="08-asterisk-console.html">08 The Asterisk console</a></li>
+<li><a href="project-01-config-backup.html">Mini-project: Configuration backup</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 3 — The dialplan</summary><ul>
+<li><a href="09-writing-a-dialplan.html">09 Writing a dialplan</a><ul>
+<li><a href="09a-labels-and-loops.html">09a Labels, jumps and loops</a></li>
+<li><a href="09b-reading-step-by-step.html">09b Reading a dialplan step by step</a></li>
+</ul></li>
+<li><a href="10-patterns-and-variables.html">10 Patterns and variables</a><ul>
+<li><a href="10a-which-pattern-wins.html">10a Which pattern wins</a></li>
+<li><a href="10b-working-with-values.html">10b Working with values</a></li>
+</ul></li>
+<li><a href="11-files-and-templates.html">11 Files and templates</a></li>
+<li><a href="12-structured-dialplan.html">12 A structured dialplan</a><ul>
+<li><a href="12a-permission-levels.html">12a Permission levels for a larger office</a></li>
+</ul></li>
+<li><a href="13-logic.html">13 Logic in the dialplan</a><ul>
+<li><a href="13a-opening-hours.html">13a Opening hours and holidays</a></li>
+<li><a href="13b-subroutines.html">13b Subroutines</a></li>
+<li><a href="13c-astdb.html">13c A memory for the dialplan</a></li>
+</ul></li>
+<li><a href="project-02-office-phone-system.html">Mini-project: Office phone system</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 4 — Finding problems</summary><ul>
+<li><a href="14-log-files.html">14 Log files</a><ul>
+<li><a href="14a-complaints-and-the-log.html">14a Five complaints and one log</a></li>
+</ul></li>
+<li><a href="15-reading-sip.html">15 Reading SIP</a><ul>
+<li><a href="15a-failed-calls.html">15a Failed calls, message by message</a></li>
+<li><a href="15b-agreeing-on-a-codec.html">15b Agreeing on a codec</a></li>
+</ul></li>
+<li><a href="16-no-audio.html">16 No sound</a><ul>
+<li><a href="16a-three-nat-cases.html">16a Three calls through a router</a></li>
+</ul></li>
+<li><a href="project-03-broken-office.html">Mini-project: The broken office</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 5 — The outside world</summary><ul>
+<li><a href="17-trunk-between-two-servers.html">17 A trunk between two servers</a><ul>
+<li><a href="17a-one-call-two-servers.html">17a One call, two servers</a></li>
+</ul></li>
+<li><a href="18-registering-to-a-provider.html">18 Registering with a provider</a><ul>
+<li><a href="18a-provider-variants.html">18a No two providers are the same</a></li>
+</ul></li>
+<li><a href="19-outbound-routes.html">19 Calls to the outside</a><ul>
+<li><a href="19a-patterns-for-your-numbers.html">19a Patterns for your own numbers</a></li>
+<li><a href="19b-limits-and-second-provider.html">19b Limits, personal PINs and a second provider</a></li>
+</ul></li>
+<li><a href="20-dahdi-cards.html">20 Analog phones and lines with DAHDI</a></li>
+<li><a href="project-04-two-offices.html">Mini-project: Two offices, one phone line</a></li>
+</ul></details>
+<details class="nav-section" open><summary>Part 6 — Services</summary><ul>
+<li><a href="21-call-records.html">21 Call records</a><ul>
+<li><a href="21a-more-reports.html">21a Reports for the office</a></li>
+</ul></li>
+<li><a href="22-recording-prompts.html">22 Recording your own prompts</a></li>
+<li><a href="23-music-on-hold.html">23 Music on hold</a></li>
+<li><a href="24-conference-rooms.html">24 Conference rooms</a></li>
+<li><a href="25-ring-groups.html">25 Ring groups</a></li>
+<li><a href="26-queues.html">26 Queues</a><ul>
+<li><a href="26a-strategies-and-timing.html">26a Who rings, and when</a></li>
+<li><a href="26b-members-and-full-queues.html" class="current">26b Members, breaks and full queues</a></li>
+</ul></li>
+<li><a href="27-voice-menu.html">27 A voice menu</a><ul>
+<li><a href="27a-menus-and-opening-hours.html">27a Two levels, opening hours and wrong keys</a></li>
+</ul></li>
+<li><a href="28-voicemail.html">28 Voicemail</a><ul>
+<li><a href="28a-greetings-folders-options.html">28a Greetings, folders and options</a></li>
+</ul></li>
+<li><a href="29-video-calls.html">29 Video calls</a></li>
+<li><a href="project-05-support-desk.html">Mini-project: The support desk</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 7 — Running it safely</summary><ul>
+<li><a href="30-securing-the-server.html">30 Securing the server</a></li>
+<li><a href="31-encrypted-calls.html">31 Encrypted calls</a></li>
+<li><a href="32-fail2ban.html">32 Fail2ban</a></li>
+<li><a href="33-freepbx.html">33 FreePBX</a></li>
+<li><a href="project-06-office-pbx.html">Final project: Office PBX</a></li>
+</ul></details>
+    <div class="lang-switcher"><span class="lang-current">English</span> / <a href="../id/26b-members-and-full-queues.html">Bahasa Indonesia</a></div>
+  </aside>
+  <main>
+    <article>
+      <h1 id="26b-members-breaks-and-full-queues">26b. Members, breaks and
+full queues</h1>
+<p>A queue works only as well as its list of members. In the morning
+people log in, at noon they eat, and in the evening somebody forgets to
+log out. This page gives them short numbers for that, and the caller a
+sensible answer when nobody can come to the phone.</p>
+<p>The files are <a class="src-link" href="../exercises/26/practice/26b-queues.conf" target="_blank" rel="noopener"><code>exercises/26/practice/26b-queues.conf</code></a> and
+<a class="src-link" href="../exercises/26/practice/26b-members.conf" target="_blank" rel="noopener"><code>exercises/26/practice/26b-members.conf</code></a>:</p>
+<pre><code>$ sudo install -o asterisk -g asterisk -m 640 exercises/26/practice/26b-queues.conf /etc/asterisk/
+$ sudo install -o asterisk -g asterisk -m 640 exercises/26/practice/26b-members.conf /etc/asterisk/extensions.d/
+$ sudo asterisk -rx &quot;queue reload all&quot;
+$ sudo asterisk -rx &quot;dialplan reload&quot;</code></pre>
+<p><code>queues.conf</code> needs the line
+<code>#include "26?-queues.conf"</code> from <a
+href="26a-strategies-and-timing.html">26a</a>. The new queue is called
+<code>helpdesk</code>. It has no fixed members.</p>
+<h2 id="one-number-to-come-and-go">One number to come and go</h2>
+<p>Chapter 26 has <code>*80</code> and <code>*81</code>. One number is
+easier to remember:</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode ini"><code class="sourceCode ini"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="dt">exten </span><span class="ot">=</span><span class="st"> *84,1,Answer()</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Wait(1)</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Set(ME=PJSIP/${CHANNEL(endpoint)})</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,AddQueueMember(helpdesk,${ME},,,${CALLERID(name)})</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,GotoIf($[&quot;${AQMSTATUS}&quot; = &quot;MEMBERALREADY&quot;]?leave)</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Playback(agent-loginok)</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Hangup()</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n(leave),RemoveQueueMember(helpdesk,${ME})</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Playback(agent-loggedoff)</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Hangup()</span></span></code></pre></div>
+<p><code>AddQueueMember</code> leaves its result in
+<code>AQMSTATUS</code>. If the phone was already in the queue, the same
+number logs it out. The last argument is a name. With it,
+<code>queue show</code> and the log say <code>Store</code> in place of
+<code>PJSIP/103</code>.</p>
+<h2 id="a-break-with-a-reason">A break with a reason</h2>
+<p><code>*851</code> is coffee, <code>*852</code> lunch,
+<code>*853</code> paperwork, and <code>*86</code> ends the break:</p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode ini"><code class="sourceCode ini"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="dt">exten </span><span class="ot">=</span><span class="st"> _*85[1-3],1,Answer()</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Wait(1)</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Set(REASON=${CUT(BREAKS,-,${EXTEN:3})})</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,PauseQueueMember(,PJSIP/${CHANNEL(endpoint)},,${REASON})</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,GotoIf($[&quot;${PQMSTATUS}&quot; = &quot;NOTFOUND&quot;]?nobody)</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Playback(activated)</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Hangup()</span></span></code></pre></div>
+<p><code>BREAKS</code> is a global variable with the value
+<code>coffee-lunch-paperwork</code>. <code>CUT(BREAKS,-,2)</code>
+divides it at each <code>-</code> and takes the second part,
+<code>lunch</code>. <code>CUT</code> wants the name of the variable,
+without <code>${}</code>. The first argument of
+<code>PauseQueueMember</code>, the queue, is empty. That means
+<em>all</em> queues of this phone. Somebody at lunch is at lunch for
+everybody.</p>
+<pre><code>Store (PJSIP/103) (dynamic) (paused:lunch was 7 secs ago) (Not in use) ...</code></pre>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th><code>*84</code>: log out</th>
+<th><code>*85</code>: break</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Phone rings for the queue</td>
+<td>no</td>
+<td>no</td>
+</tr>
+<tr>
+<td>Still in the list</td>
+<td>no</td>
+<td>yes, with the reason</td>
+</tr>
+<tr>
+<td>Meaning</td>
+<td>the working day is over</td>
+<td>back soon</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="when-may-a-caller-wait">When may a caller wait?</h2>
+<p><code>joinempty</code> decides who may enter, and
+<code>leavewhenempty</code> who must leave. What does <em>empty</em>
+mean? We called queues with one member in four states:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>The only member is</th>
+<th><code>yes</code></th>
+<th><code>no</code></th>
+<th><code>strict</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>free</td>
+<td>waits</td>
+<td>waits</td>
+<td>waits</td>
+</tr>
+<tr>
+<td>in a call</td>
+<td>waits</td>
+<td>waits</td>
+<td>waits</td>
+</tr>
+<tr>
+<td>paused</td>
+<td>waits</td>
+<td>refused</td>
+<td>refused</td>
+</tr>
+<tr>
+<td>switched off</td>
+<td>waits</td>
+<td><strong>waits</strong></td>
+<td>refused</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>no</code> is not enough. If all phones are switched off at
+night and nobody has logged out, callers wait until the time is over.
+<code>helpdesk</code> uses <code>strict</code> for both settings. With
+it, a forgotten logout does no harm.</p>
+<p><code>leavewhenempty</code> is checked between two attempts. When
+both members took a break during a call, the phone that was ringing rang
+to its end, and then the caller left with <code>LEAVEEMPTY</code>.</p>
+<h2 id="an-answer-for-each-ending">An answer for each ending</h2>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode ini"><code class="sourceCode ini"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="dt">exten </span><span class="ot">=</span><span class="st"> 4269,1,Answer()</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Set(WHO=${CALLERID(num)})</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Queue(helpdesk,,,,180)</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Log(NOTICE,Queue helpdesk ended for ${WHO}: ${QUEUESTATUS})</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,GotoIf($[&quot;${QUEUESTATUS}&quot; = &quot;FULL&quot;]?full)</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,GotoIf($[&quot;${QUEUESTATUS}&quot; = &quot;TIMEOUT&quot;]?timeout)</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Playback(vm-nobodyavail)</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Hangup()</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n(full),Playback(please-try-call-later)</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Hangup()</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n(timeout),Playback(vm-nobodyavail)</span></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Goto(helpdesk-keys,1,1)</span></span></code></pre></div>
+<p>The line with <code>Log</code> only runs if nobody talked to the
+caller. So <code>messages.log</code> becomes a list of everybody who was
+turned away:</p>
+<pre><code>$ sudo grep &quot;Queue helpdesk ended&quot; /var/log/asterisk/messages.log
+... NOTICE[3797][C-0000001b] Ext. 4269: Queue helpdesk ended for 5501: JOINEMPTY
+... NOTICE[4093][C-0000002c] Ext. 4269: Queue helpdesk ended for 5501: LEAVEEMPTY</code></pre>
+<p>The sounds are from the package. For customers, record your own
+(Chapter 22) that say what to do next.</p>
+<h2 id="please-call-me-back">"Please call me back"</h2>
+<p>Nobody likes to wait. The setting <code>context=helpdesk-keys</code>
+in the queue allows keys: if a waiting caller presses one, Asterisk
+looks for it in this context.</p>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode ini"><code class="sourceCode ini"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[helpdesk-keys]</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="dt">exten </span><span class="ot">=</span><span class="st"> 1,1,Set(DB(callback/${STRFTIME(,,%Y%m%d-%H%M%S)})=${CALLERID(num)})</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Log(NOTICE,${CALLERID(num)} asks to be called back)</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Playback(auth-thankyou&amp;vm-goodbye)</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Hangup()</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="dt">exten </span><span class="ot">=</span><span class="st"> 0,1,Goto(internal,5501,1)</span></span></code></pre></div>
+<p>1 stores the number with the time as the key, 0 goes to the front
+desk.</p>
+<pre><code>$ sudo asterisk -rx &quot;database show callback&quot;
+/callback/20261212-152730                         : 5501</code></pre>
+<p>Two conditions: the caller must know about the keys, so mention them
+in <code>periodic-announce</code>. And somebody must read the list and
+delete what is done, with <code>database del callback</code> and the
+key.</p>
+<h2 id="the-diary-of-the-queue">The diary of the queue</h2>
+<p>Asterisk writes every event of every queue into
+<code>/var/log/asterisk/queue_log</code>:</p>
+<pre><code>1797132994|1797132994.401|helpdesk|NONE|ENTERQUEUE||084000000001|1
+1797132998|1797132994.401|helpdesk|Store|CONNECT|4|1797132994.402|4
+1797133029|1797132994.401|helpdesk|Store|COMPLETEAGENT|4|31|1</code></pre>
+<p>The fields are: time, number of the call, queue, member, event, and
+details. The time counts seconds since 1970.
+<code>date -d @1797132994</code> translates it.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Event</th>
+<th>Details</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ENTERQUEUE</code></td>
+<td>(empty), caller, position</td>
+</tr>
+<tr>
+<td><code>CONNECT</code></td>
+<td>seconds waited, channel, seconds of ringing</td>
+</tr>
+<tr>
+<td><code>COMPLETEAGENT</code>, <code>COMPLETECALLER</code></td>
+<td>seconds waited, seconds talked, position at the start. The name says
+who hung up.</td>
+</tr>
+<tr>
+<td><code>RINGNOANSWER</code></td>
+<td>milliseconds of ringing</td>
+</tr>
+<tr>
+<td><code>RINGCANCELED</code></td>
+<td>milliseconds of ringing, until the caller left</td>
+</tr>
+<tr>
+<td><code>ABANDON</code></td>
+<td>position, position at the start, seconds waited. The caller hung
+up.</td>
+</tr>
+<tr>
+<td><code>EXITWITHKEY</code>, <code>EXITWITHTIMEOUT</code>,
+<code>EXITEMPTY</code></td>
+<td>a key, too long, nobody left</td>
+</tr>
+<tr>
+<td><code>PAUSE</code>, <code>UNPAUSE</code></td>
+<td>the reason</td>
+</tr>
+</tbody>
+</table></div>
+<p>Here, 084000000001 waited for four seconds and talked to the store
+for 31. Everything that belongs to one caller has the same second
+field:</p>
+<pre><code>$ sudo grep 1797132994.401 /var/log/asterisk/queue_log</code></pre>
+<p>Count what you want to know:</p>
+<pre><code>$ sudo grep &quot;|helpdesk|&quot; /var/log/asterisk/queue_log | grep -c &quot;|ABANDON|&quot;
+$ sudo grep &quot;|RINGNOANSWER|&quot; /var/log/asterisk/queue_log | cut -d&#39;|&#39; -f4 | sort | uniq -c</code></pre>
+<p>The second command shows who lets the phone ring, and how often. Look
+for a reason before you look for a culprit.</p>
+<div class="try-this">
+<p>Log in with 102 and 103. Call 4269 from 101, and take a break on 102
+and 103 while 101 is waiting. What does the caller hear, and when? Find
+the call in <code>queue_log</code>.</p>
+</div>
+<h2 id="homework">Homework</h2>
+<div class="homework">
+<h3 id="problem-1--read-the-diary">Problem 1 — Read the diary</h3>
+<p><a class="src-link" href="../exercises/26/homework/26b-01-queue-log.txt" target="_blank" rel="noopener"><code>exercises/26/homework/26b-01-queue-log.txt</code></a> is the log of
+less than two minutes. How many callers were there, and what happened to
+each? Who was at the desk?</p>
+<h3 id="problem-2--the-team-leader">Problem 2 — The team leader</h3>
+<p>3266 says three numbers: how many members are logged in to
+<code>helpdesk</code>, how many are free, and how many callers are
+waiting. It writes them into the log as well. Look at
+<code>QUEUE_MEMBER</code> and <code>QUEUE_WAITING_COUNT</code> with
+<code>core show function</code>.
+<a class="src-link" href="../exercises/26/homework/26b-02-team-leader.conf" target="_blank" rel="noopener"><code>exercises/26/homework/26b-02-team-leader.conf</code></a>.</p>
+<h3 id="challenge--lights-out">Challenge — Lights out</h3>
+<p>3267 logs out all members of <code>helpdesk</code>, whoever they are.
+<code>QUEUE_MEMBER_LIST</code> gives their names, with commas between
+them. <code>SHIFT</code> takes the first one out of such a list.</p>
+</div>
+<p>Stuck or finished? Open the <a
+href="26b-members-and-full-queues-solutions.html">homework solutions
+page</a>.</p>
+
+    </article>
+    <nav class="pager">
+      <a class="prev" href="26a-strategies-and-timing-solutions.html">26a Homework solutions</a>
+      <a class="next" href="26b-members-and-full-queues-solutions.html">26b Homework solutions</a>
+    </nav>
+    <p class="license">Text licensed under <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>. Code in exercises and projects licensed under <a href="https://www.apache.org/licenses/LICENSE-2.0" rel="license">Apache License 2.0</a>.</p>
+  </main>
+</div>
+<script>
+document.querySelectorAll('pre').forEach(function(pre) {
+  var wrap = document.createElement('div');
+  wrap.className = 'code-block';
+  pre.parentNode.insertBefore(wrap, pre);
+  wrap.appendChild(pre);
+
+  var btn = document.createElement('button');
+  btn.className = 'copy-btn';
+  btn.textContent = 'Copy';
+  wrap.appendChild(btn);
+
+  btn.addEventListener('click', function() {
+    var code = pre.querySelector('code') || pre;
+    navigator.clipboard.writeText(code.innerText).then(function() {
+      btn.textContent = 'Copied';
+      btn.classList.add('copied');
+      setTimeout(function() {
+        btn.textContent = 'Copy';
+        btn.classList.remove('copied');
+      }, 1500);
+    }).catch(function() {
+      var range = document.createRange();
+      range.selectNodeContents(code);
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    });
+  });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,64 @@
+-- Chapter 21a: reports for the office. They need the view "calls".
+--   mariadb -t -u cdrreader -p cdrpractice < 21a-reports.sql.txt
+
+-- Report 1: every kind of call in one table.
+SELECT direction,
+       COUNT(*)                                        AS calls,
+       SUM(talked)                                     AS talked,
+       ROUND(100 * SUM(talked) / COUNT(*))             AS percent,
+       SEC_TO_TIME(SUM(talk_seconds))                  AS talk_time
+FROM calls
+GROUP BY direction;
+
+-- Report 2: customers we missed and did not speak to afterwards.
+SELECT src AS customer, COUNT(*) AS missed, MAX(start) AS last_try
+FROM calls AS missed
+WHERE direction = 'in'
+  AND NOT talked
+  AND NOT EXISTS (SELECT 1
+                  FROM calls AS later
+                  WHERE later.talked
+                    AND later.start > missed.start
+                    AND (later.dst = CONCAT('9', missed.src)
+                         OR (later.direction = 'in' AND later.src = missed.src)))
+GROUP BY src
+ORDER BY missed DESC, last_try DESC;
+
+-- Report 3: how long do customers hear the phone ring?
+SELECT CASE
+           WHEN NOT talked         THEN 'nobody answered'
+           WHEN ring_seconds <= 5  THEN 'up to 5 s'
+           WHEN ring_seconds <= 10 THEN '6 to 10 s'
+           ELSE 'more than 10 s'
+       END AS waiting,
+       COUNT(*) AS calls
+FROM calls
+WHERE direction = 'in'
+GROUP BY waiting
+ORDER BY MIN(IF(talked, ring_seconds, 999));
+
+-- Report 4: at which hour do we miss customers?
+SELECT HOUR(start) AS hour,
+       COUNT(*) AS calls,
+       SUM(NOT talked) AS missed,
+       REPEAT('#', SUM(NOT talked)) AS picture
+FROM calls
+WHERE direction = 'in'
+GROUP BY hour
+ORDER BY hour;
+
+-- Report 5: minutes for each phone and each kind of number. The first pattern
+-- that fits decides, so international (900) comes before long distance (90).
+SELECT phone,
+       CASE
+           WHEN dst LIKE '900%' THEN 'international'
+           WHEN dst LIKE '908%' THEN 'mobile'
+           WHEN dst LIKE '90%'  THEN 'long distance'
+           ELSE 'local'
+       END AS kind,
+       COUNT(*) AS calls,
+       SUM(CEIL(talk_seconds / 60)) AS minutes
+FROM calls
+WHERE direction = 'out' AND talked
+GROUP BY phone, kind
+ORDER BY phone, minutes DESC;

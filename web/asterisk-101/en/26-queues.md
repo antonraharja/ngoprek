@@ -14,7 +14,6 @@ persistentmembers=yes
 
 [queue-template](!)
 musicclass=company
-strategy=rrmemory
 timeout=15
 retry=5
 wrapuptime=5
@@ -26,6 +25,7 @@ announce-position=yes
 announce-holdtime=no
 
 [support](queue-template)
+strategy=rrmemory
 maxlen=4
 member=PJSIP/101,0,Front Desk
 member=PJSIP/102,0,Office Two
@@ -36,7 +36,6 @@ The template `[queue-template]` holds the general settings:
 | Setting | Meaning |
 |---|---|
 | `musicclass` | The hold music from Chapter 23. |
-| `strategy` | Who is rung next. See below. |
 | `timeout=15` | Ring one person for 15 seconds, |
 | `retry=5` | then wait 5 seconds and try the next. |
 | `wrapuptime=5` | After a call, leave the person alone for 5 seconds. |
@@ -45,6 +44,9 @@ The template `[queue-template]` holds the general settings:
 | `announce-frequency=45` | Every 45 seconds, tell the caller their position. |
 
 `[support]` has at most four waiting callers (`maxlen`), and two members.
+`strategy` decides who is rung next. It belongs in the queue, not in the
+template: Asterisk uses the first `strategy` line that it finds, so a queue
+cannot replace the one of its template.
 
 The most useful strategies:
 
@@ -156,6 +158,13 @@ abandoned ones, `holdtime` the average waiting time. If `A` grows, people
 give up. Either the waiting time is too long, or there are not enough
 members at this time of the day. The database from Chapter 21 tells you at
 which hour.
+
+## More on this chapter
+
+Two pages go deeper, with more examples and homework:
+
+- [26a Who rings, and when](26a-strategies-and-timing.md)
+- [26b Members, breaks and full queues](26b-members-and-full-queues.md)
 
 ## Homework
 

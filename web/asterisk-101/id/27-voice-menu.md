@@ -137,6 +137,12 @@ ketiga.
 | Menu mulai di tengah kalimat | `Wait(1)` setelah `Answer()` tidak ada. |
 | Panggilan langsung berakhir setelah prompt | `WaitExten` tidak ada. |
 
+## Lebih lanjut tentang bab ini
+
+Satu halaman membahasnya lebih dalam, dengan contoh dan PR tambahan:
+
+- [27a Dua tingkat, jam buka dan tombol yang salah](27a-menus-and-opening-hours.md)
+
 ## PR
 
 ::: homework

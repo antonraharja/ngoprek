@@ -1,0 +1,24 @@
+-- Chapter 21a: "calls", one row per call instead of one row per phone that rang.
+-- Run it for the practice database, and later for the real one:
+--   sudo mariadb cdrpractice < 21a-calls-view.sql.txt
+--   sudo mariadb asteriskcdr < 21a-calls-view.sql.txt
+
+CREATE OR REPLACE VIEW calls AS
+SELECT linkedid,
+       MIN(start)       AS start,
+       MAX(end)         AS end,
+       MIN(src)         AS src,
+       MIN(dst)         AS dst,
+       MIN(accountcode) AS phone,
+       CASE
+           WHEN MIN(channel)    LIKE 'PJSIP/provider%' THEN 'in'
+           WHEN MAX(dstchannel) LIKE 'PJSIP/provider%' THEN 'out'
+           ELSE 'internal'
+       END AS direction,
+       MAX(disposition = 'ANSWERED' AND dstchannel <> '')                  AS talked,
+       MAX(IF(dstchannel <> '', duration - billsec, 0))                    AS ring_seconds,
+       MAX(IF(disposition = 'ANSWERED' AND dstchannel <> '', billsec, 0))  AS talk_seconds
+FROM cdr
+GROUP BY linkedid;
+
+GRANT SELECT ON calls TO 'cdrreader'@'localhost';

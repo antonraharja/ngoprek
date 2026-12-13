@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>26a. Siapa yang berdering, dan kapan — Asterisk 101</title>
+  <meta name="description" content="Asterisk 101: Bab 26 punya tabel strategi. Di atas kertas, semuanya terdengar masuk akal. Perbedaannya muncul saat seseorang tidak menjawab.">
+  <meta name="author" content="Anton Raharja via Claude">
+  <meta name="keywords" content="asterisk, asterisk 22, pbx, ip pbx, voip, sip, pjsip, belajar asterisk, tutorial asterisk, dialplan, voicemail, antrean telepon, ivr, sip trunk, freepbx, ubuntu server">
+  <link rel="canonical" href="https://ngoprek.org/asterisk-101/id/26a-strategies-and-timing.html">
+  <meta property="og:site_name" content="Ngoprek/Learn">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="26a. Siapa yang berdering, dan kapan — Asterisk 101">
+  <meta property="og:description" content="Asterisk 101: Bab 26 punya tabel strategi. Di atas kertas, semuanya terdengar masuk akal. Perbedaannya muncul saat seseorang tidak menjawab.">
+  <meta property="og:url" content="https://ngoprek.org/asterisk-101/id/26a-strategies-and-timing.html">
+  <meta property="og:image" content="https://ngoprek.org/og-image.png?v=74f27f6198">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ngoprek/Learn: programming and informatics learning books, in English and Bahasa Indonesia">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="alternate" type="text/markdown" href="26a-strategies-and-timing.md">
+  <meta property="og:locale" content="id_ID">
+  <meta property="og:locale:alternate" content="en_US">
+  <link rel="alternate" hreflang="en" href="https://ngoprek.org/asterisk-101/en/26a-strategies-and-timing.html">
+  <link rel="alternate" hreflang="id" href="https://ngoprek.org/asterisk-101/id/26a-strategies-and-timing.html">
+  <link rel="alternate" hreflang="x-default" href="https://ngoprek.org/asterisk-101/en/26a-strategies-and-timing.html">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ngoprek/Learn", "item": "https://ngoprek.org/"}, {"@type": "ListItem", "position": 2, "name": "Asterisk 101", "item": "https://ngoprek.org/asterisk-101/id/index.html"}, {"@type": "ListItem", "position": 3, "name": "26a. Siapa yang berdering, dan kapan", "item": "https://ngoprek.org/asterisk-101/id/26a-strategies-and-timing.html"}]}, {"@type": "TechArticle", "headline": "26a. Siapa yang berdering, dan kapan", "description": "Asterisk 101: Bab 26 punya tabel strategi. Di atas kertas, semuanya terdengar masuk akal. Perbedaannya muncul saat seseorang tidak menjawab.", "url": "https://ngoprek.org/asterisk-101/id/26a-strategies-and-timing.html", "inLanguage": "id", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/", "isPartOf": {"@type": "Book", "name": "Asterisk 101", "url": "https://ngoprek.org/asterisk-101/id/index.html", "inLanguage": "id", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/"}}]}</script>
+  <link rel="stylesheet" href="../assets/style.css?v=38dd2a7799">
+</head>
+<body>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" hidden>
+<div class="layout">
+  <label for="nav-toggle" class="nav-burger" aria-label="Buka menu" title="Menu">
+    <span></span><span></span><span></span>
+  </label>
+  <label for="nav-toggle" class="nav-backdrop" aria-label="Tutup menu"></label>
+  <aside class="sidebar">
+    <a class="home-link" href="../../index.html">Semua buku</a>
+    <p class="book-title"><a href="../index.html">Asterisk 101</a></p>
+    <ul>
+<li><a href="index.html">Pengantar</a></li>
+</ul>
+<details class="nav-section"><summary>Bagian 1 — Persiapan</summary><ul>
+<li><a href="01-what-is-a-pbx.html">01 Apa itu sistem telepon?</a></li>
+<li><a href="02-linux-command-line.html">02 Baris perintah Linux</a></li>
+<li><a href="03-ubuntu-server.html">03 Ubuntu Server dan alamat tetap</a></li>
+<li><a href="04-remote-access-ssh.html">04 Akses jarak jauh dengan SSH</a></li>
+<li><a href="project-00-office-plan.html">Mini-proyek: Rencana kantor</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 2 — Panggilan pertama</summary><ul>
+<li><a href="05-installing-asterisk.html">05 Menginstal Asterisk</a></li>
+<li><a href="06-hello-friend.html">06 Halo, Teman</a></li>
+<li><a href="07-phone-to-phone-calls.html">07 Panggilan antartelepon</a></li>
+<li><a href="08-asterisk-console.html">08 Console Asterisk</a></li>
+<li><a href="project-01-config-backup.html">Mini-proyek: Backup konfigurasi</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 3 — Dialplan</summary><ul>
+<li><a href="09-writing-a-dialplan.html">09 Menulis dialplan</a><ul>
+<li><a href="09a-labels-and-loops.html">09a Label, lompatan, dan perulangan</a></li>
+<li><a href="09b-reading-step-by-step.html">09b Membaca dialplan langkah demi langkah</a></li>
+</ul></li>
+<li><a href="10-patterns-and-variables.html">10 Pattern dan variabel</a><ul>
+<li><a href="10a-which-pattern-wins.html">10a Pattern mana yang menang</a></li>
+<li><a href="10b-working-with-values.html">10b Bekerja dengan nilai</a></li>
+</ul></li>
+<li><a href="11-files-and-templates.html">11 File dan template</a></li>
+<li><a href="12-structured-dialplan.html">12 Dialplan yang terstruktur</a><ul>
+<li><a href="12a-permission-levels.html">12a Tingkat izin untuk kantor yang lebih besar</a></li>
+</ul></li>
+<li><a href="13-logic.html">13 Logika dalam dialplan</a><ul>
+<li><a href="13a-opening-hours.html">13a Jam buka dan hari libur</a></li>
+<li><a href="13b-subroutines.html">13b Subrutin</a></li>
+<li><a href="13c-astdb.html">13c Ingatan untuk dialplan</a></li>
+</ul></li>
+<li><a href="project-02-office-phone-system.html">Mini-proyek: Sistem telepon kantor</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 4 — Mencari masalah</summary><ul>
+<li><a href="14-log-files.html">14 File log</a><ul>
+<li><a href="14a-complaints-and-the-log.html">14a Lima keluhan dan satu log</a></li>
+</ul></li>
+<li><a href="15-reading-sip.html">15 Membaca SIP</a><ul>
+<li><a href="15a-failed-calls.html">15a Panggilan gagal, pesan demi pesan</a></li>
+<li><a href="15b-agreeing-on-a-codec.html">15b Menyepakati codec</a></li>
+</ul></li>
+<li><a href="16-no-audio.html">16 Tidak ada suara</a><ul>
+<li><a href="16a-three-nat-cases.html">16a Tiga panggilan melalui router</a></li>
+</ul></li>
+<li><a href="project-03-broken-office.html">Mini-proyek: Kantor yang rusak</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 5 — Dunia luar</summary><ul>
+<li><a href="17-trunk-between-two-servers.html">17 Trunk antara dua server</a><ul>
+<li><a href="17a-one-call-two-servers.html">17a Satu panggilan, dua server</a></li>
+</ul></li>
+<li><a href="18-registering-to-a-provider.html">18 Registrasi ke provider</a><ul>
+<li><a href="18a-provider-variants.html">18a Tidak ada dua provider yang sama</a></li>
+</ul></li>
+<li><a href="19-outbound-routes.html">19 Panggilan keluar</a><ul>
+<li><a href="19a-patterns-for-your-numbers.html">19a Pattern untuk nomormu sendiri</a></li>
+<li><a href="19b-limits-and-second-provider.html">19b Batas, PIN pribadi dan provider kedua</a></li>
+</ul></li>
+<li><a href="20-dahdi-cards.html">20 Telepon dan saluran analog dengan DAHDI</a></li>
+<li><a href="project-04-two-offices.html">Mini-proyek: Dua kantor, satu saluran telepon</a></li>
+</ul></details>
+<details class="nav-section" open><summary>Bagian 6 — Layanan</summary><ul>
+<li><a href="21-call-records.html">21 Catatan panggilan</a><ul>
+<li><a href="21a-more-reports.html">21a Laporan untuk kantor</a></li>
+</ul></li>
+<li><a href="22-recording-prompts.html">22 Merekam prompt sendiri</a></li>
+<li><a href="23-music-on-hold.html">23 Musik tunggu</a></li>
+<li><a href="24-conference-rooms.html">24 Ruang konferensi</a></li>
+<li><a href="25-ring-groups.html">25 Ring group</a></li>
+<li><a href="26-queues.html">26 Queue</a><ul>
+<li><a href="26a-strategies-and-timing.html" class="current">26a Siapa yang berdering, dan kapan</a></li>
+<li><a href="26b-members-and-full-queues.html">26b Anggota, istirahat dan queue yang penuh</a></li>
+</ul></li>
+<li><a href="27-voice-menu.html">27 Menu suara</a><ul>
+<li><a href="27a-menus-and-opening-hours.html">27a Dua tingkat, jam buka dan tombol yang salah</a></li>
+</ul></li>
+<li><a href="28-voicemail.html">28 Voicemail</a><ul>
+<li><a href="28a-greetings-folders-options.html">28a Salam, folder dan opsi</a></li>
+</ul></li>
+<li><a href="29-video-calls.html">29 Panggilan video</a></li>
+<li><a href="project-05-support-desk.html">Mini-proyek: Meja dukungan</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 7 — Menjalankannya dengan aman</summary><ul>
+<li><a href="30-securing-the-server.html">30 Mengamankan server</a></li>
+<li><a href="31-encrypted-calls.html">31 Panggilan terenkripsi</a></li>
+<li><a href="32-fail2ban.html">32 Fail2ban</a></li>
+<li><a href="33-freepbx.html">33 FreePBX</a></li>
+<li><a href="project-06-office-pbx.html">Proyek akhir: PBX kantor</a></li>
+</ul></details>
+    <div class="lang-switcher"><a href="../en/26a-strategies-and-timing.html">English</a> / <span class="lang-current">Bahasa Indonesia</span></div>
+  </aside>
+  <main>
+    <article>
+      <h1 id="26a-siapa-yang-berdering-dan-kapan">26a. Siapa yang berdering,
+dan kapan</h1>
+<p>Bab 26 punya tabel strategi. Di atas kertas, semuanya terdengar masuk
+akal. Perbedaannya muncul saat seseorang tidak menjawab. Halaman ini
+mengirim panggilan yang sama lewat queue yang berbeda-beda dan melihat
+telepon siapa yang berdering di detik ke berapa.</p>
+<h2 id="lima-queue-orang-yang-sama">Lima queue, orang yang sama</h2>
+<p><a class="src-link" href="../exercises/26/practice/26a-queues.conf" target="_blank" rel="noopener"><code>exercises/26/practice/26a-queues.conf</code></a> mendefinisikan
+satu queue untuk setiap strategi. Anggotanya 102, 103 dan 104, jadi kamu
+menelepon dari 101.</p>
+<pre><code>$ sudo install -o asterisk -g asterisk -m 640 exercises/26/practice/26a-queues.conf /etc/asterisk/
+$ sudo install -o asterisk -g asterisk -m 640 exercises/26/practice/26a-strategies.conf /etc/asterisk/extensions.d/
+$ sudo nano /etc/asterisk/queues.conf</code></pre>
+<p>Tambahkan satu baris di akhir <code>queues.conf</code>:</p>
+<pre><code>#include &quot;26?-queues.conf&quot;</code></pre>
+<p>Lalu muat ulang:</p>
+<pre><code>$ sudo asterisk -rx &quot;queue reload all&quot;
+$ sudo asterisk -rx &quot;dialplan reload&quot;</code></pre>
+<p>4261 adalah <code>linear</code>, 4262 <code>rrmemory</code>, 4263
+<code>leastrecent</code>, 4264 <code>fewestcalls</code> dan 4265
+<code>ringall</code>.</p>
+<div class="warn">
+<p>Tulis <code>strategy</code> di setiap queue, jangan pernah di
+template. Asterisk memakai baris <code>strategy</code>
+<strong>pertama</strong> yang ditemukannya, dan baris-baris template ada
+di depan. Untuk pengaturan lain, baris terakhir yang berlaku.
+<code>queue show</code> memberi tahu strategi mana yang sebenarnya
+dipakai sebuah queue.</p>
+</div>
+<h2 id="kalau-semua-orang-menjawab">Kalau semua orang menjawab</h2>
+<p>Lima panggilan berturut-turut ke setiap queue. Siapa yang
+menjawab?</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Strategi</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+<th>5</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>linear</code></td>
+<td>102</td>
+<td>102</td>
+<td>102</td>
+<td>102</td>
+<td>102</td>
+</tr>
+<tr>
+<td><code>rrmemory</code></td>
+<td>102</td>
+<td>103</td>
+<td>104</td>
+<td>102</td>
+<td>103</td>
+</tr>
+<tr>
+<td><code>leastrecent</code></td>
+<td>102</td>
+<td>103</td>
+<td>104</td>
+<td>102</td>
+<td>103</td>
+</tr>
+<tr>
+<td><code>fewestcalls</code></td>
+<td>102</td>
+<td>103</td>
+<td>104</td>
+<td>102</td>
+<td>103</td>
+</tr>
+</tbody>
+</table></div>
+<p>Tiga dari empat terlihat sama. Sekarang pengujian yang penting.</p>
+<h2 id="kalau-tidak-ada-yang-menjawab">Kalau tidak ada yang
+menjawab</h2>
+<p>Satu panggilan selama 75 detik. Ketiga telepon terhubung, tapi tidak
+ada yang mengangkat:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Strategi</th>
+<th>Pertama</th>
+<th>Kedua</th>
+<th>Ketiga</th>
+<th>Keempat</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>linear</code></td>
+<td>102</td>
+<td>103</td>
+<td>104</td>
+<td>102</td>
+</tr>
+<tr>
+<td><code>rrmemory</code></td>
+<td>102</td>
+<td>103</td>
+<td>104</td>
+<td>102</td>
+</tr>
+<tr>
+<td><code>leastrecent</code></td>
+<td>102</td>
+<td>102</td>
+<td>102</td>
+<td>102</td>
+</tr>
+<tr>
+<td><code>fewestcalls</code></td>
+<td>102</td>
+<td>102</td>
+<td>102</td>
+<td>102</td>
+</tr>
+<tr>
+<td><code>ringall</code></td>
+<td>semua</td>
+<td>semua</td>
+<td>semua</td>
+<td>semua</td>
+</tr>
+</tbody>
+</table></div>
+<p>Dengan <code>leastrecent</code> dan <code>fewestcalls</code>, hanya
+satu telepon yang berdering, terus-menerus. Ini logis: 102 punya
+panggilan paling sedikit, tidak menjawab, dan <em>tetap</em> punya
+panggilan paling sedikit. Kalau 102 sedang makan siang dan belum logout,
+setiap penelepon menunggu kursi kosong sementara dua rekannya bebas.</p>
+<p>Pakai keduanya hanya bersama</p>
+<pre><code>autopause=yes</code></pre>
+<p>Dengan ini, Asterisk menjeda anggota yang tidak menjawab, dan
+percobaan berikutnya menuju orang lain. Kami mengulang pengujiannya
+dengan baris itu:</p>
+<pre><code>[15:14:38] Called PJSIP/102
+[15:14:53] Nobody picked up in 15000 ms
+[15:15:05] Called PJSIP/103
+[15:15:07] PJSIP/103-00000050 answered PJSIP/101-0000004e
+
+Office Two (PJSIP/102) ... (paused:Auto-Pause was 21 secs ago) (Not in use)</code></pre>
+<p>102 tetap dijeda sampai seseorang mengakhirinya. <a
+href="26b-members-and-full-queues.html">26b</a> menunjukkan caranya dari
+telepon. Tanpa nomor seperti itu, jangan pakai
+<code>autopause</code>.</p>
+<h2 id="detik-demi-detik">Detik demi detik</h2>
+<p>Panggilan ke 4261 lagi, seperti yang ditampilkan console:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Detik</th>
+<th>Yang terjadi</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>102 berdering</td>
+</tr>
+<tr>
+<td>15</td>
+<td><code>timeout</code>: 102 berhenti berdering</td>
+</tr>
+<tr>
+<td>20</td>
+<td><code>retry</code> selesai. Penelepon mendengar bahwa ia
+berikutnya.</td>
+</tr>
+<tr>
+<td>27</td>
+<td>103 berdering</td>
+</tr>
+<tr>
+<td>42</td>
+<td>103 berhenti</td>
+</tr>
+<tr>
+<td>47</td>
+<td>104 berdering</td>
+</tr>
+<tr>
+<td>62</td>
+<td>104 berhenti</td>
+</tr>
+<tr>
+<td>67</td>
+<td>Penelepon mendengar bahwa ia berikutnya.</td>
+</tr>
+<tr>
+<td>74</td>
+<td>102 berdering lagi</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>Satu percobaan memakan <code>timeout</code> ditambah
+<code>retry</code>, di sini 20 detik.</li>
+<li><strong>Selama sebuah pengumuman diputar untuk penelepon pertama,
+tidak ada telepon yang berdering.</strong> Ini memakan tujuh detik, dua
+kali. <code>announce-frequency</code> menentukan seberapa sering.</li>
+<li>Dalam 74 detik, telepon hanya berdering selama 45 detik.</li>
+</ul>
+<p>Untuk tim kecil yang duduk di sebelah teleponnya,
+<code>retry=1</code> dan <code>announce-frequency=90</code> membuang
+lebih sedikit waktu. Jangan membuat <code>timeout</code> terlalu pendek.
+Hitung berapa detik yang kamu butuhkan dari sisi lain ruangan ke
+teleponmu.</p>
+<p><code>wrapuptime=5</code> adalah jeda <em>setelah</em> percakapan.
+Dengan ini, penelepon kedua tidak tersambung tepat saat yang pertama
+menutup telepon, dan ada waktu untuk menulis catatan.</p>
+<h2 id="pembantu">Pembantu</h2>
+<p>Anggota bisa punya <strong>penalty</strong>. Itu nilai kedua setelah
+<code>member=</code>:</p>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode ini"><code class="sourceCode ini"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[try-helper]</span><span class="dt">(queue-template)</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="dt">strategy</span><span class="ot">=</span><span class="st">rrmemory</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="dt">timeout</span><span class="ot">=</span><span class="dv">10</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="dt">retry</span><span class="ot">=</span><span class="dv">2</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="dt">member</span><span class="ot">=</span><span class="st">PJSIP/102,0,Office Two</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a><span class="dt">member</span><span class="ot">=</span><span class="st">PJSIP/103,0,Store</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a><span class="dt">member</span><span class="ot">=</span><span class="st">PJSIP/104,1,Warehouse</span></span></code></pre></div>
+<p>Penalty yang lebih rendah didahulukan. Kami mengira 104 berdering
+kalau 102 dan 103 tidak menjawab. Ternyata tidak:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>4266</th>
+<th>Telepon yang berdering</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>102 dan 103 bebas, dan tidak ada yang menjawab</td>
+<td>102, 103, 102, 103, 102 ...</td>
+</tr>
+<tr>
+<td>102 dan 103 sedang dalam panggilan</td>
+<td>104, langsung</td>
+</tr>
+</tbody>
+</table></div>
+<p>Penalty bertanya "apakah ada orang dengan angka lebih rendah yang
+<em>tersedia</em>?", bukan "apakah ada yang menjawab?". Telepon yang
+berdering tanpa dijawab tetap tersedia.</p>
+<p>Untuk melibatkan pembantu setelah beberapa waktu, biarkan penelepon
+keluar dari queue sebentar lalu kembali dengan syarat lain:</p>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode ini"><code class="sourceCode ini"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="dt">exten </span><span class="ot">=</span><span class="st"> 4267,1,Answer()</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Queue(try-helper,,,,30)</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Set(QUEUE_RAISE_PENALTY=1)</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Queue(try-helper,,,,90,,,,1)</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,NoOp(try-helper ended with ${QUEUESTATUS})</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Playback(vm-nobodyavail)</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Hangup()</span></span></code></pre></div>
+<p><code>QUEUE_RAISE_PENALTY=1</code> berarti: anggap semua yang di
+bawah 1 sebagai 1. Sekarang ketiganya setara. Argumen terakhir dari
+<code>Queue</code> kedua adalah posisinya: penelepon kembali ke depan,
+bukan ke ujung antrean. Tidak ada orang yang datang belakangan yang
+mendahuluinya.</p>
+<div class="note">
+<p><code>queuerules.conf</code> dibuat untuk tujuan yang sama: ia
+mengubah penalty selama penelepon menunggu. Dalam pengujian kami dengan
+versi 22.5.2, aturannya dimuat dan ditampilkan oleh
+<code>queue show rules</code>, tapi tidak berpengaruh pada panggilannya.
+Cara di atas berhasil.</p>
+</div>
+<h2 id="yang-didengar-penelepon">Yang didengar penelepon</h2>
+<p>4268 punya satu anggota dan semua pengumuman:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Detik</th>
+<th>Suara</th>
+<th>Pengaturan</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>musik tunggu</td>
+<td><code>musicclass</code></td>
+</tr>
+<tr>
+<td>20</td>
+<td>posisi di antrean, lalu "terima kasih"</td>
+<td><code>announce-position=yes</code></td>
+</tr>
+<tr>
+<td>47</td>
+<td>permintaan untuk menunggu sedikit lagi</td>
+<td><code>periodic-announce</code></td>
+</tr>
+<tr>
+<td>75</td>
+<td>posisinya lagi</td>
+<td><code>announce-frequency=30</code></td>
+</tr>
+<tr>
+<td>102</td>
+<td>permintaan untuk menunggu lagi</td>
+<td><code>periodic-announce-frequency=45</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Waktunya sedikit lebih lambat daripada pengaturannya, karena
+pengumuman menunggu sampai telepon berhenti berdering.
+<code>periodic-announce</code> menerima nama sebuah suara, jadi kamu
+bisa memakai prompt-mu sendiri: <code>recordings/prompt-12</code>.</p>
+<p><code>announce-holdtime=yes</code> menambahkan perkiraan waktu
+tunggu. Itu rata-rata dari panggilan-panggilan terakhir. Di queue kecil
+angkanya sering salah, dan janji yang salah lebih buruk daripada tidak
+ada janji.</p>
+<h2 id="mulai-dari-mana">Mulai dari mana</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Tim</th>
+<th>Pengaturan</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2 sampai 4 orang di satu ruangan</td>
+<td><code>ringall</code>, <code>retry=1</code></td>
+</tr>
+<tr>
+<td>5 orang atau lebih, pekerjaan yang sama</td>
+<td><code>rrmemory</code>, <code>timeout=15</code>,
+<code>retry=1</code></td>
+</tr>
+<tr>
+<td>satu orang lebih dulu, yang lain membantu</td>
+<td><code>rrmemory</code> dengan penalty, seperti di 4267</td>
+</tr>
+<tr>
+<td>panggilan dihitung untuk setiap orang</td>
+<td><code>fewestcalls</code> dengan <code>autopause=yes</code></td>
+</tr>
+</tbody>
+</table></div>
+<div class="try-this">
+<p>Hubungi 4263 dari 101 dan jangan jawab di 102. Jeda anggotanya selama
+panggilan, dengan
+<code>queue pause member PJSIP/102 queue try-leastrecent</code>. Siapa
+yang berdering berikutnya?</p>
+</div>
+<h2 id="pr">PR</h2>
+<div class="homework">
+<h3 id="soal-1--perkirakan">Soal 1 — Perkirakan</h3>
+<p>Sebuah queue punya tiga anggota, A, B dan C, <code>timeout=20</code>,
+<code>retry=5</code> dan tanpa pengumuman. A sedang makan siang dan
+tidak logout. B dan C menjawab setelah tiga detik. Kapan penelepon
+berbicara dengan seseorang?</p>
+<ol type="1">
+<li><code>linear</code>, dengan urutan A, B, C</li>
+<li><code>ringall</code></li>
+<li><code>fewestcalls</code>, dan A punya panggilan paling sedikit</li>
+<li><code>rrmemory</code>, dan panggilan terakhir menuju A</li>
+</ol>
+<h3 id="soal-2--pemula-dan-seorang-ahli">Soal 2 — Pemula dan seorang
+ahli</h3>
+<p>102 dan 103 masih pemula, 104 adalah ahlinya. Para pemula berdering
+bergantian. Sang ahli berdering kalau keduanya sedang dalam panggilan,
+atau kalau penelepon sudah menunggu 40 detik. Setelah 100 detik
+panggilannya berakhir. Nomornya 3265.
+<a class="src-link" href="../exercises/26/homework/26a-02-night-team.conf" target="_blank" rel="noopener"><code>exercises/26/homework/26a-02-night-team.conf</code></a>.</p>
+<h3 id="tantangan--detik-yang-hilang">Tantangan — Detik yang hilang</h3>
+<p>Seorang penelepon menunggu 120 detik di 4261, dan tidak ada yang
+menjawab. Berapa kali telepon berdering penuh, dengan
+<code>announce-frequency=45</code> dan dengan 0? Hitung dulu, lalu
+ukur.</p>
+</div>
+<p>Stuck atau sudah selesai? Buka <a
+href="26a-strategies-and-timing-solutions.html">halaman solusi
+PR</a>.</p>
+
+    </article>
+    <nav class="pager">
+      <a class="prev" href="26-queues-solutions.html">26 Solusi PR</a>
+      <a class="next" href="26a-strategies-and-timing-solutions.html">26a Solusi PR</a>
+    </nav>
+    <p class="license">Teks berlisensi <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>. Kode di latihan dan proyek berlisensi <a href="https://www.apache.org/licenses/LICENSE-2.0" rel="license">Apache License 2.0</a>.</p>
+  </main>
+</div>
+<script>
+document.querySelectorAll('pre').forEach(function(pre) {
+  var wrap = document.createElement('div');
+  wrap.className = 'code-block';
+  pre.parentNode.insertBefore(wrap, pre);
+  wrap.appendChild(pre);
+
+  var btn = document.createElement('button');
+  btn.className = 'copy-btn';
+  btn.textContent = 'Salin';
+  wrap.appendChild(btn);
+
+  btn.addEventListener('click', function() {
+    var code = pre.querySelector('code') || pre;
+    navigator.clipboard.writeText(code.innerText).then(function() {
+      btn.textContent = 'Disalin';
+      btn.classList.add('copied');
+      setTimeout(function() {
+        btn.textContent = 'Salin';
+        btn.classList.remove('copied');
+      }, 1500);
+    }).catch(function() {
+      var range = document.createRange();
+      range.selectNodeContents(code);
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    });
+  });
+});
+</script>
+</body>
+</html>

@@ -133,6 +133,12 @@ console how `TRIES` changes, and what happens after the third time.
 | The menu starts in the middle of the sentence | `Wait(1)` after `Answer()` is missing. |
 | The call ends directly after the prompt | `WaitExten` is missing. |
 
+## More on this chapter
+
+One page goes deeper, with more examples and homework:
+
+- [27a Two levels, opening hours and wrong keys](27a-menus-and-opening-hours.md)
+
 ## Homework
 
 ::: homework

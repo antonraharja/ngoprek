@@ -14,7 +14,6 @@ persistentmembers=yes
 
 [queue-template](!)
 musicclass=company
-strategy=rrmemory
 timeout=15
 retry=5
 wrapuptime=5
@@ -26,6 +25,7 @@ announce-position=yes
 announce-holdtime=no
 
 [support](queue-template)
+strategy=rrmemory
 maxlen=4
 member=PJSIP/101,0,Front Desk
 member=PJSIP/102,0,Office Two
@@ -36,7 +36,6 @@ Template `[queue-template]` berisi pengaturan umum:
 | Pengaturan | Arti |
 |---|---|
 | `musicclass` | Musik tunggu dari Bab 23. |
-| `strategy` | Telepon siapa yang dibunyikan berikutnya. Lihat di bawah. |
 | `timeout=15` | Bunyikan telepon satu orang selama 15 detik, |
 | `retry=5` | lalu tunggu 5 detik dan coba orang berikutnya. |
 | `wrapuptime=5` | Setelah sebuah panggilan, jangan ganggu orang itu selama 5 detik. |
@@ -45,7 +44,10 @@ Template `[queue-template]` berisi pengaturan umum:
 | `announce-frequency=45` | Setiap 45 detik, beri tahu penelepon posisinya. |
 
 `[support]` menampung paling banyak empat penelepon yang menunggu (`maxlen`),
-dan punya dua anggota.
+dan punya dua anggota. `strategy` menentukan telepon siapa yang dibunyikan
+berikutnya. Tempatnya di queue itu sendiri, bukan di template: Asterisk memakai
+baris `strategy` pertama yang ditemukannya, jadi sebuah queue tidak bisa
+mengganti milik template-nya.
 
 Strategi yang paling berguna:
 
@@ -157,6 +159,13 @@ sementara dan melanjutkannya lagi. Dari console:
 bertambah, orang-orang menyerah. Entah waktu tunggunya terlalu lama, atau
 anggotanya kurang pada jam itu. Database dari Bab 21 memberi tahu pada jam
 berapa.
+
+## Lebih lanjut tentang bab ini
+
+Dua halaman membahasnya lebih dalam, dengan contoh dan PR tambahan:
+
+- [26a Siapa yang berdering, dan kapan](26a-strategies-and-timing.md)
+- [26b Anggota, istirahat dan queue yang penuh](26b-members-and-full-queues.md)
 
 ## PR
 

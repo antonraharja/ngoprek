@@ -185,6 +185,12 @@ Decide who may read them and when they are deleted, and tell your
 colleagues that they exist. Many countries have laws about this.
 :::
 
+## More on this chapter
+
+One page goes deeper, with more examples and homework:
+
+- [21a Reports for the office](21a-more-reports.md)
+
 ## Homework
 
 Write the queries into `exercises/21/homework/reports.sql.txt` and run the

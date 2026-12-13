@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>27a. Two levels, opening hours and wrong keys — Asterisk 101</title>
+  <meta name="description" content="Asterisk 101: Chapter 27 has one menu. This page builds the next size: a menu for the day, one for the night, and a second level that both share.">
+  <meta name="author" content="Anton Raharja via Claude">
+  <meta name="keywords" content="asterisk, asterisk 22, pbx, ip pbx, voip, sip, pjsip, learn asterisk, asterisk tutorial, dialplan, voicemail, call queue, ivr, sip trunk, freepbx, ubuntu server">
+  <link rel="canonical" href="https://ngoprek.org/asterisk-101/en/27a-menus-and-opening-hours.html">
+  <meta property="og:site_name" content="Ngoprek/Learn">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="27a. Two levels, opening hours and wrong keys — Asterisk 101">
+  <meta property="og:description" content="Asterisk 101: Chapter 27 has one menu. This page builds the next size: a menu for the day, one for the night, and a second level that both share.">
+  <meta property="og:url" content="https://ngoprek.org/asterisk-101/en/27a-menus-and-opening-hours.html">
+  <meta property="og:image" content="https://ngoprek.org/og-image.png?v=74f27f6198">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ngoprek/Learn: programming and informatics learning books, in English and Bahasa Indonesia">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="alternate" type="text/markdown" href="27a-menus-and-opening-hours.md">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="id_ID">
+  <link rel="alternate" hreflang="en" href="https://ngoprek.org/asterisk-101/en/27a-menus-and-opening-hours.html">
+  <link rel="alternate" hreflang="id" href="https://ngoprek.org/asterisk-101/id/27a-menus-and-opening-hours.html">
+  <link rel="alternate" hreflang="x-default" href="https://ngoprek.org/asterisk-101/en/27a-menus-and-opening-hours.html">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ngoprek/Learn", "item": "https://ngoprek.org/"}, {"@type": "ListItem", "position": 2, "name": "Asterisk 101", "item": "https://ngoprek.org/asterisk-101/en/index.html"}, {"@type": "ListItem", "position": 3, "name": "27a. Two levels, opening hours and wrong keys", "item": "https://ngoprek.org/asterisk-101/en/27a-menus-and-opening-hours.html"}]}, {"@type": "TechArticle", "headline": "27a. Two levels, opening hours and wrong keys", "description": "Asterisk 101: Chapter 27 has one menu. This page builds the next size: a menu for the day, one for the night, and a second level that both share.", "url": "https://ngoprek.org/asterisk-101/en/27a-menus-and-opening-hours.html", "inLanguage": "en", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/", "isPartOf": {"@type": "Book", "name": "Asterisk 101", "url": "https://ngoprek.org/asterisk-101/en/index.html", "inLanguage": "en", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/"}}]}</script>
+  <link rel="stylesheet" href="../assets/style.css?v=38dd2a7799">
+</head>
+<body>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" hidden>
+<div class="layout">
+  <label for="nav-toggle" class="nav-burger" aria-label="Open menu" title="Menu">
+    <span></span><span></span><span></span>
+  </label>
+  <label for="nav-toggle" class="nav-backdrop" aria-label="Close menu"></label>
+  <aside class="sidebar">
+    <a class="home-link" href="../../index.html">All books</a>
+    <p class="book-title"><a href="../index.html">Asterisk 101</a></p>
+    <ul>
+<li><a href="index.html">Introduction</a></li>
+</ul>
+<details class="nav-section"><summary>Part 1 — Getting ready</summary><ul>
+<li><a href="01-what-is-a-pbx.html">01 What is a phone system?</a></li>
+<li><a href="02-linux-command-line.html">02 The Linux command line</a></li>
+<li><a href="03-ubuntu-server.html">03 Ubuntu Server and a fixed address</a></li>
+<li><a href="04-remote-access-ssh.html">04 Remote access with SSH</a></li>
+<li><a href="project-00-office-plan.html">Mini-project: Office plan</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 2 — First calls</summary><ul>
+<li><a href="05-installing-asterisk.html">05 Installing Asterisk</a></li>
+<li><a href="06-hello-friend.html">06 Hello, Friend</a></li>
+<li><a href="07-phone-to-phone-calls.html">07 Phone-to-phone calls</a></li>
+<li><a href="08-asterisk-console.html">08 The Asterisk console</a></li>
+<li><a href="project-01-config-backup.html">Mini-project: Configuration backup</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 3 — The dialplan</summary><ul>
+<li><a href="09-writing-a-dialplan.html">09 Writing a dialplan</a><ul>
+<li><a href="09a-labels-and-loops.html">09a Labels, jumps and loops</a></li>
+<li><a href="09b-reading-step-by-step.html">09b Reading a dialplan step by step</a></li>
+</ul></li>
+<li><a href="10-patterns-and-variables.html">10 Patterns and variables</a><ul>
+<li><a href="10a-which-pattern-wins.html">10a Which pattern wins</a></li>
+<li><a href="10b-working-with-values.html">10b Working with values</a></li>
+</ul></li>
+<li><a href="11-files-and-templates.html">11 Files and templates</a></li>
+<li><a href="12-structured-dialplan.html">12 A structured dialplan</a><ul>
+<li><a href="12a-permission-levels.html">12a Permission levels for a larger office</a></li>
+</ul></li>
+<li><a href="13-logic.html">13 Logic in the dialplan</a><ul>
+<li><a href="13a-opening-hours.html">13a Opening hours and holidays</a></li>
+<li><a href="13b-subroutines.html">13b Subroutines</a></li>
+<li><a href="13c-astdb.html">13c A memory for the dialplan</a></li>
+</ul></li>
+<li><a href="project-02-office-phone-system.html">Mini-project: Office phone system</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 4 — Finding problems</summary><ul>
+<li><a href="14-log-files.html">14 Log files</a><ul>
+<li><a href="14a-complaints-and-the-log.html">14a Five complaints and one log</a></li>
+</ul></li>
+<li><a href="15-reading-sip.html">15 Reading SIP</a><ul>
+<li><a href="15a-failed-calls.html">15a Failed calls, message by message</a></li>
+<li><a href="15b-agreeing-on-a-codec.html">15b Agreeing on a codec</a></li>
+</ul></li>
+<li><a href="16-no-audio.html">16 No sound</a><ul>
+<li><a href="16a-three-nat-cases.html">16a Three calls through a router</a></li>
+</ul></li>
+<li><a href="project-03-broken-office.html">Mini-project: The broken office</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 5 — The outside world</summary><ul>
+<li><a href="17-trunk-between-two-servers.html">17 A trunk between two servers</a><ul>
+<li><a href="17a-one-call-two-servers.html">17a One call, two servers</a></li>
+</ul></li>
+<li><a href="18-registering-to-a-provider.html">18 Registering with a provider</a><ul>
+<li><a href="18a-provider-variants.html">18a No two providers are the same</a></li>
+</ul></li>
+<li><a href="19-outbound-routes.html">19 Calls to the outside</a><ul>
+<li><a href="19a-patterns-for-your-numbers.html">19a Patterns for your own numbers</a></li>
+<li><a href="19b-limits-and-second-provider.html">19b Limits, personal PINs and a second provider</a></li>
+</ul></li>
+<li><a href="20-dahdi-cards.html">20 Analog phones and lines with DAHDI</a></li>
+<li><a href="project-04-two-offices.html">Mini-project: Two offices, one phone line</a></li>
+</ul></details>
+<details class="nav-section" open><summary>Part 6 — Services</summary><ul>
+<li><a href="21-call-records.html">21 Call records</a><ul>
+<li><a href="21a-more-reports.html">21a Reports for the office</a></li>
+</ul></li>
+<li><a href="22-recording-prompts.html">22 Recording your own prompts</a></li>
+<li><a href="23-music-on-hold.html">23 Music on hold</a></li>
+<li><a href="24-conference-rooms.html">24 Conference rooms</a></li>
+<li><a href="25-ring-groups.html">25 Ring groups</a></li>
+<li><a href="26-queues.html">26 Queues</a><ul>
+<li><a href="26a-strategies-and-timing.html">26a Who rings, and when</a></li>
+<li><a href="26b-members-and-full-queues.html">26b Members, breaks and full queues</a></li>
+</ul></li>
+<li><a href="27-voice-menu.html">27 A voice menu</a><ul>
+<li><a href="27a-menus-and-opening-hours.html" class="current">27a Two levels, opening hours and wrong keys</a></li>
+</ul></li>
+<li><a href="28-voicemail.html">28 Voicemail</a><ul>
+<li><a href="28a-greetings-folders-options.html">28a Greetings, folders and options</a></li>
+</ul></li>
+<li><a href="29-video-calls.html">29 Video calls</a></li>
+<li><a href="project-05-support-desk.html">Mini-project: The support desk</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 7 — Running it safely</summary><ul>
+<li><a href="30-securing-the-server.html">30 Securing the server</a></li>
+<li><a href="31-encrypted-calls.html">31 Encrypted calls</a></li>
+<li><a href="32-fail2ban.html">32 Fail2ban</a></li>
+<li><a href="33-freepbx.html">33 FreePBX</a></li>
+<li><a href="project-06-office-pbx.html">Final project: Office PBX</a></li>
+</ul></details>
+    <div class="lang-switcher"><span class="lang-current">English</span> / <a href="../id/27a-menus-and-opening-hours.html">Bahasa Indonesia</a></div>
+  </aside>
+  <main>
+    <article>
+      <h1 id="27a-two-levels-opening-hours-and-wrong-keys">27a. Two levels,
+opening hours and wrong keys</h1>
+<p>Chapter 27 has one menu. This page builds the next size: a menu for
+the day, one for the night, and a second level that both share. The
+difficult part is not the keys. It is to keep the same lines from being
+copied into every menu.</p>
+<p>The file is <a class="src-link" href="../exercises/27/practice/27a-menus.conf" target="_blank" rel="noopener"><code>exercises/27/practice/27a-menus.conf</code></a>. Its
+first lines contain the text for five prompts. Record them with 7530 to
+7534 (Chapter 22), then:</p>
+<pre><code>$ sudo install -o asterisk -g asterisk -m 640 exercises/27/practice/27a-menus.conf /etc/asterisk/extensions.d/
+$ sudo asterisk -rx &quot;dialplan reload&quot;</code></pre>
+<h2 id="the-map">The map</h2>
+<div class="flowchart"><svg class="fc" width="568" height="460" viewBox="-34 8 568 460" role="img" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="fc-arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" class="fc-arrowhead"/></marker></defs>
+<path class="fc-edge" d="M 252.0,62.0 L 252.0,110.5" fill="none" marker-end="url(#fc-arrow)"/>
+<path class="fc-edge" d="M 202.0,138.0 L 42.0,138.0 L 42.0,214.0" fill="none" marker-end="url(#fc-arrow)"/><text class="fc-label" x="122" y="134" text-anchor="middle">yes</text>
+<path class="fc-edge" d="M 302.0,138.0 L 462.0,138.0 L 462.0,214.0" fill="none" marker-end="url(#fc-arrow)"/><text class="fc-label" x="382" y="134" text-anchor="middle">no</text>
+<path class="fc-edge" d="M 42.0,254.0 L 42.0,302.0" fill="none" marker-end="url(#fc-arrow)"/>
+<path class="fc-edge" d="M 89.4,234.0 L 252.0,234.0 L 252.0,310.0" fill="none" marker-end="url(#fc-arrow)"/><text class="fc-label" x="171" y="230" text-anchor="middle">2</text>
+<path class="fc-edge" d="M 407.4,234.0 L 252.0,234.0 L 252.0,310.0" fill="none" marker-end="url(#fc-arrow)"/><text class="fc-label" x="330" y="230" text-anchor="middle">2</text>
+<path class="fc-edge" d="M 462.0,254.0 L 462.0,310.0" fill="none" marker-end="url(#fc-arrow)"/>
+<path class="fc-edge" d="M 252.0,350.0 L 252.0,398.0" fill="none" marker-end="url(#fc-arrow)"/>
+<ellipse class="fc-term" cx="252" cy="42" rx="58" ry="20"/><text class="fc-text" text-anchor="middle" dominant-baseline="central"><tspan x="252" y="42.0">Call arrives</tspan></text>
+<polygon class="fc-decision" points="252,110 302,138 252,166 202,138"/><text class="fc-text" text-anchor="middle" dominant-baseline="central"><tspan x="252" y="138.0">Open?</tspan></text>
+<rect class="fc-action" x="-5" y="214" width="95" height="40" rx="6"/><text class="fc-text" text-anchor="middle" dominant-baseline="central"><tspan x="42" y="234.0">menu-open</tspan></text>
+<rect class="fc-action" x="407" y="214" width="109" height="40" rx="6"/><text class="fc-text" text-anchor="middle" dominant-baseline="central"><tspan x="462" y="234.0">menu-closed</tspan></text>
+<rect class="fc-action" x="-20" y="302" width="124" height="56" rx="6"/><text class="fc-text" text-anchor="middle" dominant-baseline="central"><tspan x="42" y="321.5">1: queue</tspan><tspan x="42" y="338.5">0: front desk</tspan></text>
+<rect class="fc-action" x="205" y="310" width="95" height="40" rx="6"/><text class="fc-text" text-anchor="middle" dominant-baseline="central"><tspan x="252" y="330.0">menu-info</tspan></text>
+<rect class="fc-action" x="404" y="310" width="116" height="40" rx="6"/><text class="fc-text" text-anchor="middle" dominant-baseline="central"><tspan x="462" y="330.0">1: emergency</tspan></text>
+<rect class="fc-action" x="201" y="398" width="102" height="56" rx="6"/><text class="fc-text" text-anchor="middle" dominant-baseline="central"><tspan x="252" y="417.5">1: hours</tspan><tspan x="252" y="434.5">2: address</tspan></text>
+</svg></div>
+
+<p>Draw such a map before you write the first line. Each menu becomes a
+context. In every menu, <code>*</code> goes back to the first menu and
+<code>#</code> repeats the prompt.</p>
+<h2 id="one-door">One door</h2>
+<p>All callers come in through <code>[front-door]</code>. Only this
+context knows the opening hours:</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode ini"><code class="sourceCode ini"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[front-door]</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="dt">exten </span><span class="ot">=</span><span class="st"> s,1,Answer()</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Wait(1)</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Set(HOME_MENU=menu-closed)</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,GotoIf(${DB_EXISTS(office/closed)}?go)</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,GotoIfTime(08:00-16:59,mon-fri,*,*?open:go)</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n(open),Set(HOME_MENU=menu-open)</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n(go),Goto(${HOME_MENU},s,1)</span></span></code></pre></div>
+<p>The variable <code>HOME_MENU</code> stays with the call. "Back to the
+beginning" is then the same line in every menu, by day and by night. It
+begins with <em>closed</em>, so a mistake in the conditions leads to the
+closed menu and not to an empty office. <code>office/closed</code> is
+the night switch <code>*74</code> from <a
+href="13c-astdb.html">13c</a>.</p>
+<h2 id="what-all-menus-share">What all menus share</h2>
+<p>A wrong key, no key, <code>*</code> and <code>#</code> mean the same
+everywhere. They are in one context:</p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode ini"><code class="sourceCode ini"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[menu-common]</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="dt">exten </span><span class="ot">=</span><span class="st"> *,1,Goto(${HOME_MENU},s,1)</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="dt">exten </span><span class="ot">=</span><span class="st"> #,1,Goto(s,again)</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="dt">exten </span><span class="ot">=</span><span class="st"> i,1,Playback(invalid)</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Goto(s,again)</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="dt">exten </span><span class="ot">=</span><span class="st"> t,1,Goto(s,again)</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="dt">exten </span><span class="ot">=</span><span class="st"> bye,1,Log(NOTICE,${CALLERID(num)} chose nothing in ${CONTEXT})</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Playback(vm-goodbye)</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Hangup()</span></span></code></pre></div>
+<p>and every menu includes it:</p>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode ini"><code class="sourceCode ini"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[menu-info]</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="dt">exten </span><span class="ot">=</span><span class="st"> s,1,Set(TRIES=0)</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n(again),Set(TRIES=$[${TRIES} + 1])</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,GotoIf($[${TRIES} &gt; 3]?bye,1)</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Background(recordings/prompt-31)</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,WaitExten(5)</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="dt">exten </span><span class="ot">=</span><span class="st"> 1,1,Gosub(count-key,s,1(${CONTEXT},${EXTEN}))</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Playback(recordings/prompt-32)</span></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Goto(s,1)</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a><span class="dt">exten </span><span class="ot">=</span><span class="st"> 2,1,Gosub(count-key,s,1(${CONTEXT},${EXTEN}))</span></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Playback(recordings/prompt-33)</span></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Goto(s,1)</span></span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a><span class="dt">include </span><span class="ot">=</span><span class="st"> menu-common</span></span></code></pre></div>
+<p>Why does <code>Goto(s,again)</code> find the right menu? It names no
+context, so it stays in the current one. With <code>include</code>, the
+current context is the one where the call <em>is</em>, not the one where
+the line is written. The console shows it:</p>
+<pre><code>-- Executing [i@menu-open:1] Playback(&quot;PJSIP/103-000000e4&quot;, &quot;invalid&quot;) in new stack
+-- Executing [i@menu-open:2] Goto(&quot;PJSIP/103-000000e4&quot;, &quot;s,again&quot;) in new stack
+-- Executing [s@menu-open:3] GotoIf(&quot;PJSIP/103-000000e4&quot;, &quot;0?bye,1&quot;) in new stack</code></pre>
+<p><code>i@menu-open</code>, although the line is in
+<code>[menu-common]</code>. A subroutine with <code>Gosub</code> is
+different: it does change the context.</p>
+<p><code>Goto(s,again)</code> after a wrong key keeps the count of
+<code>TRIES</code>. <code>Goto(s,1)</code> after a right one starts
+again at zero. Somebody who listens to the address twice has not done
+anything wrong.</p>
+<h2 id="test-every-path">Test every path</h2>
+<p>You do not have to come back at night. 4272 takes a moment of the
+year 2026, as in <a href="13a-opening-hours.html">13a</a>: month, day,
+hour, minute. 4271 takes the real time.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Dial</th>
+<th>Keys</th>
+<th>Where does it end?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>427212141000 (Monday, 10:00)</td>
+<td>1</td>
+<td>queue 2100</td>
+</tr>
+<tr>
+<td>427212141000</td>
+<td>2, 1, <code>*</code>, 0</td>
+<td>opening hours, back, front desk</td>
+</tr>
+<tr>
+<td>427212141000</td>
+<td>nothing</td>
+<td>after 27 seconds: "goodbye"</td>
+</tr>
+<tr>
+<td>427212141000</td>
+<td>7, <code>#</code>, 0</td>
+<td>"invalid", the menu twice, front desk</td>
+</tr>
+<tr>
+<td>427212142000 (20:00)</td>
+<td>2, <code>*</code>, 1</td>
+<td>address menu, back to the <em>closed</em> menu, emergency</td>
+</tr>
+<tr>
+<td>427212141000 after <code>*74</code></td>
+<td>nothing</td>
+<td>the closed menu, at ten in the morning</td>
+</tr>
+</tbody>
+</table></div>
+<p>Nothing at all is the most important test. A machine that dials you
+by mistake presses no key. With a prompt of four seconds, each round
+takes nine. Then:</p>
+<pre><code>NOTICE[5153][C-00000063] Ext. bye: 5503 chose nothing in menu-open</code></pre>
+<p>Many of these lines for real customers mean that they do not
+understand the prompt, or that their keys do not arrive.</p>
+<h2 id="which-keys-do-people-use">Which keys do people use?</h2>
+<p><code>count-key</code> adds one to a counter in AstDB:</p>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode ini"><code class="sourceCode ini"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[count-key]</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="dt">exten </span><span class="ot">=</span><span class="st"> s,1,Set(KEY=menu/${ARG1}/${ARG2})</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Set(DB(${KEY})=$[${IF(${DB_EXISTS(${KEY})}?${DB(${KEY})}:0)} + 1])</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Return()</span></span></code></pre></div>
+<p>After the tests:</p>
+<pre><code>$ sudo asterisk -rx &quot;database show menu&quot;
+/menu/menu-closed/1                               : 2
+/menu/menu-closed/2                               : 1
+/menu/menu-info/1                                 : 1
+/menu/menu-open/0                                 : 2
+/menu/menu-open/1                                 : 1
+/menu/menu-open/2                                 : 1</code></pre>
+<p>Look at it after a month. The key with the largest number belongs to
+the front of the prompt. A key that nobody presses can go. If most
+callers press 0, they do not find what they want in the menu.</p>
+<h2 id="the-waiting-key">The waiting key</h2>
+<p>Chapter 27 adds <code>include = internal</code> to the menu, so that
+callers can dial 5502 directly. It has a price. We pressed 5 and nothing
+else:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Menu</th>
+<th>Key 5</th>
+<th>Key 1</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>without <code>internal</code></td>
+<td>"invalid" at once</td>
+<td>at once</td>
+</tr>
+<tr>
+<td>with <code>internal</code></td>
+<td>"invalid" after about 5 seconds</td>
+<td>at once</td>
+</tr>
+</tbody>
+</table></div>
+<p>5 could be the beginning of 5502, so Asterisk waits for more. The
+caller hears nothing during this time. If your menu has an option 5, it
+will always feel slow. Use the first digit of your extensions for
+nothing else, or shorten the wait at the beginning of the menu:</p>
+<pre><code>same = n,Set(TIMEOUT(digit)=2)</code></pre>
+<p>Two seconds between two digits are enough for most people, but not
+for all.</p>
+<div class="warn">
+<p><code>menu-common</code> is included in every menu, so every stranger
+reaches what is in it. Never include a context there for convenience.
+<code>*</code> and <code>#</code> are keys of the menu here.
+<code>*74</code>, the night switch, stays out of reach.</p>
+</div>
+<div class="try-this">
+<p>Let the menu close at 16:00 on Fridays. In how many places do you
+change something? Test Friday 15:59 and 16:00 with 4272.</p>
+</div>
+<h2 id="homework">Homework</h2>
+<div class="homework">
+<h3 id="problem-1--find-the-mistakes">Problem 1 — Find the mistakes</h3>
+<p>This menu has four mistakes. What does the caller notice?</p>
+<pre><code>[menu-shop]
+exten = s,1,Answer()
+    same = n(again),Background(recordings/prompt-50)
+exten = 1,1,Goto(services,2100,1)
+exten = 2,1,Playback(recordings/prompt-51)
+    same = n,Hangup
+exten = i,1,Goto(s,again)
+exten = t,1,Goto(s,again)
+include = services</code></pre>
+<h3 id="problem-2--two-languages">Problem 2 — Two languages</h3>
+<p>3275 asks for the language first: 1 for English, 2 for Indonesian.
+Then comes <strong>one</strong> menu that plays the prompt of this
+language. <a class="src-link" href="../exercises/27/homework/27a-02-languages.conf" target="_blank" rel="noopener"><code>exercises/27/homework/27a-02-languages.conf</code></a>.</p>
+<h3 id="challenge--good-customers-skip-the-menu">Challenge — Good
+customers skip the menu</h3>
+<p>A customer whose number is in AstDB, in the family
+<code>direct</code>, should reach one extension immediately, without a
+menu. At night they get the closed menu like everybody else. Which
+lines, and where?</p>
+</div>
+<p>Stuck or finished? Open the <a
+href="27a-menus-and-opening-hours-solutions.html">homework solutions
+page</a>.</p>
+
+    </article>
+    <nav class="pager">
+      <a class="prev" href="27-voice-menu-solutions.html">27 Homework solutions</a>
+      <a class="next" href="27a-menus-and-opening-hours-solutions.html">27a Homework solutions</a>
+    </nav>
+    <p class="license">Text licensed under <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>. Code in exercises and projects licensed under <a href="https://www.apache.org/licenses/LICENSE-2.0" rel="license">Apache License 2.0</a>.</p>
+  </main>
+</div>
+<script>
+document.querySelectorAll('pre').forEach(function(pre) {
+  var wrap = document.createElement('div');
+  wrap.className = 'code-block';
+  pre.parentNode.insertBefore(wrap, pre);
+  wrap.appendChild(pre);
+
+  var btn = document.createElement('button');
+  btn.className = 'copy-btn';
+  btn.textContent = 'Copy';
+  wrap.appendChild(btn);
+
+  btn.addEventListener('click', function() {
+    var code = pre.querySelector('code') || pre;
+    navigator.clipboard.writeText(code.innerText).then(function() {
+      btn.textContent = 'Copied';
+      btn.classList.add('copied');
+      setTimeout(function() {
+        btn.textContent = 'Copy';
+        btn.classList.remove('copied');
+      }, 1500);
+    }).catch(function() {
+      var range = document.createRange();
+      range.selectNodeContents(code);
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    });
+  });
+});
+</script>
+</body>
+</html>
