@@ -171,6 +171,14 @@ Tiga tombol menghemat banyak ketikan. **Tab** melengkapi nama file atau
 perintah. **Panah atas** memunculkan lagi perintah sebelumnya. **Ctrl+C**
 menghentikan perintah yang sedang berjalan.
 
+## Lebih lanjut tentang bab ini
+
+Dua halaman membahasnya lebih dalam, dengan lebih banyak contoh dan PR. Baca
+setelah PR di bawah, atau kembali lagi nanti:
+
+- [02a Permission dan sudo](02a-permissions-and-sudo.html)
+- [02b Pipe dan filter](02b-pipes-and-filters.html)
+
 ## PR
 
 Pakai `exercises/02/calls.log` untuk semua soal. Setiap soal bisa

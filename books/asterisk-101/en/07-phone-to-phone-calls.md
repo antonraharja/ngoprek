@@ -129,6 +129,13 @@ Try three calls from 101 to 102 and watch the console:
 In all three cases the caller simply hears the call end. Chapter 9 gives
 them an explanation.
 
+## More on this chapter
+
+One page looks at `Dial` more closely: several phones in a row, limits, and typical
+mistakes:
+
+- [07a Dial in detail](07a-dial-in-detail.html)
+
 ## Homework
 
 ::: homework

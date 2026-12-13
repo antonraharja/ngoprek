@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Continuation pages for Parts 1 and 2: 02a, 02b, 06a, 07a, about permissions, filters, the
+  settings of an account and the options of `Dial`.
 - Continuation pages for Part 3, in English and Indonesian, with practice files,
   homework and solutions: 09a, 09b, 10a, 10b, 12a, 13a, 13b, 13c.
 - Continuation pages for Part 4: 14a, 15a, 15b, 16a, with recorded logs and SIP
@@ -22,7 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Chapters 09, 10, 12 to 19, 21 and 26 to 28 link to their continuation pages. Chapter 12 also
+- Chapters 02, 06, 07, 09, 10, 12 to 19, 21 and 26 to 28 link to their continuation pages. Chapter 12 also
   removes the practice files of Chapters 09 and 10.
 
 ### Fixed

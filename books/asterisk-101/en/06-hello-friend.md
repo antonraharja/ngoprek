@@ -193,6 +193,12 @@ With an unknown username, `Failed to authenticate` appears as well, after
 all, look at the username. If only `Failed to authenticate` appears, the
 password is wrong.
 
+## More on this chapter
+
+One page changes the account line by line and shows what happens:
+
+- [06a An account, setting by setting](06a-account-settings.html)
+
 ## Homework
 
 ::: homework

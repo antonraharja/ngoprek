@@ -196,6 +196,12 @@ Kalau username-nya tidak dikenal, `Failed to authenticate` juga muncul, setelah
 periksa username-nya. Kalau hanya `Failed to authenticate` yang muncul,
 password-nya yang salah.
 
+## Lebih lanjut tentang bab ini
+
+Satu halaman mengubah akun ini baris demi baris dan menunjukkan akibatnya:
+
+- [06a Sebuah akun, setting demi setting](06a-account-settings.html)
+
 ## PR
 
 ::: homework

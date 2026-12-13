@@ -128,6 +128,13 @@ Coba tiga panggilan dari 101 ke 102 dan perhatikan console:
 Dalam ketiga kasus itu, penelepon hanya mendengar panggilannya berakhir. Bab 9
 memberi mereka penjelasan.
 
+## Lebih lanjut tentang bab ini
+
+Satu halaman melihat `Dial` lebih dekat: beberapa telepon berurutan, batas waktu, dan
+kesalahan yang sering terjadi:
+
+- [07a Dial secara rinci](07a-dial-in-detail.html)
+
 ## PR
 
 ::: homework
