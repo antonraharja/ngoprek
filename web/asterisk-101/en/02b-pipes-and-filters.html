@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>02b. Pipes and filters — Asterisk 101</title>
+  <meta name="description" content="Asterisk 101: Chapter 2 counted calls with one long line of commands. This page shows how such a line is built, one piece at a time, and adds what is...">
+  <meta name="author" content="Anton Raharja via Claude">
+  <meta name="keywords" content="asterisk, asterisk 22, pbx, ip pbx, voip, sip, pjsip, learn asterisk, asterisk tutorial, dialplan, voicemail, call queue, ivr, sip trunk, freepbx, ubuntu server">
+  <link rel="canonical" href="https://ngoprek.org/asterisk-101/en/02b-pipes-and-filters.html">
+  <meta property="og:site_name" content="Ngoprek/Learn">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="02b. Pipes and filters — Asterisk 101">
+  <meta property="og:description" content="Asterisk 101: Chapter 2 counted calls with one long line of commands. This page shows how such a line is built, one piece at a time, and adds what is...">
+  <meta property="og:url" content="https://ngoprek.org/asterisk-101/en/02b-pipes-and-filters.html">
+  <meta property="og:image" content="https://ngoprek.org/og-image.png?v=74f27f6198">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ngoprek/Learn: programming and informatics learning books, in English and Bahasa Indonesia">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="alternate" type="text/markdown" href="02b-pipes-and-filters.md">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="id_ID">
+  <link rel="alternate" hreflang="en" href="https://ngoprek.org/asterisk-101/en/02b-pipes-and-filters.html">
+  <link rel="alternate" hreflang="id" href="https://ngoprek.org/asterisk-101/id/02b-pipes-and-filters.html">
+  <link rel="alternate" hreflang="x-default" href="https://ngoprek.org/asterisk-101/en/02b-pipes-and-filters.html">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ngoprek/Learn", "item": "https://ngoprek.org/"}, {"@type": "ListItem", "position": 2, "name": "Asterisk 101", "item": "https://ngoprek.org/asterisk-101/en/index.html"}, {"@type": "ListItem", "position": 3, "name": "02b. Pipes and filters", "item": "https://ngoprek.org/asterisk-101/en/02b-pipes-and-filters.html"}]}, {"@type": "TechArticle", "headline": "02b. Pipes and filters", "description": "Asterisk 101: Chapter 2 counted calls with one long line of commands. This page shows how such a line is built, one piece at a time, and adds what is...", "url": "https://ngoprek.org/asterisk-101/en/02b-pipes-and-filters.html", "inLanguage": "en", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/", "isPartOf": {"@type": "Book", "name": "Asterisk 101", "url": "https://ngoprek.org/asterisk-101/en/index.html", "inLanguage": "en", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/"}}]}</script>
+  <link rel="stylesheet" href="../assets/style.css?v=38dd2a7799">
+</head>
+<body>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" hidden>
+<div class="layout">
+  <label for="nav-toggle" class="nav-burger" aria-label="Open menu" title="Menu">
+    <span></span><span></span><span></span>
+  </label>
+  <label for="nav-toggle" class="nav-backdrop" aria-label="Close menu"></label>
+  <aside class="sidebar">
+    <a class="home-link" href="../../index.html">All books</a>
+    <p class="book-title"><a href="../index.html">Asterisk 101</a></p>
+    <ul>
+<li><a href="index.html">Introduction</a></li>
+</ul>
+<details class="nav-section" open><summary>Part 1 — Getting ready</summary><ul>
+<li><a href="01-what-is-a-pbx.html">01 What is a phone system?</a></li>
+<li><a href="02-linux-command-line.html">02 The Linux command line</a><ul>
+<li><a href="02a-permissions-and-sudo.html">02a Permissions and sudo</a></li>
+<li><a href="02b-pipes-and-filters.html" class="current">02b Pipes and filters</a></li>
+</ul></li>
+<li><a href="03-ubuntu-server.html">03 Ubuntu Server and a fixed address</a></li>
+<li><a href="04-remote-access-ssh.html">04 Remote access with SSH</a></li>
+<li><a href="project-00-office-plan.html">Mini-project: Office plan</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 2 — First calls</summary><ul>
+<li><a href="05-installing-asterisk.html">05 Installing Asterisk</a></li>
+<li><a href="06-hello-friend.html">06 Hello, Friend</a><ul>
+<li><a href="06a-account-settings.html">06a An account, setting by setting</a></li>
+</ul></li>
+<li><a href="07-phone-to-phone-calls.html">07 Phone-to-phone calls</a><ul>
+<li><a href="07a-dial-in-detail.html">07a Dial in detail</a></li>
+</ul></li>
+<li><a href="08-asterisk-console.html">08 The Asterisk console</a></li>
+<li><a href="project-01-config-backup.html">Mini-project: Configuration backup</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 3 — The dialplan</summary><ul>
+<li><a href="09-writing-a-dialplan.html">09 Writing a dialplan</a><ul>
+<li><a href="09a-labels-and-loops.html">09a Labels, jumps and loops</a></li>
+<li><a href="09b-reading-step-by-step.html">09b Reading a dialplan step by step</a></li>
+</ul></li>
+<li><a href="10-patterns-and-variables.html">10 Patterns and variables</a><ul>
+<li><a href="10a-which-pattern-wins.html">10a Which pattern wins</a></li>
+<li><a href="10b-working-with-values.html">10b Working with values</a></li>
+</ul></li>
+<li><a href="11-files-and-templates.html">11 Files and templates</a></li>
+<li><a href="12-structured-dialplan.html">12 A structured dialplan</a><ul>
+<li><a href="12a-permission-levels.html">12a Permission levels for a larger office</a></li>
+</ul></li>
+<li><a href="13-logic.html">13 Logic in the dialplan</a><ul>
+<li><a href="13a-opening-hours.html">13a Opening hours and holidays</a></li>
+<li><a href="13b-subroutines.html">13b Subroutines</a></li>
+<li><a href="13c-astdb.html">13c A memory for the dialplan</a></li>
+</ul></li>
+<li><a href="project-02-office-phone-system.html">Mini-project: Office phone system</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 4 — Finding problems</summary><ul>
+<li><a href="14-log-files.html">14 Log files</a><ul>
+<li><a href="14a-complaints-and-the-log.html">14a Five complaints and one log</a></li>
+</ul></li>
+<li><a href="15-reading-sip.html">15 Reading SIP</a><ul>
+<li><a href="15a-failed-calls.html">15a Failed calls, message by message</a></li>
+<li><a href="15b-agreeing-on-a-codec.html">15b Agreeing on a codec</a></li>
+</ul></li>
+<li><a href="16-no-audio.html">16 No sound</a><ul>
+<li><a href="16a-three-nat-cases.html">16a Three calls through a router</a></li>
+</ul></li>
+<li><a href="project-03-broken-office.html">Mini-project: The broken office</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 5 — The outside world</summary><ul>
+<li><a href="17-trunk-between-two-servers.html">17 A trunk between two servers</a><ul>
+<li><a href="17a-one-call-two-servers.html">17a One call, two servers</a></li>
+</ul></li>
+<li><a href="18-registering-to-a-provider.html">18 Registering with a provider</a><ul>
+<li><a href="18a-provider-variants.html">18a No two providers are the same</a></li>
+</ul></li>
+<li><a href="19-outbound-routes.html">19 Calls to the outside</a><ul>
+<li><a href="19a-patterns-for-your-numbers.html">19a Patterns for your own numbers</a></li>
+<li><a href="19b-limits-and-second-provider.html">19b Limits, personal PINs and a second provider</a></li>
+</ul></li>
+<li><a href="20-dahdi-cards.html">20 Analog phones and lines with DAHDI</a></li>
+<li><a href="project-04-two-offices.html">Mini-project: Two offices, one phone line</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 6 — Services</summary><ul>
+<li><a href="21-call-records.html">21 Call records</a><ul>
+<li><a href="21a-more-reports.html">21a Reports for the office</a></li>
+</ul></li>
+<li><a href="22-recording-prompts.html">22 Recording your own prompts</a></li>
+<li><a href="23-music-on-hold.html">23 Music on hold</a></li>
+<li><a href="24-conference-rooms.html">24 Conference rooms</a></li>
+<li><a href="25-ring-groups.html">25 Ring groups</a></li>
+<li><a href="26-queues.html">26 Queues</a><ul>
+<li><a href="26a-strategies-and-timing.html">26a Who rings, and when</a></li>
+<li><a href="26b-members-and-full-queues.html">26b Members, breaks and full queues</a></li>
+</ul></li>
+<li><a href="27-voice-menu.html">27 A voice menu</a><ul>
+<li><a href="27a-menus-and-opening-hours.html">27a Two levels, opening hours and wrong keys</a></li>
+</ul></li>
+<li><a href="28-voicemail.html">28 Voicemail</a><ul>
+<li><a href="28a-greetings-folders-options.html">28a Greetings, folders and options</a></li>
+</ul></li>
+<li><a href="29-video-calls.html">29 Video calls</a></li>
+<li><a href="project-05-support-desk.html">Mini-project: The support desk</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 7 — Running it safely</summary><ul>
+<li><a href="30-securing-the-server.html">30 Securing the server</a></li>
+<li><a href="31-encrypted-calls.html">31 Encrypted calls</a></li>
+<li><a href="32-fail2ban.html">32 Fail2ban</a></li>
+<li><a href="33-freepbx.html">33 FreePBX</a></li>
+<li><a href="project-06-office-pbx.html">Final project: Office PBX</a></li>
+</ul></details>
+    <div class="lang-switcher"><span class="lang-current">English</span> / <a href="../id/02b-pipes-and-filters.html">Bahasa Indonesia</a></div>
+  </aside>
+  <main>
+    <article>
+      <h1 id="02b-pipes-and-filters">02b. Pipes and filters</h1>
+<p>Chapter 2 counted calls with one long line of commands. This page
+shows how such a line is built, one piece at a time, and adds what is
+often missing: exact search patterns, adding up numbers, and saving the
+result. Asterisk writes all its logs as text, so you will use this until
+the last chapter.</p>
+<p>All examples use <a class="src-link" href="../exercises/02/calls.log" target="_blank" rel="noopener"><code>exercises/02/calls.log</code></a>: date and time,
+caller, called number, result, seconds. To type less, go to its
+directory:</p>
+<pre><code>$ cd ~/exercises/02</code></pre>
+<h2 id="build-it-piece-by-piece">Build it piece by piece</h2>
+<p>The question: which phone was called how often? Start with the part
+that finds the data, and look at the output before you add the next
+command.</p>
+<pre><code>$ cut -d&#39;;&#39; -f3 calls.log | head -n 4
+5501
+5503
+5501
+5504</code></pre>
+<p>This is the right column. Count equal lines:</p>
+<pre><code>$ cut -d&#39;;&#39; -f3 calls.log | uniq -c | head -n 4
+      1 5501
+      1 5503
+      1 5501
+      1 5504</code></pre>
+<p>5501 appears twice. <code>uniq</code> compares a line only with the
+one before it. So equal lines have to be next to each other first:</p>
+<pre><code>$ cut -d&#39;;&#39; -f3 calls.log | sort | uniq -c
+     10 5501
+      9 5502
+      9 5503
+     12 5504</code></pre>
+<p><code>head -n 4</code> at the end of an unfinished line keeps the
+output short. Remove it when the line is right. And do a quick check: 10
++ 9 + 9 + 12 is 40, and the file has 40 lines. If the sum is wrong, a
+filter took away too much.</p>
+<h2 id="search-for-exactly-what-you-mean">Search for exactly what you
+mean</h2>
+<p><code>grep 5501</code> finds 5501 anywhere in the line. These signs
+make a pattern exact:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Sign</th>
+<th>Meaning</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>^</code></td>
+<td>beginning of the line</td>
+<td><code>^2026-12-08</code></td>
+</tr>
+<tr>
+<td><code>$</code></td>
+<td>end of the line</td>
+<td><code>;0$</code></td>
+</tr>
+<tr>
+<td><code>.</code></td>
+<td>any one character</td>
+<td><code>550.</code></td>
+</tr>
+<tr>
+<td><code>.*</code></td>
+<td>anything, also nothing</td>
+<td><code>;5503;.*BUSY</code></td>
+</tr>
+<tr>
+<td><code>[12]</code></td>
+<td>one of these characters</td>
+<td><code>550[12]</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Always put a pattern in single quotes. Otherwise the shell replaces
+some of these signs itself.</p>
+<pre><code>$ grep -c 5501 calls.log
+19
+$ grep -c &#39;;5501;55&#39; calls.log
+9</code></pre>
+<p>The first number counts all lines with 5501. The second counts only
+those where another number follows it: calls <em>from</em> 5501.</p>
+<p>What happened on 8 December between nine and ten?</p>
+<pre><code>$ grep &#39;^2026-12-08 09:&#39; calls.log
+2026-12-08 09:03:45;5503;5501;ANSWERED;100
+2026-12-08 09:13:17;5503;5504;ANSWERED;179
+...</code></pre>
+<p>With two <code>grep</code> commands in a row, both conditions must be
+true. <code>grep -E 'a|b'</code> means one <em>or</em> the other:</p>
+<pre><code>$ grep &#39;^2026-12-08&#39; calls.log | grep -c ANSWERED
+14
+$ grep -c -E &#39;BUSY|NO ANSWER&#39; calls.log
+15</code></pre>
+<p><code>-B 1</code> and <code>-A 1</code> also print one line before
+and one after the match. In a log, the reason is often there:</p>
+<pre><code>$ grep -B 1 -A 1 &#39;;390$&#39; calls.log
+2026-12-08 10:02:38;5502;5501;ANSWERED;198
+2026-12-08 10:14:17;5501;5504;ANSWERED;390
+2026-12-08 10:23:38;5504;5501;NO ANSWER;0</code></pre>
+<h2 id="cut-by-position">Cut by position</h2>
+<p>Dates have no <code>;</code> inside. <code>cut -c</code> counts
+characters instead of columns. The hour is in characters 12 and 13:</p>
+<pre><code>$ cut -c12-13 calls.log | sort | uniq -c
+     16 08
+     16 09
+      8 10</code></pre>
+<p>And <code>-f2,3</code> keeps two columns. Who calls whom the
+most?</p>
+<pre><code>$ cut -d&#39;;&#39; -f2,3 calls.log | sort | uniq -c | sort -rn | head -n 3
+      6 5503;5501
+      5 5503;5504
+      5 5502;5503</code></pre>
+<h2 id="calculate-with-awk">Calculate with awk</h2>
+<p>The commands so far can count lines, but not add up seconds.
+<code>awk</code> can. It reads the file line by line and splits each
+line into <code>$1</code>, <code>$2</code> and so on:</p>
+<pre><code>$ awk -F&#39;;&#39; &#39;$5 &gt; 300&#39; calls.log
+2026-12-07 08:12:00;5502;5503;ANSWERED;383
+2026-12-07 08:54:16;5501;5503;ANSWERED;318
+2026-12-07 09:07:17;5502;5504;ANSWERED;346
+2026-12-08 08:18:43;5502;5503;ANSWERED;340
+2026-12-08 10:14:17;5501;5504;ANSWERED;390</code></pre>
+<p><code>-F';'</code> is the separator. The part in quotes is a
+condition, and <code>awk</code> prints the lines where it is true.
+Braces contain what to do with each line. The part after
+<code>END</code> runs once, after the last line:</p>
+<pre><code>$ awk -F&#39;;&#39; &#39;{ s += $5 } END { print s }&#39; calls.log
+4760</code></pre>
+<p><code>s += $5</code> adds column 5 to <code>s</code>. With a
+condition in front, only some of the lines count. Number of answered
+calls, seconds, and the average:</p>
+<pre><code>$ awk -F&#39;;&#39; &#39;$4 == &quot;ANSWERED&quot; { n++; s += $5 } END { print n, s, s/n }&#39; calls.log
+25 4760 190.4</code></pre>
+<p>One sum for each caller needs a list, <code>s[$2]</code>, with the
+caller as the key:</p>
+<pre><code>$ awk -F&#39;;&#39; &#39;{ s[$2] += $5 } END { for (p in s) print p, s[p] }&#39; calls.log | sort
+5501 1340
+5502 1759
+5503 1026
+5504 635</code></pre>
+<p>Chapter 2 counted the most calls for 5503. The longest time on the
+phone belongs to 5502. Two questions, two answers.</p>
+<h2 id="where-does-the-output-go">Where does the output go?</h2>
+<p>A program has two outputs: one for results and one for error
+messages. <code>&gt;</code> takes only the first:</p>
+<pre><code>$ grep BUSY calls.log nosuch.log &gt; busy.txt
+grep: nosuch.log: No such file or directory</code></pre>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Written</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>&gt; file</code></td>
+<td>results into a file, replaces it</td>
+</tr>
+<tr>
+<td><code>&gt;&gt; file</code></td>
+<td>results to the end of a file</td>
+</tr>
+<tr>
+<td><code>2&gt; file</code></td>
+<td>error messages into a file</td>
+</tr>
+<tr>
+<td><code>2&gt; /dev/null</code></td>
+<td>throws error messages away</td>
+</tr>
+<tr>
+<td><code>| tee file</code></td>
+<td>into a file, and also on to the screen or the next command</td>
+</tr>
+</tbody>
+</table></div>
+<div class="warn">
+<p>Never write to the file that you are reading.
+<code>sort calls.log &gt; calls.log</code> leaves an <strong>empty
+file</strong>: the shell empties it before <code>sort</code> starts to
+read. Write to a new file, or use
+<code>sort -o calls.log calls.log</code>, which reads everything
+first.</p>
+</div>
+<h2 id="keep-it">Keep it</h2>
+<p>When you need a line for the third time, put it in a file.
+<a class="src-link" href="../exercises/02/practice/02b-report.sh" target="_blank" rel="noopener"><code>exercises/02/practice/02b-report.sh</code></a> contains four lines
+from this page. <code>"$1"</code> stands for the first word after the
+name of the script:</p>
+<pre><code>$ bash practice/02b-report.sh calls.log
+Calls in the file:
+40
+Results:
+     25 ANSWERED
+      9 NO ANSWER
+      6 BUSY
+...</code></pre>
+<p>Without a file name it says how to use it, and stops. Read it with
+<code>less</code>. You know every command in it.</p>
+<div class="try-this">
+<p>Print the three longest calls, the longest first, with
+<code>sort</code> and <code>head</code>. Then do the same only for calls
+from 5502. At which place in the line does the <code>grep</code> go, and
+does it matter?</p>
+</div>
+<h2 id="homework">Homework</h2>
+<div class="homework">
+<h3 id="problem-1--one-bad-hour">Problem 1 — One bad hour</h3>
+<p>Which calls on 8 December between 9:00 and 9:59 did <em>not</em>
+reach anybody?</p>
+<h3 id="problem-2--hard-to-reach">Problem 2 — Hard to reach</h3>
+<p>Count for each <em>called</em> number how many calls were not
+answered, the largest number first. Who is the hardest to reach?</p>
+<h3 id="challenge--minutes-per-hour">Challenge — Minutes per hour</h3>
+<p>Add up the seconds of talking for each hour of the day. In
+<code>awk</code>, <code>substr($1, 12, 2)</code> takes two characters
+from the first column, beginning with the twelfth.</p>
+</div>
+<p>Stuck or finished? Open the <a
+href="02b-pipes-and-filters-solutions.html">homework solutions
+page</a>.</p>
+
+    </article>
+    <nav class="pager">
+      <a class="prev" href="02a-permissions-and-sudo-solutions.html">02a Homework solutions</a>
+      <a class="next" href="02b-pipes-and-filters-solutions.html">02b Homework solutions</a>
+    </nav>
+    <p class="license">Text licensed under <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>. Code in exercises and projects licensed under <a href="https://www.apache.org/licenses/LICENSE-2.0" rel="license">Apache License 2.0</a>.</p>
+  </main>
+</div>
+<script>
+document.querySelectorAll('pre').forEach(function(pre) {
+  var wrap = document.createElement('div');
+  wrap.className = 'code-block';
+  pre.parentNode.insertBefore(wrap, pre);
+  wrap.appendChild(pre);
+
+  var btn = document.createElement('button');
+  btn.className = 'copy-btn';
+  btn.textContent = 'Copy';
+  wrap.appendChild(btn);
+
+  btn.addEventListener('click', function() {
+    var code = pre.querySelector('code') || pre;
+    navigator.clipboard.writeText(code.innerText).then(function() {
+      btn.textContent = 'Copied';
+      btn.classList.add('copied');
+      setTimeout(function() {
+        btn.textContent = 'Copy';
+        btn.classList.remove('copied');
+      }, 1500);
+    }).catch(function() {
+      var range = document.createRange();
+      range.selectNodeContents(code);
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    });
+  });
+});
+</script>
+</body>
+</html>

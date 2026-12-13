@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>02b. Pipe dan filter — Asterisk 101</title>
+  <meta name="description" content="Asterisk 101: Bab 2 menghitung panggilan dengan satu baris perintah yang panjang. Halaman ini menunjukkan bagaimana baris seperti itu dibangun,...">
+  <meta name="author" content="Anton Raharja via Claude">
+  <meta name="keywords" content="asterisk, asterisk 22, pbx, ip pbx, voip, sip, pjsip, belajar asterisk, tutorial asterisk, dialplan, voicemail, antrean telepon, ivr, sip trunk, freepbx, ubuntu server">
+  <link rel="canonical" href="https://ngoprek.org/asterisk-101/id/02b-pipes-and-filters.html">
+  <meta property="og:site_name" content="Ngoprek/Learn">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="02b. Pipe dan filter — Asterisk 101">
+  <meta property="og:description" content="Asterisk 101: Bab 2 menghitung panggilan dengan satu baris perintah yang panjang. Halaman ini menunjukkan bagaimana baris seperti itu dibangun,...">
+  <meta property="og:url" content="https://ngoprek.org/asterisk-101/id/02b-pipes-and-filters.html">
+  <meta property="og:image" content="https://ngoprek.org/og-image.png?v=74f27f6198">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ngoprek/Learn: programming and informatics learning books, in English and Bahasa Indonesia">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="alternate" type="text/markdown" href="02b-pipes-and-filters.md">
+  <meta property="og:locale" content="id_ID">
+  <meta property="og:locale:alternate" content="en_US">
+  <link rel="alternate" hreflang="en" href="https://ngoprek.org/asterisk-101/en/02b-pipes-and-filters.html">
+  <link rel="alternate" hreflang="id" href="https://ngoprek.org/asterisk-101/id/02b-pipes-and-filters.html">
+  <link rel="alternate" hreflang="x-default" href="https://ngoprek.org/asterisk-101/en/02b-pipes-and-filters.html">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ngoprek/Learn", "item": "https://ngoprek.org/"}, {"@type": "ListItem", "position": 2, "name": "Asterisk 101", "item": "https://ngoprek.org/asterisk-101/id/index.html"}, {"@type": "ListItem", "position": 3, "name": "02b. Pipe dan filter", "item": "https://ngoprek.org/asterisk-101/id/02b-pipes-and-filters.html"}]}, {"@type": "TechArticle", "headline": "02b. Pipe dan filter", "description": "Asterisk 101: Bab 2 menghitung panggilan dengan satu baris perintah yang panjang. Halaman ini menunjukkan bagaimana baris seperti itu dibangun,...", "url": "https://ngoprek.org/asterisk-101/id/02b-pipes-and-filters.html", "inLanguage": "id", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/", "isPartOf": {"@type": "Book", "name": "Asterisk 101", "url": "https://ngoprek.org/asterisk-101/id/index.html", "inLanguage": "id", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/"}}]}</script>
+  <link rel="stylesheet" href="../assets/style.css?v=38dd2a7799">
+</head>
+<body>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" hidden>
+<div class="layout">
+  <label for="nav-toggle" class="nav-burger" aria-label="Buka menu" title="Menu">
+    <span></span><span></span><span></span>
+  </label>
+  <label for="nav-toggle" class="nav-backdrop" aria-label="Tutup menu"></label>
+  <aside class="sidebar">
+    <a class="home-link" href="../../index.html">Semua buku</a>
+    <p class="book-title"><a href="../index.html">Asterisk 101</a></p>
+    <ul>
+<li><a href="index.html">Pengantar</a></li>
+</ul>
+<details class="nav-section" open><summary>Bagian 1 — Persiapan</summary><ul>
+<li><a href="01-what-is-a-pbx.html">01 Apa itu sistem telepon?</a></li>
+<li><a href="02-linux-command-line.html">02 Baris perintah Linux</a><ul>
+<li><a href="02a-permissions-and-sudo.html">02a Permission dan sudo</a></li>
+<li><a href="02b-pipes-and-filters.html" class="current">02b Pipe dan filter</a></li>
+</ul></li>
+<li><a href="03-ubuntu-server.html">03 Ubuntu Server dan alamat tetap</a></li>
+<li><a href="04-remote-access-ssh.html">04 Akses jarak jauh dengan SSH</a></li>
+<li><a href="project-00-office-plan.html">Mini-proyek: Rencana kantor</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 2 — Panggilan pertama</summary><ul>
+<li><a href="05-installing-asterisk.html">05 Menginstal Asterisk</a></li>
+<li><a href="06-hello-friend.html">06 Halo, Teman</a><ul>
+<li><a href="06a-account-settings.html">06a Sebuah akun, setting demi setting</a></li>
+</ul></li>
+<li><a href="07-phone-to-phone-calls.html">07 Panggilan antartelepon</a><ul>
+<li><a href="07a-dial-in-detail.html">07a Dial secara rinci</a></li>
+</ul></li>
+<li><a href="08-asterisk-console.html">08 Console Asterisk</a></li>
+<li><a href="project-01-config-backup.html">Mini-proyek: Backup konfigurasi</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 3 — Dialplan</summary><ul>
+<li><a href="09-writing-a-dialplan.html">09 Menulis dialplan</a><ul>
+<li><a href="09a-labels-and-loops.html">09a Label, lompatan, dan perulangan</a></li>
+<li><a href="09b-reading-step-by-step.html">09b Membaca dialplan langkah demi langkah</a></li>
+</ul></li>
+<li><a href="10-patterns-and-variables.html">10 Pattern dan variabel</a><ul>
+<li><a href="10a-which-pattern-wins.html">10a Pattern mana yang menang</a></li>
+<li><a href="10b-working-with-values.html">10b Bekerja dengan nilai</a></li>
+</ul></li>
+<li><a href="11-files-and-templates.html">11 File dan template</a></li>
+<li><a href="12-structured-dialplan.html">12 Dialplan yang terstruktur</a><ul>
+<li><a href="12a-permission-levels.html">12a Tingkat izin untuk kantor yang lebih besar</a></li>
+</ul></li>
+<li><a href="13-logic.html">13 Logika dalam dialplan</a><ul>
+<li><a href="13a-opening-hours.html">13a Jam buka dan hari libur</a></li>
+<li><a href="13b-subroutines.html">13b Subrutin</a></li>
+<li><a href="13c-astdb.html">13c Ingatan untuk dialplan</a></li>
+</ul></li>
+<li><a href="project-02-office-phone-system.html">Mini-proyek: Sistem telepon kantor</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 4 — Mencari masalah</summary><ul>
+<li><a href="14-log-files.html">14 File log</a><ul>
+<li><a href="14a-complaints-and-the-log.html">14a Lima keluhan dan satu log</a></li>
+</ul></li>
+<li><a href="15-reading-sip.html">15 Membaca SIP</a><ul>
+<li><a href="15a-failed-calls.html">15a Panggilan gagal, pesan demi pesan</a></li>
+<li><a href="15b-agreeing-on-a-codec.html">15b Menyepakati codec</a></li>
+</ul></li>
+<li><a href="16-no-audio.html">16 Tidak ada suara</a><ul>
+<li><a href="16a-three-nat-cases.html">16a Tiga panggilan melalui router</a></li>
+</ul></li>
+<li><a href="project-03-broken-office.html">Mini-proyek: Kantor yang rusak</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 5 — Dunia luar</summary><ul>
+<li><a href="17-trunk-between-two-servers.html">17 Trunk antara dua server</a><ul>
+<li><a href="17a-one-call-two-servers.html">17a Satu panggilan, dua server</a></li>
+</ul></li>
+<li><a href="18-registering-to-a-provider.html">18 Registrasi ke provider</a><ul>
+<li><a href="18a-provider-variants.html">18a Tidak ada dua provider yang sama</a></li>
+</ul></li>
+<li><a href="19-outbound-routes.html">19 Panggilan keluar</a><ul>
+<li><a href="19a-patterns-for-your-numbers.html">19a Pattern untuk nomormu sendiri</a></li>
+<li><a href="19b-limits-and-second-provider.html">19b Batas, PIN pribadi dan provider kedua</a></li>
+</ul></li>
+<li><a href="20-dahdi-cards.html">20 Telepon dan saluran analog dengan DAHDI</a></li>
+<li><a href="project-04-two-offices.html">Mini-proyek: Dua kantor, satu saluran telepon</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 6 — Layanan</summary><ul>
+<li><a href="21-call-records.html">21 Catatan panggilan</a><ul>
+<li><a href="21a-more-reports.html">21a Laporan untuk kantor</a></li>
+</ul></li>
+<li><a href="22-recording-prompts.html">22 Merekam prompt sendiri</a></li>
+<li><a href="23-music-on-hold.html">23 Musik tunggu</a></li>
+<li><a href="24-conference-rooms.html">24 Ruang konferensi</a></li>
+<li><a href="25-ring-groups.html">25 Ring group</a></li>
+<li><a href="26-queues.html">26 Queue</a><ul>
+<li><a href="26a-strategies-and-timing.html">26a Siapa yang berdering, dan kapan</a></li>
+<li><a href="26b-members-and-full-queues.html">26b Anggota, istirahat dan queue yang penuh</a></li>
+</ul></li>
+<li><a href="27-voice-menu.html">27 Menu suara</a><ul>
+<li><a href="27a-menus-and-opening-hours.html">27a Dua tingkat, jam buka dan tombol yang salah</a></li>
+</ul></li>
+<li><a href="28-voicemail.html">28 Voicemail</a><ul>
+<li><a href="28a-greetings-folders-options.html">28a Salam, folder dan opsi</a></li>
+</ul></li>
+<li><a href="29-video-calls.html">29 Panggilan video</a></li>
+<li><a href="project-05-support-desk.html">Mini-proyek: Meja dukungan</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 7 — Menjalankannya dengan aman</summary><ul>
+<li><a href="30-securing-the-server.html">30 Mengamankan server</a></li>
+<li><a href="31-encrypted-calls.html">31 Panggilan terenkripsi</a></li>
+<li><a href="32-fail2ban.html">32 Fail2ban</a></li>
+<li><a href="33-freepbx.html">33 FreePBX</a></li>
+<li><a href="project-06-office-pbx.html">Proyek akhir: PBX kantor</a></li>
+</ul></details>
+    <div class="lang-switcher"><a href="../en/02b-pipes-and-filters.html">English</a> / <span class="lang-current">Bahasa Indonesia</span></div>
+  </aside>
+  <main>
+    <article>
+      <h1 id="02b-pipe-dan-filter">02b. Pipe dan filter</h1>
+<p>Bab 2 menghitung panggilan dengan satu baris perintah yang panjang.
+Halaman ini menunjukkan bagaimana baris seperti itu dibangun, sepotong
+demi sepotong, dan menambahkan yang sering kurang: pola pencarian yang
+tepat, menjumlahkan angka, dan menyimpan hasilnya. Asterisk menulis
+semua log-nya sebagai teks, jadi kamu akan memakai ini sampai bab
+terakhir.</p>
+<p>Semua contoh memakai <a class="src-link" href="../exercises/02/calls.log" target="_blank" rel="noopener"><code>exercises/02/calls.log</code></a>: tanggal dan
+waktu, penelepon, nomor yang dihubungi, hasil, detik. Supaya mengetik
+lebih sedikit, masuk ke direktorinya:</p>
+<pre><code>$ cd ~/exercises/02</code></pre>
+<h2 id="bangun-sepotong-demi-sepotong">Bangun sepotong demi
+sepotong</h2>
+<p>Pertanyaannya: telepon mana dihubungi berapa kali? Mulai dengan
+bagian yang menemukan datanya, dan lihat keluarannya sebelum kamu
+menambahkan perintah berikutnya.</p>
+<pre><code>$ cut -d&#39;;&#39; -f3 calls.log | head -n 4
+5501
+5503
+5501
+5504</code></pre>
+<p>Ini kolom yang benar. Hitung baris yang sama:</p>
+<pre><code>$ cut -d&#39;;&#39; -f3 calls.log | uniq -c | head -n 4
+      1 5501
+      1 5503
+      1 5501
+      1 5504</code></pre>
+<p>5501 muncul dua kali. <code>uniq</code> hanya membandingkan sebuah
+baris dengan baris sebelumnya. Jadi baris yang sama harus bersebelahan
+dulu:</p>
+<pre><code>$ cut -d&#39;;&#39; -f3 calls.log | sort | uniq -c
+     10 5501
+      9 5502
+      9 5503
+     12 5504</code></pre>
+<p><code>head -n 4</code> di akhir baris yang belum selesai membuat
+keluarannya pendek. Hapus kalau barisnya sudah benar. Dan lakukan
+pemeriksaan cepat: 10 + 9 + 9 + 12 adalah 40, dan file-nya punya 40
+baris. Kalau jumlahnya salah, sebuah filter membuang terlalu banyak.</p>
+<h2 id="cari-tepat-yang-kamu-maksud">Cari tepat yang kamu maksud</h2>
+<p><code>grep 5501</code> menemukan 5501 di mana pun di dalam baris.
+Tanda-tanda ini membuat pola menjadi tepat:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Tanda</th>
+<th>Arti</th>
+<th>Contoh</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>^</code></td>
+<td>awal baris</td>
+<td><code>^2026-12-08</code></td>
+</tr>
+<tr>
+<td><code>$</code></td>
+<td>akhir baris</td>
+<td><code>;0$</code></td>
+</tr>
+<tr>
+<td><code>.</code></td>
+<td>satu karakter apa saja</td>
+<td><code>550.</code></td>
+</tr>
+<tr>
+<td><code>.*</code></td>
+<td>apa saja, juga kosong</td>
+<td><code>;5503;.*BUSY</code></td>
+</tr>
+<tr>
+<td><code>[12]</code></td>
+<td>salah satu dari karakter ini</td>
+<td><code>550[12]</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Selalu tulis pola di antara tanda kutip tunggal. Kalau tidak, shell
+mengganti sebagian tanda ini sendiri.</p>
+<pre><code>$ grep -c 5501 calls.log
+19
+$ grep -c &#39;;5501;55&#39; calls.log
+9</code></pre>
+<p>Angka pertama menghitung semua baris dengan 5501. Yang kedua hanya
+baris di mana ada nomor lain setelahnya: panggilan <em>dari</em>
+5501.</p>
+<p>Apa yang terjadi pada 8 Desember antara jam sembilan dan sepuluh?</p>
+<pre><code>$ grep &#39;^2026-12-08 09:&#39; calls.log
+2026-12-08 09:03:45;5503;5501;ANSWERED;100
+2026-12-08 09:13:17;5503;5504;ANSWERED;179
+...</code></pre>
+<p>Dengan dua perintah <code>grep</code> berurutan, kedua syaratnya
+harus benar. <code>grep -E 'a|b'</code> berarti yang satu <em>atau</em>
+yang lain:</p>
+<pre><code>$ grep &#39;^2026-12-08&#39; calls.log | grep -c ANSWERED
+14
+$ grep -c -E &#39;BUSY|NO ANSWER&#39; calls.log
+15</code></pre>
+<p><code>-B 1</code> dan <code>-A 1</code> juga mencetak satu baris
+sebelum dan satu baris sesudah yang cocok. Di sebuah log, alasannya
+sering ada di sana:</p>
+<pre><code>$ grep -B 1 -A 1 &#39;;390$&#39; calls.log
+2026-12-08 10:02:38;5502;5501;ANSWERED;198
+2026-12-08 10:14:17;5501;5504;ANSWERED;390
+2026-12-08 10:23:38;5504;5501;NO ANSWER;0</code></pre>
+<h2 id="potong-menurut-posisi">Potong menurut posisi</h2>
+<p>Tanggal tidak punya <code>;</code> di dalamnya. <code>cut -c</code>
+menghitung karakter, bukan kolom. Jamnya ada di karakter 12 dan 13:</p>
+<pre><code>$ cut -c12-13 calls.log | sort | uniq -c
+     16 08
+     16 09
+      8 10</code></pre>
+<p>Dan <code>-f2,3</code> menyimpan dua kolom. Siapa paling sering
+menghubungi siapa?</p>
+<pre><code>$ cut -d&#39;;&#39; -f2,3 calls.log | sort | uniq -c | sort -rn | head -n 3
+      6 5503;5501
+      5 5503;5504
+      5 5502;5503</code></pre>
+<h2 id="menghitung-dengan-awk">Menghitung dengan awk</h2>
+<p>Perintah-perintah sejauh ini bisa menghitung baris, tapi tidak bisa
+menjumlahkan detik. <code>awk</code> bisa. Ia membaca file baris demi
+baris dan membagi setiap baris menjadi <code>$1</code>, <code>$2</code>
+dan seterusnya:</p>
+<pre><code>$ awk -F&#39;;&#39; &#39;$5 &gt; 300&#39; calls.log
+2026-12-07 08:12:00;5502;5503;ANSWERED;383
+2026-12-07 08:54:16;5501;5503;ANSWERED;318
+2026-12-07 09:07:17;5502;5504;ANSWERED;346
+2026-12-08 08:18:43;5502;5503;ANSWERED;340
+2026-12-08 10:14:17;5501;5504;ANSWERED;390</code></pre>
+<p><code>-F';'</code> adalah pemisahnya. Bagian di dalam tanda kutip
+adalah sebuah syarat, dan <code>awk</code> mencetak baris yang
+memenuhinya. Kurung kurawal berisi apa yang dilakukan dengan setiap
+baris. Bagian setelah <code>END</code> berjalan satu kali, setelah baris
+terakhir:</p>
+<pre><code>$ awk -F&#39;;&#39; &#39;{ s += $5 } END { print s }&#39; calls.log
+4760</code></pre>
+<p><code>s += $5</code> menambahkan kolom 5 ke <code>s</code>. Dengan
+syarat di depannya, hanya sebagian baris yang dihitung. Jumlah panggilan
+yang dijawab, detiknya, dan rata-ratanya:</p>
+<pre><code>$ awk -F&#39;;&#39; &#39;$4 == &quot;ANSWERED&quot; { n++; s += $5 } END { print n, s, s/n }&#39; calls.log
+25 4760 190.4</code></pre>
+<p>Satu jumlah untuk setiap penelepon membutuhkan sebuah daftar,
+<code>s[$2]</code>, dengan penelepon sebagai key:</p>
+<pre><code>$ awk -F&#39;;&#39; &#39;{ s[$2] += $5 } END { for (p in s) print p, s[p] }&#39; calls.log | sort
+5501 1340
+5502 1759
+5503 1026
+5504 635</code></pre>
+<p>Bab 2 menghitung panggilan terbanyak untuk 5503. Waktu bicara terlama
+adalah milik 5502. Dua pertanyaan, dua jawaban.</p>
+<h2 id="ke-mana-keluarannya-pergi">Ke mana keluarannya pergi?</h2>
+<p>Sebuah program punya dua keluaran: satu untuk hasil dan satu untuk
+pesan kesalahan. <code>&gt;</code> hanya mengambil yang pertama:</p>
+<pre><code>$ grep BUSY calls.log nosuch.log &gt; busy.txt
+grep: nosuch.log: No such file or directory</code></pre>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Ditulis</th>
+<th>Yang dilakukan</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>&gt; file</code></td>
+<td>hasil ke sebuah file, menggantikan isinya</td>
+</tr>
+<tr>
+<td><code>&gt;&gt; file</code></td>
+<td>hasil ke akhir sebuah file</td>
+</tr>
+<tr>
+<td><code>2&gt; file</code></td>
+<td>pesan kesalahan ke sebuah file</td>
+</tr>
+<tr>
+<td><code>2&gt; /dev/null</code></td>
+<td>membuang pesan kesalahan</td>
+</tr>
+<tr>
+<td><code>| tee file</code></td>
+<td>ke sebuah file, dan juga ke layar atau perintah berikutnya</td>
+</tr>
+</tbody>
+</table></div>
+<div class="warn">
+<p>Jangan pernah menulis ke file yang sedang kamu baca.
+<code>sort calls.log &gt; calls.log</code> meninggalkan <strong>file
+kosong</strong>: shell mengosongkannya sebelum <code>sort</code> mulai
+membaca. Tulis ke file baru, atau pakai
+<code>sort -o calls.log calls.log</code>, yang membaca semuanya
+dulu.</p>
+</div>
+<h2 id="simpan">Simpan</h2>
+<p>Kalau kamu membutuhkan sebuah baris untuk ketiga kalinya, taruh di
+sebuah file. <a class="src-link" href="../exercises/02/practice/02b-report.sh" target="_blank" rel="noopener"><code>exercises/02/practice/02b-report.sh</code></a> berisi
+empat baris dari halaman ini. <code>"$1"</code> mewakili kata pertama
+setelah nama script-nya:</p>
+<pre><code>$ bash practice/02b-report.sh calls.log
+Calls in the file:
+40
+Results:
+     25 ANSWERED
+      9 NO ANSWER
+      6 BUSY
+...</code></pre>
+<p>Tanpa nama file, ia mengatakan cara memakainya lalu berhenti. Baca
+dengan <code>less</code>. Kamu mengenal setiap perintah di dalamnya.</p>
+<div class="try-this">
+<p>Cetak tiga panggilan terlama, yang paling lama di atas, dengan
+<code>sort</code> dan <code>head</code>. Lalu lakukan hal yang sama
+hanya untuk panggilan dari 5502. Di bagian mana <code>grep</code>-nya
+ditempatkan, dan apakah itu berpengaruh?</p>
+</div>
+<h2 id="pr">PR</h2>
+<div class="homework">
+<h3 id="soal-1--satu-jam-yang-buruk">Soal 1 — Satu jam yang buruk</h3>
+<p>Panggilan mana pada 8 Desember antara 9:00 dan 9:59 yang
+<em>tidak</em> tersambung dengan siapa pun?</p>
+<h3 id="soal-2--sulit-dihubungi">Soal 2 — Sulit dihubungi</h3>
+<p>Hitung untuk setiap nomor yang <em>dihubungi</em> berapa panggilan
+yang tidak dijawab, angka terbesar di atas. Siapa yang paling sulit
+dihubungi?</p>
+<h3 id="tantangan--menit-per-jam">Tantangan — Menit per jam</h3>
+<p>Jumlahkan detik bicara untuk setiap jam dalam sehari. Di
+<code>awk</code>, <code>substr($1, 12, 2)</code> mengambil dua karakter
+dari kolom pertama, mulai dari yang kedua belas.</p>
+</div>
+<p>Stuck atau sudah selesai? Buka <a
+href="02b-pipes-and-filters-solutions.html">halaman solusi PR</a>.</p>
+
+    </article>
+    <nav class="pager">
+      <a class="prev" href="02a-permissions-and-sudo-solutions.html">02a Solusi PR</a>
+      <a class="next" href="02b-pipes-and-filters-solutions.html">02b Solusi PR</a>
+    </nav>
+    <p class="license">Teks berlisensi <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>. Kode di latihan dan proyek berlisensi <a href="https://www.apache.org/licenses/LICENSE-2.0" rel="license">Apache License 2.0</a>.</p>
+  </main>
+</div>
+<script>
+document.querySelectorAll('pre').forEach(function(pre) {
+  var wrap = document.createElement('div');
+  wrap.className = 'code-block';
+  pre.parentNode.insertBefore(wrap, pre);
+  wrap.appendChild(pre);
+
+  var btn = document.createElement('button');
+  btn.className = 'copy-btn';
+  btn.textContent = 'Salin';
+  wrap.appendChild(btn);
+
+  btn.addEventListener('click', function() {
+    var code = pre.querySelector('code') || pre;
+    navigator.clipboard.writeText(code.innerText).then(function() {
+      btn.textContent = 'Disalin';
+      btn.classList.add('copied');
+      setTimeout(function() {
+        btn.textContent = 'Salin';
+        btn.classList.remove('copied');
+      }, 1500);
+    }).catch(function() {
+      var range = document.createRange();
+      range.selectNodeContents(code);
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    });
+  });
+});
+</script>
+</body>
+</html>

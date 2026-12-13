@@ -167,6 +167,14 @@ Three keys save a lot of typing. **Tab** completes the name of a file or
 command. The **up arrow** brings back earlier commands. **Ctrl+C** stops
 the command that is running.
 
+## More on this chapter
+
+Two pages go deeper, with more examples and homework. Read them after the
+homework below, or come back to them later:
+
+- [02a Permissions and sudo](02a-permissions-and-sudo.md)
+- [02b Pipes and filters](02b-pipes-and-filters.md)
+
 ## Homework
 
 Use `exercises/02/calls.log` for all problems. Each can be solved with one

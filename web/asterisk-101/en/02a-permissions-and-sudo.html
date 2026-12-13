@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>02a. Permissions and sudo — Asterisk 101</title>
+  <meta name="description" content="Asterisk 101: Permission denied is the message that you will meet most on a server. Chapter 2 showed how to read -rw-r-----.">
+  <meta name="author" content="Anton Raharja via Claude">
+  <meta name="keywords" content="asterisk, asterisk 22, pbx, ip pbx, voip, sip, pjsip, learn asterisk, asterisk tutorial, dialplan, voicemail, call queue, ivr, sip trunk, freepbx, ubuntu server">
+  <link rel="canonical" href="https://ngoprek.org/asterisk-101/en/02a-permissions-and-sudo.html">
+  <meta property="og:site_name" content="Ngoprek/Learn">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="02a. Permissions and sudo — Asterisk 101">
+  <meta property="og:description" content="Asterisk 101: Permission denied is the message that you will meet most on a server. Chapter 2 showed how to read -rw-r-----.">
+  <meta property="og:url" content="https://ngoprek.org/asterisk-101/en/02a-permissions-and-sudo.html">
+  <meta property="og:image" content="https://ngoprek.org/og-image.png?v=74f27f6198">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ngoprek/Learn: programming and informatics learning books, in English and Bahasa Indonesia">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="alternate" type="text/markdown" href="02a-permissions-and-sudo.md">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="id_ID">
+  <link rel="alternate" hreflang="en" href="https://ngoprek.org/asterisk-101/en/02a-permissions-and-sudo.html">
+  <link rel="alternate" hreflang="id" href="https://ngoprek.org/asterisk-101/id/02a-permissions-and-sudo.html">
+  <link rel="alternate" hreflang="x-default" href="https://ngoprek.org/asterisk-101/en/02a-permissions-and-sudo.html">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ngoprek/Learn", "item": "https://ngoprek.org/"}, {"@type": "ListItem", "position": 2, "name": "Asterisk 101", "item": "https://ngoprek.org/asterisk-101/en/index.html"}, {"@type": "ListItem", "position": 3, "name": "02a. Permissions and sudo", "item": "https://ngoprek.org/asterisk-101/en/02a-permissions-and-sudo.html"}]}, {"@type": "TechArticle", "headline": "02a. Permissions and sudo", "description": "Asterisk 101: Permission denied is the message that you will meet most on a server. Chapter 2 showed how to read -rw-r-----.", "url": "https://ngoprek.org/asterisk-101/en/02a-permissions-and-sudo.html", "inLanguage": "en", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/", "isPartOf": {"@type": "Book", "name": "Asterisk 101", "url": "https://ngoprek.org/asterisk-101/en/index.html", "inLanguage": "en", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/"}}]}</script>
+  <link rel="stylesheet" href="../assets/style.css?v=38dd2a7799">
+</head>
+<body>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" hidden>
+<div class="layout">
+  <label for="nav-toggle" class="nav-burger" aria-label="Open menu" title="Menu">
+    <span></span><span></span><span></span>
+  </label>
+  <label for="nav-toggle" class="nav-backdrop" aria-label="Close menu"></label>
+  <aside class="sidebar">
+    <a class="home-link" href="../../index.html">All books</a>
+    <p class="book-title"><a href="../index.html">Asterisk 101</a></p>
+    <ul>
+<li><a href="index.html">Introduction</a></li>
+</ul>
+<details class="nav-section" open><summary>Part 1 — Getting ready</summary><ul>
+<li><a href="01-what-is-a-pbx.html">01 What is a phone system?</a></li>
+<li><a href="02-linux-command-line.html">02 The Linux command line</a><ul>
+<li><a href="02a-permissions-and-sudo.html" class="current">02a Permissions and sudo</a></li>
+<li><a href="02b-pipes-and-filters.html">02b Pipes and filters</a></li>
+</ul></li>
+<li><a href="03-ubuntu-server.html">03 Ubuntu Server and a fixed address</a></li>
+<li><a href="04-remote-access-ssh.html">04 Remote access with SSH</a></li>
+<li><a href="project-00-office-plan.html">Mini-project: Office plan</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 2 — First calls</summary><ul>
+<li><a href="05-installing-asterisk.html">05 Installing Asterisk</a></li>
+<li><a href="06-hello-friend.html">06 Hello, Friend</a><ul>
+<li><a href="06a-account-settings.html">06a An account, setting by setting</a></li>
+</ul></li>
+<li><a href="07-phone-to-phone-calls.html">07 Phone-to-phone calls</a><ul>
+<li><a href="07a-dial-in-detail.html">07a Dial in detail</a></li>
+</ul></li>
+<li><a href="08-asterisk-console.html">08 The Asterisk console</a></li>
+<li><a href="project-01-config-backup.html">Mini-project: Configuration backup</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 3 — The dialplan</summary><ul>
+<li><a href="09-writing-a-dialplan.html">09 Writing a dialplan</a><ul>
+<li><a href="09a-labels-and-loops.html">09a Labels, jumps and loops</a></li>
+<li><a href="09b-reading-step-by-step.html">09b Reading a dialplan step by step</a></li>
+</ul></li>
+<li><a href="10-patterns-and-variables.html">10 Patterns and variables</a><ul>
+<li><a href="10a-which-pattern-wins.html">10a Which pattern wins</a></li>
+<li><a href="10b-working-with-values.html">10b Working with values</a></li>
+</ul></li>
+<li><a href="11-files-and-templates.html">11 Files and templates</a></li>
+<li><a href="12-structured-dialplan.html">12 A structured dialplan</a><ul>
+<li><a href="12a-permission-levels.html">12a Permission levels for a larger office</a></li>
+</ul></li>
+<li><a href="13-logic.html">13 Logic in the dialplan</a><ul>
+<li><a href="13a-opening-hours.html">13a Opening hours and holidays</a></li>
+<li><a href="13b-subroutines.html">13b Subroutines</a></li>
+<li><a href="13c-astdb.html">13c A memory for the dialplan</a></li>
+</ul></li>
+<li><a href="project-02-office-phone-system.html">Mini-project: Office phone system</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 4 — Finding problems</summary><ul>
+<li><a href="14-log-files.html">14 Log files</a><ul>
+<li><a href="14a-complaints-and-the-log.html">14a Five complaints and one log</a></li>
+</ul></li>
+<li><a href="15-reading-sip.html">15 Reading SIP</a><ul>
+<li><a href="15a-failed-calls.html">15a Failed calls, message by message</a></li>
+<li><a href="15b-agreeing-on-a-codec.html">15b Agreeing on a codec</a></li>
+</ul></li>
+<li><a href="16-no-audio.html">16 No sound</a><ul>
+<li><a href="16a-three-nat-cases.html">16a Three calls through a router</a></li>
+</ul></li>
+<li><a href="project-03-broken-office.html">Mini-project: The broken office</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 5 — The outside world</summary><ul>
+<li><a href="17-trunk-between-two-servers.html">17 A trunk between two servers</a><ul>
+<li><a href="17a-one-call-two-servers.html">17a One call, two servers</a></li>
+</ul></li>
+<li><a href="18-registering-to-a-provider.html">18 Registering with a provider</a><ul>
+<li><a href="18a-provider-variants.html">18a No two providers are the same</a></li>
+</ul></li>
+<li><a href="19-outbound-routes.html">19 Calls to the outside</a><ul>
+<li><a href="19a-patterns-for-your-numbers.html">19a Patterns for your own numbers</a></li>
+<li><a href="19b-limits-and-second-provider.html">19b Limits, personal PINs and a second provider</a></li>
+</ul></li>
+<li><a href="20-dahdi-cards.html">20 Analog phones and lines with DAHDI</a></li>
+<li><a href="project-04-two-offices.html">Mini-project: Two offices, one phone line</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 6 — Services</summary><ul>
+<li><a href="21-call-records.html">21 Call records</a><ul>
+<li><a href="21a-more-reports.html">21a Reports for the office</a></li>
+</ul></li>
+<li><a href="22-recording-prompts.html">22 Recording your own prompts</a></li>
+<li><a href="23-music-on-hold.html">23 Music on hold</a></li>
+<li><a href="24-conference-rooms.html">24 Conference rooms</a></li>
+<li><a href="25-ring-groups.html">25 Ring groups</a></li>
+<li><a href="26-queues.html">26 Queues</a><ul>
+<li><a href="26a-strategies-and-timing.html">26a Who rings, and when</a></li>
+<li><a href="26b-members-and-full-queues.html">26b Members, breaks and full queues</a></li>
+</ul></li>
+<li><a href="27-voice-menu.html">27 A voice menu</a><ul>
+<li><a href="27a-menus-and-opening-hours.html">27a Two levels, opening hours and wrong keys</a></li>
+</ul></li>
+<li><a href="28-voicemail.html">28 Voicemail</a><ul>
+<li><a href="28a-greetings-folders-options.html">28a Greetings, folders and options</a></li>
+</ul></li>
+<li><a href="29-video-calls.html">29 Video calls</a></li>
+<li><a href="project-05-support-desk.html">Mini-project: The support desk</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 7 — Running it safely</summary><ul>
+<li><a href="30-securing-the-server.html">30 Securing the server</a></li>
+<li><a href="31-encrypted-calls.html">31 Encrypted calls</a></li>
+<li><a href="32-fail2ban.html">32 Fail2ban</a></li>
+<li><a href="33-freepbx.html">33 FreePBX</a></li>
+<li><a href="project-06-office-pbx.html">Final project: Office PBX</a></li>
+</ul></details>
+    <div class="lang-switcher"><span class="lang-current">English</span> / <a href="../id/02a-permissions-and-sudo.html">Bahasa Indonesia</a></div>
+  </aside>
+  <main>
+    <article>
+      <h1 id="02a-permissions-and-sudo">02a. Permissions and sudo</h1>
+<p><code>Permission denied</code> is the message that you will meet most
+on a server. Chapter 2 showed how to read <code>-rw-r-----</code>. This
+page shows how Linux decides, why a command fails although you typed
+<code>sudo</code>, and how to give a program exactly the files that it
+needs.</p>
+<p>You can try everything on any Ubuntu system. Asterisk is not needed
+yet.</p>
+<h2 id="who-are-you">Who are you?</h2>
+<pre><code>$ id
+uid=1000(budi) gid=1000(budi) groups=1000(budi),27(sudo)</code></pre>
+<p><code>budi</code> is a user and also a group of the same name. The
+group <code>sudo</code> is the reason that you may use
+<code>sudo</code>. Your list may contain more groups.</p>
+<p>Programs have users too. Ubuntu has <code>www-data</code> for web
+servers, and Asterisk will bring its own, <code>asterisk</code>. Nobody
+logs in with these names. They exist so that a program can open only its
+own files. If an attacker takes over Asterisk, the attacker is
+<code>asterisk</code>, not root.</p>
+<h2 id="how-linux-decides">How Linux decides</h2>
+<p>Every file has an owner and a group. Linux asks two questions and
+stops at the first "yes":</p>
+<div class="flowchart"><svg class="fc" width="589" height="284" viewBox="-40 -8 589 284" role="img" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="fc-arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" class="fc-arrowhead"/></marker></defs>
+<path class="fc-edge" d="M 110.0,42.0 L 462.0,42.0 L 462.0,14.0" fill="none" marker-end="url(#fc-arrow)"/><text class="fc-label" x="286" y="38" text-anchor="middle">yes</text>
+<path class="fc-edge" d="M 42.0,78.0 L 42.0,102.0" fill="none" marker-end="url(#fc-arrow)"/><text class="fc-label" x="42" y="86" text-anchor="middle">no</text>
+<path class="fc-edge" d="M 110.0,138.0 L 462.0,138.0 L 462.0,110.0" fill="none" marker-end="url(#fc-arrow)"/><text class="fc-label" x="286" y="134" text-anchor="middle">yes</text>
+<path class="fc-edge" d="M 42.0,174.0 L 42.0,206.0" fill="none" marker-end="url(#fc-arrow)"/><text class="fc-label" x="42" y="186" text-anchor="middle">no</text>
+<polygon class="fc-decision" points="42,6 110,42 42,78 -26,42"/><text class="fc-text" text-anchor="middle" dominant-baseline="central"><tspan x="42" y="33.5">Are you</tspan><tspan x="42" y="50.5">the owner?</tspan></text>
+<polygon class="fc-decision" points="42,102 110,138 42,174 -26,138"/><text class="fc-text" text-anchor="middle" dominant-baseline="central"><tspan x="42" y="129.5">Are you in</tspan><tspan x="42" y="146.5">the group?</tspan></text>
+<rect class="fc-action" x="-23" y="206" width="131" height="56" rx="6"/><text class="fc-text" text-anchor="middle" dominant-baseline="central"><tspan x="42" y="225.5">the last three</tspan><tspan x="42" y="242.5">---</tspan></text>
+<rect class="fc-action" x="393" y="14" width="138" height="56" rx="6"/><text class="fc-text" text-anchor="middle" dominant-baseline="central"><tspan x="462" y="33.5">the first three</tspan><tspan x="462" y="50.5">rw-</tspan></text>
+<rect class="fc-action" x="389" y="110" width="145" height="56" rx="6"/><text class="fc-text" text-anchor="middle" dominant-baseline="central"><tspan x="462" y="129.5">the middle three</tspan><tspan x="462" y="146.5">r--</tspan></text>
+</svg></div>
+
+<p>Only one group of three counts. An owner with <code>---</code> cannot
+read the file, even if the group may. Root is not asked at all.</p>
+<p>The three digits of <code>chmod</code> are sums: read is 4, write 2,
+execute 1.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Digits</th>
+<th>Letters</th>
+<th>Typical for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>644</code></td>
+<td><code>rw-r--r--</code></td>
+<td>a file that everybody may read</td>
+</tr>
+<tr>
+<td><code>640</code></td>
+<td><code>rw-r-----</code></td>
+<td>configuration with passwords</td>
+</tr>
+<tr>
+<td><code>600</code></td>
+<td><code>rw-------</code></td>
+<td>a private key</td>
+</tr>
+<tr>
+<td><code>755</code></td>
+<td><code>rwxr-xr-x</code></td>
+<td>a program, or an open directory</td>
+</tr>
+<tr>
+<td><code>750</code></td>
+<td><code>rwxr-x---</code></td>
+<td>a directory for one program</td>
+</tr>
+</tbody>
+</table></div>
+<p>You can also change one thing and leave the rest:
+<code>chmod g+w file</code> adds writing for the group,
+<code>chmod o-r file</code> takes reading away from everyone else.</p>
+<h2 id="a-file-for-another-user">A file for another user</h2>
+<p>Make a directory outside your home, and copy the call log there. Then
+look at it as another user. <code>sudo -u www-data</code> runs one
+command as <code>www-data</code>:</p>
+<pre><code>$ sudo mkdir /srv/office
+$ sudo install -o budi -g www-data -m 640 exercises/02/calls.log /srv/office/
+$ ls -l /srv/office
+-rw-r----- 1 budi www-data 1668 Dec 12 19:04 calls.log
+
+$ sudo -u www-data wc -l /srv/office/calls.log
+40 /srv/office/calls.log
+
+$ sudo -u nobody wc -l /srv/office/calls.log
+wc: /srv/office/calls.log: Permission denied</code></pre>
+<p><code>www-data</code> is in the group and may read.
+<code>nobody</code> is everyone else. This test is worth remembering.
+After Chapter 5, this command tells you whether Asterisk can read a
+file:</p>
+<pre><code>$ sudo -u asterisk cat /etc/asterisk/pjsip.conf</code></pre>
+<p>If it prints the file, the permissions are not the problem.</p>
+<h2 id="directories-are-different">Directories are different</h2>
+<p>For a directory, the letters mean something else:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Letter</th>
+<th>On a file</th>
+<th>On a directory</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>r</code></td>
+<td>read it</td>
+<td>list the names in it</td>
+</tr>
+<tr>
+<td><code>w</code></td>
+<td>change it</td>
+<td>create, rename and delete files in it</td>
+</tr>
+<tr>
+<td><code>x</code></td>
+<td>run it as a program</td>
+<td>go through it to the files inside</td>
+</tr>
+</tbody>
+</table></div>
+<p>So the right to <em>delete</em> a file comes from its directory, not
+from the file. And without <code>x</code>, nobody gets to the files. We
+took it away:</p>
+<pre><code>$ sudo chgrp www-data /srv/office
+$ sudo chmod 640 /srv/office
+$ sudo -u www-data cat /srv/office/calls.log
+cat: /srv/office/calls.log: Permission denied</code></pre>
+<p>The file itself still has the right permissions. When a file looks
+right and cannot be opened, look at every directory above it.
+<code>namei</code> does that in one command:</p>
+<pre><code>$ sudo chmod 750 /srv/office
+$ namei -l ~/exercises/02/calls.log
+f: /home/budi/exercises/02/calls.log
+dr-xr-xr-x root root /
+drwxr-xr-x root root home
+drwxr-x--- budi budi budi
+...</code></pre>
+<p>The third line is the reason why Asterisk cannot read anything in
+your home directory: <code>drwxr-x---</code> closes it for everyone
+else. Do not open your home directory. Copy the file to the place where
+it belongs.</p>
+<h2 id="sudo-works-and-the-command-still-fails"><code>sudo</code> works,
+and the command still fails</h2>
+<p>Three cases look like a broken <code>sudo</code>. In all of them, the
+<strong>shell</strong> does a part of the work before <code>sudo</code>
+starts, and the shell is still you.</p>
+<p><strong>Writing with <code>&gt;</code>.</strong></p>
+<pre><code>$ sudo echo hello &gt; /srv/office/note.txt
+-bash: /srv/office/note.txt: Permission denied</code></pre>
+<p><code>echo</code> runs as root. But the file after <code>&gt;</code>
+is opened by your shell. <code>tee</code> writes what it receives into a
+file, and it can run as root:</p>
+<pre><code>$ echo hello | sudo tee /srv/office/note.txt</code></pre>
+<p><code>sudo tee -a</code> adds to the end, like
+<code>&gt;&gt;</code>.</p>
+<p><strong>The star.</strong> The directory is now closed for you:</p>
+<pre><code>$ sudo ls /srv/office
+calls.log  note.txt
+$ sudo ls /srv/office/*.log
+ls: cannot access &#39;/srv/office/*.log&#39;: No such file or directory</code></pre>
+<p>Your shell replaces <code>*.log</code> with the names of the files,
+but it may not look into the directory. So it passes on the star itself,
+and no file has that name. Give the whole command to a shell that runs
+as root:</p>
+<pre><code>$ sudo sh -c &#39;ls /srv/office/*.log&#39;
+/srv/office/calls.log</code></pre>
+<p>You will need this for the voicemail directory of Asterisk, which is
+closed in the same way.</p>
+<p><strong><code>cd</code>.</strong> <code>sudo cd /srv/office</code>
+cannot help: the change would end together with the command. Use full
+paths.</p>
+<h2 id="who-owns-the-new-file">Who owns the new file?</h2>
+<p>A new file belongs to whoever creates it. With <code>sudo</code>,
+that is root:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Owner of the result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>cp a /srv/office/</code></td>
+<td>you (if you may write there)</td>
+</tr>
+<tr>
+<td><code>sudo cp a /srv/office/</code></td>
+<td>root</td>
+</tr>
+<tr>
+<td><code>sudo cp a b</code>, and <code>b</code> exists</td>
+<td>unchanged: the owner of <code>b</code></td>
+</tr>
+<tr>
+<td><code>sudo install -o asterisk -g asterisk -m 640 a b</code></td>
+<td><code>asterisk</code>, always</td>
+</tr>
+</tbody>
+</table></div>
+<p>That is why this book uses <code>install</code>. The result does not
+depend on what was there before.</p>
+<p>To find files that do not fit, ask <code>find</code>:</p>
+<pre><code>$ sudo cp exercises/02/calls.log /srv/office/copy.log
+$ sudo find /srv/office -type f ! -group www-data
+/srv/office/note.txt
+/srv/office/copy.log</code></pre>
+<p><code>!</code> means <em>not</em>. <code>-perm /o=r</code> finds
+files that everyone may read. For the configuration of Asterisk, the
+result should be empty:</p>
+<pre><code>$ sudo find /etc/asterisk -type f -perm /o=r</code></pre>
+<div class="warn">
+<p>On the internet, <code>chmod 777</code> is a common answer to
+<code>Permission denied</code>. It allows every user and every program
+on the server to change the file. For a file with passwords, that gives
+away all of them. Find out which user needs the file, and give it to
+that user.</p>
+</div>
+<div class="try-this">
+<p>Predict the result before you press Enter: can you delete
+<code>/srv/office/calls.log</code> without <code>sudo</code>? You own
+the file. Look at the directory.</p>
+</div>
+<h2 id="homework">Homework</h2>
+<div class="homework">
+<h3 id="problem-1--read-and-write">Problem 1 — Read and write</h3>
+<ol type="1">
+<li>What are <code>rw-rw-r--</code>, <code>rwx------</code> and
+<code>r--r-----</code> in digits?</li>
+<li>A file has <code>-rw-r----- 1 root asterisk</code>. Who may change
+it? Can Asterisk read it?</li>
+<li>A file has <code>-rw-r--r-- 1 budi budi</code> and is in the
+directory <code>drwx------ 2 root root</code>. Who can read it?</li>
+</ol>
+<h3 id="problem-2--the-plan-of-the-office">Problem 2 — The plan of the
+office</h3>
+<p>Create <code>/srv/office/plan.txt</code> with any text. You may read
+and write it, the group <code>www-data</code> may only read, everyone
+else nothing. Prove all three with one command each.</p>
+<h3 id="challenge--the-secrets-of-your-server">Challenge — The secrets
+of your server</h3>
+<p>List all files in <code>/etc</code> that are <em>not</em> readable
+for everyone. Why are these closed?</p>
+</div>
+<p>Stuck or finished? Open the <a
+href="02a-permissions-and-sudo-solutions.html">homework solutions
+page</a>.</p>
+
+    </article>
+    <nav class="pager">
+      <a class="prev" href="02-linux-command-line-solutions.html">02 Homework solutions</a>
+      <a class="next" href="02a-permissions-and-sudo-solutions.html">02a Homework solutions</a>
+    </nav>
+    <p class="license">Text licensed under <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>. Code in exercises and projects licensed under <a href="https://www.apache.org/licenses/LICENSE-2.0" rel="license">Apache License 2.0</a>.</p>
+  </main>
+</div>
+<script>
+document.querySelectorAll('pre').forEach(function(pre) {
+  var wrap = document.createElement('div');
+  wrap.className = 'code-block';
+  pre.parentNode.insertBefore(wrap, pre);
+  wrap.appendChild(pre);
+
+  var btn = document.createElement('button');
+  btn.className = 'copy-btn';
+  btn.textContent = 'Copy';
+  wrap.appendChild(btn);
+
+  btn.addEventListener('click', function() {
+    var code = pre.querySelector('code') || pre;
+    navigator.clipboard.writeText(code.innerText).then(function() {
+      btn.textContent = 'Copied';
+      btn.classList.add('copied');
+      setTimeout(function() {
+        btn.textContent = 'Copy';
+        btn.classList.remove('copied');
+      }, 1500);
+    }).catch(function() {
+      var range = document.createRange();
+      range.selectNodeContents(code);
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    });
+  });
+});
+</script>
+</body>
+</html>

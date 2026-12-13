@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>02a. Permission dan sudo — Asterisk 101</title>
+  <meta name="description" content="Asterisk 101: Permission denied adalah pesan yang paling sering kamu temui di sebuah server. Bab 2 menunjukkan cara membaca -rw-r-----.">
+  <meta name="author" content="Anton Raharja via Claude">
+  <meta name="keywords" content="asterisk, asterisk 22, pbx, ip pbx, voip, sip, pjsip, belajar asterisk, tutorial asterisk, dialplan, voicemail, antrean telepon, ivr, sip trunk, freepbx, ubuntu server">
+  <link rel="canonical" href="https://ngoprek.org/asterisk-101/id/02a-permissions-and-sudo.html">
+  <meta property="og:site_name" content="Ngoprek/Learn">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="02a. Permission dan sudo — Asterisk 101">
+  <meta property="og:description" content="Asterisk 101: Permission denied adalah pesan yang paling sering kamu temui di sebuah server. Bab 2 menunjukkan cara membaca -rw-r-----.">
+  <meta property="og:url" content="https://ngoprek.org/asterisk-101/id/02a-permissions-and-sudo.html">
+  <meta property="og:image" content="https://ngoprek.org/og-image.png?v=74f27f6198">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ngoprek/Learn: programming and informatics learning books, in English and Bahasa Indonesia">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="alternate" type="text/markdown" href="02a-permissions-and-sudo.md">
+  <meta property="og:locale" content="id_ID">
+  <meta property="og:locale:alternate" content="en_US">
+  <link rel="alternate" hreflang="en" href="https://ngoprek.org/asterisk-101/en/02a-permissions-and-sudo.html">
+  <link rel="alternate" hreflang="id" href="https://ngoprek.org/asterisk-101/id/02a-permissions-and-sudo.html">
+  <link rel="alternate" hreflang="x-default" href="https://ngoprek.org/asterisk-101/en/02a-permissions-and-sudo.html">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ngoprek/Learn", "item": "https://ngoprek.org/"}, {"@type": "ListItem", "position": 2, "name": "Asterisk 101", "item": "https://ngoprek.org/asterisk-101/id/index.html"}, {"@type": "ListItem", "position": 3, "name": "02a. Permission dan sudo", "item": "https://ngoprek.org/asterisk-101/id/02a-permissions-and-sudo.html"}]}, {"@type": "TechArticle", "headline": "02a. Permission dan sudo", "description": "Asterisk 101: Permission denied adalah pesan yang paling sering kamu temui di sebuah server. Bab 2 menunjukkan cara membaca -rw-r-----.", "url": "https://ngoprek.org/asterisk-101/id/02a-permissions-and-sudo.html", "inLanguage": "id", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/", "isPartOf": {"@type": "Book", "name": "Asterisk 101", "url": "https://ngoprek.org/asterisk-101/id/index.html", "inLanguage": "id", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/"}}]}</script>
+  <link rel="stylesheet" href="../assets/style.css?v=38dd2a7799">
+</head>
+<body>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" hidden>
+<div class="layout">
+  <label for="nav-toggle" class="nav-burger" aria-label="Buka menu" title="Menu">
+    <span></span><span></span><span></span>
+  </label>
+  <label for="nav-toggle" class="nav-backdrop" aria-label="Tutup menu"></label>
+  <aside class="sidebar">
+    <a class="home-link" href="../../index.html">Semua buku</a>
+    <p class="book-title"><a href="../index.html">Asterisk 101</a></p>
+    <ul>
+<li><a href="index.html">Pengantar</a></li>
+</ul>
+<details class="nav-section" open><summary>Bagian 1 — Persiapan</summary><ul>
+<li><a href="01-what-is-a-pbx.html">01 Apa itu sistem telepon?</a></li>
+<li><a href="02-linux-command-line.html">02 Baris perintah Linux</a><ul>
+<li><a href="02a-permissions-and-sudo.html" class="current">02a Permission dan sudo</a></li>
+<li><a href="02b-pipes-and-filters.html">02b Pipe dan filter</a></li>
+</ul></li>
+<li><a href="03-ubuntu-server.html">03 Ubuntu Server dan alamat tetap</a></li>
+<li><a href="04-remote-access-ssh.html">04 Akses jarak jauh dengan SSH</a></li>
+<li><a href="project-00-office-plan.html">Mini-proyek: Rencana kantor</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 2 — Panggilan pertama</summary><ul>
+<li><a href="05-installing-asterisk.html">05 Menginstal Asterisk</a></li>
+<li><a href="06-hello-friend.html">06 Halo, Teman</a><ul>
+<li><a href="06a-account-settings.html">06a Sebuah akun, setting demi setting</a></li>
+</ul></li>
+<li><a href="07-phone-to-phone-calls.html">07 Panggilan antartelepon</a><ul>
+<li><a href="07a-dial-in-detail.html">07a Dial secara rinci</a></li>
+</ul></li>
+<li><a href="08-asterisk-console.html">08 Console Asterisk</a></li>
+<li><a href="project-01-config-backup.html">Mini-proyek: Backup konfigurasi</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 3 — Dialplan</summary><ul>
+<li><a href="09-writing-a-dialplan.html">09 Menulis dialplan</a><ul>
+<li><a href="09a-labels-and-loops.html">09a Label, lompatan, dan perulangan</a></li>
+<li><a href="09b-reading-step-by-step.html">09b Membaca dialplan langkah demi langkah</a></li>
+</ul></li>
+<li><a href="10-patterns-and-variables.html">10 Pattern dan variabel</a><ul>
+<li><a href="10a-which-pattern-wins.html">10a Pattern mana yang menang</a></li>
+<li><a href="10b-working-with-values.html">10b Bekerja dengan nilai</a></li>
+</ul></li>
+<li><a href="11-files-and-templates.html">11 File dan template</a></li>
+<li><a href="12-structured-dialplan.html">12 Dialplan yang terstruktur</a><ul>
+<li><a href="12a-permission-levels.html">12a Tingkat izin untuk kantor yang lebih besar</a></li>
+</ul></li>
+<li><a href="13-logic.html">13 Logika dalam dialplan</a><ul>
+<li><a href="13a-opening-hours.html">13a Jam buka dan hari libur</a></li>
+<li><a href="13b-subroutines.html">13b Subrutin</a></li>
+<li><a href="13c-astdb.html">13c Ingatan untuk dialplan</a></li>
+</ul></li>
+<li><a href="project-02-office-phone-system.html">Mini-proyek: Sistem telepon kantor</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 4 — Mencari masalah</summary><ul>
+<li><a href="14-log-files.html">14 File log</a><ul>
+<li><a href="14a-complaints-and-the-log.html">14a Lima keluhan dan satu log</a></li>
+</ul></li>
+<li><a href="15-reading-sip.html">15 Membaca SIP</a><ul>
+<li><a href="15a-failed-calls.html">15a Panggilan gagal, pesan demi pesan</a></li>
+<li><a href="15b-agreeing-on-a-codec.html">15b Menyepakati codec</a></li>
+</ul></li>
+<li><a href="16-no-audio.html">16 Tidak ada suara</a><ul>
+<li><a href="16a-three-nat-cases.html">16a Tiga panggilan melalui router</a></li>
+</ul></li>
+<li><a href="project-03-broken-office.html">Mini-proyek: Kantor yang rusak</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 5 — Dunia luar</summary><ul>
+<li><a href="17-trunk-between-two-servers.html">17 Trunk antara dua server</a><ul>
+<li><a href="17a-one-call-two-servers.html">17a Satu panggilan, dua server</a></li>
+</ul></li>
+<li><a href="18-registering-to-a-provider.html">18 Registrasi ke provider</a><ul>
+<li><a href="18a-provider-variants.html">18a Tidak ada dua provider yang sama</a></li>
+</ul></li>
+<li><a href="19-outbound-routes.html">19 Panggilan keluar</a><ul>
+<li><a href="19a-patterns-for-your-numbers.html">19a Pattern untuk nomormu sendiri</a></li>
+<li><a href="19b-limits-and-second-provider.html">19b Batas, PIN pribadi dan provider kedua</a></li>
+</ul></li>
+<li><a href="20-dahdi-cards.html">20 Telepon dan saluran analog dengan DAHDI</a></li>
+<li><a href="project-04-two-offices.html">Mini-proyek: Dua kantor, satu saluran telepon</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 6 — Layanan</summary><ul>
+<li><a href="21-call-records.html">21 Catatan panggilan</a><ul>
+<li><a href="21a-more-reports.html">21a Laporan untuk kantor</a></li>
+</ul></li>
+<li><a href="22-recording-prompts.html">22 Merekam prompt sendiri</a></li>
+<li><a href="23-music-on-hold.html">23 Musik tunggu</a></li>
+<li><a href="24-conference-rooms.html">24 Ruang konferensi</a></li>
+<li><a href="25-ring-groups.html">25 Ring group</a></li>
+<li><a href="26-queues.html">26 Queue</a><ul>
+<li><a href="26a-strategies-and-timing.html">26a Siapa yang berdering, dan kapan</a></li>
+<li><a href="26b-members-and-full-queues.html">26b Anggota, istirahat dan queue yang penuh</a></li>
+</ul></li>
+<li><a href="27-voice-menu.html">27 Menu suara</a><ul>
+<li><a href="27a-menus-and-opening-hours.html">27a Dua tingkat, jam buka dan tombol yang salah</a></li>
+</ul></li>
+<li><a href="28-voicemail.html">28 Voicemail</a><ul>
+<li><a href="28a-greetings-folders-options.html">28a Salam, folder dan opsi</a></li>
+</ul></li>
+<li><a href="29-video-calls.html">29 Panggilan video</a></li>
+<li><a href="project-05-support-desk.html">Mini-proyek: Meja dukungan</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 7 — Menjalankannya dengan aman</summary><ul>
+<li><a href="30-securing-the-server.html">30 Mengamankan server</a></li>
+<li><a href="31-encrypted-calls.html">31 Panggilan terenkripsi</a></li>
+<li><a href="32-fail2ban.html">32 Fail2ban</a></li>
+<li><a href="33-freepbx.html">33 FreePBX</a></li>
+<li><a href="project-06-office-pbx.html">Proyek akhir: PBX kantor</a></li>
+</ul></details>
+    <div class="lang-switcher"><a href="../en/02a-permissions-and-sudo.html">English</a> / <span class="lang-current">Bahasa Indonesia</span></div>
+  </aside>
+  <main>
+    <article>
+      <h1 id="02a-permission-dan-sudo">02a. Permission dan sudo</h1>
+<p><code>Permission denied</code> adalah pesan yang paling sering kamu
+temui di sebuah server. Bab 2 menunjukkan cara membaca
+<code>-rw-r-----</code>. Halaman ini menunjukkan bagaimana Linux
+memutuskan, kenapa sebuah perintah gagal walaupun kamu mengetik
+<code>sudo</code>, dan bagaimana memberi sebuah program tepat file yang
+ia butuhkan.</p>
+<p>Kamu bisa mencoba semuanya di sistem Ubuntu mana pun. Asterisk belum
+diperlukan.</p>
+<h2 id="siapa-kamu">Siapa kamu?</h2>
+<pre><code>$ id
+uid=1000(budi) gid=1000(budi) groups=1000(budi),27(sudo)</code></pre>
+<p><code>budi</code> adalah seorang user dan juga sebuah group dengan
+nama yang sama. Group <code>sudo</code> adalah alasan kamu boleh memakai
+<code>sudo</code>. Daftarmu mungkin berisi lebih banyak group.</p>
+<p>Program juga punya user. Ubuntu punya <code>www-data</code> untuk web
+server, dan Asterisk akan membawa user-nya sendiri,
+<code>asterisk</code>. Tidak ada orang yang login dengan nama-nama ini.
+Mereka ada supaya sebuah program hanya bisa membuka file miliknya
+sendiri. Kalau penyerang menguasai Asterisk, penyerang itu adalah
+<code>asterisk</code>, bukan root.</p>
+<h2 id="bagaimana-linux-memutuskan">Bagaimana Linux memutuskan</h2>
+<p>Setiap file punya pemilik (owner) dan group. Linux mengajukan dua
+pertanyaan dan berhenti di "ya" yang pertama:</p>
+<div class="flowchart"><svg class="fc" width="585" height="284" viewBox="-44 -8 585 284" role="img" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="fc-arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" class="fc-arrowhead"/></marker></defs>
+<path class="fc-edge" d="M 113.6,42.0 L 462.0,42.0 L 462.0,14.0" fill="none" marker-end="url(#fc-arrow)"/><text class="fc-label" x="288" y="38" text-anchor="middle">ya</text>
+<path class="fc-edge" d="M 42.0,78.0 L 42.0,102.0" fill="none" marker-end="url(#fc-arrow)"/><text class="fc-label" x="42" y="86" text-anchor="middle">tidak</text>
+<path class="fc-edge" d="M 110.0,138.0 L 462.0,138.0 L 462.0,110.0" fill="none" marker-end="url(#fc-arrow)"/><text class="fc-label" x="286" y="134" text-anchor="middle">ya</text>
+<path class="fc-edge" d="M 42.0,174.0 L 42.0,206.0" fill="none" marker-end="url(#fc-arrow)"/><text class="fc-label" x="42" y="186" text-anchor="middle">tidak</text>
+<polygon class="fc-decision" points="42,6 114,42 42,78 -30,42"/><text class="fc-text" text-anchor="middle" dominant-baseline="central"><tspan x="42" y="33.5">Kamu</tspan><tspan x="42" y="50.5">pemiliknya?</tspan></text>
+<polygon class="fc-decision" points="42,102 110,138 42,174 -26,138"/><text class="fc-text" text-anchor="middle" dominant-baseline="central"><tspan x="42" y="129.5">Kamu di</tspan><tspan x="42" y="146.5">group-nya?</tspan></text>
+<rect class="fc-action" x="-20" y="206" width="124" height="56" rx="6"/><text class="fc-text" text-anchor="middle" dominant-baseline="central"><tspan x="42" y="225.5">tiga terakhir</tspan><tspan x="42" y="242.5">---</tspan></text>
+<rect class="fc-action" x="404" y="14" width="116" height="56" rx="6"/><text class="fc-text" text-anchor="middle" dominant-baseline="central"><tspan x="462" y="33.5">tiga pertama</tspan><tspan x="462" y="50.5">rw-</tspan></text>
+<rect class="fc-action" x="397" y="110" width="131" height="56" rx="6"/><text class="fc-text" text-anchor="middle" dominant-baseline="central"><tspan x="462" y="129.5">tiga di tengah</tspan><tspan x="462" y="146.5">r--</tspan></text>
+</svg></div>
+
+<p>Hanya satu kelompok tiga huruf yang berlaku. Pemilik dengan
+<code>---</code> tidak bisa membaca file-nya, walaupun group-nya boleh.
+Root tidak ditanya sama sekali.</p>
+<p>Ketiga angka <code>chmod</code> adalah penjumlahan: membaca 4,
+menulis 2, menjalankan 1.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Angka</th>
+<th>Huruf</th>
+<th>Biasanya untuk</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>644</code></td>
+<td><code>rw-r--r--</code></td>
+<td>file yang boleh dibaca semua orang</td>
+</tr>
+<tr>
+<td><code>640</code></td>
+<td><code>rw-r-----</code></td>
+<td>konfigurasi yang berisi password</td>
+</tr>
+<tr>
+<td><code>600</code></td>
+<td><code>rw-------</code></td>
+<td>private key</td>
+</tr>
+<tr>
+<td><code>755</code></td>
+<td><code>rwxr-xr-x</code></td>
+<td>program, atau direktori yang terbuka</td>
+</tr>
+<tr>
+<td><code>750</code></td>
+<td><code>rwxr-x---</code></td>
+<td>direktori untuk satu program</td>
+</tr>
+</tbody>
+</table></div>
+<p>Kamu juga bisa mengubah satu hal dan membiarkan sisanya:
+<code>chmod g+w file</code> menambahkan hak menulis untuk group,
+<code>chmod o-r file</code> mencabut hak membaca dari semua orang
+lain.</p>
+<h2 id="sebuah-file-untuk-user-lain">Sebuah file untuk user lain</h2>
+<p>Buat sebuah direktori di luar home-mu, dan salin log panggilannya ke
+sana. Lalu lihat sebagai user lain. <code>sudo -u www-data</code>
+menjalankan satu perintah sebagai <code>www-data</code>:</p>
+<pre><code>$ sudo mkdir /srv/office
+$ sudo install -o budi -g www-data -m 640 exercises/02/calls.log /srv/office/
+$ ls -l /srv/office
+-rw-r----- 1 budi www-data 1668 Dec 12 19:04 calls.log
+
+$ sudo -u www-data wc -l /srv/office/calls.log
+40 /srv/office/calls.log
+
+$ sudo -u nobody wc -l /srv/office/calls.log
+wc: /srv/office/calls.log: Permission denied</code></pre>
+<p><code>www-data</code> ada di group-nya dan boleh membaca.
+<code>nobody</code> adalah orang lain. Pengujian ini pantas diingat.
+Setelah Bab 5, perintah berikut memberi tahu apakah Asterisk bisa
+membaca sebuah file:</p>
+<pre><code>$ sudo -u asterisk cat /etc/asterisk/pjsip.conf</code></pre>
+<p>Kalau isi file-nya tercetak, masalahnya bukan di permission.</p>
+<h2 id="direktori-berbeda">Direktori berbeda</h2>
+<p>Untuk direktori, huruf-hurufnya berarti lain:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Huruf</th>
+<th>Pada file</th>
+<th>Pada direktori</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>r</code></td>
+<td>membacanya</td>
+<td>menampilkan nama-nama di dalamnya</td>
+</tr>
+<tr>
+<td><code>w</code></td>
+<td>mengubahnya</td>
+<td>membuat, mengganti nama, dan menghapus file di dalamnya</td>
+</tr>
+<tr>
+<td><code>x</code></td>
+<td>menjalankannya sebagai program</td>
+<td>melewatinya untuk sampai ke file di dalamnya</td>
+</tr>
+</tbody>
+</table></div>
+<p>Jadi hak untuk <em>menghapus</em> sebuah file berasal dari
+direktorinya, bukan dari file-nya. Dan tanpa <code>x</code>, tidak ada
+yang bisa sampai ke file-filenya. Kami mencabutnya:</p>
+<pre><code>$ sudo chgrp www-data /srv/office
+$ sudo chmod 640 /srv/office
+$ sudo -u www-data cat /srv/office/calls.log
+cat: /srv/office/calls.log: Permission denied</code></pre>
+<p>File-nya sendiri masih punya permission yang benar. Kalau sebuah file
+terlihat benar tapi tidak bisa dibuka, periksa setiap direktori di
+atasnya. <code>namei</code> melakukannya dengan satu perintah:</p>
+<pre><code>$ sudo chmod 750 /srv/office
+$ namei -l ~/exercises/02/calls.log
+f: /home/budi/exercises/02/calls.log
+dr-xr-xr-x root root /
+drwxr-xr-x root root home
+drwxr-x--- budi budi budi
+...</code></pre>
+<p>Baris ketiga adalah alasan kenapa Asterisk tidak bisa membaca apa pun
+di home-mu: <code>drwxr-x---</code> menutupnya untuk semua orang lain.
+Jangan buka home-mu. Salin file-nya ke tempat yang semestinya.</p>
+<h2 id="sudo-berfungsi-dan-perintahnya-tetap-gagal"><code>sudo</code>
+berfungsi, dan perintahnya tetap gagal</h2>
+<p>Tiga keadaan terlihat seperti <code>sudo</code> yang rusak. Di
+semuanya, <strong>shell</strong> mengerjakan sebagian pekerjaan sebelum
+<code>sudo</code> mulai, dan shell itu masih kamu.</p>
+<p><strong>Menulis dengan <code>&gt;</code>.</strong></p>
+<pre><code>$ sudo echo hello &gt; /srv/office/note.txt
+-bash: /srv/office/note.txt: Permission denied</code></pre>
+<p><code>echo</code> berjalan sebagai root. Tapi file setelah
+<code>&gt;</code> dibuka oleh shell-mu. <code>tee</code> menulis apa
+yang ia terima ke sebuah file, dan ia bisa berjalan sebagai root:</p>
+<pre><code>$ echo hello | sudo tee /srv/office/note.txt</code></pre>
+<p><code>sudo tee -a</code> menambahkan di akhir, seperti
+<code>&gt;&gt;</code>.</p>
+<p><strong>Tanda bintang.</strong> Direktorinya sekarang tertutup
+untukmu:</p>
+<pre><code>$ sudo ls /srv/office
+calls.log  note.txt
+$ sudo ls /srv/office/*.log
+ls: cannot access &#39;/srv/office/*.log&#39;: No such file or directory</code></pre>
+<p>Shell-mu mengganti <code>*.log</code> dengan nama-nama file, tapi ia
+tidak boleh melihat isi direktorinya. Jadi ia meneruskan tanda
+bintangnya begitu saja, dan tidak ada file dengan nama itu. Berikan
+seluruh perintahnya kepada shell yang berjalan sebagai root:</p>
+<pre><code>$ sudo sh -c &#39;ls /srv/office/*.log&#39;
+/srv/office/calls.log</code></pre>
+<p>Kamu akan membutuhkan ini untuk direktori voicemail Asterisk, yang
+tertutup dengan cara yang sama.</p>
+<p><strong><code>cd</code>.</strong> <code>sudo cd /srv/office</code>
+tidak bisa membantu: perpindahannya berakhir bersama perintahnya. Pakai
+path lengkap.</p>
+<h2 id="siapa-pemilik-file-yang-baru">Siapa pemilik file yang baru?</h2>
+<p>File baru menjadi milik siapa pun yang membuatnya. Dengan
+<code>sudo</code>, itu root:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Perintah</th>
+<th>Pemilik hasilnya</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>cp a /srv/office/</code></td>
+<td>kamu (kalau kamu boleh menulis di sana)</td>
+</tr>
+<tr>
+<td><code>sudo cp a /srv/office/</code></td>
+<td>root</td>
+</tr>
+<tr>
+<td><code>sudo cp a b</code>, dan <code>b</code> sudah ada</td>
+<td>tidak berubah: pemilik <code>b</code></td>
+</tr>
+<tr>
+<td><code>sudo install -o asterisk -g asterisk -m 640 a b</code></td>
+<td><code>asterisk</code>, selalu</td>
+</tr>
+</tbody>
+</table></div>
+<p>Karena itu buku ini memakai <code>install</code>. Hasilnya tidak
+bergantung pada apa yang ada di sana sebelumnya.</p>
+<p>Untuk menemukan file yang tidak cocok, tanya <code>find</code>:</p>
+<pre><code>$ sudo cp exercises/02/calls.log /srv/office/copy.log
+$ sudo find /srv/office -type f ! -group www-data
+/srv/office/note.txt
+/srv/office/copy.log</code></pre>
+<p><code>!</code> berarti <em>bukan</em>. <code>-perm /o=r</code>
+mencari file yang boleh dibaca semua orang. Untuk konfigurasi Asterisk,
+hasilnya seharusnya kosong:</p>
+<pre><code>$ sudo find /etc/asterisk -type f -perm /o=r</code></pre>
+<div class="warn">
+<p>Di internet, <code>chmod 777</code> adalah jawaban yang umum untuk
+<code>Permission denied</code>. Perintah itu mengizinkan setiap user dan
+setiap program di server mengubah file-nya. Untuk file yang berisi
+password, itu sama dengan membagikan semuanya. Cari tahu user mana yang
+membutuhkan file-nya, dan berikan kepada user itu.</p>
+</div>
+<div class="try-this">
+<p>Tebak hasilnya sebelum kamu menekan Enter: bisakah kamu menghapus
+<code>/srv/office/calls.log</code> tanpa <code>sudo</code>? File itu
+milikmu. Perhatikan direktorinya.</p>
+</div>
+<h2 id="pr">PR</h2>
+<div class="homework">
+<h3 id="soal-1--membaca-dan-menulis">Soal 1 — Membaca dan menulis</h3>
+<ol type="1">
+<li>Berapa <code>rw-rw-r--</code>, <code>rwx------</code> dan
+<code>r--r-----</code> dalam angka?</li>
+<li>Sebuah file punya <code>-rw-r----- 1 root asterisk</code>. Siapa
+yang boleh mengubahnya? Bisakah Asterisk membacanya?</li>
+<li>Sebuah file punya <code>-rw-r--r-- 1 budi budi</code> dan berada di
+direktori <code>drwx------ 2 root root</code>. Siapa yang bisa
+membacanya?</li>
+</ol>
+<h3 id="soal-2--rencana-kantor">Soal 2 — Rencana kantor</h3>
+<p>Buat <code>/srv/office/plan.txt</code> dengan teks apa saja. Kamu
+boleh membaca dan menulisnya, group <code>www-data</code> hanya boleh
+membaca, orang lain tidak boleh apa-apa. Buktikan ketiganya dengan
+masing-masing satu perintah.</p>
+<h3 id="tantangan--rahasia-server-mu">Tantangan — Rahasia server-mu</h3>
+<p>Tampilkan semua file di <code>/etc</code> yang <em>tidak</em> bisa
+dibaca semua orang. Kenapa file-file ini tertutup?</p>
+</div>
+<p>Stuck atau sudah selesai? Buka <a
+href="02a-permissions-and-sudo-solutions.html">halaman solusi
+PR</a>.</p>
+
+    </article>
+    <nav class="pager">
+      <a class="prev" href="02-linux-command-line-solutions.html">02 Solusi PR</a>
+      <a class="next" href="02a-permissions-and-sudo-solutions.html">02a Solusi PR</a>
+    </nav>
+    <p class="license">Teks berlisensi <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>. Kode di latihan dan proyek berlisensi <a href="https://www.apache.org/licenses/LICENSE-2.0" rel="license">Apache License 2.0</a>.</p>
+  </main>
+</div>
+<script>
+document.querySelectorAll('pre').forEach(function(pre) {
+  var wrap = document.createElement('div');
+  wrap.className = 'code-block';
+  pre.parentNode.insertBefore(wrap, pre);
+  wrap.appendChild(pre);
+
+  var btn = document.createElement('button');
+  btn.className = 'copy-btn';
+  btn.textContent = 'Salin';
+  wrap.appendChild(btn);
+
+  btn.addEventListener('click', function() {
+    var code = pre.querySelector('code') || pre;
+    navigator.clipboard.writeText(code.innerText).then(function() {
+      btn.textContent = 'Disalin';
+      btn.classList.add('copied');
+      setTimeout(function() {
+        btn.textContent = 'Salin';
+        btn.classList.remove('copied');
+      }, 1500);
+    }).catch(function() {
+      var range = document.createRange();
+      range.selectNodeContents(code);
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    });
+  });
+});
+</script>
+</body>
+</html>
