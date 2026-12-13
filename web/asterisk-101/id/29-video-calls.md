@@ -52,6 +52,34 @@ Di SDP (Bab 15) kamu melihat baris `m=` kedua:
 
 Kalau jawabannya berisi `m=video 0`, pihak lain menolak videonya.
 
+## Apa yang dijawab server
+
+Sebuah program uji mengirim panggilan dengan berbagai tawaran video ke server. Bagian ini bisa diuji tanpa kamera:
+
+| Yang ditawarkan telepon | `allow` di server | Jawaban |
+|---|---|---|
+| H.264 | `g722,ulaw,alaw` | `m=video 0`: tanpa video |
+| H.264 | dengan `h264,vp8` | `m=video 10142`, H.264 |
+| VP8 | dengan `h264,vp8` | `m=video 10178`, VP8 |
+| VP9 | dengan `h264,vp8` | `m=video 0`: tanpa video |
+| VP8, lalu H.264 | dengan `h264,vp8` | `m=video 10196`, H.264 dulu, lalu VP8 |
+
+Di kelima kasus itu panggilannya sendiri berfungsi, dengan suara. Karena itu gambar yang hilang tidak pernah muncul di
+log sebagai error. Kamu hanya melihatnya di SDP. Jawaban lengkap untuk video:
+
+    m=video 10142 RTP/AVP 96
+    a=rtpmap:96 H264/90000
+    a=fmtp:96 packetization-mode=1;profile-level-id=42801F
+
+Baris terakhir menjelaskan **profile** H.264, sekumpulan fitur yang harus dikenal oleh decoder. Dua telepon bisa
+sama-sama mendukung H.264 dan tetap tidak menampilkan gambar, karena yang satu mengirim profile yang tidak dikenal
+yang lain. VP8 tidak punya profile seperti itu. Kalau H.264 bermasalah di antara dua merek, coba VP8 saja di kedua
+telepon.
+
+Ingat bahwa ada dua leg, masing-masing dengan SDP-nya sendiri. 101 bisa sepakat memakai H.264 dengan server, dan 102
+memakai VP8. Kedua jawaban terlihat benar, dan tidak ada gambar, karena tidak ada yang mengonversi. Bandingkan bagian
+`m=video` dari **kedua** leg.
+
 ## Berapa besar kebutuhannya?
 
 | | Laju data di setiap arah |
@@ -91,9 +119,11 @@ Untuk rapat dengan banyak kamera, program terpisah seperti Jitsi Meet adalah
 alat yang lebih cocok. Asterisk adalah sistem telepon.
 
 ::: try-this
-Selama panggilan video, jalankan `pjsip show channelstats`. Sekarang berapa
-baris yang dimiliki setiap channel? Tutup kamera dengan tanganmu. Apakah
-jumlah paketnya berubah?
+Jalankan `pjsip set logger on` di console. Hubungi 86 satu kali dengan video
+dimatikan di telepon dan satu kali dengan video dinyalakan. Temukan baris
+`m=video` milik telepon dan milik server di kedua panggilan. Nomor port apa yang
+kamu lihat? (`pjsip show channelstats` tidak membantu di sini: perintah itu hanya
+menampilkan suaranya.)
 :::
 
 ## PR

@@ -52,6 +52,33 @@ In the SDP (Chapter 15) you see a second `m=` line:
 
 If the answer contains `m=video 0`, the other side refused the video.
 
+## What the server answers
+
+A test program sent the server calls with different video offers. This part could be tested without a camera:
+
+| The phone offers | `allow` on the server | Answer |
+|---|---|---|
+| H.264 | `g722,ulaw,alaw` | `m=video 0`: no video |
+| H.264 | with `h264,vp8` | `m=video 10142`, H.264 |
+| VP8 | with `h264,vp8` | `m=video 10178`, VP8 |
+| VP9 | with `h264,vp8` | `m=video 0`: no video |
+| VP8, then H.264 | with `h264,vp8` | `m=video 10196`, H.264 first, then VP8 |
+
+In all five cases the call itself works, with sound. That is why a missing picture never appears in the log as
+an error. You see it only in the SDP. A full answer for video:
+
+    m=video 10142 RTP/AVP 96
+    a=rtpmap:96 H264/90000
+    a=fmtp:96 packetization-mode=1;profile-level-id=42801F
+
+The last line describes the **profile** of H.264, a set of features that the decoder must know. Two phones can both
+support H.264 and still show no picture, because one sends a profile that the other does not know. VP8 has no
+such profiles. If H.264 makes trouble between two brands, try VP8 alone on both phones.
+
+Keep in mind that there are two legs, each with its own SDP. 101 can agree on H.264 with the server and 102 on VP8.
+Both answers look right, and there is no picture, because nobody converts. Compare the `m=video` parts of **both**
+legs.
+
 ## How much does it need?
 
 | | Data rate in each direction |
@@ -91,9 +118,11 @@ For meetings with many cameras, a separate program such as Jitsi Meet is
 the better tool. Asterisk is a phone system.
 
 ::: try-this
-During a video call, run `pjsip show channelstats`. How many lines does
-each channel have now? Cover the camera with your hand. Does the number of
-packets change?
+Run `pjsip set logger on` in the console. Call 86 once with video switched
+off in the phone and once with video switched on. Find the `m=video` line
+of the phone and the one of the server in both calls. Which port numbers
+do you see? (`pjsip show channelstats` does not help here: it shows only the
+sound.)
 :::
 
 ## Homework

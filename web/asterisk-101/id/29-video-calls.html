@@ -191,6 +191,62 @@ m=video 17946 RTP/AVP 96
 a=rtpmap:96 H264/90000</code></pre>
 <p>Kalau jawabannya berisi <code>m=video 0</code>, pihak lain menolak
 videonya.</p>
+<h2 id="apa-yang-dijawab-server">Apa yang dijawab server</h2>
+<p>Sebuah program uji mengirim panggilan dengan berbagai tawaran video
+ke server. Bagian ini bisa diuji tanpa kamera:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Yang ditawarkan telepon</th>
+<th><code>allow</code> di server</th>
+<th>Jawaban</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>H.264</td>
+<td><code>g722,ulaw,alaw</code></td>
+<td><code>m=video 0</code>: tanpa video</td>
+</tr>
+<tr>
+<td>H.264</td>
+<td>dengan <code>h264,vp8</code></td>
+<td><code>m=video 10142</code>, H.264</td>
+</tr>
+<tr>
+<td>VP8</td>
+<td>dengan <code>h264,vp8</code></td>
+<td><code>m=video 10178</code>, VP8</td>
+</tr>
+<tr>
+<td>VP9</td>
+<td>dengan <code>h264,vp8</code></td>
+<td><code>m=video 0</code>: tanpa video</td>
+</tr>
+<tr>
+<td>VP8, lalu H.264</td>
+<td>dengan <code>h264,vp8</code></td>
+<td><code>m=video 10196</code>, H.264 dulu, lalu VP8</td>
+</tr>
+</tbody>
+</table></div>
+<p>Di kelima kasus itu panggilannya sendiri berfungsi, dengan suara.
+Karena itu gambar yang hilang tidak pernah muncul di log sebagai error.
+Kamu hanya melihatnya di SDP. Jawaban lengkap untuk video:</p>
+<pre><code>m=video 10142 RTP/AVP 96
+a=rtpmap:96 H264/90000
+a=fmtp:96 packetization-mode=1;profile-level-id=42801F</code></pre>
+<p>Baris terakhir menjelaskan <strong>profile</strong> H.264, sekumpulan
+fitur yang harus dikenal oleh decoder. Dua telepon bisa sama-sama
+mendukung H.264 dan tetap tidak menampilkan gambar, karena yang satu
+mengirim profile yang tidak dikenal yang lain. VP8 tidak punya profile
+seperti itu. Kalau H.264 bermasalah di antara dua merek, coba VP8 saja
+di kedua telepon.</p>
+<p>Ingat bahwa ada dua leg, masing-masing dengan SDP-nya sendiri. 101
+bisa sepakat memakai H.264 dengan server, dan 102 memakai VP8. Kedua
+jawaban terlihat benar, dan tidak ada gambar, karena tidak ada yang
+mengonversi. Bandingkan bagian <code>m=video</code> dari
+<strong>kedua</strong> leg.</p>
 <h2 id="berapa-besar-kebutuhannya">Berapa besar kebutuhannya?</h2>
 <div class="table-wrap"><table>
 <thead>
@@ -241,10 +297,12 @@ jauh lebih besar.</li>
 <p>Untuk rapat dengan banyak kamera, program terpisah seperti Jitsi Meet
 adalah alat yang lebih cocok. Asterisk adalah sistem telepon.</p>
 <div class="try-this">
-<p>Selama panggilan video, jalankan
-<code>pjsip show channelstats</code>. Sekarang berapa baris yang
-dimiliki setiap channel? Tutup kamera dengan tanganmu. Apakah jumlah
-paketnya berubah?</p>
+<p>Jalankan <code>pjsip set logger on</code> di console. Hubungi 86 satu
+kali dengan video dimatikan di telepon dan satu kali dengan video
+dinyalakan. Temukan baris <code>m=video</code> milik telepon dan milik
+server di kedua panggilan. Nomor port apa yang kamu lihat?
+(<code>pjsip show channelstats</code> tidak membantu di sini: perintah
+itu hanya menampilkan suaranya.)</p>
 </div>
 <h2 id="pr">PR</h2>
 <p>Bab ini tidak punya halaman solusi.</p>

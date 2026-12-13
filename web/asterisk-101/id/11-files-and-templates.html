@@ -273,6 +273,58 @@ menyebutkannya.</p>
 Keduanya berubah dengan satu kali edit. Opus adalah codec yang tetap
 baik di koneksi yang buruk. Linphone mendukungnya.</p>
 </div>
+<h2 id="nilai-mana-yang-menang">Nilai mana yang menang?</h2>
+<p>Asterisk membaca baris dari template dulu, lalu baris dari
+section-nya. Untuk kebanyakan setting, baris terakhir yang menang.
+Contoh dengan dua tingkat:</p>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode ini"><code class="sourceCode ini"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[store-phone]</span><span class="dt">(!,phone)</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="dt">context</span><span class="ot">=</span><span class="st">store</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="dt">direct_media</span><span class="ot">=</span><span class="kw">yes</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="kw">[103]</span><span class="dt">(store-phone)</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a><span class="dt">context</span><span class="ot">=</span><span class="st">office</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a><span class="dt">auth</span><span class="ot">=</span><span class="dv">103</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a><span class="dt">aors</span><span class="ot">=</span><span class="dv">103</span></span></code></pre></div>
+<p>Hasilnya untuk 103: <code>context=office</code>, dari barisnya
+sendiri. <code>direct_media=yes</code>, dari <code>store-phone</code>.
+<code>force_rport=yes</code>, dari <code>phone</code>.</p>
+<p>Daftar codec berbeda. <code>allow</code> <strong>menambahkan</strong>
+ke yang sudah ada. Akun 103 seharusnya hanya memakai A-law, dan
+template-nya punya <code>allow=g722,ulaw,alaw</code>:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Ditulis di <code>[103]</code></th>
+<th><code>pjsip show endpoint 103</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>allow=alaw</code></td>
+<td><code>(g722|ulaw|alaw)</code></td>
+</tr>
+<tr>
+<td><code>disallow=all</code>, lalu <code>allow=alaw</code></td>
+<td><code>(alaw)</code></td>
+</tr>
+<tr>
+<td><code>allow=!all,alaw</code></td>
+<td><code>(alaw)</code></td>
+</tr>
+<tr>
+<td><code>allow=!ulaw</code></td>
+<td><code>(g722|alaw)</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Baris pertama tidak mengubah apa-apa. <code>!</code> di depan sebuah
+codec menghapusnya, dan <code>!all</code> menghapus semuanya. Setelah
+perubahan seperti ini, selalu lihat hasilnya, bukan file-nya.</p>
+<p>Inilah yang dikatakan log kalau nama template salah ketik:</p>
+<pre><code>WARNING[...] config.c: Inheritance requested, but category &#39;phon&#39; does not exist, line 1 of /etc/asterisk/pjsip.d/a.conf</code></pre>
+<p>Pesannya muncul berkali-kali, dan <code>pjsip reload</code> tetap
+menjawab <code>reloaded successfully</code>.</p>
 <h2 id="dua-perangkat-untuk-satu-akun">Dua perangkat untuk satu
 akun</h2>
 <p><code>max_contacts=1</code> berarti akun itu bisa dipakai oleh satu

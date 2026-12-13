@@ -189,6 +189,60 @@ m=video 17946 RTP/AVP 96
 a=rtpmap:96 H264/90000</code></pre>
 <p>If the answer contains <code>m=video 0</code>, the other side refused
 the video.</p>
+<h2 id="what-the-server-answers">What the server answers</h2>
+<p>A test program sent the server calls with different video offers.
+This part could be tested without a camera:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>The phone offers</th>
+<th><code>allow</code> on the server</th>
+<th>Answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>H.264</td>
+<td><code>g722,ulaw,alaw</code></td>
+<td><code>m=video 0</code>: no video</td>
+</tr>
+<tr>
+<td>H.264</td>
+<td>with <code>h264,vp8</code></td>
+<td><code>m=video 10142</code>, H.264</td>
+</tr>
+<tr>
+<td>VP8</td>
+<td>with <code>h264,vp8</code></td>
+<td><code>m=video 10178</code>, VP8</td>
+</tr>
+<tr>
+<td>VP9</td>
+<td>with <code>h264,vp8</code></td>
+<td><code>m=video 0</code>: no video</td>
+</tr>
+<tr>
+<td>VP8, then H.264</td>
+<td>with <code>h264,vp8</code></td>
+<td><code>m=video 10196</code>, H.264 first, then VP8</td>
+</tr>
+</tbody>
+</table></div>
+<p>In all five cases the call itself works, with sound. That is why a
+missing picture never appears in the log as an error. You see it only in
+the SDP. A full answer for video:</p>
+<pre><code>m=video 10142 RTP/AVP 96
+a=rtpmap:96 H264/90000
+a=fmtp:96 packetization-mode=1;profile-level-id=42801F</code></pre>
+<p>The last line describes the <strong>profile</strong> of H.264, a set
+of features that the decoder must know. Two phones can both support
+H.264 and still show no picture, because one sends a profile that the
+other does not know. VP8 has no such profiles. If H.264 makes trouble
+between two brands, try VP8 alone on both phones.</p>
+<p>Keep in mind that there are two legs, each with its own SDP. 101 can
+agree on H.264 with the server and 102 on VP8. Both answers look right,
+and there is no picture, because nobody converts. Compare the
+<code>m=video</code> parts of <strong>both</strong> legs.</p>
 <h2 id="how-much-does-it-need">How much does it need?</h2>
 <div class="table-wrap"><table>
 <thead>
@@ -238,9 +292,12 @@ browser with WebRTC, and much more bandwidth.</li>
 <p>For meetings with many cameras, a separate program such as Jitsi Meet
 is the better tool. Asterisk is a phone system.</p>
 <div class="try-this">
-<p>During a video call, run <code>pjsip show channelstats</code>. How
-many lines does each channel have now? Cover the camera with your hand.
-Does the number of packets change?</p>
+<p>Run <code>pjsip set logger on</code> in the console. Call 86 once
+with video switched off in the phone and once with video switched on.
+Find the <code>m=video</code> line of the phone and the one of the
+server in both calls. Which port numbers do you see?
+(<code>pjsip show channelstats</code> does not help here: it shows only
+the sound.)</p>
 </div>
 <h2 id="homework">Homework</h2>
 <p>This chapter has no solutions page.</p>

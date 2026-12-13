@@ -294,6 +294,104 @@ console.</p>
 sebagai host dengan telepon kedua. Apa yang didengar tamu pada saat host
 datang? Tutup telepon host. Apa yang terjadi pada tamu?</p>
 </div>
+<h2 id="sebuah-rapat-dilihat-dari-console">Sebuah rapat, dilihat dari
+console</h2>
+<p>102 menekan 6000 dan memasukkan PIN. Host belum ada:</p>
+<pre><code>$ sudo asterisk -rx &quot;confbridge list meeting&quot;
+Channel                        Flags  User Profile     Bridge Profile   Menu             CallerID
+============================== ====== ================ ================ ================ ================
+PJSIP/102-00000043             WEw    guest            small-room       guest-menu       5502</code></pre>
+<p>Huruf di bawah <code>Flags</code> menunjukkan keadaan setiap
+orang:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Huruf</th>
+<th>Arti</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>W</code></td>
+<td>harus menunggu pengguna marked</td>
+</tr>
+<tr>
+<td><code>w</code></td>
+<td>sedang menunggu sekarang</td>
+</tr>
+<tr>
+<td><code>E</code></td>
+<td>diputus saat pengguna marked terakhir keluar</td>
+</tr>
+<tr>
+<td><code>M</code></td>
+<td>pengguna marked</td>
+</tr>
+<tr>
+<td><code>A</code></td>
+<td>administrator</td>
+</tr>
+<tr>
+<td><code>m</code></td>
+<td>mikrofonnya mati</td>
+</tr>
+</tbody>
+</table></div>
+<p>Lalu 101 menekan 6001. Huruf <code>w</code> hilang, dan rapatnya
+dimulai:</p>
+<pre><code>PJSIP/101-00000044             AM     host             small-room       host-menu        5501
+PJSIP/102-00000043             WE     guest            small-room       guest-menu       5502</code></pre>
+<p>Kalau seseorang berkata "saya hanya mendengar musik", cari huruf
+<code>w</code>: host-nya tidak ada, atau masuk lewat 6000. Kalau
+seseorang berkata "tidak ada yang mendengar saya", cari huruf
+<code>m</code>: ia menekan 1.</p>
+<h2 id="siapa-yang-tidak-bisa-masuk">Siapa yang tidak bisa masuk</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Alasan</th>
+<th>Yang didengar penelepon</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Host mengunci ruangnya dengan 2.</td>
+<td>"the conference is locked"</td>
+</tr>
+<tr>
+<td>Sudah ada <code>max_members</code> orang di dalam.</td>
+<td>sama</td>
+</tr>
+<tr>
+<td>PIN-nya salah tiga kali.</td>
+<td>"invalid PIN", lalu panggilannya berakhir</td>
+</tr>
+</tbody>
+</table></div>
+<p>Asterisk tidak punya pesan sendiri untuk ruang yang penuh. Kalau
+seseorang melaporkan ruang yang terkunci dan tidak ada yang menguncinya,
+hitung orangnya.</p>
+<p>Kasus ketiga tidak ada di log. Seseorang bisa mencoba PIN sepanjang
+malam tanpa meninggalkan jejak.
+<a class="src-link" href="../exercises/24/practice/24-wrong-pin.conf" target="_blank" rel="noopener"><code>exercises/24/practice/24-wrong-pin.conf</code></a> menambahkannya.
+4241 adalah pintu kedua ke ruang yang sama, untuk tamu:</p>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode ini"><code class="sourceCode ini"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[meeting-door]</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="dt">exten </span><span class="ot">=</span><span class="st"> s,1,Answer()</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,ConfBridge(meeting,small-room,guest,guest-menu)</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Hangup()</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a><span class="co">; h runs when the call is over, however it ended.</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a><span class="dt">exten </span><span class="ot">=</span><span class="st"> h,1,ExecIf($[&quot;${CONFBRIDGE_RESULT}&quot; = &quot;FAILED&quot;]?Log(WARNING,Meeting room: ${CALLERID(num)} did not get in))</span></span></code></pre></div>
+<pre><code>WARNING[...] Ext. h: Meeting room: 5502 did not get in</code></pre>
+<p><code>h</code> adalah extension yang berjalan di akhir setiap
+panggilan di context-nya. <code>ConfBridge</code> meninggalkan hasilnya
+di <code>CONFBRIDGE_RESULT</code>. Barisnya juga muncul kalau seseorang
+menutup telepon saat ditanya PIN, jadi satu baris tidak berarti banyak,
+dan dua puluh baris berturut-turut berarti banyak. Kalau ini cocok
+untukmu, arahkan juga 6000 ke <code>meeting-door</code>. Dan pilih PIN
+dengan enam digit atau lebih untuk ruang yang bisa dihubungi dari
+luar.</p>
 <h2 id="suara-dalam-konferensi">Suara dalam konferensi</h2>
 <p>Asterisk mencampur suara semua orang 50 kali per detik dan
 mengirimkan campuran itu ke setiap orang tanpa suaranya sendiri. Itu

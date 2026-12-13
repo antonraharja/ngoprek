@@ -120,6 +120,65 @@ with the second one. What does the guest hear at the moment the host
 arrives? Hang up the host. What happens to the guest?
 :::
 
+## A meeting, seen from the console
+
+102 dials 6000 and enters the PIN. The host is not there yet:
+
+    $ sudo asterisk -rx "confbridge list meeting"
+    Channel                        Flags  User Profile     Bridge Profile   Menu             CallerID
+    ============================== ====== ================ ================ ================ ================
+    PJSIP/102-00000043             WEw    guest            small-room       guest-menu       5502
+
+The letters under `Flags` show the state of each person:
+
+| Letter | Meaning |
+|---|---|
+| `W` | must wait for a marked user |
+| `w` | is waiting right now |
+| `E` | is disconnected when the last marked user leaves |
+| `M` | is a marked user |
+| `A` | is an administrator |
+| `m` | has the microphone off |
+
+Then 101 dials 6001. The `w` disappears, and the meeting begins:
+
+    PJSIP/101-00000044             AM     host             small-room       host-menu        5501
+    PJSIP/102-00000043             WE     guest            small-room       guest-menu       5502
+
+If somebody says "I hear only music", look for the `w`: the host is missing, or came in through 6000.
+If somebody says "nobody hears me", look for the `m`: they pressed 1.
+
+## Who does not get in
+
+| Reason | The caller hears |
+|---|---|
+| The host has locked the room with 2. | "the conference is locked" |
+| `max_members` people are inside. | the same |
+| The PIN was wrong three times. | "invalid PIN", then the call ends |
+
+Asterisk has no message of its own for a full room. If somebody reports a locked room and nobody has locked
+it, count the people.
+
+The third case is missing in the log. Somebody can try PINs all night and leave no trace.
+`exercises/24/practice/24-wrong-pin.conf` adds one. 4241 is a second door to the same room, for guests:
+
+```ini
+[meeting-door]
+exten = s,1,Answer()
+    same = n,ConfBridge(meeting,small-room,guest,guest-menu)
+    same = n,Hangup()
+
+; h runs when the call is over, however it ended.
+exten = h,1,ExecIf($["${CONFBRIDGE_RESULT}" = "FAILED"]?Log(WARNING,Meeting room: ${CALLERID(num)} did not get in))
+```
+
+    WARNING[...] Ext. h: Meeting room: 5502 did not get in
+
+`h` is an extension that runs at the end of each call in its context. `ConfBridge` leaves its result in
+`CONFBRIDGE_RESULT`. The line also appears when somebody hangs up at the question for the PIN, so one
+line means little, and twenty in a row mean a lot. If you like it, let 6000 go to `meeting-door` as well. And choose a PIN with six digits
+or more for a room that can be reached from outside.
+
 ## Sound in a conference
 
 Asterisk mixes the sound of all people 50 times a second and sends

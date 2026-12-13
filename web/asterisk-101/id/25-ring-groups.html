@@ -212,6 +212,75 @@ $ sudo asterisk -rx &quot;dialplan reload&quot;</code></pre>
 <p>Hubungi 2002 dan tolak panggilan di salah satu dari dua telepon.
 Apakah yang lain tetap berdering? Lalu tolak di keduanya.</p>
 </div>
+<h2 id="satu-hasil-untuk-beberapa-telepon">Satu hasil untuk beberapa
+telepon</h2>
+<p>Dua telepon dibunyikan, yang satu sibuk dan yang lain tidak dijawab.
+Apa isi <code>DIALSTATUS</code>? 4251 di
+<a class="src-link" href="../exercises/25/practice/25-results.conf" target="_blank" rel="noopener"><code>exercises/25/practice/25-results.conf</code></a> membunyikan kedua
+telepon selama delapan detik dan menunjukkan hasilnya:</p>
+<pre><code>$ sudo install -o asterisk -g asterisk -m 640 exercises/25/practice/25-results.conf /etc/asterisk/extensions.d/
+$ sudo asterisk -rx &quot;dialplan reload&quot;</code></pre>
+<p>Kami mencoba setiap kombinasi:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>101</th>
+<th>102</th>
+<th>Penelepon menunggu</th>
+<th><code>DIALSTATUS</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>berdering</td>
+<td>berdering</td>
+<td>8 detik</td>
+<td><code>NOANSWER</code></td>
+</tr>
+<tr>
+<td>sibuk</td>
+<td>berdering</td>
+<td>8 detik</td>
+<td><code>NOANSWER</code></td>
+</tr>
+<tr>
+<td>mati</td>
+<td>berdering</td>
+<td>8 detik</td>
+<td><code>NOANSWER</code></td>
+</tr>
+<tr>
+<td>sibuk</td>
+<td>sibuk</td>
+<td>tidak sama sekali</td>
+<td><code>BUSY</code></td>
+</tr>
+<tr>
+<td>sibuk</td>
+<td>mati</td>
+<td>tidak sama sekali</td>
+<td><code>BUSY</code></td>
+</tr>
+<tr>
+<td>mati</td>
+<td>mati</td>
+<td>tidak sama sekali</td>
+<td><code>CHANUNAVAIL</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Selama satu telepon berdering, grupnya berdering. Hanya kalau
+<em>tidak ada</em> telepon yang berdering, <code>Dial</code> berakhir
+lebih awal. Jadi penelepon yang langsung mendengar "nobody is available"
+bertemu grup yang semua orangnya sibuk atau teleponnya mati, dan yang
+mendengarnya setelah 20 detik bertemu kantor yang kosong.</p>
+<p>Baris kedua dan ketiga menyembunyikan sebuah masalah: satu telepon
+bisa rusak berminggu-minggu, dan grupnya tetap berfungsi. Lihat
+<code>pjsip show contacts</code> dari waktu ke waktu.</p>
+<p>Telepon yang sedang dalam panggilan juga dihubungi. Kebanyakan
+telepon lalu memutar nada pendek di telinga. Kalau kamu tidak mau,
+matikan <em>call waiting</em> di teleponnya. Telepon itu lalu menjawab
+"sibuk".</p>
 <h2 id="yang-dilihat-telepon-lain">Yang dilihat telepon lain</h2>
 <p>Saat satu telepon menjawab, Asterisk memberi tahu yang lain bahwa
 panggilan itu "answered elsewhere" (dijawab di tempat lain), supaya
@@ -232,8 +301,29 @@ pickup_group=1</code></pre>
 <code>pickup_group</code> adalah grup yang panggilannya boleh diambil.
 Selama sebuah telepon di grup itu berdering, tekan <code>*8</code> di
 telepon lain. Nomor ini diatur di <code>features.conf</code>.</p>
+<p>103 menghubungi 5501, meja depan kosong, dan Office Two menekan
+<code>*8</code>:</p>
+<pre><code>NOTICE[...] pickup.c: Pickup PJSIP/101-0000001c attempt by PJSIP/102-0000001d
+-- PJSIP/102-0000001d answered PJSIP/103-0000001b
+-- Channel PJSIP/102-0000001d joined &#39;simple_bridge&#39; basic-bridge &lt;457b69a7-...&gt;
+-- Channel PJSIP/103-0000001b joined &#39;simple_bridge&#39; basic-bridge &lt;457b69a7-...&gt;</code></pre>
+<p>Baris pertama memberi tahu siapa mengambil panggilan siapa. 102 dan
+103 sekarang tersambung, dan 101 berhenti berdering.</p>
 <p><code>*8</code> berfungsi tanpa extension di dialplan, selama tidak
 ada pattern di context telepon itu yang cocok dengannya.</p>
+<p><code>*8</code> mengambil panggilan mana pun yang berdering di grup.
+Dengan sepuluh telepon, kamu mungkin ingin menyebut yang mana. File
+untuk 4251 punya extension kedua, untuk <code>*8</code> diikuti
+extension rekanmu:</p>
+<div class="sourceCode" id="cb8"><pre
+class="sourceCode ini"><code class="sourceCode ini"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="dt">exten </span><span class="ot">=</span><span class="st"> _*8550X,1,PickupChan(PJSIP/10${EXTEN:5})</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Playback(vm-nobodyavail)</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Hangup()</span></span></code></pre></div>
+<p><code>*85501</code> mengambil panggilan di meja depan. Yang ini tidak
+melihat <code>pickup_group</code>: setiap telepon yang bisa menekannya
+bisa mengambil panggilannya. Kalau tidak ada yang berdering di sana, log
+mengatakan <code>No target channel found for PJSIP/101</code>, dan baris
+berikutnya memutar sebuah pesan.</p>
 <h2 id="ring-group-bukan-queue">Ring group bukan queue</h2>
 <p>Di ring group, setiap penelepon langsung membunyikan telepon pada
 saat yang sama. Kalau semua orang sibuk, penelepon berikutnya hilang.

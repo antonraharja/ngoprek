@@ -139,6 +139,44 @@ look at two endpoints. Both have changed, with one edit. Opus is a codec
 that copes well with poor connections. Linphone supports it.
 :::
 
+## Which value wins?
+
+Asterisk reads the lines from the template first, then the ones of the section. For most settings,
+the last line wins. An example with two levels:
+
+```ini
+[store-phone](!,phone)
+context=store
+direct_media=yes
+
+[103](store-phone)
+context=office
+auth=103
+aors=103
+```
+
+The result for 103: `context=office`, from its own lines. `direct_media=yes`, from `store-phone`.
+`force_rport=yes`, from `phone`.
+
+Lists of codecs are different. `allow` **adds** to what is already there. Account 103 is meant to use
+A-law only, and the template has `allow=g722,ulaw,alaw`:
+
+| Written in `[103]` | `pjsip show endpoint 103` |
+|---|---|
+| `allow=alaw` | `(g722\|ulaw\|alaw)` |
+| `disallow=all`, then `allow=alaw` | `(alaw)` |
+| `allow=!all,alaw` | `(alaw)` |
+| `allow=!ulaw` | `(g722\|alaw)` |
+
+The first line changes nothing at all. `!` in front of a codec removes it, and `!all` removes
+everything. After a change like this, always look at the result, not at the file.
+
+This is what the log says when the name of a template is misspelled:
+
+    WARNING[...] config.c: Inheritance requested, but category 'phon' does not exist, line 1 of /etc/asterisk/pjsip.d/a.conf
+
+It appears many times, and `pjsip reload` still answers `reloaded successfully`.
+
 ## Two devices for one account
 
 `max_contacts=1` means that the account can be used by one device. Who

@@ -293,6 +293,100 @@ console.</p>
 host with the second one. What does the guest hear at the moment the
 host arrives? Hang up the host. What happens to the guest?</p>
 </div>
+<h2 id="a-meeting-seen-from-the-console">A meeting, seen from the
+console</h2>
+<p>102 dials 6000 and enters the PIN. The host is not there yet:</p>
+<pre><code>$ sudo asterisk -rx &quot;confbridge list meeting&quot;
+Channel                        Flags  User Profile     Bridge Profile   Menu             CallerID
+============================== ====== ================ ================ ================ ================
+PJSIP/102-00000043             WEw    guest            small-room       guest-menu       5502</code></pre>
+<p>The letters under <code>Flags</code> show the state of each
+person:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Letter</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>W</code></td>
+<td>must wait for a marked user</td>
+</tr>
+<tr>
+<td><code>w</code></td>
+<td>is waiting right now</td>
+</tr>
+<tr>
+<td><code>E</code></td>
+<td>is disconnected when the last marked user leaves</td>
+</tr>
+<tr>
+<td><code>M</code></td>
+<td>is a marked user</td>
+</tr>
+<tr>
+<td><code>A</code></td>
+<td>is an administrator</td>
+</tr>
+<tr>
+<td><code>m</code></td>
+<td>has the microphone off</td>
+</tr>
+</tbody>
+</table></div>
+<p>Then 101 dials 6001. The <code>w</code> disappears, and the meeting
+begins:</p>
+<pre><code>PJSIP/101-00000044             AM     host             small-room       host-menu        5501
+PJSIP/102-00000043             WE     guest            small-room       guest-menu       5502</code></pre>
+<p>If somebody says "I hear only music", look for the <code>w</code>:
+the host is missing, or came in through 6000. If somebody says "nobody
+hears me", look for the <code>m</code>: they pressed 1.</p>
+<h2 id="who-does-not-get-in">Who does not get in</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Reason</th>
+<th>The caller hears</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The host has locked the room with 2.</td>
+<td>"the conference is locked"</td>
+</tr>
+<tr>
+<td><code>max_members</code> people are inside.</td>
+<td>the same</td>
+</tr>
+<tr>
+<td>The PIN was wrong three times.</td>
+<td>"invalid PIN", then the call ends</td>
+</tr>
+</tbody>
+</table></div>
+<p>Asterisk has no message of its own for a full room. If somebody
+reports a locked room and nobody has locked it, count the people.</p>
+<p>The third case is missing in the log. Somebody can try PINs all night
+and leave no trace. <a class="src-link" href="../exercises/24/practice/24-wrong-pin.conf" target="_blank" rel="noopener"><code>exercises/24/practice/24-wrong-pin.conf</code></a>
+adds one. 4241 is a second door to the same room, for guests:</p>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode ini"><code class="sourceCode ini"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[meeting-door]</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="dt">exten </span><span class="ot">=</span><span class="st"> s,1,Answer()</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,ConfBridge(meeting,small-room,guest,guest-menu)</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Hangup()</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a><span class="co">; h runs when the call is over, however it ended.</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a><span class="dt">exten </span><span class="ot">=</span><span class="st"> h,1,ExecIf($[&quot;${CONFBRIDGE_RESULT}&quot; = &quot;FAILED&quot;]?Log(WARNING,Meeting room: ${CALLERID(num)} did not get in))</span></span></code></pre></div>
+<pre><code>WARNING[...] Ext. h: Meeting room: 5502 did not get in</code></pre>
+<p><code>h</code> is an extension that runs at the end of each call in
+its context. <code>ConfBridge</code> leaves its result in
+<code>CONFBRIDGE_RESULT</code>. The line also appears when somebody
+hangs up at the question for the PIN, so one line means little, and
+twenty in a row mean a lot. If you like it, let 6000 go to
+<code>meeting-door</code> as well. And choose a PIN with six digits or
+more for a room that can be reached from outside.</p>
 <h2 id="sound-in-a-conference">Sound in a conference</h2>
 <p>Asterisk mixes the sound of all people 50 times a second and sends
 everybody the mix without their own voice. That costs computing power.

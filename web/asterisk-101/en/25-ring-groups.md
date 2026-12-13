@@ -55,6 +55,36 @@ Call 2002 and reject the call on one of the two phones. Does the other one
 keep ringing? Then reject it on both.
 :::
 
+## One result for several phones
+
+Two phones ring, one is busy and one is not answered. What does `DIALSTATUS` say? 4251 in
+`exercises/25/practice/25-results.conf` rings both phones for eight seconds and shows the
+result:
+
+    $ sudo install -o asterisk -g asterisk -m 640 exercises/25/practice/25-results.conf /etc/asterisk/extensions.d/
+    $ sudo asterisk -rx "dialplan reload"
+
+We tried every combination:
+
+| 101 | 102 | The caller waits | `DIALSTATUS` |
+|---|---|---|---|
+| rings | rings | 8 seconds | `NOANSWER` |
+| busy | rings | 8 seconds | `NOANSWER` |
+| switched off | rings | 8 seconds | `NOANSWER` |
+| busy | busy | not at all | `BUSY` |
+| busy | switched off | not at all | `BUSY` |
+| switched off | switched off | not at all | `CHANUNAVAIL` |
+
+As long as one phone rings, the group rings. Only when *no* phone rings does `Dial` end early.
+So a caller who hears "nobody is available" at once has met a group in which everybody is busy
+or switched off, and one who hears it after 20 seconds has met an empty office.
+
+The second and third line hide a problem: one phone can be broken for weeks, and the group
+still works. Look at `pjsip show contacts` from time to time.
+
+A phone that is already in a call is rung as well. Most phones then play a short tone in the ear. If you do not want
+that, switch off *call waiting* in the phone. It then answers "busy".
+
 ## What the others see
 
 When one phone answers, Asterisk tells the others that the call was
@@ -80,8 +110,31 @@ group:
 whose calls it may take. While a phone of the group rings, dial `*8` on
 another one. The number is set in `features.conf`.
 
+103 calls 5501, the front desk is empty, and Office Two dials `*8`:
+
+    NOTICE[...] pickup.c: Pickup PJSIP/101-0000001c attempt by PJSIP/102-0000001d
+    -- PJSIP/102-0000001d answered PJSIP/103-0000001b
+    -- Channel PJSIP/102-0000001d joined 'simple_bridge' basic-bridge <457b69a7-...>
+    -- Channel PJSIP/103-0000001b joined 'simple_bridge' basic-bridge <457b69a7-...>
+
+The first line tells you who took whose call. 102 and 103 are now connected, and 101 stops
+ringing.
+
 `*8` works without an extension in the dialplan, as long as no pattern in
 the context of the phone matches it.
+
+`*8` takes any call that rings in the group. With ten phones, you may want to say which one.
+The file for 4251 has a second extension, for `*8` followed by the extension of the colleague:
+
+```ini
+exten = _*8550X,1,PickupChan(PJSIP/10${EXTEN:5})
+    same = n,Playback(vm-nobodyavail)
+    same = n,Hangup()
+```
+
+`*85501` takes the call at the front desk. This one does not look at `pickup_group`: every phone
+that can dial it can take the call. If nothing rings there, the log says `No target channel found
+for PJSIP/101`, and the next line plays a message.
 
 ## A ring group is not a queue
 

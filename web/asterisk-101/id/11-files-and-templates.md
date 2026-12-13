@@ -141,6 +141,44 @@ lihat dua endpoint. Keduanya berubah dengan satu kali edit. Opus adalah codec
 yang tetap baik di koneksi yang buruk. Linphone mendukungnya.
 :::
 
+## Nilai mana yang menang?
+
+Asterisk membaca baris dari template dulu, lalu baris dari section-nya. Untuk kebanyakan setting, baris
+terakhir yang menang. Contoh dengan dua tingkat:
+
+```ini
+[store-phone](!,phone)
+context=store
+direct_media=yes
+
+[103](store-phone)
+context=office
+auth=103
+aors=103
+```
+
+Hasilnya untuk 103: `context=office`, dari barisnya sendiri. `direct_media=yes`, dari `store-phone`.
+`force_rport=yes`, dari `phone`.
+
+Daftar codec berbeda. `allow` **menambahkan** ke yang sudah ada. Akun 103 seharusnya hanya memakai A-law, dan
+template-nya punya `allow=g722,ulaw,alaw`:
+
+| Ditulis di `[103]` | `pjsip show endpoint 103` |
+|---|---|
+| `allow=alaw` | `(g722\|ulaw\|alaw)` |
+| `disallow=all`, lalu `allow=alaw` | `(alaw)` |
+| `allow=!all,alaw` | `(alaw)` |
+| `allow=!ulaw` | `(g722\|alaw)` |
+
+Baris pertama tidak mengubah apa-apa. `!` di depan sebuah codec menghapusnya, dan `!all` menghapus semuanya.
+Setelah perubahan seperti ini, selalu lihat hasilnya, bukan file-nya.
+
+Inilah yang dikatakan log kalau nama template salah ketik:
+
+    WARNING[...] config.c: Inheritance requested, but category 'phon' does not exist, line 1 of /etc/asterisk/pjsip.d/a.conf
+
+Pesannya muncul berkali-kali, dan `pjsip reload` tetap menjawab `reloaded successfully`.
+
 ## Dua perangkat untuk satu akun
 
 `max_contacts=1` berarti akun itu bisa dipakai oleh satu perangkat. Yang

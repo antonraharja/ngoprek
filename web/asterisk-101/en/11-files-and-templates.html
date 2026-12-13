@@ -271,6 +271,60 @@ them.</p>
 endpoints. Both have changed, with one edit. Opus is a codec that copes
 well with poor connections. Linphone supports it.</p>
 </div>
+<h2 id="which-value-wins">Which value wins?</h2>
+<p>Asterisk reads the lines from the template first, then the ones of
+the section. For most settings, the last line wins. An example with two
+levels:</p>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode ini"><code class="sourceCode ini"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[store-phone]</span><span class="dt">(!,phone)</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="dt">context</span><span class="ot">=</span><span class="st">store</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="dt">direct_media</span><span class="ot">=</span><span class="kw">yes</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="kw">[103]</span><span class="dt">(store-phone)</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a><span class="dt">context</span><span class="ot">=</span><span class="st">office</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a><span class="dt">auth</span><span class="ot">=</span><span class="dv">103</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a><span class="dt">aors</span><span class="ot">=</span><span class="dv">103</span></span></code></pre></div>
+<p>The result for 103: <code>context=office</code>, from its own lines.
+<code>direct_media=yes</code>, from <code>store-phone</code>.
+<code>force_rport=yes</code>, from <code>phone</code>.</p>
+<p>Lists of codecs are different. <code>allow</code>
+<strong>adds</strong> to what is already there. Account 103 is meant to
+use A-law only, and the template has
+<code>allow=g722,ulaw,alaw</code>:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Written in <code>[103]</code></th>
+<th><code>pjsip show endpoint 103</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>allow=alaw</code></td>
+<td><code>(g722|ulaw|alaw)</code></td>
+</tr>
+<tr>
+<td><code>disallow=all</code>, then <code>allow=alaw</code></td>
+<td><code>(alaw)</code></td>
+</tr>
+<tr>
+<td><code>allow=!all,alaw</code></td>
+<td><code>(alaw)</code></td>
+</tr>
+<tr>
+<td><code>allow=!ulaw</code></td>
+<td><code>(g722|alaw)</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>The first line changes nothing at all. <code>!</code> in front of a
+codec removes it, and <code>!all</code> removes everything. After a
+change like this, always look at the result, not at the file.</p>
+<p>This is what the log says when the name of a template is
+misspelled:</p>
+<pre><code>WARNING[...] config.c: Inheritance requested, but category &#39;phon&#39; does not exist, line 1 of /etc/asterisk/pjsip.d/a.conf</code></pre>
+<p>It appears many times, and <code>pjsip reload</code> still answers
+<code>reloaded successfully</code>.</p>
 <h2 id="two-devices-for-one-account">Two devices for one account</h2>
 <p><code>max_contacts=1</code> means that the account can be used by one
 device. Who logs in last wins. If somebody wants a desk phone and an app

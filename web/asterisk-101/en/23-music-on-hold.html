@@ -203,6 +203,59 @@ countries. Use music whose licence allows it, or record your own.</p>
 you shortly. Our opening hours are ...". Save it as a file in the same
 directory. Asterisk only finds new files after
 <code>moh reload</code>.</p>
+<h2 id="when-there-is-no-music">When there is no music</h2>
+<p>Dial 87 with the console open. We put different mistakes into a class
+and looked at the result:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>What was wrong</th>
+<th>The caller hears</th>
+<th>In the console</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A WAV file in stereo</td>
+<td>silence</td>
+<td><code>Not in mono 2</code> and <code>Unable to open file</code></td>
+</tr>
+<tr>
+<td>An MP3 file, not converted</td>
+<td>silence</td>
+<td><code>does not exist in any format</code></td>
+</tr>
+<tr>
+<td>The directory is empty</td>
+<td>the class <code>default</code></td>
+<td><code>Music on Hold class '...' not found in memory</code></td>
+</tr>
+<tr>
+<td>The name of the class is misspelled</td>
+<td>the class <code>default</code></td>
+<td>the same</td>
+</tr>
+</tbody>
+</table></div>
+<p>A file copied from a music collection, without <code>sox</code>, is
+the first case:</p>
+<pre><code>-- Started music on hold, class &#39;company&#39;, on channel &#39;PJSIP/101-0000003a&#39;
+WARNING[...] format_wav.c: Not in mono 2
+WARNING[...] res_musiconhold.c: Unable to open file &#39;/var/lib/asterisk/moh/company/song&#39;: No such file or directory
+-- Stopped music on hold on PJSIP/101-0000003a</code></pre>
+<p>The message <code>No such file or directory</code> is misleading: the
+file is there. Asterisk could not read it, so it tried the next format
+and found none. <code>soxi</code>, which comes with <code>sox</code>,
+shows what is in a file:</p>
+<pre><code>$ soxi song.wav
+Channels       : 2
+Sample Rate    : 44100
+Precision      : 16-bit</code></pre>
+<p>It should say 1, 8000 and 16-bit.</p>
+<p>The wrong music is a good sign. If callers hear the pieces from the
+package in place of yours, Asterisk did not find your class.
+<code>moh show classes</code> lists the ones it knows. A class without
+files is not in the list.</p>
 <h2 id="who-hears-which-class">Who hears which class?</h2>
 <div class="table-wrap"><table>
 <thead>

@@ -210,6 +210,74 @@ $ sudo asterisk -rx &quot;dialplan reload&quot;</code></pre>
 <p>Call 2002 and reject the call on one of the two phones. Does the
 other one keep ringing? Then reject it on both.</p>
 </div>
+<h2 id="one-result-for-several-phones">One result for several
+phones</h2>
+<p>Two phones ring, one is busy and one is not answered. What does
+<code>DIALSTATUS</code> say? 4251 in
+<a class="src-link" href="../exercises/25/practice/25-results.conf" target="_blank" rel="noopener"><code>exercises/25/practice/25-results.conf</code></a> rings both phones for
+eight seconds and shows the result:</p>
+<pre><code>$ sudo install -o asterisk -g asterisk -m 640 exercises/25/practice/25-results.conf /etc/asterisk/extensions.d/
+$ sudo asterisk -rx &quot;dialplan reload&quot;</code></pre>
+<p>We tried every combination:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>101</th>
+<th>102</th>
+<th>The caller waits</th>
+<th><code>DIALSTATUS</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>rings</td>
+<td>rings</td>
+<td>8 seconds</td>
+<td><code>NOANSWER</code></td>
+</tr>
+<tr>
+<td>busy</td>
+<td>rings</td>
+<td>8 seconds</td>
+<td><code>NOANSWER</code></td>
+</tr>
+<tr>
+<td>switched off</td>
+<td>rings</td>
+<td>8 seconds</td>
+<td><code>NOANSWER</code></td>
+</tr>
+<tr>
+<td>busy</td>
+<td>busy</td>
+<td>not at all</td>
+<td><code>BUSY</code></td>
+</tr>
+<tr>
+<td>busy</td>
+<td>switched off</td>
+<td>not at all</td>
+<td><code>BUSY</code></td>
+</tr>
+<tr>
+<td>switched off</td>
+<td>switched off</td>
+<td>not at all</td>
+<td><code>CHANUNAVAIL</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>As long as one phone rings, the group rings. Only when <em>no</em>
+phone rings does <code>Dial</code> end early. So a caller who hears
+"nobody is available" at once has met a group in which everybody is busy
+or switched off, and one who hears it after 20 seconds has met an empty
+office.</p>
+<p>The second and third line hide a problem: one phone can be broken for
+weeks, and the group still works. Look at
+<code>pjsip show contacts</code> from time to time.</p>
+<p>A phone that is already in a call is rung as well. Most phones then
+play a short tone in the ear. If you do not want that, switch off
+<em>call waiting</em> in the phone. It then answers "busy".</p>
 <h2 id="what-the-others-see">What the others see</h2>
 <p>When one phone answers, Asterisk tells the others that the call was
 "answered elsewhere", so that they do not list it as missed. If the
@@ -228,8 +296,29 @@ pickup_group=1</code></pre>
 <code>pickup_group</code> the groups whose calls it may take. While a
 phone of the group rings, dial <code>*8</code> on another one. The
 number is set in <code>features.conf</code>.</p>
+<p>103 calls 5501, the front desk is empty, and Office Two dials
+<code>*8</code>:</p>
+<pre><code>NOTICE[...] pickup.c: Pickup PJSIP/101-0000001c attempt by PJSIP/102-0000001d
+-- PJSIP/102-0000001d answered PJSIP/103-0000001b
+-- Channel PJSIP/102-0000001d joined &#39;simple_bridge&#39; basic-bridge &lt;457b69a7-...&gt;
+-- Channel PJSIP/103-0000001b joined &#39;simple_bridge&#39; basic-bridge &lt;457b69a7-...&gt;</code></pre>
+<p>The first line tells you who took whose call. 102 and 103 are now
+connected, and 101 stops ringing.</p>
 <p><code>*8</code> works without an extension in the dialplan, as long
 as no pattern in the context of the phone matches it.</p>
+<p><code>*8</code> takes any call that rings in the group. With ten
+phones, you may want to say which one. The file for 4251 has a second
+extension, for <code>*8</code> followed by the extension of the
+colleague:</p>
+<div class="sourceCode" id="cb8"><pre
+class="sourceCode ini"><code class="sourceCode ini"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="dt">exten </span><span class="ot">=</span><span class="st"> _*8550X,1,PickupChan(PJSIP/10${EXTEN:5})</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Playback(vm-nobodyavail)</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Hangup()</span></span></code></pre></div>
+<p><code>*85501</code> takes the call at the front desk. This one does
+not look at <code>pickup_group</code>: every phone that can dial it can
+take the call. If nothing rings there, the log says
+<code>No target channel found for PJSIP/101</code>, and the next line
+plays a message.</p>
 <h2 id="a-ring-group-is-not-a-queue">A ring group is not a queue</h2>
 <p>In a ring group, every caller rings at the phones at the same moment.
 If everybody is busy, the next caller is lost. There is no waiting, no

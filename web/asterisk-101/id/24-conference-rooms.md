@@ -122,6 +122,65 @@ host dengan telepon kedua. Apa yang didengar tamu pada saat host datang?
 Tutup telepon host. Apa yang terjadi pada tamu?
 :::
 
+## Sebuah rapat, dilihat dari console
+
+102 menekan 6000 dan memasukkan PIN. Host belum ada:
+
+    $ sudo asterisk -rx "confbridge list meeting"
+    Channel                        Flags  User Profile     Bridge Profile   Menu             CallerID
+    ============================== ====== ================ ================ ================ ================
+    PJSIP/102-00000043             WEw    guest            small-room       guest-menu       5502
+
+Huruf di bawah `Flags` menunjukkan keadaan setiap orang:
+
+| Huruf | Arti |
+|---|---|
+| `W` | harus menunggu pengguna marked |
+| `w` | sedang menunggu sekarang |
+| `E` | diputus saat pengguna marked terakhir keluar |
+| `M` | pengguna marked |
+| `A` | administrator |
+| `m` | mikrofonnya mati |
+
+Lalu 101 menekan 6001. Huruf `w` hilang, dan rapatnya dimulai:
+
+    PJSIP/101-00000044             AM     host             small-room       host-menu        5501
+    PJSIP/102-00000043             WE     guest            small-room       guest-menu       5502
+
+Kalau seseorang berkata "saya hanya mendengar musik", cari huruf `w`: host-nya tidak ada, atau masuk lewat 6000.
+Kalau seseorang berkata "tidak ada yang mendengar saya", cari huruf `m`: ia menekan 1.
+
+## Siapa yang tidak bisa masuk
+
+| Alasan | Yang didengar penelepon |
+|---|---|
+| Host mengunci ruangnya dengan 2. | "the conference is locked" |
+| Sudah ada `max_members` orang di dalam. | sama |
+| PIN-nya salah tiga kali. | "invalid PIN", lalu panggilannya berakhir |
+
+Asterisk tidak punya pesan sendiri untuk ruang yang penuh. Kalau seseorang melaporkan ruang yang terkunci dan tidak
+ada yang menguncinya, hitung orangnya.
+
+Kasus ketiga tidak ada di log. Seseorang bisa mencoba PIN sepanjang malam tanpa meninggalkan jejak.
+`exercises/24/practice/24-wrong-pin.conf` menambahkannya. 4241 adalah pintu kedua ke ruang yang sama, untuk tamu:
+
+```ini
+[meeting-door]
+exten = s,1,Answer()
+    same = n,ConfBridge(meeting,small-room,guest,guest-menu)
+    same = n,Hangup()
+
+; h runs when the call is over, however it ended.
+exten = h,1,ExecIf($["${CONFBRIDGE_RESULT}" = "FAILED"]?Log(WARNING,Meeting room: ${CALLERID(num)} did not get in))
+```
+
+    WARNING[...] Ext. h: Meeting room: 5502 did not get in
+
+`h` adalah extension yang berjalan di akhir setiap panggilan di context-nya. `ConfBridge` meninggalkan hasilnya di
+`CONFBRIDGE_RESULT`. Barisnya juga muncul kalau seseorang menutup telepon saat ditanya PIN, jadi satu baris tidak
+berarti banyak, dan dua puluh baris berturut-turut berarti banyak. Kalau ini cocok untukmu, arahkan juga 6000 ke `meeting-door`. Dan pilih PIN dengan enam digit atau
+lebih untuk ruang yang bisa dihubungi dari luar.
+
 ## Suara dalam konferensi
 
 Asterisk mencampur suara semua orang 50 kali per detik dan mengirimkan
