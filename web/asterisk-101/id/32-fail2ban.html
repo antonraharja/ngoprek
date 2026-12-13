@@ -243,6 +243,89 @@ Status for the jail: asterisk
 <p>Lepaskan alamat itu dan masukkan kembali jaringan kantor ke
 <code>ignoreip</code>:</p>
 <pre><code>$ sudo fail2ban-client set asterisk unbanip 192.168.1.66</code></pre>
+<h2 id="lima-kegagalan-bukan-lima-percobaan">Lima kegagalan bukan lima
+percobaan</h2>
+<p>Fail2ban menghitung baris di log, bukan percobaan. Kami mengirim satu
+login yang salah untuk akun 101, dan satu untuk 999, yang tidak ada
+(dipersingkat; baris <code>ChallengeSent</code>, yang normal, tidak
+ditampilkan):</p>
+<pre><code>[20:56:33] SecurityEvent=&quot;ChallengeResponseFailed&quot; AccountID=&quot;101&quot;       RemoteAddress=&quot;IPV4/UDP/198.51.100.7/43040&quot;
+
+[20:57:32] SecurityEvent=&quot;InvalidAccountID&quot;        AccountID=&quot;999&quot;       RemoteAddress=&quot;IPV4/UDP/198.51.100.7/43040&quot;
+[20:57:32] SecurityEvent=&quot;InvalidAccountID&quot;        AccountID=&quot;999&quot;       RemoteAddress=&quot;IPV4/UDP/198.51.100.7/43040&quot;
+[20:57:32] SecurityEvent=&quot;ChallengeResponseFailed&quot; AccountID=&quot;&lt;unknown&gt;&quot; RemoteAddress=&quot;IPV4/UDP/198.51.100.7/43040&quot;</code></pre>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Percobaan</th>
+<th>Baris yang dihitung</th>
+<th>Diblokir setelah</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Akun yang ada, password salah</td>
+<td>1</td>
+<td>5 percobaan</td>
+</tr>
+<tr>
+<td>Akun yang tidak ada</td>
+<td>3</td>
+<td>2 percobaan</td>
+</tr>
+</tbody>
+</table></div>
+<p>Ini bagus untuk menghadapi program yang mencoba nama akun satu per
+satu. Tapi ini juga mengenai rekan kerja yang salah mengetik
+<em>username</em>: teleponnya mencoba lagi sendiri, dan diblokir setelah
+kali kedua. Jadi kalau sebuah telepon baru "tiba-tiba" tidak mendapat
+jawaban, lihat daftar alamat yang diblokir sebelum memeriksa
+teleponnya.</p>
+<p>Di ujung yang lain: empat password salah dalam sepuluh menit tidak
+pernah diblokir. Itu 24 per jam dan 576 per hari, dari satu alamat.
+Password seperti <code>1234</code> tidak akan bertahan sebulan, password
+acak dengan 16 karakter bertahan.</p>
+<h2 id="kalau-tidak-ada-yang-diblokir">Kalau tidak ada yang
+diblokir</h2>
+<p>Periksa dengan urutan ini:</p>
+<ol type="1">
+<li><p><strong>Apakah Asterisk menulis barisnya?</strong>
+<code>sudo tail /var/log/asterisk/security.log</code> setelah login yang
+salah.</p></li>
+<li><p><strong>Apakah filter mengenalinya?</strong> Bagian akhir output
+<code>fail2ban-regex</code>:</p>
+<pre><code>Failregex: 7 total
+|-  #) [# of hits] regular expression
+|   6) [7] ^SecurityEvent=&quot;(?:FailedACL|InvalidAccountID|ChallengeResponseFailed|InvalidPassword)&quot;...
+...
+Lines: 21 lines, 0 ignored, 7 matched, 14 missed</code></pre>
+<p><code>matched</code> harus lebih dari 0. <code>missed</code> itu
+normal: itu login yang berhasil.</p></li>
+<li><p><strong>Apakah alamatnya ada di daftar pengecualian?</strong>
+Kalau ya, <code>/var/log/fail2ban.log</code> menulis:</p>
+<pre><code>[asterisk] Ignore 192.168.1.101 by ip</code></pre>
+<p><code>sudo fail2ban-client get asterisk ignoreip</code> menampilkan
+daftarnya.</p></li>
+<li><p><strong>Apakah kamu baru saja me-restart fail2ban?</strong> Di
+pengujian kami, kegagalan pertama baru dibaca sampai setengah menit
+setelah fail2ban mulai. Dalam waktu itu percobaan keenam masih lolos.
+Setelahnya fail2ban bereaksi dalam satu detik.</p></li>
+</ol>
+<h2 id="diblokir-saat-sedang-menelepon">Diblokir saat sedang
+menelepon</h2>
+<p>Kami memblokir alamat sebuah telepon yang sedang dalam panggilan.
+Panggilannya berjalan terus, dengan suara di kedua arah: hanya port 5060
+dan 5061 yang diblokir, dan suara memakai port lain. Lalu teleponnya
+ditutup. Pesannya tidak sampai ke Asterisk, dan
+<code>core show channels</code> terus menampilkan panggilan itu:</p>
+<pre><code>1 active channel
+1 active call</code></pre>
+<p>Jadi pemblokiran tidak mengakhiri panggilan penipuan. Kalau kamu
+melihatnya, akhiri sendiri:</p>
+<pre><code>$ sudo asterisk -rx &quot;channel request hangup all&quot;</code></pre>
+<p>Ini mengakhiri <strong>semua</strong> panggilan. Dengan nama channel
+dari <code>core show channels</code> sebagai ganti <code>all</code>,
+hanya channel itu yang diakhiri.</p>
 <h2 id="urutan-aturan">Urutan aturan</h2>
 <p>Blokir dari Fail2ban berada sebelum aturan <code>ufw</code>. Alamat
 yang diblokir tidak bisa lagi menjangkau port 5060 dan 5061, walaupun
@@ -264,7 +347,10 @@ TLS.</li>
 </ul>
 <h2 id="ketahui-saat-hal-itu-terjadi">Ketahui saat hal itu terjadi</h2>
 <p>Laporan singkat setiap pagi membantumu melihat perubahan:</p>
-<pre><code>$ sudo zgrep -h &#39;NOTICE.*Ban&#39; /var/log/fail2ban.log* | awk &#39;{print $NF}&#39; | sort | uniq -c | sort -rn | head</code></pre>
+<pre><code>$ sudo zgrep -h &#39;\] Ban&#39; /var/log/fail2ban.log* | awk &#39;{print $NF}&#39; | sort | uniq -c | sort -rn | head</code></pre>
+<p><code>\] Ban</code> melewatkan baris <code>Restore Ban</code>.
+Fail2ban mengingat blokirnya dan menuliskannya lagi setelah setiap
+restart, jadi tanpa ini akan terhitung dua kali.</p>
 <p>Kamu sudah mengenal setiap bagian baris ini dari Bab 2, kecuali
 <code>awk '{print $NF}'</code>, yang mencetak kata terakhir dari sebuah
 baris.</p>

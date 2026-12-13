@@ -279,6 +279,93 @@ Asterisk tidak menyadari perubahan itu sendiri. Ada tiga cara:</p>
 </table></div>
 <p>Beberapa pengaturan, misalnya port jaringan, hanya dibaca saat
 Asterisk mulai berjalan.</p>
+<h2 id="reloaded-belum-berarti-diterima">"Reloaded" belum berarti
+"diterima"</h2>
+<p>Coba ini sekarang, selagi belum ada telepon yang bergantung padanya.
+<a class="src-link" href="../exercises/05/practice/extensions.conf" target="_blank" rel="noopener"><code>exercises/05/practice/extensions.conf</code></a> adalah dialplan
+dengan satu nomor:</p>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode ini"><code class="sourceCode ini"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[test]</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="dt">exten </span><span class="ot">=</span><span class="st"> 4051,1,Answer()</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Hangup()</span></span></code></pre></div>
+<p>Pasang, muat, lalu lihat apa yang dibaca Asterisk:</p>
+<pre><code>$ sudo install -o asterisk -g asterisk -m 640 exercises/05/practice/extensions.conf /etc/asterisk/
+$ sudo asterisk -rx &quot;dialplan reload&quot;
+Dialplan reloaded.
+$ sudo asterisk -rx &quot;dialplan show test&quot;
+[ Context &#39;test&#39; created by &#39;pbx_config&#39; ]
+  &#39;4051&#39; =&gt;         1. Answer()                                   [extensions.conf:5]
+                    2. Hangup()                                   [extensions.conf:6]
+-= 1 extension (2 priorities) in 1 context. =-</code></pre>
+<p><code>extensions.conf:5</code> adalah file dan barisnya. Bab 6 dan 7
+menjelaskan apa yang dilakukan baris-baris itu, dan Bab 6 mengganti file
+ini.</p>
+<p>Sekarang tambahkan nomor kedua ke file di direktori home kamu dengan
+<code>nano</code>:</p>
+<pre><code>exten = 4052,1,Answer()
+    same = n,Hangup()</code></pre>
+<p>Salin file itu, tapi "lupakan" pemiliknya:</p>
+<pre><code>$ sudo install -m 640 exercises/05/practice/extensions.conf /etc/asterisk/
+$ sudo asterisk -rx &quot;dialplan reload&quot;
+Dialplan reloaded.</code></pre>
+<p>Kelihatannya sama seperti tadi. Tapi <code>dialplan show test</code>
+masih hanya menampilkan 4051. File itu sekarang milik <code>root</code>,
+Asterisk tidak boleh membacanya, dan tetap memakai dialplan yang lama.
+Asterisk tidak menulis pesan apa pun tentang ini, di log pun tidak.
+Setelah restart berikutnya tidak ada dialplan lama yang bisa dipakai,
+dan perintahnya sendiri ikut hilang:</p>
+<pre><code>No such command &#39;dialplan reload&#39; (type &#39;core show help dialplan reload&#39; for other possible commands)</code></pre>
+<p>Ulangi baris <code>install</code> dengan
+<code>-o asterisk -g asterisk</code>, dan restart Asterisk kalau tadi
+kamu sudah me-restart-nya.</p>
+<p>Kami membuat kesalahan lain di file yang sama. Setiap kali jawabannya
+<code>Dialplan reloaded.</code>:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Kesalahannya</th>
+<th><code>messages.log</code></th>
+<th>Yang dipakai Asterisk</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pemiliknya <code>root</code></td>
+<td>tidak ada</td>
+<td>dialplan yang lama</td>
+</tr>
+<tr>
+<td><code>[test</code> tanpa kurung tutup</td>
+<td><code>parse error: no closing ']', line 4 of ...</code></td>
+<td>dialplan yang lama</td>
+</tr>
+<tr>
+<td><code>same n,Hangup()</code> tanpa <code>=</code></td>
+<td><code>No '=' (equal sign) in line 6 of ...</code></td>
+<td>yang baru tanpa baris ini</td>
+</tr>
+<tr>
+<td><code>Hangupp()</code></td>
+<td>tidak ada</td>
+<td>yang baru. Kesalahannya baru terlihat saat ada yang menelepon.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Jadi biasakan tiga langkah: salin, reload, dan
+<strong>lihat</strong>.</p>
+<pre><code>$ sudo asterisk -rx &quot;dialplan show test&quot;
+$ sudo tail -n 5 /var/log/asterisk/messages.log</code></pre>
+<p>Untuk telepon, langkah kedua adalah <code>pjsip reload</code> dan
+langkah ketiga <code>pjsip show endpoints</code>. Di sana, file yang
+tidak bisa dibaca memang meninggalkan pesan:
+<code>Unable to load config file 'pjsip.conf'</code>.</p>
+<div class="note">
+<p>Jangan kaget melihat log dari instalasi baru. Dengan file aslinya,
+server kami menulis sekitar 50 peringatan dan error saat pertama kali
+berjalan, misalnya tentang database dan kartu yang tidak ada. Lihat
+baris-baris <em>terakhir</em> setelah sebuah perubahan, bukan
+semuanya.</p>
+</div>
 <div class="try-this">
 <p>Hitung file konfigurasinya dengan
 <code>ls /etc/asterisk | wc -l</code>. Lalu buka dua file yang namanya
@@ -307,7 +394,18 @@ muncul, repositori <em>universe</em> tidak aktif:
 </tr>
 <tr>
 <td><code>status</code> menampilkan <code>failed</code></td>
-<td>Baca penyebabnya: <code>journalctl -u asterisk -n 50</code>.</td>
+<td>Baca penyebabnya di akhir
+<code>/var/log/asterisk/messages.log</code>, misalnya
+<code>'modules.conf' invalid or missing</code>.
+<code>journalctl -u asterisk -n 50</code> hanya mengatakan bahwa
+programnya berakhir: service-nya tidak meneruskan pesan Asterisk sendiri
+ke sana.</td>
+</tr>
+<tr>
+<td><code>No such command 'dialplan reload'</code></td>
+<td>Saat mulai berjalan, Asterisk tidak bisa membaca
+<code>extensions.conf</code>. Periksa pemiliknya, lalu
+<code>sudo systemctl restart asterisk</code>.</td>
 </tr>
 </tbody>
 </table></div>

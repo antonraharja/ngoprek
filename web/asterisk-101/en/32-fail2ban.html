@@ -242,6 +242,86 @@ Status for the jail: asterisk
 <p>Release the address and put the office back into
 <code>ignoreip</code>:</p>
 <pre><code>$ sudo fail2ban-client set asterisk unbanip 192.168.1.66</code></pre>
+<h2 id="five-failures-are-not-five-attempts">Five failures are not five
+attempts</h2>
+<p>Fail2ban counts lines in the log, not attempts. We sent one wrong
+login for the account 101, and one for 999, which does not exist
+(shortened; the line <code>ChallengeSent</code>, which is normal, is
+left out):</p>
+<pre><code>[20:56:33] SecurityEvent=&quot;ChallengeResponseFailed&quot; AccountID=&quot;101&quot;       RemoteAddress=&quot;IPV4/UDP/198.51.100.7/43040&quot;
+
+[20:57:32] SecurityEvent=&quot;InvalidAccountID&quot;        AccountID=&quot;999&quot;       RemoteAddress=&quot;IPV4/UDP/198.51.100.7/43040&quot;
+[20:57:32] SecurityEvent=&quot;InvalidAccountID&quot;        AccountID=&quot;999&quot;       RemoteAddress=&quot;IPV4/UDP/198.51.100.7/43040&quot;
+[20:57:32] SecurityEvent=&quot;ChallengeResponseFailed&quot; AccountID=&quot;&lt;unknown&gt;&quot; RemoteAddress=&quot;IPV4/UDP/198.51.100.7/43040&quot;</code></pre>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Attempt</th>
+<th>Lines that count</th>
+<th>Blocked after</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Known account, wrong password</td>
+<td>1</td>
+<td>5 attempts</td>
+</tr>
+<tr>
+<td>Unknown account</td>
+<td>3</td>
+<td>2 attempts</td>
+</tr>
+</tbody>
+</table></div>
+<p>This is good against programs that try one account name after the
+other. It also hits a colleague who mistypes the <em>username</em>: the
+phone tries again by itself, and is blocked after the second time. So if
+a new phone "suddenly" gets no answer, look at the list of blocked
+addresses before you look at the phone.</p>
+<p>The other end of the scale: four wrong passwords in ten minutes are
+never blocked. That is 24 an hour and 576 a day, from one address. A
+password such as <code>1234</code> does not survive a month of that, a
+random one with 16 characters does.</p>
+<h2 id="when-nobody-is-blocked">When nobody is blocked</h2>
+<p>Check in this order:</p>
+<ol type="1">
+<li><p><strong>Does Asterisk write the line?</strong>
+<code>sudo tail /var/log/asterisk/security.log</code> after a wrong
+login.</p></li>
+<li><p><strong>Does the filter recognise it?</strong> The end of the
+output of <code>fail2ban-regex</code>:</p>
+<pre><code>Failregex: 7 total
+|-  #) [# of hits] regular expression
+|   6) [7] ^SecurityEvent=&quot;(?:FailedACL|InvalidAccountID|ChallengeResponseFailed|InvalidPassword)&quot;...
+...
+Lines: 21 lines, 0 ignored, 7 matched, 14 missed</code></pre>
+<p><code>matched</code> must be more than 0. <code>missed</code> is
+normal: these are the successful logins.</p></li>
+<li><p><strong>Is the address on the list of exceptions?</strong> Then
+<code>/var/log/fail2ban.log</code> says:</p>
+<pre><code>[asterisk] Ignore 192.168.1.101 by ip</code></pre>
+<p><code>sudo fail2ban-client get asterisk ignoreip</code> shows the
+list.</p></li>
+<li><p><strong>Did you restart fail2ban a moment ago?</strong> In our
+tests, it read the first failures only up to half a minute after the
+start. In this time a sixth attempt got through. Later it reacted within
+a second.</p></li>
+</ol>
+<h2 id="blocked-during-a-call">Blocked during a call</h2>
+<p>We blocked the address of a phone that was in a call. The call went
+on, with sound in both directions: only ports 5060 and 5061 are blocked,
+and sound uses others. Then the phone hung up. Its message did not reach
+Asterisk, and <code>core show channels</code> went on showing the
+call:</p>
+<pre><code>1 active channel
+1 active call</code></pre>
+<p>So a ban does not end a fraudulent call. If you see one, end it
+yourself:</p>
+<pre><code>$ sudo asterisk -rx &quot;channel request hangup all&quot;</code></pre>
+<p>This ends <strong>all</strong> calls. With the name of a channel from
+<code>core show channels</code> in place of <code>all</code>, it ends
+only that one.</p>
 <h2 id="the-order-of-the-rules">The order of the rules</h2>
 <p>Fail2ban's blocks come before the rules of <code>ufw</code>. An
 address that is blocked cannot reach port 5060 and 5061 any more, even
@@ -261,7 +341,10 @@ provider in <code>ignoreip</code>, and to use TLS.</li>
 </ul>
 <h2 id="know-when-it-happens">Know when it happens</h2>
 <p>A short report every morning helps you notice changes:</p>
-<pre><code>$ sudo zgrep -h &#39;NOTICE.*Ban&#39; /var/log/fail2ban.log* | awk &#39;{print $NF}&#39; | sort | uniq -c | sort -rn | head</code></pre>
+<pre><code>$ sudo zgrep -h &#39;\] Ban&#39; /var/log/fail2ban.log* | awk &#39;{print $NF}&#39; | sort | uniq -c | sort -rn | head</code></pre>
+<p><code>\] Ban</code> leaves out the lines <code>Restore Ban</code>.
+Fail2ban remembers its blocks and writes them again after each restart,
+so they would be counted twice.</p>
 <p>You know every part of this line from Chapter 2, except
 <code>awk '{print $NF}'</code>, which prints the last word of a
 line.</p>

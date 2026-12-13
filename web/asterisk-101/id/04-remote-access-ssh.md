@@ -31,6 +31,29 @@ terhubung. Hapus yang lama dengan `ssh-keygen -R 192.168.1.12`.
 
 Mulai sekarang, `$ ` di buku ini berarti: diketik di server, lewat SSH.
 
+### Benarkah ini serverku?
+
+Kebanyakan orang mengetik `yes` tanpa melihat. Kamu bisa memeriksanya.
+Login di layar mesin virtual dan tampilkan fingerprint-nya di sana:
+
+    $ ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub
+    256 SHA256:HmpUHxmQ62DL3sEKZaDyDQHU60XtH9LkVBZMQydRGx8 root@pbx (ED25519)
+
+Isinya harus sama dengan yang ditampilkan `ssh` sebelum kamu mengetik
+`yes`. Kalau nanti berubah, `ssh` menolak terhubung:
+
+    @    WARNING: REMOTE HOST IDENTIFICATION HAS CHANGED!     @
+    ...
+    The fingerprint for the ED25519 key sent by the remote host is
+    SHA256:HmpUHxmQ62DL3sEKZaDyDQHU60XtH9LkVBZMQydRGx8.
+    ...
+    Host key verification failed.
+
+Ada penyebab yang tidak berbahaya: kamu menginstal ulang server, atau mesin
+lain sekarang memakai alamat ini. Kalau bukan keduanya, jangan hapus
+fingerprint yang lama dan jangan ketik password-mu. Bandingkan dulu di
+layar server itu sendiri.
+
 ## Key sebagai pengganti password
 
 Password bisa ditebak. Server di internet menerima percobaan login sepanjang
@@ -58,6 +81,54 @@ Di macOS dan Linux:
 
 Login lagi. Sekarang `ssh` meminta passphrase milik key, bukan password
 server.
+
+## Kalau key tidak berfungsi
+
+Komputermu hanya mengatakan ini, apa pun penyebabnya:
+
+    budi@192.168.1.12: Permission denied (publickey,password).
+
+Server tidak memberi tahu orang asing lebih dari itu. Penyebabnya ada di
+log server sendiri. Login dengan password atau di layar server, lalu
+jalankan `journalctl -u ssh -n 20`. Contohnya:
+
+    Authentication refused: bad ownership or modes for file /home/budi/.ssh/authorized_keys
+    Connection closed by authenticating user budi 192.168.1.101 port 40386 [preauth]
+
+Kami membuat setiap kesalahan ini satu kali:
+
+| Di log server | Kesalahannya |
+|---|---|
+| `bad ownership or modes for file .../authorized_keys` | Orang lain boleh menulis ke file itu. `chmod 600 .ssh/authorized_keys` |
+| `bad ownership or modes for directory /home/budi` | Orang lain boleh menulis ke direktori home. `chmod 750 /home/budi` |
+| `Could not open user 'budi' authorized keys ...: Permission denied` | File itu milik `root`, karena dibuat dengan `sudo`. `sudo chown budi:budi .ssh/authorized_keys` |
+| `Invalid user bodi` | Username-nya salah ketik. |
+| hanya `Connection closed by authenticating user budi` | Server tidak mengenal key itu. Key-nya belum pernah disalin, atau barisnya terpotong menjadi beberapa baris saat ditempel. |
+
+Yang kedua sering mengejutkan: file-nya sudah benar, tapi siapa pun yang boleh
+menulis ke direktorinya bisa menaruh file lain sebagai gantinya. Karena itu
+`ssh` menolak.
+
+Satu kesalahan ada di sisimu. Kalau orang lain boleh membaca *private* key,
+`ssh` menampilkan `UNPROTECTED PRIVATE KEY FILE!` dan tidak memakainya. Di
+macOS dan Linux, `chmod 600 ~/.ssh/id_ed25519` memperbaikinya.
+
+Untuk melihat key mana yang ditawarkan komputermu, tambahkan `-v`:
+
+    ssh -v budi@192.168.1.12
+    ...
+    debug1: Offering public key: /home/budi/.ssh/id_ed25519 ED25519 SHA256:xvq3jTR0...
+    debug1: Server accepts key: /home/budi/.ssh/id_ed25519 ED25519 SHA256:xvq3jTR0...
+
+Kalau baris `debug1` yang kedua tidak ada, server tidak menerima key itu.
+
+::: note
+Setelah beberapa percobaan gagal, jawabannya berubah menjadi
+`Connection closed by 192.168.1.12 port 22`, walaupun kesalahannya sudah kamu
+perbaiki. Server membuat alamatmu menunggu. Di pengujian kami 18 detik setelah
+kegagalan keempat. Log-nya menyebut `penalty: failed authentication`. Tunggu
+satu menit, lalu coba lagi.
+:::
 
 ## Nama pendek
 
@@ -124,6 +195,33 @@ masih berfungsi. Kalau tidak, pakai jendela pertama untuk menghapus file itu
 dan reload lagi. Dengan mesin virtual, kamu selalu bisa login di layarnya
 sendiri. Dengan server di kota lain, tidak bisa.
 :::
+
+### Mengapa nama file-nya diawali 10
+
+`sshd` membaca file-file di `sshd_config.d` menurut abjad, dan nilai
+**pertama** yang ditemukan untuk sebuah opsi yang berlaku. Installer Ubuntu
+mungkin sudah menaruh file bernama `50-cloud-init.conf` di sana, dengan baris
+`PasswordAuthentication yes`. Kami mencoba kedua urutannya:
+
+| File-mu | Juga ada | Password |
+|---|---|---|
+| `10-keys-only.conf` | `50-cloud-init.conf` | mati |
+| `90-keys-only.conf` | `50-cloud-init.conf` | **aktif** |
+
+Pada kasus kedua, `sshd -t` tidak melaporkan apa pun, karena kedua file-nya
+benar. `sshd -T`, dengan T besar, menampilkan nilai yang dipakai:
+
+    $ sudo sshd -T | grep -E '^(passwordauth|permitroot)'
+    permitrootlogin no
+    passwordauthentication no
+
+Opsi yang salah ketik adalah error, dan `sshd -t` menyebut file dan barisnya:
+
+    $ sudo sshd -t
+    /etc/ssh/sshd_config.d/20-typo.conf: line 1: Bad configuration option: PasswordAuthentification
+    /etc/ssh/sshd_config.d/20-typo.conf: terminating, 1 bad configuration options
+
+Perbaiki dulu sebelum kamu me-reload.
 
 ## Lihat siapa yang mencoba masuk
 

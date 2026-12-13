@@ -172,6 +172,25 @@ ini. Lalu ketik password-mu. Prompt berubah menjadi
 </div>
 <p>Mulai sekarang, <code>$ </code> di buku ini berarti: diketik di
 server, lewat SSH.</p>
+<h3 id="benarkah-ini-serverku">Benarkah ini serverku?</h3>
+<p>Kebanyakan orang mengetik <code>yes</code> tanpa melihat. Kamu bisa
+memeriksanya. Login di layar mesin virtual dan tampilkan fingerprint-nya
+di sana:</p>
+<pre><code>$ ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub
+256 SHA256:HmpUHxmQ62DL3sEKZaDyDQHU60XtH9LkVBZMQydRGx8 root@pbx (ED25519)</code></pre>
+<p>Isinya harus sama dengan yang ditampilkan <code>ssh</code> sebelum
+kamu mengetik <code>yes</code>. Kalau nanti berubah, <code>ssh</code>
+menolak terhubung:</p>
+<pre><code>@    WARNING: REMOTE HOST IDENTIFICATION HAS CHANGED!     @
+...
+The fingerprint for the ED25519 key sent by the remote host is
+SHA256:HmpUHxmQ62DL3sEKZaDyDQHU60XtH9LkVBZMQydRGx8.
+...
+Host key verification failed.</code></pre>
+<p>Ada penyebab yang tidak berbahaya: kamu menginstal ulang server, atau
+mesin lain sekarang memakai alamat ini. Kalau bukan keduanya, jangan
+hapus fingerprint yang lama dan jangan ketik password-mu. Bandingkan
+dulu di layar server itu sendiri.</p>
 <h2 id="key-sebagai-pengganti-password">Key sebagai pengganti
 password</h2>
 <p>Password bisa ditebak. Server di internet menerima percobaan login
@@ -195,6 +214,75 @@ yang menyalin file-nya.</p>
 <pre><code>ssh-copy-id budi@192.168.1.12</code></pre>
 <p>Login lagi. Sekarang <code>ssh</code> meminta passphrase milik key,
 bukan password server.</p>
+<h2 id="kalau-key-tidak-berfungsi">Kalau key tidak berfungsi</h2>
+<p>Komputermu hanya mengatakan ini, apa pun penyebabnya:</p>
+<pre><code>budi@192.168.1.12: Permission denied (publickey,password).</code></pre>
+<p>Server tidak memberi tahu orang asing lebih dari itu. Penyebabnya ada
+di log server sendiri. Login dengan password atau di layar server, lalu
+jalankan <code>journalctl -u ssh -n 20</code>. Contohnya:</p>
+<pre><code>Authentication refused: bad ownership or modes for file /home/budi/.ssh/authorized_keys
+Connection closed by authenticating user budi 192.168.1.101 port 40386 [preauth]</code></pre>
+<p>Kami membuat setiap kesalahan ini satu kali:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Di log server</th>
+<th>Kesalahannya</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bad ownership or modes for file .../authorized_keys</code></td>
+<td>Orang lain boleh menulis ke file itu.
+<code>chmod 600 .ssh/authorized_keys</code></td>
+</tr>
+<tr>
+<td><code>bad ownership or modes for directory /home/budi</code></td>
+<td>Orang lain boleh menulis ke direktori home.
+<code>chmod 750 /home/budi</code></td>
+</tr>
+<tr>
+<td><code>Could not open user 'budi' authorized keys ...: Permission denied</code></td>
+<td>File itu milik <code>root</code>, karena dibuat dengan
+<code>sudo</code>.
+<code>sudo chown budi:budi .ssh/authorized_keys</code></td>
+</tr>
+<tr>
+<td><code>Invalid user bodi</code></td>
+<td>Username-nya salah ketik.</td>
+</tr>
+<tr>
+<td>hanya
+<code>Connection closed by authenticating user budi</code></td>
+<td>Server tidak mengenal key itu. Key-nya belum pernah disalin, atau
+barisnya terpotong menjadi beberapa baris saat ditempel.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Yang kedua sering mengejutkan: file-nya sudah benar, tapi siapa pun
+yang boleh menulis ke direktorinya bisa menaruh file lain sebagai
+gantinya. Karena itu <code>ssh</code> menolak.</p>
+<p>Satu kesalahan ada di sisimu. Kalau orang lain boleh membaca
+<em>private</em> key, <code>ssh</code> menampilkan
+<code>UNPROTECTED PRIVATE KEY FILE!</code> dan tidak memakainya. Di
+macOS dan Linux, <code>chmod 600 ~/.ssh/id_ed25519</code>
+memperbaikinya.</p>
+<p>Untuk melihat key mana yang ditawarkan komputermu, tambahkan
+<code>-v</code>:</p>
+<pre><code>ssh -v budi@192.168.1.12
+...
+debug1: Offering public key: /home/budi/.ssh/id_ed25519 ED25519 SHA256:xvq3jTR0...
+debug1: Server accepts key: /home/budi/.ssh/id_ed25519 ED25519 SHA256:xvq3jTR0...</code></pre>
+<p>Kalau baris <code>debug1</code> yang kedua tidak ada, server tidak
+menerima key itu.</p>
+<div class="note">
+<p>Setelah beberapa percobaan gagal, jawabannya berubah menjadi
+<code>Connection closed by 192.168.1.12 port 22</code>, walaupun
+kesalahannya sudah kamu perbaiki. Server membuat alamatmu menunggu. Di
+pengujian kami 18 detik setelah kegagalan keempat. Log-nya menyebut
+<code>penalty: failed authentication</code>. Tunggu satu menit, lalu
+coba lagi.</p>
+</div>
 <h2 id="nama-pendek">Nama pendek</h2>
 <p>Kamu tidak perlu mengetik alamatnya setiap kali. Di komputermu
 sendiri, buat file <code>config</code> (tanpa ekstensi) di folder
@@ -233,10 +321,10 @@ direktori home dulu, lalu dari situ dipasang ke tempatnya dengan
 password</h2>
 <p>Kalau key sudah berfungsi, password tidak diperlukan lagi. File
 <a class="src-link" href="../exercises/04/10-keys-only.conf" target="_blank" rel="noopener"><code>exercises/04/10-keys-only.conf</code></a> mematikannya:</p>
-<div class="sourceCode" id="cb9"><pre
-class="sourceCode ini"><code class="sourceCode ini"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="dt">PasswordAuthentication no</span></span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="dt">KbdInteractiveAuthentication no</span></span>
-<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="dt">PermitRootLogin no</span></span></code></pre></div>
+<div class="sourceCode" id="cb14"><pre
+class="sourceCode ini"><code class="sourceCode ini"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="dt">PasswordAuthentication no</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="dt">KbdInteractiveAuthentication no</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="dt">PermitRootLogin no</span></span></code></pre></div>
 <p>Di server:</p>
 <pre><code>$ sudo install -m 644 exercises/04/10-keys-only.conf /etc/ssh/sshd_config.d/
 $ sudo sshd -t
@@ -250,6 +338,47 @@ untuk menghapus file itu dan reload lagi. Dengan mesin virtual, kamu
 selalu bisa login di layarnya sendiri. Dengan server di kota lain, tidak
 bisa.</p>
 </div>
+<h3 id="mengapa-nama-file-nya-diawali-10">Mengapa nama file-nya diawali
+10</h3>
+<p><code>sshd</code> membaca file-file di <code>sshd_config.d</code>
+menurut abjad, dan nilai <strong>pertama</strong> yang ditemukan untuk
+sebuah opsi yang berlaku. Installer Ubuntu mungkin sudah menaruh file
+bernama <code>50-cloud-init.conf</code> di sana, dengan baris
+<code>PasswordAuthentication yes</code>. Kami mencoba kedua
+urutannya:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>File-mu</th>
+<th>Juga ada</th>
+<th>Password</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>10-keys-only.conf</code></td>
+<td><code>50-cloud-init.conf</code></td>
+<td>mati</td>
+</tr>
+<tr>
+<td><code>90-keys-only.conf</code></td>
+<td><code>50-cloud-init.conf</code></td>
+<td><strong>aktif</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>Pada kasus kedua, <code>sshd -t</code> tidak melaporkan apa pun,
+karena kedua file-nya benar. <code>sshd -T</code>, dengan T besar,
+menampilkan nilai yang dipakai:</p>
+<pre><code>$ sudo sshd -T | grep -E &#39;^(passwordauth|permitroot)&#39;
+permitrootlogin no
+passwordauthentication no</code></pre>
+<p>Opsi yang salah ketik adalah error, dan <code>sshd -t</code> menyebut
+file dan barisnya:</p>
+<pre><code>$ sudo sshd -t
+/etc/ssh/sshd_config.d/20-typo.conf: line 1: Bad configuration option: PasswordAuthentification
+/etc/ssh/sshd_config.d/20-typo.conf: terminating, 1 bad configuration options</code></pre>
+<p>Perbaiki dulu sebelum kamu me-reload.</p>
 <h2 id="lihat-siapa-yang-mencoba-masuk">Lihat siapa yang mencoba
 masuk</h2>
 <p>Setiap login dicatat:</p>

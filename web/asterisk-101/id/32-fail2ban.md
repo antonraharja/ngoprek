@@ -96,6 +96,78 @@ Lepaskan alamat itu dan masukkan kembali jaringan kantor ke `ignoreip`:
 
     $ sudo fail2ban-client set asterisk unbanip 192.168.1.66
 
+## Lima kegagalan bukan lima percobaan
+
+Fail2ban menghitung baris di log, bukan percobaan. Kami mengirim satu login
+yang salah untuk akun 101, dan satu untuk 999, yang tidak ada (dipersingkat;
+baris `ChallengeSent`, yang normal, tidak ditampilkan):
+
+    [20:56:33] SecurityEvent="ChallengeResponseFailed" AccountID="101"       RemoteAddress="IPV4/UDP/198.51.100.7/43040"
+
+    [20:57:32] SecurityEvent="InvalidAccountID"        AccountID="999"       RemoteAddress="IPV4/UDP/198.51.100.7/43040"
+    [20:57:32] SecurityEvent="InvalidAccountID"        AccountID="999"       RemoteAddress="IPV4/UDP/198.51.100.7/43040"
+    [20:57:32] SecurityEvent="ChallengeResponseFailed" AccountID="<unknown>" RemoteAddress="IPV4/UDP/198.51.100.7/43040"
+
+| Percobaan | Baris yang dihitung | Diblokir setelah |
+|---|---|---|
+| Akun yang ada, password salah | 1 | 5 percobaan |
+| Akun yang tidak ada | 3 | 2 percobaan |
+
+Ini bagus untuk menghadapi program yang mencoba nama akun satu per satu. Tapi
+ini juga mengenai rekan kerja yang salah mengetik *username*: teleponnya
+mencoba lagi sendiri, dan diblokir setelah kali kedua. Jadi kalau sebuah
+telepon baru "tiba-tiba" tidak mendapat jawaban, lihat daftar alamat yang
+diblokir sebelum memeriksa teleponnya.
+
+Di ujung yang lain: empat password salah dalam sepuluh menit tidak pernah
+diblokir. Itu 24 per jam dan 576 per hari, dari satu alamat. Password seperti
+`1234` tidak akan bertahan sebulan, password acak dengan 16 karakter bertahan.
+
+## Kalau tidak ada yang diblokir
+
+Periksa dengan urutan ini:
+
+1. **Apakah Asterisk menulis barisnya?**
+   `sudo tail /var/log/asterisk/security.log` setelah login yang salah.
+2. **Apakah filter mengenalinya?** Bagian akhir output `fail2ban-regex`:
+
+       Failregex: 7 total
+       |-  #) [# of hits] regular expression
+       |   6) [7] ^SecurityEvent="(?:FailedACL|InvalidAccountID|ChallengeResponseFailed|InvalidPassword)"...
+       ...
+       Lines: 21 lines, 0 ignored, 7 matched, 14 missed
+
+   `matched` harus lebih dari 0. `missed` itu normal: itu login yang
+   berhasil.
+3. **Apakah alamatnya ada di daftar pengecualian?** Kalau ya,
+   `/var/log/fail2ban.log` menulis:
+
+       [asterisk] Ignore 192.168.1.101 by ip
+
+   `sudo fail2ban-client get asterisk ignoreip` menampilkan daftarnya.
+4. **Apakah kamu baru saja me-restart fail2ban?** Di pengujian kami, kegagalan
+   pertama baru dibaca sampai setengah menit setelah fail2ban mulai. Dalam waktu
+   itu percobaan keenam masih lolos. Setelahnya fail2ban bereaksi dalam satu
+   detik.
+
+## Diblokir saat sedang menelepon
+
+Kami memblokir alamat sebuah telepon yang sedang dalam panggilan. Panggilannya
+berjalan terus, dengan suara di kedua arah: hanya port 5060 dan 5061 yang
+diblokir, dan suara memakai port lain. Lalu teleponnya ditutup. Pesannya tidak
+sampai ke Asterisk, dan `core show channels` terus menampilkan panggilan itu:
+
+    1 active channel
+    1 active call
+
+Jadi pemblokiran tidak mengakhiri panggilan penipuan. Kalau kamu melihatnya,
+akhiri sendiri:
+
+    $ sudo asterisk -rx "channel request hangup all"
+
+Ini mengakhiri **semua** panggilan. Dengan nama channel dari
+`core show channels` sebagai ganti `all`, hanya channel itu yang diakhiri.
+
 ## Urutan aturan
 
 Blokir dari Fail2ban berada sebelum aturan `ufw`. Alamat yang diblokir tidak
@@ -118,7 +190,11 @@ menampilkan semua jail yang aktif.
 
 Laporan singkat setiap pagi membantumu melihat perubahan:
 
-    $ sudo zgrep -h 'NOTICE.*Ban' /var/log/fail2ban.log* | awk '{print $NF}' | sort | uniq -c | sort -rn | head
+    $ sudo zgrep -h '\] Ban' /var/log/fail2ban.log* | awk '{print $NF}' | sort | uniq -c | sort -rn | head
+
+`\] Ban` melewatkan baris `Restore Ban`. Fail2ban mengingat blokirnya dan
+menuliskannya lagi setelah setiap restart, jadi tanpa ini akan terhitung dua
+kali.
 
 Kamu sudah mengenal setiap bagian baris ini dari Bab 2, kecuali
 `awk '{print $NF}'`, yang mencetak kata terakhir dari sebuah baris.

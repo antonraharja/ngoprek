@@ -274,6 +274,90 @@ notice the change by itself. There are three ways:</p>
 </tbody>
 </table></div>
 <p>Some settings, such as network ports, are only read at the start.</p>
+<h2 id="reloaded-does-not-mean-accepted">"Reloaded" does not mean
+"accepted"</h2>
+<p>Try this now, while no phone depends on it.
+<a class="src-link" href="../exercises/05/practice/extensions.conf" target="_blank" rel="noopener"><code>exercises/05/practice/extensions.conf</code></a> is a dialplan with
+one number:</p>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode ini"><code class="sourceCode ini"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[test]</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="dt">exten </span><span class="ot">=</span><span class="st"> 4051,1,Answer()</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Hangup()</span></span></code></pre></div>
+<p>Install it, load it, and look at what Asterisk has read:</p>
+<pre><code>$ sudo install -o asterisk -g asterisk -m 640 exercises/05/practice/extensions.conf /etc/asterisk/
+$ sudo asterisk -rx &quot;dialplan reload&quot;
+Dialplan reloaded.
+$ sudo asterisk -rx &quot;dialplan show test&quot;
+[ Context &#39;test&#39; created by &#39;pbx_config&#39; ]
+  &#39;4051&#39; =&gt;         1. Answer()                                   [extensions.conf:5]
+                    2. Hangup()                                   [extensions.conf:6]
+-= 1 extension (2 priorities) in 1 context. =-</code></pre>
+<p><code>extensions.conf:5</code> is the file and the line. Chapters 6
+and 7 explain what the lines do, and Chapter 6 replaces this file.</p>
+<p>Now add a second number to the file in your home directory with
+<code>nano</code>:</p>
+<pre><code>exten = 4052,1,Answer()
+    same = n,Hangup()</code></pre>
+<p>Copy it, but "forget" the owner:</p>
+<pre><code>$ sudo install -m 640 exercises/05/practice/extensions.conf /etc/asterisk/
+$ sudo asterisk -rx &quot;dialplan reload&quot;
+Dialplan reloaded.</code></pre>
+<p>It looks the same as before. But <code>dialplan show test</code>
+still lists only 4051. The file now belongs to <code>root</code>,
+Asterisk may not read it, and goes on with the old dialplan. It writes
+no message about this, not even in the log. After the next restart it
+has no old dialplan to fall back on, and the command itself is gone:</p>
+<pre><code>No such command &#39;dialplan reload&#39; (type &#39;core show help dialplan reload&#39; for other possible commands)</code></pre>
+<p>Repeat the <code>install</code> line with
+<code>-o asterisk -g asterisk</code>, and restart Asterisk if you
+restarted it before.</p>
+<p>We made other mistakes in the same file. Each time the answer was
+<code>Dialplan reloaded.</code>:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>The mistake</th>
+<th><code>messages.log</code></th>
+<th>What Asterisk uses</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The owner is <code>root</code></td>
+<td>nothing</td>
+<td>the old dialplan</td>
+</tr>
+<tr>
+<td><code>[test</code> without the closing bracket</td>
+<td><code>parse error: no closing ']', line 4 of ...</code></td>
+<td>the old dialplan</td>
+</tr>
+<tr>
+<td><code>same n,Hangup()</code> without <code>=</code></td>
+<td><code>No '=' (equal sign) in line 6 of ...</code></td>
+<td>the new one without this line</td>
+</tr>
+<tr>
+<td><code>Hangupp()</code></td>
+<td>nothing</td>
+<td>the new one. The mistake shows up when somebody calls.</td>
+</tr>
+</tbody>
+</table></div>
+<p>So make a habit of three steps: copy, reload, and
+<strong>look</strong>.</p>
+<pre><code>$ sudo asterisk -rx &quot;dialplan show test&quot;
+$ sudo tail -n 5 /var/log/asterisk/messages.log</code></pre>
+<p>For phones, the second step is <code>pjsip reload</code> and the
+third <code>pjsip show endpoints</code>. There, an unreadable file does
+leave a message:
+<code>Unable to load config file 'pjsip.conf'</code>.</p>
+<div class="note">
+<p>Do not be alarmed by the log of a fresh installation. With the
+original files, our server wrote about 50 warnings and errors at its
+first start, for example about databases and cards that do not exist.
+Look at the <em>last</em> lines after a change, not at all of them.</p>
+</div>
 <div class="try-this">
 <p>Count the configuration files with
 <code>ls /etc/asterisk | wc -l</code>. Then open two whose names you do
@@ -301,7 +385,16 @@ top.</p>
 </tr>
 <tr>
 <td><code>status</code> shows <code>failed</code></td>
-<td>Read the reason: <code>journalctl -u asterisk -n 50</code>.</td>
+<td>Read the reason at the end of
+<code>/var/log/asterisk/messages.log</code>, for example
+<code>'modules.conf' invalid or missing</code>.
+<code>journalctl -u asterisk -n 50</code> only says that the program
+ended: Asterisk's own messages do not go there.</td>
+</tr>
+<tr>
+<td><code>No such command 'dialplan reload'</code></td>
+<td>At its start, Asterisk could not read <code>extensions.conf</code>.
+Check the owner, then <code>sudo systemctl restart asterisk</code>.</td>
 </tr>
 </tbody>
 </table></div>

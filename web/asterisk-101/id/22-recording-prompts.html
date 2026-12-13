@@ -202,6 +202,106 @@ sejenak.</li>
 <p>Setelah <code>Playback</code>, variabel <code>PLAYBACKSTATUS</code>
 berisi <code>SUCCESS</code> atau <code>FAILED</code>. Kalau prompt-nya
 tidak ada, penelepon mendengar "invalid".</p>
+<h2 id="bagaimana-rekamannya-berakhir">Bagaimana rekamannya
+berakhir?</h2>
+<p>Baris <code>NoOp</code> menulis alasannya ke console:</p>
+<pre><code>[7501@office:5] NoOp(&quot;PJSIP/101-00000005&quot;, &quot;Recording ended with DTMF&quot;)</code></pre>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th><code>RECORD_STATUS</code></th>
+<th>Mengapa berakhir</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>DTMF</code></td>
+<td>Penelepon menekan <code>#</code>.</td>
+</tr>
+<tr>
+<td><code>TIMEOUT</code></td>
+<td>Batas maksimum tercapai, di sini dua menit.</td>
+</tr>
+<tr>
+<td><code>SILENCE</code></td>
+<td>Tidak ada yang berbicara selama waktu di nilai kedua. Dengan
+<code>0</code> ini tidak pernah terjadi.</td>
+</tr>
+<tr>
+<td><code>HANGUP</code></td>
+<td>Penelepon menutup telepon. Di sini kamu tidak melihatnya, karena
+setelah telepon ditutup dialplan tidak lanjut ke baris
+<code>NoOp</code>.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Dengan <code>3</code> sebagai ganti <code>0</code>, rekaman berhenti
+setelah tiga detik hening, dan Asterisk memotong bagian hening itu. Itu
+cocok untuk pesan pendek, tapi tidak untuk prompt: kamu boleh berhenti
+untuk bernapas.</p>
+<p>Sekarang coba sesuatu yang terjadi di setiap kantor. Rekam prompt 01,
+lalu tekan 7501 lagi, berubah pikiran setelah bunyi beep, dan langsung
+tutup telepon. Tekan 7601. Di pengujian kami terdengar "invalid". Lihat
+file-nya:</p>
+<pre><code>$ ls -l /var/lib/asterisk/sounds/custom/
+-rw-r--r-- 1 asterisk asterisk     44 Dec 12 21:02 prompt-01.wav
+-rw-r--r-- 1 asterisk asterisk 168596 Dec 12 21:02 prompt-02.wav</code></pre>
+<p>44 byte adalah header file WAV tanpa suara sama sekali.
+<code>Record</code> mengosongkan file lama saat mulai, bukan saat
+selesai, dan <code>k</code> menyimpan apa pun yang ada. Salam yang lama
+sudah hilang. Kalau kamu menutup telepon dua detik kemudian, hasilnya
+file berisi dua detik suara ruangan, dan itulah yang didengar
+penelepon.</p>
+<h2 id="dengarkan-dulu-baru-ganti">Dengarkan dulu, baru ganti</h2>
+<p>Solusinya adalah merekam ke tempat lain dulu.
+<a class="src-link" href="../exercises/22/practice/22-safe-record.conf" target="_blank" rel="noopener"><code>exercises/22/practice/22-safe-record.conf</code></a> menambahkan nomor
+<code>422101</code> sampai <code>422199</code>:</p>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode ini"><code class="sourceCode ini"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[prompts]</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="co">; 4221XX: record a draft of prompt XX. The old prompt stays until you press 1.</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="dt">exten </span><span class="ot">=</span><span class="st"> _4221XX,1,Answer()</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Wait(1)</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n(again),Record(recordings/draft-${EXTEN:4}.wav,0,120)</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,NoOp(Draft ended with ${RECORD_STATUS})</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n(listen),Playback(recordings/draft-${EXTEN:4})</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Read(KEY,vm-review,1,,1,10)</span></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,GotoIf($[&quot;${KEY}&quot; = &quot;1&quot;]?keep)</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,GotoIf($[&quot;${KEY}&quot; = &quot;2&quot;]?listen)</span></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,GotoIf($[&quot;${KEY}&quot; = &quot;3&quot;]?again)</span></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Playback(vm-goodbye)</span></span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Hangup()</span></span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n(keep),Set(DIR=${ASTDATADIR}/sounds/recordings)</span></span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,System(mv &quot;${DIR}/draft-${EXTEN:4}.wav&quot; &quot;${DIR}/prompt-${EXTEN:4}.wav&quot;)</span></span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,GotoIf($[&quot;${SYSTEMSTATUS}&quot; = &quot;SUCCESS&quot;]?saved)</span></span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Playback(something-terribly-wrong)</span></span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Hangup()</span></span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n(saved),Log(NOTICE,Prompt ${EXTEN:4} replaced by ${CALLERID(num)})</span></span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Playback(vm-msgsaved)</span></span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Hangup()</span></span></code></pre></div>
+<ol type="1">
+<li><p>Rekaman masuk ke <code>draft-01.wav</code>. Prompt yang sedang
+dipakai tidak berubah.</p></li>
+<li><p>Kamu mendengar draft itu, lalu <code>vm-review</code>: tekan 1
+untuk menerima, 2 untuk mendengarkan lagi, 3 untuk merekam ulang.
+Rekaman yang sama dipakai voicemail.</p></li>
+<li><p>Baru setelah tombol 1, <code>mv</code> menaruh draft di tempat
+prompt. Kalau kamu menutup telepon sebelum itu, tidak ada yang
+berubah.</p></li>
+<li><p><code>Log</code> mencatat siapa yang mengganti prompt yang
+mana:</p>
+<pre><code>NOTICE[...] Ext. 422101: Prompt 01 replaced by 5501</code></pre></li>
+</ol>
+<p><code>System</code> menjalankan perintah shell Linux. Itu berbahaya
+dengan teks yang bisa dipilih penelepon. Di sini satu-satunya bagian
+yang berubah adalah <code>${EXTEN:4}</code>, dan pattern
+<code>_4221XX</code> tidak meloloskan apa pun selain dua angka.
+<code>SYSTEMSTATUS</code> berisi <code>SUCCESS</code> kalau perintahnya
+berhasil.</p>
+<pre><code>$ sudo install -o asterisk -g asterisk -m 640 exercises/22/practice/22-safe-record.conf /etc/asterisk/extensions.d/
+$ sudo asterisk -rx &quot;dialplan reload&quot;</code></pre>
+<p>File ini menambah isi context <code>[prompts]</code>. Setelah kantor
+meng-include-nya (bagian berikutnya), nomor-nomor ini ikut
+berfungsi.</p>
 <h2 id="siapa-yang-boleh-merekam">Siapa yang boleh merekam?</h2>
 <p>Semua orang yang bisa menekan 75XX bisa mengganti salam perusahaan.
 Karena itu nomor-nomor ini punya context sendiri,
@@ -247,6 +347,26 @@ kualitas yang lebih baik, tambahkan versi kedua dengan akhiran
 $ sudo install -o asterisk -g asterisk -m 644 prompt-01.wav16 /var/lib/asterisk/sounds/custom/</code></pre>
 <p>Asterisk memilih file yang cocok dengan panggilannya. Kalau nanti
 kamu mengganti salah satunya, ganti juga yang satunya lagi.</p>
+<h3 id="potong-ujungnya-atur-volumenya">Potong ujungnya, atur
+volumenya</h3>
+<p>Rekaman lewat telepon diawali sejenak hening dan diakhiri bunyi klik
+tombol. Ada yang keras, ada yang pelan. <code>sox</code> memperbaiki
+keduanya:</p>
+<pre><code>$ cd /var/lib/asterisk/sounds/custom
+$ sox prompt-02.wav /tmp/new.wav silence 1 0.1 1% reverse silence 1 0.1 1% reverse gain -n -3
+$ soxi -D prompt-02.wav /tmp/new.wav
+10.534500
+4.999500
+$ sudo install -o asterisk -g asterisk -m 644 /tmp/new.wav prompt-02.wav</code></pre>
+<p><code>silence 1 0.1 1%</code> membuang semua yang ada sebelum suara
+pertama yang lebih keras dari satu persen. <code>sox</code> hanya bisa
+melakukannya di awal, jadi <code>reverse</code> membalik rekamannya,
+ujung akhirnya dipotong, dan <code>reverse</code> kedua membaliknya
+kembali. <code>gain -n -3</code> membuat bagian paling keras di setiap
+prompt sama kerasnya. File uji kami adalah nada dengan hening di
+sekitarnya. Ruangan yang bising membutuhkan lebih dari 1%, misalnya 3%.
+Dengarkan <code>/tmp/new.wav</code> sebelum memasangnya: nilai yang
+terlalu tinggi memotong bunyi awal yang pelan.</p>
 <h2 id="bahasa-lain">Bahasa lain</h2>
 <p>Pesan suara yang ikut dengan paket berbahasa Inggris. Asterisk
 mencari suara di direktori dengan nama bahasanya, misalnya
@@ -280,6 +400,10 @@ di mana mikrofonnya sebaiknya berada.</p>
 <tr>
 <td><code>Unable to open ... Permission denied</code> saat merekam</td>
 <td>Direktorinya harus milik <code>asterisk</code>.</td>
+</tr>
+<tr>
+<td>76XX mengatakan "invalid", padahal file-nya ada</td>
+<td>Ukurannya. 44 byte adalah rekaman kosong.</td>
 </tr>
 <tr>
 <td>File hasil konversi diputar terlalu cepat atau terlalu lambat</td>

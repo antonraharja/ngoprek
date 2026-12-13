@@ -170,6 +170,25 @@ run on the server. <code>exit</code> closes the connection.</p>
 </div>
 <p>From now on, <code>$ </code> in this book means: typed on the server,
 through SSH.</p>
+<h3 id="is-it-really-my-server">Is it really my server?</h3>
+<p>Most people type <code>yes</code> without looking. You can check. Log
+in on the screen of the virtual machine and print the fingerprint
+there:</p>
+<pre><code>$ ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub
+256 SHA256:HmpUHxmQ62DL3sEKZaDyDQHU60XtH9LkVBZMQydRGx8 root@pbx (ED25519)</code></pre>
+<p>It must be the same as the one <code>ssh</code> shows before your
+<code>yes</code>. If it changes later, <code>ssh</code> refuses to
+connect:</p>
+<pre><code>@    WARNING: REMOTE HOST IDENTIFICATION HAS CHANGED!     @
+...
+The fingerprint for the ED25519 key sent by the remote host is
+SHA256:HmpUHxmQ62DL3sEKZaDyDQHU60XtH9LkVBZMQydRGx8.
+...
+Host key verification failed.</code></pre>
+<p>There are harmless reasons: you reinstalled the server, or another
+machine now has this address. If neither is true, do not remove the old
+fingerprint and do not type your password. Compare on the server's own
+screen first.</p>
 <h2 id="a-key-instead-of-a-password">A key instead of a password</h2>
 <p>A password can be guessed. Servers on the internet receive login
 attempts all day. A <strong>key pair</strong> is stronger and more
@@ -192,6 +211,72 @@ somebody copies the file.</p>
 <pre><code>ssh-copy-id budi@192.168.1.12</code></pre>
 <p>Log in again. <code>ssh</code> now asks for the passphrase of the
 key, not for the password of the server.</p>
+<h2 id="when-the-key-does-not-work">When the key does not work</h2>
+<p>Your computer only says this, whatever the reason is:</p>
+<pre><code>budi@192.168.1.12: Permission denied (publickey,password).</code></pre>
+<p>The server does not tell a stranger more. The reason is in its own
+log. Log in with the password or on the server's screen, and run
+<code>journalctl -u ssh -n 20</code>. For example:</p>
+<pre><code>Authentication refused: bad ownership or modes for file /home/budi/.ssh/authorized_keys
+Connection closed by authenticating user budi 192.168.1.101 port 40386 [preauth]</code></pre>
+<p>We caused each of these mistakes once:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>In the log of the server</th>
+<th>The mistake</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bad ownership or modes for file .../authorized_keys</code></td>
+<td>Others may write to the file.
+<code>chmod 600 .ssh/authorized_keys</code></td>
+</tr>
+<tr>
+<td><code>bad ownership or modes for directory /home/budi</code></td>
+<td>Others may write to the home directory.
+<code>chmod 750 /home/budi</code></td>
+</tr>
+<tr>
+<td><code>Could not open user 'budi' authorized keys ...: Permission denied</code></td>
+<td>The file belongs to <code>root</code>, because it was created with
+<code>sudo</code>.
+<code>sudo chown budi:budi .ssh/authorized_keys</code></td>
+</tr>
+<tr>
+<td><code>Invalid user bodi</code></td>
+<td>The username is misspelled.</td>
+</tr>
+<tr>
+<td>only <code>Connection closed by authenticating user budi</code></td>
+<td>The server does not know the key. It was never copied, or the line
+was broken into several when it was pasted.</td>
+</tr>
+</tbody>
+</table></div>
+<p>The second one surprises people: the file is fine, but whoever may
+write to the directory could put another file in its place. So
+<code>ssh</code> refuses.</p>
+<p>One mistake is on your side. If others may read the <em>private</em>
+key, <code>ssh</code> says <code>UNPROTECTED PRIVATE KEY FILE!</code>
+and does not use it. <code>chmod 600 ~/.ssh/id_ed25519</code> helps on
+macOS and Linux.</p>
+<p>To see which key your computer offers, add <code>-v</code>:</p>
+<pre><code>ssh -v budi@192.168.1.12
+...
+debug1: Offering public key: /home/budi/.ssh/id_ed25519 ED25519 SHA256:xvq3jTR0...
+debug1: Server accepts key: /home/budi/.ssh/id_ed25519 ED25519 SHA256:xvq3jTR0...</code></pre>
+<p>Without the second <code>debug1</code> line, the server does not
+accept the key.</p>
+<div class="note">
+<p>After several failed attempts, the answer changes to
+<code>Connection closed by 192.168.1.12 port 22</code>, even if you have
+corrected the mistake. The server makes your address wait. In our test
+it was 18 seconds after the fourth failure. Its log says
+<code>penalty: failed authentication</code>. Wait a minute and try
+again.</p>
+</div>
 <h2 id="a-short-name">A short name</h2>
 <p>Typing the address every time is not necessary. On your own computer,
 create the file <code>config</code> (no extension) in the folder
@@ -227,10 +312,10 @@ first, and from there to their place with <code>sudo install</code>.</p>
 <h2 id="turn-off-password-logins">Turn off password logins</h2>
 <p>When the key works, passwords are no longer needed. The file
 <a class="src-link" href="../exercises/04/10-keys-only.conf" target="_blank" rel="noopener"><code>exercises/04/10-keys-only.conf</code></a> turns them off:</p>
-<div class="sourceCode" id="cb9"><pre
-class="sourceCode ini"><code class="sourceCode ini"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="dt">PasswordAuthentication no</span></span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="dt">KbdInteractiveAuthentication no</span></span>
-<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="dt">PermitRootLogin no</span></span></code></pre></div>
+<div class="sourceCode" id="cb14"><pre
+class="sourceCode ini"><code class="sourceCode ini"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="dt">PasswordAuthentication no</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="dt">KbdInteractiveAuthentication no</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="dt">PermitRootLogin no</span></span></code></pre></div>
 <p>On the server:</p>
 <pre><code>$ sudo install -m 644 exercises/04/10-keys-only.conf /etc/ssh/sshd_config.d/
 $ sudo sshd -t
@@ -244,6 +329,46 @@ to delete the file and reload again. With a virtual machine you can
 always log in on its own screen. On a server in another city you
 cannot.</p>
 </div>
+<h3 id="why-the-file-name-starts-with-10">Why the file name starts with
+10</h3>
+<p><code>sshd</code> reads the files in <code>sshd_config.d</code> in
+alphabetical order, and the <strong>first</strong> value it finds for an
+option wins. The Ubuntu installer may have put a file there named
+<code>50-cloud-init.conf</code>, with the line
+<code>PasswordAuthentication yes</code>. We tried both orders:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Your file</th>
+<th>Also there</th>
+<th>Passwords</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>10-keys-only.conf</code></td>
+<td><code>50-cloud-init.conf</code></td>
+<td>off</td>
+</tr>
+<tr>
+<td><code>90-keys-only.conf</code></td>
+<td><code>50-cloud-init.conf</code></td>
+<td><strong>on</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>In the second case, <code>sshd -t</code> reports nothing, because
+both files are correct. <code>sshd -T</code>, with a capital T, prints
+the values that are used:</p>
+<pre><code>$ sudo sshd -T | grep -E &#39;^(passwordauth|permitroot)&#39;
+permitrootlogin no
+passwordauthentication no</code></pre>
+<p>A misspelled option is an error, and <code>sshd -t</code> names the
+file and the line:</p>
+<pre><code>$ sudo sshd -t
+/etc/ssh/sshd_config.d/20-typo.conf: line 1: Bad configuration option: PasswordAuthentification
+/etc/ssh/sshd_config.d/20-typo.conf: terminating, 1 bad configuration options</code></pre>
+<p>Correct it before you reload.</p>
 <h2 id="see-who-tried-to-get-in">See who tried to get in</h2>
 <p>Every login is recorded:</p>
 <pre><code>$ journalctl -u ssh | grep -E &#39;Accepted|Failed|Invalid&#39;</code></pre>
