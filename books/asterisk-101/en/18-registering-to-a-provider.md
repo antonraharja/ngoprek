@@ -185,6 +185,12 @@ and send calls there. Then you leave out the `registration` section, and
 often `auth`. The result is the trunk from Chapter 17. Such a provider
 needs a fixed public address on your side.
 
+## More on this chapter
+
+One page goes deeper, with more examples and homework:
+
+- [18a No two providers are the same](18a-provider-variants.html)
+
 ## Homework
 
 ::: homework

@@ -196,6 +196,13 @@ Ubah menjadi `MAX_OUTSIDE_CALLS=1`, reload, dan lakukan dua panggilan keluar
 pada saat yang sama. Apa yang didengar penelepon kedua? Kembalikan setelah itu.
 :::
 
+## Lebih lanjut tentang bab ini
+
+Dua halaman membahasnya lebih dalam, dengan contoh dan PR tambahan:
+
+- [19a Pattern untuk nomormu sendiri](19a-patterns-for-your-numbers.html)
+- [19b Batas, PIN pribadi dan provider kedua](19b-limits-and-second-provider.html)
+
 ## PR
 
 ::: homework

@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>19b. Batas, PIN pribadi dan provider kedua — Asterisk 101</title>
+  <meta name="description" content="Asterisk 101: Bab 19 punya satu batas, satu PIN dan satu provider untuk seluruh kantor.">
+  <meta name="author" content="Anton Raharja via Claude">
+  <meta name="keywords" content="asterisk, asterisk 22, pbx, ip pbx, voip, sip, pjsip, belajar asterisk, tutorial asterisk, dialplan, voicemail, antrean telepon, ivr, sip trunk, freepbx, ubuntu server">
+  <link rel="canonical" href="https://ngoprek.org/asterisk-101/id/19b-limits-and-second-provider.html">
+  <meta property="og:site_name" content="Ngoprek/Learn">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="19b. Batas, PIN pribadi dan provider kedua — Asterisk 101">
+  <meta property="og:description" content="Asterisk 101: Bab 19 punya satu batas, satu PIN dan satu provider untuk seluruh kantor.">
+  <meta property="og:url" content="https://ngoprek.org/asterisk-101/id/19b-limits-and-second-provider.html">
+  <meta property="og:image" content="https://ngoprek.org/og-image.png?v=74f27f6198">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ngoprek/Learn: programming and informatics learning books, in English and Bahasa Indonesia">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="alternate" type="text/markdown" href="19b-limits-and-second-provider.md">
+  <meta property="og:locale" content="id_ID">
+  <meta property="og:locale:alternate" content="en_US">
+  <link rel="alternate" hreflang="en" href="https://ngoprek.org/asterisk-101/en/19b-limits-and-second-provider.html">
+  <link rel="alternate" hreflang="id" href="https://ngoprek.org/asterisk-101/id/19b-limits-and-second-provider.html">
+  <link rel="alternate" hreflang="x-default" href="https://ngoprek.org/asterisk-101/en/19b-limits-and-second-provider.html">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ngoprek/Learn", "item": "https://ngoprek.org/"}, {"@type": "ListItem", "position": 2, "name": "Asterisk 101", "item": "https://ngoprek.org/asterisk-101/id/index.html"}, {"@type": "ListItem", "position": 3, "name": "19b. Batas, PIN pribadi dan provider kedua", "item": "https://ngoprek.org/asterisk-101/id/19b-limits-and-second-provider.html"}]}, {"@type": "TechArticle", "headline": "19b. Batas, PIN pribadi dan provider kedua", "description": "Asterisk 101: Bab 19 punya satu batas, satu PIN dan satu provider untuk seluruh kantor.", "url": "https://ngoprek.org/asterisk-101/id/19b-limits-and-second-provider.html", "inLanguage": "id", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/", "isPartOf": {"@type": "Book", "name": "Asterisk 101", "url": "https://ngoprek.org/asterisk-101/id/index.html", "inLanguage": "id", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/"}}]}</script>
+  <link rel="stylesheet" href="../assets/style.css?v=38dd2a7799">
+</head>
+<body>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" hidden>
+<div class="layout">
+  <label for="nav-toggle" class="nav-burger" aria-label="Buka menu" title="Menu">
+    <span></span><span></span><span></span>
+  </label>
+  <label for="nav-toggle" class="nav-backdrop" aria-label="Tutup menu"></label>
+  <aside class="sidebar">
+    <a class="home-link" href="../../index.html">Semua buku</a>
+    <p class="book-title"><a href="../index.html">Asterisk 101</a></p>
+    <ul>
+<li><a href="index.html">Pengantar</a></li>
+</ul>
+<details class="nav-section"><summary>Bagian 1 — Persiapan</summary><ul>
+<li><a href="01-what-is-a-pbx.html">01 Apa itu sistem telepon?</a></li>
+<li><a href="02-linux-command-line.html">02 Baris perintah Linux</a></li>
+<li><a href="03-ubuntu-server.html">03 Ubuntu Server dan alamat tetap</a></li>
+<li><a href="04-remote-access-ssh.html">04 Akses jarak jauh dengan SSH</a></li>
+<li><a href="project-00-office-plan.html">Mini-proyek: Rencana kantor</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 2 — Panggilan pertama</summary><ul>
+<li><a href="05-installing-asterisk.html">05 Menginstal Asterisk</a></li>
+<li><a href="06-hello-friend.html">06 Halo, Teman</a></li>
+<li><a href="07-phone-to-phone-calls.html">07 Panggilan antartelepon</a></li>
+<li><a href="08-asterisk-console.html">08 Console Asterisk</a></li>
+<li><a href="project-01-config-backup.html">Mini-proyek: Backup konfigurasi</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 3 — Dialplan</summary><ul>
+<li><a href="09-writing-a-dialplan.html">09 Menulis dialplan</a><ul>
+<li><a href="09a-labels-and-loops.html">09a Label, lompatan, dan perulangan</a></li>
+<li><a href="09b-reading-step-by-step.html">09b Membaca dialplan langkah demi langkah</a></li>
+</ul></li>
+<li><a href="10-patterns-and-variables.html">10 Pattern dan variabel</a><ul>
+<li><a href="10a-which-pattern-wins.html">10a Pattern mana yang menang</a></li>
+<li><a href="10b-working-with-values.html">10b Bekerja dengan nilai</a></li>
+</ul></li>
+<li><a href="11-files-and-templates.html">11 File dan template</a></li>
+<li><a href="12-structured-dialplan.html">12 Dialplan yang terstruktur</a><ul>
+<li><a href="12a-permission-levels.html">12a Tingkat izin untuk kantor yang lebih besar</a></li>
+</ul></li>
+<li><a href="13-logic.html">13 Logika dalam dialplan</a><ul>
+<li><a href="13a-opening-hours.html">13a Jam buka dan hari libur</a></li>
+<li><a href="13b-subroutines.html">13b Subrutin</a></li>
+<li><a href="13c-astdb.html">13c Ingatan untuk dialplan</a></li>
+</ul></li>
+<li><a href="project-02-office-phone-system.html">Mini-proyek: Sistem telepon kantor</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 4 — Mencari masalah</summary><ul>
+<li><a href="14-log-files.html">14 File log</a><ul>
+<li><a href="14a-complaints-and-the-log.html">14a Lima keluhan dan satu log</a></li>
+</ul></li>
+<li><a href="15-reading-sip.html">15 Membaca SIP</a><ul>
+<li><a href="15a-failed-calls.html">15a Panggilan gagal, pesan demi pesan</a></li>
+<li><a href="15b-agreeing-on-a-codec.html">15b Menyepakati codec</a></li>
+</ul></li>
+<li><a href="16-no-audio.html">16 Tidak ada suara</a><ul>
+<li><a href="16a-three-nat-cases.html">16a Tiga panggilan melalui router</a></li>
+</ul></li>
+<li><a href="project-03-broken-office.html">Mini-proyek: Kantor yang rusak</a></li>
+</ul></details>
+<details class="nav-section" open><summary>Bagian 5 — Dunia luar</summary><ul>
+<li><a href="17-trunk-between-two-servers.html">17 Trunk antara dua server</a><ul>
+<li><a href="17a-one-call-two-servers.html">17a Satu panggilan, dua server</a></li>
+</ul></li>
+<li><a href="18-registering-to-a-provider.html">18 Registrasi ke provider</a><ul>
+<li><a href="18a-provider-variants.html">18a Tidak ada dua provider yang sama</a></li>
+</ul></li>
+<li><a href="19-outbound-routes.html">19 Panggilan keluar</a><ul>
+<li><a href="19a-patterns-for-your-numbers.html">19a Pattern untuk nomormu sendiri</a></li>
+<li><a href="19b-limits-and-second-provider.html" class="current">19b Batas, PIN pribadi dan provider kedua</a></li>
+</ul></li>
+<li><a href="20-dahdi-cards.html">20 Telepon dan saluran analog dengan DAHDI</a></li>
+<li><a href="project-04-two-offices.html">Mini-proyek: Dua kantor, satu saluran telepon</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 6 — Layanan</summary><ul>
+<li><a href="21-call-records.html">21 Catatan panggilan</a></li>
+<li><a href="22-recording-prompts.html">22 Merekam prompt sendiri</a></li>
+<li><a href="23-music-on-hold.html">23 Musik tunggu</a></li>
+<li><a href="24-conference-rooms.html">24 Ruang konferensi</a></li>
+<li><a href="25-ring-groups.html">25 Ring group</a></li>
+<li><a href="26-queues.html">26 Queue</a></li>
+<li><a href="27-voice-menu.html">27 Menu suara</a></li>
+<li><a href="28-voicemail.html">28 Voicemail</a></li>
+<li><a href="29-video-calls.html">29 Panggilan video</a></li>
+<li><a href="project-05-support-desk.html">Mini-proyek: Meja dukungan</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 7 — Menjalankannya dengan aman</summary><ul>
+<li><a href="30-securing-the-server.html">30 Mengamankan server</a></li>
+<li><a href="31-encrypted-calls.html">31 Panggilan terenkripsi</a></li>
+<li><a href="32-fail2ban.html">32 Fail2ban</a></li>
+<li><a href="33-freepbx.html">33 FreePBX</a></li>
+<li><a href="project-06-office-pbx.html">Proyek akhir: PBX kantor</a></li>
+</ul></details>
+    <div class="lang-switcher"><a href="../en/19b-limits-and-second-provider.html">English</a> / <span class="lang-current">Bahasa Indonesia</span></div>
+  </aside>
+  <main>
+    <article>
+      <h1 id="19b-batas-pin-pribadi-dan-provider-kedua">19b. Batas, PIN
+pribadi dan provider kedua</h1>
+<p>Bab 19 punya satu batas, satu PIN dan satu provider untuk seluruh
+kantor. Halaman ini memperhalus semuanya: batas untuk setiap telepon,
+PIN untuk setiap orang, dan jalan keluar kedua kalau yang pertama
+gagal.</p>
+<p>Ketiganya ada di
+<a class="src-link" href="../exercises/19/practice/19b-limits.conf" target="_blank" rel="noopener"><code>exercises/19/practice/19b-limits.conf</code></a>:</p>
+<pre><code>$ sudo install -o asterisk -g asterisk -m 640 exercises/19/practice/19b-limits.conf /etc/asterisk/extensions.d/
+$ sudo asterisk -rx &quot;dialplan reload&quot;</code></pre>
+<p>Nomor latihan 4191, 4192 dan 4193 diikuti oleh nomor di luar, tanpa
+angka 9. Semuanya hanya menerima nomor lokal.</p>
+<h2 id="satu-panggilan-untuk-setiap-telepon">Satu panggilan untuk setiap
+telepon</h2>
+<p><code>GROUP()=outside</code> menghitung semua panggilan keluar
+bersama-sama. Kalau batasnya dua, satu orang dengan dua panggilan
+menghalangi semua yang lain. Sebuah channel bisa sekaligus berada di
+grup kedua, kalau kamu memberi grup itu sebuah
+<strong>kategori</strong>:</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode ini"><code class="sourceCode ini"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[one-each]</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="dt">exten </span><span class="ot">=</span><span class="st"> s,1,Set(WHO=${CALLERID(num)})</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Set(GROUP(phone)=${WHO})</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,GotoIf($[${GROUP_COUNT(${WHO}@phone)} &gt; 1]?refuse)</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Gosub(dial-out,s,1(${ARG1}))</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Return()</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n(refuse),Log(WARNING,Outside call refused: ${WHO} already has one, wanted ${ARG1})</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Playback(all-circuits-busy-now)</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Return()</span></span></code></pre></div>
+<p><code>GROUP(phone)=5501</code> berarti: di kategori
+<code>phone</code>, channel ini milik grup <code>5501</code>.
+<code>[dial-out]</code> lalu menambahkan grup <code>outside</code>
+seperti sebelumnya. Selama panggilan:</p>
+<pre><code>$ sudo asterisk -rx &quot;group show channels&quot;
+Channel                    Group                 Category
+PJSIP/101-0000003d         5501                  phone
+PJSIP/101-0000003d         outside               (default)</code></pre>
+<p>Panggilan kedua dari telepon yang sama:</p>
+<pre><code>WARNING[3679][C-0000002b] Ext. s: Outside call refused: 5501 already has one, wanted 2000002</code></pre>
+<p><code>WHO</code> diisi lebih dulu, karena <code>[dial-out]</code>
+mengganti caller ID dengan nomor kantor. Kalau panggilannya berakhir,
+channel keluar dari grup-grupnya dengan sendirinya. Tidak ada yang perlu
+dikurangi.</p>
+<p>Cara yang sama membatasi hal-hal lain:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Batas</th>
+<th>Baris</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>untuk setiap departemen</td>
+<td><code>Set(GROUP(department)=store)</code></td>
+</tr>
+<tr>
+<td>untuk setiap provider</td>
+<td><code>Set(GROUP(trunk)=provider)</code></td>
+</tr>
+<tr>
+<td>hanya untuk panggilan internasional</td>
+<td><code>Set(GROUP(kind)=international)</code></td>
+</tr>
+</tbody>
+</table></div>
+<div class="note">
+<p><code>Log(WARNING,...)</code> menulis barismu sendiri ke
+<code>messages.log</code>. Pakai untuk setiap penolakan yang berhubungan
+dengan uang atau akses. Percobaannya tidak akan kamu lihat di tempat
+lain.</p>
+</div>
+<h2 id="pin-untuk-setiap-orang">PIN untuk setiap orang</h2>
+<p><code>Authenticate(${INTERNATIONAL_PIN},,4)</code> punya tiga
+kelemahan. Semua orang memakai PIN yang sama, jadi tidak ada yang tahu
+siapa yang menelepon. Kalau seorang rekan keluar dari perusahaan, semua
+yang lain membutuhkan PIN baru. Dan PIN-nya terbaca di log:</p>
+<pre><code>Executing [900999000000@office:2] Authenticate(&quot;PJSIP/101-00000065&quot;, &quot;4711,,4&quot;) in new stack</code></pre>
+<p><code>Authenticate</code> bisa membaca file dengan satu baris untuk
+setiap orang, berisi nama dan <strong>hash</strong> dari PIN-nya:</p>
+<pre><code>$ read -rsp &quot;PIN: &quot; pin; echo
+$ printf &#39;%s&#39; &quot;$pin&quot; | md5sum
+$ sudo install -o asterisk -g asterisk -m 640 /dev/null /etc/asterisk/pins.txt
+$ sudo nano /etc/asterisk/pins.txt</code></pre>
+<p>Perintah ketiga membuat file kosong, jadi jalankan hanya sekali. Satu
+baris bentuknya <code>budi:</code> dan 32 karakter dari
+<code>md5sum</code>, tanpa spasi. <code>read -s</code> tidak menampilkan
+PIN-nya dan menjaganya supaya tidak masuk ke riwayat shell.</p>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode ini"><code class="sourceCode ini"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[personal-pin]</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="dt">exten </span><span class="ot">=</span><span class="st"> _X.,1,Answer()</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Set(WHO=${CALLERID(num)})</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Set(WANTED=${EXTEN})</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Authenticate(/etc/asterisk/pins.txt,am,4)</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Set(PIN_OK=yes)</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Log(NOTICE,Outside call by ${CHANNEL(accountcode)} from ${WHO} to ${WANTED})</span></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Gosub(dial-out,s,1(${EXTEN}))</span></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Hangup()</span></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a><span class="dt">exten </span><span class="ot">=</span><span class="st"> h,1,ExecIf($[&quot;${PIN_OK}&quot; != &quot;yes&quot;]?Log(WARNING,No valid PIN from ${WHO} for ${WANTED}))</span></span></code></pre></div>
+<ul>
+<li>Argumen pertama dimulai dengan <code>/</code>, jadi itu sebuah file,
+bukan PIN-nya.</li>
+<li><code>m</code> membaca baris dengan nama dan hash. <code>a</code>
+menaruh namanya di <strong>account code</strong> channel. Dengan
+<code>m</code> saja, PIN-nya diperiksa tapi namanya tetap kosong.</li>
+<li>Setelah tiga kali salah, <code>Authenticate</code> menutup
+panggilan. Baris-baris di bawahnya tidak pernah dijalankan.
+<code>h</code> adalah extension yang dijalankan Asterisk setelah sebuah
+panggilan berakhir, jadi ia masih bisa menulis peringatannya.</li>
+</ul>
+<p>Panggilan dengan PIN yang benar, dan satu dengan tiga PIN yang
+salah:</p>
+<pre><code>NOTICE[4638][C-00000040] Ext. 2000003: Outside call by budi from 5501 to 2000003
+WARNING[4083][C-00000034] Ext. h: No valid PIN from 5501 for 2000003</code></pre>
+<p>Account code juga disimpan di catatan panggilan dari <a
+href="21-call-records.html">Bab 21</a>, jadi di sana kamu bisa
+menjumlahkan panggilan setiap orang.</p>
+<div class="warn">
+<p>PIN dengan empat digit hanya punya 10000 kemungkinan. Siapa pun yang
+bisa membaca <code>pins.txt</code> bisa mencoba semuanya dalam satu
+detik, meskipun ada hash. File itu hanya boleh dibaca oleh
+<code>asterisk</code>, dan jangan dimasukkan ke backup yang bisa dibuka
+orang lain. Pakai enam digit atau lebih untuk panggilan internasional,
+dan ubah juga argumen terakhir <code>Authenticate</code>.</p>
+</div>
+<h2 id="provider-kedua">Provider kedua</h2>
+<p>Tantangan di Bab 19 menambahkan <code>Dial</code> kedua.
+<code>[two-providers]</code> melangkah lebih jauh: ia melewati provider
+yang diketahui sedang mati, dan mencatat mana yang gagal dan kenapa.</p>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode ini"><code class="sourceCode ini"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Set(VIA=provider)</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n(try),Set(REASON=not reachable)</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,GotoIf($[&quot;${DEVICE_STATE(PJSIP/${VIA})}&quot; = &quot;UNAVAILABLE&quot;]?failed)</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Dial(PJSIP/${ARG1}@${VIA},60)</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,GotoIf($[&quot;${DIALSTATUS}&quot; = &quot;BUSY&quot;]?busy)</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,GotoIf($[&quot;${DIALSTATUS}&quot; = &quot;NOANSWER&quot;]?noanswer)</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Set(REASON=${DIALSTATUS} with cause ${HANGUPCAUSE})</span></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n(failed),Log(WARNING,${VIA} failed for ${WHO} to ${ARG1}: ${REASON})</span></span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,GotoIf($[&quot;${VIA}&quot; = &quot;provider2&quot;]?full)</span></span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Set(VIA=provider2)</span></span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Goto(try)</span></span></code></pre></div>
+<div class="flowchart"><svg class="fc" width="571" height="556" viewBox="-47 8 571 556" role="img" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="fc-arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" class="fc-arrowhead"/></marker></defs>
+<path class="fc-edge" d="M 42.0,62.0 L 42.0,102.0" fill="none" marker-end="url(#fc-arrow)"/>
+<path class="fc-edge" d="M 42.0,174.0 L 42.0,214.0" fill="none" marker-end="url(#fc-arrow)"/><text class="fc-label" x="42" y="190" text-anchor="middle">ya</text>
+<path class="fc-edge" d="M 110.0,138.0 L 252.0,138.0 L 252.0,302.0" fill="none" marker-end="url(#fc-arrow)"/><text class="fc-label" x="181" y="134" text-anchor="middle">tidak</text>
+<path class="fc-edge" d="M 42.0,254.0 L 42.0,294.0" fill="none" marker-end="url(#fc-arrow)"/>
+<path class="fc-edge" d="M 42.0,366.0 L 42.0,398.0" fill="none" marker-end="url(#fc-arrow)"/><text class="fc-label" x="42" y="378" text-anchor="middle">ya</text>
+<path class="fc-edge" d="M 117.2,330.0 L 252.0,330.0 L 252.0,302.0" fill="none" marker-end="url(#fc-arrow)"/><text class="fc-label" x="185" y="326" text-anchor="middle">tidak</text>
+<path class="fc-edge" d="M 252.0,358.0 L 252.0,390.0" fill="none" marker-end="url(#fc-arrow)"/>
+<path class="fc-edge" d="M 252.0,462.0 L 252.0,494.0" fill="none" marker-end="url(#fc-arrow)"/><text class="fc-label" x="252" y="474" text-anchor="middle">ya</text>
+<path class="fc-edge" d="M 320.0,426.0 L 462.0,426.0 L 462.0,398.0" fill="none" marker-end="url(#fc-arrow)"/><text class="fc-label" x="391" y="422" text-anchor="middle">tidak</text>
+<rect class="fc-action" x="-23" y="22" width="131" height="40" rx="6"/><text class="fc-text" text-anchor="middle" dominant-baseline="central"><tspan x="42" y="42.0">VIA = provider</tspan></text>
+<polygon class="fc-decision" points="42,102 110,138 42,174 -26,138"/><text class="fc-text" text-anchor="middle" dominant-baseline="central"><tspan x="42" y="129.5">Bisa</tspan><tspan x="42" y="146.5">dijangkau?</tspan></text>
+<rect class="fc-action" x="-23" y="214" width="131" height="40" rx="6"/><text class="fc-text" text-anchor="middle" dominant-baseline="central"><tspan x="42" y="234.0">Dial lewat VIA</tspan></text>
+<polygon class="fc-decision" points="42,294 117,330 42,366 -33,330"/><text class="fc-text" text-anchor="middle" dominant-baseline="central"><tspan x="42" y="321.5">Sibuk atau</tspan><tspan x="42" y="338.5">tak dijawab?</tspan></text>
+<ellipse class="fc-term" cx="42" cy="426" rx="47" ry="28"/><text class="fc-text" text-anchor="middle" dominant-baseline="central"><tspan x="42" y="417.5">Beri tahu</tspan><tspan x="42" y="434.5">penelepon</tspan></text>
+<rect class="fc-action" x="215" y="302" width="73" height="56" rx="6"/><text class="fc-text" text-anchor="middle" dominant-baseline="central"><tspan x="252" y="321.5">Tulis</tspan><tspan x="252" y="338.5">ke log</tspan></text>
+<polygon class="fc-decision" points="252,390 320,426 252,462 184,426"/><text class="fc-text" text-anchor="middle" dominant-baseline="central"><tspan x="252" y="417.5">Apakah itu</tspan><tspan x="252" y="434.5">provider2?</tspan></text>
+<ellipse class="fc-term" cx="252" cy="522" rx="33" ry="28"/><text class="fc-text" text-anchor="middle" dominant-baseline="central"><tspan x="252" y="513.5">Semua</tspan><tspan x="252" y="530.5">sibuk</tspan></text>
+<rect class="fc-action" x="415" y="398" width="95" height="56" rx="6"/><text class="fc-text" text-anchor="middle" dominant-baseline="central"><tspan x="462" y="417.5">VIA =</tspan><tspan x="462" y="434.5">provider2</tspan></text>
+</svg></div>
+
+<p>Setelah "VIA = provider2", alurnya kembali ke "Bisa dijangkau?"
+dengan nilai yang baru.</p>
+<p>Provider kedua dimainkan oleh server ketiga, 192.168.1.32, dengan
+file provider dari Bab 18.
+<a class="src-link" href="../exercises/19/practice/19b-provider2.conf" target="_blank" rel="noopener"><code>exercises/19/practice/19b-provider2.conf</code></a> adalah trunk-nya
+di server pusat. Ia tidak punya <code>registration</code>, karena kita
+hanya ingin mengirim panggilan lewat provider ini, bukan
+menerimanya.</p>
+<p>Kami menguji tiga kegagalan:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Provider pertama</th>
+<th>Yang tertulis di log</th>
+<th>Penelepon menunggu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>menolak panggilan dengan <code>503</code></td>
+<td><code>provider failed for 5501 to 2888888: CONGESTION with cause 34</code></td>
+<td>tidak terasa</td>
+</tr>
+<tr>
+<td>mati lebih dari satu menit</td>
+<td><code>provider failed for 5501 to 2000001: not reachable</code></td>
+<td>tidak terasa</td>
+</tr>
+<tr>
+<td>baru saja mati</td>
+<td><code>provider failed for 5501 to 2000001: CHANUNAVAIL with cause 18</code></td>
+<td>32 detik</td>
+</tr>
+</tbody>
+</table></div>
+<p>Baris terakhir adalah titik lemahnya. Selama pemeriksaan belum
+menyadari kerusakannya, panggilan pertama menunggu sampai SIP menyerah.
+<code>qualify_frequency</code> yang lebih pendek, misalnya 15,
+memperkecil celah ini. Lihat tantangan di <a
+href="17a-one-call-two-servers.html">17a</a>.</p>
+<p>Dua provider hanya membantu kalau keduanya tidak gagal bersamaan.
+Kalau keduanya memakai saluran internet yang sama, satu kabel yang putus
+menghentikan keduanya.</p>
+<div class="warn">
+<p>Panggilan darurat lebih membutuhkan ini daripada panggilan lain mana
+pun. Kalau kamu punya provider kedua yang menyambungkannya, tambahkan
+<code>Dial</code> kedua di <code>[out-emergency]</code>, tanpa batas dan
+tanpa PIN.</p>
+</div>
+<h2 id="batas-di-luar-server-mu">Batas di luar server-mu</h2>
+<p>Dialplan-mu adalah garis pertama, bukan satu-satunya. Minta kepada
+provider:</p>
+<ul>
+<li>pemblokiran untuk negara yang tidak pernah kamu telepon,</li>
+<li>batas uang per hari, yang setelah tercapai menghentikan
+panggilan,</li>
+<li>pemberitahuan kalau jumlah harian tidak wajar.</li>
+</ul>
+<p>Semua ini tetap berfungsi kalau seseorang mengambil alih
+server-mu.</p>
+<div class="try-this">
+<p>Hubungi 41912000001 dari 101, dan selama panggilan itu juga dari 102.
+Lalu coba panggilan kedua dari 101. Bandingkan dengan
+<code>group show channels</code>.</p>
+</div>
+<h2 id="bersihkan">Bersihkan</h2>
+<p>Sebelum <a href="project-04-two-offices.html">proyeknya</a>, hapus
+file latihan dari Bab 17 sampai 19 di server pusat:</p>
+<pre><code>$ sudo sh -c &#39;rm -f /etc/asterisk/extensions.d/17?-*.conf /etc/asterisk/extensions.d/18?-*.conf /etc/asterisk/extensions.d/19?-*.conf&#39;
+$ sudo sh -c &#39;rm -f /etc/asterisk/extensions.d/hw17*.conf /etc/asterisk/extensions.d/hw18*.conf /etc/asterisk/extensions.d/hw19*.conf&#39;
+$ sudo sh -c &#39;rm -f /etc/asterisk/pjsip.d/18?-*.conf /etc/asterisk/pjsip.d/19?-*.conf&#39;
+$ sudo asterisk -rx &quot;core reload&quot;</code></pre>
+<h2 id="pr">PR</h2>
+<div class="homework">
+<h3 id="soal-1--baca-log-nya">Soal 1 — Baca log-nya</h3>
+<p>Apa yang terjadi di setiap baris, dan apa yang kamu lakukan?</p>
+<ol type="1">
+<li><code>No valid PIN from 5503 for 2000003</code>, sebelas kali antara
+02:10 dan 02:25.</li>
+<li><code>provider failed for 5502 to 2000001: not reachable</code>, 40
+kali sejak 09:00.</li>
+<li><code>Outside call refused: 5501 already has one</code>, setiap
+hari.</li>
+<li><code>provider failed for 5501 to 2111111: CHANUNAVAIL with cause 1</code>,
+satu kali, diikuti baris yang sama dengan <code>provider2</code>.</li>
+</ol>
+<h3 id="soal-2--panggilan-dalam-sehari">Soal 2 — Panggilan dalam
+sehari</h3>
+<p>Izinkan setiap telepon 20 panggilan keluar per hari dan tulis setiap
+penolakan ke log.
+<a class="src-link" href="../exercises/19/homework/19b-01-calls-per-day.conf" target="_blank" rel="noopener"><code>exercises/19/homework/19b-01-calls-per-day.conf</code></a>.</p>
+<h3 id="tantangan--nomor-yang-salah">Tantangan — Nomor yang salah</h3>
+<p>Di nomor 4 dari soal 1, percobaan kedua tidak ada gunanya: nomor yang
+tidak ada di satu provider juga tidak ada di provider yang lain. Ubah
+<code>[two-providers]</code> supaya penyebab 1 mengakhiri percobaannya
+dengan pesannya sendiri.</p>
+</div>
+<p>Stuck atau sudah selesai? Buka <a
+href="19b-limits-and-second-provider-solutions.html">halaman solusi
+PR</a>.</p>
+
+    </article>
+    <nav class="pager">
+      <a class="prev" href="19a-patterns-for-your-numbers-solutions.html">19a Solusi PR</a>
+      <a class="next" href="19b-limits-and-second-provider-solutions.html">19b Solusi PR</a>
+    </nav>
+    <p class="license">Teks berlisensi <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>. Kode di latihan dan proyek berlisensi <a href="https://www.apache.org/licenses/LICENSE-2.0" rel="license">Apache License 2.0</a>.</p>
+  </main>
+</div>
+<script>
+document.querySelectorAll('pre').forEach(function(pre) {
+  var wrap = document.createElement('div');
+  wrap.className = 'code-block';
+  pre.parentNode.insertBefore(wrap, pre);
+  wrap.appendChild(pre);
+
+  var btn = document.createElement('button');
+  btn.className = 'copy-btn';
+  btn.textContent = 'Salin';
+  wrap.appendChild(btn);
+
+  btn.addEventListener('click', function() {
+    var code = pre.querySelector('code') || pre;
+    navigator.clipboard.writeText(code.innerText).then(function() {
+      btn.textContent = 'Disalin';
+      btn.classList.add('copied');
+      setTimeout(function() {
+        btn.textContent = 'Salin';
+        btn.classList.remove('copied');
+      }, 1500);
+    }).catch(function() {
+      var range = document.createRange();
+      range.selectNodeContents(code);
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    });
+  });
+});
+</script>
+</body>
+</html>

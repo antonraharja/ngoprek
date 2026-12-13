@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>17a. One call, two servers — Asterisk 101</title>
+  <meta name="description" content="Asterisk 101: When a call crosses a trunk, two servers know a part of the story each.">
+  <meta name="author" content="Anton Raharja via Claude">
+  <meta name="keywords" content="asterisk, asterisk 22, pbx, ip pbx, voip, sip, pjsip, learn asterisk, asterisk tutorial, dialplan, voicemail, call queue, ivr, sip trunk, freepbx, ubuntu server">
+  <link rel="canonical" href="https://ngoprek.org/asterisk-101/en/17a-one-call-two-servers.html">
+  <meta property="og:site_name" content="Ngoprek/Learn">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="17a. One call, two servers — Asterisk 101">
+  <meta property="og:description" content="Asterisk 101: When a call crosses a trunk, two servers know a part of the story each.">
+  <meta property="og:url" content="https://ngoprek.org/asterisk-101/en/17a-one-call-two-servers.html">
+  <meta property="og:image" content="https://ngoprek.org/og-image.png?v=74f27f6198">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ngoprek/Learn: programming and informatics learning books, in English and Bahasa Indonesia">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="alternate" type="text/markdown" href="17a-one-call-two-servers.md">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="id_ID">
+  <link rel="alternate" hreflang="en" href="https://ngoprek.org/asterisk-101/en/17a-one-call-two-servers.html">
+  <link rel="alternate" hreflang="id" href="https://ngoprek.org/asterisk-101/id/17a-one-call-two-servers.html">
+  <link rel="alternate" hreflang="x-default" href="https://ngoprek.org/asterisk-101/en/17a-one-call-two-servers.html">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ngoprek/Learn", "item": "https://ngoprek.org/"}, {"@type": "ListItem", "position": 2, "name": "Asterisk 101", "item": "https://ngoprek.org/asterisk-101/en/index.html"}, {"@type": "ListItem", "position": 3, "name": "17a. One call, two servers", "item": "https://ngoprek.org/asterisk-101/en/17a-one-call-two-servers.html"}]}, {"@type": "TechArticle", "headline": "17a. One call, two servers", "description": "Asterisk 101: When a call crosses a trunk, two servers know a part of the story each.", "url": "https://ngoprek.org/asterisk-101/en/17a-one-call-two-servers.html", "inLanguage": "en", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/", "isPartOf": {"@type": "Book", "name": "Asterisk 101", "url": "https://ngoprek.org/asterisk-101/en/index.html", "inLanguage": "en", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/"}}]}</script>
+  <link rel="stylesheet" href="../assets/style.css?v=38dd2a7799">
+</head>
+<body>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" hidden>
+<div class="layout">
+  <label for="nav-toggle" class="nav-burger" aria-label="Open menu" title="Menu">
+    <span></span><span></span><span></span>
+  </label>
+  <label for="nav-toggle" class="nav-backdrop" aria-label="Close menu"></label>
+  <aside class="sidebar">
+    <a class="home-link" href="../../index.html">All books</a>
+    <p class="book-title"><a href="../index.html">Asterisk 101</a></p>
+    <ul>
+<li><a href="index.html">Introduction</a></li>
+</ul>
+<details class="nav-section"><summary>Part 1 — Getting ready</summary><ul>
+<li><a href="01-what-is-a-pbx.html">01 What is a phone system?</a></li>
+<li><a href="02-linux-command-line.html">02 The Linux command line</a></li>
+<li><a href="03-ubuntu-server.html">03 Ubuntu Server and a fixed address</a></li>
+<li><a href="04-remote-access-ssh.html">04 Remote access with SSH</a></li>
+<li><a href="project-00-office-plan.html">Mini-project: Office plan</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 2 — First calls</summary><ul>
+<li><a href="05-installing-asterisk.html">05 Installing Asterisk</a></li>
+<li><a href="06-hello-friend.html">06 Hello, Friend</a></li>
+<li><a href="07-phone-to-phone-calls.html">07 Phone-to-phone calls</a></li>
+<li><a href="08-asterisk-console.html">08 The Asterisk console</a></li>
+<li><a href="project-01-config-backup.html">Mini-project: Configuration backup</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 3 — The dialplan</summary><ul>
+<li><a href="09-writing-a-dialplan.html">09 Writing a dialplan</a><ul>
+<li><a href="09a-labels-and-loops.html">09a Labels, jumps and loops</a></li>
+<li><a href="09b-reading-step-by-step.html">09b Reading a dialplan step by step</a></li>
+</ul></li>
+<li><a href="10-patterns-and-variables.html">10 Patterns and variables</a><ul>
+<li><a href="10a-which-pattern-wins.html">10a Which pattern wins</a></li>
+<li><a href="10b-working-with-values.html">10b Working with values</a></li>
+</ul></li>
+<li><a href="11-files-and-templates.html">11 Files and templates</a></li>
+<li><a href="12-structured-dialplan.html">12 A structured dialplan</a><ul>
+<li><a href="12a-permission-levels.html">12a Permission levels for a larger office</a></li>
+</ul></li>
+<li><a href="13-logic.html">13 Logic in the dialplan</a><ul>
+<li><a href="13a-opening-hours.html">13a Opening hours and holidays</a></li>
+<li><a href="13b-subroutines.html">13b Subroutines</a></li>
+<li><a href="13c-astdb.html">13c A memory for the dialplan</a></li>
+</ul></li>
+<li><a href="project-02-office-phone-system.html">Mini-project: Office phone system</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 4 — Finding problems</summary><ul>
+<li><a href="14-log-files.html">14 Log files</a><ul>
+<li><a href="14a-complaints-and-the-log.html">14a Five complaints and one log</a></li>
+</ul></li>
+<li><a href="15-reading-sip.html">15 Reading SIP</a><ul>
+<li><a href="15a-failed-calls.html">15a Failed calls, message by message</a></li>
+<li><a href="15b-agreeing-on-a-codec.html">15b Agreeing on a codec</a></li>
+</ul></li>
+<li><a href="16-no-audio.html">16 No sound</a><ul>
+<li><a href="16a-three-nat-cases.html">16a Three calls through a router</a></li>
+</ul></li>
+<li><a href="project-03-broken-office.html">Mini-project: The broken office</a></li>
+</ul></details>
+<details class="nav-section" open><summary>Part 5 — The outside world</summary><ul>
+<li><a href="17-trunk-between-two-servers.html">17 A trunk between two servers</a><ul>
+<li><a href="17a-one-call-two-servers.html" class="current">17a One call, two servers</a></li>
+</ul></li>
+<li><a href="18-registering-to-a-provider.html">18 Registering with a provider</a><ul>
+<li><a href="18a-provider-variants.html">18a No two providers are the same</a></li>
+</ul></li>
+<li><a href="19-outbound-routes.html">19 Calls to the outside</a><ul>
+<li><a href="19a-patterns-for-your-numbers.html">19a Patterns for your own numbers</a></li>
+<li><a href="19b-limits-and-second-provider.html">19b Limits, personal PINs and a second provider</a></li>
+</ul></li>
+<li><a href="20-dahdi-cards.html">20 Analog phones and lines with DAHDI</a></li>
+<li><a href="project-04-two-offices.html">Mini-project: Two offices, one phone line</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 6 — Services</summary><ul>
+<li><a href="21-call-records.html">21 Call records</a></li>
+<li><a href="22-recording-prompts.html">22 Recording your own prompts</a></li>
+<li><a href="23-music-on-hold.html">23 Music on hold</a></li>
+<li><a href="24-conference-rooms.html">24 Conference rooms</a></li>
+<li><a href="25-ring-groups.html">25 Ring groups</a></li>
+<li><a href="26-queues.html">26 Queues</a></li>
+<li><a href="27-voice-menu.html">27 A voice menu</a></li>
+<li><a href="28-voicemail.html">28 Voicemail</a></li>
+<li><a href="29-video-calls.html">29 Video calls</a></li>
+<li><a href="project-05-support-desk.html">Mini-project: The support desk</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 7 — Running it safely</summary><ul>
+<li><a href="30-securing-the-server.html">30 Securing the server</a></li>
+<li><a href="31-encrypted-calls.html">31 Encrypted calls</a></li>
+<li><a href="32-fail2ban.html">32 Fail2ban</a></li>
+<li><a href="33-freepbx.html">33 FreePBX</a></li>
+<li><a href="project-06-office-pbx.html">Final project: Office PBX</a></li>
+</ul></details>
+    <div class="lang-switcher"><span class="lang-current">English</span> / <a href="../id/17a-one-call-two-servers.html">Bahasa Indonesia</a></div>
+  </aside>
+  <main>
+    <article>
+      <h1 id="17a-one-call-two-servers">17a. One call, two servers</h1>
+<p>When a call crosses a trunk, two servers know a part of the story
+each. This page follows one good call through both of them, and then
+shows what the main office can still see when something goes wrong at
+the branch.</p>
+<p>The recordings are in
+<a class="src-link" href="../exercises/17/practice/17a-call-main.txt" target="_blank" rel="noopener"><code>exercises/17/practice/17a-call-main.txt</code></a> and
+<a class="src-link" href="../exercises/17/practice/17a-call-branch.txt" target="_blank" rel="noopener"><code>exercises/17/practice/17a-call-branch.txt</code></a>. They show the
+same call, from 101 to 5601, recorded on each server.</p>
+<h2 id="three-calls-that-look-like-one">Three calls that look like
+one</h2>
+<p>Use <code>ladder.sh</code> from <a
+href="15a-failed-calls.html">15a</a> on the first file:</p>
+<pre><code>$ bash exercises/15/ladder.sh exercises/17/practice/17a-call-main.txt
+192.168.1.101   --&gt; server  INVITE 5601                 13634 INVITE
+192.168.1.101   &lt;-- server  401 Unauthorized            13634 INVITE
+192.168.1.101   --&gt; server  ACK 5601                    13634 ACK
+192.168.1.101   --&gt; server  INVITE 5601                 13635 INVITE
+192.168.1.101   &lt;-- server  100 Trying                  13635 INVITE
+192.168.1.22    &lt;-- server  INVITE 5601                 13509 INVITE
+192.168.1.22    --&gt; server  100 Trying                  13509 INVITE
+192.168.1.22    --&gt; server  180 Ringing                 13509 INVITE
+192.168.1.101   &lt;-- server  180 Ringing                 13635 INVITE
+192.168.1.22    --&gt; server  200 OK                      13509 INVITE</code></pre>
+<p>And the branch, which sees a different half:</p>
+<pre><code>$ bash exercises/15/ladder.sh exercises/17/practice/17a-call-branch.txt
+192.168.1.12    --&gt; server  INVITE 5601                 13509 INVITE
+192.168.1.12    &lt;-- server  100 Trying                  13509 INVITE
+192.168.1.201   &lt;-- server  INVITE 201                  31772 INVITE
+192.168.1.201   --&gt; server  100 Trying                  31772 INVITE
+192.168.1.201   --&gt; server  180 Ringing                 31772 INVITE
+192.168.1.12    &lt;-- server  180 Ringing                 13509 INVITE</code></pre>
+<p>There are three separate SIP calls, called <strong>legs</strong>:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Leg</th>
+<th>From</th>
+<th>To</th>
+<th>Password asked?</th>
+<th>Caller in <code>From</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>phone 101</td>
+<td>main server</td>
+<td>yes, <code>401</code></td>
+<td><code>101</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td>main server</td>
+<td>branch server</td>
+<td>no, <code>identify</code></td>
+<td><code>5501</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>branch server</td>
+<td>phone 201</td>
+<td>no</td>
+<td><code>5501</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Each leg has its own <code>Call-ID</code>. The phone never talks to
+the branch, and the branch does not know that a phone 101 exists. It
+sees a call from 5501, which came from 192.168.1.12.</p>
+<p>Leg 2 is the only one that appears in both recordings. Its
+<code>Call-ID</code> and its <code>CSeq</code> number, 13509, are the
+same on both sides. This is how you find one call in two logs:</p>
+<ol type="1">
+<li>On the main server, find the <code>INVITE</code> to 192.168.1.22 and
+copy its <code>Call-ID</code>.</li>
+<li>On the branch, search for it:
+<code>sudo grep -n "34c5b38c" /var/log/asterisk/full.log</code>.</li>
+</ol>
+<p>The SIP messages are only in the log while
+<code>pjsip set logger on</code> is active. Without it, compare the
+times. For this, both servers need the right clock: run
+<code>timedatectl</code> on each and look for
+<code>System clock synchronized: yes</code>.</p>
+<h2 id="the-number-changes-on-the-way">The number changes on the
+way</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Place</th>
+<th>Number called</th>
+<th>Written where</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>phone 101</td>
+<td>5601</td>
+<td>what the person dialled</td>
+</tr>
+<tr>
+<td>leg 2</td>
+<td>5601</td>
+<td><code>Dial(PJSIP/${EXTEN}@branch)</code></td>
+</tr>
+<tr>
+<td>branch, dialplan</td>
+<td>5601</td>
+<td>extension in <code>[from-main]</code></td>
+</tr>
+<tr>
+<td>leg 3</td>
+<td>201</td>
+<td><code>Dial(PJSIP/201)</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Between the servers travels an <strong>extension</strong>, not an
+account. If you write <code>Dial(PJSIP/201@branch)</code> on the main
+server, the branch looks for the extension 201 in
+<code>[from-main]</code> and finds nothing.</p>
+<h2 id="seven-ways-to-fail">Seven ways to fail</h2>
+<p>We broke the connection in seven ways and called 5601 from 101 each
+time. This is what the main server knew:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>What was wrong</th>
+<th>Answer from the branch</th>
+<th><code>DIALSTATUS</code></th>
+<th><code>HANGUPCAUSE</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The phone is busy</td>
+<td><code>486 Busy Here</code></td>
+<td><code>BUSY</code></td>
+<td>17</td>
+</tr>
+<tr>
+<td>The person declines</td>
+<td><code>403 Forbidden</code></td>
+<td><code>CHANUNAVAIL</code></td>
+<td>21</td>
+</tr>
+<tr>
+<td>Nobody answers</td>
+<td><code>180</code>, then nothing</td>
+<td><code>NOANSWER</code></td>
+<td>0</td>
+</tr>
+<tr>
+<td>The phone is not registered</td>
+<td><code>404 Not Found</code></td>
+<td><code>CHANUNAVAIL</code></td>
+<td>3</td>
+</tr>
+<tr>
+<td>The extension does not exist</td>
+<td><code>404 Not Found</code></td>
+<td><code>CHANUNAVAIL</code></td>
+<td>1</td>
+</tr>
+<tr>
+<td>The branch server stopped a moment ago</td>
+<td>nothing at all</td>
+<td><code>NOANSWER</code></td>
+<td>0</td>
+</tr>
+<tr>
+<td>It stopped over a minute ago</td>
+<td>no <code>INVITE</code> is sent</td>
+<td><code>CHANUNAVAIL</code></td>
+<td>3</td>
+</tr>
+</tbody>
+</table></div>
+<p>Two pairs look alike:</p>
+<p><strong>Not registered or not existing.</strong> The branch answers
+<code>404</code> in both cases. The cause is different, because Asterisk
+adds a header that another Asterisk understands:</p>
+<pre><code>Reason: Q.850;cause=3</code></pre>
+<p>The ladder shows a second difference. If the extension exists, the
+branch starts its dialplan and says <code>100 Trying</code> first. If it
+does not exist, <code>404</code> is the first and only answer.</p>
+<p><strong>Nobody answers or no server.</strong> For the first minute,
+Asterisk does not know that the branch is gone. It repeats the
+<code>INVITE</code> and gets no answer:</p>
+<pre><code>192.168.1.22    &lt;-- server  INVITE 5601                 3401 INVITE
+192.168.1.22    &lt;-- server  INVITE 5601                 3401 INVITE
+192.168.1.22    &lt;-- server  INVITE 5601                 3401 INVITE</code></pre>
+<p>The same <code>CSeq</code> every time, and no
+<code>100 Trying</code>. A server that is alive answers with
+<code>100 Trying</code> at once. <code>DIALSTATUS</code> says
+<code>NOANSWER</code> in both cases, as if the person at the branch were
+at lunch.</p>
+<p>After about 60 seconds at most, the check from
+<code>qualify_frequency=60</code> notices it. Then the call fails
+immediately:</p>
+<pre><code>Contact branch/sip:192.168.1.22:5060 is now Unreachable.</code></pre>
+<div class="note">
+<p>The <code>Reason</code> header comes from Asterisk. Another phone
+system at the other end may not send it. Then <code>404</code> gives you
+cause 1 in both cases.</p>
+</div>
+<h2 id="say-what-is-wrong">Say what is wrong</h2>
+<p><a class="src-link" href="../exercises/17/practice/17a-trunk-answers.conf" target="_blank" rel="noopener"><code>exercises/17/practice/17a-trunk-answers.conf</code></a> turns the
+table into messages. Dial 417 and the extension, so 4175601 calls
+5601:</p>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode ini"><code class="sourceCode ini"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[services]</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="dt">exten </span><span class="ot">=</span><span class="st"> _41756XX,1,NoOp(Trunk to the branch: ${DEVICE_STATE(PJSIP/branch)})</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="dt">    </span><span class="co">; Ask first whether the other server answers at all.</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,GotoIf($[&quot;${DEVICE_STATE(PJSIP/branch)}&quot; = &quot;UNAVAILABLE&quot;]?down)</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Dial(PJSIP/${EXTEN:3}@branch,30)</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,NoOp(${EXTEN:3}: ${DIALSTATUS} with cause ${HANGUPCAUSE})</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,GotoIf($[&quot;${DIALSTATUS}&quot; = &quot;BUSY&quot;]?busy)</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,GotoIf($[&quot;${HANGUPCAUSE}&quot; = &quot;1&quot;]?nonumber)</span></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Playback(vm-nobodyavail)</span></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Hangup()</span></span></code></pre></div>
+<p>The labels <code>busy</code>, <code>nonumber</code> and
+<code>down</code> follow in the file. <code>DEVICE_STATE</code> gives
+the state of an endpoint without calling it. <code>UNAVAILABLE</code>
+means that the last check had no answer. With the branch switched
+off:</p>
+<pre><code>-- Executing [4175601@office:1] NoOp(&quot;PJSIP/101-00000011&quot;, &quot;Trunk to the branch: UNAVAILABLE&quot;) in new stack
+-- &lt;PJSIP/101-00000011&gt; Playing &#39;all-circuits-busy-now.gsm&#39; (language &#39;en&#39;)</code></pre>
+<p>And with a number that the branch does not have:</p>
+<pre><code>-- Executing [4175602@office:4] NoOp(&quot;PJSIP/101-00000014&quot;, &quot;5602: CHANUNAVAIL with cause 1&quot;) in new stack
+-- &lt;PJSIP/101-00000014&gt; Playing &#39;cannot-complete-as-dialed.gsm&#39; (language &#39;en&#39;)</code></pre>
+<h2 id="avail-in-one-direction"><code>Avail</code> in one direction</h2>
+<p>Change <code>match=</code> at the branch to a wrong address and
+restart it. On the main server everything looks healthy:</p>
+<pre><code>Contact:  branch/sip:192.168.1.22:5060       718788686f Avail         1.098</code></pre>
+<p>But every call fails. The ladder shows <code>401 Unauthorized</code>,
+and only the log of the <strong>branch</strong> has the reason:
+<code>No matching endpoint found</code>.</p>
+<p><code>Avail</code> says that the other server gave an answer to
+<code>OPTIONS</code>. A refusal is an answer too. So <code>Avail</code>
+proves the way there, not the permission. Test a trunk with a call in
+each direction.</p>
+<h2 id="what-a-loop-looks-like">What a loop looks like</h2>
+<p>Chapter 17 warned about two servers that send unknown numbers to each
+other. We built that mistake in the test network: the branch sent all of
+56XX back, and <code>[from-branch]</code> included
+<code>to-branch</code>. Then 101 dialled 5699,
+<strong>once</strong>.</p>
+<p>The main server ran <code>Dial</code> 51 times for this one call,
+within a few seconds. Then the ports for sound, 10000 to 10200 from
+Chapter 16, were used up:</p>
+<pre><code>ERROR: res_rtp_asterisk.c: Oh dear... we couldn&#39;t allocate a port for RTP instance</code></pre>
+<p>The default configuration has 10000 ports, so there the loop would
+have gone on much longer. When the ports are used up, nobody else can
+call. The same extension many times in the log, each time from
+<code>PJSIP/branch-...</code>, is the sign of a loop.</p>
+<p>SIP has a counter against loops, <code>Max-Forwards</code>. It does
+not help here, because each server starts a new leg with a new 70. Only
+the contexts protect you.</p>
+<div class="try-this">
+<p>Call 5601 from 101 and find the <code>Call-ID</code> of leg 2 on both
+servers. Then call from 201 to 5503 and draw the three legs of that
+call.</p>
+</div>
+<h2 id="homework">Homework</h2>
+<div class="homework">
+<h3 id="problem-1--from-the-main-office-only">Problem 1 — From the main
+office only</h3>
+<p><a class="src-link" href="../exercises/17/homework/17a-01-call-a.txt" target="_blank" rel="noopener"><code>exercises/17/homework/17a-01-call-a.txt</code></a> and
+<a class="src-link" href="../exercises/17/homework/17a-01-call-b.txt" target="_blank" rel="noopener"><code>exercises/17/homework/17a-01-call-b.txt</code></a> are two failed
+calls to the branch, recorded on the main server. What is wrong in each,
+and who has to do something?</p>
+<h3 id="problem-2--the-other-direction">Problem 2 — The other
+direction</h3>
+<p>Write the same messages for the branch: 3175 and an extension calls
+the main office.
+<a class="src-link" href="../exercises/17/homework/17a-02-from-branch.conf" target="_blank" rel="noopener"><code>exercises/17/homework/17a-02-from-branch.conf</code></a>.</p>
+<h3 id="challenge--the-first-minute">Challenge — The first minute</h3>
+<p>During the first minute after a failure, people hear "nobody is
+available". Find two ways to make this time shorter, and name a
+disadvantage of each.</p>
+</div>
+<p>Stuck or finished? Open the <a
+href="17a-one-call-two-servers-solutions.html">homework solutions
+page</a>.</p>
+
+    </article>
+    <nav class="pager">
+      <a class="prev" href="17-trunk-between-two-servers-solutions.html">17 Homework solutions</a>
+      <a class="next" href="17a-one-call-two-servers-solutions.html">17a Homework solutions</a>
+    </nav>
+    <p class="license">Text licensed under <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>. Code in exercises and projects licensed under <a href="https://www.apache.org/licenses/LICENSE-2.0" rel="license">Apache License 2.0</a>.</p>
+  </main>
+</div>
+<script>
+document.querySelectorAll('pre').forEach(function(pre) {
+  var wrap = document.createElement('div');
+  wrap.className = 'code-block';
+  pre.parentNode.insertBefore(wrap, pre);
+  wrap.appendChild(pre);
+
+  var btn = document.createElement('button');
+  btn.className = 'copy-btn';
+  btn.textContent = 'Copy';
+  wrap.appendChild(btn);
+
+  btn.addEventListener('click', function() {
+    var code = pre.querySelector('code') || pre;
+    navigator.clipboard.writeText(code.innerText).then(function() {
+      btn.textContent = 'Copied';
+      btn.classList.add('copied');
+      setTimeout(function() {
+        btn.textContent = 'Copy';
+        btn.classList.remove('copied');
+      }, 1500);
+    }).catch(function() {
+      var range = document.createRange();
+      range.selectNodeContents(code);
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    });
+  });
+});
+</script>
+</body>
+</html>

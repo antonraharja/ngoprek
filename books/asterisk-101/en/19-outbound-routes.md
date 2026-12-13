@@ -194,6 +194,13 @@ Set `MAX_OUTSIDE_CALLS=1`, reload, and make two outside calls at the same
 time. What does the second caller hear? Set it back afterwards.
 :::
 
+## More on this chapter
+
+Two pages go deeper, with more examples and homework:
+
+- [19a Patterns for your own numbers](19a-patterns-for-your-numbers.html)
+- [19b Limits, personal PINs and a second provider](19b-limits-and-second-provider.html)
+
 ## Homework
 
 ::: homework

@@ -70,10 +70,18 @@
 ## Bagian 5 — Dunia luar
 - [17 Trunk antara dua server](17-trunk-between-two-servers.md)
     - [17 Solusi PR](17-trunk-between-two-servers-solutions.md)
+    - [17a Satu panggilan, dua server](17a-one-call-two-servers.md)
+    - [17a Solusi PR](17a-one-call-two-servers-solutions.md)
 - [18 Registrasi ke provider](18-registering-to-a-provider.md)
     - [18 Solusi PR](18-registering-to-a-provider-solutions.md)
+    - [18a Tidak ada dua provider yang sama](18a-provider-variants.md)
+    - [18a Solusi PR](18a-provider-variants-solutions.md)
 - [19 Panggilan keluar](19-outbound-routes.md)
     - [19 Solusi PR](19-outbound-routes-solutions.md)
+    - [19a Pattern untuk nomormu sendiri](19a-patterns-for-your-numbers.md)
+    - [19a Solusi PR](19a-patterns-for-your-numbers-solutions.md)
+    - [19b Batas, PIN pribadi dan provider kedua](19b-limits-and-second-provider.md)
+    - [19b Solusi PR](19b-limits-and-second-provider-solutions.md)
 - [20 Telepon dan saluran analog dengan DAHDI](20-dahdi-cards.md)
 - [Mini-proyek: Dua kantor, satu saluran telepon](project-04-two-offices.md)
 

@@ -159,6 +159,12 @@ saja? Telepon juga dihitung.
 | `extension not found in context 'from-main'` | Trunk-nya bekerja. Dialplan cabang tidak berisi nomor itu. |
 | Panggilan hanya berhasil di satu arah | Setiap arah membutuhkan file-nya sendiri. Periksa sisi yang menerima. |
 
+## Lebih lanjut tentang bab ini
+
+Satu halaman membahasnya lebih dalam, dengan contoh dan PR tambahan:
+
+- [17a Satu panggilan, dua server](17a-one-call-two-servers.html)
+
 ## PR
 
 ::: homework

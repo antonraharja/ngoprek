@@ -70,10 +70,18 @@
 ## Part 5 — The outside world
 - [17 A trunk between two servers](17-trunk-between-two-servers.md)
     - [17 Homework solutions](17-trunk-between-two-servers-solutions.md)
+    - [17a One call, two servers](17a-one-call-two-servers.md)
+    - [17a Homework solutions](17a-one-call-two-servers-solutions.md)
 - [18 Registering with a provider](18-registering-to-a-provider.md)
     - [18 Homework solutions](18-registering-to-a-provider-solutions.md)
+    - [18a No two providers are the same](18a-provider-variants.md)
+    - [18a Homework solutions](18a-provider-variants-solutions.md)
 - [19 Calls to the outside](19-outbound-routes.md)
     - [19 Homework solutions](19-outbound-routes-solutions.md)
+    - [19a Patterns for your own numbers](19a-patterns-for-your-numbers.md)
+    - [19a Homework solutions](19a-patterns-for-your-numbers-solutions.md)
+    - [19b Limits, personal PINs and a second provider](19b-limits-and-second-provider.md)
+    - [19b Homework solutions](19b-limits-and-second-provider-solutions.md)
 - [20 Analog phones and lines with DAHDI](20-dahdi-cards.md)
 - [Mini-project: Two offices, one phone line](project-04-two-offices.md)
 

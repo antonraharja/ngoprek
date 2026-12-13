@@ -185,6 +185,12 @@ dan mengirim panggilan ke sana. Dalam hal itu kamu tidak menulis bagian
 `registration`, dan sering kali juga `auth`. Hasilnya adalah trunk dari Bab 17.
 Provider seperti itu membutuhkan alamat publik tetap di sisimu.
 
+## Lebih lanjut tentang bab ini
+
+Satu halaman membahasnya lebih dalam, dengan contoh dan PR tambahan:
+
+- [18a Tidak ada dua provider yang sama](18a-provider-variants.html)
+
 ## PR
 
 ::: homework

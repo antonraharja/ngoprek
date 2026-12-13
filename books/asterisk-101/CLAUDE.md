@@ -22,13 +22,13 @@ A book about building an office phone system with Asterisk, plus the configurati
 
 | Item | Value |
 |---|---|
-| Main server, branch or provider, second branch | 192.168.1.12, 192.168.1.22, 192.168.1.32 |
+| Main server, branch or provider, second branch or second provider | 192.168.1.12, 192.168.1.22, 192.168.1.32 |
 | Server user | `budi` |
 | Accounts and extensions | 101-104 are 5501-5504 (Front Desk, Office Two, Store, Warehouse); 201 is 5601 at the branch |
 | Contexts for phones | `office`, `store`, `warehouse` |
 | Services | 1000 hello, 70 menu, 71/72 voicemail, `*72`/`*73` forwarding, 75XX/76XX prompts, 77/78 record, 86 echo, 87 music, 88 time, 89 monkeys, 2001-2003 ring groups, 2100 queue, 2200 support desk, `*80`/`*81` queue login, 6000/6001 and 61XX rooms |
-| Homework extensions | 3, chapter, problem: 3131 is Chapter 13, problem 1. Continuation pages count on: 3135 to 3139, 3155 |
-| Practice extensions | 4, chapter, number, on continuation pages: 4091 is the first of Chapter 9. Also `*74` night switch, `*75`/`*76` short numbers |
+| Homework extensions | 3, chapter, problem: 3131 is Chapter 13, problem 1. Continuation pages count on: 3135 to 3139, 3155, 3175, 3195 |
+| Practice extensions | 4, chapter, number, on continuation pages: 4091 is the first of Chapter 9. Also `*74` night switch, `*75`/`*76` short numbers. 417, 4191, 4192 and 4193 are followed by the number to call. The practice provider has 4181 to 4185 |
 | Outside line | 9, with Indonesian number formats |
 
 - **No real data**: phone numbers must be visibly made up. Use `0210000XXXX` and `084000000001` style numbers, never one that looks like a real subscriber. Addresses are private or from the documentation ranges (192.0.2.0/24, 198.51.100.0/24, 203.0.113.0/24). Domains are `example.com`.

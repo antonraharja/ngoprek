@@ -158,6 +158,12 @@ Phones count too.
 | `extension not found in context 'from-main'` | The trunk works. The dialplan of the branch does not contain the number. |
 | The call works in one direction only | Each direction needs its own files. Check the side that receives. |
 
+## More on this chapter
+
+One page goes deeper, with more examples and homework:
+
+- [17a One call, two servers](17a-one-call-two-servers.md)
+
 ## Homework
 
 ::: homework

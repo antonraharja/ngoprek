@@ -13,12 +13,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   homework and solutions: 09a, 09b, 10a, 10b, 12a, 13a, 13b, 13c.
 - Continuation pages for Part 4: 14a, 15a, 15b, 16a, with recorded logs and SIP
   messages.
+- Continuation pages for Part 5: 17a, 18a, 19a, 19b, with SIP recordings of one call
+  on both servers, number formats, a second account and a second provider.
 - `exercises/14/calls.sh` (one line for each call in `full.log`) and
   `exercises/15/ladder.sh` (one line for each SIP message).
 
 ### Changed
 
-- Chapters 09, 10 and 12 to 16 link to their continuation pages. Chapter 12 also
+- Chapters 09, 10 and 12 to 19 link to their continuation pages. Chapter 12 also
   removes the practice files of Chapters 09 and 10.
 
 ## [1.0.0] - 2026-12-12
