@@ -204,6 +204,12 @@ server e-mail lain adalah topik tersendiri dan bukan bagian dari buku ini.
 Cara yang biasa dipakai adalah program kecil seperti `msmtp` yang meneruskan
 e-mail ke akun e-mail perusahaanmu.
 
+## Lebih lanjut tentang bab ini
+
+Satu halaman membahasnya lebih dalam, dengan contoh dan PR tambahan:
+
+- [28a Salam, folder dan opsi](28a-greetings-folders-options.html)
+
 ## PR
 
 ::: homework

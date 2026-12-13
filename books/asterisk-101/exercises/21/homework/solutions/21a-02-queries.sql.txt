@@ -1,0 +1,26 @@
+-- Homework 21a -- solutions. All of them use the view "calls".
+
+-- Problem 2
+SELECT DAYNAME(start) AS day,
+       COUNT(*) AS calls,
+       ROUND(100 * SUM(NOT talked) / COUNT(*)) AS missed_percent
+FROM calls
+WHERE direction = 'in'
+GROUP BY WEEKDAY(start), day
+ORDER BY WEEKDAY(start);
+
+-- Problem 3
+SELECT dst, COUNT(*) AS not_answered
+FROM calls
+WHERE direction = 'internal' AND NOT talked
+GROUP BY dst
+ORDER BY not_answered DESC;
+
+-- Challenge: for each outside call, count the ones that were running when it began.
+SELECT MAX(at_once) AS lines_in_use
+FROM (SELECT this.linkedid, COUNT(*) AS at_once
+      FROM calls AS this
+      JOIN calls AS other
+        ON other.start <= this.start AND other.end > this.start
+      WHERE this.direction <> 'internal' AND other.direction <> 'internal'
+      GROUP BY this.linkedid) AS moments;

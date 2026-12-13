@@ -15,13 +15,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   messages.
 - Continuation pages for Part 5: 17a, 18a, 19a, 19b, with SIP recordings of one call
   on both servers, number formats, a second account and a second provider.
+- Continuation pages for Part 6: 21a, 26a, 26b, 27a, 28a, with a month of made-up
+  call records for practice, and measured tests of the queue strategies.
 - `exercises/14/calls.sh` (one line for each call in `full.log`) and
   `exercises/15/ladder.sh` (one line for each SIP message).
 
 ### Changed
 
-- Chapters 09, 10 and 12 to 19 link to their continuation pages. Chapter 12 also
+- Chapters 09, 10, 12 to 19, 21 and 26 to 28 link to their continuation pages. Chapter 12 also
   removes the practice files of Chapters 09 and 10.
+
+### Fixed
+
+- Chapter 26 and Projects 05 and 06: `strategy` was in the queue template. Asterisk
+  uses the first `strategy` line it finds, so a queue could not choose another one,
+  and the homework queue `sales` ran with `rrmemory` in place of `ringall`.
 
 ## [1.0.0] - 2026-12-12
 
