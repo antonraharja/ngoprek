@@ -46,6 +46,86 @@ exten = _76XX,1,Answer()
 After `Playback`, the variable `PLAYBACKSTATUS` is `SUCCESS` or `FAILED`.
 If there is no such prompt, the caller hears "invalid".
 
+## How did the recording end?
+
+The `NoOp` line writes the reason to the console:
+
+    [7501@office:5] NoOp("PJSIP/101-00000005", "Recording ended with DTMF")
+
+| `RECORD_STATUS` | Why it ended |
+|---|---|
+| `DTMF` | The caller pressed `#`. |
+| `TIMEOUT` | The maximum was reached, here two minutes. |
+| `SILENCE` | Nobody spoke for the time given in the second value. With `0` this never happens. |
+| `HANGUP` | The caller hung up. You do not see it here, because after a hang-up the dialplan does not go on to the `NoOp` line. |
+
+With a `3` in place of the `0`, the recording stops after three seconds of
+silence, and Asterisk cuts this silence off. That suits a short message,
+but not a prompt: you may pause to breathe.
+
+Now try something that happens in every office. Record prompt 01, then
+dial 7501 again, change your mind after the beep, and hang up at once. Dial
+7601. In our test we heard "invalid". Look at the file:
+
+    $ ls -l /var/lib/asterisk/sounds/custom/
+    -rw-r--r-- 1 asterisk asterisk     44 Dec 12 21:02 prompt-01.wav
+    -rw-r--r-- 1 asterisk asterisk 168596 Dec 12 21:02 prompt-02.wav
+
+44 bytes are the header of a WAV file without any sound. `Record` empties
+the old file when it starts, not when it ends, and `k` keeps what there is. The
+old greeting is gone. If you hang up two seconds later, you get a file with
+two seconds of noise, and callers hear that.
+
+## Listen first, then replace
+
+The remedy is to record somewhere else first.
+`exercises/22/practice/22-safe-record.conf` adds the numbers `422101` to
+`422199`:
+
+```ini
+[prompts]
+; 4221XX: record a draft of prompt XX. The old prompt stays until you press 1.
+exten = _4221XX,1,Answer()
+    same = n,Wait(1)
+    same = n(again),Record(recordings/draft-${EXTEN:4}.wav,0,120)
+    same = n,NoOp(Draft ended with ${RECORD_STATUS})
+    same = n(listen),Playback(recordings/draft-${EXTEN:4})
+    same = n,Read(KEY,vm-review,1,,1,10)
+    same = n,GotoIf($["${KEY}" = "1"]?keep)
+    same = n,GotoIf($["${KEY}" = "2"]?listen)
+    same = n,GotoIf($["${KEY}" = "3"]?again)
+    same = n,Playback(vm-goodbye)
+    same = n,Hangup()
+    same = n(keep),Set(DIR=${ASTDATADIR}/sounds/recordings)
+    same = n,System(mv "${DIR}/draft-${EXTEN:4}.wav" "${DIR}/prompt-${EXTEN:4}.wav")
+    same = n,GotoIf($["${SYSTEMSTATUS}" = "SUCCESS"]?saved)
+    same = n,Playback(something-terribly-wrong)
+    same = n,Hangup()
+    same = n(saved),Log(NOTICE,Prompt ${EXTEN:4} replaced by ${CALLERID(num)})
+    same = n,Playback(vm-msgsaved)
+    same = n,Hangup()
+```
+
+1. The recording goes to `draft-01.wav`. The prompt in use stays as it is.
+2. You hear the draft, then `vm-review`: press 1 to accept, 2 to listen
+   again, 3 to record again. The same recording is used by voicemail.
+3. Only after the 1, `mv` puts the draft in the place of the prompt. If you hang
+   up earlier, nothing changes.
+4. `Log` writes who replaced which prompt:
+
+       NOTICE[...] Ext. 422101: Prompt 01 replaced by 5501
+
+`System` runs a command of the Linux shell. That is dangerous with
+text that a caller can choose. Here the only variable part is
+`${EXTEN:4}`, and the pattern `_4221XX` lets nothing through but two digits.
+`SYSTEMSTATUS` is `SUCCESS` if the command worked.
+
+    $ sudo install -o asterisk -g asterisk -m 640 exercises/22/practice/22-safe-record.conf /etc/asterisk/extensions.d/
+    $ sudo asterisk -rx "dialplan reload"
+
+The file adds to the context `[prompts]`. Once the office includes it (next
+section), these numbers work as well.
+
 ## Who may record?
 
 Everybody who can dial 75XX can replace the greeting of the company. So
@@ -96,6 +176,26 @@ add a second version with the ending `.wav16` and `-r 16000`:
 Asterisk chooses the file that fits the call. If you replace one of the two
 later, replace the other one as well.
 
+### Cut the ends, set the volume
+
+A recording made by phone starts with a moment of silence and ends with the
+click of the key. Some are loud, others quiet. `sox` repairs both:
+
+    $ cd /var/lib/asterisk/sounds/custom
+    $ sox prompt-02.wav /tmp/new.wav silence 1 0.1 1% reverse silence 1 0.1 1% reverse gain -n -3
+    $ soxi -D prompt-02.wav /tmp/new.wav
+    10.534500
+    4.999500
+    $ sudo install -o asterisk -g asterisk -m 644 /tmp/new.wav prompt-02.wav
+
+`silence 1 0.1 1%` removes everything before the first sound that is louder than
+one percent. `sox` can only do this at the start, so `reverse` turns the
+recording around, the end is cut, and the second `reverse` turns it back.
+`gain -n -3` makes the loudest place in every prompt equally loud. Our test file was a
+tone with silence around it. A noisy room needs more than 1%, for example 3%.
+Listen to `/tmp/new.wav` before you install it: too high a value cuts off
+quiet first sounds.
+
 ## Other languages
 
 The spoken messages that came with the package are English. Asterisk looks
@@ -121,6 +221,7 @@ microphone should be.
 |---|---|
 | `File recordings/prompt-01 does not exist in any format` | The name, and the directory `/var/lib/asterisk/sounds/custom/`. |
 | `Unable to open ... Permission denied` while recording | The directory must belong to `asterisk`. |
+| 76XX says "invalid", but the file exists | Its size. 44 bytes is an empty recording. |
 | A converted file plays much too fast or too slowly | It does not have 8000 samples per second. Check with `soxi file.wav`. |
 
 ## Homework

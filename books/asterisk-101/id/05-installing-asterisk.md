@@ -114,6 +114,79 @@ tidak menyadari perubahan itu sendiri. Ada tiga cara:
 Beberapa pengaturan, misalnya port jaringan, hanya dibaca saat Asterisk mulai
 berjalan.
 
+## "Reloaded" belum berarti "diterima"
+
+Coba ini sekarang, selagi belum ada telepon yang bergantung padanya.
+`exercises/05/practice/extensions.conf` adalah dialplan dengan satu nomor:
+
+```ini
+[test]
+exten = 4051,1,Answer()
+    same = n,Hangup()
+```
+
+Pasang, muat, lalu lihat apa yang dibaca Asterisk:
+
+    $ sudo install -o asterisk -g asterisk -m 640 exercises/05/practice/extensions.conf /etc/asterisk/
+    $ sudo asterisk -rx "dialplan reload"
+    Dialplan reloaded.
+    $ sudo asterisk -rx "dialplan show test"
+    [ Context 'test' created by 'pbx_config' ]
+      '4051' =>         1. Answer()                                   [extensions.conf:5]
+                        2. Hangup()                                   [extensions.conf:6]
+    -= 1 extension (2 priorities) in 1 context. =-
+
+`extensions.conf:5` adalah file dan barisnya. Bab 6 dan 7 menjelaskan apa yang
+dilakukan baris-baris itu, dan Bab 6 mengganti file ini.
+
+Sekarang tambahkan nomor kedua ke file di direktori home kamu dengan `nano`:
+
+    exten = 4052,1,Answer()
+        same = n,Hangup()
+
+Salin file itu, tapi "lupakan" pemiliknya:
+
+    $ sudo install -m 640 exercises/05/practice/extensions.conf /etc/asterisk/
+    $ sudo asterisk -rx "dialplan reload"
+    Dialplan reloaded.
+
+Kelihatannya sama seperti tadi. Tapi `dialplan show test` masih hanya
+menampilkan 4051. File itu sekarang milik `root`, Asterisk tidak boleh
+membacanya, dan tetap memakai dialplan yang lama. Asterisk tidak menulis pesan
+apa pun tentang ini, di log pun tidak. Setelah restart berikutnya tidak ada
+dialplan lama yang bisa dipakai, dan perintahnya sendiri ikut hilang:
+
+    No such command 'dialplan reload' (type 'core show help dialplan reload' for other possible commands)
+
+Ulangi baris `install` dengan `-o asterisk -g asterisk`, dan restart
+Asterisk kalau tadi kamu sudah me-restart-nya.
+
+Kami membuat kesalahan lain di file yang sama. Setiap kali jawabannya
+`Dialplan reloaded.`:
+
+| Kesalahannya | `messages.log` | Yang dipakai Asterisk |
+|---|---|---|
+| Pemiliknya `root` | tidak ada | dialplan yang lama |
+| `[test` tanpa kurung tutup | `parse error: no closing ']', line 4 of ...` | dialplan yang lama |
+| `same n,Hangup()` tanpa `=` | `No '=' (equal sign) in line 6 of ...` | yang baru tanpa baris ini |
+| `Hangupp()` | tidak ada | yang baru. Kesalahannya baru terlihat saat ada yang menelepon. |
+
+Jadi biasakan tiga langkah: salin, reload, dan **lihat**.
+
+    $ sudo asterisk -rx "dialplan show test"
+    $ sudo tail -n 5 /var/log/asterisk/messages.log
+
+Untuk telepon, langkah kedua adalah `pjsip reload` dan langkah ketiga
+`pjsip show endpoints`. Di sana, file yang tidak bisa dibaca memang
+meninggalkan pesan: `Unable to load config file 'pjsip.conf'`.
+
+::: note
+Jangan kaget melihat log dari instalasi baru. Dengan file aslinya, server kami
+menulis sekitar 50 peringatan dan error saat pertama kali berjalan, misalnya
+tentang database dan kartu yang tidak ada. Lihat baris-baris *terakhir*
+setelah sebuah perubahan, bukan semuanya.
+:::
+
 ::: try-this
 Hitung file konfigurasinya dengan `ls /etc/asterisk | wc -l`. Lalu buka dua
 file yang namanya tidak kamu mengerti, dan cari tahu kegunaannya dari komentar
@@ -126,7 +199,8 @@ di bagian atas.
 |---|---|
 | `Unable to locate package asterisk` | Jalankan `sudo apt update` dulu. Kalau pesannya tetap muncul, repositori *universe* tidak aktif: `sudo add-apt-repository universe`. |
 | `Unable to connect to remote asterisk (does /var/run/asterisk/asterisk.ctl exist?)` | Asterisk tidak berjalan, atau kamu lupa menulis `sudo`. |
-| `status` menampilkan `failed` | Baca penyebabnya: `journalctl -u asterisk -n 50`. |
+| `status` menampilkan `failed` | Baca penyebabnya di akhir `/var/log/asterisk/messages.log`, misalnya `'modules.conf' invalid or missing`. `journalctl -u asterisk -n 50` hanya mengatakan bahwa programnya berakhir: service-nya tidak meneruskan pesan Asterisk sendiri ke sana. |
+| `No such command 'dialplan reload'` | Saat mulai berjalan, Asterisk tidak bisa membaca `extensions.conf`. Periksa pemiliknya, lalu `sudo systemctl restart asterisk`. |
 
 ## PR
 

@@ -94,6 +94,77 @@ Release the address and put the office back into `ignoreip`:
 
     $ sudo fail2ban-client set asterisk unbanip 192.168.1.66
 
+## Five failures are not five attempts
+
+Fail2ban counts lines in the log, not attempts. We sent one wrong login for the
+account 101, and one for 999, which does not exist (shortened; the line
+`ChallengeSent`, which is normal, is left out):
+
+    [20:56:33] SecurityEvent="ChallengeResponseFailed" AccountID="101"       RemoteAddress="IPV4/UDP/198.51.100.7/43040"
+
+    [20:57:32] SecurityEvent="InvalidAccountID"        AccountID="999"       RemoteAddress="IPV4/UDP/198.51.100.7/43040"
+    [20:57:32] SecurityEvent="InvalidAccountID"        AccountID="999"       RemoteAddress="IPV4/UDP/198.51.100.7/43040"
+    [20:57:32] SecurityEvent="ChallengeResponseFailed" AccountID="<unknown>" RemoteAddress="IPV4/UDP/198.51.100.7/43040"
+
+| Attempt | Lines that count | Blocked after |
+|---|---|---|
+| Known account, wrong password | 1 | 5 attempts |
+| Unknown account | 3 | 2 attempts |
+
+This is good against programs that try one account name after the other. It
+also hits a colleague who mistypes the *username*: the phone tries
+again by itself, and is blocked after the second time. So if a new phone "suddenly"
+gets no answer, look at the list of blocked addresses before you look at the phone.
+
+The other end of the scale: four wrong passwords in ten minutes are never
+blocked. That is 24 an hour and 576 a day, from one address. A password such
+as `1234` does not survive a month of that, a random one with 16 characters
+does.
+
+## When nobody is blocked
+
+Check in this order:
+
+1. **Does Asterisk write the line?** `sudo tail /var/log/asterisk/security.log`
+   after a wrong login.
+2. **Does the filter recognise it?** The end of the output of
+   `fail2ban-regex`:
+
+       Failregex: 7 total
+       |-  #) [# of hits] regular expression
+       |   6) [7] ^SecurityEvent="(?:FailedACL|InvalidAccountID|ChallengeResponseFailed|InvalidPassword)"...
+       ...
+       Lines: 21 lines, 0 ignored, 7 matched, 14 missed
+
+   `matched` must be more than 0. `missed` is normal: these are the
+   successful logins.
+3. **Is the address on the list of exceptions?** Then `/var/log/fail2ban.log` says:
+
+       [asterisk] Ignore 192.168.1.101 by ip
+
+   `sudo fail2ban-client get asterisk ignoreip` shows the list.
+4. **Did you restart fail2ban a moment ago?** In our tests, it read the first
+   failures only up to half a minute after the start. In this time a
+   sixth attempt got through. Later it reacted within a second.
+
+## Blocked during a call
+
+We blocked the address of a phone that was in a call. The call went on, with sound in both
+directions: only ports 5060 and 5061 are blocked, and sound uses others. Then
+the phone hung up. Its message did not reach Asterisk, and
+`core show channels` went on showing the call:
+
+    1 active channel
+    1 active call
+
+So a ban does not end a fraudulent call. If you see one, end it
+yourself:
+
+    $ sudo asterisk -rx "channel request hangup all"
+
+This ends **all** calls. With the name of a channel from `core show channels` in
+place of `all`, it ends only that one.
+
 ## The order of the rules
 
 Fail2ban's blocks come before the rules of `ufw`. An address that is
@@ -116,7 +187,10 @@ named `sshd` for those, which is on by default:
 
 A short report every morning helps you notice changes:
 
-    $ sudo zgrep -h 'NOTICE.*Ban' /var/log/fail2ban.log* | awk '{print $NF}' | sort | uniq -c | sort -rn | head
+    $ sudo zgrep -h '\] Ban' /var/log/fail2ban.log* | awk '{print $NF}' | sort | uniq -c | sort -rn | head
+
+`\] Ban` leaves out the lines `Restore Ban`. Fail2ban remembers its blocks and
+writes them again after each restart, so they would be counted twice.
 
 You know every part of this line from Chapter 2, except `awk '{print
 $NF}'`, which prints the last word of a line.

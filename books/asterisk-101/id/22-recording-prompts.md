@@ -46,6 +46,88 @@ exten = _76XX,1,Answer()
 Setelah `Playback`, variabel `PLAYBACKSTATUS` berisi `SUCCESS` atau
 `FAILED`. Kalau prompt-nya tidak ada, penelepon mendengar "invalid".
 
+## Bagaimana rekamannya berakhir?
+
+Baris `NoOp` menulis alasannya ke console:
+
+    [7501@office:5] NoOp("PJSIP/101-00000005", "Recording ended with DTMF")
+
+| `RECORD_STATUS` | Mengapa berakhir |
+|---|---|
+| `DTMF` | Penelepon menekan `#`. |
+| `TIMEOUT` | Batas maksimum tercapai, di sini dua menit. |
+| `SILENCE` | Tidak ada yang berbicara selama waktu di nilai kedua. Dengan `0` ini tidak pernah terjadi. |
+| `HANGUP` | Penelepon menutup telepon. Di sini kamu tidak melihatnya, karena setelah telepon ditutup dialplan tidak lanjut ke baris `NoOp`. |
+
+Dengan `3` sebagai ganti `0`, rekaman berhenti setelah tiga detik hening, dan
+Asterisk memotong bagian hening itu. Itu cocok untuk pesan pendek, tapi tidak
+untuk prompt: kamu boleh berhenti untuk bernapas.
+
+Sekarang coba sesuatu yang terjadi di setiap kantor. Rekam prompt 01, lalu
+tekan 7501 lagi, berubah pikiran setelah bunyi beep, dan langsung tutup
+telepon. Tekan 7601. Di pengujian kami terdengar "invalid". Lihat file-nya:
+
+    $ ls -l /var/lib/asterisk/sounds/custom/
+    -rw-r--r-- 1 asterisk asterisk     44 Dec 12 21:02 prompt-01.wav
+    -rw-r--r-- 1 asterisk asterisk 168596 Dec 12 21:02 prompt-02.wav
+
+44 byte adalah header file WAV tanpa suara sama sekali. `Record` mengosongkan
+file lama saat mulai, bukan saat selesai, dan `k` menyimpan apa pun yang ada.
+Salam yang lama sudah hilang. Kalau kamu menutup telepon dua detik kemudian,
+hasilnya file berisi dua detik suara ruangan, dan itulah yang didengar
+penelepon.
+
+## Dengarkan dulu, baru ganti
+
+Solusinya adalah merekam ke tempat lain dulu.
+`exercises/22/practice/22-safe-record.conf` menambahkan nomor `422101` sampai
+`422199`:
+
+```ini
+[prompts]
+; 4221XX: record a draft of prompt XX. The old prompt stays until you press 1.
+exten = _4221XX,1,Answer()
+    same = n,Wait(1)
+    same = n(again),Record(recordings/draft-${EXTEN:4}.wav,0,120)
+    same = n,NoOp(Draft ended with ${RECORD_STATUS})
+    same = n(listen),Playback(recordings/draft-${EXTEN:4})
+    same = n,Read(KEY,vm-review,1,,1,10)
+    same = n,GotoIf($["${KEY}" = "1"]?keep)
+    same = n,GotoIf($["${KEY}" = "2"]?listen)
+    same = n,GotoIf($["${KEY}" = "3"]?again)
+    same = n,Playback(vm-goodbye)
+    same = n,Hangup()
+    same = n(keep),Set(DIR=${ASTDATADIR}/sounds/recordings)
+    same = n,System(mv "${DIR}/draft-${EXTEN:4}.wav" "${DIR}/prompt-${EXTEN:4}.wav")
+    same = n,GotoIf($["${SYSTEMSTATUS}" = "SUCCESS"]?saved)
+    same = n,Playback(something-terribly-wrong)
+    same = n,Hangup()
+    same = n(saved),Log(NOTICE,Prompt ${EXTEN:4} replaced by ${CALLERID(num)})
+    same = n,Playback(vm-msgsaved)
+    same = n,Hangup()
+```
+
+1. Rekaman masuk ke `draft-01.wav`. Prompt yang sedang dipakai tidak berubah.
+2. Kamu mendengar draft itu, lalu `vm-review`: tekan 1 untuk menerima, 2 untuk
+   mendengarkan lagi, 3 untuk merekam ulang. Rekaman yang sama dipakai
+   voicemail.
+3. Baru setelah tombol 1, `mv` menaruh draft di tempat prompt. Kalau kamu
+   menutup telepon sebelum itu, tidak ada yang berubah.
+4. `Log` mencatat siapa yang mengganti prompt yang mana:
+
+       NOTICE[...] Ext. 422101: Prompt 01 replaced by 5501
+
+`System` menjalankan perintah shell Linux. Itu berbahaya dengan teks yang bisa
+dipilih penelepon. Di sini satu-satunya bagian yang berubah adalah
+`${EXTEN:4}`, dan pattern `_4221XX` tidak meloloskan apa pun selain dua angka.
+`SYSTEMSTATUS` berisi `SUCCESS` kalau perintahnya berhasil.
+
+    $ sudo install -o asterisk -g asterisk -m 640 exercises/22/practice/22-safe-record.conf /etc/asterisk/extensions.d/
+    $ sudo asterisk -rx "dialplan reload"
+
+File ini menambah isi context `[prompts]`. Setelah kantor meng-include-nya
+(bagian berikutnya), nomor-nomor ini ikut berfungsi.
+
 ## Siapa yang boleh merekam?
 
 Semua orang yang bisa menekan 75XX bisa mengganti salam perusahaan. Karena
@@ -98,6 +180,26 @@ yang lebih baik, tambahkan versi kedua dengan akhiran `.wav16` dan
 Asterisk memilih file yang cocok dengan panggilannya. Kalau nanti kamu
 mengganti salah satunya, ganti juga yang satunya lagi.
 
+### Potong ujungnya, atur volumenya
+
+Rekaman lewat telepon diawali sejenak hening dan diakhiri bunyi klik tombol.
+Ada yang keras, ada yang pelan. `sox` memperbaiki keduanya:
+
+    $ cd /var/lib/asterisk/sounds/custom
+    $ sox prompt-02.wav /tmp/new.wav silence 1 0.1 1% reverse silence 1 0.1 1% reverse gain -n -3
+    $ soxi -D prompt-02.wav /tmp/new.wav
+    10.534500
+    4.999500
+    $ sudo install -o asterisk -g asterisk -m 644 /tmp/new.wav prompt-02.wav
+
+`silence 1 0.1 1%` membuang semua yang ada sebelum suara pertama yang lebih
+keras dari satu persen. `sox` hanya bisa melakukannya di awal, jadi `reverse`
+membalik rekamannya, ujung akhirnya dipotong, dan `reverse` kedua membaliknya
+kembali. `gain -n -3` membuat bagian paling keras di setiap prompt sama
+kerasnya. File uji kami adalah nada dengan hening di sekitarnya. Ruangan yang bising membutuhkan
+lebih dari 1%, misalnya 3%. Dengarkan `/tmp/new.wav` sebelum memasangnya: nilai
+yang terlalu tinggi memotong bunyi awal yang pelan.
+
 ## Bahasa lain
 
 Pesan suara yang ikut dengan paket berbahasa Inggris. Asterisk mencari suara
@@ -123,6 +225,7 @@ mikrofonnya sebaiknya berada.
 |---|---|
 | `File recordings/prompt-01 does not exist in any format` | Namanya, dan direktori `/var/lib/asterisk/sounds/custom/`. |
 | `Unable to open ... Permission denied` saat merekam | Direktorinya harus milik `asterisk`. |
+| 76XX mengatakan "invalid", padahal file-nya ada | Ukurannya. 44 byte adalah rekaman kosong. |
 | File hasil konversi diputar terlalu cepat atau terlalu lambat | File itu tidak punya 8000 sampel per detik. Periksa dengan `soxi file.wav`. |
 
 ## PR

@@ -27,6 +27,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Chapters 11, 23, 24, 25 and 29 have new sections with test results: which template
   value wins, broken music files, conference flags and a log line for a wrong PIN, the
   result of a ring group and pickup of one phone, and video offers and answers.
+- Chapters 04, 05, 22 and 32 have new sections with test results: why an SSH key is
+  refused and which `sshd` file wins, what a reload does with a broken or unreadable file,
+  how a recording ends and a practice file that records a draft first, and how fail2ban
+  counts, what to check when nobody is blocked, and a ban during a call.
 - Chapters 02, 06, 07, 09, 10, 12 to 19, 21 and 26 to 28 link to their continuation pages. Chapter 12 also
   removes the practice files of Chapters 09 and 10.
 
@@ -34,6 +38,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Chapter 29: the exercise used `pjsip show channelstats` to look at video. It shows only
   the sound. The exercise now uses the SIP log.
+- Chapter 32: the morning report counted an address again after each restart of
+  fail2ban (`Restore Ban`).
+- Chapter 05: for a failed start, the table pointed to `journalctl`, which does not
+  contain Asterisk's own messages. It now points to `messages.log`.
 - Chapter 26 and Projects 05 and 06: `strategy` was in the queue template. Asterisk
   uses the first `strategy` line it finds, so a queue could not choose another one,
   and the homework queue `sales` ran with `rrmemory` in place of `ringall`.

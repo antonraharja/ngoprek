@@ -31,6 +31,29 @@ connect. Remove the old one with `ssh-keygen -R 192.168.1.12`.
 
 From now on, `$ ` in this book means: typed on the server, through SSH.
 
+### Is it really my server?
+
+Most people type `yes` without looking. You can check. Log in on the
+screen of the virtual machine and print the fingerprint there:
+
+    $ ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub
+    256 SHA256:HmpUHxmQ62DL3sEKZaDyDQHU60XtH9LkVBZMQydRGx8 root@pbx (ED25519)
+
+It must be the same as the one `ssh` shows before your `yes`. If it
+changes later, `ssh` refuses to connect:
+
+    @    WARNING: REMOTE HOST IDENTIFICATION HAS CHANGED!     @
+    ...
+    The fingerprint for the ED25519 key sent by the remote host is
+    SHA256:HmpUHxmQ62DL3sEKZaDyDQHU60XtH9LkVBZMQydRGx8.
+    ...
+    Host key verification failed.
+
+There are harmless reasons: you reinstalled the server, or another machine
+now has this address. If neither is true, do not remove the old
+fingerprint and do not type your password. Compare on the server's own
+screen first.
+
 ## A key instead of a password
 
 A password can be guessed. Servers on the internet receive login attempts
@@ -57,6 +80,53 @@ On macOS and Linux:
 
 Log in again. `ssh` now asks for the passphrase of the key, not for the
 password of the server.
+
+## When the key does not work
+
+Your computer only says this, whatever the reason is:
+
+    budi@192.168.1.12: Permission denied (publickey,password).
+
+The server does not tell a stranger more. The reason is in its own log. Log
+in with the password or on the server's screen, and run
+`journalctl -u ssh -n 20`. For example:
+
+    Authentication refused: bad ownership or modes for file /home/budi/.ssh/authorized_keys
+    Connection closed by authenticating user budi 192.168.1.101 port 40386 [preauth]
+
+We caused each of these mistakes once:
+
+| In the log of the server | The mistake |
+|---|---|
+| `bad ownership or modes for file .../authorized_keys` | Others may write to the file. `chmod 600 .ssh/authorized_keys` |
+| `bad ownership or modes for directory /home/budi` | Others may write to the home directory. `chmod 750 /home/budi` |
+| `Could not open user 'budi' authorized keys ...: Permission denied` | The file belongs to `root`, because it was created with `sudo`. `sudo chown budi:budi .ssh/authorized_keys` |
+| `Invalid user bodi` | The username is misspelled. |
+| only `Connection closed by authenticating user budi` | The server does not know the key. It was never copied, or the line was broken into several when it was pasted. |
+
+The second one surprises people: the file is fine, but whoever may write to
+the directory could put another file in its place. So `ssh` refuses.
+
+One mistake is on your side. If others may read the *private* key, `ssh` says
+`UNPROTECTED PRIVATE KEY FILE!` and does not use it.
+`chmod 600 ~/.ssh/id_ed25519` helps on macOS and Linux.
+
+To see which key your computer offers, add `-v`:
+
+    ssh -v budi@192.168.1.12
+    ...
+    debug1: Offering public key: /home/budi/.ssh/id_ed25519 ED25519 SHA256:xvq3jTR0...
+    debug1: Server accepts key: /home/budi/.ssh/id_ed25519 ED25519 SHA256:xvq3jTR0...
+
+Without the second `debug1` line, the server does not accept the key.
+
+::: note
+After several failed attempts, the answer changes to
+`Connection closed by 192.168.1.12 port 22`, even if you have corrected the
+mistake. The server makes your address wait. In our test it was 18 seconds after
+the fourth failure. Its log says `penalty: failed authentication`. Wait a
+minute and try again.
+:::
 
 ## A short name
 
@@ -124,6 +194,33 @@ works. If it does not, use the first window to delete the file and reload
 again. With a virtual machine you can always log in on its own screen. On
 a server in another city you cannot.
 :::
+
+### Why the file name starts with 10
+
+`sshd` reads the files in `sshd_config.d` in alphabetical order, and
+the **first** value it finds for an option wins. The Ubuntu installer may have
+put a file there named `50-cloud-init.conf`, with the line
+`PasswordAuthentication yes`. We tried both orders:
+
+| Your file | Also there | Passwords |
+|---|---|---|
+| `10-keys-only.conf` | `50-cloud-init.conf` | off |
+| `90-keys-only.conf` | `50-cloud-init.conf` | **on** |
+
+In the second case, `sshd -t` reports nothing, because both files are correct.
+`sshd -T`, with a capital T, prints the values that are used:
+
+    $ sudo sshd -T | grep -E '^(passwordauth|permitroot)'
+    permitrootlogin no
+    passwordauthentication no
+
+A misspelled option is an error, and `sshd -t` names the file and the line:
+
+    $ sudo sshd -t
+    /etc/ssh/sshd_config.d/20-typo.conf: line 1: Bad configuration option: PasswordAuthentification
+    /etc/ssh/sshd_config.d/20-typo.conf: terminating, 1 bad configuration options
+
+Correct it before you reload.
 
 ## See who tried to get in
 

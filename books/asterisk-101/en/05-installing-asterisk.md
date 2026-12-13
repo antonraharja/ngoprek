@@ -114,6 +114,79 @@ notice the change by itself. There are three ways:
 
 Some settings, such as network ports, are only read at the start.
 
+## "Reloaded" does not mean "accepted"
+
+Try this now, while no phone depends on it.
+`exercises/05/practice/extensions.conf` is a dialplan with one number:
+
+```ini
+[test]
+exten = 4051,1,Answer()
+    same = n,Hangup()
+```
+
+Install it, load it, and look at what Asterisk has read:
+
+    $ sudo install -o asterisk -g asterisk -m 640 exercises/05/practice/extensions.conf /etc/asterisk/
+    $ sudo asterisk -rx "dialplan reload"
+    Dialplan reloaded.
+    $ sudo asterisk -rx "dialplan show test"
+    [ Context 'test' created by 'pbx_config' ]
+      '4051' =>         1. Answer()                                   [extensions.conf:5]
+                        2. Hangup()                                   [extensions.conf:6]
+    -= 1 extension (2 priorities) in 1 context. =-
+
+`extensions.conf:5` is the file and the line. Chapters 6 and 7 explain what the
+lines do, and Chapter 6 replaces this file.
+
+Now add a second number to the file in your home directory with `nano`:
+
+    exten = 4052,1,Answer()
+        same = n,Hangup()
+
+Copy it, but "forget" the owner:
+
+    $ sudo install -m 640 exercises/05/practice/extensions.conf /etc/asterisk/
+    $ sudo asterisk -rx "dialplan reload"
+    Dialplan reloaded.
+
+It looks the same as before. But `dialplan show test` still lists only 4051. The
+file now belongs to `root`, Asterisk may not read it, and goes on with the
+old dialplan. It writes no message about this, not even in the log. After the
+next restart it has no old dialplan to fall back on, and the command itself is
+gone:
+
+    No such command 'dialplan reload' (type 'core show help dialplan reload' for other possible commands)
+
+Repeat the `install` line with `-o asterisk -g asterisk`, and
+restart Asterisk if you restarted it before.
+
+We made other mistakes in the same file. Each time the answer was
+`Dialplan reloaded.`:
+
+| The mistake | `messages.log` | What Asterisk uses |
+|---|---|---|
+| The owner is `root` | nothing | the old dialplan |
+| `[test` without the closing bracket | `parse error: no closing ']', line 4 of ...` | the old dialplan |
+| `same n,Hangup()` without `=` | `No '=' (equal sign) in line 6 of ...` | the new one without this line |
+| `Hangupp()` | nothing | the new one. The mistake shows up when somebody calls. |
+
+So make a habit of three steps: copy, reload, and **look**.
+
+    $ sudo asterisk -rx "dialplan show test"
+    $ sudo tail -n 5 /var/log/asterisk/messages.log
+
+For phones, the second step is `pjsip reload` and the third
+`pjsip show endpoints`. There, an unreadable file does leave a message:
+`Unable to load config file 'pjsip.conf'`.
+
+::: note
+Do not be alarmed by the log of a fresh installation. With the original
+files, our server wrote about 50 warnings and errors at its first start,
+for example about databases and cards that do not exist. Look at the *last* lines
+after a change, not at all of them.
+:::
+
 ::: try-this
 Count the configuration files with `ls /etc/asterisk | wc -l`. Then open
 two whose names you do not understand, and find out what they are for
@@ -126,7 +199,8 @@ from the comments at the top.
 |---|---|
 | `Unable to locate package asterisk` | Run `sudo apt update` first. If it stays, the *universe* repository is off: `sudo add-apt-repository universe`. |
 | `Unable to connect to remote asterisk (does /var/run/asterisk/asterisk.ctl exist?)` | Asterisk is not running, or you left out `sudo`. |
-| `status` shows `failed` | Read the reason: `journalctl -u asterisk -n 50`. |
+| `status` shows `failed` | Read the reason at the end of `/var/log/asterisk/messages.log`, for example `'modules.conf' invalid or missing`. `journalctl -u asterisk -n 50` only says that the program ended: Asterisk's own messages do not go there. |
+| `No such command 'dialplan reload'` | At its start, Asterisk could not read `extensions.conf`. Check the owner, then `sudo systemctl restart asterisk`. |
 
 ## Homework
 
