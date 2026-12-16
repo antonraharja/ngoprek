@@ -243,6 +243,12 @@ dijalankan. Bagianmu:
 - **Jauhkan secret dari jangkauan.** Apa yang tidak bisa dibaca Claude
   tidak bisa dikirim ke mana pun oleh teks sisipan.
 
+## Lebih lanjut tentang bab ini
+
+Satu halaman membahasnya lebih dalam, dengan contoh dan PR tambahan:
+
+- [14a Menyusun permission proyek](14a-a-permission-setup.md)
+
 ## PR
 
 ::: homework

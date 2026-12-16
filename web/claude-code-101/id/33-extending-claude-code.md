@@ -447,6 +447,12 @@ Untuk sebuah proyek:
 - Utamakan set tool terkecil: subagent read-only, hook yang mengerjakan
   satu hal, skill yang melapor dan tidak mengubah file.
 
+## Lebih lanjut tentang bab ini
+
+Satu halaman membahasnya lebih dalam, dengan contoh dan PR tambahan:
+
+- [33a Hook secara detail](33a-hooks-in-detail.md)
+
 ## PR
 
 File PR ada di `exercises/33/homework/`.

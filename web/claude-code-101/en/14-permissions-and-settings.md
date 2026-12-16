@@ -234,6 +234,12 @@ approval before a project's MCP servers start. Your part:
 - **Keep secrets out of reach.** What Claude cannot read, injected text
   cannot make it send anywhere.
 
+## More on this chapter
+
+One page goes deeper, with more examples and homework:
+
+- [14a A permission setup](14a-a-permission-setup.md)
+
 ## Homework
 
 ::: homework

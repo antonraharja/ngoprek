@@ -1,0 +1,26 @@
+Chapter 11a, Problem 1: problems in the tags plan, by line.
+
+1. A comma-separated column cannot be indexed or queried exactly, and
+   a tag containing a comma breaks it. Use a table snippet_tags
+   (snippet_id, tag) with a primary key on both. Also: the same
+   migration problem as expires (CREATE TABLE IF NOT EXISTS); a new
+   table is created fine, but say so in the plan.
+4. LIKE '%' || ? || '%' matches substrings: ?tag=go finds "golang" and
+   "mongo"; % and _ in the tag act as wildcards. With a tags table:
+   WHERE EXISTS (SELECT 1 FROM snippet_tags WHERE snippet_id = s.id AND
+   tag = ?). And the filter must keep the visibility check
+   (public = 1 OR owner_id = ?).
+6. A decision nobody made. Probably tags should be stored lower-case.
+   Ask.
+7. Two made-up limits, and "cut" changes input silently. Decide the
+   limits yourself; reject longer input with 422.
+8. Scope creep: a tag cloud was not asked for. Later.
+9. Scope creep, and it changes existing search behaviour. Later, or a
+   separate task.
+10. "Fix the tests" allows weakening them. Existing tests must pass
+    unchanged; list new tests: tags saved and shown; filter by tag
+    exact (go does not match golang); private snippet with the tag hidden
+    from others; invalid tag 422.
+11. Add go vet ./...
+Missing: who can add tags to a snippet after creation? The prompt says
+"owners can add tags": at creation only, or later too? Ask.

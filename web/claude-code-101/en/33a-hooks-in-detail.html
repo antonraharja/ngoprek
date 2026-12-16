@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>33a. Hooks in detail — Claude Code 101</title>
+  <meta name="description" content="Claude Code 101: Chapter 33 wrote two hooks: gofmt after every edit, and a guard against reading .env. Both answered with an exit code.">
+  <meta name="author" content="Anton Raharja via Claude">
+  <meta name="keywords" content="claude code, claude, ai coding agent, vibe coding, agentic coding, prompt engineering, claude.md, plan mode, git, github, pull request, go, golang, sqlite, code review, security review, web app security">
+  <link rel="canonical" href="https://ngoprek.org/claude-code-101/en/33a-hooks-in-detail.html">
+  <meta property="og:site_name" content="Ngoprek/Learn">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="33a. Hooks in detail — Claude Code 101">
+  <meta property="og:description" content="Claude Code 101: Chapter 33 wrote two hooks: gofmt after every edit, and a guard against reading .env. Both answered with an exit code.">
+  <meta property="og:url" content="https://ngoprek.org/claude-code-101/en/33a-hooks-in-detail.html">
+  <meta property="og:image" content="https://ngoprek.org/og-image.png?v=74f27f6198">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ngoprek/Learn: programming and informatics learning books, in English and Bahasa Indonesia">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="alternate" type="text/markdown" href="33a-hooks-in-detail.md">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="id_ID">
+  <link rel="alternate" hreflang="en" href="https://ngoprek.org/claude-code-101/en/33a-hooks-in-detail.html">
+  <link rel="alternate" hreflang="id" href="https://ngoprek.org/claude-code-101/id/33a-hooks-in-detail.html">
+  <link rel="alternate" hreflang="x-default" href="https://ngoprek.org/claude-code-101/en/33a-hooks-in-detail.html">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ngoprek/Learn", "item": "https://ngoprek.org/"}, {"@type": "ListItem", "position": 2, "name": "Claude Code 101", "item": "https://ngoprek.org/claude-code-101/en/index.html"}, {"@type": "ListItem", "position": 3, "name": "33a. Hooks in detail", "item": "https://ngoprek.org/claude-code-101/en/33a-hooks-in-detail.html"}]}, {"@type": "TechArticle", "headline": "33a. Hooks in detail", "description": "Claude Code 101: Chapter 33 wrote two hooks: gofmt after every edit, and a guard against reading .env. Both answered with an exit code.", "url": "https://ngoprek.org/claude-code-101/en/33a-hooks-in-detail.html", "inLanguage": "en", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/", "isPartOf": {"@type": "Book", "name": "Claude Code 101", "url": "https://ngoprek.org/claude-code-101/en/index.html", "inLanguage": "en", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/"}}]}</script>
+  <link rel="stylesheet" href="../assets/style.css?v=38dd2a7799">
+</head>
+<body>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" hidden>
+<div class="layout">
+  <label for="nav-toggle" class="nav-burger" aria-label="Open menu" title="Menu">
+    <span></span><span></span><span></span>
+  </label>
+  <label for="nav-toggle" class="nav-backdrop" aria-label="Close menu"></label>
+  <aside class="sidebar">
+    <a class="home-link" href="../../index.html">All books</a>
+    <p class="book-title"><a href="../index.html">Claude Code 101</a></p>
+    <ul>
+<li><a href="index.html">Introduction</a></li>
+</ul>
+<details class="nav-section"><summary>Part 1 — Getting ready</summary><ul>
+<li><a href="01-what-claude-code-is.html">01 What Claude Code is</a></li>
+<li><a href="02-what-you-need.html">02 What you need</a></li>
+<li><a href="03-install-and-first-session.html">03 Installing and the first session</a></li>
+<li><a href="04-how-a-session-works.html">04 How a session works</a></li>
+<li><a href="project-00-explore-a-repo.html">Mini-project: Explore a repository</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 2 — Git and GitHub</summary><ul>
+<li><a href="05-why-version-control.html">05 Why version control</a></li>
+<li><a href="06-git-basics.html">06 Git basics</a></li>
+<li><a href="07-branches-and-undo.html">07 Branches and undo</a></li>
+<li><a href="08-github.html">08 GitHub</a></li>
+<li><a href="09-pull-requests.html">09 Pull requests</a></li>
+<li><a href="project-01-first-repo.html">Mini-project: The first repository</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 3 — Talking to Claude</summary><ul>
+<li><a href="10-writing-prompts.html">10 Writing prompts</a><ul>
+<li><a href="10a-prompt-patterns.html">10a Prompt patterns</a></li>
+</ul></li>
+<li><a href="11-plan-mode-and-specs.html">11 Plan mode and specs</a><ul>
+<li><a href="11a-a-plan-line-by-line.html">11a A plan, line by line</a></li>
+</ul></li>
+<li><a href="12-claude-md-and-memory.html">12 CLAUDE.md and memory</a><ul>
+<li><a href="12a-growing-claude-md.html">12a Growing a CLAUDE.md</a></li>
+</ul></li>
+<li><a href="13-the-context-window.html">13 The context window</a><ul>
+<li><a href="13a-working-in-parallel.html">13a Working in parallel</a></li>
+</ul></li>
+<li><a href="14-permissions-and-settings.html">14 Permissions and settings</a><ul>
+<li><a href="14a-a-permission-setup.html">14a A permission setup</a></li>
+</ul></li>
+<li><a href="project-02-snipbox-spec.html">Mini-project: The Snipbox spec</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 4 — Building the app</summary><ul>
+<li><a href="15-scaffolding.html">15 Scaffolding the project</a></li>
+<li><a href="16-first-feature.html">16 The first feature</a></li>
+<li><a href="17-running-and-debugging.html">17 Running and debugging</a></li>
+<li><a href="18-tests.html">18 Tests</a></li>
+<li><a href="19-small-steps.html">19 Small steps and commits</a></li>
+<li><a href="project-03-snipbox-v1.html">Mini-project: Snipbox v1</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 5 — Improving it</summary><ul>
+<li><a href="20-reviewing-code.html">20 Reviewing Claude's code</a></li>
+<li><a href="21-refactoring.html">21 Refactoring</a></li>
+<li><a href="22-adding-accounts.html">22 Adding accounts</a></li>
+<li><a href="23-the-interface.html">23 The interface</a></li>
+<li><a href="24-performance.html">24 Performance</a></li>
+<li><a href="project-04-snipbox-v2.html">Mini-project: Snipbox v2</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 6 — Stability and security</summary><ul>
+<li><a href="25-stability-scan.html">25 A stability scan</a></li>
+<li><a href="26-security-review.html">26 A security review</a></li>
+<li><a href="27-secrets-and-dependencies.html">27 Secrets and dependencies</a></li>
+<li><a href="28-fixing-findings.html">28 Fixing findings</a></li>
+<li><a href="29-logging-security-events.html">29 Logging security events</a></li>
+<li><a href="project-05-snipbox-audit.html">Mini-project: Audit Snipbox</a></li>
+</ul></details>
+<details class="nav-section" open><summary>Part 7 — Shipping</summary><ul>
+<li><a href="30-building-and-deploying.html">30 Building and deploying</a></li>
+<li><a href="31-versions-and-releases.html">31 Versions and releases</a></li>
+<li><a href="32-claude-on-github.html">32 Claude on GitHub</a></li>
+<li><a href="33-extending-claude-code.html">33 Extending Claude Code</a><ul>
+<li><a href="33a-hooks-in-detail.html" class="current">33a Hooks in detail</a></li>
+</ul></li>
+<li><a href="project-06-snipbox-release.html">Final project: Release Snipbox 1.0.0</a></li>
+</ul></details>
+    <div class="lang-switcher"><span class="lang-current">English</span> / <a href="../id/33a-hooks-in-detail.html">Bahasa Indonesia</a></div>
+  </aside>
+  <main>
+    <article>
+      <h1 id="33a-hooks-in-detail">33a. Hooks in detail</h1>
+<p><a href="33-extending-claude-code.html">Chapter 33</a> wrote two
+hooks: <code>gofmt</code> after every edit, and a guard against reading
+<code>.env</code>. Both answered with an exit code. This page looks at
+the whole interface: what a hook receives, the two ways it can answer,
+what exit code 2 does for each event, timeouts, and how to test and
+debug a hook before Claude ever runs it. It ends with three more hooks
+for Snipbox: one that freezes the tests during a fix, one that runs the
+tests before Claude may finish, and one that tells Claude the state of
+the repository when a session starts.</p>
+<p>The details were checked against Claude Code 2.1.348 and the hooks
+reference at <code>https://code.claude.com/docs/en/hooks</code>. The
+scripts and sample inputs are in <a class="src-link" href="../exercises/33/practice/" target="_blank" rel="noopener"><code>exercises/33/practice/</code></a>.
+They need <code>jq</code>.</p>
+<h2 id="what-a-hook-receives">What a hook receives</h2>
+<p>Every hook gets one JSON object on standard input. Some fields are
+common to all events:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>session_id</code></td>
+<td>The session</td>
+</tr>
+<tr>
+<td><code>transcript_path</code></td>
+<td>The file with the conversation</td>
+</tr>
+<tr>
+<td><code>cwd</code></td>
+<td>The current directory</td>
+</tr>
+<tr>
+<td><code>permission_mode</code></td>
+<td><code>default</code>, <code>plan</code>, <code>acceptEdits</code>,
+<code>auto</code>, <code>dontAsk</code> or
+<code>bypassPermissions</code></td>
+</tr>
+<tr>
+<td><code>hook_event_name</code></td>
+<td>The event, for example <code>PreToolUse</code></td>
+</tr>
+<tr>
+<td><code>agent_id</code>, <code>agent_type</code></td>
+<td>Present when the hook runs inside a subagent</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each event adds its own fields. <code>PreToolUse</code> adds
+<code>tool_name</code>, <code>tool_input</code> (the arguments of the
+tool call; for the file tools, <code>tool_input.file_path</code>) and
+<code>tool_use_id</code>. <code>Stop</code> adds
+<code>stop_hook_active</code> and <code>last_assistant_message</code>.
+For the fields of other events, such as the result of a tool in
+<code>PostToolUse</code> or the text of a prompt in
+<code>UserPromptSubmit</code>, read the event's section in the hooks
+reference; this page does not use them.</p>
+<p>The environment variable <code>CLAUDE_PROJECT_DIR</code> holds the
+directory the session started in. Hooks use it to find the project,
+because the current directory can change during a session.</p>
+<p>The fastest way to see real input is a hook that only records it.
+<code>33a-dump-input.sh</code>:</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">#!/usr/bin/env bash</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Debugging hook: append the JSON that Claude Code sends to a log file,</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="co"># then do nothing else. Attach it to any event to see its input.</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="bu">set</span> <span class="at">-euo</span> pipefail</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="va">log</span><span class="op">=</span><span class="st">&quot;</span><span class="va">${CLAUDE_PROJECT_DIR</span><span class="op">:-</span>.<span class="va">}</span><span class="st">/.claude/hook-input.log&quot;</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> <span class="op">&gt;&gt;</span><span class="st">&quot;</span><span class="va">$log</span><span class="st">&quot;</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="op">&gt;&gt;</span><span class="st">&quot;</span><span class="va">$log</span><span class="st">&quot;</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="bu">exit</span> 0</span></code></pre></div>
+<p>Attach it to an event for a few minutes, do something in the session,
+and read <code>.claude/hook-input.log</code>. Copy one of the lines into
+a file: that is your test input. Then remove the hook; the log can
+contain file paths and prompts.</p>
+<h2 id="two-ways-to-answer">Two ways to answer</h2>
+<p>A hook answers either with its <strong>exit code and standard
+error</strong>, as in Chapter 33, or with a <strong>JSON object on
+standard output</strong>. Claude Code reads the JSON only when the exit
+code is 0.</p>
+<p>Exit codes:</p>
+<ul>
+<li><strong>0</strong>: success. If standard output is JSON, it is
+read.</li>
+<li><strong>2</strong>: a blocking error. What it blocks depends on the
+event (next section). Standard error is the message.</li>
+<li><strong>anything else</strong>: a non-blocking error. Claude Code
+goes on.</li>
+</ul>
+<p>JSON output fields:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>continue</code></td>
+<td><code>false</code> ends Claude's turn. Default
+<code>true</code></td>
+</tr>
+<tr>
+<td><code>stopReason</code></td>
+<td>The text shown when <code>continue</code> is <code>false</code></td>
+</tr>
+<tr>
+<td><code>systemMessage</code></td>
+<td>A warning shown to you, the user</td>
+</tr>
+<tr>
+<td><code>decision</code>, <code>reason</code></td>
+<td><code>"block"</code> and the reason, for events such as
+<code>PostToolUse</code>, <code>Stop</code> and
+<code>UserPromptSubmit</code></td>
+</tr>
+<tr>
+<td><code>hookSpecificOutput</code></td>
+<td>Fields for one event. Must contain <code>hookEventName</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Inside <code>hookSpecificOutput</code>:</p>
+<ul>
+<li><code>permissionDecision</code> and
+<code>permissionDecisionReason</code> for <code>PreToolUse</code>.
+<code>"deny"</code> refuses the tool call and gives Claude the reason.
+The hooks reference lists the other values.</li>
+<li><code>additionalContext</code> adds text to Claude's context.
+<code>SessionStart</code>, <code>UserPromptSubmit</code>,
+<code>PreToolUse</code>, <code>PostToolUse</code> and <code>Stop</code>
+are among the events that accept it.</li>
+</ul>
+<p><code>continue: false</code> on its own does not refuse a
+<code>PreToolUse</code> call; to refuse it, return
+<code>permissionDecision: "deny"</code> as well.</p>
+<p>JSON is the better answer when you want more than one effect: refuse
+the call, give Claude a reason, and show yourself a line, all at
+once.</p>
+<h2 id="exit-code-2-event-by-event">Exit code 2, event by event</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Event</th>
+<th>What exit code 2 does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>PreToolUse</code></td>
+<td>Blocks the tool call</td>
+</tr>
+<tr>
+<td><code>UserPromptSubmit</code></td>
+<td>Blocks the prompt</td>
+</tr>
+<tr>
+<td><code>Stop</code>, <code>SubagentStop</code></td>
+<td>Claude does not stop; standard error goes to Claude, and it
+continues</td>
+</tr>
+<tr>
+<td><code>PostToolUse</code></td>
+<td>Standard error goes to Claude. The tool has already run</td>
+</tr>
+<tr>
+<td><code>PreCompact</code></td>
+<td>Blocks the compaction</td>
+</tr>
+<tr>
+<td><code>SessionStart</code>, <code>SessionEnd</code></td>
+<td>Standard error is shown to you only</td>
+</tr>
+<tr>
+<td><code>Notification</code></td>
+<td>The exit code is ignored</td>
+</tr>
+</tbody>
+</table></div>
+<p>The <code>PostToolUse</code> row explains the <code>gofmt</code> hook
+of Chapter 33: exit 2 cannot undo the edit, but it puts the error in
+front of Claude, which is enough to get the file fixed.</p>
+<h2 id="timeouts-and-parallel-hooks">Timeouts and parallel hooks</h2>
+<p>Every handler accepts <code>timeout</code>, in seconds. A command
+hook that does not set one gets 600 seconds;
+<code>UserPromptSubmit</code> hooks get 30. A hook that runs the test
+suite should set a limit that fits your tests; a hook that checks a file
+name should set a small one.</p>
+<p>All hooks that match an event <strong>run in parallel</strong>. Two
+<code>PostToolUse</code> hooks on <code>Edit|Write</code> do not run one
+after the other, so one cannot rely on the other's result. The same
+handler configured in two settings files runs once.</p>
+<p><code>/hooks</code> lists every configured hook, labelled with where
+it comes from (user, project, local, plugin or session), and shows its
+command and file. It only shows; you change hooks in the settings
+files.</p>
+<h2 id="freezing-the-tests">Freezing the tests</h2>
+<p>A known bad habit of a coding agent under pressure: a test fails, and
+the test gets changed instead of the code. While you fix a bug, you may
+want the tests fixed in place. <code>33a-freeze-tests.sh</code> refuses
+edits to <code>*_test.go</code> while the file
+<code>.claude/tests-frozen</code> exists:</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co">#!/usr/bin/env bash</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="co"># PreToolUse hook for Edit and Write: while .claude/tests-frozen exists,</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="co"># refuse edits to *_test.go files, with a JSON answer. Needs jq.</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="bu">set</span> <span class="at">-euo</span> pipefail</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="va">input</span><span class="op">=</span><span class="st">&quot;</span><span class="va">$(</span><span class="fu">cat</span><span class="va">)</span><span class="st">&quot;</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="va">file</span><span class="op">=</span><span class="st">&quot;</span><span class="va">$(</span><span class="ex">jq</span> <span class="at">-r</span> <span class="st">&#39;.tool_input.file_path // empty&#39;</span> <span class="op">&lt;&lt;&lt;</span><span class="st">&quot;</span><span class="va">$input</span><span class="st">&quot;</span><span class="va">)</span><span class="st">&quot;</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="cf">case</span> <span class="st">&quot;</span><span class="va">$file</span><span class="st">&quot;</span> <span class="kw">in</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="pp">*</span><span class="ss">_test.go</span><span class="kw">)</span> <span class="cf">;;</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a><span class="pp">*</span><span class="kw">)</span> <span class="bu">exit</span> 0 <span class="cf">;;</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a><span class="cf">esac</span></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a><span class="bu">[</span> <span class="ot">-e</span> <span class="st">&quot;</span><span class="va">${CLAUDE_PROJECT_DIR</span><span class="op">:-</span>.<span class="va">}</span><span class="st">/.claude/tests-frozen&quot;</span> <span class="bu">]</span> <span class="kw">||</span> <span class="bu">exit</span> 0</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a><span class="ex">jq</span> <span class="at">-n</span> <span class="at">--arg</span> file <span class="st">&quot;</span><span class="va">$file</span><span class="st">&quot;</span> <span class="st">&#39;{</span></span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a><span class="st">  hookSpecificOutput: {</span></span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a><span class="st">    hookEventName: &quot;PreToolUse&quot;,</span></span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a><span class="st">    permissionDecision: &quot;deny&quot;,</span></span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a><span class="st">    permissionDecisionReason: (&quot;Tests are frozen while a fix is in progress. Do not edit &quot; + $file + &quot;; change the code under test instead.&quot;)</span></span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a><span class="st">  },</span></span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a><span class="st">  systemMessage: (&quot;Blocked an edit to &quot; + $file + &quot; (tests are frozen).&quot;)</span></span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a><span class="st">}&#39;</span></span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a><span class="bu">exit</span> 0</span></code></pre></div>
+<p><code>touch .claude/tests-frozen</code> before the fix,
+<code>rm</code> it after. Tested with the sample inputs, in a Snipbox
+checkout with the hooks in <code>.claude/hooks/</code>:</p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">CLAUDE_PROJECT_DIR</span><span class="op">=</span><span class="va">$PWD</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="ex">.claude/hooks/freeze-tests.sh</span> <span class="op">&lt;</span> 33a-edit-test-sample.json<span class="kw">;</span> <span class="bu">echo</span> <span class="st">&quot;exit=</span><span class="va">$?</span><span class="st">&quot;</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="fu">touch</span> .claude/tests-frozen</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="ex">.claude/hooks/freeze-tests.sh</span> <span class="op">&lt;</span> 33a-edit-test-sample.json<span class="kw">;</span> <span class="bu">echo</span> <span class="st">&quot;exit=</span><span class="va">$?</span><span class="st">&quot;</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="ex">.claude/hooks/freeze-tests.sh</span> <span class="op">&lt;</span> 33a-edit-main-sample.json<span class="kw">;</span> <span class="bu">echo</span> <span class="st">&quot;exit=</span><span class="va">$?</span><span class="st">&quot;</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>exit=0
+{
+  &quot;hookSpecificOutput&quot;: {
+    &quot;hookEventName&quot;: &quot;PreToolUse&quot;,
+    &quot;permissionDecision&quot;: &quot;deny&quot;,
+    &quot;permissionDecisionReason&quot;: &quot;Tests are frozen while a fix is in progress. Do not edit /home/ana/snipbox/store_test.go; change the code under test instead.&quot;
+  },
+  &quot;systemMessage&quot;: &quot;Blocked an edit to /home/ana/snipbox/store_test.go (tests are frozen).&quot;
+}
+exit=0
+exit=0</code></pre>
+<p>Unfrozen, nothing happens. Frozen, the edit to the test is refused
+with a reason for Claude and a line for you. An edit to
+<code>store.go</code> passes.</p>
+<h2 id="tests-before-claude-finishes">Tests before Claude finishes</h2>
+<p>A <code>Stop</code> hook runs when Claude is about to end its turn.
+Answering <code>decision: "block"</code> with a reason keeps it working,
+with the reason as its next instruction. <code>33a-stop-tests.sh</code>
+runs <code>go test ./...</code> when Go files have changed since the
+last commit:</p>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co">#!/usr/bin/env bash</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Stop hook: when Go files have changed, run the tests before Claude</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="co"># may finish its turn. Needs jq and git.</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="bu">set</span> <span class="at">-euo</span> pipefail</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="va">input</span><span class="op">=</span><span class="st">&quot;</span><span class="va">$(</span><span class="fu">cat</span><span class="va">)</span><span class="st">&quot;</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Claude is already continuing because of this hook: let it stop,</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a><span class="co"># so a test that cannot be fixed does not keep the turn going.</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="bu">[</span> <span class="st">&quot;</span><span class="va">$(</span><span class="ex">jq</span> <span class="at">-r</span> <span class="st">&#39;.stop_hook_active // false&#39;</span> <span class="op">&lt;&lt;&lt;</span><span class="st">&quot;</span><span class="va">$input</span><span class="st">&quot;</span><span class="va">)</span><span class="st">&quot;</span> <span class="ot">=</span> <span class="st">&quot;true&quot;</span> <span class="bu">]</span><span class="kw">;</span> <span class="cf">then</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>	<span class="bu">exit</span> 0</span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a><span class="cf">fi</span></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> <span class="st">&quot;</span><span class="va">${CLAUDE_PROJECT_DIR</span><span class="op">:-</span>.<span class="va">}</span><span class="st">&quot;</span></span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a><span class="co"># Nothing to test when no Go file differs from the last commit.</span></span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="bu">[</span> <span class="ot">-z</span> <span class="st">&quot;</span><span class="va">$(</span><span class="fu">git</span> status <span class="at">--porcelain</span> <span class="at">--</span> <span class="st">&#39;*.go&#39;</span> <span class="st">&#39;go.mod&#39;</span> <span class="st">&#39;go.sum&#39;</span><span class="va">)</span><span class="st">&quot;</span> <span class="bu">]</span><span class="kw">;</span> <span class="cf">then</span></span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>	<span class="bu">exit</span> 0</span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a><span class="cf">fi</span></span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="va">out</span><span class="op">=</span><span class="st">&quot;</span><span class="va">$(</span><span class="ex">go</span> test ./... <span class="dv">2</span><span class="op">&gt;&amp;</span><span class="dv">1</span><span class="va">)</span><span class="st">&quot;</span><span class="kw">;</span> <span class="cf">then</span></span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>	<span class="bu">exit</span> 0</span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a><span class="cf">fi</span></span>
+<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a><span class="ex">jq</span> <span class="at">-n</span> <span class="at">--arg</span> out <span class="st">&quot;</span><span class="va">$(</span><span class="fu">tail</span> <span class="at">-n</span> 30 <span class="op">&lt;&lt;&lt;</span><span class="st">&quot;</span><span class="va">$out</span><span class="st">&quot;</span><span class="va">)</span><span class="st">&quot;</span> <span class="st">&#39;{</span></span>
+<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a><span class="st">  decision: &quot;block&quot;,</span></span>
+<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a><span class="st">  reason: (&quot;go test ./... fails. Fix the cause before finishing:\n&quot; + $out)</span></span>
+<span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a><span class="st">}&#39;</span></span>
+<span id="cb5-29"><a href="#cb5-29" aria-hidden="true" tabindex="-1"></a><span class="bu">exit</span> 0</span></code></pre></div>
+<p>Three parts of it are there to prevent loops and waste:</p>
+<ul>
+<li><strong><code>stop_hook_active</code></strong> is <code>true</code>
+when Claude is already continuing because of a Stop hook. The script
+then lets it stop. Without the check, a test Claude cannot fix keeps the
+turn going. Claude Code has its own limit, overriding a Stop hook that
+blocks eight times in a row without a tool call in between, but a hook
+should not depend on it.</li>
+<li><strong>The <code>git status</code> check</strong> skips the tests
+when no Go file changed, so answering a question does not cost a test
+run.</li>
+<li><strong><code>tail -n 30</code></strong> keeps the reason short. The
+failing test names and messages are at the end of the output.</li>
+</ul>
+<p>Tested on a Snipbox checkout, first unchanged, then with the
+empty-title check removed from <code>handlers.go</code>:</p>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="ex">.claude/hooks/stop-tests.sh</span> <span class="op">&lt;</span> 33a-stop-sample.json<span class="kw">;</span> <span class="bu">echo</span> <span class="st">&quot;exit=</span><span class="va">$?</span><span class="st">&quot;</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sed</span> <span class="at">-i</span> <span class="st">&#39;s/if title == &quot;&quot; || utf8/if utf8/&#39;</span> handlers.go</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="ex">.claude/hooks/stop-tests.sh</span> <span class="op">&lt;</span> 33a-stop-sample.json<span class="kw">;</span> <span class="bu">echo</span> <span class="st">&quot;exit=</span><span class="va">$?</span><span class="st">&quot;</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="ex">.claude/hooks/stop-tests.sh</span> <span class="op">&lt;</span> 33a-stop-active-sample.json<span class="kw">;</span> <span class="bu">echo</span> <span class="st">&quot;exit=</span><span class="va">$?</span><span class="st">&quot;</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> checkout handlers.go</span></code></pre></div>
+<p>Output:</p>
+<pre><code>exit=0
+{
+  &quot;decision&quot;: &quot;block&quot;,
+  &quot;reason&quot;: &quot;go test ./... fails. Fix the cause before finishing:\n--- FAIL: TestCreateValidation (0.00s)\n    --- FAIL: TestCreateValidation/empty_title (0.00s)\n        handlers_test.go:98: got 303, want 422\nFAIL\nFAIL\texample.com/snipbox\t0.007s\nFAIL&quot;
+}
+exit=0
+exit=0</code></pre>
+<p>The configuration sets a timeout that leaves room for the test suite:
+<code>"timeout": 300</code>.</p>
+<h2 id="context-at-the-start">Context at the start</h2>
+<p><code>SessionStart</code> hooks run when a session starts. Their
+matcher selects how it started: <code>startup</code>,
+<code>resume</code>, <code>clear</code> or <code>compact</code>.
+<code>33a-session-context.sh</code> gives Claude the branch, the last
+commits and the uncommitted files through
+<code>additionalContext</code>:</p>
+<div class="sourceCode" id="cb8"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co">#!/usr/bin/env bash</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="co"># SessionStart hook: give Claude the branch, the last commits and the</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="co"># uncommitted files at the start of a session. Needs jq and git.</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="bu">set</span> <span class="at">-euo</span> pipefail</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> <span class="st">&quot;</span><span class="va">${CLAUDE_PROJECT_DIR</span><span class="op">:-</span>.<span class="va">}</span><span class="st">&quot;</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> rev-parse <span class="at">--is-inside-work-tree</span> <span class="op">&gt;</span>/dev/null <span class="dv">2</span><span class="op">&gt;&amp;</span><span class="dv">1</span> <span class="kw">||</span> <span class="bu">exit</span> 0</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a><span class="va">branch</span><span class="op">=</span><span class="st">&quot;</span><span class="va">$(</span><span class="fu">git</span> branch <span class="at">--show-current</span><span class="va">)</span><span class="st">&quot;</span></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a><span class="va">commits</span><span class="op">=</span><span class="st">&quot;</span><span class="va">$(</span><span class="fu">git</span> log <span class="at">--oneline</span> <span class="at">-5</span><span class="va">)</span><span class="st">&quot;</span></span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a><span class="va">changes</span><span class="op">=</span><span class="st">&quot;</span><span class="va">$(</span><span class="fu">git</span> status <span class="at">--short</span><span class="va">)</span><span class="st">&quot;</span></span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a><span class="va">context</span><span class="op">=</span><span class="st">&quot;Branch: </span><span class="va">${branch</span><span class="op">:-</span>(detached HEAD)<span class="va">}</span></span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a><span class="st">Last commits:</span></span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a><span class="va">${commits}</span></span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a><span class="st">Uncommitted files:</span></span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a><span class="va">${changes</span><span class="op">:-</span>(none)<span class="va">}</span><span class="st">&quot;</span></span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a><span class="ex">jq</span> <span class="at">-n</span> <span class="at">--arg</span> context <span class="st">&quot;</span><span class="va">$context</span><span class="st">&quot;</span> <span class="st">&#39;{</span></span>
+<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a><span class="st">  hookSpecificOutput: {</span></span>
+<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a><span class="st">    hookEventName: &quot;SessionStart&quot;,</span></span>
+<span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a><span class="st">    additionalContext: $context</span></span>
+<span id="cb8-23"><a href="#cb8-23" aria-hidden="true" tabindex="-1"></a><span class="st">  }</span></span>
+<span id="cb8-24"><a href="#cb8-24" aria-hidden="true" tabindex="-1"></a><span class="st">}&#39;</span></span>
+<span id="cb8-25"><a href="#cb8-25" aria-hidden="true" tabindex="-1"></a><span class="bu">exit</span> 0</span></code></pre></div>
+<p>Tested with one uncommitted change, printing only the context:</p>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="ex">.claude/hooks/session-context.sh</span> <span class="op">&lt;</span> 33a-session-start-sample.json <span class="kw">|</span> <span class="ex">jq</span> <span class="at">-r</span> .hookSpecificOutput.additionalContext</span></code></pre></div>
+<p>Output:</p>
+<pre><code>Branch: main
+Last commits:
+bd53dea Add raw view
+58ec306 Snipbox v1
+Uncommitted files:
+ M store.go</code></pre>
+<p>The matcher in the configuration is
+<code>startup|clear|compact</code>: after <code>/clear</code> and after
+a compaction the context is new and the summary of the repository is
+worth adding again.</p>
+<h2 id="the-configuration">The configuration</h2>
+<p><a class="src-link" href="../exercises/33/practice/33a-settings.json" target="_blank" rel="noopener"><code>exercises/33/practice/33a-settings.json</code></a>, to merge into
+the <code>hooks</code> part of <code>.claude/settings.json</code>:</p>
+<div class="sourceCode" id="cb11"><pre
+class="sourceCode json"><code class="sourceCode json"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;hooks&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;SessionStart&quot;</span><span class="fu">:</span> <span class="ot">[</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>      <span class="fu">{</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>        <span class="dt">&quot;matcher&quot;</span><span class="fu">:</span> <span class="st">&quot;startup|clear|compact&quot;</span><span class="fu">,</span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>        <span class="dt">&quot;hooks&quot;</span><span class="fu">:</span> <span class="ot">[</span></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>          <span class="fu">{</span></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>            <span class="dt">&quot;type&quot;</span><span class="fu">:</span> <span class="st">&quot;command&quot;</span><span class="fu">,</span></span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>            <span class="dt">&quot;command&quot;</span><span class="fu">:</span> <span class="st">&quot;</span><span class="ch">\&quot;</span><span class="st">$CLAUDE_PROJECT_DIR</span><span class="ch">\&quot;</span><span class="st">/.claude/hooks/session-context.sh&quot;</span><span class="fu">,</span></span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>            <span class="dt">&quot;timeout&quot;</span><span class="fu">:</span> <span class="dv">10</span></span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>          <span class="fu">}</span></span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a>        <span class="ot">]</span></span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a>      <span class="fu">}</span></span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a>    <span class="ot">]</span><span class="fu">,</span></span>
+<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;PreToolUse&quot;</span><span class="fu">:</span> <span class="ot">[</span></span>
+<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a>      <span class="fu">{</span></span>
+<span id="cb11-17"><a href="#cb11-17" aria-hidden="true" tabindex="-1"></a>        <span class="dt">&quot;matcher&quot;</span><span class="fu">:</span> <span class="st">&quot;Edit|Write&quot;</span><span class="fu">,</span></span>
+<span id="cb11-18"><a href="#cb11-18" aria-hidden="true" tabindex="-1"></a>        <span class="dt">&quot;hooks&quot;</span><span class="fu">:</span> <span class="ot">[</span></span>
+<span id="cb11-19"><a href="#cb11-19" aria-hidden="true" tabindex="-1"></a>          <span class="fu">{</span></span>
+<span id="cb11-20"><a href="#cb11-20" aria-hidden="true" tabindex="-1"></a>            <span class="dt">&quot;type&quot;</span><span class="fu">:</span> <span class="st">&quot;command&quot;</span><span class="fu">,</span></span>
+<span id="cb11-21"><a href="#cb11-21" aria-hidden="true" tabindex="-1"></a>            <span class="dt">&quot;command&quot;</span><span class="fu">:</span> <span class="st">&quot;</span><span class="ch">\&quot;</span><span class="st">$CLAUDE_PROJECT_DIR</span><span class="ch">\&quot;</span><span class="st">/.claude/hooks/freeze-tests.sh&quot;</span><span class="fu">,</span></span>
+<span id="cb11-22"><a href="#cb11-22" aria-hidden="true" tabindex="-1"></a>            <span class="dt">&quot;timeout&quot;</span><span class="fu">:</span> <span class="dv">10</span></span>
+<span id="cb11-23"><a href="#cb11-23" aria-hidden="true" tabindex="-1"></a>          <span class="fu">}</span></span>
+<span id="cb11-24"><a href="#cb11-24" aria-hidden="true" tabindex="-1"></a>        <span class="ot">]</span></span>
+<span id="cb11-25"><a href="#cb11-25" aria-hidden="true" tabindex="-1"></a>      <span class="fu">}</span></span>
+<span id="cb11-26"><a href="#cb11-26" aria-hidden="true" tabindex="-1"></a>    <span class="ot">]</span><span class="fu">,</span></span>
+<span id="cb11-27"><a href="#cb11-27" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;Stop&quot;</span><span class="fu">:</span> <span class="ot">[</span></span>
+<span id="cb11-28"><a href="#cb11-28" aria-hidden="true" tabindex="-1"></a>      <span class="fu">{</span></span>
+<span id="cb11-29"><a href="#cb11-29" aria-hidden="true" tabindex="-1"></a>        <span class="dt">&quot;hooks&quot;</span><span class="fu">:</span> <span class="ot">[</span></span>
+<span id="cb11-30"><a href="#cb11-30" aria-hidden="true" tabindex="-1"></a>          <span class="fu">{</span></span>
+<span id="cb11-31"><a href="#cb11-31" aria-hidden="true" tabindex="-1"></a>            <span class="dt">&quot;type&quot;</span><span class="fu">:</span> <span class="st">&quot;command&quot;</span><span class="fu">,</span></span>
+<span id="cb11-32"><a href="#cb11-32" aria-hidden="true" tabindex="-1"></a>            <span class="dt">&quot;command&quot;</span><span class="fu">:</span> <span class="st">&quot;</span><span class="ch">\&quot;</span><span class="st">$CLAUDE_PROJECT_DIR</span><span class="ch">\&quot;</span><span class="st">/.claude/hooks/stop-tests.sh&quot;</span><span class="fu">,</span></span>
+<span id="cb11-33"><a href="#cb11-33" aria-hidden="true" tabindex="-1"></a>            <span class="dt">&quot;timeout&quot;</span><span class="fu">:</span> <span class="dv">300</span></span>
+<span id="cb11-34"><a href="#cb11-34" aria-hidden="true" tabindex="-1"></a>          <span class="fu">}</span></span>
+<span id="cb11-35"><a href="#cb11-35" aria-hidden="true" tabindex="-1"></a>        <span class="ot">]</span></span>
+<span id="cb11-36"><a href="#cb11-36" aria-hidden="true" tabindex="-1"></a>      <span class="fu">}</span></span>
+<span id="cb11-37"><a href="#cb11-37" aria-hidden="true" tabindex="-1"></a>    <span class="ot">]</span></span>
+<span id="cb11-38"><a href="#cb11-38" aria-hidden="true" tabindex="-1"></a>  <span class="fu">}</span></span>
+<span id="cb11-39"><a href="#cb11-39" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
+<p><code>Stop</code> is not about a tool, so its entry has no matcher.
+The path is quoted because a project folder can contain spaces.</p>
+<h2 id="debugging-a-hook">Debugging a hook</h2>
+<p>When a hook does not seem to work, check in this order:</p>
+<ol type="1">
+<li><strong>Is it loaded?</strong> <code>/hooks</code> shows it, or does
+not.</li>
+<li><strong>Does the matcher match?</strong> <code>Edit|Write</code>
+matches the tool names exactly. A matcher with other characters is a
+regular expression.</li>
+<li><strong>Does it run on its own?</strong> Pipe a sample input to it,
+as above, and look at the exit code. Is the script executable
+(<code>chmod +x</code>)? Is <code>jq</code> installed?</li>
+<li><strong>Is the input what you think?</strong> Use the dump
+hook.</li>
+<li><strong>Is the JSON read?</strong> Only with exit code 0. A hook
+that prints JSON and exits 2 sends only its standard error, which is
+often empty.</li>
+</ol>
+<p>A hook that crashes counts as a non-blocking error. Fed something
+that is not JSON:</p>
+<div class="sourceCode" id="cb12"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="st">&#39;not json&#39;</span> <span class="kw">|</span> <span class="ex">.claude/hooks/freeze-tests.sh</span><span class="kw">;</span> <span class="bu">echo</span> <span class="st">&quot;exit=</span><span class="va">$?</span><span class="st">&quot;</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>jq: parse error: Invalid numeric literal at line 1, column 4
+exit=5</code></pre>
+<p>Exit code 5 is not 2, so Claude Code continues and the edit is not
+refused. A guard hook that breaks <strong>fails open</strong>. That is
+one more reason to keep the deny rules of <a
+href="14a-a-permission-setup.html">page 14a</a> next to any guard
+hook.</p>
+<h2 id="hooks-and-security">Hooks and security</h2>
+<ul>
+<li>A hook runs with your rights, on every matching event, without a
+prompt. A project's <code>.claude/settings.json</code> can add hooks;
+read it and every script it names before you start Claude Code in a
+repository you did not write.</li>
+<li>The input is data from the session, which can contain text from
+files and web pages. Quote every variable, use <code>--</code> before
+file names, and never pass input to <code>eval</code> or
+<code>sh -c</code>.</li>
+<li>Keep hooks short and give them a timeout. A slow hook slows every
+matching event.</li>
+<li>Log what a guard hook refuses, as <code>block-env.sh</code> does,
+and treat the log as a security log: it shows what was attempted.</li>
+</ul>
+<div class="try-this">
+<p>Attach <code>33a-dump-input.sh</code> to <code>PreToolUse</code> with
+the matcher <code>Bash</code>, ask Claude to run
+<code>go vet ./...</code>, and read <code>.claude/hook-input.log</code>.
+Which field holds the command? Remove the hook afterwards.</p>
+</div>
+<h2 id="homework">Homework</h2>
+<div class="homework">
+<h3 id="problem-1--exit-code-2">Problem 1 — Exit code 2</h3>
+<p><a class="src-link" href="../exercises/33/homework/33a-01-exit-codes.txt" target="_blank" rel="noopener"><code>exercises/33/homework/33a-01-exit-codes.txt</code></a> lists six
+events. For each, what happens when a hook prints a message on standard
+error and exits with code 2? And what happens to JSON printed with exit
+code 2?</p>
+<h3 id="problem-2--from-exit-code-to-json">Problem 2 — From exit code to
+JSON</h3>
+<p><a class="src-link" href="../exercises/33/homework/33a-02-block-env.sh" target="_blank" rel="noopener"><code>exercises/33/homework/33a-02-block-env.sh</code></a> is the
+<code>.env</code> guard of Chapter 33. Rewrite it to answer with a JSON
+permission decision, with a reason for Claude and a line for you, and
+keep the log line. Test it with <code>read-env-sample.json</code> and
+<code>read-main-sample.json</code> from <a class="src-link" href="../exercises/33/" target="_blank" rel="noopener"><code>exercises/33/</code></a>.</p>
+<h3 id="problem-3--a-broken-stop-hook">Problem 3 — A broken Stop
+hook</h3>
+<p><a class="src-link" href="../exercises/33/homework/33a-03-broken-stop.sh" target="_blank" rel="noopener"><code>exercises/33/homework/33a-03-broken-stop.sh</code></a> should keep
+Claude working until the tests pass. It has four problems. Find them,
+fix them, and test the result with a failing test.</p>
+<h3 id="challenge--not-on-main">Challenge — Not on main</h3>
+<p>Write a <code>SessionStart</code> hook that, when the session starts
+on the branch <code>main</code>, shows you a warning and tells Claude to
+propose a branch before editing anything. On any other branch it does
+nothing.</p>
+</div>
+<p>Stuck or finished? Open the <a
+href="33a-hooks-in-detail-solutions.html">homework solutions
+page</a>.</p>
+
+    </article>
+    <nav class="pager">
+      <a class="prev" href="33-extending-claude-code-solutions.html">33 Homework solutions</a>
+      <a class="next" href="33a-hooks-in-detail-solutions.html">33a Homework solutions</a>
+    </nav>
+    <p class="license">Text licensed under <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>. Code in exercises and projects licensed under <a href="https://www.apache.org/licenses/LICENSE-2.0" rel="license">Apache License 2.0</a>.</p>
+  </main>
+</div>
+<script>
+document.querySelectorAll('pre').forEach(function(pre) {
+  var wrap = document.createElement('div');
+  wrap.className = 'code-block';
+  pre.parentNode.insertBefore(wrap, pre);
+  wrap.appendChild(pre);
+
+  var btn = document.createElement('button');
+  btn.className = 'copy-btn';
+  btn.textContent = 'Copy';
+  wrap.appendChild(btn);
+
+  btn.addEventListener('click', function() {
+    var code = pre.querySelector('code') || pre;
+    navigator.clipboard.writeText(code.innerText).then(function() {
+      btn.textContent = 'Copied';
+      btn.classList.add('copied');
+      setTimeout(function() {
+        btn.textContent = 'Copy';
+        btn.classList.remove('copied');
+      }, 1500);
+    }).catch(function() {
+      var range = document.createRange();
+      range.selectNodeContents(code);
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    });
+  });
+});
+</script>
+</body>
+</html>

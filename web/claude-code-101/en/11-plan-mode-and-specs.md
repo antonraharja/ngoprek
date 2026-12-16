@@ -210,6 +210,12 @@ A prompt can point at the spec: "Implement the *Create* section of
 @spec.md." The plan then follows the spec, and you review the plan
 against it.
 
+## More on this chapter
+
+One page goes deeper, with more examples and homework:
+
+- [11a A plan, line by line](11a-a-plan-line-by-line.md)
+
 ## Homework
 
 ::: homework

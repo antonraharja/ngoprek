@@ -1,0 +1,30 @@
+Chapter 11a: the edited plan.
+
+Plan: snippet expiry (edited)
+
+1. Migration in OpenStore: if snippets has no expires column, run
+   ALTER TABLE snippets ADD COLUMN expires TEXT. Test: open a database
+   created with the v2 schema, check the column exists and old snippets
+   are still listed.
+2. Snippet.Expires *time.Time. Store expires with timeFormat in UTC,
+   NULL for never.
+3. new.html: select "Expires": 1 hour, 1 day, 1 week, never. No option
+   preselected; the field is required.
+4. createSnippet: unknown or missing value -> 422 with the form again.
+5. ListSnippets and Snippet: AND (expires IS NULL OR expires > ?) with
+   now in timeFormat UTC as the parameter.
+6. view.html: show the expiry time in UTC with the same date format as
+   created. No new dependency.
+7. Tests: expired snippet absent from list, 404 on page and raw; never
+   stays; unknown value 422; migration test. Existing tests unchanged.
+8. Run go vet ./... and go test ./...
+
+Later: deleting expired rows; editing a snippet's expiry.
+Question: may an owner delete an expired snippet? (Answer: yes; no
+change needed, DeleteSnippet does not check expiry.)
+
+Commits:
+1. Migration and its test.
+2. Store: write and filter expires, store tests.
+3. Form and handler: select, 422, handler tests.
+4. Display on the snippet page.

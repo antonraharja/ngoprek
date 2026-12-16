@@ -213,6 +213,12 @@ Prompt bisa menunjuk ke spec: "Implement the *Create* section of
 @spec.md." Rencananya lalu mengikuti spec, dan kamu me-review rencana itu
 terhadap spec.
 
+## Lebih lanjut tentang bab ini
+
+Satu halaman membahasnya lebih dalam, dengan contoh dan PR tambahan:
+
+- [11a Membaca plan baris demi baris](11a-a-plan-line-by-line.md)
+
 ## PR
 
 ::: homework
