@@ -1,0 +1,35 @@
+-- migrate-v1-to-v2.sql.txt: converts a Snipbox v1 database to the v2 schema.
+-- All v1 snippets go to one account, "imported", and stay public, as they
+-- were in v1. The account gets a password hash that matches no password,
+-- so nobody can log in as it.
+--
+-- Stop Snipbox and make a backup first:
+--   sqlite3 snipbox.db ".backup snipbox-v1-backup.db"
+--   sqlite3 snipbox.db < migrate-v1-to-v2.sql.txt
+BEGIN;
+
+CREATE TABLE users (
+	id            INTEGER PRIMARY KEY,
+	name          TEXT NOT NULL UNIQUE,
+	password_hash BLOB NOT NULL,
+	created       TEXT NOT NULL
+);
+INSERT INTO users (name, password_hash, created)
+VALUES ('imported', x'00', strftime('%Y-%m-%d %H:%M:%S', 'now'));
+
+CREATE TABLE snippets_v2 (
+	id       INTEGER PRIMARY KEY,
+	owner_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+	title    TEXT NOT NULL,
+	body     TEXT NOT NULL,
+	public   INTEGER NOT NULL,
+	created  TEXT NOT NULL
+);
+INSERT INTO snippets_v2 (id, owner_id, title, body, public, created)
+SELECT id, (SELECT id FROM users WHERE name = 'imported'), title, body, 1, created
+FROM snippets;
+
+DROP TABLE snippets;
+ALTER TABLE snippets_v2 RENAME TO snippets;
+
+COMMIT;

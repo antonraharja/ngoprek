@@ -1,0 +1,184 @@
+diff --git a/handlers.go b/handlers.go
+index d0f31d3..7205b84 100644
+--- a/handlers.go
++++ b/handlers.go
+@@ -10,14 +10,14 @@ import (
+ )
+ 
+ const (
+-	listSize = 50
+-	maxTitle = 100
+-	maxBody  = 20000
++	pageLimit = 100
++	maxTitle  = 100
++	maxBody   = 20000
+ )
+ 
+ func (a *app) home(w http.ResponseWriter, r *http.Request) {
+ 	q := strings.TrimSpace(r.URL.Query().Get("q"))
+-	snippets, err := a.store.ListSnippets(q, listSize)
++	snippets, err := a.store.ListSnippets(q, pageLimit)
+ 	if err != nil {
+ 		a.serverError(w, r, err)
+ 		return
+@@ -48,6 +48,10 @@ func (a *app) createSnippet(w http.ResponseWriter, r *http.Request) {
+ 	}
+ 	title := strings.TrimSpace(r.PostForm.Get("title"))
+ 	body := r.PostForm.Get("body")
++	days, _ := strconv.Atoi(r.PostForm.Get("expires"))
++	if days == 0 {
++		days = 7
++	}
+ 
+ 	var problems []string
+ 	if title == "" || utf8.RuneCountInString(title) > maxTitle {
+@@ -63,7 +67,7 @@ func (a *app) createSnippet(w http.ResponseWriter, r *http.Request) {
+ 		return
+ 	}
+ 
+-	id, err := a.store.CreateSnippet(title, body)
++	id, err := a.store.CreateSnippet(title, body, days)
+ 	if err != nil {
+ 		a.serverError(w, r, err)
+ 		return
+diff --git a/handlers_test.go b/handlers_test.go
+index b45af82..708ec1b 100644
+--- a/handlers_test.go
++++ b/handlers_test.go
+@@ -89,7 +89,6 @@ func TestCreateValidation(t *testing.T) {
+ 	}{
+ 		{"empty title", "", "body"},
+ 		{"empty body", "title", "   "},
+-		{"long title", strings.Repeat("a", maxTitle+1), "body"},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+diff --git a/static/style.css b/static/style.css
+index 9de0822..24f7d5d 100644
+--- a/static/style.css
++++ b/static/style.css
+@@ -5,8 +5,8 @@ header nav { display: flex; align-items: center; gap: 1rem; }
+ header form { margin: 0; }
+ .brand { font-weight: 700; text-decoration: none; color: inherit; }
+ .who { color: #555; }
+-main { max-width: 52rem; margin: 0 auto; padding: 1.5rem; }
+-a { color: #0b57d0; }
++main { max-width: 64rem; margin: 0 auto; padding: 1.5rem; }
++a { color: #6d28d9; }
+ label { display: block; margin-top: .75rem; font-weight: 600; }
+ label.check { font-weight: 400; }
+ input:not([type=checkbox]), textarea { width: 100%; padding: .5rem; font: inherit; border: 1px solid #bbb; border-radius: 4px; }
+diff --git a/store.go b/store.go
+index 4fb6af5..15a95f4 100644
+--- a/store.go
++++ b/store.go
+@@ -30,6 +30,7 @@ type Snippet struct {
+ 	Title   string
+ 	Body    string
+ 	Created time.Time
++	Expires time.Time
+ }
+ 
+ // Store wraps the SQLite database.
+@@ -51,6 +52,9 @@ func OpenStore(path string) (*Store, error) {
+ 		db.Close()
+ 		return nil, fmt.Errorf("apply schema: %w", err)
+ 	}
++	// Add the expires column. SQLite removes rows automatically once
++	// their expires time has passed.
++	db.Exec(`ALTER TABLE snippets ADD COLUMN expires TEXT`)
+ 	return &Store{db: db}, nil
+ }
+ 
+@@ -60,10 +64,11 @@ func (s *Store) Close() error { return s.db.Close() }
+ // Ping checks that the database answers.
+ func (s *Store) Ping() error { return s.db.Ping() }
+ 
+-// CreateSnippet stores a snippet and returns its id.
+-func (s *Store) CreateSnippet(title, body string) (int64, error) {
+-	res, err := s.db.Exec(`INSERT INTO snippets (title, body, created) VALUES (?, ?, ?)`,
+-		title, body, time.Now().UTC().Format(timeFormat))
++// CreateSnippet stores a snippet that expires after days days.
++func (s *Store) CreateSnippet(title, body string, days int) (int64, error) {
++	expires := time.Now().Add(time.Duration(days) * 24 * time.Hour)
++	res, err := s.db.Exec(`INSERT INTO snippets (title, body, created, expires) VALUES (?, ?, ?, ?)`,
++		title, body, time.Now().UTC().Format(timeFormat), expires.Format(timeFormat))
+ 	if err != nil {
+ 		return 0, fmt.Errorf("insert snippet: %w", err)
+ 	}
+@@ -83,10 +88,10 @@ func (s *Store) Snippet(id int64) (Snippet, error) {
+ // ListSnippets returns up to limit snippets, newest first. A non-empty
+ // query matches title or body.
+ func (s *Store) ListSnippets(query string, limit int) ([]Snippet, error) {
+-	sqlText := `SELECT id, title, body, created FROM snippets`
+-	var args []any
++	sqlText := `SELECT id, title, body, created FROM snippets WHERE expires > ?`
++	args := []any{time.Now().UTC().Format(timeFormat)}
+ 	if query != "" {
+-		sqlText += ` WHERE title LIKE ? ESCAPE '\' OR body LIKE ? ESCAPE '\'`
++		sqlText += ` AND title LIKE ? ESCAPE '\' OR body LIKE ? ESCAPE '\'`
+ 		pattern := "%" + escapeLike(query) + "%"
+ 		args = append(args, pattern, pattern)
+ 	}
+@@ -125,6 +130,11 @@ func scanSnippet(sc scanner) (Snippet, error) {
+ 	return sn, nil
+ }
+ 
++// isExpired reports whether a snippet has expired.
++func isExpired(sn Snippet) bool {
++	return !sn.Expires.IsZero() && time.Now().After(sn.Expires)
++}
++
+ // escapeLike makes %, _ and \ in user input match themselves in LIKE.
+ func escapeLike(s string) string {
+ 	r := strings.NewReplacer(`\`, `\\`, `%`, `\%`, `_`, `\_`)
+diff --git a/store_test.go b/store_test.go
+index 35ef29f..3a678a2 100644
+--- a/store_test.go
++++ b/store_test.go
+@@ -17,7 +17,7 @@ func newTestStore(t *testing.T) *Store {
+ 
+ func TestCreateAndGet(t *testing.T) {
+ 	s := newTestStore(t)
+-	id, err := s.CreateSnippet("hello", "world")
++	id, err := s.CreateSnippet("hello", "world", 7)
+ 	if err != nil {
+ 		t.Fatal(err)
+ 	}
+@@ -39,9 +39,9 @@ func TestSnippetNotFound(t *testing.T) {
+ 
+ func TestListSnippetsNewestFirst(t *testing.T) {
+ 	s := newTestStore(t)
+-	s.CreateSnippet("first", "x")
+-	s.CreateSnippet("second", "x")
+-	s.CreateSnippet("third", "x")
++	s.CreateSnippet("first", "x", 7)
++	s.CreateSnippet("second", "x", 7)
++	s.CreateSnippet("third", "x", 7)
+ 
+ 	got, err := s.ListSnippets("", 2)
+ 	if err != nil {
+@@ -54,8 +54,8 @@ func TestListSnippetsNewestFirst(t *testing.T) {
+ 
+ func TestListSnippetsSearchEscapesWildcards(t *testing.T) {
+ 	s := newTestStore(t)
+-	s.CreateSnippet("100% done", "x")
+-	s.CreateSnippet("1000 done", "x")
++	s.CreateSnippet("100% done", "x", 7)
++	s.CreateSnippet("1000 done", "x", 7)
+ 
+ 	got, err := s.ListSnippets("100%", 10)
+ 	if err != nil {
+diff --git a/templates/new.html b/templates/new.html
+index 4ae7181..a08789c 100644
+--- a/templates/new.html
++++ b/templates/new.html
+@@ -7,6 +7,8 @@
+   <input id="title" name="title" maxlength="100" required value="{{.Title}}">
+   <label for="body">Body</label>
+   <textarea id="body" name="body" rows="16" required>{{.Body}}</textarea>
++  <label for="expires">Expires after (days)</label>
++  <input id="expires" name="expires" type="number">
+   <button type="submit">Save</button>
+ </form>
+ {{end}}

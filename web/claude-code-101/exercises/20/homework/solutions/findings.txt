@@ -1,0 +1,23 @@
+Findings in expiry.patch.txt (Chapter 20). Line numbers refer to the files
+after the patch is applied to Snipbox v1.
+
+ 1  static/style.css          Scope creep         Link color and page width changed; not part of the task.
+ 2  handlers_test.go (91)     Changed test        "long title" case removed from TestCreateValidation.
+ 3  store.go:55-57            Invented behavior   Comment claims SQLite removes expired rows. It does not.
+                              Swallowed error     ALTER TABLE error ignored on every start
+                                                  ("duplicate column name: expires"), and any other error too.
+ 4  handlers.go:13            Scope creep         listSize renamed to pageLimit, 50 raised to 100.
+ 5  handlers.go:51            Swallowed error     strconv.Atoi error dropped: "seven" becomes 0.
+ 6  handlers.go:52-54         Made-up default     Empty or unparsable field becomes 7 days.
+ 7  handlers.go:51            Missing validation  -1 gives an already expired snippet; 200000 overflows
+                                                  time.Duration and stores a date in 1989.
+ 8  store.go:69-71            Time zone bug       expires formatted in local time, compared with UTC.
+ 9  store.go:91,94            SQL precedence      "expires > ? AND title LIKE ? OR body LIKE ?":
+                                                  expired snippets match a search on the body.
+10  store.go:79               Missing requirement Snippet() ignores expires: expired snippets are still
+                                                  served at /snippets/{id} and /raw.
+11  store.go:91               Data compatibility  Rows from before the patch have expires NULL and vanish
+                                                  from the list.
+12  store.go:33, store.go:134 Dead code           Expires field never filled; isExpired never called.
+
+Reproduction: see the solutions page of Chapter 20.

@@ -1,0 +1,29 @@
+# Copy to .github/workflows/claude-review.yml. Asks Claude Code for a
+# review of every pull request opened in this repository. Needs the
+# repository secret ANTHROPIC_API_KEY.
+name: claude-review
+
+on:
+  pull_request:
+    types: [opened, synchronize]
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+      - uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          prompt: |
+            Review pull request #${{ github.event.pull_request.number }} in
+            ${{ github.repository }}. Follow CLAUDE.md. Report correctness
+            bugs and security problems only, each with file:line, what goes
+            wrong and a fix. Do not report style. Post the review as one
+            comment on the pull request. Do not push commits.

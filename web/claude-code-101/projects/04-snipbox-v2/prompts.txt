@@ -1,0 +1,97 @@
+# Part 5 project: Snipbox v2. The prompts in order, one step each.
+# After every step: go vet ./..., go test ./..., read git diff, commit.
+# /clear between steps unless the next one continues directly.
+# Lines starting with (you) are commands you run yourself.
+
+## 1. Start from v1 (you)
+
+(you) git status                      # clean tree, on main
+(you) go vet ./... && go test ./...
+
+## 2. Review v1 before building on it (Chapter 20)
+
+/code-review high
+
+Then, for the findings you accept only:
+
+Fix findings <numbers> from the review above, one commit each. For each,
+first add a test that fails, run it to show the failure, then fix.
+Do not change anything else.
+
+## 3. Tests before refactoring (Chapter 21)
+
+Add tests for the current behavior of healthz and newSnippetForm.
+Do not change any non-test file. If a test shows behavior that looks
+wrong, keep the test matching the current behavior and tell me.
+
+## 4. Interview and spec (Chapter 22)
+
+We are adding accounts to Snipbox (see spec.md and CLAUDE.md). Before
+any plan, interview me. Ask one question at a time about every decision
+this feature needs: data, rules, security, what happens to existing
+data, and what is out of scope. Do not suggest answers unless I ask.
+When you have no more questions, write the decisions into spec.md
+under "v2: accounts" and stop.
+
+(you) read the spec change, then commit it on its own:
+(you) git commit -am "Spec: accounts for v2"
+
+## 5. Plan (plan mode)
+
+/plan Implement "v2: accounts" from spec.md. Split the work into
+commits that each build, pass go vet and go test, and add their own
+tests. For each commit list the files, the functions and the tests.
+
+## 6-10. One commit of the plan per step
+
+Do commit 1 of the plan only. Stop after go vet and go test pass,
+and show git diff --stat.
+
+(repeat for commits 2 to 5; review each diff before the next)
+
+## 11. Tests the plan missed
+
+Add accounts_more_test.go with tests for: a wrong password (401, no
+Set-Cookie), the session cookie flags (HttpOnly, SameSite=Lax, Path=/),
+logout ending the session in the database (an old cookie sent after
+logout must not work), and delete through HTTP (other user 404, owner
+303, then 404 on the page). Use the testClient helpers in
+handlers_test.go. Do not change non-test files.
+
+## 12. Pagination
+
+Implement pagination on the home page as in spec.md: 20 per page, a
+page parameter, Newer and Older links that keep q. ListSnippets takes
+limit and offset; the handler asks for one row more than a page to know
+whether there is an Older page. Add store and handler tests for the
+first page, a middle page, the last page and an invalid page value.
+
+## 13. Interface (Chapter 23)
+
+Do not change any files. Review the templates in templates/ and
+static/style.css for accessibility and usability problems: labels,
+error messages, landmarks, headings, keyboard use, color contrast,
+text that does not match what the server checks, and anything that
+breaks at 320 px. For each problem give the file and line, who is
+affected, and the smallest fix.
+
+(you) pick the fixes; one commit for templates, one for the stylesheet
+(you) screenshots at 320, 768 and 1280 px, logged in and logged out
+
+## 14. Measure (Chapter 24)
+
+(you) cp ../exercises/24/store_bench_test.go .   # path depends on where the book files are
+(you) go test -run '^$' -bench ListPlan -benchtime 1x
+(you) go test -run '^$' -bench ListSnippets -benchtime 200x
+
+Decide: keep the OR query, or change it (Chapter 24, "A query for both
+shapes"). Write the decision and the numbers into the commit message
+or into spec.md. Remove store_bench_test.go before committing, or keep
+it and say so in CLAUDE.md.
+
+## 15. Acceptance check
+
+Do not change any files. Go through every acceptance criterion in
+spec.md, v1 criteria included as amended. For each, say how you checked
+it (a test name, or a command you ran and its output) and whether it
+holds. List criteria that have no automated test.

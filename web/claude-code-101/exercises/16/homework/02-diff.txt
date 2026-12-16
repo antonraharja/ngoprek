@@ -1,0 +1,53 @@
+Chapter 16, Problem 2. Another version of the handler and template
+changes for the first feature. It works when you try it in a browser.
+Find at least four problems.
+
+diff --git a/handlers.go b/handlers.go
+--- a/handlers.go
++++ b/handlers.go
+@@ -40,0 +41,52 @@
++func (a *app) createSnippet(w http.ResponseWriter, r *http.Request) {
++	if err := r.ParseForm(); err != nil {
++		http.Error(w, "Bad Request", http.StatusBadRequest)
++	}
++	title := strings.TrimSpace(r.PostForm.Get("title"))
++	body := r.PostForm.Get("body")
++
++	if title == "" || len(title) > maxTitle || body == "" || len(body) > maxBody {
++		a.render(w, r, http.StatusUnprocessableEntity, "new.html", nil)
++		return
++	}
++
++	id, err := a.store.CreateSnippet(title, body)
++	if err != nil {
++		http.Error(w, err.Error(), http.StatusInternalServerError)
++		return
++	}
++	http.Redirect(w, r, fmt.Sprintf("/snippets/%d", id), http.StatusFound)
++}
++
++func (a *app) viewSnippet(w http.ResponseWriter, r *http.Request) {
++	row := a.store.db.QueryRow(fmt.Sprintf(
++		"SELECT id, title, body, created FROM snippets WHERE id = %s", r.PathValue("id")))
++	sn, err := scanSnippet(row)
++	if err != nil {
++		a.notFound(w, r)
++		return
++	}
++	// Keep the line breaks of the snippet.
++	bodyHTML := template.HTML(strings.ReplaceAll(sn.Body, "\n", "<br>"))
++	a.render(w, r, http.StatusOK, "view.html", map[string]any{
++		"Snippet":  sn,
++		"BodyHTML": bodyHTML,
++	})
++}
+diff --git a/templates/view.html b/templates/view.html
+--- a/templates/view.html
++++ b/templates/view.html
+@@ -0,0 +1,6 @@
++{{define "title"}}{{.Snippet.Title}}{{end}}
++{{define "main"}}
++<h1>{{.Snippet.Title}}</h1>
++<p class="meta">{{date .Snippet}}</p>
++<div class="body">{{.BodyHTML}}</div>
++{{end}}

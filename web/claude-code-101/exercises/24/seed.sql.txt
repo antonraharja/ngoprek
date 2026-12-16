@@ -1,0 +1,23 @@
+-- seed.sql.txt: fills a Snipbox v2 database with 1000 users and 200000
+-- snippets, one in ten of them public. Run it on a copy, never on real data:
+--   sqlite3 perf.db < seed.sql.txt
+CREATE TABLE IF NOT EXISTS users (
+	id            INTEGER PRIMARY KEY,
+	name          TEXT NOT NULL UNIQUE,
+	password_hash BLOB NOT NULL,
+	created       TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS snippets (
+	id       INTEGER PRIMARY KEY,
+	owner_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+	title    TEXT NOT NULL,
+	body     TEXT NOT NULL,
+	public   INTEGER NOT NULL,
+	created  TEXT NOT NULL
+);
+WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 1000)
+INSERT INTO users (name, password_hash, created)
+SELECT 'user' || i, x'00', '2026-12-01 00:00:00' FROM n;
+WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 200000)
+INSERT INTO snippets (owner_id, title, body, public, created)
+SELECT 1 + (i % 1000), 'Snippet ' || i, 'body of snippet ' || i, (i % 10 = 0), '2026-12-01 00:00:00' FROM n;

@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>29. Logging security events — Claude Code 101</title>
+  <meta name="description" content="Claude Code 101: The fixes of Chapter 28 close the holes that are known. The next attack will try something else, and the only way to see it is the log.">
+  <meta name="author" content="Anton Raharja via Claude">
+  <meta name="keywords" content="claude code, claude, ai coding agent, vibe coding, agentic coding, prompt engineering, claude.md, plan mode, git, github, pull request, go, golang, sqlite, code review, security review, web app security">
+  <link rel="canonical" href="https://ngoprek.org/claude-code-101/en/29-logging-security-events.html">
+  <meta property="og:site_name" content="Ngoprek/Learn">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="29. Logging security events — Claude Code 101">
+  <meta property="og:description" content="Claude Code 101: The fixes of Chapter 28 close the holes that are known. The next attack will try something else, and the only way to see it is the log.">
+  <meta property="og:url" content="https://ngoprek.org/claude-code-101/en/29-logging-security-events.html">
+  <meta property="og:image" content="https://ngoprek.org/og-image.png?v=74f27f6198">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ngoprek/Learn: programming and informatics learning books, in English and Bahasa Indonesia">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="alternate" type="text/markdown" href="29-logging-security-events.md">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="id_ID">
+  <link rel="alternate" hreflang="en" href="https://ngoprek.org/claude-code-101/en/29-logging-security-events.html">
+  <link rel="alternate" hreflang="id" href="https://ngoprek.org/claude-code-101/id/29-logging-security-events.html">
+  <link rel="alternate" hreflang="x-default" href="https://ngoprek.org/claude-code-101/en/29-logging-security-events.html">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ngoprek/Learn", "item": "https://ngoprek.org/"}, {"@type": "ListItem", "position": 2, "name": "Claude Code 101", "item": "https://ngoprek.org/claude-code-101/en/index.html"}, {"@type": "ListItem", "position": 3, "name": "29. Logging security events", "item": "https://ngoprek.org/claude-code-101/en/29-logging-security-events.html"}]}, {"@type": "TechArticle", "headline": "29. Logging security events", "description": "Claude Code 101: The fixes of Chapter 28 close the holes that are known. The next attack will try something else, and the only way to see it is the log.", "url": "https://ngoprek.org/claude-code-101/en/29-logging-security-events.html", "inLanguage": "en", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/", "isPartOf": {"@type": "Book", "name": "Claude Code 101", "url": "https://ngoprek.org/claude-code-101/en/index.html", "inLanguage": "en", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/"}}]}</script>
+  <link rel="stylesheet" href="../assets/style.css?v=38dd2a7799">
+</head>
+<body>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" hidden>
+<div class="layout">
+  <label for="nav-toggle" class="nav-burger" aria-label="Open menu" title="Menu">
+    <span></span><span></span><span></span>
+  </label>
+  <label for="nav-toggle" class="nav-backdrop" aria-label="Close menu"></label>
+  <aside class="sidebar">
+    <a class="home-link" href="../../index.html">All books</a>
+    <p class="book-title"><a href="../index.html">Claude Code 101</a></p>
+    <ul>
+<li><a href="index.html">Introduction</a></li>
+</ul>
+<details class="nav-section"><summary>Part 1 — Getting ready</summary><ul>
+<li><a href="01-what-claude-code-is.html">01 What Claude Code is</a></li>
+<li><a href="02-what-you-need.html">02 What you need</a></li>
+<li><a href="03-install-and-first-session.html">03 Installing and the first session</a></li>
+<li><a href="04-how-a-session-works.html">04 How a session works</a></li>
+<li><a href="project-00-explore-a-repo.html">Mini-project: Explore a repository</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 2 — Git and GitHub</summary><ul>
+<li><a href="05-why-version-control.html">05 Why version control</a></li>
+<li><a href="06-git-basics.html">06 Git basics</a></li>
+<li><a href="07-branches-and-undo.html">07 Branches and undo</a></li>
+<li><a href="08-github.html">08 GitHub</a></li>
+<li><a href="09-pull-requests.html">09 Pull requests</a></li>
+<li><a href="project-01-first-repo.html">Mini-project: The first repository</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 3 — Talking to Claude</summary><ul>
+<li><a href="10-writing-prompts.html">10 Writing prompts</a></li>
+<li><a href="11-plan-mode-and-specs.html">11 Plan mode and specs</a></li>
+<li><a href="12-claude-md-and-memory.html">12 CLAUDE.md and memory</a></li>
+<li><a href="13-the-context-window.html">13 The context window</a></li>
+<li><a href="14-permissions-and-settings.html">14 Permissions and settings</a></li>
+<li><a href="project-02-snipbox-spec.html">Mini-project: The Snipbox spec</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 4 — Building the app</summary><ul>
+<li><a href="15-scaffolding.html">15 Scaffolding the project</a></li>
+<li><a href="16-first-feature.html">16 The first feature</a></li>
+<li><a href="17-running-and-debugging.html">17 Running and debugging</a></li>
+<li><a href="18-tests.html">18 Tests</a></li>
+<li><a href="19-small-steps.html">19 Small steps and commits</a></li>
+<li><a href="project-03-snipbox-v1.html">Mini-project: Snipbox v1</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 5 — Improving it</summary><ul>
+<li><a href="20-reviewing-code.html">20 Reviewing Claude's code</a></li>
+<li><a href="21-refactoring.html">21 Refactoring</a></li>
+<li><a href="22-adding-accounts.html">22 Adding accounts</a></li>
+<li><a href="23-the-interface.html">23 The interface</a></li>
+<li><a href="24-performance.html">24 Performance</a></li>
+<li><a href="project-04-snipbox-v2.html">Mini-project: Snipbox v2</a></li>
+</ul></details>
+<details class="nav-section" open><summary>Part 6 — Stability and security</summary><ul>
+<li><a href="25-stability-scan.html">25 A stability scan</a></li>
+<li><a href="26-security-review.html">26 A security review</a></li>
+<li><a href="27-secrets-and-dependencies.html">27 Secrets and dependencies</a></li>
+<li><a href="28-fixing-findings.html">28 Fixing findings</a></li>
+<li><a href="29-logging-security-events.html" class="current">29 Logging security events</a></li>
+<li><a href="project-05-snipbox-audit.html">Mini-project: Audit Snipbox</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 7 — Shipping</summary><ul>
+<li><a href="30-building-and-deploying.html">30 Building and deploying</a></li>
+<li><a href="31-versions-and-releases.html">31 Versions and releases</a></li>
+<li><a href="32-claude-on-github.html">32 Claude on GitHub</a></li>
+<li><a href="33-extending-claude-code.html">33 Extending Claude Code</a></li>
+<li><a href="project-06-snipbox-release.html">Final project: Release Snipbox 1.0.0</a></li>
+</ul></details>
+    <div class="lang-switcher"><span class="lang-current">English</span> / <a href="../id/29-logging-security-events.html">Bahasa Indonesia</a></div>
+  </aside>
+  <main>
+    <article>
+      <h1 id="29-logging-security-events">29. Logging security events</h1>
+<p>The fixes of Chapter 28 close the holes that are known. The next
+attack will try something else, and the only way to see it is the log.
+When the weekend version was attacked in Chapter 26, its log said this,
+for every request in that chapter:</p>
+<pre><code>2026/12/16 12:02:35 listening on localhost:4000</code></pre>
+<p>One line at startup, then nothing. Fifty wrong passwords for
+<code>ana</code>, a read of her private snippet, a scan of the debug
+page: none of it left a trace. Nobody would know it happened, or when,
+or from where.</p>
+<p>This chapter adds the log that answers those questions, as the
+finished version (v3) has it, and covers what must never be in it.</p>
+<h2 id="which-events">Which events</h2>
+<p>A <strong>security event</strong> is anything that changes who can do
+what, or that shows someone trying to do what they may not. For
+Snipbox:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Event</th>
+<th>Level</th>
+<th>When</th>
+<th>Fields</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>register</code></td>
+<td>INFO</td>
+<td>an account was created</td>
+<td><code>user</code>, <code>ip</code></td>
+</tr>
+<tr>
+<td><code>login</code></td>
+<td>INFO</td>
+<td>a login succeeded</td>
+<td><code>user</code>, <code>ip</code></td>
+</tr>
+<tr>
+<td><code>login_failed</code></td>
+<td>WARN</td>
+<td>wrong name or password</td>
+<td><code>user</code> (as typed), <code>ip</code></td>
+</tr>
+<tr>
+<td><code>login_rate_limited</code></td>
+<td>WARN</td>
+<td>too many attempts from one address</td>
+<td><code>ip</code></td>
+</tr>
+<tr>
+<td><code>logout</code></td>
+<td>INFO</td>
+<td>a session was ended</td>
+<td><code>user</code>, <code>ip</code></td>
+</tr>
+<tr>
+<td><code>cross_origin_rejected</code></td>
+<td>WARN</td>
+<td>a POST from another origin was refused</td>
+<td><code>method</code>, <code>path</code>, <code>ip</code>,
+<code>origin</code>, <code>sec_fetch_site</code></td>
+</tr>
+<tr>
+<td><code>private_snippet_denied</code></td>
+<td>WARN</td>
+<td>someone asked for a private snippet that is not theirs</td>
+<td><code>snippet</code>, <code>user</code>, <code>ip</code></td>
+</tr>
+<tr>
+<td><code>delete_denied</code></td>
+<td>WARN</td>
+<td>someone tried to delete a snippet that is not theirs</td>
+<td><code>snippet</code>, <code>user</code>, <code>ip</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Successes are in the list too. A failed login followed by a
+successful one from the same address is the line that tells you a
+password was guessed. Denials are WARN, so they can be counted and
+alerted on separately.</p>
+<p>Every entry answers: what happened, to which account or object, from
+where, and when (the logger adds the time).</p>
+<h2 id="structured-logs-with-logslog">Structured logs with log/slog</h2>
+<p>The weekend version used the <code>log</code> package: lines of text.
+Text is fine to read and bad to search. v3 uses <code>log/slog</code>
+from the standard library with its JSON handler, created once in
+<code>main</code>:</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>logger <span class="op">:=</span> slog<span class="op">.</span>New<span class="op">(</span>slog<span class="op">.</span>NewJSONHandler<span class="op">(</span>os<span class="op">.</span>Stdout<span class="op">,</span> <span class="ot">nil</span><span class="op">))</span></span></code></pre></div>
+<p>and passed to the app, which logs key-value pairs:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>a<span class="op">.</span>logger<span class="op">.</span>Warn<span class="op">(</span><span class="st">&quot;security&quot;</span><span class="op">,</span> <span class="st">&quot;event&quot;</span><span class="op">,</span> <span class="st">&quot;login_failed&quot;</span><span class="op">,</span> <span class="st">&quot;user&quot;</span><span class="op">,</span> name<span class="op">,</span> <span class="st">&quot;ip&quot;</span><span class="op">,</span> ip<span class="op">)</span></span></code></pre></div>
+<p>Every security entry has the message <code>security</code> and an
+<code>event</code> field. That makes "all security events" one filter,
+and "all failed logins" another. The output is one JSON object per
+line:</p>
+<pre><code>{&quot;time&quot;:&quot;2026-12-16T12:21:14.525782337+07:00&quot;,&quot;level&quot;:&quot;WARN&quot;,&quot;msg&quot;:&quot;security&quot;,&quot;event&quot;:&quot;login_failed&quot;,&quot;user&quot;:&quot;budi&quot;,&quot;ip&quot;:&quot;127.0.0.1&quot;}</code></pre>
+<p>Writing to standard output, and not to a file, leaves the question of
+where the log goes to whatever runs the program: the terminal now,
+systemd's journal or a container runtime on a server (Chapter 30).</p>
+<p>The prompt that adds this to an app that has no security logging:</p>
+<pre class="text"><code>Add security event logging with log/slog (JSON handler, standard output).
+Create the logger in main and pass it to the app; do not use a global.
+
+Log these events with the message &quot;security&quot; and a field &quot;event&quot;:
+register, login, login_failed, login_rate_limited, logout,
+cross_origin_rejected, private_snippet_denied, delete_denied.
+Fields: user (name, not id) where known, ip, and the snippet id for
+snippet events. Successes at INFO, failures and denials at WARN.
+
+Never log: passwords, session tokens or cookies, form bodies, query
+strings, or error text that can contain a URL.
+
+Add tests that a failed login writes a login_failed entry and that the
+password does not appear in the log.</code></pre>
+<p>Name the events. A prompt that says "add logging for security events"
+gets a reasonable set from Claude, but a different one each time, with
+different field names, and a log whose event names change between
+releases is hard to search.</p>
+<h2 id="a-run-and-its-log">A run, and its log</h2>
+<p>Start v3 and act out an incident: <code>ana</code> and
+<code>budi</code> register, ana saves a private snippet, budi tries to
+read and delete it, another site tries to make ana's browser delete it,
+ana logs out and in again, and someone guesses budi's password seven
+times. The security entries, in order:</p>
+<pre><code>{&quot;time&quot;:&quot;2026-12-16T12:21:14.14510017+07:00&quot;,&quot;level&quot;:&quot;INFO&quot;,&quot;msg&quot;:&quot;security&quot;,&quot;event&quot;:&quot;register&quot;,&quot;user&quot;:&quot;ana&quot;,&quot;ip&quot;:&quot;127.0.0.1&quot;}
+{&quot;time&quot;:&quot;2026-12-16T12:21:14.252211085+07:00&quot;,&quot;level&quot;:&quot;INFO&quot;,&quot;msg&quot;:&quot;security&quot;,&quot;event&quot;:&quot;register&quot;,&quot;user&quot;:&quot;budi&quot;,&quot;ip&quot;:&quot;127.0.0.1&quot;}
+{&quot;time&quot;:&quot;2026-12-16T12:21:14.273795946+07:00&quot;,&quot;level&quot;:&quot;WARN&quot;,&quot;msg&quot;:&quot;security&quot;,&quot;event&quot;:&quot;private_snippet_denied&quot;,&quot;snippet&quot;:1,&quot;user&quot;:&quot;budi&quot;,&quot;ip&quot;:&quot;127.0.0.1&quot;}
+{&quot;time&quot;:&quot;2026-12-16T12:21:14.28325509+07:00&quot;,&quot;level&quot;:&quot;WARN&quot;,&quot;msg&quot;:&quot;security&quot;,&quot;event&quot;:&quot;private_snippet_denied&quot;,&quot;snippet&quot;:1,&quot;user&quot;:&quot;budi&quot;,&quot;ip&quot;:&quot;127.0.0.1&quot;}
+{&quot;time&quot;:&quot;2026-12-16T12:21:14.293778488+07:00&quot;,&quot;level&quot;:&quot;WARN&quot;,&quot;msg&quot;:&quot;security&quot;,&quot;event&quot;:&quot;delete_denied&quot;,&quot;snippet&quot;:1,&quot;user&quot;:&quot;budi&quot;,&quot;ip&quot;:&quot;127.0.0.1&quot;}
+{&quot;time&quot;:&quot;2026-12-16T12:21:14.302177571+07:00&quot;,&quot;level&quot;:&quot;WARN&quot;,&quot;msg&quot;:&quot;security&quot;,&quot;event&quot;:&quot;cross_origin_rejected&quot;,&quot;method&quot;:&quot;POST&quot;,&quot;path&quot;:&quot;/snippets/1/delete&quot;,&quot;ip&quot;:&quot;127.0.0.1&quot;,&quot;origin&quot;:&quot;https://evil.example.net&quot;,&quot;sec_fetch_site&quot;:&quot;cross-site&quot;}
+{&quot;time&quot;:&quot;2026-12-16T12:21:14.310849959+07:00&quot;,&quot;level&quot;:&quot;INFO&quot;,&quot;msg&quot;:&quot;security&quot;,&quot;event&quot;:&quot;logout&quot;,&quot;user&quot;:&quot;ana&quot;,&quot;ip&quot;:&quot;127.0.0.1&quot;}
+{&quot;time&quot;:&quot;2026-12-16T12:21:14.415917685+07:00&quot;,&quot;level&quot;:&quot;INFO&quot;,&quot;msg&quot;:&quot;security&quot;,&quot;event&quot;:&quot;login&quot;,&quot;user&quot;:&quot;ana&quot;,&quot;ip&quot;:&quot;127.0.0.1&quot;}
+{&quot;time&quot;:&quot;2026-12-16T12:21:14.525782337+07:00&quot;,&quot;level&quot;:&quot;WARN&quot;,&quot;msg&quot;:&quot;security&quot;,&quot;event&quot;:&quot;login_failed&quot;,&quot;user&quot;:&quot;budi&quot;,&quot;ip&quot;:&quot;127.0.0.1&quot;}
+...
+{&quot;time&quot;:&quot;2026-12-16T12:21:14.861346287+07:00&quot;,&quot;level&quot;:&quot;WARN&quot;,&quot;msg&quot;:&quot;security&quot;,&quot;event&quot;:&quot;login_failed&quot;,&quot;user&quot;:&quot;budi&quot;,&quot;ip&quot;:&quot;127.0.0.1&quot;}
+{&quot;time&quot;:&quot;2026-12-16T12:21:14.869209876+07:00&quot;,&quot;level&quot;:&quot;WARN&quot;,&quot;msg&quot;:&quot;security&quot;,&quot;event&quot;:&quot;login_rate_limited&quot;,&quot;ip&quot;:&quot;127.0.0.1&quot;}
+{&quot;time&quot;:&quot;2026-12-16T12:21:14.876699112+07:00&quot;,&quot;level&quot;:&quot;WARN&quot;,&quot;msg&quot;:&quot;security&quot;,&quot;event&quot;:&quot;login_rate_limited&quot;,&quot;ip&quot;:&quot;127.0.0.1&quot;}</code></pre>
+<p>The whole log, with the request lines in between, is
+<a class="src-link" href="../exercises/29/sample.log" target="_blank" rel="noopener"><code>exercises/29/sample.log</code></a>. Every address is
+<code>127.0.0.1</code> because every request came from the same machine;
+on a server they differ.</p>
+<h2 id="reading-the-log">Reading the log</h2>
+<p><code>jq</code> reads JSON lines. Install it from your package
+manager (<code>brew install jq</code>, <code>apt install jq</code>,
+<code>winget install jqlang.jq</code>). How many of each event:</p>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="ex">jq</span> <span class="at">-r</span> <span class="st">&#39;select(.msg == &quot;security&quot;) | .event&#39;</span> sample.log <span class="kw">|</span> <span class="fu">sort</span> <span class="kw">|</span> <span class="fu">uniq</span> <span class="at">-c</span> <span class="kw">|</span> <span class="fu">sort</span> <span class="at">-rn</span></span></code></pre></div>
+<pre><code>      5 login_failed
+      2 register
+      2 private_snippet_denied
+      2 login_rate_limited
+      1 logout
+      1 login
+      1 delete_denied
+      1 cross_origin_rejected</code></pre>
+<p>All warnings as a table:</p>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="ex">jq</span> <span class="at">-r</span> <span class="st">&#39;select(.msg == &quot;security&quot; and .level == &quot;WARN&quot;) | [.time[11:19], .event, .user // &quot;-&quot;, .ip] | @tsv&#39;</span> sample.log</span></code></pre></div>
+<pre><code>12:21:14	private_snippet_denied	budi	127.0.0.1
+12:21:14	private_snippet_denied	budi	127.0.0.1
+12:21:14	delete_denied	budi	127.0.0.1
+12:21:14	cross_origin_rejected	-	127.0.0.1
+12:21:14	login_failed	budi	127.0.0.1
+12:21:14	login_failed	budi	127.0.0.1
+12:21:14	login_failed	budi	127.0.0.1
+12:21:14	login_failed	budi	127.0.0.1
+12:21:14	login_failed	budi	127.0.0.1
+12:21:14	login_rate_limited	-	127.0.0.1
+12:21:14	login_rate_limited	-	127.0.0.1</code></pre>
+<p><code>.user // "-"</code> prints <code>-</code> when the field is
+missing. Without <code>jq</code>, <code>grep</code> works on the fixed
+field names:</p>
+<div class="sourceCode" id="cb11"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">grep</span> <span class="at">-c</span> <span class="st">&#39;&quot;event&quot;:&quot;login_failed&quot;&#39;</span> sample.log</span></code></pre></div>
+<pre><code>5</code></pre>
+<p>This is also a good job for Claude: paste nothing, point it at the
+file.</p>
+<pre class="text"><code>Read sample.log. Summarise the security events: who did what, from
+which addresses, in what order. Flag anything that looks like an attack,
+and say which log lines support each conclusion.</code></pre>
+<p>"Which log lines support each conclusion" keeps the summary
+checkable, for the same reason as the reproductions in Chapter 25.</p>
+<div class="try-this">
+<p>Run v3 and the requests of <a class="src-link" href="../exercises/26/requests.sh" target="_blank" rel="noopener"><code>exercises/26/requests.sh</code></a>
+against it (they use <code>localhost:4000</code>). Then use
+<code>jq</code> to list every security event the script caused. Which of
+the script's attacks left no security entry, and why is that
+acceptable?</p>
+</div>
+<h2 id="what-never-goes-in-a-log">What never goes in a log</h2>
+<p>A log is copied: to a log service, to backups, into tickets, into a
+prompt. Whatever is in it has as many readers as the log. So:</p>
+<ul>
+<li><strong>Passwords</strong>, also wrong ones. A wrong password is
+often a correct password for another account, or the user's password
+with a typo.</li>
+<li><strong>Session tokens and cookies.</strong> A token in the log is a
+login for whoever reads the log. v3 logs the user name, never the
+cookie.</li>
+<li><strong>Full request bodies and forms.</strong> They contain
+passwords and snippet bodies, which may be private.</li>
+<li><strong>Query strings.</strong> v3's request log writes
+<code>r.URL.Path</code>, not <code>r.URL.String()</code>. The weekend's
+<code>/export?key=...</code> is the example of a secret in a query
+string.</li>
+<li><strong>Error text you did not read.</strong> Chapter 28 found that
+the error from <code>http.Client</code> starts with the request URL, and
+the webhook URL is a secret.</li>
+<li><strong>More personal data than needed.</strong> A user name and an
+address answer "who and from where". An email address, a full user agent
+and a location usually do not add to that.</li>
+</ul>
+<p><a class="src-link" href="../exercises/29/security_log_test.go" target="_blank" rel="noopener"><code>exercises/29/security_log_test.go</code></a> turns two of these
+rules into tests. It runs the app with the log written to a buffer, then
+checks that a failed login produced a <code>login_failed</code> entry
+for the right user, and that neither the password nor the session cookie
+appears anywhere in the log:</p>
+<div class="sourceCode" id="cb14"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="ex">go</span> test <span class="at">-race</span> <span class="at">-run</span> SecurityLog <span class="at">-v</span> ./...</span></code></pre></div>
+<pre><code>--- PASS: TestSecurityLogFailedLogin (2.09s)
+--- PASS: TestSecurityLogNoSessionToken (1.15s)
+ok  	example.com/snipbox	5.163s</code></pre>
+<p>To check that the test can fail, add
+<code>"password", password</code> to the <code>login_failed</code> line
+and run it again:</p>
+<pre><code>--- FAIL: TestSecurityLogFailedLogin (0.14s)
+    security_log_test.go:82: the password is in the log
+FAIL</code></pre>
+<p>Then remove it. A test that guards a rule like this is worth more
+than the rule in <code>CLAUDE.md</code>: the next time Claude adds "more
+logging to debug login problems", the test fails.</p>
+<div class="note">
+<p>The JSON handler also protects against <strong>log
+injection</strong>. A user name with a newline and a fake entry in it
+stays inside one string value
+(<code>"user":"nobody\n{\"level\":...}"</code>); see Chapter 26, Problem
+3. With <code>log.Printf</code> and a text format, the same input would
+start a new line.</p>
+</div>
+<h2 id="rate-limiting-the-login">Rate limiting the login</h2>
+<p>A log that shows a thousand failed logins is good; a server that
+allows them is not. v3 limits login attempts per client address: five
+per minute. The limiter is a map from address to a counter and a reset
+time, guarded by a mutex (<code>middleware.go</code>):</p>
+<div class="sourceCode" id="cb17"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> <span class="op">(</span>l <span class="op">*</span>limiter<span class="op">)</span> allow<span class="op">(</span>key <span class="dt">string</span><span class="op">)</span> <span class="dt">bool</span> <span class="op">{</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>	l<span class="op">.</span>mu<span class="op">.</span>Lock<span class="op">()</span></span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>	<span class="cf">defer</span> l<span class="op">.</span>mu<span class="op">.</span>Unlock<span class="op">()</span></span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>	now <span class="op">:=</span> time<span class="op">.</span>Now<span class="op">()</span></span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>	<span class="co">// Drop old buckets so the map does not grow without limit.</span></span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a>	<span class="cf">for</span> k<span class="op">,</span> b <span class="op">:=</span> <span class="kw">range</span> l<span class="op">.</span>seen <span class="op">{</span></span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a>		<span class="cf">if</span> now<span class="op">.</span>After<span class="op">(</span>b<span class="op">.</span>reset<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a>			<span class="bu">delete</span><span class="op">(</span>l<span class="op">.</span>seen<span class="op">,</span> k<span class="op">)</span></span>
+<span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a>		<span class="op">}</span></span>
+<span id="cb17-10"><a href="#cb17-10" aria-hidden="true" tabindex="-1"></a>	<span class="op">}</span></span>
+<span id="cb17-11"><a href="#cb17-11" aria-hidden="true" tabindex="-1"></a>	b<span class="op">,</span> ok <span class="op">:=</span> l<span class="op">.</span>seen<span class="op">[</span>key<span class="op">]</span></span>
+<span id="cb17-12"><a href="#cb17-12" aria-hidden="true" tabindex="-1"></a>	<span class="cf">if</span> <span class="op">!</span>ok <span class="op">{</span></span>
+<span id="cb17-13"><a href="#cb17-13" aria-hidden="true" tabindex="-1"></a>		b <span class="op">=</span> <span class="op">&amp;</span>bucket<span class="op">{</span>reset<span class="op">:</span> now<span class="op">.</span>Add<span class="op">(</span>l<span class="op">.</span>window<span class="op">)}</span></span>
+<span id="cb17-14"><a href="#cb17-14" aria-hidden="true" tabindex="-1"></a>		l<span class="op">.</span>seen<span class="op">[</span>key<span class="op">]</span> <span class="op">=</span> b</span>
+<span id="cb17-15"><a href="#cb17-15" aria-hidden="true" tabindex="-1"></a>	<span class="op">}</span></span>
+<span id="cb17-16"><a href="#cb17-16" aria-hidden="true" tabindex="-1"></a>	b<span class="op">.</span>count<span class="op">++</span></span>
+<span id="cb17-17"><a href="#cb17-17" aria-hidden="true" tabindex="-1"></a>	<span class="cf">return</span> b<span class="op">.</span>count <span class="op">&lt;=</span> l<span class="op">.</span>max</span>
+<span id="cb17-18"><a href="#cb17-18" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p><code>login</code> asks it first, and answers
+<code>429 Too Many Requests</code> with a <code>Retry-After</code>
+header when the address is over the limit. A successful login resets the
+counter for that address. The effect, seven wrong passwords in a
+row:</p>
+<pre><code>401 401 401 401 401 429 429</code></pre>
+<p>Choices to know about, and to state in a prompt if you want them
+differently:</p>
+<ul>
+<li><strong>Per address, not per account.</strong> An attacker with many
+addresses is slowed less; a per-account limit would stop that, but lets
+anyone lock <code>ana</code> out by guessing her password badly on
+purpose. Both have a cost.</li>
+<li><strong>In memory.</strong> A restart clears it, and two copies of
+the server would each have their own. For one process on one server,
+that is enough.</li>
+<li><strong>The address of the connection.</strong> Behind a reverse
+proxy, every request comes from the proxy, and the limit would apply to
+all users together. Chapter 30 covers reading the client address from
+the proxy, and why only from a proxy you trust.</li>
+<li><strong>The cleanup loop</strong> walks the whole map on every
+attempt. With a few hundred addresses that costs nothing; at much larger
+scale, a cleanup on a timer is cheaper.</li>
+</ul>
+<h2 id="summary">Summary</h2>
+<ul>
+<li>Log security events with fixed names and fields: successes and
+failures, from where, by whom.</li>
+<li>Use <code>log/slog</code> with the JSON handler, so the log can be
+filtered with <code>jq</code> and is safe against log injection.</li>
+<li>Never log passwords, tokens, cookies, form bodies, query strings, or
+error text that can contain a secret. Test the rule.</li>
+<li>Rate limit the login, log the limit, and know which trade-offs the
+limiter makes.</li>
+</ul>
+<h2 id="homework">Homework</h2>
+<p>Files: <a class="src-link" href="../exercises/29/sample.log" target="_blank" rel="noopener"><code>exercises/29/sample.log</code></a> and
+<a class="src-link" href="../exercises/29/homework/" target="_blank" rel="noopener"><code>exercises/29/homework/</code></a>.</p>
+<div class="homework">
+<h3 id="problem-1--questions-for-the-log">Problem 1 — Questions for the
+log</h3>
+<p>Write <code>jq</code> commands for <code>sample.log</code> that
+answer: (a) which addresses have more than three failed logins; (b)
+every event that involves <code>budi</code>, with the time; (c) how many
+requests ended with each status code.</p>
+<h3 id="problem-2--review-a-logging-diff">Problem 2 — Review a logging
+diff</h3>
+<p><a class="src-link" href="../exercises/29/homework/02-logging-diff.txt" target="_blank" rel="noopener"><code>exercises/29/homework/02-logging-diff.txt</code></a> is a diff
+Claude proposed after the prompt "add more logging so we can debug login
+problems". For each added line, decide: accept, change, or reject, and
+why.</p>
+<h3 id="problem-3--test-the-rate-limit-entry">Problem 3 — Test the rate
+limit entry</h3>
+<p>Using the helpers in <a class="src-link" href="../exercises/29/security_log_test.go" target="_blank" rel="noopener"><code>exercises/29/security_log_test.go</code></a>,
+write a test that sends six wrong logins and checks that the sixth
+answers 429 and that the log has five <code>login_failed</code> and one
+<code>login_rate_limited</code> entry.</p>
+<h3 id="challenge--an-alert">Challenge — An alert</h3>
+<p>Write a shell command, to run every minute, that prints a warning
+when the last 1000 lines of the log contain more than 20
+<code>login_failed</code> entries for one user name. Then explain what
+it would miss.</p>
+</div>
+<p>Stuck or finished? Open the <a
+href="29-logging-security-events-solutions.html">homework solutions
+page</a>.</p>
+
+    </article>
+    <nav class="pager">
+      <a class="prev" href="28-fixing-findings-solutions.html">28 Homework solutions</a>
+      <a class="next" href="29-logging-security-events-solutions.html">29 Homework solutions</a>
+    </nav>
+    <p class="license">Text licensed under <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>. Code in exercises and projects licensed under <a href="https://www.apache.org/licenses/LICENSE-2.0" rel="license">Apache License 2.0</a>.</p>
+  </main>
+</div>
+<script>
+document.querySelectorAll('pre').forEach(function(pre) {
+  var wrap = document.createElement('div');
+  wrap.className = 'code-block';
+  pre.parentNode.insertBefore(wrap, pre);
+  wrap.appendChild(pre);
+
+  var btn = document.createElement('button');
+  btn.className = 'copy-btn';
+  btn.textContent = 'Copy';
+  wrap.appendChild(btn);
+
+  btn.addEventListener('click', function() {
+    var code = pre.querySelector('code') || pre;
+    navigator.clipboard.writeText(code.innerText).then(function() {
+      btn.textContent = 'Copied';
+      btn.classList.add('copied');
+      setTimeout(function() {
+        btn.textContent = 'Copy';
+        btn.classList.remove('copied');
+      }, 1500);
+    }).catch(function() {
+      var range = document.createRange();
+      range.selectNodeContents(code);
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    });
+  });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>07. Branch dan membatalkan perubahan — Claude Code 101</title>
+  <meta name="description" content="Claude Code 101: Bab 6 membuat deretan commit yang lurus. Bab ini menambahkan dua hal yang membuat Git aman dipakai: branch, yang menjauhkan eksperimen...">
+  <meta name="author" content="Anton Raharja via Claude">
+  <meta name="keywords" content="claude code, claude, ai coding agent, vibe coding, agentic coding, prompt engineering, claude.md, plan mode, git, github, pull request, go, golang, sqlite, code review, security review, keamanan aplikasi web, belajar claude code">
+  <link rel="canonical" href="https://ngoprek.org/claude-code-101/id/07-branches-and-undo.html">
+  <meta property="og:site_name" content="Ngoprek/Learn">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="07. Branch dan membatalkan perubahan — Claude Code 101">
+  <meta property="og:description" content="Claude Code 101: Bab 6 membuat deretan commit yang lurus. Bab ini menambahkan dua hal yang membuat Git aman dipakai: branch, yang menjauhkan eksperimen...">
+  <meta property="og:url" content="https://ngoprek.org/claude-code-101/id/07-branches-and-undo.html">
+  <meta property="og:image" content="https://ngoprek.org/og-image.png?v=74f27f6198">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ngoprek/Learn: programming and informatics learning books, in English and Bahasa Indonesia">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="alternate" type="text/markdown" href="07-branches-and-undo.md">
+  <meta property="og:locale" content="id_ID">
+  <meta property="og:locale:alternate" content="en_US">
+  <link rel="alternate" hreflang="en" href="https://ngoprek.org/claude-code-101/en/07-branches-and-undo.html">
+  <link rel="alternate" hreflang="id" href="https://ngoprek.org/claude-code-101/id/07-branches-and-undo.html">
+  <link rel="alternate" hreflang="x-default" href="https://ngoprek.org/claude-code-101/en/07-branches-and-undo.html">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ngoprek/Learn", "item": "https://ngoprek.org/"}, {"@type": "ListItem", "position": 2, "name": "Claude Code 101", "item": "https://ngoprek.org/claude-code-101/id/index.html"}, {"@type": "ListItem", "position": 3, "name": "07. Branch dan membatalkan perubahan", "item": "https://ngoprek.org/claude-code-101/id/07-branches-and-undo.html"}]}, {"@type": "TechArticle", "headline": "07. Branch dan membatalkan perubahan", "description": "Claude Code 101: Bab 6 membuat deretan commit yang lurus. Bab ini menambahkan dua hal yang membuat Git aman dipakai: branch, yang menjauhkan eksperimen...", "url": "https://ngoprek.org/claude-code-101/id/07-branches-and-undo.html", "inLanguage": "id", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/", "isPartOf": {"@type": "Book", "name": "Claude Code 101", "url": "https://ngoprek.org/claude-code-101/id/index.html", "inLanguage": "id", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/"}}]}</script>
+  <link rel="stylesheet" href="../assets/style.css?v=38dd2a7799">
+</head>
+<body>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" hidden>
+<div class="layout">
+  <label for="nav-toggle" class="nav-burger" aria-label="Buka menu" title="Menu">
+    <span></span><span></span><span></span>
+  </label>
+  <label for="nav-toggle" class="nav-backdrop" aria-label="Tutup menu"></label>
+  <aside class="sidebar">
+    <a class="home-link" href="../../index.html">Semua buku</a>
+    <p class="book-title"><a href="../index.html">Claude Code 101</a></p>
+    <ul>
+<li><a href="index.html">Pengantar</a></li>
+</ul>
+<details class="nav-section"><summary>Bagian 1 — Persiapan</summary><ul>
+<li><a href="01-what-claude-code-is.html">01 Apa itu Claude Code</a></li>
+<li><a href="02-what-you-need.html">02 Yang kamu butuhkan</a></li>
+<li><a href="03-install-and-first-session.html">03 Instalasi dan session pertama</a></li>
+<li><a href="04-how-a-session-works.html">04 Cara kerja session</a></li>
+<li><a href="project-00-explore-a-repo.html">Mini-proyek: Menjelajahi sebuah repository</a></li>
+</ul></details>
+<details class="nav-section" open><summary>Bagian 2 — Git dan GitHub</summary><ul>
+<li><a href="05-why-version-control.html">05 Kenapa version control</a></li>
+<li><a href="06-git-basics.html">06 Dasar-dasar Git</a></li>
+<li><a href="07-branches-and-undo.html" class="current">07 Branch dan membatalkan perubahan</a></li>
+<li><a href="08-github.html">08 GitHub</a></li>
+<li><a href="09-pull-requests.html">09 Pull request</a></li>
+<li><a href="project-01-first-repo.html">Mini-proyek: Repository pertama</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 3 — Berbicara dengan Claude</summary><ul>
+<li><a href="10-writing-prompts.html">10 Menulis prompt</a></li>
+<li><a href="11-plan-mode-and-specs.html">11 Plan mode dan spec</a></li>
+<li><a href="12-claude-md-and-memory.html">12 CLAUDE.md dan memory</a></li>
+<li><a href="13-the-context-window.html">13 Context window</a></li>
+<li><a href="14-permissions-and-settings.html">14 Permission dan setting</a></li>
+<li><a href="project-02-snipbox-spec.html">Mini-proyek: Spec Snipbox</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 4 — Membangun aplikasi</summary><ul>
+<li><a href="15-scaffolding.html">15 Scaffolding proyek</a></li>
+<li><a href="16-first-feature.html">16 Fitur pertama</a></li>
+<li><a href="17-running-and-debugging.html">17 Menjalankan dan debugging</a></li>
+<li><a href="18-tests.html">18 Test</a></li>
+<li><a href="19-small-steps.html">19 Langkah kecil dan commit</a></li>
+<li><a href="project-03-snipbox-v1.html">Mini-proyek: Snipbox v1</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 5 — Memperbaikinya</summary><ul>
+<li><a href="20-reviewing-code.html">20 Me-review kode Claude</a></li>
+<li><a href="21-refactoring.html">21 Refactoring</a></li>
+<li><a href="22-adding-accounts.html">22 Menambahkan akun</a></li>
+<li><a href="23-the-interface.html">23 Tampilan</a></li>
+<li><a href="24-performance.html">24 Performa</a></li>
+<li><a href="project-04-snipbox-v2.html">Mini-proyek: Snipbox v2</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 6 — Stabilitas dan keamanan</summary><ul>
+<li><a href="25-stability-scan.html">25 Scan stabilitas</a></li>
+<li><a href="26-security-review.html">26 Security review</a></li>
+<li><a href="27-secrets-and-dependencies.html">27 Rahasia dan dependency</a></li>
+<li><a href="28-fixing-findings.html">28 Memperbaiki temuan</a></li>
+<li><a href="29-logging-security-events.html">29 Mencatat kejadian keamanan</a></li>
+<li><a href="project-05-snipbox-audit.html">Mini-proyek: Audit Snipbox</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 7 — Rilis</summary><ul>
+<li><a href="30-building-and-deploying.html">30 Build dan deploy</a></li>
+<li><a href="31-versions-and-releases.html">31 Versi dan release</a></li>
+<li><a href="32-claude-on-github.html">32 Claude di GitHub</a></li>
+<li><a href="33-extending-claude-code.html">33 Memperluas Claude Code</a></li>
+<li><a href="project-06-snipbox-release.html">Proyek akhir: Release Snipbox 1.0.0</a></li>
+</ul></details>
+    <div class="lang-switcher"><a href="../en/07-branches-and-undo.html">English</a> / <span class="lang-current">Bahasa Indonesia</span></div>
+  </aside>
+  <main>
+    <article>
+      <h1 id="07-branch-dan-membatalkan-perubahan">07. Branch dan membatalkan
+perubahan</h1>
+<p>Bab 6 membuat deretan commit yang lurus. Bab ini menambahkan dua hal
+yang membuat Git aman dipakai: branch, yang menjauhkan eksperimen dari
+<code>main</code>, dan perintah-perintah yang membatalkan perubahan di
+masing-masing dari tiga tempat di Bab 6.</p>
+<p>Dua script membuat repository latihan, supaya kamu bisa merusak
+sesuatu dengan sengaja:</p>
+<ul>
+<li><a class="src-link" href="../exercises/07/make-conflict.sh" target="_blank" rel="noopener"><code>exercises/07/make-conflict.sh</code></a> membuat repository dengan
+dua branch yang mengubah baris yang sama.</li>
+<li><a class="src-link" href="../exercises/07/make-mess.sh" target="_blank" rel="noopener"><code>exercises/07/make-mess.sh</code></a> membuat repository dengan
+sebuah commit yang buruk, satu edit yang tidak diinginkan, dan satu file
+yang harus disimpan.</li>
+</ul>
+<p>Jalankan dengan Bash (macOS, Linux, WSL, atau Git Bash di Windows),
+dan beri masing-masing nama folder yang belum ada:</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> make-conflict.sh conflict-practice</span></code></pre></div>
+<h2 id="branch">Branch</h2>
+<p>Branch adalah sebuah nama yang menunjuk ke sebuah commit.
+<code>main</code> adalah branch. Saat kamu commit, branch tempat kamu
+berada maju ke commit baru; branch lain tetap di tempatnya.</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> switch <span class="at">-c</span> search</span></code></pre></div>
+<pre><code>Switched to a new branch &#39;search&#39;</code></pre>
+<p><code>-c</code> membuat branch lalu pindah ke sana. Tanpa
+<code>-c</code>, <code>git switch</code> pindah ke branch yang sudah
+ada. <code>git branch</code> menampilkan daftarnya; tanda <code>*</code>
+menandai branch saat ini:</p>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> branch</span></code></pre></div>
+<pre><code>  main
+* search</code></pre>
+<p>Commit yang dibuat sekarang masuk ke <code>search</code>.
+<code>main</code> tidak melihatnya sampai kamu merge.</p>
+<p>Cara kerja yang umum dengan Claude:</p>
+<ol type="1">
+<li>Di <code>main</code>, dengan working tree yang bersih, buat branch
+untuk tugasnya: <code>git switch -c add-search</code>.</li>
+<li>Biarkan Claude bekerja. Commit sambil jalan.</li>
+<li>Setelah tugas selesai dan di-review, merge ke
+<code>main</code>.</li>
+<li>Kalau tugasnya tidak menghasilkan apa-apa, kembali ke
+<code>main</code> dan hapus branch-nya.</li>
+</ol>
+<p>Kamu juga bisa meminta Claude mengerjakan langkah 1: "Create a branch
+called <code>add-search</code> and work there." Periksa dengan
+<code>git branch</code> bahwa ia melakukannya.</p>
+<div class="note">
+<p>Nama branch tidak boleh berisi spasi. Nama pendek dengan tanda hubung
+sudah lazim: <code>add-search</code>, <code>fix-login-redirect</code>.
+Sebagian tim menambahkan awalan seperti <code>feature/</code> atau nomor
+issue.</p>
+</div>
+<h2 id="merge">Merge</h2>
+<p>Pindah ke branch yang akan menerima perubahan, lalu merge branch lain
+ke dalamnya:</p>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> switch main</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> merge search</span></code></pre></div>
+<pre><code>Updating 8e32779..a886df6
+Fast-forward
+ limits.go | 1 +
+ 1 file changed, 1 insertion(+)</code></pre>
+<p><strong>Fast-forward</strong> berarti <code>main</code> tidak punya
+commit baru sendiri sejak <code>search</code> dimulai, jadi Git hanya
+memajukan label <code>main</code>. Tidak perlu commit baru.</p>
+<p>Kalau kedua branch punya commit baru, Git membuat <strong>merge
+commit</strong> dengan dua parent. Kalau kedua sisi mengubah baris yang
+berbeda, Git menggabungkannya sendiri. Kalau keduanya mengubah baris
+yang sama, kamu mendapat conflict.</p>
+<p>Hapus branch setelah di-merge:</p>
+<div class="sourceCode" id="cb8"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> branch <span class="at">-d</span> search</span></code></pre></div>
+<pre><code>Deleted branch search (was a886df6).</code></pre>
+<p><code>-d</code> menolak menghapus branch yang belum di-merge.
+<code>-D</code> tetap menghapusnya; pakai untuk membuang eksperimen yang
+gagal.</p>
+<h2 id="conflict">Conflict</h2>
+<p>Buat repository latihan dan lihat isinya:</p>
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> make-conflict.sh conflict-practice</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> conflict-practice</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> log <span class="at">--oneline</span> <span class="at">--all</span> <span class="at">--graph</span></span></code></pre></div>
+<pre><code>* e4cd434 Make the greeting friendlier
+| * 7173a1d Say that the server is running
+|/
+* 6dfcc5b Add greeting</code></pre>
+<p><code>--graph</code> menggambar branch-branch-nya. Keduanya dimulai
+dari "Add greeting"; masing-masing mengubah baris yang sama di
+<code>greeting.go</code>. Merge:</p>
+<div class="sourceCode" id="cb12"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> merge friendly</span></code></pre></div>
+<pre><code>Auto-merging greeting.go
+CONFLICT (content): Merge conflict in greeting.go
+Automatic merge failed; fix conflicts and then commit the result.</code></pre>
+<div class="sourceCode" id="cb14"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> status</span></code></pre></div>
+<pre><code>On branch main
+You have unmerged paths.
+  (fix conflicts and run &quot;git commit&quot;)
+  (use &quot;git merge --abort&quot; to abort the merge)
+
+Unmerged paths:
+  (use &quot;git add &lt;file&gt;...&quot; to mark resolution)
+	both modified:   greeting.go
+
+no changes added to commit (use &quot;git add&quot; and/or &quot;git commit -a&quot;)</code></pre>
+<p>Git menulis kedua versi ke dalam file, di antara penanda:</p>
+<div class="sourceCode" id="cb16"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="op">&lt;&lt;&lt;&lt;&lt;&lt;&lt;</span> HEAD</span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>	fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Snipbox is running&quot;</span><span class="op">)</span></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a><span class="op">=======</span></span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>	fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Hi there, welcome to snipbox&quot;</span><span class="op">)</span></span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;&gt;&gt;&gt;&gt;</span> friendly</span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Di antara <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD</code> dan
+<code>=======</code> adalah branch-mu (<code>main</code>). Di antara
+<code>=======</code> dan
+<code>&gt;&gt;&gt;&gt;&gt;&gt;&gt; friendly</code> adalah branch yang
+sedang di-merge. Menyelesaikan conflict berarti mengedit file menjadi
+seperti yang seharusnya, dan menghapus tiga baris penanda. Kamu bisa
+mempertahankan satu sisi, sisi lainnya, atau menulis sesuatu yang
+memakai keduanya:</p>
+<div class="sourceCode" id="cb17"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>	fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Snipbox is running. Welcome!&quot;</span><span class="op">)</span></span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Lalu tandai sebagai selesai dan tuntaskan merge-nya:</p>
+<div class="sourceCode" id="cb18"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> add greeting.go</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> commit <span class="at">--no-edit</span></span></code></pre></div>
+<pre><code>[main 52a42f8] Merge branch &#39;friendly&#39;</code></pre>
+<p><code>--no-edit</code> mempertahankan pesan yang diusulkan Git. Graph
+sekarang menunjukkan kedua jalur bergabung:</p>
+<pre><code>*   52a42f8 Merge branch &#39;friendly&#39;
+|\
+| * e4cd434 Make the greeting friendlier
+* | 7173a1d Say that the server is running
+|/
+* 6dfcc5b Add greeting</code></pre>
+<p>Kalau kamu belum siap menyelesaikannya,
+<code>git merge --abort</code> mengembalikan semuanya seperti sebelum
+merge.</p>
+<h3 id="menyelesaikan-conflict-dengan-claude">Menyelesaikan conflict
+dengan Claude</h3>
+<p>Claude bisa menyelesaikan conflict. Ia membaca penandanya seperti
+kamu, dan ia juga bisa membaca commit di masing-masing sisi untuk
+memahami tujuan setiap perubahan:</p>
+<pre class="text"><code>git merge friendly stopped with a conflict in greeting.go. Read the
+commits on both branches, explain what each side wanted, and propose a
+resolution. Do not run git add or git commit; I will check first.</code></pre>
+<p>Kalimat terakhir itu penting. Penyelesaian conflict adalah keputusan
+tentang perilaku mana yang menang. Baca versi file buatan Claude dan
+<code>git diff</code> sebelum kamu men-stage-nya. Conflict di kode yang
+tidak kamu pahami adalah alasan untuk bertanya, bukan untuk
+menerima.</p>
+<div class="warn">
+<p>Setelah menyelesaikan conflict, cari sisa penanda di file sebelum
+commit: <code>git diff --check</code> melaporkan baris yang masih
+berisinya. Sebelum di-stage, perintah itu mencetak:</p>
+<pre><code>greeting.go:6: leftover conflict marker
+greeting.go:8: leftover conflict marker
+greeting.go:10: leftover conflict marker</code></pre>
+<p>Baris <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code> di file Go adalah
+error kompilasi, tapi di template, file konfigurasi, atau file Markdown
+bisa lolos tanpa disadari.</p>
+</div>
+<h2 id="undo-perintah-mana-untuk-tempat-mana">Undo: perintah mana untuk
+tempat mana</h2>
+<p>Setiap perintah undo bekerja di salah satu dari tiga tempat di Bab 6.
+Pilih perintahnya dengan bertanya di mana perubahan yang ingin kamu
+batalkan berada.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Yang ingin dibatalkan</th>
+<th>Perintah</th>
+<th>Mengubah riwayat?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Edit di working tree, belum di-stage</td>
+<td><code>git restore &lt;file&gt;</code></td>
+<td>Tidak</td>
+</tr>
+<tr>
+<td>Perubahan yang sudah di-stage (edit-nya tetap)</td>
+<td><code>git restore --staged &lt;file&gt;</code></td>
+<td>Tidak</td>
+</tr>
+<tr>
+<td>Commit yang mungkin sudah dimiliki orang lain</td>
+<td><code>git revert &lt;commit&gt;</code></td>
+<td>Menambah commit</td>
+</tr>
+<tr>
+<td>Commit terakhir, belum di-push</td>
+<td><code>git reset &lt;commit&gt;</code></td>
+<td>Ya</td>
+</tr>
+<tr>
+<td>Pekerjaan yang ingin disisihkan untuk nanti</td>
+<td><code>git stash</code></td>
+<td>Tidak</td>
+</tr>
+</tbody>
+</table></div>
+<p>Repository latihan dari <code>make-mess.sh</code> punya satu dari
+setiap masalah itu:</p>
+<div class="sourceCode" id="cb23"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> make-mess.sh mess</span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> mess</span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> status</span></code></pre></div>
+<pre><code>On branch main
+Changes not staged for commit:
+  (use &quot;git add &lt;file&gt;...&quot; to update what will be committed)
+  (use &quot;git restore &lt;file&gt;...&quot; to discard changes in working directory)
+	modified:   notes.txt
+
+Untracked files:
+  (use &quot;git add &lt;file&gt;...&quot; to include in what will be committed)
+	ideas.txt
+
+no changes added to commit (use &quot;git add&quot; and/or &quot;git commit -a&quot;)</code></pre>
+<div class="sourceCode" id="cb25"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> log <span class="at">--oneline</span></span></code></pre></div>
+<pre><code>7ec2754 Tidy limits
+9fc222a Add notes
+5b2fdeb Add size limits</code></pre>
+<h3 id="git-restore">git restore</h3>
+<p>Buang edit di <code>notes.txt</code>:</p>
+<div class="sourceCode" id="cb27"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> restore notes.txt</span></code></pre></div>
+<p>File itu kembali ke versi di commit terakhir. Ini tidak bisa
+dibatalkan: edit yang tidak pernah di-stage atau di-commit tidak
+tersimpan di mana pun di Git.</p>
+<p>Ini perintah untuk "Claude mengubah file yang tidak ingin aku ubah".
+Setelah sebuah giliran, <code>git status</code> menampilkan daftar
+file-nya; <code>git restore</code> yang kamu tolak. Dengan
+<code>git restore .</code> kamu menolak setiap perubahan yang belum
+di-stage di folder itu.</p>
+<h3 id="git-revert">git revert</h3>
+<p>Commit "Tidy limits" punya bug: commit itu mengubah batas body dari
+20000 menjadi 20.</p>
+<div class="sourceCode" id="cb28"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> show HEAD</span></code></pre></div>
+<div class="sourceCode" id="cb29"><pre
+class="sourceCode diff"><code class="sourceCode diff"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a>     Tidy limits</span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a><span class="kw">diff --git a/limits.go b/limits.go</span></span>
+<span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a>index c08cf69..be52c59 100644</span>
+<span id="cb29-5"><a href="#cb29-5" aria-hidden="true" tabindex="-1"></a><span class="dt">--- a/limits.go</span></span>
+<span id="cb29-6"><a href="#cb29-6" aria-hidden="true" tabindex="-1"></a><span class="dt">+++ b/limits.go</span></span>
+<span id="cb29-7"><a href="#cb29-7" aria-hidden="true" tabindex="-1"></a><span class="dt">@@ -2,5 +2,5 @@ package main</span></span>
+<span id="cb29-8"><a href="#cb29-8" aria-hidden="true" tabindex="-1"></a> </span>
+<span id="cb29-9"><a href="#cb29-9" aria-hidden="true" tabindex="-1"></a> const (</span>
+<span id="cb29-10"><a href="#cb29-10" aria-hidden="true" tabindex="-1"></a> 	maxTitle = 100</span>
+<span id="cb29-11"><a href="#cb29-11" aria-hidden="true" tabindex="-1"></a><span class="st">-	maxBody  = 20000</span></span>
+<span id="cb29-12"><a href="#cb29-12" aria-hidden="true" tabindex="-1"></a><span class="va">+	maxBody  = 20</span></span>
+<span id="cb29-13"><a href="#cb29-13" aria-hidden="true" tabindex="-1"></a> )</span></code></pre></div>
+<p><code>git revert</code> membuat commit baru yang melakukan
+kebalikannya:</p>
+<div class="sourceCode" id="cb30"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> revert <span class="at">--no-edit</span> HEAD</span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> log <span class="at">--oneline</span></span></code></pre></div>
+<pre><code>[main ea625be] Revert &quot;Tidy limits&quot;
+ Date: Wed Dec 16 11:55:27 2026 +0700
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+ea625be Revert &quot;Tidy limits&quot;
+7ec2754 Tidy limits
+9fc222a Add notes
+5b2fdeb Add size limits</code></pre>
+<p>Commit yang buruk masih ada di riwayat, begitu juga pembatalannya.
+Justru itu tujuannya: siapa pun yang sudah punya commit buruk itu tidak
+perlu menulis ulang apa pun. Pakai <code>revert</code> untuk apa pun
+yang sudah di-push. Perintah ini juga bisa dipakai untuk commit lama di
+tengah riwayat, selama commit-commit sesudahnya tidak dibangun di atas
+baris yang sama.</p>
+<h3 id="git-reset">git reset</h3>
+<p><code>git reset</code> memundurkan branch saat ini ke commit
+sebelumnya. Commit-commit sesudahnya hilang dari branch. Apa yang
+terjadi dengan perubahannya bergantung pada opsinya:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Opsi</th>
+<th>Branch mundur</th>
+<th>Staging area</th>
+<th>Working tree</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--soft</code></td>
+<td>ya</td>
+<td>menyimpan perubahan, dalam keadaan staged</td>
+<td>tidak berubah</td>
+</tr>
+<tr>
+<td><code>--mixed</code> (default)</td>
+<td>ya</td>
+<td>di-reset</td>
+<td>menyimpan perubahan, belum di-stage</td>
+</tr>
+<tr>
+<td><code>--hard</code></td>
+<td>ya</td>
+<td>di-reset</td>
+<td><strong>di-reset: perubahannya hilang</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p><code>--soft</code> untuk "ulangi commit terakhir": perbaiki
+pesannya, tambahkan file yang terlupa.</p>
+<div class="sourceCode" id="cb32"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> reset <span class="at">--soft</span> HEAD~1</span>
+<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> status <span class="at">--short</span></span></code></pre></div>
+<pre><code>M  limits.go</code></pre>
+<p>Perubahannya masih di-stage. Commit lagi dengan pesan yang lebih
+baik.</p>
+<p>Default-nya, <code>--mixed</code>, untuk "pecah commit terakhir":
+perubahannya kembali ke working tree, belum di-stage, dan kamu bisa
+<code>git add</code> lalu meng-commit-nya per bagian.</p>
+<div class="sourceCode" id="cb34"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> reset HEAD~1</span></code></pre></div>
+<pre><code>Unstaged changes after reset:
+M	limits.go</code></pre>
+<p><code>--hard</code> membuang perubahannya:</p>
+<div class="sourceCode" id="cb36"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> reset <span class="at">--hard</span> HEAD~1</span></code></pre></div>
+<pre><code>HEAD is now at b87d287 Add notes</code></pre>
+<div class="warn">
+<p><code>git reset --hard</code> menghapus pekerjaan yang belum
+di-commit di working tree, tanpa konfirmasi. Dan jangan
+<code>reset</code> commit yang sudah kamu push: salinan di server masih
+memilikinya, dan push berikutnya ditolak atau, kalau dipaksa,
+menghapusnya juga untuk semua orang lain. Untuk commit yang sudah
+di-push, pakai <code>revert</code>.</p>
+</div>
+<p>Commit yang dihapus oleh <code>reset</code> tidak langsung hilang.
+Misalkan di repository <code>make-mess.sh</code> yang baru kamu
+menjalankan <code>git reset --hard HEAD~2</code> dan menghapus "Add
+notes" dan "Tidy limits". <code>git reflog</code> menampilkan setiap
+posisi yang pernah ditempati branch:</p>
+<div class="sourceCode" id="cb38"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> reflog</span></code></pre></div>
+<pre><code>d9f762b HEAD@{0}: reset: moving to HEAD~2
+46b7291 HEAD@{1}: commit: Tidy limits
+c9a492c HEAD@{2}: commit: Add notes
+d9f762b HEAD@{3}: commit (initial): Add size limits</code></pre>
+<div class="sourceCode" id="cb40"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> reset <span class="at">--hard</span> HEAD@{1}</span></code></pre></div>
+<pre><code>HEAD is now at 46b7291 Tidy limits</code></pre>
+<p>Reflog bersifat lokal dan entri-entrinya kedaluwarsa setelah beberapa
+minggu, tapi untuk momen "aku baru saja me-reset hal yang salah" itu
+sudah cukup. Perubahan yang belum di-commit tidak ada di reflog; itulah
+sebabnya kamu commit sebelum prompt besar.</p>
+<h3 id="git-stash">git stash</h3>
+<p>Stash menyisihkan perubahan saat ini dan meninggalkan working tree
+yang bersih. Pakai saat kamu butuh tree yang bersih sekarang (untuk
+pindah branch, atau supaya Claude memulai tugas dari keadaan yang
+diketahui) dan ingin perubahanmu kembali nanti.</p>
+<div class="sourceCode" id="cb42"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> stash push <span class="at">-u</span> <span class="at">-m</span> <span class="st">&quot;notes draft&quot;</span></span></code></pre></div>
+<pre><code>Saved working directory and index state On main: notes draft</code></pre>
+<p><code>-u</code> mengikutsertakan file untracked, seperti
+<code>ideas.txt</code> yang baru. Tanpa itu, file untracked tetap di
+folder. <code>-m</code> memberi nama stash-nya.</p>
+<div class="sourceCode" id="cb44"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> stash list</span></code></pre></div>
+<pre><code>stash@{0}: On main: notes draft</code></pre>
+<div class="sourceCode" id="cb46"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> stash pop</span></code></pre></div>
+<p><code>pop</code> mengembalikan perubahannya dan menghapus stash.
+Kalau file-file berubah sementara itu, <code>pop</code> bisa conflict
+seperti merge; selesaikan dengan cara yang sama. Stash mudah terlupa.
+Untuk apa pun yang ingin kamu simpan lebih dari satu jam, commit di
+sebuah branch lebih baik.</p>
+<h2 id="meminta-claude-membatalkan">Meminta Claude membatalkan</h2>
+<p>Claude tahu perintah-perintah ini, dan di permission mode default ia
+bertanya sebelum menjalankan masing-masing, jadi kamu bisa membaca
+perintahnya lebih dulu. Beberapa prompt:</p>
+<pre class="text"><code>Undo your changes to handlers.go but keep the ones in store.go.</code></pre>
+<pre class="text"><code>The last commit has a bug. It is already pushed. Revert it.</code></pre>
+<p>Prompt kedua menyebut "already pushed". Itu memberi tahu Claude
+perintah mana yang tepat. Tanpa itu, Claude harus menebak, atau
+bertanya. Bandingkan perintah yang diusulkannya dengan tabel di atas
+sebelum kamu menyetujuinya, dan lihat dua kali setiap
+<code>reset --hard</code>, <code>push --force</code>,
+<code>clean -f</code>, atau <code>checkout .</code>: perintah-perintah
+itu membuang pekerjaan. Bab 14 menunjukkan cara menolak perintah seperti
+itu di setting project.</p>
+<h2 id="worktree">Worktree</h2>
+<p>Branch memungkinkan kamu memisahkan dua jalur pekerjaan, tapi hanya
+ada satu working tree: untuk mengerjakan <code>fix-notes</code> kamu
+harus pindah dari <code>main</code>. <strong>Worktree</strong> adalah
+folder kerja kedua dari repository yang sama, di branch lain:</p>
+<div class="sourceCode" id="cb49"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb49-1"><a href="#cb49-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> worktree add ../snipbox-fix <span class="at">-b</span> fix-notes</span>
+<span id="cb49-2"><a href="#cb49-2" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> worktree list</span></code></pre></div>
+<pre><code>Preparing worktree (new branch &#39;fix-notes&#39;)
+HEAD is now at a886df6 Add search stub
+/home/ana/snipbox     a886df6 [main]
+/home/ana/snipbox-fix a886df6 [fix-notes]</code></pre>
+<p>Kedua folder berbagi riwayat yang sama. Commit yang dibuat di satu
+folder terlihat dari folder lainnya. Hapus worktree setelah selesai:</p>
+<div class="sourceCode" id="cb51"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb51-1"><a href="#cb51-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> worktree remove ../snipbox-fix</span></code></pre></div>
+<p>Worktree memungkinkan dua session Claude bekerja bersamaan tanpa
+mengedit file yang sama: satu di setiap folder, masing-masing di branch
+sendiri. Claude Code bisa membuatnya sendiri:</p>
+<div class="sourceCode" id="cb52"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb52-1"><a href="#cb52-1" aria-hidden="true" tabindex="-1"></a><span class="ex">claude</span> <span class="at">--worktree</span> fix-notes</span></code></pre></div>
+<p>Perintah ini membuat <code>.claude/worktrees/fix-notes/</code> di
+branch baru bernama <code>worktree-fix-notes</code> dan memulai session
+di sana. <code>-w</code> adalah bentuk pendeknya, dan tanpa nama Claude
+Code membuatkan satu. Itulah sebabnya <code>.gitignore</code> di Bab 6
+punya baris untuk <code>.claude/worktrees/</code>.</p>
+<div class="note">
+<p>Worktree baru hanya berisi file yang dilacak. <code>.env</code> dan
+database lokalmu tidak ikut tersalin. Claude Code membaca file
+<code>.worktreeinclude</code> (dengan sintaks <code>.gitignore</code>)
+yang berisi daftar file untracked untuk disalin ke worktree baru.</p>
+</div>
+<div class="try-this">
+<p>Buat dua worktree dari sebuah repository latihan. Di masing-masing,
+ubah file yang berbeda lalu commit. Kemudian, dari folder utama, merge
+kedua branch ke <code>main</code>. Seharusnya tidak muncul conflict,
+karena kedua branch menyentuh file yang berbeda.</p>
+</div>
+<h2 id="pr">PR</h2>
+<p>Semua soal memakai kedua script latihan. Buat folder latihan baru
+untuk setiap soal. Prompt dari bab ini ada di
+<a class="src-link" href="../exercises/07/prompts.txt" target="_blank" rel="noopener"><code>exercises/07/prompts.txt</code></a>.</p>
+<div class="homework">
+<h3 id="soal-1--selesaikan-sebuah-conflict">Soal 1 — Selesaikan sebuah
+conflict</h3>
+<p>Jalankan <code>bash make-conflict.sh p1</code>, lalu merge
+<code>friendly</code> ke <code>main</code>. Selesaikan conflict-nya
+supaya program mencetak <code>Snipbox is running</code> lalu, di baris
+kedua, <code>Hi there, welcome to snipbox</code>. Tuntaskan merge-nya.
+Tampilkan graph-nya dengan <code>git log --oneline --graph</code>.</p>
+<h3 id="soal-2--bereskan-kekacauannya">Soal 2 — Bereskan
+kekacauannya</h3>
+<p>Jalankan <code>bash make-mess.sh p2</code>. Tanpa kehilangan
+<code>ideas.txt</code>:</p>
+<ol type="1">
+<li>Buang baris yang tidak diinginkan di <code>notes.txt</code>.</li>
+<li>Batalkan commit "Tidy limits", dengan anggapan commit itu sudah
+di-push.</li>
+<li>Sisihkan <code>ideas.txt</code> dengan stash, periksa bahwa
+<code>git status</code> bersih, lalu kembalikan.</li>
+</ol>
+<p>Catat setiap perintah yang kamu pakai.</p>
+<h3 id="soal-3--pilih-perintahnya">Soal 3 — Pilih perintahnya</h3>
+<p>Perintah mana yang cocok, dan mengapa?</p>
+<ol type="1">
+<li>Claude menambahkan file <code>debug.log</code> yang tidak kamu
+inginkan. File itu untracked.</li>
+<li>Kamu tidak sengaja men-stage <code>main.go</code> dan ingin
+membatalkan stage-nya, dengan edit tetap ada.</li>
+<li>Pesan commit terakhir ada typo. Belum di-push.</li>
+<li>Sebuah commit dari minggu lalu, sudah di-push, memasukkan bug.
+Beberapa commit datang sesudahnya, di file lain.</li>
+<li>Kamu menjalankan <code>git reset --hard HEAD~3</code> dan butuh
+salah satu commit itu kembali.</li>
+</ol>
+<h3 id="tantangan--conflict-yang-sama-dengan-claude">Tantangan —
+Conflict yang sama, dengan Claude</h3>
+<p>Jalankan <code>bash make-conflict.sh p4</code> lalu merge. Minta
+Claude mengusulkan penyelesaian dengan prompt dari bab ini, tanpa
+men-stage atau commit. Bandingkan usulannya dengan milikmu dari Soal 1.
+Lalu jawab: apa yang perlu diketahui Claude untuk membuat pilihan yang
+"benar", yang tidak diberitahukan oleh repository?</p>
+</div>
+<p>Stuck atau sudah selesai? Buka <a
+href="07-branches-and-undo-solutions.html">halaman solusi PR</a>.</p>
+
+    </article>
+    <nav class="pager">
+      <a class="prev" href="06-git-basics-solutions.html">06 Solusi PR</a>
+      <a class="next" href="07-branches-and-undo-solutions.html">07 Solusi PR</a>
+    </nav>
+    <p class="license">Teks berlisensi <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>. Kode di latihan dan proyek berlisensi <a href="https://www.apache.org/licenses/LICENSE-2.0" rel="license">Apache License 2.0</a>.</p>
+  </main>
+</div>
+<script>
+document.querySelectorAll('pre').forEach(function(pre) {
+  var wrap = document.createElement('div');
+  wrap.className = 'code-block';
+  pre.parentNode.insertBefore(wrap, pre);
+  wrap.appendChild(pre);
+
+  var btn = document.createElement('button');
+  btn.className = 'copy-btn';
+  btn.textContent = 'Salin';
+  wrap.appendChild(btn);
+
+  btn.addEventListener('click', function() {
+    var code = pre.querySelector('code') || pre;
+    navigator.clipboard.writeText(code.innerText).then(function() {
+      btn.textContent = 'Disalin';
+      btn.classList.add('copied');
+      setTimeout(function() {
+        btn.textContent = 'Salin';
+        btn.classList.remove('copied');
+      }, 1500);
+    }).catch(function() {
+      var range = document.createRange();
+      range.selectNodeContents(code);
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    });
+  });
+});
+</script>
+</body>
+</html>

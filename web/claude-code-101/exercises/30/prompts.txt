@@ -1,0 +1,43 @@
+Prompts used in Chapter 30. Paste one at a time; read the result before
+the next one.
+
+--- 1. Deploy files
+
+Write the deployment files for Snipbox in a new deploy/ folder:
+
+- deploy/snipbox.service: a systemd unit. The binary is
+  /usr/local/bin/snipbox. It runs as a dedicated system user "snipbox",
+  listens on 127.0.0.1:4000 only, keeps its database in
+  /var/lib/snipbox/snipbox.db (use StateDirectory), and passes
+  -secure-cookies because Caddy serves HTTPS in front of it. Files it
+  creates must be readable by the service user only. Add the systemd
+  hardening options that do not break a Go binary that writes only to its
+  state directory, and comment why each group is there.
+- deploy/Caddyfile: Caddy as an HTTPS reverse proxy for
+  snipbox.example.com to 127.0.0.1:4000, with compression and HSTS.
+- deploy/backup.sh: an online backup with sqlite3 .backup. It takes the
+  database path and the backup directory as required arguments (no
+  defaults), writes a time-stamped file readable by the owner only, runs
+  PRAGMA integrity_check on the copy, and prints the path.
+
+Do not change any Go code. When you are done, list every value you chose
+that I did not give you.
+
+--- 2. Explain a line
+
+In deploy/snipbox.service, what happens if I remove UMask=0077? Show me
+which files would get which mode.
+
+--- 3. The client address behind the proxy
+
+Behind Caddy, clientIP in middleware.go returns 127.0.0.1 for every
+request. Explain what that does to the login limiter and to the security
+logs. Do not change code yet; propose two ways to fix it and the risks of
+each.
+
+--- 4. Restore test
+
+Write the commands for a restore test: take the newest backup from a
+backup directory I give you, start a second Snipbox on another port with a
+copy of it, check /healthz and that the newest snippet title appears on
+the home page, then stop that process. Do not touch the live database.

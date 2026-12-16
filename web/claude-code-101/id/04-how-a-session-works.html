@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>04. Cara kerja session — Claude Code 101</title>
+  <meta name="description" content="Claude Code 101: Bab 3 menjalankan satu prompt dari awal sampai akhir. Bab ini melihat apa yang terjadi di dalam session: tool apa yang dipakai Claude,...">
+  <meta name="author" content="Anton Raharja via Claude">
+  <meta name="keywords" content="claude code, claude, ai coding agent, vibe coding, agentic coding, prompt engineering, claude.md, plan mode, git, github, pull request, go, golang, sqlite, code review, security review, keamanan aplikasi web, belajar claude code">
+  <link rel="canonical" href="https://ngoprek.org/claude-code-101/id/04-how-a-session-works.html">
+  <meta property="og:site_name" content="Ngoprek/Learn">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="04. Cara kerja session — Claude Code 101">
+  <meta property="og:description" content="Claude Code 101: Bab 3 menjalankan satu prompt dari awal sampai akhir. Bab ini melihat apa yang terjadi di dalam session: tool apa yang dipakai Claude,...">
+  <meta property="og:url" content="https://ngoprek.org/claude-code-101/id/04-how-a-session-works.html">
+  <meta property="og:image" content="https://ngoprek.org/og-image.png?v=74f27f6198">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ngoprek/Learn: programming and informatics learning books, in English and Bahasa Indonesia">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="alternate" type="text/markdown" href="04-how-a-session-works.md">
+  <meta property="og:locale" content="id_ID">
+  <meta property="og:locale:alternate" content="en_US">
+  <link rel="alternate" hreflang="en" href="https://ngoprek.org/claude-code-101/en/04-how-a-session-works.html">
+  <link rel="alternate" hreflang="id" href="https://ngoprek.org/claude-code-101/id/04-how-a-session-works.html">
+  <link rel="alternate" hreflang="x-default" href="https://ngoprek.org/claude-code-101/en/04-how-a-session-works.html">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ngoprek/Learn", "item": "https://ngoprek.org/"}, {"@type": "ListItem", "position": 2, "name": "Claude Code 101", "item": "https://ngoprek.org/claude-code-101/id/index.html"}, {"@type": "ListItem", "position": 3, "name": "04. Cara kerja session", "item": "https://ngoprek.org/claude-code-101/id/04-how-a-session-works.html"}]}, {"@type": "TechArticle", "headline": "04. Cara kerja session", "description": "Claude Code 101: Bab 3 menjalankan satu prompt dari awal sampai akhir. Bab ini melihat apa yang terjadi di dalam session: tool apa yang dipakai Claude,...", "url": "https://ngoprek.org/claude-code-101/id/04-how-a-session-works.html", "inLanguage": "id", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/", "isPartOf": {"@type": "Book", "name": "Claude Code 101", "url": "https://ngoprek.org/claude-code-101/id/index.html", "inLanguage": "id", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/"}}]}</script>
+  <link rel="stylesheet" href="../assets/style.css?v=38dd2a7799">
+</head>
+<body>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" hidden>
+<div class="layout">
+  <label for="nav-toggle" class="nav-burger" aria-label="Buka menu" title="Menu">
+    <span></span><span></span><span></span>
+  </label>
+  <label for="nav-toggle" class="nav-backdrop" aria-label="Tutup menu"></label>
+  <aside class="sidebar">
+    <a class="home-link" href="../../index.html">Semua buku</a>
+    <p class="book-title"><a href="../index.html">Claude Code 101</a></p>
+    <ul>
+<li><a href="index.html">Pengantar</a></li>
+</ul>
+<details class="nav-section" open><summary>Bagian 1 — Persiapan</summary><ul>
+<li><a href="01-what-claude-code-is.html">01 Apa itu Claude Code</a></li>
+<li><a href="02-what-you-need.html">02 Yang kamu butuhkan</a></li>
+<li><a href="03-install-and-first-session.html">03 Instalasi dan session pertama</a></li>
+<li><a href="04-how-a-session-works.html" class="current">04 Cara kerja session</a></li>
+<li><a href="project-00-explore-a-repo.html">Mini-proyek: Menjelajahi sebuah repository</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 2 — Git dan GitHub</summary><ul>
+<li><a href="05-why-version-control.html">05 Kenapa version control</a></li>
+<li><a href="06-git-basics.html">06 Dasar-dasar Git</a></li>
+<li><a href="07-branches-and-undo.html">07 Branch dan membatalkan perubahan</a></li>
+<li><a href="08-github.html">08 GitHub</a></li>
+<li><a href="09-pull-requests.html">09 Pull request</a></li>
+<li><a href="project-01-first-repo.html">Mini-proyek: Repository pertama</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 3 — Berbicara dengan Claude</summary><ul>
+<li><a href="10-writing-prompts.html">10 Menulis prompt</a></li>
+<li><a href="11-plan-mode-and-specs.html">11 Plan mode dan spec</a></li>
+<li><a href="12-claude-md-and-memory.html">12 CLAUDE.md dan memory</a></li>
+<li><a href="13-the-context-window.html">13 Context window</a></li>
+<li><a href="14-permissions-and-settings.html">14 Permission dan setting</a></li>
+<li><a href="project-02-snipbox-spec.html">Mini-proyek: Spec Snipbox</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 4 — Membangun aplikasi</summary><ul>
+<li><a href="15-scaffolding.html">15 Scaffolding proyek</a></li>
+<li><a href="16-first-feature.html">16 Fitur pertama</a></li>
+<li><a href="17-running-and-debugging.html">17 Menjalankan dan debugging</a></li>
+<li><a href="18-tests.html">18 Test</a></li>
+<li><a href="19-small-steps.html">19 Langkah kecil dan commit</a></li>
+<li><a href="project-03-snipbox-v1.html">Mini-proyek: Snipbox v1</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 5 — Memperbaikinya</summary><ul>
+<li><a href="20-reviewing-code.html">20 Me-review kode Claude</a></li>
+<li><a href="21-refactoring.html">21 Refactoring</a></li>
+<li><a href="22-adding-accounts.html">22 Menambahkan akun</a></li>
+<li><a href="23-the-interface.html">23 Tampilan</a></li>
+<li><a href="24-performance.html">24 Performa</a></li>
+<li><a href="project-04-snipbox-v2.html">Mini-proyek: Snipbox v2</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 6 — Stabilitas dan keamanan</summary><ul>
+<li><a href="25-stability-scan.html">25 Scan stabilitas</a></li>
+<li><a href="26-security-review.html">26 Security review</a></li>
+<li><a href="27-secrets-and-dependencies.html">27 Rahasia dan dependency</a></li>
+<li><a href="28-fixing-findings.html">28 Memperbaiki temuan</a></li>
+<li><a href="29-logging-security-events.html">29 Mencatat kejadian keamanan</a></li>
+<li><a href="project-05-snipbox-audit.html">Mini-proyek: Audit Snipbox</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 7 — Rilis</summary><ul>
+<li><a href="30-building-and-deploying.html">30 Build dan deploy</a></li>
+<li><a href="31-versions-and-releases.html">31 Versi dan release</a></li>
+<li><a href="32-claude-on-github.html">32 Claude di GitHub</a></li>
+<li><a href="33-extending-claude-code.html">33 Memperluas Claude Code</a></li>
+<li><a href="project-06-snipbox-release.html">Proyek akhir: Release Snipbox 1.0.0</a></li>
+</ul></details>
+    <div class="lang-switcher"><a href="../en/04-how-a-session-works.html">English</a> / <span class="lang-current">Bahasa Indonesia</span></div>
+  </aside>
+  <main>
+    <article>
+      <h1 id="04-cara-kerja-session">04. Cara kerja session</h1>
+<p>Bab 3 menjalankan satu prompt dari awal sampai akhir. Bab ini melihat
+apa yang terjadi di dalam session: tool apa yang dipakai Claude, kapan
+ia meminta izin, cara menghentikannya, cara membatalkan apa yang
+dikerjakannya, dan cara memberinya file, output perintah, dan gambar
+tanpa mengetik ulang. Program latihannya adalah konverter suhu kecil di
+<a class="src-link" href="../exercises/04/temps/" target="_blank" rel="noopener"><code>exercises/04/temps/</code></a>.</p>
+<p>Salin folder itu ke tempat di luar file buku ini, misalnya ke
+<code>~/code/temps</code>, lalu jalankan Claude Code di dalamnya:</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> <span class="at">-r</span> exercises/04/temps ~/code/temps</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/code/temps</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="ex">claude</span></span></code></pre></div>
+<p>Prompt yang dipakai di bab ini ada di
+<a class="src-link" href="../exercises/04/prompts.txt" target="_blank" rel="noopener"><code>exercises/04/prompts.txt</code></a>.</p>
+<h2 id="folder-kerja">Folder kerja</h2>
+<p>Claude Code bekerja pada folder tempat kamu menjalankannya, dan
+folder di bawahnya. Itulah <strong>folder kerja</strong> (working
+directory). Claude boleh membaca file di sana dengan bebas. Mengubah
+file di sana, dan apa pun di luarnya, butuh izin.</p>
+<p>Inilah alasan kamu menjalankan Claude Code di dalam proyek, bukan di
+folder home. Di folder home, setiap file milikmu, termasuk SSH key dan
+profil browser, ada di dalam folder kerja.</p>
+<h2 id="tool">Tool</h2>
+<p>Claude tidak menyentuh komputermu secara langsung. Ia meminta Claude
+Code menjalankan sebuah <strong>tool</strong>, lalu Claude Code
+menjalankannya dan mengembalikan hasilnya. Tool-tool itu terbagi dalam
+beberapa kelompok:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Kelompok</th>
+<th>Fungsinya</th>
+<th>Contoh di session</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Baca</td>
+<td>Membaca file, menampilkan isi folder</td>
+<td>Read main.go</td>
+</tr>
+<tr>
+<td>Cari</td>
+<td>Mencari file berdasarkan nama, mencari teks di file</td>
+<td>Searched for "ParseFloat"</td>
+</tr>
+<tr>
+<td>Ubah dan tulis</td>
+<td>Mengubah sebagian file, membuat file</td>
+<td>Updated main.go</td>
+</tr>
+<tr>
+<td>Shell</td>
+<td>Menjalankan perintah di shell-mu</td>
+<td>Ran: go test ./...</td>
+</tr>
+<tr>
+<td>Web</td>
+<td>Mencari di web, mengambil halaman</td>
+<td>Fetched pkg.go.dev/strconv</td>
+</tr>
+<tr>
+<td>Agent</td>
+<td>Menjalankan pembantu (subagent) dengan context sendiri untuk tugas
+sampingan</td>
+<td>Bab 33</td>
+</tr>
+</tbody>
+</table></div>
+<p>Setiap pemakaian tool ditampilkan di session sebagai satu baris atau
+blok pendek: tool-nya, targetnya, dan ringkasan hasilnya. Kamu bisa
+membukanya untuk melihat output lengkap.</p>
+<p>Ajukan pertanyaan membaca lebih dulu:</p>
+<pre class="text"><code>Explain what this program does and how convert handles its input. Do not
+change any files.</code></pre>
+<p>Kamu akan melihat ia membaca <code>main.go</code> dan mungkin
+<code>main_test.go</code>, tanpa permintaan izin: membaca di dalam
+folder kerja diperbolehkan. Lalu ia menjawab. Contoh yang
+dipersingkat:</p>
+<blockquote>
+<p><code>temps</code> takes one argument such as <code>21.5C</code> or
+<code>70F</code>. <code>convert</code> uppercases it, takes the last
+character as the unit, and parses the rest with
+<code>strconv.ParseFloat</code>. C converts to F and F to C, with one
+decimal. Any other unit is an error. The test covers four conversions
+and one bad unit.</p>
+</blockquote>
+<h2 id="permintaan-izin-dan-mode">Permintaan izin dan mode</h2>
+<p>Apa pun yang mengubah sesuatu, atau menjangkau keluar, bertanya dulu.
+Di mode standar artinya:</p>
+<ul>
+<li>mengubah atau membuat file,</li>
+<li>menjalankan perintah shell (kecuali beberapa yang hanya
+membaca),</li>
+<li>mengambil sesuatu dari jaringan.</li>
+</ul>
+<p>Saat permintaan izin muncul, baca. Untuk perubahan file kamu
+melihatnya sebagai diff: baris yang dihapus dan baris yang ditambah.
+Untuk perintah kamu melihat perintahnya persis. Kamu bisa menyetujui
+sekali, menyetujui jenis tindakan ini untuk sisa proyek, atau menolak
+dan mengatakan apa yang harus dilakukan.</p>
+<p>Menolak bukan kegagalan. "No, use the existing test table instead of
+a new test function" adalah koreksi yang diikuti Claude di langkah
+berikutnya.</p>
+<h3 id="mode">Mode</h3>
+<p>Seberapa sering Claude Code bertanya bergantung pada
+<strong>permission mode</strong>. Tekan <strong>Shift+Tab</strong> untuk
+berpindah antar mode; baris status di bawah prompt menunjukkan mode saat
+ini. Ringkasnya:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Mode</th>
+<th>Perilaku</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>default</code></td>
+<td>Bertanya sebelum mengubah file, menjalankan perintah, dan akses
+jaringan</td>
+</tr>
+<tr>
+<td><code>acceptEdits</code></td>
+<td>Mengubah file dan menjalankan perintah file sederhana
+(<code>mkdir</code>, <code>mv</code>, <code>cp</code>) di folder kerja
+tanpa bertanya; tetap bertanya untuk perintah lain</td>
+</tr>
+<tr>
+<td><code>plan</code></td>
+<td>Hanya membaca dan merencanakan; kamu menyetujui rencananya sebelum
+ada yang berubah (Bab 11)</td>
+</tr>
+<tr>
+<td><code>auto</code></td>
+<td>Pemeriksaan terpisah me-review setiap tindakan dan memblokir yang
+berisiko; lebih sedikit pertanyaan, tapi bukan jaminan aman. Tidak
+tersedia di semua paket atau model</td>
+</tr>
+<tr>
+<td><code>dontAsk</code></td>
+<td>Menolak semua yang biasanya bertanya; hanya tindakan yang sudah kamu
+izinkan sebelumnya yang berjalan</td>
+</tr>
+<tr>
+<td><code>bypassPermissions</code></td>
+<td>Melewati hampir semua pemeriksaan. Hanya untuk container atau mesin
+virtual sekali pakai</td>
+</tr>
+</tbody>
+</table></div>
+<p>Mode mana yang muncul saat kamu menekan Shift+Tab bergantung pada
+versi, paket, dan setting-mu. Bab 14 membahas mode, aturan yang
+disimpan, dan setting secara rinci. Sampai saat itu, tetap di
+<code>default</code> dan baca setiap permintaan izin. Memang lebih
+lambat, dan justru itu tujuannya: kamu mempelajari apa yang dikerjakan
+Claude sebelum memutuskan apa yang boleh dikerjakannya tanpa
+bertanya.</p>
+<h2 id="menyela-dengan-esc">Menyela dengan Esc</h2>
+<p>Tekan <strong>Esc</strong> saat Claude sedang bekerja untuk
+menghentikannya. Pakai begitu kamu melihatnya mengarah ke jalan yang
+salah: membaca bagian proyek yang salah, mulai menulis ulang sesuatu
+yang tidak kamu minta, atau menjalankan perintah yang tidak kamu
+inginkan. Apa yang sudah dikerjakannya tetap ada; Esc hanya menghentikan
+langkah berikutnya. Lalu ketik koreksi:</p>
+<pre class="text"><code>Stop. Keep the format string as it is; only change the test.</code></pre>
+<p>Menyela lebih awal menghemat waktu dan token. Pendekatan salah yang
+berjalan tiga menit menghasilkan tiga menit perubahan yang harus
+dibatalkan.</p>
+<h2 id="membatalkan-checkpoint-dan-rewind">Membatalkan: checkpoint dan
+rewind</h2>
+<p>Claude Code menyimpan <strong>checkpoint</strong> sebelum Claude
+mengubah file. Kamu bisa kembali ke salah satunya:</p>
+<ul>
+<li>Tekan <strong>Esc dua kali</strong> saat prompt kosong, atau</li>
+<li>ketik <code>/rewind</code> (juga tersedia sebagai
+<code>/checkpoint</code> dan <code>/undo</code>).</li>
+</ul>
+<p>Muncul daftar prompt-mu sebelumnya. Pilih titik yang ingin kamu tuju.
+Kamu bisa mengembalikan kode, percakapan, atau keduanya, atau meminta
+percakapan sejak titik itu diringkas.</p>
+<p>Coba. Minta sebuah perubahan:</p>
+<pre class="text"><code>Change the output so it prints both values, for example &quot;21.5C = 70.7F&quot;.
+Update the test. Run go test.</code></pre>
+<p>Setujui perubahan file dan eksekusi test-nya, lalu periksa sendiri
+hasilnya:</p>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="ex">go</span> run . 21.5C</span></code></pre></div>
+<p>Lalu tekan Esc dua kali, pilih prompt yang baru saja kamu kirim, dan
+kembalikan kodenya. Jalankan programnya lagi: ia mencetak
+<code>70.7F</code> lagi, seperti sebelumnya.</p>
+<h3 id="checkpoint-bukan-version-control">Checkpoint bukan version
+control</h3>
+<p>Checkpoint adalah tombol undo untuk session saat ini. Ia bukan
+pengganti Git:</p>
+<ul>
+<li>Checkpoint melacak perubahan yang dibuat Claude dengan tool
+edit-nya. File yang diubah oleh <strong>perintah shell</strong>
+(<code>rm</code>, <code>mv</code>, code generator,
+<code>go mod tidy</code>) dan perubahan yang kamu buat sendiri di editor
+tidak dilacak dengan cara yang sama.</li>
+<li>Checkpoint milik satu session di komputermu. Ia bukan riwayat yang
+bisa kamu bagikan, review, atau simpan berbulan-bulan.</li>
+<li>Checkpoint tidak punya pesan. Sebuah commit Git menjelaskan
+<em>kenapa</em> sesuatu berubah.</li>
+</ul>
+<p>Bagian 2 menyiapkan Git, dan sejak itu setiap keadaan yang berjalan
+adalah satu commit. Pakai rewind untuk "langkah terakhir tadi salah",
+dan Git untuk yang lainnya.</p>
+<div class="warn">
+<p>Sebelum membiarkan Claude menjalankan perintah yang menghapus atau
+memindahkan file, pastikan keadaan saat ini sudah di-commit. Rewind
+bukan jaring pengaman untuk itu.</p>
+</div>
+<h2 id="shell-mode-dengan-">Shell mode dengan <code>!</code></h2>
+<p>Kadang kamu ingin menjalankan perintah sendiri, di dalam session.
+Ketik <code>!</code> di awal prompt, lalu perintahnya:</p>
+<pre class="text"><code>! go test ./...</code></pre>
+<p>Perintahnya langsung berjalan, tanpa lewat model, dan output-nya
+ditambahkan ke percakapan. Claude melihatnya, jadi prompt berikutnya
+bisa merujuk ke sana: "test di atas gagal, kenapa?". Ini lebih cepat dan
+memakai lebih sedikit token daripada meminta Claude menjalankan
+perintahnya untukmu.</p>
+<h2 id="menyebut-file-dengan-">Menyebut file dengan <code>@</code></h2>
+<p>Ketik <code>@</code> dan awal nama file; Claude Code melengkapinya.
+Isi file itu disertakan dalam prompt-mu:</p>
+<pre class="text"><code>Look at @main_test.go and tell me which inputs are not tested.</code></pre>
+<p>Tanpa menyebutnya, Claude mungkin tetap menemukan dan membaca file
+itu. Dengan menyebutnya, kamu menghemat satu langkah dan memperjelas
+file mana yang kamu maksud. Nama folder setelah <code>@</code>
+menyertakan daftar isi folder itu. File yang sangat besar tidak
+disertakan seluruhnya.</p>
+<h2 id="gambar">Gambar</h2>
+<p>Kamu bisa menempelkan screenshot ke prompt: dialog error, halaman
+yang tampil salah, sketsa desain. Tempel dengan <strong>Ctrl+V</strong>
+(Cmd+V di iTerm2 pada macOS, Alt+V di Windows), seret file-nya ke
+terminal, atau berikan path ke file gambar. Bab 23 memakai ini untuk
+halaman-halaman Snipbox.</p>
+<h2 id="melihat-pemakaian-session">Melihat pemakaian session</h2>
+<p>Semua yang ada di percakapan memakai ruang di <strong>context
+window</strong>, yaitu jumlah teks yang bisa dipertimbangkan model
+sekaligus. Dua perintah menunjukkan keadaannya:</p>
+<ul>
+<li><code>/context</code> menunjukkan seberapa penuh context window, dan
+diisi apa: instruksi sistem, file <code>CLAUDE.md</code>-mu, percakapan,
+output tool.</li>
+<li><code>/usage</code> menunjukkan pemakaian session, dan untuk
+langganan seberapa dekat kamu dengan batas.</li>
+</ul>
+<p>Bab 13 membahas apa yang harus dilakukan saat context penuh.</p>
+<h2 id="pertanyaan-sampingan-dengan-btw">Pertanyaan sampingan dengan
+<code>/btw</code></h2>
+<p>Kadang kamu punya pertanyaan singkat yang tidak ada hubungannya
+dengan tugas, seperti arti sebuah format verb. Menanyakannya sebagai
+prompt biasa menambahkannya ke percakapan, tempat ia memakai ruang
+selama sisa session. <code>/btw</code> menanyakannya di samping:</p>
+<pre class="text"><code>/btw what does %.1f mean in a Go format string?</code></pre>
+<p>Jawabannya ditampilkan, tapi pertanyaan dan jawabannya tidak tinggal
+di percakapan.</p>
+<h2 id="beberapa-tombol-lain">Beberapa tombol lain</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Tombol</th>
+<th>Fungsinya</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ctrl+J</td>
+<td>Baris baru di prompt (Shift+Enter di banyak terminal)</td>
+</tr>
+<tr>
+<td>Ctrl+R</td>
+<td>Mencari prompt sebelumnya</td>
+</tr>
+<tr>
+<td>Ctrl+G</td>
+<td>Mengedit prompt di editor teksmu</td>
+</tr>
+<tr>
+<td>Ctrl+B</td>
+<td>Memindahkan perintah atau pembantu yang sedang berjalan ke latar
+belakang</td>
+</tr>
+<tr>
+<td>Esc</td>
+<td>Menghentikan Claude, atau menutup dialog</td>
+</tr>
+<tr>
+<td>Esc Esc</td>
+<td>Membuka daftar rewind (saat prompt kosong)</td>
+</tr>
+<tr>
+<td>Shift+Tab</td>
+<td>Permission mode berikutnya</td>
+</tr>
+</tbody>
+</table></div>
+<p>Kamu bisa mengetik prompt baru saat Claude sedang bekerja. Prompt itu
+diantrekan dan dikirim saat giliran yang sedang berjalan selesai.</p>
+<div class="try-this">
+<p>Di session <code>temps</code>, jalankan
+<code>! go test -v ./...</code>. Lalu tanyakan: "Which of the test cases
+above would fail if convert forgot to uppercase its input?" Claude
+menjawab dari output yang dimasukkan <code>!</code> ke percakapan.</p>
+</div>
+<h2 id="pr">PR</h2>
+<p>File-nya ada di <a class="src-link" href="../exercises/04/homework/" target="_blank" rel="noopener"><code>exercises/04/homework/</code></a>. Pakai salinan
+<a class="src-link" href="../exercises/04/temps/" target="_blank" rel="noopener"><code>exercises/04/temps/</code></a> milikmu.</p>
+<div class="homework">
+<h3 id="soal-1--sebutkan-tool-nya">Soal 1 — Sebutkan tool-nya</h3>
+<p>Buka <a class="src-link" href="../exercises/04/homework/01-session.txt" target="_blank" rel="noopener"><code>exercises/04/homework/01-session.txt</code></a>. Untuk setiap
+baris potongan session itu, tulis jenis tool yang dipakai dan apakah
+Claude Code meminta izin di mode default.</p>
+<h3 id="soal-2--rewind">Soal 2 — Rewind</h3>
+<p>Di session <code>temps</code>, minta Claude menambahkan Kelvin
+(<code>300K</code>) sebagai satuan input ketiga, dikonversi ke Celsius.
+Periksa dengan <code>go run . 300K</code>. Lalu rewind kodenya ke
+sebelum prompt itu dan periksa bahwa <code>go run . 300K</code> gagal
+lagi. Catat langkah-langkah yang kamu ambil.</p>
+<h3 id="soal-3--shell-mode-atau-prompt">Soal 3 — Shell mode atau
+prompt</h3>
+<p>Jalankan test-nya dua kali: sekali dengan
+<code>! go test ./...</code>, sekali dengan meminta "run the tests".
+Catat dua perbedaan yang kamu lihat.</p>
+<h3 id="soal-4--menyela">Soal 4 — Menyela</h3>
+<p>Minta: "Rewrite this program with the cobra library and subcommands."
+Begitu kamu melihat Claude mulai, tekan Esc. Lalu tulis prompt yang
+mengarahkannya ke sesuatu yang lebih kecil: tambahkan flag
+<code>-precision</code>, dengan standard library. Apa yang terjadi
+dengan perubahan yang sudah dibuat sebelum kamu menekan Esc?</p>
+<h3 id="tantangan--saat-rewind-tidak-bisa-menolong">Tantangan — Saat
+rewind tidak bisa menolong</h3>
+<p>Sebutkan tiga situasi di mana <code>/rewind</code> tidak bisa
+mengembalikan apa yang hilang, tapi sebuah commit Git bisa. Untuk
+masing-masing, jelaskan alasannya.</p>
+</div>
+<p>Stuck atau sudah selesai? Buka <a
+href="04-how-a-session-works-solutions.html">halaman solusi PR</a>.</p>
+
+    </article>
+    <nav class="pager">
+      <a class="prev" href="03-install-and-first-session-solutions.html">03 Solusi PR</a>
+      <a class="next" href="04-how-a-session-works-solutions.html">04 Solusi PR</a>
+    </nav>
+    <p class="license">Teks berlisensi <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>. Kode di latihan dan proyek berlisensi <a href="https://www.apache.org/licenses/LICENSE-2.0" rel="license">Apache License 2.0</a>.</p>
+  </main>
+</div>
+<script>
+document.querySelectorAll('pre').forEach(function(pre) {
+  var wrap = document.createElement('div');
+  wrap.className = 'code-block';
+  pre.parentNode.insertBefore(wrap, pre);
+  wrap.appendChild(pre);
+
+  var btn = document.createElement('button');
+  btn.className = 'copy-btn';
+  btn.textContent = 'Salin';
+  wrap.appendChild(btn);
+
+  btn.addEventListener('click', function() {
+    var code = pre.querySelector('code') || pre;
+    navigator.clipboard.writeText(code.innerText).then(function() {
+      btn.textContent = 'Disalin';
+      btn.classList.add('copied');
+      setTimeout(function() {
+        btn.textContent = 'Salin';
+        btn.classList.remove('copied');
+      }, 1500);
+    }).catch(function() {
+      var range = document.createRange();
+      range.selectNodeContents(code);
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    });
+  });
+});
+</script>
+</body>
+</html>

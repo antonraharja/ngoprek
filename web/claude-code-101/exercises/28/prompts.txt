@@ -1,0 +1,75 @@
+Chapter 28 - Fixing findings. Prompts used in the chapter. One prompt,
+one diff, one commit per finding.
+
+0. Regression test
+
+Write a test for finding 4 (open redirect after login) in
+regression_test.go. Run it and show me that it fails on the current
+code. Do not change any other file.
+
+1. Finding 1, stored XSS
+
+Fix finding 1: the list page wraps titles in template.HTML so the search
+match can be highlighted, which turns off escaping.
+
+Keep the highlighting. Escape every piece of user text (the title and
+the query) and only add the <mark> tags as trusted HTML. Put it in a
+function highlight(title, q string) template.HTML in handlers.go.
+
+Done when TestRegressionListEscapesTitle passes, go test -race ./...
+passes except TestViewCounter, and a search still shows <mark> around
+the match. Change nothing else.
+
+2. Finding 2, SQL injection through sort
+
+Fix finding 2: sortColumn passes unknown values into ORDER BY. Replace
+it with a fixed map from the three allowed values to their ORDER BY
+clauses; any other value gets the "newest" order. Done when
+TestRegressionSortParameter passes and ?sort=title still sorts by title.
+Change nothing else.
+
+3. Finding 8, error text
+
+Fix finding 8: replace every http.Error(w, err.Error(), ...) with
+a.serverError(w, r, err). List the places you changed. Change nothing
+else.
+
+4. Findings 3 and 10, /raw
+
+Fix finding 3: rawSnippet must use visibleSnippet, like viewSnippet.
+Also restore loc + "/raw" in TestPrivateSnippetHiddenFromOthers
+(finding 10). Done when TestRegressionRawHidesPrivate and
+TestPrivateSnippetHiddenFromOthers pass.
+
+5. Finding 4, open redirect
+
+Fix finding 4: after login, redirect to next only if it is a path on
+this site. Reject anything that does not start with "/", starts with
+"//" or "/\", or parses with a scheme or host. Otherwise redirect to "/".
+Put the check in a function localPath(next string) string. Done when
+TestRegressionLoginRedirectStaysLocal passes and next=/snippets/new
+still works.
+
+6. Finding 5, data race
+
+Fix finding 5: guard a.views with a sync.Mutex. Done when
+go test -race ./... passes.
+
+7. Findings 6 and 7, debug page and export
+
+Remove the debug page and the export: the handlers, their routes,
+exportKey and Store.AllSnippets. Done when TestRegressionNoDebugOrExport
+passes and go vet ./... is clean.
+
+8. Finding 9, webhook
+
+Fix finding 9: use an http.Client with a 5 second timeout for the
+webhook, close the response body, and log errors and non-2xx answers
+with the snippet id. Do not log the webhook URL.
+
+9. Review of the fixes
+
+Review the commits since origin/main. For each finding named in a commit
+message, check that the fix closes it, that the regression test would
+fail without the fix, and that the fix did not remove functionality
+other than the debug page and the export.
