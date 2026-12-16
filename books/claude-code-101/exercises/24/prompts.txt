@@ -1,0 +1,39 @@
+Chapter 24 prompts. Never seed or benchmark a database file that holds
+real data.
+
+1. Measure, do not fix
+
+Do not change store.go yet. I want to know how ListSnippets performs
+with 1000 users and 200000 snippets. Write a benchmark in a new file
+store_bench_test.go that seeds a database file in a temp directory
+and measures ListSnippets for a visitor on page 1 and page 10, for a
+logged-in user on page 1, and for a search. Use SQL to seed, not a Go
+loop of inserts.
+
+2. Explain the numbers
+
+Here is the plan SQLite 3.54.1 chooses for the home page query in
+ListSnippets, and benchmark results with and without the two indexes
+(pasted below). Explain why the indexes make page 1 slower when one
+snippet in ten is public and faster when one in 5000 is. Then propose
+a query that is fast for both shapes, and say how to check it.
+Do not change any files.
+
+3. A change with a measurable target
+
+Replace the query in ListSnippets for the case without a search with
+the UNION form we discussed. Target: every page-1 case of
+BenchmarkListSnippets under 1 ms on this machine, in both data shapes.
+Keep the search query as it is. Run go test ./..., then the benchmark,
+and show both results.
+
+4. Keyset pagination (plan only)
+
+Plan only, no code yet. Replace the page parameter on the home page
+with keyset pagination: the "Older" link becomes /?q=...&before=<id of
+the last snippet shown>, and ListSnippets takes a before id instead of
+an offset (0 means from the newest). "Newer" goes back to the first
+page; we drop the page number. Invalid or negative before values show
+the first page. List the changes per file and the tests: first page,
+second page, last page, before pointing at a deleted snippet, and a
+search across pages.

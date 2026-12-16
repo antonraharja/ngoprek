@@ -1,0 +1,88 @@
+# Summary
+
+[Introduction](index.md)
+
+## Part 1 — Getting ready
+- [01 What Claude Code is](01-what-claude-code-is.md)
+    - [01 Homework solutions](01-what-claude-code-is-solutions.md)
+- [02 What you need](02-what-you-need.md)
+- [03 Installing and the first session](03-install-and-first-session.md)
+    - [03 Homework solutions](03-install-and-first-session-solutions.md)
+- [04 How a session works](04-how-a-session-works.md)
+    - [04 Homework solutions](04-how-a-session-works-solutions.md)
+- [Mini-project: Explore a repository](project-00-explore-a-repo.md)
+
+## Part 2 — Git and GitHub
+- [05 Why version control](05-why-version-control.md)
+- [06 Git basics](06-git-basics.md)
+    - [06 Homework solutions](06-git-basics-solutions.md)
+- [07 Branches and undo](07-branches-and-undo.md)
+    - [07 Homework solutions](07-branches-and-undo-solutions.md)
+- [08 GitHub](08-github.md)
+    - [08 Homework solutions](08-github-solutions.md)
+- [09 Pull requests](09-pull-requests.md)
+    - [09 Homework solutions](09-pull-requests-solutions.md)
+- [Mini-project: The first repository](project-01-first-repo.md)
+
+## Part 3 — Talking to Claude
+- [10 Writing prompts](10-writing-prompts.md)
+    - [10 Homework solutions](10-writing-prompts-solutions.md)
+- [11 Plan mode and specs](11-plan-mode-and-specs.md)
+    - [11 Homework solutions](11-plan-mode-and-specs-solutions.md)
+- [12 CLAUDE.md and memory](12-claude-md-and-memory.md)
+    - [12 Homework solutions](12-claude-md-and-memory-solutions.md)
+- [13 The context window](13-the-context-window.md)
+    - [13 Homework solutions](13-the-context-window-solutions.md)
+- [14 Permissions and settings](14-permissions-and-settings.md)
+    - [14 Homework solutions](14-permissions-and-settings-solutions.md)
+- [Mini-project: The Snipbox spec](project-02-snipbox-spec.md)
+
+## Part 4 — Building the app
+- [15 Scaffolding the project](15-scaffolding.md)
+    - [15 Homework solutions](15-scaffolding-solutions.md)
+- [16 The first feature](16-first-feature.md)
+    - [16 Homework solutions](16-first-feature-solutions.md)
+- [17 Running and debugging](17-running-and-debugging.md)
+    - [17 Homework solutions](17-running-and-debugging-solutions.md)
+- [18 Tests](18-tests.md)
+    - [18 Homework solutions](18-tests-solutions.md)
+- [19 Small steps and commits](19-small-steps.md)
+    - [19 Homework solutions](19-small-steps-solutions.md)
+- [Mini-project: Snipbox v1](project-03-snipbox-v1.md)
+
+## Part 5 — Improving it
+- [20 Reviewing Claude's code](20-reviewing-code.md)
+    - [20 Homework solutions](20-reviewing-code-solutions.md)
+- [21 Refactoring](21-refactoring.md)
+    - [21 Homework solutions](21-refactoring-solutions.md)
+- [22 Adding accounts](22-adding-accounts.md)
+    - [22 Homework solutions](22-adding-accounts-solutions.md)
+- [23 The interface](23-the-interface.md)
+    - [23 Homework solutions](23-the-interface-solutions.md)
+- [24 Performance](24-performance.md)
+    - [24 Homework solutions](24-performance-solutions.md)
+- [Mini-project: Snipbox v2](project-04-snipbox-v2.md)
+
+## Part 6 — Stability and security
+- [25 A stability scan](25-stability-scan.md)
+    - [25 Homework solutions](25-stability-scan-solutions.md)
+- [26 A security review](26-security-review.md)
+    - [26 Homework solutions](26-security-review-solutions.md)
+- [27 Secrets and dependencies](27-secrets-and-dependencies.md)
+    - [27 Homework solutions](27-secrets-and-dependencies-solutions.md)
+- [28 Fixing findings](28-fixing-findings.md)
+    - [28 Homework solutions](28-fixing-findings-solutions.md)
+- [29 Logging security events](29-logging-security-events.md)
+    - [29 Homework solutions](29-logging-security-events-solutions.md)
+- [Mini-project: Audit Snipbox](project-05-snipbox-audit.md)
+
+## Part 7 — Shipping
+- [30 Building and deploying](30-building-and-deploying.md)
+    - [30 Homework solutions](30-building-and-deploying-solutions.md)
+- [31 Versions and releases](31-versions-and-releases.md)
+    - [31 Homework solutions](31-versions-and-releases-solutions.md)
+- [32 Claude on GitHub](32-claude-on-github.md)
+    - [32 Homework solutions](32-claude-on-github-solutions.md)
+- [33 Extending Claude Code](33-extending-claude-code.md)
+    - [33 Homework solutions](33-extending-claude-code-solutions.md)
+- [Final project: Release Snipbox 1.0.0](project-06-snipbox-release.md)

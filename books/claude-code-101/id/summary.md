@@ -1,0 +1,88 @@
+# Ringkasan
+
+[Pengantar](index.md)
+
+## Bagian 1 — Persiapan
+- [01 Apa itu Claude Code](01-what-claude-code-is.md)
+    - [01 Solusi PR](01-what-claude-code-is-solutions.md)
+- [02 Yang kamu butuhkan](02-what-you-need.md)
+- [03 Instalasi dan session pertama](03-install-and-first-session.md)
+    - [03 Solusi PR](03-install-and-first-session-solutions.md)
+- [04 Cara kerja session](04-how-a-session-works.md)
+    - [04 Solusi PR](04-how-a-session-works-solutions.md)
+- [Mini-proyek: Menjelajahi sebuah repository](project-00-explore-a-repo.md)
+
+## Bagian 2 — Git dan GitHub
+- [05 Kenapa version control](05-why-version-control.md)
+- [06 Dasar-dasar Git](06-git-basics.md)
+    - [06 Solusi PR](06-git-basics-solutions.md)
+- [07 Branch dan membatalkan perubahan](07-branches-and-undo.md)
+    - [07 Solusi PR](07-branches-and-undo-solutions.md)
+- [08 GitHub](08-github.md)
+    - [08 Solusi PR](08-github-solutions.md)
+- [09 Pull request](09-pull-requests.md)
+    - [09 Solusi PR](09-pull-requests-solutions.md)
+- [Mini-proyek: Repository pertama](project-01-first-repo.md)
+
+## Bagian 3 — Berbicara dengan Claude
+- [10 Menulis prompt](10-writing-prompts.md)
+    - [10 Solusi PR](10-writing-prompts-solutions.md)
+- [11 Plan mode dan spec](11-plan-mode-and-specs.md)
+    - [11 Solusi PR](11-plan-mode-and-specs-solutions.md)
+- [12 CLAUDE.md dan memory](12-claude-md-and-memory.md)
+    - [12 Solusi PR](12-claude-md-and-memory-solutions.md)
+- [13 Context window](13-the-context-window.md)
+    - [13 Solusi PR](13-the-context-window-solutions.md)
+- [14 Permission dan setting](14-permissions-and-settings.md)
+    - [14 Solusi PR](14-permissions-and-settings-solutions.md)
+- [Mini-proyek: Spec Snipbox](project-02-snipbox-spec.md)
+
+## Bagian 4 — Membangun aplikasi
+- [15 Scaffolding proyek](15-scaffolding.md)
+    - [15 Solusi PR](15-scaffolding-solutions.md)
+- [16 Fitur pertama](16-first-feature.md)
+    - [16 Solusi PR](16-first-feature-solutions.md)
+- [17 Menjalankan dan debugging](17-running-and-debugging.md)
+    - [17 Solusi PR](17-running-and-debugging-solutions.md)
+- [18 Test](18-tests.md)
+    - [18 Solusi PR](18-tests-solutions.md)
+- [19 Langkah kecil dan commit](19-small-steps.md)
+    - [19 Solusi PR](19-small-steps-solutions.md)
+- [Mini-proyek: Snipbox v1](project-03-snipbox-v1.md)
+
+## Bagian 5 — Memperbaikinya
+- [20 Me-review kode Claude](20-reviewing-code.md)
+    - [20 Solusi PR](20-reviewing-code-solutions.md)
+- [21 Refactoring](21-refactoring.md)
+    - [21 Solusi PR](21-refactoring-solutions.md)
+- [22 Menambahkan akun](22-adding-accounts.md)
+    - [22 Solusi PR](22-adding-accounts-solutions.md)
+- [23 Tampilan](23-the-interface.md)
+    - [23 Solusi PR](23-the-interface-solutions.md)
+- [24 Performa](24-performance.md)
+    - [24 Solusi PR](24-performance-solutions.md)
+- [Mini-proyek: Snipbox v2](project-04-snipbox-v2.md)
+
+## Bagian 6 — Stabilitas dan keamanan
+- [25 Scan stabilitas](25-stability-scan.md)
+    - [25 Solusi PR](25-stability-scan-solutions.md)
+- [26 Security review](26-security-review.md)
+    - [26 Solusi PR](26-security-review-solutions.md)
+- [27 Rahasia dan dependency](27-secrets-and-dependencies.md)
+    - [27 Solusi PR](27-secrets-and-dependencies-solutions.md)
+- [28 Memperbaiki temuan](28-fixing-findings.md)
+    - [28 Solusi PR](28-fixing-findings-solutions.md)
+- [29 Mencatat kejadian keamanan](29-logging-security-events.md)
+    - [29 Solusi PR](29-logging-security-events-solutions.md)
+- [Mini-proyek: Audit Snipbox](project-05-snipbox-audit.md)
+
+## Bagian 7 — Rilis
+- [30 Build dan deploy](30-building-and-deploying.md)
+    - [30 Solusi PR](30-building-and-deploying-solutions.md)
+- [31 Versi dan release](31-versions-and-releases.md)
+    - [31 Solusi PR](31-versions-and-releases-solutions.md)
+- [32 Claude di GitHub](32-claude-on-github.md)
+    - [32 Solusi PR](32-claude-on-github-solutions.md)
+- [33 Memperluas Claude Code](33-extending-claude-code.md)
+    - [33 Solusi PR](33-extending-claude-code-solutions.md)
+- [Proyek akhir: Release Snipbox 1.0.0](project-06-snipbox-release.md)

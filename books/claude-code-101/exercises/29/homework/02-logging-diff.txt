@@ -1,0 +1,28 @@
+Chapter 29, Problem 2. A diff that Claude proposed after the prompt
+"add more logging so we can debug login problems". Which lines would you
+accept, change or reject, and why?
+
+--- a/auth.go
++++ b/auth.go
+@@ func (a *app) login(w http.ResponseWriter, r *http.Request) {
+ 	name := strings.TrimSpace(r.PostForm.Get("name"))
+ 	password := r.PostForm.Get("password")
++	a.logger.Debug("login attempt", "form", r.PostForm)
+ 
+ 	u, err := a.store.UserByName(name)
+ 	if err != nil && !errors.Is(err, ErrNotFound) {
+ 		a.serverError(w, r, err)
+ 		return
+ 	}
++	if errors.Is(err, ErrNotFound) {
++		a.logger.Warn("security", "event", "login_failed", "reason", "no such user", "user", name, "ip", ip)
++	}
+@@ func (a *app) startSession(w http.ResponseWriter, userID int64) error {
+ 	token := base64.RawURLEncoding.EncodeToString(b)
++	a.logger.Info("session created", "user_id", userID, "token", token)
+ 	expires := time.Now().Add(sessionLifetime)
+@@ func (a *app) logRequests(next http.Handler) http.Handler {
+-		a.logger.Info("request", "method", r.Method, "path", r.URL.Path,
++		a.logger.Info("request", "method", r.Method, "url", r.URL.String(),
+ 			"status", rec.status, "ms", time.Since(start).Milliseconds(), "ip", clientIP(r),
++			"cookie", r.Header.Get("Cookie"), "user_agent", r.UserAgent())

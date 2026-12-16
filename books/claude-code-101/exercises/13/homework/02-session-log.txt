@@ -1,0 +1,25 @@
+# Chapter 13, Problem 2. A shortened log of a long session.
+# Write the handoff note a new session needs. Under 30 lines.
+
+> Add a raw view: GET /snippets/{id}/raw returns the body as plain text.
+Claude added rawSnippet in handlers.go and a route. Test added.
+> go test ./...
+ok
+> In the browser, the raw view of snippet 3 shows garbled characters
+> for "Grüße".
+Claude: The handler does not set a charset. Adding
+Content-Type: text/plain.
+> Still garbled.
+Claude: Maybe the database stores the text wrongly. Changed the DSN
+to add _encoding=UTF-8.
+> go test ./...
+FAIL: OpenStore: unknown parameter _encoding
+Claude: Reverted the DSN change.
+> Still garbled. The HTML view of the same snippet is fine.
+Claude: Perhaps the template escapes it. Changed view.html...
+> Stop, the HTML view is fine, the raw view is the problem.
+Claude: Understood. Tried w.Write([]byte(body)) instead of fmt.Fprint.
+> Still garbled.
+> curl -i localhost:4000/snippets/3/raw shows:
+>   Content-Type: text/plain
+>   ... Grüße (correct in the terminal)

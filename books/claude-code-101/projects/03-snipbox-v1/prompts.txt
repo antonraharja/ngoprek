@@ -1,0 +1,99 @@
+# Part 4 project: Snipbox v1. The prompts in order, one step each.
+# After every step: go vet ./..., go test ./..., read git diff, commit.
+# /clear between steps unless the next one continues directly.
+# Lines starting with (you) are commands you run yourself.
+
+## 1. Module (you)
+
+(you) go mod init example.com/snipbox
+(you) go mod edit -go=1.26.0
+
+## 2. Skeleton (plan mode)
+
+Create the Snipbox skeleton described in spec.md, and nothing else yet:
+- main.go: the -addr and -db flags, exactly as in the spec's
+  Configuration section, then open the store and start the server.
+- store.go: OpenStore(path) that opens the SQLite file with
+  modernc.org/sqlite and creates the snippets table from the spec.
+  Close and Ping methods. No other queries yet.
+- The router with one route, GET /healthz, as the spec describes.
+No templates, no snippet handlers, no tests yet. Done when go vet ./...
+passes, go run . with no flags exits with status 2, and /healthz
+answers ok.
+
+## 3. Store for snippets
+
+In store.go, add the Snippet type and three methods for the spec's
+snippets table:
+- CreateSnippet(title, body string) (int64, error), created = now in
+  UTC in the spec's format;
+- Snippet(id int64) (Snippet, error), returning ErrNotFound for a
+  missing id;
+- ListSnippets(limit int) ([]Snippet, error), newest first.
+No handlers yet. Done when go vet ./... passes.
+
+## 4. Handlers and templates
+
+Add the handlers and routes for GET /, GET /snippets/new,
+POST /snippets and GET /snippets/{id}, using the store methods.
+Validation and status codes exactly as in spec.md. Render HTML with
+html/template from templates/*.html, embedded with embed, with one
+base layout. Render into a buffer, so a template error gives a clean
+500. Put shared rendering and error helpers in app.go.
+
+## 5. Stylesheet
+
+Add static/style.css, embedded and served under /static/, and link it
+from the base template. Plain CSS, readable without it, no web fonts,
+no CDN.
+
+## 6. Tests for what exists
+
+Add tests for the code that exists, without changing it:
+- store_test.go: CreateSnippet then Snippet returns the same title and
+  body; Snippet of a missing id returns ErrNotFound; ListSnippets
+  returns the newest first and respects the limit. Each test opens its
+  own store with OpenStore(":memory:").
+- handlers_test.go: through the full router with httptest.NewServer:
+  the empty home page, create then view, the body escaped on the page,
+  validation (table test: empty title, blank body, title too long,
+  each 422), and 404 for /snippets/99, /snippets/abc and /snippets/0.
+If a test fails, stop and show me the failure. Do not change the code
+under test.
+
+## 7. Raw view, test first
+
+Add GET /snippets/{id}/raw (spec.md) test first:
+1. Write a test: create a snippet whose body is <b>hello</b>, GET its
+   /raw URL, expect 200, Content-Type text/plain; charset=utf-8, and
+   the body unchanged.
+2. Run it and show me that it fails, and why.
+3. Then implement the handler and the route, reusing the id lookup of
+   the snippet page, and run go test ./...
+Do not change the test after step 2 without asking me.
+
+## 8. Search, step 1 of 2 (on a branch)
+
+(you) git switch -c search
+
+Step 1 of 2 for search (spec.md, GET /): only the store.
+ListSnippets gets a query parameter: ListSnippets(query string, limit int).
+A non-empty query matches title or body with LIKE; %, _ and \ in the
+query match themselves. Update the one caller to pass "" for now.
+Add a store test: "100%" finds "100% done" and not "1000 done".
+Done when go vet ./... and go test ./... pass. Do not touch templates.
+
+## 9. Search, step 2 of 2
+
+Step 2 of 2 for search: read q in home (spaces trimmed), pass it to
+ListSnippets, and add the GET form with field q to home.html, keeping
+the searched value in the field. Done when go test ./... passes and
+curl "localhost:4000/?q=..." filters the list.
+
+(you) git switch main && git merge --no-ff search
+
+## 10. Acceptance check
+
+Go through the acceptance criteria in spec.md one by one. For each,
+say how it is checked (which test, or which command) and run it.
+List any criterion that has no automated test. Do not change code.

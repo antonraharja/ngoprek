@@ -1,0 +1,55 @@
+$ git log --oneline main..limit-name-length
+6076bd0 Test the name length limit
+1526040 Limit the name to 32 characters
+
+$ git diff main...limit-name-length
+diff --git a/main.go b/main.go
+index 58571e5..f5cc590 100644
+--- a/main.go
++++ b/main.go
+@@ -3,12 +3,20 @@ package main
+ import (
+ 	"fmt"
+ 	"os"
++	"unicode/utf8"
+ )
+ 
++const maxName = 32
++
+ func main() {
+ 	if len(os.Args) < 2 {
+ 		fmt.Fprintln(os.Stderr, "usage: snipbox <name>")
+ 		os.Exit(2)
+ 	}
+-	fmt.Println("snipbox:", os.Args[1])
++	name := os.Args[1]
++	if utf8.RuneCountInString(name) > maxName {
++		fmt.Fprintf(os.Stderr, "snipbox: name is longer than %d characters\n", maxName)
++		os.Exit(2)
++	}
++	fmt.Println("snipbox:", name)
+ }
+diff --git a/main_test.go b/main_test.go
+new file mode 100644
+index 0000000..7b9ba57
+--- /dev/null
++++ b/main_test.go
+@@ -0,0 +1,18 @@
++package main
++
++import (
++	"os/exec"
++	"strings"
++	"testing"
++)
++
++func TestLongNameRejected(t *testing.T) {
++	cmd := exec.Command("go", "run", ".", strings.Repeat("a", 33))
++	out, err := cmd.CombinedOutput()
++	if err == nil {
++		t.Fatalf("expected an error, got output %q", out)
++	}
++	if !strings.Contains(string(out), "longer than 32") {
++		t.Fatalf("unexpected output %q", out)
++	}
++}

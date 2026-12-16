@@ -1,0 +1,26 @@
+Chapter 17, Problem 3. A fix Claude could have proposed for the 500 on
+the snippet page (Problem 1). After it, the page loads. Why is it
+wrong, and what does the page show?
+
+Claude's explanation with the fix:
+
+  The error comes from time.Parse in scanSnippet: some rows have a
+  created value that is not a valid time. I made the parse tolerant so
+  that one bad row does not break the whole page.
+
+--- a/store.go
++++ b/store.go
+@@ -117,10 +117,9 @@
+ 	if err := sc.Scan(&sn.ID, &sn.Title, &sn.Body, &created); err != nil {
+ 		return Snippet{}, err
+ 	}
+-	t, err := time.Parse(timeFormat, created)
+-	if err != nil {
+-		return Snippet{}, fmt.Errorf("snippet %d: bad created time %q: %w", sn.ID, created, err)
+-	}
++	// Some rows have a created value that is not a valid time.
++	// Use the zero time for them instead of failing the whole page.
++	t, _ := time.Parse(timeFormat, created)
+ 	sn.Created = t
+ 	return sn, nil
+ }

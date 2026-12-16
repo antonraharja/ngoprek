@@ -1,0 +1,27 @@
+-- fts5-sketch.sql.txt: full-text search for Snipbox snippets with SQLite FTS5
+-- (Chapter 24, Challenge). A sketch to try on a copy of a seeded database:
+--   sqlite3 fts.db < fts5-sketch.sql.txt
+-- It is not part of any Snipbox version.
+
+-- An index of title and body that reads its text from the snippets table.
+CREATE VIRTUAL TABLE snippets_fts USING fts5(title, body, content='snippets', content_rowid='id');
+INSERT INTO snippets_fts(snippets_fts) VALUES ('rebuild');
+
+-- Keep the index in step with the table. Snippets are never edited in
+-- Snipbox, so insert and delete are enough.
+CREATE TRIGGER snippets_ai AFTER INSERT ON snippets BEGIN
+  INSERT INTO snippets_fts(rowid, title, body) VALUES (new.id, new.title, new.body);
+END;
+CREATE TRIGGER snippets_ad AFTER DELETE ON snippets BEGIN
+  INSERT INTO snippets_fts(snippets_fts, rowid, title, body) VALUES ('delete', old.id, old.title, old.body);
+END;
+
+.timer on
+-- FTS5 matches whole tokens: "99990" finds "Snippet 99990" only.
+SELECT count(*) FROM snippets s
+WHERE (s.public = 1 OR s.owner_id = 0)
+  AND s.id IN (SELECT rowid FROM snippets_fts WHERE snippets_fts MATCH '"99990"');
+-- LIKE matches substrings: "99990" also finds "Snippet 199990".
+SELECT count(*) FROM snippets s
+WHERE (s.public = 1 OR s.owner_id = 0)
+  AND (s.title LIKE '%99990%' OR s.body LIKE '%99990%');

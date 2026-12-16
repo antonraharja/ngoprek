@@ -1,0 +1,64 @@
+# Chapter 17: the four fixes, from exercises/17/broken to projects/03-snipbox-v1/finished.
+# Apply with: git apply fixes.patch.txt (from the root of your copy)
+
+diff --git a/app.go b/app.go
+index f1ac77f..9a0b465 100644
+--- a/app.go
++++ b/app.go
+@@ -10,7 +10,7 @@ import (
+ 	"path"
+ )
+ 
+-//go:embed templates/*.htm
++//go:embed templates/*.html
+ var templateFS embed.FS
+ 
+ //go:embed static
+diff --git a/handlers.go b/handlers.go
+index 067eed5..d0f31d3 100644
+--- a/handlers.go
++++ b/handlers.go
+@@ -25,7 +25,6 @@ func (a *app) home(w http.ResponseWriter, r *http.Request) {
+ 	a.render(w, r, http.StatusOK, "home.html", map[string]any{
+ 		"Snippets": snippets,
+ 		"Query":    q,
+-		"Latest":   snippets[0].Title,
+ 	})
+ }
+ 
+diff --git a/store.go b/store.go
+index 6259242..4fb6af5 100644
+--- a/store.go
++++ b/store.go
+@@ -72,7 +72,7 @@ func (s *Store) CreateSnippet(title, body string) (int64, error) {
+ 
+ // Snippet returns one snippet.
+ func (s *Store) Snippet(id int64) (Snippet, error) {
+-	row := s.db.QueryRow(`SELECT id, title, created, body FROM snippets WHERE id = ?`, id)
++	row := s.db.QueryRow(`SELECT id, title, body, created FROM snippets WHERE id = ?`, id)
+ 	sn, err := scanSnippet(row)
+ 	if errors.Is(err, sql.ErrNoRows) {
+ 		return Snippet{}, ErrNotFound
+diff --git a/templates/home.html b/templates/home.html
+index b9cc840..8f5533b 100644
+--- a/templates/home.html
++++ b/templates/home.html
+@@ -1,6 +1,5 @@
+ {{define "title"}}Snippets{{end}}
+ {{define "main"}}
+-{{with .Latest}}<p class="meta">Latest: {{.}}</p>{{end}}
+ <form class="search" method="get" action="/">
+   <label for="q">Search</label>
+   <input id="q" name="q" type="search" value="{{.Query}}">
+diff --git a/templates/view.html b/templates/view.html
+index e63c2c9..a8f5a85 100644
+--- a/templates/view.html
++++ b/templates/view.html
+@@ -1,6 +1,6 @@
+ {{define "title"}}{{.Snippet.Title}}{{end}}
+ {{define "main"}}
+-<h1>{{.Snippet.Titel}}</h1>
++<h1>{{.Snippet.Title}}</h1>
+ <p class="meta">{{date .Snippet}} - <a href="/snippets/{{.Snippet.ID}}/raw">raw</a></p>
+ <pre><code>{{.Snippet.Body}}</code></pre>
+ {{end}}

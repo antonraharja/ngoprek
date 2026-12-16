@@ -1,0 +1,21 @@
+Six findings from a stability scan of projects/05-snipbox-audit/starter/.
+For each one: real, half right, or wrong? Give the line of code or the
+command that decides it.
+
+1. store.go, ListSnippets: the search text is put into the SQL query, so a
+   search for  %' OR 1=1 --  returns every snippet.
+
+2. store.go, ListSnippets: rows are never closed when scanSnippet returns
+   an error, so a bad row leaks a database connection.
+
+3. main.go: the http.Server has no timeouts. A client that sends a
+   request very slowly keeps a connection and a goroutine forever.
+
+4. store.go, scanSnippet: time.Parse panics when the created column holds
+   a value in another format, which crashes the server.
+
+5. handlers.go, createSnippet: the go a.notify(sn) call runs after the
+   response is written, so if notify panics, the client gets a 500.
+
+6. main.go: on SIGTERM (for example from systemd) the server stops at
+   once, and requests that are being handled are cut off.

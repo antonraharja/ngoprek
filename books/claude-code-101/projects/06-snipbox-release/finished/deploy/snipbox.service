@@ -1,0 +1,42 @@
+# Copy to /etc/systemd/system/snipbox.service, then:
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now snipbox
+# The binary path, listen address and database path are this book's
+# example; change them to match your server.
+
+[Unit]
+Description=Snipbox snippet server
+After=network.target
+
+[Service]
+Type=simple
+User=snipbox
+Group=snipbox
+ExecStart=/usr/local/bin/snipbox -addr 127.0.0.1:4000 -db /var/lib/snipbox/snipbox.db -secure-cookies
+Restart=on-failure
+RestartSec=5s
+
+# /var/lib/snipbox, owned by the service user, mode 0700.
+StateDirectory=snipbox
+StateDirectoryMode=0700
+UMask=0077
+
+# Hardening: the process can write only to its state directory.
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=true
+LockPersonality=true
+MemoryDenyWriteExecute=true
+SystemCallArchitectures=native
+CapabilityBoundingSet=
+AmbientCapabilities=
+
+[Install]
+WantedBy=multi-user.target

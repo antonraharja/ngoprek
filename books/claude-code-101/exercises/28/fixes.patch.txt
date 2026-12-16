@@ -1,0 +1,579 @@
+From f02ed0da04ae5465e95374af86386d278b2861c9 Mon Sep 17 00:00:00 2001
+From: Ana <ana@example.com>
+Date: Wed, 16 Dec 2026 12:05:01 +0700
+Subject: [PATCH 1/9] Add regression tests for the weekend findings
+
+---
+ regression_test.go | 98 ++++++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 98 insertions(+)
+ create mode 100644 regression_test.go
+
+diff --git a/regression_test.go b/regression_test.go
+new file mode 100644
+index 0000000..34a73ba
+--- /dev/null
++++ b/regression_test.go
+@@ -0,0 +1,98 @@
++// Regression tests for the findings of Part 6.
++// Copy this file next to handlers_test.go in the Snipbox module and run:
++//
++//	go test -race -run Regression ./...
++//
++// Every test fails on projects/05-snipbox-audit/starter and passes on
++// projects/05-snipbox-audit/finished.
++package main
++
++import (
++	"net/http"
++	"net/url"
++	"strings"
++	"testing"
++)
++
++// Finding 1: titles in the list must be escaped, with and without a search.
++func TestRegressionListEscapesTitle(t *testing.T) {
++	_, srv := newTestServer(t)
++	ana := newClient(t, srv)
++	ana.register("ana")
++	ana.create("<script>alert(1)</script>", "x", true)
++
++	for _, path := range []string{"/", "/?q=script"} {
++		_, body := ana.get(path)
++		if strings.Contains(body, "<script>alert(1)") {
++			t.Errorf("%s: title was not escaped", path)
++		}
++	}
++}
++
++// Findings 2 and 8: an unknown sort value must not reach the SQL text,
++// and no database error may reach the client.
++func TestRegressionSortParameter(t *testing.T) {
++	_, srv := newTestServer(t)
++	c := newClient(t, srv)
++	for _, sort := range []string{"nosuchcol", "s.id; DROP TABLE users", "abs(-9223372036854775808)"} {
++		code, body := c.get("/?sort=" + url.QueryEscape(sort))
++		if code != http.StatusOK {
++			t.Errorf("sort=%q: got %d, want 200", sort, code)
++		}
++		if strings.Contains(body, "SQL") {
++			t.Errorf("sort=%q: database error sent to the client", sort)
++		}
++	}
++}
++
++// Finding 3: /raw must apply the same visibility rule as the page.
++func TestRegressionRawHidesPrivate(t *testing.T) {
++	_, srv := newTestServer(t)
++	ana := newClient(t, srv)
++	ana.register("ana")
++	loc := ana.create("secret", "only for ana", false)
++
++	budi := newClient(t, srv)
++	budi.register("budi")
++	visitor := newClient(t, srv)
++	for name, c := range map[string]*testClient{"budi": budi, "visitor": visitor} {
++		if code, _ := c.get(loc + "/raw"); code != http.StatusNotFound {
++			t.Errorf("%s: got %d, want 404", name, code)
++		}
++	}
++	if code, _ := ana.get(loc + "/raw"); code != http.StatusOK {
++		t.Errorf("owner: got %d, want 200", code)
++	}
++}
++
++// Finding 4: after login, redirect only to a path on this site.
++func TestRegressionLoginRedirectStaysLocal(t *testing.T) {
++	_, srv := newTestServer(t)
++	newClient(t, srv).register("ana")
++
++	tests := []struct{ next, want string }{
++		{"https://evil.example.net/", "/"},
++		{"//evil.example.net/", "/"},
++		{`/\evil.example.net/`, "/"},
++		{"javascript:alert(1)", "/"},
++	}
++	for _, tt := range tests {
++		code, h := newClient(t, srv).post("/login", url.Values{
++			"name": {"ana"}, "password": {"correct horse battery"}, "next": {tt.next},
++		})
++		if code != http.StatusSeeOther || h.Get("Location") != tt.want {
++			t.Errorf("next=%q: got %d to %q, want 303 to %q", tt.next, code, h.Get("Location"), tt.want)
++		}
++	}
++}
++
++// Findings 6 and 7: no debug page, no export by a key in the URL.
++func TestRegressionNoDebugOrExport(t *testing.T) {
++	_, srv := newTestServer(t)
++	c := newClient(t, srv)
++	for _, path := range []string{"/debug/vars", "/export?key=sk-fake-7c1e9a40b2d84f6e93a5c0d1"} {
++		if code, _ := c.get(path); code != http.StatusNotFound {
++			t.Errorf("%s: got %d, want 404", path, code)
++		}
++	}
++}
+-- 
+2.53.0
+
+
+From b65a4b2d9402eb228b965e89ed7ad1cd54f371f6 Mon Sep 17 00:00:00 2001
+From: Ana <ana@example.com>
+Date: Wed, 16 Dec 2026 12:05:08 +0700
+Subject: [PATCH 2/9] Escape titles before highlighting search matches (finding
+ 1)
+
+---
+ handlers.go | 26 +++++++++++++++++++++-----
+ 1 file changed, 21 insertions(+), 5 deletions(-)
+
+diff --git a/handlers.go b/handlers.go
+index 3c62a36..dc8f56e 100644
+--- a/handlers.go
++++ b/handlers.go
+@@ -45,11 +45,7 @@ func (a *app) home(w http.ResponseWriter, r *http.Request) {
+ 	}
+ 	items := make([]listItem, len(snippets))
+ 	for i, sn := range snippets {
+-		title := sn.Title
+-		if q != "" {
+-			title = strings.ReplaceAll(title, q, "<mark>"+q+"</mark>")
+-		}
+-		items[i] = listItem{Snippet: sn, Highlighted: template.HTML(title)}
++		items[i] = listItem{Snippet: sn, Highlighted: highlight(sn.Title, q)}
+ 	}
+ 	a.render(w, r, http.StatusOK, "home.html", map[string]any{
+ 		"Snippets": items,
+@@ -62,6 +58,26 @@ func (a *app) home(w http.ResponseWriter, r *http.Request) {
+ 	})
+ }
+ 
++// highlight escapes title and wraps each match of q in <mark>. Every piece
++// of user text is escaped; only the <mark> tags are trusted HTML.
++func highlight(title, q string) template.HTML {
++	if q == "" {
++		return template.HTML(template.HTMLEscapeString(title))
++	}
++	var b strings.Builder
++	for {
++		i := strings.Index(title, q)
++		if i < 0 {
++			break
++		}
++		b.WriteString(template.HTMLEscapeString(title[:i]))
++		b.WriteString("<mark>" + template.HTMLEscapeString(q) + "</mark>")
++		title = title[i+len(q):]
++	}
++	b.WriteString(template.HTMLEscapeString(title))
++	return template.HTML(b.String())
++}
++
+ func (a *app) healthz(w http.ResponseWriter, r *http.Request) {
+ 	if err := a.store.Ping(); err != nil {
+ 		a.serverError(w, r, err)
+-- 
+2.53.0
+
+
+From 50e4640ec645dfd87ba943b678e5ec59e0631e51 Mon Sep 17 00:00:00 2001
+From: Ana <ana@example.com>
+Date: Wed, 16 Dec 2026 12:05:20 +0700
+Subject: [PATCH 3/9] Allow only known sort orders (finding 2)
+
+---
+ store.go | 24 ++++++++++++++----------
+ 1 file changed, 14 insertions(+), 10 deletions(-)
+
+diff --git a/store.go b/store.go
+index 29d645e..498a23d 100644
+--- a/store.go
++++ b/store.go
+@@ -223,18 +223,22 @@ func (s *Store) DeleteSession(tokenHash []byte) error {
+ 	return err
+ }
+ 
+-// sortColumn turns the sort parameter into an ORDER BY clause. Anything
+-// else is passed through, so other columns can be sorted on too.
++// sortOrders maps the sort parameter to an ORDER BY clause. Placeholders
++// cannot hold an ORDER BY expression, so only these fixed strings reach
++// the SQL text.
++var sortOrders = map[string]string{
++	"newest": "s.id DESC",
++	"oldest": "s.id ASC",
++	"title":  "s.title COLLATE NOCASE",
++}
++
++// sortColumn returns the ORDER BY clause for sort. Unknown values get the
++// default order.
+ func sortColumn(sort string) string {
+-	switch sort {
+-	case "", "newest":
+-		return "s.id DESC"
+-	case "oldest":
+-		return "s.id ASC"
+-	case "title":
+-		return "s.title COLLATE NOCASE"
++	if order, ok := sortOrders[sort]; ok {
++		return order
+ 	}
+-	return sort
++	return sortOrders["newest"]
+ }
+ 
+ // AllSnippets returns every snippet, private ones included, for export.
+-- 
+2.53.0
+
+
+From ca55bef5bf0a9f6bd025a24f84deadcde5848277 Mon Sep 17 00:00:00 2001
+From: Ana <ana@example.com>
+Date: Wed, 16 Dec 2026 12:05:21 +0700
+Subject: [PATCH 4/9] Log database errors, send only a generic 500 (finding 8)
+
+---
+ extras.go   | 2 +-
+ handlers.go | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/extras.go b/extras.go
+index 2faa60e..7d15e7c 100644
+--- a/extras.go
++++ b/extras.go
+@@ -20,7 +20,7 @@ func (a *app) export(w http.ResponseWriter, r *http.Request) {
+ 	}
+ 	snippets, err := a.store.AllSnippets()
+ 	if err != nil {
+-		http.Error(w, err.Error(), http.StatusInternalServerError)
++		a.serverError(w, r, err)
+ 		return
+ 	}
+ 	w.Header().Set("Content-Type", "application/json")
+diff --git a/handlers.go b/handlers.go
+index dc8f56e..1e27054 100644
+--- a/handlers.go
++++ b/handlers.go
+@@ -36,7 +36,7 @@ func (a *app) home(w http.ResponseWriter, r *http.Request) {
+ 	// Ask for one extra row to know whether there is a next page.
+ 	snippets, err := a.store.ListSnippets(viewer, q, sort, pageSize+1, (page-1)*pageSize)
+ 	if err != nil {
+-		http.Error(w, err.Error(), http.StatusInternalServerError)
++		a.serverError(w, r, err)
+ 		return
+ 	}
+ 	more := len(snippets) > pageSize
+-- 
+2.53.0
+
+
+From 5982b95e1e09d8c94e0b1a5cab15343ba5855a13 Mon Sep 17 00:00:00 2001
+From: Ana <ana@example.com>
+Date: Wed, 16 Dec 2026 12:05:22 +0700
+Subject: [PATCH 5/9] Check visibility on /raw again, restore its test
+ (findings 3 and 10)
+
+---
+ handlers.go      | 10 ++--------
+ handlers_test.go |  2 +-
+ 2 files changed, 3 insertions(+), 9 deletions(-)
+
+diff --git a/handlers.go b/handlers.go
+index 1e27054..598c836 100644
+--- a/handlers.go
++++ b/handlers.go
+@@ -167,14 +167,8 @@ func (a *app) viewSnippet(w http.ResponseWriter, r *http.Request) {
+ 
+ // rawSnippet serves the body as plain text, for curl and scripts.
+ func (a *app) rawSnippet(w http.ResponseWriter, r *http.Request) {
+-	id, err := strconv.ParseInt(r.PathValue("id"), 10, 64)
+-	if err != nil {
+-		a.notFound(w, r)
+-		return
+-	}
+-	sn, err := a.store.Snippet(id)
+-	if err != nil {
+-		a.notFound(w, r)
++	sn, ok := a.visibleSnippet(w, r)
++	if !ok {
+ 		return
+ 	}
+ 	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+diff --git a/handlers_test.go b/handlers_test.go
+index 6c602cb..3b4faff 100644
+--- a/handlers_test.go
++++ b/handlers_test.go
+@@ -120,7 +120,7 @@ func TestPrivateSnippetHiddenFromOthers(t *testing.T) {
+ 	}
+ 	budi := newClient(t, srv)
+ 	budi.register("budi")
+-	for _, path := range []string{loc} {
++	for _, path := range []string{loc, loc + "/raw"} {
+ 		if code, _ := budi.get(path); code != http.StatusNotFound {
+ 			t.Errorf("other user %s: got %d, want 404", path, code)
+ 		}
+-- 
+2.53.0
+
+
+From 745784b68c606189501c5c10956d97febba354b2 Mon Sep 17 00:00:00 2001
+From: Ana <ana@example.com>
+Date: Wed, 16 Dec 2026 12:05:31 +0700
+Subject: [PATCH 6/9] Redirect only to local paths after login (finding 4)
+
+---
+ auth.go | 17 +++++++++++++----
+ 1 file changed, 13 insertions(+), 4 deletions(-)
+
+diff --git a/auth.go b/auth.go
+index ad5a779..facc9d2 100644
+--- a/auth.go
++++ b/auth.go
+@@ -177,11 +177,20 @@ func (a *app) login(w http.ResponseWriter, r *http.Request) {
+ 		a.serverError(w, r, err)
+ 		return
+ 	}
+-	next := r.PostForm.Get("next")
+-	if next == "" {
+-		next = "/"
++	http.Redirect(w, r, localPath(r.PostForm.Get("next")), http.StatusSeeOther)
++}
++
++// localPath returns next if it is a path on this site, else "/".
++// "//host" and "/\host" are rejected: browsers read both as another host.
++func localPath(next string) string {
++	if !strings.HasPrefix(next, "/") || strings.HasPrefix(next, "//") || strings.HasPrefix(next, `/\`) {
++		return "/"
++	}
++	u, err := url.Parse(next)
++	if err != nil || u.Scheme != "" || u.Host != "" {
++		return "/"
+ 	}
+-	http.Redirect(w, r, next, http.StatusSeeOther)
++	return next
+ }
+ 
+ func (a *app) logout(w http.ResponseWriter, r *http.Request) {
+-- 
+2.53.0
+
+
+From 006ed9f2154eecc2c98fbb76031ca8e0e3a6daee Mon Sep 17 00:00:00 2001
+From: Ana <ana@example.com>
+Date: Wed, 16 Dec 2026 12:05:41 +0700
+Subject: [PATCH 7/9] Guard the view counter with a mutex (finding 5)
+
+---
+ app.go      | 2 ++
+ handlers.go | 5 ++++-
+ 2 files changed, 6 insertions(+), 1 deletion(-)
+
+diff --git a/app.go b/app.go
+index d8326e0..f3154e0 100644
+--- a/app.go
++++ b/app.go
+@@ -8,6 +8,7 @@ import (
+ 	"log"
+ 	"net/http"
+ 	"path"
++	"sync"
+ )
+ 
+ //go:embed templates/*.html
+@@ -21,6 +22,7 @@ type app struct {
+ 	pages         map[string]*template.Template
+ 	cfg           config
+ 	secureCookies bool
++	mu            sync.Mutex    // guards views
+ 	views         map[int64]int // view count per snippet
+ }
+ 
+diff --git a/handlers.go b/handlers.go
+index 598c836..3717197 100644
+--- a/handlers.go
++++ b/handlers.go
+@@ -156,12 +156,15 @@ func (a *app) viewSnippet(w http.ResponseWriter, r *http.Request) {
+ 	if !ok {
+ 		return
+ 	}
++	a.mu.Lock()
+ 	a.views[sn.ID]++
++	views := a.views[sn.ID]
++	a.mu.Unlock()
+ 	u := currentUser(r)
+ 	a.render(w, r, http.StatusOK, "view.html", map[string]any{
+ 		"Snippet": sn,
+ 		"IsOwner": u != nil && u.ID == sn.OwnerID,
+-		"Views":   a.views[sn.ID],
++		"Views":   views,
+ 	})
+ }
+ 
+-- 
+2.53.0
+
+
+From df1c831794c694abea7f25df9aa2e4b5693be015 Mon Sep 17 00:00:00 2001
+From: Ana <ana@example.com>
+Date: Wed, 16 Dec 2026 12:05:59 +0700
+Subject: [PATCH 8/9] Remove the debug page and the export endpoint (findings 6
+ and 7)
+
+---
+ app.go    |  2 --
+ extras.go | 28 ----------------------------
+ store.go  | 20 --------------------
+ 3 files changed, 50 deletions(-)
+
+diff --git a/app.go b/app.go
+index f3154e0..71d1d62 100644
+--- a/app.go
++++ b/app.go
+@@ -81,8 +81,6 @@ func (a *app) routes() http.Handler {
+ 	mux.HandleFunc("GET /login", a.loginForm)
+ 	mux.HandleFunc("POST /login", a.login)
+ 	mux.HandleFunc("POST /logout", a.logout)
+-	mux.HandleFunc("GET /export", a.export)
+-	mux.HandleFunc("GET /debug/vars", a.debugVars)
+ 
+ 	return a.loadSession(mux)
+ }
+diff --git a/extras.go b/extras.go
+index 7d15e7c..ede65a2 100644
+--- a/extras.go
++++ b/extras.go
+@@ -3,39 +3,11 @@ package main
+ import (
+ 	"bytes"
+ 	"encoding/json"
+-	"fmt"
+ 	"net/http"
+ 	"os"
+ 	"strings"
+ )
+ 
+-// exportKey protects the export endpoint used by the backup script.
+-const exportKey = "sk-fake-7c1e9a40b2d84f6e93a5c0d1"
+-
+-// export returns every snippet as JSON: GET /export?key=...
+-func (a *app) export(w http.ResponseWriter, r *http.Request) {
+-	if r.URL.Query().Get("key") != exportKey {
+-		http.Error(w, "Forbidden", http.StatusForbidden)
+-		return
+-	}
+-	snippets, err := a.store.AllSnippets()
+-	if err != nil {
+-		a.serverError(w, r, err)
+-		return
+-	}
+-	w.Header().Set("Content-Type", "application/json")
+-	json.NewEncoder(w).Encode(snippets)
+-}
+-
+-// debugVars shows the configuration, to help when something is wrong on the server.
+-func (a *app) debugVars(w http.ResponseWriter, r *http.Request) {
+-	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+-	fmt.Fprintf(w, "addr=%s\ndb=%s\nsecure_cookies=%v\n\n", a.cfg.addr, a.cfg.dbPath, a.cfg.secureCookies)
+-	for _, kv := range os.Environ() {
+-		fmt.Fprintln(w, kv)
+-	}
+-}
+-
+ // notify posts a new snippet to the chat webhook, if one is set.
+ func (a *app) notify(sn Snippet) {
+ 	hook := os.Getenv("SNIPBOX_WEBHOOK_URL")
+diff --git a/store.go b/store.go
+index 498a23d..c94a6c9 100644
+--- a/store.go
++++ b/store.go
+@@ -241,26 +241,6 @@ func sortColumn(sort string) string {
+ 	return sortOrders["newest"]
+ }
+ 
+-// AllSnippets returns every snippet, private ones included, for export.
+-func (s *Store) AllSnippets() ([]Snippet, error) {
+-	rows, err := s.db.Query(`
+-		SELECT s.id, s.owner_id, u.name, s.title, s.body, s.public, s.created
+-		FROM snippets s JOIN users u ON u.id = s.owner_id ORDER BY s.id`)
+-	if err != nil {
+-		return nil, fmt.Errorf("all snippets: %w", err)
+-	}
+-	defer rows.Close()
+-	var out []Snippet
+-	for rows.Next() {
+-		sn, err := scanSnippet(rows)
+-		if err != nil {
+-			return nil, err
+-		}
+-		out = append(out, sn)
+-	}
+-	return out, rows.Err()
+-}
+-
+ type scanner interface{ Scan(dest ...any) error }
+ 
+ func scanSnippet(sc scanner) (Snippet, error) {
+-- 
+2.53.0
+
+
+From abef648da12e56b874728335dffbcc686408717c Mon Sep 17 00:00:00 2001
+From: Ana <ana@example.com>
+Date: Wed, 16 Dec 2026 12:06:18 +0700
+Subject: [PATCH 9/9] Give the webhook call a timeout, close the body, log
+ failures (finding 9)
+
+---
+ extras.go | 29 +++++++++++++++++++++++++++--
+ 1 file changed, 27 insertions(+), 2 deletions(-)
+
+diff --git a/extras.go b/extras.go
+index ede65a2..8e28d19 100644
+--- a/extras.go
++++ b/extras.go
+@@ -3,11 +3,18 @@ package main
+ import (
+ 	"bytes"
+ 	"encoding/json"
++	"errors"
++	"log"
+ 	"net/http"
++	"net/url"
+ 	"os"
+ 	"strings"
++	"time"
+ )
+ 
++// notifyClient gives up on a webhook that does not answer in time.
++var notifyClient = &http.Client{Timeout: 5 * time.Second}
++
+ // notify posts a new snippet to the chat webhook, if one is set.
+ func (a *app) notify(sn Snippet) {
+ 	hook := os.Getenv("SNIPBOX_WEBHOOK_URL")
+@@ -15,6 +22,24 @@ func (a *app) notify(sn Snippet) {
+ 		return
+ 	}
+ 	msg := strings.NewReplacer(`"`, `'`).Replace(sn.Owner + " saved " + sn.Title)
+-	body, _ := json.Marshal(map[string]string{"text": msg})
+-	http.Post(hook, "application/json", bytes.NewReader(body))
++	body, err := json.Marshal(map[string]string{"text": msg})
++	if err != nil {
++		log.Printf("notify snippet %d: %v", sn.ID, err)
++		return
++	}
++	res, err := notifyClient.Post(hook, "application/json", bytes.NewReader(body))
++	if err != nil {
++		// A *url.Error includes the URL, and the webhook URL is a secret:
++		// log only the cause.
++		var ue *url.Error
++		if errors.As(err, &ue) {
++			err = ue.Err
++		}
++		log.Printf("notify snippet %d: %v", sn.ID, err)
++		return
++	}
++	res.Body.Close()
++	if res.StatusCode >= 300 {
++		log.Printf("notify snippet %d: webhook answered %s", sn.ID, res.Status)
++	}
+ }
+-- 
+2.53.0
+

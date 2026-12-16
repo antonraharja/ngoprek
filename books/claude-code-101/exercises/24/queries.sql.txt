@@ -1,0 +1,16 @@
+-- queries.sql.txt: the home page and search queries of Snipbox v2, with a fixed
+-- viewer. Run: sqlite3 perf.db < queries.sql.txt
+.timer on
+.print '--- page 1, visitor'
+EXPLAIN QUERY PLAN SELECT s.id, s.title FROM snippets s JOIN users u ON u.id = s.owner_id WHERE (s.public = 1 OR s.owner_id = 0) ORDER BY s.id DESC LIMIT 21 OFFSET 0;
+SELECT count(*) FROM (SELECT s.id, s.title FROM snippets s JOIN users u ON u.id = s.owner_id WHERE (s.public = 1 OR s.owner_id = 0) ORDER BY s.id DESC LIMIT 21 OFFSET 0);
+.print '--- page 1, user 7'
+EXPLAIN QUERY PLAN SELECT s.id FROM snippets s JOIN users u ON u.id = s.owner_id WHERE (s.public = 1 OR s.owner_id = 7) ORDER BY s.id DESC LIMIT 21 OFFSET 0;
+.print '--- page 900, visitor'
+SELECT count(*) FROM (SELECT s.id, s.title FROM snippets s JOIN users u ON u.id = s.owner_id WHERE (s.public = 1 OR s.owner_id = 0) ORDER BY s.id DESC LIMIT 21 OFFSET 17980);
+.print '--- user 7 own snippets'
+EXPLAIN QUERY PLAN SELECT id FROM snippets WHERE owner_id = 7 ORDER BY id DESC LIMIT 21;
+SELECT count(*) FROM (SELECT id FROM snippets WHERE owner_id = 7 ORDER BY id DESC LIMIT 21);
+.print '--- search'
+EXPLAIN QUERY PLAN SELECT s.id FROM snippets s JOIN users u ON u.id = s.owner_id WHERE (s.public = 1 OR s.owner_id = 0) AND (s.title LIKE '%99999%' ESCAPE '\' OR s.body LIKE '%99999%' ESCAPE '\') ORDER BY s.id DESC LIMIT 21 OFFSET 0;
+SELECT count(*) FROM (SELECT s.id FROM snippets s JOIN users u ON u.id = s.owner_id WHERE (s.public = 1 OR s.owner_id = 0) AND (s.title LIKE '%99999%' ESCAPE '\' OR s.body LIKE '%99999%' ESCAPE '\') ORDER BY s.id DESC LIMIT 21 OFFSET 0);
