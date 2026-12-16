@@ -1,21 +1,8 @@
 # Ngoprek/Learn
 
-Source of [ngoprek.org](https://ngoprek.org): free books for learning programming and informatics, in English and Bahasa Indonesia. Each book is split into parts and chapters, with exercises, homework with solutions, and projects.
+Source of [ngoprek.org](https://ngoprek.org): a website of free books for learning programming and informatics. Each book is split into parts and chapters, with exercises, homework with solutions, and projects.
 
 This repository holds the book text (Markdown), the exercise and project files, the build scripts, and the generated website.
-
-## Books
-
-| Book | Subject | Source |
-|---|---|---|
-| [Asterisk 101](https://ngoprek.org/asterisk-101/) | Building an office phone system with Asterisk, from the first call to a secured server | [`books/asterisk-101`](books/asterisk-101) |
-| [C 101](https://ngoprek.org/c-101/) | C for new programmers, from first steps to small command-line tools | [`books/c-101`](books/c-101) |
-| [Go 101](https://ngoprek.org/go-101/) | Go for new programmers: command-line tools, concurrency, web servers and JSON APIs | [`books/go-101`](books/go-101) |
-| [Lua 101](https://ngoprek.org/lua-101/) | Lua 5.4 for new programmers, building toward scripting in Roblox | [`books/lua-101`](books/lua-101) |
-| [OSN Informatika](https://ngoprek.org/osn-informatika/) | Preparation for OSN Informatika, the informatics field of Indonesia's National Science Olympiad: computational thinking, problem solving, number theory, combinatorics and C++ | [`books/osn-informatika`](books/osn-informatika) |
-| [Python 101](https://ngoprek.org/python-101/) | Python 3 for new programmers, building toward making games with pygame | [`books/python-101`](books/python-101) |
-
-Read the books on the website. Each book's page there also has a zip file of its exercises and projects.
 
 ## Repository layout
 
