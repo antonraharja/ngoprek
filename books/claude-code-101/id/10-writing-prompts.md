@@ -295,6 +295,12 @@ Snipbox menyimpannya di `prompts.txt`; contoh-contoh di bab ini ada di
 kamu mengubah yang paling berguna menjadi skill, yang kamu jalankan
 dengan slash command.
 
+## Lebih lanjut tentang bab ini
+
+Satu halaman membahasnya lebih dalam, dengan contoh dan PR tambahan:
+
+- [10a Pola prompt](10a-prompt-patterns.html)
+
 ## PR
 
 ::: homework

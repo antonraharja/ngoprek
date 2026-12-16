@@ -1,0 +1,22 @@
+Chapter 11a: the plan as Claude might write it (shortened example).
+Read it line by line before reading the chapter.
+
+Plan: snippet expiry
+
+Context: snippets are stored in store.go; created is stored as
+"2006-01-02 15:04:05" in UTC.
+
+1. Schema: add `expires TEXT` to the CREATE TABLE snippets statement.
+2. Snippet struct: add Expires *time.Time.
+3. CreateSnippet: store expires as
+   time.Now().Add(d).Format(time.RFC3339), NULL for "never".
+4. new.html: a select "Expires" with 1 hour, 1 day, 1 week and never;
+   1 week selected by default.
+5. createSnippet: parse the option; unknown values fall back to 1 week.
+6. ListSnippets and Snippet: add
+   AND (expires IS NULL OR expires > datetime('now')).
+7. main.go: start a goroutine that deletes expired snippets every minute.
+8. view.html: show "expires in 3 days" using github.com/dustin/go-humanize.
+9. While here: add an edit page so owners can change the expiry later.
+10. Update the tests that break.
+11. Run go test ./...

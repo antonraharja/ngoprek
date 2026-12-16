@@ -437,6 +437,12 @@ For a project:
 - Prefer the smallest tool set: a read-only subagent, a hook that does
   one thing, a skill that reports and does not change files.
 
+## More on this chapter
+
+One page goes deeper, with more examples and homework:
+
+- [33a Hooks in detail](33a-hooks-in-detail.html)
+
 ## Homework
 
 Homework files are in `exercises/33/homework/`.

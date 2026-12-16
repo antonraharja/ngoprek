@@ -240,6 +240,12 @@ kalimat:
 `CLAUDE.md` menyatakan apa yang kamu mau dan kenapa. Tiga yang lain
 memastikannya.
 
+## Lebih lanjut tentang bab ini
+
+Satu halaman membahasnya lebih dalam, dengan contoh dan PR tambahan:
+
+- [12a CLAUDE.md yang tumbuh](12a-growing-claude-md.html)
+
 ## PR
 
 ::: homework

@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-16
+
+### Added
+
+- Continuation pages, in English and Indonesian, with practice files, homework
+  and solutions: 10a Prompt patterns, 11a A plan, line by line, 12a Growing a
+  CLAUDE.md, 13a Working in parallel, 14a A permission setup, 33a Hooks in
+  detail.
+- Chapters 10 to 14 and 33 link to their continuation page under "More on this
+  chapter".
+
 ## [1.0.0] - 2026-12-16
 
 ### Added

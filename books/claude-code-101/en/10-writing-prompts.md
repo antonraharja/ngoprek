@@ -288,6 +288,12 @@ Prompts you use more than once belong in a file. Snipbox keeps them in
 you turn the most useful ones into skills, which you start with a slash
 command.
 
+## More on this chapter
+
+One page goes deeper, with more examples and homework:
+
+- [10a Prompt patterns](10a-prompt-patterns.html)
+
 ## Homework
 
 ::: homework

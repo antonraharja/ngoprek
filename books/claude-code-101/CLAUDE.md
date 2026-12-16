@@ -63,6 +63,7 @@ Claude Code reads `.claude/` directories and `.gitignore` files, and the site hi
 - **Prompts** are shown in fenced `text` blocks, the reader's shell commands in `bash` blocks.
 - **Numbering**: chapters, their exercise folders, and homework share a zero-padded number.
 - **Pedagogy pattern**: each chapter has "Try this" callouts and a "Homework" section. Chapters whose homework has checkable answers have a solutions page. Each part ends with a project that uses only what was taught up to that point. `project-NN-*` has NN = part number minus one.
+- **Continuation pages**: `NNa-slug.md` expands Chapter NN without new numbering (10a, 11a, 12a, 13a, 14a, 33a). In `summary.md` it is a child of the chapter, after the chapter's solutions page, followed by its own solutions page; the chapter links to it under "More on this chapter" ("Lebih lanjut tentang bab ini"). Its files are `exercises/NN/practice/NNa-*` and `exercises/NN/homework/NNa-NN-*`, solutions in `exercises/NN/homework/solutions/NNa-NN-*`.
 - **Exercise layout**: `exercises/NN/` holds prompts (`prompts.txt`), example files (CLAUDE.md, settings, hook scripts, specs) and small code samples. `homework/` holds starters, `homework/solutions/` the answers. Prompt files are `.txt` so the site shows them as text.
 - **Platforms**: Claude Code runs on macOS, Linux and Windows (native or WSL 2). Commands are shown for a Bash shell (macOS, Linux, WSL, Git Bash), with Windows notes where they differ.
 

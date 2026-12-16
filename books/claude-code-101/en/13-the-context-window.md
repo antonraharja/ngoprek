@@ -232,6 +232,12 @@ Put together, a day with Claude Code looks like this:
 Long sessions are not wrong, but they should be long because one task
 is large, not because several tasks were never separated.
 
+## More on this chapter
+
+One page goes deeper, with more examples and homework:
+
+- [13a Working in parallel](13a-working-in-parallel.html)
+
 ## Homework
 
 ::: homework

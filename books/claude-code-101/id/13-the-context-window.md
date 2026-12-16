@@ -239,6 +239,12 @@ ini:
 Session yang panjang tidak salah, tetapi panjangnya harus karena satu
 tugasnya besar, bukan karena beberapa tugas tidak pernah dipisahkan.
 
+## Lebih lanjut tentang bab ini
+
+Satu halaman membahasnya lebih dalam, dengan contoh dan PR tambahan:
+
+- [13a Bekerja paralel](13a-working-in-parallel.html)
+
 ## PR
 
 ::: homework

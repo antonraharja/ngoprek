@@ -231,6 +231,12 @@ mechanism that does not depend on the model reading a sentence:
 
 `CLAUDE.md` says what you want and why. The other three make sure.
 
+## More on this chapter
+
+One page goes deeper, with more examples and homework:
+
+- [12a Growing a CLAUDE.md](12a-growing-claude-md.html)
+
 ## Homework
 
 ::: homework
