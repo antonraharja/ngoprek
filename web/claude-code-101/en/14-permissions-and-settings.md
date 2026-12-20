@@ -49,7 +49,7 @@ current one. To start in a mode, use `claude --permission-mode <mode>`.
 
 `acceptEdits` is a common working mode for a project under git: edits
 are cheap to review and undo with `git diff` and `git restore`
-([Chapter 07](07-branches-and-undo.md)), and commands still ask.
+([Chapter 07a](07a-undoing-changes.md)), and commands still ask.
 
 `auto` reduces prompts further. It is a safety net, not a guarantee:
 the classifier can miss something, and it does not know your intent

@@ -301,7 +301,7 @@ Satu halaman membahasnya lebih dalam, dengan contoh dan PR tambahan:
 
 - [10a Pola prompt](10a-prompt-patterns.md)
 
-## PR
+## PR (pekerjaan rumah)
 
 ::: homework
 ### Soal 1 — Cari bagian yang hilang

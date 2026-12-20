@@ -1,20 +1,18 @@
-# 07. Branches and undo
+# 07. Branches
 
-Chapter 6 made a straight line of commits. This chapter adds two things
-that make Git safe to work with: branches, which keep an experiment away
-from `main`, and the commands that undo a change at each of the three
-places from Chapter 6.
+Chapter 6 made a straight line of commits. This chapter adds branches:
+separate lines of commits that keep an experiment away from `main`. You
+create them, merge them, resolve the conflict when two branches changed
+the same line, and keep the list of branches tidy.
 
-Two scripts build practice repositories, so you can break things on
-purpose:
+Two related topics have their own pages: undoing changes
+([07a](07a-undoing-changes.md)) and worktrees
+([07b](07b-worktrees.md)).
 
-- `exercises/07/make-conflict.sh` builds a repository with two branches
-  that changed the same line.
-- `exercises/07/make-mess.sh` builds a repository with a bad commit, an
-  unwanted edit and a file to keep.
-
-Run them with Bash (macOS, Linux, WSL, or Git Bash on Windows), and give
-each a folder name that does not exist yet:
+The script `exercises/07/make-conflict.sh` builds a practice repository
+with two branches that changed the same line, so you can break things on
+purpose. Run it with Bash (macOS, Linux, WSL, or Git Bash on Windows),
+and give it a folder name that does not exist yet:
 
 ```bash
 bash make-conflict.sh conflict-practice
@@ -211,291 +209,96 @@ A `<<<<<<<` line in a Go file is a compile error, but in a template, a config fi
 Markdown file it can go unnoticed.
 :::
 
-## Undo: which command for which place
+## Looking after branches
 
-Each undo command works on one of the three places from Chapter 6. Choose
-the command by asking where the change you want to undo is.
-
-| You want to undo | Command | Changes history? |
-|---|---|---|
-| An edit in the working tree, not staged | `git restore <file>` | No |
-| A staged change (keep the edit) | `git restore --staged <file>` | No |
-| A commit that others may already have | `git revert <commit>` | Adds a commit |
-| The last commits, not pushed yet | `git reset <commit>` | Yes |
-| Work you want to put aside for later | `git stash` | No |
-
-The practice repository from `make-mess.sh` has one of each problem:
+`git branch -v` shows where each branch points. In the practice
+repository, before the merge:
 
 ```bash
-bash make-mess.sh mess
-cd mess
+git branch -v
+```
+
+      friendly e4cd434 Make the greeting friendlier
+    * main     7173a1d Say that the server is running
+
+| Command | What it does |
+|---|---|
+| `git branch --no-merged` | Branches with commits that the current branch does not have |
+| `git branch --merged` | Branches that can be deleted without losing a commit |
+| `git branch -m <old> <new>` | Rename a branch |
+| `git switch -c <name> <commit>` | Start a branch from another commit or branch |
+| `git switch -` | Back to the branch you were on before |
+
+`git switch -c` starts from where you are. If you are on `search` and
+create `fix-login`, the new branch contains the unfinished search work
+too. To start from `main` wherever you are:
+
+```bash
+git switch -c fix-login main
+```
+
+This happens easily with Claude: you finish one task, ask for the next
+one "on a new branch", and the new branch grows out of the old one. Name
+the starting point in the prompt: "Create a branch `fix-login` from
+`main`."
+
+### Switching with uncommitted changes
+
+Uncommitted changes belong to the folder, not to a branch. When you
+switch, Git carries them along if it can. If the other branch has a
+different version of the same file, it refuses:
+
+```bash
+git switch friendly
+```
+
+    error: Your local changes to the following files would be overwritten by checkout:
+    	greeting.go
+    Please commit your changes or stash them before you switch branches.
+    Aborting
+
+Nothing was changed. Commit on the current branch, or put the changes
+aside with `git stash` ([Chapter 07a](07a-undoing-changes.md)).
+
+The case where Git does not refuse is the one to watch: you switch to
+`main` with edits in the folder, they come along, and the next commit
+puts them on `main`. Run `git status` before you switch.
+
+You made changes on `main` by mistake and have not committed? The same
+behavior helps: `git switch -c my-task` takes them to a new branch.
+
+### Detached HEAD
+
+You can also check out a commit instead of a branch, to look at old code:
+
+```bash
+git switch --detach main~1
 git status
 ```
 
-    On branch main
-    Changes not staged for commit:
-      (use "git add <file>..." to update what will be committed)
-      (use "git restore <file>..." to discard changes in working directory)
-    	modified:   notes.txt
+    HEAD is now at 6dfcc5b Add greeting
+    HEAD detached at 6dfcc5b
+    nothing to commit, working tree clean
 
-    Untracked files:
-      (use "git add <file>..." to include in what will be committed)
-    	ideas.txt
+**Detached HEAD** means that you are on a commit and on no branch. Looking
+and running tests is fine. A commit made here belongs to no branch, and
+you lose sight of it when you switch away. To keep it, make a branch
+first: `git switch -c <name>`. `git switch -` takes you back.
 
-    no changes added to commit (use "git add" and/or "git commit -a")
+## More on this chapter
 
-```bash
-git log --oneline
-```
+Two pages continue from here. Read 07a before the mini-project; 07b can
+wait until you want two pieces of work open at once:
 
-    7ec2754 Tidy limits
-    9fc222a Add notes
-    5b2fdeb Add size limits
-
-### git restore
-
-Throw away the edit to `notes.txt`:
-
-```bash
-git restore notes.txt
-```
-
-The file is back to the version in the last commit. This cannot be
-undone: an edit that was never staged or committed is not stored
-anywhere in Git.
-
-This is the command for "Claude changed a file I did not want changed".
-After a turn, `git status` lists the files; `git restore` the ones you
-reject. With `git restore .` you reject every unstaged change in the
-folder.
-
-### git revert
-
-The commit "Tidy limits" has a bug: it changed the body limit from 20000
-to 20.
-
-```bash
-git show HEAD
-```
-
-```diff
-     Tidy limits
-
-diff --git a/limits.go b/limits.go
-index c08cf69..be52c59 100644
---- a/limits.go
-+++ b/limits.go
-@@ -2,5 +2,5 @@ package main
- 
- const (
- 	maxTitle = 100
--	maxBody  = 20000
-+	maxBody  = 20
- )
-```
-
-`git revert` makes a new commit that does the opposite:
-
-```bash
-git revert --no-edit HEAD
-git log --oneline
-```
-
-    [main ea625be] Revert "Tidy limits"
-     Date: Wed Dec 16 11:55:27 2026 +0700
-     1 file changed, 1 insertion(+), 1 deletion(-)
-    ea625be Revert "Tidy limits"
-    7ec2754 Tidy limits
-    9fc222a Add notes
-    5b2fdeb Add size limits
-
-The bad commit is still in the history, and so is its undoing. That is
-the point: nobody who already has the bad commit needs to rewrite
-anything. Use `revert` for anything that has been pushed. It also works
-for an old commit in the middle of the history, as long as later commits
-did not build on the same lines.
-
-### git reset
-
-`git reset` moves the current branch back to an earlier commit. The
-commits after it disappear from the branch. What happens to their changes
-depends on the option:
-
-| Option | Branch moves back | Staging area | Working tree |
-|---|---|---|---|
-| `--soft` | yes | keeps the changes, staged | unchanged |
-| `--mixed` (default) | yes | reset | keeps the changes, unstaged |
-| `--hard` | yes | reset | **reset: the changes are gone** |
-
-`--soft` is for "redo the last commit": fix the message, add a forgotten
-file.
-
-```bash
-git reset --soft HEAD~1
-git status --short
-```
-
-    M  limits.go
-
-The change is still staged. Commit again with a better message.
-
-The default, `--mixed`, is for "split the last commit": the changes are
-back in the working tree, unstaged, and you can `git add` and commit them
-in parts.
-
-```bash
-git reset HEAD~1
-```
-
-    Unstaged changes after reset:
-    M	limits.go
-
-`--hard` throws the changes away:
-
-```bash
-git reset --hard HEAD~1
-```
-
-    HEAD is now at b87d287 Add notes
-
-::: warn
-`git reset --hard` deletes uncommitted work in the working tree, with no
-confirmation. And do not `reset` commits that you have already pushed:
-the copy on the server still has them, and the next push is rejected or,
-if forced, removes them for everyone else too. For pushed commits, use
-`revert`.
-:::
-
-A commit removed by `reset` is not deleted at once. Say that in a fresh
-`make-mess.sh` repository you ran `git reset --hard HEAD~2` and removed
-both "Add notes" and "Tidy limits". `git reflog` lists every position the
-branch has been at:
-
-```bash
-git reflog
-```
-
-    d9f762b HEAD@{0}: reset: moving to HEAD~2
-    46b7291 HEAD@{1}: commit: Tidy limits
-    c9a492c HEAD@{2}: commit: Add notes
-    d9f762b HEAD@{3}: commit (initial): Add size limits
-
-```bash
-git reset --hard HEAD@{1}
-```
-
-    HEAD is now at 46b7291 Tidy limits
-
-The reflog is local and its entries expire after some weeks, but for the
-"I just reset the wrong thing" moment it is enough. Uncommitted changes
-are not in the reflog; that is why you commit before large prompts.
-
-### git stash
-
-Stash puts the current changes aside and leaves a clean working tree. Use
-it when you need a clean tree now (to switch branches, or to let Claude
-start a task from a known state) and want your changes back later.
-
-```bash
-git stash push -u -m "notes draft"
-```
-
-    Saved working directory and index state On main: notes draft
-
-`-u` includes untracked files, such as the new `ideas.txt`. Without it,
-untracked files stay in the folder. `-m` names the stash.
-
-```bash
-git stash list
-```
-
-    stash@{0}: On main: notes draft
-
-```bash
-git stash pop
-```
-
-`pop` puts the changes back and removes the stash. If the files changed
-in the meantime, `pop` can conflict like a merge; resolve it the same way.
-Stashes are easy to forget. For anything you want to keep for more than an
-hour, a commit on a branch is better.
-
-## Asking Claude to undo
-
-Claude knows these commands, and in the default permission mode it asks
-before running each one, so you can read the command first. Some prompts:
-
-```text
-Undo your changes to handlers.go but keep the ones in store.go.
-```
-
-```text
-The last commit has a bug. It is already pushed. Revert it.
-```
-
-The second prompt says "already pushed". That tells Claude which command
-is right. Without it, Claude has to guess, or ask. Check the command it
-proposes against the table above before you approve, and look twice at
-any `reset --hard`, `push --force`, `clean -f` or `checkout .`: they
-throw work away. Chapter 14 shows how to deny such commands in the
-project settings.
-
-## Worktrees
-
-A branch lets you keep two lines of work apart, but there is only one
-working tree: to work on `fix-notes` you have to switch away from `main`.
-A **worktree** is a second working folder of the same repository, on
-another branch:
-
-```bash
-git worktree add ../snipbox-fix -b fix-notes
-git worktree list
-```
-
-    Preparing worktree (new branch 'fix-notes')
-    HEAD is now at a886df6 Add search stub
-    /home/ana/snipbox     a886df6 [main]
-    /home/ana/snipbox-fix a886df6 [fix-notes]
-
-Both folders share the same history. A commit made in one is visible from
-the other. Remove the worktree when you are done:
-
-```bash
-git worktree remove ../snipbox-fix
-```
-
-Worktrees let two Claude sessions work at the same time without editing
-the same files: one in each folder, each on its own branch. Claude Code
-can create them itself:
-
-```bash
-claude --worktree fix-notes
-```
-
-This creates `.claude/worktrees/fix-notes/` on a new branch named
-`worktree-fix-notes` and starts the session there. `-w` is the short form,
-and without a name Claude Code generates one. That is why Chapter 6's
-`.gitignore` has a line for `.claude/worktrees/`.
-
-::: note
-A new worktree contains only tracked files. Your `.env` and local
-database are not copied. Claude Code reads a `.worktreeinclude` file (in
-`.gitignore` syntax) that lists untracked files to copy into new
-worktrees.
-:::
-
-::: try-this
-Start two worktrees of a practice repository. In each, change a different
-file and commit. Then, from the main folder, merge both branches into
-`main`. No conflict should appear, because the branches touched different
-files.
-:::
+- [07a Undoing changes](07a-undoing-changes.md): restore, revert,
+  reset, stash, and which one to use when
+- [07b Worktrees](07b-worktrees.md): several branches checked out in
+  several folders
 
 ## Homework
 
-All problems use the two practice scripts. Make a new practice folder for
-each problem. The prompts from this chapter are in
-`exercises/07/prompts.txt`.
+Make a new practice folder for each problem. The prompts from this
+chapter are in `exercises/07/prompts.txt`.
 
 ::: homework
 ### Problem 1 — Resolve a conflict
@@ -505,27 +308,22 @@ Resolve the conflict so the program prints `Snipbox is running` and then,
 on a second line, `Hi there, welcome to snipbox`. Finish the merge. Show
 the graph with `git log --oneline --graph`.
 
-### Problem 2 — Clean up the mess
+### Problem 2 — Where does the branch start?
 
-Run `bash make-mess.sh p2`. Without losing `ideas.txt`:
+Run `bash make-conflict.sh p2`. Switch to `friendly`, then create two
+branches: `from-here` without naming a starting point, and `from-main`
+that starts at `main`. Use `git log --oneline` on each to show the
+difference. Then rename `from-here` to `greeting-2` and list the branches
+that are not merged into `main`.
 
-1. Throw away the unwanted line in `notes.txt`.
-2. Undo the "Tidy limits" commit, assuming it has been pushed.
-3. Put `ideas.txt` aside with a stash, check that `git status` is clean,
-   then bring it back.
+### Problem 3 — Edits on the wrong branch
 
-Write down each command you used.
+You are on `main`. You asked Claude for a change, it edited
+`greeting.go`, and only now you notice that you never made a branch.
 
-### Problem 3 — Pick the command
-
-Which command fits, and why?
-
-1. Claude added a `debug.log` file you do not want. It is untracked.
-2. You staged `main.go` by mistake and want it unstaged, keeping the edit.
-3. The last commit message has a typo. Not pushed.
-4. A commit from last week, pushed, introduced a bug. Several commits
-   came after it, in other files.
-5. You ran `git reset --hard HEAD~3` and need one of those commits back.
+1. Nothing is committed yet. What do you run?
+2. Claude also committed it, on `main`, not pushed. What do you run?
+   (You need one command from [Chapter 07a](07a-undoing-changes.md).)
 
 ### Challenge — Same conflict, with Claude
 

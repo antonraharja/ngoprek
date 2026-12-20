@@ -125,7 +125,7 @@ a message that says what and why, then:
 - you can read the history and understand how the code got here,
 - a reviewer, human or Claude, can look at one commit at a time,
 - a bad change can be undone on its own, without losing the good changes
-  around it (Chapter 7, `git revert`),
+  around it (Chapter 07a, `git revert`),
 - `git log -S` and `git blame` can find which commit introduced a line,
   which is the first step of most bug hunts.
 
@@ -175,15 +175,16 @@ Some situations that Git turns from a lost afternoon into one command:
 - **"The refactor broke something, but I also fixed a bug in the middle
   of it."** With small commits, `git revert` undoes the refactor commit
   and keeps the fix.
-- **"Which change made the tests fail?"** `git bisect` (not covered in
-  this book) can search the history for the first failing commit.
+- **"Which change made the tests fail?"** `git bisect`
+  (Chapter 06a) can search the history for the first failing commit.
 - **"I need to show someone what I changed."** Push a branch and open a
   pull request.
 
 ::: try-this
 Think of the last time you lost work, or broke something and could not
 tell how. Write down which of the commands in the list above would have
-helped. You will meet every one of them in Chapters 6 and 7.
+helped. You will meet every one of them in Chapters 6 to 9 and their
+continuation pages.
 :::
 
 ## What you need for this part

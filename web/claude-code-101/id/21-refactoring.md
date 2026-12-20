@@ -261,7 +261,7 @@ recommendation.
 Buku ini tetap memakai satu package. Keputusan itu masuk ke `CLAUDE.md`,
 supaya session berikutnya tidak membukanya lagi.
 
-## PR
+## PR (pekerjaan rumah)
 
 File untuk PR ada di `exercises/21/`.
 

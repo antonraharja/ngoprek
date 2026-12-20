@@ -314,7 +314,7 @@ interaktif, tempat kamu melihat dan menyetujui setiap langkah.
 | Di Windows, perintah gagal dengan syntax error Bash | Git for Windows belum ter-install, jadi perintah berjalan di PowerShell |
 | Ada yang aneh dengan Claude Code itu sendiri | Jalankan `claude doctor` |
 
-## PR
+## PR (pekerjaan rumah)
 
 Starter dan jawabannya ada di `exercises/03/homework/`.
 

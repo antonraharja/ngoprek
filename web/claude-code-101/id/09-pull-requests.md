@@ -304,7 +304,13 @@ merge". Lalu perbarui `main` lokalmu dan lihat `git log --oneline`: branch-nya
 menjadi berapa commit?
 :::
 
-## PR
+## Lebih lanjut tentang bab ini
+
+Satu halaman membahasnya lebih dalam, dengan contoh dan PR tambahan:
+
+- [09a Pull request selama review](09a-a-pull-request-in-review.md)
+
+## PR (pekerjaan rumah)
 
 File-nya ada di `exercises/09/homework/`. Prompt untuk bab ini ada di
 `exercises/09/prompts.txt`.

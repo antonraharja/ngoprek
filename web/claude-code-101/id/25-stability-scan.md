@@ -360,7 +360,7 @@ daftar masalah yang diketahui sudah berkurang.
 - Reproduksi setiap temuan sebelum memperbaikinya. Siap-siap menemukan
   sebagian yang salah atau lebih kecil daripada yang diklaim.
 
-## PR
+## PR (pekerjaan rumah)
 
 File-nya ada di `exercises/25/homework/`.
 

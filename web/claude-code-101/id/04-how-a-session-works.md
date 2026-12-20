@@ -261,7 +261,7 @@ of the test cases above would fail if convert forgot to uppercase its
 input?" Claude menjawab dari output yang dimasukkan `!` ke percakapan.
 :::
 
-## PR
+## PR (pekerjaan rumah)
 
 File-nya ada di `exercises/04/homework/`. Pakai salinan
 `exercises/04/temps/` milikmu.

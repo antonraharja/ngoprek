@@ -247,7 +247,7 @@ ganti detail Snipbox dengan detail proyekmu. Pertahankan baris terakhir
 setiap pola, yang menyebut pemeriksaannya.
 :::
 
-## PR
+## PR (pekerjaan rumah)
 
 ::: homework
 ### Soal 1 — Pola yang mana

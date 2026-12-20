@@ -257,7 +257,7 @@ atau dirujuk, lalu review dan commit di antaranya. Plan-nya hidup di
 session; kalau pekerjaannya melewati beberapa session, simpan plan yang
 sudah diedit ke file lebih dulu dan mulai setiap session dari file itu.
 
-## PR
+## PR (pekerjaan rumah)
 
 ::: homework
 ### Soal 1 — Membaca plan

@@ -1,7 +1,6 @@
-# 07. Branches and undo — Homework solutions
+# 07. Branches — Homework solutions
 
-The practice scripts are `exercises/07/make-conflict.sh` and
-`exercises/07/make-mess.sh`. Your hashes will differ from the ones shown.
+The practice script is `exercises/07/make-conflict.sh`. Your hashes will differ from the ones shown.
 
 ## Problem 1 — Resolve a conflict
 
@@ -56,68 +55,61 @@ compiles and does what was asked.
 - Running `git commit` before `git add`. Git refuses while the file is
   still marked as unmerged.
 
-## Problem 2 — Clean up the mess
+## Problem 2 — Where does the branch start?
 
-**How to think about it.** Three problems, three places: the edit to
-`notes.txt` is in the working tree (`restore`), the bad commit is pushed
-history (`revert`), and `ideas.txt` is untracked (`stash -u`).
+**How to think about it.** A new branch starts at the commit you are on,
+unless you name another one after the branch name.
 
 **Worked solution.**
 
 ```bash
-bash make-mess.sh p2
+bash make-conflict.sh p2
 cd p2
-git restore notes.txt
-git revert --no-edit HEAD
-git stash push -u -m ideas
-git status
-git stash pop
+git switch friendly
+git switch -c from-here
+git switch -c from-main main
+git log --oneline from-here
+git log --oneline from-main
+git branch -m from-here greeting-2
+git switch main
+git branch --no-merged
 ```
 
-    [main 872d678] Revert "Tidy limits"
-     Date: Wed Dec 16 11:59:59 2026 +0700
-     1 file changed, 1 insertion(+), 1 deletion(-)
-    Saved working directory and index state On main: ideas
-    On branch main
-    nothing to commit, working tree clean
-    Already up to date.
-    On branch main
-    Untracked files:
-      (use "git add <file>..." to include in what will be committed)
-    	ideas.txt
-
-    nothing added to commit but untracked files present (use "git add" to track)
-    Dropped refs/stash@{0} (e5be71615cb747f4913948eafea1f6143548d58c)
-
-`grep maxBody limits.go` now shows `20000` again.
+`from-here` has "Make the greeting friendlier" and "Add greeting".
+`from-main` has "Say that the server is running" and "Add greeting". The
+last command lists `friendly` and `greeting-2`: both contain the commit
+that `main` does not have.
 
 **Common mistakes.**
 
-- Running `git stash` without `-u`. `ideas.txt` is untracked, so it stays
-  in the folder and the working tree is not clean.
-- Doing the stash *first*. `git stash -u` would also stash the unwanted
-  edit to `notes.txt`, and it comes back with `pop`.
-- `git reset --hard HEAD~1` for step 2. It fixes the local repository, but
-  the problem says the commit is pushed.
+- Running `git branch --no-merged` while on `friendly`. It compares with
+  the current branch, so the answer changes with where you are. `git
+  branch --no-merged main` is the same from everywhere.
 
-## Problem 3 — Pick the command
+## Problem 3 — Edits on the wrong branch
 
 **Worked solution.**
 
-1. `rm debug.log`, or `git clean -n` to list untracked files and then
-   `git clean -f debug.log` to delete it. `git restore` does not apply:
-   Git has no stored version of an untracked file. If Claude keeps creating
-   such files, add a line to `.gitignore`.
-2. `git restore --staged main.go`. The edit stays in the working tree.
-3. `git commit --amend`, which replaces the last commit with a new one and
-   opens the editor with the old message. `git reset --soft HEAD~1` and a
-   new commit does the same in two steps.
-4. `git revert <hash>`. It works for a commit in the middle of the
-   history; the later commits are in other files, so no conflict is
-   expected.
-5. `git reflog`, find the line of the commit, then `git reset --hard`
-   to that entry (or `git switch -c rescue <hash>` to put it on a new
-   branch without touching the current one).
+1. `git switch -c my-task`. The uncommitted edits come along, and `main`
+   never had a commit.
+2. Make a branch at the commit, then move `main` back:
+
+   ```bash
+   git switch -c my-task
+   git branch -f main HEAD~1
+   ```
+
+   `git branch -f main HEAD~1` moves the name `main` to the commit before.
+   You are on `my-task`, so no file changes. With the command from 07a it
+   is `git branch my-task` while on `main`, then `git reset --hard HEAD~1`.
+   Check with `git status` first: `--hard` also deletes uncommitted edits.
+
+**Common mistakes.**
+
+- `git reset --hard` before the branch exists. The commit is then only in
+  the reflog.
+- Doing this after a push. Then others may have the commit; revert it
+  instead.
 
 ## Challenge — Same conflict, with Claude
 

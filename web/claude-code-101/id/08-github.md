@@ -378,7 +378,13 @@ folder kedua, commit sebuah perubahan di sana, push, dan bawa ke folder
 pertama dengan `git fetch`, `git log main..origin/main`, dan `git pull`.
 :::
 
-## PR
+## Lebih lanjut tentang bab ini
+
+Satu halaman membahasnya lebih dalam, dengan contoh dan PR tambahan:
+
+- [08a Bekerja dengan remote](08a-working-with-remotes.md)
+
+## PR (pekerjaan rumah)
 
 Prompt untuk bab ini ada di `exercises/08/prompts.txt`.
 

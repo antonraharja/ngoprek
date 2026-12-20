@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>07a. Undoing changes — Claude Code 101</title>
+  <meta name="description" content="Claude Code 101: Every undo command in Git works on one of the three places from Chapter 06: the working tree, the staging area or the commits.">
+  <meta name="author" content="Anton Raharja via Claude">
+  <meta name="keywords" content="claude code, claude, ai coding agent, vibe coding, agentic coding, prompt engineering, claude.md, plan mode, git, github, pull request, go, golang, sqlite, code review, security review, web app security">
+  <link rel="canonical" href="https://ngoprek.org/claude-code-101/en/07a-undoing-changes.html">
+  <meta property="og:site_name" content="Ngoprek/Learn">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="07a. Undoing changes — Claude Code 101">
+  <meta property="og:description" content="Claude Code 101: Every undo command in Git works on one of the three places from Chapter 06: the working tree, the staging area or the commits.">
+  <meta property="og:url" content="https://ngoprek.org/claude-code-101/en/07a-undoing-changes.html">
+  <meta property="og:image" content="https://ngoprek.org/og-image.png?v=74f27f6198">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ngoprek/Learn: programming and informatics learning books, in English and Bahasa Indonesia">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="alternate" type="text/markdown" href="07a-undoing-changes.md">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="id_ID">
+  <link rel="alternate" hreflang="en" href="https://ngoprek.org/claude-code-101/en/07a-undoing-changes.html">
+  <link rel="alternate" hreflang="id" href="https://ngoprek.org/claude-code-101/id/07a-undoing-changes.html">
+  <link rel="alternate" hreflang="x-default" href="https://ngoprek.org/claude-code-101/en/07a-undoing-changes.html">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ngoprek/Learn", "item": "https://ngoprek.org/"}, {"@type": "ListItem", "position": 2, "name": "Claude Code 101", "item": "https://ngoprek.org/claude-code-101/en/index.html"}, {"@type": "ListItem", "position": 3, "name": "07a. Undoing changes", "item": "https://ngoprek.org/claude-code-101/en/07a-undoing-changes.html"}]}, {"@type": "TechArticle", "headline": "07a. Undoing changes", "description": "Claude Code 101: Every undo command in Git works on one of the three places from Chapter 06: the working tree, the staging area or the commits.", "url": "https://ngoprek.org/claude-code-101/en/07a-undoing-changes.html", "inLanguage": "en", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/", "isPartOf": {"@type": "Book", "name": "Claude Code 101", "url": "https://ngoprek.org/claude-code-101/en/index.html", "inLanguage": "en", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/"}}]}</script>
+  <link rel="stylesheet" href="../assets/style.css?v=38dd2a7799">
+</head>
+<body>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" hidden>
+<div class="layout">
+  <label for="nav-toggle" class="nav-burger" aria-label="Open menu" title="Menu">
+    <span></span><span></span><span></span>
+  </label>
+  <label for="nav-toggle" class="nav-backdrop" aria-label="Close menu"></label>
+  <aside class="sidebar">
+    <a class="home-link" href="../../index.html">All books</a>
+    <p class="book-title"><a href="../index.html">Claude Code 101</a></p>
+    <ul>
+<li><a href="index.html">Introduction</a></li>
+</ul>
+<details class="nav-section"><summary>Part 1 — Getting ready</summary><ul>
+<li><a href="01-what-claude-code-is.html">01 What Claude Code is</a></li>
+<li><a href="02-what-you-need.html">02 What you need</a></li>
+<li><a href="03-install-and-first-session.html">03 Installing and the first session</a></li>
+<li><a href="04-how-a-session-works.html">04 How a session works</a></li>
+<li><a href="project-00-explore-a-repo.html">Mini-project: Explore a repository</a></li>
+</ul></details>
+<details class="nav-section" open><summary>Part 2 — Git and GitHub</summary><ul>
+<li><a href="05-why-version-control.html">05 Why version control</a></li>
+<li><a href="06-git-basics.html">06 Git basics</a><ul>
+<li><a href="06a-reading-history.html">06a Reading history and staging in parts</a></li>
+</ul></li>
+<li><a href="07-branches-and-undo.html">07 Branches</a><ul>
+<li><a href="07a-undoing-changes.html" class="current">07a Undoing changes</a></li>
+<li><a href="07b-worktrees.html">07b Worktrees</a></li>
+</ul></li>
+<li><a href="08-github.html">08 GitHub</a><ul>
+<li><a href="08a-working-with-remotes.html">08a Working with remotes</a></li>
+</ul></li>
+<li><a href="09-pull-requests.html">09 Pull requests</a><ul>
+<li><a href="09a-a-pull-request-in-review.html">09a A pull request in review</a></li>
+</ul></li>
+<li><a href="project-01-first-repo.html">Mini-project: The first repository</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 3 — Talking to Claude</summary><ul>
+<li><a href="10-writing-prompts.html">10 Writing prompts</a><ul>
+<li><a href="10a-prompt-patterns.html">10a Prompt patterns</a></li>
+</ul></li>
+<li><a href="11-plan-mode-and-specs.html">11 Plan mode and specs</a><ul>
+<li><a href="11a-a-plan-line-by-line.html">11a A plan, line by line</a></li>
+</ul></li>
+<li><a href="12-claude-md-and-memory.html">12 CLAUDE.md and memory</a><ul>
+<li><a href="12a-growing-claude-md.html">12a Growing a CLAUDE.md</a></li>
+</ul></li>
+<li><a href="13-the-context-window.html">13 The context window</a><ul>
+<li><a href="13a-working-in-parallel.html">13a Working in parallel</a></li>
+<li><a href="13b-several-terminals.html">13b Several terminals, one repository</a></li>
+</ul></li>
+<li><a href="14-permissions-and-settings.html">14 Permissions and settings</a><ul>
+<li><a href="14a-a-permission-setup.html">14a A permission setup</a></li>
+</ul></li>
+<li><a href="project-02-snipbox-spec.html">Mini-project: The Snipbox spec</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 4 — Building the app</summary><ul>
+<li><a href="15-scaffolding.html">15 Scaffolding the project</a></li>
+<li><a href="16-first-feature.html">16 The first feature</a></li>
+<li><a href="17-running-and-debugging.html">17 Running and debugging</a></li>
+<li><a href="18-tests.html">18 Tests</a></li>
+<li><a href="19-small-steps.html">19 Small steps and commits</a></li>
+<li><a href="project-03-snipbox-v1.html">Mini-project: Snipbox v1</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 5 — Improving it</summary><ul>
+<li><a href="20-reviewing-code.html">20 Reviewing Claude's code</a></li>
+<li><a href="21-refactoring.html">21 Refactoring</a></li>
+<li><a href="22-adding-accounts.html">22 Adding accounts</a></li>
+<li><a href="23-the-interface.html">23 The interface</a></li>
+<li><a href="24-performance.html">24 Performance</a></li>
+<li><a href="project-04-snipbox-v2.html">Mini-project: Snipbox v2</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 6 — Stability and security</summary><ul>
+<li><a href="25-stability-scan.html">25 A stability scan</a></li>
+<li><a href="26-security-review.html">26 A security review</a></li>
+<li><a href="27-secrets-and-dependencies.html">27 Secrets and dependencies</a></li>
+<li><a href="28-fixing-findings.html">28 Fixing findings</a></li>
+<li><a href="29-logging-security-events.html">29 Logging security events</a></li>
+<li><a href="project-05-snipbox-audit.html">Mini-project: Audit Snipbox</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 7 — Shipping</summary><ul>
+<li><a href="30-building-and-deploying.html">30 Building and deploying</a></li>
+<li><a href="31-versions-and-releases.html">31 Versions and releases</a></li>
+<li><a href="32-claude-on-github.html">32 Claude on GitHub</a></li>
+<li><a href="33-extending-claude-code.html">33 Extending Claude Code</a><ul>
+<li><a href="33a-hooks-in-detail.html">33a Hooks in detail</a></li>
+</ul></li>
+<li><a href="project-06-snipbox-release.html">Final project: Release Snipbox 1.0.0</a></li>
+</ul></details>
+    <div class="lang-switcher"><span class="lang-current">English</span> / <a href="../id/07a-undoing-changes.html">Bahasa Indonesia</a></div>
+  </aside>
+  <main>
+    <article>
+      <h1 id="07a-undoing-changes">07a. Undoing changes</h1>
+<p>Every undo command in Git works on one of the three places from <a
+href="06-git-basics.html">Chapter 06</a>: the working tree, the staging
+area or the commits. This page goes through them one by one:
+<code>restore</code>, <code>clean</code>, <code>commit --amend</code>,
+<code>revert</code>, <code>reset</code>, the reflog and
+<code>stash</code>.</p>
+<p><a class="src-link" href="../exercises/07/make-mess.sh" target="_blank" rel="noopener"><code>exercises/07/make-mess.sh</code></a> builds a practice repository
+with a bad commit, an unwanted edit and a file to keep. Give it a folder
+name that does not exist yet. Your hashes will differ from the ones
+shown.</p>
+<h2 id="which-command-for-which-place">Which command for which
+place</h2>
+<p>Each undo command works on one of the three places from Chapter 6.
+Choose the command by asking where the change you want to undo is.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>You want to undo</th>
+<th>Command</th>
+<th>Changes history?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>An edit in the working tree, not staged</td>
+<td><code>git restore &lt;file&gt;</code></td>
+<td>No</td>
+</tr>
+<tr>
+<td>A staged change (keep the edit)</td>
+<td><code>git restore --staged &lt;file&gt;</code></td>
+<td>No</td>
+</tr>
+<tr>
+<td>A commit that others may already have</td>
+<td><code>git revert &lt;commit&gt;</code></td>
+<td>Adds a commit</td>
+</tr>
+<tr>
+<td>The last commits, not pushed yet</td>
+<td><code>git reset &lt;commit&gt;</code></td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>An untracked file you do not want</td>
+<td><code>git clean</code></td>
+<td>No</td>
+</tr>
+<tr>
+<td>Work you want to put aside for later</td>
+<td><code>git stash</code></td>
+<td>No</td>
+</tr>
+</tbody>
+</table></div>
+<p>The practice repository from <code>make-mess.sh</code> has one of
+each problem:</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> make-mess.sh mess</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> mess</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> status</span></code></pre></div>
+<pre><code>On branch main
+Changes not staged for commit:
+  (use &quot;git add &lt;file&gt;...&quot; to update what will be committed)
+  (use &quot;git restore &lt;file&gt;...&quot; to discard changes in working directory)
+	modified:   notes.txt
+
+Untracked files:
+  (use &quot;git add &lt;file&gt;...&quot; to include in what will be committed)
+	ideas.txt
+
+no changes added to commit (use &quot;git add&quot; and/or &quot;git commit -a&quot;)</code></pre>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> log <span class="at">--oneline</span></span></code></pre></div>
+<pre><code>7ec2754 Tidy limits
+9fc222a Add notes
+5b2fdeb Add size limits</code></pre>
+<h3 id="git-restore">git restore</h3>
+<p>Throw away the edit to <code>notes.txt</code>:</p>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> restore notes.txt</span></code></pre></div>
+<p>The file is back to the version in the last commit. This cannot be
+undone: an edit that was never staged or committed is not stored
+anywhere in Git.</p>
+<p>This is the command for "Claude changed a file I did not want
+changed". After a turn, <code>git status</code> lists the files;
+<code>git restore</code> the ones you reject. With
+<code>git restore .</code> you reject every unstaged change in the
+folder.</p>
+<p><code>git restore</code> can also take the file from an older commit,
+with <code>--source</code>. The other files and the history stay as they
+are:</p>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> restore <span class="at">--source</span><span class="op">=</span>HEAD~1 limits.go</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> status <span class="at">--short</span></span></code></pre></div>
+<pre><code> M limits.go</code></pre>
+<p>The old content is now an ordinary uncommitted change. Read
+<code>git diff</code>, then commit it or drop it. Without
+<code>--source</code>, the file would come from the staging area, which
+is normally the last commit.</p>
+<h3 id="git-clean">git clean</h3>
+<p><code>git restore</code> does nothing for an untracked file: Git has
+no version to go back to. When Claude leaves behind scratch files, list
+them first:</p>
+<div class="sourceCode" id="cb8"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clean <span class="at">-n</span></span></code></pre></div>
+<pre><code>Would remove ideas.txt</code></pre>
+<p><code>-n</code> only shows what would happen.
+<code>git clean -f &lt;file&gt;</code> deletes one file,
+<code>git clean -f</code> all of them, <code>-d</code> includes folders.
+Deleted untracked files cannot be recovered with Git. Here the list
+contains <code>ideas.txt</code>, which you want to keep, so the right
+next step is not to run <code>-f</code>.</p>
+<p>Never add <code>-x</code> without reading the list: it also deletes
+<em>ignored</em> files, such as <code>.env</code> and your local
+database.</p>
+<h3 id="git-commit---amend">git commit --amend</h3>
+<p>For the last commit, if it is not pushed: replace it with a corrected
+one.</p>
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> commit <span class="at">--amend</span> <span class="at">-m</span> <span class="st">&quot;Tidy the limits&quot;</span></span></code></pre></div>
+<pre><code>[main bac6c83] Tidy the limits
+ Date: Sun Dec 20 08:02:23 2026 +0700
+ 1 file changed, 1 insertion(+), 1 deletion(-)</code></pre>
+<p>To add a forgotten file, stage it and run
+<code>git commit --amend --no-edit</code>. Anything staged goes into the
+commit, so look at <code>git status</code> first. The commit gets a new
+hash: it is a new commit in the place of the old one.</p>
+<p>The examples that follow continue without these two steps.</p>
+<h3 id="git-revert">git revert</h3>
+<p>The commit "Tidy limits" has a bug: it changed the body limit from
+20000 to 20.</p>
+<div class="sourceCode" id="cb12"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> show HEAD</span></code></pre></div>
+<div class="sourceCode" id="cb13"><pre
+class="sourceCode diff"><code class="sourceCode diff"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>     Tidy limits</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="kw">diff --git a/limits.go b/limits.go</span></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>index c08cf69..be52c59 100644</span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a><span class="dt">--- a/limits.go</span></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a><span class="dt">+++ b/limits.go</span></span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a><span class="dt">@@ -2,5 +2,5 @@ package main</span></span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a> </span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a> const (</span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a> 	maxTitle = 100</span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a><span class="st">-	maxBody  = 20000</span></span>
+<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a><span class="va">+	maxBody  = 20</span></span>
+<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a> )</span></code></pre></div>
+<p><code>git revert</code> makes a new commit that does the
+opposite:</p>
+<div class="sourceCode" id="cb14"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> revert <span class="at">--no-edit</span> HEAD</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> log <span class="at">--oneline</span></span></code></pre></div>
+<pre><code>[main ea625be] Revert &quot;Tidy limits&quot;
+ Date: Wed Dec 16 11:55:27 2026 +0700
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+ea625be Revert &quot;Tidy limits&quot;
+7ec2754 Tidy limits
+9fc222a Add notes
+5b2fdeb Add size limits</code></pre>
+<p>The bad commit is still in the history, and so is its undoing. That
+is the point: nobody who already has the bad commit needs to rewrite
+anything. Use <code>revert</code> for anything that has been pushed. It
+also works for an old commit in the middle of the history, as long as
+later commits did not build on the same lines.</p>
+<p>If the later commits did touch the same lines, <code>revert</code>
+stops with a conflict, which you resolve as in <a
+href="07-branches-and-undo.html">Chapter 07</a> and finish with
+<code>git revert --continue</code>. <code>git revert --abort</code> goes
+back.</p>
+<p>A merge commit has two parents, and <code>revert</code> needs to know
+which side to keep:</p>
+<pre><code>error: commit 33b941b7bbaee9d88e6ca2f6f7e998a3a0bd5fad is a merge but no -m option was given.
+fatal: revert failed</code></pre>
+<p><code>git revert -m 1 &lt;commit&gt;</code> keeps the side you merged
+<em>into</em>, normally <code>main</code>, and takes out what the branch
+brought.</p>
+<h3 id="git-reset">git reset</h3>
+<p><code>git reset</code> moves the current branch back to an earlier
+commit. The commits after it disappear from the branch. What happens to
+their changes depends on the option:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Branch moves back</th>
+<th>Staging area</th>
+<th>Working tree</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--soft</code></td>
+<td>yes</td>
+<td>keeps the changes, staged</td>
+<td>unchanged</td>
+</tr>
+<tr>
+<td><code>--mixed</code> (default)</td>
+<td>yes</td>
+<td>reset</td>
+<td>keeps the changes, unstaged</td>
+</tr>
+<tr>
+<td><code>--hard</code></td>
+<td>yes</td>
+<td>reset</td>
+<td><strong>reset: the changes are gone</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p><code>--soft</code> is for "redo the last commit": fix the message,
+add a forgotten file.</p>
+<div class="sourceCode" id="cb17"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> reset <span class="at">--soft</span> HEAD~1</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> status <span class="at">--short</span></span></code></pre></div>
+<pre><code>M  limits.go</code></pre>
+<p>The change is still staged. Commit again with a better message.</p>
+<p>The default, <code>--mixed</code>, is for "split the last commit":
+the changes are back in the working tree, unstaged, and you can
+<code>git add</code> and commit them in parts.</p>
+<div class="sourceCode" id="cb19"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> reset HEAD~1</span></code></pre></div>
+<pre><code>Unstaged changes after reset:
+M	limits.go</code></pre>
+<p><code>--hard</code> throws the changes away:</p>
+<div class="sourceCode" id="cb21"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> reset <span class="at">--hard</span> HEAD~1</span></code></pre></div>
+<pre><code>HEAD is now at b87d287 Add notes</code></pre>
+<div class="warn">
+<p><code>git reset --hard</code> deletes uncommitted work in the working
+tree, with no confirmation. And do not <code>reset</code> commits that
+you have already pushed: the copy on the server still has them, and the
+next push is rejected or, if forced, removes them for everyone else too.
+For pushed commits, use <code>revert</code>.</p>
+</div>
+<p>A commit removed by <code>reset</code> is not deleted at once. Say
+that in a fresh <code>make-mess.sh</code> repository you ran
+<code>git reset --hard HEAD~2</code> and removed both "Add notes" and
+"Tidy limits". <code>git reflog</code> lists every position the branch
+has been at:</p>
+<div class="sourceCode" id="cb23"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> reflog</span></code></pre></div>
+<pre><code>d9f762b HEAD@{0}: reset: moving to HEAD~2
+46b7291 HEAD@{1}: commit: Tidy limits
+c9a492c HEAD@{2}: commit: Add notes
+d9f762b HEAD@{3}: commit (initial): Add size limits</code></pre>
+<div class="sourceCode" id="cb25"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> reset <span class="at">--hard</span> HEAD@{1}</span></code></pre></div>
+<pre><code>HEAD is now at 46b7291 Tidy limits</code></pre>
+<p>The reflog is local and its entries expire after some weeks, but for
+the "I just reset the wrong thing" moment it is enough. Uncommitted
+changes are not in the reflog; that is why you commit before large
+prompts.</p>
+<h3 id="git-stash">git stash</h3>
+<p>Stash puts the current changes aside and leaves a clean working tree.
+Use it when you need a clean tree now (to switch branches, or to let
+Claude start a task from a known state) and want your changes back
+later.</p>
+<div class="sourceCode" id="cb27"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> stash push <span class="at">-u</span> <span class="at">-m</span> <span class="st">&quot;notes draft&quot;</span></span></code></pre></div>
+<pre><code>Saved working directory and index state On main: notes draft</code></pre>
+<p><code>-u</code> includes untracked files, such as the new
+<code>ideas.txt</code>. Without it, untracked files stay in the folder.
+<code>-m</code> names the stash.</p>
+<div class="sourceCode" id="cb29"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> stash list</span></code></pre></div>
+<pre><code>stash@{0}: On main: notes draft</code></pre>
+<div class="sourceCode" id="cb31"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> stash pop</span></code></pre></div>
+<p><code>pop</code> puts the changes back and removes the stash. If the
+files changed in the meantime, <code>pop</code> can conflict like a
+merge; resolve it the same way. Stashes are easy to forget. For anything
+you want to keep for more than an hour, a commit on a branch is
+better.</p>
+<h3 id="getting-a-deleted-branch-back">Getting a deleted branch
+back</h3>
+<p><code>git branch -D</code> deletes a branch with commits that exist
+nowhere else. Git prints the hash when it does:</p>
+<pre><code>Deleted branch idea (was dfa2d5d).</code></pre>
+<p>The commit is still there, like after a <code>reset</code>. Make a
+branch at that hash, or find it with <code>git reflog</code> if the
+message has scrolled away:</p>
+<div class="sourceCode" id="cb33"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> branch idea dfa2d5d</span></code></pre></div>
+<h2 id="asking-claude-to-undo">Asking Claude to undo</h2>
+<p>Claude knows these commands, and in the default permission mode it
+asks before running each one, so you can read the command first. Some
+prompts:</p>
+<pre class="text"><code>Undo your changes to handlers.go but keep the ones in store.go.</code></pre>
+<pre class="text"><code>The last commit has a bug. It is already pushed. Revert it.</code></pre>
+<p>The second prompt says "already pushed". That tells Claude which
+command is right. Without it, Claude has to guess, or ask. Check the
+command it proposes against the table above before you approve, and look
+twice at any <code>reset --hard</code>, <code>push --force</code>,
+<code>clean -f</code> or <code>checkout .</code>: they throw work away.
+<a href="14-permissions-and-settings.html">Chapter 14</a> shows how to
+deny such commands in the project settings.</p>
+<p>Inside a session you also have <code>/rewind</code>, which takes back
+Claude's own file edits without Git (<a
+href="05-why-version-control.html">Chapter 05</a> compares the two).</p>
+<div class="try-this">
+<p>Run <code>bash <a class="src-link" href="../exercises/07/make-mess.sh" target="_blank" rel="noopener">exercises/07/make-mess.sh</a></code> with a new folder
+name. Commit the edit to <code>notes.txt</code>, then remove that commit
+with <code>git reset --hard HEAD~1</code>, and bring it back with the
+help of <code>git reflog</code>. Do it once here, before you need
+it.</p>
+</div>
+<h2 id="homework">Homework</h2>
+<p>Make a new practice folder for each problem.</p>
+<div class="homework">
+<h3 id="problem-1--clean-up-the-mess">Problem 1 — Clean up the mess</h3>
+<p>Run <code>bash make-mess.sh p1</code>. Without losing
+<code>ideas.txt</code>:</p>
+<ol type="1">
+<li>Throw away the unwanted line in <code>notes.txt</code>.</li>
+<li>Undo the "Tidy limits" commit, assuming it has been pushed.</li>
+<li>Put <code>ideas.txt</code> aside with a stash, check that
+<code>git status</code> is clean, then bring it back.</li>
+</ol>
+<p>Write down each command you used.</p>
+<h3 id="problem-2--pick-the-command">Problem 2 — Pick the command</h3>
+<p>Which command fits, and why?</p>
+<ol type="1">
+<li>Claude added a <code>debug.log</code> file you do not want. It is
+untracked.</li>
+<li>You staged <code>main.go</code> by mistake and want it unstaged,
+keeping the edit.</li>
+<li>The last commit message has a typo. Not pushed.</li>
+<li>A commit from last week, pushed, introduced a bug. Several commits
+came after it, in other files.</li>
+<li>You ran <code>git reset --hard HEAD~3</code> and need one of those
+commits back.</li>
+</ol>
+<h3 id="problem-3--one-file-from-the-past">Problem 3 — One file from the
+past</h3>
+<p>Run <code>bash make-mess.sh p3</code>. Bring <code>limits.go</code>
+back to the version in the first commit and commit that, without
+touching <code>notes.txt</code> and <code>ideas.txt</code>. When is this
+better than <code>git revert</code>?</p>
+<h3 id="challenge--deleted-branch">Challenge — Deleted branch</h3>
+<p>In the same folder, commit <code>ideas.txt</code> on a new branch
+<code>idea</code>, go back to <code>main</code>, and delete the branch.
+Git refuses <code>-d</code>; why? Delete it with <code>-D</code>, then
+recover it without scrolling up to the hash.</p>
+</div>
+<p>Stuck or finished? Open the <a
+href="07a-undoing-changes-solutions.html">homework solutions
+page</a>.</p>
+
+    </article>
+    <nav class="pager">
+      <a class="prev" href="07-branches-and-undo-solutions.html">07 Homework solutions</a>
+      <a class="next" href="07a-undoing-changes-solutions.html">07a Homework solutions</a>
+    </nav>
+    <p class="license">Text licensed under <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>. Code in exercises and projects licensed under <a href="https://www.apache.org/licenses/LICENSE-2.0" rel="license">Apache License 2.0</a>.</p>
+  </main>
+</div>
+<script>
+document.querySelectorAll('pre').forEach(function(pre) {
+  var wrap = document.createElement('div');
+  wrap.className = 'code-block';
+  pre.parentNode.insertBefore(wrap, pre);
+  wrap.appendChild(pre);
+
+  var btn = document.createElement('button');
+  btn.className = 'copy-btn';
+  btn.textContent = 'Copy';
+  wrap.appendChild(btn);
+
+  btn.addEventListener('click', function() {
+    var code = pre.querySelector('code') || pre;
+    navigator.clipboard.writeText(code.innerText).then(function() {
+      btn.textContent = 'Copied';
+      btn.classList.add('copied');
+      setTimeout(function() {
+        btn.textContent = 'Copy';
+        btn.classList.remove('copied');
+      }, 1500);
+    }).catch(function() {
+      var range = document.createRange();
+      range.selectNodeContents(code);
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    });
+  });
+});
+</script>
+</body>
+</html>

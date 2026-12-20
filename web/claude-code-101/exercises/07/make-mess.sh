@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Chapter 7 homework: builds a practice repository in a messy state:
+# Chapter 07a: builds a practice repository in a messy state:
 # a bad commit on top of good ones, an unstaged edit, and an untracked
 # file. The homework asks you to clean it up with the commands from
 # the chapter.

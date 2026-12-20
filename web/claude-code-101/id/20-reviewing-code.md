@@ -305,7 +305,7 @@ yang belum di-commit di working tree, termasuk perubahanmu sendiri.
 Jalankan `git status` dulu.
 :::
 
-## PR
+## PR (pekerjaan rumah)
 
 File untuk PR ada di `exercises/20/`.
 

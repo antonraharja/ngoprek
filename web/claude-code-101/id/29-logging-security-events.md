@@ -303,7 +303,7 @@ menginginkannya berbeda:
 - Batasi laju login, catat pembatasannya, dan ketahui kompromi apa saja
   yang dibuat limiter-nya.
 
-## PR
+## PR (pekerjaan rumah)
 
 File: `exercises/29/sample.log` dan `exercises/29/homework/`.
 

@@ -234,9 +234,10 @@ is large, not because several tasks were never separated.
 
 ## More on this chapter
 
-One page goes deeper, with more examples and homework:
+Two pages go deeper, with more examples and homework:
 
 - [13a Working in parallel](13a-working-in-parallel.md)
+- [13b Several terminals, one repository](13b-several-terminals.md)
 
 ## Homework
 

@@ -51,7 +51,7 @@ menunjukkan mode yang aktif. Untuk mulai di mode tertentu, pakai
 
 `acceptEdits` adalah mode kerja yang umum untuk proyek di bawah git: edit
 mudah di-review dan dibatalkan dengan `git diff` dan `git restore`
-([Bab 07](07-branches-and-undo.md)), dan perintah tetap bertanya.
+([Bab 07a](07a-undoing-changes.md)), dan perintah tetap bertanya.
 
 `auto` mengurangi prompt lebih jauh lagi. Ia jaring pengaman, bukan
 jaminan: classifier-nya bisa melewatkan sesuatu, dan ia tidak tahu
@@ -249,7 +249,7 @@ Satu halaman membahasnya lebih dalam, dengan contoh dan PR tambahan:
 
 - [14a Menyusun permission proyek](14a-a-permission-setup.md)
 
-## PR
+## PR (pekerjaan rumah)
 
 ::: homework
 ### Soal 1 — Baca aturannya

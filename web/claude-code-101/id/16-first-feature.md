@@ -351,7 +351,7 @@ Lalu commit, dengan pesan yang menyebut apa yang dilakukan fitur ini:
     POST /snippets and /snippets/{id}, with templates embedded in the binary.
     Invalid input gives 422 with the form filled in again.
 
-## PR
+## PR (pekerjaan rumah)
 
 File-nya ada di `exercises/16/homework/`.
 

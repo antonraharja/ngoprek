@@ -431,7 +431,7 @@ Claude menjalankan `go vet ./...`, dan baca `.claude/hook-input.log`.
 Field mana yang berisi perintahnya? Lepas hook-nya setelah itu.
 :::
 
-## PR
+## PR (pekerjaan rumah)
 
 ::: homework
 ### Soal 1 — Exit code 2

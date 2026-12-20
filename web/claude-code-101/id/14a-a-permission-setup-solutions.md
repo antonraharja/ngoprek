@@ -120,7 +120,7 @@ program Go atau Python yang menghapus folder itu.
 Yang melindungi Snipbox, berurutan:
 
 1. **Git.** Commit sebelum perubahan besar; semua yang di-track bisa
-   dipulihkan ([Bab 07](07-branches-and-undo.md)).
+   dipulihkan ([Bab 07a](07a-undoing-changes.md)).
 2. **Daftar allow yang sempit dan prompt default.** Tidak satu pun
    perintah di atas diizinkan, jadi masing-masing memunculkan prompt, dan
    kamu membacanya.

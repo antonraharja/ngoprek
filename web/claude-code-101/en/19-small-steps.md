@@ -192,7 +192,7 @@ There are several ways back, and they work at different levels.
 | Uncommitted changes in some files are wrong | `git restore <file>`; `git clean -n` then `-f` for new files |
 | A whole uncommitted step should go | `git restore .` and `git clean` |
 | A commit was wrong, and it is already merged or pushed | `git revert <commit>` |
-| A commit on your own unpushed branch was wrong | `git reset` ([Chapter 07](07-branches-and-undo.md)), with care |
+| A commit on your own unpushed branch was wrong | `git reset` ([Chapter 07a](07a-undoing-changes.md)), with care |
 | A whole feature branch was wrong | `git switch main` and delete the branch |
 
 `/rewind` and Git solve different problems. Checkpoints track the

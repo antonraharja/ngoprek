@@ -453,7 +453,7 @@ Satu halaman membahasnya lebih dalam, dengan contoh dan PR tambahan:
 
 - [33a Hook secara detail](33a-hooks-in-detail.md)
 
-## PR
+## PR (pekerjaan rumah)
 
 File PR ada di `exercises/33/homework/`.
 

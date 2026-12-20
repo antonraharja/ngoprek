@@ -120,7 +120,7 @@ Python program that removes the folder.
 What protects Snipbox, in order:
 
 1. **Git.** Commit before a large change; anything tracked can be
-   restored ([Chapter 07](07-branches-and-undo.md)).
+   restored ([Chapter 07a](07a-undoing-changes.md)).
 2. **A narrow allow list and the default prompts.** None of the commands
    above is allowed, so each one prompts, and you read it.
 3. **The sandbox.** Commands can write only in the project and the

@@ -1,20 +1,17 @@
-# 07. Branch dan membatalkan perubahan
+# 07. Branch
 
-Bab 6 membuat deretan commit yang lurus. Bab ini menambahkan dua hal yang
-membuat Git aman dipakai: branch, yang menjauhkan eksperimen dari `main`,
-dan perintah-perintah yang membatalkan perubahan di masing-masing dari tiga
-tempat di Bab 6.
+Bab 6 membuat deretan commit yang lurus. Bab ini menambahkan branch: jalur
+commit terpisah yang menjauhkan eksperimen dari `main`. Kamu membuatnya,
+me-merge-nya, menyelesaikan conflict saat dua branch mengubah baris yang sama,
+dan menjaga daftar branch tetap rapi.
 
-Dua script membuat repository latihan, supaya kamu bisa merusak sesuatu
-dengan sengaja:
+Dua topik terkait punya halaman sendiri: membatalkan perubahan
+([07a](07a-undoing-changes.md)) dan worktree ([07b](07b-worktrees.md)).
 
-- `exercises/07/make-conflict.sh` membuat repository dengan dua branch yang
-  mengubah baris yang sama.
-- `exercises/07/make-mess.sh` membuat repository dengan sebuah commit yang
-  buruk, satu edit yang tidak diinginkan, dan satu file yang harus disimpan.
-
-Jalankan dengan Bash (macOS, Linux, WSL, atau Git Bash di Windows), dan beri
-masing-masing nama folder yang belum ada:
+Script `exercises/07/make-conflict.sh` membuat repository latihan dengan dua
+branch yang mengubah baris yang sama, supaya kamu bisa merusak sesuatu dengan
+sengaja. Jalankan dengan Bash (macOS, Linux, WSL, atau Git Bash di Windows),
+dan beri nama folder yang belum ada:
 
 ```bash
 bash make-conflict.sh conflict-practice
@@ -215,294 +212,97 @@ Baris `<<<<<<<` di file Go adalah error kompilasi, tapi di template, file
 konfigurasi, atau file Markdown bisa lolos tanpa disadari.
 :::
 
-## Undo: perintah mana untuk tempat mana
+## Merawat branch
 
-Setiap perintah undo bekerja di salah satu dari tiga tempat di Bab 6. Pilih
-perintahnya dengan bertanya di mana perubahan yang ingin kamu batalkan
-berada.
-
-| Yang ingin dibatalkan | Perintah | Mengubah riwayat? |
-|---|---|---|
-| Edit di working tree, belum di-stage | `git restore <file>` | Tidak |
-| Perubahan yang sudah di-stage (edit-nya tetap) | `git restore --staged <file>` | Tidak |
-| Commit yang mungkin sudah dimiliki orang lain | `git revert <commit>` | Menambah commit |
-| Commit terakhir, belum di-push | `git reset <commit>` | Ya |
-| Pekerjaan yang ingin disisihkan untuk nanti | `git stash` | Tidak |
-
-Repository latihan dari `make-mess.sh` punya satu dari setiap masalah itu:
+`git branch -v` menampilkan ke mana setiap branch menunjuk. Di repository
+latihan, sebelum merge:
 
 ```bash
-bash make-mess.sh mess
-cd mess
+git branch -v
+```
+
+      friendly e4cd434 Make the greeting friendlier
+    * main     7173a1d Say that the server is running
+
+| Perintah | Fungsinya |
+|---|---|
+| `git branch --no-merged` | Branch dengan commit yang tidak dimiliki branch saat ini |
+| `git branch --merged` | Branch yang bisa dihapus tanpa kehilangan commit |
+| `git branch -m <lama> <baru>` | Ganti nama branch |
+| `git switch -c <nama> <commit>` | Mulai branch dari commit atau branch lain |
+| `git switch -` | Kembali ke branch sebelumnya |
+
+`git switch -c` mulai dari tempat kamu berada. Kalau kamu di `search` lalu
+membuat `fix-login`, branch baru itu juga berisi pekerjaan search yang belum
+selesai. Untuk mulai dari `main` di mana pun kamu berada:
+
+```bash
+git switch -c fix-login main
+```
+
+Ini mudah terjadi dengan Claude: kamu menyelesaikan satu tugas, meminta tugas
+berikutnya "di branch baru", dan branch baru itu tumbuh dari branch yang lama.
+Sebutkan titik awalnya di prompt: "Create a branch `fix-login` from `main`."
+
+### Pindah branch dengan perubahan yang belum di-commit
+
+Perubahan yang belum di-commit adalah milik folder, bukan milik branch. Saat
+kamu pindah, Git membawanya kalau bisa. Kalau branch lain punya versi berbeda
+dari file yang sama, Git menolak:
+
+```bash
+git switch friendly
+```
+
+    error: Your local changes to the following files would be overwritten by checkout:
+    	greeting.go
+    Please commit your changes or stash them before you switch branches.
+    Aborting
+
+Tidak ada yang berubah. Commit di branch saat ini, atau sisihkan perubahannya
+dengan `git stash` ([Bab 07a](07a-undoing-changes.md)).
+
+Yang perlu diwaspadai justru saat Git tidak menolak: kamu pindah ke `main`
+dengan editan di folder, editannya ikut, dan commit berikutnya menaruhnya di
+`main`. Jalankan `git status` sebelum pindah.
+
+Kamu terlanjur mengubah sesuatu di `main` dan belum commit? Perilaku yang sama
+membantu: `git switch -c my-task` membawanya ke branch baru.
+
+### Detached HEAD
+
+Kamu juga bisa men-checkout sebuah commit, bukan branch, untuk melihat kode
+lama:
+
+```bash
+git switch --detach main~1
 git status
 ```
 
-    On branch main
-    Changes not staged for commit:
-      (use "git add <file>..." to update what will be committed)
-      (use "git restore <file>..." to discard changes in working directory)
-    	modified:   notes.txt
+    HEAD is now at 6dfcc5b Add greeting
+    HEAD detached at 6dfcc5b
+    nothing to commit, working tree clean
 
-    Untracked files:
-      (use "git add <file>..." to include in what will be committed)
-    	ideas.txt
+**Detached HEAD** berarti kamu berada di sebuah commit dan tidak di branch
+mana pun. Melihat-lihat dan menjalankan test tidak masalah. Commit yang dibuat
+di sini tidak termasuk branch mana pun, dan tidak terlihat lagi setelah kamu
+pindah. Untuk menyimpannya, buat branch dulu: `git switch -c <nama>`.
+`git switch -` membawamu kembali.
 
-    no changes added to commit (use "git add" and/or "git commit -a")
+## Lebih lanjut tentang bab ini
 
-```bash
-git log --oneline
-```
+Dua halaman melanjutkan dari sini. Baca 07a sebelum mini-proyek; 07b bisa
+menunggu sampai kamu ingin membuka dua pekerjaan sekaligus:
 
-    7ec2754 Tidy limits
-    9fc222a Add notes
-    5b2fdeb Add size limits
+- [07a Membatalkan perubahan](07a-undoing-changes.md): restore, revert,
+  reset, stash, dan kapan memakai yang mana
+- [07b Worktree](07b-worktrees.md): beberapa branch di-checkout di beberapa
+  folder
 
-### git restore
+## PR (pekerjaan rumah)
 
-Buang edit di `notes.txt`:
-
-```bash
-git restore notes.txt
-```
-
-File itu kembali ke versi di commit terakhir. Ini tidak bisa dibatalkan:
-edit yang tidak pernah di-stage atau di-commit tidak tersimpan di mana pun di
-Git.
-
-Ini perintah untuk "Claude mengubah file yang tidak ingin aku ubah". Setelah
-sebuah giliran, `git status` menampilkan daftar file-nya; `git restore` yang
-kamu tolak. Dengan `git restore .` kamu menolak setiap perubahan yang belum
-di-stage di folder itu.
-
-### git revert
-
-Commit "Tidy limits" punya bug: commit itu mengubah batas body dari 20000
-menjadi 20.
-
-```bash
-git show HEAD
-```
-
-```diff
-     Tidy limits
-
-diff --git a/limits.go b/limits.go
-index c08cf69..be52c59 100644
---- a/limits.go
-+++ b/limits.go
-@@ -2,5 +2,5 @@ package main
- 
- const (
- 	maxTitle = 100
--	maxBody  = 20000
-+	maxBody  = 20
- )
-```
-
-`git revert` membuat commit baru yang melakukan kebalikannya:
-
-```bash
-git revert --no-edit HEAD
-git log --oneline
-```
-
-    [main ea625be] Revert "Tidy limits"
-     Date: Wed Dec 16 11:55:27 2026 +0700
-     1 file changed, 1 insertion(+), 1 deletion(-)
-    ea625be Revert "Tidy limits"
-    7ec2754 Tidy limits
-    9fc222a Add notes
-    5b2fdeb Add size limits
-
-Commit yang buruk masih ada di riwayat, begitu juga pembatalannya. Justru itu
-tujuannya: siapa pun yang sudah punya commit buruk itu tidak perlu menulis
-ulang apa pun. Pakai `revert` untuk apa pun yang sudah di-push. Perintah ini
-juga bisa dipakai untuk commit lama di tengah riwayat, selama commit-commit
-sesudahnya tidak dibangun di atas baris yang sama.
-
-### git reset
-
-`git reset` memundurkan branch saat ini ke commit sebelumnya. Commit-commit
-sesudahnya hilang dari branch. Apa yang terjadi dengan perubahannya
-bergantung pada opsinya:
-
-| Opsi | Branch mundur | Staging area | Working tree |
-|---|---|---|---|
-| `--soft` | ya | menyimpan perubahan, dalam keadaan staged | tidak berubah |
-| `--mixed` (default) | ya | di-reset | menyimpan perubahan, belum di-stage |
-| `--hard` | ya | di-reset | **di-reset: perubahannya hilang** |
-
-`--soft` untuk "ulangi commit terakhir": perbaiki pesannya, tambahkan file
-yang terlupa.
-
-```bash
-git reset --soft HEAD~1
-git status --short
-```
-
-    M  limits.go
-
-Perubahannya masih di-stage. Commit lagi dengan pesan yang lebih baik.
-
-Default-nya, `--mixed`, untuk "pecah commit terakhir": perubahannya kembali
-ke working tree, belum di-stage, dan kamu bisa `git add` lalu meng-commit-nya
-per bagian.
-
-```bash
-git reset HEAD~1
-```
-
-    Unstaged changes after reset:
-    M	limits.go
-
-`--hard` membuang perubahannya:
-
-```bash
-git reset --hard HEAD~1
-```
-
-    HEAD is now at b87d287 Add notes
-
-::: warn
-`git reset --hard` menghapus pekerjaan yang belum di-commit di working tree,
-tanpa konfirmasi. Dan jangan `reset` commit yang sudah kamu push: salinan di
-server masih memilikinya, dan push berikutnya ditolak atau, kalau dipaksa,
-menghapusnya juga untuk semua orang lain. Untuk commit yang sudah di-push,
-pakai `revert`.
-:::
-
-Commit yang dihapus oleh `reset` tidak langsung hilang. Misalkan di
-repository `make-mess.sh` yang baru kamu menjalankan `git reset --hard HEAD~2`
-dan menghapus "Add notes" dan "Tidy limits". `git reflog` menampilkan setiap
-posisi yang pernah ditempati branch:
-
-```bash
-git reflog
-```
-
-    d9f762b HEAD@{0}: reset: moving to HEAD~2
-    46b7291 HEAD@{1}: commit: Tidy limits
-    c9a492c HEAD@{2}: commit: Add notes
-    d9f762b HEAD@{3}: commit (initial): Add size limits
-
-```bash
-git reset --hard HEAD@{1}
-```
-
-    HEAD is now at 46b7291 Tidy limits
-
-Reflog bersifat lokal dan entri-entrinya kedaluwarsa setelah beberapa minggu,
-tapi untuk momen "aku baru saja me-reset hal yang salah" itu sudah cukup.
-Perubahan yang belum di-commit tidak ada di reflog; itulah sebabnya kamu
-commit sebelum prompt besar.
-
-### git stash
-
-Stash menyisihkan perubahan saat ini dan meninggalkan working tree yang
-bersih. Pakai saat kamu butuh tree yang bersih sekarang (untuk pindah branch,
-atau supaya Claude memulai tugas dari keadaan yang diketahui) dan ingin
-perubahanmu kembali nanti.
-
-```bash
-git stash push -u -m "notes draft"
-```
-
-    Saved working directory and index state On main: notes draft
-
-`-u` mengikutsertakan file untracked, seperti `ideas.txt` yang baru. Tanpa
-itu, file untracked tetap di folder. `-m` memberi nama stash-nya.
-
-```bash
-git stash list
-```
-
-    stash@{0}: On main: notes draft
-
-```bash
-git stash pop
-```
-
-`pop` mengembalikan perubahannya dan menghapus stash. Kalau file-file berubah
-sementara itu, `pop` bisa conflict seperti merge; selesaikan dengan cara yang
-sama. Stash mudah terlupa. Untuk apa pun yang ingin kamu simpan lebih dari
-satu jam, commit di sebuah branch lebih baik.
-
-## Meminta Claude membatalkan
-
-Claude tahu perintah-perintah ini, dan di permission mode default ia bertanya
-sebelum menjalankan masing-masing, jadi kamu bisa membaca perintahnya lebih
-dulu. Beberapa prompt:
-
-```text
-Undo your changes to handlers.go but keep the ones in store.go.
-```
-
-```text
-The last commit has a bug. It is already pushed. Revert it.
-```
-
-Prompt kedua menyebut "already pushed". Itu memberi tahu Claude perintah mana
-yang tepat. Tanpa itu, Claude harus menebak, atau bertanya. Bandingkan
-perintah yang diusulkannya dengan tabel di atas sebelum kamu menyetujuinya,
-dan lihat dua kali setiap `reset --hard`, `push --force`, `clean -f`, atau
-`checkout .`: perintah-perintah itu membuang pekerjaan. Bab 14 menunjukkan
-cara menolak perintah seperti itu di setting project.
-
-## Worktree
-
-Branch memungkinkan kamu memisahkan dua jalur pekerjaan, tapi hanya ada satu
-working tree: untuk mengerjakan `fix-notes` kamu harus pindah dari `main`.
-**Worktree** adalah folder kerja kedua dari repository yang sama, di branch
-lain:
-
-```bash
-git worktree add ../snipbox-fix -b fix-notes
-git worktree list
-```
-
-    Preparing worktree (new branch 'fix-notes')
-    HEAD is now at a886df6 Add search stub
-    /home/ana/snipbox     a886df6 [main]
-    /home/ana/snipbox-fix a886df6 [fix-notes]
-
-Kedua folder berbagi riwayat yang sama. Commit yang dibuat di satu folder
-terlihat dari folder lainnya. Hapus worktree setelah selesai:
-
-```bash
-git worktree remove ../snipbox-fix
-```
-
-Worktree memungkinkan dua session Claude bekerja bersamaan tanpa mengedit
-file yang sama: satu di setiap folder, masing-masing di branch sendiri.
-Claude Code bisa membuatnya sendiri:
-
-```bash
-claude --worktree fix-notes
-```
-
-Perintah ini membuat `.claude/worktrees/fix-notes/` di branch baru bernama
-`worktree-fix-notes` dan memulai session di sana. `-w` adalah bentuk
-pendeknya, dan tanpa nama Claude Code membuatkan satu. Itulah sebabnya
-`.gitignore` di Bab 6 punya baris untuk `.claude/worktrees/`.
-
-::: note
-Worktree baru hanya berisi file yang dilacak. `.env` dan database lokalmu
-tidak ikut tersalin. Claude Code membaca file `.worktreeinclude` (dengan
-sintaks `.gitignore`) yang berisi daftar file untracked untuk disalin ke
-worktree baru.
-:::
-
-::: try-this
-Buat dua worktree dari sebuah repository latihan. Di masing-masing, ubah file
-yang berbeda lalu commit. Kemudian, dari folder utama, merge kedua branch ke
-`main`. Seharusnya tidak muncul conflict, karena kedua branch menyentuh file
-yang berbeda.
-:::
-
-## PR
-
-Semua soal memakai kedua script latihan. Buat folder latihan baru untuk
-setiap soal. Prompt dari bab ini ada di `exercises/07/prompts.txt`.
+Buat folder latihan baru untuk setiap soal. Prompt dari bab ini ada di
+`exercises/07/prompts.txt`.
 
 ::: homework
 ### Soal 1 — Selesaikan sebuah conflict
@@ -512,30 +312,23 @@ Selesaikan conflict-nya supaya program mencetak `Snipbox is running` lalu, di
 baris kedua, `Hi there, welcome to snipbox`. Tuntaskan merge-nya. Tampilkan
 graph-nya dengan `git log --oneline --graph`.
 
-### Soal 2 — Bereskan kekacauannya
+### Soal 2 — Dari mana branch dimulai?
 
-Jalankan `bash make-mess.sh p2`. Tanpa kehilangan `ideas.txt`:
+Jalankan `bash make-conflict.sh p2`. Pindah ke `friendly`, lalu buat dua
+branch: `from-here` tanpa menyebut titik awal, dan `from-main` yang dimulai
+dari `main`. Pakai `git log --oneline` di masing-masing untuk menunjukkan
+bedanya. Lalu ganti nama `from-here` menjadi `greeting-2` dan tampilkan branch
+yang belum di-merge ke `main`.
 
-1. Buang baris yang tidak diinginkan di `notes.txt`.
-2. Batalkan commit "Tidy limits", dengan anggapan commit itu sudah di-push.
-3. Sisihkan `ideas.txt` dengan stash, periksa bahwa `git status` bersih, lalu
-   kembalikan.
+### Soal 3 — Editan di branch yang salah
 
-Catat setiap perintah yang kamu pakai.
+Kamu di `main`. Kamu meminta Claude membuat perubahan, ia mengedit
+`greeting.go`, dan baru sekarang kamu sadar belum membuat branch.
 
-### Soal 3 — Pilih perintahnya
-
-Perintah mana yang cocok, dan mengapa?
-
-1. Claude menambahkan file `debug.log` yang tidak kamu inginkan. File itu
-   untracked.
-2. Kamu tidak sengaja men-stage `main.go` dan ingin membatalkan stage-nya,
-   dengan edit tetap ada.
-3. Pesan commit terakhir ada typo. Belum di-push.
-4. Sebuah commit dari minggu lalu, sudah di-push, memasukkan bug. Beberapa
-   commit datang sesudahnya, di file lain.
-5. Kamu menjalankan `git reset --hard HEAD~3` dan butuh salah satu commit itu
-   kembali.
+1. Belum ada yang di-commit. Apa yang kamu jalankan?
+2. Claude juga sudah meng-commit-nya, di `main`, belum di-push. Apa yang kamu
+   jalankan? (Kamu butuh satu perintah dari
+   [Bab 07a](07a-undoing-changes.md).)
 
 ### Tantangan — Conflict yang sama, dengan Claude
 

@@ -49,6 +49,7 @@ HEAD is now at b602fae Snipbox v2
 Sekarang buka satu terminal di `../snipbox-utc` dan satu lagi di
 `../snipbox-password`, lalu jalankan `claude` di masing-masing. Setiap
 session hanya melihat folder dan branch-nya sendiri.
+[Bab 13b](13b-several-terminals.md) membahas susunan ini, tab demi tab.
 
 Sebuah branch hanya bisa di-checkout di satu worktree pada satu waktu.
 Di folder utama:
@@ -98,8 +99,8 @@ nama, Claude Code membuatkan satu. Detail dari dokumentasi:
   (`worktree.baseRef` bernilai `"fresh"`). Set ke `"head"` untuk mulai
   dari branch tempat kamu berada.
 - File `.worktreeinclude` di root repository, dengan sintaks
-  `.gitignore`, mendaftar file untracked yang disalin ke setiap worktree
-  baru.
+  `.gitignore`, mendaftar file yang disalin ke setiap worktree baru.
+  Hanya file yang juga dikecualikan `.gitignore` yang disalin.
 - Saat kamu keluar dari session dengan normal, worktree yang dibuat tanpa
   nama dihapus; untuk yang bernama, Claude Code bertanya.
 - `claude --worktree "#1234"` memulai worktree dari pull request 1234.
@@ -284,7 +285,7 @@ folder baru. Ubah judul di `app-title/page.html` dan footer di
 lagi.
 :::
 
-## PR
+## PR (pekerjaan rumah)
 
 ::: homework
 ### Soal 1 — Tugas mana yang paralel?

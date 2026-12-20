@@ -246,7 +246,7 @@ Satu halaman membahasnya lebih dalam, dengan contoh dan PR tambahan:
 
 - [12a CLAUDE.md yang tumbuh](12a-growing-claude-md.md)
 
-## PR
+## PR (pekerjaan rumah)
 
 ::: homework
 ### Soal 1 — Pangkas

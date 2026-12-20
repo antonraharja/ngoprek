@@ -407,7 +407,7 @@ dan tolak prompt-nya. Aturan mana yang menghentikan yang pertama, dan
 kenapa yang kedua sampai kepadamu sebagai prompt?
 :::
 
-## PR
+## PR (pekerjaan rumah)
 
 ::: homework
 ### Soal 1 — Aturan mana yang memutuskan
