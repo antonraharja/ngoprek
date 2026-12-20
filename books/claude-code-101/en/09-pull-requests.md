@@ -301,6 +301,12 @@ change, push it, and open a pull request with `gh pr create`. Merge it with
 `git log --oneline`: how many commits did the branch become?
 :::
 
+## More on this chapter
+
+One page goes deeper, with more examples and homework:
+
+- [09a A pull request in review](09a-a-pull-request-in-review.html)
+
 ## Homework
 
 Files are in `exercises/09/homework/`. Prompts for this chapter are in

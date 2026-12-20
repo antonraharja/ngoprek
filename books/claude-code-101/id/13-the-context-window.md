@@ -241,11 +241,12 @@ tugasnya besar, bukan karena beberapa tugas tidak pernah dipisahkan.
 
 ## Lebih lanjut tentang bab ini
 
-Satu halaman membahasnya lebih dalam, dengan contoh dan PR tambahan:
+Dua halaman membahasnya lebih dalam, dengan contoh dan PR tambahan:
 
 - [13a Bekerja paralel](13a-working-in-parallel.html)
+- [13b Beberapa terminal, satu repository](13b-several-terminals.html)
 
-## PR
+## PR (pekerjaan rumah)
 
 ::: homework
 ### Soal 1 — Clear, compact, atau lanjutkan?

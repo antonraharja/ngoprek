@@ -275,7 +275,7 @@ hitung berapa baris yang menyebut perintah, file, fungsi, atau nilai.
 Baris-baris itulah yang mengubah tindakan Claude.
 :::
 
-## PR
+## PR (pekerjaan rumah)
 
 ::: homework
 ### Soal 1 — Dari kesalahan menjadi aturan

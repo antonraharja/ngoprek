@@ -198,7 +198,7 @@ berbeda.
 | Perubahan yang belum di-commit di beberapa file salah | `git restore <file>`; `git clean -n` lalu `-f` untuk file baru |
 | Seluruh langkah yang belum di-commit harus dibuang | `git restore .` dan `git clean` |
 | Sebuah commit salah, dan sudah di-merge atau di-push | `git revert <commit>` |
-| Sebuah commit di branch-mu sendiri yang belum di-push salah | `git reset` ([Bab 07](07-branches-and-undo.html)), dengan hati-hati |
+| Sebuah commit di branch-mu sendiri yang belum di-push salah | `git reset` ([Bab 07a](07a-undoing-changes.html)), dengan hati-hati |
 | Seluruh branch fitur salah | `git switch main` dan hapus branch-nya |
 
 `/rewind` dan Git menyelesaikan masalah yang berbeda. Checkpoint melacak
@@ -281,7 +281,7 @@ dipulihkan `/rewind` dan apa yang tidak.
   tetapi juga mengubah penanganan error di tempat lain adalah commit yang
   tidak bisa di-review atau di-revert dengan bersih oleh siapa pun.
 
-## PR
+## PR (pekerjaan rumah)
 
 File-nya ada di `exercises/19/homework/`.
 

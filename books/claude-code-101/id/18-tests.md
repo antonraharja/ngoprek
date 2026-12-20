@@ -328,7 +328,7 @@ Mulai sekarang, prompt fitur menyertakan test-nya:
 
 Dan `go test ./...` dijalankan sebelum setiap commit.
 
-## PR
+## PR (pekerjaan rumah)
 
 Kerjakan di repository Snipbox-mu. Solusinya berupa file Go di
 `exercises/18/homework/solutions/` yang bisa kamu salin ke sebelah test

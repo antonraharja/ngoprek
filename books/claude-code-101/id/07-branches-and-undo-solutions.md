@@ -1,7 +1,6 @@
-# 07. Branch dan membatalkan perubahan — Solusi PR
+# 07. Branch — Solusi PR
 
-Script latihannya adalah `exercises/07/make-conflict.sh` dan
-`exercises/07/make-mess.sh`. Hash milikmu akan berbeda dari yang ditampilkan.
+Script latihannya adalah `exercises/07/make-conflict.sh`. Hash milikmu akan berbeda dari yang ditampilkan.
 
 ## Soal 1 — Selesaikan sebuah conflict
 
@@ -56,68 +55,62 @@ penyelesaiannya bisa dikompilasi dan melakukan apa yang diminta.
 - Menjalankan `git commit` sebelum `git add`. Git menolak selama file itu
   masih ditandai unmerged.
 
-## Soal 2 — Bereskan kekacauannya
+## Soal 2 — Dari mana branch dimulai?
 
-**Cara memikirkannya.** Tiga masalah, tiga tempat: edit di `notes.txt` ada di
-working tree (`restore`), commit yang buruk ada di riwayat yang sudah di-push
-(`revert`), dan `ideas.txt` untracked (`stash -u`).
+**Cara memikirkannya.** Branch baru dimulai di commit tempat kamu berada,
+kecuali kamu menyebut commit lain setelah nama branch-nya.
 
 **Solusi.**
 
 ```bash
-bash make-mess.sh p2
+bash make-conflict.sh p2
 cd p2
-git restore notes.txt
-git revert --no-edit HEAD
-git stash push -u -m ideas
-git status
-git stash pop
+git switch friendly
+git switch -c from-here
+git switch -c from-main main
+git log --oneline from-here
+git log --oneline from-main
+git branch -m from-here greeting-2
+git switch main
+git branch --no-merged
 ```
 
-    [main 872d678] Revert "Tidy limits"
-     Date: Wed Dec 16 11:59:59 2026 +0700
-     1 file changed, 1 insertion(+), 1 deletion(-)
-    Saved working directory and index state On main: ideas
-    On branch main
-    nothing to commit, working tree clean
-    Already up to date.
-    On branch main
-    Untracked files:
-      (use "git add <file>..." to include in what will be committed)
-    	ideas.txt
-
-    nothing added to commit but untracked files present (use "git add" to track)
-    Dropped refs/stash@{0} (e5be71615cb747f4913948eafea1f6143548d58c)
-
-`grep maxBody limits.go` sekarang menampilkan `20000` lagi.
+`from-here` punya "Make the greeting friendlier" dan "Add greeting".
+`from-main` punya "Say that the server is running" dan "Add greeting".
+Perintah terakhir menampilkan `friendly` dan `greeting-2`: keduanya berisi
+commit yang tidak dimiliki `main`.
 
 **Kesalahan yang sering terjadi.**
 
-- Menjalankan `git stash` tanpa `-u`. `ideas.txt` untracked, jadi tetap di
-  folder dan working tree tidak bersih.
-- Melakukan stash *lebih dulu*. `git stash -u` juga akan menyimpan edit yang
-  tidak diinginkan di `notes.txt`, dan edit itu kembali saat `pop`.
-- `git reset --hard HEAD~1` untuk langkah 2. Itu memperbaiki repository lokal,
-  tapi soalnya menyebut commit itu sudah di-push.
+- Menjalankan `git branch --no-merged` saat berada di `friendly`. Perintah itu
+  membandingkan dengan branch saat ini, jadi jawabannya berubah sesuai
+  tempatmu. `git branch --no-merged main` sama hasilnya dari mana pun.
 
-## Soal 3 — Pilih perintahnya
+## Soal 3 — Editan di branch yang salah
 
 **Solusi.**
 
-1. `rm debug.log`, atau `git clean -n` untuk menampilkan file untracked lalu
-   `git clean -f debug.log` untuk menghapusnya. `git restore` tidak berlaku:
-   Git tidak menyimpan versi apa pun dari file untracked. Kalau Claude terus
-   membuat file seperti itu, tambahkan satu baris ke `.gitignore`.
-2. `git restore --staged main.go`. Edit-nya tetap di working tree.
-3. `git commit --amend`, yang mengganti commit terakhir dengan commit baru dan
-   membuka editor dengan pesan lama. `git reset --soft HEAD~1` lalu commit baru
-   melakukan hal yang sama dalam dua langkah.
-4. `git revert <hash>`. Perintah ini bisa dipakai untuk commit di tengah
-   riwayat; commit-commit sesudahnya ada di file lain, jadi tidak diharapkan
-   ada conflict.
-5. `git reflog`, cari baris commit itu, lalu `git reset --hard` ke entri
-   tersebut (atau `git switch -c rescue <hash>` untuk menaruhnya di branch baru
-   tanpa menyentuh branch saat ini).
+1. `git switch -c my-task`. Editan yang belum di-commit ikut pindah, dan
+   `main` tidak pernah mendapat commit.
+2. Buat branch di commit itu, lalu mundurkan `main`:
+
+   ```bash
+   git switch -c my-task
+   git branch -f main HEAD~1
+   ```
+
+   `git branch -f main HEAD~1` memindahkan nama `main` ke commit sebelumnya.
+   Kamu berada di `my-task`, jadi tidak ada file yang berubah. Dengan perintah
+   dari 07a: `git branch my-task` saat di `main`, lalu
+   `git reset --hard HEAD~1`. Periksa `git status` dulu: `--hard` juga
+   menghapus editan yang belum di-commit.
+
+**Kesalahan yang sering terjadi.**
+
+- `git reset --hard` sebelum branch-nya ada. Commit itu lalu hanya ada di
+  reflog.
+- Melakukan ini setelah push. Orang lain mungkin sudah punya commit itu; pakai
+  revert.
 
 ## Tantangan — Conflict yang sama, dengan Claude
 

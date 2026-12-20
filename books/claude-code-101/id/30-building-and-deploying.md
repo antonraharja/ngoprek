@@ -423,7 +423,7 @@ Claude bisa menuliskan perintah-perintah ini untukmu. Jangan biarkan ia
 menjalankannya ke server production dari session di laptopmu. Jalankan
 sendiri, dan baca setiap perintah lebih dulu.
 
-## PR
+## PR (pekerjaan rumah)
 
 File PR ada di `exercises/30/homework/`, dan prompt-nya di
 `exercises/30/homework/prompts.txt`.

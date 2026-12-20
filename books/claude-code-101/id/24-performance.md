@@ -314,7 +314,7 @@ berarti, dan prompt yang meminta Claude "membuat login lebih cepat" bisa
 menghasilkan cost bcrypt yang lebih rendah, dan itu kemunduran keamanan.
 Tambahkan satu baris di `CLAUDE.md`: "Do not change the bcrypt cost."
 
-## PR
+## PR (pekerjaan rumah)
 
 File untuk PR ada di `exercises/24/`.
 

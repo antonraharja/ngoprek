@@ -134,12 +134,12 @@ Kemungkinan hasil, dan apa yang harus dilakukan:
 
 - **Satu commit berisi kedua perubahan.** Claude menggabungkannya. Itu tidak
   salah, tapi keduanya tidak berhubungan, jadi dua commit lebih baik. Minta:
-  "Split the last commit into two commits, one per change." Bab 7
+  "Split the last commit into two commits, one per change." Bab 07a
   menjelaskan `git reset` yang akan dipakainya.
 - **Dua commit, masing-masing satu file, subjeknya cocok.** Selesai.
 - **Ada file tambahan di sebuah commit**, misalnya binary hasil build.
   `.gitignore`-mu kurang satu baris. Perbaiki `.gitignore` dulu, lalu
-  keluarkan file itu dari commit (Bab 7).
+  keluarkan file itu dari commit (Bab 07a).
 
 ## Tantangan — Siapa yang mengubahnya
 

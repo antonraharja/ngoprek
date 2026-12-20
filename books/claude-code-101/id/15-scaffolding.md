@@ -362,7 +362,7 @@ perbaikan yang lebih murah daripada berdebat dengan hasilnya:
 Dalam setiap kasus, perbaiki juga penyebabnya: prompt yang terlalu
 terbuka, atau aturan yang belum ada di `CLAUDE.md`.
 
-## PR
+## PR (pekerjaan rumah)
 
 File-nya ada di `exercises/15/homework/`.
 

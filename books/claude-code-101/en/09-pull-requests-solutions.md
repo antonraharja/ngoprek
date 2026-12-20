@@ -60,7 +60,7 @@ has one answer for each line. The pattern behind them:
 - Messages that name a file ("Updated handlers.go") should name the
   behavior that changed instead.
 - Messages with "and" are often several commits. Split them, with
-  `git reset HEAD~1` and staging in parts (Chapter 7), before the pull
+  `git reset HEAD~1` and staging in parts (Chapter 07a), before the pull
   request.
 - Messages about the process ("changes requested by reviewer") should
   describe the change itself; the review conversation is on GitHub.

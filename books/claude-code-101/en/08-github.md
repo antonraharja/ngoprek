@@ -380,6 +380,12 @@ bring it into the first folder with `git fetch`, `git log
 main..origin/main` and `git pull`.
 :::
 
+## More on this chapter
+
+One page goes deeper, with more examples and homework:
+
+- [08a Working with remotes](08a-working-with-remotes.html)
+
 ## Homework
 
 The prompts for this chapter are in `exercises/08/prompts.txt`.

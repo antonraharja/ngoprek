@@ -176,7 +176,7 @@ Baris-baris Claude Code adalah file pribadi. `CLAUDE.local.md` berisi
 catatanmu sendiri untuk Claude tentang project ini,
 `.claude/settings.local.json` berisi permission yang kamu setujui untuk
 dirimu sendiri (Bab 14), dan `.claude/worktrees/` adalah tempat
-`claude --worktree` menaruh salinan kerja tambahan (Bab 7). `CLAUDE.md` dan
+`claude --worktree` menaruh salinan kerja tambahan (Bab 07b). `CLAUDE.md` dan
 `.claude/settings.json` yang dipakai bersama di-commit; Bab 12 dan Bab 14
 menjelaskannya.
 
@@ -518,7 +518,7 @@ Stage the changes and show me the commit message you would use.
 Do not commit until I say yes.
 ```
 
-Kalau sebuah commit salah dan belum kamu push, Bab 7 menunjukkan cara
+Kalau sebuah commit salah dan belum kamu push, Bab 07a menunjukkan cara
 memperbaikinya.
 
 ::: try-this
@@ -527,7 +527,13 @@ kamu menyetujui perintah `git commit`, baca pesannya di prompt persetujuan.
 Setelah commit, jalankan `git show --stat HEAD` dan bandingkan.
 :::
 
-## PR
+## Lebih lanjut tentang bab ini
+
+Satu halaman membahasnya lebih dalam, dengan contoh dan PR tambahan:
+
+- [06a Membaca riwayat dan staging per bagian](06a-reading-history.html)
+
+## PR (pekerjaan rumah)
 
 File-nya ada di `exercises/06/homework/`.
 

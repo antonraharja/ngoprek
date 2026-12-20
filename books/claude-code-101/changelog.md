@@ -7,6 +7,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-20
+
+### Added
+
+- Continuation page 13b Several terminals, one repository, in English and
+  Indonesian, with practice files, homework and solutions: what terminals in
+  one folder share, one tab per worktree, finding sessions again, tmux,
+  background sessions. Chapters 07b, 13 and 13a link to it.
+- Part 2, in both languages, with homework and solutions: 06a Reading history
+  and staging in parts, 07a Undoing changes, 07b Worktrees, 08a Working with
+  remotes, 09a A pull request in review. Practice scripts for 06a, 08a and 09a.
+
+### Changed
+
+- Chapter 07 covers branches only: undo moved to 07a, worktrees to 07b. New
+  sections on managing branches, switching with uncommitted changes and
+  detached HEAD. The file name is unchanged.
+- Indonesian homework sections are headed "PR (pekerjaan rumah)".
+
+### Fixed
+
+- Chapters 07b and 13a: `.worktreeinclude` copies only files that `.gitignore`
+  also excludes.
+
 ## [1.1.0] - 2026-12-16
 
 ### Added

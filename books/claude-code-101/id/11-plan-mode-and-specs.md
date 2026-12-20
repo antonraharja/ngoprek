@@ -219,7 +219,7 @@ Satu halaman membahasnya lebih dalam, dengan contoh dan PR tambahan:
 
 - [11a Membaca plan baris demi baris](11a-a-plan-line-by-line.html)
 
-## PR
+## PR (pekerjaan rumah)
 
 ::: homework
 ### Soal 1 — Review sebuah rencana

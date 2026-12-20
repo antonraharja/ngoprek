@@ -173,7 +173,7 @@ The Claude Code lines are personal files. `CLAUDE.local.md` holds your own
 notes for Claude about this project, `.claude/settings.local.json` holds
 permissions you approved for yourself (Chapter 14), and
 `.claude/worktrees/` is where `claude --worktree` puts extra working
-copies (Chapter 7). The shared `CLAUDE.md` and `.claude/settings.json` are
+copies (Chapter 07b). The shared `CLAUDE.md` and `.claude/settings.json` are
 committed; Chapter 12 and Chapter 14 explain them.
 
 After saving `.gitignore`, `git status` shows:
@@ -510,7 +510,7 @@ Stage the changes and show me the commit message you would use.
 Do not commit until I say yes.
 ```
 
-If a commit is wrong and you have not pushed it yet, Chapter 7 shows how
+If a commit is wrong and you have not pushed it yet, Chapter 07a shows how
 to fix it.
 
 ::: try-this
@@ -518,6 +518,12 @@ Make a small change to `main.go`, then ask Claude to commit it. Before you
 approve the `git commit` command, read the message in the prompt. After
 the commit, run `git show --stat HEAD` and compare.
 :::
+
+## More on this chapter
+
+One page goes deeper, with more examples and homework:
+
+- [06a Reading history and staging in parts](06a-reading-history.html)
 
 ## Homework
 

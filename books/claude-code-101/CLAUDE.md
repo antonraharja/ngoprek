@@ -16,7 +16,7 @@ cd projects/06-snipbox-release/finished && go test ./...  # test the final app
 | Part | Chapters | Project |
 |---|---|---|
 | 1 Getting ready | 01-04: what Claude Code is, what you need, install and first session, how a session works | `project-00-explore-a-repo` |
-| 2 Git and GitHub | 05-09: why version control, Git basics, branches and undo, GitHub, pull requests | `project-01-first-repo` |
+| 2 Git and GitHub | 05-09: why version control, Git basics, branches (undo in 07a, worktrees in 07b), GitHub, pull requests | `project-01-first-repo` |
 | 3 Talking to Claude | 10-14: prompts, plan mode and specs, CLAUDE.md and memory, the context window, permissions and settings | `project-02-snipbox-spec` |
 | 4 Building the app | 15-19: scaffolding, first feature, running and debugging, tests, small steps and commits | `project-03-snipbox-v1` |
 | 5 Improving it | 20-24: reviewing Claude's code, refactoring, adding accounts, UI, performance | `project-04-snipbox-v2` |
@@ -63,7 +63,10 @@ Claude Code reads `.claude/` directories and `.gitignore` files, and the site hi
 - **Prompts** are shown in fenced `text` blocks, the reader's shell commands in `bash` blocks.
 - **Numbering**: chapters, their exercise folders, and homework share a zero-padded number.
 - **Pedagogy pattern**: each chapter has "Try this" callouts and a "Homework" section. Chapters whose homework has checkable answers have a solutions page. Each part ends with a project that uses only what was taught up to that point. `project-NN-*` has NN = part number minus one.
-- **Continuation pages**: `NNa-slug.md` expands Chapter NN without new numbering (10a, 11a, 12a, 13a, 14a, 33a). In `summary.md` it is a child of the chapter, after the chapter's solutions page, followed by its own solutions page; the chapter links to it under "More on this chapter" ("Lebih lanjut tentang bab ini"). Its files are `exercises/NN/practice/NNa-*` and `exercises/NN/homework/NNa-NN-*`, solutions in `exercises/NN/homework/solutions/NNa-NN-*`.
+- **Continuation pages**: `NNa-slug.md` expands Chapter NN without new numbering (06a, 07a, 07b, 08a, 09a, 10a, 11a, 12a, 13a, 13b, 14a, 33a). In `summary.md` it is a child of the chapter, after the chapter's solutions page, followed by its own solutions page; the chapter links to it under "More on this chapter" ("Lebih lanjut tentang bab ini"). Its files are `exercises/NN/practice/NNa-*` and `exercises/NN/homework/NNa-NN-*`, solutions in `exercises/NN/homework/solutions/NNa-NN-*`.
+- **Chapter 07** covers branches only. Its file name `07-branches-and-undo.md` is older than the split and stays, so that published URLs keep working.
+- **Homework heading in `id/`**: `## PR (pekerjaan rumah)`, because "PR" alone reads as pull request in this book.
+- **Practice scripts** `06a-*`, `08a-*` and `09a-*` use fixed names and dates, so the hashes in the text match the reader's. Change a script, then update every hash on its page.
 - **Exercise layout**: `exercises/NN/` holds prompts (`prompts.txt`), example files (CLAUDE.md, settings, hook scripts, specs) and small code samples. `homework/` holds starters, `homework/solutions/` the answers. Prompt files are `.txt` so the site shows them as text.
 - **Platforms**: Claude Code runs on macOS, Linux and Windows (native or WSL 2). Commands are shown for a Bash shell (macOS, Linux, WSL, Git Bash), with Windows notes where they differ.
 

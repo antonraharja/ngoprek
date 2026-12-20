@@ -230,7 +230,7 @@ List what you removed and why.
 Lalu ambil screenshot lagi. Aturan yang terlihat tidak dipakai mungkin milik
 keadaan halaman yang tidak kamu coba, seperti pesan error atau pager.
 
-## PR
+## PR (pekerjaan rumah)
 
 File untuk PR ada di `exercises/23/`.
 

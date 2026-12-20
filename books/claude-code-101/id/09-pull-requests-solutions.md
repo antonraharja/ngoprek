@@ -63,7 +63,7 @@ jawaban untuk setiap baris. Pola di baliknya:
 - Pesan yang menyebut nama file ("Updated handlers.go") sebaiknya menyebut
   perilaku yang berubah.
 - Pesan dengan kata "and" sering kali berisi beberapa commit. Pecah, dengan
-  `git reset HEAD~1` dan staging per bagian (Bab 7), sebelum pull request.
+  `git reset HEAD~1` dan staging per bagian (Bab 07a), sebelum pull request.
 - Pesan tentang prosesnya ("changes requested by reviewer") sebaiknya
   menggambarkan perubahannya sendiri; percakapan review ada di GitHub.
 

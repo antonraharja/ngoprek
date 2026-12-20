@@ -129,7 +129,7 @@ perubahan dengan pesan yang menjelaskan apa dan mengapa, maka:
 - kamu bisa membaca riwayatnya dan memahami bagaimana kode sampai di sini,
 - reviewer, manusia atau Claude, bisa melihat satu commit setiap kali,
 - perubahan yang buruk bisa dibatalkan sendirian, tanpa kehilangan perubahan
-  baik di sekitarnya (Bab 7, `git revert`),
+  baik di sekitarnya (Bab 07a, `git revert`),
 - `git log -S` dan `git blame` bisa menemukan commit mana yang memasukkan
   sebuah baris, langkah pertama dari kebanyakan perburuan bug.
 
@@ -183,15 +183,16 @@ perintah:
 - **"Refactor-nya merusak sesuatu, tapi di tengahnya aku juga memperbaiki
   sebuah bug."** Dengan commit kecil, `git revert` membatalkan commit
   refactor dan menyimpan perbaikannya.
-- **"Perubahan mana yang membuat test gagal?"** `git bisect` (tidak dibahas
-  di buku ini) bisa mencari di riwayat commit pertama yang gagal.
+- **"Perubahan mana yang membuat test gagal?"** `git bisect`
+  (Bab 06a) bisa mencari di riwayat commit pertama yang gagal.
 - **"Aku perlu menunjukkan ke seseorang apa yang aku ubah."** Push sebuah
   branch dan buka pull request.
 
 ::: try-this
 Ingat terakhir kali kamu kehilangan pekerjaan, atau merusak sesuatu dan tidak
 tahu bagaimana. Tulis perintah mana dari daftar di atas yang akan membantu.
-Kamu akan bertemu semuanya di Bab 6 dan 7.
+Kamu akan bertemu semuanya di Bab 6 sampai 9
+dan halaman lanjutannya.
 :::
 
 ## Yang kamu perlukan untuk bagian ini
@@ -209,7 +210,7 @@ kedua keterampilan itu diperlukan: kamu harus bisa membaca dan menjalankan
 setiap perintah Git yang dijalankan Claude untukmu, dan tahu kapan hasilnya
 salah.
 
-## PR
+## PR (pekerjaan rumah)
 
 PR ini tidak punya satu jawaban yang benar, jadi tidak ada halaman solusi.
 

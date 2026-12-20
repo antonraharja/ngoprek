@@ -132,12 +132,12 @@ Possible results, and what to do:
 
 - **One commit with both changes.** Claude grouped them. That is not
   wrong, but they are unrelated, so two commits are better. Ask: "Split
-  the last commit into two commits, one per change." Chapter 7 explains
+  the last commit into two commits, one per change." Chapter 07a explains
   the `git reset` it will use.
 - **Two commits, one file each, subjects match.** Done.
 - **An extra file in a commit**, such as a built binary. Your
   `.gitignore` is missing a line. Fix `.gitignore` first, then remove the
-  file from the commit (Chapter 7).
+  file from the commit (Chapter 07a).
 
 ## Challenge — Who changed it
 

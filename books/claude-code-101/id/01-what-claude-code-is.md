@@ -217,7 +217,7 @@ kamu mem-build dan me-release-nya.
 Kamu tidak perlu menguasai Go; buku ini menjelaskan apa yang dilakukan
 kodenya. Tapi kamu perlu membacanya. Justru itu intinya.
 
-## PR
+## PR (pekerjaan rumah)
 
 Soal-soal ini tidak butuh software, cukup editor teks atau kertas.
 

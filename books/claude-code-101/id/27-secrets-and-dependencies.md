@@ -324,7 +324,7 @@ kejutan:
   per commit, dan jalankan test setelah masing-masing.
 - Review setiap baris baru di `go.mod`.
 
-## PR
+## PR (pekerjaan rumah)
 
 File-nya ada di `exercises/27/homework/`.
 

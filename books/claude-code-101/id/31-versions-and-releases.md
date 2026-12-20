@@ -333,7 +333,7 @@ mengerjakannya secara eksplisit, satu per satu.
 [Bab 33](33-extending-claude-code.html) mengubah pemeriksaan sebelum
 langkah 3 menjadi sebuah skill, `/release-check`.
 
-## PR
+## PR (pekerjaan rumah)
 
 File PR ada di `exercises/31/homework/`.
 

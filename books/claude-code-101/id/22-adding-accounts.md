@@ -326,7 +326,7 @@ Tulis daftar seperti ini untuk setiap fitur yang relevan dengan keamanan
 dan belum selesai. Scan di Bagian 6 akan menemukan semua ini; gunanya daftar
 itu adalah kamu sudah tahu sebelum scan-nya tahu.
 
-## PR
+## PR (pekerjaan rumah)
 
 File untuk PR ada di `exercises/22/`.
 

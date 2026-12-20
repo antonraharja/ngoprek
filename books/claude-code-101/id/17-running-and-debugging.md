@@ -312,7 +312,7 @@ percobaan pertama, atau `/clear` dan mulai session baru dengan ringkasan
 tertulis pendek tentang apa yang kamu ketahui
 ([Bab 13](13-the-context-window.html)).
 
-## PR
+## PR (pekerjaan rumah)
 
 Pakai salinan `exercises/17/broken/` milikmu dengan bug 1 dan 2 sudah
 diperbaiki. File lain ada di `exercises/17/homework/`.

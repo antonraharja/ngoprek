@@ -428,7 +428,7 @@ Baca `projects/05-snipbox-audit/finished/main.go`, `app.go` dan
 - Periksa fiturnya sekaligus serangannya.
 - Scan lagi dengan tool yang sama; daftar perbaikan bukan hasil scan.
 
-## PR
+## PR (pekerjaan rumah)
 
 ::: homework
 ### Soal 1 — Test untuk penghitung view

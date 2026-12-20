@@ -348,7 +348,7 @@ request lama-lama menumpuk. Cara menjaganya tetap wajar:
 - Lihat pemakaiannya di Claude Console atau dengan `/usage` di session-mu
   sendiri setelah minggu pertama, lalu putuskan.
 
-## PR
+## PR (pekerjaan rumah)
 
 File PR ada di `exercises/32/homework/`.
 

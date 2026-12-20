@@ -47,7 +47,8 @@ HEAD is now at b602fae Snipbox v2
 
 Now open one terminal in `../snipbox-utc` and another in
 `../snipbox-password`, and start `claude` in each. Each session sees
-only its own folder and its own branch.
+only its own folder and its own branch. [Chapter 13b](13b-several-terminals.html)
+walks through this setup, tab by tab.
 
 A branch can be checked out in only one worktree at a time. In the main
 folder:
@@ -96,7 +97,8 @@ without one, Claude Code makes one up. Details from the documentation:
   branch (`worktree.baseRef` set to `"fresh"`). Set it to `"head"` to
   start from the branch you are on.
 - A file `.worktreeinclude` in the repository root, in `.gitignore`
-  syntax, lists untracked files to copy into each new worktree.
+  syntax, lists files to copy into each new worktree. Only files that
+  `.gitignore` also excludes are copied.
 - When you leave the session cleanly, a worktree created without a name
   is removed; for a named one, Claude Code asks.
 - `claude --worktree "#1234"` starts a worktree from pull request 1234.
