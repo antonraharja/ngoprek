@@ -144,7 +144,7 @@ garasi, dan `mine` kosong.
 
 **Kesalahan umum.**
 
-- `return cars_.back();` adalah penyalinan, jadi tidak bisa di-compile.
+- `return cars_.back();` adalah copy, jadi tidak bisa di-compile.
 - `pop_back()` sebelum mobilnya dikeluarkan. Itu menghancurkan mobilnya.
 - `void park(std::unique_ptr<Car>& car)`, sebuah reference. Kode ini
   bisa di-compile, tetapi pemanggil tidak bisa melihat bahwa mobilnya

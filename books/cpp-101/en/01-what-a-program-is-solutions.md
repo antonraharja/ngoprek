@@ -183,6 +183,15 @@ The Try this boxes in later chapters are answered by compiling and
 running the changed program. The ones in this chapter are on paper, so
 here are possible answers.
 
+**An app and a button.** Any app works. For a music player, the input
+is the songs stored on the phone and your taps, the work is finding the
+chosen song and turning the file into sound, and the output is the
+sound and the song's title on the screen. For the play button alone,
+the input is one tap and the song that is selected, the work is
+starting that song, and the output is the sound plus the button
+changing to a pause button. One button is a small program with the same
+outline as the whole app.
+
 **Five guesses.** Add a count of the guesses, start it at 0, add 1
 after each guess, and stop when it reaches 5:
 

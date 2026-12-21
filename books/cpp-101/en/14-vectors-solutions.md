@@ -89,6 +89,7 @@ while (std::cin >> word) {
 for (std::size_t i = words.size(); i > 0; --i) {
     std::cout << words[i - 1] << " ";
 }
+std::cout << "\n";
 ```
 
 Type the words, then press Ctrl + D on an empty line.
@@ -273,6 +274,14 @@ skipped by `inside`.
       }
       return count;
   }
+  ```
+
+  `main` calls it for a square in the middle and for one on the top
+  edge:
+
+  ```cpp
+  std::cout << count_mines(field, 1, 1) << "\n";
+  std::cout << count_mines(field, 0, 1) << "\n";
   ```
 
   ```bash

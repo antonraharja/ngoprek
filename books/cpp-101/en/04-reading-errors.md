@@ -1,8 +1,10 @@
 # 04. Reading compiler errors
 
 Everyone who writes C++ gets compiler errors every day. The skill to
-learn is not avoiding them but reading them. The files in
-`exercises/04/` are broken on purpose.
+learn is not avoiding them but reading them. The examples in
+`exercises/04/` are broken on purpose. Most of them do not compile; two
+compile and are still wrong: `04-warning.cpp` gets a warning, and
+`07-logic-error.cpp` prints a wrong answer.
 
 An error message is not a judgement of your work. It is the compiler
 reporting the first place where the text stopped making sense to it.
@@ -219,6 +221,8 @@ int main() {
 }
 ```
 
+The compiler says:
+
     exercises/04/01-missing-semicolon.cpp: In function ‘int main()’:
     exercises/04/01-missing-semicolon.cpp:10:32: error: expected ‘;’ before ‘std’
        10 |     std::cout << "Loading...\n"
@@ -258,6 +262,8 @@ int main() {
     std::cout << "Ready.\n";
     return 0;
 ```
+
+The compiler says:
 
     exercises/04/06-missing-brace.cpp: In function ‘int main()’:
     exercises/04/06-missing-brace.cpp:12:14: error: expected ‘}’ at end of input
@@ -322,6 +328,8 @@ int main() {
 }
 ```
 
+The compiler says:
+
     exercises/04/05-missing-open-quote.cpp:10:24: error: stray ‘\’ in program
        10 |     std::cout << Ready.\n";
           |                        ^
@@ -370,6 +378,8 @@ int main() {
     return 0;
 }
 ```
+
+The compiler says:
 
     exercises/04/08-curly-quotes.cpp:10:18: error: extended character “ is not valid in an identifier
        10 |     std::cout << “Ready.\n”;
@@ -457,6 +467,13 @@ int main() {
     return 0;
 }
 ```
+
+```bash
+g++ -std=c++20 -Wall -Wextra -pedantic -o logic-error exercises/04/07-logic-error.cpp
+./logic-error
+```
+
+Output:
 
     Seconds in 3 minutes: 63
 

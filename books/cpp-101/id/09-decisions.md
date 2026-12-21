@@ -15,6 +15,16 @@ testing menjadi lebih penting: program bisa benar untuk satu input dan
 salah untuk input lain, jadi kamu harus mencoba input yang melewati
 setiap jalan.
 
+Bab ini punya banyak aturan kecil. Yang dipakai di sisa buku adalah:
+rangkaian `if`, `else if`, `else` dan menguji tepinya, operator
+perbandingan, `&&`, `||` dan `!` dengan short-circuit evaluation,
+`switch` dengan `break`, dan operator kondisional. `if` dengan
+variabelnya sendiri dipakai lagi di Bab 21. Tiga bagian hanya menambah
+detail: catatan tentang membandingkan dua string literal, paragraf
+tentang `if (count)`, dan bagian "Variabel di dalam case". Ketiganya
+diberi tanda; lewati saja pada bacaan pertama kalau bab ini terasa
+berat. PR-nya tidak memerlukan ketiganya.
+
 ## if, else if, else
 
 Dari `exercises/09/01-ticket.cpp`:
@@ -187,6 +197,13 @@ std::cout << "apple == Apple:  " << (fruit == "Apple") << "\n";
     'B' < 'a':       true
     apple == Apple:  false
 
+`fruit` adalah `std::string`, jadi baris-baris yang memakai `fruit`
+membandingkan teks. Baris `app` dan `10` tidak punya variabel.
+`std::string("app")` membuat `std::string` dari literal itu di tempat:
+sebuah nilai tanpa nama, yang hilang di akhir baris. Tanpa itu, kedua
+sisinya adalah string literal, dan catatan di bawah menunjukkan kenapa
+itu tidak berhasil.
+
 - `apple` dan `apricot` sama-sama diawali `ap`. Di karakter ketiga, `p`
   muncul sebelum `r`, jadi `apple` lebih kecil.
 - `app` adalah awal dari `apple`. Yang lebih pendek muncul lebih dulu.
@@ -199,6 +216,7 @@ std::cout << "apple == Apple:  " << (fruit == "Apple") << "\n";
 - `==` itu persis. `apple` dan `Apple` berbeda.
 
 ::: warn
+*Detail; paragraf ini boleh kamu lewati pada bacaan pertama.*
 `"apple" < "banana"` dengan dua string literal tanpa `std::string`
 tidak membandingkan teksnya. Yang dibandingkan adalah tempat kedua
 literal itu kebetulan disimpan di memori. g++ memberi warning soal ini
@@ -234,7 +252,8 @@ Program itu mencetak `You win with 10` padahal skornya 0: ia menyimpan
 10 ke `score`, dan angka apa pun selain 0 dianggap benar. Warning itu
 satu-satunya tanda, dan kamu hanya mendapatkannya dengan `-Wall`.
 
-Aturan "angka apa pun selain 0 itu benar" lebih tua daripada `bool`,
+*Detail; paragraf ini boleh kamu lewati pada bacaan pertama.* Aturan
+"angka apa pun selain 0 itu benar" lebih tua daripada `bool`,
 dan C++ tetap mempertahankannya. Jadi `if (count)` berarti
 `if (count != 0)`. Itu sah, tetapi bentuk panjangnya lebih jelas
 menyatakan maksudmu.
@@ -275,8 +294,8 @@ Keempat kombinasi untuk `&&` dan `||`:
 ### Bagian mana yang dikerjakan dulu
 
 `&&` dikerjakan sebelum `||`, sama seperti `*` dikerjakan sebelum `+`.
-Jadi `a || b && c` berarti `a || (b && c)`. Program di atas bergantung
-pada hal itu, tetapi tetap menulis tanda kurungnya. Lakukan hal yang
+Jadi `a || b && c` berarti `a || (b && c)`. Program di atas akan tetap
+berjalan tanpa tanda kurung, tetapi tetap menulisnya. Lakukan hal yang
 sama: saat kamu mencampur `&&` dan `||`, tambahkan tanda kurung. g++
 memberi warning kalau kamu tidak menulisnya, dan halaman solusi bab ini
 menunjukkan warning tersebut.
@@ -337,7 +356,8 @@ kedua sisi itu berpengaruh.
 ### Rentang
 
 Rentang membutuhkan dua perbandingan. `0 <= x <= 10` kelihatannya
-benar, bisa di-compile, dan tidak melakukan apa yang tertulis:
+benar, bisa di-compile, dan tidak melakukan apa yang tertulis. Dari
+`exercises/09/07-chained-range.cpp`:
 
 ```cpp
 int x = 50;
@@ -419,8 +439,8 @@ Output:
 
 Bagian sebelum `;` membuat `at_sign`, dan bagian sesudahnya adalah
 kondisinya. Kedua versi mencetak hal yang sama. Versi kedua mengakhiri
-umur `at_sign` di kurung kurawal penutup `else`. Membuat umur variabel
-sependek mungkin adalah kebiasaan yang baik.
+masa hidup `at_sign` di kurung kurawal penutup `else`. Membuat masa
+hidup variabel sependek mungkin adalah kebiasaan yang baik.
 
 ## switch
 
@@ -483,7 +503,8 @@ menghentikan apa pun.
 
 ### break yang hilang
 
-Berikut program yang sama dengan semua `break` dibuang:
+Berikut program yang sama dengan semua `break` dibuang. Dari
+`exercises/09/10-fallthrough.cpp`:
 
 ```cpp
 switch (key) {
@@ -539,9 +560,13 @@ bulat. `std::string` bukan nilai seperti itu:
 
 Untuk string, pakai rangkaian `if` dan `else if` dengan `==`.
 
+### Variabel di dalam case
+
+*Detail; bagian ini boleh kamu lewati pada bacaan pertama.*
+
 Variabel yang dibuat di dalam `case` adalah jebakan kedua. Label case
 adalah tujuan lompatan, dan melompati baris yang memberi variabel nilai
-awalnya tidak diizinkan:
+awalnya tidak diizinkan. Dari `exercises/09/12-case-variable.cpp`:
 
 ```cpp
 switch (level) {
@@ -565,7 +590,7 @@ case 2:
 
 Error-nya menunjuk `case 2`, dan catatan di bawahnya menjelaskan
 alasannya: lompatan ke label itu melewati baris yang memberi nilai awal
-pada `bonus`. Di `case 2`, `bonus` masih ada, tetapi belum pernah
+pada `bonus`. Di `case 2`, `bonus` akan tetap ada, tetapi tidak pernah
 diberi nilai. Perbaikannya adalah memberi case itu bloknya sendiri
 dengan kurung kurawal, supaya `bonus` berakhir di kurung kurawal
 penutup. Dari `exercises/09/13-case-braces.cpp`:
@@ -624,7 +649,7 @@ Output:
     That is not many.
 
 Di dalam baris `std::cout`, bungkus semuanya dengan tanda kurung,
-seperti di baris kedua. Tanpa tanda kurung, C++ mengerjakan `<<`
+seperti di baris terakhir. Tanpa tanda kurung, C++ mengerjakan `<<`
 sebelum `?`, dan barisnya tidak bisa di-compile atau tidak berarti
 seperti yang kamu mau.
 

@@ -173,7 +173,7 @@ Sekarang `R10` juga dibongkar, di `return` yang lebih awal itu.
 Keamanannya tidak memakan biaya apa pun saat program berjalan.
 
 *Unique* berarti pemiliknya tepat satu. Karena itu, pointer ini tidak
-bisa disalin:
+bisa di-copy:
 
 ```cpp
 auto first = std::make_unique<int>(5);
@@ -195,7 +195,7 @@ auto second = first;
 
 Baca baris error pertama. `use of deleted function` yang muncul bersama
 `unique_ptr(const std::unique_ptr<...>&)`, yaitu fungsi yang membuat
-copy (Bab 23 menjelaskannya), berarti "kamu mencoba menyalin sebuah
+copy (Bab 23 menjelaskannya), berarti "kamu mencoba meng-copy sebuah
 pemilik". Baris `note: declared
 here` menunjuk ke dalam library, tempat copy itu ditandai `= delete`.
 Kepemilikannya bisa kamu serahkan dengan `std::move`. Setelah itu,
@@ -421,7 +421,7 @@ std::cout << "owners: " << picture.use_count() << "\n";
     owners: 4
     owners: 1
 
-Pointer ini boleh disalin. Setiap salinan menambah satu pemilik, dan
+Pointer ini boleh di-copy. Setiap copy menambah satu pemilik, dan
 pemilik terakhir yang pergi menghancurkan object-nya. Hitungannya
 disimpan di samping object itu. Meng-copy `shared_ptr` menambah satu
 pada hitungan itu, dan menghancurkan satu `shared_ptr` menguranginya

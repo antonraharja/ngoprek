@@ -96,7 +96,8 @@ Output:
 
 Kedua percobaan memberi hasil yang sama. `>>` tidak peduli apakah
 nilainya dipisahkan spasi atau Enter. Di percobaan kedua, program
-menunggu input lagi, karena setelah `3` buffer-nya kosong.
+menunggu input lagi, karena setelah `3` buffer-nya hanya berisi baris
+baru, dan `>>` melewatinya.
 
 ::: note
 Pertanyaan-pertanyaannya diakhiri tanpa `\n`, tetapi tetap muncul
@@ -199,6 +200,8 @@ std::cout << std::format("[{:^10}]\n", item);
 std::cout << std::format("[{:05}]\n", count);
 ```
 
+Output:
+
     3 x Noodles = 37.5
     37.50
     [   Noodles]
@@ -286,6 +289,8 @@ std::cout << std::format("{} {}\n", true, 2.50);
 std::cout << std::format("{{}} shows a pair of braces\n");
 ```
 
+Output:
+
     Arif scored 42
     length: 14
     tea and coffee, coffee and tea
@@ -321,6 +326,8 @@ std::cout << std::format("{:<10}{:>5}{:>10.2f}\n", "Noodles", 3, 12.5);
 std::cout << std::format("{:<10}{:>5}{:>10.2f}\n", "Iced tea", 10, 8.0);
 ```
 
+Output:
+
     Item        Qty     Price
     Noodles       3     12.50
     Iced tea     10      8.00
@@ -348,6 +355,8 @@ Nilai itu mendorong sisa barisnya ke kanan. Dari
 std::cout << std::format("[{:<5}][{:>4}]\n", "Tea", 3);
 std::cout << std::format("[{:<5}][{:>4}]\n", "Noodles", 12345);
 ```
+
+Output:
 
     [Tea  ][   3]
     [Noodles][12345]

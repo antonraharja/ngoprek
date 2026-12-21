@@ -335,7 +335,7 @@ of results does not get error messages mixed into it.
 
 `return 0;` in `main` means success. Any other number means failure.
 Other programs and scripts look at it. In the terminal, `echo $?` shows
-the one of the last program.
+that number for the last program that ran.
 
 ```bash
 ./open-fail; echo $?

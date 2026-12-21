@@ -196,8 +196,12 @@ if (!file) {
 }
 ```
 
+`rm -f notes.txt` menghapus catatan dari percobaan sebelumnya, jadi
+daftarnya mulai kosong:
+
 ```bash
 g++ -std=c++20 -Wall -Wextra -pedantic -o notes exercises/28/homework/solutions/03-notes.cpp
+rm -f notes.txt
 ./notes "buy milk"
 ./notes "call Arif"
 ./notes
@@ -259,8 +263,8 @@ karena tidak ada yang gagal: ia melakukan persis apa yang diperintahkan.
 - Memeriksa `file` tepat setelah dibuka dan tidak pernah setelah
   menulis. Disk yang penuh akan luput dari perhatian.
 - Menggabungkan semua argumen menjadi satu catatan. Kelihatannya ramah,
-  tetapi `./notes
-  buy  milk` dengan dua spasi akan disimpan dengan satu spasi, dan `*`
+  tetapi dengan dua spasi di antara `buy` dan `milk`, catatannya akan
+  disimpan dengan satu spasi, dan `*`
   akan diganti dengan nama-nama file sebelum program melihatnya. Tanda
   kutip adalah cara yang jujur.
 

@@ -108,6 +108,7 @@ if (score >= 80) {
 }
 if (score >= 70) {
     std::cout << "C\n";
+}
 ```
 
 Input:
@@ -459,9 +460,7 @@ ukurannya.
 
 **Kesalahan umum.**
 
-- Memeriksa `.` sebelum pemenang tidak masalah di sini, karena baris
-  yang menang tidak mengandung `.`. Tetapi memeriksa
-  `line[0] == line[1] && line[1] == line[2]` tanpa mengecualikan `...`
-  membuat `.` menjadi pemenang.
+- Memeriksa `line[0] == line[1] && line[1] == line[2]` tanpa
+  mengecualikan `...`. Maka `.` menjadi pemenang.
 - `line[0] == line[1] == line[2]`. Seperti `0 <= x <= 10`, ini
   membandingkan hasil `bool` dari `==` pertama dengan karakter ketiga.

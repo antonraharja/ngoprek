@@ -111,8 +111,8 @@ empat kombinasi, jadi sebuah tabel bisa mencakup semuanya:
 
 Periksa juga batas aturan umurnya. Anak berumur 12 tahun tidak "di
 bawah 12", jadi membayar 40000. Kalau bioskop bermaksud anak 12 tahun
-juga membayar setengah, pertanyaannya menjadi "paling besar 12". Ini
-jenis keputusan yang sama dengan "paling besar" dan "kurang dari" di
+juga membayar setengah, pertanyaannya menjadi "paling banyak 12". Ini
+jenis keputusan yang sama dengan "paling banyak" dan "kurang dari" di
 contoh off-by-one di bab ini.
 
 **Kesalahan umum.**
@@ -194,6 +194,16 @@ Kotak Coba ini di bab-bab berikutnya dijawab dengan meng-compile dan
 menjalankan program yang sudah diubah. Kotak di bab ini dikerjakan di
 kertas, jadi berikut contoh jawabannya.
 
+**Sebuah aplikasi dan sebuah tombol.** Aplikasi apa pun bisa dipakai.
+Untuk pemutar musik, input-nya adalah lagu-lagu yang tersimpan di HP
+dan ketukanmu, kerjanya adalah mencari lagu yang dipilih dan mengubah
+file-nya menjadi suara, dan output-nya adalah suara serta judul lagu di
+layar. Untuk tombol play saja, input-nya adalah satu ketukan dan lagu
+yang sedang dipilih, kerjanya adalah memulai lagu itu, dan output-nya
+adalah suara ditambah tombol yang berubah menjadi tombol pause. Satu
+tombol adalah program kecil dengan garis besar yang sama seperti
+seluruh aplikasinya.
+
 **Lima tebakan.** Tambahkan nilai bernama `guesses` yang menghitung
 tebakan, mulai dari 0, tambahkan 1 setiap kali ada tebakan, dan
 berhenti saat hitungannya mencapai 5:
@@ -213,6 +223,6 @@ berhenti saat hitungannya mencapai 5:
 Hitungannya hanya diperiksa di sisi "kalau tidak", jadi tebakan kelima
 yang benar tetap menang.
 
-**Paling besar 5.** Loop-nya berjalan lima putaran dan menampilkan 15,
+**Paling banyak 5.** Loop-nya berjalan lima putaran dan menampilkan 15,
 yaitu 1 + 2 + 3 + 4 + 5. Baris terakhir penelusurannya adalah `number`
 6, `total` 15.

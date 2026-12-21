@@ -227,5 +227,5 @@ sama. Bab 12 menunjukkan cara sebuah fungsi menghilangkan pengulangan itu.
   di sini, tetapi ramuan kedua juga akan membuatnya menjadi 1.
   `potions = potions + 1;` menggambarkan kejadiannya: satu ramuan lagi.
 - Lupa `std::boolalpha`, sehingga pintunya dicetak sebagai `0` dan `1`.
-  Itu tidak salah, tetapi `false` dan `true` sesuai dengan output yang
-  diharapkan.
+  Nilainya sama, tetapi output yang diharapkan menampilkan `false` dan
+  `true`.

@@ -7,8 +7,8 @@ sequence, dan komentar.
 Programnya kecil, tetapi melatih dua kebiasaan yang menjadi inti
 Bagian 1: bekerja dalam langkah-langkah kecil dengan compile setelah
 setiap langkah, dan memeriksa output dengan persis, karakter demi
-karakter, bukan percaya bahwa output-nya kelihatannya sudah kurang
-lebih benar.
+karakter, alih-alih menganggapnya benar karena kelihatannya sudah kurang
+lebih pas.
 
 ## Apa yang harus dibuat
 
@@ -105,10 +105,11 @@ ganjil, satu sisi mendapat satu spasi lebih banyak. Pilih satu sisi,
 misalnya kanan, dan pakai sisi itu untuk setiap baris.
 
 Pakai karakter biasa saja, yaitu yang ada di keyboard bahasa Inggris.
-Huruf seperti `é` atau karakter garis seperti `─` memakan lebih dari
-satu byte di file, dan sebagian versi `awk` yang dipakai untuk
-pemeriksaan di bawah menghitung byte, sehingga baris seperti itu
-terlihat lebih panjang daripada aslinya.
+File disimpan sebagai byte, satuan data yang kecil, dan satu karakter
+biasa memakan satu byte. Huruf seperti `é` atau karakter garis seperti
+`─` memakan dua atau tiga. Sebagian versi `awk` yang dipakai untuk
+pemeriksaan di bawah menghitung byte, bukan karakter, sehingga baris
+dengan karakter seperti itu terlihat lebih panjang daripada aslinya.
 
 **Test:** pemeriksaan tepi yang sama seperti di tahap 2, di setiap
 baris.

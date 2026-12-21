@@ -100,10 +100,11 @@ and a 10-letter word, that is 10 spaces on each side. When the number
 left over is odd, one side gets one space more. Pick a side, for
 example the right, and use it for every line.
 
-Use plain characters, the ones on an English keyboard. A letter such
-as `é` or a line-drawing character such as `─` takes more than one byte
-in the file, and some versions of the `awk` check below count bytes, so
-such a line looks longer than it is.
+Use plain characters, the ones on an English keyboard. A file is
+stored as bytes, small units of data, and a plain character takes one.
+A letter such as `é` or a line-drawing character such as `─` takes two
+or three. Some versions of the `awk` check below count bytes, not
+characters, so a line with such a character looks longer than it is.
 
 **Test:** the same edge check as in stage 2, on every line.
 

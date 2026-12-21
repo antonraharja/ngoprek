@@ -59,10 +59,15 @@ lalu menemukan sekelompok kesalahan untukmu.
 
 **Kesalahan umum.**
 
-- Menguji dengan `[]`. Kelihatannya masuk akal, dan output-nya bahkan
-  benar:
+- Menguji dengan `[]`. Dengan map yang `const` ini tidak bisa
+  di-compile, jadi versi ini tidak memakai `const`. Kelihatannya masuk
+  akal, dan output-nya bahkan benar:
 
   ```cpp
+  std::map<std::string, std::string> dictionary = {
+      {"cat", "kucing"}, {"house", "rumah"}, {"water", "air"}};
+
+  std::string word;
   while (std::cin >> word) {
       if (dictionary[word] != "") {
           std::cout << word << " = " << dictionary[word] << "\n";

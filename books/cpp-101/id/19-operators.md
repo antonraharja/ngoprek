@@ -13,7 +13,9 @@ dipakai di mana pun angka atau string bisa dipakai.
 ## Operator adalah fungsi
 
 `a + b` untuk tipemu sendiri memanggil fungsi bernama `operator+`.
-Definisikan fungsi itu dan operatornya bisa dipakai:
+Definisikan fungsi itu dan operatornya bisa dipakai.
+
+Dari `exercises/19/01-point.cpp`:
 
 ```cpp
 struct Point {
@@ -79,7 +81,9 @@ Beberapa aturan tetap berlaku, apa pun yang kamu definisikan:
 
 `+=` mengubah sisi kiri. Karena ia mengubah object-nya, operator ini
 ditulis sebagai member function, di dalam struct. `+` kemudian bisa
-dibangun darinya:
+dibangun darinya.
+
+Dari `exercises/19/03-plus-equals.cpp`:
 
 ```cpp
 struct Point {
@@ -170,7 +174,9 @@ dan tidak menemukannya.
 
 Untuk urutan, ada `operator<=>`, yang dijuluki **spaceship operator**.
 Dengan `= default`, satu baris memberimu keenam perbandingan sekaligus:
-`<`, `<=`, `>`, dan `>=`, juga `==` dan `!=`:
+`<`, `<=`, `>`, dan `>=`, juga `==` dan `!=`.
+
+Dari `exercises/19/02-version.cpp`:
 
 ```cpp
 struct Version {
@@ -215,7 +221,9 @@ Begini cara ia memutuskan antara 1.2.5 dan 1.10.0:
 | `patch` | 5 | 0 | tidak dilihat |
 
 Itulah urutan angka, dan itulah yang dibutuhkan versi. Teks diurutkan
-dengan cara lain, satu karakter demi satu karakter:
+dengan cara lain, satu karakter demi satu karakter.
+
+Dari `exercises/19/05-version-strings.cpp`:
 
 ```cpp
 std::vector<std::string> texts = {"1.10.0", "1.2.5", "1.9.0"};
@@ -265,7 +273,9 @@ jadi `Version` tidak butuh `operator==` sendiri.
 
 Dengan adanya urutan, tipemu bisa diurutkan, dan bisa menjadi key sebuah
 `std::map` atau elemen sebuah `std::set`. Map menjaga key-nya tetap
-terurut, jadi ia harus bisa membandingkan dua key:
+terurut, jadi ia harus bisa membandingkan dua key.
+
+Dari `exercises/19/06-map-key.cpp`:
 
 ```cpp
 struct Point {
@@ -383,8 +393,8 @@ dengan pengaturannya sendiri, akan saling mengganggu. Menerima `out`
 sebagai nilai, atau mengembalikannya sebagai nilai, berarti membuat
 copy, jadi compiler menolak.
 
-Karena file juga merupakan output, fungsi yang sama akan menulis titik ke
-file di Bab 28.
+Karena file juga merupakan output, fungsi yang sama juga bekerja dengan
+file stream di Bab 28: `file << point` menulis sebuah titik ke file.
 
 ::: note
 `std::format("{}", point)` tidak memakai `operator<<`. Library harus

@@ -130,8 +130,9 @@ std::cout << std::clamp(temperature, 10, 30) << "\n";
           |     ^~~~~
     /usr/include/c++/15/bits/stl_algo.h:3656:5: note: candidate expects 4 arguments, 3 provided
 
-The last note gives the reason: "deduced conflicting types ...
-(`double` and `int`)". `std::clamp` is a template, a function written
+The notes under candidate 1 give the reason: "deduced
+conflicting types ... (`double` and `int`)". Candidate 2 fails only
+because it takes four arguments. `std::clamp` is a template, a function written
 once for any type, as Chapter 26 shows. The compiler works out the type
 from the arguments, and here it finds two different ones. Write `10.0`
 and `30.0`, or use constants of the right type, as the solution does.

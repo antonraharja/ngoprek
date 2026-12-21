@@ -175,8 +175,9 @@ punya `list`.
 **Tahap 2: `list`.** Cetak judul kolom dan satu baris per barang, dengan
 `std::format` dan lebar yang tetap, seperti di sesi di atas. Cetak nilai
 setiap baris sebagai jumlah × harga. Biarkan totalnya 0 dulu. Uji bahwa
-kolom-kolomnya tetap lurus dengan nama yang panjang dan harga yang
-besar. Setelah `list` berjalan, hapus baris di akhir `main.cpp` yang
+kolom-kolomnya tetap lurus dengan nama 12 huruf dan harga yang besar.
+Lebar adalah batas bawah, bukan batas atas: nama yang lebih panjang
+dicetak utuh dan mendorong sisa barisnya ke kanan. Setelah `list` berjalan, hapus baris di akhir `main.cpp` yang
 mencetak jumlah barang; program yang sudah jadi tidak mencetaknya.
 
 **Tahap 3: `add` untuk nama yang sudah ada, dan urutannya.** Kalau

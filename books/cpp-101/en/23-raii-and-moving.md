@@ -112,8 +112,9 @@ int main() {
     3.14159
 
 `std::cout.precision(digits)` sets the new value and returns the old
-one, which the constructor stores in `old_`. The destructor puts it
-back. With 4 digits, 12.3456 becomes `12.35`: two digits before the
+one, which the constructor stores in `old_`. Its type,
+`std::streamsize`, is the integer type the stream library uses for
+sizes and precision. The destructor puts it back. With 4 digits, 12.3456 becomes `12.35`: two digits before the
 point and two after. The default is 6, which gives `3.14159`. Without
 the guard, the setting from `print_price` would still be active after
 it returns. The caller would see a change it never asked for.
@@ -473,8 +474,8 @@ is usually what you want for a class that owns something unique.
 The compiler writes the two move functions only if you write none of
 the destructor, the copy constructor and the copy assignment yourself.
 Write one of those three, and `std::move` of your class quietly copies
-instead, as with the `const` object above, or does not compile if
-copying is forbidden with `= delete`.
+instead, because the copy constructor also accepts a temporary. If
+copying is forbidden with `= delete`, it does not compile.
 
 If you do need to write a destructor, also think about copying. Either
 forbid it, as `Section` does, or write it correctly. The compiler's copy

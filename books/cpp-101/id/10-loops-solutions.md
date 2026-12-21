@@ -1,8 +1,8 @@
 # 10. Loop — Solusi PR
 
 File solusinya ada di `exercises/10/homework/solutions/`. Percobaan
-yang salah di halaman ini ada di `exercises/10/`, bernomor mulai dari
-13.
+yang salah dan trace di halaman ini ada di `exercises/10/`, bernomor
+mulai dari 13.
 
 ## Soal 1 — Tabel perkalian
 
@@ -113,8 +113,9 @@ saldonya masih kurang.
 
 Di dalam loop, kerjakan apa yang terjadi dalam satu bulan, dengan
 urutan yang diberikan soal: pertumbuhan, lalu setoran, lalu tambah satu
-bulan di penghitung. Trace untuk bulan-bulan pertama menunjukkan bahwa
-angkanya tumbuh seperti yang diharapkan:
+bulan di penghitung. Trace untuk bulan-bulan pertama, dari
+`exercises/10/14-savings-trace.cpp`, menunjukkan bahwa angkanya tumbuh
+seperti yang diharapkan:
 
 ```cpp
 for (int month = 1; month <= 4; ++month) {

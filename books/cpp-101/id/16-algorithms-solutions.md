@@ -265,8 +265,11 @@ diperiksa.
 
 **Kesalahan umum.**
 
-- `a.second >= b.second`. Dua entri yang sama akan saling mendahului,
-  yang melanggar aturan `sort` dan merupakan undefined behaviour.
+- `a.second >= b.second`. Dua entri yang sama akan saling mendahului.
+  `sort` memerlukan perbandingan yang bernilai salah untuk dua nilai
+  yang sama; melanggar aturan itu adalah undefined behaviour, jadi
+  `sort` bisa menghasilkan urutan yang salah, atau bahkan membaca di
+  luar vector.
 - Mengurutkan hanya menurut jumlah dengan `sort`, bukan `stable_sort`.
   Akibatnya urutan `bird`, `cat`, dan `dog` tidak pasti. Bisa saja
   kebetulan sesuai abjad dengan satu input dan tidak dengan input lain.

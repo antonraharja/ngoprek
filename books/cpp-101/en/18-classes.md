@@ -8,7 +8,9 @@ be done with its data.
 ## Why a struct is not enough
 
 Here is an account as a struct, with a function that checks every
-withdrawal:
+withdrawal.
+
+From `exercises/18/04-open-account.cpp`:
 
 ```cpp
 struct Account {
@@ -47,6 +49,8 @@ that respects it. It needs a type that makes every other way
 impossible.
 
 ## A class with rules
+
+From `exercises/18/01-account.cpp`:
 
 ```cpp
 class Account {
@@ -277,7 +281,9 @@ says what an object needs.
 ## explicit
 
 `explicit` prevents the compiler from turning a value into an object by
-accident. Here is a class without it:
+accident. Here is a class without it.
+
+From `exercises/18/07-implicit.cpp`:
 
 ```cpp
 class Die {
@@ -328,7 +334,9 @@ you want.
 
 The invariant of `Account` was simple. Here is a class where it takes
 more work: a clock that shows the time of day. Internally it stores the
-minutes since midnight, and the invariant is "always from 0 to 1439":
+minutes since midnight, and the invariant is "always from 0 to 1439".
+
+From `exercises/18/09-clock.cpp`:
 
 ```cpp
 class Clock {
@@ -417,10 +425,12 @@ a few places and trusted everywhere else.
 
 ## Hiding the details
 
+From `exercises/18/03-dice.cpp`:
+
 ```cpp
-class Dice {
+class Die {
 public:
-    explicit Dice(int sides) : distribution_(1, sides) {}
+    explicit Die(int sides) : distribution_(1, sides) {}
 
     int roll() { return distribution_(generator_); }
 
@@ -429,6 +439,19 @@ private:
     std::uniform_int_distribution<int> distribution_;
 };
 ```
+
+```cpp
+int main() {
+    Die die(6);
+    Die big_die(20);
+    std::cout << die.roll() << " " << die.roll() << " " << big_die.roll() << "\n";
+    return 0;
+}
+```
+
+    2 4 20
+
+The numbers change on every run.
 
 `std::random_device{}()` is the seed of Chapter 11 in one expression.
 `std::random_device{}` creates a temporary `random_device` without a

@@ -9,16 +9,16 @@ job on a whole range of elements: a vector, an array, a string. Using
 one has two advantages over writing the loop yourself. The code says
 what it does, `sort` or `count`, instead of how. And the loop inside has
 been checked by many people for many years, so the mistakes from the
-Chapter 14 homework, such as starting at 0 or reading one past the
-end, cannot happen.
+Chapter 14 homework, such as starting at 0 or reading outside the
+vector, cannot happen.
 
 The chapter shows many names, but three ideas are needed for the rest
 of the book: calling an algorithm such as `sort`, `count` or `find`
 instead of writing the loop, the iterator that `find` returns and that
 must be compared with `end()` before it is used, and a lambda, with its
 captures, to tell an algorithm how to compare or what to look for. Of
-the views, `std::views::take` comes back in the Part 4 project and in
-Chapter 17. The tables are for looking things up later, not for
+the views, `std::views::take` comes back in the Part 4 project and in the
+Chapter 17 solutions. The tables are for looking things up later, not for
 learning by heart. Three parts only add detail: the paragraph on why
 `sort` needs a consistent comparison, the paragraph on capture-defaults
 and the section "Views do their work late". They are marked; skip them
@@ -271,12 +271,14 @@ std::cout << names.size() << " names left\n";
 a reference, so it could change the original.
 
 A lambda only sees the variables it captures. Forget the capture, and
-the compiler says so. The first lines of the message (shortened):
+the compiler says so. From `exercises/16/09-not-captured.cpp`:
 
 ```cpp
 int limit = 5;
 auto above = [](int n) { return n > limit; };
 ```
+
+The first lines of the message (shortened):
 
     exercises/16/09-not-captured.cpp: In lambda function:
     exercises/16/09-not-captured.cpp:14:41: error: ‘limit’ is not captured

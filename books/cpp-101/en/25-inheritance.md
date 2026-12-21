@@ -46,8 +46,8 @@ public:
   pointer to the base. Give every base class one. The section "Making and
   destroying" below shows what happens without it.
 
-A class like this, with only pure virtual functions and no data, is
-called an **interface**. It is a promise: every shape can tell its area
+A class like this, with only pure virtual functions besides its virtual
+destructor, and no data, is called an **interface**. It is a promise: every shape can tell its area
 and its name. It says nothing about how.
 
 The compiler enforces the "cannot create" rule.

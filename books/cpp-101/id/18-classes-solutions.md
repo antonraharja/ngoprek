@@ -132,8 +132,9 @@ std::cout << std::clamp(temperature, 10, 30) << "\n";
           |     ^~~~~
     /usr/include/c++/15/bits/stl_algo.h:3656:5: note: candidate expects 4 arguments, 3 provided
 
-Note terakhir memberi alasannya: "deduced conflicting types ...
-(`double` and `int`)". `std::clamp` adalah sebuah template, fungsi yang
+Note di bawah candidate 1 memberi alasannya: "deduced
+conflicting types ... (`double` and `int`)". Candidate 2 gagal hanya
+karena ia menerima empat argumen. `std::clamp` adalah sebuah template, fungsi yang
 ditulis sekali untuk tipe apa pun, seperti yang ditunjukkan Bab 26.
 Compiler menyimpulkan tipenya dari argumen, dan di sini ia menemukan dua
 tipe yang berbeda. Tulis `10.0` dan `30.0`, atau pakai konstanta dengan

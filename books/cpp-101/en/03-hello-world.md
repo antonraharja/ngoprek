@@ -33,9 +33,10 @@ parts that every C++ program in this book has: an `#include` line, a
 chapter goes through each of them, and then shows how to print more
 than one line and characters that are hard to type.
 
-The chapter has four ideas you need for the rest of the book: the parts
+The chapter has five ideas you need for the rest of the book: the parts
 of a program listed above, compiling again after every change, printing
-with `<<` and `\n`, and escape sequences such as `\"` and `\\`. Two
+with `<<` and `\n`, escape sequences such as `\"` and `\\`, and
+comments. Two
 parts only add detail: the section "What the compiler made" and the
 paragraph on raw strings that end with characters of your own. Both are
 marked; skip them on a first reading if the chapter feels like a lot.
@@ -70,17 +71,15 @@ compile again.
 The program is a copy of what the source said at the moment you
 compiled it. Changing the source does not change the program. This
 session copies the example, compiles and runs it, then changes the
-copy:
+copy. `cp` copies a file: here `exercises/03/01-hello.cpp` to a new
+file `greet.cpp` in the current folder, so the example itself stays as
+it is.
 
 ```bash
 cp exercises/03/01-hello.cpp greet.cpp
 g++ -std=c++20 -Wall -Wextra -pedantic -o greet greet.cpp
 ./greet
 ```
-
-`cp` copies a file: here `exercises/03/01-hello.cpp` to a new file
-`greet.cpp` in the current folder, so the example itself stays as it
-is.
 
 Output:
 
@@ -383,7 +382,8 @@ Output:
 The tab in `Name:\tKeiko` does not print a fixed number of spaces. It
 moves to the next tab stop, which in most terminals is every eight
 columns. That is why a tab is useful for lining up a short column of
-words, and why it fails when a word is longer than one stop.
+words, and why it fails when a word fills a whole stop: a word of eight
+characters or more pushes the tab on to the stop after.
 
 ### A single backslash
 

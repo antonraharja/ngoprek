@@ -52,8 +52,8 @@ public:
   "Membuat dan menghancurkan" di bawah menunjukkan apa yang terjadi
   tanpanya.
 
-Class seperti ini, yang hanya berisi fungsi pure virtual dan tidak punya
-data, disebut **interface**. Ia adalah sebuah janji: setiap bentuk bisa
+Class seperti ini, yang selain destructor virtual-nya hanya berisi fungsi
+pure virtual dan tidak punya data, disebut **interface**. Ia adalah sebuah janji: setiap bentuk bisa
 menyebutkan luas dan namanya. Ia tidak mengatakan apa pun tentang
 caranya.
 
@@ -334,7 +334,7 @@ int main() {
 - `hurt` tidak virtual. Cara kerjanya sama untuk semua monster, jadi
   tidak ada alasan membiarkan class turunan mengubahnya.
 
-Telusuri loop-nya. Kedua monster menerima 30 damage:
+Telusuri loop-nya. Health kedua monster berkurang 30:
 
 | Monster | Health sebelum | Setelah `hurt(30)` | `attack()` yang jalan | Dicetak |
 |---|---|---|---|---|
@@ -403,8 +403,8 @@ warning:
 
 Bagian `Dragon` tidak pernah dihancurkan. Kalau bagian itu memiliki
 string atau vector, memory-nya akan bocor. Standar C++ menyebut ini
-undefined behaviour, jadi bahkan tidak pasti output-nya tetap
-sepolos ini. Satu kata di base class mencegahnya:
+undefined behaviour, jadi bahkan tidak pasti akibatnya tetap tidak
+berbahaya seperti ini. Satu kata di base class mencegahnya:
 `virtual ~Monster() = default;`.
 
 ::: note

@@ -115,6 +115,13 @@ the loop. Then use the count: the first number read is always taken.
 From `exercises/11/05-min-max.cpp`:
 
 ```cpp
+int count = 0;
+int sum = 0;
+int smallest = 0;
+int largest = 0;
+int number = 0;
+
+std::cout << "Numbers, then Ctrl+D:\n";
 while (std::cin >> number) {
     if (count == 0 || number < smallest) {
         smallest = number;

@@ -15,10 +15,14 @@ Splitting helps in three ways:
   what they offer.
 
 The chapter has three ideas you need for the rest of the book:
-declarations go in a header and definitions in a source file, each
-source file is compiled on its own and then linked, so a missing or
-doubled definition is an error from the linker, and the rules for
-headers, starting with `#pragma once`. One part only adds detail: the
+
+1. Declarations go in a header, definitions in a source file.
+2. Each source file is compiled on its own, and then the files are
+   linked. A missing or doubled definition is therefore an error from
+   the linker.
+3. Headers follow a few rules, starting with `#pragma once`.
+
+One part only adds detail: the
 section "Seeing the copied text". It is marked; skip it on a first
 reading if the chapter feels like a lot. The homework does not need it.
 
@@ -409,6 +413,8 @@ What may go in a header, and what may not:
 outside you write `temperature::to_celsius`, just like `std::sort`. Two
 libraries can then both have a function `to_celsius` without a clash.
 Small programs do not need one.
+
+From `exercises/20/01-namespaces.cpp`:
 
 ```cpp
 namespace metric {

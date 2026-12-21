@@ -10,7 +10,7 @@ Memakainya punya dua kelebihan dibandingkan menulis loop-nya sendiri.
 Kodenya mengatakan apa yang dikerjakannya, `sort` atau `count`, bukan
 bagaimana caranya. Dan loop di dalamnya sudah diperiksa banyak orang
 selama bertahun-tahun, jadi kesalahan dari PR Bab 14, seperti memulai
-dari 0 atau membaca satu posisi melewati akhir, tidak mungkin terjadi.
+dari 0 atau membaca di luar vector, tidak mungkin terjadi.
 
 Bab ini menunjukkan banyak nama, tetapi hanya tiga gagasan yang
 diperlukan untuk sisa buku: memanggil algoritma seperti `sort`, `count`
@@ -18,7 +18,8 @@ atau `find` alih-alih menulis loop-nya, iterator yang dikembalikan
 `find` dan harus dibandingkan dengan `end()` sebelum dipakai, dan
 lambda, dengan capture-nya, untuk memberi tahu algoritma cara
 membandingkan atau apa yang dicari. Dari view-view yang ada,
-`std::views::take` dipakai lagi di proyek Bagian 4 dan di Bab 17.
+`std::views::take` dipakai lagi di proyek Bagian 4 dan di solusi PR
+Bab 17.
 Tabel-tabelnya untuk dicari lagi nanti, bukan untuk dihafal. Tiga bagian
 hanya menambah detail: paragraf tentang mengapa `sort` memerlukan
 perbandingan yang konsisten, paragraf tentang capture-default, dan
@@ -281,13 +282,15 @@ std::cout << names.size() << " names left\n";
 memberinya reference, sehingga lambda bisa mengubah aslinya.
 
 Lambda hanya melihat variabel yang di-capture-nya. Kalau capture-nya
-lupa ditulis, compiler akan mengatakannya. Baris-baris pertama dari
-pesannya (dipendekkan):
+lupa ditulis, compiler akan mengatakannya. Dari
+`exercises/16/09-not-captured.cpp`:
 
 ```cpp
 int limit = 5;
 auto above = [](int n) { return n > limit; };
 ```
+
+Baris-baris pertama dari pesannya (dipendekkan):
 
     exercises/16/09-not-captured.cpp: In lambda function:
     exercises/16/09-not-captured.cpp:14:41: error: ‘limit’ is not captured

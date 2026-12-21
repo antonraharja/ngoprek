@@ -5,6 +5,46 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.7] - 2026-12-21
+
+### Fixed
+
+- Wrong claims: `std::ranges::max` returns a copy (Chapter 17
+  solutions), the note that gives the `std::clamp` reason (Chapter 18
+  solutions), what is left in the input buffer (Chapter 8), when a tab
+  fails to line up (Chapter 3).
+- Chapter 21 quotes Chapter 9 with `at_sign`.
+- Indonesian Chapter 5: the sentence on what a string variable keeps.
+- Indonesian Chapter 18: "dihancurkan" for a destroyed object.
+
+### Added
+
+- Chapter 9: a reading guide, with the string-literal warning, the
+  integer-as-condition paragraph and "A variable inside a case" marked as
+  detail.
+- Explanations at first use: `std::string("app")`, the prompt-and-read
+  loop condition (Grade Book project), `if` with a declared `optional`
+  (Chapter 27), the `time_point` type for the Timer challenge,
+  `std::streamsize`, `std::string line(10, '-')`, bytes in the Banner
+  project, `initializer` in a compiler message.
+- Worked examples in Chapters 9, 10 and 17 to 20 name their exercise
+  file; snippets show the lines their output depends on.
+- Chapter 2: the downloads folder under another system language, and
+  which Windows versions use Windows Terminal by default.
+
+### Changed
+
+- Missing `#include` lines in homework starters (Chapters 8, 12, 13, 16,
+  17, 18, 22, 26).
+- `Dice` is `Die` in `exercises/18/03-dice.cpp`; the chapter shows its
+  `main` and output.
+- Chapter 3 receipt solution lines up the prices with two tabs.
+- Chapter 24 remove-even homework: no `std::ptrdiff_t` cast.
+- Chapter 7: the `const char*` type paragraph is marked as detail.
+- Indonesian wording and terms: "acak", "angka penting", "paling
+  banyak", "masa hidup", numbers written without thousands dots, one form
+  of "copy" per chapter.
+
 ## [1.1.6] - 2026-12-21
 
 ### Fixed

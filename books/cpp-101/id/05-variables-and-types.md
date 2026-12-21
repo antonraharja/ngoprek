@@ -109,7 +109,7 @@ lain bisa berbeda. Ada dua hal yang perlu diperhatikan:
   nilainya. Bab 6 menunjukkan nilai terbesarnya dan apa yang terjadi
   kalau melewatinya.
 - `std::string` di sini selalu 32 byte, entah isinya satu huruf atau
-  satu buku. Variabelnya sendiri hanya mencatat di mana teksnya. Kalau
+  satu buku. Variabelnya sendiri hanya mengurus teksnya. Kalau
   teksnya panjang, karakternya disimpan di bagian memori terpisah yang
   diurus oleh string itu untukmu. Bab 22 menyebut memori itu heap.
 
@@ -226,8 +226,8 @@ Tulis seperti ini:
 int score = 0;   // good
 ```
 
-`int`, `double`, atau `bool` di dalam fungsi yang tidak punya nilai awal
-berisi apa pun yang sebelumnya ada di memori itu. Membacanya adalah
+Variabel `int`, `double`, `char`, atau `bool` yang dibuat di dalam
+fungsi tanpa nilai awal berisi apa pun yang sebelumnya ada di memori itu. Membacanya adalah
 **undefined behaviour**: standar tidak menjanjikan apa pun tentang
 hasilnya, dan hasilnya bisa berubah setiap kali dijalankan. Buku ini
 selalu memberi nilai awal.
@@ -361,8 +361,8 @@ dijalankan, jadi compiler menolak menganggapnya tetap. Menjadikan
 
 `constexpr` dipakai untuk angka, `char` dan `bool`. Teks yang tetap,
 misalnya nama tokoh, ditulis sebagai `const std::string`. `constexpr
-std::string hero = "Arif";` tidak bisa di-compile: g++ mencetak error
-panjang yang diakhiri "is not a constant expression", karena sebuah
+std::string hero = "Arif";` tidak bisa di-compile: g++ mencetak dua error
+panjang yang sama-sama menyebut "is not a constant expression", karena sebuah
 `std::string` tidak bisa dibawa dari waktu compile ke program yang
 sedang berjalan. Buku ini menulis `const std::string` untuk setiap teks
 yang tidak berubah.
@@ -398,8 +398,11 @@ memakai `auto` lalu meminta panjang teksnya:
           |                       ^~~~
 
 Pesannya menyebut tipe yang dipilih `auto`: `const char*`. Itu tipe teks
-dasar dari bahasa C. Tipe itu tidak punya member function seperti
-`size()`, dan itulah arti "non-class type". Bab 7 menunjukkan apa yang
+dasar dari bahasa C. **Class** adalah tipe yang membawa fungsinya
+sendiri, yang dipanggil dengan titik seperti `name.size()`; Bab 18
+menunjukkan cara menulisnya. `std::string` adalah class, tetapi
+`const char*` bukan, dan itulah arti "non-class type": tipe itu tidak
+punya `size()` untuk dipanggil. Bab 7 menunjukkan apa yang
 bisa dilakukan `std::string` tetapi tidak bisa dilakukan tipe ini. Bab 21
 menjelaskan tanda `*`.
 
@@ -492,7 +495,8 @@ sebelum dan sesudahnya.
 :::
 
 ::: try-this
-Di `exercises/05/06-char-and-bool.cpp`, ganti `'A'` menjadi `'a'` lalu
+Yang ini melengkapi "Berhitung dengan char dan bool"; lewati kalau
+bagian itu kamu lewati. Di `exercises/05/06-char-and-bool.cpp`, ganti `'A'` menjadi `'a'` lalu
 jalankan. Huruf kecil punya kodenya sendiri. Berapa kode `'a'`? Lalu
 coba `'0'`: angka itu tidak disimpan sebagai 0.
 :::
@@ -528,8 +532,8 @@ jelas, dan jadikan nilai yang tidak pernah berubah sebagai konstanta.
 
 Buka `exercises/05/homework/04-game-state.cpp`. Arif mulai dengan 50 emas
 dan tanpa ramuan, di depan pintu yang tertutup. Arif membeli ramuan
-seharga 30 emas, lalu menemukan peti yang menggandakan emasnya dan membuka
-pintunya. Simpan keadaannya di variabel dan cetak di awal dan setelah
+seharga 30 emas, lalu membuka peti. Membuka peti adalah satu kejadian:
+emasnya menjadi dua kali lipat dan pintunya juga terbuka. Simpan keadaannya di variabel dan cetak di awal dan setelah
 setiap kejadian:
 
     Arif: gold 50, potions 0, door open false

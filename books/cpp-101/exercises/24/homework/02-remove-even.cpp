@@ -11,7 +11,7 @@ int main() {
     std::vector<int> numbers = {1, 2, 3, 4, 4, 5};
     for (std::size_t i = 0; i < numbers.size(); ++i) {
         if (numbers[i] % 2 == 0) {
-            numbers.erase(numbers.begin() + static_cast<std::ptrdiff_t>(i));
+            numbers.erase(numbers.begin() + i);
         }
     }
     for (int number : numbers) {

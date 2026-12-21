@@ -237,7 +237,7 @@ class around a `std::deque`.
 
 **How to think about it.** The position in the vector is
 `row * columns + column`, as `row * 3 + column` on the tic-tac-toe board
-of Chapter 18. Put it in one private function. `at` exists twice: the
+of the Chapter 18 solutions. Put it in one private function. `at` exists twice: the
 `const` version is for a grid that may only be read, which `operator<<`
 needs.
 

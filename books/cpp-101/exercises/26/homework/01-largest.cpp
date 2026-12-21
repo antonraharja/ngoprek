@@ -4,6 +4,7 @@
 // Run:     ./largest
 
 #include <iostream>
+#include <string>
 #include <vector>
 
 // TODO: turn this into a template that works for any type with >.

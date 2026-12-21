@@ -171,8 +171,8 @@ Ctrl + D at the "Again?" question.
 - Use named constants for 1, 100 and 7, as the starter does for the
   range. Then the messages, the range check and the limit always agree,
   and a difficulty setting later only changes three lines.
-- Use `std::format` from Chapter 8 for messages that contain several
-  numbers, such as "Guess 3: " or the first line of each game.
+- Use `std::format` from Chapter 8 for messages that contain numbers,
+  such as "Guess 3: " or the first line of each game, which has three.
 
 ## Testing checklist
 

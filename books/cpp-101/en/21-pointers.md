@@ -216,7 +216,7 @@ in the long form, because `.` binds more strongly than `*`. In a
 condition, a pointer counts as `true` if it is not `nullptr`.
 
 The `if` declares `player` in its condition. This is a shorter form of
-Chapter 9's `if (auto at = email.find('@'); at != std::string::npos)`:
+Chapter 9's `if (auto at_sign = email.find('@'); at_sign != std::string::npos)`:
 with no `;` and no separate test, the new variable itself is the
 condition. As in Chapter 9, `player` exists only inside the `if` and its
 `else`.
@@ -546,7 +546,8 @@ is valid when it is used.
 Open `exercises/21/homework/04-timer.cpp`. It measures how long a loop
 takes. Write a class `Timer` that stores the time in its constructor and
 prints the time passed in its destructor. Then `main` only needs
-`Timer timer("sum");` at the start.
+`Timer timer("sum");` at the start. The member that stores the time has
+the type that `now()` returns, `std::chrono::steady_clock::time_point`.
 :::
 
 Stuck or finished? Open the

@@ -586,14 +586,14 @@ in `median.h`, add checks until one fails, then fix `median.cpp`.
 
 Take `is_palindrome` from Chapter 12 or `trim` from Chapter 13. Make a
 folder with a header, a source file, a test and a `CMakeLists.txt`.
+There is no solution code for this problem: your tests are the judge.
 
 ### Challenge — Test first
 
 Write tests for a function `std::string to_roman(int number)`, which
 turns 4 into `IV` and 2026 into `MMXXVI`. Decide what should happen with
-0. Only then write the function. There is no solution code for problem
-3: your tests are the judge. For the Challenge, the solutions page shows
-one possible answer.
+0. Only then write the function. The solutions page shows one possible
+answer.
 :::
 
 Stuck or finished? Open the

@@ -7,8 +7,8 @@ ada **map**.
 Dengan satu vector berisi nama dan vector kedua berisi nomor, kamu bisa
 mencari "Keiko" di vector pertama, lalu membaca posisi yang sama di
 vector kedua. Itu bisa, tetapi kamu harus menulis pencariannya setiap
-kali, menjaga kedua vector tetap sejalan, dan pencariannya makin lambat
-seiring daftarnya bertambah panjang. Map mengerjakan semua itu
+kali dan menjaga kedua vector tetap sejalan. Pencariannya juga makin
+lambat seiring daftarnya bertambah panjang. Map mengerjakan semua itu
 untukmu.
 
 ## std::map

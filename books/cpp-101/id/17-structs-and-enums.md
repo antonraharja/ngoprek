@@ -9,7 +9,9 @@ menyatukan semuanya dalam satu tipe baru.
 
 Berikut satu rak buku yang disimpan dalam dua vector. Elemen 0 dari
 `titles` milik elemen 0 dari `pages`, elemen 1 milik elemen 1, dan
-seterusnya. Program ini mengurutkan judulnya:
+seterusnya. Program ini mengurutkan judulnya.
+
+Dari `exercises/17/04-parallel-vectors.cpp`:
 
 ```cpp
 std::vector<std::string> titles = {"Laskar Pelangi", "Dune", "Emma"};
@@ -89,6 +91,8 @@ dengan sendirinya.
 
 ## Memakainya
 
+Dari `exercises/17/01-struct.cpp`:
+
 ```cpp
 void print(const Book& book) {
     std::cout << std::format("{} ({} pages){}\n", book.title, book.pages,
@@ -150,7 +154,9 @@ Kirim sebagai reference `const` kalau fungsinya hanya membaca.
 ## Salinan dan reference
 
 Variabel struct menyimpan member-nya secara langsung. Meng-assign-nya ke
-variabel lain menyalin setiap member, persis seperti pada `int`:
+variabel lain menyalin setiap member, persis seperti pada `int`.
+
+Dari `exercises/17/08-copies.cpp`:
 
 ```cpp
 struct Player {
@@ -268,6 +274,8 @@ keempat untuk memperbaikinya.
 
 Sebuah member boleh bertipe apa saja: string, vector, atau struct lain.
 
+Dari `exercises/17/09-team.cpp`:
+
 ```cpp
 struct Player {
     std::string name;
@@ -317,6 +325,8 @@ atau `[]` masuk satu tingkat lebih dalam.
 
 Algoritma dari `std::ranges` menerima **projection**: bagian mana dari
 elemen yang dilihat.
+
+Dari `exercises/17/03-sort-structs.cpp`:
 
 ```cpp
 std::vector<Player> players = {{"Keiko", 70}, {"Arif", 95}, {"Sari", 82}};
@@ -468,7 +478,9 @@ Warning itu menyebutkan setiap `switch` yang harus diubah.
 ## Angka di balik enum
 
 Di dalamnya, setiap nilai enum adalah bilangan bulat. Yang pertama 0,
-berikutnya 1, dan seterusnya. Kamu bisa memilih angkanya sendiri:
+berikutnya 1, dan seterusnya. Kamu bisa memilih angkanya sendiri.
+
+Dari `exercises/17/11-enum-values.cpp`:
 
 ```cpp
 enum class Level { easy = 1, normal = 2, hard = 5 };
@@ -596,7 +608,9 @@ std::cout << open << " tasks open\n";
 ## Enum versi lama
 
 C++ juga punya `enum` versi lama, tanpa `class`. Kamu akan melihatnya di
-kode lama dan di library C:
+kode lama dan di library C.
+
+Dari `exercises/17/13-plain-enum.cpp`:
 
 ```cpp
 enum Color { red, green, blue };

@@ -7,7 +7,7 @@ Folder solusinya ada di `exercises/29/homework/solutions/`.
 **Cara memikirkannya.** Salin file dari bab ini. Ada dua hal yang
 berubah: namanya, dan daftar source file-nya.
 
-Lihat isi folder-nya dulu: `main.cpp`, `temperature.cpp`, dan
+Lihat isi foldernya dulu: `main.cpp`, `temperature.cpp`, dan
 `temperature.h`. Hanya file `.cpp` yang masuk ke `add_executable`.
 Header-nya ditemukan lewat `#include` di setiap file `.cpp`, jadi tidak
 perlu dicantumkan.

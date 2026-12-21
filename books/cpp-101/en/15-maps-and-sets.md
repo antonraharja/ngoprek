@@ -6,8 +6,8 @@ instead: the phone number of Keiko, the price of noodles. That is a
 
 With a vector of names and a second vector of numbers, you could search
 the first for "Keiko" and then read the same position in the second.
-That works, but you have to write the search every time, keep both
-vectors in step, and the search gets slower as the lists grow. A map
+That works, but you have to write the search every time and keep both
+vectors in step. The search also gets slower as the lists grow. A map
 does all of that for you.
 
 ## std::map

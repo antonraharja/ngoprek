@@ -181,7 +181,7 @@ kuadrat.
 Pembagi selalu berpasangan: 48 adalah 6 x 8, 4 x 12, 3 x 16, 2 x 24.
 Di setiap pasangan, satu bilangan tidak lebih dari akar kuadrat 48,
 sekitar 6.9. Jadi kalau ada pembagi, pasti ada yang tidak lebih dari 6,
-dan loop-nya bisa berhenti di situ. Untuk 47, itu berarti 5 percobaan,
+dan loop-nya bisa berhenti di situ. Untuk 47, itu berarti 5 pembagi yang dicoba,
 bukan 45.
 
 `break` hanya keluar dari loop dalam, dan memang itu yang dibutuhkan di
@@ -242,7 +242,7 @@ for (int i = 0; i < throws; ++i) {
 std::cout << std::format("{:.1f}%\n", 100.0 * sevens / throws);
 ```
 
-Salah satu percobaan mencetak:
+Sekali dijalankan, program ini mencetak:
 
     16.7%
 
@@ -270,7 +270,7 @@ for (int i = 0; i < throws; ++i) {
 std::cout << "one die from 2 to 12: " << 100 * sevens / throws << "%\n";
 ```
 
-Salah satu percobaan mencetak:
+Sekali dijalankan, program ini mencetak:
 
     one die from 2 to 12: 9%
 

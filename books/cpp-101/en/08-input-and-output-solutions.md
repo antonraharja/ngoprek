@@ -168,6 +168,8 @@ empty value, left-aligned in 22 characters, with `-` as the fill.
 std::string noodles_amount = std::format("{}.{}", noodles / 100, noodles % 100);
 ```
 
+Output:
+
     [      25.0]
     [      8.50]
     [     33.50]

@@ -58,10 +58,15 @@ mistakes for you.
 
 **Common mistakes.**
 
-- Testing with `[]`. It looks reasonable, and the output is even
-  correct:
+- Testing with `[]`. With a `const` map that does not compile, so this
+  version leaves the `const` out. It looks reasonable, and the output
+  is even correct:
 
   ```cpp
+  std::map<std::string, std::string> dictionary = {
+      {"cat", "kucing"}, {"house", "rumah"}, {"water", "air"}};
+
+  std::string word;
   while (std::cin >> word) {
       if (dictionary[word] != "") {
           std::cout << word << " = " << dictionary[word] << "\n";

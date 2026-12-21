@@ -7,7 +7,8 @@
 #include <iostream>
 
 // TODO: a class Timer that remembers the time when it is created and
-// prints the time that has passed when it is destroyed.
+// prints the time that has passed when it is destroyed. The time is a
+// std::chrono::steady_clock::time_point, the type that now() returns.
 
 int main() {
     auto start = std::chrono::steady_clock::now();

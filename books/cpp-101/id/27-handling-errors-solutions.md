@@ -348,7 +348,7 @@ Baris-baris lain dari contoh di bab ini:
 bisa dipakai untuk semuanya.
 
 Kenapa memeriksa 0 sendiri? Membagi `double` dengan 0 tidak melempar
-exception. Hasilnya sebuah nilai khusus,
+exception. Hasilnya sebuah nilai khusus, seperti yang ditunjukkan
 `exercises/27/homework/solutions/04-divide-doubles.cpp`:
 
     inf

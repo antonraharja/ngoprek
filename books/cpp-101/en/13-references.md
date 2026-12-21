@@ -164,8 +164,8 @@ parameter that caused the problem.
 
 ## const references
 
-Copying an `int` costs nothing. Copying a text of a million characters
-does. A reference avoids the copy, but it would also allow the function
+Copying an `int` costs almost nothing. Copying a text of a million
+characters does not. A reference avoids the copy, but it would also allow the function
 to change the original. `const` removes that permission:
 
 ```cpp

@@ -343,7 +343,8 @@ The other lines of the example in the chapter:
 works with all of them.
 
 Why check for 0 yourself? Dividing a `double` by 0 does not throw. It
-gives a special value, `exercises/27/homework/solutions/04-divide-doubles.cpp`:
+gives a special value, as
+`exercises/27/homework/solutions/04-divide-doubles.cpp` shows:
 
     inf
     -inf

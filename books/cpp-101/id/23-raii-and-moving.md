@@ -116,8 +116,9 @@ int main() {
     3.14159
 
 `std::cout.precision(digits)` memasang nilai baru dan mengembalikan
-nilai lama, yang disimpan constructor di `old_`. Destructor
-memasangnya kembali. Dengan 4 digit, 12.3456 menjadi `12.35`: dua digit
+nilai lama, yang disimpan constructor di `old_`. Tipenya,
+`std::streamsize`, adalah tipe bilangan bulat yang dipakai library
+stream untuk ukuran dan presisi. Destructor memasangnya kembali. Dengan 4 digit, 12.3456 menjadi `12.35`: dua digit
 di depan titik dan dua di belakangnya. Nilai bawaannya 6, yang
 menghasilkan `3.14159`. Tanpa penjaga itu, pengaturan dari
 `print_price` masih berlaku setelah fungsi itu selesai. Pemanggil
@@ -490,8 +491,9 @@ yang unik.
 Compiler hanya menuliskan kedua fungsi move kalau kamu tidak menulis
 satu pun dari destructor, copy constructor, dan copy assignment
 sendiri. Tulis salah satu dari ketiganya, dan `std::move` pada class-mu
-diam-diam menyalin, seperti pada object `const` di atas, atau tidak
-bisa di-compile kalau penyalinan dilarang dengan `= delete`.
+diam-diam menyalin, karena copy constructor juga menerima nilai
+sementara. Kalau penyalinan dilarang dengan `= delete`, kode itu tidak
+bisa di-compile.
 
 Kalau kamu memang perlu menulis destructor, pikirkan juga soal
 penyalinan. Larang, seperti yang dilakukan `Section`, atau tulis dengan

@@ -4,6 +4,7 @@
 // Run:     ./print-all
 
 #include <iostream>
+#include <ranges>
 #include <vector>
 
 // TODO: write print_all(range), which prints the elements of any

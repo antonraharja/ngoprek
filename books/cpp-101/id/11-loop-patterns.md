@@ -119,6 +119,13 @@ loop. Kalau begitu, pakai penghitungnya: angka pertama yang dibaca
 selalu diambil. Dari `exercises/11/05-min-max.cpp`:
 
 ```cpp
+int count = 0;
+int sum = 0;
+int smallest = 0;
+int largest = 0;
+int number = 0;
+
+std::cout << "Numbers, then Ctrl+D:\n";
 while (std::cin >> number) {
     if (count == 0 || number < smallest) {
         smallest = number;
@@ -384,10 +391,10 @@ memeriksa kondisinya, `!found` bernilai salah, dan loop itu juga
 berhenti. Tanpa `&& !found`, program juga akan mencetak `4 x 6`,
 `6 x 4`, dan `8 x 3`. Di Bab 12 kamu akan melihat
 bahwa `return` langsung keluar dari fungsi, sedalam apa pun loop-nya.
-Dengan loop-loopnya di dalam fungsi, itu cara kedua untuk menghentikan
+Kalau loop-nya ada di dalam fungsi, itu cara kedua untuk menghentikan
 keduanya.
 
-## Angka random
+## Angka acak
 
 Game butuh angka yang tidak bisa ditebak siapa pun. Header `<random>`
 membagi pekerjaannya menjadi tiga bagian. Anggap tiga baris pertama di
@@ -429,9 +436,9 @@ Membuat variabel dengan nilai di dalam tanda kurung sesudah namanya
 dijelaskan bersama constructor di Bab 18, dan kurung sudutnya bersama
 template di Bab 26. Sampai saat itu, resep ini sudah cukup.
 
-Generator itu tidak menghasilkan angka random dalam arti yang
+Generator itu tidak menghasilkan angka acak dalam arti yang
 sebenarnya. Ia menghitungnya, dan seed yang sama selalu memberi deretan
-yang sama. Angkanya hanya terlihat random, karena itu disebut
+yang sama. Angkanya hanya terlihat acak, karena itu disebut
 **pseudo-random**. Seed dari `std::random_device`-lah yang membuat
 setiap kali program dijalankan hasilnya berbeda. Nama `mt19937` berasal
 dari metodenya, Mersenne Twister, dan deretannya baru berulang sesudah

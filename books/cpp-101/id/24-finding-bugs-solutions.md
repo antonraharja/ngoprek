@@ -116,7 +116,7 @@ Kamu bisa menaikkan `i` hanya kalau tidak ada yang dihapus:
 std::size_t i = 0;
 while (i < numbers.size()) {
     if (numbers[i] % 2 == 0) {
-        numbers.erase(numbers.begin() + static_cast<std::ptrdiff_t>(i));
+        numbers.erase(numbers.begin() + i);
     } else {
         ++i;  // only move on when nothing was erased
     }

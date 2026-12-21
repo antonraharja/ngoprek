@@ -107,6 +107,7 @@ if (score >= 80) {
 }
 if (score >= 70) {
     std::cout << "C\n";
+}
 ```
 
 Input:
@@ -446,8 +447,7 @@ avoids it here by luck, not because the program checks the size.
 
 **Common mistakes.**
 
-- Testing for `.` before the winner is fine here, because a winning line
-  has no `.` in it. But testing `line[0] == line[1] && line[1] ==
-  line[2]` without excluding `...` makes `.` a winner.
+- Testing `line[0] == line[1] && line[1] == line[2]` without excluding
+  `...`. Then `.` is a winner.
 - `line[0] == line[1] == line[2]`. Like `0 <= x <= 10`, this compares
   the `bool` result of the first `==` with the third character.
