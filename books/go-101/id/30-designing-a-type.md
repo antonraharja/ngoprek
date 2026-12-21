@@ -305,6 +305,21 @@ Jalankan dari foldernya:
 
 Contoh sesi:
 
+Input:
+
+```text
+deposit 100
+withdraw 30
+withdraw 1000
+deposit -5
+deposit abc
+hello
+balance
+quit
+```
+
+Output:
+
     Account for Keiko
     > deposit 100
     Balance: 100
