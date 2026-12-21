@@ -309,6 +309,9 @@ printed 5, and stopped at its `break`. The compiler points at it:
     exercises/09/18-calculator-no-break.cpp:19:38: warning: this statement may fall through [-Wimplicit-fallthrough=]
        19 |         std::cout << left + right << "\n";
           |                                      ^~~~
+    exercises/09/18-calculator-no-break.cpp:20:5: note: here
+       20 |     case '-':
+          |     ^~~~
 
 **A wrong attempt: double quotes.** `'+'` is a `char`. `"+"` is text,
 and a `case` cannot be text:
@@ -317,10 +320,16 @@ and a `case` cannot be text:
     exercises/09/19-case-double-quotes.cpp:13:10: error: conversion from ‘const char*’ to ‘int’ in a converted constant expression
        13 |     case "+":
           |          ^~~
+    exercises/09/19-case-double-quotes.cpp:13:10: error: could not convert ‘"+"’ from ‘const char [2]’ to ‘int’
+       13 |     case "+":
+          |          ^~~
+          |          |
+          |          const char [2]
 
 "converted constant expression" is the compiler's name for the value
 after `case`. It must be a whole number known while compiling, and text
-in double quotes is not one.
+in double quotes is not one. The second error says the same thing in
+other words: `"+"` is text, and text cannot become an `int`.
 
 **Common mistakes.**
 
@@ -413,10 +422,11 @@ Output:
     Three characters (X, O or .): ...
     . wins
 
-An empty line has three equal characters too, so `.` wins. This version
-also skips the input check, so it trusts that `line` has at least three
-characters. With shorter input, `line[1]` or `line[2]` reads past the
-end of the text, and the result cannot be relied on.
+A line of three dots has three equal characters too, so `.` wins. This
+version also skips the input check, so it trusts that `line` has at
+least three characters. With shorter input, such as `X`, `line[2]` lies
+past the end of the text. C++ does not define what happens then: the
+program may print something wrong or stop.
 
 **Common mistakes.**
 

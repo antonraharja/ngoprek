@@ -5,9 +5,11 @@
 #include <format>
 #include <sstream>
 
+// An unnamed namespace: what is inside can only be used in this file.
 namespace {
 
-// Reads a whole text as a number.
+// Reads a whole text as a number. Called as parse_number<int>(text),
+// because T cannot be deduced from the text.
 template <typename T>
 std::optional<T> parse_number(std::string_view text) {
     T value = 0;

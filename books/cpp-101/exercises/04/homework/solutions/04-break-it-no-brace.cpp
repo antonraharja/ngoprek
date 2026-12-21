@@ -2,7 +2,7 @@
 // This file does not compile, on purpose.
 //
 // Compile: g++ -std=c++20 -Wall -Wextra -pedantic -o break-it-no-brace exercises/04/homework/solutions/04-break-it-no-brace.cpp
-// Run:     ./break-it-no-brace
+// Run:     (does not compile)
 
 #include <iostream>
 

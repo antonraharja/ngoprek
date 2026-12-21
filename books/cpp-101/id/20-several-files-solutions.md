@@ -120,8 +120,28 @@ menjadi `double`.
 Justru karena alasan inilah pesannya menampilkan tipe parameter. Baca
 juga tipenya, bukan hanya namanya.
 
+Mengapa `area.cpp` bisa di-compile tanpa keluhan? File itu menyertakan
+`area.h`, jadi compiler melihat kedua baris itu. Tetapi dua fungsi
+dengan nama sama dan parameter berbeda itu diperbolehkan: keduanya
+overload, seperti di Bab 12. Compiler tidak punya alasan untuk mengira
+bahwa yang satu dimaksudkan sebagai yang lain. Hanya linker, yang
+melihat semua file, yang menyadari bahwa salah satunya hilang.
+
+**Kesalahan umum.**
+
+- Mengubah header menjadi `int radius` alih-alih memperbaiki source
+  file-nya. Programnya bisa di-link, tetapi `circle_area(2.5)` lalu
+  menghitung dengan 2.
+- Hanya membaca nama fungsi di pesannya, lalu mencari file yang hilang.
+  File-nya ada. Tipe parameternya itulah petunjuknya.
+
+### Melihat isi object file
+
+*Detail; bagian ini boleh kamu lewati pada bacaan pertama.*
+
 Kamu bisa menanyakan kepada setiap object file apa yang dimilikinya dan
-apa yang dibutuhkannya. `nm` mendaftar nama-nama di dalam object file,
+apa yang dibutuhkannya. Jalankan perintah ini sebelum kamu memperbaiki
+`area.cpp`. `nm` mendaftar nama-nama di dalam object file,
 dan `-C` menampilkannya sebagai nama C++:
 
 ```bash
@@ -146,21 +166,6 @@ Output:
 `circle_area(double)`. Kedua nama itu tidak cocok, jadi linker tidak
 bisa menghubungkannya. Angka di depan `T` adalah posisi di dalam object
 file; di sini tidak penting.
-
-Mengapa `area.cpp` bisa di-compile tanpa keluhan? File itu menyertakan
-`area.h`, jadi compiler melihat kedua baris itu. Tetapi dua fungsi
-dengan nama sama dan parameter berbeda itu diperbolehkan: keduanya
-overload, seperti di Bab 12. Compiler tidak punya alasan untuk mengira
-bahwa yang satu dimaksudkan sebagai yang lain. Hanya linker, yang
-melihat semua file, yang menyadari bahwa salah satunya hilang.
-
-**Kesalahan umum.**
-
-- Mengubah header menjadi `int radius` alih-alih memperbaiki source
-  file-nya. Programnya bisa di-link, tetapi `circle_area(2.5)` lalu
-  menghitung dengan 2.
-- Hanya membaca nama fungsi di pesannya, lalu mencari file yang hilang.
-  File-nya ada. Tipe parameternya itulah petunjuknya.
 
 ## Soal 3 — Class dalam dua file
 

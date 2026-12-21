@@ -2,7 +2,7 @@
 // with two references. This file does not compile, on purpose.
 //
 // Compile: g++ -std=c++20 -Wall -Wextra -pedantic -o add-bonus-both exercises/13/homework/solutions/01-add-bonus-both.cpp
-// Run:     ./add-bonus-both
+// Run:     (does not compile)
 
 #include <iostream>
 

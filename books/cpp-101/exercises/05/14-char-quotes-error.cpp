@@ -2,7 +2,7 @@
 // compile, on purpose.
 //
 // Compile: g++ -std=c++20 -Wall -Wextra -pedantic -o char-quotes-error exercises/05/14-char-quotes-error.cpp
-// Run:     ./char-quotes-error
+// Run:     (does not compile)
 
 #include <iostream>
 

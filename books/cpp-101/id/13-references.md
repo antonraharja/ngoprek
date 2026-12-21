@@ -223,16 +223,22 @@ int main() {
 }
 ```
 
+Baris-baris pertama dari pesannya (dipendekkan):
+
     exercises/13/07-const-promise.cpp: In function ‘void shout(const std::string&)’:
-    exercises/13/07-const-promise.cpp:10:10: error: no match for ‘operator+=’ (operand types are ‘const std::strin...
+    exercises/13/07-const-promise.cpp:10:10: error: no match for ‘operator+=’ (operand types are ‘const std::string’ {aka ‘const std::__cxx11::basic_string<char>’} and ‘const char [2]’)
+       10 |     text += "!";
+          |     ~~~~~^~~~~~
+    exercises/13/07-const-promise.cpp:10:10: note: there are 5 candidates
 
 Pesannya panjang, karena `std::string` punya nama asli yang panjang.
-Cari kata-kata yang penting: tipe operand-nya adalah
-`const std::string` dan sepotong teks. Tidak ada `+=` untuk string
-`const`, karena `+=` mengubahnya. Baris-baris sesudah error pertama
-mendaftar fungsi-fungsi `+=` yang memang ada dan menjelaskan mengapa
-masing-masing tidak cocok. Biasanya kamu bisa berhenti membaca setelah
-dua baris pertama.
+Cari kata-kata yang penting: tipe operand-nya adalah `const std::string`
+dan `const char [2]`. Yang kedua adalah teks berkutip `"!"`: dua
+karakter, `!` dan penanda akhir tak terlihat dari Bab 7. Tidak ada `+=`
+untuk string `const`, karena `+=` mengubahnya. Baris-baris sesudah error
+pertama mendaftar fungsi-fungsi `+=` yang memang ada dan menjelaskan
+mengapa masing-masing tidak cocok. Biasanya kamu bisa berhenti membaca
+setelah dua baris pertama.
 
 Inilah jenis compiler error yang paling berguna. Kesalahannya ditemukan
 ketika kamu mem-build programnya, bukan oleh pengguna berminggu-minggu
@@ -243,7 +249,7 @@ kemudian, dan pesannya menunjuk ke baris yang tepat.
 | Parameter | Dipakai untuk |
 |---|---|
 | `int x` | nilai kecil: `int`, `double`, `bool`, `char` |
-| `const std::string& x` | membaca string, vector, dan tipe buatanmu sendiri |
+| `const std::string& x` | membaca string; nanti juga vector (Bab 14) dan tipe buatanmu sendiri (Bab 17) |
 | `std::string& x` | mengubah variabel milik pemanggil |
 
 Mengapa tidak memberikan semuanya sebagai reference `const`? Untuk nilai
@@ -290,8 +296,9 @@ Dan hanya `with_bonus` yang bisa dipakai dengan angka biasa, seperti
 untuk `c`, atau di tengah sebuah perhitungan.
 
 Pakai reference yang bukan `const` kalau mengubah variabel pemanggil
-memang tujuan utama fungsinya, seperti pada `swap` atau `order`, atau
-kalau object-nya besar dan kamu hanya mengubah sebagian kecilnya.
+memang tujuan utama fungsinya, seperti pada `swap`, atau pada `order`
+dari Soal 3 PR, atau kalau object-nya besar dan kamu hanya mengubah
+sebagian kecilnya.
 
 ## std::string_view
 
@@ -391,6 +398,7 @@ const std::string& broken() {
           |            ^~~~
     exercises/13/09-dangling.cpp:11:17: note: declared here
        11 |     std::string text = "hello";
+          |                 ^~~~
 
 `text` dihancurkan ketika fungsinya berakhir, jadi reference-nya
 menunjuk ke sesuatu yang sudah tidak ada. Ini disebut **dangling

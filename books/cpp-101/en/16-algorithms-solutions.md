@@ -8,12 +8,13 @@ answer to the challenge.
 ## Problem 1 — Descending
 
 **How to think about it.** Sort with the comparison turned around. The
-library has a ready-made one, `std::greater()` from `<functional>`.
+library has a ready-made one, `std::ranges::greater()` from
+`<functional>`, the same as in the chapter.
 
 ```cpp
 std::vector<int> scores = {72, 95, 58, 88, 61};
 
-std::ranges::sort(scores, std::greater());
+std::ranges::sort(scores, std::ranges::greater());
 for (int score : scores | std::views::take(3)) {
     std::cout << score << " ";
 }
@@ -25,27 +26,28 @@ The lambda `[](int a, int b) { return a > b; }` does the same.
 `take(3)` is also safe when there are fewer than three scores.
 
 The task has two steps: put the best first, then stop after three. Each
-step is one line. `sort` with `std::greater()` answers "should `a` come
-before `b`?" with "yes, if `a` is greater", so the largest score ends
-up at position 0. `take(3)` then shows only the first three, without
-changing or copying the vector.
+step is one line. `sort` with `std::ranges::greater()` answers "should
+`a` come before `b`?" with "yes, if `a` is greater", so the largest
+score ends up at position 0. `take(3)` then shows only the first three,
+without changing or copying the vector.
 
 **Common mistakes.**
 
 - Sorting the normal way and taking three:
 
-```cpp
-std::ranges::sort(scores);
-for (int score : scores | std::views::take(3)) {
-    std::cout << score << " ";
-}
-```
+  ```cpp
+  std::ranges::sort(scores);
+  for (int score : scores | std::views::take(3)) {
+      std::cout << score << " ";
+  }
+  ```
 
-    58 61 72
+      58 61 72
 
-These are the three lowest scores. A normal sort puts the smallest
-first. Either sort with `std::greater()`, or keep the normal sort and
-take the last three with `std::views::reverse | std::views::take(3)`.
+  These are the three lowest scores. A normal sort puts the smallest
+  first. Either sort with `std::ranges::greater()`, or keep the normal
+  sort and take the last three with
+  `std::views::reverse | std::views::take(3)`.
 
 - `std::ranges::reverse` after a normal sort. It works, but it goes
   over the vector a second time to do what the comparison could have
@@ -97,24 +99,24 @@ same test.
 
 - Comparing with the numbers 0 and 9 instead of the characters:
 
-```cpp
-bool has_digit(const std::string& password) {
-    return std::ranges::any_of(password, [](char c) { return c >= 0 && c <= 9; });
-}
+  ```cpp
+  bool has_digit(const std::string& password) {
+      return std::ranges::any_of(password, [](char c) { return c >= 0 && c <= 9; });
+  }
 
-int main() {
-    std::cout << std::boolalpha;
-    std::cout << has_digit("dragon77") << "\n";
-    std::cout << "'7' has the code " << static_cast<int>('7') << "\n";
-```
+  int main() {
+      std::cout << std::boolalpha;
+      std::cout << has_digit("dragon77") << "\n";
+      std::cout << "'7' has the code " << static_cast<int>('7') << "\n";
+  ```
 
-    false
-    '7' has the code 55
+      false
+      '7' has the code 55
 
-`'7'` is a character with the code 55. `c <= 9` asks whether the code
-is at most 9, which is true only for some invisible control
-characters. The compiler cannot know that you meant `'9'`, so there is
-no warning. Write characters in single quotes.
+  `'7'` is a character with the code 55. `c <= 9` asks whether the code
+  is at most 9, which is true only for some invisible control
+  characters. The compiler cannot know that you meant `'9'`, so there is
+  no warning. Write characters in single quotes.
 
 - `std::ranges::all_of(password, is_space) == false` for "no spaces".
   That is true when at least one character is not a space, which is a
@@ -155,20 +157,18 @@ a vector of `double`s it would need `0.0`, as
   behaviour. The original loop had the same problem, with `ages[0]`.
 - Using `min_element` and storing the result in an `int`:
 
-```
-exercises/16/homework/solutions/03-replace-min-element.cpp: In function ‘int main()’:
-exercises/16/homework/solutions/03-replace-min-element.cpp:14:44: error: cannot convert ‘std::ranges::borrowed_iterator_t<std::vector<int>&>’ to ‘int’ in initialization
-   14 |     int youngest = std::ranges::min_element(ages);
-      |                    ~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~
-      |                                            |
-      |                                            std::ranges::borrowed_iterator_t<std::vector<int>&>
-```
+      exercises/16/homework/solutions/03-replace-min-element.cpp: In function ‘int main()’:
+      exercises/16/homework/solutions/03-replace-min-element.cpp:14:44: error: cannot convert ‘std::ranges::borrowed_iterator_t<std::vector<int>&>’ to ‘int’ in initialization
+         14 |     int youngest = std::ranges::min_element(ages);
+            |                    ~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~
+            |                                            |
+            |                                            std::ranges::borrowed_iterator_t<std::vector<int>&>
 
-`min_element` returns an iterator, not a value. The long type name in
-the message, `borrowed_iterator_t`, is the kind of iterator the
-`ranges` algorithms return. Either use `std::ranges::min`, which
-returns the value, or write `*std::ranges::min_element(ages)` to read
-the element the iterator points at.
+  `min_element` returns an iterator, not a value. The long type name in
+  the message, `borrowed_iterator_t`, is the kind of iterator the
+  `ranges` algorithms return. Either use `std::ranges::min`, which
+  returns the value, or write `*std::ranges::min_element(ages)` to read
+  the element the iterator points at.
 
 ## Challenge — Top words
 
@@ -211,8 +211,11 @@ Output:
     and 2
     bird 1
 
-`const auto&` as a parameter type lets the compiler work out the pair
-type.
+The lambda's parameters are new: `const auto&` as a parameter type
+lets the compiler work out the type from what `sort` passes in, here
+`std::pair<std::string, int>`. Writing
+`const std::pair<std::string, int>& a` would do the same, at more
+length. Chapter 26 explains how such a lambda works.
 
 Why the copy into a vector? A map is always sorted by key, and that
 order cannot be changed. A vector can be sorted in any order you like.

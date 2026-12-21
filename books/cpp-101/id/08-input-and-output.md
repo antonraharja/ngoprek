@@ -115,7 +115,7 @@ Ada satu jebakan saat kamu mencampurnya dengan `>>`. Setelah
 `std::cin >> year`, baris baru dari tombol Enter masih menunggu. Sebuah
 `getline` tepat sesudahnya langsung menemukan baris baru itu dan
 mengembalikan string kosong. `std::ws` melewati spasi dan baris baru
-yang masih menunggu:
+yang masih menunggu. Dari `exercises/08/02-getline.cpp`:
 
 ```cpp
 int year = 0;
@@ -184,7 +184,7 @@ pernah dibutuhkan.
 
 Menggabung banyak potongan dengan `<<` jadi sulit dibaca. `std::format`
 membuat string dari sebuah pola. Setiap `{}` diisi dengan nilai
-berikutnya:
+berikutnya. Dari `exercises/08/03-format.cpp`:
 
 ```cpp
 std::string item = "Noodles";
@@ -220,7 +220,8 @@ nilainya ditampilkan:
 | `{:>10.2f}` | lebar dan desimal sekaligus |
 
 Bagian-bagian setelah titik dua selalu datang dalam urutan yang sama:
-karakter pengisi, perataan, lebar, lalu titik dan presisi, dan terakhir
+karakter pengisi, perataan, tanda (`{:+}`, dibahas di bawah), sebuah `0`
+untuk mengisi dengan nol, lebar, lalu titik dan presisi, dan terakhir
 huruf tipe seperti `f`. Setiap bagian boleh tidak ditulis. Baca
 `{:->10.2f}` sebagai "isi dengan `-`, rata kanan, lebar 10, 2 desimal,
 fixed-point (jumlah desimal tetap)".
@@ -232,13 +233,15 @@ tepat untuk membulatkan: simpan nilai lengkapnya untuk perhitungan, dan
 bulatkan hanya yang dilihat pembaca.
 
 `std::format` membutuhkan `#include <format>`. Compiler mencocokkan
-polanya dengan nilai-nilainya. Pola yang salah menjadi error saat
+polanya dengan nilai-nilainya. Karena itulah polanya harus ditulis di
+kode sebagai teks berkutip: pola yang disimpan di variabel
+`std::string` tidak bisa di-compile. Pola yang salah menjadi error saat
 compile, walaupun pesannya panjang dan membingungkan. Kalau kamu
 mendapat error berhalaman-halaman yang menyebut `format`, periksa dulu
 kurung kurawalmu.
 
 Sebagai contoh, `exercises/08/08-format-error.cpp` punya tiga `{}`
-tetapi hanya dua nilai:
+tetapi hanya dua nilai (dipersingkat):
 
     exercises/08/08-format-error.cpp: In function ‘int main()’:
     exercises/08/08-format-error.cpp:11:30: error: call to consteval function ‘std::basic_format_string<...
@@ -252,7 +255,7 @@ tetapi hanya dua nilai:
     /usr/include/c++/15/format:313:56: error: call to non-‘constexpr’ function ‘void std::__format::__in...
       313 |             __format::__invalid_arg_id_in_format_string();
 
-Baris-baris yang panjang dipotong di sini. Sebagian besar isinya tentang
+Baris-baris yang panjang dipotong di `...`. Sebagian besar isinya tentang
 bagian dalam library, dan ada dua baris yang penting. Error pertama
 menyebut barismu, 11, dan menunjuk ke polanya. Lengkapnya, baris itu
 diakhiri dengan "is not a constant expression", yang merupakan cara g++
@@ -269,6 +272,8 @@ dalam satu langkah. Di C++20 kamu menulis
 :::
 
 ### Lebih jauh dengan std::format
+
+Dari `exercises/08/07-format-more.cpp`:
 
 ```cpp
 std::string line = std::format("{} scored {}", "Arif", 42);
@@ -307,7 +312,8 @@ itu.
 
 ## Tabel
 
-Pakai lebar yang sama di setiap baris, dan kolomnya akan sejajar:
+Pakai lebar yang sama di setiap baris, dan kolomnya akan sejajar. Dari
+`exercises/08/04-table.cpp`:
 
 ```cpp
 std::cout << std::format("{:<10}{:>5}{:>10}\n", "Item", "Qty", "Price");

@@ -115,6 +115,21 @@ Output:
 Header tidak di-compile sendiri. Header hanya pernah dibaca sebagai
 bagian dari file `.cpp` yang menyertakannya.
 
+::: warn
+Tombol play dari extension VS Code (Bab 2) hanya meng-compile file yang
+sedang terbuka. Untuk program yang terdiri dari beberapa file, hasilnya
+`undefined reference`: `main.cpp` di-compile, `temperature.cpp` tidak.
+Compile di terminal, dan sebutkan setiap file `.cpp`.
+
+Jangan mengakalinya dengan `#include "temperature.cpp"` di `main.cpp`.
+Cara itu bisa di-build selama tidak ada file lain yang meng-include
+`temperature.cpp` dan file itu tidak pernah di-compile sendiri. Begitu
+itu terjadi, fungsi-fungsinya ada dua kali, dan linker melaporkan
+`multiple definition`, seperti yang ditunjukkan di "Mengapa tidak ada
+badan fungsi di header" di bawah. Include header, jangan pernah file
+`.cpp`.
+:::
+
 ## Yang terjadi saat kamu meng-compile
 
 Sebuah `#include` menyalin teks header ke dalam file. Setelah itu g++
@@ -126,10 +141,16 @@ mengerjakan dua tugas terpisah:
 2. **Link.** Potongan-potongannya digabung menjadi satu program. Sekarang
    setiap fungsi yang dipanggil harus benar-benar ada, satu kali.
 
+### Melihat teks yang disalin
+
+*Detail; bagian ini boleh kamu lewati pada bacaan pertama.*
+
 Kamu bisa melihat proses penyalinan itu. `g++ -E` berhenti setelah
 mengolah baris-baris `#` dan mencetak apa yang akan dibaca oleh compiler
 yang sebenarnya. Untuk `temperature.cpp`, dengan baris yang diawali `#`
-disaring keluar:
+disaring keluar oleh `grep -v '^#'` (g++ menambahkan baris seperti itu
+untuk mencatat asal setiap bagian), dan setiap deretan baris kosong
+diringkas menjadi satu oleh `cat -s`:
 
 ```bash
 g++ -std=c++20 -E temperature.cpp | grep -v '^#' | cat -s
@@ -162,6 +183,8 @@ tempat baris `#include`. Komentarnya hilang, begitu juga
 yang menyertakan `<iostream>`, perintah yang sama mencetak puluhan ribu
 baris, dan itulah sebabnya meng-compile program kecil pun butuh sedikit
 waktu.
+
+### Satu langkah demi satu langkah
 
 Kedua tugas itu juga bisa dijalankan satu per satu. `-c` berarti "hanya
 compile, jangan link". Opsi ini menulis sebuah **object file**, `.o`,

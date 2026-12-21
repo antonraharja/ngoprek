@@ -2,7 +2,7 @@
 // does not compile, on purpose.
 //
 // Compile: g++ -std=c++20 -Wall -Wextra -pedantic -o two-literals-error exercises/07/06-two-literals-error.cpp
-// Run:     ./two-literals-error
+// Run:     (does not compile)
 
 #include <iostream>
 #include <string>

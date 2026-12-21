@@ -14,6 +14,8 @@ that take each path.
 
 ## if, else if, else
 
+From `exercises/09/01-ticket.cpp`:
+
 ```cpp
 if (age < 0) {
     std::cout << "That is not an age.\n";
@@ -98,7 +100,7 @@ ask again until the input is a number.
 Always write the braces, even around a single statement. Without them,
 only the first statement belongs to the `if`, whatever the indentation
 suggests. The compiler does not read indentation. Here is a program
-where the indentation lies:
+where the indentation lies, from `exercises/09/06-misleading-indent.cpp`:
 
 ```cpp
 if (age < 12)
@@ -120,9 +122,13 @@ match what the code does:
     exercises/09/06-misleading-indent.cpp:12:5: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
        12 |     if (age < 12)
           |     ^~
+    exercises/09/06-misleading-indent.cpp:14:9: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+       14 |         std::cout << "Children must come with a parent.\n";
+          |         ^~~
 
-"does not guard" means that the line below is not protected by the
-`if`, even though it looks like it. With braces there is no question
+The warning and its note read as one sentence: the `if` "does not
+guard" the statement on line 14. That line is not protected by the
+`if`, even though its indentation says it is. With braces there is no question
 about where the block ends, and adding a line later cannot break it.
 
 ## Comparing
@@ -174,7 +180,7 @@ std::cout << "apple == Apple:  " << (fruit == "Apple") << "\n";
 
 - `apple` and `apricot` share `ap`. At the third character, `p` comes
   before `r`, so `apple` is smaller.
-- `app` is a start of `apple`. The shorter one comes first.
+- `app` is the beginning of `apple`. The shorter one comes first.
 - `apple < Banana` is false. Characters are compared by their number,
   and all uppercase letters come before all lowercase ones. `'B'` is 66,
   `'a'` is 97.
@@ -212,6 +218,8 @@ keeps it. So `if (count)` means `if (count != 0)`. It is legal, but the
 long form says what you mean.
 
 ## Combining conditions
+
+From `exercises/09/02-logic.cpp`:
 
 ```cpp
 int age = 15;
@@ -479,7 +487,7 @@ Output:
 The jump went to `case 'w'`, and then everything below it ran. This is
 called **fall-through**. It is useful only when several cases have no
 code of their own, like `'a'` above. `-Wextra` turns on a warning for
-the other kind:
+the other kind (shortened):
 
     exercises/09/10-fallthrough.cpp: In function ‘int main()’:
     exercises/09/10-fallthrough.cpp:16:22: warning: this statement may fall through [-Wimplicit-fallthrough=]
@@ -524,6 +532,7 @@ case 2:
           |          ^
     exercises/09/12-case-variable.cpp:14:13: note:   crosses initialization of ‘int bonus’
        14 |         int bonus = 10;
+          |             ^~~~~
 
 The error points at `case 2`, and the note below it says why: the jump
 to that label crosses the line that initializes `bonus`. At `case 2`,
@@ -588,8 +597,9 @@ Inside a `std::cout` line, put the whole thing in parentheses, as in the
 second line. Without them, C++ does the `<<` before the `?`, and the
 line either does not compile or does not mean what you want.
 
-Use it for small choices only. Both values should have the same type,
-and neither should do anything except be a value. When there is more to
+Use it for small choices only. Both values should be of the same kind,
+such as two numbers or two pieces of text, and neither should do
+anything except be a value. When there is more to
 do than pick a value, write an `if`.
 
 ::: try-this
@@ -626,14 +636,15 @@ Test 2023, 2024, 1900 and 2000.
 
 Open `exercises/09/homework/03-calculator.cpp`. It reads something like
 `7 / 2`. Print the result for `+`, `-`, `*` and `/`. Handle division by
-zero and an unknown operation.
+zero and an unknown operation. Use a `switch` on the operation.
 
 ### Challenge — Tic-tac-toe line
 
 Open `exercises/09/homework/04-tic-tac-toe-line.cpp`. It reads one line
 of a board, such as `X.X`. Print `X wins` or `O wins` for three equal
 marks, `still open` if there is a `.` left, and `nobody` otherwise.
-Reject input that is not three characters of `X`, `O` or `.`.
+For input that is not three characters of `X`, `O` or `.`, print
+`not a valid line`.
 
 `line.find_first_not_of("XO.")` finds the first character that is none
 of these three.

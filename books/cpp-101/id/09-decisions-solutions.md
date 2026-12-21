@@ -316,6 +316,9 @@ berhenti di `break`-nya. Compiler menunjuk tempatnya:
     exercises/09/18-calculator-no-break.cpp:19:38: warning: this statement may fall through [-Wimplicit-fallthrough=]
        19 |         std::cout << left + right << "\n";
           |                                      ^~~~
+    exercises/09/18-calculator-no-break.cpp:20:5: note: here
+       20 |     case '-':
+          |     ^~~~
 
 **Percobaan yang salah: tanda kutip ganda.** `'+'` adalah `char`. `"+"`
 adalah teks, dan sebuah `case` tidak bisa berupa teks:
@@ -324,10 +327,17 @@ adalah teks, dan sebuah `case` tidak bisa berupa teks:
     exercises/09/19-case-double-quotes.cpp:13:10: error: conversion from ‘const char*’ to ‘int’ in a converted constant expression
        13 |     case "+":
           |          ^~~
+    exercises/09/19-case-double-quotes.cpp:13:10: error: could not convert ‘"+"’ from ‘const char [2]’ to ‘int’
+       13 |     case "+":
+          |          ^~~
+          |          |
+          |          const char [2]
 
 "converted constant expression" adalah sebutan compiler untuk nilai
 sesudah `case`. Nilai itu harus bilangan bulat yang sudah diketahui
 saat compile, dan teks dalam tanda kutip ganda bukan nilai seperti itu.
+Error kedua mengatakan hal yang sama dengan kata lain: `"+"` adalah
+teks, dan teks tidak bisa menjadi `int`.
 
 **Kesalahan umum.**
 
@@ -423,11 +433,12 @@ Output:
     Three characters (X, O or .): ...
     . wins
 
-Baris yang kosong juga punya tiga karakter yang sama, jadi `.` menang.
-Versi ini juga melewatkan pemeriksaan input, jadi ia percaya saja bahwa
-`line` punya setidaknya tiga karakter. Dengan input yang lebih pendek,
-`line[1]` atau `line[2]` membaca melewati akhir teks, dan hasilnya
-tidak bisa diandalkan.
+Baris berisi tiga titik juga punya tiga karakter yang sama, jadi `.`
+menang. Versi ini juga melewatkan pemeriksaan input, jadi ia percaya
+saja bahwa `line` punya setidaknya tiga karakter. Dengan input yang
+lebih pendek, misalnya `X`, `line[2]` berada melewati akhir teks. C++
+tidak mendefinisikan apa yang terjadi kalau begitu: program bisa
+mencetak sesuatu yang salah atau berhenti.
 
 **Kesalahan umum.**
 

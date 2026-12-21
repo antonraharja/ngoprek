@@ -2,7 +2,7 @@
 // compile, on purpose.
 //
 // Compile: g++ -std=c++20 -Wall -Wextra -pedantic -o no-guard main.cpp
-// Run:     ./no-guard
+// Run:     (does not compile)
 
 #include "line.h"
 #include "point.h"

@@ -127,14 +127,12 @@ the numbers, and the compiler warns when a day is missing.
   number by itself, which prevents mistakes such as adding two days.
   This is the error, from `exercises/17/14-enum-arithmetic.cpp`:
 
-```
-exercises/17/14-enum-arithmetic.cpp: In function ‘Day next_day(Day)’:
-exercises/17/14-enum-arithmetic.cpp:10:16: error: no match for ‘operator+’ (operand types are ‘Day’ and ‘int’)
-   10 |     return day + 1;
-      |            ~~~ ^ ~
-      |            |     |
-      |            Day   int
-```
+      exercises/17/14-enum-arithmetic.cpp: In function ‘Day next_day(Day)’:
+      exercises/17/14-enum-arithmetic.cpp:10:16: error: no match for ‘operator+’ (operand types are ‘Day’ and ‘int’)
+         10 |     return day + 1;
+            |            ~~~ ^ ~
+            |            |     |
+            |            Day   int
 
 - Converting to `int` but forgetting to convert back. An `int` does not
   turn into a `Day` by itself either, so

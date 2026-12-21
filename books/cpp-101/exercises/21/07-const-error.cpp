@@ -2,7 +2,7 @@
 // file does not compile, on purpose.
 //
 // Compile: g++ -std=c++20 -Wall -Wextra -pedantic -o const-error exercises/21/07-const-error.cpp
-// Run:     ./const-error
+// Run:     (does not compile)
 
 int main() {
     int score = 50;

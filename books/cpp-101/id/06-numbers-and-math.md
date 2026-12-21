@@ -23,6 +23,8 @@ kalau bab ini terasa berat. PR-nya tidak memerlukannya.
 
 ## Operator
 
+Dari `exercises/06/01-arithmetic.cpp`:
+
 ```cpp
 std::cout << 7 + 2 << "\n";
 std::cout << 7 - 2 << "\n";
@@ -79,8 +81,9 @@ std::cout << 7 % -2 << "\n";
 | `2 * 3 % 4` | `(2 * 3) % 4` | 2 |
 | `-7 / 2` | -3.5, dipotong ke arah nol | -3 |
 | `-7 % 2` | -7 - (-3 * 2) | -1 |
+| `7 % -2` | 7 - (-3 * -2) | 1 |
 
-Dua baris terakhir itu penting. Pembagian bilangan bulat memotong ke
+Tiga baris terakhir tabel itu penting. Pembagian bilangan bulat memotong ke
 arah nol, seperti konversi dari `double` ke `int` di Bab 5. Sisa baginya
 lalu punya tanda yang sama dengan angka di sebelah kiri. Jadi untuk
 bilangan ganjil negatif, `n % 2` bernilai -1, bukan 1. Pemeriksaan
@@ -105,6 +108,9 @@ int count = 3;
 
 double wrong = total / count;
 double right = static_cast<double>(total) / count;
+
+std::cout << "wrong: " << wrong << "\n";
+std::cout << "right: " << right << "\n";
 ```
 
     wrong: 83
@@ -288,7 +294,7 @@ Ikuti nilai `score`: 10, lalu 15, lalu 30, lalu 29, dan `29 / 2` adalah
 ## Fungsi matematika
 
 `<cmath>` punya fungsi-fungsi kalkulator ilmiah, dan `<numbers>` punya
-konstanta seperti pi:
+konstanta seperti pi. Dari `exercises/06/03-cmath.cpp`:
 
 ```cpp
 double radius = 2.5;
@@ -316,7 +322,9 @@ std::cout << "abs: " << std::abs(-7) << "\n";
 | `std::trunc(x)` | desimalnya dipotong | `std::trunc(-2.6)` adalah -2 |
 | `std::numbers::pi` | pi, 3.14159... | |
 
-Fungsi-fungsi ini menerima dan memberi `double`. `std::round(2.6)`
+Fungsi-fungsi ini menerima dan memberi `double`. `std::abs` adalah
+pengecualiannya: tipenya mengikuti nilai yang diberikan, jadi
+`std::abs(-7)` adalah `int` 7. `std::round(2.6)`
 adalah `double` 3.0, bukan `int` 3. Untuk menyimpannya di `int`, pakai
 cast: `static_cast<int>(std::round(x))`.
 
@@ -356,11 +364,17 @@ itu. Tulis `x * x` atau `std::pow(x, 2)`. Dari
     std::pow(x, 2): 25
 
 *Detail; paragraf ini boleh kamu lewati pada bacaan pertama.* `^`
-adalah "exclusive or" (atau-eksklusif) dari bit-bitnya. 5 adalah 101
-dalam biner dan 2 adalah 010, jadi hasilnya 111, yaitu 7. Compiler tidak
+adalah "exclusive or" (atau-eksklusif) dari bit-bitnya. Bilangan biner
+ditulis hanya dengan angka 0 dan 1, dan setiap posisi bernilai dua kali
+posisi di sebelah kanannya: 101 adalah 4 + 0 + 1 = 5, dan 010 adalah 2.
+`^` membandingkan kedua bilangan posisi demi posisi dan memberi 1 di
+tempat yang hanya salah satunya bernilai 1. Jadi 101 ^ 010 adalah 111,
+yaitu 4 + 2 + 1 = 7. Compiler tidak
 memberi warning, karena ekspresinya sah. Artinya saja yang lain.
 
 ## Batas
+
+Dari `exercises/06/04-limits.cpp`:
 
 ```cpp
 std::cout << "largest int: " << std::numeric_limits<int>::max() << "\n";
@@ -521,8 +535,9 @@ Buka `exercises/06/homework/03-last-digits.cpp`. Cetak digit-digit dari
 ### Tantangan — Kembalian
 
 Buka `exercises/06/homework/04-change.cpp`. Seorang pelanggan mendapat
-kembalian 87500. Cetak berapa lembar atau keping dari setiap uang kertas
-dan koin yang harus diberikan, dengan jumlah sesedikit mungkin.
+kembalian 87500 rupiah. Uang kertas dan koinnya adalah 50000, 20000,
+10000, 5000, 2000, 1000 dan 500. Cetak berapa lembar atau keping dari
+masing-masing yang harus diberikan, dengan jumlah sesedikit mungkin.
 :::
 
 Macet atau sudah selesai? Buka

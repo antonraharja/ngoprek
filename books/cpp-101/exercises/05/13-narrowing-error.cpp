@@ -2,7 +2,7 @@
 // information. This file does not compile, on purpose.
 //
 // Compile: g++ -std=c++20 -Wall -Wextra -pedantic -o narrowing-error exercises/05/13-narrowing-error.cpp
-// Run:     ./narrowing-error
+// Run:     (does not compile)
 
 #include <iostream>
 

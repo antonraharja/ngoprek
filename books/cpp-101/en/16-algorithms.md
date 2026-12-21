@@ -51,6 +51,10 @@ if (found != scores.end()) {
     sum: 408
     found 88
 
+`find` returns an iterator, not a number. `*found` and `scores.end()`
+are explained in "Iterators in one minute" below; for now, read the
+`if` as "if 88 was found, print it".
+
 | Algorithm | Does |
 |---|---|
 | `std::ranges::sort(v)` | sorts in place |
@@ -66,6 +70,8 @@ The `ranges` in the names stands for the C++20 versions, which take the
 whole container. Older code uses the versions without `ranges`, which
 want both ends: `std::sort(v.begin(), v.end())`. They do the same job.
 This book uses the `ranges` versions wherever they exist.
+`std::accumulate` has no `ranges` version in C++20, so it is the one
+algorithm in this chapter that still takes both ends.
 
 "In place" means that `sort` changes the vector you give it. There is
 no sorted copy; the original order is gone. If you still need it, copy
@@ -260,11 +266,10 @@ std::cout << names.size() << " names left\n";
     2 names left
 
 `[limit]` copies the variable into the lambda. `[&limit]` would give it
-a reference, so it could change the original. A lambda can be stored in
-an `auto` variable and used several times.
+a reference, so it could change the original.
 
 A lambda only sees the variables it captures. Forget the capture, and
-the compiler says so:
+the compiler says so. The first lines of the message (shortened):
 
 ```cpp
 int limit = 5;
@@ -277,6 +282,10 @@ auto above = [](int n) { return n > limit; };
           |                                         ^~~~~
     exercises/16/09-not-captured.cpp:14:19: note: the lambda has no capture-default
        14 |     auto above = [](int n) { return n > limit; };
+          |                   ^
+    exercises/16/09-not-captured.cpp:13:9: note: ‘int limit’ declared here
+       13 |     int limit = 5;
+          |         ^~~~~
 
 *Detail; you can skip this paragraph on a first reading.* The note says
 the lambda has no "capture-default". That is `[=]`,
@@ -474,8 +483,10 @@ to A.
 
 ::: try-this
 In `exercises/16/08-captures.cpp`, change `[limit]` to `[&limit]` and
-run it again. Why is the count different? Then sort a vector of 50
-numbers and see how many comparisons are made.
+run it again. Why is the count different? Then sort 50 numbers instead
+of five: start with an empty `numbers`, fill it with a loop that calls
+`numbers.push_back(50 - i)` for `i` from 0 to 49, and see how many
+comparisons are made.
 :::
 
 ## Homework

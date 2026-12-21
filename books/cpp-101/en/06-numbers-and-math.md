@@ -21,6 +21,8 @@ feels like a lot. The homework does not need them.
 
 ## Operators
 
+From `exercises/06/01-arithmetic.cpp`:
+
 ```cpp
 std::cout << 7 + 2 << "\n";
 std::cout << 7 - 2 << "\n";
@@ -77,8 +79,9 @@ std::cout << 7 % -2 << "\n";
 | `2 * 3 % 4` | `(2 * 3) % 4` | 2 |
 | `-7 / 2` | -3.5, cut off towards zero | -3 |
 | `-7 % 2` | -7 - (-3 * 2) | -1 |
+| `7 % -2` | 7 - (-3 * -2) | 1 |
 
-The last two lines matter. Whole-number division cuts towards zero, as
+The last three rows matter. Whole-number division cuts towards zero, as
 the conversion from `double` to `int` did in Chapter 5. The remainder
 then has the same sign as the number on the left. So for a negative odd
 number, `n % 2` is -1, not 1. A check such as "`n % 2` is 1" misses
@@ -103,6 +106,9 @@ int count = 3;
 
 double wrong = total / count;
 double right = static_cast<double>(total) / count;
+
+std::cout << "wrong: " << wrong << "\n";
+std::cout << "right: " << right << "\n";
 ```
 
     wrong: 83
@@ -281,7 +287,7 @@ whole numbers.
 ## Math functions
 
 `<cmath>` has the functions of a scientific calculator, and `<numbers>`
-has constants such as pi:
+has constants such as pi. From `exercises/06/03-cmath.cpp`:
 
 ```cpp
 double radius = 2.5;
@@ -309,7 +315,9 @@ std::cout << "abs: " << std::abs(-7) << "\n";
 | `std::trunc(x)` | decimals cut off | `std::trunc(-2.6)` is -2 |
 | `std::numbers::pi` | pi, 3.14159... | |
 
-These functions take and give `double`s. `std::round(2.6)` is the
+These functions take and give `double`s. `std::abs` is the exception:
+it keeps the type it is given, so `std::abs(-7)` is the `int` 7.
+`std::round(2.6)` is the
 `double` 3.0, not the `int` 3. To store it in an `int`, cast it:
 `static_cast<int>(std::round(x))`.
 
@@ -346,11 +354,16 @@ does something unrelated with the bits of the number. Write `x * x` or
     std::pow(x, 2): 25
 
 *Detail; you can skip this paragraph on a first reading.* `^` is the
-"exclusive or" of the bits. 5 is 101 in binary and 2 is 010,
-so the result is 111, which is 7. The compiler gives no warning,
+"exclusive or" of the bits. Binary writes a number with only the digits
+0 and 1, and each place is worth twice the place to its right: 101 is
+4 + 0 + 1 = 5, and 010 is 2. `^` compares the two numbers place by
+place and gives 1 where exactly one of them has a 1. So 101 ^ 010 is
+111, which is 4 + 2 + 1 = 7. The compiler gives no warning,
 because the expression is valid. It just means something else.
 
 ## Limits
+
+From `exercises/06/04-limits.cpp`:
 
 ```cpp
 std::cout << "largest int: " << std::numeric_limits<int>::max() << "\n";
@@ -503,8 +516,9 @@ Open `exercises/06/homework/03-last-digits.cpp`. Print the digits of
 
 ### Challenge — Change
 
-Open `exercises/06/homework/04-change.cpp`. A customer gets 87500 back.
-Print how many of each note and coin to give, using as few as possible.
+Open `exercises/06/homework/04-change.cpp`. A customer gets 87500 rupiah
+back. The notes and coins are 50000, 20000, 10000, 5000, 2000, 1000 and
+500. Print how many of each to give, using as few as possible.
 :::
 
 Stuck or finished? Open the

@@ -165,7 +165,7 @@ calls `sum` without any check on `T`, with strings:
 template <typename T>
 T sum(const std::vector<T>& values) {
     T total = 0;
-    for (T value : values) {
+    for (const T& value : values) {
         total += value;
     }
     return total;
@@ -194,7 +194,7 @@ concept Number = std::integral<T> || std::floating_point<T>;
 template <Number T>
 T sum(const std::vector<T>& values) {
     T total = 0;
-    for (T value : values) {
+    for (const T& value : values) {
         total += value;
     }
     return total;
@@ -527,7 +527,10 @@ the header. Then compile `main.cpp` alone.
 ### Problem 1 — Largest
 
 Open `exercises/26/homework/01-largest.cpp`. Turn `largest` into a
-template, and try it with `int`, `double` and `std::string`.
+template, and try it with `int`, `double` and `std::string`. Once
+`largest` is a template, the call `largest({4, 9, 2})` in `main` stops
+compiling: the compiler cannot find `T` from bare braces. Write
+`largest(std::vector<int>{4, 9, 2})` instead.
 
 ### Problem 2 — Print all
 

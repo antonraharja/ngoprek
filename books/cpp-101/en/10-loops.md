@@ -158,6 +158,9 @@ g++ recognises the pattern from the indentation:
     exercises/10/12-stray-semicolon.cpp:11:5: warning: this ‘for’ clause does not guard... [-Wmisleading-indentation]
        11 |     for (int i = 1; i <= 5; ++i);
           |     ^~~
+    exercises/10/12-stray-semicolon.cpp:12:5: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘for’
+       12 |     {
+          |     ^
 
 The same mistake after `while (...)` is worse: the condition never
 changes, because the step is in the block that never runs, so the
@@ -182,8 +185,9 @@ for (std::size_t i = 0; i < word.size(); ++i) {
 
 `word.size()` does not return an `int`. It returns `std::size_t`, a
 whole number type that cannot be negative. It is the standard type for
-sizes and positions, so the loop uses it for `i` as well. Comparing an
-`int` with it gives a warning:
+sizes and positions, so the loop uses it for `i` as well. It comes from
+the header `<cstddef>`, which `exercises/10/07-positions.cpp` includes.
+Comparing an `int` with it gives a warning:
 
 ```cpp
 for (int i = 0; i < word.size(); ++i) {
@@ -192,11 +196,15 @@ for (int i = 0; i < word.size(); ++i) {
 ```
 
     exercises/10/08-sign-compare.cpp: In function ‘int main()’:
-    exercises/10/08-sign-compare.cpp:13:23: warning: comparison of integer expressions of different signedness: ‘int’ and ‘s...
+    exercises/10/08-sign-compare.cpp:13:23: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::__cxx11::basic_string<char>::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
        13 |     for (int i = 0; i < word.size(); ++i) {
           |                     ~~^~~~~~~~~~~~~
 
-"signedness" is whether a type can hold negative numbers. `int` can,
+The message names the type of `word.size()` the way the library spells
+it, `size_type`, and after `aka` ("also known as") the plain type it
+stands for, `long unsigned int`. On this system that is what
+`std::size_t` is. "signedness" is whether a type can hold negative
+numbers. `int` can,
 `std::size_t` cannot. Comparing the two is usually harmless for small
 positive values, but with a negative `int` it gives the wrong answer,
 because the negative value is converted to a huge positive one. Use
@@ -214,7 +222,7 @@ for (std::size_t i = word.size() - 1; i >= 0; --i) {
 ```
 
     exercises/10/09-backwards-wrong.cpp: In function ‘int main()’:
-    exercises/10/09-backwards-wrong.cpp:14:45: warning: comparison of unsigned expression in ‘>= 0’ is always true [-Wtype-l...
+    exercises/10/09-backwards-wrong.cpp:14:45: warning: comparison of unsigned expression in ‘>= 0’ is always true [-Wtype-limits]
        14 |     for (std::size_t i = word.size() - 1; i >= 0; --i) {
           |                                           ~~^~~~
 
@@ -245,6 +253,39 @@ std::cout << "\n";
 | 0 | false | leaves the loop |
 
 `i` never has to go below 0, so it never wraps around.
+
+## do-while
+
+A `while` loop checks its condition before each round. There is also
+`do { ... } while (condition);`, which checks the condition after each
+round, so the block runs at least once:
+
+```cpp
+int count = 0;
+
+std::cout << "while:\n";
+while (count > 0) {
+    std::cout << "  count is " << count << "\n";
+    --count;
+}
+
+std::cout << "do-while:\n";
+do {
+    std::cout << "  count is " << count << "\n";
+    --count;
+} while (count > 0);
+
+std::cout << "count is now " << count << "\n";
+```
+
+    while:
+    do-while:
+      count is 0
+    count is now -1
+
+With `count` at 0, the `while` loop does not run at all. The `do`-`while`
+loop runs once, then checks. Note the `;` after the condition: in a
+`do`-`while` it is required.
 
 ## while or for
 
@@ -286,36 +327,6 @@ that far.
 Both make a loop harder to follow when overused. One `break` in a
 `while (true)` loop is normal. If a loop has several of them, see
 whether the condition at the top can say the same thing.
-
-There is also `do { ... } while (condition);`, which checks the
-condition after each round, so the block runs at least once:
-
-```cpp
-int count = 0;
-
-std::cout << "while:\n";
-while (count > 0) {
-    std::cout << "  count is " << count << "\n";
-    --count;
-}
-
-std::cout << "do-while:\n";
-do {
-    std::cout << "  count is " << count << "\n";
-    --count;
-} while (count > 0);
-
-std::cout << "count is now " << count << "\n";
-```
-
-    while:
-    do-while:
-      count is 0
-    count is now -1
-
-With `count` at 0, the `while` loop does not run at all. The `do`-`while`
-loop runs once, then checks. Note the `;` after the condition: in a
-`do`-`while` it is required.
 
 ## Reading until the input ends
 
@@ -371,8 +382,43 @@ when it is not acceptable.
 
 One condition does two jobs here: it reads a number and it tests
 whether that worked. That is why the read is in the `while (...)`, not
-inside the loop. Reading inside the loop would mean testing after the
-read, and adding a number that was never read.
+inside the loop. Reading inside the loop would mean testing before the
+read, so the round in which the read fails still adds a number. From
+`exercises/10/17-read-inside-loop.cpp`, which also counts the rounds:
+
+```cpp
+int count = 0;
+int sum = 0;
+int number = 0;
+
+std::cout << "Numbers, then Ctrl+D:\n";
+while (std::cin) {
+    std::cin >> number;
+    sum += number;
+    ++count;
+}
+std::cout << "Count: " << count << ", sum: " << sum << "\n";
+```
+
+Input:
+
+```text
+4
+10
+6
+```
+
+Output:
+
+    Numbers, then Ctrl+D:
+    4
+    10
+    6
+    Count: 4, sum: 26
+
+After the 6, `std::cin` is still fine, so a fourth round starts. Its
+read fails, `number` keeps the 6 from before, and the 6 is added a
+second time. The count is 4 for three numbers.
 
 ## Asking again
 

@@ -3,7 +3,7 @@
 // compile, on purpose.
 //
 // Compile: g++ -std=c++20 -Wall -Wextra -pedantic -o replace-min-element exercises/16/homework/solutions/03-replace-min-element.cpp
-// Run:     ./replace-min-element
+// Run:     (does not compile)
 
 #include <algorithm>
 #include <iostream>

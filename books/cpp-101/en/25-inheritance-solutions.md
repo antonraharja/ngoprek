@@ -163,10 +163,10 @@ g++ -std=c++20 -Wall -Wextra -pedantic -o add-triangle exercises/25/homework/sol
 
 Output:
 
-    exercises/25/homework/solutions/03-add-triangle-wrong.cpp:16:20: warning: ‘virtual double Shape::area() const’ was hidden [-Woverl
+    exercises/25/homework/solutions/03-add-triangle-wrong.cpp:16:20: warning: ‘virtual double Shape::area() const’ was hidden [-Woverloaded-virtual=]
        16 |     virtual double area() const = 0;
     /usr/include/c++/15/bits/unique_ptr.h:1084:30: error: invalid new-expression of abstract class type ‘Triangle’
-    exercises/25/homework/solutions/03-add-triangle-wrong.cpp:20:7: note:   because the following virtual functions are pure within ‘T
+    exercises/25/homework/solutions/03-add-triangle-wrong.cpp:20:7: note:   because the following virtual functions are pure within ‘Triangle’:
     exercises/25/homework/solutions/03-add-triangle-wrong.cpp:16:20: note:     ‘virtual double Shape::area() const’
        16 |     virtual double area() const = 0;
 
@@ -206,7 +206,7 @@ private:
 };
 
 // Plays what would have won the round before.
-class Copycat : public Player {
+class BeatLast : public Player {
 public:
     Move choose() override { return next_; }
     void see(Move move) override { next_ = winner_against(move); }
@@ -222,7 +222,7 @@ Some choices in this design:
   an empty body: most players may ignore it. A base class can mix both
   kinds.
 - `choose` is not `const`. `Random` changes its generator with every
-  call, and `Copycat` could keep a history. A `const` function would
+  call, and `BeatLast` could keep a history. A `const` function would
   forbid that.
 - The generator is a member of `Random`, created once. A new
   `std::mt19937` in every call to `choose` would cost more and gain
@@ -254,16 +254,16 @@ One run printed:
     0 : 1000
     337 : 356
 
-The first line is `AlwaysRock` against `Copycat`. Trace the first
+The first line is `AlwaysRock` against `BeatLast`. Trace the first
 rounds:
 
-| Round | `AlwaysRock` | `Copycat` (`next_`) | Winner | `Copycat` sees | New `next_` |
+| Round | `AlwaysRock` | `BeatLast` (`next_`) | Winner | `BeatLast` sees | New `next_` |
 |---|---|---|---|---|---|
-| 1 | rock | paper | Copycat | rock | paper |
-| 2 | rock | paper | Copycat | rock | paper |
-| 3 | rock | paper | Copycat | rock | paper |
+| 1 | rock | paper | BeatLast | rock | paper |
+| 2 | rock | paper | BeatLast | rock | paper |
+| 3 | rock | paper | BeatLast | rock | paper |
 
-`Copycat` starts with paper, which happens to beat rock, and from then
+`BeatLast` starts with paper, which happens to beat rock, and from then
 on it always plays what beats the last move. Against a player who never
 changes, that wins every round. If it started with scissors, it would
 lose the first round and win all the others. Against random moves, no
@@ -278,7 +278,7 @@ it learns while running, for example from the command line.
 **Common mistakes.**
 
 - Calling `see` before both players have chosen. Then `b` would see the
-  move of `a` before choosing, and `Copycat` could cheat. The loop first
+  move of `a` before choosing, and `BeatLast` could cheat. The loop first
   takes both moves, then tells each player the other one.
 - Writing `play(Player a, Player b, ...)`. `Player` is abstract, so this
   does not compile. If it were not abstract, the players would be

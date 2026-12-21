@@ -29,10 +29,11 @@ kali.
 | kecepatan mendapat tempat | sangat cepat | lebih lambat, library harus mencari |
 | siapa yang membersihkan | otomatis | kamu, atau object yang memilikinya |
 
-Selama ini kamu sudah memakai heap tanpa melihatnya. `std::vector` atau
-`std::string` menyimpan sebagian kecil dirinya di stack, dan
-elemen-elemen atau karakter-karakternya di heap. Saat vector itu
-berakhir, ia melepaskan semuanya. Bab ini menunjukkan cara melakukan hal
+Selama ini kamu sudah memakai heap tanpa melihatnya. `std::vector`
+menyimpan sebagian kecil dirinya di stack, dan elemen-elemennya di heap.
+`std::string` melakukan hal yang sama untuk teks yang panjang; teks yang
+pendek muat di dalam object string itu sendiri (Bab 5). Saat vector
+atau string itu berakhir, ia melepaskan memori tersebut. Bab ini menunjukkan cara melakukan hal
 yang sama untuk satu object.
 
 ## Cara lama, dan alasan tidak memakainya
@@ -289,7 +290,9 @@ std::cout << robots.size() << " robots left\n";
 `push_back(std::make_unique<Robot>(name))` tidak memerlukan `std::move`:
 hasil `make_unique` adalah object sementara, dan object sementara
 di-move secara otomatis. `erase` menghancurkan elemennya, dan bersamanya
-`R2`. Yang lain pergi di akhir `main`, sesuai urutan di vector.
+`R2`. Yang lain pergi di akhir `main`. Dengan g++ mereka pergi sesuai
+urutan di vector, dari depan ke belakang; standard tidak menetapkan
+urutan ini.
 
 Loop-nya harus memakai reference. Tanpa `&`, loop itu meng-copy setiap
 elemen, padahal `unique_ptr` tidak bisa di-copy:
@@ -299,9 +302,12 @@ for (auto number : numbers) {
     std::cout << *number << "\n";
 ```
 
+Baris-baris pertama pesannya (dipersingkat):
+
     exercises/22/08-loop-copy-error.cpp: In function ‘int main()’:
-    exercises/22/08-loop-copy-error.cpp:14:24: error: use of deleted function ‘std::unique_ptr<_Tp, _Dp>::unique_p...
+    exercises/22/08-loop-copy-error.cpp:14:24: error: use of deleted function ‘std::unique_ptr<_Tp, _Dp>::unique_ptr(const std::unique_ptr<_Tp, _Dp>&) [with _Tp = int; _Dp = std::default_delete<int>]’
        14 |     for (auto number : numbers) {
+          |                        ^~~~~~~
 
 Pesannya menyebutkan baris loop dan copy yang di-delete, sama seperti
 sebelumnya. `for (const auto& number : numbers)` memperbaikinya.
@@ -381,7 +387,10 @@ dari `head.get()`, mengikuti setiap `next.get()` sampai bertemu
 `nullptr`.
 
 Saat `head` dihancurkan, ia menghancurkan node pertama, yang
-menghancurkan node berikutnya, dan seterusnya. Dalam program sungguhan,
+menghancurkan node berikutnya, dan seterusnya. Setiap node dihancurkan
+di dalam destructor node sebelumnya, jadi list dengan beberapa ratus
+ribu node bisa menghabiskan stack yang kecil itu dan crash. Dalam
+program sungguhan,
 pakai `std::vector`, yang lebih cepat untuk hampir semua hal. List ini
 dibahas karena gagasan yang sama bisa dipakai untuk membuat tree, seperti
 di bagian tantangan.
@@ -400,7 +409,6 @@ std::cout << "owners: " << picture.use_count() << "\n";
     std::cout << "owners: " << picture.use_count() << "\n";
 }
 std::cout << "owners: " << picture.use_count() << "\n";
-return 0;
 ```
 
     owners: 1
@@ -420,7 +428,7 @@ berakhir. Dua object yang saling memiliki tidak akan pernah berakhir:
 ```cpp
 struct Person {
     std::string name;
-    std::shared_ptr<Person> friend_of;
+    std::shared_ptr<Person> best_friend;
 
     explicit Person(std::string person_name) : name(std::move(person_name)) {}
     ~Person() { std::cout << "goodbye " << name << "\n"; }
@@ -430,15 +438,15 @@ int main() {
     {
         auto keiko = std::make_shared<Person>("Keiko");
         auto arif = std::make_shared<Person>("Arif");
-        keiko->friend_of = arif;
+        keiko->best_friend = arif;
         std::cout << "Arif has " << arif.use_count() << " owners\n";
     }
     std::cout << "after the first block\n";
     {
         auto sari = std::make_shared<Person>("Sari");
         auto budi = std::make_shared<Person>("Budi");
-        sari->friend_of = budi;
-        budi->friend_of = sari;  // now they own each other
+        sari->best_friend = budi;
+        budi->best_friend = sari;  // now they own each other
         std::cout << "Sari has " << sari.use_count() << " owners\n";
     }
     std::cout << "after the second block\n";

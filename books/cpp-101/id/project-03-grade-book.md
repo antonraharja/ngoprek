@@ -84,6 +84,10 @@ Output:
     Unknown command: list
     > quit
 
+Di starter, `main` masih membaca sendiri nama dan skor untuk `add`.
+Memindahkannya ke fungsi untuk `add`, supaya `main` hanya membaca
+perintahnya, adalah bagian dari tugasmu.
+
 Coba `finished.cpp` hanya setelah versimu sendiri bekerja, atau kalau
 kamu macet di satu langkah. Bandingkan keduanya sesudahnya: ada lebih
 dari satu solusi yang baik.
@@ -97,7 +101,11 @@ dan daftar nilai, dan kamu mencari siswa berdasarkan nama:
 using GradeBook = std::map<std::string, std::vector<double>>;
 ```
 
-`using` memberi nama pendek untuk tipe yang panjang.
+Baris `using` ini adalah **type alias**: ia memberi nama pendek untuk
+tipe yang panjang, dan sejak itu `GradeBook` berarti
+`std::map<std::string, std::vector<double>>`. Ini tidak ada hubungannya
+dengan `using namespace std;` dari Bab 3, yang tidak dipakai di buku
+ini.
 
 Mengapa container ini, dan bukan yang lain?
 

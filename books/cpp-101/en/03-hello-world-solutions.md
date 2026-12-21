@@ -1,7 +1,7 @@
 # 03. Hello, World — Homework solutions
 
-The solution files are in `exercises/03/homework/solutions/`. Some
-problems also have a file ending in `-wrong.cpp`: a typical wrong
+The solution files are in `exercises/03/homework/solutions/`. Each
+problem also has a file ending in `-wrong.cpp`: a typical wrong
 attempt, so you can compile it and see the result yourself.
 
 ## Problem 1 — Introduce yourself
@@ -86,9 +86,11 @@ int main() {
           |                                     ^~~~~
           |                                     ;
 
-Read the last error first here, because it shows what happened. The
-quote after `smooth,` was not escaped, so it ended the string. The
-compiler then sees the word `said` outside any string, as if it were
+All four messages point at line 11, so they come from one mistake on
+that line. Start with the first one, as Chapter 4 says, but here it
+only shows a result: the `\` of `\n` is outside any string. The last
+message shows the cause. The quote after `smooth,` was not escaped, so
+it ended the string. The compiler then sees the word `said` outside any string, as if it were
 code, and expects a `;` before it. The two messages about a
 "terminating " character" come from the end of the line, where the
 quote before `;` now starts a new string that never ends.

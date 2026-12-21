@@ -2,7 +2,7 @@
 // does not compile, on purpose.
 //
 // Compile: g++ -std=c++20 -Wall -Wextra -pedantic -o override-typo exercises/25/05-override-typo.cpp
-// Run:     ./override-typo
+// Run:     (does not compile)
 
 #include <iostream>
 

@@ -2,7 +2,7 @@
 // does not compile, on purpose.
 //
 // Compile: g++ -std=c++20 -Wall -Wextra -pedantic -o redefine-error exercises/05/08-redefine-error.cpp
-// Run:     ./redefine-error
+// Run:     (does not compile)
 
 #include <iostream>
 

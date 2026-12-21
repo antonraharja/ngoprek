@@ -2,7 +2,7 @@
 // sorts the word itself. This file does not compile, on purpose.
 //
 // Compile: g++ -std=c++20 -Wall -Wextra -pedantic -o anagrams-sort-word exercises/15/homework/solutions/04-anagrams-sort-word.cpp
-// Run:     ./anagrams-sort-word
+// Run:     (does not compile)
 
 #include <algorithm>
 #include <iostream>

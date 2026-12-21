@@ -172,7 +172,7 @@ pemeriksaan apa pun terhadap `T`:
 template <typename T>
 T sum(const std::vector<T>& values) {
     T total = 0;
-    for (T value : values) {
+    for (const T& value : values) {
         total += value;
     }
     return total;
@@ -202,7 +202,7 @@ concept Number = std::integral<T> || std::floating_point<T>;
 template <Number T>
 T sum(const std::vector<T>& values) {
     T total = 0;
-    for (T value : values) {
+    for (const T& value : values) {
         total += value;
     }
     return total;
@@ -548,7 +548,10 @@ Perbaiki `exercises/26/template-in-cpp/` dengan memindahkan isi
 ### Soal 1 — Terbesar
 
 Buka `exercises/26/homework/01-largest.cpp`. Ubah `largest` menjadi
-template, lalu coba dengan `int`, `double`, dan `std::string`.
+template, lalu coba dengan `int`, `double`, dan `std::string`. Begitu
+`largest` menjadi template, panggilan `largest({4, 9, 2})` di `main`
+tidak bisa di-compile lagi: compiler tidak bisa menemukan `T` dari
+kurung kurawal saja. Tulis `largest(std::vector<int>{4, 9, 2})`.
 
 ### Soal 2 — Cetak semua
 

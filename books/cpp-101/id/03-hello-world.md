@@ -321,7 +321,7 @@ baris terakhir.
 
 ::: note
 Kode yang kamu temukan di internet sering mengakhiri baris dengan
-`std::endl`, bukan `\n`:
+`std::endl`, bukan `\n`, seperti di `exercises/03/08-endl.cpp`:
 
 ```cpp
 #include <iostream>
@@ -332,6 +332,8 @@ int main() {
     return 0;
 }
 ```
+
+Output:
 
     With a newline character
     With std::endl
@@ -369,7 +371,7 @@ kutip ganda.
 
 Kalau teksnya punya banyak backslash atau tanda kutip, pakai **raw
 string**: `R"(...)"`. Semua yang ada di antara tanda kurung dipertahankan
-seperti yang diketik.
+seperti yang diketik. `exercises/03/03-escapes.cpp` memakai semuanya:
 
 ```cpp
 std::cout << "She said \"run\".\n";
@@ -413,7 +415,9 @@ komentar di bagian atas file memakan baris-baris sebelumnya.
        10 |     std::cout << "C:\Games\new\n";
           |                  ^~~~~~~~~~~~~~~~
 
-Programnya tetap ter-compile. Program itu mencetak:
+Programnya tetap ter-compile. Jalankan dengan `./unknown-escape`.
+
+Output:
 
     C:Games
     ew
@@ -481,7 +485,7 @@ std::cout << "Go\n";  // It can also follow code.
 ```
 
 Komentar yang baik menjelaskan *mengapa*, bukan *apa*. `// print Go` di
-atas baris itu tidak menambah apa-apa. `// the judge waits for this word`
+atas baris itu tidak menambah apa-apa. `// the race starts when the players see this word`
 menambah informasi.
 
 Komentar juga berguna saat kamu menguji. Menaruh `//` di depan sebuah
@@ -512,7 +516,9 @@ main(
 ;return 0;}
 ```
 
-Program ini ter-compile tanpa warning dan mencetak baris yang sama:
+Program ini ter-compile tanpa warning dan mencetak baris yang sama.
+
+Output:
 
     Hello, world!
 

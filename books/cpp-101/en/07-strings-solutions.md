@@ -45,8 +45,6 @@ std::cout << first[0] + last[0] << "\n";
 
 **Common mistakes.**
 
-- `year % 100` gives the number 9, so the username ends in `9` instead
-  of `09`. Numbers have no leading zeros. Text does.
 - `first[0] + last` does work, because a `char` can be added to a
   string. `first[0] + last[0]` does not. It adds two `char`s as
   numbers.

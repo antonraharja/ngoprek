@@ -86,19 +86,17 @@ g++ can build checks into the program. Add these options:
 - `-g` adds line numbers to the messages.
 
 ```bash
-g++ -std=c++20 -Wall -Wextra -pedantic -g -fsanitize=address,undefined -o moved exercises/24/01-use-after-free.cpp
-./moved 2>&1 | head -5
+g++ -std=c++20 -Wall -Wextra -pedantic -g -fsanitize=address,undefined -o use-after-free exercises/24/01-use-after-free.cpp
+./use-after-free 2>&1 | head -5
 ```
 
 Output:
 
-```text
-=================================================================
-==4711==ERROR: AddressSanitizer: heap-use-after-free on address 0x75f2309e0010 at pc 0x5
-READ of size 4 at 0x75f2309e0010 thread T0
-    #0 0x5581c0de in main exercises/24/01-use-after-free.cpp:13
-    #1 0x5581c0de in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:59
-```
+    =================================================================
+    ==4711==ERROR: AddressSanitizer: heap-use-after-free on address 0x779e541e0010 at pc 0x5f2922c847d0 bp 0x7fffd7b908c0 sp 0x7fffd7b908b0
+    READ of size 4 at 0x779e541e0010 thread T0
+        #0 0x5f2922c847cf in main exercises/24/01-use-after-free.cpp:13
+        #1 0x7b7e54e2a600 in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:59
 
 The report is long. Read it like a compiler error, from the top:
 
@@ -114,16 +112,16 @@ Further down, the report also says where the memory was released: inside
 line in your file. Filtered to those lines:
 
 ```bash
-./moved 2>&1 | grep -E "^freed|^previously|in main "
+./use-after-free 2>&1 | grep -E "^freed|^previously|in main "
 ```
 
 Output:
 
-        #0 0x5581c0de in main exercises/24/01-use-after-free.cpp:13
+        #0 0x5ccd3120e7cf in main exercises/24/01-use-after-free.cpp:13
     freed by thread T0 here:
-        #9 0x5581c0de in main exercises/24/01-use-after-free.cpp:12
+        #9 0x5ccd3120e67d in main exercises/24/01-use-after-free.cpp:12
     previously allocated by thread T0 here:
-        #7 0x5581c0de in main exercises/24/01-use-after-free.cpp:10
+        #7 0x5ccd3120e5ac in main exercises/24/01-use-after-free.cpp:10
 
 That is the whole story of the bug in three lines. Line 10 created the
 vector and its memory. Line 12, the `push_back`, gave that memory back
@@ -149,13 +147,13 @@ The sanitizer also catches the dangling pointer from the previous
 section, at run time, without relying on a warning:
 
 ```bash
-g++ -std=c++20 -g -fsanitize=address,undefined -o dangling exercises/24/06-dangling-scope.cpp
-./dangling 2>&1 | grep -E "ERROR|'number'"
+g++ -std=c++20 -g -fsanitize=address,undefined -o dangling-scope exercises/24/06-dangling-scope.cpp
+./dangling-scope 2>&1 | grep -E "ERROR|'number'"
 ```
 
 Output:
 
-    ==4711==ERROR: AddressSanitizer: stack-use-after-scope on address 0x6c6d236f0020 at pc 0
+    ==4711==ERROR: AddressSanitizer: stack-use-after-scope on address 0x75c99cef0020 at pc 0x5b42fc6484ec bp 0x7fff9f93cc40 sp 0x7fff9f93cc30
         [32, 36) 'number' (line 12) <== Memory access at offset 32 is inside this variable
 
 `stack-use-after-scope` is the stack version of the problem: a local
@@ -192,7 +190,9 @@ the compiler:
 - **g++ 15 and later** check `[]` in the library when you compile
   without optimisation. The program stops with
   `Assertion '__n < this->size()' failed`. The message names a library
-  file, not your line.
+  file, not your line. This also happens with the sanitizers: the
+  library check stops the program before AddressSanitizer sees the
+  read.
 - **g++ 13 and 14** do not check, so the program prints something. With
   the sanitizers it stops with `heap-buffer-overflow`.
 
@@ -398,6 +398,7 @@ echo 'set debuginfod enabled off' >> ~/.gdbinit
 | `print x` | `p` | show a value |
 | `backtrace` | `bt` | which function called which |
 | `continue` | `c` | run on to the next stop |
+| `finish` | `fin` | run to the end of the current function, and show what it returns |
 | `quit` | `q` | leave |
 
 Pressing Enter on an empty line repeats the last command, which saves

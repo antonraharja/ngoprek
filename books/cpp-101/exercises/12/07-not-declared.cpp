@@ -2,7 +2,7 @@
 // file does not compile, on purpose.
 //
 // Compile: g++ -std=c++20 -Wall -Wextra -pedantic -o not-declared exercises/12/07-not-declared.cpp
-// Run:     ./not-declared
+// Run:     (does not compile)
 
 #include <iostream>
 

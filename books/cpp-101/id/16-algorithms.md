@@ -53,6 +53,10 @@ if (found != scores.end()) {
     sum: 408
     found 88
 
+`find` mengembalikan iterator, bukan angka. `*found` dan `scores.end()`
+dijelaskan di "Iterator dalam satu menit" di bawah; untuk sekarang, baca
+`if`-nya sebagai "kalau 88 ditemukan, cetak".
+
 | Algoritma | Yang dilakukan |
 |---|---|
 | `std::ranges::sort(v)` | mengurutkan di tempat |
@@ -66,8 +70,10 @@ Semuanya bisa dipakai pada vector, array, maupun string.
 
 Kata `ranges` di nama-nama itu menandai versi C++20, yang menerima
 container utuh. Kode lama memakai versi tanpa `ranges`, yang meminta
-kedua ujungnya: `std::sort(v.begin(), v.end())`. Pekerjaannya sama.
-Buku ini memakai versi `ranges` di mana pun versi itu ada.
+kedua ujungnya: `std::sort(v.begin(), v.end())`. Pekerjaannya sama. Buku
+ini memakai versi `ranges` di mana pun versi itu ada. `std::accumulate`
+tidak punya versi `ranges` di C++20, jadi ia satu-satunya algoritma di
+bab ini yang masih meminta kedua ujungnya.
 
 "Di tempat" berarti `sort` mengubah vector yang kamu berikan. Tidak ada
 salinan yang terurut; urutan aslinya hilang. Kalau kamu masih
@@ -270,12 +276,12 @@ std::cout << names.size() << " names left\n";
     2 long names
     2 names left
 
-`[limit]` menyalin variabelnya ke dalam lambda. `[&limit]` akan memberinya
-reference, sehingga lambda bisa mengubah aslinya. Lambda bisa disimpan
-dalam variabel `auto` dan dipakai beberapa kali.
+`[limit]` menyalin variabelnya ke dalam lambda. `[&limit]` akan
+memberinya reference, sehingga lambda bisa mengubah aslinya.
 
 Lambda hanya melihat variabel yang di-capture-nya. Lupakan capture-nya,
-dan compiler akan mengatakannya:
+dan compiler akan mengatakannya. Baris-baris pertama dari pesannya
+(dipendekkan):
 
 ```cpp
 int limit = 5;
@@ -288,6 +294,10 @@ auto above = [](int n) { return n > limit; };
           |                                         ^~~~~
     exercises/16/09-not-captured.cpp:14:19: note: the lambda has no capture-default
        14 |     auto above = [](int n) { return n > limit; };
+          |                   ^
+    exercises/16/09-not-captured.cpp:13:9: note: ‘int limit’ declared here
+       13 |     int limit = 5;
+          |         ^~~~~
 
 *Detail; paragraf ini boleh kamu lewati pada bacaan pertama.* Note-nya
 mengatakan lambda itu tidak punya "capture-default". Itu
@@ -492,8 +502,10 @@ A.
 
 ::: try-this
 Di `exercises/16/08-captures.cpp`, ubah `[limit]` menjadi `[&limit]`
-dan jalankan lagi. Mengapa hitungannya berbeda? Lalu urutkan vector
-berisi 50 angka dan lihat berapa perbandingan yang dibuat.
+dan jalankan lagi. Mengapa hitungannya berbeda? Lalu urutkan 50 angka,
+bukan lima: mulai dengan `numbers` yang kosong, isi dengan loop yang
+memanggil `numbers.push_back(50 - i)` untuk `i` dari 0 sampai 49, dan
+lihat berapa perbandingan yang dibuat.
 :::
 
 ## PR

@@ -2,7 +2,7 @@
 // const is missing from area. This file does not compile, on purpose.
 //
 // Compile: g++ -std=c++20 -Wall -Wextra -pedantic -o add-triangle-wrong exercises/25/homework/solutions/03-add-triangle-wrong.cpp
-// Run:     ./add-triangle-wrong
+// Run:     (does not compile)
 
 #include <format>
 #include <iostream>

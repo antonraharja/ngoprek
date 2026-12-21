@@ -73,8 +73,9 @@ input, work, output.
 
 Some inputs and outputs are not typed or seen by a person. A program can
 read a file another program wrote, or save a file that another program
-reads later. The first programs in this book print text in a terminal
-window, and from Part 2 on they also read what you type.
+reads later. The first programs in this book print text in a
+**terminal**, a window where you type commands (Chapter 2 sets one up),
+and from Part 2 on they also read what you type.
 
 ::: try-this
 Pick an app on your phone. Write down its input, work and output. Then
@@ -200,6 +201,9 @@ latest guess, a running total. In pseudocode you give each value a
 After the first line `total` holds 0, after the second it holds 5, and
 after the third it holds 2. A name holds one value at a time. Storing a
 new value replaces the old one, and the old one is gone.
+
+Read `=` as "store", not as "equals". `total = 2` is an order: put 2 in
+`total`. It does not claim that `total` and 2 were equal before.
 
 Names are what make tracing possible, as the next section shows. In C++
 these named values are called **variables**, and Chapter 5 shows how to
@@ -339,7 +343,7 @@ source, and the other person needs the interpreter too.
 | | Compiled (C++) | Interpreted (Python) |
 |---|---|---|
 | Before running | compile the source into a program | nothing |
-| Rule mistakes found | when compiling, before running | when the program reaches that line |
+| Rule mistakes found | when compiling, before running | some when it starts, the rest when the program reaches that line |
 | What you share | the program file | the source file |
 | Speed | fast, the work of translating is already done | usually slower |
 
@@ -351,7 +355,7 @@ programs that control machines.
 
 C++ is defined by a document called the **standard**. Since C++11 a new
 version comes out every three years, and the number is the year: C++11,
-C++14, C++17, C++20, C++23. Newer versions add features and keep almost
+C++14, C++17, C++20, C++23, and the newest, C++26. Newer versions add features and keep almost
 all the old ones. This book uses C++20.
 
 The language is older than its standards. Bjarne Stroustrup started it

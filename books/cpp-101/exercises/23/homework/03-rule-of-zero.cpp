@@ -17,6 +17,8 @@ public:
     Scores& operator=(const Scores&) = delete;
 
     void set(std::size_t index, int value) { data_[index] = value; }
+    // data_ + count_ is pointer arithmetic: the address just past the last
+    // element. std::max_element searches from data_ up to there.
     int best() const { return *std::max_element(data_, data_ + count_); }
 
 private:

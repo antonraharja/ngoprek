@@ -5,6 +5,58 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.4] - 2026-12-21
+
+### Added
+
+- `exercises/10/17-read-inside-loop.cpp`: the wrong read-inside-the-loop
+  version, with its real run.
+- `exercises/29/homework/solutions/04-to-roman/`: a reference solution
+  with tests for the Chapter 29 Challenge.
+- Chapter 20: the VS Code play button compiles only the open file, and a
+  `.cpp` file must not be included.
+- Chapter 25: virtual calls in a constructor or destructor, and `final`.
+- Chapter 12: `-Werror`, and how arguments fill parameters.
+- Chapter 14: what g++ 13 and g++ 15 do with the counting-down loop.
+- Expense Tracker project: `std::ostringstream`, the unnamed namespace,
+  explicit template arguments, and today's date with `std::chrono`.
+
+### Changed
+
+- Files that fail to compile or link on purpose say so on their `Run:`
+  line instead of giving a command.
+- Compiler messages show whole lines; messages cut at the end are marked
+  as shortened.
+- Run commands in the text match the program names in the file headers.
+- Compiler output inside list items is indented, so the lists render
+  whole.
+- Worked examples name their exercise file.
+- Chapter 02: Fedora and Arch commands and the gdb and cmake checks are
+  in notes; `mkdir -p`; the `\\wsl$` path names the distribution.
+- Programs print `1 item`, `Size in bytes` and `disks: N, moves: M`
+  instead of `1 items`, `1 bytes` and `1 moves`.
+- `friend_of` is `best_friend` in Chapter 22, `Copycat` is `BeatLast` in
+  the Chapter 25 solutions, and the Expense Tracker uses `parse_position`
+  for the expense number.
+- `08-repeat.cpp` uses `argv[0]` in its messages; the template examples
+  in Chapter 26 loop with `const T&`; Chapter 16 solutions use
+  `std::ranges::greater()`.
+
+### Fixed
+
+- Chapter 21 solutions: the g++ 13 result of the dangling copy changes
+  between runs.
+- Chapter 22 solutions: the `__unique_ptr_t` wording is the same in
+  g++ 13 and 15.
+- Chapter 10: the read-inside-the-loop explanation; Collatz can overflow
+  `int`.
+- Chapter 11 solutions: the sample percentage is 9%.
+- Chapter 19 solutions: the size of `long long`, and `std::gcd` is never
+  negative.
+- Chapter 29 solutions: the description of 14 (XIV).
+- Text Adventure: a newline after Ctrl + D at the prompt.
+- Build warnings for the `exercises/NN/` text in Chapter 02.
+
 ## [1.1.3] - 2026-12-21
 
 ### Added

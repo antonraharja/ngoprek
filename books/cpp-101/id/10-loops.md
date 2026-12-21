@@ -164,6 +164,9 @@ Jumlahnya 1, bukan 5. g++ mengenali pola ini dari indentasinya:
     exercises/10/12-stray-semicolon.cpp:11:5: warning: this ‘for’ clause does not guard... [-Wmisleading-indentation]
        11 |     for (int i = 1; i <= 5; ++i);
           |     ^~~
+    exercises/10/12-stray-semicolon.cpp:12:5: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘for’
+       12 |     {
+          |     ^
 
 Kesalahan yang sama sesudah `while (...)` lebih parah: kondisinya tidak
 pernah berubah, karena langkahnya ada di blok yang tidak pernah
@@ -189,7 +192,9 @@ for (std::size_t i = 0; i < word.size(); ++i) {
 `word.size()` tidak mengembalikan `int`. Yang dikembalikan adalah
 `std::size_t`, tipe bilangan bulat yang tidak bisa negatif. Ini tipe
 standar untuk ukuran dan posisi, jadi loop-nya juga memakainya untuk
-`i`. Membandingkan `int` dengannya menghasilkan warning:
+`i`. Tipe ini berasal dari header `<cstddef>`, yang di-include oleh
+`exercises/10/07-positions.cpp`. Membandingkan `int` dengannya
+menghasilkan warning:
 
 ```cpp
 for (int i = 0; i < word.size(); ++i) {
@@ -198,11 +203,14 @@ for (int i = 0; i < word.size(); ++i) {
 ```
 
     exercises/10/08-sign-compare.cpp: In function ‘int main()’:
-    exercises/10/08-sign-compare.cpp:13:23: warning: comparison of integer expressions of different signedness: ‘int’ and ‘s...
+    exercises/10/08-sign-compare.cpp:13:23: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::__cxx11::basic_string<char>::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
        13 |     for (int i = 0; i < word.size(); ++i) {
           |                     ~~^~~~~~~~~~~~~
 
-"signedness" adalah soal apakah sebuah tipe bisa menyimpan bilangan
+Pesannya menyebut tipe `word.size()` dengan ejaan library-nya,
+`size_type`, dan sesudah `aka` ("also known as", dikenal juga sebagai)
+tipe biasa yang diwakilinya, `long unsigned int`. Di sistem ini itulah
+`std::size_t`. "signedness" adalah soal apakah sebuah tipe bisa menyimpan bilangan
 negatif. `int` bisa, `std::size_t` tidak. Membandingkan keduanya
 biasanya tidak berbahaya untuk nilai positif yang kecil, tetapi dengan
 `int` yang negatif hasilnya salah, karena nilai negatif itu diubah
@@ -221,7 +229,7 @@ for (std::size_t i = word.size() - 1; i >= 0; --i) {
 ```
 
     exercises/10/09-backwards-wrong.cpp: In function ‘int main()’:
-    exercises/10/09-backwards-wrong.cpp:14:45: warning: comparison of unsigned expression in ‘>= 0’ is always true [-Wtype-l...
+    exercises/10/09-backwards-wrong.cpp:14:45: warning: comparison of unsigned expression in ‘>= 0’ is always true [-Wtype-limits]
        14 |     for (std::size_t i = word.size() - 1; i >= 0; --i) {
           |                                           ~~^~~~
 
@@ -254,6 +262,39 @@ std::cout << "\n";
 
 `i` tidak pernah perlu turun di bawah 0, jadi nilainya tidak pernah
 berputar.
+
+## do-while
+
+Loop `while` memeriksa kondisinya sebelum setiap putaran. Ada juga
+`do { ... } while (condition);`, yang memeriksa kondisinya setelah
+setiap putaran, jadi bloknya dijalankan setidaknya sekali:
+
+```cpp
+int count = 0;
+
+std::cout << "while:\n";
+while (count > 0) {
+    std::cout << "  count is " << count << "\n";
+    --count;
+}
+
+std::cout << "do-while:\n";
+do {
+    std::cout << "  count is " << count << "\n";
+    --count;
+} while (count > 0);
+
+std::cout << "count is now " << count << "\n";
+```
+
+    while:
+    do-while:
+      count is 0
+    count is now -1
+
+Dengan `count` bernilai 0, loop `while` sama sekali tidak berjalan.
+Loop `do`-`while` berjalan sekali, lalu memeriksa. Perhatikan `;`
+sesudah kondisinya: di `do`-`while` titik koma itu wajib.
 
 ## while atau for
 
@@ -296,36 +337,6 @@ Keduanya membuat loop lebih sulit diikuti kalau terlalu sering dipakai.
 Satu `break` di dalam loop `while (true)` itu wajar. Kalau sebuah loop
 punya beberapa, lihat apakah kondisi di bagian atas bisa menyatakan hal
 yang sama.
-
-Ada juga `do { ... } while (condition);`, yang memeriksa kondisinya
-setelah setiap putaran, jadi bloknya dijalankan setidaknya sekali:
-
-```cpp
-int count = 0;
-
-std::cout << "while:\n";
-while (count > 0) {
-    std::cout << "  count is " << count << "\n";
-    --count;
-}
-
-std::cout << "do-while:\n";
-do {
-    std::cout << "  count is " << count << "\n";
-    --count;
-} while (count > 0);
-
-std::cout << "count is now " << count << "\n";
-```
-
-    while:
-    do-while:
-      count is 0
-    count is now -1
-
-Dengan `count` bernilai 0, loop `while` sama sekali tidak berjalan.
-Loop `do`-`while` berjalan sekali, lalu memeriksa. Perhatikan `;`
-sesudah kondisinya: di `do`-`while` titik koma itu wajib.
 
 ## Membaca sampai input habis
 
@@ -382,8 +393,44 @@ menunjukkan apa yang harus dilakukan kalau hal itu tidak bisa diterima.
 Satu kondisi melakukan dua pekerjaan di sini: membaca angka dan menguji
 apakah pembacaannya berhasil. Karena itulah pembacaannya ada di dalam
 `while (...)`, bukan di dalam isi loop. Membaca di dalam isi loop
-berarti menguji sesudah membaca, dan menambahkan angka yang tidak
-pernah terbaca.
+berarti menguji sebelum membaca, jadi putaran yang pembacaannya gagal
+tetap menambahkan sebuah angka. Dari
+`exercises/10/17-read-inside-loop.cpp`, yang juga menghitung
+putarannya:
+
+```cpp
+int count = 0;
+int sum = 0;
+int number = 0;
+
+std::cout << "Numbers, then Ctrl+D:\n";
+while (std::cin) {
+    std::cin >> number;
+    sum += number;
+    ++count;
+}
+std::cout << "Count: " << count << ", sum: " << sum << "\n";
+```
+
+Input:
+
+```text
+4
+10
+6
+```
+
+Output:
+
+    Numbers, then Ctrl+D:
+    4
+    10
+    6
+    Count: 4, sum: 26
+
+Sesudah angka 6, `std::cin` masih baik, jadi putaran keempat dimulai.
+Pembacaannya gagal, `number` masih menyimpan 6 dari sebelumnya, dan 6
+ditambahkan untuk kedua kalinya. Hitungannya 4 untuk tiga angka.
 
 ## Bertanya lagi
 

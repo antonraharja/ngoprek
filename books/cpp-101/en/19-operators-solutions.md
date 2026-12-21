@@ -50,8 +50,8 @@ There is no operator for money times money, because that has no meaning.
 Leaving it out makes the mistake a compile error.
 
 The parameters are `Money` by value, not `const Money&`. A `Money` is
-one `long long`, as small as an `int`, so copying it costs nothing.
-Both forms are correct.
+one `long long`, 8 bytes, the same size as a `double`, so copying it
+costs nothing. Both forms are correct.
 
 `price * 3 + delivery` uses the normal priority: first `price * 3`,
 which is 3750 cents, then `+ delivery`, which gives 4055, printed as
@@ -126,19 +126,19 @@ the dates.
   come before the 9th of March. From
   `exercises/19/10-date-day-first.cpp`, with the same three dates:
 
-```cpp
-struct Date {
-    int day = 1;  // wrong: the day decides first
-    int month = 1;
-    int year = 0;
+  ```cpp
+  struct Date {
+      int day = 1;  // wrong: the day decides first
+      int month = 1;
+      int year = 0;
 
-    auto operator<=>(const Date&) const = default;
-};
-```
+      auto operator<=>(const Date&) const = default;
+  };
+  ```
 
-    2026-11-02
-    2026-03-09
-    2025-12-31
+      2026-11-02
+      2026-03-09
+      2025-12-31
 
   The 2nd sorts before the 9th, and the 9th before the 31st, whatever
   the months and years are. The code compiles and looks reasonable,
@@ -277,7 +277,7 @@ twice:
 | `Fraction(2, -3)` | 1 | yes | −1 | −2/3 |
 | `Fraction(1 * -2, 2 * 3)` | 2 | no | 2 | −1/3 |
 
-`std::gcd` always gives a positive number, even for negative arguments.
+`std::gcd` never gives a negative number, even for negative arguments.
 Making the divisor negative when the bottom is negative moves the sign
 to the top. So −1/3 and 1/−3 both end up as −1/3, and `==` sees them as
 equal.

@@ -270,10 +270,28 @@ for (std::size_t i = numbers.size() - 1; i >= 0; --i) {
 
 `i >= 0` selalu benar untuk bilangan unsigned. Setelah `i` = 0, `--i`
 tidak menghasilkan -1. Hasilnya nilai terbesar yang bisa disimpan
-`std::size_t`, sekitar 18 miliar miliar, dan `numbers[i]` membaca jauh
-di luar vector. Warning-nya menangkap ini. Salah satu cara yang benar
-adalah menghitung dari `size()` turun sampai 1 dan memakai `i - 1`
-sebagai posisi:
+`std::size_t`, sekitar 18 miliar miliar, dan `numbers[i]` membaca di
+luar vector. Apa yang terjadi sesudahnya bergantung pada compiler-nya.
+g++ 15 memeriksa `[]` pada build tanpa optimisasi, seperti dijelaskan di
+Bab 24, dan langsung menghentikan programnya:
+
+```bash
+./count-down
+```
+
+Output:
+
+    /usr/include/c++/15/bits/stl_vector.h:1263: ... Assertion '__n < this->size()' failed.
+    Aborted (core dumped)
+
+Bahkan `3 2 1` tidak muncul: seperti di Bab 12, output-nya masih
+menunggu di buffer ketika programnya berhenti. g++ 13 tidak memeriksa.
+Di Ubuntu 24.04 dengan g++ 13, program yang sama mencetak `3 2 1`, lalu
+`0 33 0 0 0` dan deretan panjang nilai lain dari memori di sebelah
+vector, lalu berhenti dengan `Segmentation fault (core dumped)`.
+Warning-nya menangkap kesalahan ini sebelum salah satunya terjadi. Salah
+satu cara yang benar adalah menghitung dari `size()` turun sampai 1 dan
+memakai `i - 1` sebagai posisi:
 
 ```cpp
 for (std::size_t i = numbers.size(); i > 0; --i) {
@@ -285,8 +303,10 @@ Bab 16 menunjukkan cara yang lebih pendek, `std::views::reverse`.
 
 ## Vector dan fungsi
 
-Kirim vector sebagai `const std::vector<T>&` untuk dibaca. Mengembalikan
-vector sebagai nilai itu boleh dan cepat.
+Kirim vector sebagai `const std::vector<T>&` untuk dibaca, dengan `T`
+sebagai tipe elemennya: `const std::vector<int>&` untuk vector berisi
+`int`, `const std::vector<std::string>&` untuk vector berisi string.
+Mengembalikan vector sebagai nilai itu boleh dan cepat.
 
 ```cpp
 double average(const std::vector<double>& values) {
@@ -423,6 +443,7 @@ tiga elemen. Posisi terakhirnya adalah 2.
 
     terminate called after throwing an instance of 'std::out_of_range'
       what():  vector::_M_range_check: __n (which is 3) >= this->size() (which is 3)
+    Aborted (core dumped)
 
 `at` selalu memeriksa posisinya. `scores[3]` adalah undefined behaviour.
 Hasilnya bisa berupa angka sembarang, atau program berhenti dengan pesan

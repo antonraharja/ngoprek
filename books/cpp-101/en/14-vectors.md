@@ -259,9 +259,27 @@ for (std::size_t i = numbers.size() - 1; i >= 0; --i) {
 
 `i >= 0` is always true for an unsigned number. After `i` = 0, `--i`
 does not give -1. It gives the largest value a `std::size_t` can hold,
-about 18 billion billion, and `numbers[i]` reads far outside the
-vector. The warning catches it. One correct way is to count from
-`size()` down to 1 and use `i - 1` as the position:
+about 18 billion billion, and `numbers[i]` reads outside the vector.
+What happens then depends on the compiler. g++ 15 checks `[]` in a
+build without optimisation, as Chapter 24 explains, and stops the
+program at once:
+
+```bash
+./count-down
+```
+
+Output:
+
+    /usr/include/c++/15/bits/stl_vector.h:1263: ... Assertion '__n < this->size()' failed.
+    Aborted (core dumped)
+
+Not even `3 2 1` appears: as in Chapter 12, the output was still
+waiting in a buffer when the program stopped. g++ 13 does not check. On
+Ubuntu 24.04 with g++ 13, the same program printed `3 2 1`, then
+`0 33 0 0 0` and a long run of other values from the memory next to the
+vector, and then stopped with `Segmentation fault (core dumped)`. The
+warning catches the mistake before either happens. One correct way is
+to count from `size()` down to 1 and use `i - 1` as the position:
 
 ```cpp
 for (std::size_t i = numbers.size(); i > 0; --i) {
@@ -273,8 +291,10 @@ Chapter 16 shows a shorter way, `std::views::reverse`.
 
 ## Vectors and functions
 
-Pass them as `const std::vector<T>&` to read. Returning one by value is
-fine and fast.
+Pass them as `const std::vector<T>&` to read, where `T` stands for the
+type of the elements: `const std::vector<int>&` for a vector of `int`s,
+`const std::vector<std::string>&` for a vector of strings. Returning one
+by value is fine and fast.
 
 ```cpp
 double average(const std::vector<double>& values) {
@@ -409,6 +429,7 @@ three elements. The last position is 2.
 
     terminate called after throwing an instance of 'std::out_of_range'
       what():  vector::_M_range_check: __n (which is 3) >= this->size() (which is 3)
+    Aborted (core dumped)
 
 `at` always checks the position. `scores[3]` is undefined behaviour. It
 might print a random number, or stop the program with an

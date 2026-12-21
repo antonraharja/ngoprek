@@ -7,10 +7,11 @@
 #include <string>
 
 int main() {
-    std::cout << "int:         " << sizeof(int) << " bytes\n";
-    std::cout << "double:      " << sizeof(double) << " bytes\n";
-    std::cout << "bool:        " << sizeof(bool) << " bytes\n";
-    std::cout << "char:        " << sizeof(char) << " bytes\n";
-    std::cout << "std::string: " << sizeof(std::string) << " bytes\n";
+    std::cout << "Size in bytes\n";
+    std::cout << "int:         " << sizeof(int) << "\n";
+    std::cout << "double:      " << sizeof(double) << "\n";
+    std::cout << "bool:        " << sizeof(bool) << "\n";
+    std::cout << "char:        " << sizeof(char) << "\n";
+    std::cout << "std::string: " << sizeof(std::string) << "\n";
     return 0;
 }

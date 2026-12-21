@@ -2,7 +2,7 @@
 // on purpose.
 //
 // Compile: g++ -std=c++20 -Wall -Wextra -pedantic -o missing-include exercises/04/03-missing-include.cpp
-// Run:     ./missing-include
+// Run:     (does not compile)
 
 int main() {
     std::cout << "Ready.\n";

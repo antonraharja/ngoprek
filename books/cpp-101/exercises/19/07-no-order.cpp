@@ -2,7 +2,7 @@
 // compile, on purpose.
 //
 // Compile: g++ -std=c++20 -Wall -Wextra -pedantic -o no-order exercises/19/07-no-order.cpp
-// Run:     ./no-order
+// Run:     (does not compile)
 
 #include <map>
 #include <string>

@@ -2,7 +2,7 @@
 // This file does not compile, on purpose.
 //
 // Compile: g++ -std=c++20 -Wall -Wextra -pedantic -o constexpr-error exercises/05/11-constexpr-error.cpp
-// Run:     ./constexpr-error
+// Run:     (does not compile)
 
 #include <iostream>
 

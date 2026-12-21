@@ -115,9 +115,8 @@ int main() {
 one, which the constructor stores in `old_`. The destructor puts it
 back. With 4 digits, 12.3456 becomes `12.35`: two digits before the
 point and two after. The default is 6, which gives `3.14159`. Without
-the guard, the last line would print `3.142`, because the setting from
-`print_price` would still be active. The caller would see
-a change it never asked for.
+the guard, the setting from `print_price` would still be active after
+it returns. The caller would see a change it never asked for.
 
 A class whose only job is to undo something at the end of a block is
 called a **guard**. The homework has one more.
@@ -245,7 +244,10 @@ Two things went wrong. First, `copy.set(0, 99)` changed `today` too,
 because both use the same numbers. Second, at the end of `main` both
 destructors ran `delete[]` on the same address. Releasing memory twice
 is undefined behaviour. Here the C library noticed and stopped the
-program with `Aborted`. It does not always notice.
+program with `Aborted`. It does not always notice. In the message,
+`free()` is the C library function that gives memory back, and
+`tcache` is the name of one of its internal lists of free memory. You
+only need the words `double free`: the same memory was released twice.
 
 This kind of copy is called a **shallow** copy: the pointer is copied,
 the data behind it is shared. A **deep** copy makes new data for the
@@ -329,7 +331,7 @@ constructor runs instead:
 struct Big {
     Big() = default;
     Big(const Big&) { std::cout << "copy\n"; }
-    Big(Big&&) noexcept { std::cout << "move\n"; }
+    Big(Big&&) noexcept { std::cout << "move\n"; }  // noexcept: cannot fail
 };
 
 int main() {
@@ -337,7 +339,7 @@ int main() {
     const Big fixed;
 
     std::vector<Big> box;
-    box.reserve(2);
+    box.reserve(2);  // room for two, so the vector does not grow in between
     box.push_back(std::move(normal));
     box.push_back(std::move(fixed));  // const cannot be moved from
 ```
@@ -347,7 +349,10 @@ int main() {
 
 `Big` prints which of its two constructors runs. `noexcept` promises
 that the move cannot fail. When a vector grows, it moves its elements
-only if their move has that promise, and copies them otherwise. The
+only if their move has that promise, and copies them otherwise.
+`box.reserve(2)` makes room for two elements in advance (Chapter 21).
+Without it, the second `push_back` would make the vector grow and move
+the first element, and print one more `move`. The
 whole program is `exercises/23/08-const-move.cpp`. There is no
 warning. If a move seems to make no difference to the speed, check
 whether the source is `const`.
@@ -375,6 +380,10 @@ std::vector<std::string> make_names() {
        13 |     return std::move(names);
           |            ~~~~~~~~~^~~~~~~
     exercises/23/09-return-move.cpp:13:21: note: remove ‘std::move’ call
+
+`std::vector<std::__cxx11::basic_string<char> >` in the first line is
+`std::vector<std::string>`, written with the library's full name for
+`std::string`.
 
 *Detail; you can skip this paragraph on a first reading.* **Copy
 elision** means that the compiler builds the result directly in
@@ -519,7 +528,8 @@ that copies work and are independent.
 
 Open `exercises/23/homework/04-undo.cpp`. Write a class `Editor` with
 `type(text)`, which adds text at the end, `undo()`, which takes back the
-last change, and `text()`. Any number of undos must work.
+last change and returns `false` if there is nothing left to undo, and
+`text()`, which returns the current text. Any number of undos must work.
 :::
 
 Stuck or finished? Open the

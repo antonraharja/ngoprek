@@ -119,8 +119,8 @@ int main() {
 nilai lama, yang disimpan constructor di `old_`. Destructor
 memasangnya kembali. Dengan 4 digit, 12.3456 menjadi `12.35`: dua digit
 di depan titik dan dua di belakangnya. Nilai bawaannya 6, yang
-menghasilkan `3.14159`. Tanpa penjaga itu, baris terakhir akan mencetak
-`3.142`, karena pengaturan dari `print_price` masih berlaku. Pemanggil
+menghasilkan `3.14159`. Tanpa penjaga itu, pengaturan dari
+`print_price` masih berlaku setelah fungsi itu selesai. Pemanggil
 akan melihat perubahan yang tidak pernah dimintanya.
 
 Class yang tugasnya hanya membatalkan sesuatu di akhir sebuah blok
@@ -252,7 +252,10 @@ Ada dua hal yang salah. Pertama, `copy.set(0, 99)` ikut mengubah
 `main` kedua destructor menjalankan `delete[]` pada alamat yang sama.
 Melepaskan memori dua kali adalah undefined behaviour. Di sini library C
 menyadarinya dan menghentikan program dengan `Aborted`. Library itu
-tidak selalu menyadarinya.
+tidak selalu menyadarinya. Di pesan itu, `free()` adalah fungsi library
+C yang mengembalikan memori, dan `tcache` adalah nama salah satu daftar
+internalnya untuk memori yang bebas. Yang perlu kamu perhatikan hanya
+kata `double free`: memori yang sama dilepaskan dua kali.
 
 Salinan seperti ini disebut salinan **shallow** (dangkal): pointer-nya
 disalin, data di belakangnya dipakai bersama. Salinan **deep** (dalam)
@@ -339,7 +342,7 @@ justru copy constructor:
 struct Big {
     Big() = default;
     Big(const Big&) { std::cout << "copy\n"; }
-    Big(Big&&) noexcept { std::cout << "move\n"; }
+    Big(Big&&) noexcept { std::cout << "move\n"; }  // noexcept: cannot fail
 };
 
 int main() {
@@ -347,7 +350,7 @@ int main() {
     const Big fixed;
 
     std::vector<Big> box;
-    box.reserve(2);
+    box.reserve(2);  // room for two, so the vector does not grow in between
     box.push_back(std::move(normal));
     box.push_back(std::move(fixed));  // const cannot be moved from
 ```
@@ -358,7 +361,10 @@ int main() {
 `Big` mencetak constructor mana yang berjalan. `noexcept` menjanjikan
 bahwa move-nya tidak bisa gagal. Saat vector membesar, ia hanya
 memindahkan elemennya kalau move elemen itu punya janji tersebut, dan
-menyalinnya kalau tidak. Program lengkapnya ada di
+menyalinnya kalau tidak. `box.reserve(2)` menyiapkan tempat untuk dua
+elemen sejak awal (Bab 21). Tanpa itu, `push_back` yang kedua akan
+membuat vector membesar dan memindahkan elemen pertama, sehingga ada
+satu `move` lagi di output. Program lengkapnya ada di
 `exercises/23/08-const-move.cpp`. Tidak ada warning. Kalau sebuah move
 sepertinya tidak berpengaruh pada kecepatan, periksa apakah sumbernya `const`.
 
@@ -386,6 +392,10 @@ std::vector<std::string> make_names() {
        13 |     return std::move(names);
           |            ~~~~~~~~~^~~~~~~
     exercises/23/09-return-move.cpp:13:21: note: remove ‘std::move’ call
+
+`std::vector<std::__cxx11::basic_string<char> >` di baris pertama adalah
+`std::vector<std::string>`, ditulis dengan nama lengkap library untuk
+`std::string`.
 
 *Detail; paragraf ini boleh kamu lewati pada bacaan pertama.* **Copy
 elision** berarti compiler membangun hasilnya langsung di tempat
@@ -538,7 +548,8 @@ salinan berdiri sendiri.
 
 Buka `exercises/23/homework/04-undo.cpp`. Tulis class `Editor` dengan
 `type(text)`, yang menambahkan teks di akhir, `undo()`, yang membatalkan
-perubahan terakhir, dan `text()`. Undo harus bisa dilakukan berapa kali
+perubahan terakhir dan mengembalikan `false` kalau tidak ada lagi yang
+bisa dibatalkan, dan `text()`, yang mengembalikan teks saat ini. Undo harus bisa dilakukan berapa kali
 pun.
 :::
 

@@ -143,22 +143,26 @@ std::cout << "coffee: " << stock.at("coffee") << "\n";
     tea: 4
     terminate called after throwing an instance of 'std::out_of_range'
       what():  map::at
+    Aborted (core dumped)
 
 The message has the same form as for a vector in Chapter 14. Chapter 27
 shows how to catch it. Usually you avoid it with `contains` before
 `at`, as `exercises/15/01-map.cpp` does.
 
 On a `const` map, `[]` is not available at all, because it might change
-the map:
+the map. The first lines of the message (shortened):
 
     exercises/15/06-const-map.cpp: In function ‘int main()’:
     exercises/15/06-const-map.cpp:13:29: error: passing ‘const std::map<std::__cxx11::basic_string<char>, int>’ as ‘this’ argument discards qualifiers [-fpermissive]
        13 |     std::cout << stock["tea"] << "\n";
+          |                             ^
 
 "Discards qualifiers" means: the code wants to call something that may
-change the map on a map that is `const`. A map you pass to a function as
-`const std::map<...>&` is protected in the same way. That is a good
-reason to pass maps by `const` reference when the function only reads.
+change the map on a map that is `const`. The `this` argument is the map
+that `[]` is used on, here `stock`; Chapter 18 shows where the name
+comes from. A map you pass to a function as `const std::map<...>&` is
+protected in the same way. That is a good reason to pass maps by `const`
+reference when the function only reads.
 
 ## Counting with a map
 
@@ -247,7 +251,8 @@ int main() {
     Keiko scored 88
     low 2, high 9
 
-`return {low, high};` builds the pair from the two values.
+`for (int n : {b, c})` runs once for each value in the braces, as in
+Chapter 12. `return {low, high};` builds the pair from the two values.
 `auto [low, high] = ...` is a structured binding again: it creates two
 variables from the two parts of the pair. It is the same syntax as in
 the loop over a map, where `const auto& [name, number]` takes each
@@ -308,6 +313,11 @@ std::cout << seen.size() << " people\n";
 `insert` returns two values in a `std::pair`, with members `first` and
 `second`. `second` is `true` if the value was new.
 
+The braces in the loop hold quoted texts, not `std::string`s. In each
+round, a new `std::string` is made from the text for `name`, so there
+is nothing to save with a `&` here. For a vector of strings, use
+`const std::string&` as in Chapter 14.
+
 A set is also sorted, and it never holds a value twice. Building a set
 from a vector removes the duplicates and sorts in one step:
 
@@ -333,7 +343,9 @@ std::cout << faces.size() << " different faces left\n";
     3 different faces left
 
 `std::set<int> faces(rolls.begin(), rolls.end());` creates the set from
-all elements of the vector. Seven rolls give four different faces.
+all elements of the vector. `rolls.begin()` marks the first element and
+`rolls.end()` the place after the last; Chapter 16 explains these
+markers, called iterators. Seven rolls give four different faces.
 `contains`, `erase` and `size` work as for a map, with a value in place
 of a key.
 
@@ -352,7 +364,8 @@ seen, and a vector for the result.
 
 There are also `std::unordered_map` and `std::unordered_set`. They are
 used in the same way and are usually faster with many entries, but the
-order of the loop is unpredictable. Start with `std::map`.
+order of the loop is unpredictable. Of the two kinds of map, start with
+`std::map`.
 
 ```cpp
 std::map<std::string, int> sorted;
@@ -380,7 +393,7 @@ how the library stores the entries inside. It may differ between
 compilers, and it may change when you add one more fruit. A program
 must not rely on it.
 
-When you are not sure, start with a vector.
+When you are not sure which container you need, start with a vector.
 
 | | `std::vector` | `std::map` | `std::set` |
 |---|---|---|---|
@@ -441,7 +454,8 @@ Open `exercises/15/homework/04-anagrams.cpp`. Anagrams are words made of
 the same letters, such as `listen` and `silent`. Print each group on its
 own line. Hint: the letters of two anagrams are equal once they are
 sorted. `std::ranges::sort(text)` from `<algorithm>` sorts the letters
-of a string.
+of a string `text`; the starter file already includes `<algorithm>`.
+Chapter 16 explains sorting, but this one call is all you need here.
 :::
 
 Stuck or finished? Open the

@@ -2,7 +2,7 @@
 // park without std::move. This file does not compile, on purpose.
 //
 // Compile: g++ -std=c++20 -Wall -Wextra -pedantic -o hand-over-no-move exercises/22/homework/solutions/02-hand-over-no-move.cpp
-// Run:     ./hand-over-no-move
+// Run:     (does not compile)
 
 #include <iostream>
 #include <memory>

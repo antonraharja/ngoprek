@@ -149,6 +149,7 @@ std::cout << "coffee: " << stock.at("coffee") << "\n";
     tea: 4
     terminate called after throwing an instance of 'std::out_of_range'
       what():  map::at
+    Aborted (core dumped)
 
 Pesannya punya bentuk yang sama seperti untuk vector di Bab 14. Bab 27
 menunjukkan cara menangkapnya. Biasanya kamu menghindarinya dengan
@@ -156,17 +157,20 @@ menunjukkan cara menangkapnya. Biasanya kamu menghindarinya dengan
 `exercises/15/01-map.cpp`.
 
 Pada map yang `const`, `[]` sama sekali tidak tersedia, karena ia bisa
-mengubah map-nya:
+mengubah map-nya. Baris-baris pertama dari pesannya (dipendekkan):
 
     exercises/15/06-const-map.cpp: In function ‘int main()’:
     exercises/15/06-const-map.cpp:13:29: error: passing ‘const std::map<std::__cxx11::basic_string<char>, int>’ as ‘this’ argument discards qualifiers [-fpermissive]
        13 |     std::cout << stock["tea"] << "\n";
+          |                             ^
 
 "Discards qualifiers" artinya: kode itu ingin memanggil sesuatu yang
-bisa mengubah map pada map yang `const`. Map yang kamu berikan ke
-sebuah fungsi sebagai `const std::map<...>&` dilindungi dengan cara
-yang sama. Itu alasan yang bagus untuk memberikan map sebagai reference
-`const` kalau fungsinya hanya membaca.
+bisa mengubah map pada map yang `const`. Argumen `this` adalah map
+tempat `[]` dipakai, di sini `stock`; Bab 18 menunjukkan dari mana nama
+itu berasal. Map yang kamu berikan ke sebuah fungsi sebagai
+`const std::map<...>&` dilindungi dengan cara yang sama. Itu alasan yang
+bagus untuk memberikan map sebagai reference `const` kalau fungsinya
+hanya membaca.
 
 ## Menghitung dengan map
 
@@ -256,7 +260,9 @@ int main() {
     Keiko scored 88
     low 2, high 9
 
-`return {low, high};` membangun pair dari kedua nilai itu.
+`for (int n : {b, c})` berjalan sekali untuk setiap nilai di dalam
+kurung kurawal, seperti di Bab 12. `return {low, high};` membangun pair
+dari kedua nilai itu.
 `auto [low, high] = ...` sekali lagi adalah structured binding: ia
 membuat dua variabel dari kedua bagian pair. Sintaksnya sama dengan di
 loop atas map, tempat `const auto& [name, number]` memecah setiap
@@ -318,6 +324,11 @@ std::cout << seen.size() << " people\n";
 `insert` mengembalikan dua nilai dalam sebuah `std::pair`, dengan member
 `first` dan `second`. `second` bernilai `true` kalau nilainya baru.
 
+Kurung kurawal di loop itu berisi teks berkutip, bukan `std::string`.
+Di setiap putaran, sebuah `std::string` baru dibuat dari teks itu untuk
+`name`, jadi tidak ada yang dihemat dengan `&` di sini. Untuk vector
+berisi string, pakai `const std::string&` seperti di Bab 14.
+
 Set juga terurut, dan tidak pernah menyimpan satu nilai dua kali.
 Membuat set dari sebuah vector membuang duplikatnya dan mengurutkan
 dalam satu langkah:
@@ -344,7 +355,9 @@ std::cout << faces.size() << " different faces left\n";
     3 different faces left
 
 `std::set<int> faces(rolls.begin(), rolls.end());` membuat set dari
-semua elemen vector itu. Tujuh lemparan dadu menghasilkan empat sisi
+semua elemen vector itu. `rolls.begin()` menandai elemen pertama dan
+`rolls.end()` tempat sesudah elemen terakhir; Bab 16 menjelaskan
+penanda-penanda ini, yang disebut iterator. Tujuh lemparan dadu menghasilkan empat sisi
 yang berbeda. `contains`, `erase`, dan `size` bekerja seperti pada map,
 dengan nilai sebagai pengganti key.
 
@@ -363,7 +376,8 @@ vector untuk hasilnya.
 
 Ada juga `std::unordered_map` dan `std::unordered_set`. Cara memakainya
 sama dan biasanya lebih cepat untuk entri yang banyak, tetapi urutan
-loop-nya tidak bisa ditebak. Mulailah dengan `std::map`.
+loop-nya tidak bisa ditebak. Dari kedua jenis map itu, mulailah dengan
+`std::map`.
 
 ```cpp
 std::map<std::string, int> sorted;
@@ -391,7 +405,8 @@ cara library menyimpan entri-entrinya di dalam. Urutan itu bisa berbeda
 antar-compiler, dan bisa berubah kalau kamu menambahkan satu buah lagi.
 Program tidak boleh bergantung padanya.
 
-Kalau kamu ragu, mulailah dengan vector.
+Kalau kamu ragu container mana yang kamu perlukan, mulailah dengan
+vector.
 
 | | `std::vector` | `std::map` | `std::set` |
 |---|---|---|---|
@@ -453,7 +468,9 @@ Buka `exercises/15/homework/04-anagrams.cpp`. Anagram adalah kata-kata
 yang tersusun dari huruf yang sama, seperti `listen` dan `silent`. Cetak
 setiap kelompok di barisnya sendiri. Petunjuk: huruf-huruf dari dua
 anagram menjadi sama setelah diurutkan. `std::ranges::sort(text)` dari
-`<algorithm>` mengurutkan huruf-huruf sebuah string.
+`<algorithm>` mengurutkan huruf-huruf string `text`; file awalnya sudah
+meng-include `<algorithm>`. Bab 16 menjelaskan pengurutan, tetapi satu
+panggilan ini saja yang kamu perlukan di sini.
 :::
 
 Macet atau sudah selesai? Buka

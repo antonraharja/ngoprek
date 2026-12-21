@@ -3,7 +3,7 @@
 // on purpose.
 //
 // Compile: g++ -std=c++20 -Wall -Wextra -pedantic -o print-all-map-wrong exercises/26/homework/solutions/02-print-all-map-wrong.cpp
-// Run:     ./print-all-map-wrong
+// Run:     (does not compile)
 
 #include <iostream>
 #include <map>

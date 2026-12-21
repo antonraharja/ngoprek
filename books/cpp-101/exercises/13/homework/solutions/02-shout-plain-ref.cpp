@@ -3,7 +3,7 @@
 // compile, on purpose.
 //
 // Compile: g++ -std=c++20 -Wall -Wextra -pedantic -o shout-plain-ref exercises/13/homework/solutions/02-shout-plain-ref.cpp
-// Run:     ./shout-plain-ref
+// Run:     (does not compile)
 
 #include <iostream>
 #include <string>

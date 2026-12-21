@@ -113,6 +113,12 @@ What is new:
   member `owner_`, so the caller can read the name without a copy but
   cannot change it through the result. That is safe here because the
   name lives as long as the account.
+- `Account account("Keiko");` passes the value in parentheses to the
+  constructor. Braces, `Account account{"Keiko"};`, do the same here.
+  This book uses parentheses for a constructor and braces for a struct
+  filled member by member, as in Chapter 17. The two forms can differ:
+  `std::vector<int> a(3);` holds three zeros, `std::vector<int> b{3};`
+  holds one element, 3.
 
 The only ways to change the balance are `deposit` and `withdraw`, and
 both check the amount. So the balance can never be negative. A rule that
@@ -131,12 +137,16 @@ Going around the rules does not compile. From
     exercises/18/02-private-error.cpp:18:13: error: ‘int Counter::value_’ is private within this context
        18 |     counter.value_ = 1000;
           |             ^~~~~~
+    exercises/18/02-private-error.cpp:12:9: note: declared private here
+       12 |     int value_ = 0;
+          |         ^~~~~~
 
 The message says that `value_` is private "within this context". The
 context is `main`, named on the first line, and `main` is not part of
-the class. The compiler checks this rule while
-compiling. A private member costs nothing at run time; the program is
-exactly as fast as with a struct. The protection is only for the people
+the class. The `note:` shows the line where `value_` was declared, in
+the `private:` part. The compiler checks this rule while compiling. A
+private member costs nothing at run time; the program is exactly as
+fast as with a struct. The protection is only for the people
 who write and read the code, which is where the bugs come from.
 
 ::: note
@@ -189,6 +199,8 @@ The message needs some translation:
   the `const`. The compiler cannot know that `value` only reads, because
   it was not promised. So it refuses.
 - The `note:` points at the function that needs the fix.
+- `[-fpermissive]` at the end names a g++ option that would turn this
+  error into a warning. Do not add it. Fix the code.
 
 Adding `const` after `value()` fixes it. Inside a `const` member
 function, the compiler checks the promise: `++value_;` there would be an
@@ -364,6 +376,19 @@ Every change goes through the private member function `set`, which
 brings any number into the range. A member function can be private
 too: it is a helper for the class, and code outside cannot call it.
 
+The constructor calls `set`, although `set` comes further down in the
+class. Inside a class that is allowed: the compiler reads the whole
+class before it compiles the bodies of the member functions. Outside a
+class, as in Chapter 12, a function must be declared before the line
+that calls it.
+
+The parameters of the constructor are named `hours` and `minutes`, like
+the member functions `hours()` and `minutes()`. Inside the constructor,
+the names mean the parameters, and the member functions with the same
+names are hidden there. That is allowed, and the constructor does not
+need the member functions. The same holds for the parameter `minutes`
+of `add_minutes`.
+
 The calculation in `set` handles numbers below 0 as well. In C++, `%`
 of a negative number is negative or 0, so one `%` is not enough. The
 steps for the `-8 hours` line:
@@ -404,6 +429,12 @@ private:
     std::uniform_int_distribution<int> distribution_;
 };
 ```
+
+`std::random_device{}()` is the seed of Chapter 11 in one expression.
+`std::random_device{}` creates a temporary `random_device` without a
+name, and the `()` after it asks it for one number. The generator
+starts from that number. The temporary is destroyed right after that;
+it is only needed once.
 
 Compare this with Chapter 11. All the parts of `<random>` are inside,
 and the user only sees `die.roll()`. If you later change how the numbers
@@ -448,8 +479,8 @@ Not everything needs a class. Functions and structs are a good design
 too.
 
 ::: try-this
-Add a member function `transfer_to(Account& other, int amount)` to
-`Account`. Use `withdraw` and `deposit`, and return whether it worked.
+In `exercises/18/01-account.cpp`, add a member function
+`transfer_to(Account& other, int amount)` to `Account`. Use `withdraw` and `deposit`, and return whether it worked.
 :::
 
 ::: try-this
@@ -477,7 +508,8 @@ range becomes the nearest limit.
 
 Open `exercises/18/homework/03-playlist.cpp`. Write a class `Playlist`
 with `add(song)`, `current()` and `next()`. After the last song comes
-the first. An empty playlist must not crash.
+the first. An empty playlist must not crash: there, `current()`
+returns the text `(empty)`, and `next()` does nothing.
 
 ### Challenge — Tic-tac-toe board
 

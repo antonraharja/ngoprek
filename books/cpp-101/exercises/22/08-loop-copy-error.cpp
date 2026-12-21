@@ -2,7 +2,7 @@
 // not compile, on purpose.
 //
 // Compile: g++ -std=c++20 -Wall -Wextra -pedantic -o loop-copy-error exercises/22/08-loop-copy-error.cpp
-// Run:     ./loop-copy-error
+// Run:     (does not compile)
 
 #include <iostream>
 #include <memory>

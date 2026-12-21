@@ -480,7 +480,8 @@ stars first, then 3, 2, 1. Change only one `for` line.
 
 ::: try-this
 Change `exercises/11/02-grid.cpp` so that it prints the full table from
-1 x 1 to 10 x 10. Which `{:>4}` width is needed now, and why?
+1 x 1 to 10 x 10. Is `{:>4}` still wide enough for the largest
+value, 100? Why?
 :::
 
 ## Homework
@@ -507,8 +508,8 @@ Open `exercises/11/homework/02-chessboard.cpp`. Print an 8 by 8 board:
 ### Problem 3 — Primes
 
 Open `exercises/11/homework/03-primes.cpp`. Print all prime numbers up
-to 50. A prime is a number from 2 up that can only be divided by 1 and
-itself.
+to 50. A prime is a number from 2 up that can only be divided evenly,
+with no remainder, by 1 and itself.
 
 ### Challenge — Dice statistics
 

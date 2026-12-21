@@ -119,8 +119,9 @@ contoh off-by-one di bab ini.
 
 - Menulis aturan hari Senin sebagai "kalau tidak" dari aturan umur.
   Akibatnya, anak-anak tidak pernah mendapat potongan hari Senin.
-- Mengurangi sebelum membagi dua, sehingga anak membayar 17500 pada hari
-  Senin.
+- Menaruh aturan hari Senin sebelum aturan umur. `price = 20000` lalu
+  menggantikan harga yang sudah dikurangi, sehingga anak membayar 20000
+  pada hari Senin, bukan 15000.
 - Menulis `price = 35000` untuk hari Senin, bukan mengurangi. Itu benar
   untuk orang dewasa dan salah untuk anak-anak, yang jadi membayar
   35000.

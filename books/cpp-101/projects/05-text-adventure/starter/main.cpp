@@ -27,7 +27,7 @@ int main() {
         if (command == "quit") {
             break;
         }
-        // TODO: go, take, inventory and look.
+        // TODO: go, take, bag and look.
         std::cout << "I do not understand \"" << command << "\".\n";
     }
     return 0;

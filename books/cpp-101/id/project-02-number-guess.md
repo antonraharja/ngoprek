@@ -202,9 +202,10 @@ Setiap baris menguji satu persyaratan:
 | `n` sesudah permainan | program berakhir |
 | Ctrl + D di pertanyaan mana pun | program berakhir tanpa berputar terus |
 
-Baris pertama memperlihatkan cacat kecil di `finished.cpp`: program itu
-mencetak `Correct, in 1 guesses.` Memperbaikinya adalah kesempatan yang
-baik untuk memakai operator kondisional dari Bab 9.
+Baris pertama memperlihatkan cacat kecil yang sengaja dibiarkan di
+`finished.cpp`: program itu mencetak `Correct, in 1 guesses.` Perbaiki
+di versimu sendiri, dengan operator kondisional dari Bab 9, supaya
+tercetak `1 guess`.
 
 ## Pikirkan
 

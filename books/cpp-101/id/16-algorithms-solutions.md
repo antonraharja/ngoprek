@@ -9,12 +9,13 @@ tantangannya.
 ## Soal 1 — Urutan menurun
 
 **Cara memikirkannya.** Urutkan dengan perbandingan yang dibalik. Library
-sudah punya yang siap pakai, yaitu `std::greater()` dari `<functional>`.
+sudah punya yang siap pakai, yaitu `std::ranges::greater()` dari
+`<functional>`, sama seperti di bab.
 
 ```cpp
 std::vector<int> scores = {72, 95, 58, 88, 61};
 
-std::ranges::sort(scores, std::greater());
+std::ranges::sort(scores, std::ranges::greater());
 for (int score : scores | std::views::take(3)) {
     std::cout << score << " ";
 }
@@ -27,28 +28,28 @@ Lambda `[](int a, int b) { return a > b; }` melakukan hal yang sama.
 
 Tugasnya punya dua langkah: taruh yang terbaik di depan, lalu berhenti
 setelah tiga. Setiap langkah cukup satu baris. `sort` dengan
-`std::greater()` menjawab "apakah `a` harus datang sebelum `b`?" dengan
-"ya, kalau `a` lebih besar", jadi skor terbesar berakhir di posisi 0.
-`take(3)` lalu hanya menampilkan tiga yang pertama, tanpa mengubah atau
-menyalin vector-nya.
+`std::ranges::greater()` menjawab "apakah `a` harus datang sebelum `b`?"
+dengan "ya, kalau `a` lebih besar", jadi skor terbesar berakhir di
+posisi 0. `take(3)` lalu hanya menampilkan tiga yang pertama, tanpa
+mengubah atau menyalin vector-nya.
 
 **Kesalahan umum.**
 
 - Mengurutkan dengan cara biasa lalu mengambil tiga:
 
-```cpp
-std::ranges::sort(scores);
-for (int score : scores | std::views::take(3)) {
-    std::cout << score << " ";
-}
-```
+  ```cpp
+  std::ranges::sort(scores);
+  for (int score : scores | std::views::take(3)) {
+      std::cout << score << " ";
+  }
+  ```
 
-    58 61 72
+      58 61 72
 
-Ini tiga skor terendah. Pengurutan biasa menaruh yang terkecil di
-depan. Urutkan dengan `std::greater()`, atau pertahankan pengurutan
-biasa dan ambil tiga yang terakhir dengan
-`std::views::reverse | std::views::take(3)`.
+  Ini tiga skor terendah. Pengurutan biasa menaruh yang terkecil di depan.
+  Urutkan dengan `std::ranges::greater()`, atau pertahankan pengurutan
+  biasa dan ambil tiga yang terakhir dengan
+  `std::views::reverse | std::views::take(3)`.
 
 - `std::ranges::reverse` setelah pengurutan biasa. Itu bekerja, tetapi
   menelusuri vector-nya sekali lagi untuk mengerjakan apa yang sejak
@@ -99,25 +100,25 @@ melakukan tes yang sama.
 
 - Membandingkan dengan angka 0 dan 9, bukan dengan karakternya:
 
-```cpp
-bool has_digit(const std::string& password) {
-    return std::ranges::any_of(password, [](char c) { return c >= 0 && c <= 9; });
-}
+  ```cpp
+  bool has_digit(const std::string& password) {
+      return std::ranges::any_of(password, [](char c) { return c >= 0 && c <= 9; });
+  }
 
-int main() {
-    std::cout << std::boolalpha;
-    std::cout << has_digit("dragon77") << "\n";
-    std::cout << "'7' has the code " << static_cast<int>('7') << "\n";
-```
+  int main() {
+      std::cout << std::boolalpha;
+      std::cout << has_digit("dragon77") << "\n";
+      std::cout << "'7' has the code " << static_cast<int>('7') << "\n";
+  ```
 
-    false
-    '7' has the code 55
+      false
+      '7' has the code 55
 
-`'7'` adalah karakter dengan kode 55. `c <= 9` menanyakan apakah
-kodenya paling besar 9, yang hanya benar untuk beberapa karakter
-kontrol yang tidak terlihat. Compiler tidak bisa tahu bahwa yang kamu
-maksud `'9'`, jadi tidak ada warning. Tulis karakter di antara tanda
-kutip tunggal.
+  `'7'` adalah karakter dengan kode 55. `c <= 9` menanyakan apakah
+  kodenya paling besar 9, yang hanya benar untuk beberapa karakter
+  kontrol yang tidak terlihat. Compiler tidak bisa tahu bahwa yang kamu
+  maksud `'9'`, jadi tidak ada warning. Tulis karakter di antara tanda
+  kutip tunggal.
 
 - `std::ranges::all_of(password, is_space) == false` untuk "tanpa
   spasi". Itu benar kalau paling sedikit satu karakter bukan spasi, dan
@@ -160,20 +161,18 @@ ditunjukkan `exercises/16/05-accumulate-type.cpp` di bab ini.
   behaviour. Loop aslinya punya masalah yang sama, dengan `ages[0]`.
 - Memakai `min_element` dan menyimpan hasilnya di `int`:
 
-```
-exercises/16/homework/solutions/03-replace-min-element.cpp: In function ‘int main()’:
-exercises/16/homework/solutions/03-replace-min-element.cpp:14:44: error: cannot convert ‘std::ranges::borrowed_iterator_t<std::vector<int>&>’ to ‘int’ in initialization
-   14 |     int youngest = std::ranges::min_element(ages);
-      |                    ~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~
-      |                                            |
-      |                                            std::ranges::borrowed_iterator_t<std::vector<int>&>
-```
+      exercises/16/homework/solutions/03-replace-min-element.cpp: In function ‘int main()’:
+      exercises/16/homework/solutions/03-replace-min-element.cpp:14:44: error: cannot convert ‘std::ranges::borrowed_iterator_t<std::vector<int>&>’ to ‘int’ in initialization
+         14 |     int youngest = std::ranges::min_element(ages);
+            |                    ~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~
+            |                                            |
+            |                                            std::ranges::borrowed_iterator_t<std::vector<int>&>
 
-`min_element` mengembalikan iterator, bukan nilai. Nama tipe yang
-panjang di pesannya, `borrowed_iterator_t`, adalah jenis iterator yang
-dikembalikan algoritma `ranges`. Pakai `std::ranges::min`, yang
-mengembalikan nilainya, atau tulis `*std::ranges::min_element(ages)`
-untuk membaca elemen yang ditunjuk iterator itu.
+  `min_element` mengembalikan iterator, bukan nilai. Nama tipe yang
+  panjang di pesannya, `borrowed_iterator_t`, adalah jenis iterator yang
+  dikembalikan algoritma `ranges`. Pakai `std::ranges::min`, yang
+  mengembalikan nilainya, atau tulis `*std::ranges::min_element(ages)`
+  untuk membaca elemen yang ditunjuk iterator itu.
 
 ## Tantangan — Kata teratas
 
@@ -217,8 +216,11 @@ Output:
     and 2
     bird 1
 
-`const auto&` sebagai tipe parameter membiarkan compiler menentukan
-sendiri tipe pair-nya.
+Parameter lambda ini adalah hal baru: `const auto&` sebagai tipe
+parameter membiarkan compiler menentukan sendiri tipenya dari apa yang
+diberikan `sort`, di sini `std::pair<std::string, int>`. Menulis
+`const std::pair<std::string, int>& a` hasilnya sama, hanya lebih
+panjang. Bab 26 menjelaskan cara kerja lambda seperti ini.
 
 Mengapa disalin ke vector? Map selalu terurut menurut key, dan urutan
 itu tidak bisa diubah. Vector bisa diurutkan dengan urutan apa pun yang

@@ -258,7 +258,7 @@ berjalan melewati kurung kurawal penutup sebuah fungsi yang menjanjikan
 g++ 15, program berhenti di titik itu:
 
 ```bash
-./sign
+./missing-return
 ```
 
 Output:
@@ -269,7 +269,21 @@ Bahkan `1 -1` tidak muncul, padahal `sign(5)` dan `sign(-3)` berjalan
 dengan benar. Output-nya masih menunggu di buffer ketika programnya
 mati. Compiler lain, atau compiler yang sama dengan opsi lain, mungkin
 malah mencetak angka acak. Keduanya tidak kamu inginkan, jadi
-perlakukan warning ini sebagai error.
+perlakukan warning ini sebagai error. g++ bisa melakukannya untukmu:
+dengan `-Werror`, setiap warning menjadi error, dan tidak ada program
+yang dibuat.
+
+```bash
+g++ -std=c++20 -Wall -Wextra -pedantic -Werror -o missing-return exercises/12/06-missing-return.cpp
+```
+
+Output:
+
+    exercises/12/06-missing-return.cpp: In function ‘int sign(int)’:
+    exercises/12/06-missing-return.cpp:16:1: error: control reaches end of non-void function [-Werror=return-type]
+       16 | }
+          | ^
+    cc1plus: all warnings being treated as errors
 
 ## Urutan di dalam file
 
@@ -481,6 +495,12 @@ dari dua hal, dalam arti yang cocok untuk tipenya. Fungsi dengan nama
 yang sama tetapi mengerjakan hal lain hanya akan membingungkan
 pembacanya.
 
+Argumen mengisi parameter dari kiri ke kanan: argumen pertama masuk ke
+parameter pertama, argumen kedua ke parameter kedua. Kalau panggilan
+punya lebih sedikit argumen daripada parameter fungsinya, parameter di
+akhir yang tidak mendapat apa-apa memakai default-nya. Pada
+`cheer("Arif")`, `"Arif"` mengisi `name`, dan `times` memakai 2.
+
 Argumen default harus berada paling akhir. `cheer(int times = 2, const
 std::string& name)` tidak diperbolehkan, karena pada panggilan
 `cheer("Arif")` compiler tidak bisa tahu teks itu untuk parameter yang
@@ -507,13 +527,15 @@ warning yang biasa tidak mengatakan apa-apa. `-Wconversion`
 mengatakannya:
 
 ```bash
-g++ -std=c++20 -Wall -Wextra -pedantic -Wconversion -o surprise exercises/12/11-overload-surprise.cpp
+g++ -std=c++20 -Wall -Wextra -pedantic -Wconversion -o overload-surprise exercises/12/11-overload-surprise.cpp
 ```
 
 Output:
 
     exercises/12/11-overload-surprise.cpp: In function ‘int main()’:
     exercises/12/11-overload-surprise.cpp:15:28: warning: conversion from ‘double’ to ‘int’ changes value from ‘9.6999999999999993e+0’ to ‘9’ [-Wfloat-conversion]
+       15 |     std::cout << larger(4, 9.7) << "\n";
+          |                            ^~~
 
 Perbaikannya: berikan nilai dengan tipe yang benar, atau tambahkan
 overload untuk `double`.
@@ -637,7 +659,8 @@ sama.
 :::
 
 ::: try-this
-Di `exercises/12/12-factorial.cpp`, panggil `factorial(6, 0)`. Berapa
+Di `exercises/12/12-factorial.cpp`, panggil `factorial(6, 0)`, dan ubah
+label `"4! = "` menjadi `"6! = "` supaya baris terakhirnya cocok. Berapa
 baris jejaknya? Lalu ubah tes berhentinya menjadi `n == 0` dan jalankan
 `factorial(4, 0)` lagi. Panggilan mana yang bertambah, dan apakah
 hasilnya berubah?

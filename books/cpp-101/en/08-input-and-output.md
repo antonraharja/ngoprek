@@ -112,7 +112,8 @@ including spaces.
 There is one trap when you mix it with `>>`. After `std::cin >> year`,
 the newline from pressing Enter is still waiting. A `getline` right
 after it finds that newline at once and returns an empty string.
-`std::ws` skips the waiting white space:
+`std::ws` skips the waiting white space. From
+`exercises/08/02-getline.cpp`:
 
 ```cpp
 int year = 0;
@@ -176,7 +177,8 @@ empty lines too. In this book that is never needed.
 ## Formatting with std::format
 
 Joining many pieces with `<<` gets hard to read. `std::format` builds a
-string from a pattern. Each `{}` is filled with the next value:
+string from a pattern. Each `{}` is filled with the next value. From
+`exercises/08/03-format.cpp`:
 
 ```cpp
 std::string item = "Noodles";
@@ -211,8 +213,9 @@ Inside the braces, after a colon, you can say how to show the value:
 | `{:>10.2f}` | width and decimals together |
 
 The parts after the colon always come in the same order: the fill
-character, the alignment, the width, then a dot and the precision, and
-last the type letter such as `f`. Each part is optional. Read `{:->10.2f}`
+character, the alignment, the sign (`{:+}`, shown below), a `0` to fill
+with zeros, the width, then a dot and the precision, and last the type
+letter such as `f`. Each part is optional. Read `{:->10.2f}`
 as "fill with `-`, align right, 10 wide, 2 decimals, fixed-point".
 
 The decimals are rounded, not cut off: `{:.2f}` shows 37.456 as
@@ -221,12 +224,14 @@ the text is rounded. This is usually the right place to round: keep the
 full value for calculations, and round only what the reader sees.
 
 `std::format` needs `#include <format>`. The compiler checks the pattern
-against the values. A wrong one is a compile error, although a long and
+against the values. That is why the pattern must be written in the code
+as quoted text: a pattern stored in a `std::string` variable does not
+compile. A wrong one is a compile error, although a long and
 confusing one. If you get pages of errors that mention `format`, check
 your braces first.
 
 For example, `exercises/08/08-format-error.cpp` has three `{}` but only
-two values:
+two values (shortened):
 
     exercises/08/08-format-error.cpp: In function ‘int main()’:
     exercises/08/08-format-error.cpp:11:30: error: call to consteval function ‘std::basic_format_string<...
@@ -240,7 +245,7 @@ two values:
     /usr/include/c++/15/format:313:56: error: call to non-‘constexpr’ function ‘void std::__format::__in...
       313 |             __format::__invalid_arg_id_in_format_string();
 
-The long lines are cut off here. Most of this is about the inside of
+The long lines are cut off at `...`. Most of this is about the inside of
 the library, and two lines matter. The first error names your line, 11,
 and points at the pattern. In full it ends with "is not a constant
 expression", which is how g++ reports that the check of the pattern
@@ -255,6 +260,8 @@ step. In C++20 you write `std::cout << std::format(...)`.
 :::
 
 ### More from std::format
+
+From `exercises/08/07-format-more.cpp`:
 
 ```cpp
 std::string line = std::format("{} scored {}", "Arif", 42);
@@ -291,7 +298,8 @@ The project at the end of this part needs exactly that.
 
 ## Tables
 
-Use the same widths on each line and the columns line up:
+Use the same widths on each line and the columns line up. From
+`exercises/08/04-table.cpp`:
 
 ```cpp
 std::cout << std::format("{:<10}{:>5}{:>10}\n", "Item", "Qty", "Price");

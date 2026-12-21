@@ -2,7 +2,7 @@
 // compile, on purpose.
 //
 // Compile: g++ -std=c++20 -Wall -Wextra -pedantic -o missing-brace exercises/04/06-missing-brace.cpp
-// Run:     ./missing-brace
+// Run:     (does not compile)
 
 #include <iostream>
 

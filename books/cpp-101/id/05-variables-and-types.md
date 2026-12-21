@@ -64,7 +64,8 @@ int lives = 3;
 Baca dari kiri ke kanan: "buat sebuah `int` bernama `lives`, dan isi
 dengan 3". Mulai baris itu, nama `lives` berarti tempat di memori
 tersebut. Variabelnya ada sampai tanda `}` penutup dari blok tempat ia
-dibuat. Di sini itu adalah akhir `main`.
+dibuat. **Blok** adalah kode di antara sebuah `{` dan `}` pasangannya.
+Di sini itu adalah akhir `main`.
 
 Lima tipe ini mencukupi untuk sebagian besar buku:
 
@@ -92,17 +93,19 @@ itulah file solusi di bab ini mengirimnya sekali, di dekat bagian atas.
 `sizeof` memberi tahu berapa byte yang dipakai sebuah tipe. Dari
 `exercises/05/05-sizes.cpp`:
 
-    int:         4 bytes
-    double:      8 bytes
-    bool:        1 bytes
-    char:        1 bytes
-    std::string: 32 bytes
+    Size in bytes
+    int:         4
+    double:      8
+    bool:        1
+    char:        1
+    std::string: 32
 
 Ini adalah ukuran di sistem yang dipakai buku ini: Linux di prosesor
 64-bit, dengan g++. Standar hanya menetapkan ukuran minimum, jadi sistem
 lain bisa berbeda. Ada dua hal yang perlu diperhatikan:
 
-- `int` berukuran 4 byte, yaitu 32 bit. Itu membatasi seberapa besar
+- **Bit** adalah satu angka 0 atau 1, dan satu byte terdiri dari 8 bit.
+  `int` berukuran 4 byte, yaitu 32 bit. Itu membatasi seberapa besar
   nilainya. Bab 6 menunjukkan nilai terbesarnya dan apa yang terjadi
   kalau melewatinya.
 - `std::string` di sini selalu 32 byte, entah isinya satu huruf atau
@@ -208,6 +211,11 @@ menjadi assignment.
 
 ```cpp
 int score;       // no starting value: its content is unpredictable
+```
+
+Tulis seperti ini:
+
+```cpp
 int score = 0;   // good
 ```
 
@@ -239,6 +247,8 @@ masalahnya, dan saat itu compiler diam saja.
 
 ### Tiga cara menulis nilai awal
 
+Dari `exercises/05/10-braces.cpp`:
+
 ```cpp
 int a = 3;
 int b{3};
@@ -265,25 +275,24 @@ untuk tipe apa pun. Variabelnya tidak pernah dibiarkan tanpa nilai awal.
 
 ## Nilai yang tidak berubah
 
+Dari `exercises/05/02-const-and-auto.cpp`:
+
 ```cpp
-// Chapter 05 example: const, constexpr and auto.
-//
-// Compile: g++ -std=c++20 -Wall -Wextra -pedantic -o const-and-auto exercises/05/02-const-and-auto.cpp
-// Run:     ./const-and-auto
+constexpr int seconds_per_minute = 60;
+const std::string title = "Space Run";
+auto minutes = 3;
+auto price = 2.5;
 
-#include <iostream>
-#include <string>
-
-int main() {
-    constexpr int seconds_per_minute = 60;
-    const std::string title = "Space Run";
-    auto minutes = 3;
-    auto price = 2.5;
-
-    std::cout << title << "\n";
-    std::cout << minutes * seconds_per_minute << " seconds\n";
-    std::cout << "price " << price << "\n";
+std::cout << title << "\n";
+std::cout << minutes * seconds_per_minute << " seconds\n";
+std::cout << "price " << price << "\n";
 ```
+
+Output:
+
+    Space Run
+    180 seconds
+    price 2.5
 
 - `const` berarti variabel tidak bisa diubah setelah dibuat.
 - `constexpr` juga mensyaratkan nilainya sudah diketahui saat
@@ -291,7 +300,12 @@ int main() {
   permainan.
 
 Mencoba mengubah salah satunya adalah error, dan memang itu tujuannya.
-Dari `exercises/05/04-const-error.cpp`:
+`exercises/05/04-const-error.cpp` mencobanya:
+
+```cpp
+const int max_lives = 5;
+max_lives = 6;
+```
 
     exercises/05/04-const-error.cpp: In function ‘int main()’:
     exercises/05/04-const-error.cpp:11:15: error: assignment of read-only variable ‘max_lives’
@@ -309,7 +323,7 @@ pun kamu membaca nama itu, nilainya adalah nilai yang diberikan di awal.
 Perbedaan keduanya adalah **kapan** nilainya diketahui. Nilai
 `constexpr` harus dihitung oleh compiler, jadi hanya bisa dibangun dari
 nilai yang ditulis langsung dan nilai `constexpr` lain. Nilai `const`
-boleh berasal dari apa saja, termasuk dari nilai yang baru diketahui
+boleh berasal dari apa saja, bahkan dari nilai yang baru diketahui
 saat program berjalan, seperti sesuatu yang diketik pengguna. Bab 8
 membaca nilai seperti itu. Di sini sebuah `constexpr` dihitung dari
 variabel biasa, dari `exercises/05/11-constexpr-error.cpp`:
@@ -480,8 +494,9 @@ Sekarang programnya bisa di-compile. Lalu ganti `const` menjadi
 ### Soal 1 — Pilih tipenya
 
 Buka `exercises/05/homework/01-pick-the-type.cpp`. Buat satu variabel
-untuk setiap hal di daftarnya, dengan tipe dan nama yang sesuai, lalu
-cetak semuanya.
+untuk setiap hal berikut, dengan tipe dan nama yang sesuai: nama kota,
+suhu seperti 31.5, jumlah siswa di satu kelas, apakah sedang hujan, dan
+huruf kursi. Cetak masing-masing di barisnya sendiri dengan label.
 
 ### Soal 2 — Tukar
 

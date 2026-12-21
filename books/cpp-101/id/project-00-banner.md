@@ -100,7 +100,15 @@ menggantikan satu spasi.
 
 Untuk menaruh kata di tengah, kurangi lebar bagian dalam dengan panjang
 kata itu, lalu bagi sisa spasinya ke kedua sisi. Dengan lebar dalam 30
-dan kata 10 huruf, hasilnya 10 spasi di setiap sisi.
+dan kata 10 huruf, hasilnya 10 spasi di setiap sisi. Kalau sisanya
+ganjil, satu sisi mendapat satu spasi lebih banyak. Pilih satu sisi,
+misalnya kanan, dan pakai sisi itu untuk setiap baris.
+
+Pakai karakter biasa saja, yaitu yang ada di keyboard bahasa Inggris.
+Huruf seperti `é` atau karakter garis seperti `─` memakan lebih dari
+satu byte di file, dan sebagian versi `awk` yang dipakai untuk
+pemeriksaan di bawah menghitung byte, sehingga baris seperti itu
+terlihat lebih panjang daripada aslinya.
 
 **Test:** pemeriksaan tepi yang sama seperti di tahap 2, di setiap
 baris.
@@ -186,8 +194,9 @@ menunjukkan berapa karakter.
   karena kalau diubah setiap baris harus dihitung lagi.
 - **String biasa dengan escape sequence.** Itulah yang diajarkan
   bagian ini, dan string seperti itu memaksamu menghitung escape
-  sequence dengan teliti. Ide raw string di bagian "Ide
-  pengembangan" adalah pembandingnya.
+  sequence dengan teliti. Ide pertama di bagian "Ide pengembangan"
+  membuat banner yang sama dengan raw string, jadi kamu bisa
+  membandingkan kedua cara itu.
 
 ## Petunjuk
 

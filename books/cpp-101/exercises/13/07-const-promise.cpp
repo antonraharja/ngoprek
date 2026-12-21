@@ -2,7 +2,7 @@
 // This file does not compile, on purpose.
 //
 // Compile: g++ -std=c++20 -Wall -Wextra -pedantic -o const-promise exercises/13/07-const-promise.cpp
-// Run:     ./const-promise
+// Run:     (does not compile)
 
 #include <string>
 

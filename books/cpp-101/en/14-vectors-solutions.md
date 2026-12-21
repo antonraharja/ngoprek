@@ -49,26 +49,26 @@ program checks `scores.empty()` first and prints a message.
 
 - Starting both at 0:
 
-```cpp
-int highest = 0;
-int lowest = 0;
-for (int score : scores) {
-    if (score > highest) {
-        highest = score;
-    }
-    if (score < lowest) {
-        lowest = score;
-    }
-}
-```
+  ```cpp
+  int highest = 0;
+  int lowest = 0;
+  for (int score : scores) {
+      if (score > highest) {
+          highest = score;
+      }
+      if (score < lowest) {
+          lowest = score;
+      }
+  }
+  ```
 
-    highest 95, lowest 0
+      highest 95, lowest 0
 
-The highest is right by luck, because all scores are above 0. No score
-is below 0, so `lowest` never changes, and 0 is printed although nobody
-scored 0. With negative values, such as temperatures in winter, the
-highest would be wrong too. A starting value that is not in the data
-can end up in the answer.
+  The highest is right by luck, because all scores are above 0. No score
+  is below 0, so `lowest` never changes, and 0 is printed although nobody
+  scored 0. With negative values, such as temperatures in winter, the
+  highest would be wrong too. A starting value that is not in the data
+  can end up in the answer.
 
 - `else if` for the second test. It works here, because a new highest
   cannot also be a new lowest after starting at the first element. With
@@ -184,24 +184,24 @@ element only when the value is not there.
 
 - Comparing only with the last value added:
 
-```cpp
-std::vector<int> without_duplicates(const std::vector<int>& numbers) {
-    std::vector<int> result;
-    for (int number : numbers) {
-        if (result.empty() || result.back() != number) {
-            result.push_back(number);
-        }
-    }
-    return result;
-}
-```
+  ```cpp
+  std::vector<int> without_duplicates(const std::vector<int>& numbers) {
+      std::vector<int> result;
+      for (int number : numbers) {
+          if (result.empty() || result.back() != number) {
+              result.push_back(number);
+          }
+      }
+      return result;
+  }
+  ```
 
-    4 7 4 1 7 9
+      4 7 4 1 7 9
 
-That removes only duplicates that stand next to each other, such as the
-two 7s at the end. The second 4 and the second 7 come after a different
-number and stay. This version would work on a sorted vector, where
-equal values are neighbours. Chapter 16 shows how to sort.
+  That removes only duplicates that stand next to each other, such as the
+  two 7s at the end. The second 4 and the second 7 come after a different
+  number and stay. This version would work on a sorted vector, where
+  equal values are neighbours. Chapter 16 shows how to sort.
 
 - Removing elements from a vector while a range-based `for` goes over
   it. That is undefined behaviour. Build a new one.
@@ -261,32 +261,32 @@ skipped by `inside`.
 - Leaving out the test altogether. The middle of the field works, but
   the edge does not:
 
-```cpp
-int count_mines(const std::vector<std::string>& field, int row, int column) {
-    int count = 0;
-    for (int r = row - 1; r <= row + 1; ++r) {
-        for (int c = column - 1; c <= column + 1; ++c) {
-            if (field[r][c] == '*') {
-                ++count;
-            }
-        }
-    }
-    return count;
-}
-```
+  ```cpp
+  int count_mines(const std::vector<std::string>& field, int row, int column) {
+      int count = 0;
+      for (int r = row - 1; r <= row + 1; ++r) {
+          for (int c = column - 1; c <= column + 1; ++c) {
+              if (field[r][c] == '*') {
+                  ++count;
+              }
+          }
+      }
+      return count;
+  }
+  ```
 
-```bash
-./no-check
-```
+  ```bash
+  ./life-no-check
+  ```
 
-Output:
+  Output:
 
-    /usr/include/c++/15/bits/stl_vector.h:1282: ... Assertion '__n < this->size()' failed.
-    Aborted (core dumped)
+      /usr/include/c++/15/bits/stl_vector.h:1282: ... Assertion '__n < this->size()' failed.
+      Aborted (core dumped)
 
-`count_mines(field, 0, 1)` reads row -1. The `int` -1 is converted to
-the unsigned position type and becomes a huge number. g++ 15 checks
-`[]` in unoptimised builds and stops. g++ 13 and 14 do not check, and
-the program reads whatever is in memory there. Even the 2 for the
-first call, which was correct, is lost: it was still waiting in the
-output buffer when the program stopped.
+  `count_mines(field, 0, 1)` reads row -1. The `int` -1 is converted to
+  the unsigned position type and becomes a huge number. g++ 15 checks
+  `[]` in unoptimised builds and stops. g++ 13 and 14 do not check, and
+  the program reads whatever is in memory there. Even the 2 for the
+  first call, which was correct, is lost: it was still waiting in the
+  output buffer when the program stopped.

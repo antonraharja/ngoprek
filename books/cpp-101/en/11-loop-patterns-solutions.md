@@ -258,13 +258,13 @@ std::cout << "one die from 2 to 12: " << 100 * sevens / throws << "%\n";
 
 One run printed:
 
-    one die from 2 to 12: 8%
+    one die from 2 to 12: 9%
 
 Two mistakes at once. First, one number from 2 to 12 makes every sum
 equally likely, 1 in 11, about 9.1%. Two real dice give 7 in 6 ways
 but 2 in only one way (1+1), so 7 is much more common. Second,
 `100 * sevens / throws` has only `int`s in it, so the division drops
-the decimals.
+the decimals, and about 9.1 prints as 9.
 
 **Common mistakes.**
 

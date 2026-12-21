@@ -55,26 +55,26 @@ Write `9.0 / 5`, or leave out the brackets as the solution does.
 - Printing inside the function. Then the result cannot be used in an
   `if`:
 
-```cpp
-void is_even(int number) {
-    std::cout << (number % 2 == 0) << "\n";
-}
+  ```cpp
+  void is_even(int number) {
+      std::cout << (number % 2 == 0) << "\n";
+  }
 
-int main() {
-    if (is_even(4)) {
-        std::cout << "4 is even\n";
-    }
-```
+  int main() {
+      if (is_even(4)) {
+          std::cout << "4 is even\n";
+      }
+  ```
 
-    exercises/12/homework/solutions/01-is-even-print.cpp: In function ‘int main()’:
-    exercises/12/homework/solutions/01-is-even-print.cpp:15:16: error: could not convert ‘is_even(4)’ from ‘void’ to ‘bool’
-       15 |     if (is_even(4)) {
-          |         ~~~~~~~^~~
-          |                |
-          |                void
+      exercises/12/homework/solutions/01-is-even-print.cpp: In function ‘int main()’:
+      exercises/12/homework/solutions/01-is-even-print.cpp:15:16: error: could not convert ‘is_even(4)’ from ‘void’ to ‘bool’
+         15 |     if (is_even(4)) {
+            |         ~~~~~~~^~~
+            |                |
+            |                void
 
-The compiler needs a `bool` for the `if` and finds `void`, a call
-without a value.
+  The compiler needs a `bool` for the `if` and finds `void`, a call
+  without a value.
 
 - `number % 2 == 1` for odd numbers. For negative numbers, `%` gives a
   negative remainder, so `-3 % 2` is `-1`, not `1`. Testing for
@@ -195,24 +195,24 @@ the answer is `true`. An empty text does the same. Both are correct.
 - `return true` inside the loop after the first equal pair. Then `lexal`
   passes, because its first and last letters match:
 
-```cpp
-bool is_palindrome(const std::string& text) {
-    for (std::size_t i = 0; i < text.size() / 2; ++i) {
-        if (text[i] != text[text.size() - 1 - i]) {
-            return false;
-        }
-        return true;
-    }
-    return true;
-}
-```
+  ```cpp
+  bool is_palindrome(const std::string& text) {
+      for (std::size_t i = 0; i < text.size() / 2; ++i) {
+          if (text[i] != text[text.size() - 1 - i]) {
+              return false;
+          }
+          return true;
+      }
+      return true;
+  }
+  ```
 
-    level: true
-    lexal: true
+      level: true
+      lexal: true
 
-The loop never gets to `i` = 1, where `e` and `a` differ. Return
-early only for the answer that is already certain. One unequal pair
-proves "no". One equal pair proves nothing.
+  The loop never gets to `i` = 1, where `e` and `a` differ. Return
+  early only for the answer that is already certain. One unequal pair
+  proves "no". One equal pair proves nothing.
 
 - `text[text.size() - i]`. For `i` = 0 that is one past the end.
 - Building a reversed copy and comparing it with `==`. That works and is
@@ -277,11 +277,11 @@ long long hanoi_moves(int disks) {
 }
 ```
 
-    disks 1: 1 moves
-    disks 2: 3 moves
-    disks 3: 7 moves
-    disks 4: 15 moves
-    disks 5: 31 moves
+    disks: 1, moves: 1
+    disks: 2, moves: 3
+    disks: 3, moves: 7
+    disks: 4, moves: 15
+    disks: 5, moves: 31
 
 The number of moves for `n` disks is 2 to the power `n`, minus one. An
 `int` holds that count only up to 31 disks, so the function returns a
@@ -296,25 +296,26 @@ every move.
 - Forgetting the stopping case. g++ notices that the function can never
   stop:
 
-```
-exercises/12/homework/solutions/04-hanoi-no-stop.cpp: In function ‘void hanoi(int, char, char, char)’:
-exercises/12/homework/solutions/04-hanoi-no-stop.cpp:10:6: warning: infinite recursion detected [-Winfinite-recursion]
-   10 | void hanoi(int disks, char from, char to, char spare) {
-      |      ^~~~~
-```
+      exercises/12/homework/solutions/04-hanoi-no-stop.cpp: In function ‘void hanoi(int, char, char, char)’:
+      exercises/12/homework/solutions/04-hanoi-no-stop.cpp:10:6: warning: infinite recursion detected [-Winfinite-recursion]
+         10 | void hanoi(int disks, char from, char to, char spare) {
+            |      ^~~~~
+      exercises/12/homework/solutions/04-hanoi-no-stop.cpp:11:10: note: recursive call
+         11 |     hanoi(disks - 1, from, spare, to);
+            |     ~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-```bash
-./hanoi
-```
+  ```bash
+  ./hanoi-no-stop
+  ```
 
-Output:
+  Output:
 
-    Segmentation fault (core dumped)
+      Segmentation fault (core dumped)
 
-The function calls itself until memory for calls runs out, and the
-program crashes with `Segmentation fault`. Nothing is printed, because
-the first `std::cout` comes after the first recursive call, which
-never returns.
+  The function calls itself until memory for calls runs out, and the
+  program crashes with `Segmentation fault`. Nothing is printed, because
+  the first `std::cout` comes after the first recursive call, which
+  never returns.
 
 - Swapping the roles of the pegs in the wrong order. The program then
   prints moves, but they put a large disk on a small one. Check the

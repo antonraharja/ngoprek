@@ -26,8 +26,10 @@ std::cout << "Perimeter: " << 2 * (width + height) << "\n";
 ```
 
 Kedua variabel dimulai dari 0, seperti yang disarankan Bab 5, walaupun
-`>>` akan menimpanya. Kalau pembacaannya gagal, variabelnya punya nilai
-yang diketahui, bukan sampah.
+`>>` akan menimpanya. `>>` yang gagal menyimpan 0 dengan sendirinya,
+jadi nilai awalnya hanya berpengaruh kalau `std::cin` sudah gagal
+sebelum pembacaan ini. Saat itu `>>` tidak melakukan apa-apa, dan
+variabelnya tetap memegang nilai awalnya, bukan sampah.
 
 **Percobaan yang salah.** Program yang sama dengan ukuran bertipe `int`,
 dari `exercises/08/10-rectangle-int.cpp`, dengan `4.5` diketik sebagai

@@ -2,7 +2,7 @@
 // a chat often has them. This file does not compile, on purpose.
 //
 // Compile: g++ -std=c++20 -Wall -Wextra -pedantic -o curly-quotes exercises/04/08-curly-quotes.cpp
-// Run:     ./curly-quotes
+// Run:     (does not compile)
 
 #include <iostream>
 

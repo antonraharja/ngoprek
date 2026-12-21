@@ -2,7 +2,7 @@
 // loop. This file does not compile, on purpose.
 //
 // Compile: g++ -std=c++20 -Wall -Wextra -pedantic -o loop-scope exercises/10/11-loop-scope.cpp
-// Run:     ./loop-scope
+// Run:     (does not compile)
 
 #include <iostream>
 

@@ -2,7 +2,7 @@
 // compile, on purpose.
 //
 // Compile: g++ -std=c++20 -Wall -Wextra -pedantic -o private-error exercises/18/02-private-error.cpp
-// Run:     ./private-error
+// Run:     (does not compile)
 
 class Counter {
 public:

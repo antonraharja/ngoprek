@@ -2,7 +2,7 @@
 // file does not compile, on purpose.
 //
 // Compile: g++ -std=c++20 -Wall -Wextra -pedantic -o wrong-arguments exercises/12/08-wrong-arguments.cpp
-// Run:     ./wrong-arguments
+// Run:     (does not compile)
 
 #include <iostream>
 

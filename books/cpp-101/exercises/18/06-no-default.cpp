@@ -2,7 +2,7 @@
 // This file does not compile, on purpose.
 //
 // Compile: g++ -std=c++20 -Wall -Wextra -pedantic -o no-default exercises/18/06-no-default.cpp
-// Run:     ./no-default
+// Run:     (does not compile)
 
 #include <string>
 #include <utility>

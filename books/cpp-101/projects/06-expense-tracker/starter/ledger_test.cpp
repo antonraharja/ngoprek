@@ -51,7 +51,7 @@ void test_ledger() {
 void test_load_and_save() {
     const std::string text = "2026-03-09|25000|food|lunch\n2026-03-10|15000|transport|bus\n";
     std::istringstream in(text);
-    std::ostringstream out;
+    std::ostringstream out;  // like std::cout, but collects the text in a string
     Ledger::load(in).save(out);
     check(out.str() == text);
 

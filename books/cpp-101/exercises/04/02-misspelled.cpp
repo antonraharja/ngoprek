@@ -2,7 +2,7 @@
 // on purpose.
 //
 // Compile: g++ -std=c++20 -Wall -Wextra -pedantic -o misspelled exercises/04/02-misspelled.cpp
-// Run:     ./misspelled
+// Run:     (does not compile)
 
 #include <iostream>
 

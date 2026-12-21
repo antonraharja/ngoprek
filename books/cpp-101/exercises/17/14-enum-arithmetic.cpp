@@ -2,7 +2,7 @@
 // compile, on purpose.
 //
 // Compile: g++ -std=c++20 -Wall -Wextra -pedantic -o enum-arithmetic exercises/17/14-enum-arithmetic.cpp
-// Run:     ./enum-arithmetic
+// Run:     (does not compile)
 
 enum class Day { monday, tuesday, wednesday, thursday, friday, saturday, sunday };
 

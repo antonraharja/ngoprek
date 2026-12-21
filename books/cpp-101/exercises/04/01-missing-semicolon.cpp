@@ -2,7 +2,7 @@
 // compile, on purpose.
 //
 // Compile: g++ -std=c++20 -Wall -Wextra -pedantic -o missing-semicolon exercises/04/01-missing-semicolon.cpp
-// Run:     ./missing-semicolon
+// Run:     (does not compile)
 
 #include <iostream>
 

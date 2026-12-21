@@ -165,7 +165,8 @@ looked for a function with that name and those parameter types, and
 found none.
 
 For the order, there is `operator<=>`, nicknamed the **spaceship
-operator**. One line gives you all six comparisons:
+operator**. With `= default`, one line gives you all six comparisons:
+`<`, `<=`, `>` and `>=`, and also `==` and `!=`:
 
 ```cpp
 struct Version {
@@ -194,6 +195,10 @@ std::cout << std::boolalpha << (versions[0] < versions[1]) << "\n";
 It compares the members **in the order in which they are written**. The
 first difference decides. So put the most important member first. It is
 new in C++20 and needs `#include <compare>`.
+
+The return type is written `auto`: the compiler works it out, as it
+does for a variable declared with `auto`. The type is a comparison
+result, which "`a <=> b` itself" below shows.
 
 How it decides between 1.2.5 and 1.10.0:
 
@@ -246,7 +251,9 @@ std::cout << "less: " << (result < 0) << ", equal: " << (result == 0)
 
 You rarely write
 `<=>` yourself. The compiler uses it to answer `a < b`, `a >= b` and
-the rest. You define it once and get the other four.
+the rest. You define it once and get `<`, `<=`, `>` and `>=` from it.
+A defaulted `<=>` also gives `==` and `!=`, so `Version` needs no
+`operator==` of its own.
 
 ## Sets and maps of your own type
 
@@ -286,7 +293,8 @@ the order of the members. `pieces[{4, 0}]` creates the `Point` from the
 braces, just as `{"Emma", 474}` created a `Book`.
 
 Without `<=>`, the map cannot work, and the error is long. From
-`exercises/19/07-no-order.cpp`:
+`exercises/19/07-no-order.cpp` (shortened: lines that end in `...` are
+cut, and the notes after the error are left out):
 
     In file included from /usr/include/c++/15/bits/stl_tree.h:67,
                      from /usr/include/c++/15/map:64,
@@ -353,6 +361,9 @@ std::ostream operator<<(std::ostream out, const Point& point) {
 }
 ```
 
+The first lines of the message (shortened: the line that ends in `...`
+is cut, and the notes after it are left out):
+
     exercises/19/08-ostream-copy.cpp: In function ‘std::ostream operator<<(std::ostream, const Point&)’:
     exercises/19/08-ostream-copy.cpp:15:53: error: use of deleted function ‘std::basic_ostream<_CharT, _Traits>::b...
 
@@ -389,15 +400,16 @@ function with a name is better.
 
 When you define one operator of a family, define the others that
 belong with it. A type with `+` should have `+=`. A type with `==` gets
-`!=` for free. A type with `<=>` gets all four of `<`, `<=`, `>`, `>=`.
+`!=` for free. A type with `<=>` gets all four of `<`, `<=`, `>`, `>=`,
+and a defaulted `<=>` gives `==` and `!=` as well.
 
 An operator should also behave like the built-in one. `+` should not
 change its arguments, and `==` should give the same answer when you
 swap the two sides. Readers rely on that without checking.
 
 ::: try-this
-Add `operator-` for `Point`, and print the distance in x and y between
-`target` and `player`.
+In `exercises/19/01-point.cpp`, add `operator-` for `Point`, and print
+the distance in x and y between `target` and `player`.
 :::
 
 ::: try-this
@@ -435,6 +447,8 @@ does it visit, including the first?
 
 Open `exercises/19/homework/04-fraction.cpp`. Write a class `Fraction`
 that always stays reduced: `Fraction(2, 4)` equals `Fraction(1, 2)`.
+Keep the sign in the top number, so that the bottom is always positive:
+`Fraction(1, -2)` is stored as −1/2 and equals `Fraction(-1, 2)`.
 Define `+`, `*`, `==` and `<<`. `std::gcd(a, b)` from `<numeric>` gives
 the greatest common divisor.
 :::

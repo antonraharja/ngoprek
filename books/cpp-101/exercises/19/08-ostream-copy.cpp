@@ -2,7 +2,7 @@
 // does not compile, on purpose.
 //
 // Compile: g++ -std=c++20 -Wall -Wextra -pedantic -o ostream-copy exercises/19/08-ostream-copy.cpp
-// Run:     ./ostream-copy
+// Run:     (does not compile)
 
 #include <iostream>
 
