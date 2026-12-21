@@ -208,8 +208,13 @@ int main() {
 }  // both destructors delete the same memory
 ```
 
-    $ g++ -std=c++20 -Wall -Wextra -pedantic -o shallow-copy exercises/23/07-shallow-copy.cpp
-    $ ./shallow-copy
+```bash
+g++ -std=c++20 -Wall -Wextra -pedantic -o shallow-copy exercises/23/07-shallow-copy.cpp
+./shallow-copy
+```
+
+Output:
+
     today[0] is 99
     free(): double free detected in tcache 2
     Aborted (core dumped)

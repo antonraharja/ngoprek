@@ -121,9 +121,11 @@ relatif terhadap `/etc/asterisk`. Di sini `#` tidak memulai komentar.
 
 Ganti dialplan lama dengan memasang file-file baru:
 
-    $ sudo install -o asterisk -g asterisk -m 640 exercises/09/extensions.conf /etc/asterisk/
-    $ sudo install -o asterisk -g asterisk -m 640 exercises/09/extensions.d/09-basics.conf /etc/asterisk/extensions.d/
-    $ sudo asterisk -rx "dialplan reload"
+```bash
+sudo install -o asterisk -g asterisk -m 640 exercises/09/extensions.conf /etc/asterisk/
+sudo install -o asterisk -g asterisk -m 640 exercises/09/extensions.d/09-basics.conf /etc/asterisk/extensions.d/
+sudo asterisk -rx "dialplan reload"
+```
 
 ::: warn
 Harus selalu ada paling sedikit satu file yang cocok dengan

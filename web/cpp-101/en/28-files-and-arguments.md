@@ -26,10 +26,21 @@ std::cout << "saved\n";
 `std::ofstream` from `<fstream>` is an output like `std::cout`, so `<<`
 works, also the ones you wrote for your own types.
 
-    $ g++ -std=c++20 -Wall -Wextra -pedantic -o write exercises/28/01-write.cpp
-    $ ./write
+```bash
+g++ -std=c++20 -Wall -Wextra -pedantic -o write exercises/28/01-write.cpp
+./write
+```
+
+Output:
+
     saved
-    $ cat scores.txt
+
+```bash
+cat scores.txt
+```
+
+Output:
+
     Keiko 88
     Arif 79
 
@@ -59,12 +70,29 @@ file << "the program ran\n";
 std::cout << "added a line to log.txt\n";
 ```
 
-    $ g++ -std=c++20 -Wall -Wextra -pedantic -o append exercises/28/05-append.cpp
-    $ ./append
+```bash
+g++ -std=c++20 -Wall -Wextra -pedantic -o append exercises/28/05-append.cpp
+./append
+```
+
+Output:
+
     added a line to log.txt
-    $ ./append
+
+```bash
+./append
+```
+
+Output:
+
     added a line to log.txt
-    $ cat log.txt
+
+```bash
+cat log.txt
+```
+
+Output:
+
     the program ran
     the program ran
 
@@ -85,8 +113,13 @@ if (!file) {
 }
 ```
 
-    $ g++ -std=c++20 -Wall -Wextra -pedantic -o open-fail exercises/28/06-open-fail.cpp
-    $ ./open-fail
+```bash
+g++ -std=c++20 -Wall -Wextra -pedantic -o open-fail exercises/28/06-open-fail.cpp
+./open-fail
+```
+
+Output:
+
     cannot write no-such-folder/scores.txt
 
 Without the test, the program would go on, every `<<` would do
@@ -132,10 +165,15 @@ while (std::getline(file, line)) {
 }
 ```
 
-    $ g++ -std=c++20 -Wall -Wextra -pedantic -o read exercises/28/02-read.cpp
-    $ echo "Sari eighty" >> scores.txt
-    $ echo "Budi 91" >> scores.txt
-    $ ./read
+```bash
+g++ -std=c++20 -Wall -Wextra -pedantic -o read exercises/28/02-read.cpp
+echo "Sari eighty" >> scores.txt
+echo "Budi 91" >> scores.txt
+./read
+```
+
+Output:
+
     Keiko has 88
     Arif has 79
     scores.txt:3: expected NAME SCORE
@@ -181,8 +219,13 @@ while (file >> name >> score) {
 std::cout << "stopped\n";
 ```
 
-    $ g++ -std=c++20 -Wall -Wextra -pedantic -o read-words exercises/28/07-read-words.cpp
-    $ ./read-words
+```bash
+g++ -std=c++20 -Wall -Wextra -pedantic -o read-words exercises/28/07-read-words.cpp
+./read-words
+```
+
+Output:
+
     Keiko has 88
     Arif has 79
     stopped
@@ -199,10 +242,18 @@ read lines.
 folder of the terminal, not in the folder where the program file is.
 Run the same program from another folder:
 
-    $ cd exercises
-    $ ../read
+```bash
+cd exercises
+../read
+```
+
+Output:
+
     cannot open scores.txt
-    $ cd ..
+
+```bash
+cd ..
+```
 
 `../read` runs the program from the folder above, while the current
 folder is `exercises`. There is no `scores.txt` in `exercises`, so the
@@ -219,17 +270,40 @@ for messages. In the terminal they look the same, but the shell can
 separate them: `./read > out.txt` writes the results to a file, and the
 messages still appear on the screen.
 
-    $ ./read > out.txt
+```bash
+./read > out.txt
+```
+
+Output:
+
     scores.txt:3: expected NAME SCORE
-    $ cat out.txt
+
+```bash
+cat out.txt
+```
+
+Output:
+
     Keiko has 88
     Arif has 79
     Budi has 91
-    $ ./read 2> errors.txt
+
+```bash
+./read 2> errors.txt
+```
+
+Output:
+
     Keiko has 88
     Arif has 79
     Budi has 91
-    $ cat errors.txt
+
+```bash
+cat errors.txt
+```
+
+Output:
+
     scores.txt:3: expected NAME SCORE
 
 `>` sends `std::cout` to a file, and `2>` sends `std::cerr`. The numbers
@@ -242,15 +316,38 @@ of results does not get error messages mixed into it.
 Other programs and scripts look at it. In the terminal, `echo $?` shows
 the one of the last program.
 
-    $ ./open-fail; echo $?
+```bash
+./open-fail; echo $?
+```
+
+Output:
+
     cannot write no-such-folder/scores.txt
     1
-    $ ./append; echo $?
+
+```bash
+./append; echo $?
+```
+
+Output:
+
     added a line to log.txt
     0
-    $ ./open-fail && echo "this only runs after a success"
+
+```bash
+./open-fail && echo "this only runs after a success"
+```
+
+Output:
+
     cannot write no-such-folder/scores.txt
-    $ ./append && echo "this only runs after a success"
+
+```bash
+./append && echo "this only runs after a success"
+```
+
+Output:
+
     added a line to log.txt
     this only runs after a success
 
@@ -276,8 +373,13 @@ int main(int argc, char* argv[]) {
 }
 ```
 
-    $ g++ -std=c++20 -Wall -Wextra -pedantic -o arguments exercises/28/03-arguments.cpp
-    $ ./arguments one "two words" 3
+```bash
+g++ -std=c++20 -Wall -Wextra -pedantic -o arguments exercises/28/03-arguments.cpp
+./arguments one "two words" 3
+```
+
+Output:
+
     program: ./arguments
     argument: one
     argument: two words
@@ -303,7 +405,12 @@ The shell prepares the words before the program starts. Quotes in the
 shell keep words together, and are gone by the time the program sees
 the text. A `*` is replaced by the names of the matching files:
 
-    $ ./arguments exercises/28/homework/*.cpp
+```bash
+./arguments exercises/28/homework/*.cpp
+```
+
+Output:
+
     program: ./arguments
     argument: exercises/28/homework/01-number-lines.cpp
     argument: exercises/28/homework/02-search.cpp
@@ -339,16 +446,39 @@ int main(int argc, char* argv[]) {
 }
 ```
 
-    $ g++ -std=c++20 -Wall -Wextra -pedantic -o repeat exercises/28/08-repeat.cpp
-    $ ./repeat 3 hello
+```bash
+g++ -std=c++20 -Wall -Wextra -pedantic -o repeat exercises/28/08-repeat.cpp
+./repeat 3 hello
+```
+
+Output:
+
     hello
     hello
     hello
-    $ ./repeat three hello
+
+```bash
+./repeat three hello
+```
+
+Output:
+
     repeat: COUNT must be a whole number above 0, not three
-    $ ./repeat 0 hello
+
+```bash
+./repeat 0 hello
+```
+
+Output:
+
     repeat: COUNT must be a whole number above 0, not 0
-    $ ./repeat
+
+```bash
+./repeat
+```
+
+Output:
+
     usage: repeat COUNT TEXT
 
 Every way the arguments can be wrong gets its own check, and every
@@ -388,13 +518,30 @@ int main(int argc, char* argv[]) {
 }
 ```
 
-    $ g++ -std=c++20 -Wall -Wextra -pedantic -o count exercises/28/04-count.cpp
-    $ ./count scores.txt
+```bash
+g++ -std=c++20 -Wall -Wextra -pedantic -o count exercises/28/04-count.cpp
+./count scores.txt
+```
+
+Output:
+
     4 lines, 8 words
-    $ ./count nothing.txt; echo $?
+
+```bash
+./count nothing.txt; echo $?
+```
+
+Output:
+
     ./count: cannot open nothing.txt
     1
-    $ ./count
+
+```bash
+./count
+```
+
+Output:
+
     usage: ./count FILE
 
 These are good manners for a command-line tool:
@@ -434,8 +581,13 @@ for (const std::string& argument : arguments) {
 }
 ```
 
-    $ g++ -std=c++20 -Wall -Wextra -pedantic -o filesystem exercises/28/09-filesystem.cpp
-    $ ./filesystem scores.txt exercises nothing.txt
+```bash
+g++ -std=c++20 -Wall -Wextra -pedantic -o filesystem exercises/28/09-filesystem.cpp
+./filesystem scores.txt exercises nothing.txt
+```
+
+Output:
+
     scores.txt: a file of 37 bytes
     exercises: a folder
     nothing.txt: does not exist

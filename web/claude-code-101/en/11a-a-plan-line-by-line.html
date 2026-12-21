@@ -192,11 +192,15 @@ does not change</h2>
 database, the new column is there. On the database that already holds
 your snippets, the table exists, so the statement does nothing. You can
 see it with <code>sqlite3</code>:</p>
-<pre class="text"><code>$ sqlite3 old.db &quot;CREATE TABLE IF NOT EXISTS snippets (id INTEGER PRIMARY KEY, title TEXT NOT NULL);&quot;
-$ sqlite3 old.db &quot;CREATE TABLE IF NOT EXISTS snippets (id INTEGER PRIMARY KEY, title TEXT NOT NULL, expires TEXT);&quot; ; echo &quot;exit $?&quot;
-exit 0
-$ sqlite3 old.db &quot;SELECT id FROM snippets WHERE expires IS NULL OR expires &gt; datetime(&#39;now&#39;);&quot;
-Error: in prepare, no such column: expires
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">sqlite3</span> old.db <span class="st">&quot;CREATE TABLE IF NOT EXISTS snippets (id INTEGER PRIMARY KEY, title TEXT NOT NULL);&quot;</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="ex">sqlite3</span> old.db <span class="st">&quot;CREATE TABLE IF NOT EXISTS snippets (id INTEGER PRIMARY KEY, title TEXT NOT NULL, expires TEXT);&quot;</span> <span class="kw">;</span> <span class="bu">echo</span> <span class="st">&quot;exit </span><span class="va">$?</span><span class="st">&quot;</span></span></code></pre></div>
+<p>Output:</p>
+<pre class="text"><code>exit 0</code></pre>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="ex">sqlite3</span> old.db <span class="st">&quot;SELECT id FROM snippets WHERE expires IS NULL OR expires &gt; datetime(&#39;now&#39;);&quot;</span></span></code></pre></div>
+<p>Output:</p>
+<pre class="text"><code>Error: in prepare, no such column: expires
   SELECT id FROM snippets WHERE expires IS NULL OR expires &gt; datetime(&#39;now&#39;);
                   error here ---^</code></pre>
 <p>The second statement succeeds and adds nothing. Every test passes,
@@ -210,10 +214,14 @@ formats</h2>
 <p>Line 3 writes <code>2026-12-16T10:00:00+07:00</code>. Line 6 compares
 it with <code>datetime('now')</code>, which SQLite writes as
 <code>2026-12-16 05:50:57</code>. SQLite compares these as text:</p>
-<pre class="text"><code>$ sqlite3 old.db &quot;SELECT datetime(&#39;now&#39;);&quot;
-2026-12-16 05:50:57
-$ sqlite3 old.db &quot;SELECT &#39;2026-12-16T10:00:00+07:00&#39; &gt; &#39;2026-12-16 09:00:00&#39;;&quot;
-1</code></pre>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="ex">sqlite3</span> old.db <span class="st">&quot;SELECT datetime(&#39;now&#39;);&quot;</span></span></code></pre></div>
+<p>Output:</p>
+<pre class="text"><code>2026-12-16 05:50:57</code></pre>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="ex">sqlite3</span> old.db <span class="st">&quot;SELECT &#39;2026-12-16T10:00:00+07:00&#39; &gt; &#39;2026-12-16 09:00:00&#39;;&quot;</span></span></code></pre></div>
+<p>Output:</p>
+<pre class="text"><code>1</code></pre>
 <p>10:00 at +07:00 is 03:00 UTC, which is <em>before</em> 09:00 UTC, but
 the text comparison says it is later, because <code>T</code> sorts after
 a space. A snippet would stay visible for up to a day after it expired,

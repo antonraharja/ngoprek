@@ -509,7 +509,12 @@ int main(void) {
 }
 ```
 
-    $ printf '7 * 6\n10 / 4\n5 ^ 2\n8 / 0\nhello\n3 - 9\n' | ./calculator
+```bash
+printf '7 * 6\n10 / 4\n5 ^ 2\n8 / 0\nhello\n3 - 9\n' | ./calculator
+```
+
+Output:
+
     7 * 6 = 42
     10 / 4 = 2
     Unknown operator '^'.

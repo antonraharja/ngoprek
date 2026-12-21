@@ -12,7 +12,12 @@ membalik sebuah pencarian.
 
 **Solusi yang dikerjakan.**
 
-    $ grep '^2026-12-08 09:' calls.log | grep -v ANSWERED
+```bash
+grep '^2026-12-08 09:' calls.log | grep -v ANSWERED
+```
+
+Output:
+
     2026-12-08 09:15:56;5502;5503;BUSY;0
     2026-12-08 09:40:05;5503;5501;BUSY;0
 
@@ -28,7 +33,12 @@ kolomnya, urutkan dan hitung.
 
 **Solusi yang dikerjakan.**
 
-    $ grep -v ANSWERED calls.log | cut -d';' -f3 | sort | uniq -c | sort -rn
+```bash
+grep -v ANSWERED calls.log | cut -d';' -f3 | sort | uniq -c | sort -rn
+```
+
+Output:
+
           5 5501
           4 5502
           3 5504
@@ -48,7 +58,12 @@ ganti kolom 2.
 
 **Solusi yang dikerjakan.**
 
-    $ awk -F';' '{ s[substr($1, 12, 2)] += $5 } END { for (h in s) print h, s[h] }' calls.log | sort
+```bash
+awk -F';' '{ s[substr($1, 12, 2)] += $5 } END { for (h in s) print h, s[h] }' calls.log | sort
+```
+
+Output:
+
     08 2256
     09 1552
     10 952

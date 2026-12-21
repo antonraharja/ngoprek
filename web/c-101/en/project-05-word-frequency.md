@@ -27,7 +27,12 @@ shell sends a file to the program's standard input, as if it were
 typed. The program itself does not open any file (that is Chapter 36).
 With the sample text in the project folder:
 
-    $ ./word-frequency < projects/05-word-frequency/sample.txt
+```bash
+./word-frequency < projects/05-word-frequency/sample.txt
+```
+
+Output:
+
     182 words, 105 different
      1. the          29
      2. and          9
@@ -44,7 +49,12 @@ With the sample text in the project folder:
 order. Typed input works too: run `./word-frequency`, type some lines,
 and end with Ctrl+D.
 
-    $ printf 'Hello hello HELLO world' | ./word-frequency
+```bash
+printf 'Hello hello HELLO world' | ./word-frequency
+```
+
+Output:
+
     4 words, 2 different
      1. hello        3
      2. world        1

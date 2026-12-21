@@ -201,9 +201,11 @@ certificate from a public CA, so you make your own:</p>
 </ol>
 <p><a class="src-link" href="../exercises/31/make-certs.sh" target="_blank" rel="noopener"><code>exercises/31/make-certs.sh</code></a> does both with
 <code>openssl</code>:</p>
-<pre><code>$ sudo bash exercises/31/make-certs.sh 192.168.1.12
-$ sudo openssl x509 -in /etc/asterisk/keys/asterisk.crt -noout -subject -issuer -ext subjectAltName
-subject=CN=192.168.1.12
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> bash exercises/31/make-certs.sh 192.168.1.12</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> openssl x509 <span class="at">-in</span> /etc/asterisk/keys/asterisk.crt <span class="at">-noout</span> <span class="at">-subject</span> <span class="at">-issuer</span> <span class="at">-ext</span> subjectAltName</span></code></pre></div>
+<p>Output:</p>
+<pre><code>subject=CN=192.168.1.12
 issuer=CN=Office Phone CA
 X509v3 Subject Alternative Name:
     IP Address:192.168.1.12</code></pre>
@@ -222,14 +224,14 @@ the phones need nothing new. Then restart Asterisk and delete
 as Let's Encrypt is simpler, because the phones know it already.</p>
 <h2 id="asterisk">Asterisk</h2>
 <p><a class="src-link" href="../exercises/31/pjsip.conf" target="_blank" rel="noopener"><code>exercises/31/pjsip.conf</code></a> has a second transport:</p>
-<div class="sourceCode" id="cb2"><pre
-class="sourceCode ini"><code class="sourceCode ini"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[transport-tls]</span></span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="dt">type</span><span class="ot">=</span><span class="st">transport</span></span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="dt">protocol</span><span class="ot">=</span><span class="st">tls</span></span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="dt">bind</span><span class="ot">=</span><span class="st">0.0.0.0:5061</span></span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="dt">cert_file</span><span class="ot">=</span><span class="st">/etc/asterisk/keys/asterisk.crt</span></span>
-<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="dt">priv_key_file</span><span class="ot">=</span><span class="st">/etc/asterisk/keys/asterisk.key</span></span>
-<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="dt">method</span><span class="ot">=</span><span class="st">tlsv1_2</span></span></code></pre></div>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode ini"><code class="sourceCode ini"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[transport-tls]</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="dt">type</span><span class="ot">=</span><span class="st">transport</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="dt">protocol</span><span class="ot">=</span><span class="st">tls</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="dt">bind</span><span class="ot">=</span><span class="st">0.0.0.0:5061</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="dt">cert_file</span><span class="ot">=</span><span class="st">/etc/asterisk/keys/asterisk.crt</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="dt">priv_key_file</span><span class="ot">=</span><span class="st">/etc/asterisk/keys/asterisk.key</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="dt">method</span><span class="ot">=</span><span class="st">tlsv1_2</span></span></code></pre></div>
 <p>and two new lines in the template <code>[phone]</code>:</p>
 <pre><code>transport=transport-tls
 media_encryption=sdes</code></pre>
@@ -237,9 +239,10 @@ media_encryption=sdes</code></pre>
 that do not encrypt get no call any more. The trunk to the provider is
 not based on <code>[phone]</code> and keeps using UDP.</p>
 <p>The firewall does not know the new port yet:</p>
-<pre><code>$ sudo install -o asterisk -g asterisk -m 640 exercises/31/pjsip.conf /etc/asterisk/
-$ sudo ufw allow from 192.168.1.0/24 to any port 5061 proto tcp comment &#39;SIP over TLS from the office&#39;
-$ sudo systemctl restart asterisk</code></pre>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> install <span class="at">-o</span> asterisk <span class="at">-g</span> asterisk <span class="at">-m</span> 640 exercises/31/pjsip.conf /etc/asterisk/</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> ufw allow from 192.168.1.0/24 to any port 5061 proto tcp comment <span class="st">&#39;SIP over TLS from the office&#39;</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> systemctl restart asterisk</span></code></pre></div>
 <p>If you added settings to your own <code>pjsip.conf</code>, for NAT or
 video, put them into the new file as well.</p>
 <h2 id="the-phones">The phones</h2>
@@ -260,14 +263,16 @@ operating system.</li>
 there is such an option.</li>
 </ol>
 <p>Check on the server:</p>
-<pre><code>$ sudo asterisk -rx &quot;pjsip show contacts&quot;
-
-  Contact:  101/sip:ph101@192.168.1.101:48505;transport=TL e722db11f9 Avail        10.678</code></pre>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> asterisk <span class="at">-rx</span> <span class="st">&quot;pjsip show contacts&quot;</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>  Contact:  101/sip:ph101@192.168.1.101:48505;transport=TL e722db11f9 Avail        10.678</code></pre>
 <p><code>transport=TLS</code> (cut off here) shows that the phone came
 through the encrypted door.</p>
 <p>When all phones use TLS, close the old door for them. The provider
 keeps its own rule:</p>
-<pre><code>$ sudo ufw delete allow from 192.168.1.0/24 to any port 5060 proto udp</code></pre>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> ufw delete allow from 192.168.1.0/24 to any port 5060 proto udp</span></code></pre></div>
 <div class="note">
 <p><code>transport=transport-tls</code> in the endpoint does not forbid
 a phone to <em>register</em> over UDP. It would register, and calls to

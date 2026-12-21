@@ -94,7 +94,12 @@ Output:
 The scores are not on the screen. They are in a new file, `scores.txt`,
 in the folder you ran the program from:
 
-    $ cat scores.txt
+```bash
+cat scores.txt
+```
+
+Output:
+
     Name   Score
     Ana       82
     Budi      75
@@ -218,7 +223,12 @@ same window, so they look alike. The difference shows when the output
 goes somewhere else. `>` sends `stdout` to a file, and `stderr` still
 reaches the screen:
 
-    $ ./open-error > /dev/null
+```bash
+./open-error > /dev/null
+```
+
+Output:
+
     fopen("missing.txt", "r"): errno 2, No such file or directory
     fopen("no-such-folder/notes.txt", "w"): errno 2, No such file or directory
     fopen("/etc/shadow", "r"): errno 13, Permission denied
@@ -227,7 +237,12 @@ reaches the screen:
 `/dev/null` is a file that throws away everything written to it, so the
 one line on `stdout` is gone. `2>` sends `stderr` to a file instead:
 
-    $ ./open-error 2> errors.txt
+```bash
+./open-error 2> errors.txt
+```
+
+Output:
+
     fopen("exercises/36/poem.txt", "r"): opened
 
 When someone saves a program's results with `>`, error messages that
@@ -375,7 +390,12 @@ cursor back to the start of the line, but `strcmp` sees the difference,
 and a search for `Ana` fails without a visible reason. `cat -A` shows
 the hidden characters: `^M` is `'\r'`, and `$` marks the end of a line.
 
-    $ cat -A crlf.txt
+```bash
+cat -A crlf.txt
+```
+
+Output:
+
     Ana^M$
     Budi^M$
 
@@ -543,13 +563,36 @@ int main(void) {
 
 Three runs:
 
-    $ ./append
+```bash
+./append
+```
+
+Output:
+
     This is run 1.
-    $ ./append
+
+```bash
+./append
+```
+
+Output:
+
     This is run 2.
-    $ ./append
+
+```bash
+./append
+```
+
+Output:
+
     This is run 3.
-    $ cat runs.txt
+
+```bash
+cat runs.txt
+```
+
+Output:
+
     Run 1
     Run 2
     Run 3
@@ -573,8 +616,13 @@ folder of the program, and not the folder of the `.c` file. All the
 examples run from `~/c-work`, so `exercises/36/poem.txt` is found. Run
 the same program from another folder and it is not:
 
-    $ cd exercises
-    $ ../read-lines
+```bash
+cd exercises
+../read-lines
+```
+
+Output:
+
     exercises/36/poem.txt: No such file or directory
 
 `../read-lines` starts the program in the folder above, but the working
@@ -599,8 +647,13 @@ The shell opens the file and connects it to the program's `stdin`; the
 program does not know that a file is involved. `>` does the same for
 `stdout`:
 
-    $ ./read-lines > lines.txt
-    $ head -n 3 lines.txt
+```bash
+./read-lines > lines.txt
+head -n 3 lines.txt
+```
+
+Output:
+
      1: Rain on the tin roof,
      2: a kettle starts to sing,
      3: the cat goes to the window
@@ -619,8 +672,13 @@ small version of it.
 `>>` appends, like mode `"a"`. `>` empties the file before the program
 starts, even when the program then fails:
 
-    $ cd exercises
-    $ ../read-lines > lines.txt
+```bash
+cd exercises
+../read-lines > lines.txt
+```
+
+Output:
+
     exercises/36/poem.txt: No such file or directory
 
 Afterwards there is an empty `lines.txt` in the `exercises` folder.
@@ -868,7 +926,12 @@ Output:
 
 And the file it wrote, with 10 more rice:
 
-    $ cat stock-saved.txt
+```bash
+cat stock-saved.txt
+```
+
+Output:
+
     rice|22|1.25
     cooking oil|4|2.80
     eggs (box of 10)|7|1.90
@@ -985,11 +1048,22 @@ Open `exercises/36/homework/03-scores.c`. Write `list_load` and
 per line. A file that does not exist yet is an empty list, not an
 error. Each run adds one score:
 
-    $ ./scores
+```bash
+./scores
+```
+
+Output:
+
     New score: 80
     Scores: [80] (1 used, capacity 4)
     Average: 80.0
-    $ ./scores
+
+```bash
+./scores
+```
+
+Output:
+
     New score: 92
     Scores: [80, 92] (2 used, capacity 4)
     Average: 86.0

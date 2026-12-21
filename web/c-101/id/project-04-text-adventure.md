@@ -26,6 +26,18 @@ Program yang, ketika dijalankan:
 Deskripsi ruangan terdiri dari nama, deskripsi, benda yang ada di sana
 (hanya kalau ada), dan jalan keluarnya:
 
+Input:
+
+```text
+go north
+take torch
+go east
+inv
+quit
+```
+
+Output:
+
     -- Forest Path --
     You are on a moss covered forest path. Birdsong drifts on the air.
     Exits: north

@@ -111,14 +111,21 @@ mengingatnya setelah restart.
 
 ## Pasang dan amati
 
-    $ sudo install -o asterisk -g asterisk -m 640 exercises/26/queues.conf /etc/asterisk/
-    $ sudo install -o asterisk -g asterisk -m 640 exercises/26/extensions.d/queues.conf /etc/asterisk/extensions.d/
-    $ sudo asterisk -rx "queue reload all"
-    $ sudo asterisk -rx "dialplan reload"
+```bash
+sudo install -o asterisk -g asterisk -m 640 exercises/26/queues.conf /etc/asterisk/
+sudo install -o asterisk -g asterisk -m 640 exercises/26/extensions.d/queues.conf /etc/asterisk/extensions.d/
+sudo asterisk -rx "queue reload all"
+sudo asterisk -rx "dialplan reload"
+```
 
 Hubungi 2100 dari 103 tanpa menjawab di 101 dan 102:
 
-    $ sudo asterisk -rx "queue show support"
+```bash
+sudo asterisk -rx "queue show support"
+```
+
+Output:
+
     support has 2 calls (max 4) in 'rrmemory' strategy (0s holdtime, 0s talktime), ...
        Members:
           Office Two (PJSIP/102) (ringinuse disabled) (Ringing) has taken no calls yet
@@ -149,8 +156,10 @@ Orang yang mengambil kopi tidak perlu sampai keluar dari queue.
 `PauseQueueMember` dan `UnpauseQueueMember` menghentikan panggilan untuk
 sementara dan melanjutkannya lagi. Dari console:
 
-    $ sudo asterisk -rx "queue pause member PJSIP/102 queue support reason coffee"
-    $ sudo asterisk -rx "queue unpause member PJSIP/102 queue support"
+```bash
+sudo asterisk -rx "queue pause member PJSIP/102 queue support reason coffee"
+sudo asterisk -rx "queue unpause member PJSIP/102 queue support"
+```
 
 ## Berapa orang yang kamu butuhkan?
 

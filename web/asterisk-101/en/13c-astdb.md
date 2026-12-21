@@ -7,8 +7,10 @@ it up.
 
 The examples are in `exercises/13/practice/13c-astdb.conf`:
 
-    $ sudo install -o asterisk -g asterisk -m 640 exercises/13/practice/13c-astdb.conf /etc/asterisk/extensions.d/
-    $ sudo asterisk -rx "dialplan reload"
+```bash
+sudo install -o asterisk -g asterisk -m 640 exercises/13/practice/13c-astdb.conf /etc/asterisk/extensions.d/
+sudo asterisk -rx "dialplan reload"
+```
 
 ## Where to keep a value
 
@@ -35,11 +37,19 @@ reason for `Set(OLD=${DB_DELETE(...)})`, even if nobody uses `OLD`.
 
 The same from the console:
 
-    $ sudo asterisk -rx "database put office closed 5502"
-    $ sudo asterisk -rx "database show office"
+```bash
+sudo asterisk -rx "database put office closed 5502"
+sudo asterisk -rx "database show office"
+```
+
+Output:
+
     /office/closed                                    : 5502
     1 results found.
-    $ sudo asterisk -rx "database del office closed"
+
+```bash
+sudo asterisk -rx "database del office closed"
+```
 
 In the dialplan, a slash separates family and key. In the console, it is a
 space.
@@ -111,7 +121,12 @@ The key has two parts, `short/5501/1`: who, and which digit. Because the
 number of the caller is in the key, two people can use the same digit
 without disturbing each other:
 
-    $ sudo asterisk -rx "database show short"
+```bash
+sudo asterisk -rx "database show short"
+```
+
+Output:
+
     /short/5501/1                                     : 5503
 
 Cut `*7515503` into parts to see where the key comes from:
@@ -167,10 +182,12 @@ phone 102. Predict the output of `database show short`, then check.
 
 Remove the practice files from this chapter before you start the project:
 
-    $ sudo sh -c 'rm -f /etc/asterisk/extensions.d/13?-*.conf /etc/asterisk/extensions.d/hw13*.conf'
-    $ sudo asterisk -rx "database deltree office"
-    $ sudo asterisk -rx "database deltree short"
-    $ sudo asterisk -rx "dialplan reload"
+```bash
+sudo sh -c 'rm -f /etc/asterisk/extensions.d/13?-*.conf /etc/asterisk/extensions.d/hw13*.conf'
+sudo asterisk -rx "database deltree office"
+sudo asterisk -rx "database deltree short"
+sudo asterisk -rx "dialplan reload"
+```
 
 If you want to keep the night switch or the short numbers, copy them into
 a file with your own name, such as `office-extras.conf`.

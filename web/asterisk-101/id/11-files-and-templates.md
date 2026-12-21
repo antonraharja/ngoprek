@@ -121,16 +121,23 @@ template ditaruh di `pjsip.conf`, di atas `#include`.
 
 ## Pasang
 
-    $ nano exercises/11/pjsip.d/phones.conf
-    $ sudo install -o asterisk -g asterisk -m 640 exercises/11/pjsip.conf /etc/asterisk/
-    $ sudo install -o asterisk -g asterisk -m 640 exercises/11/pjsip.d/phones.conf /etc/asterisk/pjsip.d/
-    $ sudo asterisk -rx "pjsip reload"
-    $ sudo asterisk -rx "pjsip show endpoints"
+```bash
+nano exercises/11/pjsip.d/phones.conf
+```
+
+```bash
+sudo install -o asterisk -g asterisk -m 640 exercises/11/pjsip.conf /etc/asterisk/
+sudo install -o asterisk -g asterisk -m 640 exercises/11/pjsip.d/phones.conf /etc/asterisk/pjsip.d/
+sudo asterisk -rx "pjsip reload"
+sudo asterisk -rx "pjsip show endpoints"
+```
 
 Isi password dengan yang sudah dipakai teleponmu. Lalu lihat apa yang
 dihasilkan Asterisk darinya:
 
-    $ sudo asterisk -rx "pjsip show endpoint 103"
+```bash
+sudo asterisk -rx "pjsip show endpoint 103"
+```
 
 `direct_media`, `allow`, dan yang lainnya muncul di sana, walaupun section
 `[103]` tidak menyebutkannya.

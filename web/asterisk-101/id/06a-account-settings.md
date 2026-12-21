@@ -6,12 +6,16 @@ pesannya kalau salah satunya keliru.
 
 Simpan salinan file yang berfungsi, dan biarkan log-nya terbuka di jendela kedua:
 
-    $ sudo cp -p /etc/asterisk/pjsip.conf /etc/asterisk/pjsip.conf.good
-    $ sudo tail -f /var/log/asterisk/messages.log
+```bash
+sudo cp -p /etc/asterisk/pjsip.conf /etc/asterisk/pjsip.conf.good
+sudo tail -f /var/log/asterisk/messages.log
+```
 
 Setelah setiap perubahan, muat ulang, dan sambungkan teleponnya lagi:
 
-    $ sudo asterisk -rx "pjsip reload"
+```bash
+sudo asterisk -rx "pjsip reload"
+```
 
 ## Bagaimana ketiga bagian saling menemukan
 
@@ -65,7 +69,12 @@ nomor 101 bisa menelepon dengan akunmu.
 
 Kamu melihatnya di daftar endpoint. Masing-masing harus punya baris `InAuth`:
 
-    $ sudo asterisk -rx "pjsip show endpoints" | grep -A 1 'Endpoint:  [0-9]'
+```bash
+sudo asterisk -rx "pjsip show endpoints" | grep -A 1 'Endpoint:  [0-9]'
+```
+
+Output:
+
      Endpoint:  101/101                                  Unavailable   0 of inf
          InAuth:  101/101
 
@@ -82,14 +91,21 @@ Log mengatakan kenapa:
 mempertahankan yang lama di memori. Perubahanmu tidak berpengaruh, dan tidak ada lagi yang
 terlihat salah. Setelah restart berikutnya, yang lama sudah tidak ada:
 
-    $ sudo asterisk -rx "pjsip show endpoints"
+```bash
+sudo asterisk -rx "pjsip show endpoints"
+```
+
+Output:
+
     No objects found.
 
 Satu kata yang salah, dan seluruh bagiannya hilang, bukan hanya barisnya. Begitulah sistem telepon
 mati pada hari Senin karena perubahan yang dibuat hari Kamis. Jadi setelah setiap reload, cari
 `ERROR`:
 
-    $ sudo grep ERROR /var/log/asterisk/messages.log | tail -n 3
+```bash
+sudo grep ERROR /var/log/asterisk/messages.log | tail -n 3
+```
 
 Nilai yang salah punya akibat yang sama dengan nama yang salah: `qualify_frequency=often` atau
 `allow=g722,ulaw,alwa`.
@@ -164,14 +180,21 @@ sendiri. Dengan kedua bagian, server yang menentukan. Selalu tulis keduanya.
 `pjsip show endpoint 101` menunjukkan yang sedang berlaku, juga banyak setting yang tidak kamu
 tulis. Manualnya juga sudah tersedia di dalamnya:
 
-    $ sudo asterisk -rx "config show help res_pjsip endpoint context"
+```bash
+sudo asterisk -rx "config show help res_pjsip endpoint context"
+```
+
+Output:
+
     ...
     context = [String] (Default: default) (Regex: false)
 
 Untuk aor, katanya adalah `aor` sebagai ganti `endpoint`. Di akhir, kembalikan file yang berfungsi:
 
-    $ sudo cp -p /etc/asterisk/pjsip.conf.good /etc/asterisk/pjsip.conf
-    $ sudo asterisk -rx "pjsip reload"
+```bash
+sudo cp -p /etc/asterisk/pjsip.conf.good /etc/asterisk/pjsip.conf
+sudo asterisk -rx "pjsip reload"
+```
 
 ::: try-this
 Atur `remove_existing=no` dan sambungkan perangkat kedua sebagai 101. Apa yang ditunjukkan telepon

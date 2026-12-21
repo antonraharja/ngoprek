@@ -179,18 +179,23 @@ say why.</li>
 <h2 id="5504-is-never-there">"5504 is never there"</h2>
 <p>The front desk says: "I called the warehouse at 10:54. The voice said
 at once that nobody is available. It did not even ring."</p>
-<pre><code>$ grep &#39;to 5504&#39; exercises/14/sample-day.log | head -n 1
-[2026-12-12 10:54:11] VERBOSE[1473][C-00000002] pbx.c: Executing [5504@office:1] NoOp(...)
-$ grep C-00000002 exercises/14/sample-day.log
-
-NOTICE[1473][C-00000002] app_dial.c: Unable to create channel of type &#39;PJSIP&#39;
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">grep</span> <span class="st">&#39;to 5504&#39;</span> exercises/14/sample-day.log <span class="kw">|</span> <span class="fu">head</span> <span class="at">-n</span> 1</span></code></pre></div>
+<p>Output:</p>
+<pre><code>[2026-12-12 10:54:11] VERBOSE[1473][C-00000002] pbx.c: Executing [5504@office:1] NoOp(...)</code></pre>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">grep</span> C-00000002 exercises/14/sample-day.log</span></code></pre></div>
+<p>Output:</p>
+<pre><code>NOTICE[1473][C-00000002] app_dial.c: Unable to create channel of type &#39;PJSIP&#39;
 (cause 3 - No route to destination)
 VERBOSE[1473][C-00000002] app_dial.c: Everyone is busy/congested at this time (1:0/0/1)</code></pre>
 <p>There is no line with <code>Called PJSIP/104</code>. Asterisk had no
 address to call. Two more lines belong to this, but they have no call
 number, so <code>grep</code> left them out. Look at the same second:</p>
-<pre><code>$ grep 10:54:11 exercises/14/sample-day.log | grep ERROR
-... Endpoint &#39;104&#39;: Could not create dialog to invalid URI &#39;104&#39;.  Is endpoint
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">grep</span> 10:54:11 exercises/14/sample-day.log <span class="kw">|</span> <span class="fu">grep</span> ERROR</span></code></pre></div>
+<p>Output:</p>
+<pre><code>... Endpoint &#39;104&#39;: Could not create dialog to invalid URI &#39;104&#39;.  Is endpoint
 registered and reachable?</code></pre>
 <p><strong>Answer:</strong> the phone of the warehouse was not
 registered. Switched off, or without network.</p>
@@ -207,8 +212,10 @@ Gosub(&quot;PJSIP/101-00000003&quot;, &quot;ring-phone,s,1(103,20)&quot;)</code>
 <p>The <code>1</code> before the <code>?</code> says that the condition
 was true: there was a value in the database. Who stored it? Search for
 the place where it is written:</p>
-<pre><code>$ grep &#39;DB(forward&#39; exercises/14/sample-day.log
-[2026-12-12 10:53:09] ... Set(&quot;PJSIP/102-00000000&quot;, &quot;DB(forward/5502)=5503&quot;)</code></pre>
+<div class="sourceCode" id="cb8"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">grep</span> <span class="st">&#39;DB(forward&#39;</span> exercises/14/sample-day.log</span></code></pre></div>
+<p>Output:</p>
+<pre><code>[2026-12-12 10:53:09] ... Set(&quot;PJSIP/102-00000000&quot;, &quot;DB(forward/5502)=5503&quot;)</code></pre>
 <p><strong>Answer:</strong> 102 switched on forwarding to the store, two
 minutes before. The cause of a problem is often in an <em>earlier</em>
 call than the one that people complain about.</p>
@@ -216,8 +223,10 @@ call than the one that people complain about.</p>
 <p>The colleague at 5502 wants to hear their recording and hears
 nothing. The call took one second. This time <code>messages.log</code>
 would be enough, because a warning was written:</p>
-<pre><code>$ grep WARNING exercises/14/sample-day.log
-... file.c: File recordings/temp-5502 does not exist in any format
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">grep</span> WARNING exercises/14/sample-day.log</span></code></pre></div>
+<p>Output:</p>
+<pre><code>... file.c: File recordings/temp-5502 does not exist in any format
 ... app_playback.c: Playback failed on PJSIP/102-00000005 for recordings/temp-5502</code></pre>
 <p><strong>Answer:</strong> nothing was ever recorded on this phone.
 Dial 77 first. The warning does not stop the call: <code>Playback</code>
@@ -242,8 +251,10 @@ error. They appear at the end of almost every call.</p>
 <p>The front desk wanted to forward calls and dialled a code. The phone
 only showed "not found". There is no <code>Executing</code> line for it
 at all. Search for the caller in the notices:</p>
-<pre><code>$ grep NOTICE exercises/14/sample-day.log | grep 101:
-... 101: Call (UDP:192.168.1.101:5060) to extension &#39;*725505&#39; rejected because
+<div class="sourceCode" id="cb13"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">grep</span> NOTICE exercises/14/sample-day.log <span class="kw">|</span> <span class="fu">grep</span> 101:</span></code></pre></div>
+<p>Output:</p>
+<pre><code>... 101: Call (UDP:192.168.1.101:5060) to extension &#39;*725505&#39; rejected because
 extension not found in context &#39;office&#39;.</code></pre>
 <p><strong>Answer:</strong> 5505 does not exist, and the pattern
 <code>_*72550[1-4]</code> does not accept it. The context
@@ -253,8 +264,10 @@ call, so it has no number.</p>
 <h2 id="all-calls-at-a-glance">All calls at a glance</h2>
 <p>Reading 144 lines for nine minutes is possible. A whole day is not.
 <a class="src-link" href="../exercises/14/calls.sh" target="_blank" rel="noopener"><code>exercises/14/calls.sh</code></a> prints one line for each call:</p>
-<pre><code>$ bash exercises/14/calls.sh exercises/14/sample-day.log
-start     end       call        from      number         result
+<div class="sourceCode" id="cb15"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> exercises/14/calls.sh exercises/14/sample-day.log</span></code></pre></div>
+<p>Output:</p>
+<pre><code>start     end       call        from      number         result
 10:53:09  10:53:16  C-00000001  102       *725503        -
 10:54:11  10:54:14  C-00000002  101       5504           failed (1:0/0/1)
 10:54:13  10:54:15  C-00000003  103       1000           -
@@ -267,11 +280,11 @@ start     end       call        from      number         result
 <p>It uses <code>awk</code>, a small language for text files.
 <code>awk</code> reads line by line, and each rule has the form <em>when
 this matches, do that</em>:</p>
-<div class="sourceCode" id="cb9"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Each of these replaces the one before, so the last one stays.</span></span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="ex">/</span> is ringing/           { result<span class="pp">[</span><span class="ss">id</span><span class="pp">]</span> = <span class="st">&quot;gave up while ringing&quot;</span> }</span>
-<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="ex">/</span> answered PJSIP/       { result<span class="pp">[</span><span class="ss">id</span><span class="pp">]</span> = <span class="st">&quot;answered&quot;</span> }</span>
-<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="ex">/Nobody</span> picked up/      { result<span class="pp">[</span><span class="ss">id</span><span class="pp">]</span> = <span class="st">&quot;no answer&quot;</span> }</span></code></pre></div>
+<div class="sourceCode" id="cb17"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Each of these replaces the one before, so the last one stays.</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="ex">/</span> is ringing/           { result<span class="pp">[</span><span class="ss">id</span><span class="pp">]</span> = <span class="st">&quot;gave up while ringing&quot;</span> }</span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a><span class="ex">/</span> answered PJSIP/       { result<span class="pp">[</span><span class="ss">id</span><span class="pp">]</span> = <span class="st">&quot;answered&quot;</span> }</span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a><span class="ex">/Nobody</span> picked up/      { result<span class="pp">[</span><span class="ss">id</span><span class="pp">]</span> = <span class="st">&quot;no answer&quot;</span> }</span></code></pre></div>
 <p><code>id</code> is the <code>C-</code> number of the line, and
 <code>result[id]</code> is a box with that name. The trick is in the
 order. A phone that rings is first noted as "gave up". If somebody
@@ -279,7 +292,8 @@ answers later, the note is replaced. If nothing else comes, it was
 true.</p>
 <p>A <code>-</code> means that none of the rules matched: for example,
 the call went to a service and not to a phone. On your server:</p>
-<pre><code>$ sudo bash exercises/14/calls.sh /var/log/asterisk/full.log</code></pre>
+<div class="sourceCode" id="cb18"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> bash exercises/14/calls.sh /var/log/asterisk/full.log</span></code></pre></div>
 <p>The numbers in <code>failed (1:0/0/1)</code> are from the log. They
 mean: one phone called, of which 0 busy, 0 congested, 1 unavailable.</p>
 <div class="warn">

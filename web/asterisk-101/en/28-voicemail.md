@@ -20,8 +20,10 @@ below `[modules]`:
 
 Then restart and check that the application exists:
 
-    $ sudo asterisk -rx "core restart now"
-    $ sudo asterisk -rx "core show application VoiceMail"
+```bash
+sudo asterisk -rx "core restart now"
+sudo asterisk -rx "core show application VoiceMail"
+```
 
 ## Mailboxes
 
@@ -160,16 +162,29 @@ something there since Chapter 13, such as the pickup groups from Chapter 25
 or your own prompts and hold music, put it into the new files as well.
 :::
 
-    $ nano exercises/28/voicemail.conf
-    $ nano exercises/28/pjsip.d/phones.conf
-    $ sudo install -o asterisk -g asterisk -m 640 exercises/28/voicemail.conf /etc/asterisk/
-    $ sudo install -o asterisk -g asterisk -m 640 exercises/28/extensions.d/*.conf /etc/asterisk/extensions.d/
-    $ sudo install -o asterisk -g asterisk -m 640 exercises/28/pjsip.d/phones.conf /etc/asterisk/pjsip.d/
-    $ sudo asterisk -rx "core reload"
+```bash
+nano exercises/28/voicemail.conf
+```
+
+```bash
+nano exercises/28/pjsip.d/phones.conf
+```
+
+```bash
+sudo install -o asterisk -g asterisk -m 640 exercises/28/voicemail.conf /etc/asterisk/
+sudo install -o asterisk -g asterisk -m 640 exercises/28/extensions.d/*.conf /etc/asterisk/extensions.d/
+sudo install -o asterisk -g asterisk -m 640 exercises/28/pjsip.d/phones.conf /etc/asterisk/pjsip.d/
+sudo asterisk -rx "core reload"
+```
 
 Leave a message for 5502 and look at the server:
 
-    $ sudo asterisk -rx "voicemail show users"
+```bash
+sudo asterisk -rx "voicemail show users"
+```
+
+Output:
+
     Context    Mbox  User                      Zone       NewMsg
     office     5501  Front Desk                                0
     office     5502  Office Two                                1
@@ -178,7 +193,12 @@ Leave a message for 5502 and look at the server:
 
 The messages are ordinary files:
 
-    $ sudo ls /var/spool/asterisk/voicemail/office/5502/INBOX
+```bash
+sudo ls /var/spool/asterisk/voicemail/office/5502/INBOX
+```
+
+Output:
+
     msg0000.txt  msg0000.wav
 
 The text file contains the caller and the time, the other one the sound.

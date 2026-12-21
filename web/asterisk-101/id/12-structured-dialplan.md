@@ -114,7 +114,12 @@ nomor, jadi apa pun yang ada di bawahnya tidak pernah tercapai.
 
 Tanyakan ke Asterisk bagaimana urutan pencariannya:
 
-    $ sudo asterisk -rx "dialplan show 88@office"
+```bash
+sudo asterisk -rx "dialplan show 88@office"
+```
+
+Output:
+
     [ Included context 'services' created by 'pbx_config' ]
       '88' =>           1. Answer()                        [services.conf:74]
                         2. Wait(1)                         [services.conf:75]
@@ -129,13 +134,17 @@ Kecocokan pertama adalah yang akan dijalankan.
 
 ## Pasang
 
-    $ sudo install -o asterisk -g asterisk -m 640 exercises/12/extensions.d/*.conf /etc/asterisk/extensions.d/
-    $ sudo rm /etc/asterisk/extensions.d/10-patterns.conf
-    $ sudo asterisk -rx "dialplan reload"
+```bash
+sudo install -o asterisk -g asterisk -m 640 exercises/12/extensions.d/*.conf /etc/asterisk/extensions.d/
+sudo rm /etc/asterisk/extensions.d/10-patterns.conf
+sudo asterisk -rx "dialplan reload"
+```
 
 Kalau file PR atau file latihan dari Bab 9 dan 10 masih ada di sana, hapus juga:
 
-    $ sudo sh -c 'cd /etc/asterisk/extensions.d && rm -f hw*.conf 09?-*.conf 10?-*.conf'
+```bash
+sudo sh -c 'cd /etc/asterisk/extensions.d && rm -f hw*.conf 09?-*.conf 10?-*.conf'
+```
 
 File-file itu menambahkan
 extension langsung ke `[office]`, dan justru itu yang dihindari bab ini.

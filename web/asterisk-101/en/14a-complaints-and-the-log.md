@@ -19,9 +19,19 @@ on a server with the dialplan of Chapter 13.
 The front desk says: "I called the warehouse at 10:54. The voice said at once
 that nobody is available. It did not even ring."
 
-    $ grep 'to 5504' exercises/14/sample-day.log | head -n 1
+```bash
+grep 'to 5504' exercises/14/sample-day.log | head -n 1
+```
+
+Output:
+
     [2026-12-12 10:54:11] VERBOSE[1473][C-00000002] pbx.c: Executing [5504@office:1] NoOp(...)
-    $ grep C-00000002 exercises/14/sample-day.log
+
+```bash
+grep C-00000002 exercises/14/sample-day.log
+```
+
+Output:
 
     NOTICE[1473][C-00000002] app_dial.c: Unable to create channel of type 'PJSIP'
     (cause 3 - No route to destination)
@@ -31,7 +41,12 @@ There is no line with `Called PJSIP/104`. Asterisk had no address to call. Two
 more lines belong to this, but they have no call number, so `grep` left them
 out. Look at the same second:
 
-    $ grep 10:54:11 exercises/14/sample-day.log | grep ERROR
+```bash
+grep 10:54:11 exercises/14/sample-day.log | grep ERROR
+```
+
+Output:
+
     ... Endpoint '104': Could not create dialog to invalid URI '104'.  Is endpoint
     registered and reachable?
 
@@ -54,7 +69,12 @@ The front desk called 5502 at 10:55, and the store answered.
 The `1` before the `?` says that the condition was true: there was a value in
 the database. Who stored it? Search for the place where it is written:
 
-    $ grep 'DB(forward' exercises/14/sample-day.log
+```bash
+grep 'DB(forward' exercises/14/sample-day.log
+```
+
+Output:
+
     [2026-12-12 10:53:09] ... Set("PJSIP/102-00000000", "DB(forward/5502)=5503")
 
 **Answer:** 102 switched on forwarding to the store, two minutes before. The
@@ -67,7 +87,12 @@ The colleague at 5502 wants to hear their recording and hears nothing. The call
 took one second. This time `messages.log` would be enough, because a warning was
 written:
 
-    $ grep WARNING exercises/14/sample-day.log
+```bash
+grep WARNING exercises/14/sample-day.log
+```
+
+Output:
+
     ... file.c: File recordings/temp-5502 does not exist in any format
     ... app_playback.c: Playback failed on PJSIP/102-00000005 for recordings/temp-5502
 
@@ -99,7 +124,12 @@ The front desk wanted to forward calls and dialled a code. The phone only showed
 "not found". There is no `Executing` line for it at all. Search for the caller
 in the notices:
 
-    $ grep NOTICE exercises/14/sample-day.log | grep 101:
+```bash
+grep NOTICE exercises/14/sample-day.log | grep 101:
+```
+
+Output:
+
     ... 101: Call (UDP:192.168.1.101:5060) to extension '*725505' rejected because
     extension not found in context 'office'.
 
@@ -112,7 +142,12 @@ at the start, not a star. Such a call never becomes a call, so it has no number.
 Reading 144 lines for nine minutes is possible. A whole day is not.
 `exercises/14/calls.sh` prints one line for each call:
 
-    $ bash exercises/14/calls.sh exercises/14/sample-day.log
+```bash
+bash exercises/14/calls.sh exercises/14/sample-day.log
+```
+
+Output:
+
     start     end       call        from      number         result
     10:53:09  10:53:16  C-00000001  102       *725503        -
     10:54:11  10:54:14  C-00000002  101       5504           failed (1:0/0/1)
@@ -142,7 +177,9 @@ true.
 A `-` means that none of the rules matched: for example, the call went to a
 service and not to a phone. On your server:
 
-    $ sudo bash exercises/14/calls.sh /var/log/asterisk/full.log
+```bash
+sudo bash exercises/14/calls.sh /var/log/asterisk/full.log
+```
 
 The numbers in `failed (1:0/0/1)` are from the log. They mean: one phone called,
 of which 0 busy, 0 congested, 1 unavailable.

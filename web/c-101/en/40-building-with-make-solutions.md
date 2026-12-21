@@ -47,20 +47,42 @@ clean:
 	rm -f distance *.o
 ```
 
-    $ make
+```bash
+make
+```
+
+Output:
+
     gcc -std=c17 -Wall -Wextra -pedantic -c -o main.o main.c
     gcc -std=c17 -Wall -Wextra -pedantic -c -o geometry.o geometry.c
     gcc -o distance main.o geometry.o -lm
-    $ make
+
+```bash
+make
+```
+
+Output:
+
     make: Nothing to be done for 'all'.
-    $ printf '0 0 3 4\n1 2 7 10\n' | ./distance
+
+```bash
+printf '0 0 3 4\n1 2 7 10\n' | ./distance
+```
+
+Output:
+
     distance 5.00, middle (1.50, 2.00)
     distance 10.00, middle (4.00, 6.00)
 
 Without `-lm` (run `make clean`, then `make LDLIBS=`), everything
 compiles, and the link step fails:
 
-    $ make LDLIBS=
+```bash
+make LDLIBS=
+```
+
+Output:
+
     gcc -std=c17 -Wall -Wextra -pedantic -c -o main.o main.c
     gcc -std=c17 -Wall -Wextra -pedantic -c -o geometry.o geometry.c
     gcc -o distance main.o geometry.o
@@ -91,17 +113,33 @@ that only shows after a change to a header.
 **How to think about it.** The first bug is reported with a line
 number:
 
-    $ make
+```bash
+make
+```
+
+Output:
+
     Makefile:20: *** missing separator.  Stop.
 
 Line 20 is the recipe of the pattern rule, and it starts with four
 spaces. Replace them with a tab. Then the build works:
 
-    $ make
+```bash
+make
+```
+
+Output:
+
     gcc -std=c17 -Wall -Wextra -pedantic -c -o main.o main.c
     gcc -std=c17 -Wall -Wextra -pedantic -c -o bar.o bar.c
     gcc -o chart main.o bar.o
-    $ ./chart
+
+```bash
+./chart
+```
+
+Output:
+
             +--------------------+
     Ani     |#################   | 85
     Budi    |########            | 40
@@ -111,10 +149,21 @@ spaces. Replace them with a tab. Then the build works:
 
 After `BAR_WIDTH` changes to 30:
 
-    $ make
+```bash
+make
+```
+
+Output:
+
     gcc -std=c17 -Wall -Wextra -pedantic -c -o bar.o bar.c
     gcc -o chart main.o bar.o
-    $ ./chart
+
+```bash
+./chart
+```
+
+Output:
+
             +--------------------+
     Ani     |#########################     | 85
     Budi    |############                  | 40
@@ -165,11 +214,22 @@ clean:
 With `BAR_WIDTH` changed from 20 to 30 after a build, both object
 files are compiled:
 
-    $ make
+```bash
+make
+```
+
+Output:
+
     gcc -std=c17 -Wall -Wextra -pedantic -c -o main.o main.c
     gcc -std=c17 -Wall -Wextra -pedantic -c -o bar.o bar.c
     gcc -o chart main.o bar.o
-    $ ./chart
+
+```bash
+./chart
+```
+
+Output:
+
             +------------------------------+
     Ani     |#########################     | 85
     Budi    |############                  | 40
@@ -235,7 +295,12 @@ clean:
 -include main.d text.d test_text.d check.d
 ```
 
-    $ make test
+```bash
+make test
+```
+
+Output:
+
     gcc -std=c17 -Wall -Wextra -pedantic -MMD -MP -g -fsanitize=address -c -o test_text.o test_text.c
     gcc -std=c17 -Wall -Wextra -pedantic -MMD -MP -g -fsanitize=address -c -o text.o text.c
     gcc -std=c17 -Wall -Wextra -pedantic -MMD -MP -g -fsanitize=address -c -o check.o check.c
@@ -246,7 +311,12 @@ clean:
 To break `text_trim`, delete the loop that moves `end` back over the
 spaces at the end:
 
-    $ make test
+```bash
+make test
+```
+
+Output:
+
     gcc -std=c17 -Wall -Wextra -pedantic -MMD -MP -g -fsanitize=address -c -o text.o text.c
     gcc -g -fsanitize=address -o test-text test_text.o text.o check.o
     ./test-text
@@ -284,8 +354,13 @@ outside the folder. With `rm -f`, a missing file is no error, so
 
 Then the file named `clean`. Without `.PHONY`:
 
-    $ touch clean
-    $ make clean
+```bash
+touch clean
+make clean
+```
+
+Output:
+
     make: 'clean' is up to date.
 
 `make` asks of every target whether it is out of date. The target
@@ -324,16 +399,36 @@ clean:
 	rm -f stack *.o
 ```
 
-    $ make clean
+```bash
+make clean
+```
+
+Output:
+
     rm -f stack *.o
-    $ touch clean
-    $ make
+
+```bash
+touch clean
+make
+```
+
+Output:
+
     gcc -std=c17 -Wall -Wextra -pedantic -c -o main.o main.c
     gcc -std=c17 -Wall -Wextra -pedantic -c -o stack.o stack.c
     gcc -o stack main.o stack.o
-    $ make clean
+
+```bash
+make clean
+```
+
+Output:
+
     rm -f stack *.o
-    $ rm clean
+
+```bash
+rm clean
+```
 
 With `.PHONY`, `make` runs the recipe whatever files exist. `all` gets
 the same treatment: a file named `all` would stop plain `make` from
@@ -396,18 +491,35 @@ clean:
 -include main.d rpn.d stack.d parse.d
 ```
 
-    $ make
+```bash
+make
+```
+
+Output:
+
     gcc -std=c17 -Wall -Wextra -pedantic -MMD -MP -c -o main.o main.c
     gcc -std=c17 -Wall -Wextra -pedantic -MMD -MP -c -o rpn.o rpn.c
     gcc -std=c17 -Wall -Wextra -pedantic -MMD -MP -c -o stack.o stack.c
     gcc -std=c17 -Wall -Wextra -pedantic -MMD -MP -c -o parse.o parse.c
     gcc -o rpn main.o rpn.o stack.o parse.o
-    $ cat rpn.d
+
+```bash
+cat rpn.d
+```
+
+Output:
+
     rpn.o: rpn.c parse.h rpn.h stack.h
     parse.h:
     rpn.h:
     stack.h:
-    $ printf '3 4 + 2 *\n10 3 /\n1 0 /\n2 +\n' | ./rpn
+
+```bash
+printf '3 4 + 2 *\n10 3 /\n1 0 /\n2 +\n' | ./rpn
+```
+
+Output:
+
     14
     3
     rpn: line 3: cannot evaluate: [1 0 /]
@@ -416,16 +528,26 @@ clean:
 `rpn.d` is the line that would have been written by hand, and the
 empty rules from `-MP`. Now the check from the problem:
 
-    $ touch stack.h
-    $ make -n
+```bash
+touch stack.h
+make -n
+```
+
+Output:
+
     gcc -std=c17 -Wall -Wextra -pedantic -MMD -MP -c -o rpn.o rpn.c
     gcc -std=c17 -Wall -Wextra -pedantic -MMD -MP -c -o stack.o stack.c
     gcc -o rpn main.o rpn.o stack.o parse.o
 
 and after `make`, a change to `rpn.h`:
 
-    $ touch rpn.h
-    $ make -n
+```bash
+touch rpn.h
+make -n
+```
+
+Output:
+
     gcc -std=c17 -Wall -Wextra -pedantic -MMD -MP -c -o main.o main.c
     gcc -std=c17 -Wall -Wextra -pedantic -MMD -MP -c -o rpn.o rpn.c
     gcc -o rpn main.o rpn.o stack.o parse.o

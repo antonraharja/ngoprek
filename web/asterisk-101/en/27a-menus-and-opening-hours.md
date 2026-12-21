@@ -8,8 +8,10 @@ menu.
 The file is `exercises/27/practice/27a-menus.conf`. Its first lines contain the
 text for five prompts. Record them with 7530 to 7534 (Chapter 22), then:
 
-    $ sudo install -o asterisk -g asterisk -m 640 exercises/27/practice/27a-menus.conf /etc/asterisk/extensions.d/
-    $ sudo asterisk -rx "dialplan reload"
+```bash
+sudo install -o asterisk -g asterisk -m 640 exercises/27/practice/27a-menus.conf /etc/asterisk/extensions.d/
+sudo asterisk -rx "dialplan reload"
+```
 
 ## The map
 
@@ -144,7 +146,12 @@ exten = s,1,Set(KEY=menu/${ARG1}/${ARG2})
 
 After the tests:
 
-    $ sudo asterisk -rx "database show menu"
+```bash
+sudo asterisk -rx "database show menu"
+```
+
+Output:
+
     /menu/menu-closed/1                               : 2
     /menu/menu-closed/2                               : 1
     /menu/menu-info/1                                 : 1

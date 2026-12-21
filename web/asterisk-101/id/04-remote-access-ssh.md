@@ -10,7 +10,9 @@ Semua yang lewat di antara keduanya terenkripsi.
 Windows 10 dan 11, macOS, dan Linux semuanya menyertakan perintah `ssh`. Di
 Windows, buka **Terminal** atau **PowerShell** dan ketik:
 
-    $ ssh budi@192.168.1.12
+```bash
+ssh budi@192.168.1.12
+```
 
 `budi` adalah username di server, 192.168.1.12 alamatnya. Pertama kali,
 kamu ditanya apakah kamu memercayai server ini:
@@ -29,14 +31,19 @@ Kalau kamu menginstal ulang server, fingerprint-nya berubah dan `ssh` menolak
 terhubung. Hapus yang lama dengan `ssh-keygen -R 192.168.1.12`.
 :::
 
-Mulai sekarang, `$ ` di buku ini berarti: diketik di server, lewat SSH.
+Mulai sekarang, perintah di buku ini diketik di server, lewat SSH.
 
 ### Benarkah ini serverku?
 
 Kebanyakan orang mengetik `yes` tanpa melihat. Kamu bisa memeriksanya.
 Login di layar mesin virtual dan tampilkan fingerprint-nya di sana:
 
-    $ ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub
+```bash
+ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub
+```
+
+Output:
+
     256 SHA256:HmpUHxmQ62DL3sEKZaDyDQHU60XtH9LkVBZMQydRGx8 root@pbx (ED25519)
 
 Isinya harus sama dengan yang ditampilkan `ssh` sebelum kamu mengetik
@@ -183,9 +190,11 @@ PermitRootLogin no
 
 Di server:
 
-    $ sudo install -m 644 exercises/04/10-keys-only.conf /etc/ssh/sshd_config.d/
-    $ sudo sshd -t
-    $ sudo systemctl reload ssh
+```bash
+sudo install -m 644 exercises/04/10-keys-only.conf /etc/ssh/sshd_config.d/
+sudo sshd -t
+sudo systemctl reload ssh
+```
 
 `sshd -t` memeriksa konfigurasinya. Tidak ada output berarti tidak ada error.
 
@@ -211,13 +220,23 @@ mungkin sudah menaruh file bernama `50-cloud-init.conf` di sana, dengan baris
 Pada kasus kedua, `sshd -t` tidak melaporkan apa pun, karena kedua file-nya
 benar. `sshd -T`, dengan T besar, menampilkan nilai yang dipakai:
 
-    $ sudo sshd -T | grep -E '^(passwordauth|permitroot)'
+```bash
+sudo sshd -T | grep -E '^(passwordauth|permitroot)'
+```
+
+Output:
+
     permitrootlogin no
     passwordauthentication no
 
 Opsi yang salah ketik adalah error, dan `sshd -t` menyebut file dan barisnya:
 
-    $ sudo sshd -t
+```bash
+sudo sshd -t
+```
+
+Output:
+
     /etc/ssh/sshd_config.d/20-typo.conf: line 1: Bad configuration option: PasswordAuthentification
     /etc/ssh/sshd_config.d/20-typo.conf: terminating, 1 bad configuration options
 
@@ -227,7 +246,9 @@ Perbaiki dulu sebelum kamu me-reload.
 
 Setiap login dicatat:
 
-    $ journalctl -u ssh | grep -E 'Accepted|Failed|Invalid'
+```bash
+journalctl -u ssh | grep -E 'Accepted|Failed|Invalid'
+```
 
 Jalankan perintah itu, lalu coba login dengan username yang salah dan
 jalankan lagi. Kamu juga akan membaca log seperti ini untuk Asterisk, di

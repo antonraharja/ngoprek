@@ -20,8 +20,10 @@ di bawah `[modules]`:
 
 Lalu restart dan periksa apakah aplikasinya ada:
 
-    $ sudo asterisk -rx "core restart now"
-    $ sudo asterisk -rx "core show application VoiceMail"
+```bash
+sudo asterisk -rx "core restart now"
+sudo asterisk -rx "core show application VoiceMail"
+```
 
 ## Mailbox
 
@@ -161,16 +163,29 @@ dari Bab 25 atau prompt dan musik tunggu sendiri, masukkan juga ke file yang
 baru.
 :::
 
-    $ nano exercises/28/voicemail.conf
-    $ nano exercises/28/pjsip.d/phones.conf
-    $ sudo install -o asterisk -g asterisk -m 640 exercises/28/voicemail.conf /etc/asterisk/
-    $ sudo install -o asterisk -g asterisk -m 640 exercises/28/extensions.d/*.conf /etc/asterisk/extensions.d/
-    $ sudo install -o asterisk -g asterisk -m 640 exercises/28/pjsip.d/phones.conf /etc/asterisk/pjsip.d/
-    $ sudo asterisk -rx "core reload"
+```bash
+nano exercises/28/voicemail.conf
+```
+
+```bash
+nano exercises/28/pjsip.d/phones.conf
+```
+
+```bash
+sudo install -o asterisk -g asterisk -m 640 exercises/28/voicemail.conf /etc/asterisk/
+sudo install -o asterisk -g asterisk -m 640 exercises/28/extensions.d/*.conf /etc/asterisk/extensions.d/
+sudo install -o asterisk -g asterisk -m 640 exercises/28/pjsip.d/phones.conf /etc/asterisk/pjsip.d/
+sudo asterisk -rx "core reload"
+```
 
 Tinggalkan pesan untuk 5502 lalu lihat di server:
 
-    $ sudo asterisk -rx "voicemail show users"
+```bash
+sudo asterisk -rx "voicemail show users"
+```
+
+Output:
+
     Context    Mbox  User                      Zone       NewMsg
     office     5501  Front Desk                                0
     office     5502  Office Two                                1
@@ -179,7 +194,12 @@ Tinggalkan pesan untuk 5502 lalu lihat di server:
 
 Pesannya adalah file biasa:
 
-    $ sudo ls /var/spool/asterisk/voicemail/office/5502/INBOX
+```bash
+sudo ls /var/spool/asterisk/voicemail/office/5502/INBOX
+```
+
+Output:
+
     msg0000.txt  msg0000.wav
 
 File teks berisi penelepon dan waktunya, file satunya berisi suaranya.

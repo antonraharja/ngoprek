@@ -19,7 +19,9 @@ membuat penyerang mencari sasaran lain.
 
 ## Apa yang sedang mendengarkan?
 
-    $ sudo ss -lntup | grep asterisk
+```bash
+sudo ss -lntup | grep asterisk
+```
 
 Setiap baris adalah port tempat Asterisk menerima lalu lintas data. Setelah
 instalasi, ada satu yang tidak pernah kamu minta:
@@ -78,9 +80,11 @@ Tidak semuanya tentang port. `pbx_ael` dan `pbx_lua` memuat contoh dialplan
 bawaan paket, dengan context yang tidak pernah kamu tulis.
 `app_voicemail_odbc` adalah baris dari Bab 28.
 
-    $ sudo install -o asterisk -g asterisk -m 640 exercises/30/modules.conf /etc/asterisk/
-    $ sudo systemctl restart asterisk
-    $ sudo ss -lntup | grep asterisk
+```bash
+sudo install -o asterisk -g asterisk -m 640 exercises/30/modules.conf /etc/asterisk/
+sudo systemctl restart asterisk
+sudo ss -lntup | grep asterisk
+```
 
 Bandingkan dengan daftar yang kamu buat di Bab 5. 5060 dan 5038 tetap ada.
 Satu atau dua port UDP dengan nomor acak yang besar juga tetap ada. Asterisk
@@ -132,8 +136,13 @@ Aturan pertama melarang semua yang masuk. Aturan lainnya adalah pengecualian:
 
 Sesuaikan kedua alamat di bagian atas, lalu jalankan:
 
-    $ nano exercises/30/firewall.sh
-    $ sudo bash exercises/30/firewall.sh
+```bash
+nano exercises/30/firewall.sh
+```
+
+```bash
+sudo bash exercises/30/firewall.sh
+```
 
 ::: warn
 Kalau kamu terhubung dengan SSH dari luar `LAN`, script ini membuatmu tidak
@@ -158,7 +167,9 @@ Jangan pernah membuka 5060/udp ke seluruh internet.
 
 ## Password
 
-    $ sudo grep -rnE '^[^;]*CHANGE-ME' /etc/asterisk
+```bash
+sudo grep -rnE '^[^;]*CHANGE-ME' /etc/asterisk
+```
 
 Hasilnya harus kosong. Untuk setiap akun:
 
@@ -171,7 +182,9 @@ telepon.
 
 Periksa juga siapa yang boleh membaca konfigurasi. Semua password ada di sana:
 
-    $ sudo chmod -R o-rwx /etc/asterisk
+```bash
+sudo chmod -R o-rwx /etc/asterisk
+```
 
 ## Dialplan adalah bagian dari keamanan
 
@@ -200,8 +213,10 @@ Siapkan semuanya walaupun kamu percaya pada konfigurasimu.
 
 ## Jaga agar tetap terbaru
 
-    $ sudo apt update
-    $ sudo apt upgrade
+```bash
+sudo apt update
+sudo apt upgrade
+```
 
 Ubuntu menginstal pembaruan keamanan untuk paket-paket utamanya sendiri setiap
 hari (`unattended-upgrades`). Jangan mengandalkan ini untuk Asterisk. Asterisk

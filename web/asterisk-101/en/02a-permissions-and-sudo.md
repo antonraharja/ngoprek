@@ -9,7 +9,12 @@ You can try everything on any Ubuntu system. Asterisk is not needed yet.
 
 ## Who are you?
 
-    $ id
+```bash
+id
+```
+
+Output:
+
     uid=1000(budi) gid=1000(budi) groups=1000(budi),27(sudo)
 
 `budi` is a user and also a group of the same name. The group `sudo` is the
@@ -58,22 +63,39 @@ for the group, `chmod o-r file` takes reading away from everyone else.
 Make a directory outside your home, and copy the call log there. Then look at
 it as another user. `sudo -u www-data` runs one command as `www-data`:
 
-    $ sudo mkdir /srv/office
-    $ sudo install -o budi -g www-data -m 640 exercises/02/calls.log /srv/office/
-    $ ls -l /srv/office
+```bash
+sudo mkdir /srv/office
+sudo install -o budi -g www-data -m 640 exercises/02/calls.log /srv/office/
+ls -l /srv/office
+```
+
+Output:
+
     -rw-r----- 1 budi www-data 1668 Dec 12 19:04 calls.log
 
-    $ sudo -u www-data wc -l /srv/office/calls.log
+```bash
+sudo -u www-data wc -l /srv/office/calls.log
+```
+
+Output:
+
     40 /srv/office/calls.log
 
-    $ sudo -u nobody wc -l /srv/office/calls.log
+```bash
+sudo -u nobody wc -l /srv/office/calls.log
+```
+
+Output:
+
     wc: /srv/office/calls.log: Permission denied
 
 `www-data` is in the group and may read. `nobody` is everyone else. This test is
 worth remembering. After Chapter 5, this command tells you whether Asterisk can
 read a file:
 
-    $ sudo -u asterisk cat /etc/asterisk/pjsip.conf
+```bash
+sudo -u asterisk cat /etc/asterisk/pjsip.conf
+```
 
 If it prints the file, the permissions are not the problem.
 
@@ -90,17 +112,27 @@ For a directory, the letters mean something else:
 So the right to *delete* a file comes from its directory, not from the file. And
 without `x`, nobody gets to the files. We took it away:
 
-    $ sudo chgrp www-data /srv/office
-    $ sudo chmod 640 /srv/office
-    $ sudo -u www-data cat /srv/office/calls.log
+```bash
+sudo chgrp www-data /srv/office
+sudo chmod 640 /srv/office
+sudo -u www-data cat /srv/office/calls.log
+```
+
+Output:
+
     cat: /srv/office/calls.log: Permission denied
 
 The file itself still has the right permissions. When a file looks right and
 cannot be opened, look at every directory above it. `namei` does that in one
 command:
 
-    $ sudo chmod 750 /srv/office
-    $ namei -l ~/exercises/02/calls.log
+```bash
+sudo chmod 750 /srv/office
+namei -l ~/exercises/02/calls.log
+```
+
+Output:
+
     f: /home/budi/exercises/02/calls.log
     dr-xr-xr-x root root /
     drwxr-xr-x root root home
@@ -118,28 +150,51 @@ of the work before `sudo` starts, and the shell is still you.
 
 **Writing with `>`.**
 
-    $ sudo echo hello > /srv/office/note.txt
+```bash
+sudo echo hello > /srv/office/note.txt
+```
+
+Output:
+
     -bash: /srv/office/note.txt: Permission denied
 
 `echo` runs as root. But the file after `>` is opened by your shell. `tee`
 writes what it receives into a file, and it can run as root:
 
-    $ echo hello | sudo tee /srv/office/note.txt
+```bash
+echo hello | sudo tee /srv/office/note.txt
+```
 
 `sudo tee -a` adds to the end, like `>>`.
 
 **The star.** The directory is now closed for you:
 
-    $ sudo ls /srv/office
+```bash
+sudo ls /srv/office
+```
+
+Output:
+
     calls.log  note.txt
-    $ sudo ls /srv/office/*.log
+
+```bash
+sudo ls /srv/office/*.log
+```
+
+Output:
+
     ls: cannot access '/srv/office/*.log': No such file or directory
 
 Your shell replaces `*.log` with the names of the files, but it may not look into
 the directory. So it passes on the star itself, and no file has that name. Give
 the whole command to a shell that runs as root:
 
-    $ sudo sh -c 'ls /srv/office/*.log'
+```bash
+sudo sh -c 'ls /srv/office/*.log'
+```
+
+Output:
+
     /srv/office/calls.log
 
 You will need this for the voicemail directory of Asterisk, which is closed in
@@ -164,15 +219,22 @@ there before.
 
 To find files that do not fit, ask `find`:
 
-    $ sudo cp exercises/02/calls.log /srv/office/copy.log
-    $ sudo find /srv/office -type f ! -group www-data
+```bash
+sudo cp exercises/02/calls.log /srv/office/copy.log
+sudo find /srv/office -type f ! -group www-data
+```
+
+Output:
+
     /srv/office/note.txt
     /srv/office/copy.log
 
 `!` means *not*. `-perm /o=r` finds files that everyone may read. For the
 configuration of Asterisk, the result should be empty:
 
-    $ sudo find /etc/asterisk -type f -perm /o=r
+```bash
+sudo find /etc/asterisk -type f -perm /o=r
+```
 
 ::: warn
 On the internet, `chmod 777` is a common answer to `Permission denied`. It

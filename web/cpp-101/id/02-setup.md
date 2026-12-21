@@ -106,17 +106,20 @@ dan salin ke sisi lain saat kamu membutuhkannya.
 
 ## 2. Pasang alat-alatnya
 
-Di buku ini, baris yang diawali `$ ` adalah perintah yang harus diketik.
-Tanda `$` mewakili prompt, jadi jangan ikut diketik. Baris tanpa tanda itu
-adalah balasan yang dicetak terminal.
+Di buku ini, perintah ada di blok yang bisa kamu salin dan tempel apa
+adanya. Yang dicetak terminal sebagai balasan ada di bawah **Output:**.
+Yang kamu ketik ke program yang sudah berjalan, misalnya gdb, ada di
+bawah **Input:**.
 
 Di Linux, buka terminal. Di Ubuntu, **Ctrl + Alt + T** membukanya. Di
 Windows, pakai jendela Ubuntu dari langkah 1.
 
 Di Ubuntu, termasuk WSL2, dan di Debian:
 
-    $ sudo apt update
-    $ sudo apt install build-essential gdb cmake unzip
+```bash
+sudo apt update
+sudo apt install build-essential gdb cmake unzip
+```
 
 `sudo` menjalankan perintah sebagai administrator dan meminta password
 Linux-mu. `apt` adalah package manager Ubuntu: `apt` mengunduh software
@@ -150,7 +153,12 @@ Di sistem Linux lain nama paketnya berbeda:
 
 Sekarang periksa versi compiler-nya:
 
-    $ g++ --version
+```bash
+g++ --version
+```
+
+Output:
+
     g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0
     Copyright (C) 2025 Free Software Foundation, Inc.
     This is free software; see the source for copying conditions.  There is NO
@@ -170,7 +178,12 @@ pakai yang itu.
 
 Untuk melihat versi Ubuntu yang kamu punya:
 
-    $ grep PRETTY_NAME /etc/os-release
+```bash
+grep PRETTY_NAME /etc/os-release
+```
+
+Output:
+
     PRETTY_NAME="Ubuntu 26.04.1 LTS"
 
 Versi rilis mana pun mulai 24.04 sudah cukup.
@@ -178,9 +191,20 @@ Versi rilis mana pun mulai 24.04 sudah cukup.
 Alat-alat lain punya opsi `--version` yang sama. Menambahkan `| head -1`
 hanya menampilkan baris pertama dari apa yang dicetak sebuah perintah:
 
-    $ gdb --version | head -1
+```bash
+gdb --version | head -1
+```
+
+Output:
+
     GNU gdb (Ubuntu 17.1-2ubuntu1) 17.1
-    $ cmake --version | head -1
+
+```bash
+cmake --version | head -1
+```
+
+Output:
+
     cmake version 4.2.3
 
 ### Kalau perintahnya tidak ada
@@ -194,7 +218,12 @@ Untuk memeriksa apakah sebuah perintah sudah terpasang, dan di mana,
 pakai `command -v`. Perintah ini mencetak lokasi perintahnya, atau
 tidak mencetak apa-apa kalau belum terpasang:
 
-    $ command -v g++
+```bash
+command -v g++
+```
+
+Output:
+
     /usr/bin/g++
 
 Kalau `g++` tidak ada setelah pemasangan di atas, pemasangannya belum
@@ -258,13 +287,20 @@ adalah **Ctrl + Shift + C** dan menempel adalah **Ctrl + Shift + V**.
 
 Simpan semua pekerjaan untuk buku ini di satu folder:
 
-    $ mkdir ~/cpp-work
-    $ cd ~/cpp-work
+```bash
+mkdir ~/cpp-work
+cd ~/cpp-work
+```
 
 Mulai setiap sesi dengan `cd ~/cpp-work`. Periksa di mana kamu berada
 dengan `pwd`:
 
-    $ pwd
+```bash
+pwd
+```
+
+Output:
+
     /home/budi/cpp-work
 
 Mesin yang dipakai buku ini punya user Linux `budi`. Path-mu
@@ -296,8 +332,10 @@ server kecil di dalam Ubuntu, yang memakan waktu sebentar.
 
 Di kedua sistem, buka folder kerjamu dari terminal:
 
-    $ cd ~/cpp-work
-    $ code .
+```bash
+cd ~/cpp-work
+code .
+```
 
 `.` adalah folder saat ini, jadi `code .` membuka folder tempat kamu
 berada.
@@ -332,18 +370,27 @@ akan melewatkan warning yang diandalkan buku ini.
 Unduh [`cpp-101-files.zip`](../cpp-101-files.zip) dan buka isinya di
 folder kerja. Di Linux:
 
-    $ cd ~/cpp-work
-    $ unzip ~/Downloads/cpp-101-files.zip
+```bash
+cd ~/cpp-work
+unzip ~/Downloads/cpp-101-files.zip
+```
 
 Di WSL2 file itu ada di folder Downloads Windows-mu. Ganti `<name>` dengan
 username Windows-mu:
 
-    $ cd ~/cpp-work
-    $ unzip /mnt/c/Users/<name>/Downloads/cpp-101-files.zip
+```bash
+cd ~/cpp-work
+unzip /mnt/c/Users/<name>/Downloads/cpp-101-files.zip
+```
 
 Sekarang kamu punya dua folder:
 
-    $ ls
+```bash
+ls
+```
+
+Output:
+
     exercises  projects
 
 - `exercises/NN/` berisi contoh untuk bab NN. Di dalamnya, `homework/`
@@ -354,11 +401,22 @@ Sekarang kamu punya dua folder:
 Folder-foldernya dimulai dari `03`, karena Bab 1 dan 2 tidak punya kode.
 Beginilah isi folder satu bab:
 
-    $ ls exercises/03
+```bash
+ls exercises/03
+```
+
+Output:
+
     01-hello.cpp          04-exit-code.cpp       07-raw-lines.cpp
     02-several-lines.cpp  05-layout.cpp          08-endl.cpp
     03-escapes.cpp        06-unknown-escape.cpp  homework
-    $ ls exercises/03/homework
+
+```bash
+ls exercises/03/homework
+```
+
+Output:
+
     01-introduce-yourself.cpp  03-receipt.cpp        solutions
     02-quote.cpp               04-one-statement.cpp
 
@@ -371,8 +429,13 @@ zip-nya.
 
 Compile dan jalankan contoh pertama:
 
-    $ g++ -std=c++20 -Wall -Wextra -pedantic -o hello exercises/03/01-hello.cpp
-    $ ./hello
+```bash
+g++ -std=c++20 -Wall -Wextra -pedantic -o hello exercises/03/01-hello.cpp
+./hello
+```
+
+Output:
+
     Hello, world!
 
 Kalau kamu melihat `Hello, world!`, persiapannya selesai. Kalau g++ tidak
@@ -395,13 +458,23 @@ berada. Menulis `./` memberi tahu shell persis di mana programnya.
 
 Compiler membuat file baru, `hello`, di sebelah folder-folder tadi:
 
-    $ ls
+```bash
+ls
+```
+
+Output:
+
     exercises  projects
 
 Kalau kamu meng-compile dari folder yang salah, path relatifnya tidak
 menuju ke file itu, dan g++ memberitahukannya:
 
-    $ g++ -std=c++20 -Wall -Wextra -pedantic -o hello exercise/03/01-hello.cpp
+```bash
+g++ -std=c++20 -Wall -Wextra -pedantic -o hello exercise/03/01-hello.cpp
+```
+
+Output:
+
     cc1plus: fatal error: exercise/03/01-hello.cpp: No such file or directory
     compilation terminated.
 
@@ -412,8 +485,10 @@ Pesan yang sama muncul kalau kamu tidak berada di `cpp-work`. Jalankan
 Pakai opsi yang sama untuk setiap program. Untuk menghemat ketikan, kamu
 bisa memberinya nama pendek. Jalankan dua perintah ini sekali saja:
 
-    $ echo "alias g20='g++ -std=c++20 -Wall -Wextra -pedantic'" >> ~/.bashrc
-    $ source ~/.bashrc
+```bash
+echo "alias g20='g++ -std=c++20 -Wall -Wextra -pedantic'" >> ~/.bashrc
+source ~/.bashrc
+```
 
 `~/.bashrc` adalah file yang dibaca bash setiap kali terminal dibuka.
 Perintah pertama menambahkan satu baris di akhir file itu. Perintah

@@ -34,12 +34,14 @@ sort=randstart
 Buat direktorinya dan isi dengan musik. Sebagai permulaan, ambil dua lagu dari
 paket:
 
-    $ sudo install -d -o asterisk -g asterisk /var/lib/asterisk/moh/company
-    $ sudo cp /usr/share/asterisk/moh/macroform-cold_day.gsm /usr/share/asterisk/moh/reno_project-system.gsm /var/lib/asterisk/moh/company/
-    $ sudo install -o asterisk -g asterisk -m 640 exercises/23/musiconhold.conf /etc/asterisk/
-    $ sudo install -o asterisk -g asterisk -m 640 exercises/23/extensions.d/music.conf /etc/asterisk/extensions.d/
-    $ sudo asterisk -rx "core reload"
-    $ sudo asterisk -rx "moh show files"
+```bash
+sudo install -d -o asterisk -g asterisk /var/lib/asterisk/moh/company
+sudo cp /usr/share/asterisk/moh/macroform-cold_day.gsm /usr/share/asterisk/moh/reno_project-system.gsm /var/lib/asterisk/moh/company/
+sudo install -o asterisk -g asterisk -m 640 exercises/23/musiconhold.conf /etc/asterisk/
+sudo install -o asterisk -g asterisk -m 640 exercises/23/extensions.d/music.conf /etc/asterisk/extensions.d/
+sudo asterisk -rx "core reload"
+sudo asterisk -rx "moh show files"
+```
 
 Tekan 87 untuk mendengarkan selama satu menit:
 
@@ -52,9 +54,11 @@ exten = 87,1,Answer()
 
 ## Musikmu sendiri
 
-    $ sox song.mp3 -r 8000 -c 1 -b 16 song.wav norm -6
-    $ sudo install -o asterisk -g asterisk -m 644 song.wav /var/lib/asterisk/moh/company/
-    $ sudo asterisk -rx "moh reload"
+```bash
+sox song.mp3 -r 8000 -c 1 -b 16 song.wav norm -6
+sudo install -o asterisk -g asterisk -m 644 song.wav /var/lib/asterisk/moh/company/
+sudo asterisk -rx "moh reload"
+```
 
 `sox` membutuhkan `libsox-fmt-mp3` untuk file MP3. `norm -6` mengatur volume
 sedikit di bawah maksimum. Musik yang keras terdengar pecah di telepon. Lagu
@@ -94,7 +98,12 @@ Pesan `No such file or directory` menyesatkan: file-nya ada. Asterisk tidak bisa
 format berikutnya dan tidak menemukan apa-apa. `soxi`, yang terpasang bersama `sox`, menunjukkan isi sebuah
 file:
 
-    $ soxi song.wav
+```bash
+soxi song.wav
+```
+
+Output:
+
     Channels       : 2
     Sample Rate    : 44100
     Precision      : 16-bit

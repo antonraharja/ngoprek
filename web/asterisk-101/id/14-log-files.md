@@ -60,14 +60,18 @@ dalamnya. `verbose(3)` berarti pesan verbose sampai level 3, sama seperti
 
 Pasang dan reload logger-nya:
 
-    $ sudo install -o asterisk -g asterisk -m 640 exercises/14/logger.conf /etc/asterisk/
-    $ sudo asterisk -rx "logger reload"
-    $ sudo asterisk -rx "logger show channels"
+```bash
+sudo install -o asterisk -g asterisk -m 640 exercises/14/logger.conf /etc/asterisk/
+sudo asterisk -rx "logger reload"
+sudo asterisk -rx "logger show channels"
+```
 
 Perintah terakhir menampilkan daftar file dan level-nya. Buat sebuah
 panggilan, lalu lihat:
 
-    $ sudo tail /var/log/asterisk/full.log
+```bash
+sudo tail /var/log/asterisk/full.log
+```
 
 ::: warn
 `full.log` memuat siapa menelepon siapa, jam berapa, dan setiap tombol yang
@@ -103,9 +107,11 @@ merotasi setiap hari:
 Setelah mengganti nama file-file itu, aturan ini menyuruh Asterisk membuka
 file baru. Kalau tidak, Asterisk akan terus menulis ke file lama.
 
-    $ sudo install -m 644 exercises/14/asterisk.logrotate /etc/logrotate.d/asterisk
-    $ sudo logrotate --force /etc/logrotate.d/asterisk
-    $ ls /var/log/asterisk
+```bash
+sudo install -m 644 exercises/14/asterisk.logrotate /etc/logrotate.d/asterisk
+sudo logrotate --force /etc/logrotate.d/asterisk
+ls /var/log/asterisk
+```
 
 Kamu seharusnya melihat `full.log` dan, di sebelahnya, satu file dengan
 tanggal. `install -m 644` itu penting: `logrotate` mengabaikan aturan yang
@@ -138,13 +144,20 @@ sibuk. Extension saya 5502."
 
 Pertama, temukan satu baris dari panggilan itu:
 
-    $ grep 5502 exercises/14/sample-full.log | head -n 1
+```bash
+grep 5502 exercises/14/sample-full.log | head -n 1
+```
+
+Output:
+
     [2026-12-12 08:24:39] VERBOSE[7600][C-00000003] pbx.c: Executing [s@dial-out:1]
     NoOp("PJSIP/102-00000003", "Outside call from 5502 to 02100009999") in new stack
 
 Lalu ambil seluruh panggilannya:
 
-    $ grep C-00000003 exercises/14/sample-full.log
+```bash
+grep C-00000003 exercises/14/sample-full.log
+```
 
 Menjelang akhir tertulis:
 
@@ -159,7 +172,9 @@ penelepon dan nomornya: itulah baris yang kamu cari nanti.
 
 ## Mengikuti sebuah file
 
-    $ sudo tail -f /var/log/asterisk/full.log | grep --line-buffered 5503
+```bash
+sudo tail -f /var/log/asterisk/full.log | grep --line-buffered 5503
+```
 
 menampilkan baris-baris baru yang berisi 5503 saat baris itu ditulis. Ctrl+C
 menghentikannya.

@@ -126,9 +126,11 @@ kosong, tanpa error.
 
 Kedua file dialplan memakai extension yang sama, jadi hapus yang lama:
 
-    $ sudo install -o asterisk -g asterisk -m 640 exercises/10/extensions.d/10-patterns.conf /etc/asterisk/extensions.d/
-    $ sudo rm /etc/asterisk/extensions.d/09-basics.conf
-    $ sudo asterisk -rx "dialplan reload"
+```bash
+sudo install -o asterisk -g asterisk -m 640 exercises/10/extensions.d/10-patterns.conf /etc/asterisk/extensions.d/
+sudo rm /etc/asterisk/extensions.d/09-basics.conf
+sudo asterisk -rx "dialplan reload"
+```
 
 ::: try-this
 Tanyakan ke Asterisk extension mana yang akan dipakai sebuah nomor, tanpa

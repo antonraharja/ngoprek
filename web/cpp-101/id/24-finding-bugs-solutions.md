@@ -16,8 +16,13 @@ berhenti. Apa pun bentuk pesannya, pertanyaannya sama: baris mana di
 dicetaknya, lewati frame dari library C dan dari `stl_vector.h`, lalu
 cari yang pertama menyebut file-mu. Dengan g++ 15:
 
-    $ g++ -std=c++20 -g -fsanitize=address,undefined -o grid exercises/24/homework/01-grid.cpp
-    $ gdb -q -batch -ex run -ex bt ./grid 2>&1 | grep '^#'
+```bash
+g++ -std=c++20 -g -fsanitize=address,undefined -o grid exercises/24/homework/01-grid.cpp
+gdb -q -batch -ex run -ex bt ./grid 2>&1 | grep '^#'
+```
+
+Output:
+
     #0  __pthread_kill_implementation (threadid=<optimized out>, signo=6, no_tid=0) at ./npt
     #1  __pthread_kill_internal (threadid=<optimized out>, signo=6) at ./nptl/pthread_kill.c
     #2  __GI___pthread_kill (threadid=<optimized out>, signo=signo@entry=6) at ./nptl/pthrea
@@ -146,14 +151,24 @@ disimpan hanya satu kali.
 
 Akhir laporannya menyebutkan berapa banyak yang hilang:
 
-    $ g++ -std=c++20 -g -fsanitize=address,undefined -o leak exercises/24/homework/03-leak.cpp
-    $ ./leak 2>&1 | tail -1
+```bash
+g++ -std=c++20 -g -fsanitize=address,undefined -o leak exercises/24/homework/03-leak.cpp
+./leak 2>&1 | tail -1
+```
+
+Output:
+
     SUMMARY: AddressSanitizer: 189 byte(s) leaked in 6 allocation(s).
 
 Lebih ke atas, laporannya menyebutkan dari mana memori yang hilang itu
 berasal:
 
-    $ ./leak 2>&1 | grep -E "leak of|in main"
+```bash
+./leak 2>&1 | grep -E "leak of|in main"
+```
+
+Output:
+
     Direct leak of 96 byte(s) in 3 object(s) allocated from:
         #2 0x5581c0de in main exercises/24/homework/03-leak.cpp:17
     Indirect leak of 93 byte(s) in 3 object(s) allocated from:

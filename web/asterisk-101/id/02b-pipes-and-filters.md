@@ -8,14 +8,21 @@ menulis semua log-nya sebagai teks, jadi kamu akan memakai ini sampai bab terakh
 Semua contoh memakai `exercises/02/calls.log`: tanggal dan waktu, penelepon, nomor yang
 dihubungi, hasil, detik. Supaya mengetik lebih sedikit, masuk ke direktorinya:
 
-    $ cd ~/exercises/02
+```bash
+cd ~/exercises/02
+```
 
 ## Bangun sepotong demi sepotong
 
 Pertanyaannya: telepon mana dihubungi berapa kali? Mulai dengan bagian yang menemukan
 datanya, dan lihat keluarannya sebelum kamu menambahkan perintah berikutnya.
 
-    $ cut -d';' -f3 calls.log | head -n 4
+```bash
+cut -d';' -f3 calls.log | head -n 4
+```
+
+Output:
+
     5501
     5503
     5501
@@ -23,7 +30,12 @@ datanya, dan lihat keluarannya sebelum kamu menambahkan perintah berikutnya.
 
 Ini kolom yang benar. Hitung baris yang sama:
 
-    $ cut -d';' -f3 calls.log | uniq -c | head -n 4
+```bash
+cut -d';' -f3 calls.log | uniq -c | head -n 4
+```
+
+Output:
+
           1 5501
           1 5503
           1 5501
@@ -32,7 +44,12 @@ Ini kolom yang benar. Hitung baris yang sama:
 5501 muncul dua kali. `uniq` hanya membandingkan sebuah baris dengan baris sebelumnya. Jadi
 baris yang sama harus bersebelahan dulu:
 
-    $ cut -d';' -f3 calls.log | sort | uniq -c
+```bash
+cut -d';' -f3 calls.log | sort | uniq -c
+```
+
+Output:
+
          10 5501
           9 5502
           9 5503
@@ -58,9 +75,20 @@ tepat:
 Selalu tulis pola di antara tanda kutip tunggal. Kalau tidak, shell mengganti sebagian tanda
 ini sendiri.
 
-    $ grep -c 5501 calls.log
+```bash
+grep -c 5501 calls.log
+```
+
+Output:
+
     19
-    $ grep -c ';5501;55' calls.log
+
+```bash
+grep -c ';5501;55' calls.log
+```
+
+Output:
+
     9
 
 Angka pertama menghitung semua baris dengan 5501. Yang kedua hanya baris di mana ada nomor
@@ -68,7 +96,12 @@ lain setelahnya: panggilan *dari* 5501.
 
 Apa yang terjadi pada 8 Desember antara jam sembilan dan sepuluh?
 
-    $ grep '^2026-12-08 09:' calls.log
+```bash
+grep '^2026-12-08 09:' calls.log
+```
+
+Output:
+
     2026-12-08 09:03:45;5503;5501;ANSWERED;100
     2026-12-08 09:13:17;5503;5504;ANSWERED;179
     ...
@@ -76,15 +109,31 @@ Apa yang terjadi pada 8 Desember antara jam sembilan dan sepuluh?
 Dengan dua perintah `grep` berurutan, kedua syaratnya harus benar. `grep -E 'a|b'` berarti
 yang satu *atau* yang lain:
 
-    $ grep '^2026-12-08' calls.log | grep -c ANSWERED
+```bash
+grep '^2026-12-08' calls.log | grep -c ANSWERED
+```
+
+Output:
+
     14
-    $ grep -c -E 'BUSY|NO ANSWER' calls.log
+
+```bash
+grep -c -E 'BUSY|NO ANSWER' calls.log
+```
+
+Output:
+
     15
 
 `-B 1` dan `-A 1` juga mencetak satu baris sebelum dan satu baris sesudah yang cocok. Di
 sebuah log, alasannya sering ada di sana:
 
-    $ grep -B 1 -A 1 ';390$' calls.log
+```bash
+grep -B 1 -A 1 ';390$' calls.log
+```
+
+Output:
+
     2026-12-08 10:02:38;5502;5501;ANSWERED;198
     2026-12-08 10:14:17;5501;5504;ANSWERED;390
     2026-12-08 10:23:38;5504;5501;NO ANSWER;0
@@ -94,14 +143,24 @@ sebuah log, alasannya sering ada di sana:
 Tanggal tidak punya `;` di dalamnya. `cut -c` menghitung karakter, bukan kolom. Jamnya ada di
 karakter 12 dan 13:
 
-    $ cut -c12-13 calls.log | sort | uniq -c
+```bash
+cut -c12-13 calls.log | sort | uniq -c
+```
+
+Output:
+
          16 08
          16 09
           8 10
 
 Dan `-f2,3` menyimpan dua kolom. Siapa paling sering menghubungi siapa?
 
-    $ cut -d';' -f2,3 calls.log | sort | uniq -c | sort -rn | head -n 3
+```bash
+cut -d';' -f2,3 calls.log | sort | uniq -c | sort -rn | head -n 3
+```
+
+Output:
+
           6 5503;5501
           5 5503;5504
           5 5502;5503
@@ -112,7 +171,12 @@ Perintah-perintah sejauh ini bisa menghitung baris, tapi tidak bisa menjumlahkan
 bisa. Ia membaca file baris demi baris dan membagi setiap baris menjadi `$1`, `$2` dan
 seterusnya:
 
-    $ awk -F';' '$5 > 300' calls.log
+```bash
+awk -F';' '$5 > 300' calls.log
+```
+
+Output:
+
     2026-12-07 08:12:00;5502;5503;ANSWERED;383
     2026-12-07 08:54:16;5501;5503;ANSWERED;318
     2026-12-07 09:07:17;5502;5504;ANSWERED;346
@@ -123,19 +187,34 @@ seterusnya:
 mencetak baris yang memenuhinya. Kurung kurawal berisi apa yang dilakukan dengan setiap baris.
 Bagian setelah `END` berjalan satu kali, setelah baris terakhir:
 
-    $ awk -F';' '{ s += $5 } END { print s }' calls.log
+```bash
+awk -F';' '{ s += $5 } END { print s }' calls.log
+```
+
+Output:
+
     4760
 
 `s += $5` menambahkan kolom 5 ke `s`. Dengan syarat di depannya, hanya sebagian baris yang
 dihitung. Jumlah panggilan yang dijawab, detiknya, dan rata-ratanya:
 
-    $ awk -F';' '$4 == "ANSWERED" { n++; s += $5 } END { print n, s, s/n }' calls.log
+```bash
+awk -F';' '$4 == "ANSWERED" { n++; s += $5 } END { print n, s, s/n }' calls.log
+```
+
+Output:
+
     25 4760 190.4
 
 Satu jumlah untuk setiap penelepon membutuhkan sebuah daftar, `s[$2]`, dengan penelepon
 sebagai key:
 
-    $ awk -F';' '{ s[$2] += $5 } END { for (p in s) print p, s[p] }' calls.log | sort
+```bash
+awk -F';' '{ s[$2] += $5 } END { for (p in s) print p, s[p] }' calls.log | sort
+```
+
+Output:
+
     5501 1340
     5502 1759
     5503 1026
@@ -149,7 +228,12 @@ pertanyaan, dua jawaban.
 Sebuah program punya dua keluaran: satu untuk hasil dan satu untuk pesan kesalahan. `>` hanya
 mengambil yang pertama:
 
-    $ grep BUSY calls.log nosuch.log > busy.txt
+```bash
+grep BUSY calls.log nosuch.log > busy.txt
+```
+
+Output:
+
     grep: nosuch.log: No such file or directory
 
 | Ditulis | Yang dilakukan |
@@ -172,7 +256,12 @@ Kalau kamu membutuhkan sebuah baris untuk ketiga kalinya, taruh di sebuah file.
 `exercises/02/practice/02b-report.sh` berisi empat baris dari halaman ini. `"$1"` mewakili
 kata pertama setelah nama script-nya:
 
-    $ bash practice/02b-report.sh calls.log
+```bash
+bash practice/02b-report.sh calls.log
+```
+
+Output:
+
     Calls in the file:
     40
     Results:

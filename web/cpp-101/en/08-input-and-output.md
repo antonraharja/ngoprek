@@ -337,8 +337,13 @@ Typing the same answers every time you test gets tedious. The shell can
 send the input for you. `printf` prints text, `\n` is a newline, and `|`
 sends the output of one program to the input of the next:
 
-    $ g++ -std=c++20 -Wall -Wextra -pedantic -o cin exercises/08/01-cin.cpp
-    $ printf 'Keiko\n16\n' | ./cin
+```bash
+g++ -std=c++20 -Wall -Wextra -pedantic -o cin exercises/08/01-cin.cpp
+printf 'Keiko\n16\n' | ./cin
+```
+
+Output:
+
     Name: Age: Keiko will be 17 next year.
 
 The program cannot tell the difference: its input buffer receives the

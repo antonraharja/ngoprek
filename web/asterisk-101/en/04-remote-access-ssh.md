@@ -10,7 +10,9 @@ computer. Everything that travels between the two is encrypted.
 Windows 10 and 11, macOS and Linux all include the `ssh` command. On
 Windows, open **Terminal** or **PowerShell** and type:
 
-    $ ssh budi@192.168.1.12
+```bash
+ssh budi@192.168.1.12
+```
 
 `budi` is the username on the server, 192.168.1.12 its address. The first
 time, it asks whether you trust this server:
@@ -29,14 +31,20 @@ If you reinstall the server, its fingerprint changes and `ssh` refuses to
 connect. Remove the old one with `ssh-keygen -R 192.168.1.12`.
 :::
 
-From now on, `$ ` in this book means: typed on the server, through SSH.
+From now on, the commands in this book are typed on the server, through
+SSH.
 
 ### Is it really my server?
 
 Most people type `yes` without looking. You can check. Log in on the
 screen of the virtual machine and print the fingerprint there:
 
-    $ ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub
+```bash
+ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub
+```
+
+Output:
+
     256 SHA256:HmpUHxmQ62DL3sEKZaDyDQHU60XtH9LkVBZMQydRGx8 root@pbx (ED25519)
 
 It must be the same as the one `ssh` shows before your `yes`. If it
@@ -182,9 +190,11 @@ PermitRootLogin no
 
 On the server:
 
-    $ sudo install -m 644 exercises/04/10-keys-only.conf /etc/ssh/sshd_config.d/
-    $ sudo sshd -t
-    $ sudo systemctl reload ssh
+```bash
+sudo install -m 644 exercises/04/10-keys-only.conf /etc/ssh/sshd_config.d/
+sudo sshd -t
+sudo systemctl reload ssh
+```
 
 `sshd -t` checks the configuration. No output means no errors.
 
@@ -210,13 +220,23 @@ put a file there named `50-cloud-init.conf`, with the line
 In the second case, `sshd -t` reports nothing, because both files are correct.
 `sshd -T`, with a capital T, prints the values that are used:
 
-    $ sudo sshd -T | grep -E '^(passwordauth|permitroot)'
+```bash
+sudo sshd -T | grep -E '^(passwordauth|permitroot)'
+```
+
+Output:
+
     permitrootlogin no
     passwordauthentication no
 
 A misspelled option is an error, and `sshd -t` names the file and the line:
 
-    $ sudo sshd -t
+```bash
+sudo sshd -t
+```
+
+Output:
+
     /etc/ssh/sshd_config.d/20-typo.conf: line 1: Bad configuration option: PasswordAuthentification
     /etc/ssh/sshd_config.d/20-typo.conf: terminating, 1 bad configuration options
 
@@ -226,7 +246,9 @@ Correct it before you reload.
 
 Every login is recorded:
 
-    $ journalctl -u ssh | grep -E 'Accepted|Failed|Invalid'
+```bash
+journalctl -u ssh | grep -E 'Accepted|Failed|Invalid'
+```
 
 Run it, then try to log in with a wrong username and run it again. You
 will read logs like this one for Asterisk as well, in Chapter 14 and

@@ -53,9 +53,16 @@ exten = _3195NXXXXX.,1,NoOp(${CALLERID(num)} wants ${EXTEN:4})
 
 Dengan batas dua, panggilan ketiga:
 
+Output:
+
     WARNING[4163][C-00000038] Ext. 31952000005: 5501 has used 2 outside calls today, wanted 2000005
 
-    $ sudo asterisk -rx "database show calls"
+```bash
+sudo asterisk -rx "database show calls"
+```
+
+Output:
+
     /calls/20261212/5501                              : 2
 
 **Kesalahan umum.** Melupakan hari-hari yang lama. Setiap hari meninggalkan satu entri

@@ -48,7 +48,12 @@ int main(int argc, char *argv[]) {
 
 Run with three arguments:
 
-    $ ./args hello "two words" 42
+```bash
+./args hello "two words" 42
+```
+
+Output:
+
     argc = 4
     argv[0] = "./args"
     argv[1] = "hello"
@@ -58,7 +63,12 @@ Run with three arguments:
 
 And with none:
 
-    $ ./args
+```bash
+./args
+```
+
+Output:
+
     argc = 1
     argv[0] = "./args"
     argv[1] = NULL
@@ -87,7 +97,12 @@ A program that takes no arguments keeps `int main(void)`.
 The shell, not your program, cuts the command line into arguments.
 Spaces separate them, and quotes keep words together:
 
-    $ ./args "it's" '$HOME' "$HOME" exercises/36/*.txt
+```bash
+./args "it's" '$HOME' "$HOME" exercises/36/*.txt
+```
+
+Output:
+
     argc = 6
     argv[0] = "./args"
     argv[1] = "it's"
@@ -107,7 +122,12 @@ Spaces separate them, and quotes keep words together:
   argument for each matching file, in alphabetical order. The program
   never sees the `*`. Quoted, it stays as it is:
 
-      $ ./args 'exercises/36/*.txt'
+  ```bash
+  ./args 'exercises/36/*.txt'
+  ```
+
+  Output:
+
       argc = 2
       argv[0] = "./args"
       argv[1] = "exercises/36/*.txt"
@@ -147,10 +167,21 @@ int main(int argc, char *argv[]) {
 
 Two runs:
 
-    $ ./greet Ana "Budi Santoso"
+```bash
+./greet Ana "Budi Santoso"
+```
+
+Output:
+
     Hello, Ana!
     Hello, Budi Santoso!
-    $ ./greet
+
+```bash
+./greet
+```
+
+Output:
+
     usage: ./greet NAME...
 
 - **The usage line** follows the form of other tools: words in capitals
@@ -170,19 +201,41 @@ said that a value other than 0 tells whoever started the program that
 it did not do its job. In the shell, `$?` holds the status of the last
 command:
 
-    $ ./greet; echo $?
+```bash
+./greet; echo $?
+```
+
+Output:
+
     usage: ./greet NAME...
     1
-    $ ./greet Ana > /dev/null; echo $?
+
+```bash
+./greet Ana > /dev/null; echo $?
+```
+
+Output:
+
     0
 
 `;` runs two commands one after the other. `&&` runs the second only
 when the first succeeded, which is how scripts use the status:
 
-    $ ./greet Ana && echo "greet worked"
+```bash
+./greet Ana && echo "greet worked"
+```
+
+Output:
+
     Hello, Ana!
     greet worked
-    $ ./greet && echo "greet worked"
+
+```bash
+./greet && echo "greet worked"
+```
+
+Output:
+
     usage: ./greet NAME...
 
 Chapter 38 continues with the exit status: which values tools use, and
@@ -233,9 +286,12 @@ int main(int argc, char *argv[]) {
 }
 ```
 
+```bash
+./numbers 42 -7 abc 12abc 3.5 " 8 " ""
+```
+
 Output:
 
-    $ ./numbers 42 -7 abc 12abc 3.5 " 8 " ""
     42       atoi:  42   parse_int: 42
     -7       atoi:  -7   parse_int: -7
     abc      atoi:   0   parse_int: not a whole number
@@ -370,24 +426,53 @@ int main(int argc, char *argv[]) {
 
 Some runs:
 
-    $ ./repeat hello
+```bash
+./repeat hello
+```
+
+Output:
+
     hello
     hello
-    $ ./repeat -n 3 -u hello world
+
+```bash
+./repeat -n 3 -u hello world
+```
+
+Output:
+
     HELLO WORLD
     HELLO WORLD
     HELLO WORLD
-    $ ./repeat --help
+
+```bash
+./repeat --help
+```
+
+Output:
+
     usage: ./repeat [-n COUNT] [-u] WORD...
     Prints the words COUNT times (default 2).
       -n COUNT  how many times, 1 to 100
       -u        in upper case
       --help    show this help
-    $ ./repeat -x hi; echo $?
+
+```bash
+./repeat -x hi; echo $?
+```
+
+Output:
+
     ./repeat: unknown option: -x
     usage: ./repeat [-n COUNT] [-u] WORD...
     1
-    $ ./repeat -n abc hi
+
+```bash
+./repeat -n abc hi
+```
+
+Output:
+
     ./repeat: -n: not a number from 1 to 100: abc
 
 - **The loop reads options while the argument starts with `-`.**
@@ -411,7 +496,12 @@ Some runs:
 Two things this hand-made parser does not do. A word that starts with
 `-`, such as `-5`, is taken for an option:
 
-    $ ./repeat -n 2 -5 degrees
+```bash
+./repeat -n 2 -5 degrees
+```
+
+Output:
+
     ./repeat: unknown option: -5
     usage: ./repeat [-n COUNT] [-u] WORD...
 
@@ -497,18 +587,41 @@ int main(int argc, char *argv[]) {
 
 Some runs:
 
-    $ ./count-lines exercises/36/poem.txt exercises/36/stock.txt
+```bash
+./count-lines exercises/36/poem.txt exercises/36/stock.txt
+```
+
+Output:
+
          9 exercises/36/poem.txt
          6 exercises/36/stock.txt
         15 total
-    $ ./count-lines exercises/36/poem.txt nothing.txt; echo $?
+
+```bash
+./count-lines exercises/36/poem.txt nothing.txt; echo $?
+```
+
+Output:
+
          9 exercises/36/poem.txt
     count-lines: nothing.txt: No such file or directory
          9 total
     1
-    $ ./count-lines < exercises/36/poem.txt
+
+```bash
+./count-lines < exercises/36/poem.txt
+```
+
+Output:
+
     9
-    $ printf 'one\ntwo\nthree' | ./count-lines
+
+```bash
+printf 'one\ntwo\nthree' | ./count-lines
+```
+
+Output:
+
     3
 
 - **No file names means `stdin`.** `count_lines` takes a `FILE *`, so
@@ -616,7 +729,12 @@ int main(int argc, char *argv[]) {
 
 Some runs:
 
-    $ ./head -n 3 exercises/36/poem.txt exercises/36/stock.txt
+```bash
+./head -n 3 exercises/36/poem.txt exercises/36/stock.txt
+```
+
+Output:
+
     ==> exercises/36/poem.txt <==
     Rain on the tin roof,
     a kettle starts to sing,
@@ -626,10 +744,22 @@ Some runs:
     rice|12|1.25
     cooking oil|4|2.80
     eggs (box of 10)|7|1.90
-    $ ./head -n 2 < exercises/36/stock.txt
+
+```bash
+./head -n 2 < exercises/36/stock.txt
+```
+
+Output:
+
     rice|12|1.25
     cooking oil|4|2.80
-    $ ./head -n x; echo $?
+
+```bash
+./head -n x; echo $?
+```
+
+Output:
+
     usage: ./head [-n COUNT] [FILE...]
     1
 
@@ -667,7 +797,12 @@ command line (Chapter 37)". Everything for that is now in place:
 
 The challenge of this chapter puts it together:
 
-    $ ./word-freq -n 5 projects/05-word-frequency/sample.txt
+```bash
+./word-freq -n 5 projects/05-word-frequency/sample.txt
+```
+
+Output:
+
     182 words, 105 different
      1. the          29
      2. and          9
@@ -689,9 +824,20 @@ Open `exercises/37/homework/01-sum.c`. Add up the whole numbers given
 as arguments. A usage line when there are none, and a message that
 names a bad argument:
 
-    $ ./sum 3 4 5
+```bash
+./sum 3 4 5
+```
+
+Output:
+
     12
-    $ ./sum 10 -2.5 x
+
+```bash
+./sum 10 -2.5 x
+```
+
+Output:
+
     sum: not a whole number: -2.5
 
 ### Problem 2 — Count lines, words and bytes
@@ -700,7 +846,12 @@ Open `exercises/37/homework/02-wc.c`. Write a small `wc`: lines, words
 and bytes for each file, a total for several files, and `stdin` when
 there is no file:
 
-    $ ./wc exercises/36/poem.txt exercises/36/stock.txt
+```bash
+./wc exercises/36/poem.txt exercises/36/stock.txt
+```
+
+Output:
+
           9      43     208 exercises/36/poem.txt
           6      10      91 exercises/36/stock.txt
          15      53     299 total
@@ -711,7 +862,12 @@ Open `exercises/37/homework/03-find-text.c`. Write
 `find-text [-i] TEXT FILE...`, which prints each line that contains
 `TEXT` as `NAME:NUMBER: LINE`. `-i` ignores upper and lower case:
 
-    $ ./find-text -i RAIN exercises/36/poem.txt exercises/36/stock.txt
+```bash
+./find-text -i RAIN exercises/36/poem.txt exercises/36/stock.txt
+```
+
+Output:
+
     exercises/36/poem.txt:1: Rain on the tin roof,
 
 ### Problem 4 — Fix the shout
@@ -721,9 +877,20 @@ warning, but has four mistakes: one crashes it, one is in a check that
 never fires, and two are in where and how it reports wrong usage. Fix
 it so that it prints:
 
-    $ ./shout hello "big world"
+```bash
+./shout hello "big world"
+```
+
+Output:
+
     HELLO BIG WORLD
-    $ ./shout; echo $?
+
+```bash
+./shout; echo $?
+```
+
+Output:
+
     usage: ./shout WORD...
     1
 

@@ -12,20 +12,37 @@ before you start.
 
 ## What to build
 
-    $ cd projects/06-expense-tracker/finished
-    $ ./build/expenses add 2026-03-09 25000 food "lunch with Arif"
-    $ ./build/expenses add 2026-03-08 15000 transport bus
-    $ ./build/expenses add 2026-03-11 18000 food
-    $ ./build/expenses list
+```bash
+cd projects/06-expense-tracker/finished
+./build/expenses add 2026-03-09 25000 food "lunch with Arif"
+./build/expenses add 2026-03-08 15000 transport bus
+./build/expenses add 2026-03-11 18000 food
+./build/expenses list
+```
+
+Output:
+
       1  2026-03-08       15000  transport   bus
       2  2026-03-09       25000  food        lunch with Arif
       3  2026-03-11       18000  food
-    $ ./build/expenses summary
+
+```bash
+./build/expenses summary
+```
+
+Output:
+
     food             43000
     transport        15000
     total            58000
-    $ ./build/expenses remove 1
-    $ ./build/expenses summary
+
+```bash
+./build/expenses remove 1
+./build/expenses summary
+```
+
+Output:
+
     food             43000
     total            43000
 
@@ -36,13 +53,36 @@ earliest, so `remove 1` removes it.
 
 Mistakes give one clear message and the exit status 1:
 
-    $ ./build/expenses add 2026-02-31 5000 food
+```bash
+./build/expenses add 2026-02-31 5000 food
+```
+
+Output:
+
     expenses: not a date: 2026-02-31
-    $ ./build/expenses add 2026-03-12 cheap food
+
+```bash
+./build/expenses add 2026-03-12 cheap food
+```
+
+Output:
+
     expenses: not an amount: cheap
-    $ ./build/expenses remove 9
+
+```bash
+./build/expenses remove 9
+```
+
+Output:
+
     expenses: there is no expense 9
-    $ ./build/expenses
+
+```bash
+./build/expenses
+```
+
+Output:
+
     usage: expenses COMMAND
       add DATE AMOUNT CATEGORY [NOTE]   add an expense, date as YYYY-MM-DD
       list                              show every expense with its number
@@ -66,7 +106,12 @@ Requirements:
 
 One line for each expense, with `|` between the fields:
 
-    $ cat expenses.txt
+```bash
+cat expenses.txt
+```
+
+Output:
+
     2026-03-09|25000|food|lunch with Arif
     2026-03-11|18000|food|
 
@@ -93,14 +138,31 @@ so the ledger can sort by the date as a string.
 Someone edits `expenses.txt` by hand and types `lots` in place of an
 amount. The tool reports the line and changes nothing:
 
-    $ echo "2026-03-10|lots|food|cake" >> expenses.txt
-    $ ./build/expenses list; echo $?
+```bash
+echo "2026-03-10|lots|food|cake" >> expenses.txt
+./build/expenses list; echo $?
+```
+
+Output:
+
     expenses: line 3 is not a valid expense
     1
-    $ ./build/expenses add 2026-03-12 5000 food; echo $?
+
+```bash
+./build/expenses add 2026-03-12 5000 food; echo $?
+```
+
+Output:
+
     expenses: line 3 is not a valid expense
     1
-    $ cat expenses.txt
+
+```bash
+cat expenses.txt
+```
+
+Output:
+
     2026-03-09|25000|food|lunch with Arif
     2026-03-11|18000|food|
     2026-03-10|lots|food|cake
@@ -151,9 +213,14 @@ the tests and the `CMakeLists.txt` are finished. The bodies in
 `expense.cpp`, `ledger.cpp` and `main.cpp` are yours. It builds as it
 is, and nearly all tests fail:
 
-    $ cd ../starter
-    $ cmake -S . -B build
-    $ cmake --build build
+```bash
+cd ../starter
+cmake -S . -B build
+cmake --build build
+```
+
+Output:
+
     [ 14%] Building CXX object CMakeFiles/ledger.dir/expense.cpp.o
     [ 28%] Building CXX object CMakeFiles/ledger.dir/ledger.cpp.o
     [ 42%] Linking CXX static library libledger.a
@@ -164,7 +231,13 @@ is, and nearly all tests fail:
     [ 85%] Building CXX object CMakeFiles/ledger_test.dir/ledger_test.cpp.o
     [100%] Linking CXX executable ledger_test
     [100%] Built target ledger_test
-    $ ./build/ledger_test
+
+```bash
+./build/ledger_test
+```
+
+Output:
+
     /home/budi/cpp-work/projects/06-expense-tracker/starter/ledger_test.cpp:10: check failed
     /home/budi/cpp-work/projects/06-expense-tracker/starter/ledger_test.cpp:11: check failed
     /home/budi/cpp-work/projects/06-expense-tracker/starter/ledger_test.cpp:12: check failed
@@ -311,10 +384,21 @@ Use `cat expenses.txt` after each command that changes something, and
 `echo $?` after each one that should fail. When everything works, the
 finished version passes the same tests:
 
-    $ cd ../finished
-    $ ./build/ledger_test
+```bash
+cd ../finished
+./build/ledger_test
+```
+
+Output:
+
     all checks passed
-    $ ctest --test-dir build
+
+```bash
+ctest --test-dir build
+```
+
+Output:
+
     Test project /home/budi/cpp-work/projects/06-expense-tracker/finished/build
         Start 1: ledger
     1/1 Test #1: ledger ...........................   Passed    0.01 sec

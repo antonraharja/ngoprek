@@ -10,7 +10,12 @@ questions.
 Without any configuration, Asterisk writes one line per record to
 `/var/log/asterisk/cdr-csv/Master.csv`:
 
-    $ sudo tail -n 1 /var/log/asterisk/cdr-csv/Master.csv
+```bash
+sudo tail -n 1 /var/log/asterisk/cdr-csv/Master.csv
+```
+
+Output:
+
     "","5501","5502","office","""Front Desk"" <5501>","PJSIP/101-0000000b","PJSIP/102-0000000c","Dial","PJSIP/102,20","2026-12-12 01:58:01",,"2026-12-12 01:58:01",0,0,"BUSY",...
 
 That is enough for a quick look. The times in this file are in UTC, not in
@@ -41,7 +46,9 @@ Two things surprise most people:
 
 ## Install the database
 
-    $ sudo apt install mariadb-server odbc-mariadb
+```bash
+sudo apt install mariadb-server odbc-mariadb
+```
 
 MariaDB is the database. **ODBC** is the standard connection that Asterisk
 uses to reach it.
@@ -62,8 +69,13 @@ GRANT SELECT ON asteriskcdr.cdr TO 'cdrreader'@'localhost';
 only read. If a report has a mistake, it cannot damage anything. Set both
 passwords, then run the file:
 
-    $ nano exercises/21/cdr.sql.txt
-    $ sudo mariadb < exercises/21/cdr.sql.txt
+```bash
+nano exercises/21/cdr.sql.txt
+```
+
+```bash
+sudo mariadb < exercises/21/cdr.sql.txt
+```
 
 ## Connect Asterisk
 
@@ -103,11 +115,19 @@ table=cdr
 *Adaptive* means that Asterisk looks at the columns of the table and fills
 those whose names it knows.
 
-    $ nano exercises/21/res_odbc.conf
-    $ sudo install -m 644 exercises/21/odbc.ini /etc/odbc.ini
-    $ sudo install -o asterisk -g asterisk -m 640 exercises/21/res_odbc.conf exercises/21/cdr_adaptive_odbc.conf /etc/asterisk/
-    $ sudo asterisk -rx "core restart now"
-    $ sudo asterisk -rx "odbc show"
+```bash
+nano exercises/21/res_odbc.conf
+```
+
+```bash
+sudo install -m 644 exercises/21/odbc.ini /etc/odbc.ini
+sudo install -o asterisk -g asterisk -m 640 exercises/21/res_odbc.conf exercises/21/cdr_adaptive_odbc.conf /etc/asterisk/
+sudo asterisk -rx "core restart now"
+sudo asterisk -rx "odbc show"
+```
+
+Output:
+
     ...
         Number of active connections: 1 (out of 1)
 
@@ -133,7 +153,11 @@ with 5502 for 102 and so on, then run `pjsip reload`.
 Make a few calls, then open the database. The `-p` asks for the password of
 `cdrreader`:
 
-    $ mariadb -u cdrreader -p asteriskcdr
+```bash
+mariadb -u cdrreader -p asteriskcdr
+```
+
+Output:
 
     SELECT start, src, dst, disposition, duration, billsec FROM cdr;
 
@@ -196,7 +220,9 @@ One page goes deeper, with more examples and homework:
 Write the queries into `exercises/21/homework/reports.sql.txt` and run the
 file:
 
-    $ mariadb -t -u cdrreader -p asteriskcdr < exercises/21/homework/reports.sql.txt
+```bash
+mariadb -t -u cdrreader -p asteriskcdr < exercises/21/homework/reports.sql.txt
+```
 
 ::: homework
 ### Problem 1 — Today

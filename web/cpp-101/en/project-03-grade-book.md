@@ -6,6 +6,22 @@ algorithms.
 
 ## What to build
 
+Input:
+
+```text
+add Keiko 88
+add Keiko 94
+add Arif 79.5
+add Budi 91
+add Budi 120
+add Arif ninety
+list
+top
+quit
+```
+
+Output:
+
     Commands: add NAME SCORE, list, top, quit
     > add Keiko 88
     > add Keiko 94
@@ -41,11 +57,23 @@ Requirements:
 `projects/03-grade-book/` has `starter.cpp`, with the command loop, and
 `finished.cpp`.
 
-    $ g++ -std=c++20 -Wall -Wextra -pedantic -o grade-book projects/03-grade-book/starter.cpp
-    $ ./grade-book
+```bash
+g++ -std=c++20 -Wall -Wextra -pedantic -o grade-book projects/03-grade-book/starter.cpp
+./grade-book
+```
 
 The starter compiles and runs. It reads commands, but `add` only says
 what it would do, and `list` and `top` are not there yet:
+
+Input:
+
+```text
+add Keiko 88
+list
+quit
+```
+
+Output:
 
     Commands: add NAME SCORE, list, top, quit
     > add Keiko 88
@@ -145,6 +173,16 @@ after a later change, such as a `remove-score` command.
 Test `list` with no students as well. It should print the header and
 nothing else:
 
+Input:
+
+```text
+list
+top
+quit
+```
+
+Output:
+
     Commands: add NAME SCORE, list, top, quit
     > list
     Name         Scores  Average   Best
@@ -194,6 +232,16 @@ The missing score is the surprising case. `std::cin >> score` does not
 stop at the end of the line. It waits for the next word, whatever line
 it is on:
 
+Input:
+
+```text
+add Keiko
+list
+quit
+```
+
+Output:
+
     Commands: add NAME SCORE, list, top, quit
     > add Keiko
     list
@@ -212,6 +260,15 @@ For an unknown command, the rest of the line must be skipped as well.
 Without that, `remove Keiko` would give two messages: one for `remove`,
 and one for `Keiko`, which the loop would read as the next command.
 With `skip_line`, there is one:
+
+Input:
+
+```text
+remove Keiko
+quit
+```
+
+Output:
 
     Commands: add NAME SCORE, list, top, quit
     > remove Keiko

@@ -89,7 +89,9 @@ detik, putar file suara, tutup telepon. Bab 9 menjelaskan setiap katanya.
 Pilih password dulu. Buka file yang ada di direktori home-mu dan ganti
 `CHANGE-ME-101`:
 
-    $ nano exercises/06/pjsip.conf
+```bash
+nano exercises/06/pjsip.conf
+```
 
 ::: warn
 Jangan pernah memakai password yang pendek atau seperti `101` untuk akun
@@ -102,17 +104,23 @@ menelepon dengan biayamu. Biarkan komputer yang memilihnya:
 Setiap password di file-file buku ini dimulai dengan `CHANGE-ME`. Dengan begitu
 kamu bisa mencari yang terlupa dengan satu perintah:
 
-    $ sudo grep -rn CHANGE-ME /etc/asterisk
+```bash
+sudo grep -rn CHANGE-ME /etc/asterisk
+```
 
 Sekarang pasang kedua file dan restart Asterisk. Restart adalah pilihan
 yang aman kalau port dan transport berubah:
 
-    $ sudo install -o asterisk -g asterisk -m 640 exercises/06/*.conf /etc/asterisk/
-    $ sudo asterisk -rx "core restart now"
+```bash
+sudo install -o asterisk -g asterisk -m 640 exercises/06/*.conf /etc/asterisk/
+sudo asterisk -rx "core restart now"
+```
 
 Periksa apakah akunnya ada:
 
-    $ sudo asterisk -rx "pjsip show endpoints"
+```bash
+sudo asterisk -rx "pjsip show endpoints"
+```
 
 Di bawah header yang panjang, tertulis:
 
@@ -150,7 +158,11 @@ alamat privat yang tidak ada di luar jaringan itu.
 Telepon seharusnya menampilkan bahwa ia sudah tersambung atau terdaftar.
 Tanyakan ke server:
 
-    $ sudo asterisk -rx "pjsip show contacts"
+```bash
+sudo asterisk -rx "pjsip show contacts"
+```
+
+Output:
 
       Contact:  101/sip:101@192.168.1.101:5060     0cd72af27e Avail         0.550
 
@@ -161,7 +173,9 @@ menjawab, dan 0.550 adalah waktu yang dibutuhkan dalam milidetik.
 
 Buka console Asterisk, supaya kamu bisa melihat apa yang terjadi:
 
-    $ sudo asterisk -rvvv
+```bash
+sudo asterisk -rvvv
+```
 
 Tekan **1000** di telepon. Kamu mendengar "Hello, world", dan console
 menampilkan setiap langkahnya:

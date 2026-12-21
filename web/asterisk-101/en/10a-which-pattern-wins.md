@@ -8,8 +8,10 @@ question does not come up.
 The contexts are in `exercises/10/practice/10a-pattern-test.conf`. No
 phone uses them. They are only there for `dialplan show`:
 
-    $ sudo install -o asterisk -g asterisk -m 640 exercises/10/practice/10a-pattern-test.conf /etc/asterisk/extensions.d/
-    $ sudo asterisk -rx "dialplan reload"
+```bash
+sudo install -o asterisk -g asterisk -m 640 exercises/10/practice/10a-pattern-test.conf /etc/asterisk/extensions.d/
+sudo asterisk -rx "dialplan reload"
+```
 
 ## Six patterns for one number
 
@@ -25,7 +27,12 @@ exten = 5501,1,NoOp(exactly 5501)
 
 5501 matches all of them. Ask which one is used:
 
-    $ sudo asterisk -rx "dialplan show 5501@pattern-test"
+```bash
+sudo asterisk -rx "dialplan show 5501@pattern-test"
+```
+
+Output:
+
       '5501' =>         1. NoOp(exactly 5501)
       '_550[1-4]' =>    1. NoOp(5501 to 5504)
       '_550X' =>        1. NoOp(550 and one digit)
@@ -80,7 +87,12 @@ exten = _55XX,1,NoOp(55XX)
 Most people say `_5X01`, because it has three fixed digits and the other
 one has only two. Asterisk says:
 
-    $ sudo asterisk -rx "dialplan show 5501@pattern-test-2"
+```bash
+sudo asterisk -rx "dialplan show 5501@pattern-test-2"
+```
+
+Output:
+
       '_55XX' =>        1. NoOp(55XX)
       '_5X01' =>        1. NoOp(5X01)
 
@@ -156,7 +168,9 @@ Test with more than the number you think of:
 For `_550[1-4]` these are 5502, 5501, 5504, 5500, 5505, 55011 and 550.
 One line of shell asks for all of them and prints only the winner:
 
-    $ for n in 5502 5501 5504 5500 5505 55011 550; do echo "$n:"; sudo asterisk -rx "dialplan show $n@pattern-test" | grep -m 1 "=>"; done
+```bash
+for n in 5502 5501 5504 5500 5505 55011 550; do echo "$n:"; sudo asterisk -rx "dialplan show $n@pattern-test" | grep -m 1 "=>"; done
+```
 
 `grep -m 1` stops after the first match. The first three numbers must show
 `_550[1-4]` or the exact `5501`, the others something else.

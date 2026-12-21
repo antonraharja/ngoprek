@@ -7,8 +7,10 @@ the 17th of August.
 
 The example is in `exercises/13/practice/13a-opening-hours.conf`:
 
-    $ sudo install -o asterisk -g asterisk -m 640 exercises/13/practice/13a-opening-hours.conf /etc/asterisk/extensions.d/
-    $ sudo asterisk -rx "dialplan reload"
+```bash
+sudo install -o asterisk -g asterisk -m 640 exercises/13/practice/13a-opening-hours.conf /etc/asterisk/extensions.d/
+sudo asterisk -rx "dialplan reload"
+```
 
 ## The four fields
 
@@ -82,8 +84,13 @@ phone rings in an empty office.
 each year, and the government adds days. Nobody wants to change the
 dialplan for that. Put these dates into AstDB, with the date as the key:
 
-    $ sudo asterisk -rx "database put holiday 2026-12-28 stocktaking"
-    $ sudo asterisk -rx "database show holiday"
+```bash
+sudo asterisk -rx "database put holiday 2026-12-28 stocktaking"
+sudo asterisk -rx "database show holiday"
+```
+
+Output:
+
     /holiday/2026-12-28                               : stocktaking
 
 The line in the dialplan, from the inside out:

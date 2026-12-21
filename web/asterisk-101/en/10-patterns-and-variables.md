@@ -125,9 +125,11 @@ error.
 
 The two dialplan files use the same extensions, so remove the old one:
 
-    $ sudo install -o asterisk -g asterisk -m 640 exercises/10/extensions.d/10-patterns.conf /etc/asterisk/extensions.d/
-    $ sudo rm /etc/asterisk/extensions.d/09-basics.conf
-    $ sudo asterisk -rx "dialplan reload"
+```bash
+sudo install -o asterisk -g asterisk -m 640 exercises/10/extensions.d/10-patterns.conf /etc/asterisk/extensions.d/
+sudo rm /etc/asterisk/extensions.d/09-basics.conf
+sudo asterisk -rx "dialplan reload"
+```
 
 ::: try-this
 Ask Asterisk which extension a number would use, without calling:

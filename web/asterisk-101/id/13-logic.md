@@ -113,13 +113,20 @@ benar, dan bagaimanapun hasilnya tetap lanjut ke baris berikutnya. Jadi
 
 ## Pasang dan coba
 
-    $ sudo install -o asterisk -g asterisk -m 640 exercises/13/extensions.d/*.conf /etc/asterisk/extensions.d/
-    $ sudo asterisk -rx "dialplan reload"
+```bash
+sudo install -o asterisk -g asterisk -m 640 exercises/13/extensions.d/*.conf /etc/asterisk/extensions.d/
+sudo asterisk -rx "dialplan reload"
+```
 
 Dari 102, tekan `*725503`. Kamu mendengar "call forwarding is set to", lalu
 nomornya. Lihat isi database:
 
-    $ sudo asterisk -rx "database show forward"
+```bash
+sudo asterisk -rx "database show forward"
+```
+
+Output:
+
     /forward/5502                                     : 5503
     1 results found.
 

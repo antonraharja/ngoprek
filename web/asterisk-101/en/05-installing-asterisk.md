@@ -21,9 +21,11 @@ you want a newer version or a part that the package leaves out.
 
 ## Install
 
-    $ sudo apt update
-    $ sudo apt install asterisk
-    $ systemctl status asterisk
+```bash
+sudo apt update
+sudo apt install asterisk
+systemctl status asterisk
+```
 
 The output should contain two things:
 
@@ -35,7 +37,12 @@ runs now. Press `q` to leave the status screen.
 
 Ask Asterisk itself for its version:
 
-    $ sudo asterisk -rx "core show version"
+```bash
+sudo asterisk -rx "core show version"
+```
+
+Output:
+
     Asterisk 22.5.2~dfsg+~cs6.15.60671435-1 built by nobody @ buildd.debian.org ...
 
 `asterisk -rx "..."` sends one command to the running Asterisk and prints
@@ -66,19 +73,25 @@ Two files do most of the work:
 The installed configuration files are full of examples and explanations.
 You will replace some of them, so copy the directory first:
 
-    $ sudo cp -a /etc/asterisk /etc/asterisk.original
+```bash
+sudo cp -a /etc/asterisk /etc/asterisk.original
+```
 
 When you want to read about an option, look in the original:
 
-    $ sudo less /etc/asterisk.original/pjsip.conf
+```bash
+sudo less /etc/asterisk.original/pjsip.conf
+```
 
 ## Room for your own files
 
 From Chapter 9 on, the configuration is split into small files in two
 directories. Create them now:
 
-    $ sudo install -d -o asterisk -g asterisk -m 750 /etc/asterisk/pjsip.d
-    $ sudo install -d -o asterisk -g asterisk -m 750 /etc/asterisk/extensions.d
+```bash
+sudo install -d -o asterisk -g asterisk -m 750 /etc/asterisk/pjsip.d
+sudo install -d -o asterisk -g asterisk -m 750 /etc/asterisk/extensions.d
+```
 
 `install -d` creates a directory with the owner and permissions you give
 it. Asterisk runs as the user `asterisk` and must be able to read the
@@ -88,7 +101,9 @@ In the next chapters you will copy files from your home directory to
 `/etc/asterisk` again and again, always with the same owner and
 permissions:
 
-    $ sudo install -o asterisk -g asterisk -m 640 FILE /etc/asterisk/
+```bash
+sudo install -o asterisk -g asterisk -m 640 FILE /etc/asterisk/
+```
 
 ## How a file is written
 
@@ -127,10 +142,21 @@ exten = 4051,1,Answer()
 
 Install it, load it, and look at what Asterisk has read:
 
-    $ sudo install -o asterisk -g asterisk -m 640 exercises/05/practice/extensions.conf /etc/asterisk/
-    $ sudo asterisk -rx "dialplan reload"
+```bash
+sudo install -o asterisk -g asterisk -m 640 exercises/05/practice/extensions.conf /etc/asterisk/
+sudo asterisk -rx "dialplan reload"
+```
+
+Output:
+
     Dialplan reloaded.
-    $ sudo asterisk -rx "dialplan show test"
+
+```bash
+sudo asterisk -rx "dialplan show test"
+```
+
+Output:
+
     [ Context 'test' created by 'pbx_config' ]
       '4051' =>         1. Answer()                                   [extensions.conf:5]
                         2. Hangup()                                   [extensions.conf:6]
@@ -146,8 +172,13 @@ Now add a second number to the file in your home directory with `nano`:
 
 Copy it, but "forget" the owner:
 
-    $ sudo install -m 640 exercises/05/practice/extensions.conf /etc/asterisk/
-    $ sudo asterisk -rx "dialplan reload"
+```bash
+sudo install -m 640 exercises/05/practice/extensions.conf /etc/asterisk/
+sudo asterisk -rx "dialplan reload"
+```
+
+Output:
+
     Dialplan reloaded.
 
 It looks the same as before. But `dialplan show test` still lists only 4051. The
@@ -173,8 +204,10 @@ We made other mistakes in the same file. Each time the answer was
 
 So make a habit of three steps: copy, reload, and **look**.
 
-    $ sudo asterisk -rx "dialplan show test"
-    $ sudo tail -n 5 /var/log/asterisk/messages.log
+```bash
+sudo asterisk -rx "dialplan show test"
+sudo tail -n 5 /var/log/asterisk/messages.log
+```
 
 For phones, the second step is `pjsip reload` and the third
 `pjsip show endpoints`. There, an unreadable file does leave a message:

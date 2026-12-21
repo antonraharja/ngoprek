@@ -106,7 +106,12 @@ ambil hanya baris-baris itu, lalu potong bagian depannya.
 
 **Solusi yang dikerjakan.**
 
-    $ grep -B1 'password=CHANGE-ME' exercises/11/pjsip.d/phones.conf | grep username | cut -d= -f2
+```bash
+grep -B1 'password=CHANGE-ME' exercises/11/pjsip.d/phones.conf | grep username | cut -d= -f2
+```
+
+Output:
+
     101
     102
     103

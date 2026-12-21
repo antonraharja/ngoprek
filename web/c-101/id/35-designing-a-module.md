@@ -527,8 +527,13 @@ int main(void) {
 
 Compile kedua file `.c`, seperti di Bab 25:
 
-    $ gcc -std=c17 -Wall -Wextra -pedantic -o stack exercises/35/01-stack/main.c exercises/35/01-stack/stack.c
-    $ printf '3\n1\n4\nfive\n1\n5\n' | ./stack
+```bash
+gcc -std=c17 -Wall -Wextra -pedantic -o stack exercises/35/01-stack/main.c exercises/35/01-stack/stack.c
+printf '3\n1\n4\nfive\n1\n5\n' | ./stack
+```
+
+Output:
+
     Skipping 'five'.
     5 numbers, the last one was 5.
     In reverse: 5 1 4 1 3
@@ -655,8 +660,13 @@ int main(void) {
 Compile dengan `-g -fsanitize=address` (Bab 30), supaya setiap kali
 test dijalankan juga menjadi pemeriksaan memori:
 
-    $ gcc -std=c17 -Wall -Wextra -pedantic -g -fsanitize=address -o test-stack exercises/35/01-stack/test_stack.c exercises/35/01-stack/stack.c
-    $ ./test-stack
+```bash
+gcc -std=c17 -Wall -Wextra -pedantic -g -fsanitize=address -o test-stack exercises/35/01-stack/test_stack.c exercises/35/01-stack/stack.c
+./test-stack
+```
+
+Output:
+
     All stack tests passed.
 
 Tidak ada `assert` yang gagal, dan AddressSanitizer tidak menemukan
@@ -665,7 +675,12 @@ akses yang salah atau kebocoran. Untuk melihat test yang gagal, rusak
 `*value = s->values[s->count - 1];`, sehingga ia membaca nilai puncak
 tapi tidak pernah mengambilnya. Compile dan jalankan test-nya lagi:
 
-    $ ./test-stack
+```bash
+./test-stack
+```
+
+Output:
+
     test-stack: exercises/35/01-stack/test_stack.c:40: test_last_in_first_out: Assertion `value == 20' failed.
     Aborted
 
@@ -940,8 +955,13 @@ int main(void) {
 }
 ```
 
-    $ gcc -std=c17 -Wall -Wextra -pedantic -o textbuf exercises/35/02-textbuf/main.c exercises/35/02-textbuf/textbuf.c
-    $ printf 'nasi goreng\nmie ayam\n\nsoto\ngado-gado\nes teh manis\n' | ./textbuf
+```bash
+gcc -std=c17 -Wall -Wextra -pedantic -o textbuf exercises/35/02-textbuf/main.c exercises/35/02-textbuf/textbuf.c
+printf 'nasi goreng\nmie ayam\n\nsoto\ngado-gado\nes teh manis\n' | ./textbuf
+```
+
+Output:
+
     5 parts, 52 characters:
     nasi goreng, mie ayam, soto, gado-gado, es teh manis
     ====================================================
@@ -997,7 +1017,12 @@ memeriksa apakah tanda kurung `( ) [ ] { }` di setiap baris input
 seimbang: push setiap kurung buka, lalu pop dan bandingkan di setiap
 kurung tutup.
 
-    $ printf '(a[1] + b) * c\n{[}]\nf(x))\nif (a[i] {\n' | ./brackets
+```bash
+printf '(a[1] + b) * c\n{[}]\nf(x))\nif (a[i] {\n' | ./brackets
+```
+
+Output:
+
     (a[1] + b) * c: balanced
     {[}]: '}' at column 3 does not match '['
     f(x)): ')' at column 5 has no opening bracket
@@ -1038,7 +1063,12 @@ kedua file itu, tulis `tally.h` dengan komentar di setiap fungsi, dan
 tulis `tally.c` dengan `struct tally` yang opaque dan menyimpan salinan
 setiap key. Lalu:
 
-    $ printf 'Ana\nBudi\nAna\nKeiko\n\nBudi\nAna\n' | ./votes
+```bash
+printf 'Ana\nBudi\nAna\nKeiko\n\nBudi\nAna\n' | ./votes
+```
+
+Output:
+
     Ana      3
     Budi     2
     Keiko    1

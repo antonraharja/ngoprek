@@ -873,6 +873,18 @@ nilai di ujung dan mengambilnya juga dari ujung. Tulis
 dan `bool pop(int values[], size_t *count, int *value)`, lalu tangani
 perintah `push N`, `pop`, dan `show`:
 
+Input:
+
+```text
+pop
+push 3
+push 8
+show
+pop
+```
+
+Output:
+
     A stack of up to 4 numbers.
     > pop
     Stack is empty.

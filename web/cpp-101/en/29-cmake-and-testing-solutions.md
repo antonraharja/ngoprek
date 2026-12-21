@@ -29,16 +29,30 @@ name `temperature` too. The name in `project` may differ from the name
 of the program. It names the whole project, which can have several
 targets.
 
-    $ cd exercises/29/homework/solutions/01-cmake
-    $ cmake -S . -B build
-    $ cmake --build build
+```bash
+cd exercises/29/homework/solutions/01-cmake
+cmake -S . -B build
+cmake --build build
+```
+
+Output:
+
     [ 33%] Building CXX object CMakeFiles/temperature.dir/main.cpp.o
     [ 66%] Building CXX object CMakeFiles/temperature.dir/temperature.cpp.o
     [100%] Linking CXX executable temperature
     [100%] Built target temperature
-    $ ./build/temperature
+
+```bash
+./build/temperature
+```
+
+Output:
+
     212
-    $ cd ../../../../..
+
+```bash
+cd ../../../../..
+```
 
 (The output of the first command is left out here.)
 
@@ -55,8 +69,13 @@ targets.
 Here is the first mistake, in the homework folder, with
 `add_executable(temperature main.cpp)`:
 
-    $ cd exercises/29/homework/01-cmake
-    $ cmake --build build
+```bash
+cd exercises/29/homework/01-cmake
+cmake --build build
+```
+
+Output:
+
     [ 50%] Building CXX object CMakeFiles/temperature.dir/main.cpp.o
     [100%] Linking CXX executable temperature
     /usr/bin/x86_64-linux-gnu-ld.bfd: CMakeFiles/temperature.dir/main.cpp.o: in function `main':
@@ -65,7 +84,10 @@ Here is the first mistake, in the homework folder, with
     gmake[2]: *** [CMakeFiles/temperature.dir/build.make:101: temperature] Error 1
     gmake[1]: *** [CMakeFiles/Makefile2:87: CMakeFiles/temperature.dir/all] Error 2
     gmake: *** [Makefile:91: all] Error 2
-    $ cd ../../../..
+
+```bash
+cd ../../../..
+```
 
 The compiler step works: `main.cpp` compiles, because the header
 declares `to_fahrenheit`. The link fails, because no object file
@@ -77,7 +99,12 @@ above them, as in Chapter 20.
 And the third mistake, in `exercises/29`, which has no
 `CMakeLists.txt`:
 
-    $ (cd exercises/29 && cmake -S . -B build)
+```bash
+(cd exercises/29 && cmake -S . -B build)
+```
+
+Output:
+
     CMake Error: The source directory "/home/budi/cpp-work/exercises/29" does not appear to contain CMakeLists.txt.
     Specify --help for usage, or press the help button on the CMake GUI.
 
@@ -101,8 +128,13 @@ The second and third check fail with the original function. It neither
 sorts nor averages. Run against the original `median.cpp`, the new
 checks report:
 
-    $ cd exercises/29/homework/02-find-the-bug
-    $ ctest --test-dir build --output-on-failure
+```bash
+cd exercises/29/homework/02-find-the-bug
+ctest --test-dir build --output-on-failure
+```
+
+Output:
+
     Test project /home/budi/cpp-work/exercises/29/homework/02-find-the-bug/build
         Start 1: median
     1/1 Test #1: median ...........................***Failed    0.00 sec
@@ -117,7 +149,10 @@ checks report:
     The following tests FAILED:
     	  1 - median (Failed)
     Errors while running CTest
-    $ cd ../../../..
+
+```bash
+cd ../../../..
+```
 
 Trace the original, which returns the element at position
 `size / 2` without sorting:

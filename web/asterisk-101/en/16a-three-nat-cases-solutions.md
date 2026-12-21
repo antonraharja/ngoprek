@@ -63,7 +63,9 @@ the `ACK` is missing, the server sends the `BYE`.
 
 **Worked solution.** Switch on the SIP log, make the call again, and use the ladder:
 
-    $ sudo bash exercises/15/ladder.sh /var/log/asterisk/full.log | tail -n 20
+```bash
+sudo bash exercises/15/ladder.sh /var/log/asterisk/full.log | tail -n 20
+```
 
 With a lost `ACK` you see `200 OK` many times with the same number, no `ACK` after
 it, and at the end `BYE` with an arrow *away* from the server. Then look at

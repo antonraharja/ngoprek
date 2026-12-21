@@ -120,7 +120,12 @@ int main(void) {
 }
 ```
 
-    $ printf '(a[1] + b) * c\n{[}]\nf(x))\nif (a[i] {\n' | ./brackets
+```bash
+printf '(a[1] + b) * c\n{[}]\nf(x))\nif (a[i] {\n' | ./brackets
+```
+
+Output:
+
     (a[1] + b) * c: balanced
     {[}]: '}' at column 3 does not match '['
     f(x)): ')' at column 5 has no opening bracket
@@ -556,7 +561,12 @@ int main(void) {
 }
 ```
 
-    $ ./test-queue
+```bash
+./test-queue
+```
+
+Output:
+
     All queue tests passed.
 
 **Kesalahan umum.**
@@ -788,12 +798,23 @@ hanya-baca (`t->entries` tidak bisa diubah), tapi tidak entry-entry
 yang ditunjuk `t->entries`. `const` tidak menembus pointer di dalam
 member. Karena `find_entry` `static`, hal ini tetap di dalam modul.
 
-    $ printf 'Ana\nBudi\nAna\nKeiko\n\nBudi\nAna\n' | ./votes
+```bash
+printf 'Ana\nBudi\nAna\nKeiko\n\nBudi\nAna\n' | ./votes
+```
+
+Output:
+
     Ana      3
     Budi     2
     Keiko    1
     6 votes for 3 names
-    $ ./test-tally
+
+```bash
+./test-tally
+```
+
+Output:
+
     All tally tests passed.
 
 **Kesalahan umum.**

@@ -246,7 +246,12 @@ berjalan melewati kurung kurawal penutup sebuah fungsi yang menjanjikan
 `int`. Apa yang terjadi sesudahnya adalah undefined behaviour. Dengan
 g++ 15, program berhenti di titik itu:
 
-    $ ./sign
+```bash
+./sign
+```
+
+Output:
+
     Illegal instruction (core dumped)
 
 Bahkan `1 -1` tidak muncul, padahal `sign(5)` dan `sign(-3)` berjalan
@@ -466,7 +471,12 @@ mengubahnya menjadi `int` 9, dan angka di belakang koma hilang. Opsi
 warning yang biasa tidak mengatakan apa-apa. `-Wconversion`
 mengatakannya:
 
-    $ g++ -std=c++20 -Wall -Wextra -pedantic -Wconversion -o surprise exercises/12/11-overload-surprise.cpp
+```bash
+g++ -std=c++20 -Wall -Wextra -pedantic -Wconversion -o surprise exercises/12/11-overload-surprise.cpp
+```
+
+Output:
+
     exercises/12/11-overload-surprise.cpp: In function ‘int main()’:
     exercises/12/11-overload-surprise.cpp:15:28: warning: conversion from ‘double’ to ‘int’ changes value from ‘9.6999999999999993e+0’ to ‘9’ [-Wfloat-conversion]
 

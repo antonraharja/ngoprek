@@ -7,8 +7,10 @@ menemukan sebuah kesalahan dengan cara itu.
 
 Contoh-contohnya ada di `exercises/09/practice/09b-reading.conf`:
 
-    $ sudo install -o asterisk -g asterisk -m 640 exercises/09/practice/09b-reading.conf /etc/asterisk/extensions.d/
-    $ sudo asterisk -rx "dialplan reload"
+```bash
+sudo install -o asterisk -g asterisk -m 640 exercises/09/practice/09b-reading.conf /etc/asterisk/extensions.d/
+sudo asterisk -rx "dialplan reload"
+```
 
 ## Extension-nya
 

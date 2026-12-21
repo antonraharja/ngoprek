@@ -15,8 +15,13 @@ Teksnya mengandung spasi, jadi perlu tanda kutip. Untuk menghitung, ada opsi
 
 **Solusi yang dikerjakan.**
 
-    $ grep 'NO ANSWER' exercises/02/calls.log
-    $ grep -c 'NO ANSWER' exercises/02/calls.log
+```bash
+grep 'NO ANSWER' exercises/02/calls.log
+grep -c 'NO ANSWER' exercises/02/calls.log
+```
+
+Output:
+
     9
 
 **Kesalahan umum.**
@@ -34,7 +39,12 @@ hanya kolom yang kamu perlukan, yaitu penelepon di kolom 2, lalu hitung.
 
 **Solusi yang dikerjakan.**
 
-    $ cut -d';' -f2 exercises/02/calls.log | grep -c 5503
+```bash
+cut -d';' -f2 exercises/02/calls.log | grep -c 5503
+```
+
+Output:
+
     14
 
 **Kesalahan umum.** `grep -c 5503` pada seluruh file menghasilkan 23, yaitu
@@ -50,7 +60,12 @@ baris yang sama.
 
 **Solusi yang dikerjakan.**
 
-    $ cut -d' ' -f1 exercises/02/calls.log | sort | uniq -c
+```bash
+cut -d' ' -f1 exercises/02/calls.log | sort | uniq -c
+```
+
+Output:
+
          20 2026-12-07
          20 2026-12-08
 
@@ -67,7 +82,12 @@ terlama ada di baris terakhir. Lalu cetak hanya baris terakhir.
 
 **Solusi yang dikerjakan.**
 
-    $ sort -t';' -k5 -n exercises/02/calls.log | tail -n 1
+```bash
+sort -t';' -k5 -n exercises/02/calls.log | tail -n 1
+```
+
+Output:
+
     2026-12-08 10:14:17;5501;5504;ANSWERED;390
 
 **Kesalahan umum.** Tidak memakai `-n`. Tanpa itu, `sort` membandingkan teks

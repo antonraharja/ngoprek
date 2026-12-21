@@ -7,18 +7,30 @@ menjelaskan bagian-bagian yang penting.
 
 ## Nyalakan log SIP
 
-    pbx*CLI> pjsip set logger on
+Input:
+
+```text
+pjsip set logger on
+```
 
 Sekarang setiap pesan muncul di console. Di server yang sibuk, pilih satu
 telepon saja. Matikan dulu log-nya, karena kalau tidak, semuanya tetap
 ditampilkan:
 
-    pbx*CLI> pjsip set logger off
-    pbx*CLI> pjsip set logger host 192.168.1.101
+Input:
+
+```text
+pjsip set logger off
+pjsip set logger host 192.168.1.101
+```
 
 dan matikan kalau sudah selesai:
 
-    pbx*CLI> pjsip set logger off
+Input:
+
+```text
+pjsip set logger off
+```
 
 ## Request dan response
 
@@ -146,8 +158,10 @@ yang sama, jawabannya `488 Not Acceptable Here`.
 Membaca teks panjang di console itu melelahkan. `sngrep` menampilkan SIP
 sebagai daftar panggilan dengan tanda panah:
 
-    $ sudo apt install sngrep
-    $ sudo sngrep
+```bash
+sudo apt install sngrep
+sudo sngrep
+```
 
 Setiap baris adalah satu percakapan. Pilih sebuah `INVITE` dengan tombol panah
 lalu tekan Enter. Kamu melihat pesan-pesannya sebagai panah di antara dua
@@ -161,10 +175,16 @@ dilihat atau diabaikan oleh Asterisk juga ditampilkan.
 
 `tcpdump` menulis lalu lintas jaringan ke sebuah file:
 
-    $ sudo apt install tcpdump
-    $ sudo tcpdump -i any -w call.pcap udp port 5060
-    (lakukan panggilan, lalu tekan Ctrl+C)
-    $ sudo sngrep -I call.pcap
+```bash
+sudo apt install tcpdump
+sudo tcpdump -i any -w call.pcap udp port 5060
+```
+
+Lakukan panggilan, lalu tekan Ctrl+C untuk menghentikan `tcpdump`. Buka file-nya:
+
+```bash
+sudo sngrep -I call.pcap
+```
 
 Program Wireshark di komputermu sendiri bisa membuka file yang sama. Format ini
 juga yang diminta provider saat kamu melaporkan masalah.

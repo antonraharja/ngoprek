@@ -87,9 +87,14 @@ g++ bisa memasang pemeriksaan ke dalam program. Tambahkan opsi ini:
   aturan lainnya.
 - `-g` menambahkan nomor baris ke pesannya.
 
+```bash
+g++ -std=c++20 -Wall -Wextra -pedantic -g -fsanitize=address,undefined -o moved exercises/24/01-use-after-free.cpp
+./moved 2>&1 | head -5
 ```
-$ g++ -std=c++20 -Wall -Wextra -pedantic -g -fsanitize=address,undefined -o moved exercises/24/01-use-after-free.cpp
-$ ./moved 2>&1 | head -5
+
+Output:
+
+```text
 =================================================================
 ==4711==ERROR: AddressSanitizer: heap-use-after-free on address 0x75f2309e0010 at pc 0x5
 READ of size 4 at 0x75f2309e0010 thread T0
@@ -110,7 +115,12 @@ Lebih ke bawah, laporannya juga menyebutkan di mana memorinya dilepaskan:
 di dalam `push_back`. Laporan itu punya tiga daftar fungsi, dan setiap
 daftar punya satu baris di file-mu. Kalau disaring ke baris-baris itu:
 
-    $ ./moved 2>&1 | grep -E "^freed|^previously|in main "
+```bash
+./moved 2>&1 | grep -E "^freed|^previously|in main "
+```
+
+Output:
+
         #0 0x5581c0de in main exercises/24/01-use-after-free.cpp:13
     freed by thread T0 here:
         #9 0x5581c0de in main exercises/24/01-use-after-free.cpp:12
@@ -143,8 +153,13 @@ jangan sertakan di versi yang kamu berikan ke orang lain.
 Sanitizer juga menangkap dangling pointer dari bagian sebelumnya, saat
 program berjalan, tanpa bergantung pada warning:
 
-    $ g++ -std=c++20 -g -fsanitize=address,undefined -o dangling exercises/24/06-dangling-scope.cpp
-    $ ./dangling 2>&1 | grep -E "ERROR|'number'"
+```bash
+g++ -std=c++20 -g -fsanitize=address,undefined -o dangling exercises/24/06-dangling-scope.cpp
+./dangling 2>&1 | grep -E "ERROR|'number'"
+```
+
+Output:
+
     ==4711==ERROR: AddressSanitizer: stack-use-after-scope on address 0x6c6d236f0020 at pc 0
         [32, 36) 'number' (line 12) <== Memory access at offset 32 is inside this variable
 
@@ -156,8 +171,13 @@ dan baris tempat variabel itu didefinisikan.
 
 `exercises/24/02-overflow.cpp` mengalikan 1 sampai 13:
 
-    $ g++ -std=c++20 -g -fsanitize=address,undefined -o overflow exercises/24/02-overflow.cpp
-    $ ./overflow
+```bash
+g++ -std=c++20 -g -fsanitize=address,undefined -o overflow exercises/24/02-overflow.cpp
+./overflow
+```
+
+Output:
+
     exercises/24/02-overflow.cpp:11:17: runtime error: signed integer overflow: 479001600 * 13 cannot be represented in type 'int'
     1932053504
 
@@ -186,8 +206,13 @@ Jangan mengandalkan yang pertama. Program profesional di-compile dengan
 optimisasi, dan pemeriksaan itu tidak ada lagi. Dengan `-O2`, tingkat
 optimisasi yang dipakai untuk rilis, program mencetak sebuah jumlah:
 
-    $ g++ -std=c++20 -O2 -o fast exercises/24/03-out-of-bounds.cpp
-    $ ./fast
+```bash
+g++ -std=c++20 -O2 -o fast exercises/24/03-out-of-bounds.cpp
+./fast
+```
+
+Output:
+
     60
 
 Output-nya terlihat benar, padahal programnya tetap salah. Program itu
@@ -209,8 +234,13 @@ for (std::size_t i = 0; i <= scores.size(); ++i) {
 }
 ```
 
-    $ g++ -std=c++20 -Wall -Wextra -pedantic -o at exercises/24/07-at.cpp
-    $ ./at
+```bash
+g++ -std=c++20 -Wall -Wextra -pedantic -o at exercises/24/07-at.cpp
+./at
+```
+
+Output:
+
     terminate called after throwing an instance of 'std::out_of_range'
       what():  vector::_M_range_check: __n (which is 3) >= this->size() (which is 3)
     Aborted (core dumped)
@@ -228,12 +258,35 @@ logika yang salah. `exercises/24/04-debug-me.cpp` seharusnya mencetak
 suhu tertinggi dari -5, -2, dan -9. Yang dicetak malah 0.
 
 **Debugger** menjalankan program langkah demi langkah dan menampilkan
-variabel-variabelnya. Compile dengan `-g`, lalu jalankan gdb:
+variabel-variabelnya. Compile dengan `-g`, lalu jalankan gdb. `-q` menghilangkan teks pembuka gdb:
+
+```bash
+g++ -std=c++20 -Wall -Wextra -pedantic -g -o debug-me exercises/24/04-debug-me.cpp
+gdb -q ./debug-me
+```
+
+Output:
 
     Reading symbols from ./debug-me...
-    (gdb) break highest
+
+Input:
+
+```text
+break highest
+```
+
+Output:
+
     Breakpoint 1 at 0x1299: file exercises/24/04-debug-me.cpp, line 9.
-    (gdb) run
+
+Input:
+
+```text
+run
+```
+
+Output:
+
     Starting program: /home/budi/cpp-work/debug-me
     [Thread debugging using libthread_db enabled]
     Using host libthread_db library "/usr/lib/x86_64-linux-gnu/libthread_db.so.1".
@@ -241,19 +294,75 @@ variabel-variabelnya. Compile dengan `-g`, lalu jalankan gdb:
     Breakpoint 1, highest (values=std::vector of length 3, capacity 3 = {...})
         at exercises/24/04-debug-me.cpp:9
     9	int highest(const std::vector<int>& values) {
-    (gdb) next
+
+Input:
+
+```text
+next
+```
+
+Output:
+
     10	    int best = 0;
-    (gdb) print best
+
+Input:
+
+```text
+print best
+```
+
+Output:
+
     $1 = 1431655638
-    (gdb) next
+
+Input:
+
+```text
+next
+```
+
+Output:
+
     11	    for (int value : values) {
-    (gdb) next
+
+Input:
+
+```text
+next
+```
+
+Output:
+
     12	        if (value > best) {
-    (gdb) print value
+
+Input:
+
+```text
+print value
+```
+
+Output:
+
     $2 = -5
-    (gdb) print best
+
+Input:
+
+```text
+print best
+```
+
+Output:
+
     $3 = 0
-    (gdb) quit
+
+Input:
+
+```text
+quit
+```
+
+Output:
+
     A debugging session is active.
 
     	Inferior 1 [process 108816] will be killed.
@@ -300,8 +409,25 @@ int main() {
     print_score(find_player(players, "Sari"));
 ```
 
+Compile dengan `-g` dan jalankan di gdb:
+
+```bash
+g++ -std=c++20 -Wall -Wextra -pedantic -g -o crash exercises/24/08-crash.cpp
+gdb -q ./crash
+```
+
+Output:
+
     Reading symbols from ./crash...
-    (gdb) run
+
+Input:
+
+```text
+run
+```
+
+Output:
+
     Starting program: /home/budi/cpp-work/crash
     [Thread debugging using libthread_db enabled]
     Using host libthread_db library "/usr/lib/x86_64-linux-gnu/libthread_db.so.1".
@@ -310,11 +436,27 @@ int main() {
     Program received signal SIGSEGV, Segmentation fault.
     0x0000555555556402 in print_score (player=0x0) at exercises/24/08-crash.cpp:25
     25	    std::cout << player->score << " points for " << player->name << std::endl;
-    (gdb) bt
+
+Input:
+
+```text
+bt
+```
+
+Output:
+
     #0  0x0000555555556402 in print_score (player=0x0)
         at exercises/24/08-crash.cpp:25
     #1  0x0000555555556679 in main () at exercises/24/08-crash.cpp:31
-    (gdb) quit
+
+Input:
+
+```text
+quit
+```
+
+Output:
+
     A debugging session is active.
 
     	Inferior 1 [process 108875] will be killed.
@@ -355,13 +497,24 @@ int highest(const std::vector<int>& values) {
 }
 ```
 
-    $ g++ -std=c++20 -Wall -Wextra -pedantic -o print-debug exercises/24/09-print-debug.cpp
-    $ ./print-debug
+```bash
+g++ -std=c++20 -Wall -Wextra -pedantic -o print-debug exercises/24/09-print-debug.cpp
+./print-debug
+```
+
+Output:
+
     value -5, best 0
     value -2, best 0
     value -9, best 0
     0
-    $ ./print-debug 2>/dev/null
+
+```bash
+./print-debug 2>/dev/null
+```
+
+Output:
+
     0
 
 Tiga baris debug itu langsung menunjukkan bahwa `best` tidak pernah
@@ -408,8 +561,13 @@ vector kosong. Itu tugas siapa pun yang memanggilnya.
 Build rilis biasanya mendefinisikan `NDEBUG`, dan dengan begitu setiap
 `assert` dibuang dari program:
 
-    $ g++ -std=c++20 -DNDEBUG -o assert-off exercises/24/05-assert.cpp
-    $ ./assert-off
+```bash
+g++ -std=c++20 -DNDEBUG -o assert-off exercises/24/05-assert.cpp
+./assert-off
+```
+
+Output:
+
     5
     -nan
 

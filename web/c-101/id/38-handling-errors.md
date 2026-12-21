@@ -271,9 +271,20 @@ int main(int argc, char *argv[]) {
 }
 ```
 
-    $ ./which-failure exercises/36/poem.txt
+```bash
+./which-failure exercises/36/poem.txt
+```
+
+Output:
+
     exercises/36/poem.txt: 208 bytes
-    $ ./which-failure missing.txt
+
+```bash
+./which-failure missing.txt
+```
+
+Output:
+
     which-failure: missing.txt: No such file or directory
 
 - **`READ_OK` adalah enumerator pertama**, jadi nilainya 0. Setiap
@@ -363,13 +374,36 @@ Linux punya file yang selalu berperilaku seperti disk penuh,
 `/dev/full`. Menulis ke sana gagal dengan "No space left on device",
 yang membuatnya cocok untuk men-test pemeriksaan penulisan:
 
-    $ ./save-numbers numbers.txt
+```bash
+./save-numbers numbers.txt
+```
+
+Output:
+
     Wrote 1000 numbers to numbers.txt.
-    $ ./save-numbers /dev/full
+
+```bash
+./save-numbers /dev/full
+```
+
+Output:
+
     save-numbers: /dev/full: No space left on device
-    $ ./save-numbers no-dir/numbers.txt
+
+```bash
+./save-numbers no-dir/numbers.txt
+```
+
+Output:
+
     save-numbers: no-dir/numbers.txt: No such file or directory
-    $ ./save-numbers /numbers.txt
+
+```bash
+./save-numbers /numbers.txt
+```
+
+Output:
+
     save-numbers: /numbers.txt: Permission denied
 
 Dengan `/dev/full`, `fopen` berhasil, dan seribu `fprintf` juga
@@ -418,13 +452,36 @@ menyelesaikan tugasnya, dan Bab 37 menuliskannya sebagai
 `EXIT_FAILURE`. Nilai itu adalah **exit status** program: shell
 menyimpannya di `$?` sampai perintah berikutnya selesai.
 
-    $ ./save-numbers numbers.txt
+```bash
+./save-numbers numbers.txt
+```
+
+Output:
+
     Wrote 1000 numbers to numbers.txt.
-    $ echo $?
+
+```bash
+echo $?
+```
+
+Output:
+
     0
-    $ ./save-numbers /dev/full
+
+```bash
+./save-numbers /dev/full
+```
+
+Output:
+
     save-numbers: /dev/full: No space left on device
-    $ echo $?
+
+```bash
+echo $?
+```
+
+Output:
+
     1
 
 0 berarti berhasil; nilai lain berarti gagal. `EXIT_SUCCESS` adalah 0
@@ -438,12 +495,29 @@ Shell memakai status untuk memutuskan apa yang dijalankan berikutnya.
 `&&` menjalankan perintah kedua hanya kalau yang pertama berhasil,
 `||` hanya kalau gagal:
 
-    $ ./save-numbers out.txt && echo saved
+```bash
+./save-numbers out.txt && echo saved
+```
+
+Output:
+
     Wrote 1000 numbers to out.txt.
     saved
-    $ ./save-numbers /dev/full && echo saved
+
+```bash
+./save-numbers /dev/full && echo saved
+```
+
+Output:
+
     save-numbers: /dev/full: No space left on device
-    $ ./save-numbers /dev/full || echo "not saved"
+
+```bash
+./save-numbers /dev/full || echo "not saved"
+```
+
+Output:
+
     save-numbers: /dev/full: No space left on device
     not saved
 
@@ -639,7 +713,12 @@ int main(void) {
 }
 ```
 
-    $ printf '42\n-17\n  8\n12abc\n12 \n\nabc\n+5\n0x1F\n2147483647\n2147483648\n-2147483648\n-2147483649\n99999999999999999999\n' | ./parse-int
+```bash
+printf '42\n-17\n  8\n12abc\n12 \n\nabc\n+5\n0x1F\n2147483647\n2147483648\n-2147483648\n-2147483649\n99999999999999999999\n' | ./parse-int
+```
+
+Output:
+
     [42] -> 42
     [-17] -> -17
     [  8] -> 8
@@ -814,14 +893,37 @@ int main(int argc, char *argv[]) {
 }
 ```
 
-    $ ./copy exercises/38/06-cleanup.c copy.txt
-    $ echo $?
+```bash
+./copy exercises/38/06-cleanup.c copy.txt
+echo $?
+```
+
+Output:
+
     0
-    $ ./copy notes.txt copy.txt
+
+```bash
+./copy notes.txt copy.txt
+```
+
+Output:
+
     copy: notes.txt: No such file or directory
-    $ ./copy exercises/38/06-cleanup.c /dev/full
+
+```bash
+./copy exercises/38/06-cleanup.c /dev/full
+```
+
+Output:
+
     copy: /dev/full: No space left on device
-    $ ./copy exercises/38 copy.txt
+
+```bash
+./copy exercises/38 copy.txt
+```
+
+Output:
+
     copy: exercises/38: Is a directory
 
 Cara kerjanya:
@@ -920,11 +1022,22 @@ int main(void) {
 }
 ```
 
-    $ ./assert
+```bash
+./assert
+```
+
+Output:
+
     Average of 4: 77.25
     assert: exercises/38/07-assert.c:14: average: Assertion `count > 0' failed.
     Aborted (core dumped)
-    $ echo $?
+
+```bash
+echo $?
+```
+
+Output:
+
     134
 
 Pesannya menyebut kondisi yang gagal dan di mana, yaitu tempat untuk
@@ -964,8 +1077,13 @@ Kalau nama `NDEBUG` didefinisikan, setiap `assert` dihapus dari
 program sebelum di-compile: tidak ada biayanya dan tidak memeriksa
 apa-apa. `-DNDEBUG` di baris perintah mendefinisikannya:
 
-    $ gcc -std=c17 -Wall -Wextra -pedantic -DNDEBUG -o assert exercises/38/07-assert.c
-    $ ./assert
+```bash
+gcc -std=c17 -Wall -Wextra -pedantic -DNDEBUG -o assert exercises/38/07-assert.c
+./assert
+```
+
+Output:
+
     Average of 4: 77.25
     Average of 0: -nan
 
@@ -1035,10 +1153,21 @@ satu pun pemanggilannya. Tambahkan pemeriksaan pada setiap pemanggilan
 yang bisa gagal, dengan pesan `number-lines: FILE: alasan` di
 `stderr`, dan `EXIT_FAILURE`:
 
-    $ ./number-lines exercises/38/homework/scores.txt numbered.txt
-    $ ./number-lines missing.txt numbered.txt
+```bash
+./number-lines exercises/38/homework/scores.txt numbered.txt
+./number-lines missing.txt numbered.txt
+```
+
+Output:
+
     number-lines: missing.txt: No such file or directory
-    $ ./number-lines exercises/38/homework/scores.txt /dev/full
+
+```bash
+./number-lines exercises/38/homework/scores.txt /dev/full
+```
+
+Output:
+
     number-lines: /dev/full: No space left on device
 
 ### Soal 3 — Statistik nilai
@@ -1050,10 +1179,21 @@ Baris yang salah menghentikannya dengan nama file dan nomor baris.
 File dan list-nya sama-sama perlu dibereskan di setiap jalur; pakai
 `goto cleanup`:
 
-    $ ./score-stats exercises/38/homework/scores.txt
+```bash
+./score-stats exercises/38/homework/scores.txt
+```
+
+Output:
+
     5 scores: 65 71 78 88 92
     Average: 78.80
-    $ ./score-stats exercises/38/homework/bad-scores.txt
+
+```bash
+./score-stats exercises/38/homework/bad-scores.txt
+```
+
+Output:
+
     score-stats: exercises/38/homework/bad-scores.txt:4: not a whole number: [8O]
 
 ### Soal 4 — Assert atau pemeriksaan?
@@ -1064,7 +1204,12 @@ lalu build dengan `-DNDEBUG` dan jalankan lagi dengan input yang sama.
 Lalu perbaiki: baris yang salah mendapat pesan dan program berlanjut,
 dan exit status-nya `EXIT_FAILURE` kalau ada baris yang salah:
 
-    $ printf '95\n71\nabc\n150\n58\n' | ./grades
+```bash
+printf '95\n71\nabc\n150\n58\n' | ./grades
+```
+
+Output:
+
     95 A
     71 C
     grades: line 3: not a score from 0 to 100: [abc]
@@ -1079,13 +1224,36 @@ kegagalan mendapat pesannya sendiri dan `EXIT_FAILURE`: angka yang
 salah, operator yang tidak dikenal, pembagian dengan nol, dan hasil
 yang tidak muat di `int`:
 
-    $ ./calc 6 x 7
+```bash
+./calc 6 x 7
+```
+
+Output:
+
     42
-    $ ./calc 12 % 5
+
+```bash
+./calc 12 % 5
+```
+
+Output:
+
     calc: unknown operator: %
-    $ ./calc 7 / 0
+
+```bash
+./calc 7 / 0
+```
+
+Output:
+
     calc: division by zero
-    $ ./calc 2147483647 + 1
+
+```bash
+./calc 2147483647 + 1
+```
+
+Output:
+
     calc: result does not fit in an int
 :::
 

@@ -62,7 +62,9 @@ like an FXO. If the port type is FXS, write `fxo_ks`. If it is FXO, write
 
 ## Install
 
-    $ sudo apt install dahdi dahdi-dkms asterisk-dahdi linux-headers-generic
+```bash
+sudo apt install dahdi dahdi-dkms asterisk-dahdi linux-headers-generic
+```
 
 - `dahdi-dkms` builds the kernel driver on your server. It is built again
   after every kernel update, which is why the kernel headers are needed.
@@ -74,7 +76,9 @@ missing firmware, install it.
 
 Find the card:
 
-    $ sudo dahdi_hardware
+```bash
+sudo dahdi_hardware
+```
 
 It prints one line per card, with the name of its driver. If it prints
 nothing, the card is not recognised: check that it is in the slot
@@ -86,8 +90,10 @@ The driver must be loaded first. Restart the server once after the
 installation, or load the driver that `dahdi_hardware` named with
 `sudo modprobe`. Then:
 
-    $ sudo dahdi_genconf
-    $ sudo dahdi_cfg -vv
+```bash
+sudo dahdi_genconf
+sudo dahdi_cfg -vv
+```
 
 `dahdi_genconf` looks at the hardware and writes two files:
 `/etc/dahdi/system.conf` for the driver and
@@ -160,10 +166,12 @@ the one that is free.
 
 Restart Asterisk and look:
 
-    $ sudo install -o asterisk -g asterisk -m 640 exercises/20/chan_dahdi.conf /etc/asterisk/
-    $ sudo chown asterisk:asterisk /etc/asterisk/dahdi-channels.conf
-    $ sudo asterisk -rx "core restart now"
-    $ sudo asterisk -rx "dahdi show channels"
+```bash
+sudo install -o asterisk -g asterisk -m 640 exercises/20/chan_dahdi.conf /etc/asterisk/
+sudo chown asterisk:asterisk /etc/asterisk/dahdi-channels.conf
+sudo asterisk -rx "core restart now"
+sudo asterisk -rx "dahdi show channels"
+```
 
 ## The dialplan
 

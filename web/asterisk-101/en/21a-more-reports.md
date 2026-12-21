@@ -11,10 +11,12 @@ Your own database has only a few test calls. `21a-sample-calls.sql.txt` has
 made-up records for November 2026, 316 calls in an office like ours. They go
 into a separate database, `cdrpractice`:
 
-    $ cd exercises/21/practice
-    $ sudo mariadb < 21a-sample-calls.sql.txt
-    $ sudo mariadb cdrpractice < 21a-calls-view.sql.txt
-    $ mariadb -u cdrreader -p cdrpractice
+```bash
+cd exercises/21/practice
+sudo mariadb < 21a-sample-calls.sql.txt
+sudo mariadb cdrpractice < 21a-calls-view.sql.txt
+mariadb -u cdrreader -p cdrpractice
+```
 
 The second file is explained below. All queries on this page are also in
 `exercises/21/practice/21a-reports.sql.txt`.
@@ -185,14 +187,18 @@ agreement. Ask before you send report 5 to anybody.
 `mariadb` draws a table only on the screen. With `>` it writes columns that
 are separated by tabs. Every spreadsheet program opens such a file:
 
-    $ mariadb -u cdrreader -p cdrpractice -e "SELECT * FROM calls WHERE direction = 'in'" > incoming.tsv
+```bash
+mariadb -u cdrreader -p cdrpractice -e "SELECT * FROM calls WHERE direction = 'in'" > incoming.tsv
+```
 
 In the import window, set the columns `src` and `dst` to *text*. Otherwise
 the program takes `084000000012` for a number and removes the 0.
 
 For the real records, create the view there as well:
 
-    $ sudo mariadb asteriskcdr < 21a-calls-view.sql.txt
+```bash
+sudo mariadb asteriskcdr < 21a-calls-view.sql.txt
+```
 
 ## Delete old records
 
@@ -200,8 +206,10 @@ For the real records, create the view there as well:
 do it. Decide first how long the records are needed. Look before you delete,
 for example with twelve months:
 
-    $ sudo mariadb asteriskcdr -e "SELECT COUNT(*) FROM cdr WHERE start < NOW() - INTERVAL 12 MONTH"
-    $ sudo mariadb asteriskcdr -e "DELETE FROM cdr WHERE start < NOW() - INTERVAL 12 MONTH"
+```bash
+sudo mariadb asteriskcdr -e "SELECT COUNT(*) FROM cdr WHERE start < NOW() - INTERVAL 12 MONTH"
+sudo mariadb asteriskcdr -e "DELETE FROM cdr WHERE start < NOW() - INTERVAL 12 MONTH"
+```
 
 Both lines have the same condition. Remember `Master.csv`: it contains the
 same data and is not affected by this.

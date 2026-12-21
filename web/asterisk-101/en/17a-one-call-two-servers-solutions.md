@@ -11,7 +11,9 @@ Try every problem on your own first. For the recordings, start with
 end with `404`. Is there a `100 Trying` before it? Then compare the
 `Reason` header:
 
-    $ grep Reason exercises/17/homework/17a-01-call-a.txt
+```bash
+grep Reason exercises/17/homework/17a-01-call-a.txt
+```
 
 **Worked solution.**
 

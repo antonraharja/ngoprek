@@ -8,7 +8,9 @@ and what the typical mistakes look like.
 The examples are in `exercises/07/practice/07a-dial.conf`. Copy the file, and add one line
 to the end of `/etc/asterisk/extensions.conf`:
 
-    $ sudo install -o asterisk -g asterisk -m 640 exercises/07/practice/07a-dial.conf /etc/asterisk/
+```bash
+sudo install -o asterisk -g asterisk -m 640 exercises/07/practice/07a-dial.conf /etc/asterisk/
+```
 
 ```ini
 #include "07a-dial.conf"
@@ -16,7 +18,9 @@ to the end of `/etc/asterisk/extensions.conf`:
 
 `#include` reads another file at this place. Then reload:
 
-    $ sudo asterisk -rx "dialplan reload"
+```bash
+sudo asterisk -rx "dialplan reload"
+```
 
 You need three accounts: 101 calls, 102 and 103 ring. One device is enough for 102 and 103
 if you change its account.

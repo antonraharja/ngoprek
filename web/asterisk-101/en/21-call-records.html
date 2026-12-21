@@ -169,8 +169,10 @@ them in a database, and ask questions.</p>
 there</h2>
 <p>Without any configuration, Asterisk writes one line per record to
 <code>/var/log/asterisk/cdr-csv/Master.csv</code>:</p>
-<pre><code>$ sudo tail -n 1 /var/log/asterisk/cdr-csv/Master.csv
-&quot;&quot;,&quot;5501&quot;,&quot;5502&quot;,&quot;office&quot;,&quot;&quot;&quot;Front Desk&quot;&quot; &lt;5501&gt;&quot;,&quot;PJSIP/101-0000000b&quot;,&quot;PJSIP/102-0000000c&quot;,&quot;Dial&quot;,&quot;PJSIP/102,20&quot;,&quot;2026-12-12 01:58:01&quot;,,&quot;2026-12-12 01:58:01&quot;,0,0,&quot;BUSY&quot;,...</code></pre>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> tail <span class="at">-n</span> 1 /var/log/asterisk/cdr-csv/Master.csv</span></code></pre></div>
+<p>Output:</p>
+<pre><code>&quot;&quot;,&quot;5501&quot;,&quot;5502&quot;,&quot;office&quot;,&quot;&quot;&quot;Front Desk&quot;&quot; &lt;5501&gt;&quot;,&quot;PJSIP/101-0000000b&quot;,&quot;PJSIP/102-0000000c&quot;,&quot;Dial&quot;,&quot;PJSIP/102,20&quot;,&quot;2026-12-12 01:58:01&quot;,,&quot;2026-12-12 01:58:01&quot;,0,0,&quot;BUSY&quot;,...</code></pre>
 <p>That is enough for a quick look. The times in this file are in UTC,
 not in your time zone. For questions, a database is better.</p>
 <h2 id="what-a-record-contains">What a record contains</h2>
@@ -235,64 +237,70 @@ Asterisk answered, not that a person did. When a person answered,
 <code>dstchannel</code> is filled in as well.</li>
 </ul>
 <h2 id="install-the-database">Install the database</h2>
-<pre><code>$ sudo apt install mariadb-server odbc-mariadb</code></pre>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> apt install mariadb-server odbc-mariadb</span></code></pre></div>
 <p>MariaDB is the database. <strong>ODBC</strong> is the standard
 connection that Asterisk uses to reach it.</p>
 <p><a class="src-link" href="../exercises/21/cdr.sql.txt" target="_blank" rel="noopener"><code>exercises/21/cdr.sql.txt</code></a> creates the database, one
 table, and two users:</p>
-<div class="sourceCode" id="cb3"><pre
-class="sourceCode sql"><code class="sourceCode sql"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co">-- Asterisk can only add records.</span></span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="kw">CREATE</span> <span class="fu">USER</span> <span class="st">&#39;asterisk&#39;</span>@<span class="st">&#39;localhost&#39;</span> <span class="kw">IDENTIFIED</span> <span class="kw">BY</span> <span class="st">&#39;CHANGE-ME-writer&#39;</span>;</span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="kw">GRANT</span> <span class="kw">SELECT</span>, <span class="kw">INSERT</span> <span class="kw">ON</span> asteriskcdr.cdr <span class="kw">TO</span> <span class="st">&#39;asterisk&#39;</span>@<span class="st">&#39;localhost&#39;</span>;</span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="co">-- People and reports can only read them.</span></span>
-<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="kw">CREATE</span> <span class="fu">USER</span> <span class="st">&#39;cdrreader&#39;</span>@<span class="st">&#39;localhost&#39;</span> <span class="kw">IDENTIFIED</span> <span class="kw">BY</span> <span class="st">&#39;CHANGE-ME-reader&#39;</span>;</span>
-<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="kw">GRANT</span> <span class="kw">SELECT</span> <span class="kw">ON</span> asteriskcdr.cdr <span class="kw">TO</span> <span class="st">&#39;cdrreader&#39;</span>@<span class="st">&#39;localhost&#39;</span>;</span></code></pre></div>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode sql"><code class="sourceCode sql"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co">-- Asterisk can only add records.</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="kw">CREATE</span> <span class="fu">USER</span> <span class="st">&#39;asterisk&#39;</span>@<span class="st">&#39;localhost&#39;</span> <span class="kw">IDENTIFIED</span> <span class="kw">BY</span> <span class="st">&#39;CHANGE-ME-writer&#39;</span>;</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="kw">GRANT</span> <span class="kw">SELECT</span>, <span class="kw">INSERT</span> <span class="kw">ON</span> asteriskcdr.cdr <span class="kw">TO</span> <span class="st">&#39;asterisk&#39;</span>@<span class="st">&#39;localhost&#39;</span>;</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="co">-- People and reports can only read them.</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="kw">CREATE</span> <span class="fu">USER</span> <span class="st">&#39;cdrreader&#39;</span>@<span class="st">&#39;localhost&#39;</span> <span class="kw">IDENTIFIED</span> <span class="kw">BY</span> <span class="st">&#39;CHANGE-ME-reader&#39;</span>;</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="kw">GRANT</span> <span class="kw">SELECT</span> <span class="kw">ON</span> asteriskcdr.cdr <span class="kw">TO</span> <span class="st">&#39;cdrreader&#39;</span>@<span class="st">&#39;localhost&#39;</span>;</span></code></pre></div>
 <p><code>asterisk</code> may add records and not delete or change them.
 <code>cdrreader</code> may only read. If a report has a mistake, it
 cannot damage anything. Set both passwords, then run the file:</p>
-<pre><code>$ nano exercises/21/cdr.sql.txt
-$ sudo mariadb &lt; exercises/21/cdr.sql.txt</code></pre>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">nano</span> exercises/21/cdr.sql.txt</span></code></pre></div>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> mariadb <span class="op">&lt;</span> exercises/21/cdr.sql.txt</span></code></pre></div>
 <h2 id="connect-asterisk">Connect Asterisk</h2>
 <p>Three small files:</p>
 <ol type="1">
 <li><a class="src-link" href="../exercises/21/odbc.ini" target="_blank" rel="noopener"><code>exercises/21/odbc.ini</code></a> tells ODBC where the database
 is.</li>
 </ol>
-<div class="sourceCode" id="cb5"><pre
-class="sourceCode ini"><code class="sourceCode ini"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[asteriskcdr]</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="dt">Description </span><span class="ot">=</span><span class="st"> Asterisk call records</span></span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="dt">Driver      </span><span class="ot">=</span><span class="st"> MariaDB Unicode</span></span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="dt">Server      </span><span class="ot">=</span><span class="st"> </span><span class="kw">localhost</span></span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="dt">Socket      </span><span class="ot">=</span><span class="st"> /run/mysqld/mysqld.sock</span></span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="dt">Database    </span><span class="ot">=</span><span class="st"> asteriskcdr</span></span></code></pre></div>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode ini"><code class="sourceCode ini"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[asteriskcdr]</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="dt">Description </span><span class="ot">=</span><span class="st"> Asterisk call records</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="dt">Driver      </span><span class="ot">=</span><span class="st"> MariaDB Unicode</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="dt">Server      </span><span class="ot">=</span><span class="st"> </span><span class="kw">localhost</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="dt">Socket      </span><span class="ot">=</span><span class="st"> /run/mysqld/mysqld.sock</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="dt">Database    </span><span class="ot">=</span><span class="st"> asteriskcdr</span></span></code></pre></div>
 <ol start="2" type="1">
 <li><a class="src-link" href="../exercises/21/res_odbc.conf" target="_blank" rel="noopener"><code>exercises/21/res_odbc.conf</code></a> gives Asterisk the name, the
 user and the password.</li>
 </ol>
-<div class="sourceCode" id="cb6"><pre
-class="sourceCode ini"><code class="sourceCode ini"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[asteriskcdr]</span></span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="dt">enabled </span><span class="ot">=</span><span class="st">&gt; yes</span></span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="dt">dsn </span><span class="ot">=</span><span class="st">&gt; asteriskcdr</span></span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="dt">username </span><span class="ot">=</span><span class="st">&gt; asterisk</span></span>
-<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="dt">password </span><span class="ot">=</span><span class="st">&gt; CHANGE-ME-writer</span></span>
-<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a><span class="dt">pre-connect </span><span class="ot">=</span><span class="st">&gt; yes</span></span></code></pre></div>
+<div class="sourceCode" id="cb8"><pre
+class="sourceCode ini"><code class="sourceCode ini"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[asteriskcdr]</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="dt">enabled </span><span class="ot">=</span><span class="st">&gt; yes</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="dt">dsn </span><span class="ot">=</span><span class="st">&gt; asteriskcdr</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="dt">username </span><span class="ot">=</span><span class="st">&gt; asterisk</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="dt">password </span><span class="ot">=</span><span class="st">&gt; CHANGE-ME-writer</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="dt">pre-connect </span><span class="ot">=</span><span class="st">&gt; yes</span></span></code></pre></div>
 <ol start="3" type="1">
 <li><a class="src-link" href="../exercises/21/cdr_adaptive_odbc.conf" target="_blank" rel="noopener"><code>exercises/21/cdr_adaptive_odbc.conf</code></a> says which table to
 fill.</li>
 </ol>
-<div class="sourceCode" id="cb7"><pre
-class="sourceCode ini"><code class="sourceCode ini"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[asteriskcdr]</span></span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="dt">connection</span><span class="ot">=</span><span class="st">asteriskcdr</span></span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="dt">table</span><span class="ot">=</span><span class="st">cdr</span></span></code></pre></div>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode ini"><code class="sourceCode ini"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[asteriskcdr]</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="dt">connection</span><span class="ot">=</span><span class="st">asteriskcdr</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="dt">table</span><span class="ot">=</span><span class="st">cdr</span></span></code></pre></div>
 <p><em>Adaptive</em> means that Asterisk looks at the columns of the
 table and fills those whose names it knows.</p>
-<pre><code>$ nano exercises/21/res_odbc.conf
-$ sudo install -m 644 exercises/21/odbc.ini /etc/odbc.ini
-$ sudo install -o asterisk -g asterisk -m 640 exercises/21/res_odbc.conf exercises/21/cdr_adaptive_odbc.conf /etc/asterisk/
-$ sudo asterisk -rx &quot;core restart now&quot;
-$ sudo asterisk -rx &quot;odbc show&quot;
-...
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">nano</span> exercises/21/res_odbc.conf</span></code></pre></div>
+<div class="sourceCode" id="cb11"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> install <span class="at">-m</span> 644 exercises/21/odbc.ini /etc/odbc.ini</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> install <span class="at">-o</span> asterisk <span class="at">-g</span> asterisk <span class="at">-m</span> 640 exercises/21/res_odbc.conf exercises/21/cdr_adaptive_odbc.conf /etc/asterisk/</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> asterisk <span class="at">-rx</span> <span class="st">&quot;core restart now&quot;</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> asterisk <span class="at">-rx</span> <span class="st">&quot;odbc show&quot;</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>...
     Number of active connections: 1 (out of 1)</code></pre>
 <p><code>0</code> connections and a
 <code>Last fail connection attempt</code> mean that it did not work. The
@@ -311,9 +319,10 @@ accountcode=5501
 <h2 id="ask-questions">Ask questions</h2>
 <p>Make a few calls, then open the database. The <code>-p</code> asks
 for the password of <code>cdrreader</code>:</p>
-<pre><code>$ mariadb -u cdrreader -p asteriskcdr
-
-SELECT start, src, dst, disposition, duration, billsec FROM cdr;
+<div class="sourceCode" id="cb14"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="ex">mariadb</span> <span class="at">-u</span> cdrreader <span class="at">-p</span> asteriskcdr</span></code></pre></div>
+<p>Output:</p>
+<pre><code>SELECT start, src, dst, disposition, duration, billsec FROM cdr;
 
 +---------------------+-------------+--------------+-------------+----------+---------+
 | start               | src         | dst          | disposition | duration | billsec |
@@ -393,7 +402,8 @@ colleagues that they exist. Many countries have laws about this.</p>
 <h2 id="homework">Homework</h2>
 <p>Write the queries into
 <a class="src-link" href="../exercises/21/homework/reports.sql.txt" target="_blank" rel="noopener"><code>exercises/21/homework/reports.sql.txt</code></a> and run the file:</p>
-<pre><code>$ mariadb -t -u cdrreader -p asteriskcdr &lt; exercises/21/homework/reports.sql.txt</code></pre>
+<div class="sourceCode" id="cb18"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="ex">mariadb</span> <span class="at">-t</span> <span class="at">-u</span> cdrreader <span class="at">-p</span> asteriskcdr <span class="op">&lt;</span> exercises/21/homework/reports.sql.txt</span></code></pre></div>
 <div class="homework">
 <h3 id="problem-1--today">Problem 1 — Today</h3>
 <p>All calls of today, newest first, with time, caller, number, result

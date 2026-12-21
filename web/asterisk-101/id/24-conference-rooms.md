@@ -100,15 +100,25 @@ Tombol selama konferensi:
 
 Pilih dua PIN yang berbeda, hanya angka:
 
-    $ nano exercises/24/confbridge.conf
-    $ sudo install -o asterisk -g asterisk -m 640 exercises/24/confbridge.conf /etc/asterisk/
-    $ sudo install -o asterisk -g asterisk -m 640 exercises/24/extensions.d/conference.conf /etc/asterisk/extensions.d/
-    $ sudo asterisk -rx "module reload app_confbridge.so"
-    $ sudo asterisk -rx "dialplan reload"
+```bash
+nano exercises/24/confbridge.conf
+```
+
+```bash
+sudo install -o asterisk -g asterisk -m 640 exercises/24/confbridge.conf /etc/asterisk/
+sudo install -o asterisk -g asterisk -m 640 exercises/24/extensions.d/conference.conf /etc/asterisk/extensions.d/
+sudo asterisk -rx "module reload app_confbridge.so"
+sudo asterisk -rx "dialplan reload"
+```
 
 Hubungi 6105 dari dua telepon, lalu lihat ruangnya:
 
-    $ sudo asterisk -rx "confbridge list"
+```bash
+sudo asterisk -rx "confbridge list"
+```
+
+Output:
+
     Conference Bridge Name           Users  Marked Locked Muted
     ================================ ====== ====== ====== =====
     6105                                  2      0 No     No
@@ -126,7 +136,12 @@ Tutup telepon host. Apa yang terjadi pada tamu?
 
 102 menekan 6000 dan memasukkan PIN. Host belum ada:
 
-    $ sudo asterisk -rx "confbridge list meeting"
+```bash
+sudo asterisk -rx "confbridge list meeting"
+```
+
+Output:
+
     Channel                        Flags  User Profile     Bridge Profile   Menu             CallerID
     ============================== ====== ================ ================ ================ ================
     PJSIP/102-00000043             WEw    guest            small-room       guest-menu       5502
@@ -192,7 +207,9 @@ Masalah yang paling umum adalah **gema**: seseorang memakai pengeras suara,
 dan mikrofonnya menangkap suara orang lain. Temukan orangnya dengan
 membisukan peserta satu per satu:
 
-    $ sudo asterisk -rx "confbridge mute 6105 PJSIP/102-00000005"
+```bash
+sudo asterisk -rx "confbridge mute 6105 PJSIP/102-00000005"
+```
 
 ## PR
 

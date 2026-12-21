@@ -12,7 +12,12 @@ dan telepon 104, yang dihubungi, beralamat 192.168.1.104.
 Log SIP dari panggilan pendek berisi 200 baris. `exercises/15/ladder.sh`
 menyimpan baris pertama setiap pesan, arahnya, dan `CSeq`:
 
-    $ bash exercises/15/ladder.sh exercises/15/practice/15a-not-found.txt
+```bash
+bash exercises/15/ladder.sh exercises/15/practice/15a-not-found.txt
+```
+
+Output:
+
     192.168.1.101   --> server  INVITE *725505              17568 INVITE
     192.168.1.101   <-- server  401 Unauthorized            17568 INVITE
     192.168.1.101   --> server  ACK *725505                 17568 ACK
@@ -148,10 +153,18 @@ melihatnya:
 Selama log SIP menyala, pesan-pesannya juga masuk ke `full.log` dari Bab 14, dan
 skripnya bisa membacanya di sana:
 
-    $ sudo asterisk -rx "pjsip set logger on"
+```bash
+sudo asterisk -rx "pjsip set logger on"
+```
+
+Output:
+
     (make the call)
-    $ sudo asterisk -rx "pjsip set logger off"
-    $ sudo bash exercises/15/ladder.sh /var/log/asterisk/full.log | tail -n 20
+
+```bash
+sudo asterisk -rx "pjsip set logger off"
+sudo bash exercises/15/ladder.sh /var/log/asterisk/full.log | tail -n 20
+```
 
 ::: try-this
 Hubungi telepon keduamu dan tolak panggilannya di sana. Nomor apa yang

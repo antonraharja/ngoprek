@@ -48,8 +48,10 @@ mendapat panggilannya, dan yang lain berhenti berdering:
 
 Pasang file-nya dan coba ketiganya:
 
-    $ sudo install -o asterisk -g asterisk -m 640 exercises/25/extensions.d/ringgroups.conf /etc/asterisk/extensions.d/
-    $ sudo asterisk -rx "dialplan reload"
+```bash
+sudo install -o asterisk -g asterisk -m 640 exercises/25/extensions.d/ringgroups.conf /etc/asterisk/extensions.d/
+sudo asterisk -rx "dialplan reload"
+```
 
 ::: try-this
 Hubungi 2002 dan tolak panggilan di salah satu dari dua telepon. Apakah yang
@@ -62,8 +64,10 @@ Dua telepon dibunyikan, yang satu sibuk dan yang lain tidak dijawab. Apa isi `DI
 `exercises/25/practice/25-results.conf` membunyikan kedua telepon selama delapan detik dan menunjukkan
 hasilnya:
 
-    $ sudo install -o asterisk -g asterisk -m 640 exercises/25/practice/25-results.conf /etc/asterisk/extensions.d/
-    $ sudo asterisk -rx "dialplan reload"
+```bash
+sudo install -o asterisk -g asterisk -m 640 exercises/25/practice/25-results.conf /etc/asterisk/extensions.d/
+sudo asterisk -rx "dialplan reload"
+```
 
 Kami mencoba setiap kombinasi:
 

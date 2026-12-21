@@ -19,7 +19,9 @@ moves on.
 
 ## What is listening?
 
-    $ sudo ss -lntup | grep asterisk
+```bash
+sudo ss -lntup | grep asterisk
+```
 
 Each line is a port on which Asterisk accepts traffic. After the
 installation there is one you never asked for:
@@ -78,9 +80,11 @@ of them are about ports. `pbx_ael` and `pbx_lua` load example dialplans
 that came with the package, with contexts you never wrote.
 `app_voicemail_odbc` is the line from Chapter 28.
 
-    $ sudo install -o asterisk -g asterisk -m 640 exercises/30/modules.conf /etc/asterisk/
-    $ sudo systemctl restart asterisk
-    $ sudo ss -lntup | grep asterisk
+```bash
+sudo install -o asterisk -g asterisk -m 640 exercises/30/modules.conf /etc/asterisk/
+sudo systemctl restart asterisk
+sudo ss -lntup | grep asterisk
+```
 
 Compare with the list you made in Chapter 5. 5060 and 5038 remain. One or
 two UDP ports with high, random numbers also remain. Asterisk uses them to
@@ -132,8 +136,13 @@ exceptions:
 
 Adapt the two addresses at the top, then run it:
 
-    $ nano exercises/30/firewall.sh
-    $ sudo bash exercises/30/firewall.sh
+```bash
+nano exercises/30/firewall.sh
+```
+
+```bash
+sudo bash exercises/30/firewall.sh
+```
 
 ::: warn
 If you are connected with SSH from outside `LAN`, the script locks you out.
@@ -158,7 +167,9 @@ Never open 5060/udp to the whole internet.
 
 ## Passwords
 
-    $ sudo grep -rnE '^[^;]*CHANGE-ME' /etc/asterisk
+```bash
+sudo grep -rnE '^[^;]*CHANGE-ME' /etc/asterisk
+```
 
 The result must be empty. For every account:
 
@@ -170,7 +181,9 @@ Nobody has to remember these passwords. They are typed into a phone once.
 
 Also check who may read the configuration. It contains all of them:
 
-    $ sudo chmod -R o-rwx /etc/asterisk
+```bash
+sudo chmod -R o-rwx /etc/asterisk
+```
 
 ## The dialplan is part of the security
 
@@ -199,8 +212,10 @@ Set them up even if you trust your configuration.
 
 ## Keep it current
 
-    $ sudo apt update
-    $ sudo apt upgrade
+```bash
+sudo apt update
+sudo apt upgrade
+```
 
 Ubuntu installs security updates for its main packages by itself every day
 (`unattended-upgrades`). Do not rely on this for Asterisk. It is in the part

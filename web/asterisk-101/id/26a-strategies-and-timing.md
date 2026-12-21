@@ -9,9 +9,11 @@ queue yang berbeda-beda dan melihat telepon siapa yang berdering di detik ke ber
 `exercises/26/practice/26a-queues.conf` mendefinisikan satu queue untuk setiap strategi.
 Anggotanya 102, 103 dan 104, jadi kamu menelepon dari 101.
 
-    $ sudo install -o asterisk -g asterisk -m 640 exercises/26/practice/26a-queues.conf /etc/asterisk/
-    $ sudo install -o asterisk -g asterisk -m 640 exercises/26/practice/26a-strategies.conf /etc/asterisk/extensions.d/
-    $ sudo nano /etc/asterisk/queues.conf
+```bash
+sudo install -o asterisk -g asterisk -m 640 exercises/26/practice/26a-queues.conf /etc/asterisk/
+sudo install -o asterisk -g asterisk -m 640 exercises/26/practice/26a-strategies.conf /etc/asterisk/extensions.d/
+sudo nano /etc/asterisk/queues.conf
+```
 
 Tambahkan satu baris di akhir `queues.conf`:
 
@@ -19,8 +21,10 @@ Tambahkan satu baris di akhir `queues.conf`:
 
 Lalu muat ulang:
 
-    $ sudo asterisk -rx "queue reload all"
-    $ sudo asterisk -rx "dialplan reload"
+```bash
+sudo asterisk -rx "queue reload all"
+sudo asterisk -rx "dialplan reload"
+```
 
 4261 adalah `linear`, 4262 `rrmemory`, 4263 `leastrecent`, 4264 `fewestcalls` dan 4265
 `ringall`.

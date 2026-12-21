@@ -94,8 +94,13 @@ int main(void) {
 }
 ```
 
-    $ gcc -std=c17 -Wall -Wextra -pedantic -g -fsanitize=address -o check exercises/39/01-check.c
-    $ ./check
+```bash
+gcc -std=c17 -Wall -Wextra -pedantic -g -fsanitize=address -o check exercises/39/01-check.c
+./check
+```
+
+Output:
+
     All 6 checks passed.
 
 Program ini punya tiga bagian.
@@ -131,7 +136,12 @@ diisikan, sebelum program di-compile. `gcc -E` menunjukkan program
 setelah penggantian ini. Tiga pemeriksaan terakhir di `01-check.c`
 menjadi:
 
-    $ gcc -E exercises/39/01-check.c | grep 'check_record((' | tail -3
+```bash
+gcc -E exercises/39/01-check.c | grep 'check_record((' | tail -3
+```
+
+Output:
+
         check_record((!is_leap_year(2100)), "!is_leap_year(2100)", "exercises/39/01-check.c", 41);
         check_record((is_leap_year(2000)), "is_leap_year(2000)", "exercises/39/01-check.c", 42);
         check_record((is_leap_year(1600)), "is_leap_year(1600)", "exercises/39/01-check.c", 43);
@@ -186,11 +196,22 @@ bool is_leap_year(int year) {
 }
 ```
 
-    $ ./failing-check
+```bash
+./failing-check
+```
+
+Output:
+
     exercises/39/02-failing-check.c:39: check failed: is_leap_year(2000)
     exercises/39/02-failing-check.c:40: check failed: is_leap_year(1600)
     2 of 6 checks failed.
-    $ echo $?
+
+```bash
+echo $?
+```
+
+Output:
+
     1
 
 Setiap kegagalan adalah satu baris dalam bentuk yang dipakai GCC untuk
@@ -387,8 +408,13 @@ int main(void) {
 }
 ```
 
-    $ gcc -std=c17 -Wall -Wextra -pedantic -g -fsanitize=address -o test-parse exercises/39/03-test-parse/test_parse.c exercises/39/03-test-parse/parse.c exercises/39/03-test-parse/check.c
-    $ ./test-parse
+```bash
+gcc -std=c17 -Wall -Wextra -pedantic -g -fsanitize=address -o test-parse exercises/39/03-test-parse/test_parse.c exercises/39/03-test-parse/parse.c exercises/39/03-test-parse/check.c
+./test-parse
+```
+
+Output:
+
     All 25 checks passed.
 
 - **Satu fungsi test per jenis kasus.** Namanya mengatakan apa yang
@@ -411,7 +437,12 @@ int main(void) {
 Untuk melihat bahwa test-nya bisa menangkap sesuatu, hapus pemeriksaan
 `if (*end != '\0')` dari `parse.c` dan jalankan lagi:
 
-    $ ./test-parse
+```bash
+./test-parse
+```
+
+Output:
+
     exercises/39/03-test-parse/test_parse.c:24: check failed: !parse_int("8 ", &n)
     exercises/39/03-test-parse/test_parse.c:33: check failed: !parse_int("12abc", &n)
     exercises/39/03-test-parse/test_parse.c:34: check failed: !parse_int("4.5", &n)
@@ -541,8 +572,13 @@ int main(void) {
 }
 ```
 
-    $ gcc -std=c17 -Wall -Wextra -pedantic -g -fsanitize=address -o test-stack exercises/39/04-test-stack/test_stack.c exercises/39/04-test-stack/stack.c exercises/39/04-test-stack/check.c
-    $ ./test-stack
+```bash
+gcc -std=c17 -Wall -Wextra -pedantic -g -fsanitize=address -o test-stack exercises/39/04-test-stack/test_stack.c exercises/39/04-test-stack/stack.c exercises/39/04-test-stack/check.c
+./test-stack
+```
+
+Output:
+
     All 26 checks passed.
 
 - **Setiap test membuat stack-nya sendiri dan membebaskannya.** Test
@@ -596,7 +632,12 @@ yang sudah dibebaskan, atau bocor.
 Hapus baris `free(s->values);` dari `stack_free` di `stack.c` dan
 jalankan test-nya lagi:
 
-    $ ./test-stack
+```bash
+./test-stack
+```
+
+Output:
+
     All 26 checks passed.
 
     =================================================================
@@ -610,7 +651,13 @@ jalankan test-nya lagi:
         #4 0x58d28aa07fb3 in main exercises/39/04-test-stack/test_stack.c:99
         ...
     SUMMARY: AddressSanitizer: 4128 byte(s) leaked in 3 allocation(s).
-    $ echo $?
+
+```bash
+echo $?
+```
+
+Output:
+
     1
 
 Setiap pemeriksaan lolos: stack memberi nilai yang benar. Laporan leak
@@ -671,20 +718,36 @@ int main(void) {
 }
 ```
 
-    $ gcc -std=c17 -Wall -Wextra -pedantic -o sum exercises/39/05-sum/main.c exercises/39/05-sum/parse.c
-    $ printf '5\n7\n' | ./sum
+```bash
+gcc -std=c17 -Wall -Wextra -pedantic -o sum exercises/39/05-sum/main.c exercises/39/05-sum/parse.c
+printf '5\n7\n' | ./sum
+```
+
+Output:
+
     12
 
 Folder `tests/` berisi pasangan file: `NAME-input.txt` diberikan ke
 program, dan `NAME-expected.txt` adalah apa yang harus dicetaknya.
 Baris terakhir setiap file expected adalah exit status-nya:
 
-    $ cat exercises/39/05-sum/tests/bad-line-input.txt
+```bash
+cat exercises/39/05-sum/tests/bad-line-input.txt
+```
+
+Output:
+
     5
     7
     seven
     9
-    $ cat exercises/39/05-sum/tests/bad-line-expected.txt
+
+```bash
+cat exercises/39/05-sum/tests/bad-line-expected.txt
+```
+
+Output:
+
     sum: line 3: not a whole number: [seven]
     exit status 1
 
@@ -727,7 +790,12 @@ fi
 echo "All tests passed."
 ```
 
-    $ bash exercises/39/05-sum/run-tests.sh
+```bash
+bash exercises/39/05-sum/run-tests.sh
+```
+
+Output:
+
     pass: bad-line
     pass: blank-lines
     pass: crlf
@@ -769,7 +837,12 @@ menjalankannya; Bab 40 menunjukkan cara menjalankannya dari
 Jadikan `sum` sebuah `int` di `main.c` (dan cetak dengan `%d`),
 compile, lalu jalankan test-nya:
 
-    $ bash exercises/39/05-sum/run-tests.sh
+```bash
+bash exercises/39/05-sum/run-tests.sh
+```
+
+Output:
+
     pass: bad-line
     pass: blank-lines
     pass: crlf
@@ -837,7 +910,12 @@ size_t count_words(const char *text) {
 }
 ```
 
-    $ ./test-first
+```bash
+./test-first
+```
+
+Output:
+
     exercises/39/06-test-first.c:38: check failed: count_words("") == 0
     exercises/39/06-test-first.c:42: check failed: count_words("   ") == 0
     exercises/39/06-test-first.c:43: check failed: count_words("  hello") == 1
@@ -868,7 +946,12 @@ size_t count_words(const char *text) {
 }
 ```
 
-    $ ./test-first
+```bash
+./test-first
+```
+
+Output:
+
     All 8 checks passed.
 
 (Nomor baris di jalan pertama milik versi pertama file itu.) Test-nya
@@ -939,7 +1022,12 @@ kasus di `tests/`. Ada satu kasus. Tambahkan kasus untuk input kosong,
 setiap batas nilai, baris yang salah, dan campuran baris benar dan
 salah, dengan file expected yang ditulis dengan tangan dari aturannya:
 
-    $ bash exercises/39/homework/04-grades-tests/run-tests.sh
+```bash
+bash exercises/39/homework/04-grades-tests/run-tests.sh
+```
+
+Output:
+
     pass: bad-lines
     pass: basic
     pass: boundaries

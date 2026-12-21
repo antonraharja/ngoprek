@@ -8,8 +8,10 @@ supaya pertanyaan itu tidak muncul.
 Context-context-nya ada di `exercises/10/practice/10a-pattern-test.conf`.
 Tidak ada telepon yang memakainya. Semuanya hanya untuk `dialplan show`:
 
-    $ sudo install -o asterisk -g asterisk -m 640 exercises/10/practice/10a-pattern-test.conf /etc/asterisk/extensions.d/
-    $ sudo asterisk -rx "dialplan reload"
+```bash
+sudo install -o asterisk -g asterisk -m 640 exercises/10/practice/10a-pattern-test.conf /etc/asterisk/extensions.d/
+sudo asterisk -rx "dialplan reload"
+```
 
 ## Enam pattern untuk satu nomor
 
@@ -25,7 +27,12 @@ exten = 5501,1,NoOp(exactly 5501)
 
 5501 cocok dengan semuanya. Tanyakan mana yang dipakai:
 
-    $ sudo asterisk -rx "dialplan show 5501@pattern-test"
+```bash
+sudo asterisk -rx "dialplan show 5501@pattern-test"
+```
+
+Output:
+
       '5501' =>         1. NoOp(exactly 5501)
       '_550[1-4]' =>    1. NoOp(5501 to 5504)
       '_550X' =>        1. NoOp(550 and one digit)
@@ -80,7 +87,12 @@ exten = _55XX,1,NoOp(55XX)
 Kebanyakan orang menjawab `_5X01`, karena punya tiga digit tetap sedangkan yang
 lain hanya dua. Asterisk menjawab:
 
-    $ sudo asterisk -rx "dialplan show 5501@pattern-test-2"
+```bash
+sudo asterisk -rx "dialplan show 5501@pattern-test-2"
+```
+
+Output:
+
       '_55XX' =>        1. NoOp(55XX)
       '_5X01' =>        1. NoOp(5X01)
 
@@ -159,7 +171,9 @@ Uji dengan lebih dari satu nomor yang terpikir olehmu:
 Untuk `_550[1-4]` nomornya adalah 5502, 5501, 5504, 5500, 5505, 55011, dan 550.
 Satu baris shell menanyakan semuanya dan hanya menampilkan pemenangnya:
 
-    $ for n in 5502 5501 5504 5500 5505 55011 550; do echo "$n:"; sudo asterisk -rx "dialplan show $n@pattern-test" | grep -m 1 "=>"; done
+```bash
+for n in 5502 5501 5504 5500 5505 55011 550; do echo "$n:"; sudo asterisk -rx "dialplan show $n@pattern-test" | grep -m 1 "=>"; done
+```
 
 `grep -m 1` berhenti setelah kecocokan pertama. Tiga nomor pertama harus
 menampilkan `_550[1-4]` atau nomor persis `5501`, yang lainnya sesuatu yang lain.

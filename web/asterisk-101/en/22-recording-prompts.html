@@ -257,8 +257,10 @@ breathe.</p>
 <p>Now try something that happens in every office. Record prompt 01,
 then dial 7501 again, change your mind after the beep, and hang up at
 once. Dial 7601. In our test we heard "invalid". Look at the file:</p>
-<pre><code>$ ls -l /var/lib/asterisk/sounds/custom/
--rw-r--r-- 1 asterisk asterisk     44 Dec 12 21:02 prompt-01.wav
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> <span class="at">-l</span> /var/lib/asterisk/sounds/custom/</span></code></pre></div>
+<p>Output:</p>
+<pre><code>-rw-r--r-- 1 asterisk asterisk     44 Dec 12 21:02 prompt-01.wav
 -rw-r--r-- 1 asterisk asterisk 168596 Dec 12 21:02 prompt-02.wav</code></pre>
 <p>44 bytes are the header of a WAV file without any sound.
 <code>Record</code> empties the old file when it starts, not when it
@@ -269,28 +271,28 @@ noise, and callers hear that.</p>
 <p>The remedy is to record somewhere else first.
 <a class="src-link" href="../exercises/22/practice/22-safe-record.conf" target="_blank" rel="noopener"><code>exercises/22/practice/22-safe-record.conf</code></a> adds the numbers
 <code>422101</code> to <code>422199</code>:</p>
-<div class="sourceCode" id="cb4"><pre
-class="sourceCode ini"><code class="sourceCode ini"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[prompts]</span></span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="co">; 4221XX: record a draft of prompt XX. The old prompt stays until you press 1.</span></span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="dt">exten </span><span class="ot">=</span><span class="st"> _4221XX,1,Answer()</span></span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Wait(1)</span></span>
-<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n(again),Record(recordings/draft-${EXTEN:4}.wav,0,120)</span></span>
-<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,NoOp(Draft ended with ${RECORD_STATUS})</span></span>
-<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n(listen),Playback(recordings/draft-${EXTEN:4})</span></span>
-<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Read(KEY,vm-review,1,,1,10)</span></span>
-<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,GotoIf($[&quot;${KEY}&quot; = &quot;1&quot;]?keep)</span></span>
-<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,GotoIf($[&quot;${KEY}&quot; = &quot;2&quot;]?listen)</span></span>
-<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,GotoIf($[&quot;${KEY}&quot; = &quot;3&quot;]?again)</span></span>
-<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Playback(vm-goodbye)</span></span>
-<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Hangup()</span></span>
-<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n(keep),Set(DIR=${ASTDATADIR}/sounds/recordings)</span></span>
-<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,System(mv &quot;${DIR}/draft-${EXTEN:4}.wav&quot; &quot;${DIR}/prompt-${EXTEN:4}.wav&quot;)</span></span>
-<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,GotoIf($[&quot;${SYSTEMSTATUS}&quot; = &quot;SUCCESS&quot;]?saved)</span></span>
-<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Playback(something-terribly-wrong)</span></span>
-<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Hangup()</span></span>
-<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n(saved),Log(NOTICE,Prompt ${EXTEN:4} replaced by ${CALLERID(num)})</span></span>
-<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Playback(vm-msgsaved)</span></span>
-<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Hangup()</span></span></code></pre></div>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode ini"><code class="sourceCode ini"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[prompts]</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="co">; 4221XX: record a draft of prompt XX. The old prompt stays until you press 1.</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="dt">exten </span><span class="ot">=</span><span class="st"> _4221XX,1,Answer()</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Wait(1)</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n(again),Record(recordings/draft-${EXTEN:4}.wav,0,120)</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,NoOp(Draft ended with ${RECORD_STATUS})</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n(listen),Playback(recordings/draft-${EXTEN:4})</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Read(KEY,vm-review,1,,1,10)</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,GotoIf($[&quot;${KEY}&quot; = &quot;1&quot;]?keep)</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,GotoIf($[&quot;${KEY}&quot; = &quot;2&quot;]?listen)</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,GotoIf($[&quot;${KEY}&quot; = &quot;3&quot;]?again)</span></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Playback(vm-goodbye)</span></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Hangup()</span></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n(keep),Set(DIR=${ASTDATADIR}/sounds/recordings)</span></span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,System(mv &quot;${DIR}/draft-${EXTEN:4}.wav&quot; &quot;${DIR}/prompt-${EXTEN:4}.wav&quot;)</span></span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,GotoIf($[&quot;${SYSTEMSTATUS}&quot; = &quot;SUCCESS&quot;]?saved)</span></span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Playback(something-terribly-wrong)</span></span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Hangup()</span></span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n(saved),Log(NOTICE,Prompt ${EXTEN:4} replaced by ${CALLERID(num)})</span></span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Playback(vm-msgsaved)</span></span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Hangup()</span></span></code></pre></div>
 <ol type="1">
 <li><p>The recording goes to <code>draft-01.wav</code>. The prompt in
 use stays as it is.</p></li>
@@ -307,8 +309,9 @@ dangerous with text that a caller can choose. Here the only variable
 part is <code>${EXTEN:4}</code>, and the pattern <code>_4221XX</code>
 lets nothing through but two digits. <code>SYSTEMSTATUS</code> is
 <code>SUCCESS</code> if the command worked.</p>
-<pre><code>$ sudo install -o asterisk -g asterisk -m 640 exercises/22/practice/22-safe-record.conf /etc/asterisk/extensions.d/
-$ sudo asterisk -rx &quot;dialplan reload&quot;</code></pre>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> install <span class="at">-o</span> asterisk <span class="at">-g</span> asterisk <span class="at">-m</span> 640 exercises/22/practice/22-safe-record.conf /etc/asterisk/extensions.d/</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> asterisk <span class="at">-rx</span> <span class="st">&quot;dialplan reload&quot;</span></span></code></pre></div>
 <p>The file adds to the context <code>[prompts]</code>. Once the office
 includes it (next section), these numbers work as well.</p>
 <h2 id="who-may-record">Who may record?</h2>
@@ -316,15 +319,16 @@ includes it (next section), these numbers work as well.</p>
 So this is a context of its own, <code>[prompts]</code>, and only the
 office includes it. Add one line to <code>[office]</code> in
 <code>/etc/asterisk/extensions.d/phones.conf</code>:</p>
+<p>Output:</p>
 <pre><code>[office]
 include = out-emergency
 include = internal
 include = services
 include = prompts
-...
-
-$ sudo install -o asterisk -g asterisk -m 640 exercises/22/extensions.d/prompts.conf /etc/asterisk/extensions.d/
-$ sudo asterisk -rx &quot;dialplan reload&quot;</code></pre>
+...</code></pre>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> install <span class="at">-o</span> asterisk <span class="at">-g</span> asterisk <span class="at">-m</span> 640 exercises/22/extensions.d/prompts.conf /etc/asterisk/extensions.d/</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> asterisk <span class="at">-rx</span> <span class="st">&quot;dialplan reload&quot;</span></span></code></pre></div>
 <p>Dial 7501 and say: "Welcome. For support, press 1. For a conference
 room, press 2. For the front desk, press 0." Press <code>#</code>. Then
 dial 7601. You will use this prompt in Chapter 27.</p>
@@ -343,26 +347,31 @@ nobody remembers what prompt 14 is for.</li>
 <p>You can also use a recording made on a computer, or by a professional
 speaker. Asterisk needs WAV with one channel, 16 bits, and 8000 samples
 per second. <code>sox</code> converts it:</p>
-<pre><code>$ sudo apt install sox
-$ sox greeting.wav -r 8000 -c 1 -b 16 prompt-01.wav
-$ sudo install -o asterisk -g asterisk -m 644 prompt-01.wav /var/lib/asterisk/sounds/custom/</code></pre>
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> apt install sox</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sox</span> greeting.wav <span class="at">-r</span> 8000 <span class="at">-c</span> 1 <span class="at">-b</span> 16 prompt-01.wav</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> install <span class="at">-o</span> asterisk <span class="at">-g</span> asterisk <span class="at">-m</span> 644 prompt-01.wav /var/lib/asterisk/sounds/custom/</span></code></pre></div>
 <p>Phone calls with G.722 carry 16000 samples per second. For better
 quality, add a second version with the ending <code>.wav16</code> and
 <code>-r 16000</code>:</p>
-<pre><code>$ sox greeting.wav -r 16000 -c 1 -b 16 -t wav prompt-01.wav16
-$ sudo install -o asterisk -g asterisk -m 644 prompt-01.wav16 /var/lib/asterisk/sounds/custom/</code></pre>
+<div class="sourceCode" id="cb11"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sox</span> greeting.wav <span class="at">-r</span> 16000 <span class="at">-c</span> 1 <span class="at">-b</span> 16 <span class="at">-t</span> wav prompt-01.wav16</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> install <span class="at">-o</span> asterisk <span class="at">-g</span> asterisk <span class="at">-m</span> 644 prompt-01.wav16 /var/lib/asterisk/sounds/custom/</span></code></pre></div>
 <p>Asterisk chooses the file that fits the call. If you replace one of
 the two later, replace the other one as well.</p>
 <h3 id="cut-the-ends-set-the-volume">Cut the ends, set the volume</h3>
 <p>A recording made by phone starts with a moment of silence and ends
 with the click of the key. Some are loud, others quiet. <code>sox</code>
 repairs both:</p>
-<pre><code>$ cd /var/lib/asterisk/sounds/custom
-$ sox prompt-02.wav /tmp/new.wav silence 1 0.1 1% reverse silence 1 0.1 1% reverse gain -n -3
-$ soxi -D prompt-02.wav /tmp/new.wav
-10.534500
-4.999500
-$ sudo install -o asterisk -g asterisk -m 644 /tmp/new.wav prompt-02.wav</code></pre>
+<div class="sourceCode" id="cb12"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> /var/lib/asterisk/sounds/custom</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sox</span> prompt-02.wav /tmp/new.wav silence 1 0.1 1% reverse silence 1 0.1 1% reverse gain <span class="at">-n</span> <span class="at">-3</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="ex">soxi</span> <span class="at">-D</span> prompt-02.wav /tmp/new.wav</span></code></pre></div>
+<p>Output:</p>
+<pre><code>10.534500
+4.999500</code></pre>
+<div class="sourceCode" id="cb14"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> install <span class="at">-o</span> asterisk <span class="at">-g</span> asterisk <span class="at">-m</span> 644 /tmp/new.wav prompt-02.wav</span></code></pre></div>
 <p><code>silence 1 0.1 1%</code> removes everything before the first
 sound that is louder than one percent. <code>sox</code> can only do this
 at the start, so <code>reverse</code> turns the recording around, the

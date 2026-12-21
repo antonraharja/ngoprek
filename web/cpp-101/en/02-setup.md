@@ -103,17 +103,20 @@ need to.
 
 ## 2. Install the tools
 
-In this book a line starting with `$ ` is a command to type. The `$`
-stands for the prompt, so do not type it. Lines without it are what the
-terminal prints back.
+In this book, commands are in blocks that you can copy and paste as they
+are. What the terminal prints back follows under **Output:**. What you
+type into a program that is already running, such as gdb, is under
+**Input:**.
 
 On Linux, open a terminal. On Ubuntu, **Ctrl + Alt + T** opens one. On
 Windows, use the Ubuntu window from step 1.
 
 On Ubuntu, including WSL2, and on Debian:
 
-    $ sudo apt update
-    $ sudo apt install build-essential gdb cmake unzip
+```bash
+sudo apt update
+sudo apt install build-essential gdb cmake unzip
+```
 
 `sudo` runs a command as administrator and asks for your Linux
 password. `apt` is Ubuntu's package manager: it downloads software from
@@ -146,7 +149,12 @@ On other Linux systems the package names differ:
 
 Now check the version of the compiler:
 
-    $ g++ --version
+```bash
+g++ --version
+```
+
+Output:
+
     g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0
     Copyright (C) 2025 Free Software Foundation, Inc.
     This is free software; see the source for copying conditions.  There is NO
@@ -165,7 +173,12 @@ later have a new enough version. If WSL2 gave you an older Ubuntu, run
 
 To see which Ubuntu you have:
 
-    $ grep PRETTY_NAME /etc/os-release
+```bash
+grep PRETTY_NAME /etc/os-release
+```
+
+Output:
+
     PRETTY_NAME="Ubuntu 26.04.1 LTS"
 
 Any release from 24.04 on is fine.
@@ -173,9 +186,20 @@ Any release from 24.04 on is fine.
 The other tools have the same `--version` option. Adding `| head -1`
 shows only the first line of what a command prints:
 
-    $ gdb --version | head -1
+```bash
+gdb --version | head -1
+```
+
+Output:
+
     GNU gdb (Ubuntu 17.1-2ubuntu1) 17.1
-    $ cmake --version | head -1
+
+```bash
+cmake --version | head -1
+```
+
+Output:
+
     cmake version 4.2.3
 
 ### When a command is missing
@@ -188,7 +212,12 @@ first, then install the package it names.
 To check whether a command is installed, and where, use `command -v`.
 It prints the command's location, or nothing if it is not installed:
 
-    $ command -v g++
+```bash
+command -v g++
+```
+
+Output:
+
     /usr/bin/g++
 
 If `g++` is missing after the install above, the install did not
@@ -250,13 +279,20 @@ is **Ctrl + Shift + V**.
 
 Keep all the work for this book in one folder:
 
-    $ mkdir ~/cpp-work
-    $ cd ~/cpp-work
+```bash
+mkdir ~/cpp-work
+cd ~/cpp-work
+```
 
 Start every session with `cd ~/cpp-work`. Check where you are with
 `pwd`:
 
-    $ pwd
+```bash
+pwd
+```
+
+Output:
+
     /home/budi/cpp-work
 
 The book's machine has the Linux user `budi`. Your path shows your own
@@ -287,8 +323,10 @@ Ubuntu, which takes a moment.
 
 On both systems, open your working folder from the terminal:
 
-    $ cd ~/cpp-work
-    $ code .
+```bash
+cd ~/cpp-work
+code .
+```
 
 The `.` is the current folder, so `code .` opens the folder you are in.
 
@@ -321,18 +359,27 @@ the book relies on.
 Download [`cpp-101-files.zip`](../cpp-101-files.zip) and unpack it in
 the working folder. On Linux:
 
-    $ cd ~/cpp-work
-    $ unzip ~/Downloads/cpp-101-files.zip
+```bash
+cd ~/cpp-work
+unzip ~/Downloads/cpp-101-files.zip
+```
 
 On WSL2 the file is in your Windows Downloads folder. Replace `<name>`
 with your Windows user name:
 
-    $ cd ~/cpp-work
-    $ unzip /mnt/c/Users/<name>/Downloads/cpp-101-files.zip
+```bash
+cd ~/cpp-work
+unzip /mnt/c/Users/<name>/Downloads/cpp-101-files.zip
+```
 
 You now have two folders:
 
-    $ ls
+```bash
+ls
+```
+
+Output:
+
     exercises  projects
 
 - `exercises/NN/` holds the examples of chapter NN. Inside it,
@@ -343,11 +390,22 @@ You now have two folders:
 The folders start at `03`, because Chapters 1 and 2 have no code. Here
 is what one chapter's folder looks like:
 
-    $ ls exercises/03
+```bash
+ls exercises/03
+```
+
+Output:
+
     01-hello.cpp          04-exit-code.cpp       07-raw-lines.cpp
     02-several-lines.cpp  05-layout.cpp          08-endl.cpp
     03-escapes.cpp        06-unknown-escape.cpp  homework
-    $ ls exercises/03/homework
+
+```bash
+ls exercises/03/homework
+```
+
+Output:
+
     01-introduce-yourself.cpp  03-receipt.cpp        solutions
     02-quote.cpp               04-one-statement.cpp
 
@@ -359,8 +417,13 @@ is in that folder, and you can see the exact name of the zip file.
 
 Compile and run the first example:
 
-    $ g++ -std=c++20 -Wall -Wextra -pedantic -o hello exercises/03/01-hello.cpp
-    $ ./hello
+```bash
+g++ -std=c++20 -Wall -Wextra -pedantic -o hello exercises/03/01-hello.cpp
+./hello
+```
+
+Output:
+
     Hello, world!
 
 If you see `Hello, world!`, the setup is finished. When g++ finds
@@ -384,13 +447,23 @@ the program is.
 
 The compiler created a new file, `hello`, next to the folders:
 
-    $ ls
+```bash
+ls
+```
+
+Output:
+
     exercises  projects
 
 If you compile from the wrong folder, the relative path does not lead
 to the file, and g++ says so:
 
-    $ g++ -std=c++20 -Wall -Wextra -pedantic -o hello exercise/03/01-hello.cpp
+```bash
+g++ -std=c++20 -Wall -Wextra -pedantic -o hello exercise/03/01-hello.cpp
+```
+
+Output:
+
     cc1plus: fatal error: exercise/03/01-hello.cpp: No such file or directory
     compilation terminated.
 
@@ -401,8 +474,10 @@ Run `pwd`, then use Tab to complete the file name.
 Use the same options for every program. To save typing, you can give them
 a short name. Run these two commands once:
 
-    $ echo "alias g20='g++ -std=c++20 -Wall -Wextra -pedantic'" >> ~/.bashrc
-    $ source ~/.bashrc
+```bash
+echo "alias g20='g++ -std=c++20 -Wall -Wextra -pedantic'" >> ~/.bashrc
+source ~/.bashrc
+```
 
 `~/.bashrc` is a file that bash reads every time a terminal opens. The
 first command adds a line to its end. The second makes the current

@@ -12,7 +12,12 @@ The recordings are in `exercises/15/practice/`. Phone 101 has the address
 A SIP log of a short call has 200 lines. `exercises/15/ladder.sh` keeps the first
 line of each message, the direction, and the `CSeq`:
 
-    $ bash exercises/15/ladder.sh exercises/15/practice/15a-not-found.txt
+```bash
+bash exercises/15/ladder.sh exercises/15/practice/15a-not-found.txt
+```
+
+Output:
+
     192.168.1.101   --> server  INVITE *725505              17568 INVITE
     192.168.1.101   <-- server  401 Unauthorized            17568 INVITE
     192.168.1.101   --> server  ACK *725505                 17568 ACK
@@ -142,10 +147,18 @@ declined, 1 for `404`, 58 for `488`. Add a line after `Dial` to see it:
 While the SIP log is on, the messages also go to `full.log` from Chapter 14, and
 the script can read them there:
 
-    $ sudo asterisk -rx "pjsip set logger on"
+```bash
+sudo asterisk -rx "pjsip set logger on"
+```
+
+Output:
+
     (make the call)
-    $ sudo asterisk -rx "pjsip set logger off"
-    $ sudo bash exercises/15/ladder.sh /var/log/asterisk/full.log | tail -n 20
+
+```bash
+sudo asterisk -rx "pjsip set logger off"
+sudo bash exercises/15/ladder.sh /var/log/asterisk/full.log | tail -n 20
+```
 
 ::: try-this
 Call your second phone and reject the call there. Which number does it send, 486

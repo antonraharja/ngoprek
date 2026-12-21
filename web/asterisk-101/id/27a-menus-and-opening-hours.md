@@ -7,8 +7,10 @@ tombolnya. Yang sulit adalah menjaga supaya baris yang sama tidak disalin ke set
 File-nya `exercises/27/practice/27a-menus.conf`. Baris-baris pertamanya berisi teks untuk
 lima prompt. Rekam dengan 7530 sampai 7534 (Bab 22), lalu:
 
-    $ sudo install -o asterisk -g asterisk -m 640 exercises/27/practice/27a-menus.conf /etc/asterisk/extensions.d/
-    $ sudo asterisk -rx "dialplan reload"
+```bash
+sudo install -o asterisk -g asterisk -m 640 exercises/27/practice/27a-menus.conf /etc/asterisk/extensions.d/
+sudo asterisk -rx "dialplan reload"
+```
 
 ## Petanya
 
@@ -141,7 +143,12 @@ exten = s,1,Set(KEY=menu/${ARG1}/${ARG2})
 
 Setelah pengujian:
 
-    $ sudo asterisk -rx "database show menu"
+```bash
+sudo asterisk -rx "database show menu"
+```
+
+Output:
+
     /menu/menu-closed/1                               : 2
     /menu/menu-closed/2                               : 1
     /menu/menu-info/1                                 : 1

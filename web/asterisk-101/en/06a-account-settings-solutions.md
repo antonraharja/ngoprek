@@ -66,7 +66,12 @@ each endpoint with the line below it.
 
 **Worked solution.**
 
-    $ sudo asterisk -rx "pjsip show endpoints" | grep -A 1 'Endpoint:  [0-9]'
+```bash
+sudo asterisk -rx "pjsip show endpoints" | grep -A 1 'Endpoint:  [0-9]'
+```
+
+Output:
+
      Endpoint:  111/111                                  Unavailable   0 of inf
          InAuth:  111/111
     --
@@ -75,7 +80,12 @@ each endpoint with the line below it.
 
 With 80 accounts you do not want to read pairs. `awk` can remember the line before:
 
-    $ sudo asterisk -rx "pjsip show endpoints" | awk '/Endpoint:  [0-9]/ { e = $2; next } e { if ($1 != "InAuth:") print e; e = "" }'
+```bash
+sudo asterisk -rx "pjsip show endpoints" | awk '/Endpoint:  [0-9]/ { e = $2; next } e { if ($1 != "InAuth:") print e; e = "" }'
+```
+
+Output:
+
     112/112
 
 **Common mistakes.** Searching the file for accounts without `password=`. 112 has a

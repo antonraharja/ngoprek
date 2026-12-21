@@ -91,7 +91,12 @@ the number. `dialplan show NUMBER@CONTEXT` answers that question.
 
 For a "no", Asterisk answers:
 
-    $ sudo asterisk -rx "dialplan show 102@store"
+```bash
+sudo asterisk -rx "dialplan show 102@store"
+```
+
+Output:
+
     There is no existence of 102@store extension
 
 **Common mistakes.** Asking `dialplan show 102` without a context. Asterisk

@@ -19,9 +19,14 @@ changed line:
 H.264 and VP8 are the two codecs that almost every video phone knows. The
 first common one is used.
 
-    $ sudo install -o asterisk -g asterisk -m 640 exercises/29/pjsip.conf /etc/asterisk/
-    $ sudo asterisk -rx "pjsip reload"
-    $ sudo asterisk -rx "pjsip show endpoint 101" | grep ' allow '
+```bash
+sudo install -o asterisk -g asterisk -m 640 exercises/29/pjsip.conf /etc/asterisk/
+sudo asterisk -rx "pjsip reload"
+sudo asterisk -rx "pjsip show endpoint 101" | grep ' allow '
+```
+
+Output:
+
      allow                              : (g722|ulaw|alaw|h264|vp8)
 
 ::: note

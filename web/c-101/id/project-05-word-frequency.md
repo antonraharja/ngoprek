@@ -28,7 +28,12 @@ mengirim sebuah file ke standard input program, seolah-olah diketik.
 Programnya sendiri tidak membuka file apa pun (itu Bab 36). Dengan teks
 contoh di folder proyek:
 
-    $ ./word-frequency < projects/05-word-frequency/sample.txt
+```bash
+./word-frequency < projects/05-word-frequency/sample.txt
+```
+
+Output:
+
     182 words, 105 different
      1. the          29
      2. and          9
@@ -45,7 +50,12 @@ contoh di folder proyek:
 urutan abjad. Input yang diketik juga bisa: jalankan `./word-frequency`,
 ketik beberapa baris, dan akhiri dengan Ctrl+D.
 
-    $ printf 'Hello hello HELLO world' | ./word-frequency
+```bash
+printf 'Hello hello HELLO world' | ./word-frequency
+```
+
+Output:
+
     4 words, 2 different
      1. hello        3
      2. world        1

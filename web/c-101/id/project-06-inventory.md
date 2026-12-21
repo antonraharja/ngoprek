@@ -40,7 +40,52 @@ menghentikan program dengan `Goodbye.`, bahkan di tengah `add`.
 Sebuah sesi dengan program yang sudah jadi, di-compile dengan
 `-g -fsanitize=address`:
 
-    $ ./inventory
+```bash
+./inventory
+```
+
+Input:
+
+```text
+help
+add Rice
+food
+20
+12000
+add green tea
+drink
+two
+24
+4500
+add rice
+add soap bar
+cleaning
+household
+15
+6000
+add notebook
+stationery
+40
+8500
+add instant noodles
+food
+60
+3500
+list
+sort value
+list
+find green tea
+remove soap bar
+remove soap bar
+sort category
+list
+total
+sell rice
+quit
+```
+
+Output:
+
     Inventory. Type help for the commands.
     > help
     Commands:
@@ -310,7 +355,23 @@ memakainya, dan kasus-kasus yang tidak biasa:
 `free` yang terlupa di `inventory_remove` memberi output yang benar,
 dan laporan kebocoran ketika program selesai:
 
-    $ ./inventory
+```bash
+./inventory
+```
+
+Input:
+
+```text
+add soap bar
+household
+15
+6000
+remove soap bar
+quit
+```
+
+Output:
+
     Inventory. Type help for the commands.
     > add soap bar
     Category (food, drink, household, stationery): household

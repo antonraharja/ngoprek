@@ -6,8 +6,10 @@ person, and a second way out when the first one fails.
 
 All three are in `exercises/19/practice/19b-limits.conf`:
 
-    $ sudo install -o asterisk -g asterisk -m 640 exercises/19/practice/19b-limits.conf /etc/asterisk/extensions.d/
-    $ sudo asterisk -rx "dialplan reload"
+```bash
+sudo install -o asterisk -g asterisk -m 640 exercises/19/practice/19b-limits.conf /etc/asterisk/extensions.d/
+sudo asterisk -rx "dialplan reload"
+```
 
 The practice numbers 4191, 4192 and 4193 are followed by the number
 outside, without the 9. They only accept local numbers.
@@ -34,7 +36,12 @@ exten = s,1,Set(WHO=${CALLERID(num)})
 the group `5501`. `[dial-out]` then adds the group `outside` as before.
 During a call:
 
-    $ sudo asterisk -rx "group show channels"
+```bash
+sudo asterisk -rx "group show channels"
+```
+
+Output:
+
     Channel                    Group                 Category
     PJSIP/101-0000003d         5501                  phone
     PJSIP/101-0000003d         outside               (default)
@@ -72,10 +79,12 @@ leaves, all others need a new one. And the PIN is readable in the log:
 `Authenticate` can read a file with one line for each person, a name and
 the **hash** of the PIN:
 
-    $ read -rsp "PIN: " pin; echo
-    $ printf '%s' "$pin" | md5sum
-    $ sudo install -o asterisk -g asterisk -m 640 /dev/null /etc/asterisk/pins.txt
-    $ sudo nano /etc/asterisk/pins.txt
+```bash
+read -rsp "PIN: " pin; echo
+printf '%s' "$pin" | md5sum
+sudo install -o asterisk -g asterisk -m 640 /dev/null /etc/asterisk/pins.txt
+sudo nano /etc/asterisk/pins.txt
+```
 
 The third command creates an empty file, so run it only once. A line has
 the form `budi:` and the 32 characters from `md5sum`, without
@@ -210,10 +219,12 @@ second call from 101. Compare with `group show channels`.
 Before the [project](project-04-two-offices.md), remove the practice
 files of Chapters 17 to 19 from the main server:
 
-    $ sudo sh -c 'rm -f /etc/asterisk/extensions.d/17?-*.conf /etc/asterisk/extensions.d/18?-*.conf /etc/asterisk/extensions.d/19?-*.conf'
-    $ sudo sh -c 'rm -f /etc/asterisk/extensions.d/hw17*.conf /etc/asterisk/extensions.d/hw18*.conf /etc/asterisk/extensions.d/hw19*.conf'
-    $ sudo sh -c 'rm -f /etc/asterisk/pjsip.d/18?-*.conf /etc/asterisk/pjsip.d/19?-*.conf'
-    $ sudo asterisk -rx "core reload"
+```bash
+sudo sh -c 'rm -f /etc/asterisk/extensions.d/17?-*.conf /etc/asterisk/extensions.d/18?-*.conf /etc/asterisk/extensions.d/19?-*.conf'
+sudo sh -c 'rm -f /etc/asterisk/extensions.d/hw17*.conf /etc/asterisk/extensions.d/hw18*.conf /etc/asterisk/extensions.d/hw19*.conf'
+sudo sh -c 'rm -f /etc/asterisk/pjsip.d/18?-*.conf /etc/asterisk/pjsip.d/19?-*.conf'
+sudo asterisk -rx "core reload"
+```
 
 ## Homework
 

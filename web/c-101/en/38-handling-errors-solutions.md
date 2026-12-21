@@ -81,7 +81,12 @@ status.
 The starter crashes when the input file is missing, because `fgets`
 reads from a `NULL` stream:
 
-    $ ./number-lines missing.txt numbered.txt
+```bash
+./number-lines missing.txt numbered.txt
+```
+
+Output:
+
     Segmentation fault (core dumped)
 
 **Worked solution.**
@@ -157,20 +162,55 @@ int main(int argc, char *argv[]) {
 }
 ```
 
-    $ ./number-lines exercises/38/homework/scores.txt numbered.txt
-    $ echo $?
+```bash
+./number-lines exercises/38/homework/scores.txt numbered.txt
+echo $?
+```
+
+Output:
+
     0
-    $ head -3 numbered.txt
+
+```bash
+head -3 numbered.txt
+```
+
+Output:
+
       1  78
       2  92
       3  
-    $ ./number-lines missing.txt numbered.txt
+
+```bash
+./number-lines missing.txt numbered.txt
+```
+
+Output:
+
     number-lines: missing.txt: No such file or directory
-    $ ./number-lines exercises/38/homework/scores.txt no-dir/numbered.txt
+
+```bash
+./number-lines exercises/38/homework/scores.txt no-dir/numbered.txt
+```
+
+Output:
+
     number-lines: no-dir/numbered.txt: No such file or directory
-    $ ./number-lines exercises/38/homework/scores.txt /dev/full
+
+```bash
+./number-lines exercises/38/homework/scores.txt /dev/full
+```
+
+Output:
+
     number-lines: /dev/full: No space left on device
-    $ echo $?
+
+```bash
+echo $?
+```
+
+Output:
+
     1
 
 Line 3 of `scores.txt` is empty, so line 3 of the output is only the
@@ -280,16 +320,45 @@ cleanup:
 }
 ```
 
-    $ ./score-stats exercises/38/homework/scores.txt
+```bash
+./score-stats exercises/38/homework/scores.txt
+```
+
+Output:
+
     5 scores: 65 71 78 88 92
     Average: 78.80
-    $ ./score-stats exercises/38/homework/bad-scores.txt
+
+```bash
+./score-stats exercises/38/homework/bad-scores.txt
+```
+
+Output:
+
     score-stats: exercises/38/homework/bad-scores.txt:4: not a whole number: [8O]
-    $ echo $?
+
+```bash
+echo $?
+```
+
+Output:
+
     1
-    $ ./score-stats missing.txt
+
+```bash
+./score-stats missing.txt
+```
+
+Output:
+
     score-stats: missing.txt: No such file or directory
-    $ ./score-stats empty.txt
+
+```bash
+./score-stats empty.txt
+```
+
+Output:
+
     No scores in empty.txt.
 
 `scores.txt` has an empty line and a line ` 71` with a space in front;
@@ -315,7 +384,12 @@ letter O, a typo that `atoi` would have read as 8.
 
 **How to think about it.** Run the starter first:
 
-    $ printf '95\n71\nabc\n150\n58\n' | ./grades
+```bash
+printf '95\n71\nabc\n150\n58\n' | ./grades
+```
+
+Output:
+
     95 A
     71 C
     grades: exercises/38/homework/04-grades.c:82: main: Assertion `parse_int(line, &score)' failed.
@@ -324,8 +398,13 @@ letter O, a typo that `atoi` would have read as 8.
 One typo in the input, and the program stops with a message about its
 own source code. Now with `-DNDEBUG`:
 
-    $ gcc -std=c17 -Wall -Wextra -pedantic -DNDEBUG -o grades exercises/38/homework/04-grades.c
-    $ printf '95\n71\nabc\n150\n58\n' | ./grades
+```bash
+gcc -std=c17 -Wall -Wextra -pedantic -DNDEBUG -o grades exercises/38/homework/04-grades.c
+printf '95\n71\nabc\n150\n58\n' | ./grades
+```
+
+Output:
+
     0 F
     0 F
     0 F
@@ -375,13 +454,24 @@ int main(void) {
 }
 ```
 
-    $ printf '95\n71\nabc\n150\n58\n' | ./grades
+```bash
+printf '95\n71\nabc\n150\n58\n' | ./grades
+```
+
+Output:
+
     95 A
     71 C
     grades: line 3: not a score from 0 to 100: [abc]
     grades: line 4: not a score from 0 to 100: [150]
     58 F
-    $ echo $?
+
+```bash
+echo $?
+```
+
+Output:
+
     1
 
 The output is the same with and without `-DNDEBUG`.
@@ -516,27 +606,92 @@ int main(int argc, char *argv[]) {
 }
 ```
 
-    $ ./calc 12 + 30
+```bash
+./calc 12 + 30
+```
+
+Output:
+
     42
-    $ ./calc 6 x 7
+
+```bash
+./calc 6 x 7
+```
+
+Output:
+
     42
-    $ ./calc -7 / 2
+
+```bash
+./calc -7 / 2
+```
+
+Output:
+
     -3
-    $ ./calc 12x + 1
+
+```bash
+./calc 12x + 1
+```
+
+Output:
+
     calc: not a whole number: 12x
-    $ ./calc 12 % 5
+
+```bash
+./calc 12 % 5
+```
+
+Output:
+
     calc: unknown operator: %
-    $ ./calc 12 ++ 1
+
+```bash
+./calc 12 ++ 1
+```
+
+Output:
+
     calc: unknown operator: ++
-    $ ./calc 7 / 0
+
+```bash
+./calc 7 / 0
+```
+
+Output:
+
     calc: division by zero
-    $ ./calc 2147483647 + 1
+
+```bash
+./calc 2147483647 + 1
+```
+
+Output:
+
     calc: result does not fit in an int
-    $ ./calc 100000 x 100000
+
+```bash
+./calc 100000 x 100000
+```
+
+Output:
+
     calc: result does not fit in an int
-    $ ./calc -2147483648 / -1
+
+```bash
+./calc -2147483648 / -1
+```
+
+Output:
+
     calc: result does not fit in an int
-    $ ./calc 1 2
+
+```bash
+./calc 1 2
+```
+
+Output:
+
     usage: ./calc NUMBER OP NUMBER (OP is one of + - x /)
 
 **Common mistakes.**

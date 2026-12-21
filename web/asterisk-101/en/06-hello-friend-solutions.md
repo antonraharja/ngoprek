@@ -58,7 +58,9 @@ exten = 1000,1,Answer()
 
 Then read the dialplan again:
 
-    $ sudo asterisk -rx "dialplan reload"
+```bash
+sudo asterisk -rx "dialplan reload"
+```
 
 **Common mistakes.**
 

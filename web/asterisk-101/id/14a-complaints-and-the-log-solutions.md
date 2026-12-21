@@ -12,7 +12,12 @@ tepat sebelumnya.
 
 **Solusi yang dikerjakan.**
 
-    $ grep C-00000008 exercises/14/sample-day.log | grep app_dial
+```bash
+grep C-00000008 exercises/14/sample-day.log | grep app_dial
+```
+
+Output:
+
     ... app_dial.c: Called PJSIP/103
     ... app_dial.c: Everyone is busy/congested at this time (1:0/0/1)
 
@@ -34,7 +39,12 @@ akunnya, tanpa nomor panggilan.
 
 **Solusi yang dikerjakan.**
 
-    $ grep 'Endpoint 104' exercises/14/sample-day.log
+```bash
+grep 'Endpoint 104' exercises/14/sample-day.log
+```
+
+Output:
+
     [2026-12-12 10:59:48] ... Endpoint 104 is now Reachable
 
 Sejak 10:59:48. Panggilan pertama setelah itu adalah `C-0000000a` jam 11:00:08,
@@ -69,7 +79,12 @@ hitung.
 
 **Solusi yang dikerjakan.**
 
-    $ bash exercises/14/calls.sh exercises/14/sample-day.log | tail -n +2 | cut -c58- | sort | uniq -c
+```bash
+bash exercises/14/calls.sh exercises/14/sample-day.log | tail -n +2 | cut -c58- | sort | uniq -c
+```
+
+Output:
+
           4 -
           3 answered
           2 failed (1:0/0/1)

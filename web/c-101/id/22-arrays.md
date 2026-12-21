@@ -294,7 +294,12 @@ GCC bisa menemukan sebagian bug seperti ini saat mengoptimalkan program.
 Opsi `-O2` menyuruh GCC membuat program lebih cepat, dan analisis
 tambahan untuk itu juga menghasilkan beberapa warning:
 
-    $ gcc -std=c17 -Wall -Wextra -pedantic -O2 -o off-by-one exercises/22/04-off-by-one.c
+```bash
+gcc -std=c17 -Wall -Wextra -pedantic -O2 -o off-by-one exercises/22/04-off-by-one.c
+```
+
+Output:
+
     exercises/22/04-off-by-one.c: In function 'main':
     exercises/22/04-off-by-one.c:17:24: warning: iteration 5 invokes undefined behavior [-Waggressive-loop-optimizations]
        17 |         total += scores[i];

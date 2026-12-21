@@ -164,9 +164,14 @@ terakhir.
 
 Isi PIN-nya, lalu:
 
-    $ nano exercises/19/extensions.d/outbound.conf
-    $ sudo install -o asterisk -g asterisk -m 640 exercises/19/extensions.d/*.conf /etc/asterisk/extensions.d/
-    $ sudo asterisk -rx "dialplan reload"
+```bash
+nano exercises/19/extensions.d/outbound.conf
+```
+
+```bash
+sudo install -o asterisk -g asterisk -m 640 exercises/19/extensions.d/*.conf /etc/asterisk/extensions.d/
+sudo asterisk -rx "dialplan reload"
+```
 
 Provider latihan menjawab setiap nomor dan membacakannya kembali:
 
@@ -187,7 +192,9 @@ sendiri.
 
 Untuk memeriksa izinnya, tidak perlu ada yang menelepon:
 
-    $ sudo asterisk -rx "dialplan show 9084000000001@store"
+```bash
+sudo asterisk -rx "dialplan show 9084000000001@store"
+```
 
 Entri pertama harus yang berasal dari `[invalid]`.
 

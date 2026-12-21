@@ -9,8 +9,10 @@ You can practise in any Linux terminal. If you have none yet, read this
 chapter once and go on. Come back for the homework after Chapter 4, when the
 server is ready and the exercise files are on it.
 
-A line that starts with `$ ` is a command. Type it without the `$`. Lines
-without `$` are output.
+Commands are in blocks that you can copy and paste as they are. What a
+command prints follows under **Output:**. What you type into a program
+that is already running, such as the Asterisk console, is under
+**Input:**.
 
 ## Files and directories
 
@@ -50,14 +52,21 @@ delete.
 Normal users may not change the system. Put `sudo` in front of a command
 to run it as the administrator, called **root**:
 
-    $ sudo systemctl restart asterisk
+```bash
+sudo systemctl restart asterisk
+```
 
 The first time, it asks for your own password. Use `sudo` only for
 commands that need it.
 
 Each file has an owner, a group, and permissions:
 
-    $ ls -l /etc/asterisk/pjsip.conf
+```bash
+ls -l /etc/asterisk/pjsip.conf
+```
+
+Output:
+
     -rw-r----- 1 asterisk root 90196 Aug 29  2025 /etc/asterisk/pjsip.conf
 
 Read the first column in groups of three after the first character. The
@@ -75,7 +84,9 @@ contain passwords.
 
 `nano` is a small editor that shows its keys at the bottom of the screen:
 
-    $ sudo nano /etc/asterisk/pjsip.conf
+```bash
+sudo nano /etc/asterisk/pjsip.conf
+```
 
 | Key | What it does |
 |---|---|
@@ -109,19 +120,34 @@ writes output to a file and replaces what was there. `>>` adds to it.
 The file `exercises/02/calls.log` has one line per call: date and time,
 caller, called number, result, and seconds of talking, separated by `;`.
 
-    $ head -n 3 exercises/02/calls.log
+```bash
+head -n 3 exercises/02/calls.log
+```
+
+Output:
+
     2026-12-07 08:03:23;5502;5501;BUSY;0
     2026-12-07 08:12:00;5502;5503;ANSWERED;383
     2026-12-07 08:24:07;5503;5501;ANSWERED;142
 
 How many calls were answered?
 
-    $ grep -c ANSWERED exercises/02/calls.log
+```bash
+grep -c ANSWERED exercises/02/calls.log
+```
+
+Output:
+
     25
 
 Who made the most calls?
 
-    $ cut -d';' -f2 exercises/02/calls.log | sort | uniq -c | sort -rn
+```bash
+cut -d';' -f2 exercises/02/calls.log | sort | uniq -c | sort -rn
+```
+
+Output:
+
          14 5503
          12 5502
           9 5501
@@ -151,8 +177,10 @@ window. `systemctl` controls services:
 
 ## Installing software
 
-    $ sudo apt update
-    $ sudo apt install unzip
+```bash
+sudo apt update
+sudo apt install unzip
+```
 
 `apt update` downloads the current list of packages. `apt install`
 installs one. `sudo apt upgrade` installs newer versions of everything

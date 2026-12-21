@@ -42,8 +42,13 @@ own `Makefile`.
 far every command in this book ran from `~/c-work`. In this chapter,
 go into the example's folder first:
 
-    $ cd exercises/40/01-first-makefile
-    $ ls
+```bash
+cd exercises/40/01-first-makefile
+ls
+```
+
+Output:
+
     Makefile  main.c  parse.c  parse.h
 
 The programs and object files that `make` builds land in that folder,
@@ -98,15 +103,31 @@ sum: main.c parse.c parse.h
 
 Run it:
 
-    $ make
+```bash
+make
+```
+
+Output:
+
     gcc -std=c17 -Wall -Wextra -pedantic -o sum main.c parse.c
-    $ printf '5\n7\n' | ./sum
+
+```bash
+printf '5\n7\n' | ./sum
+```
+
+Output:
+
     12
 
 `make` without a name builds the target of the first rule in the file,
 and prints each recipe line before it runs it. Run it again:
 
-    $ make
+```bash
+make
+```
+
+Output:
+
     make: 'sum' is up to date.
 
 Nothing was compiled. This is the core of `make`: every file has a
@@ -117,8 +138,13 @@ source files, so it is up to date. Save `main.c` in the editor, or
 change its time with `touch`, which sets a file's modification time to
 now without changing its contents:
 
-    $ touch main.c
-    $ make
+```bash
+touch main.c
+make
+```
+
+Output:
+
     gcc -std=c17 -Wall -Wextra -pedantic -o sum main.c parse.c
 
 `main.c` is now newer than `sum`, so `make` runs the recipe again.
@@ -128,7 +154,12 @@ now without changing its contents:
 `make` checks the exit status of every command it runs (Chapter 38).
 Remove the `;` after `sum += number` in `main.c` and run `make`:
 
-    $ make
+```bash
+make
+```
+
+Output:
+
     gcc -std=c17 -Wall -Wextra -pedantic -o sum main.c parse.c
     main.c: In function 'main':
     main.c:30:22: error: expected ';' before '}' token
@@ -138,7 +169,13 @@ Remove the `;` after `sum += number` in `main.c` and run `make`:
        31 |     }
           |     ~
     make: *** [Makefile:5: sum] Error 1
-    $ echo $?
+
+```bash
+echo $?
+```
+
+Output:
+
     2
 
 The error is GCC's, as in Chapter 10. The path is now `main.c`, not
@@ -154,7 +191,12 @@ The recipe line must start with a tab character, not with spaces. It is
 the rule of `make` that catches everyone once. Replace the tab before
 `gcc` with four spaces and run `make`:
 
-    $ make
+```bash
+make
+```
+
+Output:
+
     Makefile:5: *** missing separator.  Stop.
 
 `make` reads a line that starts with spaces as a new rule or variable,
@@ -189,7 +231,12 @@ sum: main.c parse.c parse.h
 before the command runs. `make` prints the command after the
 replacement, so the output is the same as before:
 
-    $ make
+```bash
+make
+```
+
+Output:
+
     gcc -std=c17 -Wall -Wextra -pedantic -o sum main.c parse.c
 
 The names are a convention that almost every C `Makefile` follows, and
@@ -204,7 +251,12 @@ The names are a convention that almost every C `Makefile` follows, and
 A variable can be set on the command line, which wins over the
 `Makefile`:
 
-    $ make -B CFLAGS=-O2
+```bash
+make -B CFLAGS=-O2
+```
+
+Output:
+
     gcc -O2 -o sum main.c parse.c
 
 `-B` builds everything, even what is up to date. Without it, `make`
@@ -237,12 +289,23 @@ The rules form a chain. To build `sum`, `make` needs `main.o` and
 `parse.o`; each of those has a rule of its own, so `make` first checks
 them, and their prerequisites, and works its way back up:
 
-    $ make
+```bash
+make
+```
+
+Output:
+
     gcc -std=c17 -Wall -Wextra -pedantic -c -o main.o main.c
     gcc -std=c17 -Wall -Wextra -pedantic -c -o parse.o parse.c
     gcc -o sum main.o parse.o
-    $ touch main.c
-    $ make
+
+```bash
+touch main.c
+make
+```
+
+Output:
+
     gcc -std=c17 -Wall -Wextra -pedantic -c -o main.o main.c
     gcc -o sum main.o parse.o
 
@@ -348,15 +411,38 @@ depends on is up to date. A folder with two programs lists both:
 `make` built, so that the next `make` starts from nothing. `rm -f`
 does not complain about files that are not there.
 
-    $ make
+```bash
+make
+```
+
+Output:
+
     gcc -std=c17 -Wall -Wextra -pedantic -c -o main.o main.c
     gcc -std=c17 -Wall -Wextra -pedantic -c -o parse.o parse.c
     gcc -o sum main.o parse.o
-    $ make
+
+```bash
+make
+```
+
+Output:
+
     make: Nothing to be done for 'all'.
-    $ make clean
+
+```bash
+make clean
+```
+
+Output:
+
     rm -f sum *.o
-    $ ls
+
+```bash
+ls
+```
+
+Output:
+
     Makefile  main.c  parse.c  parse.h
 
 `make clean` names a target. `make sum` or `make parse.o` build just
@@ -383,8 +469,13 @@ pattern rule, so that every command that runs is visible in the file.
 `make -n` prints the commands `make` would run, and runs none of
 them. It shows what a change will cost before you pay for it:
 
-    $ touch main.c
-    $ make -n
+```bash
+touch main.c
+make -n
+```
+
+Output:
+
     gcc -std=c17 -Wall -Wextra -pedantic -c -o main.o main.c
     gcc -o sum main.o parse.o
 
@@ -403,8 +494,13 @@ Each change makes a different set of files out of date. In
 | `parse.h` | `main.o` and `parse.o` | `sum` |
 | nothing | nothing | nothing |
 
-    $ touch parse.h
-    $ make
+```bash
+touch parse.h
+make
+```
+
+Output:
+
     gcc -std=c17 -Wall -Wextra -pedantic -c -o main.o main.c
     gcc -std=c17 -Wall -Wextra -pedantic -c -o parse.o parse.c
     gcc -o sum main.o parse.o
@@ -454,10 +550,21 @@ front makes it quiet when a file does not exist, which is the case
 before the first build. After `make`, the folder has `main.d` and
 `parse.d`:
 
-    $ cat main.d
+```bash
+cat main.d
+```
+
+Output:
+
     main.o: main.c parse.h
     parse.h:
-    $ cat parse.d
+
+```bash
+cat parse.d
+```
+
+Output:
+
     parse.o: parse.c parse.h
     parse.h:
 
@@ -523,7 +630,12 @@ object files. `parse.o` is in both lists, and is compiled once. The
 target `test` depends on both programs, so they are built first, and
 its recipe runs the tests:
 
-    $ make test
+```bash
+make test
+```
+
+Output:
+
     gcc -std=c17 -Wall -Wextra -pedantic -MMD -MP -g -fsanitize=address -c -o main.o main.c
     gcc -std=c17 -Wall -Wextra -pedantic -MMD -MP -g -fsanitize=address -c -o parse.o parse.c
     gcc -g -fsanitize=address -o sum main.o parse.o
@@ -552,7 +664,12 @@ its exit status: `check_summary` returns `EXIT_FAILURE`, and
 exit status for. Delete the check `if (*end != '\0')` from `parse.c`,
 as in Chapter 39, and run the tests:
 
-    $ make test
+```bash
+make test
+```
+
+Output:
+
     gcc -std=c17 -Wall -Wextra -pedantic -MMD -MP -g -fsanitize=address -c -o parse.o parse.c
     gcc -g -fsanitize=address -o sum main.o parse.o
     gcc -g -fsanitize=address -o test-parse test_parse.o parse.o check.o
@@ -572,7 +689,12 @@ run: once the module is known to be broken, the rest is not worth
 running. Put the check back. Then, as in Chapter 39, make `sum` an
 `int` in `main.c` and print it with `%d`:
 
-    $ make test
+```bash
+make test
+```
+
+Output:
+
     gcc -std=c17 -Wall -Wextra -pedantic -MMD -MP -g -fsanitize=address -c -o main.o main.c
     gcc -std=c17 -Wall -Wextra -pedantic -MMD -MP -g -fsanitize=address -c -o parse.o parse.c
     gcc -g -fsanitize=address -o sum main.o parse.o
@@ -621,11 +743,28 @@ To build without AddressSanitizer, for a program that runs at full
 speed, set the variable to nothing on the command line. But first
 `make clean`, and see why:
 
-    $ make SANITIZE=
+```bash
+make SANITIZE=
+```
+
+Output:
+
     make: Nothing to be done for 'all'.
-    $ make clean
+
+```bash
+make clean
+```
+
+Output:
+
     rm -f sum test-parse *.o *.d
-    $ make SANITIZE=
+
+```bash
+make SANITIZE=
+```
+
+Output:
+
     gcc -std=c17 -Wall -Wextra -pedantic -MMD -MP  -c -o main.o main.c
     gcc -std=c17 -Wall -Wextra -pedantic -MMD -MP  -c -o parse.o parse.c
     gcc  -o sum main.o parse.o
@@ -647,9 +786,20 @@ The two object files of `sum` do not depend on each other, so they can
 be compiled at the same time. `make -j4` runs up to four recipes at
 once, on several processor cores:
 
-    $ make clean
+```bash
+make clean
+```
+
+Output:
+
     rm -f sum test-parse *.o *.d
-    $ make -j4 test
+
+```bash
+make -j4 test
+```
+
+Output:
+
     gcc -std=c17 -Wall -Wextra -pedantic -MMD -MP -g -fsanitize=address -c -o main.o main.c
     gcc -std=c17 -Wall -Wextra -pedantic -MMD -MP -g -fsanitize=address -c -o parse.o parse.c
     gcc -std=c17 -Wall -Wextra -pedantic -MMD -MP -g -fsanitize=address -c -o test_parse.o test_parse.c

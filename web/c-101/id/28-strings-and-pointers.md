@@ -119,7 +119,12 @@ int main(void) {
 Program ini bisa di-compile tanpa warning, dan jalannya berakhir
 seperti ini:
 
-    $ ./change-literal
+```bash
+./change-literal
+```
+
+Output:
+
     Before: keiko
     Segmentation fault (core dumped)
 

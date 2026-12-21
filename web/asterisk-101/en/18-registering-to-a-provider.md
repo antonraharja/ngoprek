@@ -32,12 +32,17 @@ them with your own.
 On the **second server**, remove the trunk from Chapter 17 and install the
 new files. Set a password in `customers.conf` first.
 
-    $ nano exercises/18/provider/pjsip.d/customers.conf
-    $ sudo rm /etc/asterisk/pjsip.d/main.conf /etc/asterisk/extensions.d/main.conf
-    $ sudo install -o asterisk -g asterisk -m 640 exercises/18/provider/pjsip.d/customers.conf /etc/asterisk/pjsip.d/
-    $ sudo install -o asterisk -g asterisk -m 640 exercises/18/provider/extensions.d/provider.conf /etc/asterisk/extensions.d/
-    $ sudo sed -i '/to-main/d' /etc/asterisk/extensions.d/phones.conf
-    $ sudo asterisk -rx "core restart now"
+```bash
+nano exercises/18/provider/pjsip.d/customers.conf
+```
+
+```bash
+sudo rm /etc/asterisk/pjsip.d/main.conf /etc/asterisk/extensions.d/main.conf
+sudo install -o asterisk -g asterisk -m 640 exercises/18/provider/pjsip.d/customers.conf /etc/asterisk/pjsip.d/
+sudo install -o asterisk -g asterisk -m 640 exercises/18/provider/extensions.d/provider.conf /etc/asterisk/extensions.d/
+sudo sed -i '/to-main/d' /etc/asterisk/extensions.d/phones.conf
+sudo asterisk -rx "core restart now"
+```
 
 The last change removes `include = to-main` from the phones of the branch.
 
@@ -118,7 +123,9 @@ Five sections with one name. Read them by purpose:
 The second server is no longer the branch, so remove that trunk from the
 main server:
 
-    $ sudo rm /etc/asterisk/pjsip.d/branch.conf
+```bash
+sudo rm /etc/asterisk/pjsip.d/branch.conf
+```
 
 `extensions.d/branch.conf` may stay. Calls to 56XX simply fail.
 
@@ -147,11 +154,18 @@ expensive number at your cost.
 
 ## Install and check
 
-    $ nano exercises/18/main/pjsip.d/provider.conf
-    $ sudo install -o asterisk -g asterisk -m 640 exercises/18/main/pjsip.d/provider.conf /etc/asterisk/pjsip.d/
-    $ sudo install -o asterisk -g asterisk -m 640 exercises/18/main/extensions.d/incoming.conf /etc/asterisk/extensions.d/
-    $ sudo asterisk -rx "core reload"
-    $ sudo asterisk -rx "pjsip show registrations"
+```bash
+nano exercises/18/main/pjsip.d/provider.conf
+```
+
+```bash
+sudo install -o asterisk -g asterisk -m 640 exercises/18/main/pjsip.d/provider.conf /etc/asterisk/pjsip.d/
+sudo install -o asterisk -g asterisk -m 640 exercises/18/main/extensions.d/incoming.conf /etc/asterisk/extensions.d/
+sudo asterisk -rx "core reload"
+sudo asterisk -rx "pjsip show registrations"
+```
+
+Output:
 
      <Registration/ServerURI..............................>  <Auth....................>  <Status.......>
     ==========================================================================================

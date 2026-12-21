@@ -30,13 +30,23 @@ static void test_clamp(void) {
 }
 ```
 
-    $ ./test-clamp
+```bash
+./test-clamp
+```
+
+Output:
+
     All 7 checks passed.
 
 **Merusaknya.** Perubahan yang disarankan, `x < low` menjadi
 `x <= low`, memberi:
 
-    $ ./test-clamp
+```bash
+./test-clamp
+```
+
+Output:
+
     All 7 checks passed.
 
 Tidak ada pemeriksaan yang gagal, dan memang tidak bisa: ketika `x`
@@ -46,7 +56,12 @@ tidak ada yang bisa ditangkap. Hal yang sama berlaku untuk `x > high`
 menjadi `x >= high`. Perubahan yang benar-benar merusaknya, me-return
 `low` alih-alih `high` di `if` kedua:
 
-    $ ./test-clamp
+```bash
+./test-clamp
+```
+
+Output:
+
     exercises/39/homework/01-test-clamp.c:46: check failed: clamp(42, 0, 10) == 10
     1 of 7 checks failed.
 
@@ -72,7 +87,12 @@ bug-nya, lalu perbaiki modulnya.
 string literal, yang tidak boleh diubah: Bab 28). Lalu tambahkan
 kasusnya satu per satu. String kosong langsung menghentikan program:
 
-    $ ./test-text
+```bash
+./test-text
+```
+
+Output:
+
     =================================================================
     ==299196==ERROR: AddressSanitizer: stack-buffer-overflow on address 0x7052f2ff005f at pc 0x60613b086bc9 bp 0x7ffea0b6fd70 sp 0x7ffea0b6fd60
     READ of size 1 at 0x7052f2ff005f thread T0
@@ -196,7 +216,12 @@ int main(void) {
 }
 ```
 
-    $ ./test-text
+```bash
+./test-text
+```
+
+Output:
+
     All 7 checks passed.
 
 **Kesalahan umum.**
@@ -325,12 +350,22 @@ int main(void) {
 }
 ```
 
-    $ ./test-int-list
+```bash
+./test-int-list
+```
+
+Output:
+
     All 20 checks passed.
 
 **Merusaknya.** Memulai `capacity` dari 1, bukan 4:
 
-    $ ./test-int-list
+```bash
+./test-int-list
+```
+
+Output:
+
     All 20 checks passed.
 
 List-nya lebih sering membesar, tapi menyimpan nilai yang sama; hanya
@@ -338,7 +373,12 @@ List-nya lebih sering membesar, tapi menyimpan nilai yang sama; hanya
 di Soal 1, perubahan yang tidak mengubah perilaku tidak bisa
 menggagalkan test. Lupa `list->count++` di `list_append`:
 
-    $ ./test-int-list
+```bash
+./test-int-list
+```
+
+Output:
+
     exercises/39/homework/03-test-list/test_int_list.c:38: check failed: list.count == 1
     exercises/39/homework/03-test-list/test_int_list.c:40: check failed: list_get(&list, 0, &value) && value == 42
     exercises/39/homework/03-test-list/test_int_list.c:55: check failed: list.count == 100
@@ -385,7 +425,12 @@ File expected ditulis dari aturannya, sebelum dijalankan. Untuk
 
 dan test-nya gagal:
 
-    $ bash exercises/39/homework/04-grades-tests/run-tests.sh
+```bash
+bash exercises/39/homework/04-grades-tests/run-tests.sh
+```
+
+Output:
+
     pass: bad-lines
     pass: basic
     pass: boundaries
@@ -412,6 +457,8 @@ jadi pesannya datang lebih dulu. File expected harus mengatakan itu.
 
 dan `bad-lines-expected.txt`:
 
+Output:
+
     grades: line 1: not a score from 0 to 100: [ninety]
     grades: line 2: not a score from 0 to 100: [101]
     grades: line 3: not a score from 0 to 100: [-1]
@@ -419,7 +466,12 @@ dan `bad-lines-expected.txt`:
     grades: line 5: not a score from 0 to 100: []
     exit status 1
 
-    $ bash exercises/39/homework/solutions/04-grades-tests/run-tests.sh
+```bash
+bash exercises/39/homework/solutions/04-grades-tests/run-tests.sh
+```
+
+Output:
+
     pass: bad-lines
     pass: basic
     pass: boundaries
@@ -451,7 +503,12 @@ dan `23:59`.
 
 Terhadap versi pertama, yang hanya memeriksa panjangnya:
 
-    $ ./parse-time
+```bash
+./parse-time
+```
+
+Output:
+
     exercises/39/homework/05-parse-time.c:52: check failed: parse_time("07:30", &m) && m == 450
     exercises/39/homework/05-parse-time.c:53: check failed: parse_time("12:05", &m) && m == 725
     exercises/39/homework/05-parse-time.c:54: check failed: parse_time("23:59", &m) && m == 1439
@@ -563,7 +620,12 @@ int main(void) {
 }
 ```
 
-    $ ./parse-time
+```bash
+./parse-time
+```
+
+Output:
+
     All 15 checks passed.
 
 **Kesalahan umum.**

@@ -752,7 +752,12 @@ int main(void) {
 A run with input from `printf`, where `%0300d` prints the number 0
 padded with zeros to 300 characters, and the last line has no `\n`:
 
-    $ (echo short; printf '%0300d\n' 0; echo; printf 'no newline at end') | ./read-line
+```bash
+(echo short; printf '%0300d\n' 0; echo; printf 'no newline at end') | ./read-line
+```
+
+Output:
+
     1: 5 characters, starts "short"
     2: 300 characters, starts "0000000000"
     3: 0 characters, starts ""

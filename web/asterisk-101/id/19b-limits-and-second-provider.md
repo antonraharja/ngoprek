@@ -6,8 +6,10 @@ keluar kedua kalau yang pertama gagal.
 
 Ketiganya ada di `exercises/19/practice/19b-limits.conf`:
 
-    $ sudo install -o asterisk -g asterisk -m 640 exercises/19/practice/19b-limits.conf /etc/asterisk/extensions.d/
-    $ sudo asterisk -rx "dialplan reload"
+```bash
+sudo install -o asterisk -g asterisk -m 640 exercises/19/practice/19b-limits.conf /etc/asterisk/extensions.d/
+sudo asterisk -rx "dialplan reload"
+```
 
 Nomor latihan 4191, 4192 dan 4193 diikuti oleh nomor di luar, tanpa angka 9. Semuanya
 hanya menerima nomor lokal.
@@ -33,7 +35,12 @@ exten = s,1,Set(WHO=${CALLERID(num)})
 `GROUP(phone)=5501` berarti: di kategori `phone`, channel ini milik grup `5501`.
 `[dial-out]` lalu menambahkan grup `outside` seperti sebelumnya. Selama panggilan:
 
-    $ sudo asterisk -rx "group show channels"
+```bash
+sudo asterisk -rx "group show channels"
+```
+
+Output:
+
     Channel                    Group                 Category
     PJSIP/101-0000003d         5501                  phone
     PJSIP/101-0000003d         outside               (default)
@@ -71,10 +78,12 @@ dari perusahaan, semua yang lain membutuhkan PIN baru. Dan PIN-nya terbaca di lo
 `Authenticate` bisa membaca file dengan satu baris untuk setiap orang, berisi nama dan
 **hash** dari PIN-nya:
 
-    $ read -rsp "PIN: " pin; echo
-    $ printf '%s' "$pin" | md5sum
-    $ sudo install -o asterisk -g asterisk -m 640 /dev/null /etc/asterisk/pins.txt
-    $ sudo nano /etc/asterisk/pins.txt
+```bash
+read -rsp "PIN: " pin; echo
+printf '%s' "$pin" | md5sum
+sudo install -o asterisk -g asterisk -m 640 /dev/null /etc/asterisk/pins.txt
+sudo nano /etc/asterisk/pins.txt
+```
 
 Perintah ketiga membuat file kosong, jadi jalankan hanya sekali. Satu baris bentuknya
 `budi:` dan 32 karakter dari `md5sum`, tanpa spasi. `read -s` tidak menampilkan PIN-nya
@@ -207,10 +216,12 @@ panggilan kedua dari 101. Bandingkan dengan `group show channels`.
 Sebelum [proyeknya](project-04-two-offices.md), hapus file latihan dari Bab 17 sampai
 19 di server pusat:
 
-    $ sudo sh -c 'rm -f /etc/asterisk/extensions.d/17?-*.conf /etc/asterisk/extensions.d/18?-*.conf /etc/asterisk/extensions.d/19?-*.conf'
-    $ sudo sh -c 'rm -f /etc/asterisk/extensions.d/hw17*.conf /etc/asterisk/extensions.d/hw18*.conf /etc/asterisk/extensions.d/hw19*.conf'
-    $ sudo sh -c 'rm -f /etc/asterisk/pjsip.d/18?-*.conf /etc/asterisk/pjsip.d/19?-*.conf'
-    $ sudo asterisk -rx "core reload"
+```bash
+sudo sh -c 'rm -f /etc/asterisk/extensions.d/17?-*.conf /etc/asterisk/extensions.d/18?-*.conf /etc/asterisk/extensions.d/19?-*.conf'
+sudo sh -c 'rm -f /etc/asterisk/extensions.d/hw17*.conf /etc/asterisk/extensions.d/hw18*.conf /etc/asterisk/extensions.d/hw19*.conf'
+sudo sh -c 'rm -f /etc/asterisk/pjsip.d/18?-*.conf /etc/asterisk/pjsip.d/19?-*.conf'
+sudo asterisk -rx "core reload"
+```
 
 ## PR
 

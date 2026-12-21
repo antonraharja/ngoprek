@@ -168,8 +168,9 @@ so that the question does not come up.</p>
 <p>The contexts are in
 <a class="src-link" href="../exercises/10/practice/10a-pattern-test.conf" target="_blank" rel="noopener"><code>exercises/10/practice/10a-pattern-test.conf</code></a>. No phone uses
 them. They are only there for <code>dialplan show</code>:</p>
-<pre><code>$ sudo install -o asterisk -g asterisk -m 640 exercises/10/practice/10a-pattern-test.conf /etc/asterisk/extensions.d/
-$ sudo asterisk -rx &quot;dialplan reload&quot;</code></pre>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> install <span class="at">-o</span> asterisk <span class="at">-g</span> asterisk <span class="at">-m</span> 640 exercises/10/practice/10a-pattern-test.conf /etc/asterisk/extensions.d/</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> asterisk <span class="at">-rx</span> <span class="st">&quot;dialplan reload&quot;</span></span></code></pre></div>
 <h2 id="six-patterns-for-one-number">Six patterns for one number</h2>
 <div class="sourceCode" id="cb2"><pre
 class="sourceCode ini"><code class="sourceCode ini"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[pattern-test]</span></span>
@@ -180,8 +181,10 @@ class="sourceCode ini"><code class="sourceCode ini"><span id="cb2-1"><a href="#c
 <span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="dt">exten </span><span class="ot">=</span><span class="st"> _550[1-4],1,NoOp(5501 to 5504)</span></span>
 <span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="dt">exten </span><span class="ot">=</span><span class="st"> 5501,1,NoOp(exactly 5501)</span></span></code></pre></div>
 <p>5501 matches all of them. Ask which one is used:</p>
-<pre><code>$ sudo asterisk -rx &quot;dialplan show 5501@pattern-test&quot;
-  &#39;5501&#39; =&gt;         1. NoOp(exactly 5501)
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> asterisk <span class="at">-rx</span> <span class="st">&quot;dialplan show 5501@pattern-test&quot;</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>  &#39;5501&#39; =&gt;         1. NoOp(exactly 5501)
   &#39;_550[1-4]&#39; =&gt;    1. NoOp(5501 to 5504)
   &#39;_550X&#39; =&gt;        1. NoOp(550 and one digit)
   &#39;_55XX&#39; =&gt;        1. NoOp(55 and two digits)
@@ -281,14 +284,16 @@ more.</p>
 characters are equal. At the fourth place, four possibilities stand
 against ten.</p>
 <p>"From the left" matters. Which one wins for 5501?</p>
-<div class="sourceCode" id="cb4"><pre
-class="sourceCode ini"><code class="sourceCode ini"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[pattern-test-2]</span></span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="dt">exten </span><span class="ot">=</span><span class="st"> _5X01,1,NoOp(5X01)</span></span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="dt">exten </span><span class="ot">=</span><span class="st"> _55XX,1,NoOp(55XX)</span></span></code></pre></div>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode ini"><code class="sourceCode ini"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[pattern-test-2]</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="dt">exten </span><span class="ot">=</span><span class="st"> _5X01,1,NoOp(5X01)</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="dt">exten </span><span class="ot">=</span><span class="st"> _55XX,1,NoOp(55XX)</span></span></code></pre></div>
 <p>Most people say <code>_5X01</code>, because it has three fixed digits
 and the other one has only two. Asterisk says:</p>
-<pre><code>$ sudo asterisk -rx &quot;dialplan show 5501@pattern-test-2&quot;
-  &#39;_55XX&#39; =&gt;        1. NoOp(55XX)
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> asterisk <span class="at">-rx</span> <span class="st">&quot;dialplan show 5501@pattern-test-2&quot;</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>  &#39;_55XX&#39; =&gt;        1. NoOp(55XX)
   &#39;_5X01&#39; =&gt;        1. NoOp(5X01)</code></pre>
 <p>The second character decides: <code>5</code> is stronger than
 <code>X</code>. The <code>01</code> at the end is never compared.</p>
@@ -437,7 +442,8 @@ exception needs no extra condition.</p>
 <p>For <code>_550[1-4]</code> these are 5502, 5501, 5504, 5500, 5505,
 55011 and 550. One line of shell asks for all of them and prints only
 the winner:</p>
-<pre><code>$ for n in 5502 5501 5504 5500 5505 55011 550; do echo &quot;$n:&quot;; sudo asterisk -rx &quot;dialplan show $n@pattern-test&quot; | grep -m 1 &quot;=&gt;&quot;; done</code></pre>
+<div class="sourceCode" id="cb8"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> n <span class="kw">in</span> 5502 5501 5504 5500 5505 55011 550<span class="kw">;</span> <span class="cf">do</span> <span class="bu">echo</span> <span class="st">&quot;</span><span class="va">$n</span><span class="st">:&quot;</span><span class="kw">;</span> <span class="fu">sudo</span> asterisk <span class="at">-rx</span> <span class="st">&quot;dialplan show </span><span class="va">$n</span><span class="st">@pattern-test&quot;</span> <span class="kw">|</span> <span class="fu">grep</span> <span class="at">-m</span> 1 <span class="st">&quot;=&gt;&quot;</span><span class="kw">;</span> <span class="cf">done</span></span></code></pre></div>
 <p><code>grep -m 1</code> stops after the first match. The first three
 numbers must show <code>_550[1-4]</code> or the exact <code>5501</code>,
 the others something else.</p>

@@ -118,7 +118,12 @@ int main(void) {
 
 It compiles without a warning, and the run ends like this:
 
-    $ ./change-literal
+```bash
+./change-literal
+```
+
+Output:
+
     Before: keiko
     Segmentation fault (core dumped)
 

@@ -12,7 +12,12 @@ directly before them.
 
 **Worked solution.**
 
-    $ grep C-00000008 exercises/14/sample-day.log | grep app_dial
+```bash
+grep C-00000008 exercises/14/sample-day.log | grep app_dial
+```
+
+Output:
+
     ... app_dial.c: Called PJSIP/103
     ... app_dial.c: Everyone is busy/congested at this time (1:0/0/1)
 
@@ -33,7 +38,12 @@ account, without a call number.
 
 **Worked solution.**
 
-    $ grep 'Endpoint 104' exercises/14/sample-day.log
+```bash
+grep 'Endpoint 104' exercises/14/sample-day.log
+```
+
+Output:
+
     [2026-12-12 10:59:48] ... Endpoint 104 is now Reachable
 
 Since 10:59:48. The first call after that is `C-0000000a` at 11:00:08, and it was
@@ -68,7 +78,12 @@ heading, then sort and count.
 
 **Worked solution.**
 
-    $ bash exercises/14/calls.sh exercises/14/sample-day.log | tail -n +2 | cut -c58- | sort | uniq -c
+```bash
+bash exercises/14/calls.sh exercises/14/sample-day.log | tail -n +2 | cut -c58- | sort | uniq -c
+```
+
+Output:
+
           4 -
           3 answered
           2 failed (1:0/0/1)

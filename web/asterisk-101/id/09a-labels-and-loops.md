@@ -6,8 +6,10 @@ tersendiri untuk setiap hasil `Dial`, dan perulangan yang berhenti sendiri.
 
 Contoh-contohnya ada di `exercises/09/practice/09a-jumps.conf`:
 
-    $ sudo install -o asterisk -g asterisk -m 640 exercises/09/practice/09a-jumps.conf /etc/asterisk/extensions.d/
-    $ sudo asterisk -rx "dialplan reload"
+```bash
+sudo install -o asterisk -g asterisk -m 640 exercises/09/practice/09a-jumps.conf /etc/asterisk/extensions.d/
+sudo asterisk -rx "dialplan reload"
+```
 
 ::: note
 Extension yang diawali 4 adalah untuk latihan: 4, nomor bab, sebuah angka.
@@ -19,7 +21,12 @@ Extension yang diawali 4 adalah untuk latihan: 4, nomor bab, sebuah angka.
 Kamu menulis `n`, Asterisk yang menghitung. `dialplan show` menampilkan
 hasilnya:
 
-    $ sudo asterisk -rx "dialplan show 4092@office"
+```bash
+sudo asterisk -rx "dialplan show 4092@office"
+```
+
+Output:
+
       '4092' =>         1. Set(TRY=1)
          [ring]         2. NoOp(Attempt ${TRY} of 3)
                         3. Dial(PJSIP/102,8)

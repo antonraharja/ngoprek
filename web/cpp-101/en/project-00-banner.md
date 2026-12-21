@@ -40,8 +40,10 @@ In `projects/00-banner/`:
 
 Compile and run your version:
 
-    $ g++ -std=c++20 -Wall -Wextra -pedantic -o banner projects/00-banner/starter.cpp
-    $ ./banner
+```bash
+g++ -std=c++20 -Wall -Wextra -pedantic -o banner projects/00-banner/starter.cpp
+./banner
+```
 
 ## Plan before you code
 
@@ -134,7 +136,12 @@ the end of a block comment would hide the code below it.
 Counting by eye works, but a command can count for you. Here it checks
 the finished version:
 
-    $ ./banner | awk '{ print length }'
+```bash
+./banner | awk '{ print length }'
+```
+
+Output:
+
     32
     32
     32

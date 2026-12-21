@@ -94,8 +94,13 @@ int main(void) {
 }
 ```
 
-    $ gcc -std=c17 -Wall -Wextra -pedantic -g -fsanitize=address -o check exercises/39/01-check.c
-    $ ./check
+```bash
+gcc -std=c17 -Wall -Wextra -pedantic -g -fsanitize=address -o check exercises/39/01-check.c
+./check
+```
+
+Output:
+
     All 6 checks passed.
 
 The program has three parts.
@@ -129,7 +134,12 @@ text, with the arguments filled in, before the program is compiled.
 `gcc -E` shows a program after this replacement. The last three checks
 of `01-check.c` become:
 
-    $ gcc -E exercises/39/01-check.c | grep 'check_record((' | tail -3
+```bash
+gcc -E exercises/39/01-check.c | grep 'check_record((' | tail -3
+```
+
+Output:
+
         check_record((!is_leap_year(2100)), "!is_leap_year(2100)", "exercises/39/01-check.c", 41);
         check_record((is_leap_year(2000)), "is_leap_year(2000)", "exercises/39/01-check.c", 42);
         check_record((is_leap_year(1600)), "is_leap_year(1600)", "exercises/39/01-check.c", 43);
@@ -183,11 +193,22 @@ bool is_leap_year(int year) {
 }
 ```
 
-    $ ./failing-check
+```bash
+./failing-check
+```
+
+Output:
+
     exercises/39/02-failing-check.c:39: check failed: is_leap_year(2000)
     exercises/39/02-failing-check.c:40: check failed: is_leap_year(1600)
     2 of 6 checks failed.
-    $ echo $?
+
+```bash
+echo $?
+```
+
+Output:
+
     1
 
 Each failure is one line in the form GCC uses for its messages,
@@ -382,8 +403,13 @@ int main(void) {
 }
 ```
 
-    $ gcc -std=c17 -Wall -Wextra -pedantic -g -fsanitize=address -o test-parse exercises/39/03-test-parse/test_parse.c exercises/39/03-test-parse/parse.c exercises/39/03-test-parse/check.c
-    $ ./test-parse
+```bash
+gcc -std=c17 -Wall -Wextra -pedantic -g -fsanitize=address -o test-parse exercises/39/03-test-parse/test_parse.c exercises/39/03-test-parse/parse.c exercises/39/03-test-parse/check.c
+./test-parse
+```
+
+Output:
+
     All 25 checks passed.
 
 - **One test function per kind of case.** The name says what is
@@ -404,7 +430,12 @@ int main(void) {
 To see that the tests can catch something, delete the check
 `if (*end != '\0')` from `parse.c` and run them again:
 
-    $ ./test-parse
+```bash
+./test-parse
+```
+
+Output:
+
     exercises/39/03-test-parse/test_parse.c:24: check failed: !parse_int("8 ", &n)
     exercises/39/03-test-parse/test_parse.c:33: check failed: !parse_int("12abc", &n)
     exercises/39/03-test-parse/test_parse.c:34: check failed: !parse_int("4.5", &n)
@@ -534,8 +565,13 @@ int main(void) {
 }
 ```
 
-    $ gcc -std=c17 -Wall -Wextra -pedantic -g -fsanitize=address -o test-stack exercises/39/04-test-stack/test_stack.c exercises/39/04-test-stack/stack.c exercises/39/04-test-stack/check.c
-    $ ./test-stack
+```bash
+gcc -std=c17 -Wall -Wextra -pedantic -g -fsanitize=address -o test-stack exercises/39/04-test-stack/test_stack.c exercises/39/04-test-stack/stack.c exercises/39/04-test-stack/check.c
+./test-stack
+```
+
+Output:
+
     All 26 checks passed.
 
 - **Each test makes its own stack and frees it.** Tests that share
@@ -585,7 +621,12 @@ an array, use freed memory, or leak.
 Remove the line `free(s->values);` from `stack_free` in `stack.c` and
 run the tests again:
 
-    $ ./test-stack
+```bash
+./test-stack
+```
+
+Output:
+
     All 26 checks passed.
 
     =================================================================
@@ -599,7 +640,13 @@ run the tests again:
         #4 0x58d28aa07fb3 in main exercises/39/04-test-stack/test_stack.c:99
         ...
     SUMMARY: AddressSanitizer: 4128 byte(s) leaked in 3 allocation(s).
-    $ echo $?
+
+```bash
+echo $?
+```
+
+Output:
+
     1
 
 Every check passed: the stack gives the right values. The leak report
@@ -658,20 +705,36 @@ int main(void) {
 }
 ```
 
-    $ gcc -std=c17 -Wall -Wextra -pedantic -o sum exercises/39/05-sum/main.c exercises/39/05-sum/parse.c
-    $ printf '5\n7\n' | ./sum
+```bash
+gcc -std=c17 -Wall -Wextra -pedantic -o sum exercises/39/05-sum/main.c exercises/39/05-sum/parse.c
+printf '5\n7\n' | ./sum
+```
+
+Output:
+
     12
 
 The folder `tests/` holds pairs of files: `NAME-input.txt` is fed to
 the program, and `NAME-expected.txt` is what it must print. The last
 line of each expected file is the exit status:
 
-    $ cat exercises/39/05-sum/tests/bad-line-input.txt
+```bash
+cat exercises/39/05-sum/tests/bad-line-input.txt
+```
+
+Output:
+
     5
     7
     seven
     9
-    $ cat exercises/39/05-sum/tests/bad-line-expected.txt
+
+```bash
+cat exercises/39/05-sum/tests/bad-line-expected.txt
+```
+
+Output:
+
     sum: line 3: not a whole number: [seven]
     exit status 1
 
@@ -714,7 +777,12 @@ fi
 echo "All tests passed."
 ```
 
-    $ bash exercises/39/05-sum/run-tests.sh
+```bash
+bash exercises/39/05-sum/run-tests.sh
+```
+
+Output:
+
     pass: bad-line
     pass: blank-lines
     pass: crlf
@@ -752,7 +820,12 @@ Chapter 40 shows how to run it from a `Makefile`.
 Make `sum` an `int` in `main.c` (and print it with `%d`), compile, and
 run the tests:
 
-    $ bash exercises/39/05-sum/run-tests.sh
+```bash
+bash exercises/39/05-sum/run-tests.sh
+```
+
+Output:
+
     pass: bad-line
     pass: blank-lines
     pass: crlf
@@ -820,7 +893,12 @@ size_t count_words(const char *text) {
 }
 ```
 
-    $ ./test-first
+```bash
+./test-first
+```
+
+Output:
+
     exercises/39/06-test-first.c:38: check failed: count_words("") == 0
     exercises/39/06-test-first.c:42: check failed: count_words("   ") == 0
     exercises/39/06-test-first.c:43: check failed: count_words("  hello") == 1
@@ -851,7 +929,12 @@ size_t count_words(const char *text) {
 }
 ```
 
-    $ ./test-first
+```bash
+./test-first
+```
+
+Output:
+
     All 8 checks passed.
 
 (The line numbers in the first run belong to the first version of the
@@ -920,7 +1003,12 @@ every case in `tests/`. There is one case. Add cases for empty input,
 every grade boundary, bad lines, and good and bad lines mixed, with
 the expected files written by hand from the rules:
 
-    $ bash exercises/39/homework/04-grades-tests/run-tests.sh
+```bash
+bash exercises/39/homework/04-grades-tests/run-tests.sh
+```
+
+Output:
+
     pass: bad-lines
     pass: basic
     pass: boundaries

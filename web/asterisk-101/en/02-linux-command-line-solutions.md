@@ -15,8 +15,13 @@ option `-c`.
 
 **Worked solution.**
 
-    $ grep 'NO ANSWER' exercises/02/calls.log
-    $ grep -c 'NO ANSWER' exercises/02/calls.log
+```bash
+grep 'NO ANSWER' exercises/02/calls.log
+grep -c 'NO ANSWER' exercises/02/calls.log
+```
+
+Output:
+
     9
 
 **Common mistakes.**
@@ -34,7 +39,12 @@ keep only the column you care about, the caller in column 2, then count.
 
 **Worked solution.**
 
-    $ cut -d';' -f2 exercises/02/calls.log | grep -c 5503
+```bash
+cut -d';' -f2 exercises/02/calls.log | grep -c 5503
+```
+
+Output:
+
     14
 
 **Common mistakes.** `grep -c 5503` on the whole file gives 23, which is
@@ -50,7 +60,12 @@ sort, then count equal lines.
 
 **Worked solution.**
 
-    $ cut -d' ' -f1 exercises/02/calls.log | sort | uniq -c
+```bash
+cut -d' ' -f1 exercises/02/calls.log | sort | uniq -c
+```
+
+Output:
+
          20 2026-12-07
          20 2026-12-08
 
@@ -67,7 +82,12 @@ longest call is the last line. Then print only the last line.
 
 **Worked solution.**
 
-    $ sort -t';' -k5 -n exercises/02/calls.log | tail -n 1
+```bash
+sort -t';' -k5 -n exercises/02/calls.log | tail -n 1
+```
+
+Output:
+
     2026-12-08 10:14:17;5501;5504;ANSWERED;390
 
 **Common mistakes.** Leaving out `-n`. Without it, `sort` compares text

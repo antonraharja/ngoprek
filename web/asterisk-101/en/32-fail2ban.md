@@ -17,7 +17,9 @@ which address.
 
 ## A jail
 
-    $ sudo apt install fail2ban
+```bash
+sudo apt install fail2ban
+```
 
 A **jail** connects a log file, a filter that recognises failures, and an
 action. Fail2ban brings a filter for Asterisk. Its example jail is
@@ -59,10 +61,12 @@ to other addresses.
 
 Install it and check the filter against your own log:
 
-    $ sudo install -m 644 exercises/32/asterisk.local /etc/fail2ban/jail.d/
-    $ sudo systemctl restart fail2ban
-    $ sudo fail2ban-client status asterisk
-    $ sudo fail2ban-regex /var/log/asterisk/security.log asterisk
+```bash
+sudo install -m 644 exercises/32/asterisk.local /etc/fail2ban/jail.d/
+sudo systemctl restart fail2ban
+sudo fail2ban-client status asterisk
+sudo fail2ban-regex /var/log/asterisk/security.log asterisk
+```
 
 The last command tests the filter without blocking anybody. It says how
 many lines match.
@@ -73,7 +77,12 @@ For this test, remove `192.168.1.0/24` from `ignoreip`, restart fail2ban,
 and try to register from a device *other than the one you use for SSH*, five
 times with a wrong password:
 
-    $ sudo fail2ban-client status asterisk
+```bash
+sudo fail2ban-client status asterisk
+```
+
+Output:
+
     Status for the jail: asterisk
     |- Filter
     |  |- Currently failed: 0
@@ -92,7 +101,9 @@ times with a wrong password:
 
 Release the address and put the office back into `ignoreip`:
 
-    $ sudo fail2ban-client set asterisk unbanip 192.168.1.66
+```bash
+sudo fail2ban-client set asterisk unbanip 192.168.1.66
+```
 
 ## Five failures are not five attempts
 
@@ -160,7 +171,9 @@ the phone hung up. Its message did not reach Asterisk, and
 So a ban does not end a fraudulent call. If you see one, end it
 yourself:
 
-    $ sudo asterisk -rx "channel request hangup all"
+```bash
+sudo asterisk -rx "channel request hangup all"
+```
 
 This ends **all** calls. With the name of a channel from `core show channels` in
 place of `all`, it ends only that one.
@@ -187,7 +200,9 @@ named `sshd` for those, which is on by default:
 
 A short report every morning helps you notice changes:
 
-    $ sudo zgrep -h '\] Ban' /var/log/fail2ban.log* | awk '{print $NF}' | sort | uniq -c | sort -rn | head
+```bash
+sudo zgrep -h '\] Ban' /var/log/fail2ban.log* | awk '{print $NF}' | sort | uniq -c | sort -rn | head
+```
 
 `\] Ban` leaves out the lines `Restore Ban`. Fail2ban remembers its blocks and
 writes them again after each restart, so they would be counted twice.

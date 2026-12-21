@@ -12,7 +12,12 @@ at the beginning of the line. `-v` turns a search around.
 
 **Worked solution.**
 
-    $ grep '^2026-12-08 09:' calls.log | grep -v ANSWERED
+```bash
+grep '^2026-12-08 09:' calls.log | grep -v ANSWERED
+```
+
+Output:
+
     2026-12-08 09:15:56;5502;5503;BUSY;0
     2026-12-08 09:40:05;5503;5501;BUSY;0
 
@@ -28,7 +33,12 @@ line is there. Then keep the column, sort and count.
 
 **Worked solution.**
 
-    $ grep -v ANSWERED calls.log | cut -d';' -f3 | sort | uniq -c | sort -rn
+```bash
+grep -v ANSWERED calls.log | cut -d';' -f3 | sort | uniq -c | sort -rn
+```
+
+Output:
+
           5 5501
           4 5502
           3 5504
@@ -48,7 +58,12 @@ key: the hour in place of column 2.
 
 **Worked solution.**
 
-    $ awk -F';' '{ s[substr($1, 12, 2)] += $5 } END { for (h in s) print h, s[h] }' calls.log | sort
+```bash
+awk -F';' '{ s[substr($1, 12, 2)] += $5 } END { for (h in s) print h, s[h] }' calls.log | sort
+```
+
+Output:
+
     08 2256
     09 1552
     10 952

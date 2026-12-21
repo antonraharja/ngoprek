@@ -379,7 +379,12 @@ menunjuk ke sesuatu yang sudah tidak ada. Ini disebut **dangling
 reference**, dan memakainya adalah undefined behaviour. Program ini
 menanyakan ukuran string lewat dangling reference itu:
 
-    $ ./dangling
+```bash
+./dangling
+```
+
+Output:
+
     Segmentation fault (core dumped)
 
 Di sini programnya crash. Bisa saja program itu malah mencetak angka

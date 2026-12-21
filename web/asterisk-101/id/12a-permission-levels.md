@@ -9,8 +9,10 @@ memeriksa hasilnya dengan sebuah skrip.
 Semuanya ada di `exercises/12/practice/12a-levels.conf`. Belum ada telepon
 yang memakainya:
 
-    $ sudo install -o asterisk -g asterisk -m 640 exercises/12/practice/12a-levels.conf /etc/asterisk/extensions.d/
-    $ sudo asterisk -rx "dialplan reload"
+```bash
+sudo install -o asterisk -g asterisk -m 640 exercises/12/practice/12a-levels.conf /etc/asterisk/extensions.d/
+sudo asterisk -rx "dialplan reload"
+```
 
 ## Mulai dengan sebuah tabel
 
@@ -107,7 +109,12 @@ include = services
 
 Tanyakan 88:
 
-    $ sudo asterisk -rx "dialplan show 88@wrong-office"
+```bash
+sudo asterisk -rx "dialplan show 88@wrong-office"
+```
+
+Output:
+
     [ Included context 'invalid' created by 'pbx_config' ]
       '_X.' =>          1. NoOp(${CALLERID(num)} may not dial ${EXTEN}, or it does not exist)
     ...
@@ -179,7 +186,12 @@ mengerjakannya:
 mengambil teks di antara tanda kutip. Huruf C sengaja tidak ditulis: keluarannya
 berisi `Context` dan juga `Included context`.
 
-    $ sudo bash exercises/12/check-plan.sh exercises/12/plan.txt
+```bash
+sudo bash exercises/12/check-plan.sh exercises/12/plan.txt
+```
+
+Output:
+
     ok     big-lobby 5501 front-desk
     ok     big-lobby 5502 invalid
     ok     big-lobby 88 invalid

@@ -34,12 +34,14 @@ sort=randstart
 Create the directory and put music into it. For a start, take two pieces
 from the package:
 
-    $ sudo install -d -o asterisk -g asterisk /var/lib/asterisk/moh/company
-    $ sudo cp /usr/share/asterisk/moh/macroform-cold_day.gsm /usr/share/asterisk/moh/reno_project-system.gsm /var/lib/asterisk/moh/company/
-    $ sudo install -o asterisk -g asterisk -m 640 exercises/23/musiconhold.conf /etc/asterisk/
-    $ sudo install -o asterisk -g asterisk -m 640 exercises/23/extensions.d/music.conf /etc/asterisk/extensions.d/
-    $ sudo asterisk -rx "core reload"
-    $ sudo asterisk -rx "moh show files"
+```bash
+sudo install -d -o asterisk -g asterisk /var/lib/asterisk/moh/company
+sudo cp /usr/share/asterisk/moh/macroform-cold_day.gsm /usr/share/asterisk/moh/reno_project-system.gsm /var/lib/asterisk/moh/company/
+sudo install -o asterisk -g asterisk -m 640 exercises/23/musiconhold.conf /etc/asterisk/
+sudo install -o asterisk -g asterisk -m 640 exercises/23/extensions.d/music.conf /etc/asterisk/extensions.d/
+sudo asterisk -rx "core reload"
+sudo asterisk -rx "moh show files"
+```
 
 Dial 87 to listen for one minute:
 
@@ -52,9 +54,11 @@ exten = 87,1,Answer()
 
 ## Your own music
 
-    $ sox song.mp3 -r 8000 -c 1 -b 16 song.wav norm -6
-    $ sudo install -o asterisk -g asterisk -m 644 song.wav /var/lib/asterisk/moh/company/
-    $ sudo asterisk -rx "moh reload"
+```bash
+sox song.mp3 -r 8000 -c 1 -b 16 song.wav norm -6
+sudo install -o asterisk -g asterisk -m 644 song.wav /var/lib/asterisk/moh/company/
+sudo asterisk -rx "moh reload"
+```
 
 `sox` needs `libsox-fmt-mp3` for MP3 files. `norm -6` sets the volume a
 little below the maximum. Loud music sounds distorted on a phone. Calm
@@ -92,7 +96,12 @@ A file copied from a music collection, without `sox`, is the first case:
 The message `No such file or directory` is misleading: the file is there. Asterisk could not read it, so it tried
 the next format and found none. `soxi`, which comes with `sox`, shows what is in a file:
 
-    $ soxi song.wav
+```bash
+soxi song.wav
+```
+
+Output:
+
     Channels       : 2
     Sample Rate    : 44100
     Precision      : 16-bit

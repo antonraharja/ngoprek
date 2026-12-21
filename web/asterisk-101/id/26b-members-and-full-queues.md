@@ -8,10 +8,12 @@ mengangkat telepon.
 File-nya `exercises/26/practice/26b-queues.conf` dan
 `exercises/26/practice/26b-members.conf`:
 
-    $ sudo install -o asterisk -g asterisk -m 640 exercises/26/practice/26b-queues.conf /etc/asterisk/
-    $ sudo install -o asterisk -g asterisk -m 640 exercises/26/practice/26b-members.conf /etc/asterisk/extensions.d/
-    $ sudo asterisk -rx "queue reload all"
-    $ sudo asterisk -rx "dialplan reload"
+```bash
+sudo install -o asterisk -g asterisk -m 640 exercises/26/practice/26b-queues.conf /etc/asterisk/
+sudo install -o asterisk -g asterisk -m 640 exercises/26/practice/26b-members.conf /etc/asterisk/extensions.d/
+sudo asterisk -rx "queue reload all"
+sudo asterisk -rx "dialplan reload"
+```
 
 `queues.conf` membutuhkan baris `#include "26?-queues.conf"` dari
 [26a](26a-strategies-and-timing.md). Queue yang baru bernama `helpdesk`. Ia tidak punya
@@ -108,7 +110,12 @@ exten = 4269,1,Answer()
 Baris dengan `Log` hanya berjalan kalau tidak ada yang berbicara dengan penelepon. Jadi
 `messages.log` menjadi daftar semua orang yang tidak terlayani:
 
-    $ sudo grep "Queue helpdesk ended" /var/log/asterisk/messages.log
+```bash
+sudo grep "Queue helpdesk ended" /var/log/asterisk/messages.log
+```
+
+Output:
+
     ... NOTICE[3797][C-0000001b] Ext. 4269: Queue helpdesk ended for 5501: JOINEMPTY
     ... NOTICE[4093][C-0000002c] Ext. 4269: Queue helpdesk ended for 5501: LEAVEEMPTY
 
@@ -132,7 +139,12 @@ exten = 0,1,Goto(internal,5501,1)
 
 1 menyimpan nomornya dengan waktu sebagai key, 0 menuju meja depan.
 
-    $ sudo asterisk -rx "database show callback"
+```bash
+sudo asterisk -rx "database show callback"
+```
+
+Output:
+
     /callback/20261212-152730                         : 5501
 
 Ada dua syarat: penelepon harus tahu tentang tombolnya, jadi sebutkan di
@@ -164,12 +176,16 @@ menghitung detik sejak 1970. `date -d @1797132994` menerjemahkannya.
 Di sini, 084000000001 menunggu empat detik dan berbicara dengan toko selama 31 detik.
 Semua yang berasal dari satu penelepon punya kolom kedua yang sama:
 
-    $ sudo grep 1797132994.401 /var/log/asterisk/queue_log
+```bash
+sudo grep 1797132994.401 /var/log/asterisk/queue_log
+```
 
 Hitung yang ingin kamu ketahui:
 
-    $ sudo grep "|helpdesk|" /var/log/asterisk/queue_log | grep -c "|ABANDON|"
-    $ sudo grep "|RINGNOANSWER|" /var/log/asterisk/queue_log | cut -d'|' -f4 | sort | uniq -c
+```bash
+sudo grep "|helpdesk|" /var/log/asterisk/queue_log | grep -c "|ABANDON|"
+sudo grep "|RINGNOANSWER|" /var/log/asterisk/queue_log | cut -d'|' -f4 | sort | uniq -c
+```
 
 Perintah kedua menunjukkan siapa yang membiarkan teleponnya berdering, dan seberapa
 sering. Cari alasannya dulu sebelum mencari siapa yang salah.

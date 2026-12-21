@@ -25,13 +25,23 @@ mencetak apa yang akan diterima compiler; `-P` membuang penanda baris
 dari GCC. Dari folder `c-work`-mu, hitung jadi berapa baris
 `exercises/07/01-hello.c`:
 
-    $ gcc -E -P exercises/07/01-hello.c | wc -l
+```bash
+gcc -E -P exercises/07/01-hello.c | wc -l
+```
+
+Output:
+
     311
 
 File-nya 10 baris. Sekitar 300 sisanya berasal dari `stdio.h`. `tail`
 menampilkan bagian akhirnya, tempat kodemu sendiri berada:
 
-    $ gcc -E -P exercises/07/01-hello.c | tail -n 6
+```bash
+gcc -E -P exercises/07/01-hello.c | tail -n 6
+```
+
+Output:
+
     extern int __overflow (FILE *, int);
 
     int main(void) {
@@ -44,7 +54,12 @@ Komentarnya juga hilang: preprocessor membuangnya. Sebagian besar dari
 parameter, dan tipe nilai kembali sebuah fungsi, tanpa isinya. Ini
 deklarasi untuk `printf`:
 
-    $ gcc -E -P exercises/07/01-hello.c | grep "int printf ("
+```bash
+gcc -E -P exercises/07/01-hello.c | grep "int printf ("
+```
+
+Output:
+
     extern int printf (const char *__restrict __format, ...);
 
 Ini sebuah prototype, jenis yang sama dengan yang kamu tulis di Bab 21,
@@ -360,12 +375,23 @@ juga bisa mengerjakannya terpisah. `-c` berarti "compile saja, jangan
 link". Hasilnya sebuah **object file** dengan nama yang sama dan `.o` di
 akhir, di folder tempatmu berada:
 
-    $ gcc -std=c17 -Wall -Wextra -pedantic -c exercises/25/02-dice/dice.c
-    $ gcc -std=c17 -Wall -Wextra -pedantic -c exercises/25/02-dice/main.c
-    $ ls *.o
+```bash
+gcc -std=c17 -Wall -Wextra -pedantic -c exercises/25/02-dice/dice.c
+gcc -std=c17 -Wall -Wextra -pedantic -c exercises/25/02-dice/main.c
+ls *.o
+```
+
+Output:
+
     dice.o  main.o
-    $ gcc -o dice main.o dice.o
-    $ ./dice
+
+```bash
+gcc -o dice main.o dice.o
+./dice
+```
+
+Output:
+
     One six-sided die: 6
     Two six-sided dice: 12
     One twenty-sided die: 15

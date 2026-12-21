@@ -265,9 +265,20 @@ int main(int argc, char *argv[]) {
 }
 ```
 
-    $ ./which-failure exercises/36/poem.txt
+```bash
+./which-failure exercises/36/poem.txt
+```
+
+Output:
+
     exercises/36/poem.txt: 208 bytes
-    $ ./which-failure missing.txt
+
+```bash
+./which-failure missing.txt
+```
+
+Output:
+
     which-failure: missing.txt: No such file or directory
 
 - **`READ_OK` is the first enumerator**, so it is 0. Every failure has
@@ -357,13 +368,36 @@ Linux has a file that always behaves like a full disk, `/dev/full`.
 Writing to it fails with "No space left on device", which makes it a
 good test of write checks:
 
-    $ ./save-numbers numbers.txt
+```bash
+./save-numbers numbers.txt
+```
+
+Output:
+
     Wrote 1000 numbers to numbers.txt.
-    $ ./save-numbers /dev/full
+
+```bash
+./save-numbers /dev/full
+```
+
+Output:
+
     save-numbers: /dev/full: No space left on device
-    $ ./save-numbers no-dir/numbers.txt
+
+```bash
+./save-numbers no-dir/numbers.txt
+```
+
+Output:
+
     save-numbers: no-dir/numbers.txt: No such file or directory
-    $ ./save-numbers /numbers.txt
+
+```bash
+./save-numbers /numbers.txt
+```
+
+Output:
+
     save-numbers: /numbers.txt: Permission denied
 
 With `/dev/full`, `fopen` works, and all 1000 `fprintf` calls work as
@@ -408,13 +442,36 @@ its job, and Chapter 37 wrote that as `EXIT_FAILURE`. The value is the
 program's **exit status**: the shell keeps it in `$?` until the next
 command ends.
 
-    $ ./save-numbers numbers.txt
+```bash
+./save-numbers numbers.txt
+```
+
+Output:
+
     Wrote 1000 numbers to numbers.txt.
-    $ echo $?
+
+```bash
+echo $?
+```
+
+Output:
+
     0
-    $ ./save-numbers /dev/full
+
+```bash
+./save-numbers /dev/full
+```
+
+Output:
+
     save-numbers: /dev/full: No space left on device
-    $ echo $?
+
+```bash
+echo $?
+```
+
+Output:
+
     1
 
 0 means success; anything else means failure. `EXIT_SUCCESS` is 0 and
@@ -427,12 +484,29 @@ The shell uses the status to decide what to run next. `&&` runs the
 second command only when the first one succeeded, `||` only when it
 failed:
 
-    $ ./save-numbers out.txt && echo saved
+```bash
+./save-numbers out.txt && echo saved
+```
+
+Output:
+
     Wrote 1000 numbers to out.txt.
     saved
-    $ ./save-numbers /dev/full && echo saved
+
+```bash
+./save-numbers /dev/full && echo saved
+```
+
+Output:
+
     save-numbers: /dev/full: No space left on device
-    $ ./save-numbers /dev/full || echo "not saved"
+
+```bash
+./save-numbers /dev/full || echo "not saved"
+```
+
+Output:
+
     save-numbers: /dev/full: No space left on device
     not saved
 
@@ -621,7 +695,12 @@ int main(void) {
 }
 ```
 
-    $ printf '42\n-17\n  8\n12abc\n12 \n\nabc\n+5\n0x1F\n2147483647\n2147483648\n-2147483648\n-2147483649\n99999999999999999999\n' | ./parse-int
+```bash
+printf '42\n-17\n  8\n12abc\n12 \n\nabc\n+5\n0x1F\n2147483647\n2147483648\n-2147483648\n-2147483649\n99999999999999999999\n' | ./parse-int
+```
+
+Output:
+
     [42] -> 42
     [-17] -> -17
     [  8] -> 8
@@ -795,14 +874,37 @@ int main(int argc, char *argv[]) {
 }
 ```
 
-    $ ./copy exercises/38/06-cleanup.c copy.txt
-    $ echo $?
+```bash
+./copy exercises/38/06-cleanup.c copy.txt
+echo $?
+```
+
+Output:
+
     0
-    $ ./copy notes.txt copy.txt
+
+```bash
+./copy notes.txt copy.txt
+```
+
+Output:
+
     copy: notes.txt: No such file or directory
-    $ ./copy exercises/38/06-cleanup.c /dev/full
+
+```bash
+./copy exercises/38/06-cleanup.c /dev/full
+```
+
+Output:
+
     copy: /dev/full: No space left on device
-    $ ./copy exercises/38 copy.txt
+
+```bash
+./copy exercises/38 copy.txt
+```
+
+Output:
+
     copy: exercises/38: Is a directory
 
 How it works:
@@ -894,11 +996,22 @@ int main(void) {
 }
 ```
 
-    $ ./assert
+```bash
+./assert
+```
+
+Output:
+
     Average of 4: 77.25
     assert: exercises/38/07-assert.c:14: average: Assertion `count > 0' failed.
     Aborted (core dumped)
-    $ echo $?
+
+```bash
+echo $?
+```
+
+Output:
+
     134
 
 The message names the condition that failed and where, which is where
@@ -936,8 +1049,13 @@ When the name `NDEBUG` is defined, every `assert` is removed from the
 program before it is compiled: it costs nothing and checks nothing.
 `-DNDEBUG` on the command line defines it:
 
-    $ gcc -std=c17 -Wall -Wextra -pedantic -DNDEBUG -o assert exercises/38/07-assert.c
-    $ ./assert
+```bash
+gcc -std=c17 -Wall -Wextra -pedantic -DNDEBUG -o assert exercises/38/07-assert.c
+./assert
+```
+
+Output:
+
     Average of 4: 77.25
     Average of 0: -nan
 
@@ -1004,10 +1122,21 @@ line number in front of each line, and checks none of its calls. Add a
 check to every call that can fail, with a message
 `number-lines: FILE: reason` on `stderr`, and `EXIT_FAILURE`:
 
-    $ ./number-lines exercises/38/homework/scores.txt numbered.txt
-    $ ./number-lines missing.txt numbered.txt
+```bash
+./number-lines exercises/38/homework/scores.txt numbered.txt
+./number-lines missing.txt numbered.txt
+```
+
+Output:
+
     number-lines: missing.txt: No such file or directory
-    $ ./number-lines exercises/38/homework/scores.txt /dev/full
+
+```bash
+./number-lines exercises/38/homework/scores.txt /dev/full
+```
+
+Output:
+
     number-lines: /dev/full: No space left on device
 
 ### Problem 3 — Score statistics
@@ -1018,10 +1147,21 @@ the `int_list`, and print them sorted, with their average. A bad line
 stops it with the file name and line number. The file and the list
 both need cleaning up on every path; use `goto cleanup`:
 
-    $ ./score-stats exercises/38/homework/scores.txt
+```bash
+./score-stats exercises/38/homework/scores.txt
+```
+
+Output:
+
     5 scores: 65 71 78 88 92
     Average: 78.80
-    $ ./score-stats exercises/38/homework/bad-scores.txt
+
+```bash
+./score-stats exercises/38/homework/bad-scores.txt
+```
+
+Output:
+
     score-stats: exercises/38/homework/bad-scores.txt:4: not a whole number: [8O]
 
 ### Problem 4 — Assert or check?
@@ -1032,7 +1172,12 @@ bad input and for a mistake in the program. Run it, then build it with
 gets a message and the program goes on, and the exit status is
 `EXIT_FAILURE` if any line was bad:
 
-    $ printf '95\n71\nabc\n150\n58\n' | ./grades
+```bash
+printf '95\n71\nabc\n150\n58\n' | ./grades
+```
+
+Output:
+
     95 A
     71 C
     grades: line 3: not a score from 0 to 100: [abc]
@@ -1047,13 +1192,36 @@ result. Every failure gets its own message and `EXIT_FAILURE`: a bad
 number, an unknown operator, division by zero, and a result that does
 not fit in an `int`:
 
-    $ ./calc 6 x 7
+```bash
+./calc 6 x 7
+```
+
+Output:
+
     42
-    $ ./calc 12 % 5
+
+```bash
+./calc 12 % 5
+```
+
+Output:
+
     calc: unknown operator: %
-    $ ./calc 7 / 0
+
+```bash
+./calc 7 / 0
+```
+
+Output:
+
     calc: division by zero
-    $ ./calc 2147483647 + 1
+
+```bash
+./calc 2147483647 + 1
+```
+
+Output:
+
     calc: result does not fit in an int
 :::
 

@@ -11,9 +11,17 @@ Buat salinan mesin virtualmu. Matikan, klik kanan di VirtualBox, lalu pilih
 **Clone**. Pilih *Full clone* dan *Generate new MAC addresses for all network
 adapters*. Jalankan **hanya hasil clone-nya** dan ubah:
 
-    $ sudo hostnamectl set-hostname branch
-    $ sudo nano /etc/netplan/50-office.yaml      (192.168.1.22, bukan 192.168.1.12)
-    $ sudo reboot
+```bash
+sudo hostnamectl set-hostname branch
+sudo nano /etc/netplan/50-office.yaml
+```
+
+Di file itu, ganti alamat 192.168.1.12 menjadi 192.168.1.22, simpan, lalu
+restart:
+
+```bash
+sudo reboot
+```
 
 Lalu jalankan lagi yang pertama.
 
@@ -105,24 +113,35 @@ Context `to-branch` di-include di `[office]` dan `[store]`, di
 
 Di **server pusat**:
 
-    $ sudo install -o asterisk -g asterisk -m 640 exercises/17/main/pjsip.d/*.conf /etc/asterisk/pjsip.d/
-    $ sudo install -o asterisk -g asterisk -m 640 exercises/17/main/extensions.d/*.conf /etc/asterisk/extensions.d/
-    $ sudo asterisk -rx "core reload"
+```bash
+sudo install -o asterisk -g asterisk -m 640 exercises/17/main/pjsip.d/*.conf /etc/asterisk/pjsip.d/
+sudo install -o asterisk -g asterisk -m 640 exercises/17/main/extensions.d/*.conf /etc/asterisk/extensions.d/
+sudo asterisk -rx "core reload"
+```
 
 Di **server cabang**, hapus dulu file-file milik kantor pusat:
 
-    $ sudo sh -c 'rm /etc/asterisk/pjsip.d/*.conf /etc/asterisk/extensions.d/*.conf'
-    $ nano exercises/17/branch/pjsip.d/phones.conf
-    $ sudo install -o asterisk -g asterisk -m 640 exercises/17/branch/pjsip.d/*.conf /etc/asterisk/pjsip.d/
-    $ sudo install -o asterisk -g asterisk -m 640 exercises/17/branch/extensions.d/*.conf /etc/asterisk/extensions.d/
-    $ sudo asterisk -rx "core restart now"
+```bash
+sudo sh -c 'rm /etc/asterisk/pjsip.d/*.conf /etc/asterisk/extensions.d/*.conf'
+nano exercises/17/branch/pjsip.d/phones.conf
+```
+
+```bash
+sudo install -o asterisk -g asterisk -m 640 exercises/17/branch/pjsip.d/*.conf /etc/asterisk/pjsip.d/
+sudo install -o asterisk -g asterisk -m 640 exercises/17/branch/extensions.d/*.conf /etc/asterisk/extensions.d/
+sudo asterisk -rx "core restart now"
+```
 
 `pjsip.conf` dan `extensions.conf` sudah ikut dari hasil clone dan tidak perlu
 diubah. Registrasikan salah satu perangkatmu sebagai 201 di 192.168.1.22.
 
 Periksa di kedua sisi:
 
-    $ sudo asterisk -rx "pjsip show contacts"
+```bash
+sudo asterisk -rx "pjsip show contacts"
+```
+
+Output:
 
       Contact:  branch/sip:192.168.1.22:5060       718788686f Avail         0.412
 

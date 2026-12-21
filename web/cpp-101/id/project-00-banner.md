@@ -42,8 +42,10 @@ Di `projects/00-banner/`:
 
 Compile dan jalankan versimu:
 
-    $ g++ -std=c++20 -Wall -Wextra -pedantic -o banner projects/00-banner/starter.cpp
-    $ ./banner
+```bash
+g++ -std=c++20 -Wall -Wextra -pedantic -o banner projects/00-banner/starter.cpp
+./banner
+```
 
 ## Rencanakan sebelum menulis kode
 
@@ -144,7 +146,12 @@ Menghitung dengan mata bisa saja, tetapi sebuah perintah bisa
 menghitungkannya untukmu. Di sini perintah itu memeriksa versi yang
 sudah selesai:
 
-    $ ./banner | awk '{ print length }'
+```bash
+./banner | awk '{ print length }'
+```
+
+Output:
+
     32
     32
     32

@@ -12,7 +12,12 @@ The recordings are in `exercises/17/practice/17a-call-main.txt` and
 
 Use `ladder.sh` from [15a](15a-failed-calls.md) on the first file:
 
-    $ bash exercises/15/ladder.sh exercises/17/practice/17a-call-main.txt
+```bash
+bash exercises/15/ladder.sh exercises/17/practice/17a-call-main.txt
+```
+
+Output:
+
     192.168.1.101   --> server  INVITE 5601                 13634 INVITE
     192.168.1.101   <-- server  401 Unauthorized            13634 INVITE
     192.168.1.101   --> server  ACK 5601                    13634 ACK
@@ -26,7 +31,12 @@ Use `ladder.sh` from [15a](15a-failed-calls.md) on the first file:
 
 And the branch, which sees a different half:
 
-    $ bash exercises/15/ladder.sh exercises/17/practice/17a-call-branch.txt
+```bash
+bash exercises/15/ladder.sh exercises/17/practice/17a-call-branch.txt
+```
+
+Output:
+
     192.168.1.12    --> server  INVITE 5601                 13509 INVITE
     192.168.1.12    <-- server  100 Trying                  13509 INVITE
     192.168.1.201   <-- server  INVITE 201                  31772 INVITE

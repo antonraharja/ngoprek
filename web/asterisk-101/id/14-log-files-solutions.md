@@ -12,7 +12,12 @@ Cetak nomornya saja, buang yang berulang, lalu hitung.
 
 **Solusi yang dikerjakan.**
 
-    $ grep -o 'C-[0-9a-f]*' exercises/14/sample-full.log | sort -u | wc -l
+```bash
+grep -o 'C-[0-9a-f]*' exercises/14/sample-full.log | sort -u | wc -l
+```
+
+Output:
+
     6
 
 **Kesalahan umum.** Tidak memakai `sort -u`. Yang terhitung jadi baris, bukan
@@ -28,7 +33,9 @@ panggilan. Nomornya heksadesimal, jadi `[0-9]*` saja akan memotong
 
 **Solusi yang dikerjakan.**
 
-    $ grep 'may not dial' exercises/14/sample-full.log
+```bash
+grep 'may not dial' exercises/14/sample-full.log
+```
 
 Ada dua: 5503 menekan 9084000000001, dan 5504 menekan 88.
 
@@ -45,8 +52,10 @@ menemukan sisanya.
 
 **Solusi yang dikerjakan.**
 
-    $ grep from-provider exercises/14/sample-full.log
-    $ grep C-00000006 exercises/14/sample-full.log | grep Playing
+```bash
+grep from-provider exercises/14/sample-full.log
+grep C-00000006 exercises/14/sample-full.log | grep Playing
+```
 
 Peneleponnya adalah 084000000001. Pada 08:25:09 dia mendengar
 `recordings/prompt-01`, salam dari menu suara.
@@ -64,7 +73,9 @@ context tempat panggilan dimulai.
 
 **Solusi yang dikerjakan.**
 
-    $ grep -E '@(office|store|warehouse|from-provider):1\]' exercises/14/sample-full.log | cut -c2-20,55-
+```bash
+grep -E '@(office|store|warehouse|from-provider):1\]' exercises/14/sample-full.log | cut -c2-20,55-
+```
 
 `-E` memungkinkan `(a|b)`, dan `\]` adalah kurung siku biasa. `cut` mengambil
 waktunya dan membuang bagian tengah.

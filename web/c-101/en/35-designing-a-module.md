@@ -511,8 +511,13 @@ int main(void) {
 
 Compile both `.c` files, as in Chapter 25:
 
-    $ gcc -std=c17 -Wall -Wextra -pedantic -o stack exercises/35/01-stack/main.c exercises/35/01-stack/stack.c
-    $ printf '3\n1\n4\nfive\n1\n5\n' | ./stack
+```bash
+gcc -std=c17 -Wall -Wextra -pedantic -o stack exercises/35/01-stack/main.c exercises/35/01-stack/stack.c
+printf '3\n1\n4\nfive\n1\n5\n' | ./stack
+```
+
+Output:
+
     Skipping 'five'.
     5 numbers, the last one was 5.
     In reverse: 5 1 4 1 3
@@ -639,8 +644,13 @@ int main(void) {
 Compile it with `-g -fsanitize=address` (Chapter 30), so that every
 test run is also a memory check:
 
-    $ gcc -std=c17 -Wall -Wextra -pedantic -g -fsanitize=address -o test-stack exercises/35/01-stack/test_stack.c exercises/35/01-stack/stack.c
-    $ ./test-stack
+```bash
+gcc -std=c17 -Wall -Wextra -pedantic -g -fsanitize=address -o test-stack exercises/35/01-stack/test_stack.c exercises/35/01-stack/stack.c
+./test-stack
+```
+
+Output:
+
     All stack tests passed.
 
 No assert failed, and AddressSanitizer found no bad access and no
@@ -649,7 +659,12 @@ its two middle lines with `*value = s->values[s->count - 1];`, so that
 it reads the top value but never takes it off. Compile and run the
 tests again:
 
-    $ ./test-stack
+```bash
+./test-stack
+```
+
+Output:
+
     test-stack: exercises/35/01-stack/test_stack.c:40: test_last_in_first_out: Assertion `value == 20' failed.
     Aborted
 
@@ -918,8 +933,13 @@ int main(void) {
 }
 ```
 
-    $ gcc -std=c17 -Wall -Wextra -pedantic -o textbuf exercises/35/02-textbuf/main.c exercises/35/02-textbuf/textbuf.c
-    $ printf 'nasi goreng\nmie ayam\n\nsoto\ngado-gado\nes teh manis\n' | ./textbuf
+```bash
+gcc -std=c17 -Wall -Wextra -pedantic -o textbuf exercises/35/02-textbuf/main.c exercises/35/02-textbuf/textbuf.c
+printf 'nasi goreng\nmie ayam\n\nsoto\ngado-gado\nes teh manis\n' | ./textbuf
+```
+
+Output:
+
     5 parts, 52 characters:
     nasi goreng, mie ayam, soto, gado-gado, es teh manis
     ====================================================
@@ -973,7 +993,12 @@ are the stack module of this chapter. In `main.c`, use it to check
 whether the brackets `( ) [ ] { }` in each input line are balanced:
 push every opening bracket, and pop and compare at every closing one.
 
-    $ printf '(a[1] + b) * c\n{[}]\nf(x))\nif (a[i] {\n' | ./brackets
+```bash
+printf '(a[1] + b) * c\n{[}]\nf(x))\nif (a[i] {\n' | ./brackets
+```
+
+Output:
+
     (a[1] + b) * c: balanced
     {[}]: '}' at column 3 does not match '['
     f(x)): ')' at column 5 has no opening bracket
@@ -1012,7 +1037,12 @@ text was added. Work out its interface from them, write `tally.h` with
 a comment on every function, and write `tally.c` with an opaque
 `struct tally` that keeps a copy of every key. Then:
 
-    $ printf 'Ana\nBudi\nAna\nKeiko\n\nBudi\nAna\n' | ./votes
+```bash
+printf 'Ana\nBudi\nAna\nKeiko\n\nBudi\nAna\n' | ./votes
+```
+
+Output:
+
     Ana      3
     Budi     2
     Keiko    1

@@ -21,9 +21,11 @@ versi yang lebih baru atau bagian yang tidak disertakan dalam paketnya.
 
 ## Pasang
 
-    $ sudo apt update
-    $ sudo apt install asterisk
-    $ systemctl status asterisk
+```bash
+sudo apt update
+sudo apt install asterisk
+systemctl status asterisk
+```
 
 Output-nya harus berisi dua hal ini:
 
@@ -36,7 +38,12 @@ status.
 
 Tanyakan versinya ke Asterisk sendiri:
 
-    $ sudo asterisk -rx "core show version"
+```bash
+sudo asterisk -rx "core show version"
+```
+
+Output:
+
     Asterisk 22.5.2~dfsg+~cs6.15.60671435-1 built by nobody @ buildd.debian.org ...
 
 `asterisk -rx "..."` mengirim satu perintah ke Asterisk yang sedang berjalan
@@ -66,19 +73,25 @@ Dua file mengerjakan sebagian besar tugasnya:
 File konfigurasi bawaan penuh dengan contoh dan penjelasan. Sebagian akan kamu
 ganti, jadi salin dulu direktorinya:
 
-    $ sudo cp -a /etc/asterisk /etc/asterisk.original
+```bash
+sudo cp -a /etc/asterisk /etc/asterisk.original
+```
 
 Saat kamu ingin membaca tentang sebuah opsi, lihat di file aslinya:
 
-    $ sudo less /etc/asterisk.original/pjsip.conf
+```bash
+sudo less /etc/asterisk.original/pjsip.conf
+```
 
 ## Tempat untuk file-filemu sendiri
 
 Mulai Bab 9, konfigurasi dipecah menjadi file-file kecil di dalam dua
 direktori. Buat keduanya sekarang:
 
-    $ sudo install -d -o asterisk -g asterisk -m 750 /etc/asterisk/pjsip.d
-    $ sudo install -d -o asterisk -g asterisk -m 750 /etc/asterisk/extensions.d
+```bash
+sudo install -d -o asterisk -g asterisk -m 750 /etc/asterisk/pjsip.d
+sudo install -d -o asterisk -g asterisk -m 750 /etc/asterisk/extensions.d
+```
 
 `install -d` membuat direktori dengan pemilik dan izin yang kamu tentukan.
 Asterisk berjalan sebagai pengguna `asterisk` dan harus bisa membaca
@@ -87,7 +100,9 @@ file-filenya. Yang lain tidak boleh, karena file-file itu berisi password.
 Di bab-bab berikutnya kamu akan berulang kali menyalin file dari direktori
 home ke `/etc/asterisk`, selalu dengan pemilik dan izin yang sama:
 
-    $ sudo install -o asterisk -g asterisk -m 640 FILE /etc/asterisk/
+```bash
+sudo install -o asterisk -g asterisk -m 640 FILE /etc/asterisk/
+```
 
 ## Cara menulis sebuah file
 
@@ -127,10 +142,21 @@ exten = 4051,1,Answer()
 
 Pasang, muat, lalu lihat apa yang dibaca Asterisk:
 
-    $ sudo install -o asterisk -g asterisk -m 640 exercises/05/practice/extensions.conf /etc/asterisk/
-    $ sudo asterisk -rx "dialplan reload"
+```bash
+sudo install -o asterisk -g asterisk -m 640 exercises/05/practice/extensions.conf /etc/asterisk/
+sudo asterisk -rx "dialplan reload"
+```
+
+Output:
+
     Dialplan reloaded.
-    $ sudo asterisk -rx "dialplan show test"
+
+```bash
+sudo asterisk -rx "dialplan show test"
+```
+
+Output:
+
     [ Context 'test' created by 'pbx_config' ]
       '4051' =>         1. Answer()                                   [extensions.conf:5]
                         2. Hangup()                                   [extensions.conf:6]
@@ -146,8 +172,13 @@ Sekarang tambahkan nomor kedua ke file di direktori home kamu dengan `nano`:
 
 Salin file itu, tapi "lupakan" pemiliknya:
 
-    $ sudo install -m 640 exercises/05/practice/extensions.conf /etc/asterisk/
-    $ sudo asterisk -rx "dialplan reload"
+```bash
+sudo install -m 640 exercises/05/practice/extensions.conf /etc/asterisk/
+sudo asterisk -rx "dialplan reload"
+```
+
+Output:
+
     Dialplan reloaded.
 
 Kelihatannya sama seperti tadi. Tapi `dialplan show test` masih hanya
@@ -173,8 +204,10 @@ Kami membuat kesalahan lain di file yang sama. Setiap kali jawabannya
 
 Jadi biasakan tiga langkah: salin, reload, dan **lihat**.
 
-    $ sudo asterisk -rx "dialplan show test"
-    $ sudo tail -n 5 /var/log/asterisk/messages.log
+```bash
+sudo asterisk -rx "dialplan show test"
+sudo tail -n 5 /var/log/asterisk/messages.log
+```
 
 Untuk telepon, langkah kedua adalah `pjsip reload` dan langkah ketiga
 `pjsip show endpoints`. Di sana, file yang tidak bisa dibaca memang

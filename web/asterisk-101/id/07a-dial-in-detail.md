@@ -8,7 +8,9 @@ sering terjadi.
 Contohnya ada di `exercises/07/practice/07a-dial.conf`. Salin file-nya, dan tambahkan satu baris di akhir
 `/etc/asterisk/extensions.conf`:
 
-    $ sudo install -o asterisk -g asterisk -m 640 exercises/07/practice/07a-dial.conf /etc/asterisk/
+```bash
+sudo install -o asterisk -g asterisk -m 640 exercises/07/practice/07a-dial.conf /etc/asterisk/
+```
 
 ```ini
 #include "07a-dial.conf"
@@ -16,7 +18,9 @@ Contohnya ada di `exercises/07/practice/07a-dial.conf`. Salin file-nya, dan tamb
 
 `#include` membaca file lain di tempat ini. Lalu muat ulang:
 
-    $ sudo asterisk -rx "dialplan reload"
+```bash
+sudo asterisk -rx "dialplan reload"
+```
 
 Kamu membutuhkan tiga akun: 101 menelepon, 102 dan 103 berdering. Satu perangkat cukup untuk 102 dan 103
 kalau kamu mengganti akunnya.

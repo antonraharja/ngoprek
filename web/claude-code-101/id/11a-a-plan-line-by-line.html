@@ -194,11 +194,15 @@ berubah</h2>
 database baru, kolom barunya ada. Di database yang sudah menyimpan
 snippet-mu, tabelnya sudah ada, jadi statement itu tidak melakukan
 apa-apa. Kamu bisa melihatnya dengan <code>sqlite3</code>:</p>
-<pre class="text"><code>$ sqlite3 old.db &quot;CREATE TABLE IF NOT EXISTS snippets (id INTEGER PRIMARY KEY, title TEXT NOT NULL);&quot;
-$ sqlite3 old.db &quot;CREATE TABLE IF NOT EXISTS snippets (id INTEGER PRIMARY KEY, title TEXT NOT NULL, expires TEXT);&quot; ; echo &quot;exit $?&quot;
-exit 0
-$ sqlite3 old.db &quot;SELECT id FROM snippets WHERE expires IS NULL OR expires &gt; datetime(&#39;now&#39;);&quot;
-Error: in prepare, no such column: expires
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">sqlite3</span> old.db <span class="st">&quot;CREATE TABLE IF NOT EXISTS snippets (id INTEGER PRIMARY KEY, title TEXT NOT NULL);&quot;</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="ex">sqlite3</span> old.db <span class="st">&quot;CREATE TABLE IF NOT EXISTS snippets (id INTEGER PRIMARY KEY, title TEXT NOT NULL, expires TEXT);&quot;</span> <span class="kw">;</span> <span class="bu">echo</span> <span class="st">&quot;exit </span><span class="va">$?</span><span class="st">&quot;</span></span></code></pre></div>
+<p>Output:</p>
+<pre class="text"><code>exit 0</code></pre>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="ex">sqlite3</span> old.db <span class="st">&quot;SELECT id FROM snippets WHERE expires IS NULL OR expires &gt; datetime(&#39;now&#39;);&quot;</span></span></code></pre></div>
+<p>Output:</p>
+<pre class="text"><code>Error: in prepare, no such column: expires
   SELECT id FROM snippets WHERE expires IS NULL OR expires &gt; datetime(&#39;now&#39;);
                   error here ---^</code></pre>
 <p>Statement kedua berhasil dan tidak menambahkan apa pun. Semua test
@@ -215,10 +219,14 @@ waktu</h2>
 membandingkannya dengan <code>datetime('now')</code>, yang ditulis
 SQLite sebagai <code>2026-12-16 05:50:57</code>. SQLite membandingkan
 keduanya sebagai teks:</p>
-<pre class="text"><code>$ sqlite3 old.db &quot;SELECT datetime(&#39;now&#39;);&quot;
-2026-12-16 05:50:57
-$ sqlite3 old.db &quot;SELECT &#39;2026-12-16T10:00:00+07:00&#39; &gt; &#39;2026-12-16 09:00:00&#39;;&quot;
-1</code></pre>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="ex">sqlite3</span> old.db <span class="st">&quot;SELECT datetime(&#39;now&#39;);&quot;</span></span></code></pre></div>
+<p>Output:</p>
+<pre class="text"><code>2026-12-16 05:50:57</code></pre>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="ex">sqlite3</span> old.db <span class="st">&quot;SELECT &#39;2026-12-16T10:00:00+07:00&#39; &gt; &#39;2026-12-16 09:00:00&#39;;&quot;</span></span></code></pre></div>
+<p>Output:</p>
+<pre class="text"><code>1</code></pre>
 <p>Pukul 10.00 di +07:00 sama dengan 03.00 UTC, yang <em>lebih awal</em>
 dari 09.00 UTC, tetapi perbandingan teks menyatakannya lebih akhir,
 karena <code>T</code> diurutkan setelah spasi. Sebuah snippet akan tetap

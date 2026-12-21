@@ -20,9 +20,19 @@ direkam di server dengan dialplan dari Bab 13.
 Meja depan berkata: "Saya menghubungi gudang jam 10:54. Suaranya langsung
 mengatakan tidak ada orang. Berdering pun tidak."
 
-    $ grep 'to 5504' exercises/14/sample-day.log | head -n 1
+```bash
+grep 'to 5504' exercises/14/sample-day.log | head -n 1
+```
+
+Output:
+
     [2026-12-12 10:54:11] VERBOSE[1473][C-00000002] pbx.c: Executing [5504@office:1] NoOp(...)
-    $ grep C-00000002 exercises/14/sample-day.log
+
+```bash
+grep C-00000002 exercises/14/sample-day.log
+```
+
+Output:
 
     NOTICE[1473][C-00000002] app_dial.c: Unable to create channel of type 'PJSIP'
     (cause 3 - No route to destination)
@@ -32,7 +42,12 @@ Tidak ada baris `Called PJSIP/104`. Asterisk tidak punya alamat untuk dihubungi.
 Ada dua baris lagi yang berkaitan, tapi tidak punya nomor panggilan, jadi `grep`
 melewatkannya. Lihat detik yang sama:
 
-    $ grep 10:54:11 exercises/14/sample-day.log | grep ERROR
+```bash
+grep 10:54:11 exercises/14/sample-day.log | grep ERROR
+```
+
+Output:
+
     ... Endpoint '104': Could not create dialog to invalid URI '104'.  Is endpoint
     registered and reachable?
 
@@ -55,7 +70,12 @@ Meja depan menghubungi 5502 jam 10:55, dan yang menjawab adalah toko.
 Angka `1` sebelum `?` mengatakan bahwa kondisinya benar: ada nilai di database.
 Siapa yang menyimpannya? Cari tempat nilai itu ditulis:
 
-    $ grep 'DB(forward' exercises/14/sample-day.log
+```bash
+grep 'DB(forward' exercises/14/sample-day.log
+```
+
+Output:
+
     [2026-12-12 10:53:09] ... Set("PJSIP/102-00000000", "DB(forward/5502)=5503")
 
 **Jawaban:** 102 menyalakan penerusan ke toko dua menit sebelumnya. Penyebab
@@ -68,7 +88,12 @@ Rekan di 5502 ingin mendengar rekamannya dan tidak mendengar apa-apa.
 Panggilannya hanya satu detik. Kali ini `messages.log` sudah cukup, karena ada
 warning yang ditulis:
 
-    $ grep WARNING exercises/14/sample-day.log
+```bash
+grep WARNING exercises/14/sample-day.log
+```
+
+Output:
+
     ... file.c: File recordings/temp-5502 does not exist in any format
     ... app_playback.c: Playback failed on PJSIP/102-00000005 for recordings/temp-5502
 
@@ -102,7 +127,12 @@ Meja depan ingin meneruskan panggilan dan menekan sebuah kode. Teleponnya hanya
 menampilkan "not found". Tidak ada satu pun baris `Executing` untuknya. Cari
 peneleponnya di antara notice:
 
-    $ grep NOTICE exercises/14/sample-day.log | grep 101:
+```bash
+grep NOTICE exercises/14/sample-day.log | grep 101:
+```
+
+Output:
+
     ... 101: Call (UDP:192.168.1.101:5060) to extension '*725505' rejected because
     extension not found in context 'office'.
 
@@ -116,7 +146,12 @@ tidak punya nomor.
 Membaca 144 baris untuk sembilan menit masih bisa. Untuk sehari penuh tidak.
 `exercises/14/calls.sh` mencetak satu baris untuk setiap panggilan:
 
-    $ bash exercises/14/calls.sh exercises/14/sample-day.log
+```bash
+bash exercises/14/calls.sh exercises/14/sample-day.log
+```
+
+Output:
+
     start     end       call        from      number         result
     10:53:09  10:53:16  C-00000001  102       *725503        -
     10:54:11  10:54:14  C-00000002  101       5504           failed (1:0/0/1)
@@ -146,7 +181,9 @@ diganti. Kalau tidak ada lagi yang datang, catatan itu memang benar.
 Tanda `-` berarti tidak ada aturan yang cocok: misalnya, panggilannya menuju
 sebuah layanan, bukan telepon. Di server-mu:
 
-    $ sudo bash exercises/14/calls.sh /var/log/asterisk/full.log
+```bash
+sudo bash exercises/14/calls.sh /var/log/asterisk/full.log
+```
 
 Angka di `failed (1:0/0/1)` berasal dari log. Artinya: satu telepon dihubungi, di
 antaranya 0 sibuk, 0 padat, 1 tidak tersedia.

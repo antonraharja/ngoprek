@@ -39,12 +39,14 @@ Di `projects/02-office-phone-system/`:
 Buat backup dengan script dari proyek sebelumnya, lalu salin file-filemu ke
 server:
 
-    $ sudo sh -c 'rm /etc/asterisk/extensions.d/*.conf /etc/asterisk/pjsip.d/*.conf'
-    $ cd projects/02-office-phone-system/starter
-    $ sudo install -o asterisk -g asterisk -m 640 *.conf /etc/asterisk/
-    $ sudo install -o asterisk -g asterisk -m 640 pjsip.d/*.conf /etc/asterisk/pjsip.d/
-    $ sudo install -o asterisk -g asterisk -m 640 extensions.d/*.conf /etc/asterisk/extensions.d/
-    $ sudo asterisk -rx "core restart now"
+```bash
+sudo sh -c 'rm /etc/asterisk/extensions.d/*.conf /etc/asterisk/pjsip.d/*.conf'
+cd projects/02-office-phone-system/starter
+sudo install -o asterisk -g asterisk -m 640 *.conf /etc/asterisk/
+sudo install -o asterisk -g asterisk -m 640 pjsip.d/*.conf /etc/asterisk/pjsip.d/
+sudo install -o asterisk -g asterisk -m 640 extensions.d/*.conf /etc/asterisk/extensions.d/
+sudo asterisk -rx "core restart now"
+```
 
 ## Petunjuk
 

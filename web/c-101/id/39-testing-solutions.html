@@ -156,12 +156,16 @@ negatif. Komentar di setiap pemeriksaan mengatakan kasus yang mana.</p>
 <span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(</span>clamp<span class="op">(</span><span class="dv">9</span><span class="op">,</span> <span class="dv">3</span><span class="op">,</span> <span class="dv">3</span><span class="op">)</span> <span class="op">==</span> <span class="dv">3</span><span class="op">);</span>         <span class="co">// low and high the same</span></span>
 <span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(</span>clamp<span class="op">(-</span><span class="dv">50</span><span class="op">,</span> <span class="op">-</span><span class="dv">20</span><span class="op">,</span> <span class="op">-</span><span class="dv">10</span><span class="op">)</span> <span class="op">==</span> <span class="op">-</span><span class="dv">20</span><span class="op">);</span> <span class="co">// negative range</span></span>
 <span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
-<pre><code>$ ./test-clamp
-All 7 checks passed.</code></pre>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">./test-clamp</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>All 7 checks passed.</code></pre>
 <p><strong>Merusaknya.</strong> Perubahan yang disarankan,
 <code>x &lt; low</code> menjadi <code>x &lt;= low</code>, memberi:</p>
-<pre><code>$ ./test-clamp
-All 7 checks passed.</code></pre>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">./test-clamp</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>All 7 checks passed.</code></pre>
 <p>Tidak ada pemeriksaan yang gagal, dan memang tidak bisa: ketika
 <code>x</code> sama dengan <code>low</code>, me-return <code>low</code>
 dan me-return <code>x</code> adalah nilai yang sama. Perubahan itu tidak
@@ -170,8 +174,10 @@ ditangkap. Hal yang sama berlaku untuk <code>x &gt; high</code> menjadi
 <code>x &gt;= high</code>. Perubahan yang benar-benar merusaknya,
 me-return <code>low</code> alih-alih <code>high</code> di
 <code>if</code> kedua:</p>
-<pre><code>$ ./test-clamp
-exercises/39/homework/01-test-clamp.c:46: check failed: clamp(42, 0, 10) == 10
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="ex">./test-clamp</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>exercises/39/homework/01-test-clamp.c:46: check failed: clamp(42, 0, 10) == 10
 1 of 7 checks failed.</code></pre>
 <p>Test memeriksa apa yang dilakukan fungsi, bukan bagaimana ia ditulis.
 Kalau sebuah perubahan kode lolos setiap test, entah perubahan itu tidak
@@ -193,8 +199,10 @@ karena <code>text_trim</code> mengubah string di tempat, dan berupa
 array <code>char</code> (bukan string literal, yang tidak boleh diubah:
 Bab 28). Lalu tambahkan kasusnya satu per satu. String kosong langsung
 menghentikan program:</p>
-<pre><code>$ ./test-text
-=================================================================
+<div class="sourceCode" id="cb8"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="ex">./test-text</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>=================================================================
 ==299196==ERROR: AddressSanitizer: stack-buffer-overflow on address 0x7052f2ff005f at pc 0x60613b086bc9 bp 0x7ffea0b6fd70 sp 0x7ffea0b6fd60
 READ of size 1 at 0x7052f2ff005f thread T0
     #0 0x60613b086bc8 in text_trim exercises/39/homework/02-trim/text.c:15
@@ -233,83 +241,85 @@ dijalankan di bawahnya.</p>
 karakter terakhir yang tetap. Dengan begitu 0 adalah nilai yang sah, dan
 loop-nya memeriksa <code>end &gt; start</code> sebelum membaca
 <code>s[end - 1]</code>:</p>
-<div class="sourceCode" id="cb6"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Homework 39, problem 2 -- solution.</span></span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="co">//</span></span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="co">// end is now one past the last character that stays, so it can be 0,</span></span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="co">// and the loop checks end &gt; start before looking at s[end - 1]. For &quot;&quot;</span></span>
-<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="co">// and &quot;   &quot; the old code started at strlen(s) - 1, which for an empty</span></span>
-<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a><span class="co">// string is not -1 but the largest size_t, and read far outside s.</span></span>
-<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;string.h&gt;</span></span>
-<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&quot;text.h&quot;</span></span>
-<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> text_trim<span class="op">(</span><span class="dt">char</span> <span class="op">*</span>s<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>    <span class="dt">size_t</span> start <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
-<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> <span class="op">(</span>s<span class="op">[</span>start<span class="op">]</span> <span class="op">==</span> <span class="ch">&#39; &#39;</span><span class="op">)</span> <span class="op">{</span></span>
-<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>        start<span class="op">++;</span></span>
-<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
-<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a>    <span class="dt">size_t</span> end <span class="op">=</span> strlen<span class="op">(</span>s<span class="op">);</span>             <span class="co">// one past the last character</span></span>
-<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> <span class="op">(</span>end <span class="op">&gt;</span> start <span class="op">&amp;&amp;</span> s<span class="op">[</span>end <span class="op">-</span> <span class="dv">1</span><span class="op">]</span> <span class="op">==</span> <span class="ch">&#39; &#39;</span><span class="op">)</span> <span class="op">{</span></span>
-<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a>        end<span class="op">--;</span></span>
-<span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
-<span id="cb6-22"><a href="#cb6-22" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-23"><a href="#cb6-23" aria-hidden="true" tabindex="-1"></a>    <span class="dt">size_t</span> length <span class="op">=</span> end <span class="op">-</span> start<span class="op">;</span></span>
-<span id="cb6-24"><a href="#cb6-24" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">size_t</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> length<span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
-<span id="cb6-25"><a href="#cb6-25" aria-hidden="true" tabindex="-1"></a>        s<span class="op">[</span>i<span class="op">]</span> <span class="op">=</span> s<span class="op">[</span>start <span class="op">+</span> i<span class="op">];</span></span>
-<span id="cb6-26"><a href="#cb6-26" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
-<span id="cb6-27"><a href="#cb6-27" aria-hidden="true" tabindex="-1"></a>    s<span class="op">[</span>length<span class="op">]</span> <span class="op">=</span> <span class="ch">&#39;</span><span class="sc">\0</span><span class="ch">&#39;</span><span class="op">;</span></span>
-<span id="cb6-28"><a href="#cb6-28" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<div class="sourceCode" id="cb10"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Homework 39, problem 2 -- solution.</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="co">//</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="co">// end is now one past the last character that stays, so it can be 0,</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="co">// and the loop checks end &gt; start before looking at s[end - 1]. For &quot;&quot;</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a><span class="co">// and &quot;   &quot; the old code started at strlen(s) - 1, which for an empty</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a><span class="co">// string is not -1 but the largest size_t, and read far outside s.</span></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;string.h&gt;</span></span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&quot;text.h&quot;</span></span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> text_trim<span class="op">(</span><span class="dt">char</span> <span class="op">*</span>s<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a>    <span class="dt">size_t</span> start <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> <span class="op">(</span>s<span class="op">[</span>start<span class="op">]</span> <span class="op">==</span> <span class="ch">&#39; &#39;</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a>        start<span class="op">++;</span></span>
+<span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb10-17"><a href="#cb10-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-18"><a href="#cb10-18" aria-hidden="true" tabindex="-1"></a>    <span class="dt">size_t</span> end <span class="op">=</span> strlen<span class="op">(</span>s<span class="op">);</span>             <span class="co">// one past the last character</span></span>
+<span id="cb10-19"><a href="#cb10-19" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> <span class="op">(</span>end <span class="op">&gt;</span> start <span class="op">&amp;&amp;</span> s<span class="op">[</span>end <span class="op">-</span> <span class="dv">1</span><span class="op">]</span> <span class="op">==</span> <span class="ch">&#39; &#39;</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb10-20"><a href="#cb10-20" aria-hidden="true" tabindex="-1"></a>        end<span class="op">--;</span></span>
+<span id="cb10-21"><a href="#cb10-21" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb10-22"><a href="#cb10-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-23"><a href="#cb10-23" aria-hidden="true" tabindex="-1"></a>    <span class="dt">size_t</span> length <span class="op">=</span> end <span class="op">-</span> start<span class="op">;</span></span>
+<span id="cb10-24"><a href="#cb10-24" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">size_t</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> length<span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb10-25"><a href="#cb10-25" aria-hidden="true" tabindex="-1"></a>        s<span class="op">[</span>i<span class="op">]</span> <span class="op">=</span> s<span class="op">[</span>start <span class="op">+</span> i<span class="op">];</span></span>
+<span id="cb10-26"><a href="#cb10-26" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb10-27"><a href="#cb10-27" aria-hidden="true" tabindex="-1"></a>    s<span class="op">[</span>length<span class="op">]</span> <span class="op">=</span> <span class="ch">&#39;</span><span class="sc">\0</span><span class="ch">&#39;</span><span class="op">;</span></span>
+<span id="cb10-28"><a href="#cb10-28" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
 <p><strong>Solusi yang dikerjakan.</strong> Test-nya:</p>
-<div class="sourceCode" id="cb7"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Homework 39, problem 2 -- solution: the tests.</span></span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="co">//</span></span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="co">// Each case gets its own array, because text_trim changes it. The empty</span></span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="co">// string and the string of only spaces are the two that found the bug.</span></span>
-<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -g -fsanitize=address -o test-text exercises/39/homework/solutions/02-trim/test_text.c exercises/39/homework/solutions/02-trim/text.c exercises/39/homework/solutions/02-trim/check.c</span></span>
-<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./test-text</span></span>
-<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;string.h&gt;</span></span>
-<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&quot;check.h&quot;</span></span>
-<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&quot;text.h&quot;</span></span>
-<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a><span class="dt">static</span> <span class="dt">void</span> test_trim<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
-<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span> both<span class="op">[</span><span class="dv">20</span><span class="op">]</span> <span class="op">=</span> <span class="st">&quot;  hi  &quot;</span><span class="op">;</span></span>
-<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a>    text_trim<span class="op">(</span>both<span class="op">);</span></span>
-<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(</span>strcmp<span class="op">(</span>both<span class="op">,</span> <span class="st">&quot;hi&quot;</span><span class="op">)</span> <span class="op">==</span> <span class="dv">0</span><span class="op">);</span></span>
-<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span> empty<span class="op">[</span><span class="dv">20</span><span class="op">]</span> <span class="op">=</span> <span class="st">&quot;&quot;</span><span class="op">;</span></span>
-<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a>    text_trim<span class="op">(</span>empty<span class="op">);</span></span>
-<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(</span>strcmp<span class="op">(</span>empty<span class="op">,</span> <span class="st">&quot;&quot;</span><span class="op">)</span> <span class="op">==</span> <span class="dv">0</span><span class="op">);</span></span>
-<span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-22"><a href="#cb7-22" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span> spaces<span class="op">[</span><span class="dv">20</span><span class="op">]</span> <span class="op">=</span> <span class="st">&quot;   &quot;</span><span class="op">;</span></span>
-<span id="cb7-23"><a href="#cb7-23" aria-hidden="true" tabindex="-1"></a>    text_trim<span class="op">(</span>spaces<span class="op">);</span></span>
-<span id="cb7-24"><a href="#cb7-24" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(</span>strcmp<span class="op">(</span>spaces<span class="op">,</span> <span class="st">&quot;&quot;</span><span class="op">)</span> <span class="op">==</span> <span class="dv">0</span><span class="op">);</span></span>
-<span id="cb7-25"><a href="#cb7-25" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-26"><a href="#cb7-26" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span> none<span class="op">[</span><span class="dv">20</span><span class="op">]</span> <span class="op">=</span> <span class="st">&quot;hello&quot;</span><span class="op">;</span></span>
-<span id="cb7-27"><a href="#cb7-27" aria-hidden="true" tabindex="-1"></a>    text_trim<span class="op">(</span>none<span class="op">);</span></span>
-<span id="cb7-28"><a href="#cb7-28" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(</span>strcmp<span class="op">(</span>none<span class="op">,</span> <span class="st">&quot;hello&quot;</span><span class="op">)</span> <span class="op">==</span> <span class="dv">0</span><span class="op">);</span></span>
-<span id="cb7-29"><a href="#cb7-29" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-30"><a href="#cb7-30" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span> one<span class="op">[</span><span class="dv">20</span><span class="op">]</span> <span class="op">=</span> <span class="st">&quot;x&quot;</span><span class="op">;</span></span>
-<span id="cb7-31"><a href="#cb7-31" aria-hidden="true" tabindex="-1"></a>    text_trim<span class="op">(</span>one<span class="op">);</span></span>
-<span id="cb7-32"><a href="#cb7-32" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(</span>strcmp<span class="op">(</span>one<span class="op">,</span> <span class="st">&quot;x&quot;</span><span class="op">)</span> <span class="op">==</span> <span class="dv">0</span><span class="op">);</span></span>
-<span id="cb7-33"><a href="#cb7-33" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-34"><a href="#cb7-34" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span> one_padded<span class="op">[</span><span class="dv">20</span><span class="op">]</span> <span class="op">=</span> <span class="st">&quot; x &quot;</span><span class="op">;</span></span>
-<span id="cb7-35"><a href="#cb7-35" aria-hidden="true" tabindex="-1"></a>    text_trim<span class="op">(</span>one_padded<span class="op">);</span></span>
-<span id="cb7-36"><a href="#cb7-36" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(</span>strcmp<span class="op">(</span>one_padded<span class="op">,</span> <span class="st">&quot;x&quot;</span><span class="op">)</span> <span class="op">==</span> <span class="dv">0</span><span class="op">);</span></span>
-<span id="cb7-37"><a href="#cb7-37" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-38"><a href="#cb7-38" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span> inside<span class="op">[</span><span class="dv">20</span><span class="op">]</span> <span class="op">=</span> <span class="st">&quot;  a  b  &quot;</span><span class="op">;</span></span>
-<span id="cb7-39"><a href="#cb7-39" aria-hidden="true" tabindex="-1"></a>    text_trim<span class="op">(</span>inside<span class="op">);</span></span>
-<span id="cb7-40"><a href="#cb7-40" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(</span>strcmp<span class="op">(</span>inside<span class="op">,</span> <span class="st">&quot;a  b&quot;</span><span class="op">)</span> <span class="op">==</span> <span class="dv">0</span><span class="op">);</span></span>
-<span id="cb7-41"><a href="#cb7-41" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
-<span id="cb7-42"><a href="#cb7-42" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-43"><a href="#cb7-43" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
-<span id="cb7-44"><a href="#cb7-44" aria-hidden="true" tabindex="-1"></a>    test_trim<span class="op">();</span></span>
-<span id="cb7-45"><a href="#cb7-45" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> check_summary<span class="op">();</span></span>
-<span id="cb7-46"><a href="#cb7-46" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
-<pre><code>$ ./test-text
-All 7 checks passed.</code></pre>
+<div class="sourceCode" id="cb11"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Homework 39, problem 2 -- solution: the tests.</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="co">//</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="co">// Each case gets its own array, because text_trim changes it. The empty</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="co">// string and the string of only spaces are the two that found the bug.</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -g -fsanitize=address -o test-text exercises/39/homework/solutions/02-trim/test_text.c exercises/39/homework/solutions/02-trim/text.c exercises/39/homework/solutions/02-trim/check.c</span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./test-text</span></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;string.h&gt;</span></span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&quot;check.h&quot;</span></span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&quot;text.h&quot;</span></span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a><span class="dt">static</span> <span class="dt">void</span> test_trim<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span> both<span class="op">[</span><span class="dv">20</span><span class="op">]</span> <span class="op">=</span> <span class="st">&quot;  hi  &quot;</span><span class="op">;</span></span>
+<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a>    text_trim<span class="op">(</span>both<span class="op">);</span></span>
+<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(</span>strcmp<span class="op">(</span>both<span class="op">,</span> <span class="st">&quot;hi&quot;</span><span class="op">)</span> <span class="op">==</span> <span class="dv">0</span><span class="op">);</span></span>
+<span id="cb11-17"><a href="#cb11-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-18"><a href="#cb11-18" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span> empty<span class="op">[</span><span class="dv">20</span><span class="op">]</span> <span class="op">=</span> <span class="st">&quot;&quot;</span><span class="op">;</span></span>
+<span id="cb11-19"><a href="#cb11-19" aria-hidden="true" tabindex="-1"></a>    text_trim<span class="op">(</span>empty<span class="op">);</span></span>
+<span id="cb11-20"><a href="#cb11-20" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(</span>strcmp<span class="op">(</span>empty<span class="op">,</span> <span class="st">&quot;&quot;</span><span class="op">)</span> <span class="op">==</span> <span class="dv">0</span><span class="op">);</span></span>
+<span id="cb11-21"><a href="#cb11-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-22"><a href="#cb11-22" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span> spaces<span class="op">[</span><span class="dv">20</span><span class="op">]</span> <span class="op">=</span> <span class="st">&quot;   &quot;</span><span class="op">;</span></span>
+<span id="cb11-23"><a href="#cb11-23" aria-hidden="true" tabindex="-1"></a>    text_trim<span class="op">(</span>spaces<span class="op">);</span></span>
+<span id="cb11-24"><a href="#cb11-24" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(</span>strcmp<span class="op">(</span>spaces<span class="op">,</span> <span class="st">&quot;&quot;</span><span class="op">)</span> <span class="op">==</span> <span class="dv">0</span><span class="op">);</span></span>
+<span id="cb11-25"><a href="#cb11-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-26"><a href="#cb11-26" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span> none<span class="op">[</span><span class="dv">20</span><span class="op">]</span> <span class="op">=</span> <span class="st">&quot;hello&quot;</span><span class="op">;</span></span>
+<span id="cb11-27"><a href="#cb11-27" aria-hidden="true" tabindex="-1"></a>    text_trim<span class="op">(</span>none<span class="op">);</span></span>
+<span id="cb11-28"><a href="#cb11-28" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(</span>strcmp<span class="op">(</span>none<span class="op">,</span> <span class="st">&quot;hello&quot;</span><span class="op">)</span> <span class="op">==</span> <span class="dv">0</span><span class="op">);</span></span>
+<span id="cb11-29"><a href="#cb11-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-30"><a href="#cb11-30" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span> one<span class="op">[</span><span class="dv">20</span><span class="op">]</span> <span class="op">=</span> <span class="st">&quot;x&quot;</span><span class="op">;</span></span>
+<span id="cb11-31"><a href="#cb11-31" aria-hidden="true" tabindex="-1"></a>    text_trim<span class="op">(</span>one<span class="op">);</span></span>
+<span id="cb11-32"><a href="#cb11-32" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(</span>strcmp<span class="op">(</span>one<span class="op">,</span> <span class="st">&quot;x&quot;</span><span class="op">)</span> <span class="op">==</span> <span class="dv">0</span><span class="op">);</span></span>
+<span id="cb11-33"><a href="#cb11-33" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-34"><a href="#cb11-34" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span> one_padded<span class="op">[</span><span class="dv">20</span><span class="op">]</span> <span class="op">=</span> <span class="st">&quot; x &quot;</span><span class="op">;</span></span>
+<span id="cb11-35"><a href="#cb11-35" aria-hidden="true" tabindex="-1"></a>    text_trim<span class="op">(</span>one_padded<span class="op">);</span></span>
+<span id="cb11-36"><a href="#cb11-36" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(</span>strcmp<span class="op">(</span>one_padded<span class="op">,</span> <span class="st">&quot;x&quot;</span><span class="op">)</span> <span class="op">==</span> <span class="dv">0</span><span class="op">);</span></span>
+<span id="cb11-37"><a href="#cb11-37" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-38"><a href="#cb11-38" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span> inside<span class="op">[</span><span class="dv">20</span><span class="op">]</span> <span class="op">=</span> <span class="st">&quot;  a  b  &quot;</span><span class="op">;</span></span>
+<span id="cb11-39"><a href="#cb11-39" aria-hidden="true" tabindex="-1"></a>    text_trim<span class="op">(</span>inside<span class="op">);</span></span>
+<span id="cb11-40"><a href="#cb11-40" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(</span>strcmp<span class="op">(</span>inside<span class="op">,</span> <span class="st">&quot;a  b&quot;</span><span class="op">)</span> <span class="op">==</span> <span class="dv">0</span><span class="op">);</span></span>
+<span id="cb11-41"><a href="#cb11-41" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb11-42"><a href="#cb11-42" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-43"><a href="#cb11-43" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb11-44"><a href="#cb11-44" aria-hidden="true" tabindex="-1"></a>    test_trim<span class="op">();</span></span>
+<span id="cb11-45"><a href="#cb11-45" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> check_summary<span class="op">();</span></span>
+<span id="cb11-46"><a href="#cb11-46" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<div class="sourceCode" id="cb12"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="ex">./test-text</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>All 7 checks passed.</code></pre>
 <p><strong>Kesalahan umum.</strong></p>
 <ul>
 <li><code>char *s = "  hi  "; text_trim(s);</code>: literal-nya tidak
@@ -336,112 +346,118 @@ langsung; test untuk modul yang opaque hanya akan memakai fungsinya.</p>
 baris kalau ada yang rusak. Loop-nya mengumpulkan satu
 <code>bool</code>, seperti yang dilakukan <code>test_stack.c</code>.</p>
 <p><strong>Solusi yang dikerjakan.</strong></p>
-<div class="sourceCode" id="cb9"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Homework 39, problem 3 -- solution: the tests.</span></span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="co">//</span></span>
-<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="co">// Every test makes its own list and frees it at the end, so the tests</span></span>
-<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="co">// do not depend on each other, and AddressSanitizer&#39;s leak check covers</span></span>
-<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="co">// each one. The loops over many values collect one bool, so that a</span></span>
-<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a><span class="co">// broken module gives one failed check instead of a hundred.</span></span>
-<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -g -fsanitize=address -o test-int-list exercises/39/homework/solutions/03-test-list/test_int_list.c exercises/39/homework/solutions/03-test-list/int_list.c exercises/39/homework/solutions/03-test-list/check.c</span></span>
-<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./test-int-list</span></span>
-<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdbool.h&gt;</span></span>
-<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stddef.h&gt;</span></span>
-<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&quot;check.h&quot;</span></span>
-<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&quot;int_list.h&quot;</span></span>
-<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a><span class="dt">static</span> <span class="dt">void</span> test_new_list_is_empty<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
-<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> int_list list<span class="op">;</span></span>
-<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a>    list_init<span class="op">(&amp;</span>list<span class="op">);</span></span>
-<span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(</span>list<span class="op">.</span>count <span class="op">==</span> <span class="dv">0</span><span class="op">);</span></span>
-<span id="cb9-20"><a href="#cb9-20" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> value <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
-<span id="cb9-21"><a href="#cb9-21" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(!</span>list_get<span class="op">(&amp;</span>list<span class="op">,</span> <span class="dv">0</span><span class="op">,</span> <span class="op">&amp;</span>value<span class="op">));</span></span>
-<span id="cb9-22"><a href="#cb9-22" aria-hidden="true" tabindex="-1"></a>    list_free<span class="op">(&amp;</span>list<span class="op">);</span></span>
-<span id="cb9-23"><a href="#cb9-23" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
-<span id="cb9-24"><a href="#cb9-24" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-25"><a href="#cb9-25" aria-hidden="true" tabindex="-1"></a><span class="dt">static</span> <span class="dt">void</span> test_one_value<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
-<span id="cb9-26"><a href="#cb9-26" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> int_list list<span class="op">;</span></span>
-<span id="cb9-27"><a href="#cb9-27" aria-hidden="true" tabindex="-1"></a>    list_init<span class="op">(&amp;</span>list<span class="op">);</span></span>
-<span id="cb9-28"><a href="#cb9-28" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(</span>list_append<span class="op">(&amp;</span>list<span class="op">,</span> <span class="dv">42</span><span class="op">));</span></span>
-<span id="cb9-29"><a href="#cb9-29" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(</span>list<span class="op">.</span>count <span class="op">==</span> <span class="dv">1</span><span class="op">);</span></span>
-<span id="cb9-30"><a href="#cb9-30" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> value <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
-<span id="cb9-31"><a href="#cb9-31" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(</span>list_get<span class="op">(&amp;</span>list<span class="op">,</span> <span class="dv">0</span><span class="op">,</span> <span class="op">&amp;</span>value<span class="op">)</span> <span class="op">&amp;&amp;</span> value <span class="op">==</span> <span class="dv">42</span><span class="op">);</span></span>
-<span id="cb9-32"><a href="#cb9-32" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(!</span>list_get<span class="op">(&amp;</span>list<span class="op">,</span> <span class="dv">1</span><span class="op">,</span> <span class="op">&amp;</span>value<span class="op">));</span></span>
-<span id="cb9-33"><a href="#cb9-33" aria-hidden="true" tabindex="-1"></a>    list_free<span class="op">(&amp;</span>list<span class="op">);</span></span>
-<span id="cb9-34"><a href="#cb9-34" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
-<span id="cb9-35"><a href="#cb9-35" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-36"><a href="#cb9-36" aria-hidden="true" tabindex="-1"></a><span class="dt">static</span> <span class="dt">void</span> test_many_values<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
-<span id="cb9-37"><a href="#cb9-37" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> int_list list<span class="op">;</span></span>
-<span id="cb9-38"><a href="#cb9-38" aria-hidden="true" tabindex="-1"></a>    list_init<span class="op">(&amp;</span>list<span class="op">);</span></span>
-<span id="cb9-39"><a href="#cb9-39" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> all_appended <span class="op">=</span> <span class="kw">true</span><span class="op">;</span></span>
-<span id="cb9-40"><a href="#cb9-40" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> <span class="dv">100</span><span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
-<span id="cb9-41"><a href="#cb9-41" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(!</span>list_append<span class="op">(&amp;</span>list<span class="op">,</span> i <span class="op">*</span> i<span class="op">))</span> <span class="op">{</span></span>
-<span id="cb9-42"><a href="#cb9-42" aria-hidden="true" tabindex="-1"></a>            all_appended <span class="op">=</span> <span class="kw">false</span><span class="op">;</span></span>
-<span id="cb9-43"><a href="#cb9-43" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
-<span id="cb9-44"><a href="#cb9-44" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
-<span id="cb9-45"><a href="#cb9-45" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(</span>all_appended<span class="op">);</span></span>
-<span id="cb9-46"><a href="#cb9-46" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(</span>list<span class="op">.</span>count <span class="op">==</span> <span class="dv">100</span><span class="op">);</span></span>
-<span id="cb9-47"><a href="#cb9-47" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(</span>list<span class="op">.</span>capacity <span class="op">&gt;=</span> list<span class="op">.</span>count<span class="op">);</span></span>
-<span id="cb9-48"><a href="#cb9-48" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-49"><a href="#cb9-49" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> all_right <span class="op">=</span> <span class="kw">true</span><span class="op">;</span></span>
-<span id="cb9-50"><a href="#cb9-50" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> value <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
-<span id="cb9-51"><a href="#cb9-51" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> <span class="dv">100</span><span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
-<span id="cb9-52"><a href="#cb9-52" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(!</span>list_get<span class="op">(&amp;</span>list<span class="op">,</span> <span class="op">(</span><span class="dt">size_t</span><span class="op">)</span> i<span class="op">,</span> <span class="op">&amp;</span>value<span class="op">)</span> <span class="op">||</span> value <span class="op">!=</span> i <span class="op">*</span> i<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb9-53"><a href="#cb9-53" aria-hidden="true" tabindex="-1"></a>            all_right <span class="op">=</span> <span class="kw">false</span><span class="op">;</span></span>
-<span id="cb9-54"><a href="#cb9-54" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
-<span id="cb9-55"><a href="#cb9-55" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
-<span id="cb9-56"><a href="#cb9-56" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(</span>all_right<span class="op">);</span></span>
-<span id="cb9-57"><a href="#cb9-57" aria-hidden="true" tabindex="-1"></a>    list_free<span class="op">(&amp;</span>list<span class="op">);</span></span>
-<span id="cb9-58"><a href="#cb9-58" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
-<span id="cb9-59"><a href="#cb9-59" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-60"><a href="#cb9-60" aria-hidden="true" tabindex="-1"></a><span class="dt">static</span> <span class="dt">void</span> test_bad_index<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
-<span id="cb9-61"><a href="#cb9-61" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> int_list list<span class="op">;</span></span>
-<span id="cb9-62"><a href="#cb9-62" aria-hidden="true" tabindex="-1"></a>    list_init<span class="op">(&amp;</span>list<span class="op">);</span></span>
-<span id="cb9-63"><a href="#cb9-63" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(</span>list_append<span class="op">(&amp;</span>list<span class="op">,</span> <span class="dv">1</span><span class="op">));</span></span>
-<span id="cb9-64"><a href="#cb9-64" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(</span>list_append<span class="op">(&amp;</span>list<span class="op">,</span> <span class="dv">2</span><span class="op">));</span></span>
-<span id="cb9-65"><a href="#cb9-65" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> value <span class="op">=</span> <span class="dv">99</span><span class="op">;</span></span>
-<span id="cb9-66"><a href="#cb9-66" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(!</span>list_get<span class="op">(&amp;</span>list<span class="op">,</span> <span class="dv">2</span><span class="op">,</span> <span class="op">&amp;</span>value<span class="op">));</span>             <span class="co">// index == count</span></span>
-<span id="cb9-67"><a href="#cb9-67" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(!</span>list_get<span class="op">(&amp;</span>list<span class="op">,</span> <span class="dv">1000000</span><span class="op">,</span> <span class="op">&amp;</span>value<span class="op">));</span></span>
-<span id="cb9-68"><a href="#cb9-68" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(</span>value <span class="op">==</span> <span class="dv">99</span><span class="op">);</span>                             <span class="co">// left alone</span></span>
-<span id="cb9-69"><a href="#cb9-69" aria-hidden="true" tabindex="-1"></a>    list_free<span class="op">(&amp;</span>list<span class="op">);</span></span>
-<span id="cb9-70"><a href="#cb9-70" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
-<span id="cb9-71"><a href="#cb9-71" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-72"><a href="#cb9-72" aria-hidden="true" tabindex="-1"></a><span class="dt">static</span> <span class="dt">void</span> test_free_and_reuse<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
-<span id="cb9-73"><a href="#cb9-73" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> int_list list<span class="op">;</span></span>
-<span id="cb9-74"><a href="#cb9-74" aria-hidden="true" tabindex="-1"></a>    list_init<span class="op">(&amp;</span>list<span class="op">);</span></span>
-<span id="cb9-75"><a href="#cb9-75" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(</span>list_append<span class="op">(&amp;</span>list<span class="op">,</span> <span class="dv">5</span><span class="op">));</span></span>
-<span id="cb9-76"><a href="#cb9-76" aria-hidden="true" tabindex="-1"></a>    list_free<span class="op">(&amp;</span>list<span class="op">);</span></span>
-<span id="cb9-77"><a href="#cb9-77" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(</span>list<span class="op">.</span>count <span class="op">==</span> <span class="dv">0</span><span class="op">);</span></span>
-<span id="cb9-78"><a href="#cb9-78" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(</span>list<span class="op">.</span>data <span class="op">==</span> NULL<span class="op">);</span></span>
-<span id="cb9-79"><a href="#cb9-79" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-80"><a href="#cb9-80" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(</span>list_append<span class="op">(&amp;</span>list<span class="op">,</span> <span class="dv">6</span><span class="op">));</span>                   <span class="co">// usable again</span></span>
-<span id="cb9-81"><a href="#cb9-81" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> value <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
-<span id="cb9-82"><a href="#cb9-82" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(</span>list_get<span class="op">(&amp;</span>list<span class="op">,</span> <span class="dv">0</span><span class="op">,</span> <span class="op">&amp;</span>value<span class="op">)</span> <span class="op">&amp;&amp;</span> value <span class="op">==</span> <span class="dv">6</span><span class="op">);</span></span>
-<span id="cb9-83"><a href="#cb9-83" aria-hidden="true" tabindex="-1"></a>    list_free<span class="op">(&amp;</span>list<span class="op">);</span></span>
-<span id="cb9-84"><a href="#cb9-84" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
-<span id="cb9-85"><a href="#cb9-85" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-86"><a href="#cb9-86" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
-<span id="cb9-87"><a href="#cb9-87" aria-hidden="true" tabindex="-1"></a>    test_new_list_is_empty<span class="op">();</span></span>
-<span id="cb9-88"><a href="#cb9-88" aria-hidden="true" tabindex="-1"></a>    test_one_value<span class="op">();</span></span>
-<span id="cb9-89"><a href="#cb9-89" aria-hidden="true" tabindex="-1"></a>    test_many_values<span class="op">();</span></span>
-<span id="cb9-90"><a href="#cb9-90" aria-hidden="true" tabindex="-1"></a>    test_bad_index<span class="op">();</span></span>
-<span id="cb9-91"><a href="#cb9-91" aria-hidden="true" tabindex="-1"></a>    test_free_and_reuse<span class="op">();</span></span>
-<span id="cb9-92"><a href="#cb9-92" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> check_summary<span class="op">();</span></span>
-<span id="cb9-93"><a href="#cb9-93" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
-<pre><code>$ ./test-int-list
-All 20 checks passed.</code></pre>
+<div class="sourceCode" id="cb14"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Homework 39, problem 3 -- solution: the tests.</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="co">//</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="co">// Every test makes its own list and frees it at the end, so the tests</span></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a><span class="co">// do not depend on each other, and AddressSanitizer&#39;s leak check covers</span></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a><span class="co">// each one. The loops over many values collect one bool, so that a</span></span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a><span class="co">// broken module gives one failed check instead of a hundred.</span></span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: gcc -std=c17 -Wall -Wextra -pedantic -g -fsanitize=address -o test-int-list exercises/39/homework/solutions/03-test-list/test_int_list.c exercises/39/homework/solutions/03-test-list/int_list.c exercises/39/homework/solutions/03-test-list/check.c</span></span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./test-int-list</span></span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdbool.h&gt;</span></span>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stddef.h&gt;</span></span>
+<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&quot;check.h&quot;</span></span>
+<span id="cb14-14"><a href="#cb14-14" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&quot;int_list.h&quot;</span></span>
+<span id="cb14-15"><a href="#cb14-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-16"><a href="#cb14-16" aria-hidden="true" tabindex="-1"></a><span class="dt">static</span> <span class="dt">void</span> test_new_list_is_empty<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb14-17"><a href="#cb14-17" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> int_list list<span class="op">;</span></span>
+<span id="cb14-18"><a href="#cb14-18" aria-hidden="true" tabindex="-1"></a>    list_init<span class="op">(&amp;</span>list<span class="op">);</span></span>
+<span id="cb14-19"><a href="#cb14-19" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(</span>list<span class="op">.</span>count <span class="op">==</span> <span class="dv">0</span><span class="op">);</span></span>
+<span id="cb14-20"><a href="#cb14-20" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> value <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb14-21"><a href="#cb14-21" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(!</span>list_get<span class="op">(&amp;</span>list<span class="op">,</span> <span class="dv">0</span><span class="op">,</span> <span class="op">&amp;</span>value<span class="op">));</span></span>
+<span id="cb14-22"><a href="#cb14-22" aria-hidden="true" tabindex="-1"></a>    list_free<span class="op">(&amp;</span>list<span class="op">);</span></span>
+<span id="cb14-23"><a href="#cb14-23" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb14-24"><a href="#cb14-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-25"><a href="#cb14-25" aria-hidden="true" tabindex="-1"></a><span class="dt">static</span> <span class="dt">void</span> test_one_value<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb14-26"><a href="#cb14-26" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> int_list list<span class="op">;</span></span>
+<span id="cb14-27"><a href="#cb14-27" aria-hidden="true" tabindex="-1"></a>    list_init<span class="op">(&amp;</span>list<span class="op">);</span></span>
+<span id="cb14-28"><a href="#cb14-28" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(</span>list_append<span class="op">(&amp;</span>list<span class="op">,</span> <span class="dv">42</span><span class="op">));</span></span>
+<span id="cb14-29"><a href="#cb14-29" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(</span>list<span class="op">.</span>count <span class="op">==</span> <span class="dv">1</span><span class="op">);</span></span>
+<span id="cb14-30"><a href="#cb14-30" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> value <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb14-31"><a href="#cb14-31" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(</span>list_get<span class="op">(&amp;</span>list<span class="op">,</span> <span class="dv">0</span><span class="op">,</span> <span class="op">&amp;</span>value<span class="op">)</span> <span class="op">&amp;&amp;</span> value <span class="op">==</span> <span class="dv">42</span><span class="op">);</span></span>
+<span id="cb14-32"><a href="#cb14-32" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(!</span>list_get<span class="op">(&amp;</span>list<span class="op">,</span> <span class="dv">1</span><span class="op">,</span> <span class="op">&amp;</span>value<span class="op">));</span></span>
+<span id="cb14-33"><a href="#cb14-33" aria-hidden="true" tabindex="-1"></a>    list_free<span class="op">(&amp;</span>list<span class="op">);</span></span>
+<span id="cb14-34"><a href="#cb14-34" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb14-35"><a href="#cb14-35" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-36"><a href="#cb14-36" aria-hidden="true" tabindex="-1"></a><span class="dt">static</span> <span class="dt">void</span> test_many_values<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb14-37"><a href="#cb14-37" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> int_list list<span class="op">;</span></span>
+<span id="cb14-38"><a href="#cb14-38" aria-hidden="true" tabindex="-1"></a>    list_init<span class="op">(&amp;</span>list<span class="op">);</span></span>
+<span id="cb14-39"><a href="#cb14-39" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> all_appended <span class="op">=</span> <span class="kw">true</span><span class="op">;</span></span>
+<span id="cb14-40"><a href="#cb14-40" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> <span class="dv">100</span><span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb14-41"><a href="#cb14-41" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(!</span>list_append<span class="op">(&amp;</span>list<span class="op">,</span> i <span class="op">*</span> i<span class="op">))</span> <span class="op">{</span></span>
+<span id="cb14-42"><a href="#cb14-42" aria-hidden="true" tabindex="-1"></a>            all_appended <span class="op">=</span> <span class="kw">false</span><span class="op">;</span></span>
+<span id="cb14-43"><a href="#cb14-43" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb14-44"><a href="#cb14-44" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb14-45"><a href="#cb14-45" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(</span>all_appended<span class="op">);</span></span>
+<span id="cb14-46"><a href="#cb14-46" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(</span>list<span class="op">.</span>count <span class="op">==</span> <span class="dv">100</span><span class="op">);</span></span>
+<span id="cb14-47"><a href="#cb14-47" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(</span>list<span class="op">.</span>capacity <span class="op">&gt;=</span> list<span class="op">.</span>count<span class="op">);</span></span>
+<span id="cb14-48"><a href="#cb14-48" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-49"><a href="#cb14-49" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> all_right <span class="op">=</span> <span class="kw">true</span><span class="op">;</span></span>
+<span id="cb14-50"><a href="#cb14-50" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> value <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb14-51"><a href="#cb14-51" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> <span class="dv">100</span><span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb14-52"><a href="#cb14-52" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(!</span>list_get<span class="op">(&amp;</span>list<span class="op">,</span> <span class="op">(</span><span class="dt">size_t</span><span class="op">)</span> i<span class="op">,</span> <span class="op">&amp;</span>value<span class="op">)</span> <span class="op">||</span> value <span class="op">!=</span> i <span class="op">*</span> i<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb14-53"><a href="#cb14-53" aria-hidden="true" tabindex="-1"></a>            all_right <span class="op">=</span> <span class="kw">false</span><span class="op">;</span></span>
+<span id="cb14-54"><a href="#cb14-54" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb14-55"><a href="#cb14-55" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb14-56"><a href="#cb14-56" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(</span>all_right<span class="op">);</span></span>
+<span id="cb14-57"><a href="#cb14-57" aria-hidden="true" tabindex="-1"></a>    list_free<span class="op">(&amp;</span>list<span class="op">);</span></span>
+<span id="cb14-58"><a href="#cb14-58" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb14-59"><a href="#cb14-59" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-60"><a href="#cb14-60" aria-hidden="true" tabindex="-1"></a><span class="dt">static</span> <span class="dt">void</span> test_bad_index<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb14-61"><a href="#cb14-61" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> int_list list<span class="op">;</span></span>
+<span id="cb14-62"><a href="#cb14-62" aria-hidden="true" tabindex="-1"></a>    list_init<span class="op">(&amp;</span>list<span class="op">);</span></span>
+<span id="cb14-63"><a href="#cb14-63" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(</span>list_append<span class="op">(&amp;</span>list<span class="op">,</span> <span class="dv">1</span><span class="op">));</span></span>
+<span id="cb14-64"><a href="#cb14-64" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(</span>list_append<span class="op">(&amp;</span>list<span class="op">,</span> <span class="dv">2</span><span class="op">));</span></span>
+<span id="cb14-65"><a href="#cb14-65" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> value <span class="op">=</span> <span class="dv">99</span><span class="op">;</span></span>
+<span id="cb14-66"><a href="#cb14-66" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(!</span>list_get<span class="op">(&amp;</span>list<span class="op">,</span> <span class="dv">2</span><span class="op">,</span> <span class="op">&amp;</span>value<span class="op">));</span>             <span class="co">// index == count</span></span>
+<span id="cb14-67"><a href="#cb14-67" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(!</span>list_get<span class="op">(&amp;</span>list<span class="op">,</span> <span class="dv">1000000</span><span class="op">,</span> <span class="op">&amp;</span>value<span class="op">));</span></span>
+<span id="cb14-68"><a href="#cb14-68" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(</span>value <span class="op">==</span> <span class="dv">99</span><span class="op">);</span>                             <span class="co">// left alone</span></span>
+<span id="cb14-69"><a href="#cb14-69" aria-hidden="true" tabindex="-1"></a>    list_free<span class="op">(&amp;</span>list<span class="op">);</span></span>
+<span id="cb14-70"><a href="#cb14-70" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb14-71"><a href="#cb14-71" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-72"><a href="#cb14-72" aria-hidden="true" tabindex="-1"></a><span class="dt">static</span> <span class="dt">void</span> test_free_and_reuse<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb14-73"><a href="#cb14-73" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> int_list list<span class="op">;</span></span>
+<span id="cb14-74"><a href="#cb14-74" aria-hidden="true" tabindex="-1"></a>    list_init<span class="op">(&amp;</span>list<span class="op">);</span></span>
+<span id="cb14-75"><a href="#cb14-75" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(</span>list_append<span class="op">(&amp;</span>list<span class="op">,</span> <span class="dv">5</span><span class="op">));</span></span>
+<span id="cb14-76"><a href="#cb14-76" aria-hidden="true" tabindex="-1"></a>    list_free<span class="op">(&amp;</span>list<span class="op">);</span></span>
+<span id="cb14-77"><a href="#cb14-77" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(</span>list<span class="op">.</span>count <span class="op">==</span> <span class="dv">0</span><span class="op">);</span></span>
+<span id="cb14-78"><a href="#cb14-78" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(</span>list<span class="op">.</span>data <span class="op">==</span> NULL<span class="op">);</span></span>
+<span id="cb14-79"><a href="#cb14-79" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-80"><a href="#cb14-80" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(</span>list_append<span class="op">(&amp;</span>list<span class="op">,</span> <span class="dv">6</span><span class="op">));</span>                   <span class="co">// usable again</span></span>
+<span id="cb14-81"><a href="#cb14-81" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> value <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb14-82"><a href="#cb14-82" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(</span>list_get<span class="op">(&amp;</span>list<span class="op">,</span> <span class="dv">0</span><span class="op">,</span> <span class="op">&amp;</span>value<span class="op">)</span> <span class="op">&amp;&amp;</span> value <span class="op">==</span> <span class="dv">6</span><span class="op">);</span></span>
+<span id="cb14-83"><a href="#cb14-83" aria-hidden="true" tabindex="-1"></a>    list_free<span class="op">(&amp;</span>list<span class="op">);</span></span>
+<span id="cb14-84"><a href="#cb14-84" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb14-85"><a href="#cb14-85" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-86"><a href="#cb14-86" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb14-87"><a href="#cb14-87" aria-hidden="true" tabindex="-1"></a>    test_new_list_is_empty<span class="op">();</span></span>
+<span id="cb14-88"><a href="#cb14-88" aria-hidden="true" tabindex="-1"></a>    test_one_value<span class="op">();</span></span>
+<span id="cb14-89"><a href="#cb14-89" aria-hidden="true" tabindex="-1"></a>    test_many_values<span class="op">();</span></span>
+<span id="cb14-90"><a href="#cb14-90" aria-hidden="true" tabindex="-1"></a>    test_bad_index<span class="op">();</span></span>
+<span id="cb14-91"><a href="#cb14-91" aria-hidden="true" tabindex="-1"></a>    test_free_and_reuse<span class="op">();</span></span>
+<span id="cb14-92"><a href="#cb14-92" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> check_summary<span class="op">();</span></span>
+<span id="cb14-93"><a href="#cb14-93" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<div class="sourceCode" id="cb15"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="ex">./test-int-list</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>All 20 checks passed.</code></pre>
 <p><strong>Merusaknya.</strong> Memulai <code>capacity</code> dari 1,
 bukan 4:</p>
-<pre><code>$ ./test-int-list
-All 20 checks passed.</code></pre>
+<div class="sourceCode" id="cb17"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="ex">./test-int-list</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>All 20 checks passed.</code></pre>
 <p>List-nya lebih sering membesar, tapi menyimpan nilai yang sama; hanya
 <code>capacity &gt;= count</code> yang melihat capacity, dan itu tetap
 benar. Seperti di Soal 1, perubahan yang tidak mengubah perilaku tidak
 bisa menggagalkan test. Lupa <code>list-&gt;count++</code> di
 <code>list_append</code>:</p>
-<pre><code>$ ./test-int-list
-exercises/39/homework/03-test-list/test_int_list.c:38: check failed: list.count == 1
+<div class="sourceCode" id="cb19"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="ex">./test-int-list</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>exercises/39/homework/03-test-list/test_int_list.c:38: check failed: list.count == 1
 exercises/39/homework/03-test-list/test_int_list.c:40: check failed: list_get(&amp;list, 0, &amp;value) &amp;&amp; value == 42
 exercises/39/homework/03-test-list/test_int_list.c:55: check failed: list.count == 100
 exercises/39/homework/03-test-list/test_int_list.c:65: check failed: all_right
@@ -506,8 +522,10 @@ grades: line 2: not a score from 0 to 100: [abc]
 92 A
 exit status 1</code></pre>
 <p>dan test-nya gagal:</p>
-<pre><code>$ bash exercises/39/homework/04-grades-tests/run-tests.sh
-pass: bad-lines
+<div class="sourceCode" id="cb22"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> exercises/39/homework/04-grades-tests/run-tests.sh</span></code></pre></div>
+<p>Output:</p>
+<pre><code>pass: bad-lines
 pass: basic
 pass: boundaries
 pass: empty
@@ -529,15 +547,17 @@ misalnya <code>mixed-expected.txt</code>:</p>
 92 A
 exit status 1</code></pre>
 <p>dan <code>bad-lines-expected.txt</code>:</p>
+<p>Output:</p>
 <pre><code>grades: line 1: not a score from 0 to 100: [ninety]
 grades: line 2: not a score from 0 to 100: [101]
 grades: line 3: not a score from 0 to 100: [-1]
 grades: line 4: not a score from 0 to 100: [7.5]
 grades: line 5: not a score from 0 to 100: []
-exit status 1
-
-$ bash exercises/39/homework/solutions/04-grades-tests/run-tests.sh
-pass: bad-lines
+exit status 1</code></pre>
+<div class="sourceCode" id="cb26"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> exercises/39/homework/solutions/04-grades-tests/run-tests.sh</span></code></pre></div>
+<p>Output:</p>
+<pre><code>pass: bad-lines
 pass: basic
 pass: boundaries
 pass: empty
@@ -564,8 +584,10 @@ aturan itu: <code>7:30</code> (panjang), <code>ab:cd</code> (digit),
 <code>12:60</code> (menit). Waktu yang benar mencakup kedua ujung hari,
 <code>00:00</code> dan <code>23:59</code>.</p>
 <p>Terhadap versi pertama, yang hanya memeriksa panjangnya:</p>
-<pre><code>$ ./parse-time
-exercises/39/homework/05-parse-time.c:52: check failed: parse_time(&quot;07:30&quot;, &amp;m) &amp;&amp; m == 450
+<div class="sourceCode" id="cb28"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="ex">./parse-time</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>exercises/39/homework/05-parse-time.c:52: check failed: parse_time(&quot;07:30&quot;, &amp;m) &amp;&amp; m == 450
 exercises/39/homework/05-parse-time.c:53: check failed: parse_time(&quot;12:05&quot;, &amp;m) &amp;&amp; m == 725
 exercises/39/homework/05-parse-time.c:54: check failed: parse_time(&quot;23:59&quot;, &amp;m) &amp;&amp; m == 1439
 exercises/39/homework/05-parse-time.c:56: check failed: !parse_time(&quot;24:00&quot;, &amp;m)
@@ -585,93 +607,95 @@ menyimpan 0. Kegagalannya sekarang menjadi daftar pekerjaan.</p>
 memeriksa bentuknya karakter demi karakter dengan <code>isdigit</code>
 (Bab 13), dan baru menghitung kalau bentuknya benar.</p>
 <p><strong>Solusi yang dikerjakan.</strong></p>
-<div class="sourceCode" id="cb18"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Homework 39, challenge -- solution.</span></span>
-<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="co">//</span></span>
-<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a><span class="co">// The tests came first, so the rules are written down as checks before</span></span>
-<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a><span class="co">// any code: the length, a digit in each of the four places, the colon,</span></span>
-<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a><span class="co">// and both ranges. parse_time checks the form before it computes</span></span>
-<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a><span class="co">// anything, and stores into *minutes only at the very end, so a text</span></span>
-<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a><span class="co">// that fails leaves it alone. parse_int is not used: it would accept</span></span>
-<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a><span class="co">// &quot;+7&quot; and &quot; 7&quot;, which are not two digits.</span></span>
-<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb18-10"><a href="#cb18-10" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;ctype.h&gt;</span></span>
-<span id="cb18-11"><a href="#cb18-11" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdbool.h&gt;</span></span>
-<span id="cb18-12"><a href="#cb18-12" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
-<span id="cb18-13"><a href="#cb18-13" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdlib.h&gt;</span></span>
-<span id="cb18-14"><a href="#cb18-14" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;string.h&gt;</span></span>
-<span id="cb18-15"><a href="#cb18-15" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb18-16"><a href="#cb18-16" aria-hidden="true" tabindex="-1"></a><span class="dt">static</span> <span class="dt">int</span> checks_run <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
-<span id="cb18-17"><a href="#cb18-17" aria-hidden="true" tabindex="-1"></a><span class="dt">static</span> <span class="dt">int</span> checks_failed <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
-<span id="cb18-18"><a href="#cb18-18" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb18-19"><a href="#cb18-19" aria-hidden="true" tabindex="-1"></a><span class="dt">static</span> <span class="dt">void</span> check_record<span class="op">(</span><span class="dt">bool</span> ok<span class="op">,</span> <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>text<span class="op">,</span> <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>file<span class="op">,</span> <span class="dt">int</span> line<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb18-20"><a href="#cb18-20" aria-hidden="true" tabindex="-1"></a>    checks_run<span class="op">++;</span></span>
-<span id="cb18-21"><a href="#cb18-21" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(!</span>ok<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb18-22"><a href="#cb18-22" aria-hidden="true" tabindex="-1"></a>        checks_failed<span class="op">++;</span></span>
-<span id="cb18-23"><a href="#cb18-23" aria-hidden="true" tabindex="-1"></a>        fprintf<span class="op">(</span>stderr<span class="op">,</span> <span class="st">&quot;</span><span class="sc">%s</span><span class="st">:</span><span class="sc">%d</span><span class="st">: check failed: </span><span class="sc">%s\n</span><span class="st">&quot;</span><span class="op">,</span> file<span class="op">,</span> line<span class="op">,</span> text<span class="op">);</span></span>
-<span id="cb18-24"><a href="#cb18-24" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
-<span id="cb18-25"><a href="#cb18-25" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
-<span id="cb18-26"><a href="#cb18-26" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb18-27"><a href="#cb18-27" aria-hidden="true" tabindex="-1"></a><span class="pp">#define CHECK</span><span class="op">(</span><span class="pp">cond</span><span class="op">)</span><span class="pp"> check_record</span><span class="op">((</span><span class="pp">cond</span><span class="op">),</span><span class="pp"> </span><span class="op">#</span><span class="pp">cond</span><span class="op">,</span><span class="pp"> __FILE__</span><span class="op">,</span><span class="pp"> __LINE__</span><span class="op">)</span></span>
-<span id="cb18-28"><a href="#cb18-28" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb18-29"><a href="#cb18-29" aria-hidden="true" tabindex="-1"></a><span class="co">// Converts a time written HH:MM to minutes since midnight and stores it</span></span>
-<span id="cb18-30"><a href="#cb18-30" aria-hidden="true" tabindex="-1"></a><span class="co">// in *minutes. Returns false, and leaves *minutes unchanged, when text</span></span>
-<span id="cb18-31"><a href="#cb18-31" aria-hidden="true" tabindex="-1"></a><span class="co">// is not exactly two digits, a colon and two digits, or the hours are</span></span>
-<span id="cb18-32"><a href="#cb18-32" aria-hidden="true" tabindex="-1"></a><span class="co">// above 23 or the minutes above 59.</span></span>
-<span id="cb18-33"><a href="#cb18-33" aria-hidden="true" tabindex="-1"></a><span class="dt">bool</span> parse_time<span class="op">(</span><span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>text<span class="op">,</span> <span class="dt">int</span> <span class="op">*</span>minutes<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb18-34"><a href="#cb18-34" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>strlen<span class="op">(</span>text<span class="op">)</span> <span class="op">!=</span> <span class="dv">5</span> <span class="op">||</span> text<span class="op">[</span><span class="dv">2</span><span class="op">]</span> <span class="op">!=</span> <span class="ch">&#39;:&#39;</span><span class="op">)</span> <span class="op">{</span></span>
-<span id="cb18-35"><a href="#cb18-35" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="kw">false</span><span class="op">;</span></span>
-<span id="cb18-36"><a href="#cb18-36" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
-<span id="cb18-37"><a href="#cb18-37" aria-hidden="true" tabindex="-1"></a>    <span class="dt">const</span> <span class="dt">size_t</span> digit_places<span class="op">[</span><span class="dv">4</span><span class="op">]</span> <span class="op">=</span> <span class="op">{</span><span class="dv">0</span><span class="op">,</span> <span class="dv">1</span><span class="op">,</span> <span class="dv">3</span><span class="op">,</span> <span class="dv">4</span><span class="op">};</span></span>
-<span id="cb18-38"><a href="#cb18-38" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">size_t</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> <span class="dv">4</span><span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
-<span id="cb18-39"><a href="#cb18-39" aria-hidden="true" tabindex="-1"></a>        <span class="dt">bool</span> is_digit <span class="op">=</span> isdigit<span class="op">(</span>text<span class="op">[</span>digit_places<span class="op">[</span>i<span class="op">]]);</span></span>
-<span id="cb18-40"><a href="#cb18-40" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(!</span>is_digit<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb18-41"><a href="#cb18-41" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> <span class="kw">false</span><span class="op">;</span></span>
-<span id="cb18-42"><a href="#cb18-42" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
-<span id="cb18-43"><a href="#cb18-43" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
-<span id="cb18-44"><a href="#cb18-44" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb18-45"><a href="#cb18-45" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> hours <span class="op">=</span> <span class="op">(</span>text<span class="op">[</span><span class="dv">0</span><span class="op">]</span> <span class="op">-</span> <span class="ch">&#39;0&#39;</span><span class="op">)</span> <span class="op">*</span> <span class="dv">10</span> <span class="op">+</span> <span class="op">(</span>text<span class="op">[</span><span class="dv">1</span><span class="op">]</span> <span class="op">-</span> <span class="ch">&#39;0&#39;</span><span class="op">);</span></span>
-<span id="cb18-46"><a href="#cb18-46" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> mins <span class="op">=</span> <span class="op">(</span>text<span class="op">[</span><span class="dv">3</span><span class="op">]</span> <span class="op">-</span> <span class="ch">&#39;0&#39;</span><span class="op">)</span> <span class="op">*</span> <span class="dv">10</span> <span class="op">+</span> <span class="op">(</span>text<span class="op">[</span><span class="dv">4</span><span class="op">]</span> <span class="op">-</span> <span class="ch">&#39;0&#39;</span><span class="op">);</span></span>
-<span id="cb18-47"><a href="#cb18-47" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>hours <span class="op">&gt;</span> <span class="dv">23</span> <span class="op">||</span> mins <span class="op">&gt;</span> <span class="dv">59</span><span class="op">)</span> <span class="op">{</span></span>
-<span id="cb18-48"><a href="#cb18-48" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="kw">false</span><span class="op">;</span></span>
-<span id="cb18-49"><a href="#cb18-49" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
-<span id="cb18-50"><a href="#cb18-50" aria-hidden="true" tabindex="-1"></a>    <span class="op">*</span>minutes <span class="op">=</span> hours <span class="op">*</span> <span class="dv">60</span> <span class="op">+</span> mins<span class="op">;</span></span>
-<span id="cb18-51"><a href="#cb18-51" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="kw">true</span><span class="op">;</span></span>
-<span id="cb18-52"><a href="#cb18-52" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
-<span id="cb18-53"><a href="#cb18-53" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb18-54"><a href="#cb18-54" aria-hidden="true" tabindex="-1"></a><span class="dt">static</span> <span class="dt">void</span> test_parse_time<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
-<span id="cb18-55"><a href="#cb18-55" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> m <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
-<span id="cb18-56"><a href="#cb18-56" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(</span>parse_time<span class="op">(</span><span class="st">&quot;00:00&quot;</span><span class="op">,</span> <span class="op">&amp;</span>m<span class="op">)</span> <span class="op">&amp;&amp;</span> m <span class="op">==</span> <span class="dv">0</span><span class="op">);</span>       <span class="co">// first minute</span></span>
-<span id="cb18-57"><a href="#cb18-57" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(</span>parse_time<span class="op">(</span><span class="st">&quot;07:30&quot;</span><span class="op">,</span> <span class="op">&amp;</span>m<span class="op">)</span> <span class="op">&amp;&amp;</span> m <span class="op">==</span> <span class="dv">450</span><span class="op">);</span></span>
-<span id="cb18-58"><a href="#cb18-58" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(</span>parse_time<span class="op">(</span><span class="st">&quot;12:05&quot;</span><span class="op">,</span> <span class="op">&amp;</span>m<span class="op">)</span> <span class="op">&amp;&amp;</span> m <span class="op">==</span> <span class="dv">725</span><span class="op">);</span></span>
-<span id="cb18-59"><a href="#cb18-59" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(</span>parse_time<span class="op">(</span><span class="st">&quot;23:59&quot;</span><span class="op">,</span> <span class="op">&amp;</span>m<span class="op">)</span> <span class="op">&amp;&amp;</span> m <span class="op">==</span> <span class="dv">1439</span><span class="op">);</span>    <span class="co">// last minute</span></span>
-<span id="cb18-60"><a href="#cb18-60" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb18-61"><a href="#cb18-61" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(!</span>parse_time<span class="op">(</span><span class="st">&quot;24:00&quot;</span><span class="op">,</span> <span class="op">&amp;</span>m<span class="op">));</span>                <span class="co">// hours too large</span></span>
-<span id="cb18-62"><a href="#cb18-62" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(!</span>parse_time<span class="op">(</span><span class="st">&quot;12:60&quot;</span><span class="op">,</span> <span class="op">&amp;</span>m<span class="op">));</span>                <span class="co">// minutes too large</span></span>
-<span id="cb18-63"><a href="#cb18-63" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(!</span>parse_time<span class="op">(</span><span class="st">&quot;7:30&quot;</span><span class="op">,</span> <span class="op">&amp;</span>m<span class="op">));</span>                 <span class="co">// one digit for hours</span></span>
-<span id="cb18-64"><a href="#cb18-64" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(!</span>parse_time<span class="op">(</span><span class="st">&quot;07:3&quot;</span><span class="op">,</span> <span class="op">&amp;</span>m<span class="op">));</span>                 <span class="co">// one digit for minutes</span></span>
-<span id="cb18-65"><a href="#cb18-65" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(!</span>parse_time<span class="op">(</span><span class="st">&quot;07-30&quot;</span><span class="op">,</span> <span class="op">&amp;</span>m<span class="op">));</span>                <span class="co">// no colon</span></span>
-<span id="cb18-66"><a href="#cb18-66" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(!</span>parse_time<span class="op">(</span><span class="st">&quot;ab:cd&quot;</span><span class="op">,</span> <span class="op">&amp;</span>m<span class="op">));</span>                <span class="co">// no digits</span></span>
-<span id="cb18-67"><a href="#cb18-67" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(!</span>parse_time<span class="op">(</span><span class="st">&quot;&quot;</span><span class="op">,</span> <span class="op">&amp;</span>m<span class="op">));</span>                     <span class="co">// empty</span></span>
-<span id="cb18-68"><a href="#cb18-68" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(!</span>parse_time<span class="op">(</span><span class="st">&quot;07:30 &quot;</span><span class="op">,</span> <span class="op">&amp;</span>m<span class="op">));</span>               <span class="co">// something after</span></span>
-<span id="cb18-69"><a href="#cb18-69" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(!</span>parse_time<span class="op">(</span><span class="st">&quot;+7:30&quot;</span><span class="op">,</span> <span class="op">&amp;</span>m<span class="op">));</span>                <span class="co">// a sign is not a digit</span></span>
-<span id="cb18-70"><a href="#cb18-70" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb18-71"><a href="#cb18-71" aria-hidden="true" tabindex="-1"></a>    m <span class="op">=</span> <span class="dv">99</span><span class="op">;</span></span>
-<span id="cb18-72"><a href="#cb18-72" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(!</span>parse_time<span class="op">(</span><span class="st">&quot;99:99&quot;</span><span class="op">,</span> <span class="op">&amp;</span>m<span class="op">));</span></span>
-<span id="cb18-73"><a href="#cb18-73" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(</span>m <span class="op">==</span> <span class="dv">99</span><span class="op">);</span>                                 <span class="co">// unchanged after a failure</span></span>
-<span id="cb18-74"><a href="#cb18-74" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
-<span id="cb18-75"><a href="#cb18-75" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb18-76"><a href="#cb18-76" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
-<span id="cb18-77"><a href="#cb18-77" aria-hidden="true" tabindex="-1"></a>    test_parse_time<span class="op">();</span></span>
-<span id="cb18-78"><a href="#cb18-78" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb18-79"><a href="#cb18-79" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>checks_failed <span class="op">&gt;</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span></span>
-<span id="cb18-80"><a href="#cb18-80" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%d</span><span class="st"> of </span><span class="sc">%d</span><span class="st"> checks failed.</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> checks_failed<span class="op">,</span> checks_run<span class="op">);</span></span>
-<span id="cb18-81"><a href="#cb18-81" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> EXIT_FAILURE<span class="op">;</span></span>
-<span id="cb18-82"><a href="#cb18-82" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
-<span id="cb18-83"><a href="#cb18-83" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;All </span><span class="sc">%d</span><span class="st"> checks passed.</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> checks_run<span class="op">);</span></span>
-<span id="cb18-84"><a href="#cb18-84" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> EXIT_SUCCESS<span class="op">;</span></span>
-<span id="cb18-85"><a href="#cb18-85" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
-<pre><code>$ ./parse-time
-All 15 checks passed.</code></pre>
+<div class="sourceCode" id="cb30"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Homework 39, challenge -- solution.</span></span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a><span class="co">//</span></span>
+<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a><span class="co">// The tests came first, so the rules are written down as checks before</span></span>
+<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a><span class="co">// any code: the length, a digit in each of the four places, the colon,</span></span>
+<span id="cb30-5"><a href="#cb30-5" aria-hidden="true" tabindex="-1"></a><span class="co">// and both ranges. parse_time checks the form before it computes</span></span>
+<span id="cb30-6"><a href="#cb30-6" aria-hidden="true" tabindex="-1"></a><span class="co">// anything, and stores into *minutes only at the very end, so a text</span></span>
+<span id="cb30-7"><a href="#cb30-7" aria-hidden="true" tabindex="-1"></a><span class="co">// that fails leaves it alone. parse_int is not used: it would accept</span></span>
+<span id="cb30-8"><a href="#cb30-8" aria-hidden="true" tabindex="-1"></a><span class="co">// &quot;+7&quot; and &quot; 7&quot;, which are not two digits.</span></span>
+<span id="cb30-9"><a href="#cb30-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb30-10"><a href="#cb30-10" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;ctype.h&gt;</span></span>
+<span id="cb30-11"><a href="#cb30-11" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdbool.h&gt;</span></span>
+<span id="cb30-12"><a href="#cb30-12" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb30-13"><a href="#cb30-13" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdlib.h&gt;</span></span>
+<span id="cb30-14"><a href="#cb30-14" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;string.h&gt;</span></span>
+<span id="cb30-15"><a href="#cb30-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb30-16"><a href="#cb30-16" aria-hidden="true" tabindex="-1"></a><span class="dt">static</span> <span class="dt">int</span> checks_run <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb30-17"><a href="#cb30-17" aria-hidden="true" tabindex="-1"></a><span class="dt">static</span> <span class="dt">int</span> checks_failed <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb30-18"><a href="#cb30-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb30-19"><a href="#cb30-19" aria-hidden="true" tabindex="-1"></a><span class="dt">static</span> <span class="dt">void</span> check_record<span class="op">(</span><span class="dt">bool</span> ok<span class="op">,</span> <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>text<span class="op">,</span> <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>file<span class="op">,</span> <span class="dt">int</span> line<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb30-20"><a href="#cb30-20" aria-hidden="true" tabindex="-1"></a>    checks_run<span class="op">++;</span></span>
+<span id="cb30-21"><a href="#cb30-21" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(!</span>ok<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb30-22"><a href="#cb30-22" aria-hidden="true" tabindex="-1"></a>        checks_failed<span class="op">++;</span></span>
+<span id="cb30-23"><a href="#cb30-23" aria-hidden="true" tabindex="-1"></a>        fprintf<span class="op">(</span>stderr<span class="op">,</span> <span class="st">&quot;</span><span class="sc">%s</span><span class="st">:</span><span class="sc">%d</span><span class="st">: check failed: </span><span class="sc">%s\n</span><span class="st">&quot;</span><span class="op">,</span> file<span class="op">,</span> line<span class="op">,</span> text<span class="op">);</span></span>
+<span id="cb30-24"><a href="#cb30-24" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb30-25"><a href="#cb30-25" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb30-26"><a href="#cb30-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb30-27"><a href="#cb30-27" aria-hidden="true" tabindex="-1"></a><span class="pp">#define CHECK</span><span class="op">(</span><span class="pp">cond</span><span class="op">)</span><span class="pp"> check_record</span><span class="op">((</span><span class="pp">cond</span><span class="op">),</span><span class="pp"> </span><span class="op">#</span><span class="pp">cond</span><span class="op">,</span><span class="pp"> __FILE__</span><span class="op">,</span><span class="pp"> __LINE__</span><span class="op">)</span></span>
+<span id="cb30-28"><a href="#cb30-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb30-29"><a href="#cb30-29" aria-hidden="true" tabindex="-1"></a><span class="co">// Converts a time written HH:MM to minutes since midnight and stores it</span></span>
+<span id="cb30-30"><a href="#cb30-30" aria-hidden="true" tabindex="-1"></a><span class="co">// in *minutes. Returns false, and leaves *minutes unchanged, when text</span></span>
+<span id="cb30-31"><a href="#cb30-31" aria-hidden="true" tabindex="-1"></a><span class="co">// is not exactly two digits, a colon and two digits, or the hours are</span></span>
+<span id="cb30-32"><a href="#cb30-32" aria-hidden="true" tabindex="-1"></a><span class="co">// above 23 or the minutes above 59.</span></span>
+<span id="cb30-33"><a href="#cb30-33" aria-hidden="true" tabindex="-1"></a><span class="dt">bool</span> parse_time<span class="op">(</span><span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>text<span class="op">,</span> <span class="dt">int</span> <span class="op">*</span>minutes<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb30-34"><a href="#cb30-34" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>strlen<span class="op">(</span>text<span class="op">)</span> <span class="op">!=</span> <span class="dv">5</span> <span class="op">||</span> text<span class="op">[</span><span class="dv">2</span><span class="op">]</span> <span class="op">!=</span> <span class="ch">&#39;:&#39;</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb30-35"><a href="#cb30-35" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="kw">false</span><span class="op">;</span></span>
+<span id="cb30-36"><a href="#cb30-36" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb30-37"><a href="#cb30-37" aria-hidden="true" tabindex="-1"></a>    <span class="dt">const</span> <span class="dt">size_t</span> digit_places<span class="op">[</span><span class="dv">4</span><span class="op">]</span> <span class="op">=</span> <span class="op">{</span><span class="dv">0</span><span class="op">,</span> <span class="dv">1</span><span class="op">,</span> <span class="dv">3</span><span class="op">,</span> <span class="dv">4</span><span class="op">};</span></span>
+<span id="cb30-38"><a href="#cb30-38" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">size_t</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> <span class="dv">4</span><span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb30-39"><a href="#cb30-39" aria-hidden="true" tabindex="-1"></a>        <span class="dt">bool</span> is_digit <span class="op">=</span> isdigit<span class="op">(</span>text<span class="op">[</span>digit_places<span class="op">[</span>i<span class="op">]]);</span></span>
+<span id="cb30-40"><a href="#cb30-40" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(!</span>is_digit<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb30-41"><a href="#cb30-41" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> <span class="kw">false</span><span class="op">;</span></span>
+<span id="cb30-42"><a href="#cb30-42" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb30-43"><a href="#cb30-43" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb30-44"><a href="#cb30-44" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb30-45"><a href="#cb30-45" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> hours <span class="op">=</span> <span class="op">(</span>text<span class="op">[</span><span class="dv">0</span><span class="op">]</span> <span class="op">-</span> <span class="ch">&#39;0&#39;</span><span class="op">)</span> <span class="op">*</span> <span class="dv">10</span> <span class="op">+</span> <span class="op">(</span>text<span class="op">[</span><span class="dv">1</span><span class="op">]</span> <span class="op">-</span> <span class="ch">&#39;0&#39;</span><span class="op">);</span></span>
+<span id="cb30-46"><a href="#cb30-46" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> mins <span class="op">=</span> <span class="op">(</span>text<span class="op">[</span><span class="dv">3</span><span class="op">]</span> <span class="op">-</span> <span class="ch">&#39;0&#39;</span><span class="op">)</span> <span class="op">*</span> <span class="dv">10</span> <span class="op">+</span> <span class="op">(</span>text<span class="op">[</span><span class="dv">4</span><span class="op">]</span> <span class="op">-</span> <span class="ch">&#39;0&#39;</span><span class="op">);</span></span>
+<span id="cb30-47"><a href="#cb30-47" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>hours <span class="op">&gt;</span> <span class="dv">23</span> <span class="op">||</span> mins <span class="op">&gt;</span> <span class="dv">59</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb30-48"><a href="#cb30-48" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="kw">false</span><span class="op">;</span></span>
+<span id="cb30-49"><a href="#cb30-49" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb30-50"><a href="#cb30-50" aria-hidden="true" tabindex="-1"></a>    <span class="op">*</span>minutes <span class="op">=</span> hours <span class="op">*</span> <span class="dv">60</span> <span class="op">+</span> mins<span class="op">;</span></span>
+<span id="cb30-51"><a href="#cb30-51" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="kw">true</span><span class="op">;</span></span>
+<span id="cb30-52"><a href="#cb30-52" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb30-53"><a href="#cb30-53" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb30-54"><a href="#cb30-54" aria-hidden="true" tabindex="-1"></a><span class="dt">static</span> <span class="dt">void</span> test_parse_time<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb30-55"><a href="#cb30-55" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> m <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb30-56"><a href="#cb30-56" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(</span>parse_time<span class="op">(</span><span class="st">&quot;00:00&quot;</span><span class="op">,</span> <span class="op">&amp;</span>m<span class="op">)</span> <span class="op">&amp;&amp;</span> m <span class="op">==</span> <span class="dv">0</span><span class="op">);</span>       <span class="co">// first minute</span></span>
+<span id="cb30-57"><a href="#cb30-57" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(</span>parse_time<span class="op">(</span><span class="st">&quot;07:30&quot;</span><span class="op">,</span> <span class="op">&amp;</span>m<span class="op">)</span> <span class="op">&amp;&amp;</span> m <span class="op">==</span> <span class="dv">450</span><span class="op">);</span></span>
+<span id="cb30-58"><a href="#cb30-58" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(</span>parse_time<span class="op">(</span><span class="st">&quot;12:05&quot;</span><span class="op">,</span> <span class="op">&amp;</span>m<span class="op">)</span> <span class="op">&amp;&amp;</span> m <span class="op">==</span> <span class="dv">725</span><span class="op">);</span></span>
+<span id="cb30-59"><a href="#cb30-59" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(</span>parse_time<span class="op">(</span><span class="st">&quot;23:59&quot;</span><span class="op">,</span> <span class="op">&amp;</span>m<span class="op">)</span> <span class="op">&amp;&amp;</span> m <span class="op">==</span> <span class="dv">1439</span><span class="op">);</span>    <span class="co">// last minute</span></span>
+<span id="cb30-60"><a href="#cb30-60" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb30-61"><a href="#cb30-61" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(!</span>parse_time<span class="op">(</span><span class="st">&quot;24:00&quot;</span><span class="op">,</span> <span class="op">&amp;</span>m<span class="op">));</span>                <span class="co">// hours too large</span></span>
+<span id="cb30-62"><a href="#cb30-62" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(!</span>parse_time<span class="op">(</span><span class="st">&quot;12:60&quot;</span><span class="op">,</span> <span class="op">&amp;</span>m<span class="op">));</span>                <span class="co">// minutes too large</span></span>
+<span id="cb30-63"><a href="#cb30-63" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(!</span>parse_time<span class="op">(</span><span class="st">&quot;7:30&quot;</span><span class="op">,</span> <span class="op">&amp;</span>m<span class="op">));</span>                 <span class="co">// one digit for hours</span></span>
+<span id="cb30-64"><a href="#cb30-64" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(!</span>parse_time<span class="op">(</span><span class="st">&quot;07:3&quot;</span><span class="op">,</span> <span class="op">&amp;</span>m<span class="op">));</span>                 <span class="co">// one digit for minutes</span></span>
+<span id="cb30-65"><a href="#cb30-65" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(!</span>parse_time<span class="op">(</span><span class="st">&quot;07-30&quot;</span><span class="op">,</span> <span class="op">&amp;</span>m<span class="op">));</span>                <span class="co">// no colon</span></span>
+<span id="cb30-66"><a href="#cb30-66" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(!</span>parse_time<span class="op">(</span><span class="st">&quot;ab:cd&quot;</span><span class="op">,</span> <span class="op">&amp;</span>m<span class="op">));</span>                <span class="co">// no digits</span></span>
+<span id="cb30-67"><a href="#cb30-67" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(!</span>parse_time<span class="op">(</span><span class="st">&quot;&quot;</span><span class="op">,</span> <span class="op">&amp;</span>m<span class="op">));</span>                     <span class="co">// empty</span></span>
+<span id="cb30-68"><a href="#cb30-68" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(!</span>parse_time<span class="op">(</span><span class="st">&quot;07:30 &quot;</span><span class="op">,</span> <span class="op">&amp;</span>m<span class="op">));</span>               <span class="co">// something after</span></span>
+<span id="cb30-69"><a href="#cb30-69" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(!</span>parse_time<span class="op">(</span><span class="st">&quot;+7:30&quot;</span><span class="op">,</span> <span class="op">&amp;</span>m<span class="op">));</span>                <span class="co">// a sign is not a digit</span></span>
+<span id="cb30-70"><a href="#cb30-70" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb30-71"><a href="#cb30-71" aria-hidden="true" tabindex="-1"></a>    m <span class="op">=</span> <span class="dv">99</span><span class="op">;</span></span>
+<span id="cb30-72"><a href="#cb30-72" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(!</span>parse_time<span class="op">(</span><span class="st">&quot;99:99&quot;</span><span class="op">,</span> <span class="op">&amp;</span>m<span class="op">));</span></span>
+<span id="cb30-73"><a href="#cb30-73" aria-hidden="true" tabindex="-1"></a>    CHECK<span class="op">(</span>m <span class="op">==</span> <span class="dv">99</span><span class="op">);</span>                                 <span class="co">// unchanged after a failure</span></span>
+<span id="cb30-74"><a href="#cb30-74" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb30-75"><a href="#cb30-75" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb30-76"><a href="#cb30-76" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb30-77"><a href="#cb30-77" aria-hidden="true" tabindex="-1"></a>    test_parse_time<span class="op">();</span></span>
+<span id="cb30-78"><a href="#cb30-78" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb30-79"><a href="#cb30-79" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>checks_failed <span class="op">&gt;</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb30-80"><a href="#cb30-80" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%d</span><span class="st"> of </span><span class="sc">%d</span><span class="st"> checks failed.</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> checks_failed<span class="op">,</span> checks_run<span class="op">);</span></span>
+<span id="cb30-81"><a href="#cb30-81" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> EXIT_FAILURE<span class="op">;</span></span>
+<span id="cb30-82"><a href="#cb30-82" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb30-83"><a href="#cb30-83" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;All </span><span class="sc">%d</span><span class="st"> checks passed.</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> checks_run<span class="op">);</span></span>
+<span id="cb30-84"><a href="#cb30-84" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> EXIT_SUCCESS<span class="op">;</span></span>
+<span id="cb30-85"><a href="#cb30-85" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<div class="sourceCode" id="cb31"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="ex">./parse-time</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>All 15 checks passed.</code></pre>
 <p><strong>Kesalahan umum.</strong></p>
 <ul>
 <li><code>sscanf(text, "%d:%d", &amp;h, &amp;m) == 2</code>. Itu

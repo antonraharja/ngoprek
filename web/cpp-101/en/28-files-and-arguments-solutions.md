@@ -28,17 +28,34 @@ int main(int argc, char* argv[]) {
 }
 ```
 
-    $ g++ -std=c++20 -Wall -Wextra -pedantic -o number-lines exercises/28/homework/solutions/01-number-lines.cpp
-    $ ./number-lines exercises/28/homework/sales.csv
+```bash
+g++ -std=c++20 -Wall -Wextra -pedantic -o number-lines exercises/28/homework/solutions/01-number-lines.cpp
+./number-lines exercises/28/homework/sales.csv
+```
+
+Output:
+
        1  product,quantity,price
        2  noodles,3,12000
        3  tea,10,5000
        4  noodles,1,12000
        5  rice,two,14000
        6  tea,4,5500
-    $ ./number-lines nothing.csv
+
+```bash
+./number-lines nothing.csv
+```
+
+Output:
+
     ./number-lines: cannot open nothing.csv
-    $ ./number-lines
+
+```bash
+./number-lines
+```
+
+Output:
+
     usage: ./number-lines FILE
 
 A `for` loop may have a read as its condition. It stops when there are
@@ -88,25 +105,53 @@ for (int number = 1; std::getline(file, line); ++number) {
 return found ? 0 : 1;
 ```
 
-    $ g++ -std=c++20 -Wall -Wextra -pedantic -o search exercises/28/homework/solutions/02-search.cpp
-    $ ./search tea exercises/28/homework/sales.csv; echo $?
+```bash
+g++ -std=c++20 -Wall -Wextra -pedantic -o search exercises/28/homework/solutions/02-search.cpp
+./search tea exercises/28/homework/sales.csv; echo $?
+```
+
+Output:
+
     3: tea,10,5000
     6: tea,4,5500
     0
-    $ ./search coffee exercises/28/homework/sales.csv; echo $?
+
+```bash
+./search coffee exercises/28/homework/sales.csv; echo $?
+```
+
+Output:
+
     1
-    $ ./search tea nothing.csv; echo $?
+
+```bash
+./search tea nothing.csv; echo $?
+```
+
+Output:
+
     ./search: cannot open nothing.csv
     2
 
 You have written a small `grep`, one of the most used Linux tools. It
 uses the same exit statuses. With `-n`, `grep` also prints line numbers:
 
-    $ grep -n tea exercises/28/homework/sales.csv; echo $?
+```bash
+grep -n tea exercises/28/homework/sales.csv; echo $?
+```
+
+Output:
+
     3:tea,10,5000
     6:tea,4,5500
     0
-    $ grep -n coffee exercises/28/homework/sales.csv; echo $?
+
+```bash
+grep -n coffee exercises/28/homework/sales.csv; echo $?
+```
+
+Output:
+
     1
 
 `return found ? 0 : 1;` turns the `bool` into the exit status. `found`
@@ -147,13 +192,24 @@ if (!file) {
 }
 ```
 
-    $ g++ -std=c++20 -Wall -Wextra -pedantic -o notes exercises/28/homework/solutions/03-notes.cpp
-    $ ./notes "buy milk"
-    $ ./notes "call Arif"
-    $ ./notes
+```bash
+g++ -std=c++20 -Wall -Wextra -pedantic -o notes exercises/28/homework/solutions/03-notes.cpp
+./notes "buy milk"
+./notes "call Arif"
+./notes
+```
+
+Output:
+
     - buy milk
     - call Arif
-    $ ./notes buy milk
+
+```bash
+./notes buy milk
+```
+
+Output:
+
     usage: ./notes ["TEXT"]
 
 Without quotes, the shell passes two arguments. The program refuses
@@ -173,13 +229,21 @@ it.
 without `std::ios::app`. It is run in a separate folder here, so that it
 does not touch the notes above:
 
-    $ g++ -std=c++20 -Wall -Wextra -pedantic -o notes-wrong exercises/28/homework/solutions/03-notes-wrong.cpp
-    $ cd wrong-notes
-    $ ../notes-wrong "buy milk"
-    $ ../notes-wrong "call Arif"
-    $ ../notes-wrong
+```bash
+g++ -std=c++20 -Wall -Wextra -pedantic -o notes-wrong exercises/28/homework/solutions/03-notes-wrong.cpp
+cd wrong-notes
+../notes-wrong "buy milk"
+../notes-wrong "call Arif"
+../notes-wrong
+```
+
+Output:
+
     - call Arif
-    $ cd ..
+
+```bash
+cd ..
+```
 
 Each run empties the file before writing, so only the last note is
 left. The program reports no error, because nothing failed: it did

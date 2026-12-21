@@ -167,8 +167,9 @@ office. This page refines each of them: a limit for each phone, a PIN
 for each person, and a second way out when the first one fails.</p>
 <p>All three are in
 <a class="src-link" href="../exercises/19/practice/19b-limits.conf" target="_blank" rel="noopener"><code>exercises/19/practice/19b-limits.conf</code></a>:</p>
-<pre><code>$ sudo install -o asterisk -g asterisk -m 640 exercises/19/practice/19b-limits.conf /etc/asterisk/extensions.d/
-$ sudo asterisk -rx &quot;dialplan reload&quot;</code></pre>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> install <span class="at">-o</span> asterisk <span class="at">-g</span> asterisk <span class="at">-m</span> 640 exercises/19/practice/19b-limits.conf /etc/asterisk/extensions.d/</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> asterisk <span class="at">-rx</span> <span class="st">&quot;dialplan reload&quot;</span></span></code></pre></div>
 <p>The practice numbers 4191, 4192 and 4193 are followed by the number
 outside, without the 9. They only accept local numbers.</p>
 <h2 id="one-call-for-each-phone">One call for each phone</h2>
@@ -190,8 +191,10 @@ class="sourceCode ini"><code class="sourceCode ini"><span id="cb2-1"><a href="#c
 <code>phone</code>, this channel belongs to the group <code>5501</code>.
 <code>[dial-out]</code> then adds the group <code>outside</code> as
 before. During a call:</p>
-<pre><code>$ sudo asterisk -rx &quot;group show channels&quot;
-Channel                    Group                 Category
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> asterisk <span class="at">-rx</span> <span class="st">&quot;group show channels&quot;</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>Channel                    Group                 Category
 PJSIP/101-0000003d         5501                  phone
 PJSIP/101-0000003d         outside               (default)</code></pre>
 <p>A second call from the same phone:</p>
@@ -236,25 +239,26 @@ readable in the log:</p>
 <pre><code>Executing [900999000000@office:2] Authenticate(&quot;PJSIP/101-00000065&quot;, &quot;4711,,4&quot;) in new stack</code></pre>
 <p><code>Authenticate</code> can read a file with one line for each
 person, a name and the <strong>hash</strong> of the PIN:</p>
-<pre><code>$ read -rsp &quot;PIN: &quot; pin; echo
-$ printf &#39;%s&#39; &quot;$pin&quot; | md5sum
-$ sudo install -o asterisk -g asterisk -m 640 /dev/null /etc/asterisk/pins.txt
-$ sudo nano /etc/asterisk/pins.txt</code></pre>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="bu">read</span> <span class="at">-rsp</span> <span class="st">&quot;PIN: &quot;</span> <span class="va">pin</span><span class="kw">;</span> <span class="bu">echo</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="bu">printf</span> <span class="st">&#39;%s&#39;</span> <span class="st">&quot;</span><span class="va">$pin</span><span class="st">&quot;</span> <span class="kw">|</span> <span class="fu">md5sum</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> install <span class="at">-o</span> asterisk <span class="at">-g</span> asterisk <span class="at">-m</span> 640 /dev/null /etc/asterisk/pins.txt</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> nano /etc/asterisk/pins.txt</span></code></pre></div>
 <p>The third command creates an empty file, so run it only once. A line
 has the form <code>budi:</code> and the 32 characters from
 <code>md5sum</code>, without spaces. <code>read -s</code> does not show
 the PIN and keeps it out of the history of the shell.</p>
-<div class="sourceCode" id="cb7"><pre
-class="sourceCode ini"><code class="sourceCode ini"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[personal-pin]</span></span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="dt">exten </span><span class="ot">=</span><span class="st"> _X.,1,Answer()</span></span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Set(WHO=${CALLERID(num)})</span></span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Set(WANTED=${EXTEN})</span></span>
-<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Authenticate(/etc/asterisk/pins.txt,am,4)</span></span>
-<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Set(PIN_OK=yes)</span></span>
-<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Log(NOTICE,Outside call by ${CHANNEL(accountcode)} from ${WHO} to ${WANTED})</span></span>
-<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Gosub(dial-out,s,1(${EXTEN}))</span></span>
-<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Hangup()</span></span>
-<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a><span class="dt">exten </span><span class="ot">=</span><span class="st"> h,1,ExecIf($[&quot;${PIN_OK}&quot; != &quot;yes&quot;]?Log(WARNING,No valid PIN from ${WHO} for ${WANTED}))</span></span></code></pre></div>
+<div class="sourceCode" id="cb8"><pre
+class="sourceCode ini"><code class="sourceCode ini"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[personal-pin]</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="dt">exten </span><span class="ot">=</span><span class="st"> _X.,1,Answer()</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Set(WHO=${CALLERID(num)})</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Set(WANTED=${EXTEN})</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Authenticate(/etc/asterisk/pins.txt,am,4)</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Set(PIN_OK=yes)</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Log(NOTICE,Outside call by ${CHANNEL(accountcode)} from ${WHO} to ${WANTED})</span></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Gosub(dial-out,s,1(${EXTEN}))</span></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Hangup()</span></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a><span class="dt">exten </span><span class="ot">=</span><span class="st"> h,1,ExecIf($[&quot;${PIN_OK}&quot; != &quot;yes&quot;]?Log(WARNING,No valid PIN from ${WHO} for ${WANTED}))</span></span></code></pre></div>
 <ul>
 <li>The first argument starts with <code>/</code>, so it is a file and
 not the PIN.</li>
@@ -284,18 +288,18 @@ more for international calls, and change the last argument of
 <p>The challenge in Chapter 19 added a second <code>Dial</code>.
 <code>[two-providers]</code> goes further: it skips a provider that is
 known to be down, and writes down which one failed and why.</p>
-<div class="sourceCode" id="cb9"><pre
-class="sourceCode ini"><code class="sourceCode ini"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Set(VIA=provider)</span></span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n(try),Set(REASON=not reachable)</span></span>
-<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,GotoIf($[&quot;${DEVICE_STATE(PJSIP/${VIA})}&quot; = &quot;UNAVAILABLE&quot;]?failed)</span></span>
-<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Dial(PJSIP/${ARG1}@${VIA},60)</span></span>
-<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,GotoIf($[&quot;${DIALSTATUS}&quot; = &quot;BUSY&quot;]?busy)</span></span>
-<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,GotoIf($[&quot;${DIALSTATUS}&quot; = &quot;NOANSWER&quot;]?noanswer)</span></span>
-<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Set(REASON=${DIALSTATUS} with cause ${HANGUPCAUSE})</span></span>
-<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n(failed),Log(WARNING,${VIA} failed for ${WHO} to ${ARG1}: ${REASON})</span></span>
-<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,GotoIf($[&quot;${VIA}&quot; = &quot;provider2&quot;]?full)</span></span>
-<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Set(VIA=provider2)</span></span>
-<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Goto(try)</span></span></code></pre></div>
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode ini"><code class="sourceCode ini"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Set(VIA=provider)</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n(try),Set(REASON=not reachable)</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,GotoIf($[&quot;${DEVICE_STATE(PJSIP/${VIA})}&quot; = &quot;UNAVAILABLE&quot;]?failed)</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Dial(PJSIP/${ARG1}@${VIA},60)</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,GotoIf($[&quot;${DIALSTATUS}&quot; = &quot;BUSY&quot;]?busy)</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,GotoIf($[&quot;${DIALSTATUS}&quot; = &quot;NOANSWER&quot;]?noanswer)</span></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Set(REASON=${DIALSTATUS} with cause ${HANGUPCAUSE})</span></span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n(failed),Log(WARNING,${VIA} failed for ${WHO} to ${ARG1}: ${REASON})</span></span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,GotoIf($[&quot;${VIA}&quot; = &quot;provider2&quot;]?full)</span></span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Set(VIA=provider2)</span></span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a><span class="dt">    same </span><span class="ot">=</span><span class="st"> n,Goto(try)</span></span></code></pre></div>
 <div class="flowchart"><svg class="fc" width="568" height="556" viewBox="-45 8 568 556" role="img" xmlns="http://www.w3.org/2000/svg">
 <defs><marker id="fc-arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" class="fc-arrowhead"/></marker></defs>
 <path class="fc-edge" d="M 42.0,62.0 L 42.0,110.5" fill="none" marker-end="url(#fc-arrow)"/>
@@ -382,10 +386,11 @@ try a second call from 101. Compare with
 <h2 id="clean-up">Clean up</h2>
 <p>Before the <a href="project-04-two-offices.html">project</a>, remove
 the practice files of Chapters 17 to 19 from the main server:</p>
-<pre><code>$ sudo sh -c &#39;rm -f /etc/asterisk/extensions.d/17?-*.conf /etc/asterisk/extensions.d/18?-*.conf /etc/asterisk/extensions.d/19?-*.conf&#39;
-$ sudo sh -c &#39;rm -f /etc/asterisk/extensions.d/hw17*.conf /etc/asterisk/extensions.d/hw18*.conf /etc/asterisk/extensions.d/hw19*.conf&#39;
-$ sudo sh -c &#39;rm -f /etc/asterisk/pjsip.d/18?-*.conf /etc/asterisk/pjsip.d/19?-*.conf&#39;
-$ sudo asterisk -rx &quot;core reload&quot;</code></pre>
+<div class="sourceCode" id="cb11"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> sh <span class="at">-c</span> <span class="st">&#39;rm -f /etc/asterisk/extensions.d/17?-*.conf /etc/asterisk/extensions.d/18?-*.conf /etc/asterisk/extensions.d/19?-*.conf&#39;</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> sh <span class="at">-c</span> <span class="st">&#39;rm -f /etc/asterisk/extensions.d/hw17*.conf /etc/asterisk/extensions.d/hw18*.conf /etc/asterisk/extensions.d/hw19*.conf&#39;</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> sh <span class="at">-c</span> <span class="st">&#39;rm -f /etc/asterisk/pjsip.d/18?-*.conf /etc/asterisk/pjsip.d/19?-*.conf&#39;</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> asterisk <span class="at">-rx</span> <span class="st">&quot;core reload&quot;</span></span></code></pre></div>
 <h2 id="homework">Homework</h2>
 <div class="homework">
 <h3 id="problem-1--read-the-log">Problem 1 — Read the log</h3>

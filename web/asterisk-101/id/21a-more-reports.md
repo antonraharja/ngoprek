@@ -11,10 +11,12 @@ Database-mu sendiri hanya berisi beberapa panggilan percobaan.
 `21a-sample-calls.sql.txt` berisi catatan buatan untuk November 2026, 316 panggilan di
 kantor seperti milik kita. Semuanya masuk ke database terpisah, `cdrpractice`:
 
-    $ cd exercises/21/practice
-    $ sudo mariadb < 21a-sample-calls.sql.txt
-    $ sudo mariadb cdrpractice < 21a-calls-view.sql.txt
-    $ mariadb -u cdrreader -p cdrpractice
+```bash
+cd exercises/21/practice
+sudo mariadb < 21a-sample-calls.sql.txt
+sudo mariadb cdrpractice < 21a-calls-view.sql.txt
+mariadb -u cdrreader -p cdrpractice
+```
 
 File kedua dijelaskan di bawah. Semua query di halaman ini juga ada di
 `exercises/21/practice/21a-reports.sql.txt`.
@@ -185,14 +187,18 @@ Tanyakan dulu sebelum mengirim laporan 5 kepada siapa pun.
 `mariadb` hanya menggambar tabel di layar. Dengan `>`, ia menulis kolom-kolom yang
 dipisahkan tab. Setiap program spreadsheet bisa membuka file seperti itu:
 
-    $ mariadb -u cdrreader -p cdrpractice -e "SELECT * FROM calls WHERE direction = 'in'" > incoming.tsv
+```bash
+mariadb -u cdrreader -p cdrpractice -e "SELECT * FROM calls WHERE direction = 'in'" > incoming.tsv
+```
 
 Di jendela import, atur kolom `src` dan `dst` sebagai *text*. Kalau tidak, programnya
 menganggap `084000000012` sebagai bilangan dan menghapus angka 0-nya.
 
 Untuk catatan yang asli, buat view-nya di sana juga:
 
-    $ sudo mariadb asteriskcdr < 21a-calls-view.sql.txt
+```bash
+sudo mariadb asteriskcdr < 21a-calls-view.sql.txt
+```
 
 ## Hapus catatan lama
 
@@ -200,8 +206,10 @@ Untuk catatan yang asli, buat view-nya di sana juga:
 harus melakukannya. Tentukan dulu berapa lama catatannya dibutuhkan. Lihat dulu sebelum
 menghapus, misalnya dengan dua belas bulan:
 
-    $ sudo mariadb asteriskcdr -e "SELECT COUNT(*) FROM cdr WHERE start < NOW() - INTERVAL 12 MONTH"
-    $ sudo mariadb asteriskcdr -e "DELETE FROM cdr WHERE start < NOW() - INTERVAL 12 MONTH"
+```bash
+sudo mariadb asteriskcdr -e "SELECT COUNT(*) FROM cdr WHERE start < NOW() - INTERVAL 12 MONTH"
+sudo mariadb asteriskcdr -e "DELETE FROM cdr WHERE start < NOW() - INTERVAL 12 MONTH"
+```
 
 Kedua baris punya syarat yang sama. Ingat `Master.csv`: isinya data yang sama dan tidak
 terpengaruh oleh perintah ini.

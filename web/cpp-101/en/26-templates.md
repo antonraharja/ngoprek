@@ -428,7 +428,12 @@ The first rule surprises everyone once. `exercises/26/template-in-cpp/`
 splits a template the way Chapter 20 splits a normal function: the
 declaration in `largest.h`, the body in `largest.cpp`.
 
-    $ (cd exercises/26/template-in-cpp && g++ -std=c++20 -Wall -Wextra -pedantic -o largest main.cpp largest.cpp)
+```bash
+(cd exercises/26/template-in-cpp && g++ -std=c++20 -Wall -Wextra -pedantic -o largest main.cpp largest.cpp)
+```
+
+Output:
+
     /usr/bin/x86_64-linux-gnu-ld.bfd: /tmp/ccXXXXXX.o: in function `main':
     main.cpp:(.text+0x4d): undefined reference to `int largest<int>(std::vector<int, std::allocator<int> > const&)'
     collect2: error: ld returned 1 exit status

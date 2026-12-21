@@ -8,8 +8,13 @@ satu file, lalu menyalin file itu ke komputer lain.
 
 Sebuah shell script yang dipanggil dengan nama sebuah folder:
 
-    $ cd ~/projects/01-config-backup
-    $ sudo bash starter.sh /var/backups/asterisk
+```bash
+cd ~/projects/01-config-backup
+sudo bash starter.sh /var/backups/asterisk
+```
+
+Output:
+
     wrote /var/backups/asterisk/asterisk-2026-12-12-0830.tar.gz: 109 files, 176K
 
 Persyaratannya:
@@ -35,7 +40,9 @@ Di `projects/01-config-backup/`:
 
 Buat folder untuk backup dulu:
 
-    $ sudo install -d -m 700 /var/backups/asterisk
+```bash
+sudo install -d -m 700 /var/backups/asterisk
+```
 
 ## Petunjuk
 
@@ -58,8 +65,10 @@ Buat folder untuk backup dulu:
 `cron` menjalankan program pada waktu yang tetap. Taruh script di tempatnya dan
 buka tabel milik root:
 
-    $ sudo install -m 700 starter.sh /usr/local/sbin/asterisk-backup
-    $ sudo crontab -e
+```bash
+sudo install -m 700 starter.sh /usr/local/sbin/asterisk-backup
+sudo crontab -e
+```
 
 Tambahkan satu baris. Artinya: pada menit ke-30 dari jam 2, setiap hari.
 
@@ -81,10 +90,12 @@ File itu berisi password semua telepon. Jangan taruh di folder bersama.
 
 Sebuah backup baru terbukti setelah kamu me-restore-nya:
 
-    $ sudo systemctl stop asterisk
-    $ sudo mv /etc/asterisk /etc/asterisk.broken
-    $ sudo tar -xzf /var/backups/asterisk/asterisk-2026-12-12-0830.tar.gz -C /
-    $ sudo systemctl start asterisk
+```bash
+sudo systemctl stop asterisk
+sudo mv /etc/asterisk /etc/asterisk.broken
+sudo tar -xzf /var/backups/asterisk/asterisk-2026-12-12-0830.tar.gz -C /
+sudo systemctl start asterisk
+```
 
 Lakukan sebuah panggilan. Kalau berhasil, hapus `/etc/asterisk.broken`.
 

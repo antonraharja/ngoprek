@@ -62,7 +62,9 @@ FXO, tulis `fxs_ks`.
 
 ## Instal
 
-    $ sudo apt install dahdi dahdi-dkms asterisk-dahdi linux-headers-generic
+```bash
+sudo apt install dahdi dahdi-dkms asterisk-dahdi linux-headers-generic
+```
 
 - `dahdi-dkms` mem-build driver kernel di server-mu. Driver itu di-build lagi
   setelah setiap pembaruan kernel, karena itu header kernel dibutuhkan.
@@ -74,7 +76,9 @@ mengeluh soal firmware yang tidak ada, instal paket itu.
 
 Cari kartunya:
 
-    $ sudo dahdi_hardware
+```bash
+sudo dahdi_hardware
+```
 
 Perintah ini mencetak satu baris per kartu, dengan nama driver-nya. Kalau tidak
 mencetak apa-apa, kartunya tidak dikenali: periksa apakah kartunya terpasang
@@ -85,8 +89,10 @@ dengan benar di slot, dan cari namanya di daftar hardware yang didukung.
 Driver-nya harus sudah dimuat. Restart server sekali setelah instalasi, atau
 muat driver yang disebut `dahdi_hardware` dengan `sudo modprobe`. Lalu:
 
-    $ sudo dahdi_genconf
-    $ sudo dahdi_cfg -vv
+```bash
+sudo dahdi_genconf
+sudo dahdi_cfg -vv
+```
 
 `dahdi_genconf` memeriksa hardware dan menulis dua file:
 `/etc/dahdi/system.conf` untuk driver dan
@@ -161,10 +167,12 @@ supaya sebuah panggilan memakai saluran yang kosong.
 
 Restart Asterisk dan lihat:
 
-    $ sudo install -o asterisk -g asterisk -m 640 exercises/20/chan_dahdi.conf /etc/asterisk/
-    $ sudo chown asterisk:asterisk /etc/asterisk/dahdi-channels.conf
-    $ sudo asterisk -rx "core restart now"
-    $ sudo asterisk -rx "dahdi show channels"
+```bash
+sudo install -o asterisk -g asterisk -m 640 exercises/20/chan_dahdi.conf /etc/asterisk/
+sudo chown asterisk:asterisk /etc/asterisk/dahdi-channels.conf
+sudo asterisk -rx "core restart now"
+sudo asterisk -rx "dahdi show channels"
+```
 
 ## Dialplan
 

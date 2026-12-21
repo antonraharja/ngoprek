@@ -49,8 +49,13 @@ dipakai. Jalankan `cmake --version` untuk melihat versimu.
 
 Setelah itu ada dua perintah:
 
-    $ cd exercises/29/hello-cmake
-    $ cmake -S . -B build
+```bash
+cd exercises/29/hello-cmake
+cmake -S . -B build
+```
+
+Output:
+
     -- The CXX compiler identification is GNU 15.2.0
     -- Detecting CXX compiler ABI info
     -- Detecting CXX compiler ABI info - done
@@ -60,12 +65,24 @@ Setelah itu ada dua perintah:
     -- Configuring done (0.1s)
     -- Generating done (0.0s)
     -- Build files have been written to: /home/budi/cpp-work/exercises/29/hello-cmake/build
-    $ cmake --build build
+
+```bash
+cmake --build build
+```
+
+Output:
+
     [ 33%] Building CXX object CMakeFiles/hello.dir/main.cpp.o
     [ 66%] Building CXX object CMakeFiles/hello.dir/greeting.cpp.o
     [100%] Linking CXX executable hello
     [100%] Built target hello
-    $ ./build/hello
+
+```bash
+./build/hello
+```
+
+Output:
+
     Hello, CMake
 
 1. `cmake -S . -B build` membaca penjelasan di folder ini (`.`) dan
@@ -89,15 +106,32 @@ menjadi program. CMake menyimpan object file di `build/`, jadi ia bisa
 melewati file yang tidak berubah. `touch` menandai sebuah file sebagai
 berubah tanpa mengubah isinya:
 
-    $ touch greeting.cpp
-    $ cmake --build build
+```bash
+touch greeting.cpp
+cmake --build build
+```
+
+Output:
+
     [ 33%] Building CXX object CMakeFiles/hello.dir/greeting.cpp.o
     [ 66%] Linking CXX executable hello
     [100%] Built target hello
-    $ cmake --build build
+
+```bash
+cmake --build build
+```
+
+Output:
+
     [100%] Built target hello
-    $ touch greeting.h
-    $ cmake --build build
+
+```bash
+touch greeting.h
+cmake --build build
+```
+
+Output:
+
     [ 33%] Building CXX object CMakeFiles/hello.dir/greeting.cpp.o
     [ 66%] Building CXX object CMakeFiles/hello.dir/main.cpp.o
     [100%] Linking CXX executable hello
@@ -123,16 +157,30 @@ dan satu link, seberapa pun besar programnya.
 perintah-perintahnya. Di sini hanya dua baris dengan compiler yang
 ditampilkan:
 
-    $ cmake --build build --verbose
+```bash
+cmake --build build --verbose
+```
+
+Output:
+
     /usr/bin/c++   -std=c++20 -Wall -Wextra -pedantic -MD -MT CMakeFiles/hello.dir/greeting.cpp.o -MF CMakeFiles/hello.dir/greeting.cpp.o.d -o CMakeFiles/hello.dir/greeting.cpp.o -c /home/budi/cpp-work/exercises/29/hello-cmake/greeting.cpp
     /usr/bin/c++ -Wl,--dependency-file=CMakeFiles/hello.dir/link.d CMakeFiles/hello.dir/main.cpp.o CMakeFiles/hello.dir/greeting.cpp.o -o hello
-    $ ls build
+
+```bash
+ls build
+```
+
+Output:
+
     CMakeCache.txt
     CMakeFiles
     Makefile
     cmake_install.cmake
     hello
-    $ cd ../../..
+
+```bash
+cd ../../..
+```
 
 Baris pertama meng-compile `greeting.cpp` menjadi `greeting.cpp.o`,
 dengan `-std=c++20` dan warning dari `CMakeLists.txt`. `-c` berarti
@@ -260,9 +308,14 @@ dan hanya di-compile sekali. Program sungguhan akan mendapat
 `add_executable` kedua dengan `main.cpp`-nya sendiri, yang di-link ke
 library yang sama. Proyek akhir di-build persis seperti itu.
 
-    $ cmake -S . -B build
-    $ cmake --build build
-    $ ctest --test-dir build --output-on-failure
+```bash
+cmake -S . -B build
+cmake --build build
+ctest --test-dir build --output-on-failure
+```
+
+Output:
+
     Test project /home/budi/cpp-work/exercises/29/tested/build
         Start 1: text
     1/1 Test #1: text .............................   Passed    0.00 sec
@@ -393,7 +446,12 @@ int parse_score(std::string_view) {
 Dengan file ini sebagai pengganti `score.cpp`, test-nya berjalan dan
 gagal:
 
-    $ ctest --test-dir build --output-on-failure
+```bash
+ctest --test-dir build --output-on-failure
+```
+
+Output:
+
     Test project /home/budi/cpp-work/exercises/29/test-first/build
         Start 1: score
     1/1 Test #1: score ............................***Failed    0.00 sec
@@ -439,7 +497,12 @@ int parse_score(std::string_view text) {
 }
 ```
 
-    $ ctest --test-dir build --output-on-failure
+```bash
+ctest --test-dir build --output-on-failure
+```
+
+Output:
+
     Test project /home/budi/cpp-work/exercises/29/test-first/build
         Start 1: score
     1/1 Test #1: score ............................   Passed    0.00 sec

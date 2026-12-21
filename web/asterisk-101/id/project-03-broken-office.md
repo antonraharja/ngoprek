@@ -80,8 +80,10 @@ dari sepuluh masalah.
 Kantor kecil ini tidak punya penerusan panggilan. Pasang lagi file dari Bab 13
 sebelum melanjutkan:
 
-    $ sudo install -o asterisk -g asterisk -m 640 ~/exercises/13/extensions.d/*.conf /etc/asterisk/extensions.d/
-    $ sudo asterisk -rx "dialplan reload"
+```bash
+sudo install -o asterisk -g asterisk -m 640 ~/exercises/13/extensions.d/*.conf /etc/asterisk/extensions.d/
+sudo asterisk -rx "dialplan reload"
+```
 
 Bagian 5 keluar dari kantor:
 [Bab 17](17-trunk-between-two-servers.md).
