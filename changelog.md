@@ -11,16 +11,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- A name field on the library page, noting whose library it is. Stored
-  with the reader data as `owner` and included in the JSON export. An
-  import that merges keeps the stored name when there is one; an import
-  that replaces takes the file's name.
+- Owner name field on the library page. Stored in the reader data as
+  `owner` and written to the JSON export. Import and merge keeps the
+  stored name and takes the file's name only when none is stored;
+  import and replace takes the file's name.
 
 ### Changed
 
-- The reader toolbar buttons have icons. Below 941px wide the toolbar
-  shows only the icons, on one line; the label stays as the button's
-  accessible name and tooltip.
+- Reader toolbar buttons show an icon before the label. At widths of
+  940px and below the toolbar shows only the icons, on one line, with
+  the label kept as the button's `aria-label` and `title`. The read
+  button at the end of the page keeps its label.
+
+### Fixed
+
+- JavaScript served as `application/x-javascript` (the host's type for
+  `.js`) is cached for one week, in `site/.htaccess` and
+  `site/book.htaccess`.
 
 ## [1.2.0] - 2026-12-21
 
