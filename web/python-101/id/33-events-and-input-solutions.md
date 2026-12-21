@@ -1,12 +1,25 @@
-# 33. Event dan input — Solusi pekerjaan rumah
+# 33. Event dan input: Solusi pekerjaan rumah
 
-## Soal 1 — Pelapor tombol
+Jalankan solusi dari folder kerja kamu dengan path dari baris
+`Run with:`-nya, misalnya:
 
-**Soal.** Cetak tombol mana yang sedang ditahan ke terminal setiap frame;
-cetak `"no key"` saat tidak ada yang ditahan.
+```bash
+python exercises/33/homework/solutions/01-key-reporter.py
+```
+
+Klik jendelanya sebelum menekan tombol, supaya tekanan tombol masuk ke
+game dan bukan ke terminal.
+
+## Soal 1: Pelapor tombol
+
+**Soal.** Di setiap frame, cetak tombol panah dan Spasi mana yang
+sedang ditahan; cetak `no key` kalau tidak ada yang ditahan.
 
 **Cara memikirkannya.** Periksa `pygame.key.get_pressed()` untuk setiap
-tombol yang kamu pedulikan. Kumpulkan nama tombol yang cocok dalam sebuah list; list kosong berarti tidak ada tombol yang cocok. Memeriksa setiap tombol yang mungkin tidak praktis, jadi periksa yang penting — tombol panah dan spasi.
+tombol dari kelima tombol itu. Kumpulkan nama tombol yang ditahan di
+sebuah list; list kosong berarti tidak ada yang ditahan.
+`", ".join(held)` (Bab 22a) mengubah list itu menjadi satu string dengan
+koma di antara nama-namanya.
 
 **Solusi.**
 
@@ -44,26 +57,42 @@ while running:
 
     screen.fill((30, 30, 30))
     pygame.display.flip()
-    clock.tick(10)   # tick lambat agar output terminal bisa dibaca
+    clock.tick(10)   # slow tick so terminal output is readable
 
 pygame.quit()
 ```
 
-`clock.tick(10)` memperlambat ke 10 fps agar terminal tidak banjir dengan
-60 cetakan per detik.
+`clock.tick(10)` memperlambat loop menjadi 10 frame per detik, jadi
+terminal mendapat 10 baris per detik, bukan 60.
+
+Menahan panah kiri dan Spasi sebentar, lalu melepaskannya, mencetak
+ini.
+
+Output:
+
+```text
+no key
+left, space
+left, space
+left, space
+no key
+```
 
 **Kesalahan umum.**
 
-- Menggunakan event `pygame.KEYDOWN` alih-alih `get_pressed`. `KEYDOWN`
-  hanya terpicu sekali per penekanan; `get_pressed` mengembalikan kondisi
-  ditahan saat ini setiap frame.
+- Memakai event `KEYDOWN` dan bukan `get_pressed`. `KEYDOWN` terjadi
+  sekali per tekan; `get_pressed` memberikan tombol yang ditahan di
+  setiap frame.
+- Memakai `elif` di antara pemeriksaan tombol. Akibatnya hanya tombol
+  pertama yang ditahan yang ditemukan, dan `left, space` tidak akan
+  pernah tercetak.
 
-## Soal 2 — Penghitung klik
+## Soal 2: Penghitung klik
 
 **Soal.** Hitung klik kiri dan cetak hitungannya setiap kali bertambah.
 
-**Cara memikirkannya.** Variable penghitung dimulai dari 0. Pada
-`MOUSEBUTTONDOWN` dengan `event.button == 1`, tambah dan cetak.
+**Cara memikirkannya.** Variabel penghitung mulai dari 0. Saat
+`MOUSEBUTTONDOWN` dengan `event.button == 1`, tambahkan 1 lalu cetak.
 
 **Solusi.**
 
@@ -94,18 +123,34 @@ while running:
 pygame.quit()
 ```
 
+Tiga klik kiri mencetak ini.
+
+Output:
+
+```text
+clicks: 1
+clicks: 2
+clicks: 3
+```
+
 **Kesalahan umum.**
 
-- Tidak memeriksa `event.button == 1`. Klik kanan juga memicu
-  `MOUSEBUTTONDOWN`, dan akan ikut terhitung.
+- Tidak menulis pemeriksaan `event.button == 1`. Klik kanan dan putaran
+  roda juga membuat `MOUSEBUTTONDOWN`, dan akan ikut terhitung.
+- Menaruh pemeriksaan di luar loop `for event`. `event` lalu hanya
+  merujuk ke event terakhir di frame itu, dan ada klik yang hilang.
 
-## Soal 3 — Penggerak panah
+## Soal 3: Penggerak dengan panah
 
-**Soal.** Lingkaran yang bergerak dengan tombol panah; Escape mengakhiri;
-cetak `"moved"` setiap frame lingkaran sedang bergerak.
+**Soal.** Lingkaran yang bergerak dengan tombol panah; Escape
+mengakhiri program; cetak `moved` di setiap frame saat lingkaran
+bergerak.
 
-**Cara memikirkannya.** Gunakan `get_pressed` untuk gerakan. Lacak apakah
-ada tombol gerakan yang ditahan untuk memutuskan apakah perlu mencetak.
+**Cara memikirkannya.** Pakai `get_pressed` untuk gerakan. Variabel
+penanda `moving` diawali `False` di setiap frame; setiap pemeriksaan
+panah yang menggerakkan lingkaran mengaturnya menjadi `True`. Setelah
+pemeriksaan, penanda itu menentukan apakah perlu mencetak (pola
+penanda dari Bab 20).
 
 **Solusi.**
 
@@ -157,19 +202,22 @@ pygame.quit()
 
 **Kesalahan umum.**
 
-- Menaruh pemeriksaan Escape di dalam `get_pressed`. Escape sebagai tombol
-  keluar adalah aksi satu kali — taruh di `KEYDOWN`, bukan `get_pressed`.
-  Keduanya secara teknis berfungsi, tapi `KEYDOWN` adalah pola yang benar
-  untuk keluar.
+- Memeriksa Escape dengan `get_pressed`. Itu berfungsi, tetapi keluar
+  dari program adalah aksi sekali jalan, dan `KEYDOWN` adalah pola untuk
+  aksi seperti itu.
+- Mengatur `moving = False` sekali sebelum loop dan bukan di setiap
+  frame. Setelah gerakan pertama nilainya tetap `True`, dan `moved`
+  tercetak terus-menerus.
 
-## Tantangan — Pengikut mouse
+## Tantangan: Pengikut mouse
 
-**Soal.** Gambar lingkaran yang mengikuti mouse. Ubah warnanya saat tombol
-kiri ditahan.
+**Soal.** Gambar lingkaran yang mengikuti mouse. Ubah warnanya selama
+tombol kiri ditahan.
 
-**Cara memikirkannya.** Lacak boolean `button_held`. Atur ke `True` pada
-`MOUSEBUTTONDOWN` dan kembali ke `False` pada `MOUSEBUTTONUP`. Gunakan untuk
-memilih warna gambar.
+**Cara memikirkannya.** Catat sebuah boolean `button_held`. Atur ke
+`True` saat `MOUSEBUTTONDOWN` dan kembali ke `False` saat
+`MOUSEBUTTONUP`. Pakai untuk memilih warna. `A if condition else B`
+adalah conditional expression dari Bab 17.
 
 **Solusi.**
 
@@ -206,16 +254,17 @@ while running:
 pygame.quit()
 ```
 
-`pygame.mouse.get_pos()` mengembalikan posisi kursor saat ini, diperbarui
-setiap frame. Lingkaran tetap terpusat di kursor.
+`pygame.mouse.get_pos()` memberikan posisi mouse saat ini, jadi
+lingkaran digambar di posisi mouse di setiap frame.
 
 **Kesalahan umum.**
 
-- Menggunakan `pygame.mouse.get_pressed()[0]` langsung alih-alih melacak
-  `MOUSEBUTTONDOWN`/`MOUSEBUTTONUP`. Kedua pendekatan berfungsi. Pendekatan
-  event ditampilkan di sini karena mengikuti pola yang digunakan di bab ini.
+- Tidak menulis pemeriksaan `event.button == 1`. Klik kanan, atau
+  putaran roda, juga akan mengubah warnanya.
+- Menggambar lingkaran sebelum `screen.fill`. Fill mengecat di atasnya
+  dan tidak ada yang terlihat.
 
 ## Selesai?
 
-Bab 34 menggunakan posisi dan kecepatan untuk membuat objek bergerak di
-dalam game loop.
+Bab 34 membuat objek bergerak sendiri, menjaganya tetap di dalam
+jendela, dan memeriksa kapan dua objek bersentuhan.

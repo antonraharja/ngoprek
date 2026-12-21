@@ -1,4 +1,6 @@
 # Homework 27, problem 2 -- solution.
+# A Character whose methods keep hp between 0 and max_hp.
+# Run with: python exercises/27/homework/solutions/02-character.py
 
 class Character:
     def __init__(self, name, hp):

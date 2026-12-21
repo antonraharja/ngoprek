@@ -1,6 +1,9 @@
-# Chapter 27 example: Point class.
+# Chapter 27 example: a Point class with a distance() method.
+# distance() takes a second Point and uses both objects' attributes.
+# Run with: python exercises/27/01-point.py
 
 import math
+
 
 class Point:
     def __init__(self, x, y):
@@ -12,8 +15,10 @@ class Point:
         dy = self.y - other.y
         return math.sqrt(dx * dx + dy * dy)
 
+
 a = Point(0, 0)
 b = Point(3, 4)
-print(a.distance(b))   # 5.0
+print(a.distance(b))
 
-# Try-this: add a move(dx, dy) method and call it on `a`.
+# Try this: add a method describe(self) that prints the point as
+# "Point at (x, y)". Call it on a and on b.

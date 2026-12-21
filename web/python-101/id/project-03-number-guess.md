@@ -1,78 +1,112 @@
 # Mini-proyek Bagian 4: Permainan Tebak Angka
 
-Proyek ini menggabungkan setiap ide dari Bagian 3 dan 4: variable, input,
-perbandingan, percabangan, looping. Hasilnya adalah sebuah game kecil yang
-benar-benar interaktif.
+Proyek ini menggabungkan ide-ide dari Bagian 3 dan 4: variabel, input,
+perbandingan, percabangan, dan loop. Komputer memilih sebuah angka rahasia dan
+kamu mencoba menebaknya.
 
 ## Yang perlu dibangun
 
 Sebuah program yang, ketika dijalankan:
 
 1. Memilih sebuah bilangan bulat acak dari 1 sampai 100 (*target*), tersembunyi
-   dari pengguna.
+   dari pemain.
 2. Berulang kali:
-    - Meminta pengguna menebak.
-    - Membaca tebakan.
-    - Mencetak `Too low.`, `Too high.`, atau `Correct!` berdasarkan bagaimana
-      tebakan dibandingkan dengan target.
+    - Meminta pemain menebak.
+    - Kalau jawabannya bukan bilangan bulat, memberi tahu dan bertanya lagi,
+      tanpa menghitungnya sebagai percobaan.
+    - Mencetak `Too low.`, `Too high.`, atau `Correct!` berdasarkan
+      perbandingan tebakan dengan target.
     - Menghitung percobaan.
-3. Ketika tebakan cocok, mencetak berapa banyak percobaan yang diperlukan, lalu
-   berhenti.
+3. Ketika tebakannya cocok, mencetak berapa percobaan yang dibutuhkan, lalu
+   berhenti. Satu percobaan ditulis `1 attempt`, lebih dari itu `N attempts`.
 
-Sesi tipikal:
+Contoh satu permainan, dengan target 42:
 
-    I am thinking of a number between 1 and 100.
-    Guess: 50
-    Too high.
-    Guess: 25
-    Too low.
-    Guess: 37
-    Too high.
-    Guess: 31
-    Too low.
-    Guess: 34
-    Correct! You got it in 5 attempts.
+Input:
+
+```text
+50
+25
+forty
+37
+43
+40
+42
+```
+
+Output:
+
+```text
+I am thinking of a number between 1 and 100.
+Guess: 50
+Too high.
+Guess: 25
+Too low.
+Guess: forty
+Please type a whole number.
+Guess: 37
+Too low.
+Guess: 43
+Too high.
+Guess: 40
+Too low.
+Guess: 42
+Correct! You got it in 6 attempts.
+```
 
 ## File
 
-Versi starter dan yang sudah selesai ada di `projects/03-number-guess/`:
+Versi starter dan versi jadi ada di `projects/03-number-guess/`:
 
-- `starter.py` — kerangka dengan komentar TODO.
-- `finished.py` — versi yang berfungsi. Bandingkan milikmu setelahnya.
+- `starter.py`: baris-baris pertama dan komentar TODO untuk sisanya.
+- `finished.py`: versi yang sudah berjalan. Bandingkan dengan punyamu
+  setelahnya.
 
-Jalankan dengan:
+Dari folder kerjamu (`C:\Workspace\Python\` di Windows, `~/Workspace/Python/`
+di Ubuntu), jalankan:
 
-    python projects/03-number-guess/starter.py
+```bash
+python projects/03-number-guess/starter.py
+```
 
 ## Petunjuk
 
-- `import random` di bagian atas file, lalu
-  `random.randint(1, 100)` memilih target. Panggil **sekali**, sebelum
-  loop. Di dalam loop, target tetap sama.
-- Loop `while True:` dengan `break` sangat cocok: isi loop bertanya sekali,
-  lalu pemeriksaan `if guess == target:` keluar ketika pemain menang.
-- Counter percobaan adalah variable yang disetel ke `0` sebelum loop dan
-  ditambah `1` di dalam isi loop.
-- Tebakan datang sebagai teks dari `input()`. Bungkus dengan `int()` sebelum
-  membandingkan, misalnya `guess = int(input("Guess: "))`.
+- `import random` di bagian atas file, lalu `random.randint(1, 100)` memilih
+  targetnya (Bab 13). Panggil **sekali**, sebelum loop, supaya targetnya tetap
+  sama.
+- Loop `while True:` dengan `break` cocok di sini: bloknya bertanya sekali,
+  lalu pemeriksaan `if guess == target:` keluar dari loop ketika pemain menang.
+- Baca tebakannya dengan ide bertanya-sampai-valid dari Bab 18:
+  `text = input("Guess: ").strip()`, lalu `if not text.isdigit():` cetak
+  sebuah pesan dan `continue`. Baru setelah pemeriksaan itu,
+  `guess = int(text)`.
+- Penghitung percobaan adalah variabel yang disetel `0` sebelum loop dan
+  ditambah `1` di dalamnya, setelah pemeriksaan input, supaya salah ketik tidak
+  ikut terhitung.
+- Untuk `1 attempt` dibanding `6 attempts`, conditional expression dari Bab 17
+  memilih katanya: `word = "attempt" if attempts == 1 else "attempts"`.
 
 ## Yang belum bisa kamu gunakan
 
 - List. Tidak perlu menyimpan riwayat tebakan.
-- Function buatanmu sendiri. Game ini muat dalam satu skrip langsung.
+- Fungsi buatanmu sendiri. Permainannya muat dalam satu script lurus.
 
 ## Tantangan yang lebih besar (opsional)
 
-Jika versi dasarnya sudah berfungsi, coba salah satu dari ini:
+Kalau versi dasarnya sudah berjalan, coba salah satu ini:
 
-- Setelah tiga tebakan salah, cetak petunjuk yang mengatakan apakah target
-  genap atau ganjil.
-- Lacak tebakan tertinggi dan terendah sejauh ini, dan cetak rentang yang
-  diketahui setiap putaran, seperti `(known range: 32 to 49)`.
+- Setelah tiga tebakan salah, cetak petunjuk apakah targetnya genap atau
+  ganjil.
+- Simpan tebakan "too low" tertinggi dan tebakan "too high" terendah sejauh
+  ini, dan cetak rentangnya setiap putaran, seperti
+  `(the number is between 38 and 42)`.
+- Beri tahu pemain ketika tebakannya di luar 1 sampai 100.
 
-Tidak ada yang diwajibkan untuk menganggap proyek selesai.
+Tidak ada yang wajib untuk menganggap proyek ini selesai.
 
 ## Selesai?
 
-Ketika game berjalan bersih dari awal sampai akhir — memilih target, menerima
-tebakan, memberikan umpan balik, berakhir dengan hitungan percobaan — proyek ini selesai. Lanjut ke [Mini-proyek: Batu-Gunting-Kertas](project-rock-paper-scissors.md).
+Ketika permainannya berjalan mulus dari awal sampai akhir (memilih target,
+menerima tebakan, mengabaikan salah ketik, memberi umpan balik, dan diakhiri
+dengan jumlah percobaan), proyek ini selesai. Lanjut ke proyek kedua Bagian 4,
+[Batu-Gunting-Kertas](project-03a-rock-paper-scissors.md).

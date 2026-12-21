@@ -1,9 +1,10 @@
 # Chapter 34 try-this: a bouncing ball.
 #
-# Add a ball (circle) that moves on its own using dx and dy. Each frame, add
-# dx to x and dy to y. When the ball hits the left or right edge of the
-# window, negate dx. When it hits the top or bottom, negate dy. Start with
-# dx = 3, dy = 2.
+# Make a ball bounce around the window on its own. Keep a pygame.Rect of
+# 40x40 for the ball and start with dx = 3 and dy = 2. In every frame, add
+# dx and dy to the rect's position, then use the bounce pattern from the
+# chapter. Draw the ball with
+# pygame.draw.circle(screen, color, ball.center, 20).
 #
 # Run with: python exercises/34/01-bouncing-ball.py
 
@@ -14,7 +15,7 @@ screen = pygame.display.set_mode((800, 600))
 pygame.display.set_caption("Bouncing Ball")
 clock = pygame.time.Clock()
 
-# TODO: add the ball position (x, y), its radius, and dx = 3, dy = 2
+# Your code goes here: create the ball Rect and set dx = 3, dy = 2
 
 running = True
 while running:
@@ -22,10 +23,10 @@ while running:
         if event.type == pygame.QUIT:
             running = False
 
-    # TODO: move the ball, then bounce it off the four edges
+    # Your code goes here: move the ball, then bounce it off the four edges
 
     screen.fill((30, 30, 30))
-    # TODO: draw the ball
+    # Your code goes here: draw the ball
     pygame.display.flip()
     clock.tick(60)
 

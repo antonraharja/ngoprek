@@ -1,74 +1,72 @@
 # Text Adventure -- main loop (starter).
 #
-# Finish the TODOs so the game plays as described in the chapter
-# page.
+# The game runs as it is: it describes nothing yet, and only quit
+# works. Write the functions in this order, running the game after
+# each one:
+#   1. describe(room), then the look command
+#   2. go(direction), then the go command
+#   3. show_inventory(), then the inv command
+#   4. take(item_name), then the take command and the win
 #
-# Run from this folder:
-#   cd projects/04-text-adventure/starter
-#   python main.py
+# Run with: python projects/04-text-adventure/starter/main.py
 
 import world
 
 current_room_id = world.start_id
 inventory = []
 
-# TODO: write `describe(room)` that prints:
-#   -- <room["name"]> --
-#   <room["description"]>
-#   Items here: <comma-separated items>     (only if room has items)
-#   Exits: <comma-separated exit names>
+# Step 1: describe(room) prints:
+#   -- <room's name> --
+#   <room's description>
+#   Items here: <items, separated by ", ">   (only if there are items)
+#   Exits: <exit directions, separated by ", ">
 def describe(room):
-    # your code here
-    # (pass means do nothing; replace it with your code)
-    pass
+    print("(describe is not written yet)")
 
-# TODO: write `go(direction)` that looks up the exit on the current
-# room. If the exit exists, change current_room_id and describe the
-# new room. Otherwise print "You cannot go that way."
+# Step 2: go(direction) looks the direction up in the current room's
+# exits. If it is there, set current_room_id to the room it leads to
+# and describe that room. If not, print "You cannot go that way."
+# go assigns to current_room_id, so its first line must be:
+#   global current_room_id
 def go(direction):
-    # your code here
-    pass
+    print("(go is not written yet)")
 
-# TODO: write `take(item_name)` that looks for item_name in the
-# current room's items list. If found, remove it from the room and
-# add it to inventory. Print confirmation. If not found, print
-# "There is no <item> here." Return True if the player just picked
-# up the gold coin so the main loop can end.
+# Step 3: show_inventory() prints "You are carrying: " and the items,
+# separated by ", ". If the inventory is empty, it prints
+# "You are carrying nothing."
+def show_inventory():
+    print("(show_inventory is not written yet)")
+
+# Step 4: take(item_name) checks whether item_name is in the current
+# room's items list. If it is, remove it from the room, append it to
+# inventory and print "You pick up the <item>." If not, print
+# "There is no <item> here."
+# Return True if the item was the gold coin, so the main loop can end;
+# return False in every other case.
 def take(item_name):
-    # your code here
+    print("(take is not written yet)")
     return False
 
-# TODO: write `show_inventory()` that prints inventory items
-# separated by commas. If empty, print "You are carrying nothing."
-def show_inventory():
-    # your code here
-    pass
-
-# Helper: split a typed line into a verb and an argument.
+# Given: split a typed line into a verb and the rest.
+# "take gold coin" gives "take" and "gold coin".
 def parse(line):
-    words = line.split()
-    if not words:
-        return None, None
+    words = line.lower().split()
+    if len(words) == 0:
+        return "", ""
     verb = words[0]
-    arg = words[1] if len(words) > 1 else None
-    # Items like "gold coin" are two words. Join everything after the
-    # verb into one argument string.
-    if len(words) > 2:
-        arg = " ".join(words[1:])
+    arg = " ".join(words[1:])
     return verb, arg
 
 describe(world.rooms[current_room_id])
 
 while True:
-    # try/except stops the game cleanly if input ends.
-    try:
-        line = input("> ")
-    except EOFError:
-        break
-
+    line = input("> ")
     verb, arg = parse(line)
 
-    # TODO: dispatch the verb to the right function.
-    # Suggested verbs: look, go, take, inv, quit.
-    # Remember to break out of the loop after quit or after take()
-    # returns True (gold coin picked up).
+    if verb == "quit":
+        print("Goodbye.")
+        break
+    # Add one elif for each command: look, go, take, inv.
+    # For take: if take(arg) returns True, break out of the loop.
+    else:
+        print(f"I do not understand '{verb}'.")

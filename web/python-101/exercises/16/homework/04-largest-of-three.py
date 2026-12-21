@@ -1,6 +1,6 @@
 # Homework 16, challenge: Largest of three.
 #
-# Three numbers are declared below. Print the largest using only if,
+# Three numbers are set below. Print the largest using only if,
 # elif, else, and the comparison operators. Do not use max(), loops,
 # or lists. Handle ties (two equal largest values are fine).
 #

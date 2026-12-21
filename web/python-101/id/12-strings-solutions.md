@@ -4,11 +4,12 @@ File solusi `.py` ada di `exercises/12/homework/solutions/`.
 
 ## Soal 1 — Keras dan pelan
 
-**Soal.** Cetak sebuah nama tiga kali: asli, huruf besar, huruf kecil.
+**Soal.** Cetak sebuah nama tiga kali: apa adanya, huruf kapital,
+huruf kecil.
 
-**Cara berpikir.** Kamu butuh dua string method:
-`.upper()` dan `.lower()`. Tidak ada yang mengubah variable asli, jadi
-ketiga print merujuk ke `name` yang sama.
+**Cara berpikir.** Kamu butuh dua method string, `.upper()` dan
+`.lower()`. Keduanya tidak mengubah variabel, jadi ketiga print bisa
+memakai `name` yang sama.
 
 **Solusi yang dikerjakan.**
 
@@ -20,20 +21,31 @@ print(name.upper())
 print(name.lower())
 ```
 
+Output:
+
+```text
+Keiko
+KEIKO
+keiko
+```
+
 **Kesalahan umum.**
 
-- Menulis `name = name.upper()` di antara print. Itu menimpa nilai asli,
-  sehingga print berikutnya menggunakan teks yang sudah diubah alih-alih
-  `"Keiko"`. Biarkan yang asli tidak berubah dan transformasi hanya di
-  dalam setiap pemanggilan print.
+- Menulis `name = name.upper()` di antara print. Itu mengganti nilai di
+  `name`, jadi ejaan aslinya hilang untuk baris berikutnya. Ubah teksnya
+  hanya di dalam setiap `print`.
+- Lupa tanda kurung: `print(name.upper)`. Tanpa `()` method-nya tidak
+  dijalankan, dan Python mencetak keterangan tentang method itu, bukan
+  `KEIKO`.
 
 ## Soal 2 — Baris statistik
 
-**Soal.** Gunakan f-string untuk menghasilkan `Keiko  Lv 7   HP 95`.
+**Soal.** Pakai f-string untuk mencetak `Keiko  Lv 7   HP 95`.
 
-**Cara berpikir.** Tiga nilai, tiga slot `{}` dalam f-string: satu untuk
-nama, satu untuk level, satu untuk HP. Label (`Lv`, `HP`) dan spasi di
-antara field berada di dalam f-string itu sendiri.
+**Cara berpikir.** Tiga nilai, tiga slot `{}` dalam satu f-string:
+nama, level, HP. Semua yang lain di baris itu (label `Lv` dan `HP`
+serta spasinya) adalah teks biasa yang diketik di dalam f-string.
+Hitung spasi di target: dua setelah nama, tiga setelah level.
 
 **Solusi yang dikerjakan.**
 
@@ -45,49 +57,69 @@ hp = 95
 print(f"{name}  Lv {level}   HP {hp}")
 ```
 
-Spasi ganda setelah `{name}` dan spasi tiga setelah level sesuai dengan
-output yang diminta. Sesuaikan spasi sesuai selera.
+Output:
+
+```text
+Keiko  Lv 7   HP 95
+```
 
 **Kesalahan umum.**
 
-- Lupa awalan `f` sebelum tanda kutip pembuka. Tanpanya,
-  `{name}` dicetak secara harfiah sebagai teks `{name}`, bukan nilai
-  variablenya.
-- Menggunakan `+` untuk menggabungkan string dan integer. Python
-  memunculkan `TypeError`. F-string menangani konversi secara otomatis.
+- Lupa `f` sebelum tanda kutip pembuka. Tanpa itu, `{name}` tercetak
+  sebagai teks `{name}`.
+- Memakai `+` untuk menggabungkan string dan integer. Python
+  memunculkan `TypeError`; f-string mengubah angkanya untukmu.
 
-## Soal 3 — Puisi tiga baris dalam satu baris
+## Soal 3 — Puisi tiga baris dalam satu print
 
-**Soal.** Satu pemanggilan `print`, tiga baris output, dipisahkan oleh
+**Soal.** Satu pemanggilan `print`, tiga baris output, dipisah dengan
 `\n`.
 
-**Cara berpikir.** Di dalam string biasa, `\n` adalah karakter baris baru,
-jadi satu string dengan dua `\n` tercetak sebagai tiga baris. Komentar
-harus menjelaskan *mengapa*: `print` menulis apapun yang diberikan padanya,
-dan string ini sudah mengandung karakter baris baru.
+**Cara berpikir.** Di dalam string biasa, `\n` mewakili karakter
+baris baru, jadi string dengan dua `\n` punya tiga baris. `print`
+menulis apa pun isi string-nya. Komentarnya harus menjelaskan dari
+mana pindah baris itu berasal.
 
 **Solusi yang dikerjakan.**
 
 ```python
 print("Code is poetry,\nbugs are typos,\nfix them and ship.")
-# Satu pemanggilan print tetap menghasilkan tiga baris karena string itu
-# sendiri berisi dua karakter \n, yang masing-masing diganti Python dengan
-# baris baru sebelum dikirim ke terminal.
+# One print call produces three lines because the string itself holds
+# two new-line characters. Python turns each \n into a new-line
+# character when it reads the string in the code, before print runs.
 ```
+
+Output:
+
+```text
+Code is poetry,
+bugs are typos,
+fix them and ship.
+```
+
+Komentar di kode itu berbahasa Inggris, sama dengan file `.py`-nya.
+Artinya: satu print menghasilkan tiga baris karena string-nya sendiri
+berisi dua karakter baris baru. Python mengubah setiap `\n` menjadi
+karakter baris baru saat membaca string di dalam kode, sebelum `print`
+berjalan.
 
 **Kesalahan umum.**
 
-- Menulis `\\n` alih-alih `\n`. Backslash ganda berarti backslash harfiah
-  diikuti `n`, yang Python tidak perlakukan sebagai baris baru.
+- Menulis `\\n`, bukan `\n`. `\\` adalah satu backslash, jadi `\\n`
+  mencetak backslash dan `n` di baris yang sama.
+- Memakai garis miring biasa: `/n`. Hanya backslash `\` yang memulai
+  escape sequence; `/n` tercetak sebagai `/n`.
 
 ## Tantangan — Blok judul
 
-**Soal.** Cetak judul dengan border tanda hubung di atas dan bawah.
-Panjang border dihitung dari panjang judul, bukan diketik.
+**Soal.** Cetak judul dengan garis tepi strip di atas dan di bawah.
+Panjang garis dihitung dari judul, bukan diketik.
 
-**Cara berpikir.** Border harus sepanjang `len(title) + 6` karakter
-(satu spasi dan dua tanda hubung di setiap sisi judul). Bangun baris tanda hubung
-sepanjang itu dengan `"-" * n`, dan bangun baris tengah dengan f-string.
+**Cara berpikir.** Lihat baris tengah: `-- `, judul, ` --`. Itu 3
+karakter, judul, 3 karakter, jadi panjang barisnya `len(title) + 6`.
+Garis tepi harus sepanjang itu juga, jadi buat dengan
+`"-" * (len(title) + 6)`. Buat baris tengah sekali dengan f-string dan
+cetak dua kali.
 
 **Solusi yang dikerjakan.**
 
@@ -104,25 +136,30 @@ print(middle)
 print(border)
 ```
 
-Output untuk `title = "INVENTORY"`:
+Output:
 
-    ---------------
-    -- INVENTORY --
-    Inside text goes here
-    -- INVENTORY --
-    ---------------
+```text
+---------------
+-- INVENTORY --
+Inside text goes here
+-- INVENTORY --
+---------------
+```
 
-Ubah `title` menjadi `"SHOP"` dan bordernya menyusut. Itulah mengapa kamu
-menggunakan `len(title)` alih-alih menghitung tanda hubung manual.
+Ubah `title` menjadi `"SHOP"` dan garisnya memendek menjadi 10 strip.
+Itu sebabnya kamu memakai `len(title)`, bukan menghitung strip secara
+manual.
 
 **Kesalahan umum.**
 
-- Hardcode jumlah tanda hubung. Tantangannya adalah menghitung panjang
-  dari `len(title)`.
-- Lupa tanda kurung: `"-" * len(title) + 6` menambahkan integer `6` ke
-  sebuah string, yang menghasilkan `TypeError`. Tulis `"-" * (len(title) + 6)`.
+- Mengetik strip-nya satu per satu. Hasilnya terlihat benar untuk satu
+  judul, tapi tantangannya adalah membuatnya mengikuti judul apa pun.
+- Tidak memakai tanda kurung: `"-" * len(title) + 6`. Python
+  mengerjakan `*` sebelum `+` (Bab 13 membahas urutan ini), jadi ia
+  membuat strip-nya lalu mencoba menambahkan angka `6` ke string. Itu
+  `TypeError`. Tulis `"-" * (len(title) + 6)`.
 
 ## Selesai?
 
-Selanjutnya adalah **Angka dan matematika**, lalu **Bekerja dengan teks**,
-lalu **Mendapatkan input**, lalu mini-proyek Bagian 3.
+Berikutnya **Angka dan matematika**, lalu **Bekerja dengan teks**, lalu
+**Mendapatkan input**, lalu mini-proyek Bagian 3.

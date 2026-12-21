@@ -14,12 +14,12 @@ while running:
         if event.type == pygame.QUIT:
             running = False
 
-    screen.fill((255, 255, 255))
+    screen.fill((64, 64, 64))
 
     stripe_height = 600 // 3
-    pygame.draw.rect(screen, (0, 57, 166),  (0, 0,              800, stripe_height))
-    pygame.draw.rect(screen, (255, 255, 255),(0, stripe_height,  800, stripe_height))
-    pygame.draw.rect(screen, (255, 0, 0),   (0, stripe_height * 2, 800, stripe_height))
+    pygame.draw.rect(screen, (0, 57, 166), (0, 0, 800, stripe_height))
+    pygame.draw.rect(screen, (255, 255, 255), (0, stripe_height, 800, stripe_height))
+    pygame.draw.rect(screen, (255, 0, 0), (0, stripe_height * 2, 800, stripe_height))
 
     pygame.display.flip()
     clock.tick(60)

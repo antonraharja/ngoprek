@@ -1,266 +1,258 @@
 # 35. Score and text
 
 Almost every game shows information on screen: a score, a timer, a
-message when the player wins or loses. pygame can render text using
-system fonts or a built-in default font. This chapter covers displaying
-text, tracking a score, and building a simple win/lose condition.
+message when the player wins or loses. This chapter draws text, keeps a
+score, centers a message, and ends a game with a win.
 
-## Loading a font
+## Fonts
 
-Before rendering any text, create a font object. Two ways:
+Before you can draw text, you need a **font** object: a typeface at one
+size.
 
 ```python
-# Use a system font by name (Arial is available on Windows/Mac/most Linux)
-font = pygame.font.SysFont("arial", 32)
-
-# Use pygame's built-in default font (no name needed, always available)
-font = pygame.font.Font(None, 32)
+font = pygame.font.Font(None, 36)
 ```
 
-The second argument is the size in points. Create the font object **once**,
-before the game loop — creating it inside the loop every frame is slow.
+`None` means pygame's built-in font. It comes with pygame, so it looks
+the same on Windows and Ubuntu. This book uses it everywhere.
 
-## Rendering text to a Surface
+`pygame.font.SysFont("arial", 36)` uses a font installed on the
+computer instead. Arial is installed on Windows but not on a standard
+Ubuntu. When the font is missing, pygame uses its built-in font (pygame-ce
+also prints a warning in the terminal), so the
+text can look different on another computer.
 
-`font.render(text, antialias, color)` converts a string to a Surface
-(a small image of the text):
+The number is the font size: a bigger number gives bigger text. It is
+not the height in pixels; text from `Font(None, 32)` is about 23 pixels
+tall.
+
+Create fonts **once**, before the game loop. Creating a font reads a
+font file, and doing that 60 times per second wastes time.
+
+## Rendering text
+
+`font.render(text, antialias, color)` turns a string into a Surface: a
+small picture of the text.
 
 ```python
-surface = font.render("Hello, world!", True, (255, 255, 255))
+text = font.render("Hello, world!", True, (255, 255, 255))
 ```
 
-- `text` — the string to draw. It must be a string; convert numbers with
-  `str()` or use an f-string.
-- `antialias` — `True` for smooth edges, `False` for sharp pixelated
-  edges. `True` looks better at larger sizes.
-- `color` — an RGB tuple for the text colour.
+- `text`: the string to draw. It must be a string; turn a number into
+  one with an f-string or `str()`.
+- `antialias`: `True` for smooth edges, `False` for jagged ones. Use
+  `True`.
+- `color`: the text color as an RGB tuple.
 
-`font.render` returns a Surface. Draw it on screen with `screen.blit`.
+## Blitting
 
-## Blitting (drawing) a surface
-
-`screen.blit(source_surface, (x, y))` copies a surface onto `screen`
-at position `(x, y)`. The position is the top-left corner of the pasted
-image:
+`screen.blit(surface, (x, y))` copies one surface onto another. **Blit**
+is an old graphics word for "copy a block of pixels". The position is
+where the top-left corner of the copied picture goes:
 
 ```python
-text_surface = font.render("Score: 0", True, (255, 255, 255))
-screen.blit(text_surface, (10, 10))
+score_text = font.render("Score: 0", True, (255, 255, 255))
+screen.blit(score_text, (10, 10))
 ```
 
-This draws `"Score: 0"` near the top-left corner of the window.
+Call `blit` in the draw step, after `screen.fill` and before
+`pygame.display.flip()`, like any other drawing.
 
-Call `blit` inside the game loop draw section, after `screen.fill` and
-before `pygame.display.flip`.
+## Showing a score
 
-## Displaying a score
-
-The standard pattern: render a new surface each frame from the current
-score value.
+The score is a number variable. In every frame, render it into a new
+text surface and blit that:
 
 ```python
-import pygame
-
-pygame.init()
-screen = pygame.display.set_mode((800, 600))
-pygame.display.set_caption("Score")
-clock = pygame.time.Clock()
-font  = pygame.font.SysFont("arial", 28)
-
-score = 0
-
-running = True
-while running:
-    for event in pygame.event.get():
-        if event.type == pygame.QUIT:
-            running = False
-        if event.type == pygame.KEYDOWN:
-            if event.key == pygame.K_SPACE:
-                score += 1   # increase score on spacebar
-
-    screen.fill((20, 20, 40))
-
-    # Render and blit the score each frame
-    score_surf = font.render(f"Score: {score}", True, (255, 255, 255))
-    screen.blit(score_surf, (10, 10))
-
-    pygame.display.flip()
-    clock.tick(60)
-
-pygame.quit()
+score_text = font.render(f"Score: {score}", True, (255, 255, 255))
+screen.blit(score_text, (10, 10))
 ```
 
-Rendering a new surface each frame from an f-string is idiomatic pygame.
-The surface is small and cheap to create. Do not cache it — always
-render fresh so the display matches the current value.
+Rendering a short line every frame is fast enough, and the screen always
+shows the current value. Text that never changes, such as a title or
+"You win!", can be rendered once before the loop and only blitted in the
+loop.
 
-## Tracking score with collision
+## Centering text
 
-In a game, the score usually increases when the player collects something.
-Combine the score display with the collision pattern from chapter 34:
+A text surface has a `get_rect()` method that gives a `Rect` of its
+size. With the keyword argument `center=`, the rect is placed with its
+center at that point. `blit` accepts the rect as the position:
 
 ```python
-import pygame
+message = font.render("Game Over", True, (255, 255, 255))
+message_rect = message.get_rect(center=(400, 300))
+screen.blit(message, message_rect)
+```
+
+The text is centered on `(400, 300)` whatever its length. For the
+center of any window, use `screen.get_rect().center`.
+
+::: try-this
+Open `exercises/35/01-click-score.py`. Each left click adds 1 to the
+score. Show `Score: N` at `(10, 10)`. When the score reaches 5, also
+show `Done!` in the center of the window.
+:::
+
+## Winning: a game_over flag
+
+To end a game, keep a `game_over` variable. It starts as `False`. When
+the goal is reached, set it to `True`. While it is `True`, the game
+ignores the player's moves and stops changing the score, but it keeps
+drawing, with a message on top. It still reads events, so the X button
+keeps working.
+
+## A complete game: click the target
+
+`exercises/35/02-click-target.py` puts everything together. A target
+appears at a random place. Clicking it scores a point and moves it. Ten
+points win. A `Target` class holds the target's rect and the code that
+moves, tests and draws it.
+
+```python
 import random
 
-pygame.init()
-screen = pygame.display.set_mode((800, 600))
-pygame.display.set_caption("Collect")
-clock = pygame.time.Clock()
-font  = pygame.font.SysFont("arial", 28)
-W, H  = 800, 600
+import pygame
 
-player = pygame.Rect(370, 270, 50, 50)
-coin   = pygame.Rect(random.randint(0, W-30), random.randint(0, H-30), 30, 30)
-score  = 0
-speed  = 5
-
-running = True
-while running:
-    for event in pygame.event.get():
-        if event.type == pygame.QUIT:
-            running = False
-
-    keys = pygame.key.get_pressed()
-    if keys[pygame.K_LEFT]:
-        player.x -= speed
-    if keys[pygame.K_RIGHT]:
-        player.x += speed
-    if keys[pygame.K_UP]:
-        player.y -= speed
-    if keys[pygame.K_DOWN]:
-        player.y += speed
-
-    player.clamp_ip(pygame.Rect(0, 0, W, H))
-
-    if player.colliderect(coin):
-        score += 1
-        coin.x = random.randint(0, W - coin.width)
-        coin.y = random.randint(0, H - coin.height)
-
-    screen.fill((20, 20, 40))
-    pygame.draw.circle(screen, (255, 220, 0),
-                       coin.center, coin.width // 2)
-    pygame.draw.rect(screen, (100, 200, 255), player)
-
-    score_surf = font.render(f"Score: {score}", True, (255, 255, 255))
-    screen.blit(score_surf, (10, 10))
-
-    pygame.display.flip()
-    clock.tick(60)
-
-pygame.quit()
-```
-
-`player.clamp_ip(pygame.Rect(0, 0, W, H))` moves the player back inside the
-window rectangle if it has gone past an edge.
-
-## Win and lose conditions
-
-A win condition checks whether the player has reached a goal. When the
-condition is met, stop updating the game and show a message.
-
-```python
+WIDTH = 800
+HEIGHT = 600
 WIN_SCORE = 10
 
-# In the update section:
-if score >= WIN_SCORE:
-    game_over = True
-    message = "You win!"
-```
 
-A simple approach: use a `game_over` boolean. When `True`, skip movement
-and collision updates but keep drawing, and draw the message on top.
+class Target:
+    def __init__(self):
+        self.radius = 30
+        self.rect = pygame.Rect(0, 0, self.radius * 2, self.radius * 2)
+        self.move()
 
-```python
+    def move(self):
+        # A random place that keeps the whole target inside the window,
+        # below the score line
+        self.rect.x = random.randint(0, WIDTH - self.rect.width)
+        self.rect.y = random.randint(50, HEIGHT - self.rect.height)
+
+    def is_hit(self, pos):
+        return self.rect.collidepoint(pos)
+
+    def draw(self, surface):
+        pygame.draw.circle(surface, (230, 60, 60), self.rect.center, self.radius)
+        pygame.draw.circle(surface, (255, 255, 255), self.rect.center, self.radius // 2)
+
+
+pygame.init()
+screen = pygame.display.set_mode((WIDTH, HEIGHT))
+pygame.display.set_caption("Click the target")
+clock = pygame.time.Clock()
+font = pygame.font.Font(None, 36)
+big_font = pygame.font.Font(None, 96)
+
+# Text that never changes: render it once, before the loop
+win_text = big_font.render("You win!", True, (255, 220, 0))
+win_rect = win_text.get_rect(center=(WIDTH // 2, HEIGHT // 2))
+
+target = Target()
+score = 0
 game_over = False
-message   = ""
 
 running = True
 while running:
+    # 1. Events
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             running = False
         if event.type == pygame.KEYDOWN:
             if event.key == pygame.K_ESCAPE:
                 running = False
+        if event.type == pygame.MOUSEBUTTONDOWN and not game_over:
+            if event.button == 1 and target.is_hit(event.pos):
+                score += 1
+                target.move()
 
-    if not game_over:
-        # ... movement and collision ...
-        if score >= WIN_SCORE:
-            game_over = True
-            message   = "You win! Press Escape to exit."
+    # 2. Update
+    if score >= WIN_SCORE:
+        game_over = True
 
+    # 3. Draw
     screen.fill((20, 20, 40))
-    # ... draw player, coins, score ...
-
+    if not game_over:
+        target.draw(screen)
+    score_text = font.render(f"Score: {score}", True, (255, 255, 255))
+    screen.blit(score_text, (10, 10))
     if game_over:
-        msg_surf = font.render(message, True, (255, 220, 0))
-        screen.blit(msg_surf, (200, 250))
+        screen.blit(win_text, win_rect)
 
+    # 4. Show
     pygame.display.flip()
     clock.tick(60)
 
 pygame.quit()
 ```
 
-The same pattern works for a lose condition: if `timer <= 0`, set
-`game_over = True` and a `"Time's up!"` message.
+Run it:
 
-## Centering text
-
-To centre text horizontally, find its width and subtract half from the
-centre x of the window:
-
-```python
-msg_surf = font.render("Game Over", True, (255, 255, 255))
-text_x   = (800 - msg_surf.get_width())  // 2
-text_y   = (600 - msg_surf.get_height()) // 2
-screen.blit(msg_surf, (text_x, text_y))
+```bash
+python exercises/35/02-click-target.py
 ```
 
-`get_width()` and `get_height()` return the pixel dimensions of the
-rendered text surface.
+How it works:
 
-::: try-this
-Open `exercises/35/01-click-score.py`. Each left mouse click increases
-a score counter. Display the score on screen at `(10, 10)`. When the
-score reaches 5, show a `"Done!"` message in the centre of the window.
-:::
+- `Target.move` picks a random position for the target's rect. The
+  target stays inside the window and below the score line.
+- `rect.collidepoint(pos)` is `True` when the point `pos` is inside the
+  rect. The rect is the square around the circle, so a click just
+  outside the circle, near a corner, also counts.
+- `and not game_over` in the event check stops clicks from scoring after
+  the win.
+- `win_text` never changes, so it is rendered once before the loop.
+  `score_text` changes, so it is rendered in every frame.
+- Escape or the X button ends the program at any time.
 
 ## Homework
 
 ::: homework
-### Problem 1 — Score display
+### Problem 1: Score display
 
-Open `exercises/35/homework/01-score-display.py`. Draw a number on
-screen that starts at 0. Press the Up arrow to increase it, the Down
-arrow to decrease it (minimum 0). The number must update immediately
-on screen.
+Open `exercises/35/homework/01-score-display.py`. Show a number that
+starts at 0. Each press of the Up arrow adds 1; each press of the Down
+arrow takes 1 away, but the number never goes below 0.
 
-### Problem 2 — Countdown timer
+### Problem 2: Countdown
 
-Open `exercises/35/homework/02-countdown.py`. Display a timer that
-counts down from 10 to 0. Use `clock.tick(60)` to control speed, and
-track elapsed time by adding `1/60` to a float accumulator each frame.
-When the counter reaches 0, display `"Time's up!"` and stop counting.
+Open `exercises/35/homework/02-countdown.py`. Show a countdown from 10
+to 0 in the center of the window. Keep the time left in seconds in
+`time_left` and take `dt` (Chapter 34a) away from it in every frame. Show
+whole seconds: `math.ceil(x)` rounds `x` up to a whole number, so
+`math.ceil(9.2)` is `10` and `math.ceil(0.4)` is `1`. When the time is
+up, stop counting, show `0`, and show `Time's up!` under it.
 
-### Problem 3 — Collect and score
+### Problem 3: Last key
 
-Open `exercises/35/homework/03-collect.py`. Use the arrow-key mover
-and collision pattern. Each time the player touches the target, add one
-to the score and reposition the target. Display the score at the top
-of the screen.
+Open `exercises/35/homework/03-last-key.py`. Show `Press a key` in the
+center of the window. After each key press, show `Last key: ` and the
+key's name instead, for example `Last key: left`, still centered.
 
-### Challenge — Three lives
+### Challenge: Three lives
 
-Open `exercises/35/homework/04-three-lives.py`. The player collects
-coins (score += 1 per coin). A second set of red squares moves toward
-the player (you can pick a simple movement direction per square). If
-the player touches a red square, lives -= 1 and the square respawns.
-Display both `"Score: X"` and `"Lives: X"` on screen. When lives reach
-0, show `"Game Over"` and stop the game.
+Open `exercises/35/homework/04-three-lives.py`. The player (the `Player`
+class from Chapter 34a, already in the file) must stay away from three
+red squares. Write a class `Enemy`: a 40x40 red square that moves toward
+the player at 100 pixels per second. When an enemy touches the player,
+the player loses a life and that enemy reappears at a random place at
+least 150 pixels away from the player. The score is the number of whole
+seconds survived. Show `Score: N` and `Lives: N`. At 0 lives, show
+`Game Over` in the center and stop the game.
+
+Hints: `for _ in range(3):` repeats three times; `_` is the name for a
+loop variable you do not use (Chapter 18). `rect.inflate(300, 300)`
+returns a new rect, 150 pixels bigger on every side, with the same
+center.
 :::
 
 Stuck or finished? Open the
 [homework solutions page](35-score-and-text-solutions.md).
+
+You can now build a whole small game. Next, build the
+[Coin Collector](project-06-coin-collector.md) project with what
+Chapters 31 to 35 taught. After it,
+[Chapter 36](36-images-sound-and-sprites.md) adds images, sound and
+sprites.

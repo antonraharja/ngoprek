@@ -1,9 +1,9 @@
-# Chapter 33 try-this: print the name of each key pressed.
+# Chapter 33 try-this: print the name and number of each key pressed.
 #
 # In the event loop, add a KEYDOWN handler that prints
-# f"pressed: {pygame.key.name(event.key)}". pygame.key.name(key) converts a
-# key constant to a human-readable string like "left" or "space". Run the
-# program and press several keys.
+# f"pressed: {pygame.key.name(event.key)} {event.key}". Run it and press a
+# few letters and the arrow keys. Then hold one key down for two seconds:
+# how many lines does it print?
 #
 # Run with: python exercises/33/01-print-key.py
 
@@ -19,7 +19,7 @@ while running:
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             running = False
-        # TODO: add the KEYDOWN handler here
+        # Your code goes here: add the KEYDOWN handler
 
     screen.fill((30, 30, 30))
     pygame.display.flip()

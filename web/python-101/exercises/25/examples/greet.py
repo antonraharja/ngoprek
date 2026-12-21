@@ -1,4 +1,5 @@
-# Chapter 25 example module.
+# Chapter 25 example: a module with two functions.
+# main.py in this folder imports it.
 
 def hello(name):
     print(f"Hello, {name}!")

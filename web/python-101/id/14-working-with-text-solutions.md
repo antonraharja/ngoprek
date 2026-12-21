@@ -4,10 +4,13 @@ File solusi `.py` ada di `exercises/14/homework/solutions/`.
 
 ## Soal 1 — Inisial
 
-**Soal.** Cetak inisial seperti `K.R.` dari nama depan dan belakang.
+**Soal.** Cetak inisial seperti `K.R.` dari nama depan dan nama
+belakang.
 
-**Cara berpikir.** Huruf pertama sebuah nama adalah `name[0]` (indeks
-nol, karena Python berbasis 0). Gabungkan dengan f-string dan titik.
+**Cara berpikir.** Inisial adalah karakter pertama sebuah nama, dan
+karakter pertama ada di indeks 0: `first[0]` dan `last[0]`. Output-nya
+huruf, titik, huruf, titik, jadi f-string dengan dua slot dan dua titik
+membuatnya dalam satu baris.
 
 **Solusi yang dikerjakan.**
 
@@ -20,81 +23,125 @@ print(f"{first[0]}.{last[0]}.")
 
 Output:
 
-    K.R.
+```text
+K.R.
+```
 
 **Kesalahan umum.**
 
-- Menggunakan `first[1]` alih-alih `first[0]`. Indeks `1` adalah karakter
-  *kedua*. Karakter pertama selalu berada di indeks `0`.
-- Menggunakan `first[0:1]` (slice) alih-alih `first[0]` (satu karakter).
-  Keduanya menghasilkan hasil yang sama, tapi `first[0]` lebih sederhana.
+- Memakai `first[1]`. Indeks 1 adalah karakter *kedua*, `e`. Karakter
+  pertama punya indeks 0.
+- Menulis `first[0:1]`. Slice itu juga bisa, tapi `first[0]` lebih
+  langsung berarti "satu karakter".
 
 ## Soal 2 — Mengandung
 
-**Soal.** Cetak `True` atau `False` untuk apakah sebuah kalimat mengandung
-`python`.
+**Soal.** Cetak `True` atau `False` untuk apakah sebuah kalimat
+mengandung `python`, apa pun huruf besar-kecilnya.
 
-**Cara berpikir.** Operator `in` mengembalikan `True` ketika substring
-ditemukan dan `False` jika tidak, jadi kamu bisa langsung mencetaknya.
+**Cara berpikir.** `in` memberi `True` atau `False`, jadi jawabannya
+bisa langsung masuk ke `print`. Tapi `in` itu case-sensitive, dan
+kalimatnya menulis `Python`. Samakan hurufnya di kedua sisi: cari kata
+berhuruf kecil di salinan kalimat yang berhuruf kecil.
 
 **Solusi yang dikerjakan.**
 
 ```python
-sentence = "i am learning python this year"
+sentence = "I am learning Python this year"
 
-print("python" in sentence)
+print("python" in sentence.lower())
+```
+
+Output:
+
+```text
+True
 ```
 
 **Kesalahan umum.**
 
-- Menggunakan `.find()` dan memeriksa `!= -1`. Itu bekerja, tapi `in`
-  lebih jelas ketika kamu hanya perlu tahu apakah kata itu ada.
+- Menulis `"python" in sentence`. Hasilnya `False`, karena `Python`
+  dengan P kapital adalah teks berbeda.
+- Menulis `"Python" in sentence.lower()`. Salinannya semua huruf kecil,
+  jadi kata dengan huruf kapital tidak akan pernah ditemukan.
+- Mencetak `sentence.find("python")`. Itu mencetak sebuah posisi (`-1`
+  di sini, karena P kapital), bukan `True` atau `False`.
 
 ## Soal 3 — Sensor
 
-**Soal.** Ganti setiap spasi dengan tanda hubung.
+**Soal.** Ganti setiap `darn` dengan `****`.
+
+**Cara berpikir.** `.replace(old, new)` menukar setiap kecocokan, jadi
+satu pemanggilan sudah menangani kedua `darn`. Hasilnya string baru,
+jadi simpan dengan nama baru lalu cetak nama itu.
 
 **Solusi yang dikerjakan.**
 
 ```python
-message = "meet me at noon"
-dashed = message.replace(" ", "-")
-print(dashed)   # meet-me-at-noon
+message = "this darn door is darn stuck"
+
+censored = message.replace("darn", "****")
+print(censored)
+```
+
+Output:
+
+```text
+this **** door is **** stuck
 ```
 
 **Kesalahan umum.**
 
-- Mengharapkan `.replace()` mengubah `message` secara langsung. Method
-  string di Python tidak pernah mengubah yang asli; mereka selalu
-  mengembalikan string baru. Simpan hasilnya di variable untuk menggunakannya.
+- Memanggil `message.replace("darn", "****")` di barisnya sendiri lalu
+  mencetak `message`. Aslinya tidak berubah, jadi kata kasarnya masih
+  ada. Pakai hasilnya.
+- Menukar kedua argumen: `.replace("****", "darn")` mencari `****`,
+  tidak menemukannya, dan tidak mengubah apa-apa.
 
-## Tantangan — Panjang kata terakhir
+## Tantangan — Huruf-huruf terakhir
 
-**Soal.** Cetak tiga karakter terakhir dengan slice negatif, dan
-panjangnya dengan `len()`.
+**Soal.** Cetak huruf terakhir, tiga huruf terakhir dalam huruf
+kapital, kata tanpa huruf terakhirnya, dan panjangnya.
+
+**Cara berpikir.** Indeks negatif menghitung dari belakang, jadi
+berlaku untuk kata sepanjang apa pun. Huruf terakhir adalah indeks
+`-1`. Tiga huruf terakhir adalah slice dari `-3` sampai akhir, `[-3:]`;
+`.upper()` ditaruh setelah slice-nya. "Tanpa huruf terakhir" adalah
+slice dari awal yang berhenti *sebelum* indeks `-1`: `[:-1]`.
+Panjangnya `len(word)`.
 
 **Solusi yang dikerjakan.**
 
 ```python
 word = "programming"
 
-print(word[-3:])   # ing
-print(len(word))   # 11
+print(word[-1])
+print(word[-3:].upper())
+print(word[:-1])
+print(len(word))
 ```
 
-Karena `-3` menghitung dari akhir, `word[-3:]` memberikan tiga huruf
-terakhir dari kata *apapun* — tidak perlu menghitung.
+Output:
+
+```text
+g
+ING
+programmin
+11
+```
+
+Ubah `word` menjadi `"dragon"` dan setiap baris tetap cocok: `n`,
+`GON`, `drago`, `6`.
 
 **Kesalahan umum.**
 
-- Menulis `word[-3]` alih-alih `word[-3:]`. Indeks tunggal mengembalikan
-  satu karakter; slice dengan `:` mengembalikan substring dengan panjang
-  yang ditentukan.
-- `word[len(word) - 3:]` juga bekerja, tapi `word[-3:]` lebih pendek dan
-  lebih jelas: "tiga dari akhir".
+- Menulis `word[-3]`, bukan `word[-3:]`. Tanpa titik dua hasilnya satu
+  karakter, `i`, bukan slice.
+- Menulis `word[:10]` untuk "tanpa huruf terakhir". Itu hanya benar
+  untuk `"programming"`; `[:-1]` benar untuk setiap kata.
 
 ## Selesai?
 
-Kamu sekarang bisa memotong, mencari, dan mengganti teks. Bab terakhir
-Bagian 3 — **Mendapatkan input** — memungkinkan pengguna mengetikkan nilai,
-yang datang sebagai string untuk dipotong dan diperiksa.
+Sekarang kamu bisa membongkar string, mencarinya, dan mengubahnya. Bab
+terakhir Bagian 3, **Mendapatkan input**, membaca apa yang diketik
+pemain, yang datang sebagai string untuk dibersihkan dan diperiksa.

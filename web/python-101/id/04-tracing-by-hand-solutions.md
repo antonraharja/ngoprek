@@ -21,7 +21,13 @@ sampai 1, menambahkan `i` saat ini ke `s`.
 | 2             | 12        | 14        |
 | 1             | 14        | 15        |
 
-**Keluaran:** `15`. (Itu hanyalah 5 + 4 + 3 + 2 + 1.)
+Output:
+
+```text
+15
+```
+
+Itu hanyalah 5 + 4 + 3 + 2 + 1.
 
 ## Soal 2 — Membangun string
 
@@ -38,7 +44,11 @@ sampai 1, menambahkan `i` saat ini ke `s`.
 | 1             | `ha`        | `haha`      |
 | 2             | `haha`      | `hahaha`    |
 
-**Keluaran:** `hahaha`.
+Output:
+
+```text
+hahaha
+```
 
 **Kesalahan umum.** Menulis `ha ha ha` dengan spasi. Program tidak punya
 satu pun — `+` menggabungkan potongan-potongan tanpa apa pun di antara keduanya.
@@ -60,7 +70,13 @@ hilang saat `a` ditimpa berikutnya.
 | `a = b`       | 7 | 7 | 2    |
 | `b = temp`    | 7 | 2 | 2    |
 
-**Keluaran:** `7 2` (dua nilai dicetak dengan spasi di antara keduanya).
+Output:
+
+```text
+7 2
+```
+
+`print(a, b)` menaruh spasi di antara kedua nilai.
 
 **Apa yang dilakukan `temp`.** Ia adalah tempat penyimpanan sementara. Tanpanya, `a = b`
 menimpa `a` sebelum nilai lama `a` mencapai `b`, sehingga keduanya berakhir sebagai 7.
@@ -82,10 +98,14 @@ tidak mengulang `final`.
 | `final = price - discount` | 100   | 20       | 80    |
 | `discount = 50`            | 100   | 50       | 80    |
 
-**Keluaran:** `80`.
+Output:
+
+```text
+80
+```
 
 **Mengapa.** `final` ditetapkan sekali, ketika `discount` adalah 20, sehingga menjadi 80
-dan tetap di sana. `discount = 50` hanya mengubah `discount`. Sebuah variable
+dan tetap di sana. `discount = 50` hanya mengubah `discount`. Sebuah variabel
 tidak mengingat rumus yang membuatnya, hanya nilainya. Jebakan yang sama seperti
 contoh yang dikerjakan di bagian atas bab, kostum baru.
 

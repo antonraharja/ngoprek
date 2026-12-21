@@ -1,4 +1,8 @@
-# Chapter 15 example: passing the prompt to input() keeps the cursor on the same line.
+# Chapter 15 example: input() with a prompt.
+#
+# The cursor waits on the same line as the question.
+#
+# Run with: python exercises/15/02-prompt-same-line.py
 
 name = input("What is your name? ")
-print("Hello, " + name)
+print(f"Hello, {name}")

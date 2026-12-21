@@ -1,13 +1,19 @@
-# 31. Dari Python ke pygame — Solusi pekerjaan rumah
+# 31. Dari Python ke pygame: Solusi pekerjaan rumah
 
-Untuk menjalankan salah satu dari ini, buka terminal di folder `python-work` dan jalankan `python` dengan path di bagian atas file. Jendela terbuka; tutup dengan tombol X.
+Untuk menjalankan sebuah solusi, buka terminal di folder kerja kamu dan jalankan `python` dengan path dari baris `Run with:` di bagian atas file, misalnya:
 
-## Soal 1 — Ukuran jendela berbeda
+```bash
+python exercises/31/homework/solutions/01-window-size.py
+```
+
+Jendela terbuka; tutup dengan tombol X.
+
+## Soal 1: Ukuran jendela yang berbeda
 
 **Soal.** Buka jendela 1024x768 dengan caption `"Big Window"`.
 
-**Cara memikirkannya.** Hanya dua baris yang berubah dari program minimal:
-tuple di `set_mode` dan string di `set_caption`.
+**Cara memikirkannya.** Hanya dua baris yang berubah dari program
+minimal: tuple di `set_mode` dan string di `set_caption`.
 
 **Solusi.**
 
@@ -34,26 +40,26 @@ pygame.quit()
 
 **Kesalahan umum.**
 
-- Menulis `set_mode(1024, 768)` tanpa tuple bagian dalam. `set_mode`
-  menerima satu argumen — sebuah tuple `(width, height)` — bukan dua angka
+- Menulis `set_mode(1024, 768)` tanpa tuple di dalamnya. `set_mode`
+  menerima satu argumen, yaitu tuple `(width, height)`, bukan dua angka
   terpisah.
 
-## Soal 2 — Warna latar belakang
+## Soal 2: Warna latar
 
-**Soal.** Isi latar belakang dengan warna selain hitam.
+**Soal.** Isi latar dengan warna yang bukan hitam.
 
-**Cara memikirkannya.** `screen.fill` menerima tuple `(R, G, B)`. Setiap
-komponen berkisar dari 0 hingga 255. Bereksperimenlah sampai menemukan warna
-yang kamu suka.
+**Cara memikirkannya.** `screen.fill` menerima tuple `(R, G, B)`.
+Setiap komponen bernilai dari 0 sampai 255. Coba-coba nilainya sampai
+kamu menemukan warna yang kamu suka.
 
-**Solusi** (latar belakang biru tua gelap):
+**Solusi** (latar biru navy gelap):
 
 ```python
 import pygame
 
 pygame.init()
 screen = pygame.display.set_mode((800, 600))
-pygame.display.set_caption("Coloured Background")
+pygame.display.set_caption("Colored Background")
 clock = pygame.time.Clock()
 
 running = True
@@ -62,29 +68,29 @@ while running:
         if event.type == pygame.QUIT:
             running = False
 
-    screen.fill((30, 30, 80))   # biru tua gelap
+    screen.fill((30, 30, 80))   # dark navy
     pygame.display.flip()
     clock.tick(60)
 
 pygame.quit()
 ```
 
-Beberapa warna untuk dicoba: `(200, 100, 50)` oranye kecokelatan,
-`(0, 128, 0)` hijau, `(128, 0, 128)` ungu.
+Beberapa warna untuk dicoba: `(200, 100, 50)` oranye bata, `(0, 128, 0)`
+hijau, `(128, 0, 128)` ungu.
 
 **Kesalahan umum.**
 
-- Memberikan tiga argumen terpisah: `screen.fill(30, 30, 80)`. Argumennya
-  harus satu tuple.
+- Memberikan tiga argumen terpisah: `screen.fill(30, 30, 80)`.
+  Argumennya harus satu tuple.
 
-## Soal 3 — Dua fill
+## Soal 3: Dua fill
 
-**Soal.** Panggil `screen.fill` dua kali (merah, lalu biru) sebelum `flip()`.
-Amati hasilnya dan jelaskan dalam sebuah komentar.
+**Soal.** Panggil `screen.fill` dua kali (merah, lalu biru) sebelum
+`flip()`. Amati hasilnya dan jelaskan dalam sebuah komentar.
 
-**Cara memikirkannya.** `screen.fill` menimpa seluruh kanvas. Panggilan kedua
-menimpa apa yang dilukis panggilan pertama. Hanya warna kedua yang terlihat
-saat `flip()` menampilkan frame.
+**Cara memikirkannya.** `screen.fill` menimpa seluruh kanvas. Panggilan
+kedua menimpa apa yang dicat oleh panggilan pertama. Hanya warna kedua
+yang terlihat saat `flip()` menampilkan frame.
 
 **Solusi.**
 
@@ -102,29 +108,34 @@ while running:
         if event.type == pygame.QUIT:
             running = False
 
-    screen.fill((255, 0, 0))   # lukis merah...
-    screen.fill((0, 0, 255))   # ...lalu timpa dengan biru
-    # Hasil: jendelanya biru.
-    # Fill merah tidak pernah terlihat karena flip() belum dipanggil.
-    # Fill kedua mengganti setiap piksel yang diatur fill pertama.
+    screen.fill((255, 0, 0))   # paint red...
+    screen.fill((0, 0, 255))   # ...then overwrite with blue
+    # Result: the window is blue.
+    # The red fill is never shown because flip() has not been called yet.
+    # The second fill replaces every pixel the first fill set.
     pygame.display.flip()
     clock.tick(60)
 
 pygame.quit()
 ```
 
-**Ide kunci.** Function menggambar menulis ke buffer di luar layar. Tidak ada
-yang dilihat pemain berubah sampai `flip()` dipanggil. Karena kedua fill
-terjadi sebelum `flip()`, hanya kondisi akhir buffer — biru — yang
+**Ide utama.** Menggambar terjadi di gambar tersembunyi. Tidak ada yang
+berubah di mata pemain sampai `flip()` dipanggil. Kedua fill terjadi
+sebelum `flip()`, jadi hanya gambar terakhir, yang biru, yang
 ditampilkan.
 
-## Tantangan — Jendela menyusut
+**Kesalahan umum.**
 
-**Soal.** Mulai 500x500. Setiap penekanan spasi menyusutkan jendela sebesar
-50 di setiap dimensi, minimum 100x100.
+- Mengira akan muncul campuran dua warna, atau kilatan merah. `fill`
+  mengecat setiap pixel, dan gambar merah tidak pernah ditampilkan.
 
-**Cara memikirkannya.** Simpan ukuran saat ini dalam variable. Pada
-`K_SPACE`, kurangi 50 dari keduanya, clamp ke 100, kemudian panggil
+## Tantangan: Jendela yang mengecil
+
+**Soal.** Mulai 500x500. Setiap kali tombol spasi ditekan, jendela
+mengecil 50 di setiap dimensi, minimal 100x100.
+
+**Cara memikirkannya.** Simpan ukuran saat ini di variabel. Saat
+`K_SPACE`, kurangi keduanya dengan 50, batasi di 100, lalu panggil
 `pygame.display.set_mode` lagi dengan ukuran baru.
 
 **Solusi.**
@@ -157,19 +168,22 @@ while running:
 pygame.quit()
 ```
 
-`max(100, width - 50)` mencegah ukuran turun di bawah 100. `set_mode`
-mengembalikan Surface layar, jadi menetapkan ulang `screen` membuat kodenya
-tetap jelas.
+`max(100, width - 50)` memberikan angka yang lebih besar dari keduanya,
+jadi ukurannya tidak pernah di bawah 100. `set_mode` mengembalikan
+Surface layar, jadi menyimpan ulang ke `screen` membuat kodenya jelas.
 
 **Kesalahan umum.**
 
-- Tidak memakai nilai baliknya. Kebetulan tetap berjalan di pygame 2, tapi
-  tetap pakai agar kodenya tidak bergantung pada hal itu.
-- Menggunakan `pygame.KEYUP` alih-alih `pygame.KEYDOWN`. `KEYDOWN` terpicu
-  sekali saat tombol ditekan; `KEYUP` terpicu sekali saat dilepas. Keduanya
-  bisa dipakai di sini, tapi `KEYDOWN` adalah pilihan yang lebih tepat untuk
-  aksi satu kali.
+- Tidak menyimpan nilai kembalian `set_mode` ke `screen`. Selalu simpan
+  Surface yang dikembalikan `set_mode` dan gambar di Surface itu.
+- Menulis `width - 50` tanpa `max`. Setelah delapan kali tekan ukurannya
+  mencapai 100, lalu 50, lalu 0, dan `set_mode` tidak bisa membuat
+  jendela sekecil itu yang berguna.
+- Memakai `pygame.KEYUP` dan bukan `pygame.KEYDOWN`. `KEYDOWN` terjadi
+  sekali saat tombol ditekan; `KEYUP` terjadi sekali saat tombol
+  dilepas. Keduanya bisa dipakai di sini, tetapi `KEYDOWN` adalah
+  pilihan yang wajar untuk aksi sekali jalan.
 
 ## Selesai?
 
-Bab 32 membahas menggambar bentuk dan warna di layar di dalam game loop.
+Bab 32 menggambar bentuk dan warna di dalam game loop.

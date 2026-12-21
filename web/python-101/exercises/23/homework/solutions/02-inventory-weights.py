@@ -1,4 +1,6 @@
-# Homework 23, problem 2 -- solution.
+# Homework 23, problem 2 -- solution: Inventory weights.
+#
+# Run with: python exercises/23/homework/solutions/02-inventory-weights.py
 
 inventory = {
     "sword": 3.5,
@@ -9,7 +11,11 @@ inventory = {
 }
 
 total = 0
-for _, weight in inventory.items():
+for weight in inventory.values():
     total = total + weight
 
 print(f"Total weight: {total:.2f}")
+
+for item, weight in inventory.items():
+    if weight > 1:
+        print(item)

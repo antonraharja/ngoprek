@@ -1,4 +1,8 @@
-# Homework 11, problem 1 -- solution.
+# Homework 11, problem 1 -- solution: Player vitals.
+#
+# Four variables of four types, each printed with a label.
+#
+# Run with: python exercises/11/homework/solutions/01-player-vitals.py
 
 name = "Keiko"
 level = 7

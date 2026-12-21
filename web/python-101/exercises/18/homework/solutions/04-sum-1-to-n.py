@@ -1,4 +1,6 @@
-# Homework 18, challenge -- solution.
+# Homework 18, challenge -- solution: Sum 1..N.
+#
+# Run with: python exercises/18/homework/solutions/04-sum-1-to-n.py
 
 n = int(input("Enter a positive whole number n: "))
 

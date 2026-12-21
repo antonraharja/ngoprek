@@ -1,9 +1,10 @@
 # Homework 31, problem 1: different window size.
 #
 # This is the minimal program from the chapter.
+# Your code goes here: edit the set_mode and set_caption lines below.
 # 1. Change the window to 1024x768.
 # 2. Change the caption to "Big Window".
-# 3. Run it and confirm the window is noticeably larger.
+# 3. Run it and check that the window is larger.
 #
 # Run with: python exercises/31/homework/01-window-size.py
 

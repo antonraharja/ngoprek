@@ -1,157 +1,282 @@
 # 11. Variabel dan tipe
 
-Bab 7 menulis teks langsung di dalam pemanggilan `print`. Itu bisa dipakai, tapi
-kalau ada informasi yang perlu dipakai di lebih dari satu tempat, kamu harus
-mengetiknya ulang setiap kali. Variable mengatasi masalah itu. Sebuah **variable**
-adalah nama yang mewakili sebuah nilai, jadi kamu cukup menulis nilainya sekali
-dan bisa memakainya lagi.
+Sampai sekarang setiap nilai diketik langsung di dalam pemanggilan
+`print`. Nilai yang dibutuhkan di tiga tempat harus diketik tiga kali,
+dan untuk mengubahnya kamu harus mencari ketiganya. **Variabel**
+mengatasi itu: variabel adalah nama yang mewakili sebuah nilai, jadi
+kamu menulis nilainya sekali dan memakai namanya di tempat lain.
 
-## Mendeklarasikan sebuah variable
-
-Bentuk paling umum dari deklarasi variable di Python:
+## Membuat variabel
 
 ```python
 name = "Keiko"
 print(name)
 ```
 
-Ada dua hal yang terjadi di baris pertama itu:
+Output:
 
-- `name` adalah nama variablenya. Kamu yang menentukan.
-- `=` adalah operator **assignment**. Ia memasukkan nilai di sebelah kanan
-  ke dalam variable di sebelah kiri. Ini **bukan** berarti "sama dengan"
-  seperti dalam matematika.
+```text
+Keiko
+```
 
-Sekarang `name` mewakili string `"Keiko"`, jadi `print(name)` mencetak
-`Keiko`.
+Ada dua hal di baris pertama:
 
-::: note
-Setiap variable yang kamu deklarasikan
-di dalam sebuah function milik function itu, dan variable di tingkat atas
-sebuah file milik file itu. Kamu akan belajar tentang function di bab
-selanjutnya, di Bagian 5; untuk sekarang, semua variable kamu hidup di tingkat atas.
-:::
+- `name` adalah nama variabelnya. Kamu yang memilih.
+- `=` adalah operator **assignment** (pemberian nilai). Ia menyimpan
+  nilai di sebelah kanan dengan nama di sebelah kiri. Ini **bukan**
+  berarti "sama dengan" seperti di matematika. Baca
+  `name = "Keiko"` sebagai "name mendapat nilai Keiko".
 
-## Mengubah sebuah variable
+Saat sebuah nama pertama kali mendapat nilai, Python membuat
+variabelnya. Setelah itu, `print(name)` mencetak nilai yang disimpan
+nama itu. Tidak ada tanda kutip di sekitar `name` dalam `print(name)`:
+tanda kutip berarti "teks persis ini", tanpa tanda kutip berarti
+"nilai dari nama ini".
 
-Nilai sebuah variable bisa berubah. Pakai `=` lagi:
+## Mengubah variabel
+
+Variabel bisa mendapat nilai baru. Pakai `=` lagi:
 
 ```python
 score = 0
-print(score)   # mencetak 0
+print(score)
 score = 50
-print(score)   # mencetak 50
+print(score)
 ```
+
+Output:
+
+```text
+0
+50
+```
+
+Nilai baru menggantikan nilai lama. Python menjalankan baris dari atas
+ke bawah, jadi `print` pertama berjalan saat `score` masih berisi `0`.
 
 ::: try-this
-Buka `exercises/11/01-variables.py`. Ubah nilai awal `score` dan jalankan
-filenya. Hanya `print` pertama yang berubah, karena baris `score = 50`
-mengganti nilainya sebelum `print` kedua.
+Buka `exercises/11/01-variables.py`. Ubah nilai awal `score` lalu
+jalankan file-nya. Hanya angka pertama yang berubah, karena baris
+`score = 50` mengganti nilainya sebelum `print` kedua.
 :::
 
-## Tipe data
+## Memakai variabel untuk mengubah dirinya sendiri
 
-Di Python, sebuah nilai juga punya **tipe**, bukan hanya *data*. Lima tipe
-yang kamu butuhkan sekarang:
-
-- **str** — teks, ditulis di antara tanda kutip: `"hello"`, `'a'`, `""`
-  (string kosong).
-- **int** — bilangan bulat tanpa titik desimal: `0`, `-7`, `42`.
-- **float** — bilangan dengan titik desimal: `3.14`, `0.5`, `-1.0`.
-- **bool** — tepat dua nilai: `True` dan `False`. Tanpa tanda kutip.
-  Perhatikan huruf kapital — `true` (huruf kecil) adalah error di Python.
-- **NoneType** — tipe dari `None`, yang mewakili ketiadaan nilai apapun.
-
-`type()` adalah built-in function yang mengembalikan objek yang
-mendeskripsikan tipe sebuah nilai. Untuk mendapatkan nama tipenya saja
-sebagai string pendek, pakai `type(x).__name__`:
+Game sering menambah nilai yang sudah ada: beberapa koin lagi, satu
+poin lagi. Nama yang sama boleh ada di kedua sisi `=`:
 
 ```python
-print(type("hello").__name__)   # str
-print(type(7).__name__)         # int
-print(type(3.14).__name__)      # float
-print(type(True).__name__)      # bool
-print(type(None).__name__)      # NoneType
+coins = 10
+coins = coins + 5
+print(coins)
 ```
 
-::: note
-`type(x)` sendirian mencetak sesuatu seperti `<class 'str'>`. Bagian
-`.__name__` mengambil hanya kata `str`. Kedua bentuk bekerja untuk
-memahami; `.__name__` lebih mudah dibaca pada output.
+Output:
+
+```text
+15
+```
+
+Python selalu menghitung sisi kanan lebih dulu. Pada
+`coins = coins + 5`, Python membaca nilai `coins` saat ini (10),
+menambah 5, lalu menyimpan hasilnya (15) kembali ke `coins`. Di
+matematika `coins = coins + 5` mustahil; di Python artinya "coins
+mendapat nilai lamanya ditambah 5".
+
+::: try-this
+Buka `exercises/11/04-add-to-score.py`. Program itu menambah 5 koin dua
+kali. Tambahkan satu baris yang mengurangi 3 koin, lalu cetak
+hasilnya.
 :::
 
-## Nama variable
+## Memakai nama sebelum punya nilai
 
-Kamu yang memilih nama variable, tapi Python punya aturan tentang mana yang
-diperbolehkan:
+Variabel baru ada setelah sebuah baris memberinya nilai. Memakai
+namanya sebelum baris itu berjalan menghasilkan `NameError` dari
+Bab 10:
 
-- Boleh mengandung huruf, digit, dan underscore `_`.
-- Tidak boleh **dimulai** dengan digit. `level1` boleh; `1level` tidak.
-- Bersifat **case sensitive**. `Score`, `score`, dan `SCORE` adalah tiga
-  nama yang berbeda.
-- Tidak boleh menggunakan salah satu reserved word Python: `and`, `as`,
-  `assert`, `async`, `await`, `break`, `class`, `continue`, `def`,
-  `del`, `elif`, `else`, `except`, `False`, `finally`, `for`, `from`,
-  `global`, `if`, `import`, `in`, `is`, `lambda`, `None`, `nonlocal`,
-  `not`, `or`, `pass`, `raise`, `return`, `True`, `try`, `while`,
-  `with`, `yield`. Kamu akan bertemu sebagian besar ini nanti.
+```python
+print(lives)
+lives = 3
+```
 
-Di luar aturan itu, ikuti kebiasaan berikut:
+Output:
+
+```text
+Traceback (most recent call last):
+  File "/home/keiko/Workspace/Python/exercises/11/05-name-error.py", line 7, in <module>
+    print(lives)
+          ^^^^^
+NameError: name 'lives' is not defined
+```
+
+Baris `File` menunjukkan path lengkap file. Di Windows path itu
+diawali `C:\Workspace\Python\`. Python berjalan dari atas ke bawah:
+saat sampai di `print(lives)`, baris `lives = 3` belum berjalan. Tukar
+kedua baris itu dan programnya berjalan.
+
+::: try-this
+Jalankan `exercises/11/05-name-error.py` dan baca error-nya. Lalu tukar
+dua baris terakhirnya supaya `lives = 3` ada di depan, dan jalankan
+lagi.
+:::
+
+## Tipe
+
+Setiap nilai punya **tipe**, yang menyatakan jenis nilainya. Lima tipe
+yang kamu butuhkan sekarang:
+
+- **str**: teks, ditulis di antara tanda kutip: `"hello"`, `'a'`, `""`
+  (string kosong).
+- **int**: bilangan bulat tanpa titik desimal: `0`, `-7`, `42`.
+- **float**: bilangan dengan titik desimal: `3.14`, `0.5`, `-1.0`.
+- **bool**: tepat dua nilai, `True` dan `False`, tanpa tanda kutip dan
+  dengan huruf kapital. `true` dengan huruf kecil adalah `NameError`.
+- **NoneType**: tipe dari `None`, nilai yang berarti "tidak ada nilai".
+
+`type()` adalah fungsi bawaan yang memberi tahu tipe sebuah nilai:
+
+```python
+print(type("hello"))
+print(type(7))
+print(type(3.14))
+print(type(True))
+print(type(None))
+```
+
+Output:
+
+```text
+<class 'str'>
+<class 'int'>
+<class 'float'>
+<class 'bool'>
+<class 'NoneType'>
+```
+
+Baca `<class 'int'>` sebagai "tipenya int". Kata `class` adalah
+sebutan Python untuk tipe; Bab 26 menunjukkan cara membuat kelas
+sendiri.
+
+`"7"` dan `7` terlihat mirip tapi tipenya berbeda: `"7"` adalah str
+(teks yang kebetulan berupa digit), `7` adalah int. Itu sebabnya
+`"7" + 1` menjadi `TypeError` di Bab 10.
+
+::: try-this
+Buka `exercises/11/02-types.py` lalu jalankan. Tambahkan satu baris
+yang mencetak tipe `"7"` dan satu yang mencetak tipe `7.0`, dan tebak
+jawabannya dulu.
+:::
+
+## Nama variabel
+
+Kamu yang memilih nama variabel, tapi Python punya aturan:
+
+- Boleh berisi huruf, digit, dan underscore `_`.
+- Tidak boleh **diawali** digit. `level1` boleh; `1level` tidak.
+- **Case sensitive** (huruf besar dan kecil dibedakan). `Score`,
+  `score`, dan `SCORE` adalah tiga nama berbeda.
+- Tidak boleh salah satu **keyword** Python, yaitu kata yang sudah
+  punya arti di Python, seperti `if`, `for`, `while`, `class`, `def`,
+  `import`, `True`, `False` dan `None`. Python punya sekitar 35
+  keyword, dan sebagian besar akan kamu temui nanti.
+  `class = "Mage"` adalah `SyntaxError`.
+
+Di luar aturan itu, ada dua kebiasaan:
 
 - **Pilih nama yang bermakna.** `player_name` lebih baik dari `n`.
-  `hit_points` lebih baik dari `hp` ketika kode sudah panjang, meski `hp`
-  masih oke untuk skrip pendek.
-- **Huruf kecil dengan underscore** adalah gaya Python standar:
-  `max_score`, `enemy_count`. Konvensi ini disebut snake_case.
+  `hit_points` lebih baik dari `hp` kalau kodenya sudah panjang, meski
+  `hp` masih oke di program pendek.
+- **Huruf kecil dengan underscore** adalah gaya Python yang biasa:
+  `max_score`, `enemy_count`. Gaya ini disebut snake_case.
 
-## Mencetak sebuah variable
+## Mencetak variabel dengan f-string
 
-`print` tidak butuh tanda kutip di sekeliling nama variable. Tanda kutip
-hanya untuk teks yang kamu ketik langsung. Untuk menggabungkan label dengan
-variable, kamu bisa memberikannya sebagai argumen terpisah (Python menambahkan
-spasi di antaranya) atau menggunakan **f-string**:
+Bab 9 mencetak label dan nilai dengan koma, dan itu juga bisa dipakai
+untuk variabel:
 
 ```python
 level = 7
-print("Level:", level)        # Level: 7
-print(f"Level: {level}")      # Level: 7
+print("Level:", level)
 ```
 
-Sebuah f-string dimulai dengan `f` sebelum tanda kutip pembuka. Semua
-variable atau ekspresi di dalam `{}` dievaluasi dan disisipkan ke dalam
-string. Ini adalah cara standar Python untuk membangun string yang mengandung
-nilai.
+Output:
 
-::: note
-Bentuk koma `print("Level:", level)` mencetak spasi di antara setiap
-argumen secara otomatis. F-string `f"Level: {level}"` membangun satu string,
-jadi kamu mengontrol setiap karakter. Keduanya benar; f-string memberi
-kontrol lebih.
+```text
+Level: 7
+```
+
+**F-string** menaruh nilai di dalam teksnya sendiri. F-string diawali
+huruf `f` tepat sebelum tanda kutip pembuka, dan setiap nama di dalam
+kurung kurawal `{}` diganti dengan nilainya:
+
+```python
+name = "Keiko"
+level = 7
+print(f"Level: {level}")
+print(f"{name} is level {level}.")
+print(f"Next level: {level + 1}")
+```
+
+Output:
+
+```text
+Level: 7
+Keiko is level 7.
+Next level: 8
+```
+
+Kurung kurawal juga boleh berisi perhitungan: `{level + 1}` dihitung
+dan hasilnya dimasukkan ke teks. F-string bisa dipakai untuk tipe apa
+saja, jadi tidak perlu `str()`. Bentuk koma menambahkan spasi di
+antara nilai untukmu; di f-string kamu menulis setiap spasi sendiri.
+
+::: try-this
+Buka `exercises/11/06-f-strings.py`. Tambahkan variabel `hp` dengan
+nilai `95` dan satu baris yang mencetak `Keiko has 95 HP` dengan
+f-string. Sekali, lupakan `f`-nya dengan sengaja dan lihat apa yang
+tercetak.
 :::
 
-## Multiple assignment
+## Beberapa variabel dalam satu baris
 
-Python memungkinkan kamu mendeklarasikan beberapa variable dan mengassign
-beberapa nilai dalam satu baris. Nama di sebelah kiri berpasangan dengan nilai
-di sebelah kanan berdasarkan posisi:
+Python bisa memberi nilai ke beberapa nama dalam satu baris. Nama di
+kiri berpasangan dengan nilai di kanan sesuai urutannya:
 
 ```python
 name, level = "Keiko", 7
-print(name, level)   # Keiko 7
+print(name, level)
 ```
 
-Ini mengelompokkan deklarasi yang berkaitan dengan rapi. Ini juga memungkinkan
-trik yang berguna — menukar dua variable dalam satu langkah:
+Output:
+
+```text
+Keiko 7
+```
+
+Bentuk yang sama menukar dua variabel dalam satu langkah:
 
 ```python
 a, b = 1, 2
 a, b = b, a
-print(a, b)   # 2 1
+print(a, b)
 ```
 
-Python membaca seluruh sisi kanan terlebih dahulu, lalu mengassign. Jadi
-`a, b = b, a` mengambil `b` dan `a` *saat ini* dan memasukkannya ke slot
-yang berlawanan.
+Output:
+
+```text
+2 1
+```
+
+Python menghitung seluruh sisi kanan lebih dulu (`b` saat ini, lalu
+`a` saat ini), baru kemudian menyimpannya, jadi nilainya bertukar
+tempat.
+
+::: try-this
+Buka `exercises/11/03-multi-assignment.py`. Tambahkan variabel ketiga
+`c = 3` dan putar ketiganya dalam satu baris, jadi `a` mendapat `b`,
+`b` mendapat `c`, dan `c` mendapat `a`.
+:::
 
 ## Pekerjaan Rumah
 
@@ -160,16 +285,16 @@ Starter pekerjaan rumah ada di `exercises/11/homework/`.
 ::: homework
 ### Soal 1 — Data karakter
 
-Buka `exercises/11/homework/01-player-vitals.py`. Deklarasikan empat variable
-bernama `name`, `level`, `hit_points`, dan `alive`, dengan nilai pilihanmu.
-Yang pertama harus berupa string, dua berikutnya angka, dan yang keempat
-boolean. Cetak masing-masing di baris sendiri dengan label, seperti
-`Name: Keiko`.
+Buka `exercises/11/homework/01-player-vitals.py`. Buat empat variabel
+bernama `name`, `level`, `hit_points`, dan `alive`, dengan nilai
+pilihanmu. Yang pertama harus string, dua berikutnya bilangan bulat,
+dan yang keempat boolean. Cetak masing-masing di barisnya sendiri
+dengan label, seperti `Name: Keiko`.
 
 ### Soal 2 — Pemeriksa tipe
 
-Buka `exercises/11/homework/02-type-checker.py`. Gunakan `type(x).__name__`
-untuk mencetak nama tipe dari masing-masing lima nilai ini, satu per baris:
+Buka `exercises/11/homework/02-type-checker.py`. Pakai `type()` untuk
+mencetak tipe masing-masing dari lima nilai ini, satu per baris:
 
 - string `"world"`,
 - integer `42`,
@@ -177,20 +302,19 @@ untuk mencetak nama tipe dari masing-masing lima nilai ini, satu per baris:
 - boolean `False`,
 - `None`.
 
-### Soal 3 — Ganti nama dan reassign
+### Soal 3 — Ganti nama dan beri nilai baru
 
-Buka `exercises/11/homework/03-rename-and-reassign.py`. File starter memiliki
-tiga variable `a`, `b`, dan `c` dengan nilai-nilai yang terlihat acak. Ganti
-namanya menjadi sesuatu yang bermakna untuk nilainya, cetak yang asli, ubah
-ketiganya, lalu cetak lagi.
+Buka `exercises/11/homework/03-rename-and-reassign.py`. File starter
+punya tiga variabel `a`, `b`, dan `c`. Ganti namanya menjadi nama yang
+bermakna sesuai nilainya, cetak, beri ketiganya nilai baru, lalu cetak
+lagi.
 
 ### Tantangan — Misteri None
 
-Buka `exercises/11/homework/04-none-mystery.py`. Deklarasikan sebuah variable
-dan assign `None` ke dalamnya, lalu cetak nama tipenya. Kemudian beri nilai
-string dan cetak nama tipenya lagi. Tambahkan blok komentar singkat (beberapa
-baris diawali `#`) yang menjelaskan, dengan kata-katamu sendiri, apa arti
-`None`.
+Buka `exercises/11/homework/04-none-mystery.py`. Beri sebuah variabel
+nilai `None`, lalu cetak tipenya. Kemudian beri nilai string dan cetak
+tipenya lagi. Tambahkan blok komentar singkat (beberapa baris diawali
+`#`) yang menjelaskan, dengan kata-katamu sendiri, apa arti `None`.
 :::
 
 Buntu atau sudah selesai? Buka

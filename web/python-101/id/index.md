@@ -6,7 +6,7 @@ bagi seseorang yang belum pernah menulis kode sebelumnya. Pelajaran dibangun
 dari awal sehingga tidak ada pengetahuan sebelumnya yang dibutuhkan. Jika kamu
 suka bermain game, terutama membuatnya sendiri, bahasa ini juga sangat berguna:
 bagian terakhir buku ini menunjukkan bagaimana semua yang kamu pelajari
-berhubungan dengan pygame, pustaka Python untuk membuat game 2D.
+berhubungan dengan pygame, library Python untuk membuat game 2D.
 
 ## Struktur buku ini
 
@@ -24,10 +24,10 @@ itu, sehingga pembaca tidak pernah diminta menggunakan fitur yang belum dipelaja
 - **Bagian 4.** Keputusan dan pengulangan: `if`, perulangan, game pertama yang nyata.
 - **Bagian 5.** Data dan kode yang dapat digunakan ulang: fungsi, list,
   memisahkan kode ke beberapa file.
-- **Bagian 6.** Pengantar objek: metode, `self`, pemrograman berorientasi objek
-  sederhana dengan kelas.
-- **Bagian 7.** Jembatan ke pygame: bagaimana Python yang baru kamu pelajari
-  muncul di dalam pygame, ditambah proyek game kecil.
+- **Bagian 6.** Pengantar objek: kelas, method, `self`, banyak objek yang
+  bekerja bersama, inheritance.
+- **Bagian 7.** Jembatan ke pygame: jendela, menggambar, keyboard dan mouse,
+  gerakan, skor dan teks, lalu gambar, suara dan sprite, dengan dua proyek game.
 
 ## Struktur setiap bab
 
@@ -38,7 +38,7 @@ Setiap bab memiliki struktur yang sama:
   komputer pembaca.
 - Beberapa prompt **Coba ini** di dalam bab. Ini adalah perubahan satu baris
   yang dimaksudkan untuk dijawab segera.
-- Bagian **PR** di akhir dengan tiga hingga lima masalah dan satu
+- Bagian **PR** di akhir dengan beberapa masalah dan satu
   **Tantangan** opsional.
 - Halaman solusi PR terpisah (ditautkan di akhir bagian PR) yang menjelaskan
   cara memikirkan setiap masalah, kemudian menampilkan solusi dan kesalahan umum.
@@ -46,8 +46,8 @@ Setiap bab memiliki struktur yang sama:
 ## Yang kamu butuhkan
 
 - Untuk Bagian 1: hanya selembar kertas dan pensil.
-- Untuk Bagian 2 dan seterusnya: komputer dengan Windows 10 atau 11,
-  koneksi internet untuk menginstal Python dan editor teks, dan keyboard.
+- Untuk Bagian 2 dan seterusnya: komputer dengan Windows 11 atau Ubuntu, dan
+  koneksi internet untuk meng-install Python dan code editor.
 
 Bab berikutnya memulai Bagian 1 dengan menanyakan apa sebenarnya sebuah program.
 Jika kamu sudah pernah menulis kode dan ingin melewatinya, bab

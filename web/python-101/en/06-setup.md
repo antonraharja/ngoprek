@@ -2,135 +2,331 @@
 
 Before writing any Python, three things need to be on the computer:
 
-1. The Python interpreter (the program that runs `.py` files).
-2. A code editor.
-3. A terminal for typing commands.
+1. **Python** itself: the program that runs `.py` files. This book uses
+   **Python 3.14**; a newer version works too.
+2. **A code editor**, the program you write code in. This book uses
+   Visual Studio Code.
+3. **A terminal**, a window where you type commands instead of clicking.
 
-This chapter sets up all three on Windows 10 or 11.
+This chapter sets up all three on **Windows 11** or **Ubuntu**. Where the
+steps differ, each system gets its own paragraph, marked *Windows:* or
+*Ubuntu:*. Follow the one for your computer and skip the other.
 
-## 1. Install the Python interpreter
+## 1. Open a terminal
 
-There is more than one way to install Python on Windows. Pick **one** of
-the two methods below. If the first fails, try the second.
+You type the install commands into a terminal, so open one first.
 
-### Method A: winget (recommended)
+- **Windows 11:** press the **Windows key**, type **`Terminal`**, and
+  open the **Terminal** app. It runs **PowerShell**, the command language
+  that comes with Windows.
+- **Ubuntu:** press **Ctrl + Alt + T**. The terminal runs **bash**, the
+  command language that comes with Ubuntu.
 
-Windows 10 and 11 ship with `winget`, a tool that installs software from
-the command line. To use it:
+A line of text with a blinking cursor appears. That is the terminal
+waiting for a command. To run a command from this book, type it (or copy
+it with the copy button on the code block and paste it) and press
+**Enter**.
 
-1. Press the **Windows key**, type **`PowerShell`**, and open it.
-2. Type:
+## 2. Install Python
 
-        winget search Python.Python
+### Windows 11
 
-    A table appears listing packages that match. Look for the row whose
-    **Id** has the form `Python.Python.3.x` with the highest number, such
-    as `Python.Python.3.13`. Copy the value in the **Id** column for that
-    row.
+On Windows, Python is installed with the **Python install manager** from
+python.org. It installs Python and keeps it up to date, and it gives you
+the commands `python` and `py`.
 
-3. Install it with:
+Windows 11 comes with `winget`, a tool that installs programs from the
+terminal. Type:
 
-        winget install --id <paste-the-id-here>
+```bash
+winget install 9NQ7512CXL7T
+```
 
-    For example, if the Id is `Python.Python.3.13`, the command is
-    `winget install --id Python.Python.3.13`.
+`9NQ7512CXL7T` is the ID of the Python install manager in the Microsoft
+Store, as listed on python.org. The first time you use `winget`, it may
+ask `Do you agree to all the source agreements terms?`. Type `Y` and
+press **Enter**.
 
-4. Close PowerShell and open a new window. This matters: the new window
-   picks up the `PATH` change the installer made.
-5. Verify the install:
+Wait until `winget` says the install finished. Then **close the terminal
+and open a new one**. A terminal only finds programs that were installed
+before it was opened, so the old window cannot find `python` yet.
 
-        python --version
+In the new terminal, type:
 
-    You should see a line that starts with `Python 3.` followed by a
-    version number. If you see that, Python is installed. Skip to step 2.
+```bash
+python --version
+```
 
-::: warn
-If `python --version` prints an error containing `The term 'python' is not
-recognized`, the installer did not add Python to `PATH`. Use Method B instead.
-Do the same if it prints `Python was not found; run without arguments to
-install from the Microsoft Store`: that message comes from a Windows
-shortcut, not from Python.
+The first time, the install manager may ask a few questions, such as
+whether to add a folder to `PATH` (the list of folders where Windows looks
+for commands) or whether to install the latest Python. Answer each with
+`Y` and **Enter**. It then downloads Python, which can take a few
+minutes. When it is done, the version line appears (see
+*Check the version* below).
+
+If the terminal says `'winget' is not recognized`, install the install
+manager by hand instead: open <https://www.python.org/downloads/>,
+download **Python install manager**, run the downloaded file, and click
+**Install**. Then open a new terminal and type `python --version`.
+
+::: note
+python.org also offers an older kind of installer, the separate
+"Windows installer" for each Python version. It is being phased out: the
+last version that gets one is Python 3.16. Use the install manager.
 :::
 
-### Method B: download from python.org
+### Ubuntu
 
-If `winget` did not work, install Python manually:
+Ubuntu comes with Python already installed. Its command is called
+`python3`. This book writes `python` everywhere, so that the same command
+works on Windows and Ubuntu. One small package makes `python` work on
+Ubuntu too.
 
-1. Go to <https://www.python.org/downloads/> and click **Download Python
-   install manager**. Do not use the standalone installer link below it,
-   which is being phased out.
-2. Run the downloaded file and click **Install**.
-3. Open a new PowerShell window and run `python --version`. The first time,
-   the install manager downloads the latest Python, so this can take a few
-   minutes. If it asks whether to add a folder to `PATH`, answer yes.
-4. You should see the Python version.
+Programs are installed with `sudo`. `sudo` runs one command as the
+administrator of the computer, so it asks for **your own login password**
+first. Nothing appears on the screen while you type the password, not
+even dots. That is normal: type it and press **Enter**.
 
-If `python` is still not found, press the **Windows key**, open **Manage app
-execution aliases**, and check that the **Python (default)** alias is on. Then
-open a new PowerShell window and try again.
+Type these two commands, one after the other:
 
-## 2. Install a code editor
+```bash
+sudo apt update
+sudo apt install python-is-python3
+```
 
-Use **Visual Studio Code** (*VS Code* for short). It is free, runs on
-Windows, and is the same editor most professionals use.
+The first one fetches the current list of programs. The second one
+installs `python-is-python3`, which makes the command `python` start
+`python3`. When it asks `Do you want to continue? [Y/n]`, press **Enter**.
 
-1. Open <https://code.visualstudio.com> and download the installer.
-2. Run it. On the **Select Additional Tasks** screen, tick **Add to
-   PATH** and **Register Code as an editor for supported file types**.
-3. Open VS Code once the install finishes.
-4. Install the Python language extension:
-    - Click the **Extensions** icon in the left bar (or press
-      **Ctrl + Shift + X**).
-    - Type **`python`** in the search box.
-    - Find the extension called **Python** published by **Microsoft**
-      (the publisher's name is shown under the title).
-    - Click **Install**.
+### Check the version
 
-This adds syntax colouring, autocomplete, and inline error hints for
-`.py` files.
+On either system, type:
 
-## 3. The terminal
+```bash
+python --version
+```
 
-VS Code has a built in terminal. Open it with **Ctrl + `** (the backtick
-key, usually under `Esc`).
+Ubuntu 26.04 printed this.
 
-This is where you type `python some-file.py` to run a script; its output
-appears in the same terminal.
+Output:
 
-## 4. Verify everything works
+```text
+Python 3.14.3
+```
 
-Open VS Code and create a working folder:
+Your numbers can be different. What matters is that the line starts with
+`Python 3.` and the number after it is **14 or higher**.
 
-1. Choose **File → Open Folder...**, click **New Folder**, name it
-   `python-work`, click **Select Folder**.
-2. Press **Ctrl + N** to create a new file.
-3. Type:
+::: warn
+If the terminal cannot find Python, the message names `python` and says
+it is not recognized or not found.
 
-        print("Hello, world!")
+On Windows it contains `'python' is not recognized` or
+`Python was not found`. Close the terminal, open a new one, and try
+`python --version` again. If it still fails, try `py --version`: `py` is
+the other command the install manager provides. If `py` works and
+`python` does not, press the **Windows key**, open
+**Manage app execution aliases**, and check that the entries of the
+Python install manager, such as **Python (default)**, are switched on.
+Then open a new terminal. Until it works, you can type `py` wherever this book
+writes `python`.
 
-4. Save it as `hello.py` inside the folder (**Ctrl + S**).
-5. Open the terminal (**Ctrl + `**) and type:
+On Ubuntu it contains `Command 'python' not found`. Run
+`sudo apt install python-is-python3` again and check that it finished
+without an error.
+:::
 
-        python hello.py
+## 3. Install VS Code
 
-You should see:
+Use **Visual Studio Code** (*VS Code* for short). It is free and runs on
+both Windows and Ubuntu.
 
-    Hello, world!
+Windows:
 
-If you do, the whole setup is working. Move on to Chapter 7.
+```bash
+winget install --exact --id Microsoft.VisualStudioCode
+```
 
-## How the example code is organised
+Ubuntu:
 
-All exercise files are in the **Exercises** section of this book —
-browse them online or download any file to run it locally. To reach it,
-click the book title at the top of the sidebar, then **Exercises**.
+```bash
+sudo snap install code --classic
+```
 
-To get every file at once, download [`python-101-files.zip`](../python-101-files.zip), save it in your
-`python-work` folder, and type this in the VS Code terminal:
+On Windows without `winget`, download the installer from
+<https://code.visualstudio.com>, run it, and keep **Add to PATH** ticked.
+On Ubuntu you can also open the **App Center**, search for
+**Visual Studio Code**, and click **Install**.
 
-    Expand-Archive python-101-files.zip -DestinationPath .
+Open VS Code from the Start menu (Windows) or the app list (Ubuntu). If VS
+Code was already open while you installed Python, close it and open it
+again so that it finds Python.
 
-Your `python-work` folder now holds `exercises/` and `projects/`.
+## 4. Install the Python extension
+
+An **extension** adds features to VS Code. The Python extension teaches
+it about Python:
+
+1. Click the **Extensions** icon in the bar on the left (four small
+   squares), or press **Ctrl + Shift + X**.
+2. Type **`python`** in the search box.
+3. Find the extension called **Python** published by **Microsoft** (the
+   publisher's name is shown under the title).
+4. Click **Install**.
+
+With the extension, VS Code colors Python code, suggests names as you
+type, and underlines mistakes in red.
+
+## 5. Make a working folder
+
+All your Python files go in one **working folder**: `C:\Workspace\Python`
+on Windows, `~/Workspace/Python` on Ubuntu. (`~` is the Ubuntu short name
+for your home folder, such as `/home/keiko`.) Create it in the terminal.
+
+Windows:
+
+```bash
+mkdir C:\Workspace\Python
+```
+
+Ubuntu:
+
+```bash
+mkdir -p ~/Workspace/Python
+```
+
+Now open the folder in VS Code:
+
+1. Choose **File → Open Folder...**.
+2. Go to the `Workspace` folder (on Windows it is on drive `C:`, on
+   Ubuntu it is in your home folder), click the `Python` folder inside it
+   once, and click **Select Folder** (Windows) or **Open** (Ubuntu).
+3. VS Code asks **Do you trust the authors of the files in this
+   folder?**. Click **Yes, I trust the authors**. The folder is yours, and
+   if you answer no, VS Code turns off parts of the Python extension.
+
+VS Code has its own terminal at the bottom of the window. Open it with
+**Terminal → New Terminal** in the menu, or with the shortcut **Ctrl + `**
+(the backtick key, under `Esc` on most keyboards). It runs PowerShell on
+Windows and bash on Ubuntu, like the terminal you used above, and it
+starts in the folder VS Code has open. From now on, "the terminal" in this
+book means this one.
+
+Check that it is in the working folder.
+
+Windows:
+
+```bash
+Get-Location
+```
+
+Output:
+
+```text
+Path
+----
+C:\Workspace\Python
+```
+
+Ubuntu:
+
+```bash
+pwd
+```
+
+Output:
+
+```text
+/home/keiko/Workspace/Python
+```
+
+On Ubuntu you see your own user name in place of `keiko`. Every command
+in this book runs from this folder.
+
+## 6. Your first program
+
+1. Press **Ctrl + N** to create a new, empty file.
+2. Save it straight away with **Ctrl + S**. Name it `hello.py`, check
+   that it goes into the `Python` folder, and click **Save**. Saving first
+   tells VS Code that this is a Python file, so the Python extension helps
+   from the first line.
+3. Type the program:
+
+```python
+print("Hello, world!")
+```
+
+While you type, VS Code adds the closing `)` or `"` for you as soon as
+you type the opening one. Do not type the closing one a second time. If
+you end up with two, delete one.
+
+4. Save again with **Ctrl + S**.
+
+In the terminal, run the program:
+
+```bash
+python hello.py
+```
+
+Output:
+
+```text
+Hello, world!
+```
+
+If you see that line, the whole setup is working.
+
+::: warn
+**Save before you run.** The terminal runs the file as it is saved on the
+disk, not what you see in the editor. A white dot next to the file name
+at the top of the editor means there are unsaved changes. Press
+**Ctrl + S** before every run, or turn on **File → Auto Save** so VS Code
+saves for you.
+:::
+
+VS Code may also show a small ▷ (Run) button at the top right of the
+editor. It runs the file too, but this book always uses the terminal
+command, because it works the same everywhere.
+
+## Python on its own: `>>>`
+
+If you type `python` without a file name, Python starts in
+**interactive mode**. It prints a line with its version number and then
+shows a `>>>` prompt, where it waits for you to type one line of Python
+at a time. It can be handy for trying things out, but this book does not
+use it. If you land there by accident, type `exit()` and press **Enter**
+to get back to the terminal.
+
+## How the example code is organized
+
+The book comes with example files, homework starters and solutions for
+every chapter. The easiest way to get them is to download them all at
+once: download [`python-101-files.zip`](../python-101-files.zip). Your
+browser saves it in your **Downloads** folder. Then unpack it into the
+working folder.
+
+Windows: open **File Explorer**, go to **Downloads**, and move
+`python-101-files.zip` into `C:\Workspace\Python` (drag it there, or cut
+and paste it). Right-click the file in `C:\Workspace\Python` and choose
+**Extract All...**. Windows suggests a new folder ending in
+`\python-101-files`: delete that part, so the box says
+`C:\Workspace\Python`, and click **Extract**.
+
+Ubuntu: in the VS Code terminal, inside the working folder, type:
+
+```bash
+unzip ~/Downloads/python-101-files.zip
+```
+
+If the terminal says `Command 'unzip' not found`, install it with
+`sudo apt install unzip` and run the `unzip` command again. You can also
+open the **Files** app, right-click the zip file, choose **Extract**, and
+move the two folders it makes into `~/Workspace/Python`.
+
+Your working folder now holds two folders, `exercises` and `projects`
+(plus `hello.py`). You see them in the **Explorer** panel on the left
+side of VS Code. Click a folder there to open it, and click a file to open
+it in the editor.
 
 Every chapter with code gets a matching folder under `exercises/`,
 **numbered to match the chapter**: Chapter 7's code is in
@@ -146,18 +342,27 @@ Each chapter's folder holds three kinds of file:
 - **A `homework/` folder** with a starter file for each homework
   problem, like `exercises/08/homework/01-annotate.py`.
 - **A `homework/solutions/` folder** with a worked answer for every
-  homework problem. Try the homework yourself first — the answers are
+  homework problem. Try the homework yourself first: the answers are
   there for when you get stuck or want to check your work.
 
-When a chapter says "open `exercises/08/homework/01-annotate.py`",
-find that file in the Exercises section, download it, and save it in
-the same path inside your `python-work` folder.
+Every command in the book is typed in the working folder, with the path
+to the file, for example `python exercises/07/01-hello.py`.
+
+You can also browse the [exercise files](../exercises/) online and save a
+single file: right-click its link and choose **Save link as...**. Save it
+in the same place inside your working folder, for example
+`exercises/08/homework/01-annotate.py`. The name must end in `.py`. On
+Windows, check the name after saving: Windows hides the end of file names
+by default, and a file saved as `01-annotate.py.txt` still looks like
+`01-annotate.py`. To see the full names, open **File Explorer** and turn
+on **View → Show → File name extensions**.
 
 ## What this chapter did not cover
 
-- **pygame.** The final part of the book covers pygame for making
-  graphical games. For now, everything runs as plain text programs in the
-  terminal.
-- **Other editors.** Others work fine (Notepad++, Sublime Text, IDLE),
-  but the book assumes VS Code from here on. With a different editor the
-  keyboard shortcuts change, but the code is identical.
+- **pygame.** The final part of the book uses pygame to make games with
+  graphics. Chapter 31 installs it. For now, everything runs as plain
+  text programs in the terminal.
+- **Other editors.** Others work fine (for example IDLE or Sublime Text),
+  but the book assumes VS Code from here on.
+  With a different editor the keyboard shortcuts change, but the code is
+  identical.

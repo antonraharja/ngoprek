@@ -13,11 +13,13 @@ computer reads the steps in order, top to bottom, and does each one.
 You already know how to write a list of steps. A recipe is a list of
 steps for a person:
 
-    1. Put two slices of bread in the toaster.
-    2. Push the lever down.
-    3. Wait two minutes.
-    4. Take the bread out.
-    5. Spread butter on the toast.
+```text
+1. Put two slices of bread in the toaster.
+2. Push the lever down.
+3. Wait two minutes.
+4. Take the bread out.
+5. Spread butter on the toast.
+```
 
 A program is the same idea, but the instructions are for a computer,
 not a person.
@@ -57,8 +59,10 @@ food*, close the door, press start.)
 Code is just text in a file. Here is a tiny program written in Python,
 the language you will learn in this book:
 
-    name = "Keiko"
-    print("Hello, " + name)
+```python
+name = "Keiko"
+print("Hello, " + name)
+```
 
 You are not expected to understand that yet — by the end of Chapter 11
 you will read every word. The point now is that *code is not a wall of
@@ -97,11 +101,13 @@ to write code.
 
 A person wrote these steps for "make a cup of tea":
 
-    1. Boil some water.
-    2. Get a tea bag.
-    3. Put it in a mug.
-    4. Make it the right strength.
-    5. Add milk if you want.
+```text
+1. Boil some water.
+2. Get a tea bag.
+3. Put it in a mug.
+4. Make it the right strength.
+5. Add milk if you want.
+```
 
 Three of those steps are too vague for a computer to follow as
 written. Write the three step numbers down and, for each one,
@@ -119,7 +125,9 @@ person could do it without asking a question.
 
 A program for "make pancakes" includes this step:
 
-    Pour half of the bowl's contents into the pan.
+```text
+Pour half of the bowl's contents into the pan.
+```
 
 If a friend doubled the recipe (so the bowl is twice as full), would
 this step still produce the right amount of pancake batter? Why or

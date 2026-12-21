@@ -1,8 +1,8 @@
 # Homework 33, problem 1: key reporter.
 #
-# Report which key is currently held. Use pygame.key.get_pressed() to detect
-# held keys. When no key is held, report "no key". Print the message to the
-# terminal each frame (text rendering comes in chapter 35).
+# In every frame, print which of these keys are held: the four arrow keys
+# and Space. Use pygame.key.get_pressed(). If none of them is held, print
+# "no key". Text in the window comes in Chapter 35.
 #
 # Run with: python exercises/33/homework/01-key-reporter.py
 
@@ -19,7 +19,7 @@ while running:
         if event.type == pygame.QUIT:
             running = False
 
-    # TODO: check pygame.key.get_pressed() and print the held keys or "no key"
+    # Your code goes here: check pygame.key.get_pressed() and print the held keys or "no key"
 
     screen.fill((30, 30, 30))
     pygame.display.flip()

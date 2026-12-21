@@ -1,16 +1,21 @@
-# Homework 22, problem 3 -- solution.
+# Homework 22, problem 2 -- solution: Insert and remove.
+#
+# Run with: python exercises/22/homework/solutions/03-insert-remove.py
 
 fruits = ["apple", "banana", "cherry"]
+print("Start:          ", fruits)
 
-def show(label):
-    print(f"{label}: {', '.join(fruits)}")
-
-show("Start          ")
 fruits.append("date")
-show("After append   ")
+print("After append:   ", fruits)
+
 fruits.insert(0, "apricot")
-show("After insert@0 ")
+print("After insert 0: ", fruits)
+
 fruits.pop()
-show("After pop      ")
+print("After pop:      ", fruits)
+
 fruits.pop(1)
-show("After pop@1    ")
+print("After pop 1:    ", fruits)
+
+fruits.remove("cherry")
+print("After remove:   ", fruits)

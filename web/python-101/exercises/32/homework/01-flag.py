@@ -1,7 +1,7 @@
 # Homework 32, problem 1: flag.
 #
-# Draw a simple three-stripe flag filling most of the window. Each stripe
-# should be a different colour. Use pygame.draw.rect for each stripe.
+# Draw a flag with three horizontal stripes that fill the window. Each
+# stripe has a different color. Use pygame.draw.rect for each stripe.
 #
 # Run with: python exercises/32/homework/01-flag.py
 
@@ -18,9 +18,9 @@ while running:
         if event.type == pygame.QUIT:
             running = False
 
-    screen.fill((255, 255, 255))
+    screen.fill((64, 64, 64))
 
-    # TODO: draw the three stripes here
+    # Your code goes here: draw the three stripes
     pygame.display.flip()
     clock.tick(60)
 

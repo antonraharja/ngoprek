@@ -2,12 +2,13 @@
 
 The previous chapter showed you flowcharts with actions, questions,
 and loops. This chapter zooms out and gives those three patterns
-their proper names. Once you can see them, every program in the rest
-of the book will be made of them, and only them.
+their proper names. Once you can see them, you will find them in
+every program in the rest of the book.
 
-Yes — every program. There is no fourth one. People have studied
-this for sixty years and the answer always comes back the same:
-every program is built from three patterns.
+Any step-by-step program can be built from these three patterns.
+Programming languages add tools on top of them, such as functions
+(Chapter 21), which give a group of steps a name. Those tools help
+you organize the three patterns; they do not replace them.
 
 ## The three patterns
 
@@ -40,18 +41,23 @@ E c d
 E d done
 ```
 
-You used sequence in the brush-your-teeth flowchart in Chapter 02.
+You used sequence in the brush-your-teeth flowchart in Chapter 2.
 It is the simplest pattern and the easiest to write. It is also the
-only pattern in this book's first code project — the ASCII Name Banner —
-which is nothing but a long sequence of `print` calls.
+only pattern in this book's first code project, the ASCII Name Banner
+in Part 2. **ASCII** is the basic set of characters on a keyboard:
+letters, digits, and symbols such as `+`, `-` and `|`. **ASCII art**
+is a picture drawn with those characters. The banner is nothing but a
+long sequence of `print` calls, one line of the picture each.
 
 **You will write this in code in Chapter 7.** A sequence in Python is
 just one line after another:
 
-    print("Put bread in toaster")
-    print("Push the lever down")
-    print("Wait two minutes")
-    print("Take the bread out")
+```python
+print("Put bread in toaster")
+print("Push the lever down")
+print("Wait two minutes")
+print("Take the bread out")
+```
 
 That is literally a sequence flowchart, written down.
 
@@ -88,11 +94,13 @@ exist, create it. If the player reaches a coin, add 1 to the score.*
 **You will write this in code in Chapter 16.** A decision in Python
 looks like this:
 
-    if door_is_locked:
-        find_the_key()
-        unlock_it()
-    else:
-        open_it()
+```python
+if door_is_locked:
+    find_the_key()
+    unlock_it()
+else:
+    open_it()
+```
 
 Same shape: question on top, two paths, joined at the end.
 
@@ -127,9 +135,10 @@ Every loop has the same parts:
 If a loop is missing the *moves toward the stop* part, it never
 ends. That is a bug called an **infinite loop**, and it is the most
 common bug in early programs. If your program seems frozen, you
-probably wrote one. (Use **Ctrl + C** in the terminal to stop it.)
+probably wrote one. Once you run programs on the computer, you can
+stop a stuck one with **Ctrl + C**; Chapter 15 shows how.
 
-You used repetition in the press-ups challenge in Chapter 02. Real
+You used repetition in the push-up challenge in Chapter 2. Real
 programs use loops to *go through every item in a list, draw every
 frame of an animation, ask the user again until they type a valid
 answer*.
@@ -137,10 +146,14 @@ answer*.
 **You will write this in code in Chapter 18.** A loop in Python looks
 like this:
 
-    for i in range(1, 11):
-        print("Push-up " + str(i))
+```python
+for i in range(1, 11):
+    print("Push-up " + str(i))
+```
 
-Ten lines of output from two lines of code. Loops are how
+`range(1, 11)` counts from 1 to 10; Chapter 4 explains why the
+second number is 11. Ten lines of output from two lines of code.
+Loops are how
 programs do work too big to write out by hand.
 
 ## Mixing the three

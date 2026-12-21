@@ -10,7 +10,12 @@ attempts = 0
 print("I am thinking of a number between 1 and 100.")
 
 while True:
-    guess = int(input("Guess: "))
+    text = input("Guess: ").strip()
+    if not text.isdigit():
+        print("Please type a whole number.")
+        continue
+
+    guess = int(text)
     attempts = attempts + 1
 
     if guess < target:
@@ -18,5 +23,6 @@ while True:
     elif guess > target:
         print("Too high.")
     else:
-        print(f"Correct! You got it in {attempts} attempts.")
+        word = "attempt" if attempts == 1 else "attempts"
+        print(f"Correct! You got it in {attempts} {word}.")
         break

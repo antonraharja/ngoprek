@@ -1,15 +1,17 @@
 # 33. Event dan input
 
-Game yang mengabaikan keyboard dan mouse hanyalah screensaver. Bab ini
-membahas cara pygame mengumpulkan input dan cara meresponsnya.
+Game yang mengabaikan keyboard dan mouse hanyalah gambar bergerak. Bab
+ini menunjukkan bagaimana pygame mengumpulkan input dan bagaimana
+program kamu bereaksi terhadapnya.
 
-## Antrian event
+## Event queue
 
-Setiap kali sesuatu terjadi — penekanan tombol, klik mouse, pengguna menutup
-jendela — pygame menyimpannya di **antrian event** internal. Di awal setiap
-frame, `pygame.event.get()` menguras antrian tersebut dan mengembalikan list
-objek `Event`. Kamu me-loop melalui list dan memeriksa atribut `.type` setiap
-event:
+Setiap kali sesuatu terjadi (tombol ditekan, mouse diklik, pemain
+menutup jendela), pygame menyimpan sebuah **event** di sebuah antrean
+yang disebut **event queue**. Di setiap frame, `pygame.event.get()`
+mengambil semua event yang menunggu dari antrean dan mengembalikannya
+sebagai list. Kamu menjalankan loop pada list itu dan memeriksa
+attribute `.type` setiap event:
 
 ```python
 for event in pygame.event.get():
@@ -17,68 +19,116 @@ for event in pygame.event.get():
         running = False
 ```
 
-Jika kamu tidak pernah memanggil `pygame.event.get()`, antrian akan penuh dan
-jendela berhenti merespons tombol X.
+Panggil `pygame.event.get()` sekali di setiap frame. Program yang
+berhenti membaca event juga berhenti menjawab sistem operasi: tombol X
+tidak bereaksi, Windows menambahkan **(Not Responding)** ke title bar,
+dan Ubuntu menampilkan dialog yang mengatakan program tidak merespons.
+Loop `while` panjang di dalam game loop atau pemanggilan `input()` di
+dalam game loop menyebabkan hal ini.
 
 ## Event keyboard: KEYDOWN dan KEYUP
 
-`pygame.KEYDOWN` terpicu **sekali** saat tombol ditekan. `pygame.KEYUP`
-terpicu **sekali** saat tombol dilepas.
+`pygame.KEYDOWN` terjadi **sekali** saat sebuah tombol ditekan.
+`pygame.KEYUP` terjadi **sekali** saat tombol itu dilepas. Untuk
+keduanya, `event.key` menyatakan tombol mana. `event.key` adalah angka,
+dan untuk beberapa tombol angkanya sangat besar (panah kiri adalah
+`1073741904`), jadi cetak dengan `pygame.key.name(event.key)`, yang
+memberikan nama yang mudah dibaca seperti `left` atau `space`.
+
+Ini `exercises/33/02-key-events.py`:
 
 ```python
-for event in pygame.event.get():
-    if event.type == pygame.QUIT:
-        running = False
-    if event.type == pygame.KEYDOWN:
-        print(f"key pressed: {event.key}")
-    if event.type == pygame.KEYUP:
-        print(f"key released: {event.key}")
+import pygame
+
+pygame.init()
+screen = pygame.display.set_mode((800, 600))
+pygame.display.set_caption("Key events")
+clock = pygame.time.Clock()
+
+running = True
+while running:
+    for event in pygame.event.get():
+        if event.type == pygame.QUIT:
+            running = False
+        if event.type == pygame.KEYDOWN:
+            print(f"pressed: {pygame.key.name(event.key)}")
+            if event.key == pygame.K_SPACE:
+                print("jump")
+            if event.key == pygame.K_ESCAPE:
+                running = False
+        if event.type == pygame.KEYUP:
+            print(f"released: {pygame.key.name(event.key)}")
+
+    screen.fill((30, 30, 30))
+    pygame.display.flip()
+    clock.tick(60)
+
+pygame.quit()
 ```
 
-`event.key` adalah konstanta integer. pygame menyediakan konstanta bernama
-untuk setiap tombol:
+Jalankan:
 
-| Konstanta         | Tombol          |
-|-------------------|-----------------|
-| `pygame.K_LEFT`   | Panah kiri      |
-| `pygame.K_RIGHT`  | Panah kanan     |
-| `pygame.K_UP`     | Panah atas      |
-| `pygame.K_DOWN`   | Panah bawah     |
-| `pygame.K_SPACE`  | Spasi           |
-| `pygame.K_RETURN` | Enter           |
-| `pygame.K_ESCAPE` | Escape          |
-| `pygame.K_a`      | Tombol A        |
-| `pygame.K_z`      | Tombol Z        |
-| `pygame.K_0`      | Angka 0         |
-| `pygame.K_9`      | Angka 9         |
-
-Konstanta huruf adalah huruf kecil: `pygame.K_a` sampai `pygame.K_z`.
-
-**`KEYDOWN` terpicu sekali per penekanan.** Tidak berulang saat tombol
-ditahan. Ini membuatnya cocok untuk aksi satu kali seperti melompat atau
-mengalihkan menu:
-
-```python
-if event.type == pygame.KEYDOWN:
-    if event.key == pygame.K_SPACE:
-        jump()         # dipanggil sekali, bukan 60 kali per detik
-    if event.key == pygame.K_ESCAPE:
-        running = False
+```bash
+python exercises/33/02-key-events.py
 ```
+
+Klik jendelanya supaya jendela itu menerima keyboard, lalu tekan dan
+lepas panah kiri, tombol spasi, dan tombol A, lalu tekan Escape.
+Jendela itu harus jadi jendela yang aktif: tekanan tombol masuk ke
+jendela mana pun yang sedang aktif, dan terminal adalah jendela yang
+lain.
+
+Output:
+
+```text
+pressed: left
+released: left
+pressed: space
+jump
+released: space
+pressed: a
+released: a
+pressed: escape
+```
+
+Untuk memeriksa tombol tertentu, bandingkan `event.key` dengan
+konstanta bernama:
+
+| Konstanta         | Tombol       |
+|-------------------|--------------|
+| `pygame.K_LEFT`   | Panah kiri   |
+| `pygame.K_RIGHT`  | Panah kanan  |
+| `pygame.K_UP`     | Panah atas   |
+| `pygame.K_DOWN`   | Panah bawah  |
+| `pygame.K_SPACE`  | Spasi        |
+| `pygame.K_RETURN` | Enter        |
+| `pygame.K_ESCAPE` | Escape       |
+| `pygame.K_a`      | Tombol A     |
+| `pygame.K_z`      | Tombol Z     |
+| `pygame.K_0`      | Tombol 0     |
+| `pygame.K_9`      | Tombol 9     |
+
+Konstanta huruf ditulis dengan huruf kecil: `pygame.K_a` sampai
+`pygame.K_z`.
+
+`KEYDOWN` terjadi sekali per tekan. Event ini tidak berulang selama
+tombol ditahan. Itu cocok untuk aksi sekali jalan seperti melompat,
+menembak, atau membuka menu. Di contoh tadi, `print("jump")` mewakili
+kode yang akan dijalankan game sungguhan.
 
 ::: try-this
 Buka `exercises/33/01-print-key.py`. Di event loop, tambahkan handler
-`KEYDOWN` yang mencetak `f"pressed: {pygame.key.name(event.key)}"`.
-`pygame.key.name(key)` mengonversi konstanta tombol menjadi string yang
-bisa dibaca manusia seperti `"left"` atau `"space"`. Jalankan program dan
-tekan beberapa tombol.
+`KEYDOWN` yang mencetak nama dan angkanya:
+`f"pressed: {pygame.key.name(event.key)} {event.key}"`. Jalankan dan
+tekan beberapa huruf dan tombol panah. Lalu tahan satu tombol selama
+dua detik: berapa baris yang tercetak?
 :::
 
-## Input terus-menerus: `pygame.key.get_pressed()`
+## Tombol yang ditahan: `pygame.key.get_pressed()`
 
-`KEYDOWN` tidak praktis untuk gerakan karena hanya terpicu sekali. Jika kamu
-ingin karakter terus bergerak selama pemain menahan tombol, gunakan
-`pygame.key.get_pressed()`:
+Untuk gerakan, satu event per tekan tidak cukup. Karakter harus terus
+bergerak selama pemain menahan tombol. `pygame.key.get_pressed()`
+memberi tahu kamu tombol mana yang sedang ditekan *saat ini*:
 
 ```python
 keys = pygame.key.get_pressed()
@@ -88,55 +138,89 @@ if keys[pygame.K_RIGHT]:
     x += 5
 ```
 
-`x -= 5` adalah singkatan dari `x = x - 5`; `x += 5` adalah singkatan dari `x = x + 5`.
-
-`pygame.key.get_pressed()` mengembalikan sebuah sequence di mana setiap
-posisi adalah `True` jika tombol itu sedang ditahan dan `False` jika tidak.
-Panggil sekali per frame di bagian **perbarui state** dari loop (bukan di
-dalam event loop). Karena diperiksa setiap frame, gerakan menjadi mulus.
+`keys[pygame.K_LEFT]` bernilai `True` selama panah kiri ditahan dan
+`False` kalau tidak. Panggil `get_pressed()` sekali per frame di langkah
+update, setelah loop `for event`, bukan di dalamnya. Karena diperiksa
+setiap frame, gerakannya mulus.
 
 ::: note
-**KEYDOWN vs get_pressed — kapan menggunakan masing-masing.**
+**KEYDOWN atau get_pressed?**
 
-- `KEYDOWN`: aksi satu kali yang seharusnya terjadi tepat sekali per penekanan
-  (lompat, tembak, alihkan).
-- `get_pressed`: aksi terus-menerus yang seharusnya berulang setiap frame
-  tombol ditahan (jalan kiri, percepat, gulir).
+- `KEYDOWN`: aksi yang terjadi tepat sekali per tekan (melompat,
+  menembak, jeda).
+- `get_pressed`: aksi yang berulang di setiap frame selama tombol
+  ditahan (berjalan, berbelok, mempercepat).
 :::
 
 ## Event mouse
 
-`pygame.MOUSEBUTTONDOWN` terpicu saat tombol mouse ditekan.
+`pygame.MOUSEBUTTONDOWN` terjadi saat tombol mouse ditekan, dan
+`pygame.MOUSEBUTTONUP` saat tombol itu dilepas. Keduanya punya dua
+attribute:
 
-```python
-if event.type == pygame.MOUSEBUTTONDOWN:
-    print(f"click at {event.pos}, button {event.button}")
-```
+- `event.pos`: tuple `(x, y)`, posisi mouse saat itu.
+- `event.button`: tombol mana. `1` adalah kiri, `2` adalah tengah
+  (menekan roda ke bawah), `3` adalah kanan. Memutar roda juga
+  membuat event tombol: `4` untuk ke atas dan `5` untuk ke bawah.
 
-- `event.pos` — tuple `(x, y)` posisi kursor saat klik terjadi.
-- `event.button` — tombol mana: `1` = kiri, `2` = roda gulir tengah,
-  `3` = kanan.
-
-`pygame.MOUSEBUTTONUP` terpicu saat tombol dilepas (atribut yang sama).
-
-Untuk mendapatkan posisi mouse saat ini kapan saja (bukan hanya saat klik):
+Untuk membaca posisi mouse kapan saja, bukan hanya saat diklik:
 
 ```python
 mx, my = pygame.mouse.get_pos()
 ```
 
-Ini berguna untuk menggambar sesuatu yang mengikuti kursor:
+Ini `exercises/33/03-mouse-events.py`. Program ini mencetak setiap
+tekanan tombol mouse dan menggambar titik kuning yang mengikuti mouse:
 
 ```python
-# Di bagian gambar:
-mx, my = pygame.mouse.get_pos()
-pygame.draw.circle(screen, (255, 255, 0), (mx, my), 10)
+import pygame
+
+pygame.init()
+screen = pygame.display.set_mode((800, 600))
+pygame.display.set_caption("Mouse events")
+clock = pygame.time.Clock()
+
+running = True
+while running:
+    for event in pygame.event.get():
+        if event.type == pygame.QUIT:
+            running = False
+        if event.type == pygame.MOUSEBUTTONDOWN:
+            print(f"button {event.button} at {event.pos}")
+
+    # Draw a small circle where the mouse is now
+    mx, my = pygame.mouse.get_pos()
+    screen.fill((30, 30, 30))
+    pygame.draw.circle(screen, (255, 255, 0), (mx, my), 10)
+    pygame.display.flip()
+    clock.tick(60)
+
+pygame.quit()
+```
+
+Jalankan:
+
+```bash
+python exercises/33/03-mouse-events.py
+```
+
+Satu klik kiri, satu klik kanan, dan satu putaran roda ke atas, semuanya
+di titik yang sama, mencetak ini.
+
+Output:
+
+```text
+button 1 at (412, 230)
+button 3 at (412, 230)
+button 4 at (412, 230)
 ```
 
 ## Menggabungkan input
 
-Ini adalah program yang menggerakkan kotak dengan tombol panah, mengubah
-warnanya dengan spasi, dan mencetak posisi mouse saat klik kiri:
+`exercises/33/04-input-demo.py` menggerakkan persegi dengan tombol
+panah, mengubahnya menjadi biru selama Spasi ditahan, dan mencetak
+posisi mouse saat klik kiri. Perhatikan empat langkah game loop dari
+Bab 31.
 
 ```python
 import pygame
@@ -146,27 +230,28 @@ screen = pygame.display.set_mode((800, 600))
 pygame.display.set_caption("Input demo")
 clock = pygame.time.Clock()
 
-x, y = 370, 270
+x = 370
+y = 270
 size = 60
 color = (255, 50, 50)
 
 running = True
 while running:
-    # 1. Event
+    # 1. Events
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             running = False
         if event.type == pygame.KEYDOWN:
             if event.key == pygame.K_SPACE:
-                color = (50, 50, 255)   # jadi biru saat spasi ditekan
+                color = (50, 50, 255)   # turn blue on spacebar
         if event.type == pygame.KEYUP:
             if event.key == pygame.K_SPACE:
-                color = (255, 50, 50)   # kembali merah saat dilepas
+                color = (255, 50, 50)   # back to red when released
         if event.type == pygame.MOUSEBUTTONDOWN:
             if event.button == 1:
                 print(f"clicked at {event.pos}")
 
-    # 2. Perbarui
+    # 2. Update
     keys = pygame.key.get_pressed()
     if keys[pygame.K_LEFT]:
         x -= 4
@@ -177,44 +262,66 @@ while running:
     if keys[pygame.K_DOWN]:
         y += 4
 
-    # 3. Gambar
+    # 3. Draw
     screen.fill((30, 30, 30))
     pygame.draw.rect(screen, color, (x, y, size, size))
 
-    # 4. Flip
+    # 4. Show
     pygame.display.flip()
     clock.tick(60)
 
 pygame.quit()
 ```
 
+Jalankan:
+
+```bash
+python exercises/33/04-input-demo.py
+```
+
+Satu klik kiri mencetak ini.
+
+Output:
+
+```text
+clicked at (412, 230)
+```
+
+Persegi itu bisa keluar dari jendela kalau kamu menahan tombol panah
+cukup lama. Bab 34 menghentikannya di tepi.
+
 ## Pekerjaan Rumah
 
 ::: homework
-### Soal 1 — Pelapor tombol
+### Soal 1: Pelapor tombol
 
-Buka `exercises/33/homework/01-key-reporter.py`. Tampilkan tombol mana yang sedang ditahan. Gunakan `pygame.key.get_pressed()` untuk mendeteksi tombol yang ditahan. Saat tidak ada tombol yang ditahan, tampilkan `"no key"`. Cetak pesannya ke terminal setiap frame (rendering teks ada di bab 35).
+Buka `exercises/33/homework/01-key-reporter.py`. Di setiap frame, cetak
+tombol mana di antara tombol-tombol ini yang sedang ditahan: keempat
+tombol panah dan Spasi. Pakai `pygame.key.get_pressed()`. Kalau tidak
+ada yang ditahan, cetak `no key`. Hasil cetak muncul di terminal; teks
+di jendela dibahas di Bab 35.
 
-### Soal 2 — Penghitung klik
+### Soal 2: Penghitung klik
 
 Buka `exercises/33/homework/02-click-counter.py`. Hitung berapa kali
-pengguna mengklik kiri di jendela. Cetak hitungannya ke terminal setiap
-kali bertambah.
+pemain mengklik kiri di jendela. Cetak hitungannya setiap kali
+bertambah.
 
-### Soal 3 — Penggerak panah
+### Soal 3: Penggerak dengan panah
 
-Buka `exercises/33/homework/03-arrow-mover.py`. Sebuah lingkaran dimulai
-di tengah. Tombol panah menggerakkannya secara terus-menerus (`get_pressed`).
-Menekan Escape mengakhiri program. Cetak `"moved"` ke terminal setiap frame
-lingkaran sedang bergerak.
+Buka `exercises/33/homework/03-arrow-mover.py`. Sebuah lingkaran mulai
+di tengah. Tombol panah menggerakkannya selama ditahan (`get_pressed`).
+Menekan Escape mengakhiri program. Cetak `moved` di setiap frame saat
+lingkaran bergerak.
 
-### Tantangan — Pengikut mouse
+### Tantangan: Pengikut mouse
 
-Buka `exercises/33/homework/04-mouse-follower.py`. Gambar lingkaran kecil
-di posisi mouse saat ini setiap frame sehingga mengikuti kursor. Saat tombol
-mouse kiri ditahan (periksa `pygame.MOUSEBUTTONDOWN` dan `MOUSEBUTTONUP`
-untuk melacak kondisi ditahan), ubah warna lingkaran.
+Buka `exercises/33/homework/04-mouse-follower.py`. Gambar lingkaran
+kecil di posisi mouse di setiap frame, supaya lingkaran itu mengikuti
+mouse. Selama tombol kiri ditahan, gambar dengan warna yang berbeda.
+Pakai `MOUSEBUTTONDOWN` dan `MOUSEBUTTONUP` untuk mencatat apakah
+tombolnya sedang ditahan.
 :::
 
-Macet atau sudah selesai? Buka
+Buntu atau sudah selesai? Buka
 [halaman solusi pekerjaan rumah](33-events-and-input-solutions.md).

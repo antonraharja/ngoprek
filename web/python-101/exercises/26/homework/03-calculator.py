@@ -7,7 +7,7 @@
 #   mul(n)           -- multiplies by n
 #   show()           -- prints "Value: <value>"
 #
-# Chain a few calls and confirm the value updates.
+# Make a few calls in a row and check that the value changes.
 #
 # Run with: python exercises/26/homework/03-calculator.py
 

@@ -1,111 +1,143 @@
 # 30. Designing a small class
 
-You can build classes, make instances, and inherit. This last chapter
-of Part 6 is not about new syntax — it is about *taste*: designing a
-class that is pleasant and safe to use. The big idea, **encapsulation**,
-is simpler than it sounds.
+You can build classes, make many instances, and inherit. This last
+chapter of Part 6 adds almost no new syntax. It is about designing a class
+that is safe and easy to use. The main idea has a long name,
+**encapsulation**, but it is simple.
 
-## Encapsulation: let the methods guard the data
+## Let the methods guard the data
 
 Encapsulation means keeping an object's data valid by changing it only
-through its own methods. The outside world asks the object to do things;
-it never reaches in to scramble the fields.
+through its own methods. Other code asks the object to do things; it does
+not reach in and change the attributes directly.
 
-Here is an `Account`. The balance should never go negative, and you
-cannot deposit a negative amount. The *methods* enforce those rules:
+Here is a bank account. The balance must never go negative, and a deposit
+must be a positive amount. The methods check those rules:
 
 ```python
 class Account:
     def __init__(self, owner):
         self.owner = owner
-        self.balance = 0
+        self._balance = 0
 
     def deposit(self, amount):
         if amount > 0:
-            self.balance = self.balance + amount
+            self._balance = self._balance + amount
 
     def withdraw(self, amount):
-        if amount > 0 and amount <= self.balance:
-            self.balance = self.balance - amount
-            return True        # success
-        return False           # not enough money, or a silly amount
+        if amount > 0 and amount <= self._balance:
+            self._balance = self._balance - amount
+            return True
+        return False
 
     def get_balance(self):
-        return self.balance
-```
+        return self._balance
 
-Using it:
 
-```python
 acc = Account("Keiko")
 acc.deposit(100)
 acc.withdraw(30)
-print(acc.get_balance())     # 70
+print(acc.get_balance())
 
-print(acc.withdraw(1000))    # False  (refused: not enough)
-print(acc.get_balance())     # 70     (unchanged)
+print(acc.withdraw(1000))
+print(acc.get_balance())
 ```
 
-The account cannot reach an impossible state as long as every change goes
-through a method that checks first. Python does not stop outside code
-writing `acc.balance = -500`, and doing so breaks that guarantee. So the
-deal is: *talk to the object through its methods*.
+Output:
 
-## A clean public surface
+```text
+70
+False
+70
+```
+
+`withdraw` returns `True` when it worked and `False` when it refused, so
+the caller can tell what happened. The refused withdrawal left the
+balance at `70`.
+
+As long as every change goes through a method that checks first, the
+account cannot reach an impossible state.
+
+## The underscore: "use the methods"
+
+The balance is stored in `self._balance`, not `self.balance`. A name that
+starts with one underscore is a signal to other programmers: *this is
+internal; do not use it from outside the class, use the methods*.
+Chapter 25 used the same convention for helper functions in a module.
+
+Python does not enforce it. `acc._balance = -500` still works and breaks
+the rule. The underscore only makes the mistake easy to see: code outside
+the class that writes `._something` is breaking the deal.
+
+`owner` has no underscore. Reading it from outside, as in
+`print(acc.owner)`, is fine.
+
+## A small public side
 
 Think of a class as having two sides:
 
-- The **inside** — its fields and helper logic. Details that may change.
-- The **outside** — the methods other code calls. A small, clear set of
-  actions: `deposit`, `withdraw`, `get_balance`.
+- The **inside**: attributes like `_balance`, and any helper logic.
+  Details that may change later.
+- The **outside**: the methods other code calls. Here: `deposit`,
+  `withdraw` and `get_balance`.
 
-A good class keeps the outside small and obvious. A user of your
-`Account` needs only three verbs; they never need to know the balance
-lives in a field called `balance`. Store it in cents tomorrow, and as
-long as the three methods behave the same, nothing else breaks.
+Keep the outside small and clear. Someone using `Account` needs three
+methods and does not need to know how the balance is stored. If you later
+store it in cents, as a whole number, only the inside changes; every
+program that uses the three methods keeps working.
 
-## Name methods as actions
+## Names: verbs for methods, nouns for attributes
 
 Methods *do* things, so name them with verbs: `deposit`, `withdraw`,
-`move`, `attack`, `reset`. Fields *hold* things, so name them with
-nouns: `balance`, `name`, `hp`. `acc.withdraw(30)` should read like an
-instruction — it is one.
+`move`, `attack`, `reset`. Attributes *hold* things, so name them with
+nouns: `balance`, `name`, `hp`. `acc.withdraw(30)` reads like an
+instruction, and it is one.
+
+Do not use the name of a built-in function, such as `max`, `min`, `sum`,
+`list` or `round`, for a parameter, attribute or method. A parameter
+called `max` hides the `max()` function inside that method. Write
+`max_hp` or `limit` instead.
 
 ::: try-this
-Open `exercises/30/01-account.py`. It has the `Account` class. Add a
-`can_afford(amount)` method that returns `True` if the balance is at
-least `amount`, without changing it. Use it before a withdraw.
+Open `exercises/30/01-account.py`. Add a `can_afford(amount)` method that
+returns `True` if the balance is at least `amount`, without changing it.
+Use it in an `if` before a withdraw.
 :::
 
 ## Three questions for any class
 
 When you design a class, ask:
 
-1. **What does it *know*?** → its fields (an account knows its balance).
-2. **What can it *do*?** → its methods (deposit, withdraw, check).
-3. **What must always stay true?** → the rules the methods protect (the
-   balance is never negative).
+1. **What does it know?** Its attributes: an account knows its owner and
+   balance.
+2. **What can it do?** Its methods: deposit, withdraw, report the
+   balance.
+3. **What must always stay true?** The rules the methods protect: the
+   balance is never negative.
 
-Answer those three and the class almost writes itself.
+Answer those three before you write code, and most of the class follows.
 
 ## Homework
 
-Homework files: `exercises/30/homework/`.
+Homework files: `exercises/30/homework/`. Store the object's state in
+attributes that start with an underscore.
 
 ::: homework
-### Problem 1 — Counter class
+### Problem 1 — Locked door
 
-Open `exercises/30/homework/01-counter.py`. Design a `Counter` that
-starts at `0` with `increment()`, `get()`, and `reset()`. The count
-must change only through those methods. Show it counting, reading, and
-resetting.
+Open `exercises/30/homework/01-door.py`. Design a `Door` that starts
+closed and locked, with a secret code. `unlock(code)` unlocks it only
+with the right code; `lock()` locks it, but only if it is closed;
+`open()` opens it only if it is unlocked; `close()` closes it;
+`is_open()` reports. Methods that can refuse return `True` or `False`.
+The rule to protect: a locked door is never open.
 
 ### Problem 2 — Clamped health
 
 Open `exercises/30/homework/02-health.py`. Design a `Health` class with
-a `max`. `heal(n)` raises health but never above `max`; `damage(n)`
+a `max_hp`. `heal(n)` raises health but never above `max_hp`; `damage(n)`
 lowers it but never below `0`; `get()` reads it. The rule to protect:
-health stays between `0` and `max`.
+health stays between `0` and `max_hp`.
 
 ### Problem 3 — Light switch
 
@@ -115,10 +147,11 @@ off, toggle a few times, and print the state after each.
 
 ### Challenge — Stack with a guard
 
-Open `exercises/30/homework/04-stack.py`. Design a `Stack` with
-`push(v)`, `pop()`, and `size()`. The rule to protect: `pop()` on an
-empty stack must not crash — return `None` instead. Show it working,
-including a `pop` on an empty stack.
+Open `exercises/30/homework/04-stack.py`. Redesign your Chapter 26
+`Stack` so it cannot crash: `pop()` and `peek()` on an empty stack return
+`None` instead of raising an `IndexError`. Store the list in `_items` and
+add an `is_empty()` method. Show it working, including a `pop` on an
+empty stack.
 :::
 
 Stuck or finished? Open the

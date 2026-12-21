@@ -2,12 +2,13 @@
 
 Bab sebelumnya menunjukkan kepadamu flowchart dengan aksi, pertanyaan,
 dan loop. Bab ini memperbesar tampilan dan memberi tiga pola tersebut
-nama yang benar. Begitu kamu bisa melihatnya, setiap program dalam sisa
-buku ini akan dibuat darinya, dan hanya darinya.
+nama yang benar. Begitu kamu bisa melihatnya, kamu akan menemukannya
+di setiap program dalam sisa buku ini.
 
-Ya — setiap program. Tidak ada pola keempat. Orang-orang telah mempelajari
-ini selama enam puluh tahun dan jawabannya selalu sama:
-setiap program dibangun dari tiga pola.
+Program langkah-demi-langkah apa pun bisa dibangun dari tiga pola ini.
+Bahasa pemrograman menambahkan alat di atasnya, misalnya fungsi
+(Bab 21), yang memberi nama pada sekelompok langkah. Alat-alat itu
+membantumu mengatur tiga pola tersebut; mereka tidak menggantikannya.
 
 ## Tiga polanya
 
@@ -40,18 +41,24 @@ E c d
 E d done
 ```
 
-Kamu menggunakan sequence dalam flowchart sikat gigi di Bab 02.
+Kamu menggunakan sequence dalam flowchart sikat gigi di Bab 2.
 Ini adalah pola paling sederhana dan paling mudah untuk ditulis. Ini juga
-satu-satunya pola dalam proyek kode pertama buku ini — Banner Nama —
-yang tidak lain hanyalah sequence panjang panggilan `print`.
+satu-satunya pola dalam proyek kode pertama buku ini, Banner Nama di
+Bagian 2. Banner itu adalah **ASCII art**: gambar yang dibuat dari
+karakter **ASCII**, yaitu kumpulan karakter dasar di keyboard: huruf,
+angka, dan simbol seperti `+`, `-` dan `|`. Banner itu tidak lain
+hanyalah sequence panjang panggilan `print`, satu baris gambar untuk
+setiap panggilan.
 
 **Kamu akan menulis ini dalam kode di Bab 7.** Sequence dalam Python
 hanyalah satu baris setelah baris lainnya:
 
-    print("Put bread in toaster")
-    print("Push the lever down")
-    print("Wait two minutes")
-    print("Take the bread out")
+```python
+print("Put bread in toaster")
+print("Push the lever down")
+print("Wait two minutes")
+print("Take the bread out")
+```
 
 Itu secara harfiah adalah flowchart sequence, yang dituliskan.
 
@@ -88,11 +95,13 @@ ada, buat. Jika pemain mencapai koin, tambah 1 ke skor.*
 **Kamu akan menulis ini dalam kode di Bab 16.** Decision dalam Python
 terlihat seperti ini:
 
-    if door_is_locked:
-        find_the_key()
-        unlock_it()
-    else:
-        open_it()
+```python
+if door_is_locked:
+    find_the_key()
+    unlock_it()
+else:
+    open_it()
+```
 
 Bentuk yang sama: pertanyaan di atas, dua jalur, bergabung di akhir.
 
@@ -126,19 +135,25 @@ Setiap loop punya bagian yang sama:
 
 Jika sebuah loop tidak punya bagian *bergerak menuju berhenti*, ia tidak pernah
 berakhir. Itu adalah bug yang disebut **infinite loop**, dan itu adalah bug yang paling
-umum dalam program awal. Jika programmu tampak membeku, kemungkinan kamu menulis satu. (Gunakan **Ctrl + C** di terminal untuk menghentikannya.)
+umum dalam program awal. Jika programmu tampak membeku, kemungkinan kamu
+menulis satu. Begitu kamu menjalankan program di komputer, kamu bisa
+menghentikan program yang macet dengan **Ctrl + C**; Bab 15 menunjukkan
+caranya.
 
-Kamu menggunakan repetition dalam tantangan push-up di Bab 02. Program
+Kamu menggunakan repetition dalam tantangan push-up di Bab 2. Program
 nyata menggunakan loop untuk *melewati setiap item dalam list, menggambar setiap
 frame animasi, meminta pengguna lagi sampai mereka mengetik jawaban yang valid*.
 
 **Kamu akan menulis ini dalam kode di Bab 18.** Loop dalam Python terlihat
 seperti ini:
 
-    for i in range(1, 11):
-        print("Push-up " + str(i))
+```python
+for i in range(1, 11):
+    print("Push-up " + str(i))
+```
 
-Sepuluh baris keluaran dari dua baris kode. Loop adalah cara
+`range(1, 11)` menghitung dari 1 sampai 10; Bab 4 menjelaskan mengapa
+angka keduanya 11. Sepuluh baris keluaran dari dua baris kode. Loop adalah cara
 program melakukan pekerjaan yang terlalu besar untuk ditulis dengan tangan.
 
 ## Mencampur ketiganya

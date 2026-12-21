@@ -1,10 +1,12 @@
-# Homework 07, problem 3 -- solution.
+# Homework 7, problem 3: Fix the error -- solution.
 #
-# Fixes:
-#   1. `Print` -> `print` (lower case).
-#   2. Closing `"` added to the first string.
-#   3. `prnt` -> `print`.
-#   4. Closing `)` added to the second print call.
+# Fixes, in the order Python reports them:
+#   1. Closing " added to the first string.
+#   2. Closing ) added to the second print call.
+#   3. Print -> print (lower case).
+#   4. prnt -> print.
+#
+# Run with: python exercises/07/homework/solutions/03-fix-the-error.py
 
 print("Halfway there")
-print("All good now.")
+print('All good now.')

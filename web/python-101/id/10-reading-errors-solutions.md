@@ -1,16 +1,17 @@
-# 10. Membaca pesan error — Solusi pekerjaan rumah
+# 10. Membaca pesan error — Solusi PR
 
-File solusi `.py` ada di `exercises/10/homework/solutions/`.
-Soal-soal ini melatih *loop*: jalankan, baca error pertama, perbaiki satu hal,
-jalankan lagi.
+File solusi `.py` ada di `exercises/10/homework/solutions/`. Soal-soal ini
+melatih *putaran*-nya: jalankan, baca error-nya, perbaiki satu hal, jalankan
+lagi. Kode di bawah tidak menyertakan komentar header di awal file; nomor baris
+di pesan error ikut menghitungnya.
 
 ## Soal 1 — Namai error-nya
 
-**Soal.** Identifikasi tipe error, lalu perbaiki.
+**Soal.** Kenali tipe error-nya, lalu perbaiki baris itu supaya mencetak
+`Hello, Keiko`.
 
-**Cara memikirkannya.** Jalankan file, baca pesannya, dan cocokkan dengan
-salah satu dari empat tipe: unterminated string literal, NameError,
-IndentationError, atau missing colon.
+**Cara memikirkannya.** Jalankan file-nya dan baca baris terakhir pesannya.
+Kata sebelum `:` adalah tipe error-nya.
 
 **Solusi yang dikerjakan.** Baris starter-nya adalah:
 
@@ -18,19 +19,54 @@ IndentationError, atau missing colon.
 print("Hello, " + player_name)
 ```
 
-tanpa `player_name` yang didefinisikan. Error-nya adalah `NameError: name
-'player_name' is not defined` — variable tersebut tidak punya nilai. Sebuah
-perbaikan:
+Saat dijalankan hasilnya:
+
+Output:
+
+```text
+Traceback (most recent call last):
+  File "/home/keiko/Workspace/Python/exercises/10/homework/01-name-the-error.py", line 9, in <module>
+    print("Hello, " + player_name)
+                      ^^^^^^^^^^^
+NameError: name 'player_name' is not defined
+```
+
+Tipe error-nya `NameError`. `player_name` tidak salah eja; nama itu tidak
+pernah dibuat, jadi Python tidak mengenalnya. (Bab 11 menunjukkan cara membuat
+nama seperti ini.) Tidak ada `Did you mean`, karena Python tidak tahu nama
+yang mirip.
+
+Teks yang harus muncul adalah `Keiko`, jadi tulis sebagai string:
 
 ```python
-player_name = "Keiko"
-print("Hello, " + player_name)
-# tipe error: NameError
+print("Hello, " + "Keiko")
+
+# error type: NameError
 ```
+
+Output:
+
+```text
+Hello, Keiko
+```
+
+`print("Hello, Keiko")` juga sama baiknya.
+
+**Kesalahan umum.**
+
+- Menulis `print("Hello, " + Keiko)`. Tanpa tanda kutip, `Keiko` adalah nama,
+  bukan teks, dan Python berhenti dengan
+  `NameError: name 'Keiko' is not defined`.
+- Lupa spasi setelah koma di `"Hello, "`. `+` tidak menambahkan apa-apa, jadi
+  hasilnya akan `Hello,Keiko`.
 
 ## Soal 2 — Perbaiki tanda kutipnya
 
 **Soal.** Perbaiki unterminated string literal.
+
+**Cara memikirkannya.** Pesannya berkata `unterminated string literal`, dan
+`^` menunjuk tanda kutip pembuka. String-nya punya awal tapi tidak punya
+akhir. Cari di mana teksnya berakhir dan taruh tanda kutip penutup di sana.
 
 **Solusi yang dikerjakan.**
 
@@ -38,18 +74,29 @@ print("Hello, " + player_name)
 print("A wizard is never late.")
 ```
 
-Satu-satunya perubahan adalah penutup `"` yang hilang sebelum `)`.
+Output:
+
+```text
+A wizard is never late.
+```
+
+Satu-satunya perubahan adalah `"` penutup sebelum `)`.
 
 **Kesalahan umum.**
 
-- Menambahkan tanda kutip setelah `)`. Tanda kutip penutup ada di akhir
-  *teks*, sebelum tanda kurung penutup.
+- Menaruh tanda kutip setelah `)`: `print("A wizard is never late.)"`. Maka
+  `)` menjadi bagian dari teks, `print(` tidak pernah ditutup, dan Python
+  berhenti dengan `SyntaxError: '(' was never closed`. Tanda kutip penutup ada
+  di akhir *teks*, sebelum tanda kurung penutup.
 
 ## Soal 3 — Perbaiki typo-nya
 
-**Soal.** Nama function yang salah eja menyebabkan `NameError`.
+**Soal.** Nama fungsi yang salah eja menyebabkan `NameError`.
 
-**Solusi yang dikerjakan.** Starter-nya punya `prnt("Fixed!")`. Pesannya
+**Cara memikirkannya.** Pesannya menyebut nama yang tidak dikenal dan
+menyarankan nama yang dikenal.
+
+**Solusi yang dikerjakan.** Starter-nya berisi `prnt("Fixed!")`. Pesannya
 menyebut pelakunya: `name 'prnt' is not defined. Did you mean: 'print'?`.
 Perbaiki ejaannya:
 
@@ -57,23 +104,65 @@ Perbaiki ejaannya:
 print("Fixed!")
 ```
 
+Output:
+
+```text
+Fixed!
+```
+
 **Kesalahan umum.**
 
-- "Memperbaiki" dengan menciptakan nama lain. Python hanya mengenal nama-nama
-  yang dikenalnya. Ketika pesannya mengatakan `'prnt'`, perbaikannya hampir
-  selalu function yang sebenarnya dieja dengan benar — `print`.
+- "Memperbaiki" dengan mengarang nama lain. Python hanya mengenal nama yang
+  dikenalnya. Kalau pesannya berkata `Did you mean: 'print'?`, ikuti
+  petunjuknya.
 
 ## Tantangan — Tiga sekaligus
 
 **Soal.** Tiga kesalahan, masing-masing satu jenis, diperbaiki satu per satu.
 
-**Cara memikirkannya.** Jalankan. Python memeriksa seluruh file untuk error
-sintaks sebelum menjalankan apa pun, jadi tanda kutip dan titik dua dilaporkan
-lebih dulu, dan `prnt` baru sesudahnya, walaupun `prnt` ada di atas titik dua.
-Perbaiki error pertama. Jalankan lagi — error berikutnya muncul. Perbaiki.
-Jalankan lagi untuk yang terakhir. Loop, bekerja sebagaimana mestinya.
+**Cara memikirkannya.** Python memeriksa seluruh file untuk syntax error
+sebelum menjalankan apa pun. Tanda kutip yang hilang dan titik dua yang hilang
+adalah syntax error, jadi keduanya dilaporkan lebih dulu, dari atas ke bawah.
+`prnt` yang salah eja adalah `NameError`, yang baru muncul saat baris itu
+dijalankan, jadi ia muncul terakhir, walaupun letaknya di atas baris `if`.
 
-**Solusi yang dikerjakan.**
+**Solusi yang dikerjakan.** Percobaan 1:
+
+Output:
+
+```text
+  File "/home/keiko/Workspace/Python/exercises/10/homework/04-three-in-a-row.py", line 12
+    print("Starting up)
+          ^
+SyntaxError: unterminated string literal (detected at line 12)
+```
+
+Tambahkan `"` penutup setelah `Starting up`. Percobaan 2:
+
+Output:
+
+```text
+  File "/home/keiko/Workspace/Python/exercises/10/homework/04-three-in-a-row.py", line 14
+    if True
+           ^
+SyntaxError: expected ':'
+```
+
+Tambahkan `:` setelah `if True`. Percobaan 3: file-nya sekarang bisa dibaca,
+jadi mulai dijalankan. Baris pertama berjalan, lalu baris kedua gagal.
+
+Output:
+
+```text
+Starting up
+Traceback (most recent call last):
+  File "/home/keiko/Workspace/Python/exercises/10/homework/04-three-in-a-row.py", line 13, in <module>
+    prnt("Working")
+    ^^^^
+NameError: name 'prnt' is not defined. Did you mean: 'print'?
+```
+
+Ganti `prnt` menjadi `print`. Kode yang sudah diperbaiki:
 
 ```python
 print("Starting up")
@@ -82,24 +171,27 @@ if True:
     print("done")
 ```
 
-Starter-nya punya tanda kutip penutup yang hilang di baris 4, `prnt` di
-baris 5, dan titik dua yang hilang di baris 6. Diperbaiki dalam tiga
-langkah, program mencetak:
+Output:
 
-    Starting up
-    Working
-    done
+```text
+Starting up
+Working
+done
+```
 
 **Kesalahan umum.**
 
-- Memperbaiki ketiganya sekaligus dan kehilangan jejak perubahan mana yang
-  berhasil. Satu error, satu perbaikan, jalankan lagi — bahkan ketika kamu
-  pikir kamu melihat semuanya.
+- Memperbaiki ketiganya sekaligus lalu kehilangan jejak perubahan mana yang
+  melakukan apa. Satu error, satu perbaikan, jalankan lagi, bahkan kalau kamu
+  merasa sudah melihat semuanya.
+- Menghapus empat spasi di depan `print` terakhir. Baris di bawah `if` harus
+  menjorok; tanpa spasi itu Python berhenti dengan
+  `IndentationError: expected an indented block after 'if' statement on line 14`.
 
 ## Selesai?
 
-Itulah akhir dari Bagian 2. Kamu bisa menginstall dan menjalankan Python,
-mencetak tepat apa yang kamu inginkan, memberi comment pada kode, dan membaca
-error Python. Mini-proyek Bagian 2 — Banner Nama — memanfaatkan
-kemampuan `print`-mu untuk membangun gambar dari teks. Lalu Bagian 3 menggali
-lebih dalam tentang variable, string, angka, dan input.
+Itulah akhir Bagian 2. Kamu sudah bisa menginstal dan menjalankan Python,
+mencetak persis apa yang kamu mau, memberi komentar pada kodemu, dan membaca
+error dari Python. Mini-proyek Bagian 2, Banner Nama ASCII, memakai kemampuan
+`print`-mu untuk membuat gambar dari teks. Setelah itu Bagian 3 membahas
+variabel, string, angka, dan input.

@@ -1,216 +1,270 @@
 # 07. Hello, World
 
 The traditional first program in any language prints `Hello, world!` and
-exits. It is tiny, but writing it proves the language is installed, the
-editor is set up, and the terminal can run files. This chapter writes it,
-breaks it to see an error, then fixes it.
+stops. It is tiny, but writing it proves that Python is installed, the
+editor is set up, and the terminal can run files. This chapter runs it,
+breaks it on purpose to see an error, then fixes it.
 
-## The whole program
+## Open the file
 
-Open `exercises/07/01-hello.py` in VS Code. Below its comment lines, the
-file contains one line of code:
+Open VS Code with your working folder (Chapter 6 set it up). The
+**Explorer** panel on the left lists the folders in it. Click
+`exercises`, then `07`, then the file `01-hello.py`. The file opens in the
+editor in the middle of the window.
+
+It looks like this:
 
 ```python
+# Chapter 7 example: the first program.
+# Prints one line of text.
+#
+# Run with: python exercises/07/01-hello.py
+
 print("Hello, world!")
 ```
 
-In the VS Code terminal, run it:
+The lines that start with `#` are **comments**: notes for people reading
+the file. Python skips them. Chapter 8 is all about comments. The line
+that does the work is the last one.
 
-    python exercises/07/01-hello.py
+## Run it
 
-The terminal prints:
+Open the terminal in VS Code (**Terminal → New Terminal**) and type:
 
-    Hello, world!
+```bash
+python exercises/07/01-hello.py
+```
 
-That is the whole program. The rest of this chapter explains each part of
-that line.
+Output:
+
+```text
+Hello, world!
+```
+
+That is the whole program. The rest of this chapter explains each part
+of that line.
 
 ## What `print` does
 
-`print` is a **function** — a named piece of code that does a job when
-you ask for it. The job of `print` is to write whatever you give it to
-the terminal, followed by a new line.
+`print` is a **function**: a named piece of code that does a job when you
+ask for it. The job of `print` is to write whatever you give it to the
+terminal, followed by a new line.
 
 The parentheses `(` and `)` after the name are how you ask the function
-to run. Anything between them is what you give it.
+to run. Anything between them is what you give it:
 
-```python
+```text
 print("Hello, world!")
-#     ^^^^^^^^^^^^^^^
-#     this is what we are giving to print
+      ^^^^^^^^^^^^^^^
+      this is what print is given
 ```
 
 In Python, the things you give a function are called **arguments**. The
-program above gives `print` one: the string `"Hello, world!"`.
+program above gives `print` one argument: `"Hello, world!"`.
 
 ::: try-this
-Change the text inside the quotes to your own name. Save and run it
-again. The terminal should now print your name.
+Change the text inside the quotes to your own name. Save the file with
+**Ctrl + S** and run it again. The terminal now prints your name. If it
+still prints the old text, the file was not saved: a white dot next to
+the file name at the top of the editor means unsaved changes.
 :::
 
 ## Strings
 
-The text `"Hello, world!"` is a **string** — a sequence of characters.
-In Python, strings are written between **double quotes** `"` or **single
-quotes** `'`. Both work:
+The text `"Hello, world!"` is a **string**: a piece of text, made of
+characters in a row. In Python, strings are written between **double
+quotes** `"` or **single quotes** `'`. Both work:
 
 ```python
 print("Hello, world!")
 print('Hello, world!')
 ```
 
+Output:
+
+```text
+Hello, world!
+Hello, world!
+```
+
 The quotes are not part of the string. They mark *where the string
 starts* and *where it ends*. When the string prints, only what is between
 the quotes appears.
 
-## Printing more than one thing
-
-`print` can take more than one argument. Separate them with commas:
-
-```python
-print("Hello,", "world!")
-```
-
-The terminal prints `Hello,`, a space, then `world!`, all on one line.
-`print` puts a space between each argument and a new line at the end.
-
-For a different separator, build one string yourself with `+`, which
-sticks strings together:
+The two kinds of quote help when the text itself contains a quote. Wrap
+the string in the other kind:
 
 ```python
-print("Hello, " + "world!")
-```
-
-Now the output is `Hello, world!` with one space between the words,
-because the space is inside the first string.
-
-A cleaner way to combine text and values is an **f-string**. Put `f`
-before the opening quote and use `{}` curly braces to drop a value in:
-
-```python
-name = "world"
-print(f"Hello, {name}!")
+print('The guard shouted "Halt!"')
+print("It's a trap!")
 ```
 
 Output:
 
-    Hello, world!
+```text
+The guard shouted "Halt!"
+It's a trap!
+```
+
+## Several lines
+
+Each `print` writes one line. Three `print` calls write three lines, in
+the order they appear in the file:
+
+```python
+print("Ready")
+print("Set")
+print("Go!")
+```
+
+Output:
+
+```text
+Ready
+Set
+Go!
+```
+
+## Printing more than one thing
+
+`print` can take more than one argument. Separate them with commas.
+`print` writes them on one line with a space between each.
+
+`+` is different: it glues two strings into one, exactly as they are,
+with nothing added. `exercises/07/02-multiple-arguments.py` shows both:
+
+```python
+print("Game", "over")
+print("Game" + "over")
+print("Game " + "over")
+```
+
+Run it:
+
+```bash
+python exercises/07/02-multiple-arguments.py
+```
+
+Output:
+
+```text
+Game over
+Gameover
+Game over
+```
+
+The first line got its space from the comma. The second line has no space,
+because `+` adds nothing. The third line has a space again, because the
+space is inside the first string, after `Game`.
 
 ::: try-this
-Make `print` show **three** things on one line: the word `python`, the
-number `3`, and the word `is_fast`. Run it. Notice the number appears
-even though it has no quotes around it.
+Make `print` show **three** things on one line, separated by commas: the
+text `I have`, the number `3` and the text `lives`. Run it. The number
+prints even though it has no quotes around it. Numbers are not strings,
+so they need none.
 :::
-
-## Comments
-
-A **comment** is text Python ignores when it runs the program. Comments
-are for the humans reading the code. A single-line comment starts with
-`#`:
-
-```python
-# This line is a comment. Python does not run it.
-print("Hello, world!")  # A comment can also sit at the end of a line.
-```
-
-Python has no special multi-line comment syntax. To write a longer block
-of notes, just use several `#` lines in a row:
-
-```python
-# Anything in here is ignored.
-# Useful for long explanations
-# or for temporarily turning off
-# a block of code.
-print("Still runs.")
-```
-
-Use comments to explain *why* the code does something, not what each
-line does. Good code already says *what*.
 
 ## Making and reading errors
 
-Now break the program on purpose. In `01-hello.py`, remove the last
-quote so the line reads:
+Now break the program on purpose. In `01-hello.py`, delete the quote
+before the `)` so the last line reads:
 
 ```python
 print("Hello, world!)
 ```
 
-Save and run it. Python refuses to run the file and prints an error like
-this:
+Save and run it:
 
-      File "exercises/07/01-hello.py", line 4
-        print("Hello, world!)
-              ^
-    SyntaxError: unterminated string literal (detected at line 4)
+```bash
+python exercises/07/01-hello.py
+```
 
-Read errors in this order:
+Python refuses to run the file and prints an error. This is what it looks
+like on Ubuntu.
 
-1. **The file name and line number** (`line 4`, because comment lines at
-   the top of the file count too). This is *where* the
-   problem is. Look here first.
-2. **The error type** (`SyntaxError`). This is the category of problem.
-3. **The short message** (`unterminated string literal`). This is *what*
-   went wrong. "Unterminated string literal" means Python saw the opening
-   quote and started a string but never found the closing one.
+Output:
 
-Errors are not punishments. They tell you exactly which line to look at
-and hint at what is wrong.
+```text
+  File "/home/keiko/Workspace/Python/exercises/07/01-hello.py", line 6
+    print("Hello, world!)
+          ^
+SyntaxError: unterminated string literal (detected at line 6)
+```
+
+On Windows the file name is `C:\Workspace\Python\exercises\07\01-hello.py`;
+the rest is the same. Read the error in this order:
+
+1. **The line number** (`line 6`). This is *where* the problem is. The
+   comment lines at the top count too, so the `print` line is line 6.
+   Look there first. The next line shows that line of code, and the `^`
+   points at the spot where Python got lost.
+2. **The error type** (`SyntaxError`). This is the kind of problem. A
+   syntax error means Python could not read the code as Python.
+3. **The message** (`unterminated string literal`). This is *what* went
+   wrong. "Unterminated string literal" means Python saw the opening
+   quote and started a string, but the line ended before the closing
+   quote.
+
+Errors are not punishments. They tell you which line to look at and hint
+at what is wrong. Chapter 10 is about reading them.
 
 ::: try-this
-Fix the missing quote so the program runs again. Then try another
-mistake: change `print` to `prnt` and run it. Read the new error. What
-does the wording suggest? *(No need to write down an answer. Just
-notice.)*
+Put the missing quote back and run the program to check that it works
+again. Then make another mistake: change `print` to `prnt`, save, and run
+it. Read the last line of the new error. What does the message suggest?
+*(No need to write down an answer. Just notice.)*
 :::
 
-## A note on whitespace and case
+## Spaces and capital letters
 
-Python **does** care about indentation (the spaces at the start of a
-line). You will learn why in a later chapter. For now, do not add spaces
-at the start of any line unless the book tells you to.
+Python **does** care about spaces at the start of a line (called
+**indentation**). Chapter 16 explains why. For now, start every line at
+the left edge, unless the book shows it indented.
 
 Python **does** care about capital letters. `print` is a different word
-from `Print` and `PRINT`. The built-in name is lower case.
+from `Print` and `PRINT`, and only `print` (all lower case) exists.
 
 ## Homework
 
 The homework files are in `exercises/07/homework/`. Open each starter in
 VS Code, read the comment at the top, and finish the file so it runs and
-produces the expected output.
-
+prints what the problem asks for.
 
 ::: homework
 ### Problem 1 — Greet yourself
 
-Open `exercises/07/homework/01-greet-yourself.py`. The file is empty
-except for a comment. Write three `print` calls so that running the file
+Open `exercises/07/homework/01-greet-yourself.py`. The file holds only
+comments. Write three `print` calls below them so that running the file
 shows, on three separate lines:
 
 - a greeting (your choice of words),
 - your first name,
-- the name of your favourite game.
+- the name of your favorite game.
 
 ### Problem 2 — Print a quote
 
-Open `exercises/07/homework/02-print-quote.py`. Print a famous quote
-on the first line and the author's name on the second line in this
-format:
+Open `exercises/07/homework/02-print-quote.py`. Print a famous quote, with
+its quote marks, on the first line and the author's name on the second
+line, like this:
 
-    "The best way to predict the future is to invent it."
-                                                — Alan Kay
+```text
+"The best way to predict the future is to invent it."
+                                            - Alan Kay
+```
 
-(The dash before the author can be a regular hyphen `-`. Exact spacing
-does not matter, as long as the quote is on one line and the author is on
-the next.)
+The spaces before `- Alan Kay` push the name to the right. How many you
+use is up to you, as long as the quote is on one line and the author on
+the next.
 
 ### Problem 3 — Fix the error
 
 Open `exercises/07/homework/03-fix-the-error.py`. The file does not
-run. Read the error Python prints, fix the file, and run it until you
-see:
+run. Read the error Python prints, fix the file, and run it until the
+last line it prints is:
 
-    All good now.
+```text
+All good now.
+```
 
 There is more than one mistake in the file. Find them all.
 
@@ -223,9 +277,9 @@ micro-story where:
 - the second line introduces a problem,
 - the third line resolves the problem.
 
-Each line should be printed by its own `print` call. Add a block of `#`
-comment lines at the top explaining, in plain English, what your story is
-about.
+Print each line with its own `print` call. In at least one line a
+character speaks, with the spoken words in double quotes, as in
+`The guard shouted "Halt!"`.
 :::
 
 Stuck or finished? Open the

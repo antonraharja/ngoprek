@@ -1,4 +1,7 @@
-# Chapter 29 example: Animal and Dog. Add a Cat that inherits Animal.
+# Chapter 29 example: a child class that inherits everything from its parent.
+# Dog has no __init__ of its own, so Dog("Rex") runs Animal's __init__.
+# Run with: python exercises/29/01-animals.py
+
 class Animal:
     def __init__(self, name):
         self.name = name
@@ -8,11 +11,21 @@ class Animal:
 
 
 class Dog(Animal):
-    def describe(self):
-        super().describe()
-        print("  ...specifically, a dog.")
+    def fetch(self):
+        print(f"{self.name} fetches the ball.")
 
 
-Dog("Rex").describe()
-# TODO: add a Cat class that inherits Animal, overrides describe to say
-# it is a cat, and adds a .meow() method. Make one cat and call both.
+class Fish(Animal):
+    pass
+
+
+rex = Dog("Rex")
+rex.describe()
+rex.fetch()
+
+nemo = Fish("Nemo")
+nemo.describe()
+
+# Try this: add a Cat class that inherits from Animal and has a meow()
+# method that prints "<name>: Meow." Make one cat and call describe()
+# and meow() on it.

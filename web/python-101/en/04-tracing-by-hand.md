@@ -8,13 +8,16 @@ predict it, and find the bug — without ever pressing run.
 
 ## Being the computer, slowly
 
-Back in Chapter 01 you learned that a computer does exactly what it is
+Back in Chapter 1 you learned that a computer does exactly what it is
 told, in order, top to bottom. Tracing is that same job by hand. Line by
 line. Never skip ahead. Never assume. When a line changes a value, cross
 out the old value and write the new one.
 
-What makes this reliable is a **trace table**: a grid with one column
-per variable and one row for each change. You fill it in as you read.
+Programs keep values under names. A name that holds a value, such as
+`score` holding 72, is a **variable**: its value can vary while the
+program runs. What makes tracing reliable is a **trace table**: a grid
+with one column per variable and one row for each change. You fill it
+in as you read.
 
 ## A worked trace
 
@@ -40,11 +43,16 @@ or updates a value that already exists. The table, one line at a time:
 | `total = a + b`   | 5 | 3 | 8     |
 | `a = a + 1`       | 6 | 3 | 8     |
 
-At `print(total)`, the table says `total` is 8. At `print(a)`, it says
-`a` is 6. So the output is:
+`print(...)` shows the value inside the brackets on the screen, one
+line per `print`. At `print(total)`, the table says `total` is 8. At
+`print(a)`, it says `a` is 6. So the program prints this.
 
-    8
-    6
+Output:
+
+```text
+8
+6
+```
 
 The catch: `total` was worked out **once**, on the third line, while `a`
 was still 5. Changing `a` afterwards does **not** redo `total`. The table
@@ -64,8 +72,15 @@ for i in range(1, n + 1):
 print(result)
 ```
 
-The loop runs with `i` as 1, then 2, 3, 4. Each time, the body
-multiplies `result` by the current `i`:
+`for i in range(1, n + 1):` repeats the indented line under it once
+for each number in the range, putting that number in `i` first.
+`range(a, b)` counts from `a` up to, but **not including**, `b`. It
+stops *before* `b`. Here `n` is 4, so `range(1, n + 1)` is
+`range(1, 5)`: the numbers 1, 2, 3, 4, and not 5. That is why the code
+says `n + 1`: to include `n` itself.
+
+So the loop runs with `i` as 1, then 2, 3, 4. Each time, the body
+multiplies `result` by the current `i` (`*` means multiply):
 
 | Round (`i`) | result before | result after |
 |-------------|---------------|--------------|
@@ -81,7 +96,16 @@ need to know that to trace it.)
 ## Tracing a decision
 
 For an `if`, you do not fill a table — you follow the one path whose
-question is true. Trace this with `score` of 72:
+question is true. Three new words appear here:
+
+- `>=` means *is greater than or equal to*, or *is at least*.
+  `score >= 90` asks "is `score` at least 90?".
+- `elif` is short for *else if*. Its question is asked only when every
+  question above it got the answer no.
+- `else` takes whatever is left: it runs when every question above got
+  no.
+
+Trace this with `score` of 72:
 
 ```python
 score = 72
@@ -133,7 +157,8 @@ for i in range(5, 0, -1):
 print(s)
 ```
 
-(Hint: the loop counts *down* — `i` is 5, then 4, 3, 2, 1.)
+(Hint: the third number in `range(5, 0, -1)` is the step, so the
+loop counts *down* — `i` is 5, then 4, 3, 2, 1. It stops before 0.)
 
 ### Problem 2 — Building a string
 
@@ -147,12 +172,15 @@ for i in range(3):
 print(out)
 ```
 
-The `+` glues two pieces of text together. `out` starts empty.
+The `+` glues two pieces of text together. `out` starts empty: `""`
+is text with nothing in it. `range(3)`, with one number, starts at 0
+and stops before 3, so `i` is 0, then 1, then 2: three rounds.
 
 ### Problem 3 — The swap
 
 Trace this with a three-column table for `a`, `b` and `temp`. Write the final
-output line.
+output line. `print(a, b)` prints both values on one line, with a space
+between them.
 
 ```python
 a = 2

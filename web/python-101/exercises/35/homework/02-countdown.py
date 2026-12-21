@@ -1,11 +1,14 @@
-# Homework 35, problem 2: countdown timer.
+# Homework 35, problem 2: countdown.
 #
-# Display a timer that counts down from 10 to 0. Use clock.tick(60) to
-# control speed, and track elapsed time by adding 1/60 to a float
-# accumulator each frame. When the counter reaches 0, display "Time's up!"
-# and stop counting.
+# Show a countdown from 10 to 0 in the center of the window. Keep the time
+# left in seconds in time_left and take dt away from it in every frame.
+# Show whole seconds: math.ceil(x) rounds x up to a whole number, so
+# math.ceil(9.2) is 10 and math.ceil(0.4) is 1. When time_left reaches 0,
+# stop counting, show 0, and show "Time's up!" under it.
 #
 # Run with: python exercises/35/homework/02-countdown.py
+
+import math
 
 import pygame
 
@@ -13,24 +16,23 @@ pygame.init()
 screen = pygame.display.set_mode((800, 600))
 pygame.display.set_caption("Countdown")
 clock = pygame.time.Clock()
-font   = pygame.font.SysFont("arial", 64)
-small  = pygame.font.SysFont("arial", 36)
+font = pygame.font.Font(None, 120)
+small_font = pygame.font.Font(None, 48)
 
-elapsed = 0.0
-DURATION = 10.0
-done = False
+time_left = 10.0
 
 running = True
 while running:
+    dt = clock.tick(60) / 1000
+
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             running = False
 
-    # TODO: add 1 / 60 to elapsed each frame until the countdown is done
+    # Your code goes here: take dt away from time_left, but not below 0
 
     screen.fill((20, 20, 40))
-    # TODO: draw the remaining seconds, or "Time's up!" when done
+    # Your code goes here: draw the whole seconds, and "Time's up!" at 0
     pygame.display.flip()
-    clock.tick(60)
 
 pygame.quit()

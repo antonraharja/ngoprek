@@ -1,122 +1,260 @@
 # 21. Functions
 
-You have called functions since Chapter 7 — `print`, `input`,
-`int`, `random.randint`, `math.sqrt`. Now you write your own: a
-function names a chunk of work you can reuse.
+You have called functions since Chapter 7: `print`, then `input`,
+`int`, `random.randint` and `math.sqrt`. Now you write your own. A
+**function** is a named piece of work that you can run again and
+again by writing its name.
+
+In Chapter 5 you broke a big job into small named steps. A function is
+how you write one of those steps in Python.
 
 ## Defining and calling
 
-The simplest definition:
+The simplest function:
 
 ```python
 def greet():
     print("Hello!")
 
-greet()   # prints Hello!
-greet()   # prints Hello! again
+greet()
+greet()
 ```
 
-Read it as: *define a function `greet` that takes no arguments
-and runs the body when called*. The colon opens the body; indentation
-closes it. Call it by writing its name with `()`.
+Output:
 
-Python runs a file from top to bottom, so a function must be defined
-before the line that calls it runs. Put functions at the top of the file
-unless you have a reason to nest them.
+```text
+Hello!
+Hello!
+```
 
-## Parameters
+`def` starts a **definition**: the name `greet`, empty parentheses, and
+a colon. The indented lines below are the **body** of the function, the
+same kind of block as the body of an `if` (Chapter 16). Defining a
+function does not run the body. Writing `greet()` **calls** the
+function: Python runs the body, then carries on with the line after the
+call.
 
-A function takes inputs as **parameters** in parentheses:
+Python runs a file from top to bottom, so the `def` must come before
+the first call. Put your functions at the top of the file and the code
+that calls them below.
+
+## Parameters and arguments
+
+A function can take values to work with. You name them in the
+parentheses; these names are **parameters**:
 
 ```python
 def greet(name):
     print(f"Hello, {name}!")
 
-greet("Keiko")    # Hello, Keiko!
-greet("Python")   # Hello, Python!
+greet("Keiko")
+greet("Budi")
 ```
 
-`name` lives for one call; the caller supplies its value (the
-**argument**) by position. With more than one:
+Output:
+
+```text
+Hello, Keiko!
+Hello, Budi!
+```
+
+The value you put in the call, such as `"Keiko"`, is an **argument**.
+On each call, Python sets the parameter `name` to the argument, then
+runs the body. With two parameters, the arguments are matched by
+position: the first argument goes to the first parameter, the second
+to the second:
 
 ```python
 def add(a, b):
     print(f"{a} + {b} = {a + b}")
 
-add(3, 4)   # 3 + 4 = 7
+add(3, 4)
 ```
 
-Python does not silently accept extra arguments —
-calling `add(1, 2, 3)` raises a `TypeError`. Missing arguments also
-raise a `TypeError` unless the parameter has a default value (see
-below).
+Output:
 
-## Default parameters
+```text
+3 + 4 = 7
+```
 
-A parameter can have a **default value**. If the caller skips it,
-the default is used:
+The number of arguments must match the number of parameters.
+`add(1, 2, 3)` stops the program:
+
+```text
+Traceback (most recent call last):
+  File "/home/keiko/Workspace/Python/add.py", line 4, in <module>
+    add(1, 2, 3)
+    ~~~^^^^^^^^^
+TypeError: add() takes 2 positional arguments but 3 were given
+```
+
+With too few arguments, `add(1)`, the message is
+`add() missing 1 required positional argument: 'b'`.
+
+## Default values
+
+A parameter can have a **default value**, written `name=value` in the
+definition. If the call leaves that argument out, the default is used:
 
 ```python
 def greet(name="World"):
     print(f"Hello, {name}!")
 
-greet("Keiko")   # Hello, Keiko!
-greet()          # Hello, World!
+greet("Keiko")
+greet()
 ```
 
-Parameters with defaults must come after parameters without defaults.
+Output:
 
-## `return` — handing a value back
+```text
+Hello, Keiko!
+Hello, World!
+```
 
-To produce a *value* instead of printing, use `return`:
+Parameters with defaults come after the parameters without them.
+
+## Keyword arguments
+
+A call can also name the parameter it is filling: `name=value` inside
+the call. This is a **keyword argument**. You have used them since
+Chapter 9: `sep=` and `end=` are keyword arguments of `print`.
+
+```python
+def describe(name, level, hp=100):
+    print(f"{name}: level {level}, {hp} HP")
+
+describe("Keiko", 7)
+describe(name="Budi", level=3, hp=40)
+describe(level=12, name="Sari")
+```
+
+Output:
+
+```text
+Keiko: level 7, 100 HP
+Budi: level 3, 40 HP
+Sari: level 12, 100 HP
+```
+
+With keyword arguments the order in the call does not matter, and the
+call says what each value is for. In one call, positional arguments
+come first, then keyword arguments.
+
+## `return`: handing a value back
+
+A function can hand a value back to the line that called it, with
+`return`:
 
 ```python
 def square(n):
     return n * n
 
 result = square(5)
-print(result)              # 25
-print(square(7))           # 49
-print(square(3) + 1)       # 10
+print(result)
+print(square(7))
+print(square(3) + 1)
 ```
 
-`return` ends the function at once and hands the value back. A function
-with no `return` returns `None`.
+Output:
+
+```text
+25
+49
+10
+```
+
+The call `square(5)` is replaced by the value it returns, `25`, so you
+can store it in a variable, print it, or use it in a calculation.
+`return` also ends the function at once: lines after it in the body do
+not run.
 
 ::: try-this
-Open `exercises/21/01-square.py`. Add a function `cube(n)` that
-returns `n ** 3`, then call `cube(3)`.
+Open `exercises/21/01-square.py` and run it. Add a function `cube(n)`
+that returns `n ** 3`, then add `print(cube(3))` at the end. The last
+line of the output should be `27`.
 :::
 
-## Multiple return values
+## `print` or `return`?
 
-A Python function can return several values at once as a **tuple**:
-
-```python
-def divmod_custom(a, b):
-    return a // b, a % b
-
-q, r = divmod_custom(17, 5)
-print(q, r)   # 3 2
-```
-
-Python packs the two values into a tuple `(3, 2)` and the
-multi-assignment on the left unpacks them into `q` and `r`. You saw
-the same idea in Chapter 11 with the swap trick `a, b = b, a` — that
-works for the same reason.
-
-You can also capture the tuple as a single variable and unpack later:
+Both put something on the screen in a small test, so they are easy to
+mix up. They do different jobs:
 
 ```python
-result = divmod_custom(17, 5)
-print(result)      # (3, 2)
-print(result[0])   # 3
+def add_print(a, b):
+    print(a + b)
+
+def add_return(a, b):
+    return a + b
+
+x = add_print(2, 3)
+y = add_return(2, 3)
+
+print("x is", x)
+print("y is", y)
 ```
 
-## Early `return` for guard checks
+Output:
 
-Since `return` ends the function at once, it is handy for the easy
-cases first:
+```text
+5
+x is None
+y is 5
+```
+
+- `add_print` shows `5` on the screen, then ends. It hands nothing
+  back. A function with no `return` returns `None` (Chapter 17), so
+  `x` is `None`.
+- `add_return` shows nothing. It hands `5` back, so `y` is `5`, and
+  the program can keep working with it.
+
+A value that was only printed is gone: the program cannot add to it or
+compare it. The usual rule: a function that works something out
+returns the result, and the code that called it decides whether to
+print it.
+
+::: try-this
+Open `exercises/21/04-print-vs-return.py` and run it. Then change the
+last line to `print("y + 1 is", y + 1)` and run it. Change it again to
+`print("x + 1 is", x + 1)`. The second change stops with a
+`TypeError`, because `x` is `None` and `None + 1` has no meaning.
+:::
+
+## Functions that call functions
+
+The body of a function can call other functions, including your own:
+
+```python
+def square(n):
+    return n * n
+
+def sum_of_squares(a, b):
+    return square(a) + square(b)
+
+print(sum_of_squares(3, 4))
+```
+
+Output:
+
+```text
+25
+```
+
+`sum_of_squares(3, 4)` calls `square(3)`, which returns `9`, then
+`square(4)`, which returns `16`, and returns `9 + 16`. This is
+decomposition from Chapter 5 in code: a bigger step is written with
+smaller named steps, and each small step can be tested on its own.
+
+::: try-this
+Open `exercises/21/05-calling-functions.py` and run it. Add a function
+`sum_of_cubes(a, b)` that uses a `cube` function, and print
+`sum_of_cubes(1, 2)`. Then add a fourth `describe` call that uses
+keyword arguments in an order of your choice.
+:::
+
+## Early `return`
+
+Because `return` ends the function, you can handle a simple case first
+and leave:
 
 ```python
 def absolute(n):
@@ -124,50 +262,23 @@ def absolute(n):
         return n
     return -n
 
-print(absolute(5))    # 5
-print(absolute(-7))   # 7
+print(absolute(5))
+print(absolute(-7))
 ```
 
-No `else` is needed: if the first branch matches, the function exits
-there and the line after the `if` never runs. This is a **guard**, or
-**early return**.
+Output:
 
-## Scope: where variables live
-
-A variable created inside a function lives only for that call. Once
-the function returns, those variables are gone:
-
-```python
-def counter_step():
-    count = 0
-    count = count + 1
-    return count
-
-print(counter_step())   # 1
-print(counter_step())   # 1   (not 2)
-print(counter_step())   # 1
+```text
+5
+7
 ```
 
-Every call gets a fresh `count`. To keep a value across calls, declare
-it *outside* the function:
+No `else` is needed. If `n >= 0`, the function returns there and the
+last line never runs. A check like this at the top of a function is
+called a **guard**.
 
-```python
-count = 0
-
-def step():
-    global count
-    count = count + 1
-    return count
-
-print(step())   # 1
-print(step())   # 2
-print(step())   # 3
-```
-
-The `global count` line tells Python that `count` inside `step` refers
-to the one at module level, not a new local. You will use this pattern
-occasionally — but a cleaner approach for shared state is covered in
-the classes chapter later.
+Chapter 21a continues with functions that return more than one value,
+and with where variables live.
 
 ## Homework
 
@@ -182,21 +293,23 @@ different names.
 
 Open `exercises/21/homework/02-is-even.py`. Write `is_even(n)` that
 **returns** (not prints) `True` or `False` for whether `n` is even.
-Call it on a few values inside `print` so the booleans show.
+Print the result of calling it on 4, 7, 0 and -2.
 
 ### Problem 3 — Clamp
 
 Open `exercises/21/homework/03-clamp.py`. Write `clamp(x, lo, hi)`
-that returns `lo` if `x` is below `lo`, `hi` if above `hi`, and `x`
-otherwise. Test it with three calls covering each case.
+that returns `lo` if `x` is below `lo`, `hi` if `x` is above `hi`, and
+`x` otherwise. Test it with three calls: one inside the range, one
+below, one above.
 
-### Challenge — Swap
+### Challenge — Heal
 
-Open `exercises/21/homework/04-swap.py`. Write `swap(a, b)` that
-returns the two values with positions exchanged. Then declare two
-variables, call `swap` on them, capture the results back into the
-*same* names, and print before and after — using both multi-return and
-multi-assignment from Chapter 11.
+Open `exercises/21/homework/05-heal.py`. Copy your `clamp` from
+Problem 3 into the file. Write `heal(hp, amount)` that returns the new
+HP after healing, never above 100, by calling `clamp`. Then write
+`report(name, hp)` that prints `<name> has <hp> HP`. Call `heal` once
+with keyword arguments, and print three reports: one that stays under
+100, one that would go over 100, and one with HP 0.
 :::
 
 Stuck or finished? Open the

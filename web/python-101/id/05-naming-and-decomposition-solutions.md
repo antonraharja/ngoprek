@@ -42,13 +42,14 @@ Ia mencetak `850` — biaya 3 item seharga 250 masing-masing, ditambah biaya tet
 3. Berpakaian.
 4. Makan sarapan.
 5. Kemas tas sekolah.
-6. Pakai sepatu dan jaket.
-7. Tinggalkan rumah.
+6. Pakai sepatu.
+7. Pakai jaket.
+8. Tinggalkan rumah.
 
 **Apa yang membuatnya baik.** Kamu bisa membayangkan setiap baris dalam satu detik. Tidak ada yang
 "lakukan hal-hal pagi" — terlalu besar untuk dipercaya.
 
-## Soal 3 — Beri nama langkah-langkah sebagai function
+## Soal 3 — Beri nama langkah-langkah sebagai fungsi
 
 **Soal.** Ubah tiga langkahmu menjadi nama `kata_kata`.
 
@@ -56,10 +57,18 @@ Ia mencetak `850` — biaya 3 item seharga 250 masing-masing, ditambah biaya tet
 
 - *Makan sarapan* → `eat_breakfast`
 - *Kemas tas sekolah* → `pack_bag`
-- *Pakai sepatu dan jaket* → `put_on_shoes`
+- *Pakai sepatu* → `put_on_shoes`
 
-**Apa yang membuatnya baik.** Setiap nama adalah kata kerja-plus-hal yang pendek. Jika sebuah langkah
-butuh empat kata atau lebih untuk diberi nama, kemungkinan itu lebih dari satu langkah.
+**Apa yang membuatnya baik.** Setiap nama adalah kata kerja-plus-hal yang pendek
+dan menyebut semua yang dilakukan langkahnya. Jika sebuah langkah butuh empat
+kata atau lebih untuk diberi nama, kemungkinan itu lebih dari satu langkah.
+
+**Kesalahan umum.**
+
+- Nama yang menghilangkan sebagian langkah. Langkah *pakai sepatu dan jaket*
+  yang diberi nama `put_on_shoes` menyembunyikan jaketnya dari pembaca. Kata
+  *dan* adalah petunjuk bahwa itu dua langkah; pisahkan, seperti contoh
+  jawaban Soal 2.
 
 ## Tantangan — Pemecahan dua level
 

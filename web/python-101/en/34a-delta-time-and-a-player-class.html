@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>34a. Delta time and a Player class — Python 101</title>
+  <meta name="description" content="Python 101: Chapter 34 moved things by a number of pixels per frame. This page makes the speed the same on every computer and puts the player&#x27;s data...">
+  <meta name="author" content="Anton Raharja via Claude">
+  <meta name="keywords" content="python, python 3, learn python, python tutorial, programming for beginners, python exercises, pygame, game programming">
+  <link rel="canonical" href="https://ngoprek.org/python-101/en/34a-delta-time-and-a-player-class.html">
+  <meta property="og:site_name" content="Ngoprek/Learn">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="34a. Delta time and a Player class — Python 101">
+  <meta property="og:description" content="Python 101: Chapter 34 moved things by a number of pixels per frame. This page makes the speed the same on every computer and puts the player&#x27;s data...">
+  <meta property="og:url" content="https://ngoprek.org/python-101/en/34a-delta-time-and-a-player-class.html">
+  <meta property="og:image" content="https://ngoprek.org/og-image.png?v=74f27f6198">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ngoprek/Learn: programming and informatics learning books, in English and Bahasa Indonesia">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="alternate" type="text/markdown" href="34a-delta-time-and-a-player-class.md">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="id_ID">
+  <link rel="alternate" hreflang="en" href="https://ngoprek.org/python-101/en/34a-delta-time-and-a-player-class.html">
+  <link rel="alternate" hreflang="id" href="https://ngoprek.org/python-101/id/34a-delta-time-and-a-player-class.html">
+  <link rel="alternate" hreflang="x-default" href="https://ngoprek.org/python-101/en/34a-delta-time-and-a-player-class.html">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ngoprek/Learn", "item": "https://ngoprek.org/"}, {"@type": "ListItem", "position": 2, "name": "Python 101", "item": "https://ngoprek.org/python-101/en/index.html"}, {"@type": "ListItem", "position": 3, "name": "34a. Delta time and a Player class", "item": "https://ngoprek.org/python-101/en/34a-delta-time-and-a-player-class.html"}]}, {"@type": "TechArticle", "headline": "34a. Delta time and a Player class", "description": "Python 101: Chapter 34 moved things by a number of pixels per frame. This page makes the speed the same on every computer and puts the player's data...", "url": "https://ngoprek.org/python-101/en/34a-delta-time-and-a-player-class.html", "inLanguage": "en", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/", "isPartOf": {"@type": "Book", "name": "Python 101", "url": "https://ngoprek.org/python-101/en/index.html", "inLanguage": "en", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/"}}]}</script>
+  <link rel="stylesheet" href="../assets/style.css?v=55e60094a7">
+  <script src="../assets/reader.js?v=278b00b5c1" defer></script>
+</head>
+<body>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" hidden>
+<input type="checkbox" id="nav-collapse" class="nav-toggle" hidden>
+<script>
+try {
+  if (localStorage.getItem('sidebar-collapsed') === '1') {
+    document.getElementById('nav-collapse').checked = true;
+  }
+} catch (e) {}
+</script>
+<div class="layout">
+  <label for="nav-toggle" class="nav-burger" role="button" tabindex="0" aria-label="Open menu" title="Menu">
+    <span></span><span></span><span></span>
+  </label>
+  <label for="nav-collapse" class="nav-expand" role="button" tabindex="0" aria-label="Show sidebar" title="Show sidebar">
+    <span></span><span></span><span></span>
+  </label>
+  <label for="nav-toggle" class="nav-backdrop" aria-label="Close menu"></label>
+  <aside class="sidebar">
+    <div class="sidebar-head">
+      <a class="home-link" href="../../index.html">All books</a>
+      <label for="nav-collapse" class="nav-collapse" role="button" tabindex="0" aria-label="Hide sidebar" title="Hide sidebar">
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </label>
+    </div>
+    <p class="book-title"><a href="../index.html">Python 101</a></p>
+    <ul>
+<li><a href="index.html">Introduction</a></li>
+</ul>
+<details class="nav-section"><summary>Part 1 — Before you write code</summary><ul>
+<li><a href="01-what-is-programming.html">01 What is programming?</a></li>
+<li><a href="02-solving-on-paper.html">02 Solving problems on paper</a></li>
+<li><a href="03-three-building-blocks.html">03 The three building blocks</a></li>
+<li><a href="04-tracing-by-hand.html">04 Tracing a program by hand</a></li>
+<li><a href="05-naming-and-decomposition.html">05 Naming and decomposition</a></li>
+<li><a href="project-00-flowchart.html">Mini-project: Flowchart</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 2 — Getting started</summary><ul>
+<li><a href="06-setup.html">06 Setup</a></li>
+<li><a href="07-hello-world.html">07 Hello, World</a></li>
+<li><a href="08-comments.html">08 Comments and notes</a></li>
+<li><a href="09-print-toolkit.html">09 The print toolkit</a></li>
+<li><a href="10-reading-errors.html">10 Reading error messages</a></li>
+<li><a href="project-01-name-banner.html">Mini-project: Name Banner</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 3 — The basics</summary><ul>
+<li><a href="11-variables-and-types.html">11 Variables and types</a></li>
+<li><a href="12-strings.html">12 Strings</a></li>
+<li><a href="13-numbers-and-math.html">13 Numbers and math</a></li>
+<li><a href="14-working-with-text.html">14 Working with text</a></li>
+<li><a href="15-getting-input.html">15 Getting input</a></li>
+<li><a href="project-02-character-sheet.html">Mini-project: Character Sheet</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 4 — Decisions and repeating</summary><ul>
+<li><a href="16-if-elif-else.html">16 if / elif / else</a></li>
+<li><a href="17-boolean-logic.html">17 Boolean logic in depth</a></li>
+<li><a href="18-loops.html">18 Loops</a></li>
+<li><a href="19-nested-loops.html">19 Nested loops</a></li>
+<li><a href="20-loop-patterns.html">20 Loop patterns</a></li>
+<li><a href="project-03-number-guess.html">Mini-project: Number Guess</a></li>
+<li><a href="project-03a-rock-paper-scissors.html">Mini-project: Rock-Paper-Scissors</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 5 — Data and reusable code</summary><ul>
+<li><a href="21-functions.html">21 Functions</a><ul>
+<li><a href="21a-tuples-and-scope.html">21a Tuples and scope</a></li>
+</ul></li>
+<li><a href="22-lists.html">22 Lists</a><ul>
+<li><a href="22a-more-about-lists.html">22a More about lists</a></li>
+</ul></li>
+<li><a href="23-dictionaries.html">23 Dictionaries</a></li>
+<li><a href="24-working-with-lists.html">24 Working with lists</a></li>
+<li><a href="25-modules-and-import.html">25 Modules and import</a></li>
+<li><a href="project-04-text-adventure.html">Mini-project: Text Adventure</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 6 — A taste of objects</summary><ul>
+<li><a href="26-classes-and-objects.html">26 Classes and objects</a></li>
+<li><a href="27-attributes-and-instances.html">27 Attributes and instances</a></li>
+<li><a href="28-many-objects.html">28 Many objects together</a></li>
+<li><a href="29-inheritance.html">29 Inheritance</a></li>
+<li><a href="30-designing-a-class.html">30 Designing a small class</a></li>
+<li><a href="project-05-inventory.html">Mini-project: Inventory</a></li>
+<li><a href="project-05a-monster-battle.html">Mini-project: Monster Battle</a></li>
+</ul></details>
+<details class="nav-section" open><summary>Part 7 — Bridge to pygame</summary><ul>
+<li><a href="31-from-python-to-pygame.html">31 From Python to pygame</a></li>
+<li><a href="32-drawing-on-screen.html">32 Drawing on screen</a></li>
+<li><a href="33-events-and-input.html">33 Events and input</a></li>
+<li><a href="34-moving-things.html">34 Moving things</a><ul>
+<li><a href="34a-delta-time-and-a-player-class.html" class="current">34a Delta time and a Player class</a></li>
+</ul></li>
+<li><a href="35-score-and-text.html">35 Score and text</a></li>
+<li><a href="project-06-coin-collector.html">Mini-project: Coin Collector</a></li>
+<li><a href="36-images-sound-and-sprites.html">36 Images, sound and sprites</a><ul>
+<li><a href="36a-sprites-and-groups.html">36a Sprites and groups</a></li>
+</ul></li>
+<li><a href="project-06a-collect-all-coins.html">Mini-project: Collect-All-Coins</a></li>
+</ul></details>
+    <div class="lang-switcher"><span class="lang-current">English</span> / <a href="../id/34a-delta-time-and-a-player-class.html">Bahasa Indonesia</a></div>
+  </aside>
+  <main>
+    <article>
+      <h1 id="34a-delta-time-and-a-player-class">34a. Delta time and a Player
+class</h1>
+<p>Chapter 34 moved things by a number of pixels <strong>per
+frame</strong>. This page makes the speed the same on every computer and
+puts the player's data and code into a class.</p>
+<h2 id="the-problem-with-pixels-per-frame">The problem with pixels per
+frame</h2>
+<p><code>clock.tick(60)</code> makes the loop run <em>at most</em> 60
+times per second. A slow computer, or a busy one, can manage only 30.
+Then everything that moves 4 pixels per frame moves 120 pixels per
+second instead of 240: the whole game runs in slow motion.</p>
+<p>You can see it yourself: in
+<a class="src-link" href="../exercises/34/03-touch-block.py" target="_blank" rel="noopener"><code>exercises/34/03-touch-block.py</code></a>, change
+<code>clock.tick(60)</code> to <code>clock.tick(30)</code> and run it.
+The square moves half as fast.</p>
+<h2 id="delta-time">Delta time</h2>
+<p>The fix is to measure how long each frame took and move by
+<strong>speed x time</strong>. <code>clock.tick(60)</code> returns the
+number of milliseconds since the previous call. Divided by 1000, that is
+the frame's length in seconds, called <strong>delta time</strong> or
+<code>dt</code> (delta means "change"; here, the change in time).</p>
+<p>This is <a class="src-link" href="../exercises/34/04-delta-time.py" target="_blank" rel="noopener"><code>exercises/34/04-delta-time.py</code></a>. It prints
+<code>dt</code> for the first five frames:</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pygame</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>pygame.init()</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>screen <span class="op">=</span> pygame.display.set_mode((<span class="dv">800</span>, <span class="dv">600</span>))</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>pygame.display.set_caption(<span class="st">&quot;Delta time&quot;</span>)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>clock <span class="op">=</span> pygame.time.Clock()</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>frame <span class="op">=</span> <span class="dv">0</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>running <span class="op">=</span> <span class="va">True</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="cf">while</span> running:</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>    dt <span class="op">=</span> clock.tick(<span class="dv">60</span>) <span class="op">/</span> <span class="dv">1000</span>   <span class="co"># seconds since the last frame</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    frame <span class="op">+=</span> <span class="dv">1</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> frame <span class="op">&lt;=</span> <span class="dv">5</span>:</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(dt)</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> event <span class="kw">in</span> pygame.event.get():</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> event.<span class="bu">type</span> <span class="op">==</span> pygame.QUIT:</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>            running <span class="op">=</span> <span class="va">False</span></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>    screen.fill((<span class="dv">30</span>, <span class="dv">30</span>, <span class="dv">30</span>))</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>    pygame.display.flip()</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>pygame.quit()</span></code></pre></div>
+<p>Run it:</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> exercises/34/04-delta-time.py</span></code></pre></div>
+<p>Output:</p>
+<pre class="text"><code>0.016
+0.016
+0.017
+0.016
+0.016</code></pre>
+<p>Each frame takes about 16 milliseconds, because 1 / 60 is 0.0166...
+seconds. Your numbers may differ slightly.</p>
+<p><code>clock.tick</code> now sits at the <strong>start</strong> of the
+loop, so <code>dt</code> is ready before the update step uses it. It
+still keeps the loop at 60 frames per second.</p>
+<p>With <code>dt</code>, a speed is in <strong>pixels per
+second</strong>:</p>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>speed <span class="op">=</span> <span class="dv">300</span>                 <span class="co"># pixels per second</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>x <span class="op">+=</span> speed <span class="op">*</span> dt</span></code></pre></div>
+<p>At 60 fps, <code>dt</code> is about 0.0167 and the step is 5 pixels.
+At 30 fps, <code>dt</code> is about 0.033 and the step is 10 pixels.
+Either way, the object moves 300 pixels in one second.</p>
+<p><code>speed * dt</code> is almost never a whole number (300 x 0.017 =
+5.1). A <code>Rect</code> would lose the decimals (Chapter 34), so keep
+the position in your own variables <code>x</code> and <code>y</code> and
+copy it into the rect with <code>round()</code> in every frame.</p>
+<h2 id="a-player-class">A Player class</h2>
+<p>The player now has an exact position, a speed, a rect and a color,
+plus code to move and draw it. Part 6 showed how a class keeps data and
+the code that uses it together.
+<a class="src-link" href="../exercises/34/05-player-class.py" target="_blank" rel="noopener"><code>exercises/34/05-player-class.py</code></a>:</p>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pygame</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Player:</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> <span class="fu">__init__</span>(<span class="va">self</span>, x, y):</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.x <span class="op">=</span> x              <span class="co"># exact position, can have decimals</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.y <span class="op">=</span> y</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.speed <span class="op">=</span> <span class="dv">300</span>        <span class="co"># pixels per second</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.rect <span class="op">=</span> pygame.Rect(<span class="bu">round</span>(x), <span class="bu">round</span>(y), <span class="dv">40</span>, <span class="dv">40</span>)</span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.color <span class="op">=</span> (<span class="dv">80</span>, <span class="dv">160</span>, <span class="dv">255</span>)</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> update(<span class="va">self</span>, dt, keys, area):</span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> keys[pygame.K_LEFT]:</span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>            <span class="va">self</span>.x <span class="op">-=</span> <span class="va">self</span>.speed <span class="op">*</span> dt</span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> keys[pygame.K_RIGHT]:</span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>            <span class="va">self</span>.x <span class="op">+=</span> <span class="va">self</span>.speed <span class="op">*</span> dt</span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> keys[pygame.K_UP]:</span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>            <span class="va">self</span>.y <span class="op">-=</span> <span class="va">self</span>.speed <span class="op">*</span> dt</span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> keys[pygame.K_DOWN]:</span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>            <span class="va">self</span>.y <span class="op">+=</span> <span class="va">self</span>.speed <span class="op">*</span> dt</span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.rect.x <span class="op">=</span> <span class="bu">round</span>(<span class="va">self</span>.x)</span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.rect.y <span class="op">=</span> <span class="bu">round</span>(<span class="va">self</span>.y)</span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a>        <span class="co"># Keep the player inside area, and copy the fixed position back</span></span>
+<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="kw">not</span> area.contains(<span class="va">self</span>.rect):</span>
+<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a>            <span class="va">self</span>.rect.clamp_ip(area)</span>
+<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a>            <span class="va">self</span>.x <span class="op">=</span> <span class="va">self</span>.rect.x</span>
+<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a>            <span class="va">self</span>.y <span class="op">=</span> <span class="va">self</span>.rect.y</span>
+<span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-29"><a href="#cb5-29" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> draw(<span class="va">self</span>, surface):</span>
+<span id="cb5-30"><a href="#cb5-30" aria-hidden="true" tabindex="-1"></a>        pygame.draw.rect(surface, <span class="va">self</span>.color, <span class="va">self</span>.rect)</span>
+<span id="cb5-31"><a href="#cb5-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-32"><a href="#cb5-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-33"><a href="#cb5-33" aria-hidden="true" tabindex="-1"></a>pygame.init()</span>
+<span id="cb5-34"><a href="#cb5-34" aria-hidden="true" tabindex="-1"></a>screen <span class="op">=</span> pygame.display.set_mode((<span class="dv">800</span>, <span class="dv">600</span>))</span>
+<span id="cb5-35"><a href="#cb5-35" aria-hidden="true" tabindex="-1"></a>pygame.display.set_caption(<span class="st">&quot;Player class&quot;</span>)</span>
+<span id="cb5-36"><a href="#cb5-36" aria-hidden="true" tabindex="-1"></a>clock <span class="op">=</span> pygame.time.Clock()</span>
+<span id="cb5-37"><a href="#cb5-37" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-38"><a href="#cb5-38" aria-hidden="true" tabindex="-1"></a>player <span class="op">=</span> Player(<span class="dv">380</span>, <span class="dv">280</span>)</span>
+<span id="cb5-39"><a href="#cb5-39" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-40"><a href="#cb5-40" aria-hidden="true" tabindex="-1"></a>running <span class="op">=</span> <span class="va">True</span></span>
+<span id="cb5-41"><a href="#cb5-41" aria-hidden="true" tabindex="-1"></a><span class="cf">while</span> running:</span>
+<span id="cb5-42"><a href="#cb5-42" aria-hidden="true" tabindex="-1"></a>    dt <span class="op">=</span> clock.tick(<span class="dv">60</span>) <span class="op">/</span> <span class="dv">1000</span>   <span class="co"># seconds since the last frame</span></span>
+<span id="cb5-43"><a href="#cb5-43" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-44"><a href="#cb5-44" aria-hidden="true" tabindex="-1"></a>    <span class="co"># 1. Events</span></span>
+<span id="cb5-45"><a href="#cb5-45" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> event <span class="kw">in</span> pygame.event.get():</span>
+<span id="cb5-46"><a href="#cb5-46" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> event.<span class="bu">type</span> <span class="op">==</span> pygame.QUIT:</span>
+<span id="cb5-47"><a href="#cb5-47" aria-hidden="true" tabindex="-1"></a>            running <span class="op">=</span> <span class="va">False</span></span>
+<span id="cb5-48"><a href="#cb5-48" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-49"><a href="#cb5-49" aria-hidden="true" tabindex="-1"></a>    <span class="co"># 2. Update</span></span>
+<span id="cb5-50"><a href="#cb5-50" aria-hidden="true" tabindex="-1"></a>    keys <span class="op">=</span> pygame.key.get_pressed()</span>
+<span id="cb5-51"><a href="#cb5-51" aria-hidden="true" tabindex="-1"></a>    player.update(dt, keys, screen.get_rect())</span>
+<span id="cb5-52"><a href="#cb5-52" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-53"><a href="#cb5-53" aria-hidden="true" tabindex="-1"></a>    <span class="co"># 3. Draw</span></span>
+<span id="cb5-54"><a href="#cb5-54" aria-hidden="true" tabindex="-1"></a>    screen.fill((<span class="dv">30</span>, <span class="dv">30</span>, <span class="dv">30</span>))</span>
+<span id="cb5-55"><a href="#cb5-55" aria-hidden="true" tabindex="-1"></a>    player.draw(screen)</span>
+<span id="cb5-56"><a href="#cb5-56" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-57"><a href="#cb5-57" aria-hidden="true" tabindex="-1"></a>    <span class="co"># 4. Show</span></span>
+<span id="cb5-58"><a href="#cb5-58" aria-hidden="true" tabindex="-1"></a>    pygame.display.flip()</span>
+<span id="cb5-59"><a href="#cb5-59" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-60"><a href="#cb5-60" aria-hidden="true" tabindex="-1"></a>pygame.quit()</span></code></pre></div>
+<p>Run it:</p>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> exercises/34/05-player-class.py</span></code></pre></div>
+<p>How it works:</p>
+<ul>
+<li><code>self.x</code> and <code>self.y</code> are the exact position,
+with decimals. <code>self.rect</code> is a copy in whole numbers, used
+for drawing and, later, for collisions.</li>
+<li><code>update</code> moves <code>self.x</code> and
+<code>self.y</code> by <code>self.speed * dt</code>, then copies them
+into the rect.</li>
+<li><code>area.contains(self.rect)</code> is <code>True</code> when the
+rect is completely inside <code>area</code>. If it is not,
+<code>clamp_ip</code> moves the rect inside, and the fixed position is
+copied back into <code>self.x</code> and <code>self.y</code>. Without
+that copy, <code>self.x</code> would keep going past the edge and the
+next frame would put the rect outside again.</li>
+<li>The game loop is short now: it reads <code>dt</code>, passes it to
+<code>player.update</code>, and calls <code>player.draw</code>. A second
+player would be one more line, <code>player2 = Player(100, 100)</code>,
+not twenty.</li>
+</ul>
+<div class="try-this">
+<p>In <a class="src-link" href="../exercises/34/05-player-class.py" target="_blank" rel="noopener"><code>exercises/34/05-player-class.py</code></a>, change
+<code>clock.tick(60)</code> to <code>clock.tick(20)</code> and run it.
+Hold an arrow key: the player crosses the window in the same time as
+before, but the movement looks less smooth, because there are fewer
+frames. Then try <code>self.speed = 600</code>. Put both values back
+when you are done.</p>
+</div>
+<h2 id="homework">Homework</h2>
+<div class="homework">
+<h3 id="problem-1-delta-time-ball">Problem 1: Delta time ball</h3>
+<p>Open <a class="src-link" href="../exercises/34/homework/05-dt-ball.py" target="_blank" rel="noopener"><code>exercises/34/homework/05-dt-ball.py</code></a>. The ball moves
+240 pixels per second along x and 160 along y. Keep its position in
+<code>x</code> and <code>y</code>, copy it into the rect with
+<code>round()</code> in every frame, and make it bounce off all four
+edges.</p>
+<h3 id="problem-2-ball-class">Problem 2: Ball class</h3>
+<p>Open <a class="src-link" href="../exercises/34/homework/06-ball-class.py" target="_blank" rel="noopener"><code>exercises/34/homework/06-ball-class.py</code></a>. Write a
+class <code>Ball</code> with
+<code>__init__(self, x, y, vx, vy, color)</code>, a method
+<code>update(self, dt)</code> that moves and bounces the ball, and a
+method <code>draw(self, surface)</code>. Put three balls in a list and
+update and draw each one in every frame.</p>
+<h3 id="challenge-sprint">Challenge: Sprint</h3>
+<p>Open <a class="src-link" href="../exercises/34/homework/07-sprint.py" target="_blank" rel="noopener"><code>exercises/34/homework/07-sprint.py</code></a>. While the left
+Shift key (<code>pygame.K_LSHIFT</code>) is held, the player moves at
+twice its speed and has a different color. Change only the
+<code>Player</code> class.</p>
+</div>
+<p>Stuck or finished? Open the <a
+href="34a-delta-time-and-a-player-class-solutions.html">homework
+solutions page</a>.</p>
+<p>Next is <a href="35-score-and-text.html">Chapter 35</a>: text, score,
+and winning or losing.</p>
+
+    </article>
+    <nav class="pager">
+      <a class="prev" href="34-moving-things-solutions.html">34 Homework solutions</a>
+      <a class="next" href="34a-delta-time-and-a-player-class-solutions.html">34a Homework solutions</a>
+    </nav>
+    <p class="license">Text licensed under <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>. Code in exercises and projects licensed under <a href="https://www.apache.org/licenses/LICENSE-2.0" rel="license">Apache License 2.0</a>.</p>
+  </main>
+</div>
+<script>
+(function() {
+  var collapse = document.getElementById('nav-collapse');
+  collapse.addEventListener('change', function() {
+    try {
+      localStorage.setItem('sidebar-collapsed', collapse.checked ? '1' : '0');
+    } catch (e) {}
+  });
+  document.querySelectorAll('label[role="button"]').forEach(function(label) {
+    label.addEventListener('keydown', function(ev) {
+      if (ev.key === 'Enter' || ev.key === ' ') {
+        ev.preventDefault();
+        label.click();
+      }
+    });
+  });
+})();
+
+document.querySelectorAll('pre').forEach(function(pre) {
+  var wrap = document.createElement('div');
+  wrap.className = 'code-block';
+  pre.parentNode.insertBefore(wrap, pre);
+  wrap.appendChild(pre);
+
+  var btn = document.createElement('button');
+  btn.className = 'copy-btn';
+  btn.textContent = 'Copy';
+  wrap.appendChild(btn);
+
+  btn.addEventListener('click', function() {
+    var code = pre.querySelector('code') || pre;
+    navigator.clipboard.writeText(code.innerText).then(function() {
+      btn.textContent = 'Copied';
+      btn.classList.add('copied');
+      setTimeout(function() {
+        btn.textContent = 'Copy';
+        btn.classList.remove('copied');
+      }, 1500);
+    }).catch(function() {
+      var range = document.createRange();
+      range.selectNodeContents(code);
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    });
+  });
+});
+</script>
+<script type="application/json" id="reader-config">{"page": {"book": "python-101", "lang": "en", "file": "34a-delta-time-and-a-player-class.html", "title": "34a. Delta time and a Player class", "bookTitle": "Python 101"}, "library": "../../library.html", "strings": {"library": "Library", "mark_read": "Mark as read", "mark_unread": "Mark as unread", "bookmark": "Bookmark", "unbookmark": "Remove bookmark", "note": "Note", "note_placeholder": "Notes for this page", "highlight_note_placeholder": "Note on this highlight", "saved": "Saved", "save": "Save", "delete": "Delete", "close": "Close", "remove_highlight": "Remove highlight", "add_note": "Note", "yellow": "Yellow", "green": "Green", "blue": "Blue", "pink": "Pink", "intro": "Bookmarks, notes, highlights and read marks are stored only in this browser (localStorage). They are not sent to the server and are not shared between browsers or devices. Clearing site data removes them; use export to keep a copy.", "storage_unavailable": "This browser does not allow local storage for this site, so nothing can be saved.", "export": "Export JSON", "import_merge": "Import and merge", "import_replace": "Import and replace", "clear_all": "Delete all data", "confirm_clear": "Delete all bookmarks, notes, highlights and read marks stored in this browser?", "confirm_replace": "Replace all data stored in this browser with the contents of the file?", "import_done": "Imported {n} pages.", "import_failed": "The file is not a valid export.", "empty": "Nothing saved yet.", "progress": "{read} of {total} pages read", "bookmarks": "Bookmarks", "notes": "Notes", "highlights": "Highlights", "read_pages": "Read pages", "not_found": "This text is no longer on the page.", "noscript": "This page needs JavaScript.", "not_found_count": "{n} highlights on this page could not be placed because the text changed.", "owner_label": "Name", "owner_placeholder": "Who this library belongs to"}}</script>
+</body>
+</html>

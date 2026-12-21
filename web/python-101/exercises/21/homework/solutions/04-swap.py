@@ -1,4 +1,6 @@
-# Homework 21, challenge -- solution.
+# Homework 21a, problem 1 -- solution: Swap.
+#
+# Run with: python exercises/21/homework/solutions/04-swap.py
 
 def swap(a, b):
     return b, a

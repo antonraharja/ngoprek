@@ -1,86 +1,84 @@
 # 17. Boolean logic in depth
 
-Chapter 16 used `and`, `or`, and `not` to join conditions. They do more
-than that: knowing what they *really* return unlocks tricks that Python
-code leans on constantly. This chapter goes deeper into truth.
+Chapter 16 used `and`, `or`, and `not` to join conditions. This chapter
+looks closer: the value `None`, how `and` and `or` skip work, a short
+way to give a value a default, and a one-line way to pick between two
+values.
 
 ## Truthy and falsy, again
 
 Recall from Chapter 16: in a condition, **`False`**, **`None`**, **`0`**,
-**`0.0`**, **`""`**, and **empty collections** count as false. Everything
-else is true. Python calls those **falsy** and the rest **truthy**.
+**`0.0`**, and **`""`** count as false. Python calls those **falsy** and
+everything else **truthy**. The built-in function `bool()` shows which
+one a value is:
 
 ```python
-if 0:
-    print("zero is truthy")     # does NOT print — 0 is falsy
-if "":
-    print("empty is truthy")    # does NOT print — "" is falsy
-if None:
-    print("never")              # does not print
-if 1:
-    print("one is truthy")      # prints
-if "hi":
-    print("non-empty is truthy")# prints
+print(bool(0))
+print(bool(""))
+print(bool(None))
+print(bool(1))
+print(bool("hi"))
+print(bool("0"))
 ```
 
-Keep this in mind whenever you test a value directly.
+Output:
 
-## `and` and `or` hand back a *value*
+```text
+False
+False
+False
+True
+True
+True
+```
 
-Here is what beginners rarely get told: `and` and `or` do not always
-return `True` or `False`. They return **one of their two sides**,
-unchanged.
+The last one is `True`: `"0"` is a string with one character in it, not
+the number zero.
 
-- `a and b` — if `a` is falsy, it returns `a`; otherwise it returns `b`.
-- `a or b` — if `a` is truthy, it returns `a`; otherwise it returns `b`.
+## `None` and `is None`
+
+`None` is Python's value for "nothing here": no key picked up yet, no
+winner decided yet. It is not `0` and not `""`; it is its own value.
+
+To ask whether a variable holds `None`, write `is None`. To ask the
+opposite, write `is not None`:
 
 ```python
-print(5 and 10)          # 10    (5 is truthy, so the second value)
-print(None and 10)       # None  (first is falsy, returned as-is)
-print(False or "hi")     # hi    (first falsy, so the second)
-print("yes" or "no")     # yes   (first truthy, returned at once)
+key = None
+if key is None:
+    print("You need a key.")
+
+key = "silver key"
+if key is not None:
+    print("You have the " + key + ".")
 ```
 
-Used in an `if`, this behaves like plain true/false logic — but the
-*returned value* is what makes the tricks below possible.
+Output:
 
-## The default-value trick: `x or default`
-
-Because `or` returns its first truthy side, you can supply a fallback
-for a value that might be `None`. Picture a name that may be missing:
-
-```python
-typed_name = None                  # nothing was entered
-name = typed_name or "stranger"
-print("Hello, " + name)            # Hello, stranger
+```text
+You need a key.
+You have the silver key.
 ```
 
-If `typed_name` had held a real value, `name` would keep it instead.
-This `x or default` line is a common Python way to fall back to a
-default — you will see it when a value might be missing.
-
-::: note
-There is also the pattern
-`value if value is not None else default`, but `x or default` is shorter
-and worth knowing for simple cases where any falsy value should trigger
-the fallback.
-:::
+`if not key:` would also catch `None`, but it treats `0` and `""` the
+same way. When `0` is a real value (zero lives, a score of 0), test with
+`is None` so that `0` is not mistaken for "nothing".
 
 ::: try-this
-Open `exercises/17/01-default.py`. `chosen` is set to `None`, so
-`chosen or "rock"` falls back to `"rock"`. Run it, then set
-`chosen` to a real word and run again.
+Open `exercises/17/02-is-none.py` and run it. One line never prints.
+Before you run it, guess which one.
 :::
 
 ## Short-circuit: the second side is skipped
 
-`and` and `or` are **lazy**. They stop as soon as the answer is certain:
+`and` and `or` stop as soon as the answer is certain:
 
-- `a and b` — if `a` is falsy, `b` is never even looked at.
-- `a or b` — if `a` is truthy, `b` is never looked at.
+- `a and b`: if `a` is falsy, the whole thing is false, so `b` is never
+  looked at.
+- `a or b`: if `a` is truthy, the whole thing is true, so `b` is never
+  looked at.
 
-This lets the first test *guard* the second, which runs only after the
-first has passed:
+This lets the first test *guard* the second:
 
 ```python
 total = 90
@@ -93,61 +91,151 @@ else:
     print("no average to show")
 ```
 
-Because `count > 0` is False, Python never evaluates `total / count` —
-it short-circuits straight to the `else`. The pattern `if x > 0 and
-something-using-x` shows up constantly.
+Output:
+
+```text
+no average to show
+```
+
+Because `count > 0` is False, Python never works out `total / count`,
+so there is no division by zero. It goes straight to the `else`.
+
+## A default value with `or`
+
+`or` does not only give back `True` or `False`. It gives back one of its
+two sides: the left side if that is truthy, otherwise the right side.
+That makes a short way to fill in a default:
+
+```python
+name = input("Name: ").strip() or "stranger"
+print("Hello, " + name)
+```
+
+Input:
+
+```text
+Keiko
+```
+
+Output:
+
+```text
+Name: Keiko
+Hello, Keiko
+```
+
+Press Enter without typing anything and `input()` returns `""`, which is
+falsy, so `name` becomes `"stranger"`:
+
+```text
+Name: 
+Hello, stranger
+```
+
+`or` falls back on *any* falsy value. If `0` or `""` is a value you want
+to keep, test with `is None` instead.
+
+::: note
+`and` also gives back one of its sides: the left side if that is falsy,
+otherwise the right side. `5 and 10` is `10`; `None and 10` is `None`.
+Inside an `if` this works exactly like true and false, so you rarely
+need to think about it.
+:::
+
+::: try-this
+Open `exercises/17/01-default.py`. Run it and press Enter without
+typing. Run it again and type `paper`.
+:::
 
 ## `not` flips truthiness
 
-`not` turns any value into a real boolean — `True` if it was falsy,
+`not` turns any value into a real boolean: `True` if it was falsy,
 `False` if it was truthy:
 
 ```python
-print(not None)     # True
-print(not 0)        # True   (0 is falsy, so "not 0" is True)
-print(not False)    # True
-print(not 1)        # False  (1 is truthy)
+print(not None)
+print(not 0)
+print(not 1)
 ```
 
-It is handy for asking "is this *missing*?":
+Output:
+
+```text
+True
+True
+False
+```
+
+## Picking one of two values: `a if condition else b`
+
+Sometimes you want one of two values depending on a condition. An
+`if`/`else` block works:
 
 ```python
-key = None
-if not key:
-    print("You need a key.")
+lives = 1
+if lives == 1:
+    word = "life"
+else:
+    word = "lives"
 ```
+
+Python also has a one-line form, the **conditional expression**:
+
+```python
+lives = 1
+word = "life" if lives == 1 else "lives"
+print(f"You have {lives} {word} left.")
+```
+
+Output:
+
+```text
+You have 1 life left.
+```
+
+Read it as: *`word` is `"life"` if `lives == 1`, else `"lives"`*. Use it
+only for a short choice between two values. For anything longer, a
+normal `if`/`else` block is easier to read.
+
+::: try-this
+Open `exercises/17/03-conditional-expression.py`. It prints the message
+for 1 life and for 3 lives. Add a third case with `lives = 0`. Which
+word does it pick?
+:::
 
 ## Homework
 
 Homework files are in `exercises/17/homework/`.
 
 ::: homework
-### Problem 1 — Default colour
+### Problem 1 — Default color
 
-Open `exercises/17/homework/01-default-colour.py`. `fav` holds a colour
-or `None`. Using `or`, set `colour` to `fav`, or to `"blue"` when `fav`
-is `None`, then print `Your colour is <colour>`. Run it once with
-`fav = None` and once with a real colour.
+Open `exercises/17/homework/01-default-color.py`. `fav` holds the
+player's favorite color, or `None` when no color was chosen. Using
+`or`, set `color` to `fav`, or to `"blue"` when `fav` has no value.
+Then print `Your color is <color>`. Run it once with `fav = None` and
+once with a real color.
 
 ### Problem 2 — Truthy table
 
 Open `exercises/17/homework/02-truthy.py`. For each of these values,
-print the value and whether it is truthy, using `bool(value)` to convert
-it to a real boolean: `0`, `""`, `None`, `False`, `"hi"`, `1`. The
-`bool()` function gives `True` for truthy values and `False` for falsy
-ones.
+print the value and `bool(value)` on one line: `0`, `""`, `None`,
+`False`, `"hi"`, `1`.
 
 ### Problem 3 — Guarded division
 
 Open `exercises/17/homework/03-guarded.py`. Two numbers: `total` and
-`count` (which might be `0`). Using `and`, print the average `total / count` only when `count` is greater than `0` and the average is above `20`; otherwise print `no data`. Test it with `count` set to `0` and to a real number.
+`count` (which might be `0`). Print the average `total / count` only
+when `count` is greater than `0` and the average is above `20`;
+otherwise print `no data`. The division must never run when `count`
+is `0`. Test it with `count` set to `0` and to `3`.
 
 ### Challenge — First value that exists
 
 Open `exercises/17/homework/04-first-value.py`. Three variables `a`,
-`b`, `c` each hold a string or `None`. In **one line** using `or`, print
-the first one with a value, or `none` if all three are `None`. Try
-different combinations of values and `None`.
+`b`, `c` each hold a string (possibly the empty string `""`) or `None`.
+In **one line**, print the first of them that is truthy, or `none` if
+none of them is. Try different combinations.
 :::
 
 Stuck or finished? Open the

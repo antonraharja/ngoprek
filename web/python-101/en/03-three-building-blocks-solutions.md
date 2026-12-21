@@ -96,27 +96,23 @@ N f1 action 1 1 Fill the food bowl
 N f2 action 2 1 Fill the water bowl
 N setc action 3 1 Set call count to 0
 N q1 decision 4 1 Has the pet arrived?
-N showed action 4 2 Pet showed up
 N q2 decision 5 1 Is call count 5?
-N gaveup action 5 3 Gave up
 N call action 6 1 Call the pet
 N addc action 7 1 Add 1 to call count
-N q3 decision 8 1 Did the pet show up?
-N treat action 9 0 Give the pet a treat
-N away action 9 2 Put the food away
-N done oval 10 1 Done
+N q3 decision 8 2 Did the pet show up?
+N treat action 9 1 Give the pet a treat
+N away action 9 3 Put the food away
+N done oval 10 2 Done
 E s f1
 E f1 f2
 E f2 setc
 E setc q1
-E q1 showed label=yes
+E q1 q3 label=yes
 E q1 q2 label=no
-E q2 gaveup label=yes
+E q2 q3 label=yes
 E q2 call label=no
 E call addc
 E addc q1 route=back
-E showed q3 route=down
-E gaveup q3 route=down
 E q3 treat label=yes
 E q3 away label=no
 E treat done
@@ -126,9 +122,9 @@ E away done
 Every pattern is here:
 
 - A **sequence** at the top fills the bowls and starts the counter.
-- A **loop** in the middle calls the pet up to five times, with a
-  small decision inside it (*has the pet arrived?* and *is call
-  count 5?*).
+- A **loop** in the middle calls the pet up to five times, with two
+  small decisions inside it (*has the pet arrived?* and *is call
+  count 5?*). A *yes* to either one leaves the loop.
 - A **decision** at the bottom checks what happened and either
   treats the pet or puts the food away.
 
@@ -141,9 +137,10 @@ how the loop ended.
 - The hardest part is the *two ways out of the loop*: the pet
   showed up, or the counter hit 5. Forget either one and it is a
   bug — the loop never ends, or it gives up too early.
-- Losing track of "did the pet show up?" after the loop. In code
-  you would store the answer in a variable. On paper, label the
-  arrow leaving the loop so the bottom decision knows what to check.
+- Losing track of "did the pet show up?" after the loop. The two
+  exits join, so the bottom diamond has to ask again. In code you
+  would keep the answer in a variable (a name that holds a value,
+  Chapter 11) so you do not have to ask twice.
 
 ## Done?
 

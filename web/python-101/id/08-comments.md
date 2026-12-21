@@ -1,74 +1,92 @@
-# 08. Comment dan catatan untuk dirimu sendiri
+# 08. Komentar dan catatan untuk dirimu sendiri
 
-Kamu sudah mengenal comment sebentar di Bab 07: teks yang diabaikan Python saat
-menjalankan file. Comment memungkinkanmu meninggalkan catatan untuk programmer
-yang paling pelupa yang pernah kamu kenal — dirimu sendiri, minggu depan.
-Comment yang baik mengubah dinding kode menjadi sesuatu yang bisa kamu baca
-kembali.
+Bab 7 menunjukkan bahwa baris yang dimulai dengan `#` di bagian atas setiap
+file adalah **komentar**: teks yang dilewati Python saat menjalankan file.
+Komentar memungkinkanmu meninggalkan catatan untuk programmer paling pelupa
+yang pernah bekerja denganmu: dirimu sendiri, minggu depan. Komentar yang baik
+mengubah dinding kode menjadi sesuatu yang bisa kamu baca lagi.
 
-## Comment dan blok catatan
+## Menulis komentar
 
-Sebuah **comment satu baris** dimulai dengan `#`. Semua dari sana hingga
-akhir baris diabaikan:
+Komentar dimulai dengan `#`. Semua dari `#` sampai akhir baris dilewati:
 
 ```python
-# Seluruh baris ini adalah catatan untuk manusia.
-print("Hi")          # Catatan juga bisa ditaruh setelah kode.
+# This whole line is a note for a human.
+print("Hi")          # A note can also sit after some code.
 ```
 
-Untuk **blok catatan multi-baris**, gunakan beberapa baris `#` berturut-turut,
-atau gunakan **string triple-quoted** (`"""` atau `'''`). String triple-quoted
-bukan comment sungguhan. Itu adalah string yang tidak dipakai apa pun, jadi tidak
-berpengaruh saat runtime, sehingga berguna sebagai blok comment:
+Output:
+
+```text
+Hi
+```
+
+Baris pertama adalah komentar tersendiri. Di baris kedua, Python menjalankan
+`print("Hi")` dan melewati semua mulai dari `#`. Komentar di akhir baris
+disebut **komentar akhir baris**.
+
+`#` di dalam string bukan komentar. Itu hanya salah satu karakter teksnya:
 
 ```python
-"""
-Ini adalah catatan yang lebih panjang. Bisa beberapa baris.
-Python mengabaikannya karena tidak ada yang memakai nilainya.
-"""
+print("Press # to open the menu")
+```
+
+Output:
+
+```text
+Press # to open the menu
+```
+
+Untuk catatan yang lebih panjang, tulis beberapa baris `#` berturut-turut.
+Python tidak punya jenis komentar lain:
+
+```python
+# This note is too long for one line,
+# so it carries on here,
+# and here.
 print("Still runs.")
 ```
 
-Gunakan baris `#` tunggal untuk catatan pendek dan untuk mengkomentari satu
-baris kode. Gunakan blok `"""` untuk paragraf di bagian atas file atau
-penjelasan yang lebih panjang.
+Output:
+
+```text
+Still runs.
+```
 
 ::: try-this
-Buka `exercises/08/01-comment-styles.py`. File ini punya tiga panggilan `print`.
-Tambahkan comment `#` satu baris di atas yang pertama, comment di akhir baris
-setelah yang kedua, dan blok `"""` di bagian atas yang menjelaskan file ini.
-Jalankan — outputnya tidak boleh berubah.
+Buka `exercises/08/01-comment-styles.py`. File ini punya tiga panggilan
+`print`. Tambahkan komentar `#` di barisnya sendiri di atas yang pertama, dan
+komentar akhir baris setelah yang kedua. Simpan lalu jalankan. Output-nya
+tidak berubah.
 :::
 
-## Comment *mengapa*, bukan *apa*
+## Komentar *mengapa*, bukan *apa*
 
-Kesalahan paling umum pada pemula adalah comment yang hanya mengulang
-kode:
-
-```python
-score = 0       # setel score ke 0
-score = score + 10  # tambah 10 ke score
-```
-
-Comment itu tidak menambahkan apa pun — kodenya sudah mengatakan *apa* yang
-dilakukannya. Comment yang berguna menjelaskan *mengapa*, atau memperingatkan
-tentang sesuatu yang mengejutkan:
+Kesalahan pemula yang paling umum adalah komentar yang mengulang kode:
 
 ```python
-score = 0       # pemain selalu memulai ronde dari nol
-score = score + 10  # bonus karena selesai di bawah par
+print("Loading...")   # print Loading...
 ```
 
-Aturan yang bagus: kalau comment dan kode mengatakan hal yang sama, hapus
-comment-nya. Simpan untuk *mengapa*, *gotcha*, dan *hal yang tidak jelas*.
+Komentar itu tidak menambah apa-apa: kodenya sudah mengatakan *apa* yang
+dilakukannya. Komentar yang berguna menjelaskan *mengapa* baris itu ada, atau
+memperingatkan tentang sesuatu yang mengejutkan:
 
-## Mengkomentari kode
+```python
+print("Loading...")   # the save file is big, so tell the player to wait
+```
 
-Comment punya pekerjaan kedua: mematikan kode tanpa menghapusnya —
-salah satu trik debugging paling berguna.
+Aturan yang bagus: kalau komentar dan kodenya mengatakan hal yang sama, hapus
+komentarnya. Simpan komentar untuk *alasan*, *jebakan*, dan *hal yang tidak
+jelas*.
 
-Misalkan sebuah program berperilaku salah dan kamu mencurigai satu baris.
-Taruh `#` di depannya dan jalankan lagi:
+## Mematikan kode
+
+Komentar punya tugas kedua: mematikan kode tanpa menghapusnya. Ini salah satu
+trik paling berguna untuk menemukan kesalahan.
+
+Misalkan sebuah program berperilaku aneh dan kamu mencurigai satu baris. Taruh
+`#` di depannya lalu jalankan lagi:
 
 ```python
 print("Step 1")
@@ -76,82 +94,118 @@ print("Step 1")
 print("Step 3")
 ```
 
-Sekarang "Step 2" tidak pernah dicetak. Kalau masalahnya hilang, kamu menemukan
-pelakunya. Untuk mengaktifkan kembali baris tersebut, hapus `#` — lebih cepat
-dan lebih aman daripada menghapus dan mengetik ulang nanti.
+Output:
 
-Untuk mematikan seluruh blok, taruh `#` di depan setiap baris, atau bungkus
-dengan blok `"""`:
-
-```python
-"""
-print("These three")
-print("lines are")
-print("all switched off")
-"""
-print("Only this line runs.")
+```text
+Step 1
+Step 3
 ```
 
-::: warn
-Jangan taruh penutup `"""` *di dalam* teks blok. `"""` pertama yang dilihat
-Python mengakhiri string triple-quoted, dan apa pun yang mengikutinya
-diperlakukan sebagai kode lagi — biasanya menyebabkan error. Simpan penutup
-`"""` di barisnya sendiri di akhir.
+`Step 2` tidak tercetak lagi. Kalau masalahnya hilang, kamu sudah menemukan
+baris penyebabnya. Untuk menyalakan baris itu lagi, hapus `#`-nya. Itu lebih
+cepat dan lebih aman daripada menghapus barisnya lalu mengetiknya lagi nanti.
+
+Cara ini disebut **mengomentari** sebuah baris (*commenting out*).
+
+## Ctrl + / di VS Code
+
+VS Code bisa menambahkan atau menghapus `#` untukmu:
+
+1. Taruh kursor di sebuah baris, atau pilih beberapa baris dengan mouse.
+2. Tekan **Ctrl + /**. VS Code menaruh `# ` di depan setiap baris yang
+   dipilih.
+3. Tekan **Ctrl + /** lagi pada baris yang sama. `# `-nya hilang.
+
+Perintah yang sama ada di menu sebagai **Edit → Toggle Line Comment**. Pakai
+menu itu kalau **Ctrl + /** tidak berfungsi di keyboard-mu.
+
+::: try-this
+Buka `exercises/08/02-switch-off.py`. Jalankan dan lihat lima baris. Pilih tiga
+baris `middle` lalu tekan **Ctrl + /**. Simpan, jalankan, dan lihat dua baris.
+Tekan **Ctrl + /** lagi, simpan, dan jalankan: kelimanya kembali.
 :::
 
 ## Header untuk setiap file
 
-Kebiasaan yang layak dibangun: mulai setiap file dengan blok comment pendek
-yang menjelaskan untuk apa file itu. Dirimu di masa depan akan berterima kasih
-kepada dirimu sekarang.
+Kebiasaan yang patut dibangun: mulai setiap file dengan beberapa baris
+komentar yang menjelaskan untuk apa file itu. Setiap file latihan di buku ini
+melakukannya, dengan baris `Run with:` di akhir yang menunjukkan perintah untuk
+menjalankannya:
 
 ```python
-"""
-Program sapaan.
-Tidak meminta apa pun; hanya mencetak banner sambutan yang ramah.
-Ditulis saat mempelajari Bab 08.
-"""
+# Greeting program.
+# Prints a short welcome banner.
+#
+# Run with: python welcome.py
 
 print("Welcome!")
 ```
 
+Output:
+
+```text
+Welcome!
+```
+
+::: note
+Di file Python milik orang lain, kamu mungkin melihat header yang ditulis di
+antara tiga tanda kutip ganda, seperti ini:
+
+```python
+"""
+Greeting program.
+Prints a short welcome banner.
+"""
+```
+
+Itu adalah **docstring**: string di paling atas file (atau, nanti, di awal
+sebuah fungsi) yang menjelaskannya. Docstring bukan komentar, tapi Python
+tidak melakukan apa-apa dengannya saat menjalankan file. Buku ini memakai
+baris `#`. Jangan pakai `"""` untuk mematikan kode: pakai `#` dan
+**Ctrl + /**.
+:::
+
 ## Pekerjaan Rumah
 
-File pekerjaan rumah ada di `exercises/08/homework/`.
+File PR ada di `exercises/08/homework/`. Dua di antaranya memakai `print()`
+tanpa apa pun di antara tanda kurungnya. Itu mencetak baris kosong; Bab 9
+menjelaskannya.
 
 ::: homework
 ### Soal 1 — Beri anotasi pada program
 
-Buka `exercises/08/homework/01-annotate.py`. File ini punya beberapa baris
-kode yang berfungsi tanpa comment. Tambahkan header `"""` yang menjelaskan
-apa yang dilakukan file, ditambah minimal dua comment `#` satu baris yang
-menjelaskan *mengapa* sebuah baris ada di sana (bukan *apa* yang dilakukannya).
-Output tidak boleh berubah.
+Buka `exercises/08/homework/01-annotate.py`. File ini mencetak tabel skor
+tertinggi kecil. Ganti komentar header-nya dengan buatanmu sendiri: apa yang
+dicetak file itu dan untuk apa. Lalu tambahkan setidaknya dua komentar akhir
+baris yang menjelaskan *mengapa* sebuah baris ada (bukan *apa* yang
+dilakukannya). Output-nya tidak boleh berubah.
 
-### Soal 2 — Temukan bug dengan mengkomentari
+### Soal 2 — Temukan bug dengan mengomentari
 
 Buka `exercises/08/homework/02-comment-out.py`. Salah satu baris `print`-nya
-menghasilkan output yang seharusnya tidak ada. Komentari tepat satu baris
-sehingga program mencetak hanya:
+mencetak sesuatu yang seharusnya tidak ada. Komentari tepat satu baris supaya
+program hanya mencetak:
 
-    start
-    end
+```text
+start
+end
+```
 
 Lakukan dengan menambahkan `#`, bukan dengan menghapus barisnya.
 
-### Soal 3 — Matikan sebuah blok
+### Soal 3 — Matikan satu blok
 
-Buka `exercises/08/homework/03-block-off.py`. Menggunakan satu blok comment
-`"""`, matikan tiga baris `print` di tengah sehingga hanya baris pertama dan
-terakhir yang dicetak. Jalankan untuk memastikan.
+Buka `exercises/08/homework/03-block-off.py`. Matikan tiga baris `print` di
+tengah **sekaligus** dengan **Ctrl + /**, supaya hanya baris pertama dan
+terakhir yang tercetak. Jalankan untuk memeriksa.
 
 ### Tantangan — Mengapa, bukan apa
 
-Buka `exercises/08/homework/04-why-not-what.py`. File ini penuh dengan comment
-yang tidak berguna karena hanya mengulang kode. Tulis ulang setiap comment
-agar menjelaskan *mengapa* baris itu ada, atau hapus kalau tidak ada yang
-berguna untuk dikatakan. Targetkan comment yang lebih sedikit tapi lebih baik.
+Buka `exercises/08/homework/04-why-not-what.py`. Komentar-komentarnya hanya
+mengulang kode. Tulis ulang masing-masing supaya menjelaskan *mengapa* baris
+itu ada, atau hapus kalau tidak ada hal berguna yang bisa dikatakan. Usahakan
+lebih sedikit komentar tapi lebih baik. Output-nya tidak boleh berubah.
 :::
 
-Stuck atau sudah selesai? Buka
-[halaman solusi pekerjaan rumah](08-comments-solutions.md).
+Buntu atau sudah selesai? Buka
+[halaman solusi PR](08-comments-solutions.md).

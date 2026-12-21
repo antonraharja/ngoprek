@@ -1,4 +1,6 @@
-# Homework 21, problem 3 -- solution.
+# Homework 21, problem 3 -- solution: Clamp.
+#
+# Run with: python exercises/21/homework/solutions/03-clamp.py
 
 def clamp(x, lo, hi):
     if x < lo:
@@ -7,6 +9,6 @@ def clamp(x, lo, hi):
         return hi
     return x
 
-print(clamp(5, 0, 10))    # 5
-print(clamp(-3, 0, 10))   # 0
-print(clamp(99, 0, 10))   # 10
+print(clamp(5, 0, 10))
+print(clamp(-3, 0, 10))
+print(clamp(99, 0, 10))

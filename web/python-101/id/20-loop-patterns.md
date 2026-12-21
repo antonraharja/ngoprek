@@ -1,32 +1,82 @@
 # 20. Pola loop
 
-Hampir setiap loop adalah salah satu dari empat bentuk. Kenali namanya dan
-kamu berhenti menciptakan setiap loop dari awal — kamu langsung mengambil
-yang cocok. Keempat pola itu adalah **akumulasi**, **penghitungan**,
-**pencarian**, dan **penanda**, masing-masing melakukan satu pekerjaan kecil.
-Contoh-contoh menggunakan serangkaian angka, tapi bentuk-bentuk ini bekerja
-pada apa pun yang bisa kamu loop.
+Hampir setiap loop berbentuk salah satu dari empat pola. Kenali namanya dan kamu
+tidak perlu lagi menciptakan setiap loop dari nol; kamu tinggal memilih yang
+cocok. Keempatnya adalah **akumulasi**, **penghitungan**, **pencarian**, dan
+**penanda**, masing-masing mengerjakan satu tugas kecil. Contoh-contohnya
+memakai loop di atas sebuah range angka, tetapi polanya berlaku untuk apa pun
+yang bisa di-loop.
 
-## 1. Akumulasi — bangun sebuah hasil
+## 1. Akumulasi: membangun sebuah hasil
 
-Simpan sebuah variable dan ubah setiap giliran. Total berjalan adalah kasus
-klasik:
+Simpan sebuah variabel dan ubah nilainya di setiap putaran loop. Total berjalan
+adalah contoh klasiknya:
 
 ```python
 total = 0
 for i in range(1, 11):
     total = total + i
-print(total)     # 55
+print(total)
 ```
 
-Bentuknya selalu: setel nilai awal *sebelum* loop, perbarui *di dalam*,
-gunakan *setelah*. Ini juga membangun string (mulai `""`, tempel setiap bagian)
-dan menemukan nilai maksimum (mulai rendah, naikkan setiap kali kamu melihat
-sesuatu yang lebih besar).
+Output:
 
-## 2. Penghitungan — berapa yang cocok?
+```text
+55
+```
 
-Counter adalah akumulator yang naik satu, tapi hanya ketika sebuah pengujian
+Bentuknya selalu: setel nilai awal *sebelum* loop, perbarui *di dalam*, pakai
+*setelahnya*. Bentuk yang sama membangun string (mulai dengan `""`, tambahkan
+satu potong setiap putaran) dan mengalikan (mulai dengan `1`).
+
+### Menyimpan yang terbesar
+
+Mencari nilai terbesar juga termasuk akumulasi: alih-alih menjumlahkan, simpan
+angka terbesar yang sudah terlihat. Program ini membaca lima angka:
+
+```python
+biggest = None
+for _ in range(5):
+    n = int(input("Number: "))
+    if biggest is None or n > biggest:
+        biggest = n
+print("Largest:", biggest)
+```
+
+Input:
+
+```text
+4
+-2
+17
+9
+12
+```
+
+Output:
+
+```text
+Number: 4
+Number: -2
+Number: 17
+Number: 9
+Number: 12
+Largest: 17
+```
+
+`biggest` dimulai sebagai `None` (Bab 17), artinya "belum ada angka yang
+terlihat", jadi angka pertama selalu menjadi `biggest`. Kalau dimulai dari `0`,
+jawabannya salah ketika semua angka yang diketik negatif. Variabel loop-nya `_`
+karena bloknya tidak memakainya (Bab 18).
+
+::: try-this
+Buka `exercises/20/02-max.py`. Jalankan dengan lima angka negatif. Lalu ubah
+agar yang disimpan adalah angka *terkecil*.
+:::
+
+## 2. Penghitungan: berapa yang cocok?
+
+Penghitung adalah akumulator yang naik satu, tetapi hanya ketika sebuah tes
 lolos. "Berapa banyak angka dari 1 sampai 30 yang habis dibagi 3?"
 
 ```python
@@ -34,15 +84,21 @@ hits = 0
 for i in range(1, 31):
     if i % 3 == 0:
         hits = hits + 1
-print(hits)      # 10
+print(hits)
 ```
 
-`if` di dalam loop adalah pengujian; `hits = hits + 1` adalah hitungannya.
+Output:
 
-## 3. Pencarian — temukan kecocokan pertama dan berhenti
+```text
+10
+```
 
-Ketika kamu hanya membutuhkan nilai *pertama* yang cocok, `break` keluar
-begitu kamu menemukannya — tidak ada gunanya melanjutkan:
+`if` di dalam loop adalah tesnya; `hits = hits + 1` adalah hitungannya.
+
+## 3. Pencarian: temukan kecocokan pertama dan berhenti
+
+Ketika kamu hanya butuh nilai *pertama* yang cocok, `break` keluar begitu
+menemukannya; tidak ada gunanya melanjutkan:
 
 ```python
 first = None
@@ -50,57 +106,57 @@ for i in range(1, 101):
     if i * i > 50:
         first = i
         break
-print(first)     # 8   (karena 8 × 8 = 64, kuadrat pertama di atas 50)
+print(first)
 ```
 
-`first` dimulai sebagai `None`. Jika tidak ada yang cocok, ia tetap `None` —
-jawaban "tidak ditemukan" yang berguna yang bisa kamu uji dengan `if`.
+Output:
 
-## 4. Penanda — apakah *ada* giliran yang cocok?
+```text
+8
+```
 
-Terkadang kamu ingin ya/tidak, bukan nilainya: "apakah ada angka dari 1 sampai 20
-yang habis dibagi 7?" Simpan sebuah boolean yang dimulai `False` dan berubah
-menjadi `True` begitu kamu melihat kecocokan:
+`7 × 7` adalah 49, `8 × 8` adalah 64, kuadrat pertama di atas 50. `first`
+dimulai sebagai `None`. Kalau tidak ada yang cocok, nilainya tetap `None`,
+jawaban "tidak ditemukan" yang bisa kamu uji dengan `if first is None:`.
+
+## 4. Penanda: apakah *ada* putaran yang cocok?
+
+Kadang kamu ingin jawaban ya atau tidak, bukan nilainya: "apakah ada angka dari
+1 sampai 20 yang habis dibagi 7?" Simpan sebuah boolean yang dimulai `False`
+dan berubah menjadi `True` begitu kamu melihat kecocokan:
 
 ```python
 found = False
 for i in range(1, 21):
     if i % 7 == 0:
         found = True
-print(found)     # True   (7 dan 14 ada dalam rentang)
+print(found)
 ```
 
-Jika kamu hanya peduli *apakah* ada yang ada, `break` ketika penanda berubah —
-itu mengubahnya menjadi pencarian. Penanda dan pencarian adalah sepupu.
+Output:
+
+```text
+True
+```
+
+7 dan 14 ada di range itu. Kalau kamu hanya peduli *apakah* ada, tambahkan
+`break` setelah `found = True`; maka pola ini menjadi pencarian. Penanda dan
+pencarian bersaudara dekat.
 
 ::: try-this
-Buka `exercises/20/01-patterns.py`. Program ini mengakumulasikan jumlah dari
-1 sampai 20. Tambahkan pola penghitungan di bawahnya untuk mencetak berapa
-banyak angka dalam rentang itu yang genap.
+Buka `exercises/20/01-patterns.py`. Program itu mengakumulasi jumlah 1 sampai
+20. Tambahkan pola penghitungan di bawahnya untuk mencetak berapa banyak angka
+genap di range itu.
 :::
 
-## Bonus Python: `continue`
-
-Python memiliki pernyataan `continue`. Di mana `break` keluar dari loop
-sepenuhnya, `continue` melewati sisa iterasi saat ini dan langsung melompat
-ke iterasi berikutnya:
-
-```python
-for i in range(1, 11):
-    if i % 2 == 0:
-        continue       # lewati angka genap
-    print(i)           # hanya angka ganjil yang dicetak: 1, 3, 5, 7, 9
-```
-
-`continue` berguna ketika kamu ingin melewati nilai tertentu tanpa menyarangkan
-`if` yang lebih dalam. Hasil yang sama selalu bisa ditulis tanpanya, tapi
-`continue` bisa membuat maksudnya lebih jelas.
+Untuk melewati sebagian nilai di dalam pola mana pun, `continue` (Bab 18)
+lompat ke putaran berikutnya.
 
 ## Mencampur pola-pola
 
-Program nyata menggabungkan ini. Satu kali jalan bisa **mengakumulasikan**
-total, **menghitung** berapa banyak yang memenuhi aturan, dan **menandai**
-apakah sesuatu yang spesial muncul, semuanya sekaligus:
+Program sungguhan menggabungkan pola-pola ini. Satu loop bisa
+**mengakumulasi** total, **menghitung** berapa yang memenuhi aturan, dan
+**menandai** apakah sesuatu yang istimewa muncul, sekaligus:
 
 ```python
 total = 0
@@ -108,15 +164,23 @@ evens = 0
 has_multiple_of_5 = False
 
 for i in range(1, 11):
-    total = total + i                        # akumulasi
+    total = total + i                        # accumulate
     if i % 2 == 0:
-        evens = evens + 1                    # penghitungan
+        evens = evens + 1                    # count
     if i % 5 == 0:
-        has_multiple_of_5 = True             # penanda
+        has_multiple_of_5 = True             # flag
 
-print("total", total)                        # 55
-print("evens", evens)                        # 5
-print("multiple of 5?", has_multiple_of_5)  # True
+print("total", total)
+print("evens", evens)
+print("multiple of 5?", has_multiple_of_5)
+```
+
+Output:
+
+```text
+total 55
+evens 5
+multiple of 5? True
 ```
 
 Satu loop, tiga pola, tiga jawaban.
@@ -128,25 +192,26 @@ File pekerjaan rumah ada di `exercises/20/homework/`.
 ::: homework
 ### Soal 1 — Faktorial
 
-Buka `exercises/20/homework/01-product.py`. Menggunakan pola akumulasi,
-kalikan angka 1 sampai 5 bersama-sama dan cetak hasilnya. (Petunjuk: produk
-dimulai dari `1`, bukan `0` — apa pun dikali nol adalah nol.)
+Buka `exercises/20/homework/01-product.py`. **Faktorial** dari 5, ditulis
+`5!`, adalah `1 × 2 × 3 × 4 × 5`. Dengan pola akumulasi, kalikan angka 1 sampai
+5 dan cetak hasilnya. (Petunjuk: sebuah hasil kali dimulai dari `1`, bukan `0`,
+karena apa pun dikali nol hasilnya nol.)
 
 ### Soal 2 — Hitung kelipatan
 
-Buka `exercises/20/homework/02-count-multiples.py`. Menggunakan pola
-penghitungan, cetak berapa banyak angka dari 1 sampai 50 yang habis dibagi 7.
+Buka `exercises/20/homework/02-count-multiples.py`. Dengan pola penghitungan,
+cetak berapa banyak angka dari 1 sampai 50 yang habis dibagi 7.
 
 ### Soal 3 — Kuadrat besar pertama
 
 Buka `exercises/20/homework/03-first-big.py`. Gunakan pola pencarian untuk
-menemukan dan mencetak angka pertama yang kuadratnya lebih dari 200, memeriksa
+menemukan dan mencetak angka pertama yang kuadratnya di atas 200, memeriksa
 dari 1 ke atas dan berhenti dengan `break`.
 
-### Tantangan — Statistik rentang dalam satu kali jalan
+### Tantangan — Statistik range dalam satu loop
 
-Buka `exercises/20/homework/04-stats.py`. Dalam satu loop dari 1 sampai 20,
-hitung dan cetak tiga hal: total (akumulasi), berapa banyak yang genap
+Buka `exercises/20/homework/04-stats.py`. Dalam satu loop di atas 1 sampai 20,
+hitung dan cetak tiga hal: totalnya (akumulasi), berapa yang genap
 (penghitungan), dan apakah ada angka yang habis dibagi 9 (penanda).
 :::
 

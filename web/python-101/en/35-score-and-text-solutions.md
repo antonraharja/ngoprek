@@ -1,11 +1,50 @@
-# 35. Score and text — Homework solutions
+# 35. Score and text: Homework solutions
 
-## Problem 1 — Score display
+Run a solution from your working folder with the path from its
+`Run with:` line, for example:
 
-**Problem.** A number on screen that the Up/Down arrows change.
+```bash
+python exercises/35/homework/solutions/01-score-display.py
+```
 
-**How to think about it.** One integer variable, two `KEYDOWN` checks.
-Re-render the text surface each frame.
+## Try this: Click score
+
+**How to think about it.** Three parts, one in each step of the loop:
+add to `score` in the event loop, render and blit the score in the draw
+step, and blit `Done!` only `if score >= 5`.
+
+**One possible answer** for the event and draw steps:
+
+```python
+    for event in pygame.event.get():
+        if event.type == pygame.QUIT:
+            running = False
+        if event.type == pygame.MOUSEBUTTONDOWN:
+            if event.button == 1:
+                score += 1
+
+    screen.fill((20, 20, 40))
+    score_text = font.render(f"Score: {score}", True, (255, 255, 255))
+    screen.blit(score_text, (10, 10))
+
+    if score >= 5:
+        done_text = font.render("Done!", True, (255, 220, 0))
+        screen.blit(done_text, done_text.get_rect(center=(400, 300)))
+```
+
+**Common mistakes.**
+
+- `if score == 5`. That works too, but `>= 5` keeps `Done!` on screen
+  when the player keeps clicking.
+
+## Problem 1: Score display
+
+**Problem.** A number on screen that the Up and Down arrows change,
+never below 0.
+
+**How to think about it.** One number variable, two `KEYDOWN` checks.
+Render the number in every frame, so the screen shows the new value in
+the next frame.
 
 **Worked solution.**
 
@@ -15,8 +54,8 @@ import pygame
 pygame.init()
 screen = pygame.display.set_mode((800, 600))
 pygame.display.set_caption("Score Display")
-clock  = pygame.time.Clock()
-font   = pygame.font.SysFont("arial", 48)
+clock = pygame.time.Clock()
+font = pygame.font.Font(None, 72)
 
 value = 0
 
@@ -32,30 +71,35 @@ while running:
                 value = max(0, value - 1)
 
     screen.fill((20, 20, 40))
-    surf = font.render(str(value), True, (255, 255, 255))
-    screen.blit(surf, (10, 10))
+    text = font.render(str(value), True, (255, 255, 255))
+    screen.blit(text, (10, 10))
     pygame.display.flip()
     clock.tick(60)
 
 pygame.quit()
 ```
 
-`max(0, value - 1)` prevents the value from going below 0 without
-needing a separate `if` check.
+`max(0, value - 1)` gives the larger of `0` and `value - 1`, so the
+value never goes below 0 without a separate `if`.
 
 **Common mistakes.**
 
-- Using `get_pressed` for the arrow keys here. `get_pressed` fires every
-  frame while held, so the number would race upward rapidly. `KEYDOWN`
-  fires once per press, giving per-press control.
+- Using `get_pressed` for the arrows. It is `True` in every frame while
+  the key is held, so even a short press adds several. `KEYDOWN` happens
+  once per press.
+- `font.render(value, ...)` with the number itself. `render` needs a
+  string: `str(value)`.
 
-## Problem 2 — Countdown timer
+## Problem 2: Countdown
 
-**Problem.** Count down from 10 to 0 and show `"Time's up!"` at the
-end.
+**Problem.** Count down from 10 to 0 with `dt`, then show
+`Time's up!`.
 
-**How to think about it.** Add `1/60` to an accumulator each frame.
-The displayed integer is `math.ceil(DURATION - elapsed)`, which starts at 10 and only rounds down to the next number when a full second has passed. When `elapsed` reaches 10 the counter is at 0 and the countdown is done.
+**How to think about it.** `time_left` starts at `10.0` and loses `dt`
+in every frame. It will not land exactly on 0, so when it goes below 0,
+set it to 0; from then on, the `if time_left > 0` check stops the
+counting. On screen, `math.ceil(time_left)` shows `10` during the first
+second, `9` during the next, and so on, and `0` once the time is up.
 
 **Worked solution.**
 
@@ -67,153 +111,207 @@ import pygame
 pygame.init()
 screen = pygame.display.set_mode((800, 600))
 pygame.display.set_caption("Countdown")
-clock  = pygame.time.Clock()
-font   = pygame.font.SysFont("arial", 64)
-small  = pygame.font.SysFont("arial", 36)
+clock = pygame.time.Clock()
+font = pygame.font.Font(None, 120)
+small_font = pygame.font.Font(None, 48)
 
-elapsed = 0.0
-DURATION = 10.0
-done = False
+time_left = 10.0
 
 running = True
 while running:
+    dt = clock.tick(60) / 1000
+
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             running = False
 
-    if not done:
-        elapsed += 1 / 60
-        if elapsed >= DURATION:
-            elapsed = DURATION
-            done = True
-
-    remaining = math.ceil(DURATION - elapsed)
+    if time_left > 0:
+        time_left -= dt
+        if time_left < 0:
+            time_left = 0
 
     screen.fill((20, 20, 40))
 
-    if done:
-        surf = small.render("Time's up!", True, (255, 100, 100))
-        screen.blit(surf, ((800 - surf.get_width()) // 2, 260))
-    else:
-        surf = font.render(str(remaining), True, (255, 255, 255))
-        screen.blit(surf, ((800 - surf.get_width()) // 2, 230))
+    seconds = math.ceil(time_left)
+    number = font.render(str(seconds), True, (255, 255, 255))
+    screen.blit(number, number.get_rect(center=(400, 260)))
+
+    if time_left == 0:
+        message = small_font.render("Time's up!", True, (255, 100, 100))
+        screen.blit(message, message.get_rect(center=(400, 360)))
 
     pygame.display.flip()
-    clock.tick(60)
 
 pygame.quit()
 ```
-
-`clock.tick(60)` returns the number of milliseconds since the last
-call — a more accurate alternative for timing is `clock.tick(60) /
-1000.0` as the delta time. For this exercise, assuming exactly 60 fps
-with `1/60` is sufficient.
 
 **Common mistakes.**
 
-- Computing `remaining` as `DURATION - elapsed` as a float and
-  displaying it. The timer shows fractional seconds, which looks
-  unpolished. `math.ceil(...)` rounds up to whole seconds, so the display
-  starts at 10.
+- Showing `int(time_left)` instead of `math.ceil(time_left)`. `int` cuts
+  the decimals off, so `9.98` shows `9`: the countdown starts at 9 and
+  shows 0 for the whole last second.
+- Counting frames and assuming 60 per second. On a slower computer the
+  countdown takes longer than 10 seconds. `dt` measures real time.
+- Not stopping at 0, so the number goes on to `-1`, `-2`, ...
 
-## Problem 3 — Collect and score
+## Problem 3: Last key
 
-**Problem.** Arrow-key player, repositioning target on touch, score
-displayed at top.
+**Problem.** A centered message that shows the name of the last key
+pressed.
 
-**How to think about it.** Combine the collect pattern from chapter 34
-with `font.render` / `screen.blit`.
+**How to think about it.** The message is a string variable. The event
+loop changes it; the draw step renders whatever it holds and centers the
+result. Because the rect is made from the rendered text each frame, the
+centering is right for any length.
 
 **Worked solution.**
 
 ```python
 import pygame
-import random
 
 pygame.init()
 screen = pygame.display.set_mode((800, 600))
-pygame.display.set_caption("Collect")
-clock  = pygame.time.Clock()
-font   = pygame.font.SysFont("arial", 28)
-W, H   = 800, 600
+pygame.display.set_caption("Last Key")
+clock = pygame.time.Clock()
+font = pygame.font.Font(None, 64)
 
-player = pygame.Rect(370, 270, 50, 50)
-target = pygame.Rect(random.randint(0, W-40), random.randint(0, H-40), 40, 40)
-score  = 0
-speed  = 5
+message = "Press a key"
 
 running = True
 while running:
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             running = False
-
-    keys = pygame.key.get_pressed()
-    if keys[pygame.K_LEFT]:
-        player.x -= speed
-    if keys[pygame.K_RIGHT]:
-        player.x += speed
-    if keys[pygame.K_UP]:
-        player.y -= speed
-    if keys[pygame.K_DOWN]:
-        player.y += speed
-
-    player.clamp_ip(pygame.Rect(0, 0, W, H))
-
-    if player.colliderect(target):
-        score += 1
-        target.x = random.randint(0, W - target.width)
-        target.y = random.randint(0, H - target.height)
+        if event.type == pygame.KEYDOWN:
+            message = f"Last key: {pygame.key.name(event.key)}"
 
     screen.fill((20, 20, 40))
-    pygame.draw.circle(screen, (255, 220, 0), target.center, target.width // 2)
-    pygame.draw.rect(screen, (100, 200, 255), player)
-
-    score_surf = font.render(f"Score: {score}", True, (255, 255, 255))
-    screen.blit(score_surf, (10, 10))
-
+    text = font.render(message, True, (255, 255, 255))
+    text_rect = text.get_rect(center=screen.get_rect().center)
+    screen.blit(text, text_rect)
     pygame.display.flip()
     clock.tick(60)
 
 pygame.quit()
 ```
 
-## Challenge — Three lives
+**Common mistakes.**
 
-**Problem.** Collect coins (score), avoid red squares (lives). Display
-both. Game over at 0 lives.
+- Rendering the text once before the loop. The surface then never
+  changes, whatever key is pressed.
+- Centering with `(400, 300)` as the top-left corner:
+  `screen.blit(text, (400, 300))` puts the start of the text in the
+  center, so the text sits to the right.
 
-**How to think about it.** Keep a list of red squares. Each frame, move
-each square a fixed amount toward the player (or in a fixed direction).
-On collision with the player, decrement lives and reposition the square.
-On collision with a coin, increment score and reposition the coin.
+## Challenge: Three lives
+
+**Problem.** Dodge three enemies that chase the player; three lives;
+the score is the time survived.
+
+**How to think about it.** Write `Enemy` like `Player`: an exact
+position `self.x`, `self.y`, a rect, and the methods `update` and
+`draw`. Each frame, the enemy compares its center with the player's
+center and takes a step of `speed * dt` toward it, on each axis.
+
+The respawn is ask-until-valid again: pick a random place, and if the
+enemy's rect touches the safe zone around the player, pick again. The
+same method places each enemy at the start, so no enemy starts on the
+player either.
 
 **Worked solution.**
 
 ```python
-import pygame
 import random
 
-pygame.init()
-screen = pygame.display.set_mode((800, 600))
-pygame.display.set_caption("Three Lives")
-clock  = pygame.time.Clock()
-font   = pygame.font.SysFont("arial", 28)
-large  = pygame.font.SysFont("arial", 64)
-W, H   = 800, 600
+import pygame
 
-player    = pygame.Rect(370, 270, 50, 50)
-coin      = pygame.Rect(random.randint(0, W-30), random.randint(0, H-30), 30, 30)
-enemies   = [pygame.Rect(random.randint(0, W-40), random.randint(0, H-40), 40, 40)
-             for _ in range(3)]
-score     = 0
-lives     = 3
-speed     = 4
-enemy_speed = 2
+WIDTH = 800
+HEIGHT = 600
+
+
+class Player:
+    def __init__(self, x, y):
+        self.x = x              # exact position, can have decimals
+        self.y = y
+        self.speed = 300        # pixels per second
+        self.rect = pygame.Rect(round(x), round(y), 40, 40)
+        self.color = (80, 160, 255)
+
+    def update(self, dt, keys, area):
+        if keys[pygame.K_LEFT]:
+            self.x -= self.speed * dt
+        if keys[pygame.K_RIGHT]:
+            self.x += self.speed * dt
+        if keys[pygame.K_UP]:
+            self.y -= self.speed * dt
+        if keys[pygame.K_DOWN]:
+            self.y += self.speed * dt
+        self.rect.x = round(self.x)
+        self.rect.y = round(self.y)
+        # Keep the player inside area, and copy the fixed position back
+        if not area.contains(self.rect):
+            self.rect.clamp_ip(area)
+            self.x = self.rect.x
+            self.y = self.rect.y
+
+    def draw(self, surface):
+        pygame.draw.rect(surface, self.color, self.rect)
+
+
+class Enemy:
+    def __init__(self, player_rect):
+        self.speed = 100        # pixels per second
+        self.rect = pygame.Rect(0, 0, 40, 40)
+        self.respawn(player_rect)
+
+    def respawn(self, player_rect):
+        # A rect 150 pixels bigger than the player on every side
+        safe_zone = player_rect.inflate(300, 300)
+        # Pick places until one is outside the safe zone
+        while True:
+            self.x = random.randint(0, WIDTH - self.rect.width)
+            self.y = random.randint(0, HEIGHT - self.rect.height)
+            self.rect.x = self.x
+            self.rect.y = self.y
+            if not self.rect.colliderect(safe_zone):
+                break
+
+    def update(self, dt, player_rect):
+        step = self.speed * dt
+        if self.rect.centerx < player_rect.centerx:
+            self.x += step
+        elif self.rect.centerx > player_rect.centerx:
+            self.x -= step
+        if self.rect.centery < player_rect.centery:
+            self.y += step
+        elif self.rect.centery > player_rect.centery:
+            self.y -= step
+        self.rect.x = round(self.x)
+        self.rect.y = round(self.y)
+
+    def draw(self, surface):
+        pygame.draw.rect(surface, (220, 50, 50), self.rect)
+
+
+pygame.init()
+screen = pygame.display.set_mode((WIDTH, HEIGHT))
+pygame.display.set_caption("Three Lives")
+clock = pygame.time.Clock()
+font = pygame.font.Font(None, 36)
+big_font = pygame.font.Font(None, 96)
+
+player = Player(380, 280)
+enemies = []
+for _ in range(3):
+    enemies.append(Enemy(player.rect))
+lives = 3
+survived = 0.0          # seconds
 game_over = False
 
 running = True
 while running:
+    dt = clock.tick(60) / 1000
+
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             running = False
@@ -222,70 +320,52 @@ while running:
                 running = False
 
     if not game_over:
+        survived += dt
         keys = pygame.key.get_pressed()
-        if keys[pygame.K_LEFT]:
-            player.x -= speed
-        if keys[pygame.K_RIGHT]:
-            player.x += speed
-        if keys[pygame.K_UP]:
-            player.y -= speed
-        if keys[pygame.K_DOWN]:
-            player.y += speed
-        player.clamp_ip(pygame.Rect(0, 0, W, H))
-
+        player.update(dt, keys, screen.get_rect())
         for enemy in enemies:
-            if enemy.centerx < player.centerx:
-                enemy.x += enemy_speed
-            elif enemy.centerx > player.centerx:
-                enemy.x -= enemy_speed
-            if enemy.centery < player.centery:
-                enemy.y += enemy_speed
-            elif enemy.centery > player.centery:
-                enemy.y -= enemy_speed
-
-            if player.colliderect(enemy):
+            enemy.update(dt, player.rect)
+            if enemy.rect.colliderect(player.rect):
                 lives -= 1
-                enemy.x = random.randint(0, W - enemy.width)
-                enemy.y = random.randint(0, H - enemy.height)
-                if lives <= 0:
-                    game_over = True
-                    break
-
-        if not game_over and player.colliderect(coin):
-            score += 1
-            coin.x = random.randint(0, W - coin.width)
-            coin.y = random.randint(0, H - coin.height)
+                enemy.respawn(player.rect)
+        if lives <= 0:
+            lives = 0
+            game_over = True
 
     screen.fill((20, 20, 40))
-    pygame.draw.circle(screen, (255, 220, 0), coin.center, coin.width // 2)
     for enemy in enemies:
-        pygame.draw.rect(screen, (220, 50, 50), enemy)
-    pygame.draw.rect(screen, (100, 200, 255), player)
+        enemy.draw(screen)
+    player.draw(screen)
 
-    screen.blit(font.render(f"Score: {score}", True, (255, 255, 255)), (10, 10))
-    screen.blit(font.render(f"Lives: {lives}", True, (255, 200, 200)), (10, 44))
+    score_text = font.render(f"Score: {int(survived)}", True, (255, 255, 255))
+    screen.blit(score_text, (10, 10))
+    lives_text = font.render(f"Lives: {lives}", True, (255, 200, 200))
+    screen.blit(lives_text, (10, 44))
 
     if game_over:
-        surf = large.render("Game Over", True, (255, 80, 80))
-        screen.blit(surf, ((W - surf.get_width()) // 2, (H - surf.get_height()) // 2))
+        over_text = big_font.render("Game Over", True, (255, 80, 80))
+        screen.blit(over_text, over_text.get_rect(center=(WIDTH // 2, HEIGHT // 2)))
 
     pygame.display.flip()
-    clock.tick(60)
 
 pygame.quit()
 ```
 
-The enemies move one step toward the player each frame. When an enemy
-collides with the player, it respawns at a random position. The `break` runs only on the hit that takes the last life. It stops the enemy loop once the game is over. Several enemies touching the player in one frame can each take a life before that.
+The enemies are in a list, and the game loop updates and draws each
+one. Several enemies can touch the player in the same frame; each takes
+a life. `lives = 0` after the check keeps the display from showing a
+negative number in that case.
 
 **Common mistakes.**
 
-- Modifying a list while iterating over it. The solution here only
-  modifies list items' positions, not the list structure itself, so
-  iterating with `for enemy in enemies` is safe.
+- Respawning at a fully random place. An enemy can appear on top of the
+  player and take a second life at once.
+- Using `elif` for the y step after the x step. The enemy then moves
+  only along x until it lines up with the player, and only then along y.
+- Adding to `survived` after `game_over`. The score keeps growing on
+  the Game Over screen.
 
 ## Done?
 
-Part 7 ends with two mini-projects — Coin Collector and Collect-All-Coins
-— that combine the game loop, drawing, movement, and score into complete,
-playable programs.
+Next is the [Coin Collector](project-06-coin-collector.md) project,
+then [Chapter 36](36-images-sound-and-sprites.md).

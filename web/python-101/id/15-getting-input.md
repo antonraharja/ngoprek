@@ -1,49 +1,126 @@
 # 15. Mendapatkan input
 
-Sejauh ini kamu menulis sendiri setiap nilai: bisa diprediksi, tapi tidak
-interaktif. Bab ini memperkenalkan `input()`, yang menunggu pengguna mengetik
-ke terminal.
+Sejauh ini setiap nilai ditulis di dalam kode, jadi program melakukan
+hal yang sama setiap kali dijalankan. Bab ini memperkenalkan `input()`,
+yang menghentikan program sejenak, menunggu pemain mengetik satu baris,
+dan memberikan apa yang diketik kepada program.
 
 ## `input()` — membaca satu baris
 
-`input(prompt)` mencetak prompt opsional, lalu menunggu pengguna mengetik
-sebuah baris dan menekan **Enter**. Ia mengembalikan apapun yang diketik
-sebagai **string**, tanpa baris baru.
+`input()` menunggu sampai pemain mengetik sesuatu dan menekan
+**Enter**. Ia mengembalikan teks yang diketik sebagai **string**, tanpa
+Enter-nya. Simpan di variabel supaya bisa dipakai:
 
 ```python
-name = input("What is your name? ")
-print("Hello, " + name)
+print("What is your name?")
+name = input()
+print(f"Hello, {name}")
 ```
 
-Jalankan. Ia mencetak pertanyaan di baris yang sama dengan kursor, menunggu
-namamu dan Enter, mencetak salam, lalu keluar.
+Saat program ini dijalankan, pertanyaannya muncul dan kursor berkedip di
+baris berikutnya. Tidak terjadi apa-apa lagi sampai kamu mengetik dan
+menekan Enter.
+
+Input:
+
+```text
+Keiko
+```
+
+Output:
+
+```text
+What is your name?
+Keiko
+Hello, Keiko
+```
+
+Blok `Input:` menunjukkan apa yang kamu ketik; blok `Output:`
+menunjukkan seluruh layar sesudahnya, termasuk ketikanmu, karena
+terminal menampilkan tombol yang kamu tekan.
 
 ::: try-this
-Buka `exercises/15/02-prompt-same-line.py` dan jalankan dua kali dengan nama yang
-berbeda. Perhatikan sapaan berubah mengikutinya.
+Jalankan `exercises/15/01-read-name.py` dua kali dengan nama berbeda.
+Perhatikan sapaannya berubah, padahal kodenya sama.
 :::
 
-## Prompt berada di baris yang sama
+## Bertanya di baris yang sama
 
-`input()` Python meletakkan
-prompt dan kursor pengguna di baris yang sama secara otomatis. Teks yang kamu lewatkan ke `input()` adalah
-promptnya:
+`input()` bisa mencetak pertanyaannya sendiri. Teks di dalam tanda
+kurungnya adalah **prompt**: `input()` mencetaknya, lalu menunggu
+dengan kursor tepat setelahnya, di baris yang sama:
 
 ```python
 name = input("What is your name? ")
 print(f"Hello, {name}")
 ```
 
+Input:
+
+```text
+Keiko
+```
+
 Output:
 
-    What is your name? Keiko
-    Hello, Keiko
+```text
+What is your name? Keiko
+Hello, Keiko
+```
+
+Bandingkan kedua program. Dengan `print()` lalu `input()`, jawaban ada
+di barisnya sendiri. Dengan `input("...")`, jawaban mengikuti
+pertanyaannya. Akhiri prompt dengan spasi, kalau tidak jawabannya
+menempel pada tanda tanya: `What is your name?Keiko`.
+
+::: try-this
+Jalankan `exercises/15/02-prompt-same-line.py`. Lalu hapus spasi di
+akhir prompt-nya dan jalankan lagi untuk melihat bedanya.
+:::
+
+## Membersihkan jawaban dengan `.strip()`
+
+Pemain mungkin mengetik spasi sebelum atau sesudah jawaban tanpa
+sadar. Spasi itu ikut masuk ke string. `.strip()` (Bab 14)
+membuangnya:
+
+```python
+name = input("Name: ")
+print(f"[{name}]")
+
+name = name.strip()
+print(f"[{name}]")
+```
+
+Input:
+
+```text
+   Keiko  
+```
+
+Output:
+
+```text
+Name:    Keiko  
+[   Keiko  ]
+[Keiko]
+```
+
+Kurung siku menunjukkan di mana string-nya mulai dan berakhir. Kedua
+langkah muat dalam satu baris: `name = input("Name: ").strip()`.
+Method-nya berjalan pada string yang dikembalikan `input()`.
+
+::: try-this
+Jalankan `exercises/15/05-strip.py` dan ketik namamu dengan spasi
+sebelum dan sesudahnya. Lalu ubah f-string kedua supaya juga
+menampilkan nama dalam huruf kapital.
+:::
 
 ## Membaca angka
 
-`input()` selalu mengembalikan **string**, bahkan untuk digit. Untuk
-melakukan matematika, bungkus dengan `int()` untuk bilangan bulat atau
-`float()` untuk desimal:
+`input()` selalu memberi **string**, bahkan kalau pemain mengetik
+digit. Untuk menghitung, ubah menjadi angka dengan `int()` atau
+`float()` (Bab 13):
 
 ```python
 text = input("Enter a number: ")
@@ -51,25 +128,55 @@ n = int(text)
 print(f"Twice that is {n * 2}")
 ```
 
-Dua langkah (baca, lalu konversi) bisa ditulis dalam satu baris:
+Input:
 
-```python
-n = int(input("Enter a number: "))
-print(f"Twice that is {n * 2}")
+```text
+7
 ```
 
-Pemanggilan dalam dijalankan terlebih dahulu dan mengembalikan string;
-yang luar mengubahnya menjadi integer.
+Output:
 
-::: warn
-Jika pengguna mengetik sesuatu yang bukan angka, `int()` memunculkan
-`ValueError` dan program crash. Menangani hal itu di luar cakupan buku ini,
-jadi cukup ketik angka ketika program memintanya.
+```text
+Enter a number: 7
+Twice that is 14
+```
+
+Kedua langkah bisa ditulis dalam satu baris:
+`n = int(input("Enter a number: "))`. Python menjalankan pemanggilan
+di dalam lebih dulu: `input()` memberi string `"7"`, dan `int()`
+mengubahnya menjadi `7`.
+
+Kalau pemain mengetik sesuatu yang bukan bilangan bulat, `int()`
+menghentikan program dengan `ValueError`:
+
+Input:
+
+```text
+seven
+```
+
+Output:
+
+```text
+Enter a number: seven
+Traceback (most recent call last):
+  File "/home/keiko/Workspace/Python/exercises/15/03-read-number.py", line 9, in <module>
+    n = int(text)
+ValueError: invalid literal for int() with base 10: 'seven'
+```
+
+Baris terakhir menunjukkan teks persis yang diketik, `'seven'`. Untuk
+sekarang, ketik angka saat program memintanya. Bab 18 menunjukkan cara
+bertanya lagi sampai jawabannya berupa angka.
+
+::: try-this
+Jalankan `exercises/15/03-read-number.py` tiga kali: ketik `7`, lalu
+`seven`, lalu `7.5`. Baca mana yang crash dan kenapa.
 :::
 
 ## Membaca beberapa nilai
 
-Untuk membaca beberapa nilai, panggil `input()` sekali per nilai:
+Panggil `input()` sekali untuk setiap nilai:
 
 ```python
 a = int(input("First number:  "))
@@ -77,48 +184,96 @@ b = int(input("Second number: "))
 print(f"Sum: {a + b}")
 ```
 
-Setiap pemanggilan berhenti dan menunggu secara terpisah. Program tidak
-melanjutkan ke baris berikutnya sampai Enter ditekan.
+Input:
+
+```text
+3
+4
+```
+
+Output:
+
+```text
+First number:  3
+Second number: 4
+Sum: 7
+```
+
+Setiap pemanggilan menunggu sendiri-sendiri. Program tidak lanjut ke
+baris berikutnya sampai Enter ditekan. Spasi tambahan setelah
+`First number:` membuat kedua jawaban sejajar.
+
+::: try-this
+Buka `exercises/15/04-read-two.py`. Tambahkan satu baris yang juga
+mencetak selisih `a - b`, lalu jalankan dengan angka yang lebih besar
+di urutan kedua.
+:::
+
+## Menghentikan program yang sedang menunggu
+
+Program yang menunggu di `input()` akan menunggu selamanya. Untuk
+menghentikannya, klik di terminal lalu tekan **Ctrl + C**. Python
+berhenti dengan `KeyboardInterrupt`:
+
+Output:
+
+```text
+What is your name? ^CTraceback (most recent call last):
+  File "/home/keiko/Workspace/Python/exercises/15/02-prompt-same-line.py", line 7, in <module>
+    name = input("What is your name? ")
+KeyboardInterrupt
+```
+
+`KeyboardInterrupt` berarti "dihentikan dari keyboard". Itu bukan bug
+di kodemu. Di Ubuntu terminal menampilkan `^C` di tempat kamu menekan
+tombolnya. Ctrl + C bekerja untuk program apa pun yang sedang berjalan,
+dan itu membantu kalau sebuah program berjalan lebih lama dari yang kamu
+mau.
 
 ## Pekerjaan Rumah
 
 ::: homework
 ### Soal 1 — Sapa dengan nama
 
-Buka `exercises/15/homework/01-greet-by-name.py`. Minta nama depan dengan
-`input()`, baca, lalu cetak `Hello, <name>!`. Tanda seru adalah bagian dari
-outputnya.
+Buka `exercises/15/homework/01-greet-by-name.py`. Minta nama depan
+dengan `input()`, buang spasi di sekitarnya, lalu cetak
+`Hello, <name>!`. Tanda seru termasuk bagian output-nya.
 
 ### Soal 2 — Jumlah dua angka
 
-Buka `exercises/15/homework/02-sum-of-two.py`. Minta dua angka (prompt
-terpisah), konversi masing-masing dengan `int()`, lalu cetak jumlahnya
-seperti ini:
+Buka `exercises/15/homework/02-sum-of-two.py`. Minta dua bilangan bulat
+(satu prompt untuk masing-masing), ubah masing-masing dengan `int()`,
+lalu cetak jumlahnya seperti ini:
 
-    a + b = c
+```text
+3 + 4 = 7
+```
 
-di mana `a`, `b`, `c` adalah nilai sebenarnya.
+dengan angka yang diketik.
 
-### Soal 3 — Tahun menuju pensiun
+### Soal 3 — Level yang tersisa
 
-Buka `exercises/15/homework/03-retirement.py`. Tanyakan usia pengguna dan
-hitung sisa tahun sampai usia 65. Cetak:
+Buka `exercises/15/homework/03-levels-to-go.py`. Level tertinggi di
+game adalah 50. Minta level pemain saat ini dan cetak:
 
-    You have N years until retirement.
+```text
+43 levels to go until level 50.
+```
 
-(Jika seseorang sudah di atas 65, angkanya negatif. Itu tidak masalah —
-belum perlu menangani kasus itu.)
+dengan angka yang benar untuk level yang diketik.
 
-### Tantangan — BMI
+### Tantangan — Rata-rata skor
 
-Buka `exercises/15/homework/04-bmi.py`. Minta tinggi dalam meter (desimal
-seperti `1.78`) dan berat dalam kilogram (seperti `72.5`). Gunakan
-`float()` untuk mengonversi keduanya. Hitung Body Mass Index:
+Buka `exercises/15/homework/04-average-score.py`. Minta skor tiga
+ronde (bilangan bulat, satu prompt untuk masing-masing). Cetak total
+dan rata-rata skornya, rata-ratanya dengan satu desimal:
 
-    bmi = weight / (height * height)
+```text
+Total: 325
+Average: 108.3
+```
 
-Cetak hasilnya dibulatkan ke satu tempat desimal menggunakan f-string dengan
-`:.1f`. Beri label yang jelas.
+Perhatikan urutan operasi dari Bab 13.
 :::
 
 Buntu atau sudah selesai? Buka

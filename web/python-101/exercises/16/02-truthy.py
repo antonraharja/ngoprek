@@ -1,5 +1,7 @@
-# Chapter 16 example: truthy vs falsy in Python.
-# 0, "", None, False, and empty collections are falsy. Everything else is truthy.
+# Chapter 16 example: truthy and falsy values.
+# 0, 0.0, "", None and False are falsy. Everything else is truthy.
+#
+# Run with: python exercises/16/02-truthy.py
 
 if 0:
     print("0 is truthy")
@@ -15,11 +17,11 @@ if "false":
     print("the STRING 'false' is truthy (it is just text)")
 
 if None:
-    print("None is truthy")   # never prints
+    print("None is truthy")
 else:
     print("None is falsy")
 
 if False:
-    print("False is truthy")  # never prints
+    print("False is truthy")
 else:
     print("False is falsy")

@@ -8,13 +8,17 @@ memprediksinya, dan menemukan bug — tanpa pernah menekan run.
 
 ## Menjadi komputer, perlahan-lahan
 
-Kembali di Bab 01 kamu belajar bahwa komputer melakukan persis apa yang diperintahkan,
+Kembali di Bab 1 kamu belajar bahwa komputer melakukan persis apa yang diperintahkan,
 berurutan, dari atas ke bawah. Tracing adalah pekerjaan yang sama dengan tangan. Baris per
 baris. Jangan melewati ke depan. Jangan berasumsi. Ketika sebuah baris mengubah sebuah nilai, coret
 nilai lama dan tulis yang baru.
 
-Yang membuat ini dapat diandalkan adalah sebuah **trace table**: kisi dengan satu kolom
-per variable dan satu baris untuk setiap perubahan. Kamu mengisinya saat membaca.
+Program menyimpan nilai di bawah sebuah nama. Nama yang menyimpan nilai,
+misalnya `score` yang menyimpan 72, adalah sebuah **variabel**: nilainya
+bisa berubah-ubah selama program berjalan. Yang membuat tracing dapat
+diandalkan adalah sebuah **trace table**: kisi dengan satu kolom per
+variabel dan satu baris untuk setiap perubahan. Kamu mengisinya saat
+membaca.
 
 ## Tracing yang dikerjakan
 
@@ -40,11 +44,17 @@ atau memperbarui nilai yang sudah ada. Tabelnya, satu baris dalam satu waktu:
 | `total = a + b`   | 5 | 3 | 8     |
 | `a = a + 1`       | 6 | 3 | 8     |
 
-Pada `print(total)`, tabel mengatakan `total` adalah 8. Pada `print(a)`, ia mengatakan
-`a` adalah 6. Jadi keluarannya adalah:
+`print(...)` menampilkan nilai di dalam kurung ke layar, satu baris
+untuk setiap `print`. Pada `print(total)`, tabel mengatakan `total`
+adalah 8. Pada `print(a)`, ia mengatakan `a` adalah 6. Jadi program
+mencetak ini.
 
-    8
-    6
+Output:
+
+```text
+8
+6
+```
 
 Tangkapannya: `total` dihitung **sekali**, pada baris ketiga, ketika `a`
 masih 5. Mengubah `a` setelahnya **tidak** mengulang `total`. Tabel
@@ -54,7 +64,7 @@ Tracing mengungkap ini; menebak menyembunyikannya.
 ## Menelusuri loop
 
 Loop menjalankan baris yang sama beberapa kali, jadi tabel mendapat beberapa baris
-untuk satu variable. Lacak ini:
+untuk satu variabel. Lacak ini:
 
 ```python
 n = 4
@@ -64,8 +74,15 @@ for i in range(1, n + 1):
 print(result)
 ```
 
-Loop berjalan dengan `i` sebagai 1, lalu 2, 3, 4. Setiap kali, tubuh
-mengalikan `result` dengan `i` saat ini:
+`for i in range(1, n + 1):` mengulang baris yang menjorok di bawahnya
+satu kali untuk setiap angka dalam range, dengan menaruh angka itu di
+`i` lebih dulu. `range(a, b)` menghitung dari `a` sampai, tapi **tidak
+termasuk**, `b`. Ia berhenti *sebelum* `b`. Di sini `n` adalah 4, jadi
+`range(1, n + 1)` adalah `range(1, 5)`: angka 1, 2, 3, 4, dan bukan 5.
+Itulah sebabnya kodenya menulis `n + 1`: agar `n` sendiri ikut terhitung.
+
+Jadi loop berjalan dengan `i` sebagai 1, lalu 2, 3, 4. Setiap kali, tubuh
+mengalikan `result` dengan `i` saat ini (`*` berarti kali):
 
 | Putaran (`i`) | result sebelum | result sesudah |
 |---------------|----------------|----------------|
@@ -81,7 +98,16 @@ perlu tahu itu untuk menelusurinya.)
 ## Menelusuri decision
 
 Untuk sebuah `if`, kamu tidak mengisi tabel — kamu mengikuti satu jalur yang
-pertanyaannya benar. Lacak ini dengan `score` 72:
+pertanyaannya benar. Ada tiga kata baru di sini:
+
+- `>=` berarti *lebih besar dari atau sama dengan*, atau *setidaknya*.
+  `score >= 90` bertanya "apakah `score` setidaknya 90?".
+- `elif` adalah singkatan dari *else if*. Pertanyaannya hanya diajukan
+  ketika setiap pertanyaan di atasnya dijawab tidak.
+- `else` mengambil sisanya: ia berjalan ketika setiap pertanyaan di
+  atasnya dijawab tidak.
+
+Lacak ini dengan `score` 72:
 
 ```python
 score = 72
@@ -133,7 +159,9 @@ for i in range(5, 0, -1):
 print(s)
 ```
 
-(Petunjuk: loop menghitung *mundur* — `i` adalah 5, lalu 4, 3, 2, 1.)
+(Petunjuk: angka ketiga dalam `range(5, 0, -1)` adalah langkahnya, jadi
+loop menghitung *mundur* — `i` adalah 5, lalu 4, 3, 2, 1. Ia berhenti
+sebelum 0.)
 
 ### Soal 2 — Membangun string
 
@@ -147,12 +175,15 @@ for i in range(3):
 print(out)
 ```
 
-`+` menggabungkan dua potong teks. `out` dimulai kosong.
+`+` menggabungkan dua potong teks. `out` dimulai kosong: `""` adalah
+teks tanpa isi. `range(3)`, dengan satu angka, mulai dari 0 dan berhenti
+sebelum 3, jadi `i` adalah 0, lalu 1, lalu 2: tiga putaran.
 
 ### Soal 3 — Pertukaran
 
 Lacak ini dengan tabel tiga kolom untuk `a`, `b`, dan `temp`. Tuliskan
-baris keluaran akhir.
+baris keluaran akhir. `print(a, b)` mencetak kedua nilai dalam satu
+baris, dengan spasi di antaranya.
 
 ```python
 a = 2
@@ -163,7 +194,7 @@ b = temp
 print(a, b)
 ```
 
-Jelaskan dalam satu kalimat pekerjaan apa yang dilakukan variable `temp`.
+Jelaskan dalam satu kalimat pekerjaan apa yang dilakukan variabel `temp`.
 
 ### Tantangan — Temukan kejutannya
 

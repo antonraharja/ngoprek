@@ -1,15 +1,15 @@
 # 09. Perintah cetak
 
-Sejak Bab 07, `print` adalah jendela kamu ke dalam program yang sedang
-berjalan. `print` bisa melakukan lebih dari sekadar menampilkan satu string.
-Bab ini mengumpulkan trik-trik yang akan kamu gunakan dari sini: beberapa nilai
-sekaligus, mengontrol apa yang ada di antara nilai-nilai tersebut, dan baris
-kosong.
+Sejak Bab 7, `print` adalah jendelamu ke dalam program yang sedang berjalan.
+`print` bisa melakukan lebih dari sekadar menampilkan satu string. Bab ini
+mengumpulkan trik-trik yang akan kamu pakai mulai sekarang: beberapa nilai
+sekaligus, memilih apa yang ada di antara nilai-nilai itu dan di akhirnya,
+menempelkan teks, dan baris kosong.
 
-## Beberapa nilai, dipisahkan oleh spasi
+## Beberapa nilai, dipisahkan spasi
 
-Pisahkan nilai dengan koma untuk memberikan `print` lebih dari satu. `print`
-akan mencetaknya dalam satu baris dengan **spasi** di antara masing-masing:
+Pisahkan nilai dengan koma untuk memberi `print` lebih dari satu nilai.
+`print` mencetaknya dalam satu baris dengan **spasi** di antara masing-masing:
 
 ```python
 print("Name", "Level", "HP")
@@ -18,34 +18,63 @@ print("Keiko", 7, 95)
 
 Output:
 
-    Name Level HP
-    Keiko 7 95
+```text
+Name Level HP
+Keiko 7 95
+```
 
-Dua hal yang perlu diperhatikan. Nilai bisa berbeda tipe — string dan angka
-dicampur dengan bebas. Dan angka tidak perlu tanda kutip; `7` adalah angka,
-`"7"` adalah string.
+Dua hal yang perlu diperhatikan. String dan angka bisa dicampur dalam satu
+`print`. Dan angka tidak perlu tanda kutip: `7` adalah angka, `"7"` adalah
+string yang berisi karakter 7.
 
-## Mengontrol pemisah
-
-Secara default `print` menggunakan satu spasi di antara nilai. Kamu bisa
-mengubahnya dengan keyword argument `sep`:
+`print` juga bisa menghitung. Python menghitung hasilnya dulu, lalu mencetak
+hasil itu:
 
 ```python
-print("Name", "Level", "HP", sep=", ")
-print("Keiko", 7, 95, sep=", ")
+print(2 + 3)
+print("Total:", 2 + 3)
 ```
 
 Output:
 
-    Name, Level, HP
-    Keiko, 7, 95
+```text
+5
+Total: 5
+```
 
-Set `sep=""` (string kosong) untuk tidak menaruh apa pun di antara nilai-nilai.
+Bab 13 membahas aritmetika. Untuk sekarang, `+` di antara dua angka
+menjumlahkannya.
 
-## Mengontrol akhiran
+## Memilih pemisah: `sep=`
 
-Secara default `print` menaruh baris baru di akhir. Kamu bisa mengubahnya
-dengan keyword argument `end`:
+Secara bawaan `print` menaruh satu spasi di antara nilai-nilainya. Kamu bisa
+memilih yang lain dengan `sep=`. Ini adalah **pengaturan bernama**: kamu
+menulis nama pengaturannya, `=`, lalu nilainya, setelah nilai-nilai yang mau
+dicetak, dipisahkan dengan koma. `sep` adalah singkatan dari *separator*
+(pemisah):
+
+```python
+print("Name", "Level", "HP", sep=", ")
+print("Keiko", 7, 95, sep=", ")
+print("a", "b", "c", sep=" | ")
+```
+
+Output:
+
+```text
+Name, Level, HP
+Keiko, 7, 95
+a | b | c
+```
+
+`sep=""` (string kosong, dua tanda kutip tanpa apa-apa di antaranya) tidak
+menaruh apa pun di antara nilai-nilainya.
+
+## Memilih akhiran: `end=`
+
+Secara bawaan `print` pindah ke baris baru di akhir. `end=` adalah pengaturan
+bernama lainnya: pengaturan ini memilih apa yang ditulis `print` setelah nilai
+terakhir:
 
 ```python
 print("Loading", end="")
@@ -54,61 +83,97 @@ print("... done")
 
 Output:
 
-    Loading... done
+```text
+Loading... done
+```
 
-Kedua panggilan berada di baris yang sama karena yang pertama tidak diakhiri
-dengan baris baru.
+Kedua panggilan jatuh di baris yang sama, karena yang pertama diakhiri dengan
+kosong, bukan baris baru.
 
-## F-string: membangun baris dengan tepat
+## Menempelkan teks dengan `+`
 
-Untuk kontrol penuh atas spasi dan tata letak, gunakan **f-string**. Taruh
-`f` sebelum tanda kutip pembuka dan gunakan kurung kurawal `{}` untuk
-memasukkan nilai ke dalam teks:
+Bab 7 menunjukkan bahwa `+` menempelkan dua string menjadi satu, tanpa apa pun
+di antaranya. Setiap spasi kamu tulis sendiri:
 
 ```python
-name = "Keiko"
-hp = 95
-level = 7
-print(f"{name} has {hp} HP at level {level}")
+print("Keiko" + " has " + "won!")
 ```
 
 Output:
 
-    Keiko has 95 HP at level 7
-
-Dengan f-string tidak ada pemisah otomatis — kamu yang menentukan apa yang ada
-di antara bagian-bagian, termasuk spasi. F-string juga menangani angka secara
-langsung; tidak perlu konversi.
-
-::: try-this
-Buka `exercises/09/01-comma-vs-glue.py`. Program ini mencetak tiga nilai
-dua kali: sekali dengan koma, sekali digabung dengan `+`. Jalankan dan bandingkan
-dua outputnya.
-:::
-
-## Koma atau f-string: mana yang digunakan?
-
-Keduanya boleh. Panduan kasar:
-
-- **Koma**: paling cepat ketika output yang dipisahkan spasi sudah cukup
-  (debugging, pengecekan cepat).
-- **F-string**: untuk kalimat yang rapi dengan spasi dan tanda baca yang tepat,
-  seperti `"Keiko has 95 HP"`.
-
-```python
-name = "Keiko"
-hp = 95
-print(name, "has", hp, "HP")           # Keiko has 95 HP
-print(f"{name} has {hp} HP")           # Keiko has 95 HP
+```text
+Keiko has won!
 ```
 
-Yang kedua lebih mudah dibaca ketika output perlu terlihat seperti sebuah
-kalimat.
+`+` hanya menempelkan string ke string. Untuk menempelkan angka ke teks, ubah
+dulu angkanya menjadi teks dengan `str()`. `str(95)` menghasilkan string
+`"95"`:
+
+```python
+print("HP:" + str(95))
+```
+
+Output:
+
+```text
+HP:95
+```
+
+Tanpa `str()`, Python berhenti dengan error, karena ia tidak menempelkan
+string ke angka:
+
+```python
+print("HP:" + 95)
+```
+
+Output:
+
+```text
+Traceback (most recent call last):
+  File "/home/keiko/Workspace/Python/hp.py", line 1, in <module>
+    print("HP:" + 95)
+          ~~~~~~^~~~
+TypeError: can only concatenate str (not "int") to str
+```
+
+*Concatenate* berarti "menempelkan", `str` adalah string dan `int` adalah
+bilangan bulat. Bab 10 menjelaskan cara membaca pesan seperti ini.
+
+::: try-this
+Buka `exercises/09/01-comma-vs-glue.py` lalu jalankan. File ini mencetak
+nilai-nilai yang sama dengan koma dan dengan `+`. Bandingkan baris-barisnya:
+mana yang punya spasi di antara potongannya, dan dari mana spasi itu datang?
+Pelajarannya: **koma menambahkan spasi untukmu, `+` tidak menambahkan apa-apa**.
+:::
+
+## Koma atau `+`: mana yang dipakai?
+
+Keduanya boleh. Panduan kasarnya:
+
+- **Koma**: paling cepat, kalau spasi di antara potongan memang yang kamu mau.
+  Angka tidak perlu `str()`.
+- **`+` dengan `str()`**, atau koma dengan `sep=""`: kalau spasinya harus
+  tepat, misalnya tanpa spasi sebelum titik atau di sekitar `/`.
+
+```python
+print("Keiko has", 95, "HP.")
+print("Keiko has " + str(95) + " HP.")
+```
+
+Output:
+
+```text
+Keiko has 95 HP.
+Keiko has 95 HP.
+```
+
+Di sini keduanya menghasilkan baris yang sama. Dengan koma, spasi sebelum
+`HP.` datang dari koma; dengan `+`, spasi itu ada di dalam string `" HP."`.
 
 ## Baris kosong
 
-`print()` tanpa apa pun di dalamnya mencetak baris kosong. Gunakan untuk
-memberi jarak pada output agar lebih mudah dibaca:
+`print()` tanpa apa pun di dalamnya mencetak baris kosong. Pakai untuk memberi
+jarak pada output supaya lebih mudah dibaca:
 
 ```python
 print("Chapter 1")
@@ -118,60 +183,81 @@ print("Chapter 2")
 
 Output:
 
-    Chapter 1
+```text
+Chapter 1
 
-    Chapter 2
-
-## Angka bukan teks angkanya
-
-Satu hal terakhir. Keduanya terlihat sama tapi adalah tipe yang berbeda:
-
-```python
-print(7)        # angka tujuh
-print("7")      # string yang berisi karakter 7
+Chapter 2
 ```
 
-Keduanya menampilkan `7`, tapi yang satu adalah angka dan yang lain teks —
-*tipe* yang berbeda. Python tidak mau mencampurnya: `"7" + 1` adalah error.
-Kamu akan mengenal tipe di bagian berikutnya. Untuk
-sekarang, ketahui saja bahwa angka dan versi teksnya berbeda meskipun terlihat
-sama. Ini penting di bab input, di mana apa yang diketik pengguna tiba sebagai
+## Angka bukan teksnya
+
+Dua baris ini mencetak hal yang sama:
+
+```python
+print(7)
+print("7")
+```
+
+Output:
+
+```text
+7
+7
+```
+
+Yang pertama mencetak angka tujuh. Yang kedua mencetak string yang berisi
+karakter 7. Di layar keduanya terlihat sama, tapi bagi Python keduanya jenis
+nilai yang berbeda, yang disebut **tipe**. Itulah sebabnya `"HP:" + 95` gagal
+di atas, dan `"7" + 1` juga gagal. Bab 11 memperkenalkan tipe, dan hal ini
+penting lagi di Bab 15, di mana semua yang diketik pengguna datang sebagai
 teks.
 
 ## Pekerjaan Rumah
 
-File pekerjaan rumah ada di `exercises/09/homework/`.
+File PR ada di `exercises/09/homework/`.
 
 ::: homework
 ### Soal 1 — Baris stat
 
-Buka `exercises/09/homework/01-stat-row.py`. Menggunakan **satu** `print`
-dengan koma, cetak ini dalam satu baris: string `Keiko`, angka `7`,
-dan angka `95`. Jalankan dan perhatikan spasi di antara nilai-nilai.
+Buka `exercises/09/homework/01-stat-row.py`. Dengan **satu** `print` dan koma,
+cetak ini dalam satu baris: string `Keiko`, angka `7`, dan angka `95`.
+Jalankan dan lihat spasi di antaranya.
 
 ### Soal 2 — Baris yang rapi
 
-Buka `exercises/09/homework/02-polished-line.py`. Cetak baris ini dengan tepat:
+Buka `exercises/09/homework/02-polished-line.py`. Dengan satu panggilan
+`print`, cetak baris ini persis:
 
-    Keiko has 95 HP at level 7
+```text
+Keiko has 95/100 HP at level 7.
+```
 
-menggunakan f-string, dengan `name`, `hp`, dan `level` dari variable di
-bagian atas. Spasinya harus cocok persis.
+Tulis `95`, `100` dan `7` sebagai angka, tanpa tanda kutip. Spasinya harus
+persis sama: tidak ada spasi di kedua sisi `/`, dan tidak ada spasi sebelum
+titik.
 
-### Soal 3 — Berikan jarak
+### Soal 3 — Beri jarak
 
 Buka `exercises/09/homework/03-spaced-out.py`. Cetak tiga baris teks dengan
-satu baris kosong di antara masing-masing, menggunakan `print()` untuk baris
-kosong. Lima panggilan total.
+satu baris kosong di antara masing-masing, memakai `print()` untuk baris
+kosongnya. Total lima panggilan.
 
-### Tantangan — Kwitansi
+### Tantangan — Struk belanja
 
-Buka `exercises/09/homework/04-receipt.py`. Tiga item dengan harga ada di
-variable. Cetak kwitansi: setiap item di barisnya sendiri menggunakan f-string
-sebagai `f"{name}: {price}"`, satu baris kosong, lalu baris total yang juga
-dibuat dengan f-string. Hitung total dari variable-variable tersebut, jangan
-ketik sebagai angka.
+Buka `exercises/09/homework/04-receipt.py`. Sebuah toko menjual apple seharga
+3, bread seharga 2, dan milk seharga 4. Cetak struk ini:
+
+```text
+apple: 3
+bread: 2
+milk: 4
+
+Total: 9
+```
+
+Tulis setiap harga sebagai angka. Jangan ketik `9`-nya: biarkan Python
+menjumlahkan ketiga harga di dalam panggilan `print` terakhir.
 :::
 
-Stuck atau sudah selesai? Buka
-[halaman solusi pekerjaan rumah](09-print-toolkit-solutions.md).
+Buntu atau sudah selesai? Buka
+[halaman solusi PR](09-print-toolkit-solutions.md).

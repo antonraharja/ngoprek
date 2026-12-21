@@ -1,4 +1,6 @@
-# Homework 25, problem 2 -- solution main.
+# Homework 25, problem 2 -- solution: main script.
+#
+# Run with: python exercises/25/homework/solutions/02-math-helpers/main.py
 
 import math_helpers as mh
 

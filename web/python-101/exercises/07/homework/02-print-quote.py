@@ -1,4 +1,4 @@
-# Homework 07, problem 2: Print a quote.
+# Homework 7, problem 2: Print a quote.
 #
 # Print a famous quote on the first line and the author on the
 # second line in this format:

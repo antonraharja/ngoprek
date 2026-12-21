@@ -1,85 +1,145 @@
 # Part 6 mini-project: Inventory System
 
-This project uses chapters 26 and 27: classes, `__init__`, and instance
-methods. `Item` and `Inventory` manage a bag of loot.
+This project uses chapters 26 to 30: classes, `__init__`, methods, a
+list of objects inside another object, and, as an optional last step,
+inheritance. `Item` and `Inventory` manage a bag of loot.
 
 ## What to build
 
-Two classes in the same module file:
+Two classes in one module file:
 
-**`Item`** — one collectable thing.
+**`Item`**: one thing you can carry.
 
-- `Item(name, weight, value)` — constructor.
-- Fields: `name` (string), `weight` (number), `value` (number).
-- `describe()` — one-line summary, e.g. `"sword (3.5kg, 50g)"`.
+- `Item(name, weight, value)`: stores the three attributes.
+- Attributes: `name` (string), `weight` (number, in kg), `value` (number,
+  in gold).
+- `describe()`: returns a one-line summary such as
+  `"sword (3.5kg, 50g)"`.
 
-**`Inventory`** — a container of items.
+**`Inventory`**: a container of items.
 
-- `Inventory()` — constructor; starts with an empty list.
-- Field: `items` (a list of `Item` instances).
-- `add(item)` — append an item.
-- `remove(name)` — remove the first item with that name;
-  returns it, or `None` if none matches.
-- `list()` — print each item's `describe()` on its own
-  line, then a totals footer.
-- `total_weight()` — sum of weights.
-- `total_value()` — sum of values.
+- `Inventory()`: starts with an empty list.
+- Attribute: `items` (a list of `Item` objects).
+- `add(item)`: adds an item to the list.
+- `remove(name)`: removes the first item with that name and returns it,
+  or returns `None` if no item matches.
+- `show()`: prints each item's `describe()` on its own line, then a
+  totals line.
+- `total_weight()`: returns the sum of the weights.
+- `total_value()`: returns the sum of the values.
 
 `main.py`:
 
 1. Creates a few items.
 2. Creates an inventory and adds them.
-3. Lists the inventory.
+3. Shows the inventory.
 4. Removes one item by name.
-5. Lists again.
+5. Shows it again.
 
-A sample run:
+When it works, `main.py` prints:
 
-    Inventory (3 items):
-      - sword (3.5kg, 50g)
-      - shield (5.0kg, 30g)
-      - potion (0.2kg, 5g)
-      Totals: 8.70kg, 85g
+Output:
 
-    (removed sword)
+```text
+Inventory (3 items):
+  - sword (3.5kg, 50g)
+  - shield (5.0kg, 30g)
+  - potion (0.2kg, 5g)
+  Totals: 8.70kg, 85g
 
-    Inventory (2 items):
-      - shield (5.0kg, 30g)
-      - potion (0.2kg, 5g)
-      Totals: 5.20kg, 35g
+(removed sword)
 
-## File layout
+Inventory (2 items):
+  - shield (5.0kg, 30g)
+  - potion (0.2kg, 5g)
+  Totals: 5.20kg, 35g
+```
 
-Two files. As in Part 5, `cd` into the project folder first:
+## Files
 
-    cd projects/05-inventory/starter
-    python main.py
+Both versions are in `projects/05-inventory/`, each with two files:
 
-Files (in both `starter/` and `finished/`):
+- `inventory.py`: defines the `Item` and `Inventory` classes. In
+  `starter/` every method body is a `# TODO:` comment and `pass`.
+- `main.py`: imports both classes with
+  `from inventory import Item, Inventory` and runs the five steps above.
+  It is already complete in `starter/`.
 
-- `inventory.py` — defines `Item` and `Inventory` as Python classes.
-  Both classes live at the top level; no special export step is needed.
+Run the starter from your working folder:
 
-- `main.py` — imports both classes and runs the scenario:
+```bash
+python projects/05-inventory/starter/main.py
+```
 
-      from inventory import Item, Inventory
+Python finds `inventory.py` because it sits in the same folder as
+`main.py` (Chapter 25).
+
+Before you fill in anything, the starter prints only two empty lines.
+That is expected: `show()` does nothing yet, and `remove()` returns
+`None`, so `(removed sword)` is not printed. As you fill in the methods,
+the output grows into the one above.
+
+Build in this order, running `main.py` after each step:
+
+1. `Item.__init__` and `Item.describe`.
+2. `Inventory.__init__` and `Inventory.add`.
+3. `total_weight` and `total_value`.
+4. `show`.
+5. `remove`.
 
 ## Hints
 
-- Both classes use `__init__` to set their fields on `self`.
-- `Inventory.remove(name)` walks `self.items` with `enumerate` looking
-  for a matching `name`, then `self.items.pop(i)` drops it.
-- Use an f-string for the totals line in `Inventory.list`:
-  `f"Totals: {self.total_weight():.2f}kg, {self.total_value()}g"`.
-- `Item.describe` can return the string rather than printing it, so
-  `Inventory.list` controls how each line is displayed.
+- Both classes use `__init__` to set their attributes on `self`. Create
+  the list in `Inventory.__init__`, not in the class body (Chapter 27).
+- `Item.describe` returns the string instead of printing it, so
+  `Inventory.show` decides how each line is displayed:
+  `print("  - " + item.describe())`.
+- `{self.weight:.1f}` shows one decimal place (Chapter 12).
+- The totals line:
+  `f"  Totals: {self.total_weight():.2f}kg, {self.total_value()}g"`.
+- `Inventory.remove(name)` loops with `for i, item in enumerate(self.items):`.
+  When `item.name == name`, `return self.items.pop(i)` removes it and
+  returns it in one step. The `return` ends the loop right away, so the
+  list is not changed while the loop goes on (Chapter 28). After the
+  loop, `return None`.
+- The method is called `show`, not `list`: `list` is the name of a
+  built-in (Chapter 30).
+
+## Optional: a Weapon item
+
+Add a child class of `Item` in `inventory.py` (Chapter 29):
+
+```python
+class Weapon(Item):
+    def __init__(self, name, weight, value, damage):
+        super().__init__(name, weight, value)
+        self.damage = damage
+
+    def describe(self):
+        return super().describe() + f", {self.damage} damage"
+```
+
+In `main.py`, import it with `from inventory import Item, Weapon, Inventory`
+and make the sword a weapon: `sword = Weapon("sword", 3.5, 50, 8)`. Nothing
+in `Inventory` changes, because a weapon is still an item. The first lines
+of the output become:
+
+Output:
+
+```text
+Inventory (3 items):
+  - sword (3.5kg, 50g), 8 damage
+  - shield (5.0kg, 30g)
+  - potion (0.2kg, 5g)
+  Totals: 8.70kg, 85g
+```
 
 ## What is fair game
 
-Anything from Parts 2-6: variables, control flow, functions,
-modules, lists, dicts, classes, methods.
+Anything from Parts 2 to 6: variables, control flow, functions,
+modules, lists, dictionaries, classes, methods and inheritance.
 
 ## Done?
 
-When the scenario runs cleanly from `main.py`, you're done. Next:
-[Mini-project: Monster Battle](project-monster-battle.md).
+When the scenario runs cleanly from `main.py`, you are done. Next:
+[Mini-project: Monster Battle](project-05a-monster-battle.md).

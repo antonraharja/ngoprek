@@ -1,4 +1,8 @@
-# Homework 13, problem 3 -- solution.
+# Homework 13, problem 3 -- solution: Roll two dice.
+#
+# Rolls two six-sided dice separately and prints both and the total.
+#
+# Run with: python exercises/13/homework/solutions/03-roll-two-dice.py
 
 import random
 

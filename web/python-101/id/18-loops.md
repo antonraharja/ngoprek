@@ -1,14 +1,15 @@
 # 18. Loop
 
-Cara lain untuk menghindari pengulangan diri sendiri adalah **loop**: sebuah
-blok kode yang berjalan berulang-ulang. Python memiliki dua bentuk loop utama —
-`while` dan `for` — ditambah `break` untuk berhenti lebih awal. Semua dibahas
-di sini.
+**Loop** adalah sebuah blok kode yang berjalan berulang-ulang. Python punya
+dua bentuk loop, `while` dan `for`, ditambah `break` untuk menghentikan loop
+lebih awal dan `continue` untuk melewati satu putaran. Bab ini membahas
+keempatnya, lalu memakainya untuk terus bertanya sampai pengguna mengetik
+sesuatu yang valid.
 
-## `while` — ulangi selama kondisi benar
+## `while`: ulangi selama kondisinya benar
 
-`while` adalah loop yang paling umum. Ia memeriksa sebuah kondisi, menjalankan
-blok jika benar, lalu memeriksa lagi — berulang sampai kondisinya salah.
+`while` memeriksa sebuah kondisi, menjalankan bloknya jika benar, lalu memeriksa
+lagi, berulang sampai kondisinya salah.
 
 ```python
 count = 10
@@ -18,78 +19,161 @@ while count > 0:
 print("Blast off!")
 ```
 
-Urutan eksekusi:
+Output:
 
-1. Periksa `count > 0`. Nilainya `10`, jadi True.
-2. Cetak `10`, setel `count` ke `9`.
-3. Kembali ke langkah 1. `count` adalah `9`, masih True. Cetak, kurangi.
-4. Ulangi sampai `count` adalah `0`. Kondisi gagal, loop keluar,
-   dan `print("Blast off!")` berjalan sekali.
+```text
+10
+9
+8
+7
+6
+5
+4
+3
+2
+1
+Blast off!
+```
 
-::: warn
-Di dalam isi loop, ubah nilai yang menjadi dasar kondisi, atau loop tidak
-akan pernah berakhir. **Infinite loop** mengunci terminal. Hentikan dengan
-**Ctrl + C**.
+Urutan jalannya:
+
+1. Periksa `count > 0`. `count` bernilai `10`, jadi True.
+2. Cetak `10`, setel `count` menjadi `9`.
+3. Kembali ke langkah 1. `count` bernilai `9`, masih True. Cetak, kurangi satu.
+4. Ulangi sampai `count` bernilai `0`. Kondisinya sekarang False, loop
+   berakhir, dan `print("Blast off!")` berjalan sekali.
+
+::: try-this
+Buka `exercises/18/02-while-countdown.py`. Buat hitung mundurnya mulai dari 5,
+bukan 10, lalu buat program mencetak `Liftoff!` di akhir.
 :::
 
-## `for` — ulangi sejumlah kali yang diketahui
+## `for`: ulangi sejumlah kali yang sudah diketahui
 
-Loop `for` adalah alat yang tepat ketika kamu tahu berapa kali harus mengulang,
-atau ketika kamu ingin melangkah melalui sebuah urutan. Bentuknya menggunakan
-`range()`:
+Loop `for` adalah alat yang tepat ketika kamu tahu berapa kali harus mengulang.
+Loop ini memakai `range()` untuk menghasilkan angka-angkanya:
 
 ```python
-for i in range(1, 6):
+for lap in range(1, 4):
+    print("Lap", lap)
+print("Race over.")
+```
+
+Output:
+
+```text
+Lap 1
+Lap 2
+Lap 3
+Race over.
+```
+
+`range(start, stop)` menghasilkan angka dari `start` sampai, tetapi **tidak
+termasuk**, `stop`. Jadi `range(1, 4)` memberikan `1, 2, 3`. Untuk loop dari 1
+sampai 10, tulis `range(1, 11)`.
+
+### Variabel loop
+
+`lap` adalah **variabel loop**. `for` mengisinya dengan angka berikutnya dari
+range, menjalankan bloknya, dan mengulang sampai range-nya habis:
+
+| Putaran | `lap` bernilai | Blok mencetak |
+|---------|----------------|---------------|
+| 1       | `1`            | `Lap 1`       |
+| 2       | `2`            | `Lap 2`       |
+| 3       | `3`            | `Lap 3`       |
+| -       | range habis    | loop berakhir, `Race over.` tercetak |
+
+Kamu tidak pernah menulis `lap = lap + 1`; `for` melakukan langkah itu untukmu.
+Namanya bebas kamu pilih. `i` sering dipakai untuk penghitung biasa.
+
+### `range(n)`: mulai dari nol
+
+Dengan satu angka, `range(n)` mulai dari `0` dan berhenti sebelum `n`:
+
+```python
+for i in range(5):
     print(i)
 ```
 
 Output:
 
-    1
-    2
-    3
-    4
-    5
+```text
+0
+1
+2
+3
+4
+```
 
-`range(start, stop)` menghasilkan angka dari `start` sampai — tapi **tidak
-termasuk** — `stop`. Jadi `range(1, 6)` memberikan `1, 2, 3, 4, 5`. Ini adalah
-salah satu kejutan pertama dalam Python: nilai akhir tidak termasuk.
+Itu lima angka, `0` sampai `4`. Pakai `range(n)` ketika kamu hanya perlu
+"lakukan ini n kali".
 
-Untuk loop dari 1 sampai 10, tulis `range(1, 11)`.
+### `_` untuk variabel loop yang tidak dipakai
 
-### Sebuah langkah
-
-Argumen ketiga ke `range()` adalah **langkah** — seberapa banyak counter
-berubah setiap putaran. Defaultnya adalah `1`; ubah untuk melewati atau
-menghitung mundur:
+Ketika bloknya tidak membutuhkan angkanya, beri nama variabel loop `_`
+(garis bawah). Itu memberi tahu pembaca bahwa nilainya tidak dipakai:
 
 ```python
-for i in range(0, 101, 10):    # 0, 10, 20, ... 100
-    print(i, end=" ")
-print()                        # akhiri baris
+for _ in range(3):
+    print("Hip hip hooray!")
+```
 
-for i in range(10, 0, -1):     # 10, 9, 8, ... 1
+Output:
+
+```text
+Hip hip hooray!
+Hip hip hooray!
+Hip hip hooray!
+```
+
+::: try-this
+Buka `exercises/18/01-for-loop.py` dan jalankan. Buat balapannya 5 putaran.
+Lalu ubah `range(5)` menjadi `range(2, 5)` dan tebak apa yang tercetak sebelum
+kamu menjalankannya.
+:::
+
+### Langkah
+
+Angka ketiga di `range()` adalah **langkah** (*step*): seberapa besar angkanya
+berubah setiap putaran. Bawaannya `1`. Langkah yang lebih besar melompati
+angka; langkah negatif menghitung mundur:
+
+```python
+for i in range(0, 101, 10):
+    print(i, end=" ")
+print()
+
+for i in range(10, 0, -1):
     print(i, end=" ")
 print()
 ```
 
-Langkah membutuhkan *tanda* yang tepat — positif ke atas, negatif ke bawah. Dengan tanda yang salah, range-nya kosong sehingga isi loop tidak pernah berjalan. Langkah `0` menimbulkan `ValueError`.
+Output:
 
-::: note
-`print(i, end=" ")` memberitahu Python untuk mencetak spasi setelah setiap
-nilai daripada baris baru. `print()` biasa di akhir memulai baris baru.
-:::
+```text
+0 10 20 30 40 50 60 70 80 90 100 
+10 9 8 7 6 5 4 3 2 1 
+```
+
+`print(i, end=" ")` (Bab 9) mencetak spasi setelah setiap angka, bukan pindah
+baris. `print()` biasa mengakhiri barisnya. `range(10, 0, -1)` berhenti sebelum
+`0`, jadi angka terakhirnya `1`.
+
+Langkahnya harus bertanda benar: positif untuk naik, negatif untuk turun.
+Dengan tanda yang salah, seperti `range(10, 0)`, range-nya kosong dan bloknya
+tidak pernah berjalan.
 
 ::: try-this
-Buka `exercises/18/01-for-table.py`. Program ini mencetak tabel perkalian 7,
-dari `7 * 1` sampai `7 * 10`. Ubah untuk mencetak tabel angka lain.
+Buka `exercises/18/04-step.py`. Ubah loop pertama agar menghitung per 5, dan
+loop kedua agar menghitung mundur dari 20 per 2.
 :::
 
 ## `while True:` dengan `break`
 
-Loop apa pun bisa dipotong lebih awal dengan `break`, yang langsung melompat
-ke apa pun yang datang setelah loop. Loop `while True:` tidak memiliki jalan
-keluar bawaan; satu-satunya jalan keluar adalah `break`:
+`break` langsung mengakhiri loop dan lompat ke baris pertama setelahnya. Loop
+`while True:` tidak pernah berhenti sendiri, jadi `break` adalah satu-satunya
+jalan keluar:
 
 ```python
 n = 1
@@ -100,61 +184,186 @@ while True:
 print("First number whose square is over 100 is", n)
 ```
 
-Gunakan `while True:` ketika pengujian keluar terlalu rumit untuk satu
-perbandingan di bagian atas.
+Output:
 
-## Berjalan setidaknya sekali dengan `while True:`
-
-Terkadang kamu perlu isi loop berjalan setidaknya sekali sebelum memeriksa
-kondisi. Gunakan `while True:` dan `break` di akhir:
-
-```python
-# berjalan setidaknya sekali, berhenti ketika count > 5
-count = 1
-while True:
-    print(count)
-    count = count + 1
-    if count > 5:
-        break
+```text
+First number whose square is over 100 is 11
 ```
 
-`break` di bagian bawah keluar segera setelah kondisi terpenuhi.
+Pakai `while True:` ketika tempat berhentinya ada di tengah blok, bukan di
+atas.
+
+::: try-this
+Buka `exercises/18/05-break.py`. Ubah `100` menjadi `1000` dan jalankan.
+Apakah jawabannya sesuai dugaanmu?
+:::
+
+## `continue`: lewati sisa satu putaran
+
+`break` mengakhiri seluruh loop. `continue` hanya mengakhiri putaran saat ini:
+Python melewati sisa blok dan lanjut ke putaran berikutnya.
+
+```python
+for i in range(1, 11):
+    if i % 2 == 0:
+        continue
+    print(i)
+```
+
+Output:
+
+```text
+1
+3
+5
+7
+9
+```
+
+Untuk `i` genap, `continue` melewati `print`. Loop-nya sendiri tetap berlanjut
+sampai `10`.
+
+::: try-this
+Buka `exercises/18/06-continue.py`. Ubah agar yang dilewati adalah kelipatan 3,
+bukan bilangan genap.
+:::
+
+## Bertanya sampai input-nya valid
+
+Bab 13 menunjukkan bahwa `int()` menghentikan program dengan `ValueError`
+ketika pengguna mengetik sesuatu yang bukan angka. Sebuah loop mengatasinya:
+terus bertanya sampai jawabannya bisa dipakai, lalu `break`.
+
+Tesnya memakai method string `.isdigit()`. Method ini mengembalikan `True`
+ketika string-nya tidak kosong dan setiap karakternya adalah angka `0` sampai
+`9`. `"42".isdigit()` bernilai `True`; `"abc"`, `""`, `"4.5"`, dan `"-3"`
+semuanya memberikan `False`.
+
+```python
+while True:
+    text = input("Pick a level (1-3): ").strip()
+    if text.isdigit():
+        level = int(text)
+        if level >= 1 and level <= 3:
+            break
+    print("Please type 1, 2 or 3.")
+
+print("Starting level", level)
+```
+
+Input:
+
+```text
+abc
+7
+2
+```
+
+Output:
+
+```text
+Pick a level (1-3): abc
+Please type 1, 2 or 3.
+Pick a level (1-3): 7
+Please type 1, 2 or 3.
+Pick a level (1-3): 2
+Starting level 2
+```
+
+`int(text)` hanya berjalan setelah `.isdigit()` menjawab ya, jadi tidak bisa
+gagal. `break` hanya tercapai untuk angka 1 sampai 3; setiap jawaban lain
+jatuh ke `print` dan loop bertanya lagi.
+
+::: try-this
+Buka `exercises/18/03-ask-until-valid.py` dan jalankan. Ketik sebuah kata,
+angka negatif, dan angka desimal sebelum level yang valid. Lalu ubah agar
+menerima level 1 sampai 5.
+:::
+
+## Menghentikan loop yang tidak pernah berakhir
+
+Kalau tidak ada apa pun di dalam blok yang mengubah apa yang diuji kondisinya,
+loop tidak pernah berakhir. Ini disebut **infinite loop**:
+
+```python
+count = 1
+while count > 0:
+    print(count)
+    count = count + 1
+```
+
+`count` hanya naik, jadi `count > 0` tetap True. Angka-angkanya terus
+bergulir tanpa akhir. Tekan **Ctrl + C** di terminal untuk menghentikan
+program. Python mencetak di mana ia berada saat kamu menekan tombolnya:
+
+Output:
+
+```text
+172037
+172038
+Traceback (most recent call last):
+  File "/home/keiko/Workspace/Python/exercises/18/07-forever.py", line 9, in <module>
+    print(count)
+    ~~~~~^^^^^^^
+KeyboardInterrupt
+```
+
+Angka terakhir dan baris yang ditunjukkan tergantung kapan kamu menekan
+Ctrl + C. `KeyboardInterrupt` berarti "dihentikan dari keyboard"; itu bukan
+bug di programmu.
+
+::: try-this
+Jalankan `exercises/18/07-forever.py`, biarkan berjalan sedetik, lalu tekan
+Ctrl + C.
+:::
 
 ## Pekerjaan Rumah
 
 ::: homework
 ### Soal 1 — Hitung sampai 20
 
-Buka `exercises/18/homework/01-count-to-20.py`. Gunakan loop `while`
-untuk mencetak 1 sampai 20, masing-masing di baris tersendiri.
+Buka `exercises/18/homework/01-count-to-20.py`. Gunakan loop `while` untuk
+mencetak 1 sampai 20, masing-masing di barisnya sendiri.
 
 ### Soal 2 — Tabel perkalian 7
 
-Buka `exercises/18/homework/02-mult-table-7.py`. Gunakan loop `for`
-dengan `range()` untuk mencetak tabel perkalian 7, dari `7 * 1`
-sampai `7 * 12`, dalam bentuk ini:
+Buka `exercises/18/homework/02-mult-table-7.py`. Gunakan loop `for` dengan
+`range()` untuk mencetak tabel perkalian 7, dari `7 * 1` sampai `7 * 12`,
+dalam bentuk ini:
 
-    7 * 1 = 7
-    7 * 2 = 14
-    ...
-    7 * 12 = 84
+```text
+7 * 1 = 7
+7 * 2 = 14
+...
+7 * 12 = 84
+```
 
 ### Soal 3 — Berhenti di ambang batas
 
-Buka `exercises/18/homework/03-stop-at-threshold.py`. Loop dari 1,
-tambahkan setiap angka ke total yang berjalan. Berhenti setelah total
-melebihi 100, lalu cetak total dan nilai counter saat itu.
+Buka `exercises/18/homework/03-stop-at-threshold.py`. Loop mulai dari 1,
+tambahkan setiap angka ke total berjalan. Berhenti begitu totalnya melebihi
+100, lalu cetak total dan nilai penghitung pada saat itu.
 
 ### Tantangan — Jumlah 1..N
 
-Buka `exercises/18/homework/04-sum-1-to-n.py`. Minta bilangan bulat positif
-`n`. Hitung `1 + 2 + 3 + ... + n` dengan loop `for` dan total berjalan.
-Cetak:
+Buka `exercises/18/homework/04-sum-1-to-n.py`. Minta sebuah bilangan bulat
+positif `n`. Hitung `1 + 2 + 3 + ... + n` dengan loop `for` dan total
+berjalan. Lalu cetak rumus `n * (n + 1) // 2` di baris berikutnya; keduanya
+harus sama. Dengan `n` = 10:
 
-    Sum from 1 to N is S
+Input:
 
-Lalu cetak rumus `n * (n + 1) // 2` di baris berikutnya — jawaban bentuk
-tertutup. Keduanya harus sama.
+```text
+10
+```
+
+Output:
+
+```text
+Enter a positive whole number n: 10
+Sum from 1 to 10 is 55
+Formula gives 55
+```
 :::
 
 Buntu atau sudah selesai? Buka

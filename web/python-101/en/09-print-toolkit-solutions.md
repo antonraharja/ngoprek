@@ -1,10 +1,15 @@
 # 09. The print toolkit — Homework solutions
 
 The `.py` solution files are in `exercises/09/homework/solutions/`.
+The code below leaves out the header comments the files start with.
 
 ## Problem 1 — A stat row
 
-**Problem.** Print three values on one line, comma-separated.
+**Problem.** Print three values on one line with a single `print` and
+commas.
+
+**How to think about it.** One `print`, three arguments, commas between
+them. `print` adds the spaces.
 
 **Worked solution.**
 
@@ -12,46 +17,64 @@ The `.py` solution files are in `exercises/09/homework/solutions/`.
 print("Keiko", 7, 95)
 ```
 
-Output (spaces between the values):
+Output:
 
-    Keiko 7 95
+```text
+Keiko 7 95
+```
 
 **Common mistakes.**
 
-- Quoting the numbers. `7` and `"7"` look alike but are different
-  types; the problem wants numbers.
+- Quoting the numbers. `7` and `"7"` print the same, but they are
+  different types, and the problem asks for numbers.
+- Using three `print` calls. That gives three lines, not one.
 
 ## Problem 2 — A polished line
 
-**Problem.** Build one exact sentence with an f-string.
+**Problem.** Print `Keiko has 95/100 HP at level 7.` exactly, with the
+numbers written as numbers.
 
-**How to think about it.** Put the variables in `{}` placeholders at the
-right positions, with the surrounding text (spaces, words) as literal
-characters in the string.
+**How to think about it.** Commas would put a space on both sides of the
+`/` and before the full stop, which the line must not have. So glue the
+pieces with `+`, and write every space that should be there inside a
+string. Each number needs `str()` before `+` can glue it.
+
+Split the line into pieces first: `"Keiko has "`, `95`, `"/"`, `100`,
+`" HP at level "`, `7`, `"."`.
 
 **Worked solution.**
 
 ```python
-name = "Keiko"
-hp = 95
-level = 7
-
-print(f"{name} has {hp} HP at level {level}")
+print("Keiko has " + str(95) + "/" + str(100) + " HP at level " + str(7) + ".")
 ```
 
 Output:
 
-    Keiko has 95 HP at level 7
+```text
+Keiko has 95/100 HP at level 7.
+```
+
+Commas with `sep=""` work too, as long as every space is inside a
+string:
+
+```python
+print("Keiko has ", 95, "/", 100, " HP at level ", 7, ".", sep="")
+```
 
 **Common mistakes.**
 
-- Forgetting spaces around the words inside the f-string, giving
-  `Keikohas95HPatlevel7`. The spaces outside the `{}` braces are part
-  of the string — put them exactly where you want them.
+- Forgetting the spaces inside the strings, which gives
+  `Keiko has95/100HP at level7.`. `+` adds nothing, so the space after
+  `has` must be part of `"Keiko has "`.
+- Forgetting `str()` around a number. Python stops with
+  `TypeError: can only concatenate str (not "int") to str`.
 
 ## Problem 3 — Spaced out
 
-**Problem.** Three lines, a blank line between each, five `print` calls.
+**Problem.** Three lines, an empty line between each, five `print` calls.
+
+**How to think about it.** Line, empty, line, empty, line: that is the
+order of the five calls.
 
 **Worked solution.**
 
@@ -63,46 +86,61 @@ print()
 print("Line three")
 ```
 
+Output:
+
+```text
+Line one
+
+Line two
+
+Line three
+```
+
 **Common mistakes.**
 
-- Writing `print(" ")` (a space) instead of `print()` (nothing). Both
-  look blank, but `print()` says "empty line" plainly.
+- Writing `print(" ")` (a space) instead of `print()`. Both look empty,
+  but `print()` says "empty line" plainly and prints no hidden space.
 
 ## Challenge — Receipt
 
-**Problem.** Print a small receipt: item lines, a blank line, then a
-total.
+**Problem.** Print three item lines, an empty line, then a total that
+Python works out.
+
+**How to think about it.** Each item line is a label and a number with
+one space between, which is what commas give. For the total, put the
+sum `3 + 2 + 4` inside the `print`: Python adds it up first, then prints
+the result.
 
 **Worked solution.**
 
 ```python
-apple = 3
-bread = 2
-milk = 4
-total = apple + bread + milk
-
-print(f"apple: {apple}")
-print(f"bread: {bread}")
-print(f"milk: {milk}")
+print("apple:", 3)
+print("bread:", 2)
+print("milk:", 4)
 print()
-print(f"Total: {total}")
+print("Total:", 3 + 2 + 4)
 ```
 
 Output:
 
-    apple: 3
-    bread: 2
-    milk: 4
+```text
+apple: 3
+bread: 2
+milk: 4
 
-    Total: 9
+Total: 9
+```
 
 **Common mistakes.**
 
-- Typing the total as a literal `9` instead of computing it. A computed
-  total updates when a price changes; a typed one won't.
+- Typing the total as `9`. If a price changes, a typed total is wrong;
+  a total Python adds up from the prices only needs the price fixed.
+- Writing `"Total: " + 3 + 2 + 4`. Python works from left to right and
+  tries to glue the string to the number `3` first, which gives a
+  `TypeError`. With `+`, write `"Total: " + str(3 + 2 + 4)`.
 
 ## Done?
 
 You can now show values exactly how you want. The last chapter of this
-part — **Reading error messages** — covers the red text Python prints
-when something breaks.
+part, **Reading error messages**, covers the text Python prints when
+something breaks.

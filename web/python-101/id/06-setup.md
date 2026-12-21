@@ -2,135 +2,329 @@
 
 Sebelum menulis Python, ada tiga hal yang perlu ada di komputer:
 
-1. Interpreter Python (program yang menjalankan file `.py`).
-2. Sebuah editor kode.
-3. Terminal untuk mengetik perintah.
+1. **Python** itu sendiri: program yang menjalankan file `.py`. Buku ini
+   memakai **Python 3.14**; versi yang lebih baru juga bisa.
+2. **Editor kode**, program tempat kamu menulis kode. Buku ini memakai
+   Visual Studio Code.
+3. **Terminal**, jendela tempat kamu mengetik perintah, bukan mengeklik.
 
-Bab ini memandu persiapan ketiga hal tersebut di Windows 10 atau 11.
+Bab ini memandu persiapan ketiganya di **Windows 11** atau **Ubuntu**. Kalau
+langkahnya berbeda, setiap sistem mendapat paragrafnya sendiri, ditandai
+*Windows:* atau *Ubuntu:*. Ikuti yang sesuai dengan komputermu dan lewati yang
+lain.
 
-## 1. Install interpreter Python
+## 1. Buka terminal
 
-Ada lebih dari satu cara untuk install Python di Windows. Pilih **salah satu**
-dari dua cara di bawah. Kalau cara pertama gagal, coba cara kedua.
+Perintah instalasi diketik di terminal, jadi buka terminal dulu.
 
-### Cara A: winget (direkomendasikan)
+- **Windows 11:** tekan **tombol Windows**, ketik **`Terminal`**, lalu buka
+  aplikasi **Terminal**. Aplikasi ini menjalankan **PowerShell**, bahasa
+  perintah bawaan Windows.
+- **Ubuntu:** tekan **Ctrl + Alt + T**. Terminal ini menjalankan **bash**,
+  bahasa perintah bawaan Ubuntu.
 
-Windows 10 dan 11 sudah punya `winget`, alat untuk install software dari
-command line. Cara pakainya:
+Akan muncul sebaris teks dengan kursor berkedip. Itu tandanya terminal sedang
+menunggu perintah. Untuk menjalankan perintah dari buku ini, ketik perintahnya
+(atau salin dengan tombol salin di blok kode lalu tempel) dan tekan **Enter**.
 
-1. Tekan **tombol Windows**, ketik **`PowerShell`**, dan buka.
-2. Ketik:
+## 2. Instal Python
 
-        winget search Python.Python
+### Windows 11
 
-    Akan muncul tabel yang menampilkan paket yang cocok. Cari baris yang
-    **Id**-nya berbentuk `Python.Python.3.x` dengan angka tertinggi, misalnya
-    `Python.Python.3.13`. Salin nilai di kolom **Id** untuk baris itu.
+Di Windows, Python diinstal dengan **Python install manager** dari
+python.org. Alat ini menginstal Python dan menjaganya tetap terbaru, dan
+memberimu perintah `python` dan `py`.
 
-3. Install dengan:
+Windows 11 sudah punya `winget`, alat untuk menginstal program dari terminal.
+Ketik:
 
-        winget install --id <tempel-id-di-sini>
+```bash
+winget install 9NQ7512CXL7T
+```
 
-    Misalnya, jika Id-nya adalah `Python.Python.3.13`, perintahnya adalah
-    `winget install --id Python.Python.3.13`.
+`9NQ7512CXL7T` adalah ID Python install manager di Microsoft Store, seperti
+yang tercantum di python.org. Saat pertama kali memakai `winget`, ia mungkin
+bertanya `Do you agree to all the source agreements terms?`. Ketik `Y` lalu
+tekan **Enter**.
 
-4. Tutup PowerShell dan buka jendela baru. Ini penting: jendela baru akan
-   mengenali perubahan `PATH` yang dibuat oleh installer.
-5. Verifikasi instalasi:
+Tunggu sampai `winget` menyatakan instalasi selesai. Lalu **tutup terminal dan
+buka yang baru**. Terminal hanya menemukan program yang sudah terinstal sebelum
+terminal itu dibuka, jadi jendela lama belum bisa menemukan `python`.
 
-        python --version
+Di terminal baru, ketik:
 
-    Kamu harusnya melihat baris yang dimulai dengan `Python 3.` diikuti nomor
-    versi. Kalau sudah muncul, Python sudah terinstall. Lewati ke langkah 2.
+```bash
+python --version
+```
 
-::: warn
-Kalau `python --version` menampilkan error yang berisi `The term 'python' is not
-recognized`, berarti installer tidak menambahkan Python ke `PATH`. Gunakan Cara B.
-Lakukan hal yang sama kalau muncul `Python was not found; run without arguments to
-install from the Microsoft Store`: pesan itu berasal dari shortcut Windows, bukan
-dari Python.
+Pada kali pertama, install manager mungkin mengajukan beberapa pertanyaan,
+misalnya apakah sebuah folder perlu ditambahkan ke `PATH` (daftar folder
+tempat Windows mencari perintah) atau apakah Python terbaru perlu diinstal.
+Jawab setiap pertanyaan dengan `Y` lalu **Enter**. Setelah itu ia mengunduh
+Python, yang bisa memakan waktu beberapa menit. Kalau sudah selesai, baris
+versinya muncul (lihat *Periksa versinya* di bawah).
+
+Kalau terminal berkata `'winget' is not recognized`, instal install manager
+secara manual: buka <https://www.python.org/downloads/>, unduh
+**Python install manager**, jalankan file yang diunduh, lalu klik **Install**.
+Setelah itu buka terminal baru dan ketik `python --version`.
+
+::: note
+python.org juga menyediakan installer jenis lama, "Windows installer"
+terpisah untuk setiap versi Python. Installer itu sedang dihentikan: versi
+terakhir yang masih mendapatkannya adalah Python 3.16. Pakai install manager.
 :::
 
-### Cara B: unduh dari python.org
+### Ubuntu
 
-Kalau `winget` tidak berhasil, install Python secara manual:
+Ubuntu sudah dilengkapi Python. Perintahnya bernama `python3`. Buku ini
+menulis `python` di mana-mana, supaya perintah yang sama berjalan di Windows
+dan Ubuntu. Satu paket kecil membuat `python` juga berjalan di Ubuntu.
 
-1. Buka <https://www.python.org/downloads/> dan klik **Download Python
-   install manager**. Jangan pakai tautan standalone installer di bawahnya,
-   karena installer itu sedang dihentikan.
-2. Jalankan file yang sudah diunduh, lalu klik **Install**.
-3. Buka jendela PowerShell baru dan jalankan `python --version`. Pada
-   percobaan pertama, install manager mengunduh Python terbaru, jadi ini bisa
-   memakan waktu beberapa menit. Kalau ditanya apakah sebuah folder perlu
-   ditambahkan ke `PATH`, jawab ya.
-4. Kamu harusnya melihat versi Python.
+Program diinstal dengan `sudo`. `sudo` menjalankan satu perintah sebagai
+administrator komputer, jadi ia meminta **password login-mu sendiri**
+terlebih dahulu. Tidak ada yang muncul di layar saat kamu mengetik password,
+bahkan titik pun tidak. Itu normal: ketik saja lalu tekan **Enter**.
 
-Kalau `python` masih tidak ditemukan, tekan **tombol Windows**, buka **Manage
-app execution aliases**, dan pastikan alias **Python (default)** aktif. Lalu
-buka jendela PowerShell baru dan coba lagi.
+Ketik dua perintah ini, satu per satu:
 
-## 2. Install editor kode
+```bash
+sudo apt update
+sudo apt install python-is-python3
+```
 
-Gunakan **Visual Studio Code** (*VS Code* disingkat). Gratis, berjalan di
-Windows, dan dipakai oleh sebagian besar programmer profesional.
+Perintah pertama mengambil daftar program terbaru. Perintah kedua menginstal
+`python-is-python3`, yang membuat perintah `python` menjalankan `python3`.
+Saat muncul pertanyaan `Do you want to continue? [Y/n]`, tekan **Enter**.
 
-1. Buka <https://code.visualstudio.com> dan unduh installer-nya.
-2. Jalankan. Di layar **Select Additional Tasks**, centang **Add to
-   PATH** dan **Register Code as an editor for supported file types**.
-3. Buka VS Code setelah instalasi selesai.
-4. Install ekstensi bahasa Python:
-    - Klik ikon **Extensions** di bilah kiri (atau tekan
-      **Ctrl + Shift + X**).
-    - Ketik **`python`** di kotak pencarian.
-    - Temukan ekstensi bernama **Python** yang diterbitkan oleh **Microsoft**
-      (nama penerbit terlihat di bawah judul).
-    - Klik **Install**.
+### Periksa versinya
 
-Ini menambahkan pewarnaan sintaks, autocomplete, dan petunjuk error untuk
-file `.py`.
+Di sistem mana pun, ketik:
 
-## 3. Terminal
+```bash
+python --version
+```
 
-VS Code punya terminal bawaan. Buka dengan **Ctrl + `** (tombol backtick,
-biasanya di bawah `Esc`).
+Ubuntu 26.04 mencetak ini.
 
-Di sinilah kamu mengetik `python nama-file.py` untuk menjalankan skrip; outputnya
-muncul di terminal yang sama.
+Output:
 
-## 4. Verifikasi semua berfungsi
+```text
+Python 3.14.3
+```
 
-Buka VS Code dan buat folder kerja:
+Angkamu bisa berbeda. Yang penting barisnya dimulai dengan `Python 3.` dan
+angka sesudahnya **14 atau lebih**.
 
-1. Pilih **File → Open Folder...**, klik **New Folder**, beri nama
-   `python-work`, klik **Select Folder**.
-2. Tekan **Ctrl + N** untuk membuat file baru.
-3. Ketik:
+::: warn
+Kalau terminal tidak menemukan Python, pesannya menyebut `python` dan
+mengatakan perintah itu tidak dikenali atau tidak ditemukan.
 
-        print("Hello, world!")
+Di Windows pesannya berisi `'python' is not recognized` atau
+`Python was not found`. Tutup terminal, buka yang baru, lalu coba
+`python --version` lagi. Kalau masih gagal, coba `py --version`: `py` adalah
+perintah lain yang disediakan install manager. Kalau `py` berjalan tapi
+`python` tidak, tekan **tombol Windows**, buka
+**Manage app execution aliases**, dan pastikan entri milik Python install
+manager, seperti **Python (default)**, dalam keadaan aktif. Lalu buka
+terminal baru. Selama belum berhasil, kamu bisa mengetik `py` di setiap
+tempat buku ini menulis `python`.
 
-4. Simpan sebagai `hello.py` di dalam folder tersebut (**Ctrl + S**).
-5. Buka terminal (**Ctrl + `**) dan ketik:
+Di Ubuntu pesannya berisi `Command 'python' not found`. Jalankan
+`sudo apt install python-is-python3` lagi dan pastikan perintah itu selesai
+tanpa error.
+:::
 
-        python hello.py
+## 3. Instal VS Code
 
-Kamu harusnya melihat:
+Gunakan **Visual Studio Code** (disingkat *VS Code*). Gratis dan berjalan di
+Windows maupun Ubuntu.
 
-    Hello, world!
+Windows:
 
-Kalau sudah muncul, seluruh persiapan berfungsi. Lanjut ke Bab 7.
+```bash
+winget install --exact --id Microsoft.VisualStudioCode
+```
+
+Ubuntu:
+
+```bash
+sudo snap install code --classic
+```
+
+Di Windows tanpa `winget`, unduh installer dari <https://code.visualstudio.com>,
+jalankan, dan biarkan **Add to PATH** tetap dicentang. Di Ubuntu kamu juga bisa
+membuka **App Center**, mencari **Visual Studio Code**, lalu mengeklik
+**Install**.
+
+Buka VS Code dari menu Start (Windows) atau daftar aplikasi (Ubuntu). Kalau VS
+Code sudah terbuka saat kamu menginstal Python, tutup lalu buka lagi supaya VS
+Code menemukan Python.
+
+## 4. Instal ekstensi Python
+
+**Ekstensi** menambahkan fitur ke VS Code. Ekstensi Python mengajari VS Code
+tentang Python:
+
+1. Klik ikon **Extensions** di bilah kiri (empat kotak kecil), atau tekan
+   **Ctrl + Shift + X**.
+2. Ketik **`python`** di kotak pencarian.
+3. Temukan ekstensi bernama **Python** yang diterbitkan oleh **Microsoft**
+   (nama penerbit terlihat di bawah judul).
+4. Klik **Install**.
+
+Dengan ekstensi ini, VS Code mewarnai kode Python, menyarankan nama saat kamu
+mengetik, dan memberi garis bawah merah pada kesalahan.
+
+## 5. Buat folder kerja
+
+Semua file Python-mu disimpan di satu **folder kerja**: `C:\Workspace\Python`
+di Windows, `~/Workspace/Python` di Ubuntu. (`~` adalah nama singkat Ubuntu
+untuk folder home-mu, misalnya `/home/keiko`.) Buat folder itu di terminal.
+
+Windows:
+
+```bash
+mkdir C:\Workspace\Python
+```
+
+Ubuntu:
+
+```bash
+mkdir -p ~/Workspace/Python
+```
+
+Sekarang buka folder itu di VS Code:
+
+1. Pilih **File → Open Folder...**.
+2. Masuk ke folder `Workspace` (di Windows ada di drive `C:`, di Ubuntu ada di
+   folder home-mu), klik sekali folder `Python` di dalamnya, lalu klik
+   **Select Folder** (Windows) atau **Open** (Ubuntu).
+3. VS Code bertanya **Do you trust the authors of the files in this
+   folder?**. Klik **Yes, I trust the authors**. Folder itu milikmu, dan kalau
+   kamu menjawab tidak, VS Code mematikan sebagian fitur ekstensi Python.
+
+VS Code punya terminal sendiri di bagian bawah jendela. Buka lewat menu
+**Terminal → New Terminal**, atau dengan pintasan **Ctrl + `** (tombol backtick,
+di bawah `Esc` pada kebanyakan keyboard). Terminal ini menjalankan PowerShell di
+Windows dan bash di Ubuntu, sama seperti terminal yang kamu pakai tadi, dan
+dimulai di folder yang sedang dibuka VS Code. Mulai sekarang, "terminal" di
+buku ini berarti terminal yang ini.
+
+Periksa bahwa terminal berada di folder kerja.
+
+Windows:
+
+```bash
+Get-Location
+```
+
+Output:
+
+```text
+Path
+----
+C:\Workspace\Python
+```
+
+Ubuntu:
+
+```bash
+pwd
+```
+
+Output:
+
+```text
+/home/keiko/Workspace/Python
+```
+
+Di Ubuntu kamu melihat nama user-mu sendiri sebagai ganti `keiko`. Setiap
+perintah di buku ini dijalankan dari folder ini.
+
+## 6. Program pertamamu
+
+1. Tekan **Ctrl + N** untuk membuat file baru yang kosong.
+2. Langsung simpan dengan **Ctrl + S**. Beri nama `hello.py`, pastikan
+   tersimpan di folder `Python`, lalu klik **Save**. Menyimpan lebih dulu
+   memberi tahu VS Code bahwa ini file Python, jadi ekstensi Python langsung
+   membantu sejak baris pertama.
+3. Ketik programnya:
+
+```python
+print("Hello, world!")
+```
+
+Saat kamu mengetik, VS Code langsung menambahkan penutup `)` atau `"` begitu
+kamu mengetik pembukanya. Jangan ketik penutupnya untuk kedua kali. Kalau jadi
+ada dua, hapus satu.
+
+4. Simpan lagi dengan **Ctrl + S**.
+
+Di terminal, jalankan programnya:
+
+```bash
+python hello.py
+```
+
+Output:
+
+```text
+Hello, world!
+```
+
+Kalau baris itu muncul, seluruh persiapan berfungsi.
+
+::: warn
+**Simpan sebelum menjalankan.** Terminal menjalankan file sebagaimana
+tersimpan di disk, bukan yang kamu lihat di editor. Titik putih di sebelah
+nama file di bagian atas editor berarti ada perubahan yang belum disimpan.
+Tekan **Ctrl + S** sebelum setiap kali menjalankan, atau nyalakan
+**File → Auto Save** supaya VS Code menyimpan sendiri.
+:::
+
+VS Code mungkin juga menampilkan tombol kecil ▷ (Run) di kanan atas editor.
+Tombol itu juga menjalankan file, tapi buku ini selalu memakai perintah di
+terminal, karena cara itu sama di mana pun.
+
+## Python saja: `>>>`
+
+Kalau kamu mengetik `python` tanpa nama file, Python mulai dalam
+**mode interaktif**. Ia mencetak sebaris teks berisi nomor versinya lalu
+menampilkan prompt `>>>`, tempat ia menunggu kamu mengetik satu baris Python
+setiap kali. Mode ini berguna untuk mencoba-coba, tapi buku ini tidak
+memakainya. Kalau kamu tidak sengaja masuk ke sana, ketik `exit()` lalu tekan
+**Enter** untuk kembali ke terminal.
 
 ## Bagaimana kode contoh diorganisasi
 
-Semua file latihan tersedia di bagian **Exercises** buku ini — kamu bisa
-melihatnya secara online atau mengunduh file mana pun untuk dijalankan secara
-lokal. Untuk membukanya, klik judul buku di bagian atas sidebar, lalu **Exercises**.
+Buku ini dilengkapi file contoh, starter PR, dan solusi untuk setiap bab. Cara
+paling mudah mendapatkannya adalah mengunduh semuanya sekaligus: unduh
+[`python-101-files.zip`](../python-101-files.zip). Browser-mu menyimpannya di
+folder **Downloads**. Lalu ekstrak ke folder kerja.
 
-Untuk mengambil semua file sekaligus, unduh [`python-101-files.zip`](../python-101-files.zip), simpan di
-folder `python-work`, lalu ketik ini di terminal VS Code:
+Windows: buka **File Explorer**, masuk ke **Downloads**, lalu pindahkan
+`python-101-files.zip` ke `C:\Workspace\Python` (seret ke sana, atau cut lalu
+paste). Klik kanan file itu di `C:\Workspace\Python` dan pilih
+**Extract All...**. Windows menyarankan folder baru yang berakhiran
+`\python-101-files`: hapus bagian itu, supaya kotaknya berisi
+`C:\Workspace\Python`, lalu klik **Extract**.
 
-    Expand-Archive python-101-files.zip -DestinationPath .
+Ubuntu: di terminal VS Code, di dalam folder kerja, ketik:
 
-Sekarang folder `python-work` berisi `exercises/` dan `projects/`.
+```bash
+unzip ~/Downloads/python-101-files.zip
+```
+
+Kalau terminal berkata `Command 'unzip' not found`, instal dulu dengan
+`sudo apt install unzip` lalu jalankan perintah `unzip` itu lagi. Kamu juga
+bisa membuka aplikasi **Files**, mengeklik kanan file zip-nya, memilih
+**Extract**, lalu memindahkan dua folder hasilnya ke `~/Workspace/Python`.
+
+Sekarang folder kerjamu berisi dua folder, `exercises` dan `projects` (ditambah
+`hello.py`). Kamu bisa melihatnya di panel **Explorer** di sisi kiri VS Code.
+Klik sebuah folder di sana untuk membukanya, dan klik sebuah file untuk
+membukanya di editor.
 
 Setiap bab yang punya kode mendapat folder tersendiri di bawah `exercises/`,
 **diberi nomor sesuai bab**: kode Bab 7 ada di `exercises/07/`, Bab 20 ada di
@@ -142,20 +336,31 @@ Folder setiap bab menyimpan tiga jenis file:
 - **File contoh** di tingkat atas, seperti
   `exercises/08/01-comment-styles.py`. Ini adalah program kecil yang diminta
   oleh kotak **Coba ini** di setiap bab.
-- **Folder `homework/`** berisi file starter untuk setiap soal pekerjaan
-  rumah, seperti `exercises/08/homework/01-annotate.py`.
+- **Folder `homework/`** berisi file starter untuk setiap soal PR, seperti
+  `exercises/08/homework/01-annotate.py`.
 - **Folder `homework/solutions/`** berisi jawaban yang sudah dikerjakan untuk
-  setiap soal pekerjaan rumah. Coba dulu sendiri — jawaban ada di sana kalau
-  kamu stuck atau ingin mengecek pekerjaanmu.
+  setiap soal PR. Coba dulu sendiri: jawaban ada di sana kalau kamu buntu atau
+  ingin mengecek pekerjaanmu.
 
-Kalau bab berkata "buka `exercises/08/homework/01-annotate.py`", temukan
-file tersebut di bagian Exercises, unduh, dan simpan di path yang sama di
-dalam folder `python-work` kamu.
+Setiap perintah di buku ini diketik di folder kerja, dengan path ke file-nya,
+misalnya `python exercises/07/01-hello.py`.
+
+Kamu juga bisa melihat [file latihan](../exercises/) secara online dan
+menyimpan satu file saja: klik kanan tautannya lalu pilih
+**Save link as...**. Simpan di tempat yang sama di dalam folder kerjamu,
+misalnya `exercises/08/homework/01-annotate.py`. Namanya harus berakhiran
+`.py`. Di Windows, periksa namanya setelah disimpan: secara bawaan Windows
+menyembunyikan akhiran nama file, dan file yang tersimpan sebagai
+`01-annotate.py.txt` tetap terlihat seperti `01-annotate.py`. Untuk melihat
+nama lengkapnya, buka **File Explorer** dan nyalakan
+**View → Show → File name extensions**.
 
 ## Apa yang tidak dicakup bab ini
 
-- **pygame.** Bagian terakhir buku ini membahas pygame untuk membuat game
-  grafis. Untuk sekarang, semua berjalan sebagai program teks di terminal.
-- **Editor lain.** Editor lain juga bisa dipakai (Notepad++, Sublime Text,
-  IDLE), tapi buku ini mengasumsikan VS Code mulai dari sini. Dengan editor
-  berbeda, pintasan keyboard berubah, tapi kodenya identik.
+- **pygame.** Bagian terakhir buku ini memakai pygame untuk membuat game
+  dengan grafis. Bab 31 menginstalnya. Untuk sekarang, semua berjalan sebagai
+  program teks di terminal.
+- **Editor lain.** Editor lain juga bisa dipakai (misalnya IDLE atau Sublime
+  Text), tapi buku ini mengasumsikan
+  VS Code mulai dari sini. Dengan editor berbeda, pintasan keyboard berubah,
+  tapi kodenya identik.

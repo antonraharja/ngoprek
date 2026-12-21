@@ -4,30 +4,50 @@ File solusi `.py` ada di `exercises/15/homework/solutions/`.
 
 ## Soal 1 — Sapa dengan nama
 
-**Soal.** Minta dengan `input()`, baca nama, sapa dengan tanda seru.
+**Soal.** Minta nama dengan `input()`, buang spasi di sekitarnya,
+sapa dengan tanda seru.
 
-**Cara berpikir.** Dua baris: baca namanya (prompt dilewatkan langsung ke
-`input()`), lalu cetak sapaannya. Tanda seru ada di dalam string, setelah
-variablenya.
+**Cara berpikir.** Dua baris: baca namanya, lalu cetak sapaannya.
+Prompt-nya masuk ke dalam `input()`, dan `.strip()` bisa langsung
+ditaruh setelah `input()` karena `input()` memberi string. Tanda seru
+adalah teks biasa di dalam f-string, setelah nama.
 
 **Solusi yang dikerjakan.**
 
 ```python
-name = input("First name: ")
+name = input("First name: ").strip()
 print(f"Hello, {name}!")
+```
+
+Input:
+
+```text
+  Keiko 
+```
+
+Output:
+
+```text
+First name:   Keiko 
+Hello, Keiko!
 ```
 
 **Kesalahan umum.**
 
-- Lupa spasi di akhir prompt. `"First name:"` merapatkan kursor ke titik
-  dua; `"First name: "` memberi ruang.
+- Lupa spasi di akhir prompt. `"First name:"` membuat jawaban menempel
+  pada titik dua.
+- Menulis `name.strip()` di barisnya sendiri. Itu memberi salinan yang
+  sudah dibersihkan lalu membuangnya; `name` tetap berisi spasi. Pakai
+  `name = name.strip()` atau strip di baris `input()`.
 
 ## Soal 2 — Jumlah dua angka
 
-**Soal.** Baca dua angka; cetak `a + b = c`.
+**Soal.** Baca dua bilangan bulat; cetak `a + b = c`.
 
 **Cara berpikir.** Dua prompt, dua pembacaan, masing-masing dibungkus
-dengan `int()`. Bangun outputnya dengan f-string.
+`int()` supaya nilainya berupa angka. Jumlahkan ke variabel ketiga.
+Baris output mencampur teks biasa (` + ` dan ` = `) dengan tiga nilai,
+jadi f-string dengan tiga slot membuatnya.
 
 **Solusi yang dikerjakan.**
 
@@ -39,69 +59,122 @@ c = a + b
 print(f"{a} + {b} = {c}")
 ```
 
-**Kesalahan umum.**
+Input:
 
-- Melewatkan `int()`. Nilainya tetap string, sehingga `a + b` menghasilkan
-  concatenation string alih-alih penjumlahan: `"3" + "4"` adalah `"34"`,
-  bukan `7`.
-- Membungkus `int()` di sekitar *string prompt* alih-alih hasil dari
-  `input()`. `int("First number: ")` langsung memunculkan `ValueError`.
+```text
+3
+4
+```
 
-## Soal 3 — Tahun menuju pensiun
+Output:
 
-**Soal.** Hitung `65 - age` dan cetak kalimat dengan label.
-
-**Cara berpikir.** Minta, baca, konversi, kurangi, cetak. Perhatikan
-urutannya: `65 - age`, bukan `age - 65`.
-
-**Solusi yang dikerjakan.**
-
-```python
-age = int(input("Your current age: "))
-
-years_left = 65 - age
-print(f"You have {years_left} years until retirement.")
+```text
+First number:  3
+Second number: 4
+3 + 4 = 7
 ```
 
 **Kesalahan umum.**
 
-- Melakukan `age - 65`, yang mencetak negatif untuk semua orang di bawah
-  65. Pengurangan tidak komutatif — urutan penting.
+- Tidak memakai `int()`. Nilainya tetap string, dan `+`
+  menggabungkannya: `"3" + "4"` adalah `"34"`, jadi output-nya
+  `3 + 4 = 34`.
+- Membungkus prompt dengan `int()`, bukan membungkus `input()`:
+  `input(int("First number:  "))`. `int()` menerima teks prompt dan
+  memunculkan `ValueError` sebelum apa pun diketik.
 
-## Tantangan — BMI
+## Soal 3 — Level yang tersisa
 
-**Soal.** Minta tinggi dan berat (desimal), hitung BMI, cetak ke satu
-tempat desimal.
+**Soal.** Baca level saat ini dan cetak berapa level lagi sampai 50.
 
-**Cara berpikir.** Dua prompt, dua pembacaan, keduanya melalui `float()`
-karena nilainya punya titik desimal. `weight /
-(height * height)` menghasilkan float; `:.1f` dalam f-string menampilkan
-satu digit setelah desimal.
+**Cara berpikir.** Baca, ubah, kurangi, cetak. Level yang tersisa
+adalah level tertinggi dikurangi level saat ini: `50 - level`. Simpan
+di variabel dengan nama yang jelas, lalu pakai di f-string.
 
 **Solusi yang dikerjakan.**
 
 ```python
-height = float(input("Height in metres (e.g. 1.78): "))
-weight = float(input("Weight in kg (e.g. 72.5):     "))
+level = int(input("Your current level: "))
 
-bmi = weight / (height * height)
+levels_left = 50 - level
+print(f"{levels_left} levels to go until level 50.")
+```
 
-print(f"BMI: {bmi:.1f}")
+Input:
+
+```text
+7
+```
+
+Output:
+
+```text
+Your current level: 7
+43 levels to go until level 50.
 ```
 
 **Kesalahan umum.**
 
-- Menggunakan `int()` alih-alih `float()`. Tinggi seperti `1.78` bukan
-  integer; `int("1.78")` memunculkan `ValueError`.
-- Lupa tanda kurung dalam `height * height`. Tanpanya,
-  `weight / height * height` berjalan dari kiri ke kanan: bagi dengan
-  tinggi, lalu kalikan lagi — tinggi saling menghilangkan dan kamu
-  mendapatkan berat kembali.
-- Memasukkan tinggi dalam sentimeter (seperti `178`) alih-alih meter
-  (`1.78`). BMI menggunakan meter, seperti yang dikatakan prompt starter.
+- Menulis `level - 50`. Untuk level 7 hasilnya `-43`. Pengurangan
+  bergantung pada urutan: angka yang lebih besar di depan.
+- Lupa `int()`. `50 - "7"` adalah `TypeError`: Python tidak bisa
+  mengurangi angka dengan string.
+
+## Tantangan — Rata-rata skor
+
+**Soal.** Baca skor tiga ronde; cetak total dan rata-ratanya dengan
+satu desimal.
+
+**Cara berpikir.** Tiga prompt, tiga pembacaan dengan `int()`. Total
+adalah ketiga skor dijumlahkan. Rata-rata adalah total dibagi 3, dan
+`/` selalu memberi float. Hitung totalnya dulu lalu bagi, supaya tidak
+ada keraguan soal urutan operasi. `:.1f` menampilkan satu desimal.
+
+**Solusi yang dikerjakan.**
+
+```python
+round1 = int(input("Round 1 score: "))
+round2 = int(input("Round 2 score: "))
+round3 = int(input("Round 3 score: "))
+
+total = round1 + round2 + round3
+average = total / 3
+
+print(f"Total: {total}")
+print(f"Average: {average:.1f}")
+```
+
+Input:
+
+```text
+120
+95
+110
+```
+
+Output:
+
+```text
+Round 1 score: 120
+Round 2 score: 95
+Round 3 score: 110
+Total: 325
+Average: 108.3
+```
+
+**Kesalahan umum.**
+
+- Menulis `round1 + round2 + round3 / 3` dalam satu baris. Pembagian
+  dikerjakan sebelum penjumlahan, jadi hanya `round3` yang dibagi:
+  hasilnya untuk skor di atas `251.7`. Pakai tanda kurung,
+  `(round1 + round2 + round3) / 3`, atau variabel `total`.
+- Memakai `//`, bukan `/`. Floor division membuang desimalnya, jadi
+  rata-ratanya tampil `108.0`.
+- Menamai variabel `round`. Itu menutupi fungsi bawaan `round()` dari
+  Bab 13 untuk sisa program. `round1` aman.
 
 ## Selesai?
 
-Semua bab Bagian 3 sudah selesai. Mini-proyek —
-[Lembar Karakter](project-02-character-sheet.md) — menggunakan semua hal
-dari bab 11 sampai 15.
+Semua bab Bagian 3 sudah selesai. Mini-proyeknya,
+[Lembar Karakter](project-02-character-sheet.md), memakai Bab 11
+sampai 15.

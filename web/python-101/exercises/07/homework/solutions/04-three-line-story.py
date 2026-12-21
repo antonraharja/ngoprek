@@ -1,10 +1,10 @@
-# Homework 07, challenge -- solution.
+# Homework 7, challenge: Three-line story -- solution.
 #
-# The exact story is up to the reader. This is one example.
-
-# A small story about a player who walks into a cave, finds a locked
-# chest, and remembers a riddle that lets her open it.
+# The exact story is up to you. The third line has speech in double
+# quotes, so that string is wrapped in single quotes.
+#
+# Run with: python exercises/07/homework/solutions/04-three-line-story.py
 
 print("A lone player walked into the cave and saw a chest.")
 print("The chest was locked, and the key was nowhere in sight.")
-print("She remembered the riddle on the wall and spoke the password.")
+print('She read the riddle on the wall and said "Open!"')

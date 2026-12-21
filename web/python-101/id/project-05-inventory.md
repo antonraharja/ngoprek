@@ -1,85 +1,146 @@
 # Mini-proyek Bagian 6: Sistem Inventori
 
-Proyek ini menggunakan bab 26 dan 27: class, `__init__`, dan instance
-method. `Item` dan `Inventory` mengelola tas berisi loot.
+Proyek ini memakai bab 26 sampai 30: kelas, `__init__`, method, list
+berisi objek di dalam objek lain, dan, sebagai langkah terakhir yang tidak
+wajib, inheritance. `Item` dan `Inventory` mengelola tas berisi loot.
 
 ## Apa yang dibangun
 
-Dua class dalam satu file modul:
+Dua kelas dalam satu file module:
 
-**`Item`** — satu benda yang bisa dikumpulkan.
+**`Item`**: satu benda yang bisa dibawa.
 
-- `Item(name, weight, value)` — constructor.
-- Field: `name` (string), `weight` (angka), `value` (angka).
-- `describe()` — ringkasan satu baris, misalnya `"sword (3.5kg, 50g)"`.
+- `Item(name, weight, value)`: menyimpan ketiga attribute.
+- Attribute: `name` (string), `weight` (angka, dalam kg), `value` (angka,
+  dalam emas).
+- `describe()`: mengembalikan ringkasan satu baris seperti
+  `"sword (3.5kg, 50g)"`.
 
-**`Inventory`** — wadah untuk item-item.
+**`Inventory`**: wadah untuk item.
 
-- `Inventory()` — constructor; dimulai dengan list kosong.
-- Field: `items` (list dari instance `Item`).
-- `add(item)` — menambahkan sebuah item.
-- `remove(name)` — menghapus item pertama dengan nama itu;
-  mengembalikannya, atau `None` jika tidak ada yang cocok.
-- `list()` — mencetak `describe()` setiap item di barisnya
-  sendiri, lalu footer total.
-- `total_weight()` — jumlah semua berat.
-- `total_value()` — jumlah semua nilai.
+- `Inventory()`: dimulai dengan list kosong.
+- Attribute: `items` (list berisi objek `Item`).
+- `add(item)`: menambahkan item ke list.
+- `remove(name)`: menghapus item pertama dengan nama itu dan
+  mengembalikannya, atau mengembalikan `None` kalau tidak ada yang cocok.
+- `show()`: mencetak `describe()` setiap item di barisnya sendiri, lalu
+  satu baris total.
+- `total_weight()`: mengembalikan jumlah berat.
+- `total_value()`: mengembalikan jumlah nilai.
 
 `main.py`:
 
 1. Membuat beberapa item.
-2. Membuat inventori dan menambahkannya.
-3. Menampilkan daftar inventori.
+2. Membuat inventori dan menambahkan item-item itu.
+3. Menampilkan inventori.
 4. Menghapus satu item berdasarkan nama.
-5. Menampilkan daftar lagi.
+5. Menampilkannya lagi.
 
-Contoh output:
+Kalau sudah jadi, `main.py` mencetak:
 
-    Inventory (3 items):
-      - sword (3.5kg, 50g)
-      - shield (5.0kg, 30g)
-      - potion (0.2kg, 5g)
-      Totals: 8.70kg, 85g
+Output:
 
-    (removed sword)
+```text
+Inventory (3 items):
+  - sword (3.5kg, 50g)
+  - shield (5.0kg, 30g)
+  - potion (0.2kg, 5g)
+  Totals: 8.70kg, 85g
 
-    Inventory (2 items):
-      - shield (5.0kg, 30g)
-      - potion (0.2kg, 5g)
-      Totals: 5.20kg, 35g
+(removed sword)
 
-## Tata letak file
+Inventory (2 items):
+  - shield (5.0kg, 30g)
+  - potion (0.2kg, 5g)
+  Totals: 5.20kg, 35g
+```
 
-Dua file. Seperti pada Bagian 5, `cd` ke folder proyek terlebih dahulu:
+## File
 
-    cd projects/05-inventory/starter
-    python main.py
+Kedua versi ada di `projects/05-inventory/`, masing-masing dengan dua file:
 
-File (di dalam `starter/` dan `finished/`):
+- `inventory.py`: mendefinisikan kelas `Item` dan `Inventory`. Di
+  `starter/` setiap badan method berisi komentar `# TODO:` dan `pass`.
+- `main.py`: meng-import kedua kelas dengan
+  `from inventory import Item, Inventory` dan menjalankan lima langkah di
+  atas. Di `starter/` file ini sudah lengkap.
 
-- `inventory.py` — mendefinisikan `Item` dan `Inventory` sebagai class Python.
-  Kedua class ada di level atas; tidak diperlukan langkah ekspor khusus.
+Jalankan starter dari folder kerjamu:
 
-- `main.py` — mengimpor kedua class dan menjalankan skenario:
+```bash
+python projects/05-inventory/starter/main.py
+```
 
-      from inventory import Item, Inventory
+Python menemukan `inventory.py` karena file itu ada di folder yang sama
+dengan `main.py` (Bab 25).
+
+Sebelum kamu mengisi apa pun, starter hanya mencetak dua baris kosong. Itu
+wajar: `show()` belum melakukan apa-apa, dan `remove()` mengembalikan
+`None`, jadi `(removed sword)` tidak tercetak. Saat kamu mengisi
+method-nya, output-nya tumbuh menjadi seperti di atas.
+
+Bangun dengan urutan ini, dan jalankan `main.py` setelah setiap langkah:
+
+1. `Item.__init__` dan `Item.describe`.
+2. `Inventory.__init__` dan `Inventory.add`.
+3. `total_weight` dan `total_value`.
+4. `show`.
+5. `remove`.
 
 ## Petunjuk
 
-- Kedua class menggunakan `__init__` untuk mengatur field-fieldnya di `self`.
-- `Inventory.remove(name)` menelusuri `self.items` dengan `enumerate` untuk mencari
-  `name` yang cocok, lalu `self.items.pop(i)` menghapusnya.
-- Gunakan f-string untuk baris total di `Inventory.list`:
-  `f"Totals: {self.total_weight():.2f}kg, {self.total_value()}g"`.
-- `Item.describe` bisa mengembalikan string alih-alih mencetaknya, sehingga
-  `Inventory.list` yang mengontrol bagaimana setiap baris ditampilkan.
+- Kedua kelas memakai `__init__` untuk mengisi attribute-nya pada `self`.
+  Buat list-nya di `Inventory.__init__`, bukan di badan kelas (Bab 27).
+- `Item.describe` mengembalikan string alih-alih mencetaknya, jadi
+  `Inventory.show` yang menentukan cara setiap baris ditampilkan:
+  `print("  - " + item.describe())`.
+- `{self.weight:.1f}` menampilkan satu angka di belakang koma (Bab 12).
+- Baris total:
+  `f"  Totals: {self.total_weight():.2f}kg, {self.total_value()}g"`.
+- `Inventory.remove(name)` memakai loop
+  `for i, item in enumerate(self.items):`. Saat `item.name == name`,
+  `return self.items.pop(i)` menghapus sekaligus mengembalikannya dalam
+  satu langkah. `return` langsung mengakhiri loop, jadi list-nya tidak
+  berubah selagi loop masih berjalan (Bab 28). Setelah loop,
+  `return None`.
+- Method-nya bernama `show`, bukan `list`: `list` adalah nama fungsi
+  bawaan (Bab 30).
+
+## Tidak wajib: item Weapon
+
+Tambahkan kelas anak dari `Item` di `inventory.py` (Bab 29):
+
+```python
+class Weapon(Item):
+    def __init__(self, name, weight, value, damage):
+        super().__init__(name, weight, value)
+        self.damage = damage
+
+    def describe(self):
+        return super().describe() + f", {self.damage} damage"
+```
+
+Di `main.py`, import dengan `from inventory import Item, Weapon, Inventory`
+dan jadikan pedangnya senjata: `sword = Weapon("sword", 3.5, 50, 8)`. Tidak
+ada yang berubah di `Inventory`, karena senjata tetap sebuah item. Baris
+pertama output-nya menjadi:
+
+Output:
+
+```text
+Inventory (3 items):
+  - sword (3.5kg, 50g), 8 damage
+  - shield (5.0kg, 30g)
+  - potion (0.2kg, 5g)
+  Totals: 8.70kg, 85g
+```
 
 ## Yang boleh digunakan
 
-Apa pun dari Bagian 2-6: variable, alur kontrol, function,
-module, list, dict, class, method.
+Apa pun dari Bagian 2 sampai 6: variabel, alur kontrol, fungsi, module,
+list, dictionary, kelas, method, dan inheritance.
 
 ## Selesai?
 
-Ketika skenario berjalan bersih dari `main.py`, kamu sudah selesai. Selanjutnya:
-[Mini-proyek: Pertempuran Monster](project-monster-battle.md).
+Ketika skenarionya berjalan lancar dari `main.py`, kamu selesai.
+Selanjutnya: [Mini-proyek: Monster Battle](project-05a-monster-battle.md).

@@ -21,7 +21,13 @@ down to 1, adding the current `i` to `s`.
 | 2           | 12       | 14      |
 | 1           | 14       | 15      |
 
-**Output:** `15`. (It is just 5 + 4 + 3 + 2 + 1.)
+Output:
+
+```text
+15
+```
+
+It is just 5 + 4 + 3 + 2 + 1.
 
 ## Problem 2 — Building a string
 
@@ -38,7 +44,11 @@ down to 1, adding the current `i` to `s`.
 | 1           | `ha`       | `haha`    |
 | 2           | `haha`     | `hahaha`  |
 
-**Output:** `hahaha`.
+Output:
+
+```text
+hahaha
+```
 
 **Common mistake.** Writing `ha ha ha` with spaces. The program has
 none — `+` glues the pieces with nothing between.
@@ -60,7 +70,13 @@ is not lost when `a` is overwritten next.
 | `a = b`       | 7 | 7 | 2    |
 | `b = temp`    | 7 | 2 | 2    |
 
-**Output:** `7 2` (the two values printed with a space between them).
+Output:
+
+```text
+7 2
+```
+
+`print(a, b)` puts a space between the two values.
 
 **What `temp` does.** It is a holding spot. Without it, `a = b`
 overwrites `a` before the old `a` reaches `b`, so both end up as 7.
@@ -82,7 +98,11 @@ does not redo `final`.
 | `final = price - discount` | 100   | 20       | 80    |
 | `discount = 50`            | 100   | 50       | 80    |
 
-**Output:** `80`.
+Output:
+
+```text
+80
+```
 
 **Why.** `final` was set once, while `discount` was 20, so it became 80
 and stayed there. `discount = 50` changes only `discount`. A variable

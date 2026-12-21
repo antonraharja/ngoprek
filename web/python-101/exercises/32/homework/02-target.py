@@ -1,8 +1,8 @@
 # Homework 32, problem 2: target.
 #
-# Draw three concentric circles (one inside the other, centred at the same
-# point) in alternating colours. The outermost circle should be the
-# largest; the innermost the smallest.
+# Draw a target: three circles with the same center, one inside the other,
+# in alternating colors (for example red, white, red). The outer circle is
+# the largest; the inner one the smallest.
 #
 # Run with: python exercises/32/homework/02-target.py
 
@@ -21,7 +21,7 @@ while running:
 
     screen.fill((200, 200, 200))
 
-    # TODO: draw the three circles here
+    # Your code goes here: draw the three circles
     pygame.display.flip()
     clock.tick(60)
 

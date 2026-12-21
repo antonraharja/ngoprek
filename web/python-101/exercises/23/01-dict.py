@@ -1,4 +1,7 @@
-# Chapter 23 example: a dictionary.
+# Chapter 23 example: creating, reading, changing and looping over a
+# dictionary.
+#
+# Run with: python exercises/23/01-dict.py
 
 player = {
     "name": "Keiko",
@@ -16,6 +19,7 @@ print(player[field])
 player["mana"] = 30
 player["hp"] = 100
 del player["alive"]
+print(player)
 
-for k, v in player.items():
-    print(k, v)
+for key, value in player.items():
+    print(key, value)

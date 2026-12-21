@@ -1,11 +1,15 @@
 # Chapter 13 example: the arithmetic operators.
+#
+# Predict each line before running, then run and check.
+#
+# Run with: python exercises/13/01-arithmetic.py
 
-print(3 + 2)    # 5
-print(7 - 4)    # 3
-print(6 * 7)    # 42
-print(7 / 2)    # 3.5  (float division)
-print(7 // 2)   # 3    (integer division)
-print(7 % 2)    # 1    (remainder)
-print(2 ** 8)   # 256  (power)
-
-# Predict each line before running, then check.
+print(3 + 2)
+print(7 - 4)
+print(6 * 7)
+print(7 / 2)
+print(6 / 3)
+print(7 // 2)
+print(-7 // 2)
+print(7 % 2)
+print(2 ** 8)

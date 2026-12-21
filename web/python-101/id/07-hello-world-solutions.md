@@ -1,21 +1,21 @@
-# 07. Hello, World — Solusi pekerjaan rumah
+# 07. Hello, World — Solusi PR
 
-Coba setiap soal sendiri dulu. Pekerjaan rumah ini tentang proses belajarnya,
-bukan sekadar jawabannya. Kalau sebuah soal tidak kunjung berhasil, baca bagian
-**Cara memikirkannya** dan coba lagi *sebelum* melihat solusi yang sudah
-dikerjakan.
+Coba setiap soal sendiri dulu. PR ini tentang usahanya, bukan jawabannya.
+Kalau sebuah soal tidak berhasil, baca bagian **Cara memikirkannya** lalu coba
+lagi *sebelum* melihat solusinya.
 
-File solusi `.py` ada di `exercises/07/homework/solutions/`.
-Penjelasan di bawah menjelaskan *mengapa* setiap solusi terlihat seperti itu.
+File solusi `.py` ada di `exercises/07/homework/solutions/`. Penjelasan di
+bawah menerangkan *mengapa* setiap solusi berbentuk seperti itu. File solusi
+dimulai dengan beberapa baris komentar `#`; kode di bawah tidak menyertakannya.
 
 ## Soal 1 — Sapa dirimu sendiri
 
-**Soal.** Cetak sebuah sapaan, nama depanmu, dan game favoritmu
-dalam tiga baris terpisah.
+**Soal.** Cetak sapaan, nama depanmu, dan game favoritmu dalam tiga baris
+terpisah.
 
-**Cara memikirkannya.** `print` menulis satu baris per panggilan. Tiga
-baris berarti tiga panggilan `print`; urutan panggilan adalah urutan baris
-di layar.
+**Cara memikirkannya.** `print` menulis satu baris setiap kali dipanggil. Tiga
+baris berarti tiga panggilan `print`, dan urutan panggilannya adalah urutan
+baris di layar.
 
 **Solusi yang dikerjakan.**
 
@@ -25,38 +25,39 @@ print("Keiko")
 print("Roblox")
 ```
 
-Saat dijalankan, terminal mencetak:
+Output:
 
-    Hello there!
-    Keiko
-    Roblox
+```text
+Hello there!
+Keiko
+Roblox
+```
 
 **Kesalahan umum.**
 
-- Menaruh ketiga hal dalam satu panggilan `print` yang dipisahkan dengan koma.
-  Itu berhasil, tapi semuanya masuk ke **satu** baris dengan spasi di antara,
-  bukan tiga baris.
-- Lupa tanda kutip. `print(Hello there!)` adalah error: tanpa
-  tanda kutip, Python membaca `Hello` sebagai nama variable, bukan teks.
+- Menaruh ketiganya dalam satu panggilan `print` yang dipisahkan koma. Itu
+  berjalan, tapi semuanya jatuh di **satu** baris dengan spasi di antaranya,
+  bukan di tiga baris.
+- Lupa tanda kutip. `print(Hello there!)` berhenti dengan
+  `SyntaxError: invalid syntax. Perhaps you forgot a comma?`. Tanpa tanda
+  kutip, Python membaca `Hello` dan `there!` sebagai kode, bukan teks, dan dua
+  potong kode yang berdampingan tidak masuk akal baginya. Tanda kutip
+  memberi tahu Python "ini teks".
 
 ## Soal 2 — Cetak sebuah kutipan
 
-**Soal.** Cetak kutipan di baris pertama dan pengarang di
-baris kedua.
+**Soal.** Cetak sebuah kutipan di baris pertama dan pengarangnya di baris
+kedua.
 
 **Cara memikirkannya.** Dua panggilan `print`. Yang pertama mencetak
-kutipan (dengan tanda kutip gandanya sebagai bagian dari teks); yang kedua
-mencetak pengarang dengan tanda strip di depan.
+kutipannya, dengan tanda kutip ganda sebagai bagian dari teks. Yang kedua
+mencetak pengarangnya dengan spasi dan `-` di depannya.
 
-Satu hal yang perlu diperhatikan: kutipannya sendiri mengandung tanda kutip
-ganda (`"`). Kalau kamu juga membungkus seluruh string dengan tanda kutip ganda,
-Python akan kehilangan jejak di mana string berakhir. Dua cara keluarnya:
-
-1. Bungkus string luar dengan **tanda kutip tunggal**: `'"kutipan di sini"'`.
-2. Tetap gunakan tanda kutip ganda di luar dan gunakan `\"` (backslash sebelum
-   tanda kutip dalam) agar Python tahu tanda kutip itu adalah bagian dari teks.
-
-Pilihan pertama lebih sederhana. Gunakan itu.
+Kutipannya sendiri berisi tanda kutip ganda (`"`). Kalau seluruh string juga
+dibungkus tanda kutip ganda, Python mengira string-nya berakhir di `"` yang
+kedua. Bungkus string luarnya dengan tanda kutip **tunggal**:
+`'"kutipan di sini"'`. Dengan begitu tanda kutip ganda di dalamnya menjadi
+karakter biasa.
 
 **Solusi yang dikerjakan.**
 
@@ -65,93 +66,161 @@ print('"The best way to predict the future is to invent it."')
 print("                                            - Alan Kay")
 ```
 
-Spasi di depan pada `print` kedua mendorong pengarang ke dekat sisi kanan
+Output:
+
+```text
+"The best way to predict the future is to invent it."
+                                            - Alan Kay
+```
+
+Spasi di awal string kedua mendorong nama pengarang mendekati ujung kanan
 kutipan.
 
 **Kesalahan umum.**
 
-- Menulis `print(""The best way..."")`. `""` pertama adalah string kosong,
-  kemudian `The` dibaca sebagai nama variable, dan Python mengeluh.
-- Menggunakan **smart quotes** (`“ ”`) bukan tanda kutip lurus (`"`). Program
-  pengolah kata memasukkan ini; editor kode tidak. VS Code aman, tapi
-  periksa ulang teks yang disalin dari website.
+- Menulis `print(""The best way..."")`. Python membaca `""` sebagai string
+  kosong, lalu bertemu `The` di luar string apa pun, dan berhenti dengan
+  `SyntaxError: invalid syntax. Perhaps you forgot a comma?`.
+- Memakai **smart quotes** (`“ ”`), bukan tanda kutip lurus (`"`). Pengolah
+  kata dan sebagian situs web memasukkannya; VS Code tidak. Python tidak
+  menerimanya: Bab 10 menunjukkan error yang muncul. Periksa teks yang kamu
+  salin dari tempat lain.
 
 ## Soal 3 — Perbaiki error-nya
 
-**Soal.** File starter punya lebih dari satu kesalahan. Buat bisa dijalankan
+**Soal.** File starter punya lebih dari satu kesalahan. Buat supaya berjalan
 dan mencetak `All good now.`
 
-**Cara memikirkannya.** Jalankan file. Baca error pertama. Perbaiki
-tepat apa yang disebutkan. Jalankan lagi, baca error berikutnya, dan ulangi
-sampai file berjalan.
+**Cara memikirkannya.** Jalankan file-nya. Baca error-nya. Perbaiki tepat apa
+yang disebutnya. Jalankan lagi, baca error berikutnya, dan ulangi sampai file
+berjalan. Jangan mencoba menemukan semua kesalahan dengan mata dulu. Setiap
+pesan error adalah petunjuk gratis.
 
-Jangan coba menemukan semua kesalahan dengan mata dulu. Error adalah petunjuk
-gratis.
-
-**Solusi yang dikerjakan.** File starter terlihat seperti ini:
+**Solusi yang dikerjakan.** Kode di file starter adalah:
 
 ```python
 Print("Halfway there)
 prnt('All good now.'
 ```
 
-Ada empat masalah:
+Percobaan pertama berhenti di baris 10, baris `Print` (baris komentar di
+bagian atas file ikut dihitung).
 
-1. `Print` seharusnya `print` (Python sensitif huruf besar-kecil).
-2. String pertama kehilangan penutup `"`.
-3. `prnt` bukan function yang nyata. Barisnya harus memanggil `print`.
-4. Baris terakhir kehilangan penutup `)`.
+Output:
 
-Versi yang berfungsi:
+```text
+  File "/home/keiko/Workspace/Python/exercises/07/homework/03-fix-the-error.py", line 10
+    Print("Halfway there)
+          ^
+SyntaxError: unterminated string literal (detected at line 10)
+```
+
+Tambahkan `"` penutup setelah `there` lalu jalankan lagi. Error berikutnya
+ada di baris 11.
+
+Output:
+
+```text
+  File "/home/keiko/Workspace/Python/exercises/07/homework/03-fix-the-error.py", line 11
+    prnt('All good now.'
+        ^
+SyntaxError: '(' was never closed
+```
+
+Tambahkan `)` penutup di akhir baris 11. Sekarang Python bisa membaca seluruh
+file, jadi ia mulai menjalankannya, dan berhenti di nama pertama yang tidak
+dikenalnya.
+
+Output:
+
+```text
+Traceback (most recent call last):
+  File "/home/keiko/Workspace/Python/exercises/07/homework/03-fix-the-error.py", line 10, in <module>
+    Print("Halfway there")
+    ^^^^^
+NameError: name 'Print' is not defined. Did you mean: 'print'?
+```
+
+Ganti `Print` menjadi `print` lalu jalankan lagi. Baris pertama sekarang
+berjalan dan mencetak `Halfway there`, lalu kesalahan terakhir muncul.
+
+Output:
+
+```text
+Halfway there
+Traceback (most recent call last):
+  File "/home/keiko/Workspace/Python/exercises/07/homework/03-fix-the-error.py", line 11, in <module>
+    prnt('All good now.')
+    ^^^^
+NameError: name 'prnt' is not defined. Did you mean: 'print'?
+```
+
+Ganti `prnt` menjadi `print`. Versi yang berjalan:
 
 ```python
 print("Halfway there")
-print("All good now.")
+print('All good now.')
 ```
 
-(Pertahankan kedua baris `print` atau hapus yang pertama. Selama file berjalan
-dan baris output terakhir adalah `All good now.`, itu sudah benar.)
+Output:
+
+```text
+Halfway there
+All good now.
+```
+
+Ada empat masalah: `"` yang hilang, `)` yang hilang, `Print` dengan huruf
+besar, dan `prnt` yang salah eja. (Kamu juga boleh menghapus baris pertama.
+Asalkan file-nya berjalan dan baris terakhir yang dicetak adalah
+`All good now.`, itu dihitung benar.)
 
 **Kesalahan umum.**
 
-- Memperbaiki baris pertama tapi tidak menjalankan lagi sebelum memeriksa
-  yang kedua. Error kedua kadang adalah *efek samping* dari yang pertama,
-  jadi menjalankan setiap kali membuat umpan balik tetap ketat.
-- Memperbaiki `prnt` dengan menciptakan function lain. Python hanya mengenal
-  nama-nama yang dikenalnya. Kalau ragu, ketik nama pelan-pelan dan periksa
-  terhadap buku.
+- Memperbaiki beberapa hal sekaligus lalu baru menjalankan. Kalau salah satu
+  "perbaikan" keliru, kamu tidak tahu perubahan mana yang menyebabkan error
+  baru. Perbaiki satu hal, jalankan, baca.
+- Memperbaiki `prnt` dengan mengarang nama lain. Python hanya mengenal nama
+  yang dikenalnya. Pesannya bahkan menyarankan nama yang benar:
+  `Did you mean: 'print'?`.
 
 ## Tantangan — Cerita tiga baris
 
-**Soal.** Tulis cerita mikro tiga baris (pembuka, masalah, penyelesaian)
-dengan blok baris comment `#` di bagian atas yang menjelaskan ceritanya.
+**Soal.** Tulis cerita mikro tiga baris (latar, masalah, penyelesaian), dengan
+tokoh yang berbicara di setidaknya satu baris.
 
-**Cara memikirkannya.** Dua bahan yang sudah kamu tahu: baris `#` untuk
-comment dan `print` untuk output. Sketsa ceritanya dulu dalam bahasa biasa,
-lalu ubah setiap baris menjadi panggilan `print`.
+**Cara memikirkannya.** Buat rancangan ceritanya dengan kata-kata biasa dulu,
+lalu ubah setiap kalimat menjadi panggilan `print`. Untuk baris yang berisi
+ucapan, kata-kata yang diucapkan ada di dalam tanda kutip ganda, jadi bungkus
+string itu dengan tanda kutip tunggal, seperti di Soal 2.
 
 **Solusi yang dikerjakan.**
 
 ```python
-# Cerita kecil tentang pemain yang menemukan peti di dalam gua,
-# sadar peti itu terkunci, dan menemukan cara membukanya.
-
 print("A lone player walked into the cave and saw a chest.")
 print("The chest was locked, and the key was nowhere in sight.")
-print("She remembered the riddle on the wall and spoke the password.")
+print('She read the riddle on the wall and said "Open!"')
+```
+
+Output:
+
+```text
+A lone player walked into the cave and saw a chest.
+The chest was locked, and the key was nowhere in sight.
+She read the riddle on the wall and said "Open!"
 ```
 
 **Kesalahan umum.**
 
-- Lupa `#` pada baris comment. Maka Python mencoba menjalankannya sebagai
-  kode dan melaporkan error.
-- Menaruh comment di tengah baris kode tanpa `#`. Semua yang ada setelah `#`
-  pada sebuah baris adalah comment; tanpa `#`, itu adalah kode.
+- Membungkus baris ucapan dengan tanda kutip ganda juga:
+  `print("She said "Open!"")`. Python mengakhiri string di `"` yang kedua dan
+  berhenti dengan `SyntaxError`.
+- Menulis apostrof di dalam string bertanda kutip tunggal, seperti
+  `print('It's open')`. Tanda `'` di `It's` mengakhiri string-nya. Pakai tanda
+  kutip ganda di luar kalau teksnya berisi apostrof.
 
 ## Selesai?
 
-Kalau setiap soal berjalan dengan bersih, kamu sudah menyelesaikan bab
-pertamamu. Tiga bab berikutnya melengkapi dasar-dasar terminal: **comment**
-untuk meninggalkan catatan, **perintah cetak** untuk menampilkan hal-hal persis
-seperti yang kamu inginkan, dan **membaca pesan error** untuk saat ada yang
-salah.
+Kalau setiap soal berjalan lancar, kamu sudah menyelesaikan bab pertamamu.
+Tiga bab berikutnya melengkapi dasar-dasar terminal: **komentar** untuk
+meninggalkan catatan, **perintah cetak** untuk menampilkan sesuatu persis
+seperti yang kamu mau, dan **membaca pesan error** untuk saat ada yang rusak.

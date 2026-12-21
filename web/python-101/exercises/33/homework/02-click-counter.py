@@ -1,7 +1,7 @@
 # Homework 33, problem 2: click counter.
 #
-# Count how many times the user left-clicks in the window. Print the count
-# to the terminal each time it increases.
+# Count how many times the player left-clicks in the window. Print the
+# count each time it goes up.
 #
 # Run with: python exercises/33/homework/02-click-counter.py
 
@@ -19,7 +19,7 @@ while running:
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             running = False
-        # TODO: on a left-button MOUSEBUTTONDOWN, add 1 to clicks and print it
+        # Your code goes here: on a left-button MOUSEBUTTONDOWN, add 1 to clicks and print it
 
     screen.fill((30, 30, 30))
     pygame.display.flip()

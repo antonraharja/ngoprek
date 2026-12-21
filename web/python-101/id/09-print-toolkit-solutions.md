@@ -1,10 +1,14 @@
-# 09. Perintah cetak — Solusi pekerjaan rumah
+# 09. Perintah cetak — Solusi PR
 
-File solusi `.py` ada di `exercises/09/homework/solutions/`.
+File solusi `.py` ada di `exercises/09/homework/solutions/`. Kode di bawah
+tidak menyertakan komentar header di awal file.
 
 ## Soal 1 — Baris stat
 
-**Soal.** Cetak tiga nilai dalam satu baris, dipisahkan koma.
+**Soal.** Cetak tiga nilai dalam satu baris dengan satu `print` dan koma.
+
+**Cara memikirkannya.** Satu `print`, tiga argumen, koma di antaranya.
+`print` yang menambahkan spasinya.
 
 **Solusi yang dikerjakan.**
 
@@ -12,47 +16,64 @@ File solusi `.py` ada di `exercises/09/homework/solutions/`.
 print("Keiko", 7, 95)
 ```
 
-Output (spasi di antara nilai):
+Output:
 
-    Keiko 7 95
+```text
+Keiko 7 95
+```
 
 **Kesalahan umum.**
 
-- Memberi tanda kutip pada angka. `7` dan `"7"` terlihat serupa tapi berbeda
-  tipe; soalnya menginginkan angka.
+- Memberi tanda kutip pada angkanya. `7` dan `"7"` tercetak sama, tapi tipenya
+  berbeda, dan soalnya meminta angka.
+- Memakai tiga panggilan `print`. Itu menghasilkan tiga baris, bukan satu.
 
 ## Soal 2 — Baris yang rapi
 
-**Soal.** Buat satu kalimat yang tepat dengan f-string.
+**Soal.** Cetak `Keiko has 95/100 HP at level 7.` persis, dengan angka yang
+ditulis sebagai angka.
 
-**Cara memikirkannya.** Taruh variable di placeholder `{}` di posisi yang
-tepat, dengan teks di sekitarnya (spasi, kata-kata) sebagai karakter literal
-di dalam string.
+**Cara memikirkannya.** Koma akan menaruh spasi di kedua sisi `/` dan sebelum
+titik, padahal baris itu tidak boleh punya spasi di sana. Jadi tempelkan
+potongan-potongannya dengan `+`, dan tulis setiap spasi yang memang harus ada
+di dalam string. Setiap angka butuh `str()` sebelum bisa ditempel dengan `+`.
+
+Pecah barisnya menjadi potongan dulu: `"Keiko has "`, `95`, `"/"`, `100`,
+`" HP at level "`, `7`, `"."`.
 
 **Solusi yang dikerjakan.**
 
 ```python
-name = "Keiko"
-hp = 95
-level = 7
-
-print(f"{name} has {hp} HP at level {level}")
+print("Keiko has " + str(95) + "/" + str(100) + " HP at level " + str(7) + ".")
 ```
 
 Output:
 
-    Keiko has 95 HP at level 7
+```text
+Keiko has 95/100 HP at level 7.
+```
+
+Koma dengan `sep=""` juga bisa, asalkan setiap spasi ada di dalam string:
+
+```python
+print("Keiko has ", 95, "/", 100, " HP at level ", 7, ".", sep="")
+```
 
 **Kesalahan umum.**
 
-- Lupa spasi di sekitar kata-kata di dalam f-string, menghasilkan
-  `Keikohas95HPatlevel7`. Spasi di luar kurung kurawal `{}` adalah bagian dari
-  string — taruh tepat di tempat yang kamu inginkan.
+- Lupa spasi di dalam string, sehingga hasilnya
+  `Keiko has95/100HP at level7.`. `+` tidak menambahkan apa-apa, jadi spasi
+  setelah `has` harus menjadi bagian dari `"Keiko has "`.
+- Lupa `str()` di sekitar angka. Python berhenti dengan
+  `TypeError: can only concatenate str (not "int") to str`.
 
-## Soal 3 — Berikan jarak
+## Soal 3 — Beri jarak
 
-**Soal.** Tiga baris, satu baris kosong di antara masing-masing, lima panggilan
-`print`.
+**Soal.** Tiga baris, satu baris kosong di antara masing-masing, lima
+panggilan `print`.
+
+**Cara memikirkannya.** Baris, kosong, baris, kosong, baris: itulah urutan
+kelima panggilannya.
 
 **Solusi yang dikerjakan.**
 
@@ -64,45 +85,63 @@ print()
 print("Line three")
 ```
 
+Output:
+
+```text
+Line one
+
+Line two
+
+Line three
+```
+
 **Kesalahan umum.**
 
-- Menulis `print(" ")` (spasi) bukannya `print()` (kosong). Keduanya terlihat
-  kosong, tapi `print()` menyatakan "baris kosong" dengan jelas.
+- Menulis `print(" ")` (sebuah spasi), bukan `print()` (tanpa apa-apa).
+  Keduanya terlihat kosong, tapi `print()` jelas berarti "baris kosong" dan
+  tidak mencetak spasi tersembunyi.
 
-## Tantangan — Kwitansi
+## Tantangan — Struk belanja
 
-**Soal.** Cetak kwitansi kecil: baris item, satu baris kosong, lalu total.
+**Soal.** Cetak tiga baris barang, satu baris kosong, lalu total yang
+dihitung Python.
+
+**Cara memikirkannya.** Setiap baris barang adalah label dan angka dengan satu
+spasi di antaranya, dan itulah yang dihasilkan koma. Untuk totalnya, taruh
+penjumlahan `3 + 2 + 4` di dalam `print`: Python menghitungnya dulu, lalu
+mencetak hasilnya.
 
 **Solusi yang dikerjakan.**
 
 ```python
-apple = 3
-bread = 2
-milk = 4
-total = apple + bread + milk
-
-print(f"apple: {apple}")
-print(f"bread: {bread}")
-print(f"milk: {milk}")
+print("apple:", 3)
+print("bread:", 2)
+print("milk:", 4)
 print()
-print(f"Total: {total}")
+print("Total:", 3 + 2 + 4)
 ```
 
 Output:
 
-    apple: 3
-    bread: 2
-    milk: 4
+```text
+apple: 3
+bread: 2
+milk: 4
 
-    Total: 9
+Total: 9
+```
 
 **Kesalahan umum.**
 
-- Mengetik total sebagai literal `9` alih-alih menghitungnya. Total yang
-  dihitung akan diperbarui saat harga berubah; yang diketik tidak akan.
+- Mengetik totalnya sebagai `9`. Kalau sebuah harga berubah, total yang
+  diketik jadi salah; total yang dijumlahkan Python dari harga-harganya cukup
+  diperbaiki di harganya saja.
+- Menulis `"Total: " + 3 + 2 + 4`. Python bekerja dari kiri ke kanan dan
+  mencoba menempelkan string ke angka `3` lebih dulu, sehingga muncul
+  `TypeError`. Dengan `+`, tulis `"Total: " + str(3 + 2 + 4)`.
 
 ## Selesai?
 
-Kamu sekarang bisa menampilkan nilai persis seperti yang kamu inginkan. Bab
-terakhir dari bagian ini — **Membaca pesan error** — membahas teks merah yang
-dicetak Python saat ada yang rusak.
+Sekarang kamu bisa menampilkan nilai persis seperti yang kamu mau. Bab terakhir
+di bagian ini, **Membaca pesan error**, membahas teks yang dicetak Python saat
+ada yang rusak.

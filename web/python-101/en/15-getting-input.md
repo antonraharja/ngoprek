@@ -1,48 +1,125 @@
 # 15. Getting input
 
-So far you have written every value yourself: predictable, but not
-interactive. This chapter introduces `input()`, which waits for the
-user to type into the terminal.
+So far every value was written in the code, so a program did the same
+thing every run. This chapter introduces `input()`, which stops the
+program, waits for the player to type a line, and gives the program
+what was typed.
 
 ## `input()` — read one line
 
-`input(prompt)` prints an optional prompt, then waits for the user to
-type a line and press **Enter**. It returns whatever was typed as a
-**string**, without the newline.
+`input()` waits until the player types something and presses
+**Enter**. It gives back the typed text as a **string**, without the
+Enter. Store it in a variable to use it:
 
 ```python
-name = input("What is your name? ")
-print("Hello, " + name)
+print("What is your name?")
+name = input()
+print(f"Hello, {name}")
 ```
 
-Run it. It prints the question on the same line as the cursor, waits
-for your name and Enter, prints the greeting, then exits.
+When you run this, the question appears and the cursor blinks on the
+next line. Nothing more happens until you type and press Enter.
+
+Input:
+
+```text
+Keiko
+```
+
+Output:
+
+```text
+What is your name?
+Keiko
+Hello, Keiko
+```
+
+The `Input:` block shows what you type; the `Output:` block shows the
+whole screen afterwards, including your typing, because the terminal
+displays the keys you press.
 
 ::: try-this
-Open `exercises/15/02-prompt-same-line.py` and run it twice with different
-names. Watch the greeting change to match.
+Run `exercises/15/01-read-name.py` twice with different names. Watch
+the greeting change, although the code stayed the same.
 :::
 
-## The prompt is on the same line
+## Asking on the same line
 
-Python's `input()` puts the
-prompt and the user's cursor on the same line automatically. The text you pass to `input()` is
-the prompt:
+`input()` can print the question itself. Text between its parentheses
+is the **prompt**: `input()` prints it, then waits with the cursor
+right after it, on the same line:
 
 ```python
 name = input("What is your name? ")
 print(f"Hello, {name}")
 ```
 
+Input:
+
+```text
+Keiko
+```
+
 Output:
 
-    What is your name? Keiko
-    Hello, Keiko
+```text
+What is your name? Keiko
+Hello, Keiko
+```
+
+Compare the two programs. With `print()` and then `input()`, the answer
+goes on its own line. With `input("...")`, the answer follows the
+question. End the prompt with a space, or the answer is typed right
+against the question mark: `What is your name?Keiko`.
+
+::: try-this
+Run `exercises/15/02-prompt-same-line.py`. Then remove the space at
+the end of the prompt and run it again to see the difference.
+:::
+
+## Cleaning up the answer with `.strip()`
+
+A player may type a space before or after the answer without noticing.
+Those spaces end up in the string. `.strip()` (Chapter 14) removes
+them:
+
+```python
+name = input("Name: ")
+print(f"[{name}]")
+
+name = name.strip()
+print(f"[{name}]")
+```
+
+Input:
+
+```text
+   Keiko  
+```
+
+Output:
+
+```text
+Name:    Keiko  
+[   Keiko  ]
+[Keiko]
+```
+
+The square brackets show where the string starts and ends. Both steps
+fit on one line: `name = input("Name: ").strip()`. The method runs on
+the string that `input()` gives back.
+
+::: try-this
+Run `exercises/15/05-strip.py` and type your name with spaces before
+and after it. Then change the second f-string to also show the name in
+capital letters.
+:::
 
 ## Reading a number
 
-`input()` always returns a **string**, even for digits. To do maths,
-wrap it in `int()` for a whole number or `float()` for a decimal:
+`input()` always gives a **string**, even when the player types
+digits. To calculate with it, turn it into a number with `int()` or
+`float()` (Chapter 13):
 
 ```python
 text = input("Enter a number: ")
@@ -50,25 +127,54 @@ n = int(text)
 print(f"Twice that is {n * 2}")
 ```
 
-The two steps (read, then convert) can be written on one line:
+Input:
 
-```python
-n = int(input("Enter a number: "))
-print(f"Twice that is {n * 2}")
+```text
+7
 ```
 
-The inner call runs first and returns the string; the outer turns it
-into an integer.
+Output:
 
-::: warn
-If the user types something that is not a number, `int()` raises a
-`ValueError` and the program crashes. Handling that is beyond this
-book, so just type numbers when the program asks for them.
+```text
+Enter a number: 7
+Twice that is 14
+```
+
+The two steps can be written as one line:
+`n = int(input("Enter a number: "))`. Python runs the inner call first:
+`input()` gives the string `"7"`, and `int()` turns it into `7`.
+
+If the player types something that is not a whole number, `int()`
+stops the program with a `ValueError`:
+
+Input:
+
+```text
+seven
+```
+
+Output:
+
+```text
+Enter a number: seven
+Traceback (most recent call last):
+  File "/home/keiko/Workspace/Python/exercises/15/03-read-number.py", line 9, in <module>
+    n = int(text)
+ValueError: invalid literal for int() with base 10: 'seven'
+```
+
+The last line shows the exact text that was typed, `'seven'`. For now,
+type numbers when a program asks for one. Chapter 18 shows how to ask
+again until the answer is a number.
+
+::: try-this
+Run `exercises/15/03-read-number.py` three times: type `7`, then
+`seven`, then `7.5`. Read which ones crash and why.
 :::
 
 ## Reading several values
 
-To read several values, call `input()` once per value:
+Call `input()` once for each value:
 
 ```python
 a = int(input("First number:  "))
@@ -76,48 +182,94 @@ b = int(input("Second number: "))
 print(f"Sum: {a + b}")
 ```
 
-Each call pauses and waits separately. The program does not continue
-to the next line until Enter is pressed.
+Input:
+
+```text
+3
+4
+```
+
+Output:
+
+```text
+First number:  3
+Second number: 4
+Sum: 7
+```
+
+Each call waits on its own. The program does not go on to the next
+line until Enter is pressed. The extra space after `First number:`
+lines the two answers up.
+
+::: try-this
+Open `exercises/15/04-read-two.py`. Add a line that also prints the
+difference `a - b`, and run it with the bigger number second.
+:::
+
+## Stopping a waiting program
+
+A program waiting in `input()` waits forever. To stop it, click in the
+terminal and press **Ctrl + C**. Python stops with a
+`KeyboardInterrupt`:
+
+Output:
+
+```text
+What is your name? ^CTraceback (most recent call last):
+  File "/home/keiko/Workspace/Python/exercises/15/02-prompt-same-line.py", line 7, in <module>
+    name = input("What is your name? ")
+KeyboardInterrupt
+```
+
+`KeyboardInterrupt` means "stopped from the keyboard". It is not a bug
+in your code. On Ubuntu the terminal shows `^C` where you pressed the
+keys. Ctrl + C works for any running program, which helps when a
+program runs longer than you meant.
 
 ## Homework
 
 ::: homework
 ### Problem 1 — Greet by name
 
-Open `exercises/15/homework/01-greet-by-name.py`. Prompt for a first
-name with `input()`, read it, then print `Hello, <name>!`. The
-exclamation mark is part of the output.
+Open `exercises/15/homework/01-greet-by-name.py`. Ask for a first name
+with `input()`, remove any spaces around it, then print
+`Hello, <name>!`. The exclamation mark is part of the output.
 
 ### Problem 2 — Sum of two
 
-Open `exercises/15/homework/02-sum-of-two.py`. Prompt for two numbers
-(separate prompts), convert each with `int()`, then print the sum
-like this:
+Open `exercises/15/homework/02-sum-of-two.py`. Ask for two whole
+numbers (one prompt each), convert each with `int()`, then print the
+sum like this:
 
-    a + b = c
+```text
+3 + 4 = 7
+```
 
-where `a`, `b`, `c` are the actual values.
+using the numbers that were typed.
 
-### Problem 3 — Years to retirement
+### Problem 3 — Levels to go
 
-Open `exercises/15/homework/03-retirement.py`. Ask the user's age and
-compute the years left until 65. Print:
+Open `exercises/15/homework/03-levels-to-go.py`. The highest level in
+the game is 50. Ask for the player's current level and print:
 
-    You have N years until retirement.
+```text
+43 levels to go until level 50.
+```
 
-(If someone is over 65, the number is negative. That is fine — no need
-to handle that case yet.)
+with the right number for the level that was typed.
 
-### Challenge — BMI
+### Challenge — Average score
 
-Open `exercises/15/homework/04-bmi.py`. Ask for height in metres (a
-decimal like `1.78`) and weight in kilograms (like `72.5`). Use
-`float()` to convert both. Compute Body Mass Index:
+Open `exercises/15/homework/04-average-score.py`. Ask for the scores
+of three rounds (whole numbers, one prompt each). Print the total and
+the average score, the average with one decimal place:
 
-    bmi = weight / (height * height)
+```text
+Total: 325
+Average: 108.3
+```
 
-Print the result rounded to one decimal place using an f-string with
-`:.1f`. Label it clearly.
+Watch the order of operations from Chapter 13.
 :::
 
 Stuck or finished? Open the

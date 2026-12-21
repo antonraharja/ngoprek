@@ -1,4 +1,6 @@
-# Homework 23, problem 3 -- solution.
+# Homework 23, problem 3 -- solution: Safe lookup.
+#
+# Run with: python exercises/23/homework/solutions/03-safe-lookup.py
 
 def lookup(d, key):
     if key in d:

@@ -1,12 +1,24 @@
-# 33. Events and input — Homework solutions
+# 33. Events and input: Homework solutions
 
-## Problem 1 — Key reporter
+Run a solution from your working folder with the path from its
+`Run with:` line, for example:
 
-**Problem.** Print which key is currently held to the terminal each
-frame; print `"no key"` when nothing is held.
+```bash
+python exercises/33/homework/solutions/01-key-reporter.py
+```
+
+Click the window before pressing keys, so the keys go to the game and
+not to the terminal.
+
+## Problem 1: Key reporter
+
+**Problem.** In every frame, print which of the arrow keys and Space are
+held; print `no key` when none of them is.
 
 **How to think about it.** Check `pygame.key.get_pressed()` for each
-key you care about. Collect the names of the matching keys in a list; an empty list means no key matched. Checking every possible key is impractical, so check the ones that matter — arrow keys and spacebar.
+of the five keys. Collect the names of the held keys in a list; an empty
+list means none of them is held. `", ".join(held)` (Chapter 22a) turns
+the list into one string with a comma between the names.
 
 **Worked solution.**
 
@@ -49,21 +61,35 @@ while running:
 pygame.quit()
 ```
 
-`clock.tick(10)` slows to 10 fps so the terminal does not flood with 60
-prints per second.
+`clock.tick(10)` slows the loop to 10 frames per second, so the terminal
+gets 10 lines per second instead of 60.
+
+Holding the left arrow and Space for a moment, then letting go, prints
+this.
+
+Output:
+
+```text
+no key
+left, space
+left, space
+left, space
+no key
+```
 
 **Common mistakes.**
 
-- Using `pygame.KEYDOWN` event instead of `get_pressed`. `KEYDOWN` fires
-  only once per press; `get_pressed` returns the current held state every
-  frame.
+- Using the `KEYDOWN` event instead of `get_pressed`. `KEYDOWN` happens
+  once per press; `get_pressed` gives the held keys in every frame.
+- Using `elif` between the key checks. Then only the first held key is
+  found, and `left, space` can never be printed.
 
-## Problem 2 — Click counter
+## Problem 2: Click counter
 
-**Problem.** Count left-clicks and print the count each time it goes up.
+**Problem.** Count left clicks and print the count each time it goes up.
 
 **How to think about it.** A counter variable starts at 0. On
-`MOUSEBUTTONDOWN` with `event.button == 1`, increment and print.
+`MOUSEBUTTONDOWN` with `event.button == 1`, add 1 and print.
 
 **Worked solution.**
 
@@ -94,18 +120,32 @@ while running:
 pygame.quit()
 ```
 
+Three left clicks print this.
+
+Output:
+
+```text
+clicks: 1
+clicks: 2
+clicks: 3
+```
+
 **Common mistakes.**
 
-- Leaving out the `event.button == 1` check. Right-click also fires
-  `MOUSEBUTTONDOWN`, and would count.
+- Leaving out the `event.button == 1` check. A right click and a turn of
+  the wheel also create `MOUSEBUTTONDOWN`, and would count.
+- Putting the check outside the `for event` loop. `event` then refers to
+  the last event of the frame only, and clicks are lost.
 
-## Problem 3 — Arrow mover
+## Problem 3: Arrow mover
 
-**Problem.** A circle that moves with arrow keys; Escape quits; print
-`"moved"` each frame the circle is moving.
+**Problem.** A circle that moves with the arrow keys; Escape ends the
+program; print `moved` in each frame in which the circle moves.
 
-**How to think about it.** Use `get_pressed` for movement. Track
-whether any movement key is held to decide whether to print.
+**How to think about it.** Use `get_pressed` for movement. A flag
+variable `moving` starts each frame as `False`; every arrow check that
+moves the circle sets it to `True`. After the checks, the flag says
+whether to print (the flag pattern from Chapter 20).
 
 **Worked solution.**
 
@@ -157,18 +197,21 @@ pygame.quit()
 
 **Common mistakes.**
 
-- Putting the Escape check inside `get_pressed`. Escape as an exit key
-  is a one-shot action — put it in `KEYDOWN`, not `get_pressed`. Both
-  work technically, but `KEYDOWN` is the correct pattern for exit.
+- Checking Escape with `get_pressed`. It works, but quitting is a
+  one-shot action, and `KEYDOWN` is the pattern for those.
+- Setting `moving = False` once before the loop instead of in every
+  frame. After the first move it stays `True`, and `moved` prints
+  forever.
 
-## Challenge — Mouse follower
+## Challenge: Mouse follower
 
-**Problem.** Draw a circle that follows the mouse. Change its colour
+**Problem.** Draw a circle that follows the mouse. Change its color
 while the left button is held.
 
 **How to think about it.** Track a boolean `button_held`. Set it to
 `True` on `MOUSEBUTTONDOWN` and back to `False` on `MOUSEBUTTONUP`. Use
-it to choose the draw colour.
+it to choose the color. `A if condition else B` is the conditional
+expression from Chapter 17.
 
 **Worked solution.**
 
@@ -205,17 +248,17 @@ while running:
 pygame.quit()
 ```
 
-`pygame.mouse.get_pos()` returns the current cursor position, updated
-every frame. The circle stays centred on the cursor.
+`pygame.mouse.get_pos()` gives the mouse position at this moment, so
+the circle is drawn where the mouse is in every frame.
 
 **Common mistakes.**
 
-- Using `pygame.mouse.get_pressed()[0]` directly instead of tracking
-  `MOUSEBUTTONDOWN`/`MOUSEBUTTONUP`. Both approaches work. The event
-  approach is shown here because it follows the pattern used in the
-  chapter.
+- Leaving out the `event.button == 1` checks. A right click, or a turn
+  of the wheel, would then change the color too.
+- Drawing the circle before `screen.fill`. The fill paints over it and
+  nothing shows.
 
 ## Done?
 
-Chapter 34 uses positions and velocities to make objects move inside the
-game loop.
+Chapter 34 makes objects move on their own, keeps them inside the
+window, and checks when two of them touch.

@@ -1,4 +1,6 @@
-# Homework 16, problem 2 -- solution.
+# Homework 16, problem 2 -- solution: Level gate.
+#
+# Run with: python exercises/16/homework/solutions/02-level-gate.py
 
 level = 12
 has_key = True

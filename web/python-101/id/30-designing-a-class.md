@@ -1,123 +1,160 @@
-# 30. Merancang class kecil
+# 30. Merancang kelas kecil
 
-Kamu sudah bisa membangun class, membuat instance, dan melakukan inheritance. Bab terakhir
-Bagian 6 ini bukan tentang sintaks baru — ini tentang *selera*: merancang
-class yang nyaman dan aman digunakan. Ide besarnya, **enkapsulasi**,
-lebih sederhana dari kedengarannya.
+Kamu bisa membuat kelas, membuat banyak instance, dan memakai inheritance.
+Bab terakhir Bagian 6 ini hampir tidak menambah sintaks baru. Isinya
+tentang merancang kelas yang aman dan mudah dipakai. Ide utamanya punya
+nama panjang, **enkapsulasi** (encapsulation), tapi sebenarnya sederhana.
 
-## Enkapsulasi: biarkan method menjaga data
+## Biarkan method menjaga datanya
 
-Enkapsulasi berarti menjaga data object tetap valid dengan mengubahnya hanya
-melalui method-nya sendiri. Dunia luar meminta object untuk melakukan sesuatu;
-ia tidak pernah langsung mengacak field-fieldnya.
+Enkapsulasi berarti menjaga data objek tetap valid dengan mengubahnya
+hanya lewat method objek itu sendiri. Kode lain meminta objek melakukan
+sesuatu; kode lain tidak masuk dan mengubah attribute-nya langsung.
 
-Berikut adalah `Account`. Saldo tidak boleh pernah negatif, dan kamu
-tidak bisa mendepositkan jumlah negatif. *Method-method* yang menegakkan aturan tersebut:
+Ini sebuah rekening bank. Saldonya tidak boleh negatif, dan setoran harus
+berupa jumlah positif. Method-nya memeriksa aturan itu:
 
 ```python
 class Account:
     def __init__(self, owner):
         self.owner = owner
-        self.balance = 0
+        self._balance = 0
 
     def deposit(self, amount):
         if amount > 0:
-            self.balance = self.balance + amount
+            self._balance = self._balance + amount
 
     def withdraw(self, amount):
-        if amount > 0 and amount <= self.balance:
-            self.balance = self.balance - amount
-            return True        # berhasil
-        return False           # uang tidak cukup, atau jumlahnya tidak masuk akal
+        if amount > 0 and amount <= self._balance:
+            self._balance = self._balance - amount
+            return True
+        return False
 
     def get_balance(self):
-        return self.balance
-```
+        return self._balance
 
-Cara menggunakannya:
 
-```python
 acc = Account("Keiko")
 acc.deposit(100)
 acc.withdraw(30)
-print(acc.get_balance())     # 70
+print(acc.get_balance())
 
-print(acc.withdraw(1000))    # False  (ditolak: tidak cukup)
-print(acc.get_balance())     # 70     (tidak berubah)
+print(acc.withdraw(1000))
+print(acc.get_balance())
 ```
 
-Akun tidak bisa mencapai state yang mustahil selama setiap perubahan melewati
-method yang memeriksa terlebih dahulu. Python tidak mencegah kode luar menulis
-`acc.balance = -500`, dan itu merusak jaminan tersebut. Jadi kesepakatannya adalah:
-*bicara dengan object melalui method-nya*.
+Output:
 
-## Permukaan publik yang bersih
+```text
+70
+False
+70
+```
 
-Anggap class memiliki dua sisi:
+`withdraw` mengembalikan `True` saat berhasil dan `False` saat menolak,
+jadi pemanggilnya tahu apa yang terjadi. Penarikan yang ditolak membiarkan
+saldo tetap `70`.
 
-- **Bagian dalam** — field dan logika bantu. Detail yang mungkin berubah.
-- **Bagian luar** — method yang dipanggil oleh kode lain. Sekumpulan aksi yang kecil
-  dan jelas: `deposit`, `withdraw`, `get_balance`.
+Selama setiap perubahan lewat method yang memeriksa dulu, rekening itu
+tidak bisa masuk ke keadaan yang mustahil.
 
-Class yang baik membuat bagian luar tetap kecil dan jelas. Pengguna `Account`
-milikmu hanya membutuhkan tiga kata kerja; mereka tidak perlu tahu bahwa saldo
-tersimpan di field bernama `balance`. Simpan dalam satuan sen besok, dan selama
-tiga method berperilaku sama, tidak ada yang rusak.
+## Garis bawah: "pakai method-nya"
 
-## Beri nama method sebagai aksi
+Saldo disimpan di `self._balance`, bukan `self.balance`. Nama yang diawali
+satu garis bawah adalah tanda bagi programmer lain: *ini urusan dalam;
+jangan dipakai dari luar kelas, pakai method-nya*. Bab 25 memakai
+kebiasaan yang sama untuk fungsi pembantu di dalam module.
 
-Method *melakukan* sesuatu, jadi beri nama dengan kata kerja: `deposit`, `withdraw`,
-`move`, `attack`, `reset`. Field *menyimpan* sesuatu, jadi beri nama dengan kata benda:
-`balance`, `name`, `hp`. `acc.withdraw(30)` harus terbaca seperti instruksi — memang itulah ia.
+Python tidak memaksakannya. `acc._balance = -500` tetap berjalan dan
+melanggar aturannya. Garis bawah hanya membuat kesalahannya mudah
+terlihat: kode di luar kelas yang menulis `._sesuatu` sedang melanggar
+kesepakatan.
+
+`owner` tidak memakai garis bawah. Membacanya dari luar, seperti
+`print(acc.owner)`, tidak masalah.
+
+## Sisi publik yang kecil
+
+Bayangkan kelas punya dua sisi:
+
+- Sisi **dalam**: attribute seperti `_balance`, dan logika pembantu apa
+  pun. Detail yang bisa berubah nanti.
+- Sisi **luar**: method yang dipanggil kode lain. Di sini: `deposit`,
+  `withdraw`, dan `get_balance`.
+
+Jaga sisi luar tetap kecil dan jelas. Orang yang memakai `Account` butuh
+tiga method dan tidak perlu tahu cara saldonya disimpan. Kalau nanti kamu
+menyimpannya dalam sen, sebagai bilangan bulat, hanya sisi dalam yang
+berubah; setiap program yang memakai ketiga method itu tetap berjalan.
+
+## Nama: kata kerja untuk method, kata benda untuk attribute
+
+Method *melakukan* sesuatu, jadi beri nama dengan kata kerja: `deposit`,
+`withdraw`, `move`, `attack`, `reset`. Attribute *menyimpan* sesuatu, jadi
+beri nama dengan kata benda: `balance`, `name`, `hp`. `acc.withdraw(30)`
+terbaca seperti perintah, dan memang itu perintah.
+
+Jangan pakai nama fungsi bawaan, seperti `max`, `min`, `sum`, `list`, atau
+`round`, untuk parameter, attribute, atau method. Parameter bernama `max`
+menutupi fungsi `max()` di dalam method itu. Tulis `max_hp` atau `limit`.
 
 ::: try-this
-Buka `exercises/30/01-account.py`. Di sana ada class `Account`. Tambahkan
-method `can_afford(amount)` yang mengembalikan `True` jika saldo setidaknya
-`amount`, tanpa mengubahnya. Gunakan sebelum melakukan penarikan.
+Buka `exercises/30/01-account.py`. Tambahkan method `can_afford(amount)`
+yang mengembalikan `True` jika saldo setidaknya `amount`, tanpa
+mengubahnya. Pakai di dalam `if` sebelum penarikan.
 :::
 
-## Tiga pertanyaan untuk setiap class
+## Tiga pertanyaan untuk setiap kelas
 
-Saat merancang class, tanyakan:
+Saat merancang kelas, tanyakan:
 
-1. **Apa yang *diketahuinya*?** → field-fieldnya (akun tahu saldonya).
-2. **Apa yang bisa *dilakukannya*?** → method-methodnya (deposit, withdraw, cek).
-3. **Apa yang harus selalu tetap benar?** → aturan yang dijaga oleh method (saldo
-   tidak pernah negatif).
+1. **Apa yang diketahuinya?** Attribute-nya: rekening tahu pemilik dan
+   saldonya.
+2. **Apa yang bisa dilakukannya?** Method-nya: setor, tarik, laporkan
+   saldo.
+3. **Apa yang harus selalu benar?** Aturan yang dijaga method-nya: saldo
+   tidak pernah negatif.
 
-Jawab ketiga pertanyaan itu dan class hampir menulis dirinya sendiri.
+Jawab ketiganya sebelum menulis kode, dan sebagian besar kelasnya akan
+mengikuti.
 
 ## Pekerjaan Rumah
 
-File pekerjaan rumah: `exercises/30/homework/`.
+File pekerjaan rumah: `exercises/30/homework/`. Simpan keadaan objek di
+attribute yang diawali garis bawah.
 
 ::: homework
-### Soal 1 — Class Counter
+### Soal 1 — Pintu terkunci
 
-Buka `exercises/30/homework/01-counter.py`. Rancang `Counter` yang
-dimulai dari `0` dengan `increment()`, `get()`, dan `reset()`. Nilai count
-hanya boleh berubah melalui method-method tersebut. Tunjukkan proses menghitung,
-membaca, dan mereset.
+Buka `exercises/30/homework/01-door.py`. Rancang `Door` yang dimulai
+dalam keadaan tertutup dan terkunci, dengan kode rahasia. `unlock(code)`
+membuka kuncinya hanya dengan kode yang benar; `lock()` menguncinya, tapi
+hanya jika tertutup; `open()` membukanya hanya jika tidak terkunci;
+`close()` menutupnya; `is_open()` melaporkan keadaannya. Method yang bisa
+menolak mengembalikan `True` atau `False`. Aturan yang dijaga: pintu yang
+terkunci tidak pernah terbuka.
 
 ### Soal 2 — Health yang dibatasi
 
-Buka `exercises/30/homework/02-health.py`. Rancang class `Health` dengan
-nilai `max`. `heal(n)` menaikkan health tapi tidak pernah melebihi `max`; `damage(n)`
-menurunkannya tapi tidak pernah di bawah `0`; `get()` membacanya. Aturan yang dijaga:
-health tetap antara `0` dan `max`.
+Buka `exercises/30/homework/02-health.py`. Rancang kelas `Health` dengan
+`max_hp`. `heal(n)` menaikkan health tapi tidak pernah di atas `max_hp`;
+`damage(n)` menurunkannya tapi tidak pernah di bawah `0`; `get()`
+membacanya. Aturan yang dijaga: health tetap di antara `0` dan `max_hp`.
 
 ### Soal 3 — Saklar lampu
 
-Buka `exercises/30/homework/03-switch.py`. Rancang `Switch` yang
-menyala atau mati. `toggle()` membaliknya, `is_on()` melaporkan statusnya. Mulai
-dalam keadaan mati, toggle beberapa kali, dan cetak status setelah masing-masing.
+Buka `exercises/30/homework/03-switch.py`. Rancang `Switch` yang menyala
+atau mati. `toggle()` membaliknya, `is_on()` melaporkan keadaannya. Mulai
+dalam keadaan mati, toggle beberapa kali, dan cetak keadaannya setelah
+setiap toggle.
 
-### Tantangan — Stack dengan penjagaan
+### Tantangan — Stack yang dijaga
 
-Buka `exercises/30/homework/04-stack.py`. Rancang `Stack` dengan
-`push(v)`, `pop()`, dan `size()`. Aturan yang dijaga: `pop()` pada
-stack kosong tidak boleh crash — kembalikan `None` sebagai gantinya. Tunjukkan
-cara kerjanya, termasuk `pop` pada stack kosong.
+Buka `exercises/30/homework/04-stack.py`. Rancang ulang `Stack` dari
+Bab 26 agar tidak bisa crash: `pop()` dan `peek()` pada stack kosong
+mengembalikan `None` alih-alih memunculkan `IndexError`. Simpan list-nya
+di `_items` dan tambahkan method `is_empty()`. Tunjukkan cara kerjanya,
+termasuk `pop` pada stack kosong.
 :::
 
 Buntu atau sudah selesai? Buka

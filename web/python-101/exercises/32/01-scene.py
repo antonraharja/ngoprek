@@ -6,7 +6,8 @@
 # - A small rectangle for the door.
 # - A yellow circle for the sun in one corner.
 #
-# Adjust the coordinates and colours until the scene looks reasonable.
+# Change the numbers until the scene looks right. Exercise 03-house.py is
+# one possible answer; try your own first.
 #
 # Run with: python exercises/32/01-scene.py
 
@@ -25,7 +26,7 @@ while running:
 
     screen.fill((135, 206, 235))
 
-    # TODO: draw the house body, roof, door and sun here
+    # Your code goes here: draw the house body, roof, door and sun
     pygame.display.flip()
     clock.tick(60)
 

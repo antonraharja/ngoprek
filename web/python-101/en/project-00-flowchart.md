@@ -2,7 +2,7 @@
 
 The first mini-project has no code. It is a flowchart, drawn on
 paper, for a real program — proof that you can plan a whole program
-before writing it, using the three patterns from Chapter 03.
+before writing it, using the three patterns from Chapter 3.
 
 ## What to build
 
@@ -15,7 +15,7 @@ Pick one of the following:
   every dog in the house, watering every plant on a shelf).
 
 Draw a flowchart for it on one sheet of paper. It must contain
-**all three** patterns from Chapter 03:
+**all three** patterns from Chapter 3:
 
 - **Sequence:** at least two actions in a row.
 - **Decision:** at least one diamond with a yes-branch and a
@@ -69,19 +69,21 @@ Find the three patterns:
   *Say "too low"* and *Say "too high"* up to *Ask the player for
   a guess*, is a loop. The *correct!* case is the exit.
 
-When you read that project's code, you will recognise this exact
-shape:
+When you read that project's code, you will recognize this shape. The
+finished program adds a check that you typed a number; the core is this:
 
-    while True:
-        guess = int(input("Guess: "))
-        attempts = attempts + 1
-        if guess < target:
-            print("Too low.")
-        elif guess > target:
-            print("Too high.")
-        else:
-            print(f"Correct! You got it in {attempts} attempts.")
-            break
+```python
+while True:
+    guess = int(input("Guess: "))
+    attempts = attempts + 1
+    if guess < target:
+        print("Too low.")
+    elif guess > target:
+        print("Too high.")
+    else:
+        print(f"Correct! You got it in {attempts} attempts.")
+        break
+```
 
 The `while True` with a `break` is the loop arrow. The `if/elif/else` is
 the two decisions. The lines between are the sequence in the loop
@@ -110,6 +112,6 @@ three patterns, you are done. Show it to someone if you want —
 explaining your own flowchart is a great test of whether you
 understood it.
 
-The next chapter — [Chapter 06 — Setup](06-setup.md) — installs
-Python and a code editor on your Windows machine. After that, you
+The next chapter — [Chapter 6 — Setup](06-setup.md) — installs
+Python and a code editor on your Windows or Ubuntu computer. After that, you
 start turning flowcharts into real code.

@@ -1,4 +1,10 @@
-# Homework 14, problem 3: replace every space with a dash and print it.
-message = "meet me at noon"
+# Homework 14, problem 3: Censor.
+#
+# Replace every "darn" in the message with "****" and print the
+# result. Store the new string in a variable before printing it.
+#
+# Run with: python exercises/14/homework/03-censor.py
 
-# TODO: use str.replace (store the result before printing)
+message = "this darn door is darn stuck"
+
+# Your code goes here:

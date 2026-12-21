@@ -1,4 +1,6 @@
 # Homework 26, problem 3 -- solution.
+# A Calculator object whose methods change self.value.
+# Run with: python exercises/26/homework/solutions/03-calculator.py
 
 class Calculator:
     def __init__(self):
@@ -15,6 +17,7 @@ class Calculator:
 
     def show(self):
         print(f"Value: {self.value}")
+
 
 calc = Calculator()
 calc.add(10)

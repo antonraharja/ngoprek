@@ -1,7 +1,9 @@
 # Homework 23, problem 2: Inventory weights.
 #
-# Sum every weight in the `inventory` dict and print:
-#   Total weight: <value with 2 decimals>
+# The dictionary below maps item names to weights.
+#   1. Print the total weight with two decimals:
+#        Total weight: <total>
+#   2. Print the name of every item that weighs more than 1.
 #
 # Run with: python exercises/23/homework/02-inventory-weights.py
 
