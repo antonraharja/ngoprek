@@ -1,0 +1,33 @@
+// Homework 23, problem 2 -- solution: Indentation guard.
+//
+// Compile: g++ -std=c++20 -Wall -Wextra -pedantic -o guard exercises/23/homework/solutions/02-guard.cpp
+// Run:     ./guard
+
+#include <iostream>
+#include <string>
+
+int depth = 0;
+
+void line(const std::string& text) {
+    std::cout << std::string(depth * 2, ' ') << text << "\n";
+}
+
+class Indent {
+public:
+    Indent() { ++depth; }
+    ~Indent() { --depth; }
+    Indent(const Indent&) = delete;
+    Indent& operator=(const Indent&) = delete;
+};
+
+int main() {
+    line("shopping");
+    Indent list;
+    line("fruit");
+    {
+        Indent fruit;
+        line("apples");
+    }
+    line("bread");
+    return 0;
+}
