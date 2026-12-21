@@ -184,7 +184,7 @@ calculations. With a name, each line says what it does.
 
 Each test needs six answers. As Chapter 8 showed, `printf` can type
 them for you. Here the finished program is tested with the two trips
-from the design choices and stage 2, by sending the answers through a
+from stage 2 and the design choices, by sending the answers through a
 pipe:
 
 ```bash

@@ -236,6 +236,13 @@ bukan awal isi sebuah fungsi, dan compiler mencoba membaca yang
 mengikutinya sebagai hal lain. Error-error berikutnya berasal dari
 penyebab yang sama: `return` dan `}` tidak boleh ada di luar fungsi.
 
+**Initializer** adalah nilai awal yang ditulis setelah nama baru,
+misalnya `= 3` di `int lives = 3;` dari contoh warning di bab ini;
+Bab 5 menjelaskannya. Tanpa `{`, `int main()` hanyalah awal sebuah
+deklarasi, dan g++ mengharapkan hal yang bisa menyusul dalam deklarasi:
+initializer, `;`, atau `{` dari isi fungsi. Yang ditemukannya malah
+`std`, dan pesannya menyebut hal pertama dari daftar itu.
+
 ### `Main`
 
 `exercises/04/homework/solutions/04-break-it-capital-main.cpp`:
@@ -243,6 +250,10 @@ penyebab yang sama: `return` dan `}` tidak boleh ada di luar fungsi.
     /usr/bin/x86_64-linux-gnu-ld.bfd: /usr/lib/gcc/x86_64-linux-gnu/15/../../../x86_64-linux-gnu/Scrt1.o: in function `_start':
     (.text+0x1b): undefined reference to `main'
     collect2: error: ld returned 1 exit status
+
+Baris pertamanya bergantung pada sistem. Di Ubuntu 24.04 baris itu
+diawali `/usr/bin/ld:` dan path-nya berisi `13`, versi g++-nya, di
+tempat `15`. Dua baris lainnya sama.
 
 File-nya bisa di-compile, tetapi langkah terakhir, **linking**, gagal
 dengan `undefined reference to 'main'`. C++ membedakan huruf besar dan

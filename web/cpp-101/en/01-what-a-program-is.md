@@ -28,7 +28,7 @@ pours cold water, then boils whatever is left in the kettle, and the
 result is cold tea. It did exactly what the list said. The mistake is in
 the list.
 
-Two facts about computers follow from this:
+Two more facts about computers shape the way programs are written:
 
 - **Each step is very small.** A processor can add two numbers, compare
   two numbers, copy a number from one place to another, and jump to a
@@ -240,8 +240,10 @@ code does not. When a program gives a wrong answer, trace it.
 Some rules make a trace reliable:
 
 - **One column per name**, plus one for the question the loop asks.
-- **One row each time around the loop.** Write the values as they are
-  at the end of that round, then answer the question with those values.
+- **A start row, then one row each time around the loop.** The start
+  row holds the values before the loop begins. For each round, write
+  the values as they are at the end of that round, then answer the
+  question with those values.
 - **Do exactly what the line says**, in the order written, even when
   you think you know what it was supposed to mean. The computer does
   not know what it was supposed to mean either.

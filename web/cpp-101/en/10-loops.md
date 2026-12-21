@@ -119,7 +119,8 @@ string. Use `<` with the count, or `<=` with the last value.
 
 ### The loop variable is gone afterwards
 
-Because `i` is created in the `for` line, it ends with the loop:
+Because `i` is created in the `for` line, it ends with the loop. From
+`exercises/10/11-loop-scope.cpp`:
 
 ```cpp
 for (int i = 0; i < 5; ++i) {
@@ -185,11 +186,11 @@ for (std::size_t i = 0; i < word.size(); ++i) {
     2: o
     3: p
 
-`word.size()` does not return an `int`. It returns `std::size_t`, a
-whole number type that cannot be negative. It is the standard type for
-sizes and positions, so the loop uses it for `i` as well. It comes from
-the header `<cstddef>`, which `exercises/10/07-positions.cpp` includes.
-Comparing an `int` with it gives a warning:
+`word.size()` does not return an `int`. It returns `std::size_t`, the
+position type from Chapter 7, which cannot be negative. The loop uses it
+for `i` as well. It comes from the header `<cstddef>`, which
+`exercises/10/07-positions.cpp` includes. Comparing an `int` with it
+gives a warning. From `exercises/10/08-sign-compare.cpp`:
 
 ```cpp
 for (int i = 0; i < word.size(); ++i) {
@@ -215,7 +216,7 @@ because the negative value is converted to a huge positive one. Use
 ### Counting down
 
 Going through a string from the back is where `std::size_t` bites. The
-obvious loop is wrong:
+obvious loop is wrong. From `exercises/10/09-backwards-wrong.cpp`:
 
 ```cpp
 for (std::size_t i = word.size() - 1; i >= 0; --i) {

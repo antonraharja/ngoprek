@@ -16,11 +16,15 @@ Memecah program membantu dalam tiga hal:
   berguna bisa disalin ke program berikutnya, dan header-nya memberi
   tahu pembaca berikutnya apa saja yang ditawarkan.
 
-Bab ini punya tiga gagasan yang kamu perlukan untuk sisa buku: deklarasi
-masuk ke header dan definisi ke source file, setiap source file
-di-compile sendiri-sendiri lalu di-link, sehingga definisi yang hilang
-atau ganda menjadi error dari linker, dan aturan untuk header, dimulai
-dengan `#pragma once`. Satu bagian hanya menambah detail: bagian
+Bab ini punya tiga gagasan yang kamu perlukan untuk sisa buku:
+
+1. Deklarasi masuk ke header, definisi ke source file.
+2. Setiap source file di-compile sendiri-sendiri, lalu file-file itu
+   di-link. Karena itu, definisi yang hilang atau ganda menjadi error
+   dari linker.
+3. Header mengikuti beberapa aturan, dimulai dengan `#pragma once`.
+
+Satu bagian hanya menambah detail: bagian
 "Melihat teks yang disalin". Bagian itu diberi tanda; lewati saja pada
 bacaan pertama kalau bab ini terasa berat. PR-nya tidak memerlukannya.
 
@@ -422,6 +426,8 @@ Apa yang boleh masuk ke header, dan apa yang tidak:
 satu kelompok. Dari luar kamu menulis `temperature::to_celsius`, sama
 seperti `std::sort`. Dengan begitu dua library bisa sama-sama punya
 fungsi `to_celsius` tanpa bentrok. Program kecil tidak membutuhkannya.
+
+Dari `exercises/20/01-namespaces.cpp`:
 
 ```cpp
 namespace metric {

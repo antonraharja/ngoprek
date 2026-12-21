@@ -1,5 +1,5 @@
-// Homework 24, problem 4: Binary search. It never finds 9 and may
-// never stop.
+// Homework 24, problem 4: Binary search. It finds 5 and 1, then hangs
+// at 4.
 //
 // Compile: g++ -std=c++20 -Wall -Wextra -pedantic -o binary-search exercises/24/homework/04-binary-search.cpp
 // Run:     ./binary-search

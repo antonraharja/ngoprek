@@ -2,7 +2,10 @@
 
 Semua orang yang menulis C++ mendapat error compiler setiap hari. Yang
 perlu dipelajari bukan cara menghindarinya, melainkan cara membacanya.
-File-file di `exercises/04/` sengaja dibuat rusak.
+Contoh-contoh di `exercises/04/` sengaja dibuat rusak. Sebagian besar
+tidak bisa di-compile; dua bisa di-compile tetapi tetap salah:
+`04-warning.cpp` mendapat warning, dan `07-logic-error.cpp` mencetak
+jawaban yang salah.
 
 Pesan error bukan penilaian atas pekerjaanmu. Pesan itu adalah laporan
 compiler tentang tempat pertama di mana teksnya tidak lagi masuk akal
@@ -224,6 +227,8 @@ int main() {
 }
 ```
 
+Compiler berkata:
+
     exercises/04/01-missing-semicolon.cpp: In function ‘int main()’:
     exercises/04/01-missing-semicolon.cpp:10:32: error: expected ‘;’ before ‘std’
        10 |     std::cout << "Loading...\n"
@@ -264,6 +269,8 @@ int main() {
     return 0;
 ```
 
+Compiler berkata:
+
     exercises/04/06-missing-brace.cpp: In function ‘int main()’:
     exercises/04/06-missing-brace.cpp:12:14: error: expected ‘}’ at end of input
        12 |     return 0;
@@ -277,7 +284,7 @@ menunggu `}`. Compiler tidak bisa tahu di mana kamu bermaksud
 menaruhnya, jadi compiler melaporkan baris terakhir yang dibacanya.
 Note di bawah error itu lebih membantu: note itu menunjukkan `{` yang
 tidak pernah ditutup. Ikuti kurung kurawal itu ke bawah dan cari di
-mana blok-nya seharusnya berakhir.
+mana bloknya seharusnya berakhir.
 
 Di file yang panjang, `}` yang hilang bisa jauh di atas akhir file.
 Menjaga indentasi empat spasi untuk kode di dalam setiap pasang kurung
@@ -329,6 +336,8 @@ int main() {
 }
 ```
 
+Compiler berkata:
+
     exercises/04/05-missing-open-quote.cpp:10:24: error: stray ‘\’ in program
        10 |     std::cout << Ready.\n";
           |                        ^
@@ -378,6 +387,8 @@ int main() {
     return 0;
 }
 ```
+
+Compiler berkata:
 
     exercises/04/08-curly-quotes.cpp:10:18: error: extended character “ is not valid in an identifier
        10 |     std::cout << “Ready.\n”;
@@ -469,6 +480,13 @@ int main() {
     return 0;
 }
 ```
+
+```bash
+g++ -std=c++20 -Wall -Wextra -pedantic -o logic-error exercises/04/07-logic-error.cpp
+./logic-error
+```
+
+Output:
 
     Seconds in 3 minutes: 63
 

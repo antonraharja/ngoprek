@@ -31,7 +31,7 @@ menuang air dingin, lalu mendidihkan sisa air di ketel, dan hasilnya
 teh dingin. Komputer melakukan tepat apa yang tertulis di daftar.
 Kesalahannya ada di daftar itu.
 
-Dari sini ada dua fakta tentang komputer:
+Dua fakta lain tentang komputer menentukan cara program ditulis:
 
 - **Setiap langkahnya sangat kecil.** Prosesor bisa menjumlahkan dua
   angka, membandingkan dua angka, menyalin angka dari satu tempat ke
@@ -240,12 +240,12 @@ selangkah. Ambil pseudocode ini:
 
     total = 0
     number = 1
-    selama number paling besar 3:
+    selama number paling banyak 3:
         tambahkan number ke total
         tambahkan 1 ke number
     tampilkan total
 
-| Langkah | `number` | `total` | Apakah `number` paling besar 3? |
+| Langkah | `number` | `total` | Apakah `number` paling banyak 3? |
 |---|---|---|---|
 | awal | 1 | 0 | ya |
 | setelah putaran 1 | 2 | 1 | ya |
@@ -260,9 +260,10 @@ Beberapa aturan membuat penelusuran bisa diandalkan:
 
 - **Satu kolom untuk setiap nama**, ditambah satu kolom untuk
   pertanyaan yang diajukan loop.
-- **Satu baris untuk setiap putaran loop.** Tulis nilai-nilainya
-  seperti di akhir putaran itu, lalu jawab pertanyaannya dengan
-  nilai-nilai itu.
+- **Satu baris awal, lalu satu baris untuk setiap putaran loop.**
+  Baris awal berisi nilai-nilai sebelum loop dimulai. Untuk setiap
+  putaran, tulis nilai-nilainya seperti di akhir putaran itu, lalu
+  jawab pertanyaannya dengan nilai-nilai itu.
 - **Kerjakan tepat apa yang tertulis di baris itu**, sesuai urutan
   tulisannya, walaupun kamu merasa tahu apa maksud sebenarnya. Komputer
   juga tidak tahu apa maksud sebenarnya.
@@ -292,12 +293,12 @@ menunjukkan baris persis di mana loop berhenti terlalu cepat.
 
 Ini kesalahan paling umum dalam loop, dan kesalahan ini punya nama:
 **off-by-one error**. Loop berjalan satu kali terlalu banyak atau satu
-kali terlalu sedikit. "Paling besar" dan "kurang dari", atau "paling
-kecil" dan "lebih besar dari", berbeda tepat satu putaran. Saat hasil
+kali terlalu sedikit. "Paling banyak" dan "kurang dari", atau "tidak
+kurang dari" dan "lebih besar dari", berbeda tepat satu putaran. Saat hasil
 sebuah loop sedikit meleset, periksa pertanyaannya lebih dulu.
 
 ::: try-this
-Telusuri lagi versi pertama dengan "selama number paling besar 5". Apa
+Telusuri lagi versi pertama dengan "selama number paling banyak 5". Apa
 yang ditampilkannya? Sebelum menelusuri, tebak jawabannya. Apakah
 tebakanmu benar?
 :::

@@ -3,8 +3,9 @@
 Kamu butuh tiga hal: compiler C++, editor, dan terminal. Buku ini memakai
 g++ di Linux. Di Windows, Linux berjalan di dalam **WSL2** (Windows
 Subsystem for Linux). Setelah langkah 1, pekerjaannya sama di kedua
-sistem. Hanya langkah 5 (editor) dan langkah 6 (letak file zip yang
-diunduh) yang punya bagian tersendiri untuk Windows.
+sistem. Langkah 2 sampai 4 punya catatan singkat untuk Windows, dan
+langkah 5 (editor) serta langkah 6 (letak file zip yang diunduh) punya
+bagian tersendiri untuk Windows.
 
 - **Kamu memakai Linux:** mulai dari langkah 2.
 - **Kamu memakai Windows 10 atau 11:** mulai dari langkah 1.
@@ -17,9 +18,9 @@ Ketiga alat itu punya tugas masing-masing:
 | Editor | tempat kamu menulis dan mengubah source code | VS Code |
 | Terminal | tempat kamu mengetik perintah: compile, jalankan, pindah folder | bash, di dalam Ubuntu |
 
-Banyak tutorial memakai satu program besar, yaitu IDE (integrated development
-environment), yang menyembunyikan compiler dan terminal di balik tombol-tombol. Buku ini
-membiarkan keduanya terlihat. Kamu melihat perintah persis yang
+Banyak tutorial memakai IDE (integrated development environment): satu
+program besar yang menyembunyikan compiler dan terminal di balik
+tombol-tombol. Buku ini membiarkan keduanya terlihat. Kamu melihat perintah persis yang
 meng-compile programmu dan setiap pesan yang dicetak compiler, dan itu
 membuat error jauh lebih mudah dipahami.
 
@@ -44,10 +45,12 @@ Windows 11. Windows Update memperbarui versi Windows 10 yang lebih lama.
    administrator**, lalu jawab **Yes**.
 2. Ketik perintah ini dan tekan **Enter**:
 
-        wsl --install
+   ```powershell
+   wsl --install
+   ```
 
-    Perintah ini mengaktifkan WSL2 dan mengunduh **Ubuntu**, sebuah
-    sistem Linux.
+   Perintah ini mengaktifkan WSL2 dan mengunduh **Ubuntu**, sebuah
+   sistem Linux.
 
 3. Nyalakan ulang komputer setelah selesai.
 4. Buka **Ubuntu** dari menu Start. Saat pertama kali dibuka, kamu diminta
@@ -113,7 +116,7 @@ Folder untuk buku ini adalah `~/Workspace/cpp` di Ubuntu. Di File
 Explorer, folder itu adalah `\\wsl$\Ubuntu\home\budi\Workspace\cpp`.
 Kalau kamu menyimpan proyek lain di `C:\Workspace`, jangan taruh
 proyek ini di sana: semua yang ada di buku ini di-compile dan dijalankan
-di Ubuntu, jadi folder-nya ada di sisi Linux.
+di Ubuntu, jadi foldernya ada di sisi Linux.
 
 ## 2. Pasang alat-alatnya
 
@@ -136,11 +139,12 @@ sebelum kamu menempel baris berikutnya.
 
 Cara menempel bergantung pada terminalnya:
 
-- **Terminal Linux dan Windows Terminal** (bawaan Windows 11):
+- **Terminal Linux dan Windows Terminal** (bawaan Windows 11 versi 22H2
+  dan yang lebih baru):
   **Ctrl + Shift + V**. Ctrl + V saja tidak menempel di kebanyakan
   terminal Linux.
-- **Jendela Ubuntu di Windows 10**, yang terbuka di jendela console
-  lama: **klik kanan** untuk menempel. Ctrl + Shift + V baru berfungsi
+- **Jendela Ubuntu di Windows 10 dan Windows 11 yang lebih lama**, yang
+  terbuka di jendela console lama: **klik kanan** untuk menempel. Ctrl + Shift + V baru berfungsi
   setelah kamu mengaktifkan **Use Ctrl+Shift+C/V as Copy/Paste** di
   **Properties** jendela itu (klik kanan title bar-nya).
 
@@ -352,7 +356,7 @@ nama itu tidak ada di tempat yang kamu cari.
 **Ctrl + C** di terminal tidak menyalin. Tombol itu menghentikan
 program yang sedang berjalan. Di terminal Linux dan Windows Terminal,
 menyalin adalah **Ctrl + Shift + C** dan menempel adalah
-**Ctrl + Shift + V**. Di jendela console lama Windows 10, pilih teksnya
+**Ctrl + Shift + V**. Di jendela console lama, pilih teksnya
 lalu klik kanan untuk menyalin, dan klik kanan lagi untuk menempel,
 kecuali kamu sudah mengaktifkan Ctrl + Shift + C/V di Properties-nya
 (langkah 2).
@@ -428,7 +432,8 @@ menambahkan warna, pelengkapan otomatis, dan penanda error.
 Penanda error-nya butuh satu pengaturan. Kalau tidak diatur, extension
 itu memeriksa kodemu sebagai C++17, standar yang dipakai g++ kalau
 tidak diberi opsi `-std`, sehingga ia memberi tanda merah di bawah kode
-C++20 seperti `std::format` yang di-compile g++ tanpa keluhan. Tekan
+C++20 yang di-compile g++ tanpa keluhan, misalnya `std::format` yang
+dipakai mulai Bab 8. Tekan
 **Ctrl + ,** (koma) untuk membuka pengaturan, ketik `cppStandard` di
 kotak pencarian, dan pilih `c++20` di **C_Cpp > Default: Cpp Standard**.
 
@@ -593,7 +598,7 @@ Output:
     cc1plus: fatal error: exercise/03/01-hello.cpp: No such file or directory
     compilation terminated.
 
-Di sini nama folder-nya salah ketik: `exercise`, bukan `exercises`.
+Di sini nama foldernya salah ketik: `exercise`, bukan `exercises`.
 Pesan yang sama muncul kalau kamu tidak berada di `~/Workspace/cpp`. Jalankan
 `pwd`, lalu pakai Tab untuk melengkapi nama file-nya.
 

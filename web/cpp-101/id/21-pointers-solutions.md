@@ -121,7 +121,7 @@ yang salah. Dengan g++ 13 hasilnya berubah setiap kali program
 dijalankan: kadang `rice`, kadang baris yang tampak kosong berisi byte sisa. `word` adalah copy
 yang hidup selama satu putaran loop. Ketiga copy dibuat di tempat yang
 sama, jadi `best` menyimpan alamat yang sama di setiap putaran. Mulai
-putaran kedua, `best->size()` adalah ukuran copy yang sedang berjalan,
+putaran kedua, `best->size()` adalah ukuran copy pada putaran itu,
 dan sebuah kata tidak pernah lebih panjang daripada dirinya sendiri. Di
 akhir, `best` menunjuk ke tempat copy terakhir, `rice`, dulu berada.
 Copy itu sudah dihancurkan, jadi ini undefined behaviour. Byte apa yang

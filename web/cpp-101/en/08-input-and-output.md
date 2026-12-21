@@ -95,7 +95,8 @@ Output:
 
 Both runs give the same result. `>>` does not care whether the values
 were separated by a space or by Enter. In the second run, the program
-waited for more input, because after `3` the buffer was empty.
+waited for more input, because after `3` the buffer held only the
+newline, and `>>` skips it.
 
 ::: note
 The prompts end without `\n`, yet they appear before the program
@@ -193,6 +194,8 @@ std::cout << std::format("[{:^10}]\n", item);
 std::cout << std::format("[{:05}]\n", count);
 ```
 
+Output:
+
     3 x Noodles = 37.5
     37.50
     [   Noodles]
@@ -274,6 +277,8 @@ std::cout << std::format("{} {}\n", true, 2.50);
 std::cout << std::format("{{}} shows a pair of braces\n");
 ```
 
+Output:
+
     Arif scored 42
     length: 14
     tea and coffee, coffee and tea
@@ -307,6 +312,8 @@ std::cout << std::format("{:<10}{:>5}{:>10.2f}\n", "Noodles", 3, 12.5);
 std::cout << std::format("{:<10}{:>5}{:>10.2f}\n", "Iced tea", 10, 8.0);
 ```
 
+Output:
+
     Item        Qty     Price
     Noodles       3     12.50
     Iced tea     10      8.00
@@ -333,6 +340,8 @@ of the line to the right. From `exercises/08/09-too-narrow.cpp`:
 std::cout << std::format("[{:<5}][{:>4}]\n", "Tea", 3);
 std::cout << std::format("[{:<5}][{:>4}]\n", "Noodles", 12345);
 ```
+
+Output:
 
     [Tea  ][   3]
     [Noodles][12345]

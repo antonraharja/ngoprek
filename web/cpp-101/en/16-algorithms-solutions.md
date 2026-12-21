@@ -259,7 +259,9 @@ know. For that reason, the first is easier to check.
 **Common mistakes.**
 
 - `a.second >= b.second`. Two equal entries would each come before the
-  other, which breaks the rules of `sort` and is undefined behaviour.
+  other. `sort` needs a comparison that is false for two equal values;
+  breaking that rule is undefined behaviour, so `sort` may produce a
+  wrong order, or even read outside the vector.
 - Sorting by count alone with `sort` instead of `stable_sort`. Then the
   order of `bird`, `cat` and `dog` is not defined. It may happen to be
   alphabetical with one input and not with another.

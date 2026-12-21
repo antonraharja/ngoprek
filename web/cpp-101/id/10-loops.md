@@ -124,7 +124,7 @@ terakhirnya.
 ### Variabel loop hilang sesudahnya
 
 Karena `i` dibuat di baris `for`, variabel itu berakhir bersama
-loop-nya:
+loop-nya. Dari `exercises/10/11-loop-scope.cpp`:
 
 ```cpp
 for (int i = 0; i < 5; ++i) {
@@ -192,11 +192,11 @@ for (std::size_t i = 0; i < word.size(); ++i) {
     3: p
 
 `word.size()` tidak mengembalikan `int`. Yang dikembalikan adalah
-`std::size_t`, tipe bilangan bulat yang tidak bisa negatif. Ini tipe
-standar untuk ukuran dan posisi, jadi loop-nya juga memakainya untuk
-`i`. Tipe ini berasal dari header `<cstddef>`, yang di-include oleh
-`exercises/10/07-positions.cpp`. Membandingkan `int` dengannya
-menghasilkan warning:
+`std::size_t`, tipe posisi dari Bab 7, yang tidak bisa negatif. Loop-nya
+juga memakainya untuk `i`. Tipe ini berasal dari header `<cstddef>`,
+yang di-include oleh `exercises/10/07-positions.cpp`. Membandingkan
+`int` dengannya menghasilkan warning. Dari
+`exercises/10/08-sign-compare.cpp`:
 
 ```cpp
 for (int i = 0; i < word.size(); ++i) {
@@ -221,8 +221,9 @@ posisi, dan warning-nya hilang.
 
 ### Menghitung mundur
 
-Menelusuri string dari belakang adalah tempat `std::size_t` menggigit.
-Loop yang terlihat jelas ternyata salah:
+Menelusuri string dari belakang adalah tempat `std::size_t` menimbulkan
+masalah. Loop yang terlihat jelas ternyata salah. Dari
+`exercises/10/09-backwards-wrong.cpp`:
 
 ```cpp
 for (std::size_t i = word.size() - 1; i >= 0; --i) {

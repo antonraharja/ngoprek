@@ -245,7 +245,7 @@ sebuah class kecil yang membungkus `std::deque`.
 
 **Cara memikirkannya.** Posisi di dalam vector adalah
 `row * columns + column`, seperti `row * 3 + column` pada papan
-tic-tac-toe di Bab 18. Taruh rumus itu di satu fungsi private. `at` ada
+tic-tac-toe di solusi Bab 18. Taruh rumus itu di satu fungsi private. `at` ada
 dua: versi `const` dipakai untuk grid yang hanya boleh dibaca, dan
 versi itulah yang dibutuhkan `operator<<`.
 

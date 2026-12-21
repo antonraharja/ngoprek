@@ -13,7 +13,9 @@ fits.
 ## An operator is a function
 
 `a + b` for your own type calls a function named `operator+`. Define it
-and the operator works:
+and the operator works.
+
+From `exercises/19/01-point.cpp`:
 
 ```cpp
 struct Point {
@@ -76,7 +78,9 @@ Some rules stay fixed whatever you define:
 
 `+=` changes the left side. Because it changes the object, it is
 written as a member function, inside the struct. `+` can then be built
-from it:
+from it.
+
+From `exercises/19/03-plus-equals.cpp`:
 
 ```cpp
 struct Point {
@@ -166,7 +170,9 @@ found none.
 
 For the order, there is `operator<=>`, nicknamed the **spaceship
 operator**. With `= default`, one line gives you all six comparisons:
-`<`, `<=`, `>` and `>=`, and also `==` and `!=`:
+`<`, `<=`, `>` and `>=`, and also `==` and `!=`.
+
+From `exercises/19/02-version.cpp`:
 
 ```cpp
 struct Version {
@@ -209,7 +215,9 @@ How it decides between 1.2.5 and 1.10.0:
 | `patch` | 5 | 0 | not looked at |
 
 That is the order of numbers, which is what versions need. Text sorts
-differently, one character at a time:
+differently, one character at a time.
+
+From `exercises/19/05-version-strings.cpp`:
 
 ```cpp
 std::vector<std::string> texts = {"1.10.0", "1.2.5", "1.9.0"};
@@ -259,7 +267,9 @@ A defaulted `<=>` also gives `==` and `!=`, so `Version` needs no
 
 With an order, your type can be sorted, and it can be the key of a
 `std::map` or an element of a `std::set`. A map keeps its keys sorted,
-so it must be able to compare two keys:
+so it must be able to compare two keys.
+
+From `exercises/19/06-map-key.cpp`:
 
 ```cpp
 struct Point {
@@ -373,8 +383,8 @@ sense. Two copies writing to the same screen, each with its own
 settings, would interfere. Taking `out` by value, or returning by
 value, is a copy, so the compiler refuses.
 
-Because files are outputs too, the same function will write points to a
-file in Chapter 28.
+Because a file is an output too, the same function also works with the
+file streams of Chapter 28: `file << point` writes a point to a file.
 
 ::: note
 `std::format("{}", point)` does not use `operator<<`. The library has to

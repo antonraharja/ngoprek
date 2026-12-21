@@ -1,7 +1,8 @@
 # 10. Loops — Homework solutions
 
 The solution files are in `exercises/10/homework/solutions/`. The wrong
-attempts shown on this page are in `exercises/10/`, numbered from 13.
+attempts and the trace shown on this page are in `exercises/10/`,
+numbered from 13.
 
 ## Problem 1 — Times table
 
@@ -110,7 +111,8 @@ balance is too low.
 
 Inside the loop, do what happens in one month, in the order the problem
 gives: growth, then deposit, then one more month on the counter. A
-trace of the first months shows that the numbers grow as expected:
+trace of the first months, from `exercises/10/14-savings-trace.cpp`,
+shows that the numbers grow as expected:
 
 ```cpp
 for (int month = 1; month <= 4; ++month) {

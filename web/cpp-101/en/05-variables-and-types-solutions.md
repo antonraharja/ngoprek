@@ -225,4 +225,4 @@ statement. Chapter 12 shows how a function removes that repetition.
   right output here, but a second potion would also set it to 1.
   `potions = potions + 1;` describes the event: one more potion.
 - Forgetting `std::boolalpha`, so the door prints as `0` and `1`. That
-  is not wrong, but `false` and `true` match the expected output.
+  is the same value, but the expected output shows `false` and `true`.

@@ -24,7 +24,7 @@ int main() {
         }
     }
 
-    const Contact& oldest = std::ranges::max(contacts, {}, &Contact::age);
+    Contact oldest = std::ranges::max(contacts, {}, &Contact::age);
     std::cout << "oldest: " << oldest.name << "\n";
     return 0;
 }

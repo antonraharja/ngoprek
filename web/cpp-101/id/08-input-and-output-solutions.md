@@ -171,6 +171,8 @@ rata kiri dalam 22 karakter, dengan `-` sebagai pengisi.
 std::string noodles_amount = std::format("{}.{}", noodles / 100, noodles % 100);
 ```
 
+Output:
+
     [      25.0]
     [      8.50]
     [     33.50]
@@ -260,7 +262,7 @@ operatornya dikerjakan dari kiri ke kanan: `celsius * 9` adalah
   menjadi 87.0, bukan 87.8 yang seharusnya untuk 31 derajat. (Baris
   Celsius juga perlu pola baru, karena `.1f` tidak bisa di-compile untuk
   `int`.)
-- `{:>8.1}` tanpa `f`. Artinya satu digit *penting* (significant digit),
+- `{:>8.1}` tanpa `f`. Artinya satu *angka penting* (significant digit),
   jadi 31.5 ditampilkan sebagai `3e+01`. Dengan dua digit, kesalahan ini
   lebih tersembunyi. Dari `exercises/08/11-receipt-no-f.cpp`, yang
   mencetak 25.0, 33.5 dan 33.5 lagi dengan `{:10.2}`, `{:10.2}` dan

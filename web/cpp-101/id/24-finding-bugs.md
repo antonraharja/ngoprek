@@ -68,6 +68,7 @@ std::cout << *pointer << "\n";  // number is gone
           |                              ^~~~
     exercises/24/06-dangling-scope.cpp:12:13: note: ‘number’ declared here
        12 |         int number = 5;
+          |             ^~~~~~
 
 `-Wdangling-pointer` termasuk dalam `-Wall`. Ia hanya melihat kasus
 sederhana, ketika semuanya terjadi di dalam satu fungsi. Kalau
@@ -88,7 +89,7 @@ g++ bisa memasang pemeriksaan ke dalam program. Tambahkan opsi ini:
 - `-g` menambahkan nomor baris ke pesannya.
 
 Sanitizer menulis laporannya ke **standard error**, output kedua di
-samping output biasa yang ditulisi `std::cout`. Keduanya muncul di
+samping output biasa yang ditulis oleh `std::cout`. Keduanya muncul di
 terminal, tetapi `|` hanya meneruskan output biasa. `2>&1` mengirim
 standard error (output nomor 2) ke output biasa (nomor 1), supaya
 `head -5` bisa memotong laporannya menjadi lima baris pertama:

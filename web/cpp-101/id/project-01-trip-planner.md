@@ -133,7 +133,7 @@ masing-masing memakai baris sebelumnya.
 
 **Uji:** bandingkan ketiganya dengan tabel. 35.833..., 358333.33..., dan
 89583.33... mungkin dicetak sebagai `35.8333`, `358333`, dan `89583.3`,
-karena `std::cout` menampilkan 6 digit penting. Itu tidak masalah di
+karena `std::cout` menampilkan 6 angka penting. Itu tidak masalah di
 tahap ini. Pemformatan dilakukan berikutnya.
 
 ### Tahap 4: output
@@ -184,7 +184,7 @@ dilakukannya.
 
 Setiap uji butuh enam jawaban. Seperti yang ditunjukkan Bab 8, `printf`
 bisa mengetiknya untukmu. Di sini program yang sudah jadi diuji dengan
-dua perjalanan dari pilihan desain dan tahap 2, dengan mengirim
+dua perjalanan dari tahap 2 dan pilihan desain, dengan mengirim
 jawabannya lewat pipe:
 
 ```bash

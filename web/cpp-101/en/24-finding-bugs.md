@@ -66,6 +66,7 @@ std::cout << *pointer << "\n";  // number is gone
           |                              ^~~~
     exercises/24/06-dangling-scope.cpp:12:13: note: ‘number’ declared here
        12 |         int number = 5;
+          |             ^~~~~~
 
 `-Wdangling-pointer` is part of `-Wall`. It only sees simple cases,
 where everything happens inside one function. If the pointer passes

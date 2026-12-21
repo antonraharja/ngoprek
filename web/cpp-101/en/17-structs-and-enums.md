@@ -9,7 +9,9 @@ in a new type.
 
 Here is a shelf of books kept in two vectors. Element 0 of `titles`
 belongs to element 0 of `pages`, element 1 to element 1, and so on. The
-program sorts the titles:
+program sorts the titles.
+
+From `exercises/17/04-parallel-vectors.cpp`:
 
 ```cpp
 std::vector<std::string> titles = {"Laskar Pelangi", "Dune", "Emma"};
@@ -84,6 +86,8 @@ exception: it starts empty on its own.
 
 ## Using it
 
+From `exercises/17/01-struct.cpp`:
+
 ```cpp
 void print(const Book& book) {
     std::cout << std::format("{} ({} pages){}\n", book.title, book.pages,
@@ -142,7 +146,9 @@ reference when the function only reads it.
 ## Copies and references
 
 A struct variable holds its members directly. Assigning it to another
-variable copies every member, exactly as with an `int`:
+variable copies every member, exactly as with an `int`.
+
+From `exercises/17/08-copies.cpp`:
 
 ```cpp
 struct Player {
@@ -255,6 +261,8 @@ needs exactly one name per member. Add a fourth name to fix it.
 
 A member can have any type: a string, a vector, or another struct.
 
+From `exercises/17/09-team.cpp`:
+
 ```cpp
 struct Player {
     std::string name;
@@ -303,6 +311,8 @@ Each dot or `[]` goes one level deeper.
 
 Algorithms from `std::ranges` accept a **projection**: which part of the
 element to look at.
+
+From `exercises/17/03-sort-structs.cpp`:
 
 ```cpp
 std::vector<Player> players = {{"Keiko", 70}, {"Arif", 95}, {"Sari", 82}};
@@ -450,7 +460,9 @@ change.
 ## The numbers behind an enum
 
 Inside, each value of an enum is a whole number. The first is 0, the
-next 1, and so on. You can choose the numbers yourself:
+next 1, and so on. You can choose the numbers yourself.
+
+From `exercises/17/11-enum-values.cpp`:
 
 ```cpp
 enum class Level { easy = 1, normal = 2, hard = 5 };
@@ -572,7 +584,9 @@ std::cout << open << " tasks open\n";
 ## The older enum
 
 C++ also has an older `enum`, without `class`. You will see it in older
-code and in C libraries:
+code and in C libraries.
+
+From `exercises/17/13-plain-enum.cpp`:
 
 ```cpp
 enum Color { red, green, blue };

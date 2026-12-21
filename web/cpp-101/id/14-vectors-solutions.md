@@ -92,6 +92,7 @@ while (std::cin >> word) {
 for (std::size_t i = words.size(); i > 0; --i) {
     std::cout << words[i - 1] << " ";
 }
+std::cout << "\n";
 ```
 
 Ketik kata-katanya, lalu tekan Ctrl + D di baris kosong.
@@ -278,6 +279,14 @@ dilewati oleh `inside`.
       }
       return count;
   }
+  ```
+
+  `main` memanggilnya untuk satu kotak di tengah dan satu kotak di tepi
+  atas:
+
+  ```cpp
+  std::cout << count_mines(field, 1, 1) << "\n";
+  std::cout << count_mines(field, 0, 1) << "\n";
   ```
 
   ```bash

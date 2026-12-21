@@ -89,6 +89,25 @@ Kamu boleh membiarkannya di sana, atau memindahkannya ke fungsi untuk
 `add` supaya `main` hanya membaca perintahnya. Bagian Petunjuk
 membandingkan keduanya.
 
+Loop di starter adalah
+`while (std::cout << "> " && std::cin >> command)`. Kondisinya
+mencetak prompt lalu membaca perintah, dengan urutan itu:
+
+- `std::cout << "> "` mencetak prompt. Seperti `std::cin >> number` di
+  Bab 10, ia mengembalikan stream-nya, dan stream di dalam kondisi
+  bernilai benar selama stream itu bekerja. Mencetak ke layar hampir
+  tidak pernah gagal, jadi bagian ini bernilai benar.
+- `std::cin >> command` membaca kata berikutnya, dan bernilai benar
+  kalau pembacaannya berhasil.
+- `&&` dievaluasi dari kiri ke kanan, jadi prompt muncul sebelum setiap
+  pembacaan. Kalau input-nya habis (Ctrl + D) atau pembacaannya gagal,
+  kondisinya bernilai salah dan loop-nya berhenti.
+
+Tanpa prompt di dalam kondisi, `main` memerlukan `std::cout << "> ";`
+satu kali sebelum loop dan sekali lagi di akhir isinya, dan `continue`
+yang ditambahkan nanti akan melewati yang kedua. Proyek Bagian 5 dan
+6 memakai loop yang sama.
+
 Coba `finished.cpp` hanya setelah versimu sendiri bekerja, atau kalau
 kamu macet di satu langkah. Bandingkan keduanya sesudahnya: ada lebih
 dari satu solusi yang baik.
@@ -114,7 +133,7 @@ Mengapa container ini, dan bukan yang lain?
   nama, atau dari semua nama secara berurutan. Map menemukan nama
   dengan cepat dan menjaga nama-namanya terurut, jadi `list` mencetaknya
   sesuai abjad tanpa kerja tambahan.
-- **Vector berisi nilai sebagai value-nya.** Seorang siswa bisa punya
+- **Vector sebagai nilai di map.** Seorang siswa bisa punya
   berapa pun nilai, dan urutan penambahannya mungkin penting nanti,
   untuk pengembangan seperti "tampilkan tiga nilai terakhir". Vector
   menyimpan semuanya, berurutan, termasuk yang sama. Set akan

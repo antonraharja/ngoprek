@@ -140,14 +140,17 @@ Two pieces of quoted text cannot be joined with `+` at all. From
           |                            |           const char [6]
           |                            const char [8]
 
-`const char [8]` is the type of `"Hello, "`: 8 characters, the seven you
-see plus an invisible end marker. In Chapter 5 the same kind of text
-showed up as `const char*`. Both names describe quoted text: `const
-char [8]` is the row of characters itself. When it is stored with
-`auto`, or when a number is added to it as in `"Level " + 5`, C++ uses
-only the position of its first character, which is the `const char*`.
-The fix is to make one side a `std::string`. Writing the two pieces as one piece of text,
-`"Hello, Keiko"`, works too.
+Neither side is a `std::string`, so there is no `+` that joins them.
+The fix is to make one side a `std::string`. Writing the two pieces as
+one piece of text, `"Hello, Keiko"`, works too.
+
+*Detail; you can skip this paragraph on a first reading.* `const char
+[8]` is the type of `"Hello, "`: 8 characters, the seven you see plus
+an invisible end marker. In Chapter 5 the same kind of text showed up
+as `const char*`. Both names describe quoted text: `const char [8]` is
+the row of characters itself. When it is stored with `auto`, or when a
+number is added to it as in `"Level " + 5`, C++ uses only the position
+of its first character, which is the `const char*`.
 
 ## Comparing strings
 
@@ -318,6 +321,12 @@ leaves the original as it was. `text.substr(0, 5);` on a line of its own
 does nothing useful, because the new string is thrown away at once.
 Store it, as in `std::string start = text.substr(0, 5);`, or print it.
 g++ 15 warns about the line on its own with `ignoring return value`.
+
+`std::string line(10, '-');` writes the starting value a fourth way,
+next to the three in Chapter 5: the values in parentheses are handed to
+`std::string`, which builds the text from them, here 10 copies of `-`.
+Braces do not do the same thing: `std::string line{10, '-'};` makes a
+string of only two characters, the one with code 10 and `-`.
 
 ## Text and numbers
 
@@ -499,7 +508,7 @@ the text with the same number of stars.
 
 Open `exercises/07/homework/04-swap-names.cpp`. Turn `Tanaka, Keiko`
 into `Keiko Tanaka`. It must work for any name written as
-`Last, First`.
+`Last, First` (last name, comma, first name).
 :::
 
 Stuck or finished? Open the

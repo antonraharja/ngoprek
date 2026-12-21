@@ -84,7 +84,7 @@ int main() {
     after swap_values: 2 1
 
 Kedua fungsi punya isi yang persis sama. Hanya tipe parameternya yang
-berbeda, dan bersama itu hasilnya. Standard library sudah menyediakan
+berbeda, dan karena itu hasilnya juga berbeda. Standard library sudah menyediakan
 fungsi ini sebagai `std::swap`, di `<utility>`.
 
 ## Apa itu reference

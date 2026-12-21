@@ -87,8 +87,9 @@ int main() {
           |                                     ;
 
 All four messages point at line 11, so they come from one mistake on
-that line. Start with the first one, as Chapter 4 says, but here it
-only shows a result: the `\` of `\n` is outside any string. The last
+that line. The usual rule, which Chapter 4 explains, is to start with
+the first one, but here it only shows a result: the `\` of `\n` is
+outside any string. The last
 message shows the cause. The quote after `smooth,` was not escaped, so
 it ended the string. The compiler then sees the word `said` outside any string, as if it were
 code, and expects a `;` before it. The two messages about a
@@ -111,39 +112,41 @@ the sum after its own `<<`.
 #include <iostream>
 
 int main() {
-    std::cout << "Noodles\t" << 12000 << "\n";
+    std::cout << "Noodles\t\t" << 12000 << "\n";
     std::cout << "Iced tea\t" << 8500 << "\n";
-    std::cout << "Total\t" << 12000 + 8500 << "\n";
+    std::cout << "Total\t\t" << 12000 + 8500 << "\n";
     return 0;
 }
 ```
 
 Output:
 
-    Noodles	12000
+    Noodles		12000
     Iced tea	8500
-    Total	20500
+    Total		20500
 
-The prices do not line up. A tab moves to the next multiple of eight
-columns, and `Iced tea` is already eight characters long, so its price
-lands one stop further. Chapter 8 shows how to set exact column widths.
+A tab moves to the next multiple of eight columns. `Iced tea` is
+already eight characters long, so its one tab moves on to the second
+stop, 16 characters from the left edge. `Noodles` and `Total` are
+shorter, and one tab would only take them to the first stop, so they
+get a second tab, `"Noodles\t\t"` and `"Total\t\t"`. Now all three
+prices start at the second stop.
 
-With tabs alone you could fix it by giving the other two lines a second
-tab, `"Noodles\t\t"` and `"Total\t\t"`. That works for these three
-names, and breaks again as soon as one name is sixteen characters or
-longer. A tab only lines things up when you know the length of every
-word in advance.
+That works for these three names, and breaks again as soon as one name
+is sixteen characters or longer. A tab only lines things up when you
+know the length of every word in advance. Chapter 8 shows how to set
+exact column widths.
 
 **A wrong attempt.** `exercises/03/homework/solutions/03-receipt-wrong.cpp`
 writes the total in quotes:
 
 ```cpp
-std::cout << "Total\t" << "12000 + 8500" << "\n";
+std::cout << "Total\t\t" << "12000 + 8500" << "\n";
 ```
 
-    Noodles	12000
+    Noodles		12000
     Iced tea	8500
-    Total	12000 + 8500
+    Total		12000 + 8500
 
 The program printed exactly what was between the quotes. Text in
 quotes is never calculated. The problem asked for the program to do the

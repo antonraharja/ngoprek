@@ -88,8 +88,9 @@ int main() {
           |                                     ;
 
 Keempat pesan menunjuk ke baris 11, jadi semuanya berasal dari satu
-kesalahan di baris itu. Mulailah dari pesan pertama, seperti kata Bab 4,
-tetapi di sini pesan itu hanya menunjukkan akibatnya: `\` dari `\n`
+kesalahan di baris itu. Aturan biasanya, yang dijelaskan Bab 4, adalah
+mulai dari pesan pertama, tetapi di sini pesan itu hanya menunjukkan
+akibatnya: `\` dari `\n`
 berada di luar string. Pesan terakhir menunjukkan penyebabnya. Tanda
 kutip setelah `smooth,` tidak di-escape, jadi tanda kutip itu
 mengakhiri string. Compiler lalu melihat kata `said` di
@@ -115,40 +116,41 @@ penjumlahannya setelah `<<` tersendiri.
 #include <iostream>
 
 int main() {
-    std::cout << "Noodles\t" << 12000 << "\n";
+    std::cout << "Noodles\t\t" << 12000 << "\n";
     std::cout << "Iced tea\t" << 8500 << "\n";
-    std::cout << "Total\t" << 12000 + 8500 << "\n";
+    std::cout << "Total\t\t" << 12000 + 8500 << "\n";
     return 0;
 }
 ```
 
 Output:
 
-    Noodles	12000
+    Noodles		12000
     Iced tea	8500
-    Total	20500
+    Total		20500
 
-Harganya tidak rata. Tab pindah ke kelipatan delapan kolom berikutnya, dan
-`Iced tea` sudah sepanjang delapan karakter, jadi harganya jatuh satu
-perhentian lebih jauh. Bab 8 menunjukkan cara mengatur lebar kolom dengan
-tepat.
+Tab pindah ke kelipatan delapan kolom berikutnya. `Iced tea` sudah
+sepanjang delapan karakter, jadi satu tab-nya pindah ke stop kedua, 16
+karakter dari tepi kiri. `Noodles` dan `Total` lebih pendek, dan satu
+tab hanya membawanya ke stop pertama, jadi keduanya diberi tab kedua,
+`"Noodles\t\t"` dan `"Total\t\t"`. Sekarang ketiga harga mulai di
+stop kedua.
 
-Dengan tab saja kamu bisa memperbaikinya dengan memberi dua baris
-lainnya tab kedua, `"Noodles\t\t"` dan `"Total\t\t"`. Itu berhasil
-untuk ketiga nama ini, dan rusak lagi begitu ada nama yang panjangnya
-enam belas karakter atau lebih. Tab hanya bisa meratakan kalau kamu
-sudah tahu panjang setiap kata sebelumnya.
+Itu berhasil untuk ketiga nama ini, dan rusak lagi begitu ada nama yang
+panjangnya enam belas karakter atau lebih. Tab hanya bisa meratakan
+kalau kamu sudah tahu panjang setiap kata sebelumnya. Bab 8 menunjukkan
+cara mengatur lebar kolom dengan tepat.
 
 **Percobaan yang salah.** `exercises/03/homework/solutions/03-receipt-wrong.cpp`
 menulis totalnya di dalam tanda kutip:
 
 ```cpp
-std::cout << "Total\t" << "12000 + 8500" << "\n";
+std::cout << "Total\t\t" << "12000 + 8500" << "\n";
 ```
 
-    Noodles	12000
+    Noodles		12000
     Iced tea	8500
-    Total	12000 + 8500
+    Total		12000 + 8500
 
 Program mencetak persis apa yang ada di antara tanda kutip. Teks di
 dalam tanda kutip tidak pernah dihitung. Soalnya meminta program yang

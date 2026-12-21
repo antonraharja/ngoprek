@@ -3,7 +3,9 @@
 // Compile: g++ -std=c++20 -Wall -Wextra -pedantic -o replace-loops exercises/16/homework/03-replace-loops.cpp
 // Run:     ./replace-loops
 
+#include <algorithm>
 #include <iostream>
+#include <numeric>
 #include <vector>
 
 int main() {

@@ -12,6 +12,16 @@ depending on the data. That makes testing more important: a program can
 work for one input and be wrong for another, so you have to try inputs
 that take each path.
 
+The chapter has many small rules. The ones the rest of the book uses
+are: an `if`, `else if`, `else` chain and testing its edges, the
+comparison operators, `&&`, `||` and `!` with short-circuit evaluation,
+`switch` with `break`, and the conditional operator. The `if` with its
+own variable comes back in Chapter 21. Three parts only add detail: the
+note on comparing two string literals, the paragraph on `if (count)`,
+and the section "A variable inside a case". They are marked; skip them
+on a first reading if the chapter feels like a lot. The homework does
+not need them.
+
 ## if, else if, else
 
 From `exercises/09/01-ticket.cpp`:
@@ -181,6 +191,12 @@ std::cout << "apple == Apple:  " << (fruit == "Apple") << "\n";
     'B' < 'a':       true
     apple == Apple:  false
 
+`fruit` is a `std::string`, so the lines with `fruit` compare text. The
+`app` and `10` lines have no variable. `std::string("app")` makes a
+`std::string` from the literal on the spot: a value without a name,
+which is gone at the end of the line. Without it, both sides would be
+string literals, and the note below shows why that does not work.
+
 - `apple` and `apricot` share `ap`. At the third character, `p` comes
   before `r`, so `apple` is smaller.
 - `app` is the beginning of `apple`. The shorter one comes first.
@@ -193,6 +209,7 @@ std::cout << "apple == Apple:  " << (fruit == "Apple") << "\n";
 - `==` is exact. `apple` and `Apple` differ.
 
 ::: warn
+*Detail; you can skip this paragraph on a first reading.*
 `"apple" < "banana"` with two string literals and no `std::string`
 does not compare the text. It compares where the two literals happen to
 be stored in memory. g++ warns about it with `-Wall`, and C++20 marks it
@@ -225,7 +242,8 @@ That program prints `You win with 10` when the score was 0: it stored 10
 in `score`, and any number except 0 counts as true. The warning is the
 only sign, and you only get it with `-Wall`.
 
-The rule "any number except 0 is true" is older than `bool`, and C++
+*Detail; you can skip this paragraph on a first reading.* The rule
+"any number except 0 is true" is older than `bool`, and C++
 keeps it. So `if (count)` means `if (count != 0)`. It is legal, but the
 long form says what you mean.
 
@@ -264,8 +282,8 @@ All four combinations for `&&` and `||`:
 ### Which part is done first
 
 `&&` is done before `||`, just as `*` is done before `+`. So
-`a || b && c` means `a || (b && c)`. The program above relies on that,
-but writes the parentheses anyway. Do the same: when you mix `&&` and
+`a || b && c` means `a || (b && c)`. The program above would work
+without the parentheses, but writes them anyway. Do the same: when you mix `&&` and
 `||`, add parentheses. g++ warns when you leave them out, and the
 solutions page of this chapter shows that warning.
 
@@ -323,7 +341,7 @@ matters.
 ### Ranges
 
 A range needs two comparisons. `0 <= x <= 10` looks right, compiles,
-and does not do what it says:
+and does not do what it says. From `exercises/09/07-chained-range.cpp`:
 
 ```cpp
 int x = 50;
@@ -466,7 +484,8 @@ the end of the `switch`. The labels themselves do not stop anything.
 
 ### A missing break
 
-Here is the same program with every `break` taken out:
+Here is the same program with every `break` taken out. From
+`exercises/09/10-fallthrough.cpp`:
 
 ```cpp
 switch (key) {
@@ -523,9 +542,14 @@ is where the `break` is missing.
 
 For strings, use a chain of `if` and `else if` with `==`.
 
+### A variable inside a case
+
+*Detail; you can skip this section on a first reading.*
+
 A variable created in a `case` is a second trap. The case labels are
 jump targets, and jumping past the line that gives a variable its
-starting value is not allowed:
+starting value is not allowed. From
+`exercises/09/12-case-variable.cpp`:
 
 ```cpp
 switch (level) {
@@ -607,7 +631,7 @@ Output:
     That is not many.
 
 Inside a `std::cout` line, put the whole thing in parentheses, as in the
-second line. Without them, C++ does the `<<` before the `?`, and the
+last line. Without them, C++ does the `<<` before the `?`, and the
 line either does not compile or does not mean what you want.
 
 Use it for small choices only. Both values should be of the same kind,

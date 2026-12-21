@@ -597,15 +597,15 @@ yang lolos. Meskipun begitu, fungsinya salah. Baca komentar di
 ### Soal 3 — Uji fungsimu sendiri
 
 Ambil `is_palindrome` dari Bab 12 atau `trim` dari Bab 13. Buat folder
-berisi header, source file, test, dan `CMakeLists.txt`.
+berisi header, source file, test, dan `CMakeLists.txt`. Tidak ada kode
+solusi untuk soal ini: test buatanmu yang menjadi jurinya.
 
 ### Tantangan — Test lebih dulu
 
 Tulis test untuk fungsi `std::string to_roman(int number)`, yang mengubah
 4 menjadi `IV` dan 2026 menjadi `MMXXVI`. Putuskan apa yang harus terjadi
-untuk 0. Baru setelah itu tulis fungsinya. Tidak ada kode solusi untuk
-Soal 3: test buatanmu yang menjadi jurinya. Untuk Tantangan, halaman
-solusi menunjukkan salah satu jawaban yang mungkin.
+untuk 0. Baru setelah itu tulis fungsinya. Halaman solusi menunjukkan
+salah satu jawaban yang mungkin.
 :::
 
 Macet atau sudah selesai? Buka

@@ -8,7 +8,9 @@ masalah: tidak boleh ada kode yang bisa mengisi saldo sesukanya. Sebuah
 ## Mengapa struct tidak cukup
 
 Berikut sebuah rekening sebagai struct, dengan fungsi yang memeriksa
-setiap penarikan:
+setiap penarikan.
+
+Dari `exercises/18/04-open-account.cpp`:
 
 ```cpp
 struct Account {
@@ -47,6 +49,8 @@ mematuhinya. Aturan itu butuh tipe yang membuat semua cara lain tidak
 mungkin dilakukan.
 
 ## Class dengan aturan
+
+Dari `exercises/18/01-account.cpp`:
 
 ```cpp
 class Account {
@@ -284,7 +288,9 @@ object.
 ## explicit
 
 `explicit` mencegah compiler mengubah sebuah nilai menjadi object secara
-tidak sengaja. Berikut class tanpa `explicit`:
+tidak sengaja. Berikut class tanpa `explicit`.
+
+Dari `exercises/18/07-implicit.cpp`:
 
 ```cpp
 class Die {
@@ -336,7 +342,9 @@ kamu inginkan.
 Invariant untuk `Account` sederhana. Berikut class yang butuh kerja
 lebih: jam yang menunjukkan waktu dalam sehari. Di dalamnya, jam ini
 menyimpan jumlah menit sejak tengah malam, dan invariant-nya adalah
-"selalu dari 0 sampai 1439":
+"selalu dari 0 sampai 1439".
+
+Dari `exercises/18/09-clock.cpp`:
 
 ```cpp
 class Clock {
@@ -426,10 +434,12 @@ tempat, dipercaya di semua tempat lain.
 
 ## Menyembunyikan detail
 
+Dari `exercises/18/03-dice.cpp`:
+
 ```cpp
-class Dice {
+class Die {
 public:
-    explicit Dice(int sides) : distribution_(1, sides) {}
+    explicit Die(int sides) : distribution_(1, sides) {}
 
     int roll() { return distribution_(generator_); }
 
@@ -439,10 +449,23 @@ private:
 };
 ```
 
+```cpp
+int main() {
+    Die die(6);
+    Die big_die(20);
+    std::cout << die.roll() << " " << die.roll() << " " << big_die.roll() << "\n";
+    return 0;
+}
+```
+
+    2 4 20
+
+Angkanya berubah setiap kali program dijalankan.
+
 `std::random_device{}()` adalah seed dari Bab 11 dalam satu ekspresi.
 `std::random_device{}` membuat `random_device` sementara tanpa nama, dan
 `()` setelahnya meminta satu angka darinya. Generator-nya mulai dari
-angka itu. Object sementara itu langsung dihapus setelahnya; ia hanya
+angka itu. Object sementara itu langsung dihancurkan setelahnya; ia hanya
 dibutuhkan sekali.
 
 Bandingkan dengan Bab 11. Semua bagian dari `<random>` ada di dalam, dan
@@ -509,8 +532,8 @@ gagal, dan mengapa?
 ### Soal 1 — Penghitung
 
 Buka `exercises/18/homework/01-counter.cpp`. Tulis class `Counter` dengan
-`increment()`, `reset()`, dan `value()`. Nilainya harus tidak mungkin
-diubah menjadi nilai lain dari luar.
+`increment()`, `reset()`, dan `value()`. Kode di luar class tidak boleh
+bisa mengubah nilainya menjadi nilai lain.
 
 ### Soal 2 — Termostat
 

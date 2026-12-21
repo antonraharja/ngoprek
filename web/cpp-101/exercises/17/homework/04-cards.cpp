@@ -3,7 +3,12 @@
 // Compile: g++ -std=c++20 -Wall -Wextra -pedantic -o cards exercises/17/homework/04-cards.cpp
 // Run:     ./cards
 
+#include <algorithm>
 #include <iostream>
+#include <random>
+#include <ranges>
+#include <string>
+#include <vector>
 
 // TODO: an enum class Suit, a struct Card, a function make_deck, and a
 // function to print a card.

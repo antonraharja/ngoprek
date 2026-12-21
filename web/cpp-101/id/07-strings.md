@@ -147,15 +147,19 @@ Dua potong teks dalam tanda kutip sama sekali tidak bisa digabung dengan
           |                            |           const char [6]
           |                            const char [8]
 
-`const char [8]` adalah tipe dari `"Hello, "`: 8 karakter, tujuh yang
-terlihat ditambah satu penanda akhir yang tidak terlihat. Di Bab 5, teks
-yang sama jenisnya muncul sebagai `const char*`. Kedua nama itu
+Tidak ada sisi yang berupa `std::string`, jadi tidak ada `+` yang bisa
+menggabungkan keduanya. Perbaikannya adalah menjadikan salah satu
+sisinya `std::string`. Menulis kedua potong itu sebagai satu teks,
+`"Hello, Keiko"`, juga berhasil.
+
+*Detail; paragraf ini boleh kamu lewati pada bacaan pertama.* `const
+char [8]` adalah tipe dari `"Hello, "`: 8 karakter, tujuh yang terlihat
+ditambah satu penanda akhir yang tidak terlihat. Di Bab 5, teks yang
+sama jenisnya muncul sebagai `const char*`. Kedua nama itu
 menggambarkan teks dalam tanda kutip: `const char [8]` adalah deretan
 karakternya sendiri. Saat teks itu disimpan dengan `auto`, atau saat
 sebuah angka ditambahkan kepadanya seperti di `"Level " + 5`, C++ hanya
 memakai posisi karakter pertamanya, yaitu `const char*`.
-Perbaikannya adalah menjadikan salah satu sisinya `std::string`. Menulis
-kedua potong itu sebagai satu teks, `"Hello, Keiko"`, juga berhasil.
 
 ## Membandingkan string
 
@@ -330,6 +334,13 @@ barisnya sendiri tidak berguna, karena string barunya langsung dibuang.
 Simpan hasilnya, seperti di `std::string start = text.substr(0, 5);`,
 atau cetak. g++ 15 memberi warning untuk baris seperti itu dengan
 `ignoring return value`.
+
+`std::string line(10, '-');` menulis nilai awal dengan cara keempat,
+selain tiga cara di Bab 5: nilai di dalam tanda kurung diberikan ke
+`std::string`, yang membuat teksnya dari nilai itu, di sini 10 salinan
+`-`. Kurung kurawal tidak melakukan hal yang sama: `std::string
+line{10, '-'};` membuat string yang hanya berisi dua karakter, karakter
+berkode 10 dan `-`.
 
 ## Teks dan angka
 

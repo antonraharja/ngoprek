@@ -220,7 +220,7 @@ covers every score that passed none of the tests.
 
 If a function that should return a value can reach its end without a
 `return`, the compiler warns you. Do not ignore that warning. Here zero
-is forgotten:
+is forgotten. From `exercises/12/06-missing-return.cpp`:
 
 ```cpp
 int sign(int number) {
@@ -230,6 +230,11 @@ int sign(int number) {
     if (number < 0) {
         return -1;
     }
+}
+
+int main() {
+    std::cout << sign(5) << " " << sign(-3) << " " << sign(0) << "\n";
+    return 0;
 }
 ```
 

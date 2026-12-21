@@ -4,6 +4,7 @@
 // Run:     ./no-delete
 
 #include <iostream>
+#include <memory>
 #include <string>
 
 struct Player {

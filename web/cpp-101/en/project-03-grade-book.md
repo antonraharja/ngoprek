@@ -86,6 +86,25 @@ In the starter, `main` still reads the name and the score of `add`
 itself. You can leave that there, or move it into the function for
 `add` so that `main` only reads the command. The hints compare the two.
 
+The loop in the starter is
+`while (std::cout << "> " && std::cin >> command)`. Its condition prints
+the prompt and reads the command, in that order:
+
+- `std::cout << "> "` prints the prompt. Like `std::cin >> number` in
+  Chapter 10, it gives back the stream, and a stream in a condition is
+  true while it works. Printing to the screen practically never fails,
+  so this part is true.
+- `std::cin >> command` reads the next word, and is true if that
+  worked.
+- `&&` evaluates left to right, so the prompt appears before every
+  read. When the input ends (Ctrl + D) or the read fails, the condition
+  is false and the loop stops.
+
+Without the prompt in the condition, `main` would need
+`std::cout << "> ";` once before the loop and again at the end of the
+body, and a `continue` added later would skip the second one. The
+projects of Parts 5 and 6 use the same loop.
+
 Try `finished.cpp` only after your own version works, or when you are
 stuck on one step. Compare the two afterwards: there is more than one
 good solution.

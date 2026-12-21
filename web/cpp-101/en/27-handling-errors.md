@@ -80,6 +80,8 @@ int main() {
 
 - `std::nullopt` means nothing.
 - An optional in a condition is true when it has a value.
+- The `if` declares `number` in its condition, the same form as `player`
+  in Chapter 21, so `number` exists only inside the `if` and its `else`.
 - `*number` is the value. Using it on an empty optional is undefined
   behaviour, so check first.
 - `value_or(0)` gives the value, or 0 if there is none.
@@ -184,7 +186,8 @@ if (error != std::errc{} || stopped != end) {
 - `auto [stopped, error] = ...` is a structured binding, as in Chapter
   15: it gives both members a name.
 - `std::errc{}` is the error code for "no error". Any other value means
-  that no number could be read.
+  that no `int` could be read: there is no number at the start, or the
+  number does not fit in an `int`.
 - `stopped != end` means characters were left over after the number.
 
 If either is the case, there is no `int`, and the function returns

@@ -192,8 +192,12 @@ if (!file) {
 }
 ```
 
+`rm -f notes.txt` removes the notes of earlier runs, so the list starts
+empty:
+
 ```bash
 g++ -std=c++20 -Wall -Wextra -pedantic -o notes exercises/28/homework/solutions/03-notes.cpp
+rm -f notes.txt
 ./notes "buy milk"
 ./notes "call Arif"
 ./notes
@@ -254,8 +258,8 @@ exactly what it was told.
 
 - Testing `file` right after opening and never after writing. A full
   disk would then go unnoticed.
-- Joining all arguments into one note. It looks friendly, but `./notes
-  buy  milk` with two spaces would be saved with one, and a `*` would
+- Joining all arguments into one note. It looks friendly, but with two spaces between
+  `buy` and `milk`, the note would be saved with one, and a `*` would
   be replaced by file names before the program sees it. Quotes are the
   honest way.
 

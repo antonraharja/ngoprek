@@ -162,7 +162,7 @@ for (const Contact& contact : contacts) {
     }
 }
 
-const Contact& oldest = std::ranges::max(contacts, {}, &Contact::age);
+Contact oldest = std::ranges::max(contacts, {}, &Contact::age);
 std::cout << "oldest: " << oldest.name << "\n";
 ```
 
@@ -170,9 +170,11 @@ std::cout << "oldest: " << oldest.name << "\n";
     Sari
     oldest: Arif
 
-`oldest` adalah sebuah `const Contact&`: reference ke elemen di dalam
-vector, bukan copy. Di sini itu aman karena vector-nya hidup sampai
-akhir `main` dan tidak diubah di antaranya.
+`oldest` adalah sebuah `Contact`, bukan reference: `std::ranges::max`
+pada sebuah range mengembalikan copy dari elemen terbesar. Untuk
+mendapatkan elemen di dalam vector itu sendiri, pakai
+`std::ranges::max_element`, yang menerima argumen yang sama dan
+mengembalikan iterator ke elemen itu.
 
 Tanpa projection, kamu menulis pencariannya sendiri: mulai dari
 `contacts[0]`, lalu ganti setiap kali ada kontak yang lebih tua. Loop

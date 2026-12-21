@@ -2,9 +2,9 @@
 
 You need three things: a C++ compiler, an editor, and a terminal. This
 book uses g++ on Linux. On Windows, Linux runs inside **WSL2** (Windows
-Subsystem for Linux). After step 1, the work is the same on both. Only
-step 5 (the editor) and step 6 (where the downloaded zip file is) have
-a separate part for Windows.
+Subsystem for Linux). After step 1, the work is the same on both.
+Steps 2 to 4 have short notes for Windows, and step 5 (the editor) and
+step 6 (where the downloaded zip file is) have a separate part for it.
 
 - **You use Linux:** start at step 2.
 - **You use Windows 10 or 11:** start at step 1.
@@ -17,9 +17,9 @@ The three tools have separate jobs:
 | Editor | where you write and change the source code | VS Code |
 | Terminal | where you type commands: compile, run, move between folders | bash, inside Ubuntu |
 
-Many tutorials use one large program, an IDE (integrated development environment), that
-hides the compiler
-and the terminal behind buttons. This book keeps them visible. You see
+Many tutorials use an IDE (integrated development environment): one
+large program that hides the compiler and the terminal behind
+buttons. This book keeps them visible. You see
 the exact command that compiles your program and every message the
 compiler prints, and that makes errors much easier to understand.
 
@@ -42,9 +42,11 @@ Update brings older Windows 10 versions up to date.
    administrator**, and answer **Yes**.
 2. Type this command and press **Enter**:
 
-        wsl --install
+   ```powershell
+   wsl --install
+   ```
 
-    It turns on WSL2 and downloads **Ubuntu**, a Linux system.
+   It turns on WSL2 and downloads **Ubuntu**, a Linux system.
 
 3. Restart the computer when it finishes.
 4. Open **Ubuntu** from the Start menu. The first time, it asks you to
@@ -132,11 +134,12 @@ comes back before you paste the next line.
 
 How to paste depends on the terminal:
 
-- **Linux terminals and Windows Terminal** (the default on Windows 11):
+- **Linux terminals and Windows Terminal** (the default on Windows 11
+  version 22H2 and later):
   **Ctrl + Shift + V**. Plain Ctrl + V does not paste in most Linux
   terminals.
-- **The Ubuntu window on Windows 10**, which opens in the old console
-  window: **right-click** pastes. Ctrl + Shift + V works only after you
+- **The Ubuntu window on Windows 10 and older Windows 11**, which opens
+  in the old console window: **right-click** pastes. Ctrl + Shift + V works only after you
   turn on **Use Ctrl+Shift+C/V as Copy/Paste** in the window's
   **Properties** (right-click the title bar).
 
@@ -341,7 +344,7 @@ looking.
 **Ctrl + C** in a terminal does not copy. It stops the running
 program. In Linux terminals and Windows Terminal, copy is
 **Ctrl + Shift + C** and paste is **Ctrl + Shift + V**. In the old
-console window of Windows 10, select the text and right-click to copy,
+console window, select the text and right-click to copy,
 and right-click again to paste, unless you turned on Ctrl + Shift + C/V
 in its Properties (step 2).
 :::
@@ -412,8 +415,9 @@ colours, completion and error marks.
 
 The error marks need one setting. Unless told otherwise, the extension
 checks your code as C++17, the standard g++ uses when no `-std` option
-is given, so it puts red marks under C++20 code such as `std::format`
-that g++ compiles without a complaint. Press **Ctrl + ,** (comma) to
+is given, so it puts red marks under C++20 code that g++ compiles
+without a complaint, such as the `std::format` used from Chapter 8.
+Press **Ctrl + ,** (comma) to
 open the settings, type `cppStandard` in the search box, and choose
 `c++20` under **C_Cpp > Default: Cpp Standard**.
 
@@ -450,6 +454,10 @@ the working folder. On Linux:
 cd ~/Workspace/cpp
 unzip ~/Downloads/cpp-101-files.zip
 ```
+
+When the system language of Ubuntu is not English, the downloads
+folder has another name, for example `~/Unduhan` in Indonesian. Use
+that name instead of `Downloads` in the command.
 
 On WSL2 the file is in your Windows Downloads folder:
 

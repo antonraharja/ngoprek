@@ -6,9 +6,9 @@
 #include <iostream>
 #include <random>
 
-class Dice {
+class Die {
 public:
-    explicit Dice(int sides) : distribution_(1, sides) {}
+    explicit Die(int sides) : distribution_(1, sides) {}
 
     int roll() { return distribution_(generator_); }
 
@@ -18,8 +18,8 @@ private:
 };
 
 int main() {
-    Dice die(6);
-    Dice big_die(20);
+    Die die(6);
+    Die big_die(20);
     std::cout << die.roll() << " " << die.roll() << " " << big_die.roll() << "\n";
     return 0;
 }

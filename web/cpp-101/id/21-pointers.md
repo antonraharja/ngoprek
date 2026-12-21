@@ -222,7 +222,7 @@ daripada `*`. Di dalam kondisi, pointer dianggap `true` kalau isinya
 bukan `nullptr`.
 
 `if` itu mendeklarasikan `player` di dalam kondisinya. Ini bentuk yang
-lebih pendek dari `if (auto at = email.find('@'); at != std::string::npos)`
+lebih pendek dari `if (auto at_sign = email.find('@'); at_sign != std::string::npos)`
 di Bab 9: tanpa `;` dan tanpa pengujian terpisah, variabel baru itu
 sendiri yang menjadi kondisinya. Seperti di Bab 9, `player` hanya ada di
 dalam `if` dan `else`-nya.
@@ -563,7 +563,9 @@ supaya `first` valid saat dipakai.
 Buka `exercises/21/homework/04-timer.cpp`. Program itu mengukur berapa
 lama sebuah loop berjalan. Tulis class `Timer` yang menyimpan waktu di
 constructor-nya dan mencetak waktu yang sudah lewat di destructor-nya.
-Setelah itu, `main` hanya perlu `Timer timer("sum");` di awal.
+Setelah itu, `main` hanya perlu `Timer timer("sum");` di awal. Member
+yang menyimpan waktu itu bertipe sama dengan nilai yang dikembalikan
+`now()`, yaitu `std::chrono::steady_clock::time_point`.
 :::
 
 Macet atau sudah selesai? Buka

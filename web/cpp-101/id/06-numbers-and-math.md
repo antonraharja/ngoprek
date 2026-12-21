@@ -414,7 +414,7 @@ sebuah `bool`, jadi dengan `std::boolalpha` jawabannya dicetak sebagai
 `true` atau `false`. Bab 7 membandingkan string dengannya, dan Bab 9
 menunjukkan semua perbandingan.
 
-**`int` punya nilai terbesar**, sekitar 2,1 miliar di sistem yang dipakai
+**`int` punya nilai terbesar**, sekitar 2.1 miliar di sistem yang dipakai
 buku ini. Melewatinya disebut **overflow**. Untuk `int` itu undefined
 behaviour, jadi hasilnya tidak bisa dipercaya. Untuk angka yang lebih
 besar pakai `std::int64_t` dari `<cstdint>`, yang mencapai sekitar 9
@@ -422,17 +422,17 @@ kuintiliun (angka 9 diikuti 18 nol). Tanda `'` di `8'000'000'000` hanya
 membantu pembaca.
 
 *Detail; paragraf ini boleh kamu lewati pada bacaan pertama.* Dari mana
-angka 2,1 miliar itu? `int` punya 32 bit. Satu bit dipakai
+angka 2.1 miliar itu? `int` punya 32 bit. Satu bit dipakai
 untuk tanda, sehingga tersisa 31 untuk nilainya, dan 2 pangkat 31 adalah
-2.147.483.648. Karena 0 juga butuh salah satu nilai itu, `int` terbesar
-adalah 2.147.483.647. `std::int64_t` punya 64 bit, jadi batasnya 2
+2147483648. Karena 0 juga butuh salah satu nilai itu, `int` terbesar
+adalah 2147483647. `std::int64_t` punya 64 bit, jadi batasnya 2
 pangkat 63, dikurangi 1.
 
 | Tipe | Byte | Rentang, kira-kira | Dipakai untuk |
 |---|---|---|---|
-| `int` | 4 | -2,1 miliar sampai 2,1 miliar | hitungan, skor, kebanyakan bilangan bulat |
-| `std::int64_t` | 8 | -9,2 kuintiliun sampai 9,2 kuintiliun | jumlah penduduk, uang dalam satuan kecil, milidetik |
-| `double` | 8 | sampai sekitar 10 pangkat 308, dengan 15 sampai 16 digit penting | ukuran, rata-rata, apa pun yang punya desimal |
+| `int` | 4 | -2.1 miliar sampai 2.1 miliar | hitungan, skor, kebanyakan bilangan bulat |
+| `std::int64_t` | 8 | -9.2 kuintiliun sampai 9.2 kuintiliun | jumlah penduduk, uang dalam satuan kecil, milidetik |
+| `double` | 8 | sampai sekitar 10 pangkat 308, dengan 15 sampai 16 angka penting | ukuran, rata-rata, apa pun yang punya desimal |
 
 Kalau compiler bisa melihat sebuah overflow, compiler memberi warning.
 `exercises/06/11-overflow-warning.cpp` mencetak `2147483647 + 1`:
@@ -455,7 +455,7 @@ pernah terjadi dan mengoptimalkan program berdasarkan anggapan itu. Jadi
 kalau optimisasi dinyalakan, perhitungan yang mengalami overflow bisa
 memberi hasil yang sama sekali tidak masuk akal.
 
-**`double` tidak persis.** Tipe ini punya sekitar 16 digit penting dan
+**`double` tidak persis.** Tipe ini punya sekitar 16 angka penting dan
 tidak bisa menyimpan 0.1 dengan persis, sama seperti kamu tidak bisa
 menulis 1/3 dengan persis dalam desimal. Jadi `0.1 + 0.2` tidak persis
 `0.3`. Ada dua kebiasaan yang mengikutinya:
@@ -469,7 +469,7 @@ menulis 1/3 dengan persis dalam desimal. Jadi `0.1 + 0.2` tidak persis
 
 ### Melihat kesalahan di dalam double
 
-`std::cout` biasanya mencetak 6 digit penting, dan itu menyembunyikan
+`std::cout` biasanya mencetak 6 angka penting, dan itu menyembunyikan
 kesalahannya. `std::setprecision(17)` dari `<iomanip>` menampilkan lebih
 banyak. Dari `exercises/06/12-precision.cpp`:
 
@@ -495,7 +495,7 @@ Output:
     big + 1 == big: true
     total: 59.97
 
-Baris keempat menunjukkan batas sekitar 16 digit penting itu. 10
+Baris keempat menunjukkan batas sekitar 16 angka penting itu. 10
 kuadriliun punya 17 digit. Menambahkan 1 akan mengubah digit ke-17,
 yang tidak disimpan oleh `double`, jadi `big + 1` adalah angka yang sama
 dengan `big`.

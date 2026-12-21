@@ -34,10 +34,10 @@ punya bagian-bagian yang dimiliki setiap program C++ di buku ini: baris
 `return`. Bab ini membahas masing-masing, lalu menunjukkan cara
 mencetak lebih dari satu baris dan karakter yang sulit diketik.
 
-Bab ini punya empat gagasan yang kamu butuhkan untuk sisa buku:
+Bab ini punya lima gagasan yang kamu butuhkan untuk sisa buku:
 bagian-bagian program yang disebut di atas, meng-compile lagi setelah
-setiap perubahan, mencetak dengan `<<` dan `\n`, serta escape sequence
-seperti `\"` dan `\\`. Dua bagian hanya menambah detail: bagian "Apa
+setiap perubahan, mencetak dengan `<<` dan `\n`, escape sequence
+seperti `\"` dan `\\`, serta komentar. Dua bagian hanya menambah detail: bagian "Apa
 yang dibuat compiler" dan paragraf tentang raw string yang diakhiri
 karakter pilihanmu sendiri. Keduanya ditandai; lewati saja pada bacaan
 pertama kalau bab ini terasa berat. PR-nya tidak membutuhkannya.
@@ -72,16 +72,15 @@ lagi.
 
 Program adalah salinan dari isi source pada saat kamu meng-compile-nya.
 Mengubah source tidak mengubah programnya. Sesi ini menyalin contohnya,
-meng-compile dan menjalankannya, lalu mengubah salinannya:
+meng-compile dan menjalankannya, lalu mengubah salinannya. `cp`
+menyalin file: di sini `exercises/03/01-hello.cpp` menjadi file baru
+`greet.cpp` di folder saat ini, jadi contohnya sendiri tetap utuh.
 
 ```bash
 cp exercises/03/01-hello.cpp greet.cpp
 g++ -std=c++20 -Wall -Wextra -pedantic -o greet greet.cpp
 ./greet
 ```
-
-`cp` menyalin file: di sini `exercises/03/01-hello.cpp` menjadi file
-baru `greet.cpp` di folder saat ini, jadi contohnya sendiri tetap utuh.
 
 Output:
 
@@ -394,7 +393,9 @@ Output:
 Tab di `Name:\tKeiko` tidak mencetak spasi dalam jumlah tetap. Tab
 pindah ke tab stop berikutnya, yang di kebanyakan terminal ada setiap
 delapan kolom. Karena itulah tab berguna untuk meratakan kolom kata
-yang pendek, dan gagal kalau sebuah kata lebih panjang dari satu stop.
+yang pendek, dan gagal kalau sebuah kata mengisi satu stop penuh: kata
+yang panjangnya delapan karakter atau lebih mendorong tab ke stop
+sesudahnya.
 
 ### Satu backslash
 

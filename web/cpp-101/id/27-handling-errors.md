@@ -56,7 +56,7 @@ std::optional<int> parse_int(std::string_view text) {
 Isi `parse_int` memakai `std::from_chars`, yang membawa beberapa hal
 baru sekaligus. Bagian "Membaca angka dengan aman" di bawah membahasnya
 baris demi baris. Untuk sekarang, bacalah sebagai: "ubah seluruh teks
-menjadi `int`, atau tidak mengembalikan apa-apa". `main` di
+menjadi `int`, atau kembalikan nilai kosong". `main` di
 `exercises/27/01-optional.cpp` mencobanya pada lima teks:
 
 ```cpp
@@ -82,6 +82,9 @@ int main() {
 
 - `std::nullopt` berarti kosong.
 - Optional di dalam kondisi bernilai benar kalau ada isinya.
+- `if` itu mendeklarasikan `number` di dalam kondisinya, bentuk yang
+  sama dengan `player` di Bab 21, jadi `number` hanya ada di dalam `if`
+  dan `else`-nya.
 - `*number` adalah nilainya. Memakainya pada optional yang kosong adalah
   undefined behaviour, jadi periksa dulu.
 - `value_or(0)` memberikan nilainya, atau 0 kalau kosong.
@@ -190,7 +193,8 @@ if (error != std::errc{} || stopped != end) {
 - `auto [stopped, error] = ...` adalah structured binding, seperti di
   Bab 15: baris itu memberi nama pada kedua member.
 - `std::errc{}` adalah kode error untuk "tidak ada error". Nilai lain
-  berarti tidak ada angka yang bisa dibaca.
+  berarti tidak ada `int` yang bisa dibaca: tidak ada angka di awal,
+  atau angkanya tidak muat di `int`.
 - `stopped != end` berarti masih ada karakter tersisa setelah angkanya.
 
 Kalau salah satunya terjadi, tidak ada `int`, dan fungsinya

@@ -227,6 +227,13 @@ tries to read what follows as something else. The later errors come
 from the same cause: `return` and `}` are not allowed outside a
 function.
 
+An **initializer** is a starting value written after a new name, such
+as the `= 3` in `int lives = 3;` from the chapter's warning example;
+Chapter 5 explains it. Without the `{`, `int main()` is only the start
+of a declaration, and g++ expects what can come next in one: an
+initializer, a `;`, or the `{` of a body. It finds `std` instead, and
+the message names the first thing on that list.
+
 ### `Main`
 
 `exercises/04/homework/solutions/04-break-it-capital-main.cpp`:
@@ -234,6 +241,10 @@ function.
     /usr/bin/x86_64-linux-gnu-ld.bfd: /usr/lib/gcc/x86_64-linux-gnu/15/../../../x86_64-linux-gnu/Scrt1.o: in function `_start':
     (.text+0x1b): undefined reference to `main'
     collect2: error: ld returned 1 exit status
+
+The first line depends on the system. On Ubuntu 24.04 it starts with
+`/usr/bin/ld:` and the path has `13`, the g++ version, in place of
+`15`. The other two lines are the same.
 
 The file compiles, but the last step, **linking**, fails with
 `undefined reference to 'main'`. C++ treats uppercase and lowercase as

@@ -3,7 +3,9 @@
 // Compile: g++ -std=c++20 -Wall -Wextra -pedantic -o repeat exercises/12/homework/02-repeat.cpp
 // Run:     ./repeat
 
+#include <format>
 #include <iostream>
+#include <string>
 
 int main() {
     std::cout << "+----------+\n";

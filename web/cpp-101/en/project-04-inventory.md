@@ -168,7 +168,9 @@ end of the starter, `2 items`, shows that it worked before you have a
 **Stage 2: `list`.** Print a header and one line per item, with
 `std::format` and fixed widths, as in the session above. Print the
 value of each line as quantity × price. Leave the total at 0 for now.
-Test that the columns line up with a long name and a large price. Once
+Test that the columns line up with a 12-letter name and a large price.
+A width is a minimum, not a limit: a longer name is printed in full and
+pushes the rest of its line to the right. Once
 `list` works, delete the line at the end of `main.cpp` that prints the
 number of items; the finished program does not print it.
 

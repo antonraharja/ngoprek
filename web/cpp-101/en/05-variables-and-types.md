@@ -220,8 +220,8 @@ Write this instead:
 int score = 0;   // good
 ```
 
-An `int`, `double` or `bool` inside a function that has no starting
-value holds whatever was in that memory before. Reading it is
+An `int`, `double`, `char` or `bool` variable created inside a
+function without a starting value holds whatever was in that memory before. Reading it is
 **undefined behaviour**: the standard makes no promise about the result,
 and it may change from run to run. This book always initialises.
 
@@ -353,8 +353,8 @@ itself `constexpr` fixes the error, and so does changing `max_lives` to
 
 `constexpr` is for numbers, `char` and `bool`. A fixed piece of text,
 such as a hero's name, is a `const std::string`. `constexpr
-std::string hero = "Arif";` does not compile: g++ prints a long error
-that ends in "is not a constant expression", because a `std::string`
+std::string hero = "Arif";` does not compile: g++ prints two long errors
+that both say "is not a constant expression", because a `std::string`
 cannot be kept from compile time into the running program. This book
 writes `const std::string` for every text that does not change.
 
@@ -388,8 +388,11 @@ uses `auto` and then asks for the length:
           |                       ^~~~
 
 The message names the type that `auto` chose: `const char*`. That is the
-basic text type from the C language. It has no member functions such as
-`size()`, which is what "non-class type" means. Chapter 7 shows what
+basic text type from the C language. A **class** is a type that
+carries its own functions, called with a dot as in `name.size()`;
+Chapter 18 shows how to write one. `std::string` is a class, but
+`const char*` is not, which is what "non-class type" means: it has no
+`size()` to call. Chapter 7 shows what
 `std::string` can do that this type cannot. Chapter 21 explains the `*`.
 
 ## When the types do not match
@@ -478,7 +481,8 @@ score, starting at 0. Add 100 to it and print it before and after.
 :::
 
 ::: try-this
-In `exercises/05/06-char-and-bool.cpp`, change `'A'` to `'a'` and run
+This one goes with "Calculating with char and bool"; skip it if you
+skipped that section. In `exercises/05/06-char-and-bool.cpp`, change `'A'` to `'a'` and run
 it. Lowercase letters have their own codes. What is the code of `'a'`?
 Then try `'0'`: the digit is not stored as 0.
 :::
@@ -515,8 +519,8 @@ name, and make the values that never change constant.
 
 Open `exercises/05/homework/04-game-state.cpp`. Arif starts with 50 gold
 and no potions, in front of a closed door. Arif buys a potion for 30
-gold, then finds a chest that doubles the gold and opens the door. Keep
-the state in variables and print it at the start and after each event:
+gold, then opens a chest. Opening the chest is one event: it doubles
+the gold and also opens the door. Keep the state in variables and print it at the start and after each event:
 
     Arif: gold 50, potions 0, door open false
     Arif: gold 20, potions 1, door open false

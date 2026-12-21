@@ -6,6 +6,7 @@
 
 #include <format>
 #include <iostream>
+#include <string>
 
 int main() {
     // Prices in cents, as Chapter 6 recommends for money.
