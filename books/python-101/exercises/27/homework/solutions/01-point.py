@@ -1,6 +1,9 @@
 # Homework 27, problem 1 -- solution.
+# A Point with distance() and move().
+# Run with: python exercises/27/homework/solutions/01-point.py
 
 import math
+
 
 class Point:
     def __init__(self, x, y):
@@ -15,6 +18,7 @@ class Point:
     def move(self, dx, dy):
         self.x = self.x + dx
         self.y = self.y + dy
+
 
 a = Point(0, 0)
 b = Point(3, 4)

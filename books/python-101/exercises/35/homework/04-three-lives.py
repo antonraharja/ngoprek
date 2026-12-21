@@ -1,50 +1,101 @@
 # Homework 35, challenge: three lives.
 #
-# The player collects coins (score += 1 per coin). A second set of red squares
-# moves toward the player (you can pick a simple movement direction per
-# square). If the player touches a red square, lives -= 1 and the square
-# respawns. Display both "Score: X" and "Lives: X" on screen. When lives reach
-# 0, show "Game Over" and stop the game.
+# The player (the Player class from Chapter 34a, below) must stay away from
+# three red squares. Write a class Enemy: a 40x40 red square that moves
+# toward the player at 100 pixels per second. When an enemy touches the
+# player, the player loses a life and that enemy respawns at a random
+# place at least 150 pixels away from the player. The score is the number
+# of whole seconds survived. Show "Score: N" and "Lives: N". At 0 lives,
+# show "Game Over" in the center and stop the game.
 #
 # Run with: python exercises/35/homework/04-three-lives.py
 
-import pygame
 import random
 
+import pygame
+
+WIDTH = 800
+HEIGHT = 600
+
+
+class Player:
+    def __init__(self, x, y):
+        self.x = x              # exact position, can have decimals
+        self.y = y
+        self.speed = 300        # pixels per second
+        self.rect = pygame.Rect(round(x), round(y), 40, 40)
+        self.color = (80, 160, 255)
+
+    def update(self, dt, keys, area):
+        if keys[pygame.K_LEFT]:
+            self.x -= self.speed * dt
+        if keys[pygame.K_RIGHT]:
+            self.x += self.speed * dt
+        if keys[pygame.K_UP]:
+            self.y -= self.speed * dt
+        if keys[pygame.K_DOWN]:
+            self.y += self.speed * dt
+        self.rect.x = round(self.x)
+        self.rect.y = round(self.y)
+        # Keep the player inside area, and copy the fixed position back
+        if not area.contains(self.rect):
+            self.rect.clamp_ip(area)
+            self.x = self.rect.x
+            self.y = self.rect.y
+
+    def draw(self, surface):
+        pygame.draw.rect(surface, self.color, self.rect)
+
+
+# Your code goes here: the Enemy class
+
+
 pygame.init()
-screen = pygame.display.set_mode((800, 600))
+screen = pygame.display.set_mode((WIDTH, HEIGHT))
 pygame.display.set_caption("Three Lives")
 clock = pygame.time.Clock()
-font   = pygame.font.SysFont("arial", 28)
-large  = pygame.font.SysFont("arial", 64)
-W, H   = 800, 600
+font = pygame.font.Font(None, 36)
+big_font = pygame.font.Font(None, 96)
 
-player    = pygame.Rect(370, 270, 50, 50)
-coin      = pygame.Rect(random.randint(0, W-30), random.randint(0, H-30), 30, 30)
-score     = 0
-lives     = 3
-speed     = 4
+player = Player(380, 280)
+enemies = []
+# Your code goes here: add three enemies to the list
+lives = 3
+survived = 0.0          # seconds
 game_over = False
-
-# TODO: create a list of red squares (pygame.Rect) at random positions
 
 running = True
 while running:
+    dt = clock.tick(60) / 1000
+
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             running = False
+        if event.type == pygame.KEYDOWN:
+            if event.key == pygame.K_ESCAPE:
+                running = False
 
-    # TODO: while not game_over: move the player, move the red squares,
-    # handle touching a red square and collecting the coin
+    if not game_over:
+        survived += dt
+        keys = pygame.key.get_pressed()
+        player.update(dt, keys, screen.get_rect())
+        # Your code goes here: move each enemy; on a touch, lose a life
+        # and respawn that enemy away from the player
+        if lives <= 0:
+            lives = 0
+            game_over = True
 
     screen.fill((20, 20, 40))
-    pygame.draw.circle(screen, (255, 220, 0), coin.center, coin.width // 2)
-    pygame.draw.rect(screen, (100, 200, 255), player)
+    # Your code goes here: draw every enemy
+    player.draw(screen)
 
-    # TODO: draw the red squares, "Score: X" and "Lives: X"
+    score_text = font.render(f"Score: {int(survived)}", True, (255, 255, 255))
+    screen.blit(score_text, (10, 10))
+    lives_text = font.render(f"Lives: {lives}", True, (255, 200, 200))
+    screen.blit(lives_text, (10, 44))
 
-    # TODO: when game_over, show "Game Over"
+    # Your code goes here: when game_over, show "Game Over" in the center
+
     pygame.display.flip()
-    clock.tick(60)
 
 pygame.quit()

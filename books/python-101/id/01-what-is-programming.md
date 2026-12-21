@@ -13,11 +13,13 @@ membaca langkah-langkah itu secara berurutan, dari atas ke bawah, dan melakukan 
 Kamu sudah tahu cara menulis daftar langkah. Resep adalah daftar
 langkah untuk seseorang:
 
-    1. Masukkan dua lembar roti ke dalam pemanggang.
-    2. Tekan tuas ke bawah.
-    3. Tunggu dua menit.
-    4. Keluarkan rotinya.
-    5. Oleskan mentega di atas roti panggang.
+```text
+1. Masukkan dua lembar roti ke dalam pemanggang.
+2. Tekan tuas ke bawah.
+3. Tunggu dua menit.
+4. Keluarkan rotinya.
+5. Oleskan mentega di atas roti panggang.
+```
 
 Program adalah ide yang sama, tapi instruksinya untuk komputer,
 bukan untuk manusia.
@@ -57,8 +59,10 @@ makanan*, tutup pintu, tekan start.)
 Kode hanyalah teks dalam sebuah file. Berikut adalah program kecil yang ditulis dalam Python,
 bahasa yang akan kamu pelajari di buku ini:
 
-    name = "Keiko"
-    print("Hello, " + name)
+```python
+name = "Keiko"
+print("Hello, " + name)
+```
 
 Kamu tidak perlu memahaminya sekarang — di akhir Bab 11
 kamu akan bisa membaca setiap kata. Poinnya sekarang adalah bahwa *kode bukanlah tembok
@@ -97,11 +101,13 @@ menulis kode.
 
 Seseorang menulis langkah-langkah ini untuk "membuat secangkir teh":
 
-    1. Didihkan sedikit air.
-    2. Ambil kantong teh.
-    3. Masukkan ke dalam cangkir.
-    4. Buat sampai kekuatan yang tepat.
-    5. Tambahkan susu jika mau.
+```text
+1. Didihkan sedikit air.
+2. Ambil kantong teh.
+3. Masukkan ke dalam cangkir.
+4. Buat sampai kekuatan yang tepat.
+5. Tambahkan susu jika mau.
+```
 
 Tiga dari langkah-langkah itu terlalu tidak jelas untuk diikuti oleh komputer
 apa adanya. Tuliskan tiga nomor langkah tersebut dan, untuk setiap satu,
@@ -119,7 +125,9 @@ bisa melakukannya tanpa bertanya.
 
 Program untuk "membuat pancake" menyertakan langkah ini:
 
-    Tuangkan setengah isi mangkuk ke dalam wajan.
+```text
+Tuangkan setengah isi mangkuk ke dalam wajan.
+```
 
 Jika seorang teman menggandakan resepnya (sehingga mangkuk dua kali lebih penuh), apakah
 langkah ini masih menghasilkan jumlah adonan pancake yang tepat? Mengapa atau mengapa tidak? Dua atau tiga kalimat.

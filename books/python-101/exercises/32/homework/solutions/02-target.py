@@ -8,7 +8,7 @@ screen = pygame.display.set_mode((800, 600))
 pygame.display.set_caption("Target")
 clock = pygame.time.Clock()
 
-cx, cy = 400, 300   # centre
+cx, cy = 400, 300   # center
 
 running = True
 while running:

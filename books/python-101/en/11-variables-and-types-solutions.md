@@ -6,13 +6,13 @@ thinking.
 
 ## Problem 1 — Player vitals
 
-**Problem.** Declare four variables of the right types and print
-each with a label.
+**Problem.** Create four variables of the right types and print each
+with a label.
 
-**How to think about it.** Four declarations, four print lines. Match
+**How to think about it.** Four assignments, four print lines. Match
 types to values: a string for `name`, whole numbers for `level` and
-`hit_points`, a boolean for `alive`. Each label is a plain string,
-combined with an f-string or passed as a second argument to `print`.
+`hit_points`, a boolean for `alive`. Each label is plain text, so an
+f-string with the label and the name in braces does the job.
 
 **Worked solution.**
 
@@ -28,66 +28,72 @@ print(f"Hit points: {hit_points}")
 print(f"Alive: {alive}")
 ```
 
-The f-string converts the boolean `True` to the text `True`
-automatically, so no extra conversion step is needed.
+Output:
 
-The comma form also works:
-
-```python
-print("Alive:", alive)
+```text
+Name: Keiko
+Level: 7
+Hit points: 95
+Alive: True
 ```
+
+The f-string turns the boolean `True` into the text `True` by itself.
+The comma form from Chapter 9 works as well: `print("Alive:", alive)`.
 
 **Common mistakes.**
 
-- Quoting `True` or `False`. That makes them strings, so a
-  `type()` check reports `str` instead of `bool`.
-- Writing `true` or `false` in lowercase. Python will raise a
-  `NameError` because `true` is not a recognised name.
+- Quoting `True` or `False`. That makes them strings, so `type()`
+  reports `str` instead of `bool`.
+- Writing `true` or `false` in lower case. Python raises a
+  `NameError`, because `true` is not a name it knows.
 
 ## Problem 2 — Type checker
 
-**Problem.** Print `type(x).__name__` of five values.
+**Problem.** Print the type of five values.
 
-**How to think about it.** Five `print` calls, each wrapping
-`type().__name__` around a literal; no variable needed.
+**How to think about it.** `type(value)` gives the type, and `print`
+shows it. Put one inside the other: `print(type(42))`. Python runs the
+inner call first. No variables are needed.
 
 **Worked solution.**
 
 ```python
-print(type("world").__name__)
-print(type(42).__name__)
-print(type(3.14).__name__)
-print(type(False).__name__)
-print(type(None).__name__)
+print(type("world"))
+print(type(42))
+print(type(3.14))
+print(type(False))
+print(type(None))
 ```
 
-The output is:
+Output:
 
-    str
-    int
-    float
-    bool
-    NoneType
+```text
+<class 'str'>
+<class 'int'>
+<class 'float'>
+<class 'bool'>
+<class 'NoneType'>
+```
 
 **Common mistakes.**
 
-- Using `type(x)` without `.__name__`. That prints `<class 'str'>`
-  instead of the plain word `str`. Both describe the same thing, but
-  `.__name__` is cleaner for display.
-- Wrapping the call in quotes: `print("type(42).__name__")`. That prints
-  the literal text. Without quotes, Python runs it and prints the type
-  name.
+- Writing `type(42)` without `print`. In a file, the type is worked out
+  and then thrown away; nothing appears.
+- Wrapping the call in quotes: `print("type(42)")`. That prints the
+  text `type(42)`. Without quotes, Python runs it.
 
 ## Problem 3 — Rename and reassign
 
-**Problem.** Rename three poorly named variables, print, reassign,
-print again.
+**Problem.** Rename three poorly named variables, print, give them new
+values, print again.
 
-**How to think about it.** This is about reading code. The starter
-values hint at each variable's meaning: `a = "Sword of Light"` is an
-item name, so rename it `item_name`. Then reassign and print.
+**How to think about it.** Read the values to find out what each
+variable is for: `a = "Sword of Light"` is an item name, so call it
+`item_name`; `12` next to an item is likely its level; `True` could be
+"is it equipped". Then follow the steps: print, assign new values,
+print.
 
-**Worked solution.** Given a starter:
+**Worked solution.** The starter has:
 
 ```python
 a = "Sword of Light"
@@ -108,48 +114,66 @@ item_name = "Shield of Ages"
 item_level = 5
 is_equipped = False
 
-print("After: ", item_name, item_level, is_equipped)
+print("After:", item_name, item_level, is_equipped)
+```
+
+Output:
+
+```text
+Before: Sword of Light 12 True
+After: Shield of Ages 5 False
 ```
 
 **Common mistakes.**
 
-- Naming a variable after a reserved word like `False` or `None`.
-  Python raises a `SyntaxError` because those names have special
-  meaning.
+- Renaming the variable in the first line but not in the `print`
+  lines. The old name no longer exists, so Python raises a
+  `NameError`.
+- Naming a variable after a keyword like `class` or `None`. Python
+  raises a `SyntaxError` because those words already have a meaning.
 
 ## Challenge — The None mystery
 
-**Problem.** Assign `None` to a variable, confirm its type, then assign
-a value and confirm the type changed.
+**Problem.** Give a variable `None`, print its type, then give it a
+string and print its type again.
 
-**How to think about it.** Assign `None` directly: `treasure = None`.
-Print `type(treasure).__name__`, set `treasure = "Gold Coin"`, then
-print the type again.
+**How to think about it.** A variable has no fixed type: its type is
+the type of the value it holds right now. So the same name can show
+two different types at two moments. Assign `None`, print
+`type(treasure)`, assign `"Gold Coin"`, print the type again.
 
 **Worked solution.**
 
 ```python
-# None is Python's way of saying "there is no value here at all".
-# It is not the same as 0 or "" or False. It is the absence of a value.
-# A variable can be assigned None explicitly to show it has no
-# meaningful value yet.
+# None is Python's way of saying "there is no value here".
+# It is not the same as 0, "" or False. Give a variable the value
+# None when it has no real value yet, for example a treasure that
+# has not been found.
 
 treasure = None
-print("Before assignment:", type(treasure).__name__)   # NoneType
+print("Before:", type(treasure))
 
 treasure = "Gold Coin"
-print("After assignment: ", type(treasure).__name__)   # str
+print("After:", type(treasure))
+```
+
+Output:
+
+```text
+Before: <class 'NoneType'>
+After: <class 'str'>
 ```
 
 **Common mistakes.**
 
-- Writing `none` in lowercase. Python raises a `NameError`; the
-  correct spelling is `None` with a capital N.
-- Thinking `None` is the same as `False`. They are different types.
-  The related but separate idea of "truthy and falsy" comes in
-  Chapter 16 on `if`.
+- Writing `none` in lower case. Python raises a `NameError`; the
+  spelling is `None` with a capital N.
+- Thinking `None` is the same as `False` or `0`. They are different
+  values of different types. Chapter 17 shows where they behave
+  alike.
 
 ## Done?
 
-Next — **Strings** — digs into the type you have used most. Then
-numbers, working with text, keyboard input, and the Part 3 mini-project.
+Next, **Strings** looks closely at the type you have used most. Then
+numbers, working with text, keyboard input, and the Part 3
+mini-project.

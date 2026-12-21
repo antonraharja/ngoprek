@@ -62,7 +62,6 @@ E q pick label=yes route=back
 The `yes` branch loops back to *pick a show*, so the program tries
 again.
 
-
 **Common mistakes.**
 
 - Looping back to *open the app*. It is already open. The loop should
@@ -107,10 +106,9 @@ it on and leave*.
   not, half the time the program never reaches *put it on and leave*.
   Check that every arrow eventually reaches an end.
 
-
 ## Challenge — A loop with a counter
 
-**Problem.** Stop exactly after ten press-ups. Needs a counter and a
+**Problem.** Stop exactly after ten push-ups. Needs a counter and a
 question.
 
 **How to think about it.** A loop that runs *N* times has this shape:
@@ -128,7 +126,7 @@ N s oval 0 1 Start
 N set action 1 1 Set counter to 0
 N q decision 2 1 Is counter equal to 10?
 N done oval 2 2 Done
-N do action 3 1 Do one press-up
+N do action 3 1 Do one push-up
 N add action 4 1 Add 1 to the counter
 E s set
 E set q
@@ -138,22 +136,27 @@ E do add
 E add q route=back
 ```
 
-Trace it: counter starts at 0. Is it 10? No. Press-up 1, counter
-becomes 1. Is it 10? No. Press-up 2, counter becomes 2. ... When it
-hits 10 the answer is yes and we stop at exactly ten.
+Trace it: counter starts at 0. Is it 10? No. Push-up 1, counter
+becomes 1. Is it 10? No. Push-up 2, counter becomes 2. ... After
+push-up 10 the counter becomes 10, the answer is yes, and we stop at
+exactly ten.
 
-This is the pattern of a `for i in range(1, 11):` loop you will
-write in Chapter 18. The flowchart is the picture; the Python code is
-that picture written down.
+The counter is 0 during the first push-up and 9 during the last one.
+That is the pattern of the Python loop `for i in range(10):`, which
+you will write in Chapter 18: it runs ten times, with `i` counting 0,
+1, 2, and so on up to 9. The flowchart is the picture; the Python code
+is that picture written down.
 
 **Common mistakes.**
 
 - Forgetting the *add 1 to the counter* box. The counter stays at 0
-  forever and you do press-ups for the rest of your life — an
+  forever and you do push-ups for the rest of your life — an
   **infinite loop**, a real bug in real code.
-- Checking *is the counter greater than 10* and stopping there. It
-  can work, but it is easy to be off by one. *Equal to 10*, with the
-  add 1 *after* the press-up, is cleanest.
+- Asking *is the counter greater than 10?* instead. After the tenth
+  push-up the counter is 10, which is not greater than 10, so you do
+  an eleventh push-up before the loop stops. A loop that runs one time
+  too many (or too few) has an **off-by-one** bug. *Equal to 10*, with
+  the add 1 *after* the push-up, stops at exactly ten.
 
 ## Done?
 

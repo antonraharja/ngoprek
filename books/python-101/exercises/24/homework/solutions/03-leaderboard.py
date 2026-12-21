@@ -1,8 +1,9 @@
-# Homework 24 solution, problem 3: leaderboard.
+# Homework 24, problem 3 -- solution: Leaderboard.
+#
 # Run with: python exercises/24/homework/solutions/03-leaderboard.py
 
-players = ["Ben", "Ada", "Cara", "Dan"]
-players.sort()
+players = ["ben", "Dan", "Ada", "cara"]
+players.sort(key=str.lower)
 
-for i, name in enumerate(players, 1):
-    print(f"{i}. {name}")
+for number, name in enumerate(players, 1):
+    print(f"{number}. {name}")

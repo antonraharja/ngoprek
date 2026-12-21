@@ -1,4 +1,8 @@
 # Text Adventure -- world data (finished).
+#
+# main.py in this folder imports this file.
+#
+# Run with: python projects/04-text-adventure/finished/main.py
 
 start_id = 1
 
@@ -23,7 +27,7 @@ rooms = {
     },
     4: {
         "name": "Treasure Chamber",
-        "description": "Crystals glitter on the walls. A stone pedestal stands in the centre.",
+        "description": "Crystals glitter on the walls. A stone pedestal stands in the center.",
         "exits": {"up": 3},
         "items": ["gold coin"],
     },

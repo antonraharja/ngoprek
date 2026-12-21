@@ -8,7 +8,7 @@ as a yardstick, not a key.
 
 **Problem.** Replace four useless names so the program reads clearly.
 
-**How to think about it.** Read the maths. `a` times `b` looks like a
+**How to think about it.** Read the math. `a` times `b` looks like a
 count times a price; adding 100 looks like a flat fee. Name each value
 for what it means.
 
@@ -42,8 +42,9 @@ It prints `850` — the cost of 3 items at 250 each, plus a flat fee of 100.
 3. Get dressed.
 4. Eat breakfast.
 5. Pack the school bag.
-6. Put on shoes and coat.
-7. Leave the house.
+6. Put on shoes.
+7. Put on a coat.
+8. Leave the house.
 
 **What makes it good.** You can picture every line in one second. None is
 "do the morning stuff" — too big to trust.
@@ -56,10 +57,18 @@ It prints `850` — the cost of 3 items at 250 each, plus a flat fee of 100.
 
 - *Eat breakfast* → `eat_breakfast`
 - *Pack the school bag* → `pack_bag`
-- *Put on shoes and coat* → `put_on_shoes`
+- *Put on shoes* → `put_on_shoes`
 
-**What makes it good.** Each name is a short verb-plus-thing. If a step
-needs four or more words to name, it was probably more than one step.
+**What makes it good.** Each name is a short verb-plus-thing and says
+everything its step does. If a step needs four or more words to name,
+it was probably more than one step.
+
+**Common mistakes.**
+
+- A name that leaves part of the step out. A step *put on shoes and
+  coat* named `put_on_shoes` hides the coat from the reader. The *and*
+  is the clue that it is two steps; split it, as the sample answer to
+  Problem 2 does.
 
 ## Challenge — Two-level breakdown
 

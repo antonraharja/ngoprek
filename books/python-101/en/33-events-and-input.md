@@ -1,15 +1,16 @@
 # 33. Events and input
 
-A game that ignores the keyboard and mouse is just a screensaver. This
-chapter covers how pygame collects input and how to act on it.
+A game that ignores the keyboard and mouse is just a moving picture. This
+chapter shows how pygame collects input and how your program reacts to
+it.
 
 ## The event queue
 
-Every time something happens — a key press, a mouse click, the user
-closing the window — pygame stores it in an internal **event queue**.
-At the start of each frame, `pygame.event.get()` drains that queue and
-returns a list of `Event` objects. You loop through the list and check
-each event's `.type` attribute:
+Every time something happens (a key press, a mouse click, the player
+closing the window), pygame stores an **event** in a waiting line called
+the **event queue**. In each frame, `pygame.event.get()` takes every
+waiting event out of the queue and returns them as a list. You loop
+through the list and check each event's `.type` attribute:
 
 ```python
 for event in pygame.event.get():
@@ -17,68 +18,113 @@ for event in pygame.event.get():
         running = False
 ```
 
-If you never call `pygame.event.get()`, the queue fills up and the
-window stops responding to the X button.
+Call `pygame.event.get()` once in every frame. A program that stops
+reading events also stops answering the operating system: the X button
+does nothing, Windows adds **(Not Responding)** to the title bar, and
+Ubuntu shows a dialog saying the program is not responding. A long inner
+`while` loop or an `input()` call inside the game loop causes this.
 
 ## Keyboard events: KEYDOWN and KEYUP
 
-`pygame.KEYDOWN` fires **once** when a key is pressed down. `pygame.KEYUP`
-fires **once** when a key is released.
+`pygame.KEYDOWN` happens **once** when a key goes down. `pygame.KEYUP`
+happens **once** when the key is released. For both, `event.key` says
+which key it was. `event.key` is a number, and for some keys a very
+large one (the left arrow is `1073741904`), so print it with
+`pygame.key.name(event.key)`, which gives a readable name such as
+`left` or `space`.
+
+This is `exercises/33/02-key-events.py`:
 
 ```python
-for event in pygame.event.get():
-    if event.type == pygame.QUIT:
-        running = False
-    if event.type == pygame.KEYDOWN:
-        print(f"key pressed: {event.key}")
-    if event.type == pygame.KEYUP:
-        print(f"key released: {event.key}")
+import pygame
+
+pygame.init()
+screen = pygame.display.set_mode((800, 600))
+pygame.display.set_caption("Key events")
+clock = pygame.time.Clock()
+
+running = True
+while running:
+    for event in pygame.event.get():
+        if event.type == pygame.QUIT:
+            running = False
+        if event.type == pygame.KEYDOWN:
+            print(f"pressed: {pygame.key.name(event.key)}")
+            if event.key == pygame.K_SPACE:
+                print("jump")
+            if event.key == pygame.K_ESCAPE:
+                running = False
+        if event.type == pygame.KEYUP:
+            print(f"released: {pygame.key.name(event.key)}")
+
+    screen.fill((30, 30, 30))
+    pygame.display.flip()
+    clock.tick(60)
+
+pygame.quit()
 ```
 
-`event.key` is an integer constant. pygame provides named constants for
-every key:
+Run it:
 
-| Constant          | Key             |
-|-------------------|-----------------|
-| `pygame.K_LEFT`   | Left arrow      |
-| `pygame.K_RIGHT`  | Right arrow     |
-| `pygame.K_UP`     | Up arrow        |
-| `pygame.K_DOWN`   | Down arrow      |
-| `pygame.K_SPACE`  | Spacebar        |
-| `pygame.K_RETURN` | Enter           |
-| `pygame.K_ESCAPE` | Escape          |
-| `pygame.K_a`      | A key           |
-| `pygame.K_z`      | Z key           |
-| `pygame.K_0`      | Number 0        |
-| `pygame.K_9`      | Number 9        |
+```bash
+python exercises/33/02-key-events.py
+```
+
+Click the window so it gets the keyboard, then press and release the
+left arrow, the spacebar, and the A key, then press Escape. The window
+must be the active window: key presses go to whichever window is active,
+and the terminal is a different window.
+
+Output:
+
+```text
+pressed: left
+released: left
+pressed: space
+jump
+released: space
+pressed: a
+released: a
+pressed: escape
+```
+
+To check for a particular key, compare `event.key` with a named
+constant:
+
+| Constant          | Key         |
+|-------------------|-------------|
+| `pygame.K_LEFT`   | Left arrow  |
+| `pygame.K_RIGHT`  | Right arrow |
+| `pygame.K_UP`     | Up arrow    |
+| `pygame.K_DOWN`   | Down arrow  |
+| `pygame.K_SPACE`  | Spacebar    |
+| `pygame.K_RETURN` | Enter       |
+| `pygame.K_ESCAPE` | Escape      |
+| `pygame.K_a`      | A key       |
+| `pygame.K_z`      | Z key       |
+| `pygame.K_0`      | 0 key       |
+| `pygame.K_9`      | 9 key       |
 
 Letter constants are lowercase: `pygame.K_a` through `pygame.K_z`.
 
-**`KEYDOWN` fires once per press.** It does not repeat while the key is
-held. This makes it good for one-shot actions like jumping or toggling a
-menu:
-
-```python
-if event.type == pygame.KEYDOWN:
-    if event.key == pygame.K_SPACE:
-        jump()         # called once, not 60 times per second
-    if event.key == pygame.K_ESCAPE:
-        running = False
-```
+`KEYDOWN` happens once per press. It does not repeat while the key is
+held. That fits one-shot actions such as jumping, firing, or opening a
+menu. In the example, `print("jump")` stands in for the code a real game
+would run.
 
 ::: try-this
-Open `exercises/33/01-print-key.py`. In the event loop, add a
-`KEYDOWN` handler that prints `f"pressed: {pygame.key.name(event.key)}"`.
-`pygame.key.name(key)` converts a key constant to a human-readable
-string like `"left"` or `"space"`. Run the program and press several
-keys.
+Open `exercises/33/01-print-key.py`. In the event loop, add a `KEYDOWN`
+handler that prints both the name and the number:
+`f"pressed: {pygame.key.name(event.key)} {event.key}"`. Run it and
+press a few letters and the arrow keys. Then hold one key down for two
+seconds: how many lines does it print?
 :::
 
-## Continuous input: `pygame.key.get_pressed()`
+## Held keys: `pygame.key.get_pressed()`
 
-`KEYDOWN` is awkward for movement because it fires only once. If you
-want a character to keep moving while the player holds a key, use
-`pygame.key.get_pressed()`:
+For movement, one event per press is not enough. A character should keep
+moving while the player holds a key. `pygame.key.get_pressed()` tells you
+which keys are down *right now*:
 
 ```python
 keys = pygame.key.get_pressed()
@@ -88,56 +134,87 @@ if keys[pygame.K_RIGHT]:
     x += 5
 ```
 
-`x -= 5` is short for `x = x - 5`; `x += 5` is short for `x = x + 5`.
-
-`pygame.key.get_pressed()` returns a sequence where each position is
-`True` if that key is currently held and `False` otherwise. Call it
-once per frame in the **update state** section of the loop (not inside
-the event loop). Because it is checked every frame, movement is smooth.
+`keys[pygame.K_LEFT]` is `True` while the left arrow is held and `False`
+otherwise. Call `get_pressed()` once per frame in the update step, after
+the `for event` loop, not inside it. Because it is checked every frame,
+the movement is smooth.
 
 ::: note
-**KEYDOWN vs get_pressed — when to use each.**
+**KEYDOWN or get_pressed?**
 
-- `KEYDOWN`: one-shot actions that should happen exactly once per press
-  (jump, fire, toggle).
-- `get_pressed`: continuous actions that should repeat every frame the
-  key is held (walk left, accelerate, scroll).
+- `KEYDOWN`: actions that happen exactly once per press (jump, fire,
+  pause).
+- `get_pressed`: actions that repeat in every frame while the key is
+  held (walk, steer, speed up).
 :::
 
 ## Mouse events
 
-`pygame.MOUSEBUTTONDOWN` fires when a mouse button is pressed.
+`pygame.MOUSEBUTTONDOWN` happens when a mouse button goes down, and
+`pygame.MOUSEBUTTONUP` when it is released. Both have two attributes:
 
-```python
-if event.type == pygame.MOUSEBUTTONDOWN:
-    print(f"click at {event.pos}, button {event.button}")
-```
+- `event.pos`: an `(x, y)` tuple, where the mouse was.
+- `event.button`: which button. `1` is left, `2` is middle (pressing the
+  wheel down), `3` is right. Turning the wheel also creates button
+  events: `4` for up and `5` for down.
 
-- `event.pos` — `(x, y)` tuple of the cursor position at the time of
-  the click.
-- `event.button` — which button: `1` = left, `2` = middle scroll wheel,
-  `3` = right.
-
-`pygame.MOUSEBUTTONUP` fires when a button is released (same attributes).
-
-To get the current mouse position at any time (not just on click):
+To read where the mouse is at any moment, not only on a click:
 
 ```python
 mx, my = pygame.mouse.get_pos()
 ```
 
-This is useful for drawing something that follows the cursor:
+This is `exercises/33/03-mouse-events.py`. It prints every button press
+and draws a yellow dot that follows the mouse:
 
 ```python
-# In the draw section:
-mx, my = pygame.mouse.get_pos()
-pygame.draw.circle(screen, (255, 255, 0), (mx, my), 10)
+import pygame
+
+pygame.init()
+screen = pygame.display.set_mode((800, 600))
+pygame.display.set_caption("Mouse events")
+clock = pygame.time.Clock()
+
+running = True
+while running:
+    for event in pygame.event.get():
+        if event.type == pygame.QUIT:
+            running = False
+        if event.type == pygame.MOUSEBUTTONDOWN:
+            print(f"button {event.button} at {event.pos}")
+
+    # Draw a small circle where the mouse is now
+    mx, my = pygame.mouse.get_pos()
+    screen.fill((30, 30, 30))
+    pygame.draw.circle(screen, (255, 255, 0), (mx, my), 10)
+    pygame.display.flip()
+    clock.tick(60)
+
+pygame.quit()
+```
+
+Run it:
+
+```bash
+python exercises/33/03-mouse-events.py
+```
+
+A left click, a right click and one turn of the wheel up, all at the
+same spot, print this.
+
+Output:
+
+```text
+button 1 at (412, 230)
+button 3 at (412, 230)
+button 4 at (412, 230)
 ```
 
 ## Putting input together
 
-Here is a program that moves a square with the arrow keys, changes its
-colour on spacebar, and prints the mouse position on left-click:
+`exercises/33/04-input-demo.py` moves a square with the arrow keys,
+turns it blue while Space is held, and prints the mouse position on a
+left click. Notice the four steps of the game loop from Chapter 31.
 
 ```python
 import pygame
@@ -147,7 +224,8 @@ screen = pygame.display.set_mode((800, 600))
 pygame.display.set_caption("Input demo")
 clock = pygame.time.Clock()
 
-x, y = 370, 270
+x = 370
+y = 270
 size = 60
 color = (255, 50, 50)
 
@@ -182,39 +260,60 @@ while running:
     screen.fill((30, 30, 30))
     pygame.draw.rect(screen, color, (x, y, size, size))
 
-    # 4. Flip
+    # 4. Show
     pygame.display.flip()
     clock.tick(60)
 
 pygame.quit()
 ```
 
+Run it:
+
+```bash
+python exercises/33/04-input-demo.py
+```
+
+One left click prints this.
+
+Output:
+
+```text
+clicked at (412, 230)
+```
+
+The square can leave the window if you hold an arrow key long enough.
+Chapter 34 stops it at the edges.
+
 ## Homework
 
 ::: homework
-### Problem 1 — Key reporter
+### Problem 1: Key reporter
 
-Open `exercises/33/homework/01-key-reporter.py`. Show which key is currently held. Use `pygame.key.get_pressed()` to detect held keys. When no key is held, show `"no key"`. Print the message to the terminal each frame (text rendering comes in chapter 35).
+Open `exercises/33/homework/01-key-reporter.py`. In every frame, print
+which of these keys are held: the four arrow keys and Space. Use
+`pygame.key.get_pressed()`. If none of them is held, print `no key`.
+Printing goes to the terminal; text in the window comes in Chapter 35.
 
-### Problem 2 — Click counter
+### Problem 2: Click counter
 
 Open `exercises/33/homework/02-click-counter.py`. Count how many times
-the user left-clicks in the window. Print the count to the terminal
-each time it increases.
+the player left-clicks in the window. Print the count each time it goes
+up.
 
-### Problem 3 — Arrow mover
+### Problem 3: Arrow mover
 
 Open `exercises/33/homework/03-arrow-mover.py`. A circle starts at the
-centre. Arrow keys move it continuously (`get_pressed`). Pressing Escape
-quits the program. Print `"moved"` to the terminal each frame the circle
-is moving.
+center. The arrow keys move it while held (`get_pressed`). Pressing
+Escape ends the program. Print `moved` in each frame in which the circle
+moves.
 
-### Challenge — Mouse follower
+### Challenge: Mouse follower
 
 Open `exercises/33/homework/04-mouse-follower.py`. Draw a small circle
-at the current mouse position every frame so it follows the cursor. When
-the left mouse button is held (check `pygame.MOUSEBUTTONDOWN` and
-`MOUSEBUTTONUP` to track a held state), change the circle's colour.
+at the mouse position in every frame, so it follows the mouse. While the
+left button is held down, draw it in a different color. Use
+`MOUSEBUTTONDOWN` and `MOUSEBUTTONUP` to keep track of whether the
+button is held.
 :::
 
 Stuck or finished? Open the

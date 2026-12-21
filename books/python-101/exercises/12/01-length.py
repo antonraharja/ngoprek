@@ -1,4 +1,6 @@
 # Chapter 12 example: len() gives the length of a string.
+#
+# Run with: python exercises/12/01-length.py
 
 print(len("hello"))
 print(len(""))

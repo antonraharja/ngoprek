@@ -1,11 +1,11 @@
 # Homework 11, challenge: The None mystery.
 #
-# 1. Assign None to a variable.
-# 2. Print its type. (It will be NoneType.)
-# 3. Give it any value of any type.
+# 1. Give a variable the value None.
+# 2. Print its type.
+# 3. Give the same variable a string value.
 # 4. Print its type again.
-# 5. Add a multi-line comment at the top of the file (using multiple #
-#    lines) explaining, in your own words, what None means.
+# 5. Add a comment block (several lines starting with #) explaining,
+#    in your own words, what None means.
 #
 # Run with: python exercises/11/homework/04-none-mystery.py
 

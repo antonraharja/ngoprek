@@ -1,6 +1,8 @@
-# Chapter 08 example: try adding comments to this file.
-# The three lines below just print. Adding comments of any style
-# will not change what they print.
+# Chapter 8 example: a file to practice comments on.
+# The three print lines below have no comments yet. Comments you add
+# do not change what the file prints.
+#
+# Run with: python exercises/08/01-comment-styles.py
 
 print("one")
 print("two")

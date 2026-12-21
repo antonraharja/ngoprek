@@ -1,13 +1,15 @@
-# Homework 25, problem 3: build this counter module.
+# Homework 25, problem 3: the counter module.
 #
-# Define:
-#   increment()  -- adds 1 to the counter
-#   get()        -- returns the current value
-#   reset()      -- sets the counter back to 0
+# 1. At the top of this file, create the variable _count = 0.
+# 2. Define:
+#      increment()  -- adds 1 to _count
+#      get()        -- returns the current value of _count
+#      reset()      -- sets _count back to 0
+# Only a function that ASSIGNS to _count needs a global line.
 #
-# The counter itself is a variable declared at the TOP of this file,
-# outside the functions, so it persists across calls.
-# Use the `global` keyword inside each function to modify it.
+# main.py in this folder imports this file. Until the functions
+# exist, running main.py stops with an AttributeError.
+#
+# Run with: python exercises/25/homework/03-counter/main.py
 
 # Your code goes here:
-

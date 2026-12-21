@@ -1,9 +1,9 @@
 # Homework 11, problem 1: Player vitals.
 #
-# Declare four variables:
+# Create four variables:
 #   name        -- a string
-#   level       -- a number (whole)
-#   hit_points  -- a number
+#   level       -- a whole number
+#   hit_points  -- a whole number
 #   alive       -- a boolean (True or False)
 #
 # Then print each one on its own line with a label, for example:

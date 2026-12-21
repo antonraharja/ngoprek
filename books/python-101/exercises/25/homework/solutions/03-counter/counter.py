@@ -1,4 +1,6 @@
-# Homework 25, problem 3 -- solution module.
+# Homework 25, problem 3 -- solution: the counter module.
+#
+# Run with: python exercises/25/homework/solutions/03-counter/main.py
 
 _count = 0
 

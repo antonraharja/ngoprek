@@ -1,6 +1,6 @@
 # Inventory System -- module (starter).
-#
-# Define two classes: Item and Inventory.
+# Defines the Item and Inventory classes. main.py imports them.
+# Run with: python projects/05-inventory/starter/main.py
 
 ###################################################################
 # Item class
@@ -34,7 +34,7 @@ class Inventory:
         # remove it and return it. Otherwise return None.
         pass
 
-    def list(self):
+    def show(self):
         # TODO: print "Inventory (N items):" then each item on its
         # own line, then a totals line.
         pass

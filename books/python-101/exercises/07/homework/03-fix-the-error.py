@@ -1,4 +1,4 @@
-# Homework 07, problem 3: Fix the error.
+# Homework 7, problem 3: Fix the error.
 #
 # This file does not run. There is more than one mistake.
 # Fix everything until the last line printed is exactly:

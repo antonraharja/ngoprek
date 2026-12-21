@@ -1,8 +1,8 @@
 # Homework 32, challenge: chessboard.
 #
 # Draw an 8x8 chessboard. Squares at positions where (row + col) % 2 == 0
-# are light; the rest are dark. Use nested for loops. The board should fill
-# the window neatly.
+# are light; the others are dark. Use nested for loops. The board fills the
+# 600x600 window.
 #
 # Run with: python exercises/32/homework/04-chessboard.py
 
@@ -21,7 +21,7 @@ while running:
 
     screen.fill((0, 0, 0))
 
-    # TODO: draw the board here with nested for loops
+    # Your code goes here: draw the board with nested for loops
     pygame.display.flip()
     clock.tick(60)
 

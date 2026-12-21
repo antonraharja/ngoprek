@@ -1,4 +1,6 @@
-# Homework 25, challenge -- solution main.
+# Homework 25, challenge -- solution: main script.
+#
+# Run with: python exercises/25/homework/solutions/04-string-utils/main.py
 
 import string_utils as su
 

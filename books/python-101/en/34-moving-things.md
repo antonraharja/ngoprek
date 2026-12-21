@@ -1,110 +1,131 @@
 # 34. Moving things
 
 Chapters 32 and 33 covered drawing and input. This chapter connects
-them: objects that move in response to input, bounce off walls, and
-collide with each other.
+them: objects that move, stay inside the window, bounce off walls, and
+touch each other.
 
-## Position as variables
+## Position and velocity
 
-The simplest way to move anything is to store its position in variables
-and update them each frame. In the draw section, use those variables to
-position the shape:
+To move a shape, keep its position in variables, change them a little
+in every frame, and draw the shape at the new position:
 
 ```python
 x = 100
 y = 100
-
-# In the game loop update section:
-x += 3   # move 3 pixels right every frame
-
-# In the draw section:
-pygame.draw.rect(screen, (255, 100, 0), (x, y, 40, 40))
-```
-
-At 60 fps, adding 3 each frame moves the object 180 pixels per second.
-
-## Velocity
-
-Velocity is the change in position per frame. Store it in variables
-`dx` (change in x) and `dy` (change in y):
-
-```python
-x  = 100
-y  = 100
 dx = 3
 dy = 2
 
-# Update section each frame:
+# In the update step of the game loop:
 x += dx
 y += dy
+
+# In the draw step:
+pygame.draw.rect(screen, (255, 100, 0), (x, y, 40, 40))
 ```
 
-To reverse direction, negate the velocity: `dx = -dx`. This is the
-"bounce" pattern — used for bouncing balls.
+`dx` and `dy` (read "delta x", "delta y": change in x and y) are the
+**velocity**: how far the shape moves in one frame. At 60 frames per
+second, a `dx` of 3 moves the shape 3 x 60 = 180 pixels per second to
+the right. A negative `dx` moves it left.
 
 ## pygame.Rect
 
-`pygame.Rect(x, y, width, height)` is a rectangle object that pygame
-provides for convenient positioning and collision detection.
+A rectangle on screen needs four numbers: x, y, width and height. To
+know where its right edge or its center is, you add them up by hand. To
+know whether two rectangles overlap, you compare all four sides. pygame
+does that work for you with **`pygame.Rect`**, an object that holds the
+four numbers and works out everything else.
 
 ```python
 rect = pygame.Rect(100, 200, 60, 60)
 ```
 
-Useful attributes:
+The arguments are x, y, width and height, as in `pygame.draw.rect`.
 
-| Attribute       | Meaning                                  |
-|-----------------|------------------------------------------|
-| `rect.x`        | Left edge x position                     |
-| `rect.y`        | Top edge y position                      |
-| `rect.left`     | Same as `rect.x`                         |
-| `rect.top`      | Same as `rect.y`                         |
-| `rect.center`   | `(centerx, centery)` tuple               |
-| `rect.width`    | Width in pixels                          |
-| `rect.height`   | Height in pixels                         |
-| `rect.centerx`  | x coordinate of the centre              |
-| `rect.centery`  | y coordinate of the centre              |
-| `rect.right`    | x coordinate of the right edge          |
-| `rect.bottom`   | y coordinate of the bottom edge         |
+| Attribute      | Meaning                                |
+|----------------|----------------------------------------|
+| `rect.x`       | x of the left edge                     |
+| `rect.y`       | y of the top edge                      |
+| `rect.width`   | width in pixels                        |
+| `rect.height`  | height in pixels                       |
+| `rect.left`    | same as `rect.x`                       |
+| `rect.top`     | same as `rect.y`                       |
+| `rect.right`   | x of the right edge (`x + width`)      |
+| `rect.bottom`  | y of the bottom edge (`y + height`)    |
+| `rect.centerx` | x of the center                        |
+| `rect.centery` | y of the center                        |
+| `rect.center`  | `(centerx, centery)` as a tuple        |
 
-Move the rect by assigning to `rect.x` and `rect.y`. Use it in draw
-calls directly — `pygame.draw.rect` accepts a `Rect`:
+You can read all of them and assign to all of them. Assigning to any
+one moves the whole rectangle and keeps its size:
 
 ```python
-rect = pygame.Rect(100, 200, 60, 60)
-rect.x += 3
+rect.x += 3              # move 3 pixels right
+rect.right = 800         # move it so its right edge is at 800
+rect.center = (400, 300) # move it so its center is at (400, 300)
+```
 
+`pygame.draw.rect` accepts a `Rect` in place of the tuple:
+
+```python
 pygame.draw.rect(screen, (255, 0, 0), rect)
 ```
 
-Setting `rect.centerx` and `rect.centery` moves the rect so its
-centre is at that position:
+`screen.get_rect()` gives a `Rect` the size of the window:
+`Rect(0, 0, 800, 600)` for an 800x600 window.
+
+### A Rect stores whole numbers
+
+A `Rect` keeps only whole numbers. Decimals you give it are lost. This
+is `exercises/34/02-whole-numbers.py`:
 
 ```python
-rect.centerx = 400
-rect.centery = 300
-# rect is now centred in an 800x600 window
+import pygame
+
+rect = pygame.Rect(100, 100, 40, 40)
+rect.x += 0.5
+print(rect.x)
+rect.x += 0.5
+print(rect.x)
+rect.x += 2.7
+print(rect.x)
+
+# A plain variable keeps the decimals
+x = 100
+x += 0.5
+x += 0.5
+x += 2.7
+print(x)
+print(round(x))
 ```
 
-## Controlling frame rate
+On Windows (pygame-ce) it prints this after the banner.
 
-`clock.tick(60)` limits the loop to 60 frames per second. Without it,
-a fast CPU runs thousands of frames per second and objects fly across
-the screen far too quickly. With it, movement speed is predictable:
-adding `4` to x each frame moves an object `4 * 60 = 240` pixels per second, on any machine that can keep up with 60 frames per second.
+Output:
 
-::: note
-On a very slow machine `clock.tick(60)` cannot force the loop to run
-faster than it naturally runs. The actual frame rate may be lower than
-60 on slow hardware. For this book's purposes, 60 fps is reliable enough.
+```text
+100
+100
+102
+103.7
+104
+```
+
+pygame-ce cuts the decimals off, so adding 0.5 twice leaves the rect
+where it was. Ubuntu's pygame rounds instead, so its first three numbers
+are different, but the decimals are lost there too. A speed of 0.5
+pixels per frame never moves a `Rect` at all on Windows.
+
+::: warn
+When a position can have decimals, keep it in your own variables, which
+keep decimals, and copy it into the `Rect` every frame with
+`rect.x = round(x)` and `rect.y = round(y)`. Chapter 34a uses this.
 :::
 
-## Boundary checking
+## Staying inside the window
 
-Objects that move off the screen need to be stopped or bounced back.
-Check the edges manually each frame.
-
-**Stop at the wall:**
+A moving object can leave the window. One way to stop it is to check
+each edge and push the rect back:
 
 ```python
 if rect.left < 0:
@@ -117,47 +138,77 @@ if rect.bottom > 600:
     rect.bottom = 600
 ```
 
-`rect.left < 0` means the left edge has gone past the left wall.
-Setting `rect.left = 0` pushes it back.
+`rect.left < 0` means the left edge went past the left side of the
+window; `rect.left = 0` puts it back on the edge.
 
-**Bounce off the wall:**
+`Rect` has a method that does all four checks: **`clamp_ip`**. It moves
+the rect just enough to be inside another rect. (`ip` means "in place":
+it changes `rect` itself.) Pass it the window's rect:
 
 ```python
-if rect.left < 0 or rect.right > 800:
-    dx = -dx
-if rect.top < 0 or rect.bottom > 600:
-    dy = -dy
+rect.clamp_ip(screen.get_rect())
 ```
 
-Reversing velocity sends the object back the way it came.
+## Bouncing off the walls
 
-## Collision detection with Rect.colliderect
-
-`Rect.colliderect(other_rect)` returns `True` if the two rectangles
-overlap:
+A ball bounces by changing direction when it reaches a wall. Moving
+right means a positive `dx`; moving left, a negative one.
 
 ```python
-player_rect = pygame.Rect(100, 100, 50, 50)
-coin_rect   = pygame.Rect(120, 110, 30, 30)
+if rect.left < 0:
+    rect.left = 0
+    dx = abs(dx)     # go right
+if rect.right > 800:
+    rect.right = 800
+    dx = -abs(dx)    # go left
+if rect.top < 0:
+    rect.top = 0
+    dy = abs(dy)     # go down
+if rect.bottom > 600:
+    rect.bottom = 600
+    dy = -abs(dy)    # go up
+```
 
-if player_rect.colliderect(coin_rect):
+`abs(n)` gives `n` without its minus sign: `abs(-3)` and `abs(3)` are
+both `3`. So `abs(dx)` is always the "go right" speed and `-abs(dx)`
+always the "go left" speed.
+
+Two details make the bounce reliable. The ball is put back on the edge,
+so it is never drawn half outside. And the new direction is set, not
+flipped. A plain `dx = -dx` can get stuck: if the ball is still past the
+wall on the next frame, it flips again, back toward the wall, and the
+ball shakes at the edge.
+
+## Collision: `colliderect`
+
+`a.colliderect(b)` is `True` when rects `a` and `b` overlap:
+
+```python
+player = pygame.Rect(100, 100, 50, 50)
+coin = pygame.Rect(120, 110, 30, 30)
+
+if player.colliderect(coin):
     print("collected!")
 ```
 
-Use this to detect when a player touches a coin, an enemy, or any other
-object.
+Use it to find out when the player touches a coin, an enemy, or a wall.
 
-## Full example: arrow-key square that stays in the window
+## Full example: a square that stays in the window
+
+`exercises/34/03-touch-block.py` moves a square with the arrow keys,
+keeps it inside the window, and turns it red while it touches a gray
+block.
 
 ```python
 import pygame
 
 pygame.init()
 screen = pygame.display.set_mode((800, 600))
-pygame.display.set_caption("Moving Square")
+pygame.display.set_caption("Touch the block")
 clock = pygame.time.Clock()
 
-rect  = pygame.Rect(370, 270, 60, 60)
+player = pygame.Rect(100, 270, 60, 60)
+block = pygame.Rect(500, 200, 120, 200)
 speed = 4
 
 running = True
@@ -170,71 +221,86 @@ while running:
     # 2. Update
     keys = pygame.key.get_pressed()
     if keys[pygame.K_LEFT]:
-        rect.x -= speed
+        player.x -= speed
     if keys[pygame.K_RIGHT]:
-        rect.x += speed
+        player.x += speed
     if keys[pygame.K_UP]:
-        rect.y -= speed
+        player.y -= speed
     if keys[pygame.K_DOWN]:
-        rect.y += speed
+        player.y += speed
+    player.clamp_ip(screen.get_rect())
 
-    # Clamp to window edges
-    if rect.left < 0:
-        rect.left = 0
-    if rect.right > 800:
-        rect.right = 800
-    if rect.top < 0:
-        rect.top = 0
-    if rect.bottom > 600:
-        rect.bottom = 600
+    if player.colliderect(block):
+        color = (255, 60, 60)
+    else:
+        color = (80, 160, 255)
 
     # 3. Draw
     screen.fill((30, 30, 30))
-    pygame.draw.rect(screen, (255, 100, 50), rect)
+    pygame.draw.rect(screen, (120, 120, 120), block)
+    pygame.draw.rect(screen, color, player)
 
-    # 4. Flip
+    # 4. Show
     pygame.display.flip()
     clock.tick(60)
 
 pygame.quit()
 ```
 
+Run it:
+
+```bash
+python exercises/34/03-touch-block.py
+```
+
+The square can move over the block; nothing stops it there. It turns
+red while the two overlap.
+
 ::: try-this
-Open `exercises/34/01-bouncing-ball.py`. Add a ball (circle) that moves
-on its own using `dx` and `dy`. Each frame, add `dx` to x and `dy` to y.
-When the ball hits the left or right edge of the window, negate `dx`.
-When it hits the top or bottom, negate `dy`. Start with `dx = 3, dy = 2`.
+Open `exercises/34/01-bouncing-ball.py`. Make a ball bounce around the
+window on its own. Keep a `pygame.Rect` of 40x40 for the ball and start
+with `dx = 3` and `dy = 2`. In every frame, add `dx` and `dy` to the
+rect's position, then use the bounce pattern from this chapter. Draw the
+ball with `pygame.draw.circle(screen, color, ball.center, 20)`.
 :::
 
 ## Homework
 
 ::: homework
-### Problem 1 — Clamped mover
+### Problem 1: Clamped mover
 
 Open `exercises/34/homework/01-clamped-mover.py`. A square moves with
-arrow keys. It must never leave the window — clamp it to all four edges.
+the arrow keys. It must never leave the window. First write the four
+`if` checks, run it, then replace them with `clamp_ip` and check that it
+behaves the same.
 
-### Problem 2 — Two-ball bounce
+### Problem 2: Two balls
 
 Open `exercises/34/homework/02-two-balls.py`. Two balls start at
 different positions with different velocities. Both bounce off all four
-walls independently. Each ball should be a different colour.
+walls on their own. Each ball has a different color. The balls are
+circles stored as a center and a radius, not as `Rect`s.
 
-### Problem 3 — Follow the mouse
+### Problem 3: Follow the mouse
 
 Open `exercises/34/homework/03-follow-mouse.py`. A square moves toward
-the current mouse position each frame. It does not jump to the cursor;
-it moves a fixed number of pixels toward it per frame, stopping when
-it arrives. Hint: compute the difference in x and y, and move `speed` pixels toward the mouse on each axis.
+the mouse position. It does not jump to the mouse; it moves at most
+`speed` pixels per frame along x and at most `speed` along y, and it
+stops when it gets there. Hint: work out the difference between the
+mouse position and the square's center, first for x, then for y.
 
-### Challenge — Collect a target
+### Challenge: Collect a target
 
 Open `exercises/34/homework/04-collect-target.py`. A player square moves
-with arrow keys. A stationary target circle is drawn somewhere on screen.
-When the player's rect overlaps the target (use `colliderect` or a
-distance check for circles), move the target to a new random position
-and print `"collected!"` to the terminal.
+with the arrow keys and stays in the window. A target is drawn somewhere
+in the window. When the player's rect overlaps the target's rect, print
+`collected!` and move the target to a new random position. The new
+position must not overlap the player, or the target would be collected
+again at once.
 :::
 
 Stuck or finished? Open the
 [homework solutions page](34-moving-things-solutions.html).
+
+Then continue with [Chapter 34a](34a-delta-time-and-a-player-class.html):
+moving at the same speed on every computer, and a `Player` class.

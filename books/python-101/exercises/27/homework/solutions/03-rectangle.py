@@ -1,4 +1,6 @@
 # Homework 27, problem 3 -- solution.
+# A Rectangle with area() and perimeter().
+# Run with: python exercises/27/homework/solutions/03-rectangle.py
 
 class Rectangle:
     def __init__(self, w, h):

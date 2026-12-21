@@ -52,7 +52,7 @@ A whole program at once is scary. A list of small steps is not.
 Chopping a big task into small, separately-understandable pieces is
 called **decomposition**, and it is how every real program gets built.
 
-You did this in Chapter 02 without the fancy word: a flowchart *is* a
+You did this in Chapter 2 without the fancy word: a flowchart *is* a
 big task broken into one-box steps. Here it is in plain writing. Suppose
 the job is "greet a player and show their stats":
 
@@ -103,7 +103,7 @@ write real code.
 
 Here is a program with deliberately useless names. You cannot run it,
 but you can read it. On paper, rewrite the four names so a stranger
-would understand what each holds. (Hint: the maths is a shopping total.)
+would understand what each holds. (Hint: the math is a shopping total.)
 
 ```python
 a = 3
@@ -137,7 +137,7 @@ Take the job *run a small birthday party*. Break it into four big steps
 break *it* into three smaller steps. You have now done decomposition
 twice — a big job into parts, one part into smaller parts. Mark clearly
 which steps belong under which. This nesting is how large programs are
-organised.
+organized.
 :::
 
 Stuck or finished? Open the

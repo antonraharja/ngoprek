@@ -1,11 +1,11 @@
-# Homework 22, problem 3: Insert and remove.
+# Homework 22, problem 2: Insert and remove.
 #
-# Print the list after each step:
-#   Start
-#   1. Append a new item.        -> print
-#   2. Insert another at pos 0.  -> print
-#   3. Remove the LAST item.     -> print
-#   4. Remove the item at pos 1. -> print
+# Print the full list at the start and after each step:
+#   1. Append a new item.
+#   2. Insert another item at position 0.
+#   3. Remove the last item with .pop().
+#   4. Remove the item at position 1.
+#   5. Remove "cherry" by its value.
 #
 # Run with: python exercises/22/homework/03-insert-remove.py
 

@@ -1,23 +1,27 @@
-# Chapter 21 example: a local inside the function resets every call.
+# Chapter 21a example: a variable made inside a function starts fresh
+# on every call. A variable outside the function keeps its value.
+#
+# Run with: python exercises/21/03-counter-scope.py
 
 def counter_step():
     count = 0
     count = count + 1
     return count
 
-print(counter_step())   # 1
-print(counter_step())   # 1
-print(counter_step())   # 1
+print(counter_step())
+print(counter_step())
+print(counter_step())
 
-# A variable OUTSIDE the function is shared across calls:
+# A variable OUTSIDE the function keeps its value between calls.
+# step() assigns to it, so step() needs the global line.
 
-count = 0
+total = 0
 
 def step():
-    global count
-    count = count + 1
-    return count
+    global total
+    total = total + 1
+    return total
 
-print(step())   # 1
-print(step())   # 2
-print(step())   # 3
+print(step())
+print(step())
+print(step())

@@ -1,4 +1,6 @@
 # Chapter 18 example: countdown with while.
+#
+# Run with: python exercises/18/02-while-countdown.py
 
 count = 10
 while count > 0:

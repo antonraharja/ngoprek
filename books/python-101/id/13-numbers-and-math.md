@@ -1,197 +1,354 @@
 # 13. Angka dan matematika
 
-Angka Python datang dalam dua jenis utama, mendukung aritmetika biasa, dan
-terhubung ke modul standar untuk lebih banyak fungsi pembantu. Bab ini
-mencakup apa yang kamu butuhkan untuk logika game: pembulatan, angka acak,
-matematika dasar.
+Game berjalan dengan angka: hit point, skor, posisi, dadu. Bab ini
+membahas dua tipe angka, aritmetika dan urutan Python mengerjakannya,
+pembulatan, mengubah teks menjadi angka, serta module `math` dan
+`random`.
 
 ## Integer dan float
 
 Python punya dua tipe angka yang umum:
 
-- **int.** Bilangan bulat tanpa bagian desimal: `0`, `7`, `-42`.
-- **float.** Bilangan dengan titik desimal: `3.14`, `0.5`, `-1.0`.
+- **int**: bilangan bulat tanpa bagian desimal: `0`, `7`, `-42`.
+  Pakai untuk hal yang dihitung: nyawa, koin, level.
+- **float**: bilangan dengan titik desimal: `3.14`, `0.5`, `-1.0`.
+  Pakai untuk hal yang diukur: kecepatan, waktu, jarak.
 
-Sebagian besar waktu kamu tidak perlu peduli mana yang mana. `7` adalah int,
-`7.0` adalah float. Ketika kamu mencampurnya dalam aritmetika, hasilnya
-adalah float.
-
-`type(x).__name__` memberi tahu kamu mana yang kamu miliki:
+`7` adalah int dan `7.0` adalah float. Saat int dan float bertemu
+dalam perhitungan, hasilnya float:
 
 ```python
-print(type(7).__name__)     # int
-print(type(7.0).__name__)   # float
-print(type(3.14).__name__)  # float
+print(type(7))
+print(type(7.0))
+print(7 + 0.5)
+```
+
+Output:
+
+```text
+<class 'int'>
+<class 'float'>
+7.5
 ```
 
 ## Aritmetika
 
-Operator yang sudah familiar semuanya ada di sini, ditambah dua yang kurang
-umum dalam matematika sehari-hari:
+| Operator | Nama | Contoh | Hasil |
+|----------|------|--------|-------|
+| `+` | penjumlahan | `3 + 2` | `5` |
+| `-` | pengurangan | `7 - 4` | `3` |
+| `*` | perkalian | `6 * 7` | `42` |
+| `/` | pembagian | `7 / 2` | `3.5` |
+| `//` | floor division (pembagian dibulatkan ke bawah) | `7 // 2` | `3` |
+| `%` | sisa bagi (modulo) | `7 % 3` | `1` |
+| `**` | pangkat | `2 ** 8` | `256` |
 
-| Operator | Nama               | Contoh      | Hasil  |
-|----------|--------------------|--------------|---------|
-| `+`      | penjumlahan           | `3 + 2`      | `5`     |
-| `-`      | pengurangan        | `7 - 4`      | `3`     |
-| `*`      | perkalian     | `6 * 7`      | `42`    |
-| `/`      | pembagian float     | `7 / 2`      | `3.5`   |
-| `//`     | pembagian integer   | `7 // 2`     | `3`     |
-| `%`      | modulo (sisa) | `7 % 3`      | `1`     |
-| `**`     | pangkat              | `2 ** 8`     | `256`   |
+Tiga di antaranya perlu dilihat lebih dekat.
 
-Tiga di antaranya perlu perhatian lebih:
+**Pembagian `/`** selalu menghasilkan float, bahkan kalau hasilnya
+bulat: `6 / 3` adalah `2.0`, bukan `2`.
 
-**Pembagian float `/`** selalu menghasilkan float di Python, bahkan ketika
-hasilnya adalah bilangan bulat. `6 / 3` adalah `2.0`, bukan `2`. Ini berbeda
-dari beberapa bahasa lain di mana membagi dua integer menghasilkan integer.
+**Floor division `//`** membagi lalu membulatkan *ke bawah* menjadi
+bilangan bulat. `7 // 2` adalah `3`. "Ke bawah" berarti ke arah angka
+yang lebih kecil, jadi `-7 // 2` adalah `-4`, bukan `-3`. Kalau ada
+float di dalamnya, hasilnya juga float: `7.0 // 2` adalah `3.0`.
 
-**Pembagian integer `//`** membuang semua bagian setelah titik desimal.
-`7 // 2` adalah `3`. `-7 // 2` adalah `-4`, karena pembulatannya menuju
-tak hingga negatif, bukan menuju nol.
-
-**Modulo `%`** adalah sisa setelah pembagian integer. `7 % 3` adalah `1`
-karena `7 = 2 * 3 + 1`. Ini adalah cara standar untuk bertanya "apakah
-angka ini genap?" — `n % 2` adalah `0` untuk genap dan `1` untuk ganjil.
-
-```python
-print(7 / 2)    # 3.5
-print(7 // 2)   # 3
-print(7 % 2)    # 1
-print(2 ** 8)   # 256
-```
+**Sisa bagi `%`** adalah yang tersisa setelah floor division.
+`7 % 3` adalah `1` karena 3 masuk ke 7 dua kali, dengan sisa 1. Ini
+cara biasa untuk menguji apakah sebuah angka genap: `n % 2` bernilai
+`0` untuk angka genap dan `1` untuk angka ganjil.
 
 ::: try-this
-Buka `exercises/13/01-arithmetic.py`. Prediksi setiap hasil yang dicetak
-sebelum menjalankannya, lalu jalankan dan periksa.
+Buka `exercises/13/01-arithmetic.py`. Tulis dulu apa yang kamu kira
+dicetak setiap baris, lalu jalankan dan bandingkan.
 :::
 
-## Modul `math`
+## Urutan operasi
 
-Modul `math` Python punya fungsi pembantu yang paling sering kamu butuhkan.
-Tambahkan `import math` di bagian atas file untuk menggunakannya:
+Kalau satu baris punya beberapa operator, Python tidak sekadar bekerja
+dari kiri ke kanan. Python mengikuti urutan yang sama dengan pelajaran
+matematika:
 
-```python
-import math
-```
+1. Tanda kurung `( )` dulu.
+2. Lalu `**`.
+3. Lalu `*`, `/`, `//` dan `%`.
+4. Lalu `+` dan `-`.
 
-| Fungsi          | Fungsinya                                        |
-|-------------------|-----------------------------------------------------|
-| `math.floor(x)`   | Integer terbesar yang tidak lebih besar dari `x`. `floor(3.7) -> 3`. |
-| `math.ceil(x)`    | Integer terkecil yang tidak lebih kecil dari `x`. `ceil(3.2) -> 4`. |
-| `abs(x)`          | Nilai absolut. `abs(-5) -> 5`. Built-in, tidak perlu import. |
-| `math.sqrt(x)`    | Akar kuadrat.                                        |
-| `min(a, b)`       | Yang lebih kecil dari dua angka. Built-in, tidak perlu import. |
-| `max(a, b)`       | Yang lebih besar dari dua angka. Built-in, tidak perlu import. |
-| `math.pi`         | Konstanta `3.1415...` (sebuah nilai, bukan fungsi). |
-
-Panggil seperti fungsi lainnya:
+Operator di tingkat yang sama dikerjakan dari kiri ke kanan.
 
 ```python
-import math
-
-print(math.floor(3.7))    # 3
-print(math.ceil(3.2))     # 4
-print(math.sqrt(16))      # 4.0
-print(min(7, 3))          # 3
-print(math.pi)            # 3.141592653589793
+print(2 + 3 * 4)
+print((2 + 3) * 4)
+print(10 - 4 - 3)
+print(2 * 3 ** 2)
 ```
+
+Output:
+
+```text
+14
+20
+3
+18
+```
+
+`2 + 3 * 4` mengalikan dulu (12), lalu menjumlahkan (14). Tanda kurung
+di `(2 + 3) * 4` membuat penjumlahan dikerjakan lebih dulu.
+`10 - 4 - 3` berjalan dari kiri ke kanan: 6, lalu 3. Di `2 * 3 ** 2`
+pangkat dikerjakan dulu: 9, lalu 18.
+
+Kalau ragu, tambahkan tanda kurung. `base + (bonus * 2)` memberi hasil
+yang sama dengan `base + bonus * 2` dan lebih mudah dibaca.
+
+::: try-this
+Buka `exercises/13/05-order-of-operations.py`. Sebelum menjalankannya,
+hitung dua baris terakhir di kertas. Lalu tambahkan tanda kurung ke
+`2 + 3 * 4` supaya mencetak `20`.
+:::
+
+## Mengubah angka dengan `+=` dan `-=`
+
+Bab 11 menambah nilai variabel dengan `coins = coins + 5`. Pola itu
+begitu sering dipakai sehingga Python punya bentuk singkatnya:
+
+| Bentuk singkat | Artinya |
+|----------------|---------|
+| `hp += 10` | `hp = hp + 10` |
+| `hp -= 25` | `hp = hp - 25` |
+| `hp *= 2` | `hp = hp * 2` |
+
+```python
+hp = 100
+hp -= 25
+print(hp)
+hp += 10
+print(hp)
+```
+
+Output:
+
+```text
+75
+85
+```
+
+## Membulatkan dengan `round()`
+
+`round(x)` membulatkan ke bilangan bulat terdekat. `round(x, 2)`
+menyisakan dua desimal:
+
+```python
+print(round(3.7))
+print(round(3.14159, 2))
+print(round(2.5))
+print(round(3.5))
+```
+
+Output:
+
+```text
+4
+3.14
+2
+4
+```
+
+Angka yang tepat di tengah, seperti `2.5`, dibulatkan ke bilangan
+bulat *genap* terdekat, jadi `round(2.5)` adalah `2` dan `round(3.5)`
+adalah `4`.
 
 ::: note
-`abs()`, `min()`, dan `max()` sudah built-in di Python dan selalu
-tersedia. `math.floor`, `math.ceil`, `math.sqrt`, dan `math.pi`
-membutuhkan `import math` di bagian atas file.
+Float disimpan dalam bentuk biner, dan banyak desimal, seperti `0.1`,
+tidak bisa disimpan dengan tepat. `print(0.1 + 0.2)` mencetak
+`0.30000000000000004`. Ini normal di semua bahasa pemrograman. Saat
+menampilkan float ke pemain, pakai `round()` atau format spec seperti
+`{x:.2f}` (Bab 12).
+:::
+
+::: try-this
+Buka `exercises/13/06-update-and-round.py` lalu jalankan. Tambahkan
+satu baris yang mengurangi 1.5 dari `speed` bernilai `4.0` dengan
+`-=` dan mencetak hasilnya.
+:::
+
+## Module `math`
+
+**Module** adalah file berisi fungsi tambahan yang ikut terpasang
+bersama Python. Module `math` berisi alat bantu matematika. Program
+memuatnya dengan `import math` di bagian atas file, lalu menulis
+`math.` sebelum setiap nama:
+
+| Nama | Fungsinya |
+|------|-----------|
+| `math.floor(x)` | Membulatkan ke bawah: bilangan bulat yang sama dengan atau di bawah `x`. `math.floor(3.7)` adalah `3`, `math.floor(-3.7)` adalah `-4`. |
+| `math.ceil(x)` | Membulatkan ke atas: bilangan bulat yang sama dengan atau di atas `x`. `math.ceil(3.2)` adalah `4`. |
+| `math.sqrt(x)` | Akar kuadrat. `math.sqrt(16)` adalah `4.0`. |
+| `math.pi` | Bilangan pi, `3.14159...` (sebuah nilai, bukan fungsi). |
+
+Tiga fungsi terkait sudah ada di Python dan tidak perlu import:
+
+| Nama | Fungsinya |
+|------|-----------|
+| `abs(x)` | Nilai tanpa tanda minus. `abs(-5)` adalah `5`. |
+| `min(a, b)` | Yang lebih kecil dari keduanya. `min(7, 3)` adalah `3`. |
+| `max(a, b)` | Yang lebih besar dari keduanya. `max(7, 3)` adalah `7`. |
+
+```python
+import math
+
+print(math.floor(3.7))
+print(math.ceil(3.2))
+print(math.sqrt(16))
+print(math.pi)
+print(min(7, 3))
+```
+
+Output:
+
+```text
+3
+4
+4.0
+3.141592653589793
+3
+```
+
+Mengetik `floor(3.7)` tanpa `math.` menghasilkan `NameError`: nama itu
+ada di dalam module.
+
+::: try-this
+Buka `exercises/13/02-math-library.py`. Tambahkan satu baris yang
+mencetak `math.ceil(-3.2)`. Tebak dulu: apakah "ke atas" dari -3.2
+itu -3 atau -4?
 :::
 
 ## Angka acak
 
-Angka acak berada di modul `random`. Import di bagian atas:
+Module `random` membuat angka acak. Muat dengan `import random`:
+
+- `random.randint(a, b)` memberi bilangan bulat dari `a` sampai `b`,
+  kedua ujungnya termasuk. `random.randint(1, 6)` adalah dadu enam
+  sisi.
+- `random.random()` memberi float dari `0.0` sampai, tapi tidak
+  termasuk, `1.0`.
 
 ```python
 import random
+
+print(random.randint(1, 6))
+print(random.random())
 ```
 
-- `random.random()` mengembalikan float antara `0.0` dan `1.0`.
-- `random.randint(a, b)` mengembalikan bilangan bulat dari `a` sampai `b`,
-  kedua ujung termasuk. `random.randint(1, 6)` adalah dadu enam sisi.
+Output-nya berbeda setiap kali dijalankan, misalnya:
 
-```python
-import random
-
-print(random.random())          # misalnya 0.6238...
-print(random.randint(1, 6))     # misalnya 4
-print(random.randint(1, 100))   # misalnya 73
+```text
+4
+0.779339964705454
 ```
 
-::: note
-`random.randint(a, b)` menyertakan baik `a` maupun `b` dalam kemungkinan
-hasilnya. Ini sesuai dengan perilaku yang diharapkan untuk lemparan dadu
-dan penggunaan serupa.
+::: try-this
+Buka `exercises/13/03-random.py` dan jalankan tiga kali. Lalu ubah
+supaya melempar dadu dua puluh sisi.
 :::
 
 ## Mengubah teks menjadi angka
 
-Ketika sebuah nilai datang sebagai string tapi kamu perlu melakukan
-matematika dengannya, gunakan `int()` untuk bilangan bulat atau `float()`
-untuk desimal:
+Teks yang terlihat seperti angka tetap saja string. `int()` mengubahnya
+menjadi bilangan bulat dan `float()` menjadi bilangan desimal. `int()`
+juga mengubah float menjadi int dengan membuang desimalnya:
 
 ```python
 text = "42"
 n = int(text)
-print(n + 1)            # 43
-
-decimal_text = "3.14"
-x = float(decimal_text)
-print(x * 2)            # 6.28
+print(n + 1)
+print(float("3.14") * 2)
+print(int(3.7))
+print(int(float("3.5")))
 ```
 
-Jika teksnya tidak bisa menjadi angka, Python memunculkan `ValueError`:
+Output:
+
+```text
+43
+6.28
+3
+3
+```
+
+`int(3.7)` adalah `3`: `int()` memotong desimalnya, tidak membulatkan.
+Pakai `round()` untuk membulatkan.
+
+Kalau teksnya bukan bilangan bulat, `int()` menghentikan program
+dengan `ValueError`, bahkan untuk `"3.5"`:
 
 ```python
-int("hello")   # ValueError: invalid literal for int() with base 10: 'hello'
+print(int("3.5"))
 ```
 
-Kamu akan banyak menggunakan konversi ini di Bab 15, di mana
-program membaca input keyboard. Apapun yang diketik pengguna datang sebagai
-string, bahkan jika mereka mengetik digit.
+Output:
+
+```text
+Traceback (most recent call last):
+  File "/home/keiko/Workspace/Python/exercises/13/04-text-to-number.py", line 16, in <module>
+    print(int("3.5"))
+          ~~~^^^^^^^
+ValueError: invalid literal for int() with base 10: '3.5'
+```
+
+"Invalid literal for int()" berarti "teks ini bukan bilangan bulat".
+Untuk `"3.5"` pakai `float()`, atau `int(float("3.5"))` untuk
+mendapat `3`.
+
+::: try-this
+Jalankan `exercises/13/04-text-to-number.py`. Baris terakhirnya sengaja
+dibuat crash. Ubah `"3.5"` menjadi `"35"` dan jalankan lagi.
+:::
+
+Bab 15 membutuhkan pengubahan ini: apa pun yang diketik pengguna
+datang sebagai string, termasuk digit.
 
 ## Pekerjaan Rumah
 
 ::: homework
 ### Soal 1 — Luas persegi panjang
 
-Buka `exercises/13/homework/01-rectangle-area.py`. Dua variable menyimpan
-`width` dan `height` sebuah persegi panjang. Hitung luasnya dan cetak
-dengan label, misalnya `Area: 24`.
+Buka `exercises/13/homework/01-rectangle-area.py`. Dua variabel berisi
+`width` (lebar) dan `height` (tinggi) sebuah persegi panjang. Hitung
+luasnya dan cetak dengan label, misalnya `Area: 24`.
 
 ### Soal 2 — Floor dan ceil
 
-Buka `exercises/13/homework/02-floor-and-ceil.py`. Sebuah variable
-menyimpan float `3.7`. Cetak apa adanya, setelah `math.floor`, dan setelah
-`math.ceil`. Tambahkan satu baris komentar yang menjelaskan perbedaan
-antara floor dan ceil.
+Buka `exercises/13/homework/02-floor-and-ceil.py`. Sebuah variabel
+berisi float `3.7`. Cetak nilainya apa adanya, setelah `math.floor`,
+dan setelah `math.ceil`. Tambahkan satu baris komentar yang menjelaskan
+beda floor dan ceil.
 
 ### Soal 3 — Lempar dua dadu
 
-Buka `exercises/13/homework/03-roll-two-dice.py`. "Lempar" dua dadu enam
+Buka `exercises/13/homework/03-roll-two-dice.py`. Lempar dua dadu enam
 sisi dan cetak hasilnya seperti ini:
 
-    Die 1: 4
-    Die 2: 6
-    Total: 10
+```text
+Die 1: 4
+Die 2: 6
+Total: 10
+```
 
-Gunakan `random.randint` untuk lemparan. Lempar setiap dadu secara
-terpisah agar dua nilainya independen.
+Pakai `random.randint` untuk lemparannya. Lempar setiap dadu terpisah
+supaya kedua nilainya tidak saling bergantung.
 
 ### Tantangan — Hipotenusa
 
-Buka `exercises/13/homework/04-hypotenuse.py`. Dua variable menyimpan dua
+Buka `exercises/13/homework/04-hypotenuse.py`. Dua variabel berisi dua
 sisi pendek sebuah segitiga siku-siku (`a` dan `b`). Hitung dan cetak
-hipotenusa `c` menggunakan teorema Pythagoras:
+sisi panjang `c` (hipotenusa) dengan teorema Pythagoras:
 
-    c = sqrt(a**2 + b**2)
+```text
+c = akar kuadrat dari (a kuadrat + b kuadrat)
+```
 
-Cetak ketiga nilai dengan label. Bulatkan hipotenusa ke dua tempat desimal
-dengan f-string dan spesifikasi format `:.2f` dari bab 12.
+Cetak ketiga nilai dengan label. Tampilkan `c` dengan dua desimal
+memakai f-string dan format spec `:.2f` dari Bab 12.
 :::
 
 Buntu atau sudah selesai? Buka

@@ -35,16 +35,18 @@ tanpa bertanya?* Jika tidak, langkah itu masih terlalu besar.
 
 **Contoh jawaban.**
 
-    1. Ambil setiap pakaian dari lantai.
-    2. Sortir pakaian menjadi dua tumpukan: kotor dan bersih.
-    3. Masukkan setiap pakaian kotor ke dalam keranjang cucian.
-    4. Lipat setiap pakaian bersih dan masukkan ke dalam lemari.
-    5. Ambil setiap buku dari lantai.
-    6. Letakkan setiap buku di rak buku.
-    7. Buang setiap kertas yang bukan buku sekolah.
-    8. Lap meja dengan kain.
-    9. Jalankan vacuum sekali di lantai.
-    10. Buka tirai.
+```text
+1. Ambil setiap pakaian dari lantai.
+2. Sortir pakaian menjadi dua tumpukan: kotor dan bersih.
+3. Masukkan setiap pakaian kotor ke dalam keranjang cucian.
+4. Lipat setiap pakaian bersih dan masukkan ke dalam lemari.
+5. Ambil setiap buku dari lantai.
+6. Letakkan setiap buku di rak buku.
+7. Buang setiap kertas yang bukan buku sekolah.
+8. Lap meja dengan kain.
+9. Jalankan vacuum sekali di lantai.
+10. Buka tirai.
+```
 
 Setiap langkah dimulai dengan kata kerja (ambil, sortir, masukkan, lipat, lap, jalankan,
 buka) — kebiasaan yang baik. Kata benda yang tidak jelas seperti *organisasi* dan *kerapian*
@@ -69,8 +71,10 @@ Langkah yang mengabaikan kepenuhan akan mengatakan *tuangkan 200 ml adonan ke da
 wajan*. Menggandakan resep berarti lebih banyak pancake dari satu
 mangkuk — jumlah per-pancake tetap benar.
 
-Ide yang sama seperti variable. *Setengah mangkuk* bergantung pada nilai yang bisa
-berubah; *200 ml* tidak. Yang pertama lebih fleksibel, yang kedua
+Programmer punya kata untuk nilai yang bisa berubah: **variabel**,
+sebuah nama yang menyimpan nilai. Bab 4 menelusuri variabel di atas
+kertas, dan Bab 11 membuatnya di Python. *Setengah mangkuk* bergantung
+pada nilai yang bisa berubah; *200 ml* tidak. Yang pertama lebih fleksibel, yang kedua
 lebih dapat diprediksi.
 
 ## Tantangan — Lembar sandwich
@@ -84,15 +88,17 @@ bug. *Roti* bisa roti apa saja, *oleskan* ketebalan berapa saja,
 
 **Contoh jawaban.**
 
-    1. Ambil dua lembar roti putih dari roti tawar di meja dapur.
-    2. Letakkan kedua lembar secara datar, berdampingan, di atas piring bersih.
-    3. Menggunakan pisau mentega, oleskan satu sendok makan selai kacang
-       di seluruh permukaan atas lembar KIRI.
-    4. Menggunakan pisau mentega yang berbeda, oleskan satu sendok makan
-       selai stroberi di seluruh permukaan atas lembar KANAN.
-    5. Ambil lembar kanan dan letakkan, sisi selai menghadap KE BAWAH, langsung
-       di atas lembar kiri, sehingga dua permukaan yang dioles bertemu.
-    6. Letakkan sandwich yang sudah jadi di atas serbet bersih dan berikan kepada saya.
+```text
+1. Ambil dua lembar roti putih dari roti tawar di meja dapur.
+2. Letakkan kedua lembar secara datar, berdampingan, di atas piring bersih.
+3. Menggunakan pisau mentega, oleskan satu sendok makan selai kacang
+   di seluruh permukaan atas lembar KIRI.
+4. Menggunakan pisau mentega yang berbeda, oleskan satu sendok makan
+   selai stroberi di seluruh permukaan atas lembar KANAN.
+5. Ambil lembar kanan dan letakkan, sisi selai menghadap KE BAWAH, langsung
+   di atas lembar kiri, sehingga dua permukaan yang dioles bertemu.
+6. Letakkan sandwich yang sudah jadi di atas serbet bersih dan berikan kepada saya.
+```
 
 Berikan ini ke seseorang dan mereka masih akan melanggarnya ("kamu tidak bilang
 meja yang mana"). Tersenyumlah dan tambahkan langkah yang hilang. Kode seperti itu:

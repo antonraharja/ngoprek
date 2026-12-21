@@ -1,29 +1,97 @@
 # Homework 35 solution, challenge: three lives.
 # Run with: python exercises/35/homework/solutions/04-three-lives.py
 
-import pygame
 import random
 
-pygame.init()
-screen = pygame.display.set_mode((800, 600))
-pygame.display.set_caption("Three Lives")
-clock  = pygame.time.Clock()
-font   = pygame.font.SysFont("arial", 28)
-large  = pygame.font.SysFont("arial", 64)
-W, H   = 800, 600
+import pygame
 
-player    = pygame.Rect(370, 270, 50, 50)
-coin      = pygame.Rect(random.randint(0, W-30), random.randint(0, H-30), 30, 30)
-enemies   = [pygame.Rect(random.randint(0, W-40), random.randint(0, H-40), 40, 40)
-             for _ in range(3)]
-score     = 0
-lives     = 3
-speed     = 4
-enemy_speed = 2
+WIDTH = 800
+HEIGHT = 600
+
+
+class Player:
+    def __init__(self, x, y):
+        self.x = x              # exact position, can have decimals
+        self.y = y
+        self.speed = 300        # pixels per second
+        self.rect = pygame.Rect(round(x), round(y), 40, 40)
+        self.color = (80, 160, 255)
+
+    def update(self, dt, keys, area):
+        if keys[pygame.K_LEFT]:
+            self.x -= self.speed * dt
+        if keys[pygame.K_RIGHT]:
+            self.x += self.speed * dt
+        if keys[pygame.K_UP]:
+            self.y -= self.speed * dt
+        if keys[pygame.K_DOWN]:
+            self.y += self.speed * dt
+        self.rect.x = round(self.x)
+        self.rect.y = round(self.y)
+        # Keep the player inside area, and copy the fixed position back
+        if not area.contains(self.rect):
+            self.rect.clamp_ip(area)
+            self.x = self.rect.x
+            self.y = self.rect.y
+
+    def draw(self, surface):
+        pygame.draw.rect(surface, self.color, self.rect)
+
+
+class Enemy:
+    def __init__(self, player_rect):
+        self.speed = 100        # pixels per second
+        self.rect = pygame.Rect(0, 0, 40, 40)
+        self.respawn(player_rect)
+
+    def respawn(self, player_rect):
+        # A rect 150 pixels bigger than the player on every side
+        safe_zone = player_rect.inflate(300, 300)
+        # Pick places until one is outside the safe zone
+        while True:
+            self.x = random.randint(0, WIDTH - self.rect.width)
+            self.y = random.randint(0, HEIGHT - self.rect.height)
+            self.rect.x = self.x
+            self.rect.y = self.y
+            if not self.rect.colliderect(safe_zone):
+                break
+
+    def update(self, dt, player_rect):
+        step = self.speed * dt
+        if self.rect.centerx < player_rect.centerx:
+            self.x += step
+        elif self.rect.centerx > player_rect.centerx:
+            self.x -= step
+        if self.rect.centery < player_rect.centery:
+            self.y += step
+        elif self.rect.centery > player_rect.centery:
+            self.y -= step
+        self.rect.x = round(self.x)
+        self.rect.y = round(self.y)
+
+    def draw(self, surface):
+        pygame.draw.rect(surface, (220, 50, 50), self.rect)
+
+
+pygame.init()
+screen = pygame.display.set_mode((WIDTH, HEIGHT))
+pygame.display.set_caption("Three Lives")
+clock = pygame.time.Clock()
+font = pygame.font.Font(None, 36)
+big_font = pygame.font.Font(None, 96)
+
+player = Player(380, 280)
+enemies = []
+for _ in range(3):
+    enemies.append(Enemy(player.rect))
+lives = 3
+survived = 0.0          # seconds
 game_over = False
 
 running = True
 while running:
+    dt = clock.tick(60) / 1000
+
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             running = False
@@ -32,54 +100,32 @@ while running:
                 running = False
 
     if not game_over:
+        survived += dt
         keys = pygame.key.get_pressed()
-        if keys[pygame.K_LEFT]:
-            player.x -= speed
-        if keys[pygame.K_RIGHT]:
-            player.x += speed
-        if keys[pygame.K_UP]:
-            player.y -= speed
-        if keys[pygame.K_DOWN]:
-            player.y += speed
-        player.clamp_ip(pygame.Rect(0, 0, W, H))
-
+        player.update(dt, keys, screen.get_rect())
         for enemy in enemies:
-            if enemy.centerx < player.centerx:
-                enemy.x += enemy_speed
-            elif enemy.centerx > player.centerx:
-                enemy.x -= enemy_speed
-            if enemy.centery < player.centery:
-                enemy.y += enemy_speed
-            elif enemy.centery > player.centery:
-                enemy.y -= enemy_speed
-
-            if player.colliderect(enemy):
+            enemy.update(dt, player.rect)
+            if enemy.rect.colliderect(player.rect):
                 lives -= 1
-                enemy.x = random.randint(0, W - enemy.width)
-                enemy.y = random.randint(0, H - enemy.height)
-                if lives <= 0:
-                    game_over = True
-                    break
-
-        if not game_over and player.colliderect(coin):
-            score += 1
-            coin.x = random.randint(0, W - coin.width)
-            coin.y = random.randint(0, H - coin.height)
+                enemy.respawn(player.rect)
+        if lives <= 0:
+            lives = 0
+            game_over = True
 
     screen.fill((20, 20, 40))
-    pygame.draw.circle(screen, (255, 220, 0), coin.center, coin.width // 2)
     for enemy in enemies:
-        pygame.draw.rect(screen, (220, 50, 50), enemy)
-    pygame.draw.rect(screen, (100, 200, 255), player)
+        enemy.draw(screen)
+    player.draw(screen)
 
-    screen.blit(font.render(f"Score: {score}", True, (255, 255, 255)), (10, 10))
-    screen.blit(font.render(f"Lives: {lives}", True, (255, 200, 200)), (10, 44))
+    score_text = font.render(f"Score: {int(survived)}", True, (255, 255, 255))
+    screen.blit(score_text, (10, 10))
+    lives_text = font.render(f"Lives: {lives}", True, (255, 200, 200))
+    screen.blit(lives_text, (10, 44))
 
     if game_over:
-        surf = large.render("Game Over", True, (255, 80, 80))
-        screen.blit(surf, ((W - surf.get_width()) // 2, (H - surf.get_height()) // 2))
+        over_text = big_font.render("Game Over", True, (255, 80, 80))
+        screen.blit(over_text, over_text.get_rect(center=(WIDTH // 2, HEIGHT // 2)))
 
     pygame.display.flip()
-    clock.tick(60)
 
 pygame.quit()

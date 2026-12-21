@@ -1,6 +1,13 @@
-# Homework 24, problem 3: sort alphabetically, print a numbered list.
+# Homework 24, problem 3: Leaderboard.
+#
+# Print the names in alphabetical order as a numbered list:
+#   1. Ada
+#   2. ben
+#   ...
+# Keep each name's own spelling. Capital letters must not sort first.
+#
 # Run with: python exercises/24/homework/03-leaderboard.py
 
-players = ["Ben", "Ada", "Cara", "Dan"]
+players = ["ben", "Dan", "Ada", "cara"]
 
-# TODO: sort(), then an enumerate loop printing "1. Ada" etc.
+# Your code goes here:

@@ -1,4 +1,6 @@
-# Homework 16, problem 3 -- solution.
+# Homework 16, problem 3 -- solution: Grade letter.
+#
+# Run with: python exercises/16/homework/solutions/03-grade-letter.py
 
 score = int(input("Score (0-100): "))
 

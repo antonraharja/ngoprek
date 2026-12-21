@@ -1,98 +1,121 @@
 # Part 7 mini-project: Coin Collector
 
-The first Part 7 project puts everything from Chapters 31-35 together:
-a pygame window, keyboard input, moving a player, and detecting when
-two objects overlap. A single coin sits somewhere on screen; collect it,
-a new one spawns, and your score goes up.
+This project uses Chapters 31 to 35: a window, keyboard input, a
+`Player` class that moves with delta time, collisions, text, and a timer.
+One coin at a time sits on screen. Collect as many as you can in 30
+seconds, then press R to try to beat your best score.
 
 ## What to build
 
 When the program runs:
 
-1. A window opens showing a blue square (the player) and a yellow circle
-   (the coin).
-2. Arrow keys move the player around the screen.
-3. When the player overlaps the coin, the score increases by 1 and a new
-   coin appears at a random position.
-4. The current score is displayed in the top-left corner at all times.
-5. Closing the window ends the game.
+1. A window opens with a blue square (the player) and a yellow circle
+   (the coin) on a dark gray background.
+2. The arrow keys move the player at 300 pixels per second. The player
+   cannot leave the window.
+3. When the player touches the coin, the score goes up by 1 and the coin
+   moves to a random place that does not touch the player.
+4. A timer starts at 30 seconds and counts down in whole seconds.
+5. The top line shows `Score: N` on the left, `Time: N` in the middle and
+   `Best: N` on the right.
+6. When the timer reaches 0, the round ends: the player stops, the coin
+   disappears, and the center of the window shows `Time's up! Score: N`
+   with `Press R to play again` under it. If the score beats the best
+   score, it becomes the new best.
+7. R (only after the round ended) starts a new round: score 0, timer 30,
+   player back in the middle, new coin. The best score stays.
+8. Escape or the X button ends the program at any time.
 
-### What the screen looks like
+The best score is kept only while the program runs. Saving it to a file
+is outside this book.
 
-The background is dark grey. The player is a solid blue square (40x40
-pixels). The coin is a solid yellow filled circle (radius 15). The score
-reads `Score: 3` in white text in the top-left corner. There are no
-other decorations.
+## Requirements
+
+- A class `Player` with `__init__(self, x, y)`, `update(self, dt, keys,
+  area)` and `draw(self, surface)`, as in Chapter 34a.
+- A class `Coin` with `__init__`, `move(self, player_rect)` and
+  `draw(self, surface)`. `move` picks a new random place that does not
+  touch the player.
+- The timer uses `dt` from `clock.tick(60) / 1000`, not a frame count.
 
 ## Files
 
-    projects/06-coin-collector/
-        coin_collector.py
+```text
+projects/06-coin-collector/
+    coin_collector.py
+```
 
-Everything fits in one file. There is no starter skeleton for this
-project — write it from scratch using the hints below. The file in
-`projects/` is a finished version to compare against. Write your own under
-the same name in your `python-work` folder.
+`coin_collector.py` is a finished version to compare with. There is no
+starter. Write your own version in your working folder as
+`my_coin_collector.py`, so it does not replace the finished one, and run
+it with:
 
-Run with:
+```bash
+python my_coin_collector.py
+```
 
-    python projects/06-coin-collector/coin_collector.py
+To run the finished version:
+
+```bash
+python projects/06-coin-collector/coin_collector.py
+```
 
 ## How to approach it
 
-Work in this order:
+Build it in steps, and run the program after each one:
 
-1. Open the window, fill the background, run the event loop — nothing
-   moves yet.
-2. Draw the player square and move it with arrow keys.
-3. Draw a coin at a fixed position.
-4. Detect collection and increment the score.
-5. Spawn the new coin at a random position.
-6. Draw the score text.
-
-Each step is testable on its own before moving to the next.
+1. Open the window and run the game loop with `dt`; nothing moves yet.
+2. Add the `Player` class (copy it from Chapter 34a) and draw the
+   player.
+3. Add the `Coin` class. Draw a coin at a random place.
+4. Check for a touch, add to the score, and move the coin.
+5. Draw `Score: N`.
+6. Add `time_left` and the countdown. Draw `Time: N`.
+7. Add `game_over`: when the time is up, stop updating and show the
+   message.
+8. Add `best` and the R key.
 
 ## Hints
 
-- Use `pygame.Rect` for the player. Updating `rect.x` and `rect.y` each
-  frame is enough to move it. Clamp with `rect.clamp_ip(screen.get_rect())`
-  to stop the player leaving the window.
-- Store the coin position as a plain `(x, y)` tuple. Redraw it each frame
-  with `pygame.draw.circle`.
-- To check collection, build a small rect around the coin and test
-  `player_rect.colliderect(coin_rect)`, or use
-  `player_rect.collidepoint(coin_x, coin_y)`.
-- Spawn a new coin with
-  `random.randint(padding, screen_width - padding)` for x and
-  `random.randint(padding, screen_height - padding)` for y,
-  where `padding` keeps the coin away from the edge (use the coin radius
-  as the padding).
-- Render score text with `font.render(f"Score: {score}", True, WHITE)`
-  and `screen.blit` it at `(10, 10)`.
+- The coin needs a `Rect` for collisions. Make it a square around the
+  circle: for a radius of 15, `pygame.Rect(0, 0, 30, 30)`. Draw the
+  circle at `self.rect.center`.
+- Moving the coin: pick `self.rect.x` from 0 to `WIDTH -
+  self.rect.width` and `self.rect.y` likewise, with `random.randint`.
+  Repeat while the coin's rect touches the player's rect (Chapter 34
+  challenge).
+- `screen.get_rect()` is the area for `player.update`.
+- Show the seconds with `math.ceil(time_left)` (Chapter 35, Problem 2).
+- `get_rect` places text by other points than the center too:
+  `text.get_rect(midtop=(WIDTH // 2, 10))` puts the middle of the
+  text's top edge at that point, `text.get_rect(topright=(WIDTH - 10,
+  10))` its top-right corner.
+- When R starts a new round, set every variable the round changed back
+  to its start value: a new `Player(380, 280)`, `coin.move(...)`,
+  `score`, `time_left` and `game_over`. Do not reset `best`.
+- Check `event.key == pygame.K_r` only when `game_over` is `True`, or R
+  restarts the round in the middle of play.
 
 ::: note
-`pygame.key.get_pressed()` returns the state of every key each frame.
-Check `keys[pygame.K_LEFT]`, `keys[pygame.K_RIGHT]`, `keys[pygame.K_UP]`,
-`keys[pygame.K_DOWN]` to move in each direction.
+The program never waits with `pygame.time.wait` or a separate loop. The
+end screen is part of the same game loop: `game_over` decides what is
+updated and drawn, and events are read in every frame, so R, Escape and
+the X button always work.
 :::
-
-## What you do not need
-
-You learned classes in Part 6, but this project does not need them. Keep everything at the top level or in simple functions.
 
 ## Optional stretch goals
 
-- **Speed up** the player by one pixel per coin collected, so the game
-  gets harder over time.
-- **High score.** Track the best score across rounds; display it
-  alongside the current score.
-- **Shrinking coin.** After a coin spawns, reduce its radius by 1 each
-  second until it disappears (missed coin, no point).
+- **Faster player.** Add 10 pixels per second to the player's speed for
+  each coin. Reset it in a new round.
+- **Shrinking coin.** Each coin shrinks by 5 pixels of radius per second.
+  When it is gone, it moves to a new place without a point.
+- **Two coins.** Keep a list of two `Coin` objects and check both.
 
-None of these are required to finish the project.
+None of these are required.
 
 ## Done?
 
-When the player can move, collect the coin, and see the score increase
-each time — Part 7 project one is complete. Move on to the second Part 7
-project: [Collect-All-Coins](project-collect-all-coins.html).
+The project is done when you can collect coins for 30 seconds, see the
+end message, and start again with R while `Best:` keeps your best score.
+Next, [Chapter 36](36-images-sound-and-sprites.html) replaces the
+squares and circles with pictures and adds sound.

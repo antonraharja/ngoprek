@@ -1,4 +1,8 @@
-# Homework 12, challenge -- solution.
+# Homework 12, challenge -- solution: Title block.
+#
+# Prints a title between dash borders sized with len().
+#
+# Run with: python exercises/12/homework/solutions/04-title-block.py
 
 title = "INVENTORY"
 

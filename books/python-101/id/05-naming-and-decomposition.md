@@ -43,7 +43,7 @@ terbayar sendiri pertama kali kamu kembali dan memahaminya secara instan.
   berikutnya `enemyScore`. Pilih satu gaya dan tetap gunakan di dalam sebuah file.
 
 Kamu belum perlu aturan Python tentang nama — itu datang di bab
-variable. Untuk sekarang, bangun kebiasaan: sebelum kamu menulis nama,
+variabel. Untuk sekarang, bangun kebiasaan: sebelum kamu menulis nama,
 tanyakan *apakah orang asing akan tahu apa yang dipegang ini?*
 
 ## Dekomposisi: pekerjaan besar menjadi langkah kecil
@@ -52,7 +52,7 @@ Seluruh program sekaligus itu menakutkan. Daftar langkah-langkah kecil tidak beg
 Memotong tugas besar menjadi potongan-potongan kecil yang dapat dipahami secara terpisah disebut
 **dekomposisi**, dan itulah cara setiap program nyata dibangun.
 
-Kamu melakukan ini di Bab 02 tanpa kata keren itu: flowchart *adalah*
+Kamu melakukan ini di Bab 2 tanpa kata keren itu: flowchart *adalah*
 tugas besar yang dipecah menjadi langkah-langkah satu kotak. Berikut ini dalam tulisan biasa. Misalkan
 pekerjaannya adalah "sapa pemain dan tampilkan statistik mereka":
 
@@ -63,13 +63,13 @@ pekerjaannya adalah "sapa pemain dan tampilkan statistik mereka":
 5. Cetak baris statistik.
 
 Setiap langkah cukup kecil untuk dibayangkan sepenuhnya. Tidak ada yang "seluruh program", hal menakutkan yang kamu mulai. Nanti, beberapa
-langkah ini masing-masing akan menjadi **function** pendek dengan namanya sendiri —
-dan langkah yang diberi nama dengan baik sudah setengah jalan menuju function yang diberi nama dengan baik.
+langkah ini masing-masing akan menjadi **fungsi** pendek dengan namanya sendiri —
+dan langkah yang diberi nama dengan baik sudah setengah jalan menuju fungsi yang diberi nama dengan baik.
 
 ## Memberi nama pada langkah-langkah
 
 Dekomposisi yang baik dan penamaan yang baik adalah keterampilan yang sama yang diarahkan ke
-hal-hal yang berbeda. Memberi nama pada langkah benar-benar berarti memberi nama pada function masa depan.
+hal-hal yang berbeda. Memberi nama pada langkah benar-benar berarti memberi nama pada fungsi masa depan.
 Bandingkan:
 
 - Langkah yang kabur: *"lakukan hal-hal dengan angka-angkanya"*.
@@ -120,10 +120,10 @@ Pilih satu pekerjaan besar: *bersiap untuk sekolah*, *memanggang kue*, atau *men
 game papan untuk empat pemain*. Pecah menjadi lima hingga delapan langkah kecil,
 masing-masing frasa pendek yang diberi nama (seperti *"tuangkan adonan"*, bukan *"lakukan bagian tengahnya"*). Nomori mereka berurutan.
 
-### Soal 3 — Beri nama langkah-langkah sebagai function
+### Soal 3 — Beri nama langkah-langkah sebagai fungsi
 
 Ambil langkah-langkahmu dari Soal 2. Untuk tiga di antaranya, tuliskan nama
-bergaya function pendek yang akan kamu berikan untuk langkah itu, dalam bentuk `kata_kata`
+bergaya fungsi pendek yang akan kamu berikan untuk langkah itu, dalam bentuk `kata_kata`
 (misalnya, *"tuangkan adonan"* → `pour_batter`). Kamu tidak menulis
 kode — hanya berlatih mengubah langkah menjadi nama.
 

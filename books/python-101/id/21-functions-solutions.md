@@ -1,14 +1,15 @@
-# 21. Functions — Solusi Pekerjaan Rumah
+# 21. Fungsi — Solusi Pekerjaan Rumah
 
 File solusi `.py` ada di `exercises/21/homework/solutions/`.
 
 ## Soal 1 — Greet
 
-**Soal.** Sebuah function `greet(name)` yang mencetak salam, dipanggil
-tiga kali.
+**Soal.** Fungsi `greet(name)` yang mencetak salam, dipanggil tiga
+kali.
 
-**Cara berpikir.** Satu parameter, satu baris `print`; si pemanggil
-mengoper sebuah string di setiap pemanggilan.
+**Cara berpikir.** Satu parameter, satu baris `print` di dalam isi
+fungsi. Setiap pemanggilan memberikan string yang berbeda sebagai
+argumen.
 
 **Solusi.**
 
@@ -17,24 +18,37 @@ def greet(name):
     print(f"Hello, {name}!")
 
 greet("Keiko")
-greet("Python")
+greet("Budi")
 greet("World")
+```
+
+Output:
+
+```text
+Hello, Keiko!
+Hello, Budi!
+Hello, World!
 ```
 
 **Kesalahan umum.**
 
-- Menulis statement `return` alih-alih `print`. Function harus mencetak
-  langsung; si pemanggil tidak butuh nilai balik.
-- Lupa titik dua di akhir `def greet(name):`. Python memerlukannya dan
-  akan memunculkan `SyntaxError` tanpanya.
+- Lupa titik dua di akhir `def greet(name):`. Python berhenti dengan
+  `SyntaxError` sebelum menjalankan apa pun.
+- Memanggil `greet("Keiko")` di atas `def`. Python belum membaca
+  definisinya dan berhenti dengan `NameError`.
+- Menulis `greet()` tanpa argumen. Fungsi ini butuh satu argumen, dan
+  pemanggilan itu berhenti dengan `TypeError: greet() missing 1
+  required positional argument: 'name'`.
 
 ## Soal 2 — is_even
 
-**Soal.** Kembalikan `True` atau `False` dari `n % 2 == 0`. Tidak ada
-pencetakan di dalam function.
+**Soal.** Kembalikan `True` atau `False` sesuai apakah `n` genap.
+Tidak ada pencetakan di dalam fungsi.
 
-**Cara berpikir.** `n % 2 == 0` sudah berupa boolean. `return`
-langsung; biarkan si pemanggil yang mencetak.
+**Cara berpikir.** Sebuah bilangan genap jika sisa pembagiannya dengan
+2 adalah 0: `n % 2 == 0`. Perbandingan itu sudah bernilai `True` atau
+`False`, jadi fungsi bisa langsung mengembalikannya. Yang mencetak
+adalah pemanggilnya.
 
 **Solusi.**
 
@@ -42,34 +56,47 @@ langsung; biarkan si pemanggil yang mencetak.
 def is_even(n):
     return n % 2 == 0
 
-print(is_even(4))   # True
-print(is_even(7))   # False
-print(is_even(0))   # True
-print(is_even(-2))  # True
+print(is_even(4))
+print(is_even(7))
+print(is_even(0))
+print(is_even(-2))
 ```
 
-Satu baris itu adalah seluruh isi function: Python mengevaluasi `n % 2`,
-lalu `... == 0`, dan mengembalikan boolean-nya.
+Output:
+
+```text
+True
+False
+True
+True
+```
 
 **Kesalahan umum.**
 
-- Menulis function seperti ini:
+- Mencetak di dalam fungsi alih-alih mengembalikan. Setiap pemanggilan
+  lalu mencetak jawabannya, kemudian `None`, karena fungsi tidak
+  mengembalikan apa-apa.
+- Menulis empat baris padahal satu baris cukup:
 
+  ```python
+  def is_even(n):
       if n % 2 == 0:
           return True
       else:
           return False
+  ```
 
-  Empat baris untuk apa yang bisa dilakukan satu baris di atas. `n % 2 == 0`
-  sudah berupa boolean.
+  Ini berjalan, tetapi `n % 2 == 0` sudah merupakan `True` atau
+  `False` yang kamu inginkan.
 
 ## Soal 3 — Clamp
 
-**Soal.** `clamp(x, lo, hi)` mengembalikan `x` yang dibatasi oleh `lo`
-dan `hi`.
+**Soal.** `clamp(x, lo, hi)` mengembalikan `x` yang dijaga tetap di
+dalam rentang dari `lo` sampai `hi`.
 
-**Cara berpikir.** Dua pengecekan guard di bagian atas menangani kasus
-di luar rentang; jika tidak, kembalikan `x` apa adanya.
+**Cara berpikir.** Dua guard di bagian atas menangani kasus di luar
+rentang. Jika tidak ada yang kembali, berarti `x` ada di dalam rentang
+dan dikembalikan apa adanya.
 
 **Solusi.**
 
@@ -81,59 +108,84 @@ def clamp(x, lo, hi):
         return hi
     return x
 
-print(clamp(5, 0, 10))    # 5
-print(clamp(-3, 0, 10))   # 0
-print(clamp(99, 0, 10))   # 10
-```
-
-Dua blok `if` bersifat independen karena masing-masing me-return: yang
-pertama terpenuhi akan keluar dari function. Jika tidak, `return x` yang
-dijalankan.
-
-**Kesalahan umum.**
-
-- Mengharapkan `clamp(99, 0, 10)` menghasilkan `99`. *Dibatasi oleh*
-  memaksa output berada di dalam rentang, sehingga mengembalikan `10`.
-
-## Tantangan — Swap
-
-**Soal.** Sebuah function yang mengembalikan dua nilai yang ditukar,
-beserta pemanggilan multi-assignment.
-
-**Cara berpikir.** Isinya hanya satu baris: `return b, a`. Si pemanggil
-menulis `x, y = swap(x, y)` untuk menerima keduanya sekaligus.
-
-**Solusi.**
-
-```python
-def swap(a, b):
-    return b, a
-
-x = 1
-y = 2
-
-print(f"Before: x={x} y={y}")
-x, y = swap(x, y)
-print(f"After:  x={x} y={y}")
+print(clamp(5, 0, 10))
+print(clamp(-3, 0, 10))
+print(clamp(99, 0, 10))
 ```
 
 Output:
 
-    Before: x=1 y=2
-    After:  x=2 y=1
+```text
+5
+0
+10
+```
 
-Trik `a, b = b, a` yang sama dari Bab 11, dibungkus dalam sebuah function.
-Tidak menambah kemampuan, tapi memberi *nama* pada operasinya sehingga kode
-pemanggil lebih mudah dibaca.
+Kedua blok `if` tidak butuh `elif` atau `else`: masing-masing
+melakukan `return`, jadi begitu salah satunya cocok, sisa isi fungsi
+tidak dijalankan.
 
 **Kesalahan umum.**
 
-- Menulis `x, y = swap(x, y), 0`. Itu berjalan, tapi `x` menjadi tuple
-  dan `y` menjadi `0`. Untuk membongkar nilai return yang berjumlah banyak,
-  pemanggilan harus berdiri sendiri di sisi kanan assignment.
+- Mengira `clamp(99, 0, 10)` menghasilkan `99`. Tugas `clamp` adalah
+  menjaga hasil tetap di dalam rentang, jadi hasilnya `10`.
+- Menukar urutan argumen: `clamp(0, 10, 99)` berarti `x` bernilai `0`,
+  `lo` bernilai `10` dan `hi` bernilai `99`, dan hasilnya `10`. Urutan
+  parameter adalah urutan argumen.
+
+## Tantangan — Heal
+
+**Soal.** `heal(hp, amount)` mengembalikan HP baru, tidak pernah di
+atas 100, dengan memakai `clamp`. `report(name, hp)` mencetak HP-nya.
+
+**Cara berpikir.** Penyembuhan berarti penambahan: HP baru adalah
+`hp + amount`. Menjaganya tetap di antara 0 dan 100 persis tugas
+`clamp`, jadi `heal` cukup satu baris yang memanggil `clamp`. `report`
+hanya mencetak, jadi tidak mengembalikan apa-apa. Pemanggilan seperti
+`report("Keiko", heal(40, 30))` menjalankan `heal` lebih dulu, lalu
+memberikan hasilnya ke `report`.
+
+**Solusi.**
+
+```python
+def clamp(x, lo, hi):
+    if x < lo:
+        return lo
+    if x > hi:
+        return hi
+    return x
+
+def heal(hp, amount):
+    return clamp(hp + amount, 0, 100)
+
+def report(name, hp):
+    print(f"{name} has {hp} HP")
+
+report("Keiko", heal(hp=40, amount=30))
+report("Budi", heal(90, 25))
+report("Sari", 0)
+```
+
+Output:
+
+```text
+Keiko has 70 HP
+Budi has 100 HP
+Sari has 0 HP
+```
+
+**Kesalahan umum.**
+
+- Mencetak di dalam `heal` alih-alih mengembalikan. `report` lalu
+  menerima `None` dan mencetak `Keiko has None HP`.
+- Menulis ulang pengecekan batas di dalam `heal` alih-alih memanggil
+  `clamp`. Ini berjalan, tetapi pengecekan yang sama sekarang ada di
+  dua tempat, dan perbaikan di satu tempat mudah terlupa di tempat
+  lain.
+- Salah menulis nama keyword: `heal(health=40, amount=30)` berhenti
+  dengan `TypeError: heal() got an unexpected keyword argument
+  'health'`. Keyword-nya harus sama dengan nama parameter.
 
 ## Selesai?
 
-Tiga bab berikutnya membahas **list**, **dictionary**, dan
-**list methods**. Lalu **module** untuk memisahkan kode ke beberapa file,
-dan mini-proyek Bagian 5: petualangan teks.
+Lanjutkan ke [Bab 21a — Tuple dan scope](21a-tuples-and-scope.html).

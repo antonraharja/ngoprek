@@ -1,4 +1,6 @@
 # Homework 26, problem 1 -- solution.
+# A Counter class with inc(), get() and reset().
+# Run with: python exercises/26/homework/solutions/01-counter-object.py
 
 class Counter:
     def __init__(self):
@@ -13,11 +15,14 @@ class Counter:
     def reset(self):
         self.count = 0
 
-counter = Counter()
-counter.inc()
-counter.inc()
-counter.inc()
-print(counter.get())   # 3
 
+counter = Counter()
+print(counter.get())
+counter.inc()
+print(counter.get())
+counter.inc()
+print(counter.get())
+counter.inc()
+print(counter.get())
 counter.reset()
-print(counter.get())   # 0
+print(counter.get())

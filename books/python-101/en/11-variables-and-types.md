@@ -1,153 +1,276 @@
 # 11. Variables and types
 
-Chapter 7 wrote text directly inside `print` calls. That works, but
-any information needed in more than one place has to be retyped every
-time. Variables fix that. A **variable** is a name that stands in for a
-value, so you write the value once and reuse it.
+Up to now every value was typed directly inside a `print` call. A
+value needed in three places had to be typed three times, and changing
+it meant finding all three. A **variable** fixes that: it is a name
+that stands for a value, so you write the value once and use the name
+everywhere else.
 
-## Declaring a variable
-
-The most common shape of a variable declaration in Python:
+## Creating a variable
 
 ```python
 name = "Keiko"
 print(name)
 ```
 
-Two things are going on in that first line:
+Output:
+
+```text
+Keiko
+```
+
+Two things happen in the first line:
 
 - `name` is the variable's name. You pick it.
-- `=` is the **assignment** operator. It puts the value on the right
-  into the variable on the left. It does **not** mean "equal to" the
-  way it does in maths.
+- `=` is the **assignment** operator. It stores the value on the right
+  under the name on the left. It does **not** mean "is equal to" the
+  way it does in math. Read `name = "Keiko"` as "name gets the value
+  Keiko".
 
-Now `name` stands in for the string `"Keiko"`, so `print(name)` prints
-`Keiko`.
-
-::: note
-Every variable you declare inside a
-function belongs to that function, and variables at the top level of a
-file belong to that file. You will learn about functions in a later
-chapter; for now, all your variables live at the top level.
-:::
+The first time a name gets a value, Python creates the variable. After
+that, `print(name)` prints the value the name holds. There are no
+quotes around `name` in `print(name)`: quotes mean "this exact text",
+no quotes mean "the value of this name".
 
 ## Changing a variable
 
-A variable's value can change. Use `=` again:
+A variable can get a new value. Use `=` again:
 
 ```python
 score = 0
-print(score)   # prints 0
+print(score)
 score = 50
-print(score)   # prints 50
+print(score)
 ```
+
+Output:
+
+```text
+0
+50
+```
+
+The new value replaces the old one. Python runs the lines from top to
+bottom, so the first `print` runs while `score` still holds `0`.
 
 ::: try-this
 Open `exercises/11/01-variables.py`. Change the starting value of
-`score` and run the file. Only the first `print` changes, because the
-line `score = 50` replaces the value before the second one.
+`score` and run the file. Only the first number printed changes,
+because the line `score = 50` replaces the value before the second
+`print`.
+:::
+
+## Using a variable to change itself
+
+A game often adds to a value that is already there: a few more coins,
+one more point. The same name can be on both sides of `=`:
+
+```python
+coins = 10
+coins = coins + 5
+print(coins)
+```
+
+Output:
+
+```text
+15
+```
+
+Python always works out the right side first. In `coins = coins + 5`
+it reads the current value of `coins` (10), adds 5, and then stores
+the result (15) back under `coins`. In math `coins = coins + 5` would
+be impossible; in Python it means "coins gets its old value plus 5".
+
+::: try-this
+Open `exercises/11/04-add-to-score.py`. It adds 5 coins twice. Add
+one more line that takes away 3 coins, then print the result.
+:::
+
+## Using a name before it has a value
+
+A variable exists only after a line gives it a value. Using the name
+before that line runs is the `NameError` from Chapter 10:
+
+```python
+print(lives)
+lives = 3
+```
+
+Output:
+
+```text
+Traceback (most recent call last):
+  File "/home/keiko/Workspace/Python/exercises/11/05-name-error.py", line 7, in <module>
+    print(lives)
+          ^^^^^
+NameError: name 'lives' is not defined
+```
+
+The `File` line shows the full path of the file. On Windows it starts
+with `C:\Workspace\Python\`. Python runs top to bottom: when it reaches
+`print(lives)`, the line `lives = 3` has not run yet. Swap the two lines
+and the program works.
+
+::: try-this
+Run `exercises/11/05-name-error.py` and read the error. Then swap its
+last two lines so that `lives = 3` comes first, and run it again.
 :::
 
 ## Types
 
-In Python a value also has a **type**, not just *data*. The five types
-you need right now:
+Every value has a **type**, which says what kind of value it is. The
+five types you need now:
 
-- **str** — text, written between quotes: `"hello"`, `'a'`, `""`
+- **str**: text, written between quotes: `"hello"`, `'a'`, `""`
   (the empty string).
-- **int** — a whole number with no decimal point: `0`, `-7`, `42`.
-- **float** — a number with a decimal point: `3.14`, `0.5`, `-1.0`.
-- **bool** — exactly two values: `True` and `False`. No quotes. Note
-  the capital letter — `true` (lowercase) is an error in Python.
-- **NoneType** — the type of `None`, which represents the absence of
-  any value.
+- **int**: a whole number with no decimal point: `0`, `-7`, `42`.
+- **float**: a number with a decimal point: `3.14`, `0.5`, `-1.0`.
+- **bool**: exactly two values, `True` and `False`, with no quotes and
+  with a capital letter. `true` in lower case is a `NameError`.
+- **NoneType**: the type of `None`, the value that means "no value".
 
-`type()` is a built-in function that returns an object describing a
-value's type. To get just the type name as a short string, use
-`type(x).__name__`:
+`type()` is a built-in function that tells you the type of a value:
 
 ```python
-print(type("hello").__name__)   # str
-print(type(7).__name__)         # int
-print(type(3.14).__name__)      # float
-print(type(True).__name__)      # bool
-print(type(None).__name__)      # NoneType
+print(type("hello"))
+print(type(7))
+print(type(3.14))
+print(type(True))
+print(type(None))
 ```
 
-::: note
-`type(x)` by itself prints something like `<class 'str'>`. The
-`.__name__` part pulls out just the word `str`. Either form works for
-understanding; `.__name__` is easier to read in output.
+Output:
+
+```text
+<class 'str'>
+<class 'int'>
+<class 'float'>
+<class 'bool'>
+<class 'NoneType'>
+```
+
+Read `<class 'int'>` as "the type is int". The word `class` is
+Python's word for a type; Chapter 26 shows how to make your own.
+
+`"7"` and `7` look alike but are different types: `"7"` is a str
+(text that happens to be a digit), `7` is an int. That is why
+`"7" + 1` was a `TypeError` in Chapter 10.
+
+::: try-this
+Open `exercises/11/02-types.py` and run it. Add a line that prints
+the type of `"7"` and one that prints the type of `7.0`, and predict
+the answers first.
 :::
 
 ## Variable names
 
-You pick variable names, but Python has rules about which are allowed:
+You pick variable names, but Python has rules:
 
 - They can contain letters, digits, and the underscore `_`.
 - They cannot **start** with a digit. `level1` is fine; `1level` is
   not.
 - They are **case sensitive**. `Score`, `score`, and `SCORE` are three
   different names.
-- They cannot be one of Python's reserved words: `and`, `as`,
-  `assert`, `async`, `await`, `break`, `class`, `continue`, `def`,
-  `del`, `elif`, `else`, `except`, `False`, `finally`, `for`, `from`,
-  `global`, `if`, `import`, `in`, `is`, `lambda`, `None`, `nonlocal`,
-  `not`, `or`, `pass`, `raise`, `return`, `True`, `try`, `while`,
-  `with`, `yield`. You will meet most of these later.
+- They cannot be one of Python's **keywords**, the words that already
+  mean something in Python, such as `if`, `for`, `while`, `class`,
+  `def`, `import`, `True`, `False` and `None`. Python has about 35 of
+  them, and you will meet most later. `class = "Mage"` is a
+  `SyntaxError`.
 
-Beyond the rules, follow these habits:
+Beyond the rules, two habits:
 
 - **Choose meaningful names.** `player_name` beats `n`. `hit_points`
-  beats `hp` once code gets long, though `hp` is fine for short scripts.
-- **Lower case with underscores** is the standard Python style:
-  `max_score`, `enemy_count`. This convention is called snake_case.
+  beats `hp` once code gets long, though `hp` is fine in a short
+  program.
+- **Lower case with underscores** is the usual Python style:
+  `max_score`, `enemy_count`. This style is called snake_case.
 
-## Printing a variable
+## Printing variables with f-strings
 
-`print` does not need quotes around variable names. Quotes are only for
-text you type directly. To combine a label with a variable, either pass
-them as separate arguments (Python adds a space between them) or use an
-**f-string**:
+Chapter 9 printed a label and a value with a comma, and that works
+with variables too:
 
 ```python
 level = 7
-print("Level:", level)        # Level: 7
-print(f"Level: {level}")      # Level: 7
+print("Level:", level)
 ```
 
-An f-string starts with `f` before the opening quote. Any variable or
-expression inside `{}` is evaluated and inserted into the string. This
-is the standard Python way to build strings with values in them.
+Output:
 
-::: note
-The comma form `print("Level:", level)` prints a space between each
-argument automatically. The f-string `f"Level: {level}"` builds a
-single string, so you control every character. Both are correct; f-strings
-give more control.
+```text
+Level: 7
+```
+
+An **f-string** puts values inside the text itself. It starts with
+the letter `f` right before the opening quote, and each name in curly
+braces `{}` is replaced by its value:
+
+```python
+name = "Keiko"
+level = 7
+print(f"Level: {level}")
+print(f"{name} is level {level}.")
+print(f"Next level: {level + 1}")
+```
+
+Output:
+
+```text
+Level: 7
+Keiko is level 7.
+Next level: 8
+```
+
+The braces can hold a calculation too: `{level + 1}` is worked out
+and the result is put in the text. An f-string works with any type,
+so there is no need for `str()`. The comma form adds a space between
+the values for you; in an f-string you write every space yourself.
+
+::: try-this
+Open `exercises/11/06-f-strings.py`. Add a variable `hp` with the value
+`95` and a line that prints `Keiko has 95 HP` using an f-string.
+Forget the `f` on purpose once and look at what prints.
 :::
 
-## Multiple assignment
+## Several variables on one line
 
-Python lets you declare several variables and assign several values on
-one line. Names on the left pair with values on the right by position:
+Python can give several names their values on one line. Names on the
+left pair with values on the right by position:
 
 ```python
 name, level = "Keiko", 7
-print(name, level)   # Keiko 7
+print(name, level)
 ```
 
-This groups related declarations neatly. It also enables a handy trick
-— swapping two variables in one step:
+Output:
+
+```text
+Keiko 7
+```
+
+The same form swaps two variables in one step:
 
 ```python
 a, b = 1, 2
 a, b = b, a
-print(a, b)   # 2 1
+print(a, b)
 ```
 
-Python reads the whole right side first, then assigns. So `a, b = b, a`
-takes the *current* `b` and `a` and puts them in opposite slots.
+Output:
+
+```text
+2 1
+```
+
+Python works out the whole right side first (the current `b`, then the
+current `a`), and only then stores them, so the values change places.
+
+::: try-this
+Open `exercises/11/03-multi-assignment.py`. Add a third variable
+`c = 3` and rotate all three in one line, so `a` gets `b`, `b` gets
+`c`, and `c` gets `a`.
+:::
 
 ## Homework
 
@@ -156,16 +279,16 @@ Homework starters are in `exercises/11/homework/`.
 ::: homework
 ### Problem 1 — Player vitals
 
-Open `exercises/11/homework/01-player-vitals.py`. Declare four
+Open `exercises/11/homework/01-player-vitals.py`. Create four
 variables called `name`, `level`, `hit_points`, and `alive`, with
-values of your choice. The first must be a string, the next two
+values of your choice. The first must be a string, the next two whole
 numbers, and the fourth a boolean. Print each on its own line with a
 label, like `Name: Keiko`.
 
 ### Problem 2 — Type checker
 
-Open `exercises/11/homework/02-type-checker.py`. Use `type(x).__name__`
-to print the type name of each of these five values, one per line:
+Open `exercises/11/homework/02-type-checker.py`. Use `type()` to print
+the type of each of these five values, one per line:
 
 - the string `"world"`,
 - the integer `42`,
@@ -176,15 +299,15 @@ to print the type name of each of these five values, one per line:
 ### Problem 3 — Rename and reassign
 
 Open `exercises/11/homework/03-rename-and-reassign.py`. The starter
-file has three variables `a`, `b`, and `c` with random-looking values.
-Rename them to something meaningful for their values, print the
-originals, change all three, then print them again.
+file has three variables `a`, `b`, and `c`. Rename them to something
+meaningful for their values, print them, give all three new values,
+then print them again.
 
 ### Challenge — The None mystery
 
-Open `exercises/11/homework/04-none-mystery.py`. Declare a variable and
-assign it `None`, then print its type name. Then give it a string value
-and print its type name again. Add a short comment block (several lines
+Open `exercises/11/homework/04-none-mystery.py`. Give a variable the
+value `None`, then print its type. Then give it a string value and
+print its type again. Add a short comment block (several lines
 starting with `#`) explaining, in your own words, what `None` means.
 :::
 

@@ -1,5 +1,7 @@
-# Chapter 17 example: give a value a default with `or`.
-chosen = None
-move = chosen or "rock"
-print(move)            # rock  (chosen was None)
-# Try: change chosen to "paper" above and run again.
+# Chapter 17 example: a default value with `or`.
+# Press Enter without typing a move and the program uses "rock".
+#
+# Run with: python exercises/17/01-default.py
+
+move = input("Your move (Enter for rock): ").strip() or "rock"
+print("You play " + move)

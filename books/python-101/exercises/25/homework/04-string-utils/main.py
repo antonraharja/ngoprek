@@ -1,8 +1,7 @@
-# Homework 25, challenge -- main script.
+# Homework 25, challenge: main script. Do not change this file;
+# write the functions in string_utils.py.
 #
-# Run from this folder:
-#   cd exercises/25/homework/04-string-utils
-#   python main.py
+# Run with: python exercises/25/homework/04-string-utils/main.py
 
 import string_utils as su
 

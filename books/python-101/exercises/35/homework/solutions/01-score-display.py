@@ -6,8 +6,8 @@ import pygame
 pygame.init()
 screen = pygame.display.set_mode((800, 600))
 pygame.display.set_caption("Score Display")
-clock  = pygame.time.Clock()
-font   = pygame.font.SysFont("arial", 48)
+clock = pygame.time.Clock()
+font = pygame.font.Font(None, 72)
 
 value = 0
 
@@ -23,8 +23,8 @@ while running:
                 value = max(0, value - 1)
 
     screen.fill((20, 20, 40))
-    surf = font.render(str(value), True, (255, 255, 255))
-    screen.blit(surf, (10, 10))
+    text = font.render(str(value), True, (255, 255, 255))
+    screen.blit(text, (10, 10))
     pygame.display.flip()
     clock.tick(60)
 

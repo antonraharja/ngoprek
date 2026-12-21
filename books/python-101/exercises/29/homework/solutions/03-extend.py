@@ -1,3 +1,7 @@
+# Homework 29, problem 3 -- solution.
+# Car's describe() runs Vehicle's describe() first, then adds a line.
+# Run with: python exercises/29/homework/solutions/03-extend.py
+
 class Vehicle:
     def __init__(self, name):
         self.name = name
@@ -7,9 +11,6 @@ class Vehicle:
 
 
 class Car(Vehicle):
-    def __init__(self, name):
-        super().__init__(name)
-
     def describe(self):
         super().describe()
         print("  It has four wheels.")

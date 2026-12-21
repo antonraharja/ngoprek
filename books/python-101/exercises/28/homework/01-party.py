@@ -1,3 +1,11 @@
+# Homework 28, problem 1: A party of heroes.
+#
+# Create a list called party with three heroes, each with a different
+# name and hp. Then loop over the list and print each hero's name and hp
+# on its own line, like: Ada: 100 HP
+#
+# Run with: python exercises/28/homework/01-party.py
+
 # A small Hero class (provided).
 class Hero:
     def __init__(self, name, hp):
@@ -5,5 +13,5 @@ class Hero:
         self.hp = hp
         self.max_hp = hp
 
-# Homework 28: 01-party
-# TODO: build a party list and solve the task (see the chapter).
+
+# Your code goes here:

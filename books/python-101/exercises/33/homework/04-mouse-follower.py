@@ -1,9 +1,9 @@
 # Homework 33, challenge: mouse follower.
 #
-# Draw a small circle at the current mouse position every frame so it
-# follows the cursor. When the left mouse button is held (check
-# pygame.MOUSEBUTTONDOWN and MOUSEBUTTONUP to track a held state), change
-# the circle's colour.
+# Draw a small circle at the mouse position in every frame, so it follows
+# the mouse. While the left button is held down, draw it in a different
+# color. Use MOUSEBUTTONDOWN and MOUSEBUTTONUP to keep track of whether the
+# button is held.
 #
 # Run with: python exercises/33/homework/04-mouse-follower.py
 
@@ -19,10 +19,10 @@ while running:
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             running = False
-        # TODO: track whether the left button is held
+        # Your code goes here: track whether the left button is held
 
     screen.fill((30, 30, 30))
-    # TODO: draw the circle at pygame.mouse.get_pos() in the right colour
+    # Your code goes here: draw the circle at pygame.mouse.get_pos() in the right color
     pygame.display.flip()
     clock.tick(60)
 

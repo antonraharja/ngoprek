@@ -61,7 +61,6 @@ E q pick label=ya route=back
 Cabang `ya` loop kembali ke *pilih acara*, sehingga program mencoba
 lagi.
 
-
 **Kesalahan umum.**
 
 - Loop kembali ke *buka aplikasi*. Aplikasinya sudah terbuka. Loop seharusnya
@@ -105,7 +104,6 @@ hangat + kering. Setiap jalur membuat pilihan yang berbeda, lalu keempat jalur b
   setengah waktu program tidak pernah mencapai *kenakan dan pergi*.
   Periksa bahwa setiap panah akhirnya mencapai ujung.
 
-
 ## Tantangan — Loop dengan penghitung
 
 **Soal.** Berhenti tepat setelah sepuluh push-up. Butuh penghitung dan
@@ -137,10 +135,14 @@ E add q route=back
 ```
 
 Lacak: penghitung mulai di 0. Apakah 10? Tidak. Push-up 1, penghitung
-menjadi 1. Apakah 10? Tidak. Push-up 2, penghitung menjadi 2. ... Ketika mencapai 10 jawabannya ya dan kita berhenti tepat di sepuluh.
+menjadi 1. Apakah 10? Tidak. Push-up 2, penghitung menjadi 2. ... Setelah
+push-up ke-10 penghitung menjadi 10, jawabannya ya, dan kita berhenti
+tepat di sepuluh.
 
-Ini adalah pola loop `for i in range(1, 11):` yang akan kamu
-tulis di Bab 18. Flowchart adalah gambarnya; kode Python adalah
+Penghitung bernilai 0 saat push-up pertama dan 9 saat push-up terakhir.
+Itulah pola loop Python `for i in range(10):`, yang akan kamu tulis di
+Bab 18: loop itu berjalan sepuluh kali, dengan `i` menghitung 0, 1, 2,
+dan seterusnya sampai 9. Flowchart adalah gambarnya; kode Python adalah
 gambar itu yang dituliskan.
 
 **Kesalahan umum.**
@@ -148,9 +150,12 @@ gambar itu yang dituliskan.
 - Lupa kotak *tambah 1 ke penghitung*. Penghitung tetap di 0
   selamanya dan kamu melakukan push-up seumur hidup — sebuah
   **infinite loop**, bug nyata dalam kode nyata.
-- Memeriksa *apakah penghitung lebih besar dari 10* dan berhenti di sana. Itu bisa
-  berfungsi, tapi mudah meleset satu. *Sama dengan 10*, dengan
-  tambah 1 *setelah* push-up, adalah yang paling bersih.
+- Bertanya *apakah penghitung lebih besar dari 10?* sebagai gantinya.
+  Setelah push-up kesepuluh penghitung bernilai 10, yang tidak lebih
+  besar dari 10, jadi kamu melakukan push-up kesebelas sebelum loop
+  berhenti. Loop yang berjalan satu kali terlalu banyak (atau terlalu
+  sedikit) punya bug **off-by-one**. *Sama dengan 10*, dengan tambah 1
+  *setelah* push-up, berhenti tepat di sepuluh.
 
 ## Selesai?
 

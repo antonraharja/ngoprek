@@ -1,16 +1,82 @@
-# 32. Menggambar di layar — Solusi pekerjaan rumah
+# 32. Menggambar di layar: Solusi pekerjaan rumah
 
-Setiap solusi adalah program pygame lengkap yang bisa dijalankan. Jalankan
-dengan:
+Setiap solusi adalah program pygame yang lengkap. Jalankan dari folder
+kerja kamu dengan path dari baris `Run with:`-nya, misalnya:
 
-    python exercises/32/homework/solutions/01-flag.py
+```bash
+python exercises/32/homework/solutions/01-flag.py
+```
 
-## Soal 1 — Bendera
+## Coba ini: Gambar rumah
 
-**Soal.** Gambar bendera tiga garis yang mengisi sebagian besar jendela.
+**Cara memikirkannya.** Tentukan badan rumah lebih dulu, lalu letakkan
+bentuk lain relatif terhadapnya. Dua pojok bawah atap ada di tepi atas
+badan rumah, jadi nilai y-nya sama (280). Tepi bawah pintu adalah tepi
+bawah badan rumah: `y + height` pintu sama dengan `280 + 170 = 450`.
+Pintu digambar setelah badan rumah, kalau tidak badan rumah akan
+menutupinya.
 
-**Cara memikirkannya.** Bagi tinggi jendela dengan 3. Setiap garis adalah
-persegi panjang yang membentang selebar penuh di posisi y yang berbeda.
+**Salah satu jawaban** (`exercises/32/03-house.py`):
+
+```python
+import pygame
+
+pygame.init()
+screen = pygame.display.set_mode((800, 600))
+pygame.display.set_caption("Scene")
+clock = pygame.time.Clock()
+
+SKY = (135, 206, 235)
+GROUND = (34, 139, 34)
+WALL = (139, 90, 43)
+ROOF = (200, 50, 50)
+DOOR = (70, 40, 20)
+YELLOW = (255, 220, 0)
+
+running = True
+while running:
+    for event in pygame.event.get():
+        if event.type == pygame.QUIT:
+            running = False
+
+    screen.fill(SKY)
+
+    # Ground
+    pygame.draw.rect(screen, GROUND, (0, 450, 800, 150))
+
+    # House body: top-left corner (300, 280), 200 wide, 170 tall
+    pygame.draw.rect(screen, WALL, (300, 280, 200, 170))
+
+    # Roof: its two bottom corners sit on the top edge of the body (y = 280)
+    pygame.draw.polygon(screen, ROOF, [(280, 280), (400, 160), (520, 280)])
+
+    # Door: drawn after the body so it appears on top; bottom edge at y = 450
+    pygame.draw.rect(screen, DOOR, (375, 370, 50, 80))
+
+    # Sun
+    pygame.draw.circle(screen, YELLOW, (700, 80), 50)
+
+    pygame.display.flip()
+    clock.tick(60)
+
+pygame.quit()
+```
+
+**Kesalahan umum.**
+
+- Menggambar pintu sebelum badan rumah. Pintunya ada, tetapi badan
+  rumah mengecat di atasnya.
+- Memberi pojok atap nilai y yang lebih besar dari tepi atas badan
+  rumah. Atapnya jadi menimpa dinding, atau melayang di atasnya dengan
+  celah.
+
+## Soal 1: Bendera
+
+**Soal.** Gambar bendera dengan tiga garis horizontal yang memenuhi
+jendela.
+
+**Cara memikirkannya.** Bagi tinggi jendela dengan 3. Setiap garis
+adalah persegi panjang selebar jendela di posisi y yang berbeda.
 
 **Solusi.**
 
@@ -28,12 +94,12 @@ while running:
         if event.type == pygame.QUIT:
             running = False
 
-    screen.fill((255, 255, 255))
+    screen.fill((64, 64, 64))
 
     stripe_height = 600 // 3
-    pygame.draw.rect(screen, (0, 57, 166),  (0, 0,              800, stripe_height))
-    pygame.draw.rect(screen, (255, 255, 255),(0, stripe_height,  800, stripe_height))
-    pygame.draw.rect(screen, (255, 0, 0),   (0, stripe_height * 2, 800, stripe_height))
+    pygame.draw.rect(screen, (0, 57, 166), (0, 0, 800, stripe_height))
+    pygame.draw.rect(screen, (255, 255, 255), (0, stripe_height, 800, stripe_height))
+    pygame.draw.rect(screen, (255, 0, 0), (0, stripe_height * 2, 800, stripe_height))
 
     pygame.display.flip()
     clock.tick(60)
@@ -41,22 +107,26 @@ while running:
 pygame.quit()
 ```
 
-Tiga warna apa pun bisa diterima. Kuncinya adalah menghitung offset y setiap
-garis sebagai `stripe_height * stripe_index`.
+Tiga warna apa pun bisa dipakai. Posisi y setiap garis adalah
+`stripe_height` dikali nomornya (0, 1, 2). Latarnya abu-abu tua supaya
+garis putih terlihat; dengan latar putih, garis tengah akan terlihat
+seperti celah.
 
 **Kesalahan umum.**
 
-- Menulis posisi piksel secara langsung seperti `0, 200, 400` alih-alih
-  menghitungnya dari `600 // 3`. Menghitung dari satu angka berarti cukup satu
-  perubahan jika tingginya berubah.
+- Menulis langsung posisi pixel seperti `0, 200, 400` dan bukan
+  menghitungnya dari `600 // 3`. Menghitung dari satu angka berarti
+  cukup satu perubahan kalau tingginya berubah.
 
-## Soal 2 — Sasaran
+## Soal 2: Papan sasaran
 
-**Soal.** Tiga lingkaran konsentris dengan warna bergantian.
+**Soal.** Tiga lingkaran dengan titik tengah yang sama, warnanya
+berselang-seling.
 
-**Cara memikirkannya.** Gambar lingkaran terbesar dulu, lalu yang sedang di
-atasnya, lalu yang terkecil. Ketiganya berbagi pusat yang sama. Menggunakan
-radius berbeda dengan pusat yang sama menghasilkan cincin-cincin konsentris.
+**Cara memikirkannya.** Gambar lingkaran terbesar lebih dulu, lalu yang
+sedang di atasnya, lalu yang terkecil. Semuanya punya titik tengah yang
+sama. Radius yang berbeda di sekitar titik tengah yang sama membentuk
+cincin.
 
 **Solusi.**
 
@@ -68,7 +138,7 @@ screen = pygame.display.set_mode((800, 600))
 pygame.display.set_caption("Target")
 clock = pygame.time.Clock()
 
-cx, cy = 400, 300   # pusat
+cx, cy = 400, 300   # center
 
 running = True
 while running:
@@ -90,16 +160,17 @@ pygame.quit()
 
 **Kesalahan umum.**
 
-- Menggambar yang terkecil dulu. Lingkaran terbesar akan menimpa yang lebih
-  kecil, menyisakan hanya satu lingkaran terisi. Selalu gambar dari belakang
-  ke depan.
+- Menggambar yang terkecil lebih dulu. Lingkaran terbesar akan mengecat
+  di atas lingkaran yang lebih kecil, sehingga hanya tersisa satu
+  lingkaran penuh. Gambar dari belakang ke depan.
 
-## Soal 3 — Grid
+## Soal 3: Grid
 
-**Soal.** Grid 4x4 sel bertepi menggunakan nested loop.
+**Soal.** Grid 4x4 berisi sel bergaris tepi, memakai nested loop.
 
-**Cara memikirkannya.** Bagi jendela menjadi 4 kolom dan 4 baris yang sama.
-Sudut kiri atas setiap sel berada di `(col * cell_w, row * cell_h)`.
+**Cara memikirkannya.** Bagi jendela menjadi 4 kolom yang sama dan 4
+baris yang sama. Pojok kiri atas setiap sel ada di
+`(col * cell_w, row * cell_h)`.
 
 **Solusi.**
 
@@ -136,22 +207,25 @@ while running:
 pygame.quit()
 ```
 
-Argumen ketebalan `2` hanya menggambar batas. Mengaturnya ke `0` akan mengisi
-setiap sel.
+Argumen thickness `2` hanya menggambar garis tepinya. Kalau diatur ke
+`0`, setiap sel akan terisi penuh.
 
 **Kesalahan umum.**
 
-- Menggunakan `range(1, 5)` alih-alih `range(4)`. Keduanya menghasilkan empat
-  nilai tapi `range(4)` dimulai dari 0, yang dengan benar dipetakan ke posisi
-  piksel melalui perkalian.
+- Memakai `range(1, 5)` dan bukan `range(4)`. Keduanya memberikan empat
+  nilai, tetapi dengan `range(1, 5)` sel pertama mulai di `1 * cell_w`,
+  sehingga kolom kiri dan baris atas hilang dan yang terakhir berada di
+  luar jendela. `range(4)` mulai dari 0, dan `0 * cell_w` adalah tepi
+  kiri.
 
-## Tantangan — Papan catur
+## Tantangan: Papan catur
 
-**Soal.** Papan catur 8x8 di mana `(row + col) % 2 == 0` adalah terang dan
-sisanya gelap.
+**Soal.** Papan catur 8x8 dengan `(row + col) % 2 == 0` berwarna terang
+dan sisanya gelap.
 
-**Cara memikirkannya.** Struktur yang sama seperti grid, tapi warna isian
-tergantung pada `(row + col) % 2`. Gunakan persegi panjang terisi (ketebalan 0).
+**Cara memikirkannya.** Strukturnya sama dengan grid, tetapi warna
+isinya bergantung pada `(row + col) % 2`. Pakai persegi panjang penuh
+(thickness 0).
 
 **Solusi.**
 
@@ -190,16 +264,18 @@ while running:
 pygame.quit()
 ```
 
-Menggunakan jendela persegi (`600x600`) dan membaginya dengan 8 menghasilkan
-sel yang sama tanpa error pembulatan (`600 / 8 = 75` persis).
+Jendela persegi 600x600 dibagi 8 memberikan sel tepat 75 pixel
+(`600 // 8` adalah 75 tanpa sisa). `LIGHT if ... else DARK` adalah
+conditional expression dari Bab 17.
 
 **Kesalahan umum.**
 
-- Menggunakan jendela non-persegi (misalnya 800x600). `800 / 8 = 100` tapi
-  `600 / 8 = 75`, sehingga sel akan berbentuk persegi panjang bukan persegi.
-  Gunakan jendela persegi atau gunakan `cell_w` dan `cell_h` yang terpisah.
+- Memakai jendela yang bukan persegi (misalnya 800x600).
+  `800 / 8 = 100` tetapi `600 / 8 = 75`, jadi selnya berbentuk persegi
+  panjang, bukan persegi. Pakai jendela persegi atau pakai `cell_w` dan
+  `cell_h` yang terpisah.
 
 ## Selesai?
 
-Bab 33 menambahkan input keyboard dan mouse sehingga program bisa merespons
-apa yang dilakukan pemain.
+Bab 33 menambahkan input keyboard dan mouse supaya program bisa
+bereaksi terhadap apa yang dilakukan pemain.

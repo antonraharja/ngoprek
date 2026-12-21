@@ -2,7 +2,7 @@
 
 Mini-proyek pertama tidak punya kode. Ini adalah flowchart, digambar di atas
 kertas, untuk program nyata — bukti bahwa kamu bisa merencanakan seluruh program
-sebelum menulisnya, menggunakan tiga pola dari Bab 03.
+sebelum menulisnya, menggunakan tiga pola dari Bab 3.
 
 ## Apa yang akan dibangun
 
@@ -14,7 +14,7 @@ Pilih salah satu dari berikut:
   setiap anjing di rumah jalan-jalan, menyiram setiap tanaman di rak).
 
 Gambar flowchart untuknya di satu lembar kertas. Harus mengandung
-**ketiga** pola dari Bab 03:
+**ketiga** pola dari Bab 3:
 
 - **Sequence:** setidaknya dua aksi berturut-turut.
 - **Decision:** setidaknya satu berlian dengan cabang ya dan
@@ -68,18 +68,22 @@ Temukan tiga polanya:
   *Katakan "too low"* dan *Katakan "too high"* ke atas ke *Minta pemain untuk
   tebakan*, adalah sebuah loop. Kasus *correct!* adalah keluarannya.
 
-Ketika kamu membaca kode proyek itu, kamu akan mengenali bentuk yang persis ini:
+Ketika kamu membaca kode proyek itu, kamu akan mengenali bentuk ini. Program
+yang sudah jadi menambahkan pengecekan bahwa yang kamu ketik adalah angka;
+intinya seperti ini:
 
-    while True:
-        guess = int(input("Guess: "))
-        attempts = attempts + 1
-        if guess < target:
-            print("Too low.")
-        elif guess > target:
-            print("Too high.")
-        else:
-            print(f"Correct! You got it in {attempts} attempts.")
-            break
+```python
+while True:
+    guess = int(input("Guess: "))
+    attempts = attempts + 1
+    if guess < target:
+        print("Too low.")
+    elif guess > target:
+        print("Too high.")
+    else:
+        print(f"Correct! You got it in {attempts} attempts.")
+        break
+```
 
 `while True` dengan `break` adalah panah loop. `if/elif/else` adalah
 dua decision. Baris di antaranya adalah sequence dalam tubuh loop.
@@ -108,6 +112,6 @@ tiga pola, kamu selesai. Tunjukkan ke seseorang jika mau —
 menjelaskan flowchart-mu sendiri adalah tes yang bagus apakah kamu
 memahaminya.
 
-Bab berikutnya — [Bab 06 — Persiapan](06-setup.html) — menginstal
-Python dan editor kode di mesin Windows-mu. Setelah itu, kamu
+Bab berikutnya — [Bab 6 — Persiapan](06-setup.html) — menginstal
+Python dan editor kode di komputer Windows atau Ubuntu-mu. Setelah itu, kamu
 mulai mengubah flowchart menjadi kode nyata.

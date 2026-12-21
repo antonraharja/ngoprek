@@ -1,3 +1,7 @@
+# Homework 20, challenge -- solution: Range stats in one pass.
+#
+# Run with: python exercises/20/homework/solutions/04-stats.py
+
 total = 0
 evens = 0
 has_nine = False

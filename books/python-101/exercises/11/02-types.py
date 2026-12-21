@@ -1,7 +1,9 @@
-# Chapter 11 example: the five types you have met so far.
+# Chapter 11 example: type() shows the type of a value.
+#
+# Run with: python exercises/11/02-types.py
 
-print(type("hello").__name__)   # str
-print(type(7).__name__)         # int
-print(type(3.14).__name__)      # float
-print(type(True).__name__)      # bool
-print(type(None).__name__)      # NoneType
+print(type("hello"))
+print(type(7))
+print(type(3.14))
+print(type(True))
+print(type(None))

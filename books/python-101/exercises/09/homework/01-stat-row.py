@@ -1,5 +1,8 @@
-# Homework 09, problem 1.
-# Print the values Keiko, 7, 95 on one line, using a single print
-# call with commas.
+# Homework 9, problem 1: A stat row.
+#
+# Using a single print call with commas, print on one line: the
+# string Keiko, the number 7 and the number 95.
+#
+# Run with: python exercises/09/homework/01-stat-row.py
 
-# TODO: write the print call here
+# Your code goes here:

@@ -5,6 +5,78 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.0] - 2026-12-21
+
+### Added
+- Chapter 36 "Images, sound and sprites" and 36a "Sprites and groups":
+  `image.load`, `convert_alpha`, `blit`, `mixer.Sound`, game states,
+  `pygame.sprite.Sprite` subclasses, `Group`, `spritecollide`, where to go
+  next. Exercises in `exercises/36/` with local PNG and WAV assets.
+- Continuation pages 21a "Tuples and scope", 22a "More about lists" and
+  34a "Delta time and a Player class".
+- Ubuntu 26.04 as a second reader system next to Windows 11.
+- Sections on blocks and indentation (16), order of operations, `+=`,
+  `round()` and float imprecision (13), ask-until-valid loops and
+  `continue` (18), print versus return, keyword arguments, `global` and
+  `UnboundLocalError` (21, 21a), lists of dictionaries and dictionaries
+  with number keys (23), removing items while looping (24, 28),
+  `__name__ == "__main__"`, file-name shadowing and `__pycache__` (25),
+  `__str__` (26), class versus instance attributes and aliasing (27),
+  composition (28), a child class with its own attributes calling
+  `super().__init__()` (29), the `_name` convention (30), frames, `Rect`
+  whole numbers and delta time (31, 34).
+- New example files for every new section, each referenced from its page.
+
+### Changed
+- Chapter 6 rewritten for Windows 11 (Python install manager,
+  `winget install 9NQ7512CXL7T`) and Ubuntu (`python-is-python3`). The
+  working folder is `C:\Workspace\Python\` or `~/Workspace/Python/`, and
+  every command runs from there.
+- pygame is installed as `pygame-ce` on Windows (upstream pygame has no
+  Python 3.14 wheels) and as `python3-pygame` on Ubuntu.
+- Chapters 7-9 no longer use variables or f-strings; variables and
+  f-strings are taught in Chapter 11. Comments are taught only in Chapter 8,
+  with Ctrl + / in VS Code.
+- Chapter 26 teaches classes from the start; inheritance is only in
+  Chapter 29. Part 7 code uses classes.
+- Chapter 24 is "Working with lists".
+- Program output is shown in `Output:` blocks, typed input in `Input:`
+  blocks, crashes with their real traceback.
+- Every example, starter and solution file has a header with a
+  `Run with:` line; starters hold the problem text and no answers.
+- Rock-Paper-Scissors is now first to 3 with a score. Coin Collector uses
+  classes, a timer, restart and a best score. Collect-All-Coins is the
+  final project, after Chapter 36.
+- Code comments in the Indonesian pages are in English, the same as the
+  exercise files.
+- US spelling in the English pages and files.
+- Renamed pages (old URLs redirect): `16-if-elif-else`, `22-lists`,
+  `23-dictionaries`, `24-working-with-lists`, `25-modules-and-import`,
+  `26-classes-and-objects`, `27-attributes-and-instances`,
+  `project-03a-rock-paper-scissors`, `project-05a-monster-battle`,
+  `project-06a-collect-all-coins`, and the matching `projects/` folders.
+- Renamed exercise files (old URLs redirect): `13/04-text-to-number.py`,
+  `18/01-for-loop.py`, `18/03-ask-until-valid.py`,
+  `26/02-string-methods.py`, `07/03-comments.py` to `08/02-switch-off.py`,
+  `15/homework/03-levels-to-go.py`, `15/homework/04-average-score.py`,
+  `17/homework/01-default-color.py`, `22/homework/01-favorite-games.py`,
+  `27/03-inheritance.py` to `29/03-own-attribute.py`,
+  `31/homework/02-background-color.py`.
+
+### Fixed
+- Importing a module runs the file (Chapter 25 said nothing runs).
+- Text Adventure pointed to Chapter 27 for inheritance; it is Chapter 29.
+- Format spec table (`{x:d}`, `{x:10}` alignment), floor division wording,
+  `math.floor` wording, the `\n` explanation, the two error shapes in
+  Chapter 10, the `input()` and `None` example, the `>` common mistake in
+  Chapter 16, the nested-loop variable claim, the shared class attribute
+  claim, the missing `self` explanation.
+
+### Removed
+- Homework files whose problem was replaced: `27/homework/04-inheritance.py`,
+  `30/homework/01-counter.py`, `35/homework/03-collect.py` (with their
+  solutions) return `410 Gone`.
+
 ## [1.1.7] - 2026-12-21
 
 ### Changed

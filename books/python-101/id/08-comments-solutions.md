@@ -1,36 +1,64 @@
-# 08. Comment dan catatan untuk dirimu sendiri — Solusi pekerjaan rumah
+# 08. Komentar dan catatan untuk dirimu sendiri — Solusi PR
 
-File solusi `.py` ada di `exercises/08/homework/solutions/`.
+File solusi `.py` ada di `exercises/08/homework/solutions/`. Kode di bawah
+tidak menyertakan komentar header di awal file, kecuali kalau header itu
+bagian dari jawabannya.
 
 ## Soal 1 — Beri anotasi pada program
 
-**Soal.** Tambahkan header dan dua comment *mengapa* tanpa mengubah output.
+**Soal.** Tulis header dan setidaknya dua komentar *mengapa* tanpa mengubah
+output.
 
-**Cara memikirkannya.** Comment tidak pernah mempengaruhi output, jadi ini
-murni komunikasi. Header menjelaskan apa yang dilakukan file; comment inline
-menjelaskan pilihan yang mungkin dipertanyakan pembaca.
+**Cara memikirkannya.** Komentar tidak pernah mengubah output, jadi soal ini
+hanya tentang pembaca. Header mengatakan apa yang dilakukan file itu dan untuk
+apa. Komentar akhir baris menjawab pertanyaan yang mungkin muncul di benak
+pembaca: "mengapa baris ini ada?"
 
 **Solusi yang dikerjakan.**
 
 ```python
-"""
-Mencetak satu baris papan skor kecil untuk satu pemain.
-Dipakai untuk memeriksa rumus skor dengan mata.
-"""
+# Homework 8, problem 1: Annotate a program -- solution.
+#
+# Prints the top three scores of the week, for the screen players see
+# after a round.
+#
+# Run with: python exercises/08/homework/solutions/01-annotate.py
 
-base = 50        # semua orang memulai ronde dengan 50
-bonus = 25       # hadiah karena selesai tanpa kena serangan
-print("Score: " + str(base + bonus))
+print("=== HIGH SCORES ===")
+print()                          # a gap so the title stands apart
+print("1. Keiko  9500")
+print("2. Arif   8200")
+print("3. Dewi   7100")
+print()
+print("Scores reset every Monday.")  # players kept asking why theirs vanished
+```
+
+Output:
+
+```text
+=== HIGH SCORES ===
+
+1. Keiko  9500
+2. Arif   8200
+3. Dewi   7100
+
+Scores reset every Monday.
 ```
 
 **Kesalahan umum.**
 
-- `# add base and bonus` di atas baris print hanya mengulangnya. Jelaskan
-  *mengapa* 25 adalah bonusnya, bukan *bahwa* itu ditambahkan.
+- `# print the title` setelah baris pertama hanya mengulang kode. Jelaskan
+  mengapa sebuah baris ada, bukan apa baris itu.
+- Lupa `#`. Tanpa `#`, Python mencoba menjalankan catatan itu sebagai kode dan
+  berhenti dengan `SyntaxError`.
 
-## Soal 2 — Temukan bug dengan mengkomentari
+## Soal 2 — Temukan bug dengan mengomentari
 
-**Soal.** Matikan satu baris sehingga outputnya adalah `start` lalu `end`.
+**Soal.** Matikan satu baris supaya output-nya `start` lalu `end`.
+
+**Cara memikirkannya.** Jalankan file-nya dan bandingkan output-nya dengan
+output yang kamu mau. Baris lebih di output memberi tahu panggilan `print` mana
+yang harus dimatikan.
 
 **Solusi yang dikerjakan.**
 
@@ -40,67 +68,106 @@ print("start")
 print("end")
 ```
 
+Output:
+
+```text
+start
+end
+```
+
 **Kesalahan umum.**
 
-- Menghapus baris daripada mengkomentarinya. Mengkomentari mempertahankannya
-  kalau kamu ingin memakainya kembali.
+- Menghapus barisnya, bukan mengomentarinya. Baris yang dikomentari tetap ada
+  di file, jadi bisa kamu nyalakan lagi.
+- Menaruh `#` setelah kode, seperti
+  `print("this line should not be here")  # off`. Semua yang ada sebelum `#`
+  tetap berjalan.
 
-## Soal 3 — Matikan sebuah blok
+## Soal 3 — Matikan satu blok
 
-**Soal.** Gunakan satu blok `"""` untuk mematikan tiga baris di tengah.
+**Soal.** Matikan tiga baris di tengah sekaligus.
+
+**Cara memikirkannya.** Pilih ketiga baris itu dengan mouse (atau klik baris
+pertama, tahan **Shift**, lalu klik baris terakhir), lalu tekan **Ctrl + /**
+sekali. VS Code menambahkan `# ` ke setiap baris yang dipilih.
 
 **Solusi yang dikerjakan.**
 
 ```python
 print("first")
-"""
-print("middle 1")
-print("middle 2")
-print("middle 3")
-"""
+# print("middle 1")
+# print("middle 2")
+# print("middle 3")
 print("last")
 ```
 
 Output:
 
-    first
-    last
+```text
+first
+last
+```
 
 **Kesalahan umum.**
 
-- Lupa penutup `"""`, yang mematikan sisa file termasuk `print("last")`.
+- Lupa menyimpan sebelum menjalankan. Terminal menjalankan file sebagaimana
+  tersimpan di disk, jadi kelima baris masih tercetak.
+- Hanya memilih sebagian blok. Periksa bahwa setiap baris yang mau kamu
+  matikan sekarang dimulai dengan `#`.
 
 ## Tantangan — Mengapa, bukan apa
 
-**Soal.** Ganti comment yang mengulang kode dengan comment yang berguna.
+**Soal.** Ganti komentar yang mengulang kode dengan komentar yang berguna.
 
-**Cara memikirkannya.** Untuk setiap baris, tanya "apakah pembaca sudah tahu
-ini dari kode?" Kalau iya, comment itu adalah kebisingan — hapus atau berikan
-alasannya sebagai gantinya.
+**Cara memikirkannya.** Untuk setiap komentar, tanyakan: "apakah pembaca
+sudah tahu ini dari kodenya?" Kalau ya, komentar itu hanya gangguan. Hapus,
+atau tulis alasannya.
 
 **Solusi yang dikerjakan.** Sebelum:
 
 ```python
-lives = 3      # setel lives ke 3
-lives = lives - 1    # kurangi lives dengan 1
-print("Lives: " + str(lives))
+print("Level 3")            # print Level 3
+print("Boss: Lava King")    # print Boss: Lava King
+print()                     # print an empty line
+print("Good luck!")         # print Good luck!
 ```
 
 Sesudah:
 
 ```python
-lives = 3      # awal standar; tiga kesempatan per game
-lives = lives - 1    # pemain masuk ke lava
-print("Lives: " + str(lives))
+# Homework 8, challenge: Why, not what -- solution.
+#
+# Prints the screen shown before the boss fight on level 3.
+#
+# Run with: python exercises/08/homework/solutions/04-why-not-what.py
+
+print("Level 3")
+print("Boss: Lava King")
+print()                     # a gap so the boss name stands out
+print("Good luck!")         # testers said the screen felt unfriendly
 ```
+
+Output (sama sebelum dan sesudah):
+
+```text
+Level 3
+Boss: Lava King
+
+Good luck!
+```
+
+Dua komentar hilang, karena tidak ada hal berguna yang bisa dikatakan tentang
+baris-baris itu. Dua lainnya sekarang memberi alasan.
 
 **Kesalahan umum.**
 
-- Memperbarui kata-kata setiap comment tanpa memotong. Terkadang comment
-  terbaik adalah tidak ada — kalau kode sudah jelas, diam itu baik.
+- Menulis ulang setiap komentar, bukan menghapus sebagian. Kadang komentar
+  terbaik adalah tidak ada komentar: kalau kodenya sudah jelas, tidak perlu
+  komentar.
 
 ## Selesai?
 
-Kamu sekarang bisa meninggalkan catatan yang membantu, bukan mengacaukan,
-dan mematikan kode tanpa menghapusnya. Selanjutnya adalah **Perintah cetak**,
-lebih dalam tentang menampilkan hal-hal di layar.
+Sekarang kamu bisa meninggalkan catatan yang membantu, bukan yang
+mengacaukan, dan mematikan lalu menyalakan kode tanpa menghapusnya. Berikutnya
+adalah **Perintah cetak**: lebih banyak cara untuk menampilkan sesuatu di
+layar.

@@ -4,10 +4,12 @@ The `.py` solution files are in `exercises/14/homework/solutions/`.
 
 ## Problem 1 — Initials
 
-**Problem.** Print initials like `K.R.` from first and last names.
+**Problem.** Print initials like `K.R.` from a first and a last name.
 
-**How to think about it.** A name's first letter is `name[0]` (index
-zero, because Python is 0-indexed). Join with f-strings and dots.
+**How to think about it.** An initial is the first character of a
+name, and the first character is at index 0: `first[0]` and
+`last[0]`. The output is letter, dot, letter, dot, so an f-string with
+two slots and two dots builds it in one line.
 
 **Worked solution.**
 
@@ -20,80 +22,125 @@ print(f"{first[0]}.{last[0]}.")
 
 Output:
 
-    K.R.
+```text
+K.R.
+```
 
 **Common mistakes.**
 
-- Using `first[1]` instead of `first[0]`. Index `1` is the *second*
-  character. The first character is always at index `0`.
-- Using `first[0:1]` (a slice) instead of `first[0]` (a single
-  character). Both produce the same result, but `first[0]` is simpler.
+- Using `first[1]`. Index 1 is the *second* character, `e`. The first
+  character has index 0.
+- Writing `first[0:1]`. That slice works too, but `first[0]` says
+  "one character" more directly.
 
 ## Problem 2 — Contains
 
-**Problem.** Print `True` or `False` for whether a sentence holds `python`.
+**Problem.** Print `True` or `False` for whether a sentence holds
+`python`, whatever its case.
 
-**How to think about it.** The `in` operator returns `True` when the
-substring is found and `False` when it is not, so you can print it directly.
+**How to think about it.** `in` gives `True` or `False`, so its answer
+can go straight into `print`. But `in` is case-sensitive, and the
+sentence says `Python`. Make the case the same on both sides: search a
+lower-case copy of the sentence for the lower-case word.
 
 **Worked solution.**
 
 ```python
-sentence = "i am learning python this year"
+sentence = "I am learning Python this year"
 
-print("python" in sentence)
+print("python" in sentence.lower())
+```
+
+Output:
+
+```text
+True
 ```
 
 **Common mistakes.**
 
-- Using `.find()` and checking `!= -1`. That works, but `in` is
-  clearer when you only need to know whether the word is present.
+- Writing `"python" in sentence`. It prints `False`, because `Python`
+  with a capital P is different text.
+- Writing `"Python" in sentence.lower()`. The copy is all lower case,
+  so a word with a capital letter is never found.
+- Printing `sentence.find("python")`. That prints a position (`-1`
+  here, because of the capital P), not `True` or `False`.
 
 ## Problem 3 — Censor
 
-**Problem.** Replace every space with a dash.
+**Problem.** Replace every `darn` with `****`.
+
+**How to think about it.** `.replace(old, new)` swaps every match, so
+one call handles both `darn`s. It gives a new string, so store it under
+a new name and print that.
 
 **Worked solution.**
 
 ```python
-message = "meet me at noon"
-dashed = message.replace(" ", "-")
-print(dashed)   # meet-me-at-noon
+message = "this darn door is darn stuck"
+
+censored = message.replace("darn", "****")
+print(censored)
+```
+
+Output:
+
+```text
+this **** door is **** stuck
 ```
 
 **Common mistakes.**
 
-- Expecting `.replace()` to modify `message` in place. String methods
-  in Python never modify the original; they always return a new string.
-  Store the result in a variable to use it.
+- Calling `message.replace("darn", "****")` on its own line and then
+  printing `message`. The original is unchanged, so the rude word is
+  still there. Use the result.
+- Swapping the two arguments: `.replace("****", "darn")` looks for
+  `****`, finds none, and changes nothing.
 
-## Challenge — Last word length
+## Challenge — Last letters
 
-**Problem.** Print the last three characters with a negative slice, and
-the length with `len()`.
+**Problem.** Print the last letter, the last three letters in upper
+case, the word without its last letter, and the length.
+
+**How to think about it.** Negative indexes count from the end, so
+they work for a word of any length. The last letter is index `-1`.
+The last three letters are the slice from `-3` to the end, `[-3:]`;
+`.upper()` goes after the slice. "Without the last letter" is the
+slice from the beginning that stops *before* index `-1`: `[:-1]`. The
+length is `len(word)`.
 
 **Worked solution.**
 
 ```python
 word = "programming"
 
-print(word[-3:])   # ing
-print(len(word))   # 11
+print(word[-1])
+print(word[-3:].upper())
+print(word[:-1])
+print(len(word))
 ```
 
-Since `-3` counts from the end, `word[-3:]` gives the last three
-letters of *any* word — no counting required.
+Output:
+
+```text
+g
+ING
+programmin
+11
+```
+
+Change `word` to `"dragon"` and every line still fits: `n`, `GON`,
+`drago`, `6`.
 
 **Common mistakes.**
 
-- Writing `word[-3]` instead of `word[-3:]`. A single index returns one
-  character; a slice with `:` returns a substring of the specified
-  length.
-- `word[len(word) - 3:]` also works, but `word[-3:]` is shorter and
-  clearer: "three from the end".
+- Writing `word[-3]` instead of `word[-3:]`. Without the colon it is
+  one character, `i`, not a slice.
+- Writing `word[:10]` for "without the last letter". It works for
+  `"programming"` only; `[:-1]` works for every word.
 
 ## Done?
 
-You can now slice, search, and replace text. Part 3's last chapter —
-**Getting input** — lets users type values, arriving as strings to slice
-and check.
+You can now take strings apart, search them, and change them. Part 3's
+last chapter, **Getting input**, reads what the player types, which
+arrives as a string to clean up and check.

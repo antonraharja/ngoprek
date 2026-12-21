@@ -1,12 +1,16 @@
+# Homework 30, problem 3 -- solution.
+# A Switch that toggle() flips between on and off.
+# Run with: python exercises/30/homework/solutions/03-switch.py
+
 class Switch:
     def __init__(self):
-        self.on = False
+        self._on = False
 
     def toggle(self):
-        self.on = not self.on
+        self._on = not self._on
 
     def is_on(self):
-        return self.on
+        return self._on
 
 
 s = Switch()

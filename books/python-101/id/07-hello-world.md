@@ -1,192 +1,241 @@
 # 07. Hello, World
 
-Program pertama yang biasa ditulis dalam bahasa apa pun adalah yang mencetak
-`Hello, world!` lalu berhenti. Kecil, tapi menulisnya membuktikan bahwa
-bahasa sudah terinstall, editor sudah siap, dan terminal bisa menjalankan file.
-Bab ini menulis program itu, sengaja membuatnya error, lalu memperbaikinya.
+Program pertama yang biasa ditulis dalam bahasa apa pun adalah program yang
+mencetak `Hello, world!` lalu berhenti. Kecil, tapi menulisnya membuktikan
+bahwa Python sudah terinstal, editor sudah siap, dan terminal bisa menjalankan
+file. Bab ini menjalankan program itu, sengaja merusaknya untuk melihat error,
+lalu memperbaikinya.
 
-## Program lengkapnya
+## Buka file-nya
 
-Buka `exercises/07/01-hello.py` di VS Code. Di bawah baris comment-nya, file
-tersebut berisi satu baris kode:
+Buka VS Code dengan folder kerjamu (Bab 6 sudah menyiapkannya). Panel
+**Explorer** di sebelah kiri menampilkan folder-folder di dalamnya. Klik
+`exercises`, lalu `07`, lalu file `01-hello.py`. File itu terbuka di editor di
+tengah jendela.
+
+Isinya seperti ini:
 
 ```python
+# Chapter 7 example: the first program.
+# Prints one line of text.
+#
+# Run with: python exercises/07/01-hello.py
+
 print("Hello, world!")
 ```
 
-Di terminal VS Code, jalankan:
+Baris yang dimulai dengan `#` adalah **komentar**: catatan untuk orang yang
+membaca file. Python melewatinya. Bab 8 membahas komentar. Baris yang bekerja
+adalah baris terakhir.
 
-    python exercises/07/01-hello.py
+## Jalankan
 
-Terminal mencetak:
+Buka terminal di VS Code (**Terminal → New Terminal**) dan ketik:
 
-    Hello, world!
+```bash
+python exercises/07/01-hello.py
+```
 
-Itu saja programnya. Sisa bab ini menjelaskan setiap bagian dari baris tersebut.
+Output:
+
+```text
+Hello, world!
+```
+
+Itu saja programnya. Sisa bab ini menjelaskan setiap bagian dari baris itu.
 
 ## Apa yang dilakukan `print`
 
-`print` adalah sebuah **function** — sepotong kode yang punya nama dan
-melakukan pekerjaan tertentu saat dipanggil. Pekerjaan `print` adalah menulis
-apa pun yang kamu berikan ke terminal, diikuti dengan baris baru.
+`print` adalah sebuah **fungsi**: sepotong kode yang punya nama dan melakukan
+pekerjaan tertentu saat kamu memintanya. Pekerjaan `print` adalah menulis apa
+pun yang kamu berikan ke terminal, diikuti baris baru.
 
-Tanda kurung `(` dan `)` setelah nama adalah cara kamu meminta function untuk
-berjalan. Apa pun di antara keduanya adalah yang kamu berikan.
+Tanda kurung `(` dan `)` setelah nama adalah cara kamu meminta fungsi itu
+berjalan. Apa pun di antara keduanya adalah yang kamu berikan:
 
-```python
+```text
 print("Hello, world!")
-#     ^^^^^^^^^^^^^^^
-#     inilah yang kita berikan ke print
+      ^^^^^^^^^^^^^^^
+      inilah yang diberikan ke print
 ```
 
-Dalam Python, hal-hal yang kamu berikan ke sebuah function disebut
-**arguments**. Program di atas memberikan satu argument ke `print`: string
-`"Hello, world!"`.
+Dalam Python, hal-hal yang kamu berikan ke sebuah fungsi disebut
+**argumen**. Program di atas memberi `print` satu argumen: `"Hello, world!"`.
 
 ::: try-this
-Ganti teks di dalam tanda kutip dengan namamu sendiri. Simpan dan jalankan
-lagi. Terminal sekarang harusnya mencetak namamu.
+Ganti teks di dalam tanda kutip dengan namamu sendiri. Simpan file dengan
+**Ctrl + S** lalu jalankan lagi. Terminal sekarang mencetak namamu. Kalau
+masih mencetak teks lama, file-nya belum disimpan: titik putih di sebelah nama
+file di bagian atas editor berarti ada perubahan yang belum disimpan.
 :::
 
 ## String
 
-Teks `"Hello, world!"` adalah sebuah **string** — urutan karakter.
-Dalam Python, string ditulis di antara **tanda kutip ganda** `"` atau **tanda
-kutip tunggal** `'`. Keduanya bisa:
+Teks `"Hello, world!"` adalah sebuah **string**: sepotong teks, terdiri dari
+karakter-karakter yang berurutan. Dalam Python, string ditulis di antara
+**tanda kutip ganda** `"` atau **tanda kutip tunggal** `'`. Keduanya bisa:
 
 ```python
 print("Hello, world!")
 print('Hello, world!')
 ```
 
+Output:
+
+```text
+Hello, world!
+Hello, world!
+```
+
 Tanda kutip bukan bagian dari string. Tanda kutip menandai *di mana string
 dimulai* dan *di mana string berakhir*. Saat string dicetak, hanya yang ada di
 antara tanda kutip yang muncul.
 
-## Mencetak lebih dari satu hal
-
-`print` bisa menerima lebih dari satu argument. Pisahkan dengan koma:
-
-```python
-print("Hello,", "world!")
-```
-
-Terminal mencetak `Hello,`, spasi, lalu `world!`, semua dalam satu baris.
-`print` meletakkan spasi di antara setiap argument dan baris baru di akhir.
-
-Untuk pemisah yang berbeda, buat sendiri satu string dengan `+`, yang
-menyambungkan string:
+Dua jenis tanda kutip itu berguna kalau teksnya sendiri berisi tanda kutip.
+Bungkus string-nya dengan jenis yang lain:
 
 ```python
-print("Hello, " + "world!")
-```
-
-Sekarang outputnya adalah `Hello, world!` dengan satu spasi di antara kata,
-karena spasi ada di dalam string pertama.
-
-Cara yang lebih rapi untuk menggabungkan teks dan nilai adalah **f-string**.
-Taruh `f` sebelum tanda kutip pembuka dan gunakan kurung kurawal `{}` untuk
-memasukkan nilai:
-
-```python
-name = "world"
-print(f"Hello, {name}!")
+print('The guard shouted "Halt!"')
+print("It's a trap!")
 ```
 
 Output:
 
-    Hello, world!
+```text
+The guard shouted "Halt!"
+It's a trap!
+```
+
+## Beberapa baris
+
+Setiap `print` menulis satu baris. Tiga panggilan `print` menulis tiga baris,
+dengan urutan seperti di file:
+
+```python
+print("Ready")
+print("Set")
+print("Go!")
+```
+
+Output:
+
+```text
+Ready
+Set
+Go!
+```
+
+## Mencetak lebih dari satu hal
+
+`print` bisa menerima lebih dari satu argumen. Pisahkan dengan koma. `print`
+menulisnya dalam satu baris dengan spasi di antara setiap argumen.
+
+`+` berbeda: `+` menempelkan dua string menjadi satu, persis apa adanya, tanpa
+tambahan apa pun. `exercises/07/02-multiple-arguments.py` menunjukkan
+keduanya:
+
+```python
+print("Game", "over")
+print("Game" + "over")
+print("Game " + "over")
+```
+
+Jalankan:
+
+```bash
+python exercises/07/02-multiple-arguments.py
+```
+
+Output:
+
+```text
+Game over
+Gameover
+Game over
+```
+
+Baris pertama mendapat spasinya dari koma. Baris kedua tidak punya spasi,
+karena `+` tidak menambahkan apa-apa. Baris ketiga punya spasi lagi, karena
+spasinya ada di dalam string pertama, setelah `Game`.
 
 ::: try-this
-Buat `print` menampilkan **tiga** hal dalam satu baris: kata `python`,
-angka `3`, dan kata `is_fast`. Jalankan. Perhatikan bahwa angka muncul
-meskipun tidak ada tanda kutip di sekitarnya.
+Buat `print` menampilkan **tiga** hal dalam satu baris, dipisahkan koma: teks
+`I have`, angka `3`, dan teks `lives`. Jalankan. Angkanya tercetak walaupun
+tidak diberi tanda kutip. Angka bukan string, jadi tidak perlu tanda kutip.
 :::
-
-## Comment
-
-Sebuah **comment** adalah teks yang diabaikan Python saat menjalankan program.
-Comment dibuat untuk manusia yang membaca kode. Comment satu baris dimulai
-dengan `#`:
-
-```python
-# Baris ini adalah comment. Python tidak menjalankannya.
-print("Hello, world!")  # Comment juga bisa ditaruh di akhir baris.
-```
-
-Python tidak punya sintaks comment multi-baris khusus. Untuk menulis blok
-catatan yang lebih panjang, gunakan saja beberapa baris `#` berturut-turut:
-
-```python
-# Apa pun di sini diabaikan.
-# Berguna untuk penjelasan panjang
-# atau untuk mematikan sementara
-# sebuah blok kode.
-print("Still runs.")
-```
-
-Gunakan comment untuk menjelaskan *mengapa* kode melakukan sesuatu, bukan
-apa yang dilakukan setiap baris. Kode yang baik sudah mengatakan *apa*.
 
 ## Membuat dan membaca error
 
-Sekarang sengaja rusak programnya. Di `01-hello.py`, hapus tanda kutip
-terakhir sehingga barisnya menjadi:
+Sekarang sengaja rusak programnya. Di `01-hello.py`, hapus tanda kutip sebelum
+`)` sehingga baris terakhirnya menjadi:
 
 ```python
 print("Hello, world!)
 ```
 
-Simpan dan jalankan. Python menolak menjalankan file dan mencetak error
-seperti ini:
+Simpan lalu jalankan:
 
-      File "exercises/07/01-hello.py", line 4
-        print("Hello, world!)
-              ^
-    SyntaxError: unterminated string literal (detected at line 4)
+```bash
+python exercises/07/01-hello.py
+```
 
-Baca error dalam urutan ini:
+Python menolak menjalankan file itu dan mencetak error. Beginilah tampilannya
+di Ubuntu.
 
-1. **Nama file dan nomor baris** (`line 4`, karena baris comment di bagian
-   atas file juga dihitung). Di sinilah masalahnya. Lihat
-   sini dulu.
-2. **Tipe error** (`SyntaxError`). Ini adalah kategori masalahnya.
-3. **Pesan singkat** (`unterminated string literal`). Ini adalah *apa* yang
-   salah. "Unterminated string literal" berarti Python melihat tanda kutip
-   pembuka dan memulai sebuah string tapi tidak pernah menemukan penutupnya.
+Output:
 
-Error bukan hukuman. Error memberitahu kamu tepat di baris mana yang harus
-dilihat dan memberikan petunjuk apa yang salah.
+```text
+  File "/home/keiko/Workspace/Python/exercises/07/01-hello.py", line 6
+    print("Hello, world!)
+          ^
+SyntaxError: unterminated string literal (detected at line 6)
+```
+
+Di Windows nama file-nya `C:\Workspace\Python\exercises\07\01-hello.py`;
+selebihnya sama. Baca error dengan urutan ini:
+
+1. **Nomor baris** (`line 6`). Inilah *di mana* masalahnya. Baris komentar di
+   bagian atas juga dihitung, jadi baris `print` adalah baris 6. Lihat ke sana
+   dulu. Baris berikutnya menampilkan baris kode itu, dan `^` menunjuk tempat
+   Python mulai bingung.
+2. **Tipe error** (`SyntaxError`). Ini jenis masalahnya. Syntax error berarti
+   Python tidak bisa membaca kode itu sebagai Python.
+3. **Pesannya** (`unterminated string literal`). Ini *apa* yang salah.
+   "Unterminated string literal" berarti Python melihat tanda kutip pembuka
+   dan memulai string, tapi barisnya sudah habis sebelum ada tanda kutip
+   penutup.
+
+Error bukan hukuman. Error memberitahumu baris mana yang harus dilihat dan
+memberi petunjuk apa yang salah. Bab 10 membahas cara membacanya.
 
 ::: try-this
-Perbaiki tanda kutip yang hilang supaya program berjalan lagi. Kemudian coba
-kesalahan lain: ganti `print` menjadi `prnt` dan jalankan. Baca error baru
-yang muncul. Apa yang disampaikan oleh pesannya? *(Tidak perlu menulis
-jawabannya. Perhatikan saja.)*
+Kembalikan tanda kutip yang hilang dan jalankan programnya untuk memastikan
+sudah berjalan lagi. Lalu buat kesalahan lain: ganti `print` menjadi `prnt`,
+simpan, dan jalankan. Baca baris terakhir error yang baru. Apa yang disarankan
+pesannya? *(Tidak perlu menulis jawabannya. Perhatikan saja.)*
 :::
 
-## Catatan tentang spasi dan huruf besar-kecil
+## Spasi dan huruf besar
 
-Python **memperhatikan** indentasi (spasi di awal baris). Kamu akan belajar
-alasannya di Bab 16. Untuk sekarang, jangan tambahkan spasi di awal
-baris mana pun kecuali buku ini memintamu.
+Python **memperhatikan** spasi di awal baris (disebut **indentasi**). Bab 16
+menjelaskan alasannya. Untuk sekarang, mulai setiap baris di tepi kiri,
+kecuali buku ini menampilkannya menjorok.
 
-Python **memperhatikan** huruf besar dan kecil. `print` adalah kata yang
-berbeda dari `Print` dan `PRINT`. Nama bawaan ditulis dengan huruf kecil.
+Python **memperhatikan** huruf besar. `print` adalah kata yang berbeda dari
+`Print` dan `PRINT`, dan hanya `print` (semuanya huruf kecil) yang ada.
 
 ## Pekerjaan Rumah
 
-File pekerjaan rumah ada di `exercises/07/homework/`. Buka setiap starter di
-VS Code, baca comment di bagian atas, dan selesaikan file tersebut agar bisa
-dijalankan dan menghasilkan output yang diharapkan.
-
+File PR ada di `exercises/07/homework/`. Buka setiap starter di VS Code, baca
+komentar di bagian atas, lalu selesaikan file itu supaya berjalan dan mencetak
+apa yang diminta soal.
 
 ::: homework
 ### Soal 1 — Sapa dirimu sendiri
 
-Buka `exercises/07/homework/01-greet-yourself.py`. File ini kosong kecuali
-ada sebuah comment. Tulis tiga panggilan `print` agar saat dijalankan
-menampilkan, dalam tiga baris terpisah:
+Buka `exercises/07/homework/01-greet-yourself.py`. File ini hanya berisi
+komentar. Tulis tiga panggilan `print` di bawahnya supaya saat dijalankan
+file itu menampilkan, dalam tiga baris terpisah:
 
 - sapaan (pilih kata-katamu sendiri),
 - nama depanmu,
@@ -194,40 +243,44 @@ menampilkan, dalam tiga baris terpisah:
 
 ### Soal 2 — Cetak sebuah kutipan
 
-Buka `exercises/07/homework/02-print-quote.py`. Cetak sebuah kutipan terkenal
-di baris pertama dan nama pengarangnya di baris kedua dalam format ini:
+Buka `exercises/07/homework/02-print-quote.py`. Cetak sebuah kutipan terkenal,
+lengkap dengan tanda kutipnya, di baris pertama dan nama pengarangnya di baris
+kedua, seperti ini:
 
-    "The best way to predict the future is to invent it."
-                                                — Alan Kay
+```text
+"The best way to predict the future is to invent it."
+                                            - Alan Kay
+```
 
-(Tanda strip sebelum nama pengarang bisa berupa tanda hubung biasa `-`. Spasi
-yang tepat tidak harus persis, asalkan kutipan ada di satu baris dan pengarang
-ada di baris berikutnya.)
+Spasi sebelum `- Alan Kay` mendorong nama itu ke kanan. Berapa banyak spasinya
+terserah kamu, asalkan kutipannya ada di satu baris dan pengarangnya di baris
+berikutnya.
 
 ### Soal 3 — Perbaiki error-nya
 
 Buka `exercises/07/homework/03-fix-the-error.py`. File ini tidak bisa
 dijalankan. Baca error yang dicetak Python, perbaiki file-nya, dan jalankan
-sampai kamu melihat:
+sampai baris terakhir yang dicetaknya adalah:
 
-    All good now.
+```text
+All good now.
+```
 
-Ada lebih dari satu kesalahan dalam file tersebut. Temukan semuanya.
+Ada lebih dari satu kesalahan di file itu. Temukan semuanya.
 
 ### Tantangan — Cerita tiga baris
 
-Buka `exercises/07/homework/04-three-line-story.py`. Tulis sebuah cerita
-mikro tiga baris di mana:
+Buka `exercises/07/homework/04-three-line-story.py`. Tulis cerita mikro tiga
+baris di mana:
 
 - baris pertama menetapkan latar,
 - baris kedua memperkenalkan masalah,
 - baris ketiga menyelesaikan masalah.
 
-Setiap baris harus dicetak oleh panggilannya sendiri ke `print`. Tambahkan
-blok baris comment `#` di bagian atas yang menjelaskan, dalam bahasa biasa,
-tentang apa ceritamu.
+Cetak setiap baris dengan panggilan `print`-nya sendiri. Di setidaknya satu
+baris ada tokoh yang berbicara, dengan kata-katanya di dalam tanda kutip
+ganda, seperti `The guard shouted "Halt!"`.
 :::
 
-Stuck atau sudah selesai? Buka
-[halaman solusi pekerjaan rumah](07-hello-world-solutions.html) untuk
-penjelasan lengkap.
+Buntu atau sudah selesai? Buka
+[halaman solusi PR](07-hello-world-solutions.html) untuk penjelasan lengkap.

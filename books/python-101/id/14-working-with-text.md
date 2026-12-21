@@ -1,122 +1,228 @@
 # 14. Bekerja dengan teks
 
-Bab 12 mencakup alat string sehari-hari: menggabungkan dengan `+` dan
-f-string, panjang dengan `len()`, huruf besar dan kecil, mengulang, dan
-formatting. Bab ini menambahkan alat untuk melihat *ke dalam* sebuah string:
-memotongnya, mencari sesuatu di dalamnya, dan mengganti bagian darinya. Di
-Python, semuanya ini adalah method yang terpasang langsung pada objek string
-— tidak butuh library terpisah.
+Bab 12 membahas menggabungkan, mengukur panjang, mengubah huruf
+besar-kecil, mengulang, dan format. Bab ini melihat *ke dalam* string:
+mengambil satu karakter atau sepotong teks, memeriksa apakah sebuah
+teks ada di dalamnya, dan mengganti sebagiannya.
 
-## Slicing dengan `s[i:j]`
+## Posisi di dalam string
 
-Python menggunakan **slice notation** untuk mengekstrak bagian dari sebuah
-string. Sintaksnya adalah `s[start:stop]`, di mana `start` adalah indeks
-karakter pertama yang kamu inginkan dan `stop` adalah indeks *setelah*
-karakter terakhir:
+Setiap karakter di dalam string punya nomor, yaitu **indeks**-nya.
+Hitungannya mulai dari 0: indeks menyatakan berapa karakter yang ada
+sebelum karakter itu. Karakter pertama tidak punya karakter sebelumnya,
+jadi indeksnya 0. Python juga menghitung dari belakang dengan angka
+negatif, di mana -1 adalah karakter terakhir.
 
-```python
-print("hello"[0:3])   # hel
-print("hello"[2:])    # llo   (dari indeks 2 sampai akhir)
-print("hello"[-2:])   # lo    (2 karakter terakhir)
+Enam karakter `"dragon"` dan indeksnya:
+
+```text
+  d    r    a    g    o    n
+  0    1    2    3    4    5
+ -6   -5   -4   -3   -2   -1
 ```
 
-Empat hal yang perlu diperhatikan:
+String dengan 6 karakter punya indeks 0 sampai 5. Tidak ada indeks 6.
 
-- Indeks dimulai dari **0**, bukan 1. Karakter pertama berada di indeks `0`,
-  kedua di `1`, dan seterusnya.
-- Menghilangkan `stop` berarti "sampai akhir string".
-- Indeks **negatif** menghitung dari akhir: `-1` adalah karakter terakhir,
-  `-2` adalah kedua dari akhir, dan seterusnya.
-- Satu indeks tanpa titik dua, seperti `s[0]` atau `s[-1]`, memberikan satu
-  karakter. Itu disebut **indexing**.
+## Indexing: satu karakter
 
-Seperti semua operasi string, slicing mengembalikan string *baru* dan
-membiarkan yang asli tidak berubah.
+String diikuti indeks di dalam kurung siku memberi satu karakter:
 
-::: warn
-String Python menggunakan indeks berbasis 0. Jika kamu ingin karakter
-pertama, gunakan `s[0]`, bukan `s[1]`. Meminta `s[1]` memberikan karakter
-*kedua*. Ini akan terasa aneh pada awalnya; lama-lama akan terasa alami.
-:::
+```python
+word = "dragon"
+print(word[0])
+print(word[-1])
+```
+
+Output:
+
+```text
+d
+n
+```
+
+`word[0]` adalah karakter pertama dan `word[-1]` yang terakhir,
+berapa pun panjang katanya.
+
+Indeks yang melewati ujung string menghentikan program dengan
+`IndexError`:
+
+```python
+word = "dragon"
+print(word[6])
+```
+
+Output:
+
+```text
+Traceback (most recent call last):
+  File "/home/keiko/Workspace/Python/exercises/14/02-index-error.py", line 9, in <module>
+    print(word[6])
+          ~~~~^^^
+IndexError: string index out of range
+```
+
+"Out of range" berarti indeks itu bukan salah satu posisi yang dimiliki
+string-nya. Lihat diagramnya: indeks terakhir `"dragon"` adalah 5.
 
 ::: try-this
-Buka `exercises/14/01-slice.py`. Sebuah variable menyimpan sebuah kata.
-Menggunakan indexing, cetak hanya huruf pertamanya, lalu hanya huruf
-terakhirnya.
+Jalankan `exercises/14/02-index-error.py`. Ubah indeksnya sampai
+program mencetak `o` tanpa error. Lalu cari indeks negatif yang
+mencetak `o` yang sama.
+:::
+
+## Slicing: sepotong string
+
+**Slice** mengambil beberapa karakter sekaligus. `word[start:stop]`
+mulai dari indeks `start` dan berhenti *sebelum* indeks `stop`:
+
+```python
+word = "dragon"
+print(word[0:3])
+print(word[3:])
+print(word[-3:])
+```
+
+Output:
+
+```text
+dra
+gon
+gon
+```
+
+Baca masing-masing sambil melihat diagram:
+
+- `word[0:3]` mengambil indeks 0, 1 dan 2: `dra`. Indeks 3 adalah
+  tempat berhenti, jadi `g` tidak ikut. Panjang slice-nya
+  `stop - start`.
+- Tanpa `stop` berarti "sampai akhir": `word[3:]` adalah `gon`.
+- Tanpa `start` berarti "dari awal": `word[:3]` adalah `dra`.
+- Indeks negatif juga bisa: `word[-3:]` mulai tiga dari belakang.
+
+Seperti semua alat string, indexing dan slicing memberi string baru
+dan tidak mengubah `word`.
+
+::: try-this
+Buka `exercises/14/01-slice.py`. Tambahkan satu baris yang mencetak
+`rag` dari `"dragon"` dengan satu slice, dan satu lagi yang mencetak
+`drag`.
 :::
 
 ## Mencari dengan `in` dan `.find()`
 
-Cara paling sederhana untuk memeriksa apakah sebuah string mengandung
-sesuatu adalah operator `in`, yang mengembalikan `True` atau `False`:
+Operator `in` memeriksa apakah sebuah string muncul di dalam string
+lain. Hasilnya `True` atau `False`:
 
 ```python
-print("world" in "hello world")   # True
-print("z" in "hello world")       # False
+message = "A rusty Sword lies here"
+print("Sword" in message)
+print("sword" in message)
+print("sword" in message.lower())
 ```
 
-Karena mengembalikan boolean, kamu bisa langsung mencetak jawabannya.
+Output:
+
+```text
+True
+False
+True
+```
+
+`in` itu **case-sensitive**: `"sword"` dan `"Sword"` adalah teks
+berbeda, jadi baris kedua `False`. Untuk mencari tanpa peduli huruf
+besar-kecil, cari di salinan berhuruf kecil, seperti baris ketiga:
+`message.lower()` adalah `"a rusty sword lies here"`, dan `"sword"`
+ada di situ.
+
+Kalau kamu perlu tahu *di mana* teksnya, pakai `.find()`. Ia memberi
+indeks tempat kecocokan pertama dimulai, atau `-1` kalau tidak ada:
 
 ```python
-sentence = "the password is swordfish"
-print("sword" in sentence)   # True
+message = "A rusty Sword lies here"
+print(message.find("rusty"))
+print(message.find("shield"))
 ```
 
-Ketika kamu juga perlu tahu *di mana* kecocokannya, gunakan `.find(sub)`.
-Ia mengembalikan indeks kemunculan pertama, atau `-1` jika tidak ditemukan:
+Output:
 
-```python
-print("hello world".find("world"))   # 6
-print("hello world".find("z"))        # -1
+```text
+2
+-1
 ```
 
-::: note
-`.find()` Python mengembalikan `-1` ketika tidak ada
-kecocokan. Untuk menguji keberadaan, gunakan `in` — lebih
-jelas. Gunakan `.find()` ketika kamu butuh nomor posisinya.
-:::
+`rusty` mulai di indeks 2 (`A` adalah 0, spasi adalah 1). Pakai `in`
+untuk bertanya "ada atau tidak?" dan `.find()` untuk bertanya "di
+mana?".
 
 ## Mengganti dengan `.replace()`
 
-`.replace(old, new)` mengembalikan string baru dengan **setiap** kemunculan
-`old` diganti dengan `new`:
-
-```python
-print("hello".replace("l", "L"))         # heLLo
-print("a-b-c".replace("-", " "))         # a b c
-```
-
-String aslinya tidak berubah. Jika kamu ingin menyimpan hasilnya, simpan
-di variable:
+`.replace(old, new)` memberi string baru dengan **setiap** `old`
+ditukar menjadi `new`:
 
 ```python
 message = "meet me at noon"
 dashed = message.replace(" ", "-")
-print(dashed)   # meet-me-at-noon
+print(dashed)
+print(message)
 ```
+
+Output:
+
+```text
+meet-me-at-noon
+meet me at noon
+```
+
+`message` tidak berubah. Simpan hasilnya di variabel supaya tidak
+hilang.
 
 ## Method string lain yang berguna
 
-String Python punya banyak method. Beberapa yang sering kamu pakai:
-
-| Method           | Fungsinya                                  |
-|------------------|-----------------------------------------------|
-| `s.strip()`      | Hapus whitespace di awal dan akhir.       |
-| `s.split()`      | Pecah berdasarkan whitespace, kembalikan list kata-kata.  |
-| `s.split(sep)`   | Pecah berdasarkan separator tertentu.                |
-| `s.startswith(t)`| `True` jika `s` dimulai dengan `t`.               |
-| `s.endswith(t)`  | `True` jika `s` diakhiri dengan `t`.                 |
+| Method | Hasilnya |
+|--------|----------|
+| `s.strip()` | `s` tanpa spasi di awal dan akhir |
+| `s.startswith(t)` | `True` kalau `s` diawali `t` |
+| `s.endswith(t)` | `True` kalau `s` diakhiri `t` |
+| `s.split()` | kata-kata di dalam `s`, sebagai list |
 
 ```python
-padded = "  hello  "
-print(padded.strip())              # hello
+padded = "  Keiko  "
+print(f"[{padded}]")
+print(f"[{padded.strip()}]")
 
-words = "one two three".split()
-print(words)                       # ['one', 'two', 'three']
+command = "go north"
+print(command.startswith("go"))
+print(command.split())
 
-parts = "a,b,c".split(",")
-print(parts)                       # ['a', 'b', 'c']
+filename = "hero.png"
+print(filename.endswith(".png"))
 ```
+
+Output:
+
+```text
+[  Keiko  ]
+[Keiko]
+True
+['go', 'north']
+True
+```
+
+Kurung siku di dalam f-string itu teks biasa; gunanya menunjukkan di
+mana spasinya. `.strip()` paling penting untuk input yang diketik:
+pemain yang mengetik spasi sebelum namanya akan dibersihkan. Bab 15
+memakainya.
+
+`.split()` memberi sebuah **list**: satu nilai yang menyimpan beberapa
+nilai secara berurutan, dicetak di antara kurung siku. Bab 22 membahas
+list; untuk sekarang, `.split()` adalah cara melihat kata-kata dalam
+sebuah perintah.
+
+::: try-this
+Buka `exercises/14/03-search.py` lalu jalankan. Ubah `message` supaya
+baris `"Sword" in message` mencetak `False`, lalu tambahkan satu baris
+yang memeriksa apakah `filename` diakhiri `.wav`.
+:::
 
 ## Pekerjaan Rumah
 
@@ -125,28 +231,30 @@ File pekerjaan rumah ada di `exercises/14/homework/`.
 ::: homework
 ### Soal 1 — Inisial
 
-Buka `exercises/14/homework/01-initials.py`. Dua variable menyimpan nama
-depan dan nama belakang. Menggunakan indexing (`s[0]`), cetak inisial
-orangnya, seperti `K.R.` untuk "Keiko Raharja".
+Buka `exercises/14/homework/01-initials.py`. Dua variabel berisi nama
+depan dan nama belakang. Dengan indexing, cetak inisialnya dengan titik
+setelah setiap huruf, seperti `K.R.` untuk "Keiko Raharja".
 
 ### Soal 2 — Mengandung
 
-Buka `exercises/14/homework/02-contains.py`. Sebuah variable menyimpan
-sebuah kalimat. Gunakan operator `in` untuk mencetak `True` jika mengandung
-kata `python`, dan `False` jika tidak.
+Buka `exercises/14/homework/02-contains.py`. Sebuah variabel berisi
+kalimat. Cetak `True` kalau kalimat itu mengandung kata `python` dengan
+campuran huruf besar-kecil apa pun (`Python`, `PYTHON`), dan `False`
+kalau tidak.
 
 ### Soal 3 — Sensor
 
-Buka `exercises/14/homework/03-censor.py`. Sebuah variable menyimpan pesan
-pendek. Gunakan `.replace()` untuk mengganti setiap spasi dengan tanda
-hubung `-`, lalu cetak.
+Buka `exercises/14/homework/03-censor.py`. Sebuah variabel berisi
+pesan dengan kata kasar di dalamnya. Pakai `.replace()` untuk menukar
+setiap `darn` menjadi `****`, simpan hasilnya, lalu cetak.
 
-### Tantangan — Panjang kata terakhir
+### Tantangan — Huruf-huruf terakhir
 
-Buka `exercises/14/homework/04-last-letter.py`. Sebuah variable menyimpan
-sebuah kata. Menggunakan indeks negatif dalam slice, cetak tiga karakter
-terakhirnya, lalu cetak panjangnya dengan `len()`. Buat agar bekerja untuk
-kata apapun tanpa menghitung manual.
+Buka `exercises/14/homework/04-last-letter.py`. Sebuah variabel berisi
+sebuah kata. Cetak huruf terakhirnya, tiga huruf terakhirnya dalam huruf
+kapital, kata itu tanpa huruf terakhirnya, dan panjangnya, masing-masing
+di barisnya sendiri. Pakai indeks negatif, supaya program bekerja untuk
+kata apa pun tanpa menghitung manual.
 :::
 
 Buntu atau sudah selesai? Buka

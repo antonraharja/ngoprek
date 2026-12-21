@@ -1,7 +1,9 @@
-# Homework 07, problem 1 -- solution.
+# Homework 7, problem 1: Greet yourself -- solution.
 #
-# Pick any greeting, name, and game. The point is that there are
-# three print calls, producing three separate lines.
+# Three print calls give three separate lines. Pick any greeting,
+# name and game.
+#
+# Run with: python exercises/07/homework/solutions/01-greet-yourself.py
 
 print("Hello there!")
 print("Keiko")

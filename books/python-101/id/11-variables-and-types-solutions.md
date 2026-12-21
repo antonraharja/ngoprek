@@ -6,13 +6,14 @@ berpikirnya.
 
 ## Soal 1 — Data karakter
 
-**Soal.** Deklarasikan empat variable dengan tipe yang tepat dan cetak
+**Soal.** Buat empat variabel dengan tipe yang tepat dan cetak
 masing-masing dengan label.
 
-**Cara berpikir.** Empat deklarasi, empat baris print. Cocokkan tipe dengan
-nilai: string untuk `name`, bilangan bulat untuk `level` dan `hit_points`,
-boolean untuk `alive`. Setiap label adalah string biasa, digabungkan dengan
-f-string atau dilewatkan sebagai argumen kedua ke `print`.
+**Cara berpikir.** Empat assignment, empat baris print. Cocokkan tipe
+dengan nilai: string untuk `name`, bilangan bulat untuk `level` dan
+`hit_points`, boolean untuk `alive`. Setiap label adalah teks biasa,
+jadi f-string berisi label dan nama di dalam kurung kurawal sudah
+cukup.
 
 **Solusi yang dikerjakan.**
 
@@ -28,67 +29,72 @@ print(f"Hit points: {hit_points}")
 print(f"Alive: {alive}")
 ```
 
-F-string mengonversi boolean `True` ke teks `True` secara otomatis, jadi
-tidak perlu langkah konversi tambahan.
+Output:
 
-Bentuk koma juga bekerja:
-
-```python
-print("Alive:", alive)
+```text
+Name: Keiko
+Level: 7
+Hit points: 95
+Alive: True
 ```
+
+F-string mengubah boolean `True` menjadi teks `True` dengan sendirinya.
+Bentuk koma dari Bab 9 juga bisa: `print("Alive:", alive)`.
 
 **Kesalahan umum.**
 
-- Memberi tanda kutip pada `True` atau `False`. Itu menjadikannya string,
-  sehingga pemeriksaan `type()` melaporkan `str` bukan `bool`.
-- Menulis `true` atau `false` dengan huruf kecil. Python akan memunculkan
-  `NameError` karena `true` bukan nama yang dikenal.
+- Memberi tanda kutip pada `True` atau `False`. Itu membuatnya string,
+  jadi `type()` melaporkan `str`, bukan `bool`.
+- Menulis `true` atau `false` dengan huruf kecil. Python memunculkan
+  `NameError`, karena `true` bukan nama yang dikenalnya.
 
 ## Soal 2 — Pemeriksa tipe
 
-**Soal.** Cetak `type(x).__name__` dari lima nilai.
+**Soal.** Cetak tipe dari lima nilai.
 
-**Cara berpikir.** Lima pemanggilan `print`, masing-masing membungkus
-`type().__name__` di sekitar sebuah literal; tidak perlu variable.
+**Cara berpikir.** `type(nilai)` memberi tipenya, dan `print`
+menampilkannya. Taruh yang satu di dalam yang lain: `print(type(42))`.
+Python menjalankan pemanggilan di dalam lebih dulu. Tidak perlu
+variabel.
 
 **Solusi yang dikerjakan.**
 
 ```python
-print(type("world").__name__)
-print(type(42).__name__)
-print(type(3.14).__name__)
-print(type(False).__name__)
-print(type(None).__name__)
+print(type("world"))
+print(type(42))
+print(type(3.14))
+print(type(False))
+print(type(None))
 ```
 
-Outputnya adalah:
+Output:
 
-    str
-    int
-    float
-    bool
-    NoneType
+```text
+<class 'str'>
+<class 'int'>
+<class 'float'>
+<class 'bool'>
+<class 'NoneType'>
+```
 
 **Kesalahan umum.**
 
-- Menggunakan `type(x)` tanpa `.__name__`. Itu mencetak `<class 'str'>`
-  bukan kata sederhana `str`. Keduanya mendeskripsikan hal yang sama, tapi
-  `.__name__` lebih bersih untuk ditampilkan.
-- Membungkus pemanggilan dalam tanda kutip: `print("type(42).__name__")`.
-  Itu mencetak teksnya secara harfiah. Tanpa tanda kutip, Python
-  menjalankannya dan mencetak nama tipe.
+- Menulis `type(42)` tanpa `print`. Di dalam file, tipenya dihitung
+  lalu dibuang; tidak ada yang muncul.
+- Membungkus pemanggilan dengan tanda kutip: `print("type(42)")`. Itu
+  mencetak teks `type(42)`. Tanpa tanda kutip, Python menjalankannya.
 
-## Soal 3 — Ganti nama dan reassign
+## Soal 3 — Ganti nama dan beri nilai baru
 
-**Soal.** Ganti nama tiga variable yang namanya kurang baik, cetak,
-reassign, cetak lagi.
+**Soal.** Ganti nama tiga variabel yang namanya buruk, cetak, beri
+nilai baru, cetak lagi.
 
-**Cara berpikir.** Ini tentang membaca kode. Nilai-nilai di starter
-memberi petunjuk tentang makna setiap variable: `a = "Sword of Light"`
-adalah nama item, jadi ganti namanya menjadi `item_name`. Kemudian
-reassign dan cetak.
+**Cara berpikir.** Baca nilainya untuk tahu kegunaan setiap variabel:
+`a = "Sword of Light"` adalah nama item, jadi sebut `item_name`; `12`
+di dekat item kemungkinan level-nya; `True` bisa berarti "sedang
+dipakai". Lalu ikuti langkahnya: cetak, beri nilai baru, cetak.
 
-**Solusi yang dikerjakan.** Diberikan starter:
+**Solusi yang dikerjakan.** Starter-nya berisi:
 
 ```python
 a = "Sword of Light"
@@ -96,7 +102,7 @@ b = 12
 c = True
 ```
 
-Penulisan ulang yang masuk akal:
+Tulisan ulang yang masuk akal:
 
 ```python
 item_name = "Sword of Light"
@@ -109,47 +115,66 @@ item_name = "Shield of Ages"
 item_level = 5
 is_equipped = False
 
-print("After: ", item_name, item_level, is_equipped)
+print("After:", item_name, item_level, is_equipped)
+```
+
+Output:
+
+```text
+Before: Sword of Light 12 True
+After: Shield of Ages 5 False
 ```
 
 **Kesalahan umum.**
 
-- Memberi nama variable dengan reserved word seperti `False` atau `None`.
-  Python memunculkan `SyntaxError` karena nama-nama itu punya makna khusus.
+- Mengganti nama variabel di baris pertama tapi tidak di baris
+  `print`. Nama lama sudah tidak ada, jadi Python memunculkan
+  `NameError`.
+- Memberi nama variabel dengan keyword seperti `class` atau `None`.
+  Python memunculkan `SyntaxError` karena kata itu sudah punya arti.
 
 ## Tantangan — Misteri None
 
-**Soal.** Assign `None` ke sebuah variable, konfirmasi tipenya, lalu
-assign nilai dan konfirmasi tipe berubah.
+**Soal.** Beri sebuah variabel `None`, cetak tipenya, lalu beri string
+dan cetak tipenya lagi.
 
-**Cara berpikir.** Assign `None` langsung: `treasure = None`. Cetak
-`type(treasure).__name__`, set `treasure = "Gold Coin"`, lalu cetak
-tipenya lagi.
+**Cara berpikir.** Variabel tidak punya tipe tetap: tipenya adalah
+tipe nilai yang sedang disimpannya. Jadi nama yang sama bisa
+menunjukkan dua tipe berbeda di dua saat berbeda. Beri `None`, cetak
+`type(treasure)`, beri `"Gold Coin"`, cetak tipenya lagi.
 
 **Solusi yang dikerjakan.**
 
 ```python
-# None adalah cara Python mengatakan "sama sekali tidak ada nilai di sini".
-# None tidak sama dengan 0 atau "" atau False. None adalah ketiadaan nilai.
-# Sebuah variable bisa diberi None secara eksplisit untuk menunjukkan
-# bahwa variable itu belum punya nilai yang bermakna.
+# None is Python's way of saying "there is no value here".
+# It is not the same as 0, "" or False. Give a variable the value
+# None when it has no real value yet, for example a treasure that
+# has not been found.
 
 treasure = None
-print("Before assignment:", type(treasure).__name__)   # NoneType
+print("Before:", type(treasure))
 
 treasure = "Gold Coin"
-print("After assignment: ", type(treasure).__name__)   # str
+print("After:", type(treasure))
+```
+
+Output:
+
+```text
+Before: <class 'NoneType'>
+After: <class 'str'>
 ```
 
 **Kesalahan umum.**
 
 - Menulis `none` dengan huruf kecil. Python memunculkan `NameError`;
-  ejaan yang benar adalah `None` dengan huruf N kapital.
-- Mengira `None` sama dengan `False`. Keduanya berbeda tipe. Konsep
-  terkait namun terpisah tentang "truthy dan falsy" akan datang di Bab 16
-  tentang `if`.
+  ejaannya `None` dengan N kapital.
+- Mengira `None` sama dengan `False` atau `0`. Ketiganya nilai berbeda
+  dengan tipe berbeda. Bab 17 menunjukkan di mana mereka berperilaku
+  mirip.
 
 ## Selesai?
 
-Selanjutnya — **String** — menggali lebih dalam tipe yang paling banyak
-kamu gunakan. Lalu angka, bekerja dengan teks, input keyboard, dan mini-proyek Bagian 3.
+Berikutnya, **String** membahas lebih dalam tipe yang paling sering
+kamu pakai. Lalu angka, bekerja dengan teks, input keyboard, dan
+mini-proyek Bagian 3.

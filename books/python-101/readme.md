@@ -18,4 +18,4 @@ The exercises are plain Python 3 scripts. Each chapter's code lives in a folder 
 
     python3 exercises/07/01-hello.py
 
-See `en/06-setup.md` for how to install Python on Windows and how the example code is organised.
+See `en/06-setup.md` for how to install Python on Windows 11 or Ubuntu and how the example code is organised.

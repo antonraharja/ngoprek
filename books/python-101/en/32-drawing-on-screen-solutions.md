@@ -1,12 +1,77 @@
-# 32. Drawing on screen — Homework solutions
+# 32. Drawing on screen: Homework solutions
 
-Each solution is a complete, runnable pygame program. Run with:
+Each solution is a complete pygame program. Run it from your working
+folder with the path from its `Run with:` line, for example:
 
-    python exercises/32/homework/solutions/01-flag.py
+```bash
+python exercises/32/homework/solutions/01-flag.py
+```
 
-## Problem 1 — Flag
+## Try this: House scene
 
-**Problem.** Draw a three-stripe flag filling most of the window.
+**How to think about it.** Pick the house body first, then place the
+other shapes relative to it. The roof's two bottom corners sit on the
+body's top edge, so they share its y value (280). The door's bottom edge
+is the body's bottom edge: `y + height` of the door equals
+`280 + 170 = 450`. The door is drawn after the body, or the body would
+cover it.
+
+**One possible answer** (`exercises/32/03-house.py`):
+
+```python
+import pygame
+
+pygame.init()
+screen = pygame.display.set_mode((800, 600))
+pygame.display.set_caption("Scene")
+clock = pygame.time.Clock()
+
+SKY = (135, 206, 235)
+GROUND = (34, 139, 34)
+WALL = (139, 90, 43)
+ROOF = (200, 50, 50)
+DOOR = (70, 40, 20)
+YELLOW = (255, 220, 0)
+
+running = True
+while running:
+    for event in pygame.event.get():
+        if event.type == pygame.QUIT:
+            running = False
+
+    screen.fill(SKY)
+
+    # Ground
+    pygame.draw.rect(screen, GROUND, (0, 450, 800, 150))
+
+    # House body: top-left corner (300, 280), 200 wide, 170 tall
+    pygame.draw.rect(screen, WALL, (300, 280, 200, 170))
+
+    # Roof: its two bottom corners sit on the top edge of the body (y = 280)
+    pygame.draw.polygon(screen, ROOF, [(280, 280), (400, 160), (520, 280)])
+
+    # Door: drawn after the body so it appears on top; bottom edge at y = 450
+    pygame.draw.rect(screen, DOOR, (375, 370, 50, 80))
+
+    # Sun
+    pygame.draw.circle(screen, YELLOW, (700, 80), 50)
+
+    pygame.display.flip()
+    clock.tick(60)
+
+pygame.quit()
+```
+
+**Common mistakes.**
+
+- Drawing the door before the body. The door is there, but the body
+  paints over it.
+- Giving the roof's corners a y value larger than the body's top. The
+  roof then overlaps the wall, or floats above it with a gap.
+
+## Problem 1: Flag
+
+**Problem.** Draw a flag with three horizontal stripes that fill the window.
 
 **How to think about it.** Divide the window height by 3. Each stripe
 is a rectangle spanning the full width at a different y position.
@@ -27,12 +92,12 @@ while running:
         if event.type == pygame.QUIT:
             running = False
 
-    screen.fill((255, 255, 255))
+    screen.fill((64, 64, 64))
 
     stripe_height = 600 // 3
-    pygame.draw.rect(screen, (0, 57, 166),  (0, 0,              800, stripe_height))
-    pygame.draw.rect(screen, (255, 255, 255),(0, stripe_height,  800, stripe_height))
-    pygame.draw.rect(screen, (255, 0, 0),   (0, stripe_height * 2, 800, stripe_height))
+    pygame.draw.rect(screen, (0, 57, 166), (0, 0, 800, stripe_height))
+    pygame.draw.rect(screen, (255, 255, 255), (0, stripe_height, 800, stripe_height))
+    pygame.draw.rect(screen, (255, 0, 0), (0, stripe_height * 2, 800, stripe_height))
 
     pygame.display.flip()
     clock.tick(60)
@@ -40,8 +105,10 @@ while running:
 pygame.quit()
 ```
 
-Any three colours are acceptable. The key is computing the y offset of
-each stripe as `stripe_height * stripe_index`.
+Any three colors work. Each stripe's y position is `stripe_height`
+times its number (0, 1, 2). The background is dark gray so that the
+white stripe is visible against it; with a white background the middle
+stripe would look like a gap.
 
 **Common mistakes.**
 
@@ -49,13 +116,13 @@ each stripe as `stripe_height * stripe_index`.
   from `600 // 3`. Computing from one number means one edit if the
   height changes.
 
-## Problem 2 — Target
+## Problem 2: Target
 
-**Problem.** Three concentric circles in alternating colours.
+**Problem.** Three circles with the same center, in alternating colors.
 
 **How to think about it.** Draw the largest circle first, then the
-medium one on top, then the smallest. They all share the same centre.
-Using different radii with the same centre produces concentric rings.
+medium one on top, then the smallest. They all share the same center.
+Different radii around the same center make rings.
 
 **Worked solution.**
 
@@ -67,7 +134,7 @@ screen = pygame.display.set_mode((800, 600))
 pygame.display.set_caption("Target")
 clock = pygame.time.Clock()
 
-cx, cy = 400, 300   # centre
+cx, cy = 400, 300   # center
 
 running = True
 while running:
@@ -90,9 +157,9 @@ pygame.quit()
 **Common mistakes.**
 
 - Drawing smallest first. The largest circle will paint over the smaller
-  ones, leaving only a single filled circle. Always draw back-to-front.
+  ones, leaving only one filled circle. Draw from back to front.
 
-## Problem 3 — Grid
+## Problem 3: Grid
 
 **Problem.** A 4x4 grid of outlined cells using nested loops.
 
@@ -139,17 +206,18 @@ would fill each cell.
 
 **Common mistakes.**
 
-- Using `range(1, 5)` instead of `range(4)`. Both produce four values
-  but `range(4)` starts at 0, which correctly maps to pixel positions
-  via multiplication.
+- Using `range(1, 5)` instead of `range(4)`. Both give four values,
+  but with `range(1, 5)` the first cell starts at `1 * cell_w`, so the
+  left column and top row are missing and the last ones are off the
+  window. `range(4)` starts at 0, and `0 * cell_w` is the left edge.
 
-## Challenge — Chessboard
+## Challenge: Chessboard
 
 **Problem.** An 8x8 chessboard where `(row + col) % 2 == 0` is light
 and the rest is dark.
 
 **How to think about it.** Same structure as the grid, but the fill
-colour depends on `(row + col) % 2`. Use filled rectangles (thickness 0).
+color depends on `(row + col) % 2`. Use filled rectangles (thickness 0).
 
 **Worked solution.**
 
@@ -188,12 +256,13 @@ while running:
 pygame.quit()
 ```
 
-Using a square window (`600x600`) and dividing by 8 gives equal cells
-with no rounding error (`600 / 8 = 75` exactly).
+A square 600x600 window divided by 8 gives cells of exactly 75 pixels
+(`600 // 8` is 75 with nothing left over). `LIGHT if ... else DARK` is
+the conditional expression from Chapter 17.
 
 **Common mistakes.**
 
-- Using a non-square window (e.g., 800x600). `800 / 8 = 100` but
+- Using a window that is not square (for example 800x600). `800 / 8 = 100` but
   `600 / 8 = 75`, so cells would be rectangular rather than square.
   Either use a square window or use separate `cell_w` and `cell_h`.
 

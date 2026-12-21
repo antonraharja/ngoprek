@@ -1,8 +1,14 @@
-# 31. From Python to pygame — Homework solutions
+# 31. From Python to pygame: Homework solutions
 
-To run any of these, open a terminal in your `python-work` folder and run `python` with the path at the top of the file. The window opens; close it with the X button.
+To run a solution, open the terminal in your working folder and run `python` with the path from the `Run with:` line at the top of the file, for example:
 
-## Problem 1 — Different window size
+```bash
+python exercises/31/homework/solutions/01-window-size.py
+```
+
+The window opens; close it with the X button.
+
+## Problem 1: Different window size
 
 **Problem.** Open a 1024x768 window with the caption `"Big Window"`.
 
@@ -35,15 +41,15 @@ pygame.quit()
 **Common mistakes.**
 
 - Writing `set_mode(1024, 768)` without the inner tuple. `set_mode`
-  takes one argument — a `(width, height)` tuple — not two separate
+  takes one argument, a `(width, height)` tuple, not two separate
   numbers.
 
-## Problem 2 — Background colour
+## Problem 2: Background color
 
-**Problem.** Fill the background with a colour that is not black.
+**Problem.** Fill the background with a color that is not black.
 
 **How to think about it.** `screen.fill` takes an `(R, G, B)` tuple.
-Each component ranges from 0 to 255. Experiment until you find a colour
+Each component ranges from 0 to 255. Try values until you find a color
 you like.
 
 **Worked solution** (dark navy background):
@@ -53,7 +59,7 @@ import pygame
 
 pygame.init()
 screen = pygame.display.set_mode((800, 600))
-pygame.display.set_caption("Coloured Background")
+pygame.display.set_caption("Colored Background")
 clock = pygame.time.Clock()
 
 running = True
@@ -69,7 +75,7 @@ while running:
 pygame.quit()
 ```
 
-Some colours to try: `(200, 100, 50)` burnt orange, `(0, 128, 0)` green,
+Some colors to try: `(200, 100, 50)` burnt orange, `(0, 128, 0)` green,
 `(128, 0, 128)` purple.
 
 **Common mistakes.**
@@ -77,14 +83,14 @@ Some colours to try: `(200, 100, 50)` burnt orange, `(0, 128, 0)` green,
 - Passing three separate arguments: `screen.fill(30, 30, 80)`. The
   argument must be one tuple.
 
-## Problem 3 — Two fills
+## Problem 3: Two fills
 
 **Problem.** Call `screen.fill` twice (red, then blue) before `flip()`.
 Observe the result and explain it in a comment.
 
 **How to think about it.** `screen.fill` overwrites the entire canvas.
 The second call overwrites what the first call painted. Only the second
-colour is visible when `flip()` shows the frame.
+color is visible when `flip()` shows the frame.
 
 **Worked solution.**
 
@@ -113,12 +119,16 @@ while running:
 pygame.quit()
 ```
 
-**Key idea.** Drawing functions write to an off-screen buffer. Nothing
-the player sees changes until `flip()` is called. Because both fills
-happen before `flip()`, only the final state of the buffer — blue — is
-shown.
+**Key idea.** Drawing happens on a hidden picture. Nothing the player
+sees changes until `flip()` is called. Both fills happen before
+`flip()`, so only the final picture, blue, is shown.
 
-## Challenge — Shrinking window
+**Common mistakes.**
+
+- Expecting a mix of the two colors, or a flash of red. `fill` paints
+  every pixel, and the red picture is never shown.
+
+## Challenge: Shrinking window
 
 **Problem.** Start 500x500. Each spacebar press shrinks the window by
 50 in each dimension, minimum 100x100.
@@ -157,18 +167,21 @@ while running:
 pygame.quit()
 ```
 
-`max(100, width - 50)` prevents the size from going below 100. `set_mode`
+`max(100, width - 50)` gives the larger of the two numbers, so the size
+never goes below 100. `set_mode`
 returns the display Surface, so reassigning `screen` keeps the code clear.
 
 **Common mistakes.**
 
-- Not using the return value. It happens to work on pygame 2, but use
-  it anyway so the code does not depend on that.
+- Not storing the return value of `set_mode` in `screen`. Always keep
+  the Surface that `set_mode` returns and draw on that one.
+- Writing `width - 50` without `max`. After eight presses the size would
+  reach 100, then 50, then 0, and `set_mode` cannot make a useful
+  window that small.
 - Using `pygame.KEYUP` instead of `pygame.KEYDOWN`. `KEYDOWN` fires
   once when the key is pressed; `KEYUP` fires once when released. Either
   works here, but `KEYDOWN` is the natural choice for a one-shot action.
 
 ## Done?
 
-Chapter 32 covers drawing shapes and colours on the screen inside the
-game loop.
+Chapter 32 draws shapes and colors inside the game loop.

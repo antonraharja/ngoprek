@@ -1,9 +1,14 @@
-# Chapter 21 example: multiple return values.
+# Chapter 21a example: a function that returns two values as a tuple.
+#
+# Run with: python exercises/21/02-divmod.py
 
-def divmod_custom(a, b):
+def divide(a, b):
     return a // b, a % b
 
-q, r = divmod_custom(17, 5)
-print(q, r)   # 3 2
+q, r = divide(17, 5)
+print(q, r)
 
-print(divmod_custom(20, 6))   # (3, 2)
+result = divide(20, 6)
+print(result)
+print(result[0])
+print(result[1])

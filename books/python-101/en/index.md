@@ -1,13 +1,13 @@
 # Python 101
 
-This book teaches Python as a first programming language for beginner readers.
+This book teaches Python as a first programming language for complete beginners.
 Python is readable and forgiving — a good fit for someone who has
 never written code before. The lessons build from nothing, so there is
 no assumed background. If you enjoy games, especially building your own,
 the language is also directly useful: the final part of the book shows how
 everything you learned maps to pygame, a Python library for writing 2D games.
 
-## How the book is organised
+## How the book is organized
 
 The book is split into seven parts. Each part ends with a small
 project that only uses the things taught up to that point, so the
@@ -25,10 +25,11 @@ reader is never asked to use a feature they have not seen yet.
   real game.
 - **Part 5.** Data and reusable code: functions, lists, splitting code
   across files.
-- **Part 6.** A taste of objects: methods, `self`, simple object oriented
-  programming with classes.
-- **Part 7.** Bridge to pygame: how the Python you just learned shows up
-  inside pygame, plus a small game project.
+- **Part 6.** A taste of objects: classes, methods, `self`, many objects
+  working together, inheritance.
+- **Part 7.** Bridge to pygame: a window, drawing, keyboard and mouse,
+  movement, score and text, then images, sound and sprites, with two game
+  projects.
 
 ## How each chapter is laid out
 
@@ -39,8 +40,8 @@ Each chapter has the same shape:
   and run on the reader's computer.
 - A few **Try this** prompts inside the chapter. These are one line
   changes meant to be answered immediately.
-- A **Homework** section at the end with three to five problems and
-  one optional **Challenge**.
+- A **Homework** section at the end with a few problems and one
+  optional **Challenge**.
 - A separate homework solutions page (linked at the end of the homework
   section) that explains how to think about each problem, then shows a
   worked solution and common mistakes.
@@ -48,9 +49,8 @@ Each chapter has the same shape:
 ## What you need
 
 - For Part 1: just a sheet of paper and a pencil.
-- For Parts 2 onwards: a computer running Windows 10 or 11, an
-  internet connection long enough to install Python and a text editor,
-  and a keyboard.
+- For Parts 2 onwards: a computer running Windows 11 or Ubuntu, and an
+  internet connection to install Python and a code editor.
 
 The next chapter starts Part 1 by asking what a program actually
 is. If you have written code before and want to skip ahead, the

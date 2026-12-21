@@ -1,8 +1,7 @@
 # Inventory System -- main (finished).
 #
-# Run from this folder:
-#   cd projects/05-inventory/finished
-#   python main.py
+# Imports Item and Inventory from inventory.py in the same folder.
+# Run with: python projects/05-inventory/finished/main.py
 
 from inventory import Item, Inventory
 
@@ -15,7 +14,7 @@ bag.add(sword)
 bag.add(shield)
 bag.add(potion)
 
-bag.list()
+bag.show()
 
 print()
 removed = bag.remove("sword")
@@ -23,4 +22,4 @@ if removed:
     print("(removed " + removed.name + ")")
 print()
 
-bag.list()
+bag.show()

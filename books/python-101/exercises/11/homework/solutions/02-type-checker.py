@@ -1,7 +1,11 @@
-# Homework 11, problem 2 -- solution.
+# Homework 11, problem 2 -- solution: Type checker.
+#
+# Prints the type of five values, one per line.
+#
+# Run with: python exercises/11/homework/solutions/02-type-checker.py
 
-print(type("world").__name__)
-print(type(42).__name__)
-print(type(3.14).__name__)
-print(type(False).__name__)
-print(type(None).__name__)
+print(type("world"))
+print(type(42))
+print(type(3.14))
+print(type(False))
+print(type(None))

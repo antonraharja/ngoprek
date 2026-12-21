@@ -1,19 +1,19 @@
-# Chapter 23 example: a dict holding both a list and named keys.
-# The steps list and the extra keys live together in one dict.
+# Chapter 23 example: a list of dictionaries, one per player.
+#
+# Run with: python exercises/23/03-mixed.py
 
-quest = {
-    "steps": [
-        "Speak to the elder",
-        "Collect 5 herbs",
-        "Return to camp",
-    ],
-    "name": "Healer's Errand",
-    "reward": 50,
-}
+leaderboard = [
+    {"name": "Keiko", "score": 120},
+    {"name": "Budi", "score": 95},
+    {"name": "Sari", "score": 140},
+]
 
-print(quest["name"])        # Healer's Errand
-print(quest["steps"][0])    # Speak to the elder
-print(len(quest["steps"]))  # 3
+print(leaderboard[0]["name"])
 
-for i, step in enumerate(quest["steps"], 1):
-    print(f"{i}. {step}")
+for number, entry in enumerate(leaderboard, 1):
+    print(f"{number}. {entry['name']}: {entry['score']}")
+
+total = 0
+for entry in leaderboard:
+    total = total + entry["score"]
+print("Total:", total)

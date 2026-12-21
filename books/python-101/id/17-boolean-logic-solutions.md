@@ -4,51 +4,87 @@ File solusi `.py` ada di `exercises/17/homework/solutions/`.
 
 ## Soal 1 — Warna default
 
-**Soal.** Jatuh kembali ke `"blue"` ketika `fav` adalah `None`.
+**Soal.** Pakai `"blue"` ketika `fav` bernilai `None`.
+
+**Cara memikirkannya.** `fav or "blue"` mengembalikan `fav` jika truthy, kalau
+tidak `"blue"`. `None` itu falsy, jadi hasilnya `"blue"`.
 
 **Solusi.**
 
 ```python
-fav = None                   # coba juga warna nyata di sini
-colour = fav or "blue"
-print("Your colour is " + colour)
+fav = None
+color = fav or "blue"
+print("Your color is " + color)
 ```
 
-Dengan `fav = None`, ia mencetak `Your colour is blue`; dengan `fav = "red"`,
-ia mencetak `Your colour is red`.
+Output:
+
+```text
+Your color is blue
+```
+
+Dengan `fav = "red"`, program mencetak `Your color is red`.
 
 **Kesalahan umum.**
 
-- Menulis `if fav is None: colour = "blue"` else `colour = fav`.
-  Benar, tapi `fav or "blue"` adalah idiom yang lebih pendek dan layak diketahui.
+- Menulis `color = "blue" or fav`. `"blue"` itu truthy, jadi `or` berhenti di
+  situ dan hasilnya selalu `"blue"`. Nilai yang ingin disimpan ada di kiri,
+  nilai default di kanan.
+- Menulis blok lengkap `if fav is None:` / `else:`. Hasilnya benar, tetapi
+  `fav or "blue"` melakukan hal yang sama dalam satu baris.
 
 ## Soal 2 — Tabel truthy
 
-**Soal.** Tunjukkan apakah setiap nilai truthy menggunakan `bool(value)`.
+**Soal.** Tunjukkan apakah setiap nilai truthy dengan `bool(value)`.
 
-**Cara memikirkannya.** `bool()` mengkonversi nilai apa pun ke `True` atau
-`False` sesuai aturan truthy/falsy Python.
+**Cara memikirkannya.** `bool()` mengubah nilai apa pun menjadi `True` atau
+`False` menurut aturan truthy dan falsy Python. `print` dengan koma
+menempatkan nilai dan hasilnya dalam satu baris.
 
 **Solusi.**
 
 ```python
-print(0, bool(0))         # 0 False
-print("", bool(""))       #  False
-print(None, bool(None))   # None False
-print(False, bool(False)) # False False
-print("hi", bool("hi"))   # hi True
-print(1, bool(1))         # 1 True
+print(0, bool(0))
+print("", bool(""))
+print(None, bool(None))
+print(False, bool(False))
+print("hi", bool("hi"))
+print(1, bool(1))
 ```
+
+Output:
+
+```text
+0 False
+ False
+None False
+False False
+hi True
+1 True
+```
+
+Baris kedua diawali spasi: string kosong tercetak sebagai tidak ada apa-apa,
+lalu muncul spasi yang diletakkan `print` di antara nilai.
+
+**Kesalahan umum.**
+
+- Menulis `print("0", bool("0"))`. `"0"` adalah string berisi satu karakter,
+  yang truthy. Soalnya menanyakan angka `0`.
 
 ## Soal 3 — Pembagian terjaga
 
-**Soal.** Cetak rata-rata hanya ketika `count` di atas nol dan rata-ratanya di atas `20`.
+**Soal.** Cetak rata-rata hanya ketika `count` di atas nol dan rata-ratanya di
+atas `20`.
+
+**Cara memikirkannya.** Letakkan tes yang aman lebih dulu. `and` berhenti pada
+sisi falsy pertama, jadi ketika `count > 0` bernilai False, pembagiannya tidak
+pernah dihitung.
 
 **Solusi.**
 
 ```python
 total = 90
-count = 0                    # coba juga angka nyata
+count = 0
 
 if count > 0 and total / count > 20:
     print("Average: " + str(total / count))
@@ -56,41 +92,57 @@ else:
     print("no data")
 ```
 
-Dengan `count = 0`, pengujian `count > 0` adalah False, sehingga Python
-melakukan short-circuit dan melewati pembagian, mencetak `no data`. Dengan
-`count = 3`, ia mencetak `Average: 30.0`.
+Output:
+
+```text
+no data
+```
+
+Dengan `count = 3`, program mencetak `Average: 30.0`.
 
 **Kesalahan umum.**
 
-- Menulis `if total / count ...` tanpa penjaga `count > 0`. Pembagian kemudian
-  berjalan bahkan ketika `count` adalah `0` — itu menimbulkan
-  `ZeroDivisionError`. Penjaga mencegahnya.
+- Menulis tesnya terbalik: `if total / count > 20 and count > 0:`. Pembagian
+  sekarang berjalan lebih dulu, dan dengan `count` bernilai `0` program
+  berhenti dengan `ZeroDivisionError: division by zero`.
 
 ## Tantangan — Nilai pertama yang ada
 
-**Soal.** Cetak yang pertama dari `a`, `b`, `c` yang bukan `None`.
+**Soal.** Cetak yang pertama bernilai truthy dari `a`, `b`, `c`, atau `none`.
+
+**Cara memikirkannya.** `or` berjalan dari kiri ke kanan dan mengembalikan sisi
+truthy pertama yang ditemukannya. Kalau tidak ada yang truthy, ia mengembalikan
+sisi terakhir, jadi letakkan `"none"` di ujung.
 
 **Solusi.**
 
 ```python
 a = None
-b = None
+b = ""
 c = "third"
 
-print(a or b or c or "none")     # third
+print(a or b or c or "none")
 ```
 
-`or` berjalan dari kiri ke kanan dan mengembalikan nilai truthy pertama, sehingga
-rantai mendarat pada variable pertama yang menyimpan sesuatu. Jika ketiganya
-`None`, ia mengembalikan `"none"` terakhir.
+Output:
+
+```text
+third
+```
+
+`a` bernilai `None` dan `b` bernilai `""`, keduanya falsy, jadi rantainya
+berhenti di `c`.
 
 **Kesalahan umum.**
 
-- Tangga `if/elif` yang panjang memeriksa masing-masing untuk `None`. Benar,
-  tapi rantai `or` melakukannya dalam satu baris.
+- Hanya menguji `None`, seperti `a if a is not None else b`. Itu akan memilih
+  `b`, string kosong, dan mencetak baris kosong. `or` melewati setiap nilai
+  falsy, baik `None` maupun `""`.
+- Tangga `if`/`elif` yang panjang. Hasilnya benar, tetapi rantai `or`
+  melakukannya dalam satu baris.
 
 ## Selesai?
 
-Kamu sekarang tahu bahwa `and`/`or` mengembalikan nilai, melakukan short-circuit,
-dan menggerakkan trik `x or default`. Selanjutnya adalah **Loop**, cara lain untuk
-membuat program melakukan lebih dari hal yang sama setiap saat.
+Sekarang kamu tahu `None` dan `is None`, short-circuit, pola `x or default`,
+dan conditional expression. Berikutnya **Loop**, cara membuat program
+mengulang pekerjaan.

@@ -1,5 +1,10 @@
-# Homework 08, problem 3: switch off the three middle lines with one
-# multi-line comment block, so only "first" and "last" print.
+# Homework 8, problem 3: Switch off a block.
+#
+# Select the three middle print lines and switch them all off at once
+# with Ctrl + /, so only "first" and "last" print.
+#
+# Run with: python exercises/08/homework/03-block-off.py
+
 print("first")
 print("middle 1")
 print("middle 2")

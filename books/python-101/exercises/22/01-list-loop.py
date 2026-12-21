@@ -1,13 +1,19 @@
-# Chapter 22 example: creating and looping a list.
+# Chapter 22 example: creating a list, reading items, and looping.
+#
+# Run with: python exercises/22/01-list-loop.py
 
 fruits = ["apple", "banana", "cherry"]
 
+print(fruits)
 print(fruits[0])
-print(fruits[1])
-print(fruits[2])
+print(fruits[-1])
 print("Length:", len(fruits))
 
-for i, v in enumerate(fruits, 1):
-    print(i, v)
+fruits[1] = "blueberry"
+print(fruits)
 
-# Try-this: add a fourth fruit and watch the length grow.
+for fruit in fruits:
+    print(fruit)
+
+for number, fruit in enumerate(fruits, 1):
+    print(f"{number}. {fruit}")

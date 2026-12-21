@@ -1,4 +1,6 @@
-# Chapter 16 example: a grade letter chain.
+# Chapter 16 example: a grade letter chain with if / elif / else.
+#
+# Run with: python exercises/16/01-grade.py
 
 score = 73
 

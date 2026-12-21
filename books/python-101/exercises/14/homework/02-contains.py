@@ -1,4 +1,11 @@
-# Homework 14, problem 2: print True or False for whether the sentence contains "python".
-sentence = "i am learning python this year"
+# Homework 14, problem 2: Contains.
+#
+# Print True if the sentence below contains the word "python" in any
+# mix of upper and lower case, and False if it does not. The sentence
+# writes "Python" with a capital P, so the answer here is True.
+#
+# Run with: python exercises/14/homework/02-contains.py
 
-# TODO: use the in operator
+sentence = "I am learning Python this year"
+
+# Your code goes here:

@@ -94,27 +94,23 @@ N f1 action 1 1 Isi mangkuk makanan
 N f2 action 2 1 Isi mangkuk air
 N setc action 3 1 Set call count ke 0
 N q1 decision 4 1 Apakah hewan|sudah datang?
-N showed action 4 2 Hewan datang
 N q2 decision 5 1 Apakah call count 5?
-N gaveup action 5 3 Menyerah
 N call action 6 1 Panggil hewan peliharaan
 N addc action 7 1 Tambah 1 ke call count
-N q3 decision 8 1 Apakah hewan|datang?
-N treat action 9 0 Beri hadiah
-N away action 9 2 Simpan makanan
-N done oval 10 1 Selesai
+N q3 decision 8 2 Apakah hewan|datang?
+N treat action 9 1 Beri hadiah
+N away action 9 3 Simpan makanan
+N done oval 10 2 Selesai
 E s f1
 E f1 f2
 E f2 setc
 E setc q1
-E q1 showed label=ya
+E q1 q3 label=ya
 E q1 q2 label=tidak
-E q2 gaveup label=ya
+E q2 q3 label=ya
 E q2 call label=tidak
 E call addc
 E addc q1 route=back
-E showed q3 route=down
-E gaveup q3 route=down
 E q3 treat label=ya
 E q3 away label=tidak
 E treat done
@@ -125,7 +121,8 @@ Setiap pola ada di sini:
 
 - Sebuah **sequence** di atas mengisi mangkuk dan memulai penghitung.
 - Sebuah **loop** di tengah memanggil hewan peliharaan hingga lima kali, dengan
-  decision kecil di dalamnya (*apakah hewan peliharaan sudah datang?* dan *apakah call count 5?*).
+  dua decision kecil di dalamnya (*apakah hewan peliharaan sudah datang?* dan
+  *apakah call count 5?*). Jawaban *ya* pada salah satunya keluar dari loop.
 - Sebuah **decision** di bawah memeriksa apa yang terjadi dan baik
   memberi hadiah hewan peliharaan atau menyimpan makanan.
 
@@ -138,9 +135,10 @@ bagaimana loop berakhir.
 - Bagian yang paling sulit adalah *dua cara keluar dari loop*: hewan peliharaan
   datang, atau penghitung mencapai 5. Lupakan salah satunya dan itu adalah bug —
   loop tidak pernah berakhir, atau menyerah terlalu cepat.
-- Kehilangan jejak "apakah hewan peliharaan datang?" setelah loop. Dalam kode
-  kamu akan menyimpan jawabannya dalam sebuah variable. Di kertas, beri label
-  panah yang keluar dari loop sehingga decision di bawah tahu apa yang harus diperiksa.
+- Kehilangan jejak "apakah hewan peliharaan datang?" setelah loop. Dua jalur
+  keluar bergabung, jadi berlian di bawah harus bertanya lagi. Dalam kode
+  kamu akan menyimpan jawabannya dalam sebuah variabel (nama yang menyimpan
+  nilai, Bab 11) agar tidak perlu bertanya dua kali.
 
 ## Selesai?
 

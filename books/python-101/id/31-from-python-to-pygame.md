@@ -1,54 +1,158 @@
 # 31. Dari Python ke pygame
 
 Selama ini setiap program yang kamu tulis berjalan di terminal, mencetak
-beberapa output, lalu selesai. Mulai sekarang, program akan membuka sebuah
-jendela dan terus berjalan sampai pengguna menutupnya. Alat untuk ini adalah
-**pygame**, sebuah library Python untuk membuat game 2D dan program grafis
-interaktif.
+output, lalu selesai. Mulai sekarang, program membuka sebuah jendela dan
+terus berjalan sampai pemain menutupnya. Alat untuk ini adalah
+**pygame**, sebuah library Python untuk membuat game 2D.
 
 ## Apa itu pygame
 
-pygame adalah library gratis dan open-source yang membungkus sistem grafis
-dan input SDL. Library ini memberi program Python kemampuan untuk:
+**Library** adalah kode yang ditulis orang lain supaya kamu bisa
+memakainya di program kamu sendiri. `math` dan `random` juga library,
+tetapi keduanya sudah ikut bersama Python (standard library). pygame
+tidak. pygame adalah sebuah **package**: library yang diterbitkan di
+Python Package Index (PyPI), sebuah website publik berisi package
+Python. Kamu meng-install package sekali, lalu program apa pun di
+komputer kamu bisa meng-`import`-nya.
+
+pygame memberi program kamu kemampuan untuk:
 
 - Membuka jendela.
 - Menggambar bentuk, gambar, dan teks.
 - Membaca input keyboard dan mouse.
 - Memainkan suara.
-- Mengontrol frame rate.
+- Mengatur seberapa cepat program berjalan.
 
-Kamu menggunakan Python yang sudah kamu kenal — `if`, `for`, function,
-class — dan pygame menyediakan jendela serta alat untuk mengisinya.
+Kamu memakai Python yang sudah kamu kenal (`if`, `for`, fungsi, kelas),
+dan pygame menyediakan jendela serta alat untuk mengisinya.
 
-## Menginstal pygame
+## Meng-install pygame
 
-Buka terminal (Command Prompt atau PowerShell di Windows) dan jalankan:
+Buka VS Code, buka folder kerja kamu (`C:\Workspace\Python\` di
+Windows, `~/Workspace/Python/` di Ubuntu) dengan **File → Open Folder...**,
+lalu buka terminal dengan **Terminal → New Terminal**. Terminal mulai di
+folder kerja. Ketik perintah untuk sistem kamu.
 
-    python -m pip install pygame
+Windows:
 
-Kalau gagal dengan error "permission denied", coba:
+```bash
+python -m pip install pygame-ce
+```
 
-    python -m pip install pygame --user
+Ubuntu:
 
-Kalau pip gagal saat mem-build pygame, berarti versi Python kamu lebih baru
-daripada yang didukung pygame. Jalankan `python -m pip install pygame-ce` sebagai
-gantinya. Itu adalah fork yang masih dirawat, dan program tetap memakai
-`import pygame`.
+```bash
+sudo apt install python3-pygame
+```
 
-Setelah terinstal, coba uji:
+Di Windows, **pip** adalah installer package milik Python. pip
+mengunduh package dari PyPI dan meng-install-nya untuk Python yang
+menjalankannya. `python -m pip` artinya "jalankan pip dengan `python`
+ini", jadi package-nya masuk ke Python yang sama dengan yang menjalankan
+program kamu. Di Ubuntu, package manager milik sistem, `apt`, yang
+meng-install pygame; `apt` meminta password kamu.
+
+Ada dua versi pygame, dan keduanya dipakai dengan `import pygame`:
+
+- **pygame-ce** (community edition) adalah yang kamu install di
+  Windows. Versi ini mendukung Python 3.14.
+- **pygame** adalah proyek aslinya. `python3-pygame` di Ubuntu adalah
+  pygame 2.6.1. Di Windows, `python -m pip install pygame` gagal di
+  Python 3.14 dengan error yang panjang, karena pygame 2.6.1 tidak punya
+  package siap pakai untuk Python 3.14 dan pip mencoba mem-build-nya dari
+  source.
+
+Setiap program di buku ini berjalan di keduanya.
+
+::: warn
+Di Windows, jangan install keduanya. Kalau sebelumnya kamu sudah
+menjalankan `python -m pip install
+pygame`, hapus dulu, lalu install pygame-ce:
+
+```bash
+python -m pip uninstall pygame
+```
+
+```bash
+python -m pip install pygame-ce
+```
+:::
+
+## Mengecek hasil install
+
+Buat file bernama `check_pygame.py` di folder kerja kamu:
 
 ```python
 import pygame
+
 print(pygame.version.ver)
 ```
 
-Kalau nomor versi muncul (misalnya `2.5.2`), instalasi berhasil.
+Jalankan:
+
+```bash
+python check_pygame.py
+```
+
+Di Windows hasilnya kira-kira seperti ini.
+
+Output:
+
+```text
+pygame-ce 2.5.8 (SDL 2.32.10, Python 3.14.11)
+2.5.8
+```
+
+Baris pertama adalah banner yang dicetak pygame setiap kali di-import.
+Baris kedua adalah `print` kamu. Nomor versi kamu bisa berbeda. Di
+Ubuntu banner-nya diawali `pygame 2.6.1` dan punya baris kedua,
+`Hello from the pygame community. https://www.pygame.org/contribute.html`.
+Kalau kamu melihat nomor versi, pygame sudah berfungsi.
+
+### Kalau muncul ModuleNotFoundError
+
+Output:
+
+```text
+Traceback (most recent call last):
+  File "/home/keiko/Workspace/Python/check_pygame.py", line 1, in <module>
+    import pygame
+ModuleNotFoundError: No module named 'pygame'
+```
+
+Python yang menjalankan file itu tidak bisa menemukan pygame. Cek hal
+berikut secara berurutan:
+
+1. Perintah install selesai tanpa error. Jalankan lagi dan baca
+   baris-baris terakhirnya.
+2. Di Windows, kamu memakai `python -m pip`, bukan `pip` saja. `pip`
+   saja bisa milik Python yang lain.
+3. Kamu menjalankan file dengan `python check_pygame.py` di terminal.
+   Tombol **Run** di VS Code memakai interpreter yang dipilih VS Code,
+   yang bisa jadi Python yang lain. Tekan **Ctrl + Shift + P**, ketik
+   `Python: Select Interpreter`, lalu pilih Python yang kamu install
+   pygame-nya.
+4. Tidak ada file di folder kerja kamu yang bernama `pygame.py`. Bab 25
+   sudah menunjukkan bahwa file dengan nama sebuah module menutupi
+   module yang asli.
+
+## Frame
+
+Film atau buku flip terlihat bergerak, padahal isinya adalah serangkaian
+gambar diam yang ditampilkan cepat satu demi satu. Setiap gambar itu
+adalah sebuah **frame**. Game bekerja dengan cara yang sama: game
+menggambar keadaan game, menampilkannya, mengubah sedikit hal,
+menggambar gambar berikutnya, dan seterusnya, sekitar 60 kali setiap
+detik. Jumlah frame per detik disebut **frame rate**, ditulis fps.
+
+Bagian program yang membuat satu frame lalu mengulanginya disebut
+**game loop**.
 
 ## Program pygame minimal
 
-Ini adalah program pygame terkecil yang membuka sebuah jendela,
-mempertahankannya tetap terbuka, dan menutup dengan bersih saat kamu
-mengklik tombol X.
+Ini program pygame terkecil yang membuka jendela, menjaganya tetap
+terbuka, dan menutup saat kamu mengklik tombol X. Program ini adalah
+`exercises/31/01-minimal-window.py`.
 
 ```python
 import pygame
@@ -71,144 +175,134 @@ while running:
 pygame.quit()
 ```
 
-Jalankan dengan:
+Jalankan:
 
-    python exercises/31/01-minimal-window.py
+```bash
+python exercises/31/01-minimal-window.py
+```
 
-Jendela hitam berukuran 800x600 akan muncul. Tutup dengan tombol X.
+Sebuah jendela hitam, lebar 800 pixel dan tinggi 600 pixel, muncul.
+Tutup dengan tombol X. Terminal menampilkan banner pygame dan tidak ada
+yang lain.
 
 ## Apa yang dilakukan setiap baris
 
-**`pygame.init()`**
+**`pygame.init()`** menyalakan bagian-bagian pygame (layar, keyboard,
+suara). Panggil sekali, sebelum yang lain.
 
-Memulai semua subsistem pygame — display, input, suara. Panggil sekali
-sebelum yang lain.
+**`screen = pygame.display.set_mode((800, 600))`** membuka jendela
+selebar 800 pixel dan setinggi 600 pixel. Pixel adalah satu titik di
+layar. Nilai yang dikembalikan adalah objek **Surface**: sebuah gambar
+yang bisa kamu gambari. Argumennya adalah satu tuple `(width, height)`,
+jadi ada dua pasang kurung: pasangan luar adalah pemanggilan fungsi,
+pasangan dalam adalah tuple.
 
-**`screen = pygame.display.set_mode((800, 600))`**
+**`pygame.display.set_caption("My Game")`** mengatur teks di title bar
+jendela.
 
-Membuka jendela selebar 800 piksel dan setinggi 600 piksel. Nilai baliknya
-adalah objek **Surface** — bayangkan sebagai kanvas kosong yang bisa kamu
-gambar. Argumennya adalah tuple `(width, height)`, jadi tanda kurung ganda
-`((800, 600))` adalah: yang luar untuk pemanggilan function, yang dalam
-membuat tuple.
+**`clock = pygame.time.Clock()`** membuat objek jam yang menjaga frame
+rate tetap stabil.
 
-**`pygame.display.set_caption("My Game")`**
+**`running = True` dan `while running:`** adalah game loop. Setiap
+putaran membuat satu frame. Mengatur `running = False` mengakhiri loop
+setelah frame yang sedang berjalan.
 
-Mengatur teks title bar. Ubah ini sesuai nama game kamu.
+**`for event in pygame.event.get():`** memeriksa setiap **event**
+(tombol ditekan, klik mouse, tombol jendela) yang terjadi sejak frame
+sebelumnya. Bab 33 membahas event.
 
-**`clock = pygame.time.Clock()`**
+**`if event.type == pygame.QUIT:`** bernilai true saat pemain mengklik
+tombol X. Program mengatur `running = False` supaya loop berakhir.
 
-Membuat objek clock yang digunakan untuk mengontrol frame rate. Kamu akan
-memanggil `clock.tick(60)` di akhir setiap frame.
+**`screen.fill((0, 0, 0))`** mengecat seluruh gambar menjadi hitam.
+Tuple-nya adalah warna: `(red, green, blue)`, masing-masing dari 0
+sampai 255. Mengisi lebih dulu menghapus frame sebelumnya.
 
-**`running = True` dan `while running:`**
+**`pygame.display.flip()`** menampilkan gambar yang sudah selesai di
+jendela. Gambar tidak muncul di layar saat kamu menggambarnya; pygame
+menggambar di gambar tersembunyi, dan `flip()` menaruh seluruh gambar
+itu di jendela sekaligus. Tanpa ini pemain tidak pernah melihat apa
+yang kamu gambar. Panggil sekali per frame, setelah semua gambar
+selesai.
 
-**Game loop**. Loop ini berjalan sekali per frame, ribuan kali per detik
-jika tidak dibatasi. Mengatur `running = False` keluar dari loop dan
-mengakhiri program.
+**`clock.tick(60)`** menunggu cukup lama sehingga loop berjalan paling
+banyak 60 kali per detik. Tanpa ini loop berjalan secepat yang bisa
+dilakukan komputer, yang memakai satu core CPU penuh tanpa guna. Di
+komputer yang lambat loop bisa berjalan lebih lambat dari 60 fps, tidak
+pernah lebih cepat.
 
-**`for event in pygame.event.get():`**
+**`pygame.quit()`** mematikan pygame setelah loop berakhir dan menutup
+jendela.
 
-Setiap event input yang terjadi sejak frame terakhir — penekanan tombol,
-klik mouse, event jendela — dikumpulkan di sini. Kamu me-loop melaluinya
-dan merespons yang mana pun yang penting.
+::: try-this
+Buka `exercises/31/01-minimal-window.py`. Di dalam game loop, setelah
+`clock.tick(60)`, tambahkan satu baris dengan indentasi yang sama:
 
-**`if event.type == pygame.QUIT:`**
+```python
+    print("frame")
+```
 
-`pygame.QUIT` terpicu saat pengguna mengklik tombol X. Mengatur
-`running = False` memberi tahu loop untuk berhenti setelah frame ini.
-
-**`screen.fill((0, 0, 0))`**
-
-Melukis seluruh kanvas dengan warna hitam. Argumennya adalah tuple warna
-RGB: `(red, green, blue)`, masing-masing 0-255. Ini membersihkan apa pun
-yang digambar frame sebelumnya, sehingga frame baru dimulai dengan kondisi
-bersih. Ubah tuple untuk mengubah warna latar belakang.
-
-**`pygame.display.flip()`**
-
-pygame menggambar ke buffer di luar layar terlebih dahulu. `flip()` menyalin
-buffer tersebut ke jendela sebenarnya sehingga pemain bisa melihatnya. Tanpa
-`flip()`, jendela tetap kosong. Panggil sekali di akhir setiap frame, setelah
-semua gambar selesai.
-
-**`clock.tick(60)`**
-
-Membatasi loop ke 60 frame per detik. Tanpa ini, loop berjalan dengan
-kecepatan penuh CPU — ribuan frame per detik pada mesin modern — yang
-memboroskan daya dan membuat kecepatan gerakan tidak dapat diprediksi. `60`
-adalah target; pada mesin yang lambat, loop akan berjalan lebih lambat, tapi
-tidak akan pernah lebih cepat dari 60 fps.
-
-**`pygame.quit()`**
-
-Mematikan pygame setelah loop selesai. Di beberapa platform, melewatkan ini
-membuat jendela tetap terbuka atau menyebabkan error.
+Jalankan. Terminal dipenuhi `frame`, sekitar 60 baris per detik, selama
+jendela terbuka. Tutup jendela, ubah `clock.tick(60)` menjadi
+`clock.tick(2)`, lalu jalankan lagi: sekarang muncul dua baris per
+detik. Hapus baris `print` itu setelah selesai.
+:::
 
 ## Pola game loop
 
-Setiap program pygame mengikuti siklus empat langkah yang sama di setiap frame:
+Setiap program pygame di buku ini mengulang empat langkah yang sama di
+setiap frame:
 
-```
-1. Proses event   (baca keyboard, mouse, event jendela)
-2. Perbarui state (gerakkan objek, cek tabrakan, perbarui skor)
-3. Gambar         (isi latar belakang, gambar semua objek)
-4. Flip           (tampilkan frame; batasi frame rate)
-```
-
-Ulangi sampai `running = False`.
-
-Ini adalah perbedaan mendasar antara game dan skrip terminal:
-
-- Skrip terminal berjalan dari atas ke bawah sekali, lalu selesai.
-- Game loop menjalankan empat langkah yang sama berulang-ulang — 60 kali per
-  detik — memperbarui dunia sedikit demi sedikit setiap kali.
-
-Semua logika game yang menarik ada di langkah 2 dan 3.
-
-## Mengubah ukuran jendela
-
-Untuk mendapatkan ukuran jendela yang berbeda, ubah tuple yang dilewatkan
-ke `set_mode`:
-
-```python
-screen = pygame.display.set_mode((1024, 768))   # lebih besar
-screen = pygame.display.set_mode((400, 300))    # lebih kecil
+```text
+1. Events   read keyboard, mouse and window events
+2. Update   move things, check collisions, change the score
+3. Draw     fill the background, draw everything
+4. Show     flip() the picture to the window, then tick() the clock
 ```
 
-Lebar dan tinggi dalam piksel. Ukuran umum: 640x480 (klasik), 800x600,
-1280x720 (HD).
+Program terminal berjalan dari atas ke bawah satu kali. Game menjalankan
+empat langkah ini berulang-ulang, sekitar 60 kali per detik, dan
+mengubah dunia game sedikit setiap kali. Sebagian besar isi game ada di
+langkah 2 dan 3.
 
 ## Pekerjaan Rumah
 
 ::: homework
-### Soal 1 — Ukuran jendela berbeda
+### Soal 1: Ukuran jendela yang berbeda
 
 Buka `exercises/31/homework/01-window-size.py`. Ubah jendela menjadi
-1024x768. Ubah caption menjadi `"Big Window"`. Jalankan dan
-konfirmasi bahwa jendelanya jauh lebih besar.
+1024x768. Ubah caption menjadi `"Big Window"`. Jalankan dan cek bahwa
+jendelanya lebih besar.
 
-### Soal 2 — Warna latar belakang
+### Soal 2: Warna latar
 
-Buka `exercises/31/homework/02-background-colour.py`. Ubah
-`screen.fill(...)` menjadi warna selain hitam. Coba setidaknya dua warna
-berbeda dengan menjalankan program dua kali dengan nilai yang berbeda.
+Buka `exercises/31/homework/02-background-color.py`. Ubah
+`screen.fill(...)` ke warna yang bukan hitam. Jalankan program dua kali
+dengan dua warna yang berbeda.
 
-### Soal 3 — Dua fill
+### Soal 3: Dua fill
 
-Buka `exercises/31/homework/03-two-fills.py`. Di dalam game loop, panggil
-`screen.fill` dua kali sebelum `pygame.display.flip()` — pertama dengan
-merah `(255, 0, 0)`, kemudian dengan biru `(0, 0, 255)`. Jalankan dan
-amati warna latar belakangnya. Jelaskan alasannya dalam sebuah komentar.
+Buka `exercises/31/homework/03-two-fills.py`. Di dalam game loop,
+panggil `screen.fill` dua kali sebelum `pygame.display.flip()`: pertama
+dengan merah `(255, 0, 0)`, lalu dengan biru `(0, 0, 255)`. Jalankan dan
+lihat warna jendelanya. Jelaskan alasannya dalam sebuah komentar.
 
-### Tantangan — Jendela menyusut
+### Tantangan: Jendela yang mengecil
 
-Buka `exercises/31/homework/04-shrinking-window.py`. Mulai dengan jendela
-500x500. Setiap kali pengguna menekan spasi, kurangi ukuran jendela sebesar
-50 piksel di kedua dimensi, hingga minimum 100x100. Gunakan `pygame.KEYDOWN`
-dan `event.key == pygame.K_SPACE` untuk mendeteksi penekanan tombol, dan
-`pygame.display.set_mode(...)` untuk mengubah ukuran.
+Buka `exercises/31/homework/04-shrinking-window.py`. Mulai dengan
+jendela 500x500. Setiap kali pemain menekan tombol spasi, buat jendela
+50 pixel lebih kecil di kedua arah, sampai minimal 100x100. Event
+keyboard dibahas di Bab 33; untuk sekarang, dua baris ini di dalam loop
+`for event` mendeteksi satu kali tekan tombol spasi:
+
+```python
+        if event.type == pygame.KEYDOWN:
+            if event.key == pygame.K_SPACE:
+```
+
+Panggil `pygame.display.set_mode(...)` lagi dengan ukuran baru untuk
+mengubah ukuran jendela.
 :::
 
-Macet atau sudah selesai? Buka
+Buntu atau sudah selesai? Buka
 [halaman solusi pekerjaan rumah](31-from-python-to-pygame-solutions.html).

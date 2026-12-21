@@ -1,8 +1,6 @@
 # Text Adventure -- main loop (finished).
 #
-# Run from this folder:
-#   cd projects/04-text-adventure/finished
-#   python main.py
+# Run with: python projects/04-text-adventure/finished/main.py
 
 import world
 
@@ -14,10 +12,13 @@ def describe(room):
     print(room["description"])
     if len(room["items"]) > 0:
         print("Items here: " + ", ".join(room["items"]))
-    exit_names = list(room["exits"].keys())
+    exit_names = []
+    for direction in room["exits"]:
+        exit_names.append(direction)
     print("Exits: " + ", ".join(exit_names))
 
 def go(direction):
+    # go assigns to current_room_id, so it needs the global line.
     global current_room_id
     room = world.rooms[current_room_id]
     if direction not in room["exits"]:
@@ -27,17 +28,18 @@ def go(direction):
     describe(world.rooms[current_room_id])
 
 def take(item_name):
+    # take only changes lists with .remove and .append, so it needs
+    # no global line.
     room = world.rooms[current_room_id]
-    for i, item in enumerate(room["items"]):
-        if item == item_name:
-            room["items"].pop(i)
-            inventory.append(item)
-            print(f"You pick up the {item}.")
-            if item == "gold coin":
-                print("You found the treasure! You win!")
-                return True
-            return False
-    print(f"There is no {item_name} here.")
+    if item_name not in room["items"]:
+        print(f"There is no {item_name} here.")
+        return False
+    room["items"].remove(item_name)
+    inventory.append(item_name)
+    print(f"You pick up the {item_name}.")
+    if item_name == "gold coin":
+        print("You found the treasure! You win!")
+        return True
     return False
 
 def show_inventory():
@@ -47,48 +49,41 @@ def show_inventory():
     print("You are carrying: " + ", ".join(inventory))
 
 def parse(line):
-    words = line.split()
-    if not words:
-        return None, None
+    # Split a typed line into a verb and the rest.
+    # "take gold coin" gives "take" and "gold coin".
+    words = line.lower().split()
+    if len(words) == 0:
+        return "", ""
     verb = words[0]
-    arg = words[1] if len(words) > 1 else None
-    if len(words) > 2:
-        arg = " ".join(words[1:])
+    arg = " ".join(words[1:])
     return verb, arg
 
 describe(world.rooms[current_room_id])
 
 while True:
-    # try/except stops the game cleanly if input ends.
-    try:
-        line = input("> ")
-    except EOFError:
-        break
-
+    line = input("> ")
     verb, arg = parse(line)
 
-    # is None checks for the value None.
-    if verb is None:
-        # empty line, do nothing
-        pass
+    if verb == "quit":
+        print("Goodbye.")
+        break
+    elif verb == "":
+        print("Type a command: look, go, take, inv or quit.")
     elif verb == "look":
         describe(world.rooms[current_room_id])
     elif verb == "go":
-        if arg is None:
+        if arg == "":
             print("Go where?")
         else:
             go(arg)
     elif verb == "take":
-        if arg is None:
+        if arg == "":
             print("Take what?")
         else:
             won = take(arg)
             if won:
                 break
-    elif verb in ("inv", "inventory"):
+    elif verb == "inv" or verb == "inventory":
         show_inventory()
-    elif verb == "quit":
-        print("Goodbye.")
-        break
     else:
         print(f"I do not understand '{verb}'.")

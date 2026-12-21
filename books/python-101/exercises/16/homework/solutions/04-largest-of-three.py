@@ -1,4 +1,6 @@
-# Homework 16, challenge -- solution.
+# Homework 16, challenge -- solution: Largest of three.
+#
+# Run with: python exercises/16/homework/solutions/04-largest-of-three.py
 
 a = 7
 b = 12

@@ -1,66 +1,84 @@
 # Mini-proyek Bagian 2: Banner Nama
 
-Proyek pertamamu yang sesungguhnya, menggunakan hanya apa yang sudah kamu
-pelajari sejauh ini: `print` dan comment. Tujuannya: cetak banner ASCII art
-yang menyambut pemain dengan namanya.
+Proyek pertamamu yang sesungguhnya, hanya memakai apa yang sudah kamu lihat
+sejauh ini: `print` dan komentar. Tujuannya: cetak banner ASCII art yang
+menyambut pemain dengan namanya.
+
+**ASCII art** adalah gambar yang dibuat hanya dari huruf, angka, dan simbol
+yang ada di keyboard, seperti `+`, `-` dan `|`. (ASCII adalah nama kumpulan
+dasar karakter-karakter itu.)
 
 ## Apa yang harus dibuat
 
 Sebuah program yang mencetak banner berbentuk persegi panjang seperti ini:
 
-    +----------------------------------+
-    |                                  |
-    |          WELCOME, PLAYER         |
-    |                                  |
-    |             KEIKO                |
-    |                                  |
-    |      Press ENTER to begin        |
-    |                                  |
-    +----------------------------------+
+```text
++----------------------------------+
+|                                  |
+|         WELCOME, PLAYER          |
+|                                  |
+|              KEIKO               |
+|                                  |
+|       Press ENTER to begin       |
+|                                  |
++----------------------------------+
+```
 
-Persyaratan:
+Syarat:
 
-- Satu panggilan `print` per baris output.
-- Border atas dan bawah menggunakan `+` di sudut, `-` di sepanjang tepinya.
-- Border samping menggunakan `|`.
-- Taruh **namamu sendiri** (atau nama anak) di tengah, dipusatkan dengan
-  perkiraan mata. Penempatan tepat di tengah secara piksel tidak diperlukan.
-- Tambahkan blok comment multi-baris `#` di bagian atas dengan dua hal:
-  untuk siapa banner ini, dan tanggalnya.
+- Satu panggilan `print` untuk setiap baris output.
+- Bingkai atas dan bawah memakai `+` di sudut dan `-` di sepanjang sisinya.
+- Bingkai samping memakai `|`.
+- Taruh **namamu sendiri** (atau nama temanmu) di tengah, rata tengah.
+- Tambahkan baris komentar `#` di bagian atas berisi dua hal: untuk siapa
+  banner itu, dan tanggalnya.
+
+Baris `Press ENTER to begin` hanya teks, seperti layar judul di sebuah game.
+Program ini tidak menunggu tombol apa pun; ia mencetak banner lalu selesai.
+Bab 15 menunjukkan cara membuat program menunggu pemain.
 
 ## File
 
-Starter dan versi jadi ada di `projects/01-name-banner/`:
+Versi starter dan versi selesai ada di `projects/01-name-banner/`:
 
-- `starter.py` — kerangka dengan comment TODO. Buka dan selesaikan.
-- `finished.py` — versi yang sudah berfungsi. Lihat setelah kamu mencoba
-  punyamu, bukan sebelumnya.
+- `starter.py`: rencananya dalam bentuk komentar. Buka dan tulis kodenya.
+- `finished.py`: versi yang sudah berjalan. Lihat setelah kamu mencoba
+  versimu, bukan sebelumnya.
 
 Jalankan versimu dengan:
 
-    python projects/01-name-banner/starter.py
+```bash
+python projects/01-name-banner/starter.py
+```
 
 ## Petunjuk
 
-- Lebarnya terserah kamu. Kotak 36 karakter (34 tanda hubung di antara dua
-  `+`) terbaca dengan baik di sebagian besar terminal.
-- Hitung karakter dengan teliti. Kesalahan satu karakter itu umum dan terlihat.
-  Border samping yang miring berarti teks dan border-mu punya panjang yang
-  berbeda.
-- Spasi di antara dua `|` membuat baris kosong. Kamu butuh setidaknya dua.
+- Lebarnya terserah kamu. Kotak selebar 36 karakter (34 tanda `-` di antara
+  dua `+`) muat di kebanyakan terminal.
+- Hitung karakter dengan teliti. Bingkai samping yang bengkok berarti baris itu
+  panjangnya berbeda dari baris lainnya.
+- Biarkan VS Code menghitung untukmu. Taruh kursor tepat setelah `|` terakhir
+  di sebuah baris. Bilah di kanan bawah jendela menampilkan sesuatu seperti
+  `Ln 12, Col 44`: `Ln` adalah nomor baris dan `Col` adalah kolom, posisi
+  kursor di baris itu. Setiap baris harus berakhir di kolom yang sama.
+- Untuk membuat sebuah kata rata tengah, ambil sisa spasinya lalu bagi dua.
+  Setiap baris punya 34 tempat di antara karakter `|`. `KEIKO` memakai 5,
+  sisanya 29: taruh 14 spasi sebelumnya dan 15 sesudahnya. Kalau angkanya
+  ganjil, salah satu sisi mendapat satu lebih banyak.
+- Spasi di antara dua `|` membentuk baris kosong. Kamu butuh setidaknya dua.
 
-## Apa yang belum bisa kamu gunakan
+## Yang belum boleh dipakai
 
-- Variable. Ketik setiap string sepenuhnya pada barisnya sendiri dengan `print`.
-- Loop. Tidak ada `for` untuk mengulang tanda hubung.
-- Function milikmu sendiri. Hanya `print` bawaan yang diizinkan.
+- Cara menyimpan sepotong teks dengan sebuah nama lalu memakainya lagi. Ketik
+  setiap string selengkapnya di baris `print`-nya sendiri.
+- Loop. Belum ada cara untuk mengulang tanda `-` secara otomatis.
+- Fungsi buatanmu sendiri. Hanya `print` bawaan yang boleh dipakai.
 
-Ini akan hadir di Bagian 3 sampai 5 dan akan membuat program ini lebih
-pendek dan lebih mudah diubah. Untuk sekarang, cara yang panjang adalah cara
-yang benar.
+Semua itu datang di Bagian 3 sampai 5 dan membuat program ini lebih pendek dan
+lebih mudah diubah. Untuk sekarang, cara yang panjang adalah cara yang benar.
 
 ## Selesai?
 
-Ketika banner terlihat benar dan comment di bagian atas menyebutkan untuk siapa
-banner itu, kamu sudah selesai. Lanjut ke
+Ketika banner-nya terlihat benar dan komentar di bagian atas menyebutkan untuk
+siapa banner itu, kamu sudah selesai. Lanjut ke
 [Bab 11 — Variabel dan tipe](11-variables-and-types.html).

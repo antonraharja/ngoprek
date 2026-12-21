@@ -1,14 +1,20 @@
-# 29. Inheritance mendalam
+# 29. Inheritance
 
-Bab 27 menyinggung **inheritance**: satu class membangun dari class lain.
-Ini adalah cara menghindari penulisan kode yang sama dua kali. Seekor `Dog` dan
-seekor `Cat` keduanya adalah `Animal` — nama yang sama, cara dideskripsikan yang
-sama, hanya *berbeda* pada suara yang dibuatnya. Inheritance menulis bagian yang
-sama sekali saja.
+Anjing dan ikan sama-sama hewan: masing-masing punya nama dan bisa
+dideskripsikan. Mereka berbeda dalam beberapa hal: anjing bisa mengambil
+bola, ikan tidak. **Inheritance** (pewarisan) membiarkan satu kelas
+dibangun di atas kelas lain, sehingga bagian yang sama ditulis sekali dan
+setiap kelas baru hanya menambahkan yang berbeda.
 
-## Class dasar
+## Induk dan anak
 
-Mulai dengan class umum. Semua yang sama dalam satu keluarga ada di sini:
+Kelas yang menjadi dasar disebut **kelas induk** (parent class). Kelas baru
+yang dibangun di atasnya disebut **kelas anak** (child class). Kamu juga
+akan membaca *base class* untuk induk dan *subclass* untuk anak; artinya
+sama.
+
+Mulai dari induknya. Semua yang dimiliki bersama oleh keluarga itu
+ditaruh di sini:
 
 ```python
 class Animal:
@@ -19,146 +25,258 @@ class Animal:
         print(f"{self.name} is an animal.")
 ```
 
-## Class anak yang mewarisi
+## Anak yang mewarisi semuanya
 
-Sebutkan parent dalam tanda kurung, lalu panggil `super().__init__()` untuk
-menjalankan constructor parent:
-
-```python
-class Dog(Animal):
-    def __init__(self, name):
-        super().__init__(name)   # jalankan __init__ milik Animal
-```
-
-Kalau class anak tidak punya `__init__` sendiri, Python memakai milik parent,
-jadi pemanggilan ini hanya diperlukan saat anak mendefinisikan `__init__`.
-`pass` berarti tidak melakukan apa-apa. Python butuh setidaknya satu baris di
-dalam body, jadi `class Car(Vehicle):` yang body-nya hanya `pass` adalah class
-yang tidak menambahkan apa pun pada parent-nya.
-
-`Dog` tidak memiliki `describe`-nya sendiri, tapi ia mewarisi dari `Animal`, sehingga
-instance `Dog` menemukannya di sana:
-
-```python
-rex = Dog("Rex")
-rex.describe()    # Rex is an animal.   (diwarisi dari Animal)
-```
-
-Python mencari `describe` di `rex`, tidak menemukannya, lalu memeriksa
-`Dog`, tidak menemukannya di sana juga, dan akhirnya menemukannya di `Animal`.
-
-## Menambah perilaku yang hanya dimiliki anak
-
-Berikan method pada anak yang tidak dimiliki parent. Method-method itu didefinisikan
-pada class anak, tidak terlihat oleh parent dan class saudara:
+Tulis nama induk di dalam kurung setelah nama anak. Anak mendapat semua
+method induk, termasuk `__init__`:
 
 ```python
 class Dog(Animal):
-    def __init__(self, name):
-        super().__init__(name)
-
     def fetch(self):
         print(f"{self.name} fetches the ball.")
 
-rex = Dog("Rex")
-rex.fetch()       # Rex fetches the ball.
-```
-
-## Overriding: mengganti method parent
-
-Jika anak mendefinisikan method dengan **nama yang sama** seperti milik parent,
-versi anak ditemukan lebih dulu dan menang — ini disebut **overriding**:
-
-```python
-class Dog(Animal):
-    def __init__(self, name):
-        super().__init__(name)
-
-    def describe(self):
-        print(f"{self.name} is a dog.")
-
-rex = Dog("Rex")
-rex.describe()    # Rex is a dog.   (versi Dog, bukan milik Animal)
-```
-
-Sekarang Python menemukan `describe` di `Dog` dan tidak pernah melihat ke `Animal`.
-
-## Memanggil versi parent juga
-
-Kadang kamu ingin *memperluas* method parent, bukan menggantinya: lakukan
-apa yang dilakukannya, lalu tambahkan sesuatu. Gunakan `super()` untuk memanggil
-versi parent:
-
-```python
-class Dog(Animal):
-    def __init__(self, name):
-        super().__init__(name)
-
-    def describe(self):
-        super().describe()                   # kerjakan bagian Animal dulu
-        print("  ...specifically, a dog.")   # lalu bagian Dog
 
 rex = Dog("Rex")
 rex.describe()
-# Rex is an animal.
-#   ...specifically, a dog.
+rex.fetch()
 ```
 
-`super().describe()` menjalankan `Animal.describe` pada instance ini, kemudian
-baris khusus Dog mengikuti. "Memanggil ke parent" ini adalah salah satu
-alat paling berguna dalam kode object-oriented.
+Output:
 
-::: try-this
-Buka `exercises/29/01-animals.py`. Di sana ada `Animal` dan `Dog`. Tambahkan
-`Cat` yang mewarisi dari `Animal`, mengesampingkan `describe` untuk mengatakan bahwa
-ia adalah kucing, dan menambahkan method `meow`. Buat satu kucing dan panggil keduanya.
-:::
+```text
+Rex is an animal.
+Rex fetches the ball.
+```
 
-## Memeriksa tipe dengan isinstance
+`Dog` tidak punya `__init__` sendiri, jadi `Dog("Rex")` menjalankan
+`__init__` milik `Animal`, yang mengisi `self.name`. `Dog` juga tidak punya
+`describe`. Saat kamu memanggil `rex.describe()`, Python mencari
+`describe` di objeknya, lalu di `Dog`, lalu di `Animal`, dan memakai yang
+pertama ditemukan.
 
-`isinstance(obj, ClassName)` mengembalikan `True` jika `obj` adalah instance dari
-class itu atau subclass mana pun:
+`fetch` hanya didefinisikan di `Dog`. `Animal` biasa tidak punya `fetch`.
+
+### Anak yang kosong: `pass`
+
+Badan kelas tidak boleh kosong; Python butuh setidaknya satu baris. Kalau
+anak tidak menambahkan apa-apa, tulis `pass`, perintah yang tidak
+melakukan apa-apa:
 
 ```python
-rex = Dog("Rex")
-print(isinstance(rex, Dog))      # True
-print(isinstance(rex, Animal))   # True  (Dog adalah subclass dari Animal)
+class Fish(Animal):
+    pass
+
+
+nemo = Fish("Nemo")
+nemo.describe()
 ```
 
-Ini memungkinkanmu menulis kode yang berperilaku berbeda tergantung pada jenis
-object yang diterimanya.
+Output:
+
+```text
+Nemo is an animal.
+```
+
+`Fish` adalah kelas baru yang berperilaku persis seperti `Animal`. `pass`
+juga bisa dipakai di badan fungsi yang kosong atau cabang `if` yang kosong.
+
+::: try-this
+Buka `exercises/29/01-animals.py`. Tambahkan kelas `Cat` yang mewarisi
+`Animal` dan punya method `meow()` yang mencetak `<name>: Meow.`. Buat satu
+kucing lalu panggil `describe()` dan `meow()` padanya.
+:::
+
+## Override: mengganti method induk
+
+Jika anak mendefinisikan method dengan nama yang sama dengan milik induk,
+Python menemukan versi anak lebih dulu dan memakainya. Ini disebut
+**override**:
+
+```python
+class Dog(Animal):
+    def describe(self):
+        print(f"{self.name} is a dog.")
+
+
+Animal("Thing").describe()
+Dog("Rex").describe()
+```
+
+Output:
+
+```text
+Thing is an animal.
+Rex is a dog.
+```
+
+Induknya tidak berubah. `Animal` biasa tetap memakai `describe`-nya
+sendiri.
+
+## Memperluas: memanggil versi induk juga
+
+Kadang kamu ingin method induk *ditambah* sesuatu. `super()` memberimu
+kelas induk, jadi `super().describe()` menjalankan `describe` milik
+`Animal` pada objek ini:
+
+```python
+class Cat(Animal):
+    def describe(self):
+        super().describe()
+        print("  It is also a cat.")
+
+
+Cat("Tom").describe()
+```
+
+Output:
+
+```text
+Tom is an animal.
+  It is also a cat.
+```
+
+::: try-this
+Buka `exercises/29/02-override.py`. Tambahkan kelas `Bird` yang
+`describe()`-nya lebih dulu menjalankan `describe()` milik `Animal`, lalu
+mencetak `  It can fly.`.
+:::
+
+## Anak dengan attribute sendiri
+
+Sering anak butuh data yang tidak dimiliki induk. Anjing tahu sebuah
+trik; hewan lain tidak. Anak lalu butuh `__init__` sendiri:
+
+```python
+class Dog(Animal):
+    def __init__(self, name, trick):
+        super().__init__(name)
+        self.trick = trick
+
+    def show_trick(self):
+        print(f"{self.name} can {self.trick}.")
+
+
+rex = Dog("Rex", "roll over")
+rex.describe()
+rex.show_trick()
+```
+
+Output:
+
+```text
+Rex is an animal.
+Rex can roll over.
+```
+
+Saat anak mendefinisikan `__init__`, itu menggantikan milik induk, jadi
+Python tidak lagi menjalankan `__init__` milik `Animal` dengan sendirinya.
+`super().__init__(name)` menjalankannya secara manual, dan itu mengisi
+`self.name`. Lalu anak mengisi attribute-nya sendiri. Panggil
+`super().__init__(...)` lebih dulu, agar persiapan induk selesai sebelum
+anak menambahkan miliknya.
+
+Pola ini penting nanti. Di pygame, objek game sering merupakan anak dari
+kelas `Sprite` milik pygame, dan `__init__`-nya diawali
+`super().__init__()` sebelum mengisi attribute-nya sendiri. Bab 36 memakai
+persis pola itu.
+
+Contoh ini ada di `exercises/29/03-own-attribute.py`. Coba buat anjing
+kedua dengan trik lain.
+
+### Kesalahan umum: lupa `super().__init__()`
+
+Tinggalkan pemanggilan itu, dan attribute induk tidak pernah diisi:
+
+```python
+class Dog(Animal):
+    def __init__(self, name, trick):
+        self.trick = trick
+
+
+rex = Dog("Rex", "roll over")
+rex.describe()
+```
+
+Output:
+
+```text
+Traceback (most recent call last):
+  File "/home/keiko/Workspace/Python/exercises/29/04-forgot-super.py", line 19, in <module>
+    rex.describe()
+    ~~~~~~~~~~~~^^
+  File "/home/keiko/Workspace/Python/exercises/29/04-forgot-super.py", line 10, in describe
+    print(f"{self.name} is an animal.")
+             ^^^^^^^^^
+AttributeError: 'Dog' object has no attribute 'name'
+```
+
+Traceback-nya punya dua tempat. Baca dari bawah: error terjadi di dalam
+`describe` (baris 10), yang dipanggil dari baris 19. `__init__` milik
+`Dog` tidak pernah mengisi `self.name`, dan `__init__` milik `Animal`
+tidak pernah berjalan. File-nya adalah `exercises/29/04-forgot-super.py`.
+
+Kalau anak tidak butuh `__init__` sendiri, hilangkan sama sekali, seperti
+pada `Dog` pertama dan `Fish`. `__init__` yang hanya memanggil
+`super().__init__(name)` tanpa melakukan hal lain tidak diperlukan.
+
+## Catatan samping: `isinstance`
+
+`isinstance(obj, NamaKelas)` mengembalikan `True` jika `obj` dibuat oleh
+kelas itu atau oleh salah satu anaknya:
+
+```python
+rex = Dog("Rex", "sit")
+print(isinstance(rex, Dog))
+print(isinstance(rex, Animal))
+print(isinstance(Animal("Thing"), Dog))
+```
+
+Output:
+
+```text
+True
+True
+False
+```
+
+Anjing adalah hewan, tapi hewan belum tentu anjing. Kamu tidak akan
+sering butuh `isinstance`; biasanya lebih baik memberi setiap kelas versi
+method-nya sendiri dan membiarkan Python memilih yang tepat.
 
 ## Pekerjaan Rumah
 
 File pekerjaan rumah ada di `exercises/29/homework/`.
 
 ::: homework
-### Soal 1 — Vehicle dan Car
+### Soal 1 — Vehicle, Car, dan Truck
 
-Buka `exercises/29/homework/01-vehicle.py`. Class dasar `Vehicle` dengan
-`__init__(name)` dan `describe()` yang mencetak `<name> is a vehicle.` sudah
-disediakan, begitu juga `Car` yang mewarisi darinya. Buat sebuah car dan panggil
-`describe()` — ia harus menggunakan method yang diwariskan.
+Buka `exercises/29/homework/01-vehicle.py`. Kelas `Vehicle` dengan
+`__init__(name)` dan `describe()` yang mencetak `<name> is a vehicle.`
+sudah disediakan, bersama `Car` yang badannya hanya `pass`. Buat sebuah
+mobil dan panggil `describe()`. Lalu tambahkan anak `Truck` dengan
+attribute sendiri, `load`, dan method `describe_load()` yang mencetak
+`<name> carries <load> tonnes.`. Buat sebuah truk dan panggil kedua
+method-nya.
 
 ### Soal 2 — Override
 
-Buka `exercises/29/homework/02-override.py`. Dari class
-`Vehicle`/`Car`, override `describe()` pada `Car` untuk mencetak
-`<name> is a car.` sebagai gantinya. Pastikan `Vehicle` masih mengatakan "vehicle"
-dan `Car` mengatakan "car".
+Buka `exercises/29/homework/02-override.py`. Ubah `Car` agar meng-override
+`describe()` untuk mencetak `<name> is a car.`. Periksa bahwa `Vehicle`
+tetap bilang "vehicle" dan `Car` bilang "car".
 
-### Soal 3 — Memperluas parent
+### Soal 3 — Memperluas induk
 
-Buka `exercises/29/homework/03-extend.py`. Override `Car.describe()` agar
-pertama-tama memanggil `super().describe()`, lalu mencetak baris tambahan,
+Buka `exercises/29/homework/03-extend.py`. Ubah `Car` agar `describe()`-nya
+lebih dulu memanggil `super().describe()`, lalu mencetak
 `  It has four wheels.`. Kedua baris harus muncul.
 
 ### Tantangan — Dua anak
 
-Buka `exercises/29/homework/04-two-children.py`. Buat `Animal` ditambah
-dua anak, `Bird` dan `Fish`. Masing-masing meng-override `move()` untuk mencetak
-cara bergeraknya (`flies`, `swims`). Buat satu dari masing-masing, masukkan ke
-dalam list, dan loop ke seluruhnya sambil memanggil `move()`.
+Buka `exercises/29/homework/04-two-children.py`. Buat `Animal` dengan
+method `move()`, ditambah dua anak, `Bird` dan `Fish`. Masing-masing
+meng-override `move()` untuk mencetak cara bergeraknya (`flies`, `swims`).
+Buat satu dari masing-masing, taruh dalam list, lalu loop dan panggil
+`move()`.
 :::
 
 Buntu atau sudah selesai? Buka

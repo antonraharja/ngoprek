@@ -1,11 +1,20 @@
-# Homework 25, challenge: build this string_utils module.
+# Homework 25, challenge: the string_utils module.
 #
-# Define at least three functions of your own design. Suggestions:
-#   shout(s)           -- s in upper case with "!" appended
-#   echo(s, n)         -- s repeated n times with spaces between
-#   reverse_words(s)   -- words of s in reverse order
+# Define these three functions, with exactly these names:
+#   shout(s)          -- returns s in upper case with "!" at the end
+#   echo(s, n)        -- returns s written n times with a space
+#                        between each: echo("hi", 3) gives "hi hi hi"
+#                        (build a list in a loop, then join it)
+#   reverse_words(s)  -- returns the words of s in reverse order:
+#                        "one two three" gives "three two one"
+# Then add an  if __name__ == "__main__":  block at the bottom that
+# tries each function.
 #
-# The third one is a stretch. Pick something simpler if needed.
+# main.py in this folder imports this file. Until the functions
+# exist, running main.py stops with an AttributeError.
+#
+# Run with: python exercises/25/homework/04-string-utils/main.py
+# Test the module alone with:
+#   python exercises/25/homework/04-string-utils/string_utils.py
 
-# Your functions go here:
-
+# Your code goes here:

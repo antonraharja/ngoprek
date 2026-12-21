@@ -1,29 +1,31 @@
 # Part 5 mini-project: Text Adventure
 
-The biggest project yet. It uses every Part 5 idea — functions,
-lists, dictionaries, modules — to build a small text adventure: a
-player walks through rooms typing commands like `go north` and
+The biggest project yet. It uses every Part 5 idea (functions, lists,
+dictionaries, modules) to build a small text adventure: the player
+walks through rooms by typing commands such as `go north` and
 `take torch`.
 
 ## What to build
 
 A program that, when run:
 
-1. Drops the player into a starting room and prints its description and
-   any items in it.
+1. Puts the player in the first room and prints the room's name,
+   description, items and exits.
 2. Loops:
-    - Prompts for a command.
+    - Asks for a command with the prompt `> `.
     - Carries out the command:
-        - `look` — describe the current room again.
-        - `go <direction>` — move through an exit (north, south,
-          east, west, up, down) and describe the new room.
-        - `take <item>` — pick an item up off the floor.
-        - `inv` — show what the player is carrying.
-        - `quit` — stop the game.
-3. Wins when the player picks up the `gold coin`: print a victory
-   message and exit.
+        - `look`: describe the current room again.
+        - `go <direction>`: move through an exit (north, south, east,
+          west, up, down) and describe the new room.
+        - `take <item>`: pick up an item in the room.
+        - `inv`: show what the player is carrying.
+        - `quit`: stop the game.
+3. Ends with a win when the player picks up the `gold coin`.
 
-Sample session:
+Commands work in any mix of capital and lower-case letters: `Go East`
+is the same as `go east`.
+
+A session that quits early:
 
 Input:
 
@@ -36,93 +38,175 @@ quit
 
 Output:
 
-    -- Forest Path --
-    You are on a moss covered forest path. Birdsong drifts on the air.
-    Exits: north
-    > go north
-    -- Clearing --
-    A small clearing of wildflowers.
-    Items here: torch
-    Exits: south, east
-    > take torch
-    You pick up the torch.
-    > go east
-    -- Cave Entrance --
-    A cool, damp cave mouth leads down into the dark.
-    Items here: rope
-    Exits: west, down
-    > quit
-    Goodbye.
+```text
+-- Forest Path --
+You are on a moss covered forest path. Birdsong drifts on the air.
+Exits: north
+> go north
+-- Clearing --
+A small clearing of wildflowers.
+Items here: torch
+Exits: south, east
+> take torch
+You pick up the torch.
+> go east
+-- Cave Entrance --
+A cool, damp cave mouth leads down into the dark.
+Items here: rope
+Exits: west, down
+> quit
+Goodbye.
+```
 
-## File layout
+A session that wins:
 
-**Two** Python files sit side by side. The two files must stay in the
-same folder. To play the finished version:
+Input:
 
-    cd projects/04-text-adventure/finished
-    python main.py
+```text
+go north
+take torch
+Go East
+go down
+inv
+take gold coin
+```
 
-Files:
+Output:
 
-- `world.py` — defines the **rooms** dictionary. Each room is a
-  dictionary with `"name"`, `"description"`, `"exits"`, and `"items"`.
-- `main.py` — the game loop and command functions.
+```text
+-- Forest Path --
+You are on a moss covered forest path. Birdsong drifts on the air.
+Exits: north
+> go north
+-- Clearing --
+A small clearing of wildflowers.
+Items here: torch
+Exits: south, east
+> take torch
+You pick up the torch.
+> Go East
+-- Cave Entrance --
+A cool, damp cave mouth leads down into the dark.
+Items here: rope
+Exits: west, down
+> go down
+-- Treasure Chamber --
+Crystals glitter on the walls. A stone pedestal stands in the center.
+Items here: gold coin
+Exits: up
+> inv
+You are carrying: torch
+> take gold coin
+You pick up the gold coin.
+You found the treasure! You win!
+```
 
-Both versions live under `projects/04-text-adventure/`:
+## Files
 
+The project has two Python files that sit in the same folder:
+
+- `world.py` defines the rooms: a dictionary from room number to room
+  (Chapter 23). Each room is a dictionary with `"name"`,
+  `"description"`, `"exits"` and `"items"`.
+- `main.py` has the functions and the game loop. It reads the rooms
+  with `import world` and `world.rooms` (Chapter 25).
+
+There are two versions, each with both files:
+
+```text
+projects/04-text-adventure/
     starter/
         world.py
         main.py
     finished/
         world.py
         main.py
+```
 
-To work on the starter:
+Work in the starter. Run it from your working folder:
 
-    cd projects/04-text-adventure/starter
-    python main.py
+```bash
+python projects/04-text-adventure/starter/main.py
+```
+
+To play the finished version:
+
+```bash
+python projects/04-text-adventure/finished/main.py
+```
+
+## The starter
+
+`starter/world.py` is complete. `starter/main.py` runs as it is: it
+has the `parse` function, the game loop, and a working `quit` command
+as a model:
+
+```python
+    if verb == "quit":
+        print("Goodbye.")
+        break
+```
+
+The four functions `describe`, `go`, `show_inventory` and `take` only
+print a line saying they are not written yet. Each one has a comment
+above it that says what it must do.
+
+## Build order
+
+Write one function at a time, and run the game after each step.
+
+1. **`describe(room)`**, then add `elif verb == "look":` to the loop.
+   The game now shows the first room at the start, and `look` works.
+2. **`go(direction)`**, then the `go` command. If the player typed
+   `go` with no direction, `arg` is `""`: print `Go where?`.
+3. **`show_inventory()`**, then the `inv` command. Test it now: it
+   should say you are carrying nothing.
+4. **`take(item_name)`**, then the `take` command. Test `take torch`
+   in the clearing, then `inv`. Last, the win: when `take` returns
+   `True`, `break` out of the loop.
 
 ## Hints
 
-- The rooms dictionary maps room id (a number) to a room. Exits map a
-  direction string to the id of the room it leads to. A room's items
-  are a list of strings.
-- The player has two pieces of state: `current_room_id` (a number)
-  and `inventory` (a list of strings).
-- To parse `go north`, split it into a verb and argument:
-
-      words = command.split()
-      verb = words[0]
-      arg = " ".join(words[1:])
-
-  This keeps two-word items such as `gold coin` whole.
-
-- The win check after a successful `take` is one `if`: was it the
-  `gold coin`? If so, print the win message and `break` out of the
-  main loop.
-- In `world.py`, define the rooms dict at the top level. In `main.py`,
-  use `import world` then access `world.rooms`.
+- **Room numbers.** `world.rooms[current_room_id]` is the current
+  room. A room's `"exits"` maps a direction to a room number:
+  `{"south": 1, "east": 3}`. Moving means storing the new number in
+  `current_room_id`.
+- **`global`.** `go` assigns to `current_room_id`, so its first line
+  must be `global current_room_id` (Chapter 21a). Without it, the
+  first `go` stops with `UnboundLocalError`. `take` only changes lists,
+  with `.remove` and `.append`, so it needs no `global` line.
+- **Exit names.** A `for` loop over `room["exits"]` gives the
+  directions. Append each to a list, then `join` the list with `", "`.
+- **Taking an item.** Check with `item_name in room["items"]`, then
+  `room["items"].remove(item_name)` and `inventory.append(item_name)`.
+- **Two-word items.** `parse` turns `take gold coin` into the verb
+  `"take"` and the argument `"gold coin"`, so two-word items arrive
+  whole. It also turns the line into lower case, so `Take Torch` works.
+- **Stopping.** Ctrl + C stops the game at any time (Chapter 15).
 
 ## What you cannot use yet
 
-- Classes and `self` (chapter 26). Plain functions work on module-level
-  variables for the room and inventory — `take(item_name)`, not
-  `room.take(item)`.
-- Inheritance (chapter 27). Plain dicts and functions are enough.
+- Classes and objects (Chapters 26 and 27). Plain functions and
+  global variables for the current room and the inventory are enough:
+  `take(item_name)`, not `player.take(item)`.
+- Inheritance (Chapter 29) is not needed either.
 
 ## A stretch (optional)
 
-- Add a `read` command for signs or letters.
-- Lock one exit until a specific item is carried (e.g. the
-  `gold coin` is only reachable if the player has the `torch`).
-- Add an enemy that blocks an exit until the player uses a `sword`.
+- Add a `read` command that prints the text of a sign or letter.
+  Store the text in the room's dictionary, for example under a
+  `"sign"` key.
+- Lock one exit until the player carries a certain item: for example,
+  `go down` from the cave works only when `"torch"` is in the
+  inventory, and otherwise prints `It is too dark to go down.`
+- Add a `sword` to the Forest Path's items, and a troll that blocks
+  the way down from the cave until the player types `use sword`.
 
 None of these are required to finish the project.
 
 ## Done?
 
-When you can walk through every room, pick up the items in order,
-and trigger the win on the gold coin, the project is complete.
-Move on to
-[Chapter 26 — Methods and self](26-methods-and-self.html), the
-first chapter that introduces Python classes directly.
+When you can walk through every room, pick up the items, and win by
+taking the gold coin, the project is complete. Move on to
+[Chapter 26 — Classes and objects](26-classes-and-objects.html), the
+first chapter about Python classes.

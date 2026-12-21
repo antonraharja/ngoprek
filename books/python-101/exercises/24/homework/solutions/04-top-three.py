@@ -1,8 +1,11 @@
-# Homework 24 solution, challenge: top three.
+# Homework 24, challenge -- solution: Top three.
+#
 # Run with: python exercises/24/homework/solutions/04-top-three.py
 
-scores = [30, 12, 45, 7, 24, 50]
-scores.sort(reverse=True)
+scores = [30, -5, 12, 45, 7, -1, 24, 50]
 
-top = scores[:3]
-print(" ".join(str(n) for n in top))
+valid = [s for s in scores if s >= 0]
+valid.sort(reverse=True)
+
+top = valid[:3]
+print(" ".join([str(s) for s in top]))

@@ -7,7 +7,8 @@ File solusi `.py` ada di `exercises/18/homework/solutions/`.
 **Soal.** Cetak 1 sampai 20 dengan loop `while`.
 
 **Cara memikirkannya.** Loop `while` membutuhkan nilai awal, kondisi berhenti,
-dan pembaruan. Mulai dari 1, berhenti setelah 20, tambahkan 1 setiap kali.
+dan pembaruan. Mulai dari 1, lanjutkan selama angkanya paling besar 20,
+tambahkan 1 setiap putaran.
 
 **Solusi.**
 
@@ -18,18 +19,31 @@ while i <= 20:
     i = i + 1
 ```
 
+Output di bawah ini tidak menampilkan baris 4 sampai 18.
+
+Output:
+
+```text
+1
+2
+3
+...
+19
+20
+```
+
 **Kesalahan umum.**
 
-- Melupakan `i = i + 1`. Kondisi tetap True selamanya, sehingga loop tidak
-  pernah berakhir.
-- Menggunakan `i < 20`, lalu melewatkan 20. `<=` menyertakan titik akhir.
+- Lupa `i = i + 1`. Kondisinya tetap True selamanya, jadi loop tidak pernah
+  berakhir. Tekan Ctrl + C untuk menghentikannya.
+- Memakai `i < 20`, lalu 20 terlewat. `<=` menyertakan titik akhirnya.
 
 ## Soal 2 — Tabel perkalian 7
 
 **Soal.** Cetak `7 * i = hasil` untuk `i` dari 1 sampai 12.
 
-**Cara memikirkannya.** Loop `for` dengan `range(1, 13)`. Setiap kali
-mencetak satu baris dari `i` dan `7 * i`.
+**Cara memikirkannya.** Loop `for` dengan `range(1, 13)`. Setiap putaran
+mencetak satu baris yang dibangun dari `i` dan `7 * i`.
 
 **Solusi.**
 
@@ -38,22 +52,39 @@ for i in range(1, 13):
     print(f"7 * {i} = {7 * i}")
 ```
 
+Output:
+
+```text
+7 * 1 = 7
+7 * 2 = 14
+7 * 3 = 21
+7 * 4 = 28
+7 * 5 = 35
+7 * 6 = 42
+7 * 7 = 49
+7 * 8 = 56
+7 * 9 = 63
+7 * 10 = 70
+7 * 11 = 77
+7 * 12 = 84
+```
+
 **Kesalahan umum.**
 
-- Menulis `range(1, 12)`. Itu berhenti di 11 dan melewatkan baris terakhir.
-  `range(start, stop)` mengecualikan `stop`, jadi gunakan `range(1, 13)` untuk
-  mencapai 12.
-- Mengacaukan `7 * i` (yang dicetak) dengan `i` (counter).
+- Menulis `range(1, 12)`. Itu berhenti di 11 dan baris terakhir terlewat.
+  `range(start, stop)` tidak menyertakan `stop`, jadi pakai `range(1, 13)`
+  untuk mencapai 12.
+- Tertukar antara `7 * i` (hasilnya) dan `i` (penghitungnya).
 
 ## Soal 3 — Berhenti di ambang batas
 
-**Soal.** Tambahkan 1, 2, 3, ... ke total. Berhenti setelah melebihi 100.
-Cetak counter dan total.
+**Soal.** Tambahkan 1, 2, 3, ... ke sebuah total. Berhenti begitu totalnya
+melebihi 100. Cetak penghitung dan totalnya.
 
-**Cara memikirkannya.** Dua variable: counter yang bertambah 1 setiap kali,
-dan total yang bertambah sebesar counter. Kondisi keluar,
-`total > 100`, cocok di dalam sebagai `if ... break`, yang sesuai untuk
-`while True:`.
+**Cara memikirkannya.** Dua variabel: penghitung yang bertambah 1 setiap
+putaran, dan total yang bertambah sebesar penghitung. Tes berhentinya,
+`total > 100`, ada di tengah blok, tepat setelah total berubah. Jadi bentuknya
+`if ... break` di dalam `while True:`.
 
 **Solusi.**
 
@@ -70,27 +101,30 @@ while True:
 print("Stopped at i =", i, "with total =", total)
 ```
 
-Untuk `i` = 1..14, jumlah `1+2+...+14 = 105` adalah total pertama yang
-melebihi 100:
+Output:
 
-    Stopped at i = 14 with total = 105
+```text
+Stopped at i = 14 with total = 105
+```
+
+`1 + 2 + ... + 13` bernilai 91, masih belum lebih dari 100. Menambahkan 14
+memberikan 105, total pertama yang lebih dari 100.
 
 **Kesalahan umum.**
 
-- Menambahkan `i = i + 1` *sebelum* menambahkan ke `total`. Itu menambahkan
-  `i` *berikutnya*, bukan yang saat ini. Urutkan dengan sengaja.
-- Menempatkan `break` setelah `i = i + 1`. Maka `i` yang dicetak adalah satu
-  lebih dari nilai yang mendorong total melewati 100. Keduanya berfungsi;
-  lakukan dengan sengaja.
+- Menulis `i = i + 1` *sebelum* menambah `total`. Yang ditambahkan jadi `i`
+  *berikutnya*, bukan yang sekarang, sehingga angka 1 terlewat.
+- Meletakkan `break` setelah `i = i + 1`. Maka `i` yang tercetak adalah 15,
+  satu lebih dari angka yang membuat totalnya melewati 100.
 
 ## Tantangan — Jumlah 1..N
 
-**Soal.** Baca `n`, jumlahkan 1..n dengan loop `for`, bandingkan dengan
-bentuk tertutup `n * (n + 1) // 2`.
+**Soal.** Baca `n`, jumlahkan 1..n dengan loop `for`, bandingkan dengan rumus
+`n * (n + 1) // 2`.
 
-**Cara memikirkannya.** Loop `for` dari `range(1, n + 1)` menambahkan setiap
-counter ke total. Bentuk tertutup untuk `n` integer positif pertama adalah
-`n * (n + 1) // 2`, trik Gauss. Cetak keduanya, pastikan sama.
+**Cara memikirkannya.** Loop `for` di atas `range(1, n + 1)` menambahkan
+setiap angka ke sebuah total. Rumus untuk jumlah `n` bilangan bulat pertama
+adalah `n * (n + 1) // 2`. Cetak keduanya dan periksa apakah sama.
 
 **Solusi.**
 
@@ -105,21 +139,39 @@ print(f"Sum from 1 to {n} is {total}")
 print("Formula gives", n * (n + 1) // 2)
 ```
 
-`//` adalah pembagian integer, sehingga kedua baris menampilkan bilangan bulat.
-Seperti yang diharapkan.
+Input:
+
+```text
+10
+```
+
+Output:
+
+```text
+Enter a positive whole number n: 10
+Sum from 1 to 10 is 55
+Formula gives 55
+```
+
+`n * (n + 1)` selalu genap, jadi floor division `//` (Bab 13) memberikan
+bilangan bulat tanpa ada yang terbuang. Dengan `/`, baris kedua akan
+menampilkan `55.0`.
 
 **Kesalahan umum.**
 
-- Menulis `range(1, n)`. Itu berhenti di `n - 1` dan memberikan jawaban yang
-  salah. Gunakan `range(1, n + 1)` untuk menyertakan `n`.
-- Melupakan menyetel `total` ke `0` sebelum loop.
-- Menulis rumus sebagai `n * n + 1 // 2`. Urutan operasi penting:
-  tanda kurung di sekitar `(n + 1)` diperlukan.
+- Menulis `range(1, n)`. Itu berhenti di `n - 1` dan jawabannya salah. Pakai
+  `range(1, n + 1)` untuk menyertakan `n`.
+- Lupa menyetel `total` ke `0` sebelum loop.
+- Menulis rumusnya sebagai `n * n + 1 // 2`. Urutan operasi berpengaruh: tanda
+  kurung di sekitar `(n + 1)` diperlukan.
 
 ## Selesai?
 
-Kamu sekarang bisa mengulangi pekerjaan dengan setiap jenis loop. Selanjutnya,
-**Nested loop** bersarang loop untuk membangun grid, dan **Pola loop** menamai
-pekerjaan yang paling sering dilakukan loop. Kemudian mini-proyek Bagian 4 —
+Sekarang kamu bisa mengulang pekerjaan dengan `while` dan `for`, berhenti
+dengan `break`, melewati putaran dengan `continue`, dan terus bertanya sampai
+input-nya valid. Berikutnya, **Nested loop** menaruh loop di dalam loop untuk
+membuat grid, dan **Pola loop** menamai pekerjaan yang paling sering dilakukan
+loop. Lalu dua mini-proyek Bagian 4,
 [Permainan Tebak Angka](project-03-number-guess.html) dan
-Batu-Gunting-Kertas — menggabungkan keputusan dan pengulangan.
+[Batu-Gunting-Kertas](project-03a-rock-paper-scissors.html), menggabungkan
+keputusan dan pengulangan.

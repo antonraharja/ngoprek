@@ -1,7 +1,9 @@
-# Chapter 07 example: print can take more than one argument.
-# Separators between arguments are spaces by default.
+# Chapter 7 example: commas and + in print.
+# Commas put a space between the pieces. + glues them together
+# exactly as they are, so you add the space yourself.
+#
+# Run with: python exercises/07/02-multiple-arguments.py
 
-print("Hello,", "world!")
-
-# To control the separator, join the strings yourself with +.
-print("Hello, " + "world!")
+print("Game", "over")
+print("Game" + "over")
+print("Game " + "over")

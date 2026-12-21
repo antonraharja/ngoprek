@@ -1,7 +1,10 @@
 # Text Adventure -- world data (starter).
 #
+# main.py in this folder imports this file.
 # Each room is a dictionary with name, description, exits, items.
-# Exits map a direction to a room id. Items is a list of strings.
+# Exits map a direction to a room number. Items is a list of strings.
+#
+# Run with: python projects/04-text-adventure/starter/main.py
 
 start_id = 1
 
@@ -26,7 +29,7 @@ rooms = {
     },
     4: {
         "name": "Treasure Chamber",
-        "description": "Crystals glitter on the walls. A stone pedestal stands in the centre.",
+        "description": "Crystals glitter on the walls. A stone pedestal stands in the center.",
         "exits": {"up": 3},
         "items": ["gold coin"],
     },

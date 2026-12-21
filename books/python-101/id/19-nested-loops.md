@@ -1,14 +1,14 @@
 # 19. Nested loop
 
-Sebuah loop mengulang sebuah blok. Bagaimana jika blok itu menyimpan loop
-*lain*? Itulah **nested loop**: yang dalam berjalan sepenuhnya di *setiap*
-giliran yang luar. Keduanya membangun grid, tabel, apa pun yang memiliki
-baris dan kolom.
+Sebuah loop mengulang sebuah blok. Bagaimana jika blok itu berisi loop *lain*?
+Itulah **nested loop**: loop dalam berjalan sampai habis pada *setiap* putaran
+loop luar. Nested loop membangun grid, tabel, dan apa saja yang punya baris dan
+kolom.
 
 ## Sebuah loop di dalam loop
 
-Letakkan satu `for` di dalam yang lain. Loop dalam selesai sebelum yang luar
-bergerak:
+Letakkan satu `for` di dalam `for` lain. Loop dalam selesai dulu sebelum loop
+luar lanjut:
 
 ```python
 for outer in range(1, 4):
@@ -18,27 +18,39 @@ for outer in range(1, 4):
 
 Output:
 
-    1 1
-    1 2
-    2 1
-    2 2
-    3 1
-    3 2
+```text
+1 1
+1 2
+2 1
+2 2
+3 1
+3 2
+```
 
-Ikuti urutannya. Selagi `outer` adalah `1`, loop dalam berjalan (`1`, `2`).
-Kemudian `outer` menjadi `2` dan berjalan lagi. Itu `3 × 2 = 6` kali jalan.
+Ikuti urutannya. Selama `outer` bernilai `1`, loop dalam berjalan melalui `1`
+dan `2`. Lalu `outer` menjadi `2` dan loop dalam berjalan lagi dari awal. Itu
+`3 × 2 = 6` kali `print` berjalan.
 
 ::: warn
-Berikan dua variable loop **nama yang berbeda**. Jika keduanya bernama `i`,
-loop dalam akan menimpa counter yang luar. `row`/`col` atau `i`/`j` adalah
-pasangan yang umum.
+Beri kedua variabel loop nama yang **berbeda**. Kalau keduanya `i`, loop luar
+tetap berjalan tiga putaran penuh, karena `for` mengambil angka berikutnya dari
+range, bukan dari `i`. Tetapi setelah loop dalam selesai, `i` berisi nilai
+terakhir loop dalam, jadi baris setelah loop dalam yang memakai `i` mendapat
+angka yang salah. `row`/`col` atau `i`/`j` adalah pasangan yang umum.
+:::
+
+::: try-this
+Buka `exercises/19/02-same-name.py`. Kedua loop memakai `i`. Jalankan dan
+lihat baris yang tercetak setelah setiap loop dalam. Lalu ganti nama variabel
+luar menjadi `row`, cetak `row` di baris itu, dan jalankan lagi.
 :::
 
 ## Membangun satu baris sekaligus
 
-Satu nilai per baris jarang cocok untuk grid. Trik yang biasa: loop **luar**
-menangani baris; loop **dalam** membangun satu string, dicetak ketika baris
-selesai:
+Satu nilai per baris jarang cocok untuk grid. Triknya: loop **luar** menangani
+baris; loop **dalam** membangun satu string, yang dicetak ketika barisnya
+selesai. `"\t"` adalah karakter tab dari Bab 12; karakter ini menyejajarkan
+angka-angka dalam kolom.
 
 ```python
 for row in range(1, 4):
@@ -48,24 +60,29 @@ for row in range(1, 4):
     print(line)
 ```
 
-Output (grid perkalian 3×3):
+Hasilnya adalah grid perkalian 3×3.
 
-    1       2       3
-    2       4       6
-    3       6       9
+Output:
 
-Perhatikan `line = ""` berada *di dalam* loop luar tapi *di luar* loop dalam.
-Ia mereset setiap baris, terisi di loop dalam, lalu dicetak.
+```text
+1	2	3	
+2	4	6	
+3	6	9	
+```
+
+Perhatikan `line = ""` berada *di dalam* loop luar tetapi *di luar* loop
+dalam. String itu mulai kosong untuk setiap baris, terisi di loop dalam, dan
+dicetak setelahnya.
 
 ::: try-this
-Buka `exercises/19/01-grid.py`. Program ini mencetak grid 3×3. Ubah hanya
-dua range untuk membuatnya 5×5.
+Buka `exercises/19/01-grid.py`. Ubah `row * col` menjadi `row + col` untuk
+membuat grid penjumlahan. Angka mana yang paling sering muncul?
 :::
 
 ## Segitiga dengan range dalam yang berubah
 
-Range dalam bisa bergantung pada variable luar. Jalankan dari `1` ke `row`
-dan kamu mendapatkan segitiga:
+Range dalam bisa bergantung pada variabel luar. Jalankan dari `1` sampai `row`
+dan kamu mendapat segitiga:
 
 ```python
 for row in range(1, 5):
@@ -77,19 +94,21 @@ for row in range(1, 5):
 
 Output:
 
-    *
-    **
-    ***
-    ****
+```text
+*
+**
+***
+****
+```
 
-Baris 1 menjalankan `range(1, 2)` — sekali; baris 4 menjalankan
-`range(1, 5)` — empat kali. Bentuknya muncul dari matematikanya.
+Baris 1 menjalankan `range(1, 2)`, sekali; baris 4 menjalankan `range(1, 5)`,
+empat kali. Bentuknya muncul dari angka-angkanya.
 
-## Berapa kali isi loop berjalan?
+## Berapa kali bloknya berjalan?
 
-Kalikan hitungannya. Loop luar 10 di sekitar loop dalam 10 menjalankan isi
-loop `10 × 10 = 100` kali. Pertumbuhannya cepat: tiga loop masing-masing 100
-adalah satu juta kali jalan. Kuat, jadi perhatikan angkanya.
+Kalikan jumlahnya. Loop luar 10 kali yang membungkus loop dalam 10 kali
+menjalankan blok dalam `10 × 10 = 100` kali. Angkanya cepat membesar: tiga
+nested loop masing-masing 100 kali menjalankan blok terdalam sejuta kali.
 
 ## Pekerjaan Rumah
 
@@ -99,11 +118,13 @@ File pekerjaan rumah ada di `exercises/19/homework/`.
 ### Soal 1 — Persegi panjang tanda pagar
 
 Buka `exercises/19/homework/01-rectangle.py`. Dengan nested loop, cetak
-sebuah persegi panjang `#` lebar 5 dan tinggi 3:
+persegi panjang `#` selebar 5 dan setinggi 3:
 
-    #####
-    #####
-    #####
+```text
+#####
+#####
+#####
+```
 
 ### Soal 2 — Pasangan koordinat
 
@@ -113,16 +134,15 @@ seterusnya. Sembilan baris.
 
 ### Soal 3 — Tabel perkalian
 
-Buka `exercises/19/homework/03-times-table.py`. Cetak grid perkalian penuh
-dari `1×1` sampai `5×5`: lima baris berisi lima angka yang dipisahkan tab
-masing-masing.
+Buka `exercises/19/homework/03-times-table.py`. Cetak grid perkalian lengkap
+dari `1×1` sampai `5×5`: lima baris berisi masing-masing lima angka, dengan tab
+setelah setiap angka.
 
 ### Tantangan — Segitiga siku-siku
 
-Buka `exercises/19/homework/04-triangle.py`. Cetak segitiga siku-siku dari
-`*` setinggi 6 baris, di mana baris `n` memiliki `n` bintang. Sebagai
-tantangan tambahan, balik terbalik (6 bintang di baris pertama, 1 di yang
-terakhir).
+Buka `exercises/19/homework/04-triangle.py`. Cetak segitiga siku-siku dari `*`
+setinggi 6 baris, di mana baris `n` punya `n` bintang. Sebagai tambahan, lalu
+cetak terbalik (6 bintang di baris pertama, 1 di baris terakhir).
 :::
 
 Buntu atau sudah selesai? Buka
