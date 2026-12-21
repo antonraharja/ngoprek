@@ -1,8 +1,8 @@
 # Mini-proyek Bagian 9: Papan Skor Web
 
-Ini proyek terakhir di Bagian 9. Proyek ini memakai sedikit dari semuanya: tipe yang menjaga aturannya seperti di Bab 30, error seperti di Bab 21, pengurutan dengan fungsi bernama
-seperti di Bab 28, error yang dibungkus seperti di Bab 33, form seperti di Bab 42, template seperti di Bab 43, serta JSON dan mutex seperti di Bab 44. Tidak ada yang baru di
-dalamnya.
+Ini proyek terakhir di Bagian 9. Proyek ini memakai sedikit dari semuanya: tipe yang menjaga aturannya seperti di Bab 30, error seperti di Bab 21a, pengurutan dengan fungsi bernama
+seperti di Bab 28, error yang dibungkus seperti di Bab 33, form seperti di Bab 42, template seperti di Bab 43, serta JSON dan mutex seperti di Bab 44. Tabel HTML dan field form tersembunyi ada di Bab 41
+dan 42.
 
 ## Apa yang harus dibuat
 
@@ -24,7 +24,9 @@ Aturan yang harus selalu benar:
 Ketika form berhasil, jawabannya status 303 dan redirect ke `/`. Ketika melanggar aturan, papan ditampilkan lagi dengan pesan, dan dengan status 400. Pemain yang tidak dikenal
 mendapat status 404. Penyimpanan yang gagal mendapat status 500, dan papan tetap seperti semula.
 
-Dari jalan yang sebenarnya, dengan tiga pemain, inilah nama dan skor di halaman:
+Dari jalan yang sebenarnya, dengan tiga pemain, inilah nama dan skor di halaman.
+
+Output:
 
     <td>Ada</td>
     <td>90</td>
@@ -35,31 +37,111 @@ Dari jalan yang sebenarnya, dengan tiga pemain, inilah nama dan skor di halaman:
 
 Response-nya:
 
-    curl.exe -i -d "name=Keiko" http://localhost:8080/players
+Windows:
+
+```bash
+curl.exe -i -d "name=Keiko" http://localhost:8080/players
+```
+
+Ubuntu:
+
+```bash
+curl -i -d "name=Keiko" http://localhost:8080/players
+```
+
+Output:
+
     HTTP/1.1 400 Bad Request
     <p class="error">Keiko is already on the board.</p>
 
-    curl.exe -i -d "name=Keiko&points=abc" http://localhost:8080/points
+Windows:
+
+```bash
+curl.exe -i -d "name=Keiko&points=abc" http://localhost:8080/points
+```
+
+Ubuntu:
+
+```bash
+curl -i -d "name=Keiko&points=abc" http://localhost:8080/points
+```
+
+Output:
+
     HTTP/1.1 400 Bad Request
     <p class="error">Points must be a whole number.</p>
 
-    curl.exe -i -d "name=Keiko&points=5000" http://localhost:8080/points
+Windows:
+
+```bash
+curl.exe -i -d "name=Keiko&points=5000" http://localhost:8080/points
+```
+
+Ubuntu:
+
+```bash
+curl -i -d "name=Keiko&points=5000" http://localhost:8080/points
+```
+
+Output:
+
     HTTP/1.1 400 Bad Request
     <p class="error">Points must be from -1000 to 1000, and not 0.</p>
 
-    curl.exe -i -d "name=Keiko&points=-50" http://localhost:8080/points
+Windows:
+
+```bash
+curl.exe -i -d "name=Keiko&points=-50" http://localhost:8080/points
+```
+
+Ubuntu:
+
+```bash
+curl -i -d "name=Keiko&points=-50" http://localhost:8080/points
+```
+
+Output:
+
     HTTP/1.1 400 Bad Request
     <p class="error">Keiko has 40 points, so cannot lose 50.</p>
 
-    curl.exe -i -d "name=Nobody&points=5" http://localhost:8080/points
+Windows:
+
+```bash
+curl.exe -i -d "name=Nobody&points=5" http://localhost:8080/points
+```
+
+Ubuntu:
+
+```bash
+curl -i -d "name=Nobody&points=5" http://localhost:8080/points
+```
+
+Output:
+
     HTTP/1.1 404 Not Found
     <p class="error">There is no player with that name.</p>
 
-    curl.exe -i -d "name=Keiko&points=-10" http://localhost:8080/points
+Windows:
+
+```bash
+curl.exe -i -d "name=Keiko&points=-10" http://localhost:8080/points
+```
+
+Ubuntu:
+
+```bash
+curl -i -d "name=Keiko&points=-10" http://localhost:8080/points
+```
+
+Output:
+
     HTTP/1.1 303 See Other
     Location: /
 
-Nama seperti `<i>x</i>` ditampilkan sebagai teks:
+Nama seperti `<i>x</i>` ditampilkan sebagai teks.
+
+Output:
 
     <td>&lt;i&gt;x&lt;/i&gt;</td>
     <input type="hidden" name="name" value="&lt;i&gt;x&lt;/i&gt;">
@@ -85,17 +167,23 @@ Kedua versi ada di `projects/web-scoreboard/`:
 
 Untuk mengerjakan starter, masuk ke foldernya dan pakai `go run .`:
 
-    cd projects/web-scoreboard/starter
-    go run .
+```bash
+cd projects/web-scoreboard/starter
+go run .
+```
 
 Untuk menjalankan versi yang sudah selesai:
 
-    cd projects/web-scoreboard/finished
-    go run .
+```bash
+cd projects/web-scoreboard/finished
+go run .
+```
 
-Untuk kembali ke `go-work` sesudahnya:
+Untuk kembali ke folder `Go`-mu sesudahnya:
 
-    cd ../../..
+```bash
+cd ../../..
+```
 
 Program ini membaca `templates/board.html`, serta membaca dan menulis `scores.json`, keduanya relatif terhadap folder tempat dia berjalan. File data muncul di sebelah `main.go` saat
 pemain pertama ditambahkan. Hapus untuk memulai dengan papan kosong.
@@ -257,7 +345,7 @@ var ErrNotSaved = errors.New("could not save")
 ```
 
 `errors.Is(err, scoreboard.ErrUnknownPlayer)` lalu mengetahui yang mana. Teksnya untuk programmer, seperti kata Bab 33, jadi handler menampilkan pesannya sendiri kepada pengunjung untuk
-masing-masing. Error lainnya, seperti `Please enter a name.`, ditulis untuk pengunjung dan ditampilkan apa adanya. `ErrNotSaved` sebaiknya membawa alasannya juga, jadi bungkus dengan `%w`:
+masing-masing. Error lainnya, seperti `Please enter a name.`, ditulis untuk pengunjung dan ditampilkan apa adanya. Karena itu error tersebut diawali huruf kapital dan diakhiri titik, tidak seperti aturan di Bab 33. `ErrNotSaved` sebaiknya membawa alasannya juga, jadi bungkus dengan `%w`:
 
 ```go
 err := save(b.filename, updated)
@@ -267,24 +355,28 @@ if err != nil {
 ```
 
 `errors.Is` tetap menemukan `ErrNotSaved` di dalam error baru itu. Kegagalan menyimpan yang sebenarnya mencetak ini di terminal, dan pengunjung
-hanya mendapat pesan pendek dengan status 500:
+hanya mendapat pesan pendek dengan status 500.
 
-    Save error: could not save: open scores.json.tmp: permission denied
+Output:
 
-Di Windows, akhir pesan itu berbeda susunan katanya.
+    Save error: could not save: open scores.json.tmp: Access is denied.
+
+Di Ubuntu, pesan itu diakhiri dengan `permission denied`.
 
 ## Tantangan lebih besar (opsional)
 
 - **Hapus pemain.** Tambahkan `POST /players/remove`, dengan form kecil di setiap baris.
 - **Halaman pemain.** Tambahkan `GET /players/{name}`, memakai `r.PathValue`, dan tautan dari papan. Untuk membuat tautan, tulis `<a href="/players/{{.Name}}">`, dan coba test dengan nama yang
   memuat spasi.
-- **Peringkat.** Tampilkan `1`, `2`, `3` di baris-barisnya. `{{range $i, $player := .Players}}` memberikan indeks, dan field di dalam struct bisa menyimpan peringkatnya.
+- **Peringkat.** Tampilkan `1`, `2`, `3` di baris-barisnya. `{{range $i, $player := .Players}}` memberikan indeks,
+  dihitung dari 0, seperti di "Indeks di dalam range" di Bab 43. Template tidak bisa menambahkan 1 ke indeks itu,
+  jadi beri `Player` field `Rank` dan isi di Go sebelum `Execute`.
 - **Riwayat.** Beri setiap pemain daftar perubahan yang lalu, dan tampilkan di halaman pemain.
-- **Testing.** Tulis `scoreboard/scoreboard_test.go`, seperti di Bab 34, dengan test berbentuk tabel untuk `AddPoints` dan file papan di `t.TempDir()`.
+- **Testing.** Tulis `scoreboard/scoreboard_test.go`, seperti di Bab 34 dan 34a, dengan test berbentuk tabel untuk `AddPoints` dan file papan di `t.TempDir()`.
 
 Tidak ada yang wajib supaya proyek ini selesai.
 
 ## Selesai?
 
 Ketika pemain bisa ditambahkan dan skor bisa diubah, urutannya benar, input yang buruk mendapat pesan yang berguna dengan status yang tepat, dan papan bertahan setelah server dimulai ulang,
-Bagian 9 selesai. Lanjut ke [Bab 45 — Membangun API JSON](45-json-api.html), awal dari Bagian 10.
+Bagian 9 selesai. Lanjut ke [Bab 45 — JSON masuk dan keluar](45-json-api.html), awal dari Bagian 10.

@@ -1,4 +1,4 @@
-// Homework 31, challenge: A folder report. Solution.
+// Homework 31a, challenge: A folder report. Solution.
 //
 // Run with: go run exercises/31/homework/solutions/04-folder-report.go
 

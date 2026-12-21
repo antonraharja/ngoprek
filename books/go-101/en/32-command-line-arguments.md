@@ -2,14 +2,24 @@
 
 The programs in Chapter 31 had their file names written into the code. To count the
 lines of a different file, you had to edit the program. Real tools do not work like
-that. You tell them what to do when you run them:
+that. You tell them what to do when you run them.
 
-    .\wc.exe notes.txt
+Windows:
+
+```bash
+.\wc.exe notes.txt
+```
+
+Ubuntu:
+
+```bash
+./wc notes.txt
+```
 
 Everything after the program's name is a **command-line argument**. This chapter
 shows how a Go program reads them, how it reports problems the way other tools do,
 how it reads text piped into it from another command, and how to turn it into a
-`.exe` you can run without `go run`.
+program file you can run without `go run`.
 
 ## os.Args
 
@@ -27,7 +37,9 @@ for i, arg := range os.Args[1:] {
 
 Run it with three arguments after the file name:
 
-    go run exercises/32/01-args.go hello "two words" 42
+```bash
+go run exercises/32/01-args.go hello "two words" 42
+```
 
 Output:
 
@@ -37,13 +49,20 @@ Output:
     2: two words
     3: 42
 
+On Ubuntu the first line is `Program: 01-args`: programs there have no `.exe` at the
+end of their name.
+
 - `os.Args[0]` is always the program itself. `go run` builds the program into a
-  folder of its own, so the full path is long. `filepath.Base` from Chapter 31 keeps
+  folder of its own, so the full path is long. `filepath.Base` from Chapter 31a keeps
   only the last part.
 - The arguments you typed start at `os.Args[1]`. `os.Args[1:]` is the slice of just
   those, as in Chapter 22.
 - The terminal splits the line at spaces. Quotes keep words together: `"two words"`
   arrives as one argument, without the quotes.
+- Inside double quotes, both PowerShell and Ubuntu's terminal treat `$` as the start
+  of a variable, so `"pay $5"` arrives as `pay `. Single quotes keep the text exactly
+  as typed on both systems: `'pay $5'`. In PowerShell the backtick `` ` `` is special
+  inside double quotes too.
 - Every argument is a string, even `42`. To use it as a number, convert it with
   `strconv.Atoi`, and check the error, as with anything a user types.
 
@@ -80,11 +99,21 @@ func main() {
 `fmt.Fprintln(os.Stderr, ...)` is the `fmt.Fprintln` from Chapter 31, writing to
 standard error instead of a file. Two runs:
 
-    go run exercises/32/02-greet.go Keiko Arif
+```bash
+go run exercises/32/02-greet.go Keiko Arif
+```
+
+Output:
+
     Hello, Keiko!
     Hello, Arif!
 
-    go run exercises/32/02-greet.go
+```bash
+go run exercises/32/02-greet.go
+```
+
+Output:
+
     usage: greet NAME...
     exit status 1
 
@@ -101,10 +130,11 @@ Most tools follow these rules, and yours should too:
 | `1` | It failed: a file was missing, the input was bad. |
 | `2` | It was run the wrong way: an unknown flag, a missing argument. |
 
-In PowerShell, `$LASTEXITCODE` holds the exit code of the last program. With `go run`
-it is always `1` after a failure, because it is the exit code of `go` itself. The
-`exit status` line shows your program's real code. Once you build an `.exe`, at the
-end of this chapter, `$LASTEXITCODE` shows the program's own code.
+In PowerShell, `$LASTEXITCODE` holds the exit code of the last program. In Ubuntu's
+terminal, `echo $?` prints it. With `go run` it is always `1` after a failure, because
+it is the exit code of `go` itself. The `exit status` line shows your program's real
+code. Once you build the program into a file of its own, at the end of this chapter,
+the exit code is the program's own.
 
 ::: warn
 `os.Exit` ends the program at once. Deferred calls do **not** run.
@@ -119,11 +149,13 @@ func main() {
 }
 ```
 
+Output:
+
     Stopping with exit code 3
     exit status 3
 
 A deferred `Flush` or `Close` would be skipped too, and the end of a file could be
-lost. Call `os.Exit` only in `main`, after the work is finished. Chapter 33 shows a
+lost. Call `os.Exit` only in `main`, after the work is finished. Chapter 33a shows a
 tidy way to arrange that.
 :::
 
@@ -157,14 +189,29 @@ yet, so there is nothing to return but a place where the value will be.
 `flag.Parse()` reads `os.Args` and fills in those places. After it, `*name` is the
 value. Some runs:
 
-    go run exercises/32/04-flags.go
+```bash
+go run exercises/32/04-flags.go
+```
+
+Output:
+
     Hello, World!
 
-    go run exercises/32/04-flags.go -name Keiko -times 2 -shout
+```bash
+go run exercises/32/04-flags.go -name Keiko -times 2 -shout
+```
+
+Output:
+
     HELLO, KEIKO!
     HELLO, KEIKO!
 
-    go run exercises/32/04-flags.go -name=Arif
+```bash
+go run exercises/32/04-flags.go -name=Arif
+```
+
+Output:
+
     Hello, Arif!
 
 A flag's value can follow after a space or after `=`. A bool flag is different: `-shout`
@@ -172,7 +219,12 @@ alone means `true`, and to give a value you must use `=`, as in `-shout=false`.
 
 The `flag` package also writes the help for you. Run the program with `-h`:
 
-    go run exercises/32/04-flags.go -h
+```bash
+go run exercises/32/04-flags.go -h
+```
+
+Output:
+
     Usage of C:\Users\Keiko\AppData\Local\go-build\...\04-flags.exe:
       -name string
         	who to greet (default "World")
@@ -181,16 +233,28 @@ The `flag` package also writes the help for you. Run the program with `-h`:
       -times int
         	how many times to greet (default 1)
 
+On Ubuntu the first line shows a different long path, without `.exe`.
+
 And it handles mistakes. An unknown flag, or a value of the wrong type, prints the
 problem and the same help, and exits with code 2:
 
-    go run exercises/32/04-flags.go -nmae Keiko
+```bash
+go run exercises/32/04-flags.go -nmae Keiko
+```
+
+Output:
+
     flag provided but not defined: -nmae
     Usage of C:\Users\Keiko\AppData\Local\go-build\...\04-flags.exe:
     ...
     exit status 2
 
-    go run exercises/32/04-flags.go -times abc
+```bash
+go run exercises/32/04-flags.go -times abc
+```
+
+Output:
+
     invalid value "abc" for flag -times: parse error
     ...
 
@@ -238,11 +302,21 @@ func main() {
 with `slices.SortFunc`. `flag.PrintDefaults()` prints the list of flags, the bottom
 part of the help. In a usage line, `[flags]` in square brackets means "optional".
 
-    go run exercises/32/05-usage.go -shout Keiko Arif
+```bash
+go run exercises/32/05-usage.go -shout Keiko Arif
+```
+
+Output:
+
     HELLO, KEIKO!
     HELLO, ARIF!
 
-    go run exercises/32/05-usage.go
+```bash
+go run exercises/32/05-usage.go
+```
+
+Output:
+
     usage: greet [flags] NAME...
     Greets each NAME. Flags:
       -shout
@@ -252,7 +326,12 @@ part of the help. In a usage line, `[flags]` in square brackets means "optional"
 Flags must come **before** the other arguments. The `flag` package stops looking for
 flags at the first argument that is not one:
 
-    go run exercises/32/05-usage.go Keiko -shout
+```bash
+go run exercises/32/05-usage.go Keiko -shout
+```
+
+Output:
+
     Hello, Keiko!
     Hello, -shout!
 
@@ -321,24 +400,54 @@ which puts the second argument between the words, and appends the line to the fi
 with `os.OpenFile` as in Chapter 31. `readNotes` reads the lines with a scanner, and
 a missing file means no notes yet. A session:
 
-    go run exercises/32/06-notes.go add Buy rice
+```bash
+go run exercises/32/06-notes.go add Buy rice
+```
+
+Output:
+
     Added: Buy rice
 
-    go run exercises/32/06-notes.go add "Call Arif"
+```bash
+go run exercises/32/06-notes.go add "Call Arif"
+```
+
+Output:
+
     Added: Call Arif
 
-    go run exercises/32/06-notes.go add Water the plants
+```bash
+go run exercises/32/06-notes.go add Water the plants
+```
+
+Output:
+
     Added: Water the plants
 
-    go run exercises/32/06-notes.go list -last 2
+```bash
+go run exercises/32/06-notes.go list -last 2
+```
+
+Output:
+
     2. Call Arif
     3. Water the plants
 
-    go run exercises/32/06-notes.go add
+```bash
+go run exercises/32/06-notes.go add
+```
+
+Output:
+
     error: add needs the text of the note
     exit status 1
 
-    go run exercises/32/06-notes.go delete 1
+```bash
+go run exercises/32/06-notes.go delete 1
+```
+
+Output:
+
     unknown command "delete"
     usage:
       notes add TEXT...      add a note
@@ -354,17 +463,33 @@ there are. Add it to the usage text too.
 
 Chapter 15 read what the user typed from `os.Stdin`, **standard input**. Standard
 input does not have to be the keyboard. In a **pipe**, written with `|`, the output
-of one command becomes the standard input of the next:
+of one command becomes the standard input of the next.
 
-    Get-Content exercises/31/poem.txt | go run exercises/32/07-wc.go
+Windows:
 
-`Get-Content` is the PowerShell command that prints a file. Here its output never
-reaches the screen: it goes into the program's standard input. A tool that reads
-standard input when it is given no file names works in pipes, which is how small
-tools get combined into bigger jobs.
+```bash
+Get-Content exercises/31/poem.txt | go run exercises/32/07-wc.go
+```
+
+Ubuntu:
+
+```bash
+cat exercises/31/poem.txt | go run exercises/32/07-wc.go
+```
+
+`Get-Content` is the PowerShell command that prints a file, and `cat` does the same
+on Ubuntu. Here its output never reaches the screen: it goes into the program's
+standard input. A tool that reads standard input when it is given no file names works
+in pipes, which is how small tools get combined into bigger jobs.
+
+::: note
+Windows PowerShell 5.1, which Windows 11 opens by default, sends text into a pipe as
+plain ASCII, so a letter such as `é` arrives as `?`. Ubuntu's terminal, and PowerShell
+7 if you install it, pass such letters through unchanged.
+:::
 
 `exercises/32/07-wc.go` counts lines, words and characters, like a tool called `wc`
-("word count") that Linux and macOS have. Here is the counting function:
+("word count") that Ubuntu has. Here is the counting function:
 
 ```go
 type counts struct {
@@ -452,61 +577,167 @@ function per file closes each one as soon as it is done.
 
 Three runs, with a file, with a file that does not exist, and in a pipe:
 
-    go run exercises/32/07-wc.go exercises/31/poem.txt
+```bash
+go run exercises/32/07-wc.go exercises/31/poem.txt
+```
+
+Output:
+
          7     39    192 exercises/31/poem.txt
 
-    go run exercises/32/07-wc.go exercises/31/poem.txt nothing.txt
+```bash
+go run exercises/32/07-wc.go exercises/31/poem.txt nothing.txt
+```
+
+Output:
+
          7     39    192 exercises/31/poem.txt
     wc: open nothing.txt: The system cannot find the file specified.
     exit status 1
 
-    Get-Content exercises/31/poem.txt | go run exercises/32/07-wc.go
+On Ubuntu the error line reads `wc: open nothing.txt: no such file or directory`.
+
+Windows:
+
+```bash
+Get-Content exercises/31/poem.txt | go run exercises/32/07-wc.go
+```
+
+Ubuntu:
+
+```bash
+cat exercises/31/poem.txt | go run exercises/32/07-wc.go
+```
+
+Output:
+
          7     39    192
 
 Run it with no file and no pipe, and it waits for you to type. Type a few lines, then
-press **Ctrl + Z** and **Enter** to end the input, as in Chapter 21.
+end the input as in Chapter 21a: **Ctrl + Z** then **Enter** on Windows, **Ctrl + D**
+on Ubuntu.
 
-## Building a .exe
+## Building a program file
 
-`go run` compiles the program, runs it, and throws the compiled copy away, as Chapter
-07 explained. To keep it, use `go build`:
+`go run` compiles the program and runs it, but leaves no compiled copy in your folder,
+as Chapter 7 explained. To keep one, use `go build`. On Windows a program file ends in
+`.exe`; on Ubuntu it has no extension.
 
-    go build -o wc.exe exercises/32/07-wc.go
+Windows:
 
-`-o wc.exe` names the output file. Nothing is printed when it works, and `wc.exe`
-appears in `go-work`. It is a complete program: you can copy it to another Windows
-computer and run it there, with no Go installed. Run it with `.\` in front, which
-tells PowerShell to look in the current folder:
+```bash
+go build -o wc.exe exercises/32/07-wc.go
+```
 
-    .\wc.exe exercises\31\poem.txt
+Ubuntu:
+
+```bash
+go build -o wc exercises/32/07-wc.go
+```
+
+`-o` names the output file. Nothing is printed when it works, and `wc.exe` or `wc`
+appears in your `Go` folder. It is a complete program: you can copy it to another
+computer with the same system and run it there, with no Go installed. Run it with `.\`
+in front on Windows, or `./` on Ubuntu, which tells the terminal to look in the
+current folder.
+
+Windows:
+
+```bash
+.\wc.exe exercises\31\poem.txt
+```
+
+Output:
+
          7     39    192 exercises\31\poem.txt
 
-    Get-Content exercises\31\poem.txt | .\wc.exe
+Ubuntu:
+
+```bash
+./wc exercises/31/poem.txt
+```
+
+Output:
+
+         7     39    192 exercises/31/poem.txt
+
+The pipe works the same way.
+
+Windows:
+
+```bash
+Get-Content exercises\31\poem.txt | .\wc.exe
+```
+
+Ubuntu:
+
+```bash
+cat exercises/31/poem.txt | ./wc
+```
+
+Output:
+
          7     39    192
 
 Without the `.\`, PowerShell does not look in the current folder, and says that the
-term `wc.exe` is not recognized.
+term `wc.exe` is not recognized. Without the `./`, Ubuntu runs its own `wc` tool
+instead of yours, which prints different numbers.
 
 Now the exit code is the program's own, and stdout and stderr can be told apart.
-`>` sends standard output to a file. Standard error still comes to the screen:
+`>` sends standard output to a file, on both systems. Standard error still comes to
+the screen.
 
-    .\wc.exe exercises\31\poem.txt nothing.txt > counts.txt
+Windows:
+
+```bash
+.\wc.exe exercises\31\poem.txt nothing.txt > counts.txt
+```
+
+Output:
+
     wc: open nothing.txt: The system cannot find the file specified.
 
-    $LASTEXITCODE
+Ubuntu:
+
+```bash
+./wc exercises/31/poem.txt nothing.txt > counts.txt
+```
+
+Output:
+
+    wc: open nothing.txt: no such file or directory
+
+Then ask for the exit code.
+
+Windows:
+
+```bash
+$LASTEXITCODE
+```
+
+Ubuntu:
+
+```bash
+echo $?
+```
+
+Output:
+
     1
 
 `counts.txt` holds the line for the poem, and the error did not end up in it. That is
 the whole point of standard error: problems stay visible even when the results go
-somewhere else.
+somewhere else. Windows PowerShell 5.1 saves a file made with `>` as UTF-16, which VS
+Code opens fine but some other tools do not. Ubuntu saves the text as it was printed.
 
-After a change to the code, build again. The `.exe` is a copy of the program at the
-moment you built it. Chapter 47 covers building properly: version numbers, smaller
-files, and building for Linux.
+After a change to the code, build again. The program file is a copy of the program at
+the moment you built it. Chapter 47b covers building properly: version numbers, smaller
+files, and building for the other system.
 
 ::: try-this
-Build `exercises/32/05-usage.go` as `greet.exe`. Run `.\greet.exe -h`, and see that
-the help no longer starts with a long path, because your own `usage` prints it.
+Build `exercises/32/05-usage.go` as `greet.exe` on Windows or `greet` on Ubuntu. Run
+`.\greet.exe -h` or `./greet -h`, and see that the help no longer starts with a long
+path, because your own `usage` prints it.
 :::
 
 ## Homework
@@ -534,7 +765,7 @@ and exit with code 1.
 
 Open `exercises/32/homework/03-upper.go`. Read standard input line by line, and print
 each line in capital letters. Add a bool flag `-n` that puts the line number in front
-of each line. Try it in a pipe with `Get-Content`.
+of each line. Try it in a pipe with `Get-Content` on Windows or `cat` on Ubuntu.
 
 ### Challenge — A search tool
 
@@ -542,7 +773,8 @@ Open `exercises/32/homework/04-search.go`. Write `search [-i] WORD [FILE...]`, w
 prints every line that contains `WORD`, as `name:number: line`. With no file, it reads
 standard input. `-i` ignores upper and lower case. It exits with `0` when a line
 matched, `1` when none did, and `2` for wrong usage or a file it could not read. Build
-it as `search.exe` and try it on several files at once.
+it as `search.exe` on Windows or `search` on Ubuntu, and try it on several files at
+once.
 :::
 
 Stuck or done? Open the [homework solutions page](32-command-line-arguments-solutions.html).

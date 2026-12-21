@@ -20,7 +20,19 @@ A program that, when run:
       compares to the target.
 3. When the guess matches, prints how many attempts it took, then stops.
 
-A typical session:
+A typical session.
+
+Input:
+
+```text
+50
+25
+37
+31
+34
+```
+
+Output:
 
     I am thinking of a number between 1 and 100.
     Guess: 50
@@ -44,12 +56,15 @@ Starter and finished versions are in `projects/03-number-guess/`:
 
 Run with:
 
-    go run projects/03-number-guess/starter.go
+```bash
+go run projects/03-number-guess/starter.go
+```
 
 ## Hints
 
-- Add `"math/rand"` to the imports, then `rand.Intn(100) + 1` picks the target.
-  Call it **once**, before the loop. Inside the loop, the target stays the same.
+- `rand.IntN(100) + 1` from `"math/rand/v2"` picks the target. Write the line
+  first and save, and VS Code adds the import. Call it **once**, before the
+  loop. Inside the loop, the target stays the same.
 - A bare `for` with a `break` fits well: the body asks once, then an `if` chain
   breaks out when the player wins. The Part 1 mini-project showed this exact shape.
 - Use `if`, `else if`, `else` for the three answers, rather than a `switch`.
@@ -65,7 +80,16 @@ Run with:
 ## What about bad input?
 
 `strconv.Atoi` gives `0` for text that is not a number, as Chapter 15 said, and
-`0` is below every target. So `abc` counts as an attempt and gets `Too low.`:
+`0` is below every target. So `abc` counts as an attempt and gets `Too low.`
+
+Input:
+
+```text
+abc
+34
+```
+
+Output:
 
     I am thinking of a number between 1 and 100.
     Guess: abc
@@ -74,7 +98,7 @@ Run with:
     Correct! You got it in 2 attempts.
 
 That is acceptable for now. The first challenge below handles it by checking the
-range, and Chapter 21 shows the real error check.
+range, and Chapter 21a shows the real error check.
 
 ## What you cannot use yet
 

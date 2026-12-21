@@ -1,4 +1,4 @@
-// Homework 31, problem 3: Echo the path.
+// Homework 40, problem 3: Echo the path.
 //
 // Reply with the method and the path of the request, in a line like:
 //   GET /some/page

@@ -1,6 +1,6 @@
 # 12. String
 
-String adalah nilai yang paling sering kamu cetak. Bab 07 menunjukkan dua cara
+String adalah nilai yang paling sering kamu cetak. Bab 7 menunjukkan dua cara
 menulisnya: di antara tanda kutip ganda, `"seperti ini"`, dan di antara backtick,
 `` `seperti ini` ``. Bab ini membahas apa yang disediakan Go secara langsung untuk
 string: menggabungkan, mengukur, membaca satu posisi, memotong sebagian, dan menulis
@@ -27,9 +27,11 @@ level := 7
 fmt.Println("Level " + level)
 ```
 
+Output:
+
     invalid operation: "Level " + level (mismatched types untyped string and int)
 
-Untuk sekarang, perbaikannya adalah `fmt.Printf` dari Bab 09, yang menerima angka
+Untuk sekarang, perbaikannya adalah `fmt.Printf` dari Bab 9, yang menerima angka
 secara langsung:
 
 ```go
@@ -71,7 +73,9 @@ fmt.Println(len("é")) // 2
 ```
 
 Untuk menghitung karakter dan bukan byte, gunakan `RuneCountInString` dari package
-`unicode/utf8`. **Rune** adalah sebutan Go untuk satu karakter:
+`unicode/utf8`. **Rune** adalah sebutan Go untuk satu karakter (tepatnya, satu
+code point Unicode; beberapa karakter, seperti sebagian emoji, terdiri dari
+beberapa rune):
 
 ```go
 word := "café"
@@ -116,7 +120,7 @@ terasa salah, tapi cepat menjadi terbiasa.
 
 ## Slice
 
-**Slice** dari sebuah string memberimu sebagian isinya, sebagai string baru.
+Memotong (*slicing*) sebuah string memberimu sebagian isinya, sebagai string baru.
 Sintaksnya `s[start:stop]`, dengan `start` adalah indeks byte pertama yang kamu
 inginkan dan `stop` adalah indeks *setelah* byte terakhir:
 
@@ -140,9 +144,17 @@ fmt.Println(word[len(word)-3:]) // gon
 fmt.Println(word[len(word)-1:]) // n
 ```
 
+::: note
+Bab 22 memperkenalkan jenis nilai lain yang juga disebut **slice**, dan memakai
+kurung `[start:stop]` yang sama. Memotong string, seperti di bab ini, selalu
+menghasilkan string.
+:::
+
 Meminta posisi yang melewati akhir string adalah error yang biasanya tidak bisa
-ditangkap compiler, jadi terjadi saat program berjalan. Program berhenti dan mencetak
-pesan seperti:
+ditangkap compiler, jadi terjadi saat program berjalan. Program berhenti dengan pesan
+seperti di bawah ini.
+
+Output:
 
     panic: runtime error: slice bounds out of range [:10] with length 6
 
@@ -161,13 +173,16 @@ Dengan slice, cetak huruf pertamanya saja, lalu huruf terakhirnya saja.
 ## String tidak bisa diubah
 
 Kamu bisa memberi variabel string sebuah string baru, tapi kamu tidak bisa mengubah
-byte di dalam string:
+byte di dalam string. Pada contoh di bawah, `'D'` dengan tanda kutip tunggal adalah
+satu karakter, bukan string; Bab 15 menjelaskan tanda kutip tunggal lebih lanjut.
 
 ```go
 word := "dragon"
 word[0] = 'D'
 fmt.Println(word)
 ```
+
+Output:
 
     cannot assign to word[0] (neither addressable nor a map index expression)
 
@@ -275,5 +290,5 @@ supaya berfungsi untuk kata apa pun yang terdiri dari huruf biasa, minimal tiga 
 tanpa menghitung manual.
 :::
 
-Stuck atau sudah selesai? Buka
+Buntu atau sudah selesai? Buka
 [halaman solusi PR](12-strings-solutions.html).

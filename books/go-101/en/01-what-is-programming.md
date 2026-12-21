@@ -13,11 +13,11 @@ computer reads the steps in order, top to bottom, and does each one.
 You already know how to write a list of steps. A recipe is a list of
 steps for a person:
 
-    1. Put two slices of bread in the toaster.
-    2. Push the lever down.
-    3. Wait two minutes.
-    4. Take the bread out.
-    5. Spread butter on the toast.
+1. Put two slices of bread in the toaster.
+2. Push the lever down.
+3. Wait two minutes.
+4. Take the bread out.
+5. Spread butter on the toast.
 
 A program is the same idea, but the instructions are for a computer,
 not a person.
@@ -104,14 +104,14 @@ to write code.
 
 A person wrote these steps for "make a cup of tea":
 
-    1. Boil some water.
-    2. Get a tea bag.
-    3. Put it in a mug.
-    4. Make it the right strength.
-    5. Add milk if you want.
+1. Boil some water.
+2. Get a tea bag.
+3. Put it in a mug.
+4. Make it the right strength.
+5. Add milk if you want.
 
-Three of those steps are too vague for a computer to follow as
-written. Write the three step numbers down and, for each one,
+At least three of those steps are too vague for a computer to follow
+as written. Write down three of those step numbers and, for each one,
 explain in one sentence what the computer would *not* know how to
 do.
 
@@ -126,7 +126,7 @@ person could do it without asking a question.
 
 A program for "make pancakes" includes this step:
 
-    Pour half of the bowl's contents into the pan.
+> Pour half of the bowl's contents into the pan.
 
 If a friend doubled the recipe (so the bowl is twice as full), would
 this step still produce the right amount of pancake batter? Why or

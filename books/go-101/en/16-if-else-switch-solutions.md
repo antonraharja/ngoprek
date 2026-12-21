@@ -37,7 +37,15 @@ func main() {
 }
 ```
 
-Output, typing `7`:
+This run types `7`.
+
+Input:
+
+```text
+7
+```
+
+Output:
 
     Enter a whole number: 7
     odd
@@ -102,7 +110,7 @@ message would never show.
 
 - Writing the words `and` or `or`. Go uses `&&` and `||`, and
   `if level >= 10 and hasKey {` stops with
-  `syntax error: unexpected and, expected {`.
+  `syntax error: unexpected name and, expected {`.
 - Forgetting that `!hasKey` means *the key is missing*. Say it out loud: "not
   has key".
 
@@ -148,7 +156,15 @@ func main() {
 }
 ```
 
-Output, typing `85`:
+This run types `85`.
+
+Input:
+
+```text
+85
+```
+
+Output:
 
     Score (0-100): 85
     Grade: B
@@ -163,7 +179,7 @@ Output, typing `85`:
 
 ## Challenge — Largest of three
 
-**Problem.** Three numbers, only `if` and comparisons. Print the largest.
+**Problem.** Three numbers, only `if`, comparisons and `&&`. Print the largest.
 
 **How to think about it.** Compare them pair by pair. `a >= b` and `a >= c`
 means `a` is the largest, or tied for it. `>=` (not `>`) handles ties: if `a`
@@ -214,7 +230,7 @@ For `a := 12`, `b := 12`, `c := 5`:
 
 ## Done?
 
-The next chapter, **Boolean logic in depth**, digs into what `&&`, `||`, and
-`!` actually do, and into the rule that only a bool can go in an `if`. After
+The next chapter, **Boolean logic in depth**, teaches `&&`, `||`, and `!`
+properly, and the rule that only a bool can go in an `if`. After
 that come **loops**, the other way to make a program do something different
 each run.

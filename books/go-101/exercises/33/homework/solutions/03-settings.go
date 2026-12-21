@@ -1,4 +1,4 @@
-// Homework 33, problem 3: An error type of your own. Solution.
+// Homework 33a, problem 1: An error type of your own. Solution.
 //
 // Run with: go run exercises/33/homework/solutions/03-settings.go
 

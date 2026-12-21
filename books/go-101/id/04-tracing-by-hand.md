@@ -9,14 +9,15 @@ pernah menjalankannya.
 
 ## Menjadi komputer, pelan-pelan
 
-Di Bab 01 kamu belajar bahwa komputer mengerjakan persis apa yang diperintahkan,
+Di Bab 1 kamu belajar bahwa komputer mengerjakan persis apa yang diperintahkan,
 berurutan, dari atas ke bawah. Menelusuri adalah pekerjaan yang sama, dengan
 tangan. Baris demi baris. Jangan melompat. Jangan berasumsi. Kalau sebuah baris
 mengubah nilai, coret nilai lama dan tulis yang baru.
 
 Yang membuat cara ini bisa diandalkan adalah **tabel penelusuran** (*trace table*):
-kisi dengan satu kolom per variabel dan satu baris untuk setiap perubahan. Kamu
-mengisinya sambil membaca.
+kisi dengan satu kolom per **variabel** (nama yang dipakai program untuk
+menyimpan sebuah nilai, misalnya skor) dan satu baris untuk setiap perubahan.
+Kamu mengisinya sambil membaca.
 
 ## Contoh penelusuran
 
@@ -44,7 +45,9 @@ ada. Tabelnya, satu baris demi satu baris:
 | `a = a + 1`       | 6 | 3 | 8     |
 
 Pada `fmt.Println(total)`, tabel menunjukkan `total` bernilai 8. Pada
-`fmt.Println(a)`, tabel menunjukkan `a` bernilai 6. Jadi outputnya:
+`fmt.Println(a)`, tabel menunjukkan `a` bernilai 6. Jadi program mencetak dua baris.
+
+Output:
 
     8
     6
@@ -72,7 +75,7 @@ Baris `for` punya tiga bagian yang dipisahkan titik koma: `i := 1` berjalan seka
 di awal, `i <= n` adalah pertanyaan yang diajukan sebelum setiap putaran, dan `i++`
 menambah 1 ke `i` setelah setiap putaran. Jadi loop berjalan dengan `i`
 bernilai 1, lalu 2, 3, 4. Setiap kali, isi loop mengalikan `result` dengan
-`i` saat itu:
+`i` saat itu (`*` adalah tanda kali):
 
 | Putaran (`i`) | result sebelum | result sesudah |
 |---------------|----------------|----------------|
@@ -101,8 +104,9 @@ if score >= 90 {
 }
 ```
 
-Baca dengan suara keras: *apakah 72 setidaknya 90? Tidak, lewati. Apakah 72
-setidaknya 70? Ya, cetak `B`, lewati sisanya.* Outputnya `B`. Hanya cabang
+`>=` berarti "lebih besar dari atau sama dengan", jadi `score >= 90` bertanya
+apakah `score` setidaknya 90. Baca dengan suara keras: *apakah 72 setidaknya 90? Tidak, lewati. Apakah 72
+setidaknya 70? Ya, cetak `B`, lewati sisanya.* Output-nya `B`. Hanya cabang
 pertama yang benar yang berjalan; sisanya tidak pernah diperiksa.
 
 ::: try-this

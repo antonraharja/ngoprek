@@ -1,4 +1,4 @@
-// Homework 48, problem 3: Pass it in. (solution)
+// Homework 48, problem 2: Pass it in. (solution)
 //
 // Run from the module folder:
 //   cd exercises/48/homework/solutions/03-pass-it-in

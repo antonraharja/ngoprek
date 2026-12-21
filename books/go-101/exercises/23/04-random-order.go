@@ -1,5 +1,5 @@
 // Chapter 23 example: range over a map visits the keys in a random order.
-// Run it a few times. The first three lines change, and the last does not.
+// Run it a few times. The first three lines may change, and the last does not.
 // Run with: go run exercises/23/04-random-order.go
 
 package main

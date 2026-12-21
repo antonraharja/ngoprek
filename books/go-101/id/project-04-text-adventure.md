@@ -22,7 +22,7 @@ Sebuah program yang, saat dijalankan:
         - `quit` menghentikan game.
 3. Menang ketika pemain mengambil `gold coin`: mencetak pesan kemenangan dan keluar.
 
-Contoh sesi:
+Contoh sesi.
 
 Input:
 
@@ -53,7 +53,16 @@ Output:
     > quit
     Goodbye.
 
-Kemenangan, dari Cave Entrance:
+Kemenangan, melanjutkan dari Cave Entrance.
+
+Input:
+
+```text
+go down
+take gold coin
+```
+
+Output:
 
     > go down
     -- Treasure Chamber --
@@ -82,13 +91,17 @@ menyimpan game-nya. Kedua versi ada di `projects/04-text-adventure/`:
 
 Untuk memainkan versi jadi, masuk ke foldernya dan pakai `go run .`:
 
-    cd projects/04-text-adventure/finished
-    go run .
+```bash
+cd projects/04-text-adventure/finished
+go run .
+```
 
 Untuk mengerjakan starter:
 
-    cd projects/04-text-adventure/starter
-    go run .
+```bash
+cd projects/04-text-adventure/starter
+go run .
+```
 
 Starter bisa langsung dijalankan. Program ini mencetak baris pengganti, dan `quit`
 menghentikannya. `world/world.go` di dalamnya sudah jadi, dan semua TODO ada di `main.go`.
@@ -126,7 +139,7 @@ Jalankan `go vet ./...` di folder yang sama untuk memeriksa kedua package.
 - Pemeriksaan kemenangan setelah `take` berhasil cukup satu `if`: apakah itu `gold coin`?
   Kalau ya, cetak pesan kemenangan dan kembalikan `true`, supaya loop utama bisa
   `break`.
-- `readLine` dari Bab 21 sudah ditulis untukmu, jadi game berhenti dengan benar kalau
+- `readLine` dari Bab 21a sudah ditulis untukmu, jadi game berhenti dengan benar kalau
   input habis.
 
 ## Apa yang belum boleh kamu gunakan

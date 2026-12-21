@@ -1,11 +1,11 @@
 # 11. Variables and types
 
-Chapter 07 wrote text directly inside `fmt.Println` calls. That works, but
+Chapter 7 wrote text directly inside `fmt.Println` calls. That works, but
 any information needed in more than one place has to be retyped every
 time. Variables fix that. A **variable** is a name that stands in for a
 value, so you write the value once and reuse it.
 
-Chapters 04 and 10 showed `:=` and `=` briefly. This chapter explains them
+Chapters 4 and 10 showed `:=` and `=` briefly. This chapter explains them
 fully. As before, short examples show only the lines that go inside `main`.
 
 ## Declaring a variable
@@ -58,11 +58,15 @@ fmt.Println(score) // prints 50
 
 `:=` makes a new variable and `=` changes one that already exists. Mixing
 them up gives an error each way. Writing `score := 50` when `score` already
-exists gives:
+exists stops with an error.
+
+Output:
 
     no new variables on left side of :=
 
-Writing `score = 50` when `score` does not exist yet gives:
+Writing `score = 50` when `score` does not exist yet stops with another one.
+
+Output:
 
     undefined: score
 
@@ -100,7 +104,8 @@ This is `exercises/11/02-types.go`.
 
 ::: note
 The name `float64` comes from "floating point", the way computers store
-numbers with decimals, and 64 is the number of bits each one uses. Go has
+numbers with decimals, and 64 is the number of bits each one uses (a bit is
+a single 0 or 1, the smallest piece of computer memory). Go has
 other number types, but `int` and `float64` are all this book needs for
 now.
 :::
@@ -146,11 +151,16 @@ int, it can only ever hold ints. The compiler checks this before anything
 runs, and this checking is why Go is called **statically typed**.
 
 ::: try-this
-Open `exercises/11/05-wrong-type.go`. It does not compile. The first run
-prints:
+Open `exercises/11/05-wrong-type.go`. It does not compile, so the first run
+stops with an error.
+
+Output:
 
     # command-line-arguments
     exercises\11\05-wrong-type.go:11:10: cannot use "fifty" (untyped string constant) as int value in assignment
+
+This is the Windows form. On Ubuntu the path uses forward slashes:
+`exercises/11/05-wrong-type.go`.
 
 Read it in the usual order: line 11, column 10. `score` is an int, and
 `"fifty"` is a string. *Untyped string constant* is Go's name for a string
@@ -167,7 +177,9 @@ name := "Keiko"
 fmt.Println("hi")
 ```
 
-    name declared and not used
+Output:
+
+    declared and not used: name
 
 Assigning to a variable does not count as using it. Only reading its value
 does, for example by printing it. If you see this error, either use the
@@ -190,6 +202,8 @@ const maxLevel = 99
 maxLevel = 100
 ```
 
+Output:
+
     cannot assign to maxLevel (neither addressable nor a map index expression)
 
 The wording is unusual, but the line it names is the one that tries to
@@ -211,7 +225,7 @@ You pick variable names, but Go has rules about which are allowed:
   `return`, `select`, `struct`, `switch`, `type`, `var`. You will meet most
   of these later.
 
-Beyond the rules, follow these habits from Chapter 05:
+Beyond the rules, follow these habits from Chapter 5:
 
 - **Choose meaningful names.** `playerName` beats `n`. `hitPoints`
   beats `hp` once code gets long, though `hp` is fine for short programs.
@@ -223,7 +237,7 @@ Beyond the rules, follow these habits from Chapter 05:
 
 `fmt.Println` does not need quotes around variable names. Quotes are only
 for text you type directly. To combine a label with a variable, either
-pass them as separate arguments or use `fmt.Printf` from Chapter 09:
+pass them as separate arguments or use `fmt.Printf` from Chapter 9:
 
 ```go
 level := 7

@@ -2,7 +2,7 @@
 
 The first mini-project has no code. It is a flowchart, drawn on
 paper, for a real program — proof that you can plan a whole program
-before writing it, using the three patterns from Chapter 03.
+before writing it, using the three patterns from Chapter 3.
 
 ## What to build
 
@@ -15,7 +15,7 @@ Pick one of the following:
   every dog in the house, watering every plant on a shelf).
 
 Draw a flowchart for it on one sheet of paper. It must contain
-**all three** patterns from Chapter 03:
+**all three** patterns from Chapter 3:
 
 - **Sequence:** at least two actions in a row.
 - **Decision:** at least one diamond with a yes-branch and a
@@ -64,7 +64,7 @@ Find the three patterns:
   before the loop, and *ask for a guess → add 1 to attempts* sits at the
   top of the loop body.
 - **Decision:** *is the guess too low?* and *is the guess too
-  high?* are two decisions. Either branch loops back; the third
+  high?* are two decisions. The *yes* branch of each loops back; the third
   path (neither low nor high) reaches *Done*.
 - **Repetition:** the long arrow on the left, going back from
   *Say "too low"* and *Say "too high"* up to *Ask the player for
@@ -103,8 +103,8 @@ probably good. If it skips a step, your finger snags right there.
 
 Also check:
 
-- Does every arrow eventually reach an end (a `( Done )` or `( End )`
-  box)?
+- Does every arrow eventually reach an end (an oval such as *Done* or
+  *End*)?
 - Does every diamond have **two** arrows leaving it (one yes, one
   no)?
 - Does the loop's question include something that changes inside
@@ -118,6 +118,6 @@ three patterns, you are done. Show it to someone if you want —
 explaining your own flowchart is a great test of whether you
 understood it.
 
-The next chapter — [Chapter 06 — Setup](06-setup.html) — installs
-Go and a code editor on your Windows machine. After that, you
+The next chapter — [Chapter 6 — Setup](06-setup.html) — installs
+Go and a code editor on your computer, Windows 11 or Ubuntu. After that, you
 start turning flowcharts into real code.

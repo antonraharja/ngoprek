@@ -6,7 +6,9 @@ yang menyambut pemain dengan namanya.
 
 ## Apa yang harus dibuat
 
-Sebuah program yang mencetak banner berbentuk persegi panjang seperti ini:
+Sebuah program yang mencetak banner berbentuk persegi panjang seperti ini.
+
+Output:
 
     +----------------------------------+
     |                                  |
@@ -17,6 +19,9 @@ Sebuah program yang mencetak banner berbentuk persegi panjang seperti ini:
     |      Press ENTER to begin        |
     |                                  |
     +----------------------------------+
+
+Baris *Press ENTER to begin* hanya hiasan: program mencetaknya lalu selesai.
+Membaca tombol dari keyboard baru dibahas di Bab 15.
 
 Persyaratan:
 
@@ -39,7 +44,9 @@ Starter dan versi jadi ada di `projects/01-name-banner/`:
 
 Jalankan versimu dengan:
 
-    go run projects/01-name-banner/starter.go
+```bash
+go run projects/01-name-banner/starter.go
+```
 
 ## Petunjuk
 

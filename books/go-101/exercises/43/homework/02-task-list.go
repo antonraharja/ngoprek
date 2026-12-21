@@ -1,4 +1,4 @@
-// Homework 34, problem 2: A task list.
+// Homework 43, problem 2: A task list.
 //
 // The tasks are in a package-level slice, and nothing changes them. Finish the
 // template: show one <li> per task, add " (done)" after the name of a finished

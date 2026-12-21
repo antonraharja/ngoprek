@@ -1,4 +1,4 @@
-// Chapter 21 example: functions of your own that report an error.
+// Chapter 21a example: functions of your own that report an error.
 // Run with: go run exercises/21/06-your-own-errors.go
 
 package main

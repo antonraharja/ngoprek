@@ -1,4 +1,4 @@
-// Homework 45, problem 1: A quotes API.
+// Homework 45a, problem 1: A quotes API.
 //
 // Write a read-only JSON API for the quotes below:
 //   GET /api/quotes        replies with every quote, as a JSON array.

@@ -176,7 +176,7 @@ toothbrush back*.
 ### Problem 2 — What to watch
 
 Draw a flowchart for *choose something to watch*. Include exactly one
-diamond with the question *have I seen this episode before?*. If yes,
+diamond with the question *have I seen this show before?*. If yes,
 loop back and pick again. If no, end with *press play*.
 
 ### Problem 3 — What to wear

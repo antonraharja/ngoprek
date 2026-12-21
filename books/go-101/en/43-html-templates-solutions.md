@@ -3,8 +3,10 @@
 The `.go` solution files are in `exercises/43/homework/solutions/`. The challenge is a
 module, so go into its folder to run it:
 
-    cd exercises/43/homework/solutions/04-players
-    go run .
+```bash
+cd exercises/43/homework/solutions/04-players
+go run .
+```
 
 ## Problem 1 — A profile page
 
@@ -77,7 +79,9 @@ func main() {
 }
 ```
 
-The lines of the body that hold the data:
+These are the lines of the body that hold the data.
+
+Output:
 
     <title>Profile of Keiko</title>
     <h1>Keiko</h1>
@@ -170,7 +174,9 @@ func main() {
 }
 ```
 
-The list in the body, with blank lines left out:
+This is the list in the body, with blank lines left out.
+
+Output:
 
     <li>Install Go (done)</li>
     <li>Write a server (done)</li>
@@ -256,10 +262,36 @@ func main() {
 
 The line that holds the name, for two requests:
 
-    curl.exe "http://localhost:8080/greet?name=Keiko"
+Windows:
+
+```bash
+curl.exe "http://localhost:8080/greet?name=Keiko"
+```
+
+Ubuntu:
+
+```bash
+curl "http://localhost:8080/greet?name=Keiko"
+```
+
+Output:
+
     <p>Hello, Keiko!</p>
 
-    curl.exe -G --data-urlencode "name=<b>Keiko</b>" http://localhost:8080/greet
+Windows:
+
+```bash
+curl.exe -G --data-urlencode "name=<b>Keiko</b>" http://localhost:8080/greet
+```
+
+Ubuntu:
+
+```bash
+curl -G --data-urlencode "name=<b>Keiko</b>" http://localhost:8080/greet
+```
+
+Output:
+
     <p>Hello, &lt;b&gt;Keiko&lt;/b&gt;!</p>
 
 **Common mistakes.**
@@ -397,19 +429,71 @@ func main() {
 
 The results, with only the list lines of the body:
 
-    curl.exe http://localhost:8080/
+Windows:
+
+```bash
+curl.exe http://localhost:8080/
+```
+
+Ubuntu:
+
+```bash
+curl http://localhost:8080/
+```
+
+Output:
+
     <li>Keiko: 70</li>
     <li>Arif: 45</li>
     <li>Ada: 90</li>
 
-    curl.exe "http://localhost:8080/?min=50"
+Windows:
+
+```bash
+curl.exe "http://localhost:8080/?min=50"
+```
+
+Ubuntu:
+
+```bash
+curl "http://localhost:8080/?min=50"
+```
+
+Output:
+
     <li>Keiko: 70</li>
     <li>Ada: 90</li>
 
-    curl.exe "http://localhost:8080/?min=1000"
+Windows:
+
+```bash
+curl.exe "http://localhost:8080/?min=1000"
+```
+
+Ubuntu:
+
+```bash
+curl "http://localhost:8080/?min=1000"
+```
+
+Output:
+
     <li>No player has that many points.</li>
 
-    curl.exe -i "http://localhost:8080/?min=abc"
+Windows:
+
+```bash
+curl.exe -i "http://localhost:8080/?min=abc"
+```
+
+Ubuntu:
+
+```bash
+curl -i "http://localhost:8080/?min=abc"
+```
+
+Output:
+
     HTTP/1.1 400 Bad Request
     min must be a whole number.
 

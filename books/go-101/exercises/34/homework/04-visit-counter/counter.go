@@ -1,4 +1,4 @@
-// Homework 34, challenge: Visit counter. This file is finished.
+// Homework 34a, challenge: Visit counter. This file is finished.
 //
 // Run the tests from this folder:
 //   cd exercises/34/homework/04-visit-counter

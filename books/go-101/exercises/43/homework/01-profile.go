@@ -1,4 +1,4 @@
-// Homework 34, problem 1: A profile page.
+// Homework 43, problem 1: A profile page.
 //
 // Define a struct with the exported fields Name, City and Level. In handleHome,
 // fill one with your own values, and pass it to the template. Finish the

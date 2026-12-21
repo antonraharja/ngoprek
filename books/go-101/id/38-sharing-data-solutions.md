@@ -1,7 +1,7 @@
 # 38. Berbagi data dengan aman — Solusi PR
 
 File solusi `.go` ada di `exercises/38/homework/solutions/`. Jalankan masing-masing dari
-folder `go-work`. Kalau program mencetak dari beberapa goroutine, atau mengukur waktu,
+folder `Go`-mu. Kalau program mencetak dari beberapa goroutine, atau mengukur waktu,
 output yang ditampilkan adalah salah satu kemungkinan hasil.
 
 ## Soal 1 — Perbaiki saldo
@@ -53,7 +53,9 @@ func main() {
 }
 ```
 
-Output, di setiap kali jalan:
+Output-nya sama di setiap kali jalan.
+
+Output:
 
     Balance: 1000
 

@@ -78,13 +78,15 @@ func main() {
 }
 ```
 
-Dua kali jalan, lalu satu kali dengan file yang rusak:
+Dua kali jalan, lalu satu kali dengan `xx` di dalam file.
+
+Output:
 
     Pets: [{Rex 1}]
 
     Pets: [{Rex 1} {Rex 2}]
 
-    Error: pets.json is not valid: invalid character 'b' looking for beginning of value
+    Error: pets.json is not valid: invalid character 'x' looking for beginning of value
 
 **Kesalahan umum.**
 
@@ -143,10 +145,36 @@ func main() {
 
 Hasilnya:
 
-    curl.exe http://localhost:8080/
+Windows:
+
+```bash
+curl.exe http://localhost:8080/
+```
+
+Ubuntu:
+
+```bash
+curl http://localhost:8080/
+```
+
+Output:
+
     You are visitor number 1.
 
-    curl.exe http://localhost:8080/
+Windows:
+
+```bash
+curl.exe http://localhost:8080/
+```
+
+Ubuntu:
+
+```bash
+curl http://localhost:8080/
+```
+
+Output:
+
     You are visitor number 2.
 
 Pola `"GET /{$}"` itu penting. Dengan `"/"`, request browser sendiri untuk `/favicon.ico` juga akan dihitung sebagai kunjungan, dan angkanya akan melompat.
@@ -261,13 +289,17 @@ func main() {
 }
 ```
 
-Hasilnya, dengan server dimulai ulang di antara request kedua dan ketiga:
+Hasilnya, dengan server dimulai ulang di antara request kedua dan ketiga.
+
+Output:
 
     You are visitor number 1.
     You are visitor number 2.
     You are visitor number 3.
 
-Dan dengan `xx` di dalam file:
+Dan dengan `xx` di dalam file.
+
+Output:
 
     Could not load the count: visits.json is not valid: invalid character 'x' looking for beginning of value
     Fix or remove the file, then start the server again.
@@ -508,23 +540,88 @@ func main() {
 
 Hasilnya, sesudah menambah tiga tugas dan menghapus yang pertama:
 
-    curl.exe -i -X POST http://localhost:8080/delete/0
+Windows:
+
+```bash
+curl.exe -i -X POST http://localhost:8080/delete/0
+```
+
+Ubuntu:
+
+```bash
+curl -i -X POST http://localhost:8080/delete/0
+```
+
+Output:
+
     HTTP/1.1 303 See Other
     Location: /
 
-    curl.exe -i -X POST http://localhost:8080/delete/99
+Windows:
+
+```bash
+curl.exe -i -X POST http://localhost:8080/delete/99
+```
+
+Ubuntu:
+
+```bash
+curl -i -X POST http://localhost:8080/delete/99
+```
+
+Output:
+
     HTTP/1.1 404 Not Found
     no task has that index
 
-    curl.exe -i -X POST http://localhost:8080/delete/abc
+Windows:
+
+```bash
+curl.exe -i -X POST http://localhost:8080/delete/abc
+```
+
+Ubuntu:
+
+```bash
+curl -i -X POST http://localhost:8080/delete/abc
+```
+
+Output:
+
     HTTP/1.1 400 Bad Request
     The index must be a whole number.
 
-    curl.exe -i -d "name=" http://localhost:8080/tasks
+Windows:
+
+```bash
+curl.exe -i -d "name=" http://localhost:8080/tasks
+```
+
+Ubuntu:
+
+```bash
+curl -i -d "name=" http://localhost:8080/tasks
+```
+
+Output:
+
     HTTP/1.1 400 Bad Request
     The task has no name.
 
-    curl.exe -i http://localhost:8080/delete/0
+Windows:
+
+```bash
+curl.exe -i http://localhost:8080/delete/0
+```
+
+Ubuntu:
+
+```bash
+curl -i http://localhost:8080/delete/0
+```
+
+Output:
+
     HTTP/1.1 405 Method Not Allowed
     Allow: POST
 

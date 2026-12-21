@@ -8,8 +8,8 @@ wastes the waiting time.
 
 Part 8 is about doing several things at the same time. This chapter starts them with
 **goroutines**. Chapter 37 lets them hand results to each other with **channels**.
-Chapter 38 shows how to share data between them safely, and Chapter 39 how to stop
-them with timeouts and Ctrl+C. The part ends with a Duplicate Finder, a tool that
+Chapter 38 shows how to share data between them safely, and Chapters 39 and 39a how
+to stop them with timeouts and Ctrl+C. The part ends with a Duplicate Finder, a tool that
 looks through a folder for identical files and checks several files at once.
 
 ## One thing after another
@@ -58,7 +58,7 @@ Output:
     Done  c.txt
     Took 1.5s
 
-`time.Since(start)` measures the time, as in Chapter 35. `.Round(100*time.Millisecond)`
+`time.Since(start)` measures the time, as in Chapter 35a. `.Round(100*time.Millisecond)`
 rounds the duration to the nearest tenth of a second, so that it prints `1.5s`
 instead of something like `1.502113s`.
 
@@ -105,7 +105,9 @@ func main() {
 }
 ```
 
-One run printed:
+One possible run.
+
+Output:
 
     main 1
     goroutine 1
@@ -187,7 +189,9 @@ func main() {
 }
 ```
 
-One run printed:
+One possible run.
+
+Output:
 
     Hello, Citra
     Hello, Ana
@@ -204,7 +208,7 @@ The three names can come in any order, but `All done` is always last. Step by st
   and wait. Here, `main` waits until all three greetings are done.
 
 `wg.Go` was added in Go 1.25. If `go run` says `wg.Go undefined`, your Go is older:
-install a newer one, as in Chapter 06.
+install a newer one, as in Chapter 6.
 
 ::: try-this
 Open `exercises/36/04-waitgroup.go` and run it several times. Does the order of the
@@ -253,7 +257,9 @@ func main() {
 }
 ```
 
-One run printed:
+One possible run.
+
+Output:
 
     Start c.txt
     Start b.txt
@@ -281,55 +287,6 @@ Open `exercises/36/05-at-the-same-time.go`. Add more names to `files`, up to ten
 long does it take now? Then replace the `wg.Go(...)` call in the loop with a plain
 `download(name)`, and compare.
 :::
-
-## The older form: `Add` and `Done`
-
-Before Go 1.25 there was no `wg.Go`, and you will see the older form in a lot of code.
-It does the same three things by hand. This is `exercises/36/06-add-and-done.go`:
-
-```go
-// download takes a pointer to the WaitGroup, so that Done changes the one
-// that main waits on, not a copy.
-func download(name string, wg *sync.WaitGroup) {
-	defer wg.Done()
-
-	time.Sleep(500 * time.Millisecond)
-	fmt.Println("Done", name)
-}
-
-func main() {
-	var wg sync.WaitGroup
-	files := []string{"a.txt", "b.txt", "c.txt"}
-	for _, name := range files {
-		wg.Add(1)
-		go download(name, &wg)
-	}
-	wg.Wait()
-	fmt.Println("All done")
-}
-```
-
-One run printed:
-
-    Done c.txt
-    Done b.txt
-    Done a.txt
-    All done
-
-- `wg.Add(1)` adds one to the count. Call it **before** the `go` line, in `main`. If
-  it were inside the goroutine, `wg.Wait()` could run before it and find a count of
-  zero.
-- `go download(name, &wg)` starts the goroutine.
-- `defer wg.Done()` takes one off the count when `download` returns, on every path
-  out of the function, as `defer` did for closing files in Chapter 31.
-
-The parameter is a pointer, `*sync.WaitGroup`, as in Chapter 27. If `download` took a
-plain `sync.WaitGroup`, it would get a copy, and its `Done` would count down the copy.
-The one in `main` would never reach zero, and the program would stop with
-`fatal error: all goroutines are asleep - deadlock!`. Chapter 37 explains that message.
-
-`wg.Go` does `Add`, `go` and `Done` for you, and you cannot forget any of them. Use it
-in your own code.
 
 ## One slot each
 
@@ -383,10 +340,20 @@ change the **same** variable, such as one shared total, answers get lost. Chapte
 shows that problem and how to fix it. Chapter 37 shows another way to get answers
 back: goroutines send them over a channel.
 
+::: note
+**You will see this in older code.** Before Go 1.25 there was no `wg.Go`. Older code
+calls `wg.Add(1)` before each `go` line, and the goroutine calls `defer wg.Done()` when
+it finishes. The function then takes the WaitGroup as a pointer, `*sync.WaitGroup`, so
+that `Done` counts down the one that `main` waits on and not a copy.
+`exercises/36/06-add-and-done.go` is the three downloads written this way. Use `wg.Go`
+in your own code: it does `Add`, `go` and `Done` for you, and you cannot forget any of
+them.
+:::
+
 ## Homework
 
 Homework starters are in `exercises/36/homework/`. Each one runs as it is. Run them all
-from the `go-work` folder.
+from your `Go` folder.
 
 ::: homework
 ### Problem 1 — Three greeters

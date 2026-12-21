@@ -98,7 +98,9 @@ func main() {
 }
 ```
 
-One run printed:
+One possible run.
+
+Output:
 
     Sender: sending
     Main: receiving
@@ -131,13 +133,15 @@ func main() {
 }
 ```
 
-Running it stops with:
+Running it stops with an error.
+
+Output:
 
     fatal error: all goroutines are asleep - deadlock!
 
     goroutine 1 [chan send]:
     main.main()
-        C:/go-work/exercises/37/03-deadlock.go:11 +0x36
+        C:/Workspace/Go/exercises/37/03-deadlock.go:11 +0x36
     exit status 2
 
 `main` waits at the send for someone to receive. The receive is in `main` too, so it
@@ -146,9 +150,10 @@ none can go on. That is a **deadlock**. Go notices when *all* goroutines are stu
 and stops the program, rather than letting it hang forever.
 
 Read the message as in Chapter 10. `goroutine 1` is `main`. `[chan send]` says it was
-stuck sending on a channel, and the next lines give the file and line number: line
-11, the send. (The `+0x36` at the end is a detail for Go itself, and may differ on
-your computer.)
+stuck sending on a channel, and the next lines give the file and line number: line 11,
+the send. (The `+0x36` at the end is a detail for Go itself, and may differ on your
+computer. On Ubuntu, the path starts with `/home/` and your user name, in place of
+`C:/`.)
 
 ::: warn
 Go only reports a deadlock when **every** goroutine is stuck. If some other goroutine
@@ -302,7 +307,9 @@ func main() {
 }
 ```
 
-One run printed:
+One possible run.
+
+Output:
 
     a.txt       5000 bytes
     song.mp3    8000 bytes
@@ -363,7 +370,9 @@ func main() {
 }
 ```
 
-One run printed:
+One possible run.
+
+Output:
 
     2 11 3 5 7 13 17 19
     8 primes up to 20
@@ -389,7 +398,9 @@ A function that only sends on a channel can say so in its parameter type:
 | `<-chan int` | receive only: the arrow points out of `chan` |
 
 You pass an ordinary `chan int`, and inside the function it can only be used one way.
-If the function tries the other way, Go stops before the program runs:
+If the function tries the other way, Go stops before the program runs.
+
+Output:
 
     invalid operation: cannot send to receive-only channel <-chan int in (variable of type <-chan int)
 
@@ -480,9 +491,8 @@ WaitGroup together to build a worker pool.
 
 ## Homework
 
-Homework starters are in `exercises/37/homework/`. Run them all from the `go-work`
-folder. Each one runs as it is, except Problem 3, which crashes on purpose until you
-fix it.
+Homework starters are in `exercises/37/homework/`. Run them all from your `Go` folder.
+Each one runs as it is, except Problem 3, which crashes on purpose until you fix it.
 
 ::: homework
 ### Problem 1 — Hand back a sum

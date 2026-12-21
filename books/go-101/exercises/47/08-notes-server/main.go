@@ -1,4 +1,4 @@
-// Chapter 47 example: the notes server, ready to hand to someone. It logs with
+// Chapter 47b example: the notes server, ready to hand to someone. It logs with
 // slog, reads its settings from flags and environment variables, has time
 // limits, stops cleanly on Ctrl+C, and has its page and stylesheet inside it.
 //
@@ -8,6 +8,7 @@
 //
 // Build it with a version number:
 //   go build -ldflags "-X main.version=1.0.0" -o notes.exe .
+//   (on Ubuntu: -o notes)
 
 package main
 

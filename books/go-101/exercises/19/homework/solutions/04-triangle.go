@@ -3,18 +3,13 @@ package main
 import "fmt"
 
 func main() {
-	// growing
-	for row := 1; row <= 6; row++ {
-		line := ""
-		for star := 1; star <= row; star++ {
-			line += "*"
-		}
-		fmt.Println(line)
-	}
+	height := 6
 
-	// shrinking
-	for row := 6; row >= 1; row-- {
+	for row := 1; row <= height; row++ {
 		line := ""
+		for space := 1; space <= height-row; space++ {
+			line += " "
+		}
 		for star := 1; star <= row; star++ {
 			line += "*"
 		}

@@ -1,4 +1,4 @@
-// Homework 45, challenge: Update an item.
+// Homework 45b, challenge: Update an item.
 
 package main
 

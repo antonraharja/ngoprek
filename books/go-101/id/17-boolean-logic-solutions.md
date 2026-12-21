@@ -16,7 +16,7 @@ package main
 import "fmt"
 
 func main() {
-	fav := "" // coba juga warna sungguhan
+	fav := "" // try a real colour too
 
 	colour := fav
 	if colour == "" {
@@ -27,18 +27,20 @@ func main() {
 }
 ```
 
-Dengan `fav := ""` program mencetak:
+Run ini memakai `fav := ""`.
+
+Output:
 
     Your colour is blue
 
-Dengan `fav := "red"` program mencetak:
+Run ini memakai `fav := "red"`.
+
+Output:
 
     Your colour is red
 
 **Kesalahan umum.**
 
-- Menulis `colour := fav || "blue"`. `||` hanya bekerja pada bool, jadi Go berhenti dengan
-  error `operator || not defined`.
 - Menulis `if fav {`. String bukan bool. Pemeriksaannya adalah `fav == ""`.
 - Mendeklarasikan `colour` dengan `:=` di dalam `if`. Variabelnya lalu hilang di `}`
   penutup, seperti yang ditunjukkan Bab 16.
@@ -103,7 +105,7 @@ import "fmt"
 
 func main() {
 	total := 90
-	count := 0 // coba juga 3 dan 10
+	count := 0 // try 3 and 10 too
 
 	if count > 0 && total/count > 20 {
 		average := float64(total) / float64(count)
@@ -114,12 +116,15 @@ func main() {
 }
 ```
 
-Dengan `count := 0`, pemeriksaan `count > 0` salah, jadi Go melewati pembagian dan
-mencetak:
+Dengan `count := 0`, pemeriksaan `count > 0` salah, jadi Go melewati pembagian.
+
+Output:
 
     no high average
 
-Dengan `count := 3` program mencetak:
+Run ini memakai `count := 3`.
+
+Output:
 
     High average: 30.00
 
@@ -130,7 +135,7 @@ Dengan `count := 10`, rata-ratanya 9, jadi program kembali mencetak `no high ave
 - Menulis `total/count > 20 && count > 0`. Pembagian kini berjalan lebih dulu, dan dengan
   `count` bernilai `0` program crash dengan `panic: runtime error: integer divide by
   zero`.
-- Mencetak `total / count` dengan `%.2f`. Itu int, jadi outputnya `%!f(int=30)`. Konversi
+- Mencetak `total / count` dengan `%.2f`. Itu int, jadi output-nya `%!f(int=30)`. Konversi
   dulu kedua angkanya.
 
 ## Tantangan — Nilai pertama yang ada

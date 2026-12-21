@@ -151,9 +151,11 @@ gambar itu yang dituliskan.
 - Lupa kotak *tambah 1 ke penghitung*. Penghitung tetap 0 selamanya dan kamu
   push-up seumur hidup. Inilah **infinite loop**, bug
   nyata dalam kode nyata.
-- Memeriksa *apakah penghitung lebih besar dari 10* lalu berhenti di sana. Itu
-  bisa berhasil, tetapi mudah meleset satu. *Sama dengan 10*, dengan tambah 1
-  *setelah* push-up, adalah yang paling rapi.
+- Memeriksa *apakah penghitung lebih besar dari 10* lalu berhenti di sana.
+  Setelah push-up kesepuluh penghitung bernilai 10, dan 10 tidak lebih besar
+  dari 10, jadi kamu melakukan push-up kesebelas: bug **off-by-one** (meleset
+  satu). *Sama dengan 10*, dengan tambah 1 *setelah* push-up, adalah yang
+  paling rapi.
 
 ## Selesai?
 

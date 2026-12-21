@@ -1,11 +1,11 @@
-// Chapter 47 example: a template and a stylesheet inside the program itself.
+// Chapter 47b example: a template and a stylesheet inside the program itself.
 //
 // Run from this folder:
 //   cd exercises/47/06-embed
 //   go run .
 //
-// Or build it, and run the .exe from any folder:
-//   go build -o embeddemo.exe .
+// Or build it, and run the program from any folder:
+//   go build -o embeddemo.exe .    (on Ubuntu: -o embeddemo)
 
 package main
 

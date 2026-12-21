@@ -83,7 +83,7 @@ Output:
 **Problem.** Roll two six-sided dice independently. Print each plus
 the total.
 
-**How to think about it.** `rand.Intn(6) + 1` gives a number from
+**How to think about it.** `rand.IntN(6) + 1` gives a number from
 1 to 6. Call it twice — once per die — then add the two variables.
 
 **Worked solution.**
@@ -93,12 +93,12 @@ package main
 
 import (
 	"fmt"
-	"math/rand"
+	"math/rand/v2"
 )
 
 func main() {
-	die1 := rand.Intn(6) + 1
-	die2 := rand.Intn(6) + 1
+	die1 := rand.IntN(6) + 1
+	die2 := rand.IntN(6) + 1
 	total := die1 + die2
 
 	fmt.Println("Die 1:", die1)
@@ -109,11 +109,13 @@ func main() {
 
 **Common mistakes.**
 
-- Calling `rand.Intn(6) + 1` once and re-using the number for both
+- Calling `rand.IntN(6) + 1` once and re-using the number for both
   dice. The two rolls must be separate calls.
-- Forgetting the `+ 1`. `rand.Intn(6)` gives `0` to `5`, not `1` to `6`.
-- Importing `"rand"`. The package's full name is `"math/rand"`, and the
+- Forgetting the `+ 1`. `rand.IntN(6)` gives `0` to `5`, not `1` to `6`.
+- Importing `"rand"`. The package's full name is `"math/rand/v2"`, and the
   code calls it `rand`.
+- Writing `rand.Intn`, the spelling from the older `math/rand` package. Go
+  stops with `undefined: rand.Intn (but have IntN)`.
 
 ## Challenge — Hypotenuse
 
@@ -148,7 +150,9 @@ func main() {
 }
 ```
 
-For `a := 3`, `b := 4` the output is:
+This run uses `a := 3` and `b := 4`.
+
+Output:
 
     a = 3
     b = 4

@@ -37,7 +37,15 @@ func main() {
 }
 ```
 
-Output, dengan mengetik `7`:
+Run ini mengetik `7`.
+
+Input:
+
+```text
+7
+```
+
+Output:
 
     Enter a whole number: 7
     odd
@@ -98,8 +106,9 @@ dulu, kasus gabungan akan tertelan, dan pesannya tidak akan pernah muncul.
 
 **Kesalahan umum.**
 
-- Menulis kata `and` atau `or`. Go memakai `&&` dan `||`, dan `if level >= 10 and hasKey
-  {` berhenti dengan `syntax error: unexpected and, expected {`.
+- Menulis kata `and` atau `or`. Go memakai `&&` dan `||`, dan
+  `if level >= 10 and hasKey {` berhenti dengan
+  `syntax error: unexpected name and, expected {`.
 - Lupa bahwa `!hasKey` berarti *kuncinya tidak ada*. Ucapkan dengan suara keras: "tidak
   punya kunci".
 
@@ -145,7 +154,15 @@ func main() {
 }
 ```
 
-Output, dengan mengetik `85`:
+Run ini mengetik `85`.
+
+Input:
+
+```text
+85
+```
+
+Output:
 
     Score (0-100): 85
     Grade: B
@@ -160,7 +177,7 @@ Output, dengan mengetik `85`:
 
 ## Tantangan — Terbesar dari tiga
 
-**Soal.** Tiga angka, hanya dengan `if` dan perbandingan. Cetak yang terbesar.
+**Soal.** Tiga angka, hanya dengan `if`, perbandingan, dan `&&`. Cetak yang terbesar.
 
 **Cara berpikir.** Bandingkan berpasangan. `a >= b` dan `a >= c` berarti `a` terbesar,
 atau seri untuk yang terbesar. `>=` (bukan `>`) menangani nilai seri: kalau `a` sama
@@ -211,7 +228,7 @@ Untuk `a := 12`, `b := 12`, `c := 5`:
 
 ## Selesai?
 
-Bab berikutnya, **Logika boolean secara mendalam**, membahas apa yang sebenarnya dilakukan
-`&&`, `||`, dan `!`, serta aturan bahwa hanya bool yang boleh masuk ke `if`. Sesudah itu
+Bab berikutnya, **Logika boolean secara mendalam**, membahas `&&`, `||`, dan `!` secara
+lengkap, serta aturan bahwa hanya bool yang boleh masuk ke `if`. Sesudah itu
 ada **loop**, cara lain untuk membuat program melakukan hal yang berbeda setiap kali
 dijalankan.

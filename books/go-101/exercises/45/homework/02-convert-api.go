@@ -1,4 +1,4 @@
-// Homework 45, problem 2: A temperature API.
+// Homework 45a, problem 2: A temperature API.
 //
 // POST /api/convert takes a body like {"celsius": 21.5} and replies with
 // {"celsius": 21.5, "fahrenheit": 70.7}, rounded to one decimal place.

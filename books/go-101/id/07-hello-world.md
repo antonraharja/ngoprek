@@ -7,7 +7,9 @@ Bab ini menulis program itu, sengaja membuatnya error, lalu memperbaikinya.
 
 ## Program lengkapnya
 
-Buka `exercises/07/01-hello.go` di VS Code. File tersebut berisi ini:
+Buka `exercises/07/01-hello.go` di VS Code: di panel **Explorer** di sebelah
+kiri, klik `exercises`, lalu `07`, lalu `01-hello.go`. File tersebut berisi
+ini:
 
 ```go
 // Chapter 07 example: the first program.
@@ -24,9 +26,13 @@ func main() {
 
 Di terminal VS Code, jalankan:
 
-    go run exercises/07/01-hello.go
+```bash
+go run exercises/07/01-hello.go
+```
 
-Terminal mencetak:
+Terminal mencetak satu baris.
+
+Output:
 
     Hello, world!
 
@@ -75,7 +81,8 @@ seluruh file ke bentuk yang bisa dijalankan komputer.
    di atas kesalahan itu.
 2. Menjalankan program hasil kompilasi, lalu membuang salinan hasil kompilasi itu.
 
-Itulah sebabnya tidak ada file `.exe` yang muncul di foldermu. Itu juga sebabnya
+Itulah sebabnya tidak ada file program baru (`01-hello.exe` di Windows,
+`01-hello` di Ubuntu) yang muncul di foldermu. Itu juga sebabnya
 `go run` bisa butuh waktu sebentar saat pertama kali dipakai.
 
 ## Apa yang dilakukan `fmt.Println`
@@ -92,11 +99,11 @@ berjalan. Apa pun di antara keduanya adalah yang kamu berikan.
 ```go
 fmt.Println("Hello, world!")
 //          ^^^^^^^^^^^^^^^
-//          inilah yang kita berikan ke fmt.Println
+//          this is what we are giving to fmt.Println
 ```
 
-Dalam Go, hal-hal yang kamu berikan ke sebuah fungsi disebut **argument**.
-Program di atas memberikan satu argument ke `fmt.Println`: string
+Dalam Go, hal-hal yang kamu berikan ke sebuah fungsi disebut **argumen**.
+Program di atas memberikan satu argumen ke `fmt.Println`: string
 `"Hello, world!"`.
 
 ::: try-this
@@ -126,7 +133,7 @@ antara backtick, jadi tanda kutip itu ikut dicetak.
 
 ## Mencetak lebih dari satu hal
 
-`fmt.Println` bisa menerima lebih dari satu argument. Pisahkan dengan koma. File
+`fmt.Println` bisa menerima lebih dari satu argumen. Pisahkan dengan koma. File
 `exercises/07/02-multiple-arguments.go` dimulai dengan baris ini di dalam `main`:
 
 ```go
@@ -134,7 +141,7 @@ fmt.Println("Hello,", "world!")
 ```
 
 Terminal mencetak `Hello,`, spasi, lalu `world!`, semua dalam satu baris.
-`fmt.Println` meletakkan spasi di antara setiap argument dan baris baru di akhir.
+`fmt.Println` meletakkan spasi di antara setiap argumen dan baris baru di akhir.
 
 Untuk mengatur spasi sendiri, buat satu string dengan `+`, yang menyambungkan
 string:
@@ -143,10 +150,10 @@ string:
 fmt.Println("Hello, " + "world!")
 ```
 
-Sekarang outputnya adalah `Hello, world!` dengan satu spasi di antara kata,
+Sekarang output-nya adalah `Hello, world!` dengan satu spasi di antara kata,
 karena spasi ada di dalam string pertama.
 
-Bab 09 menampilkan `fmt.Printf`, cara yang lebih rapi untuk menggabungkan teks dan
+Bab 9 menampilkan `fmt.Printf`, cara yang lebih rapi untuk menggabungkan teks dan
 nilai.
 
 ::: try-this
@@ -162,24 +169,24 @@ Komentar dibuat untuk manusia yang membaca kode. Komentar satu baris dimulai
 dengan `//`:
 
 ```go
-// Baris ini adalah komentar. Go tidak menjalankannya.
-fmt.Println("Hello, world!") // Komentar juga bisa berada di akhir baris.
+// This line is a comment. Go does not run it.
+fmt.Println("Hello, world!") // A comment can also sit at the end of a line.
 ```
 
 Untuk menulis blok catatan yang lebih panjang, gunakan beberapa baris `//`
 berturut-turut:
 
 ```go
-// Apa pun di sini diabaikan.
-// Berguna untuk penjelasan panjang
-// atau untuk mematikan sementara
-// satu blok kode.
+// Anything in here is ignored.
+// Useful for long explanations
+// or for temporarily turning off
+// a block of code.
 fmt.Println("Still runs.")
 ```
 
 Gunakan komentar untuk menjelaskan *mengapa* kode melakukan sesuatu, bukan
 apa yang dilakukan setiap baris. Kode yang baik sudah mengatakan *apa*. File
-`exercises/07/03-comments.go` berisi contoh lainnya, dan Bab 08 membahas komentar
+`exercises/07/03-comments.go` berisi contoh lainnya, dan Bab 8 membahas komentar
 secara rinci.
 
 ## Membuat dan membaca error
@@ -192,7 +199,9 @@ fmt.Println("Hello, world!)
 ```
 
 Simpan dan jalankan. Go menolak menjalankan file dan mencetak error
-seperti ini:
+seperti ini.
+
+Output:
 
     # command-line-arguments
     exercises\07\01-hello.go:9:29: newline in string
@@ -200,7 +209,8 @@ seperti ini:
 
 Baris pertama, `# command-line-arguments`, hanya menyatakan bahwa Go sedang
 mengompilasi file yang kamu sebutkan. Kamu mengetik path dengan garis miring biasa,
-dan Go mencetaknya dengan backslash karena begitulah cara Windows menulis path.
+dan di Windows Go mencetaknya dengan backslash karena begitulah cara Windows
+menulis path; di Ubuntu garis miringnya tetap, `exercises/07/01-hello.go`.
 File-nya tetap sama.
 
 Baca setiap baris error dalam urutan ini:
@@ -216,7 +226,7 @@ Baca setiap baris error dalam urutan ini:
 Satu kesalahan bisa menghasilkan lebih dari satu baris. Di sini baris kedua adalah
 akibat dari baris pertama, jadi hanya ada satu hal yang perlu diperbaiki.
 
-Error bukan hukuman. Error memberitahu kamu tepat di baris mana yang harus
+Error bukan hukuman. Error memberi tahu kamu tepat di baris mana yang harus
 dilihat dan memberikan petunjuk apa yang salah.
 
 ::: try-this
@@ -238,7 +248,8 @@ menampilkan error yang muncul kalau tidak.
 
 Go **memperhatikan** huruf besar dan kecil. `Println` adalah kata yang berbeda dari
 `println` dan `PRINTLN`. Nama di dalam `fmt` dimulai dengan huruf besar, dan
-`fmt.println` berhenti dengan error `undefined: fmt.println`.
+`fmt.println` berhenti dengan error `undefined: fmt.println (but have Println)`.
+Bagian dalam kurung adalah Go yang menunjukkan nama yang memang ada.
 
 ## PR
 
@@ -250,7 +261,7 @@ Sebagian besar starter sudah punya ketiga bagian tadi dan satu baris pengganti,
 `fmt.Println("TODO: replace this line")`. File seperti itu bisa langsung dijalankan
 dan mencetak baris tersebut. Ganti baris itu dengan kodemu sendiri. Baris pengganti
 itu ada karena Go menolak mengompilasi file yang meng-import `fmt` tanpa memakainya.
-Bab 08 menjelaskan hal ini.
+Bab 8 menjelaskan hal ini.
 
 ::: homework
 ### Soal 1 — Sapa dirimu sendiri
@@ -266,7 +277,10 @@ menampilkan, dalam tiga baris terpisah:
 ### Soal 2 — Cetak sebuah quote
 
 Buka `exercises/07/homework/02-print-quote.go`. Cetak sebuah quote terkenal
-di baris pertama dan nama pengarangnya di baris kedua dalam format ini:
+di baris pertama dan nama pengarangnya di baris kedua, sehingga output-nya
+terlihat seperti ini.
+
+Output:
 
     "The best way to predict the future is to invent it."
                                                 — Alan Kay
@@ -279,8 +293,11 @@ ada di baris berikutnya.)
 
 Buka `exercises/07/homework/03-fix-the-error.go`. File ini tidak bisa
 dijalankan. Baca error yang dicetak Go, perbaiki file-nya, dan jalankan
-sampai kamu melihat:
+sampai baris terakhir yang dicetaknya adalah `All good now.`.
 
+Output:
+
+    Halfway there
     All good now.
 
 Ada lebih dari satu kesalahan dalam file tersebut. Temukan semuanya.
@@ -299,5 +316,5 @@ blok baris komentar `//` di bagian atas yang menjelaskan, dalam bahasa biasa,
 tentang apa ceritamu.
 :::
 
-Stuck atau sudah selesai? Buka
+Buntu atau sudah selesai? Buka
 [halaman solusi PR](07-hello-world-solutions.html) untuk penjelasan lengkap.

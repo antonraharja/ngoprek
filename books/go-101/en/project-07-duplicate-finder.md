@@ -2,8 +2,8 @@
 
 Photos copied twice, a backup of a backup, the same download saved three times: most
 computers hold files that are exact copies of each other. This project finds them. It
-walks a folder as in Chapter 31, reads many files at the same time with a pool of
-workers as in Chapter 38, and stops cleanly on Ctrl+C as in Chapter 39. It only
+walks a folder as in Chapter 31a, reads many files at the same time with a pool of
+workers as in Chapter 38, and stops cleanly on Ctrl+C as in Chapter 39a. It only
 reads. It never deletes anything.
 
 ## What to build
@@ -28,7 +28,8 @@ The rules:
 - A folder that does not exist, or a bad number of workers, stops it with an error.
 - The groups that waste the most space come first. Within a group, the paths are
   sorted.
-- Ctrl+C stops the search at once, with `Stopped by Ctrl+C. Nothing was changed.`
+- Ctrl+C stops the search, with `Stopped by Ctrl+C. Nothing was changed.` Files that are
+  already being read are finished first, which can take a moment for a large file.
 
 Both versions come with a small folder, `sample`, to try it on:
 
@@ -47,7 +48,12 @@ Both versions come with a small folder, `sample`, to try it on:
 
 The finished program, run in its folder:
 
-    go run . sample
+```bash
+go run . sample
+```
+
+Output:
+
     Looking for duplicates in sample, with 4 workers.
     Looked at 8 files. 7 shared a size with another file, so their content was compared.
 
@@ -64,8 +70,9 @@ The finished program, run in its folder:
     Space that could be saved: 3.9 KB
     Nothing was deleted. Check each group yourself before you remove a file.
 
-Check it against the table. The two empty files are left out, so 8 files are looked
-at. `poem.txt` is the only file of 70 bytes, so it is never read: that leaves 7. The two
+On Ubuntu, the paths in the table and in the output use `/` in place of `\`. Check it
+against the table. The two empty files are left out, so 8 files are looked at.
+`poem.txt` is the only file of 70 bytes, so it is never read: that leaves 7. The two
 `todo.txt` files share a size, so both are hashed, but their content differs, so they
 are not a group. The report group comes first, because one extra copy of 3927 bytes
 wastes more than two extra copies of 39 bytes. In all, 3927 + 78 = 4005 bytes could be
@@ -76,16 +83,36 @@ order on each run, but the groups are sorted at the end.
 
 Now point it at a real folder of your own. It only reads, so this is safe:
 
-    go run . -workers 8 C:\Users\you\Pictures
+Windows:
 
-Replace `you` with your Windows user name. On a large folder, press Ctrl+C partway:
+```bash
+go run . -workers 8 C:\Users\you\Pictures
+```
+
+Ubuntu:
+
+```bash
+go run . -workers 8 ~/Pictures
+```
+
+On Windows, replace `you` with your user name. If OneDrive backs up your Pictures
+folder, some files may exist only online, and reading them downloads them, so a folder
+such as `Downloads` is a better first try. On Ubuntu, `~/Downloads` is a good first try
+too. On a large folder, press Ctrl+C partway.
+
+Output:
 
     Stopped by Ctrl+C. Nothing was changed.
 
 Give it a folder that does not exist, and it stops with `Error:` and a message that
 names the folder. Give it no folder at all, and it prints its help:
 
-    go run .
+```bash
+go run .
+```
+
+Output:
+
     Usage: dupfinder [-workers N] folder
     Finds files with the same content. It never deletes anything.
       -workers int
@@ -94,7 +121,12 @@ names the folder. Give it no folder at all, and it prints its help:
 
 A number of workers below 1 stops it before it starts:
 
-    go run . -workers 0 sample
+```bash
+go run . -workers 0 sample
+```
+
+Output:
+
     Error: -workers must be at least 1, not 0
     exit status 2
 
@@ -125,20 +157,26 @@ under `projects/07-duplicate-finder/`:
 
 To work on the starter, go into its folder:
 
-    cd projects/07-duplicate-finder/starter
-    go run . sample
-    go test ./...
+```bash
+cd projects/07-duplicate-finder/starter
+go run . sample
+go test ./...
+```
 
 To run the finished version:
 
-    cd projects/07-duplicate-finder/finished
-    go run . sample
+```bash
+cd projects/07-duplicate-finder/finished
+go run . sample
+```
 
-To go back up to `go-work` afterwards:
+To go back up to your `Go` folder afterwards:
 
-    cd ../../..
+```bash
+cd ../../..
+```
 
-`sample` is a path relative to the folder the program runs from, as Chapter 31
+`sample` is a path relative to the folder the program runs from, as Chapter 31a
 explained, so run it from the project folder.
 
 The starter runs as it is. `main.go` is finished, and so is the walk in step 1, so the
@@ -150,7 +188,7 @@ starter, the tests for those three fail.
 ## What to build it from
 
 `main.go` reads the flag and the folder, makes a context that Ctrl+C cancels, as in
-Chapter 39, and calls the package:
+Chapter 39a, and calls the package:
 
 ```go
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
@@ -175,7 +213,7 @@ The package `dupes` has, already written in the starter:
   by every copy but one.
 - `Report`, with the counts, the groups, and the errors for skipped files.
 - `Find(ctx, root, workers)`, which runs the three steps and fills in the `Report`.
-- `groupBySize(ctx, root)`, step 1. It walks with `filepath.WalkDir` as in Chapter 31,
+- `groupBySize(ctx, root)`, step 1. It walks with `filepath.WalkDir` as in Chapter 31a,
   but a file it cannot read is added to a list instead of stopping the walk.
   `d.Type().IsRegular()` is true only for a plain file, not a folder or a link to another file.
 - `mostWastedFirst(a, b)`, for `slices.SortFunc`, and `FormatSize(n)`, which turns
@@ -215,7 +253,7 @@ two files must agree on both to count as duplicates.
 
 - `HashFile` opens the file and closes it with `defer`, as in Chapter 31. Wrap the
   error from `io.Copy` with the path, so a skipped file says which one it was.
-- `hashAll` is the worker pool from Chapter 38 with the context from Chapter 39. Put
+- `hashAll` is the worker pool from Chapter 38 with the context from Chapter 39a. Put
   the three pieces in order: start the workers with `wg.Go`, start a goroutine that
   sends the paths and closes `jobs`, and start a goroutine that waits for the workers
   and closes `results`. Then read `results` in a `for range` loop until it is closed.
@@ -245,7 +283,7 @@ is safe when another program calls it.
 - **Skip folders.** Add a flag `-skip .git`, and return `filepath.SkipDir` from the
   walk function for a folder with that name. `WalkDir` then does not go into it.
 - **Only some files.** Add a flag `-ext .jpg` that looks only at files with that
-  extension, using `filepath.Ext` from Chapter 31.
+  extension, using `filepath.Ext` from Chapter 31a.
 - **A report file.** Add a flag `-out dupes.txt` that writes the groups to a file
   instead of the screen.
 

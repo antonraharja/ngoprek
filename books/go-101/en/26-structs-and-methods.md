@@ -59,6 +59,8 @@ errand := quest{name: "Healer's Errand", rewrd: 50}
 fmt.Println(errand)
 ```
 
+Output:
+
     unknown field rewrd in struct literal of type quest
 
 ### Zero values
@@ -268,6 +270,14 @@ func main() {
 It compiles and runs, and the answer is `0`. Each call added 1 to its own copy,
 and the copy was gone when the call ended.
 
+::: note
+The copy is made field by field. A slice field in the copy still leads to the
+same items as the original, as slices did in Chapter 22. So a struct with a
+slice field, such as the `room` with its `items`, is not fully
+separate from a copy of it: changing the items through one can change what the
+other sees. Chapter 27 shows this with an example.
+:::
+
 At this stage the way out is the one from the long version: give back the
 changed copy, and assign it to the same variable. It is the same habit as
 `append` in Chapter 22:
@@ -322,7 +332,8 @@ with a **pointer receiver**, which lets a method change the original.
 
 Since Chapter 15 you have called `reader.ReadString('\n')`. `reader` is a value,
 and `ReadString` is a method on it. That is why it remembers how far it has read
-from one call to the next.
+from one call to the next. (`reader` is actually a pointer, which Chapter 27
+explains, so this method does not work on a copy.)
 
 Not everything with a dot is a method. In `strings.ToUpper(name)`, the part in
 front of the dot is a package, and `ToUpper` is an ordinary function in it. The
@@ -333,6 +344,8 @@ compile:
 name := "keiko"
 fmt.Println(name.ToUpper())
 ```
+
+Output:
 
     name.ToUpper undefined (type string has no field or method ToUpper)
 
@@ -350,7 +363,7 @@ err := errors.New("out of arrows")
 fmt.Println(err.Error()) // out of arrows
 ```
 
-Chapter 29 shows why `fmt.Println(err)` prints the same message.
+Chapter 29a shows why `fmt.Println(err)` prints the same message.
 
 ## A small game value
 
@@ -427,12 +440,17 @@ func main() {
 }
 ```
 
-Running it stops with:
+Running it stops.
+
+Output:
 
     # command-line-arguments
     exercises\26\06-missing-receiver.go:17:2: undefined: c
     exercises\26\06-missing-receiver.go:18:9: undefined: c
     exercises\26\06-missing-receiver.go:23:8: c.step undefined (type counter has no field or method step)
+
+This is the Windows form of the path. On Ubuntu, Go writes it with `/`, as
+in `exercises/26/06-missing-receiver.go:17:2:`.
 
 The first two errors say that `step` has no `c`. The last says that `counter`
 has no method `step`, because `step` is not attached to it. The fix is to add
@@ -442,56 +460,59 @@ the receiver: `func (c counter) step() counter {`.
 
 Homework starters are in `exercises/26/homework/`. Each one runs as it is and
 prints a placeholder line. Define your types and methods outside `main`. All the
-methods in this homework have value receivers, so the ones that change something
-give back the changed copy.
+methods in this homework have value receivers. They read the fields, or give
+back a new value, and none of them changes the original.
 
 ::: homework
-### Problem 1 — Counter
+### Problem 1 — Rectangle
 
-Open `exercises/26/homework/01-counter-object.go`. Build a `counter` struct with
-one field and three methods:
+Open `exercises/26/homework/01-rectangle.go`. Build a `rectangle` struct with
+`w` and `h` fields, both int, and four methods:
 
-- `count`: an int field, which starts at its zero value.
-- `inc()`: gives back a counter with `count` increased by 1.
-- `get()`: returns the current count.
-- `reset()`: gives back a counter with `count` set to `0`.
+- `area()`: returns `w` times `h`.
+- `perimeter()`: returns the length all the way round.
+- `isSquare()`: returns `true` when `w` and `h` are the same.
+- `show()`: prints a line such as `3x4: area 12, perimeter 14, square false`.
+  It gets the numbers by calling the other three methods on its receiver.
 
-Call them in sequence, and print the value at each step.
+Make two rectangles, one of them a square, and call `show()` on both.
 
 ### Problem 2 — Dog with bark
 
 Open `exercises/26/homework/02-dog.go`. Build a `dog` struct with a `name` field
-and a `bark()` method that prints `<name>: Woof!`. Make a second dog with a
-different name. Call `bark()` on both, and confirm that each prints its own
-name.
+and two methods:
 
-### Problem 3 — Calculator
+- `bark()`: prints `<name>: Woof!`.
+- `greet(other dog)`: prints `<name> sniffs <other's name>.`
 
-Open `exercises/26/homework/03-calculator.go`. Build a `calc` struct with:
+Make two dogs with different names. Call `bark()` on both, then let each one
+greet the other.
 
-- `value`: an int field, which starts at its zero value.
-- `add(n)`: gives back a calc with `n` added.
-- `sub(n)`: gives back a calc with `n` subtracted.
-- `mul(n)`: gives back a calc multiplied by `n`.
-- `show()`: prints the current value with a label, as `Value: 10`.
+### Problem 3 — Price tag
 
-Make a few calls, and confirm that the value updates as expected.
+Open `exercises/26/homework/03-price-tag.go`. Build an `item` struct with a
+`name` and a `price` in gold, and two methods:
 
-### Challenge — Stack
+- `label()`: returns a string such as `sword: 50 gold`.
+- `withDiscount(percent)`: returns a **new** item whose price is lowered by that
+  percent. The item it is called on stays as it was.
 
-Open `exercises/26/homework/04-stack.go`. Build a `stack` struct that holds
-strings, and behaves like a stack, where the last item in is the first out:
+Make a sword that costs 50 gold, make a sale version with 20 percent off, and
+print the label of both.
 
-- `items`: a `[]string` field.
-- `push(v)`: gives back a stack with `v` on top.
-- `pop()`: gives back two values, a stack without the top item, and the top
-  item.
-- `peek()`: returns the top item and `true`, or `""` and `false` if the stack is
-  empty, like the `v, ok` form from Chapter 23.
-- `size()`: returns how many items are stored.
+### Challenge — Room
 
-The top of the stack is the end of the slice. Use `append` to push, and slicing
-from Chapter 22 to pop.
+Open `exercises/26/homework/04-room.go`. The `room` struct from this chapter and
+two rooms are provided. Give `room` two methods:
+
+- `exitNames()`: returns the directions of its exits as a sorted
+  `[]string`, as in Chapter 23.
+- `describe()`: prints the room's name between `--` marks, its description,
+  `Items here:` with the items (only if there are any), and `Exits:` with the
+  names from `exitNames()`.
+
+Call `describe()` on room 1 and on room 2. This is the `describe` function of
+the Text Adventure, as a method.
 :::
 
 Stuck or finished? Open the [homework solutions

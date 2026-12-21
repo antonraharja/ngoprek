@@ -1,4 +1,4 @@
-// Homework 31, challenge: A folder report.
+// Homework 31a, challenge: A folder report.
 //
 // Walk the folder exercises/31/sample with filepath.WalkDir. Count the files
 // (not the folders), add up their sizes, and remember the largest file. Print:

@@ -1,4 +1,4 @@
-// Homework 32, problem 1: Three pages.
+// Homework 41, problem 1: Three pages.
 //
 // Make three routes that answer only GET: the home page at /, a page at /about,
 // and a page at /contact. Each one replies with one line of plain text. Any

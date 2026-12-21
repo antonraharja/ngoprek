@@ -7,7 +7,8 @@ waste, and it would drift out of step, like the two maps in Chapter 23.
 Go gives you two tools for this. **Embedding** puts one struct inside another,
 so that the outer one can use its fields and methods. **Interfaces** let
 different types be treated alike, because they have the same methods. This
-chapter covers both.
+chapter covers both. Chapter 29a continues with `error`, the interface you have
+used since Chapter 21a.
 
 ## The shared part
 
@@ -174,10 +175,15 @@ func main() {
 }
 ```
 
-Running it stops with:
+Running it stops.
+
+Output:
 
     # command-line-arguments
-    exercises\29\02-not-a-parent.go:25:7: cannot use rex (variable of type dog) as animal value in argument to show
+    exercises\29\02-not-a-parent.go:25:7: cannot use rex (variable of struct type dog) as animal value in argument to show
+
+This is the Windows form of the path. On Ubuntu, Go writes it with `/`, as
+in `exercises/29/02-not-a-parent.go:25:7:`.
 
 You can pass the animal inside: `show(rex.animal)`. But then `show` sees only an
 animal, and has lost the dog. For the same reason, one `[]animal` cannot hold a
@@ -240,10 +246,12 @@ small. Many have just one method.
 
 If a type lacks a method, Go stops before the program runs, and names what is
 missing. `exercises/29/04-missing-method.go` passes a `rock`, which cannot
-describe itself:
+describe itself.
+
+Output:
 
     # command-line-arguments
-    exercises\29\04-missing-method.go:33:12: cannot use rock{…} (value of type rock) as describer value in argument to introduce: rock does not implement describer (missing method describe)
+    exercises\29\04-missing-method.go:33:12: cannot use rock{…} (value of struct type rock) as describer value in argument to introduce: rock does not implement describer (missing method describe)
 
 ::: warn
 A method with a pointer receiver belongs to the pointer. If `describe` has the
@@ -269,7 +277,9 @@ func main() {
 }
 ```
 
-    cannot use tom (variable of type cat) as describer value in array or slice literal: cat does not implement describer (method describe has pointer receiver)
+Output:
+
+    cannot use tom (variable of struct type cat) as describer value in array or slice literal: cat does not implement describer (method describe has pointer receiver)
 
 The fix is to pass the pointer: `[]describer{&tom}`.
 :::
@@ -329,70 +339,6 @@ The name must be exactly `String`, with a capital letter, because `fmt` is
 another package, and Chapter 25 explained that other packages can only see
 exported names. A method called `string` is ignored.
 
-## `error` is an interface
-
-Chapter 21 said that an `error` holds `nil` or a description of the problem. Now
-you can see what it is. It is declared like this:
-
-```go
-type error interface {
-	Error() string
-}
-```
-
-So any type with an `Error() string` method is an error, and `nil` means that
-the interface holds nothing. That is why `fmt.Println(err)` prints the message:
-`fmt` checks for this method too. Your own type can hold more than a message.
-Here is `checkLevel` from Chapter 21 with one, in
-`exercises/29/06-custom-error.go`:
-
-```go
-type levelError struct {
-	level int
-}
-
-func (e levelError) Error() string {
-	return fmt.Sprintf("level %d is not from 1 to 99", e.level)
-}
-
-func checkLevel(level int) error {
-	if level < 1 || level > 99 {
-		return levelError{level: level}
-	}
-	return nil
-}
-
-func main() {
-	err := checkLevel(7)
-	fmt.Println(err) // <nil>
-
-	err = checkLevel(150)
-	if err != nil {
-		fmt.Println("Error:", err) // Error: level 150 is not from 1 to 99
-	}
-}
-```
-
-The caller checks `err != nil` as always. For most programs, `errors.New` and
-`fmt.Errorf` are all you need.
-
-## Asking for the real type
-
-Sometimes you need the value inside an interface. A **type assertion** asks for
-it, with the same `v, ok` shape as a map lookup:
-
-```go
-bad, ok := err.(levelError)
-if ok {
-	fmt.Println("The level was", bad.level) // The level was 150
-}
-```
-
-`ok` is `false` if the interface holds some other type. A **type switch** does
-the same for several types at once, and you will see one in other people's code.
-Reach for these rarely. If you find yourself asking which type you have, a
-method on the interface is usually the better answer.
-
 ## Homework
 
 Homework starters are in `exercises/29/homework/`. Each one runs as it is and
@@ -402,29 +348,60 @@ prints a placeholder line.
 ### Problem 1 — Vehicle and Car
 
 Open `exercises/29/homework/01-vehicle.go`. It has a `vehicle` struct with a
-`name` field and a `describe()` method that prints `<name> is a vehicle.`, and a
-`car` that embeds it. Make a car in `main` and call `describe()`. It should use
-the promoted method.
+`name` and a `km` field and a `describe()` method that prints
+`<name> has driven <km> km.`, and a `car` that embeds it. Give `vehicle` a
+`drive(km)` method that adds to its `km` field. It changes the vehicle, so it
+needs a pointer receiver, like `describe`.
+
+Make a car named Beetle and call `describe()`. Drive it 120 km and then 30 km,
+calling `drive` on the car, call `describe()` again, and print `beetle.km`.
 
 ### Problem 2 — Replace the method
 
-Open `exercises/29/homework/02-override.go`. Give `car` its own `describe()`
-that prints `<name> is a car.` Confirm that a `vehicle` still says "vehicle",
-and a `car` says "car".
+Open `exercises/29/homework/02-override.go`. Its `vehicle` has `describe()`, and
+also `intro()`, which prints `Here comes <name>.` and then calls
+`v.describe()`. `car` embeds `vehicle` and adds a `doors` field. Give `car` its
+own `describe()` that prints `<name> is a car with <doors> doors.`
 
-### Problem 3 — Extend the embedded method
+Make a vehicle named Cart and a car named Beetle with 2 doors. Call `describe()`
+on both, then `intro()` on both. Before you run it, write down what you expect
+`beetle.intro()` to print. Run it, and add a comment in `main` that says why the
+last line reads as it does.
 
-Open `exercises/29/homework/03-extend.go`. Give `car` a `describe()` that first
-calls the `describe()` of its embedded `vehicle`, then prints
-`  It has four wheels.` Both lines should appear.
+### Problem 3 — Extend String
+
+Open `exercises/29/homework/03-extend.go`. It has a `vehicle` with a `name`, and
+a `car` that embeds `vehicle` and adds a `seats` field.
+
+1. Give `vehicle` a `String()` method that returns `<name>, a vehicle`, so that
+   it satisfies `fmt.Stringer`. Print the bike and the beetle with
+   `fmt.Println`. The car prints with the vehicle's text, because `String` is
+   promoted.
+2. Give `car` its own `String()`. It returns the text of its embedded vehicle's
+   `String()`, followed by ` with <seats> seats`.
+
+Print both again. The car's line should now read
+`Beetle, a vehicle with 4 seats`.
 
 ### Challenge — Two kinds
 
 Open `exercises/29/homework/04-two-kinds.go`. Build an `animal` struct with a
-`name`, and two structs that embed it, `bird` and `fish`. Each has its own
-`move()` that prints how it gets around (`flies`, `swims`). Declare an interface
-`mover`, put one of each in a `[]mover`, and loop over it calling `move()`.
+`name`, and two structs that embed it, `bird` and `fish`.
+
+- Give `animal` a `label()` method that returns the name. Write it once, on
+  `animal` only.
+- Give `bird` and `fish` each their own `move()` method, which returns `flies`
+  or `swims` as a string.
+- Declare an interface `mover` with both methods.
+- Write a function `parade(creatures []mover)` that prints `<label> <move>.`
+  for each creature.
+
+Put a bird and two fish in a `[]mover`, and call `parade`. A bird satisfies
+`mover` with one method of its own and one promoted from `animal`.
 :::
 
 Stuck or finished? Open the [homework solutions
 page](29-composition-and-interfaces-solutions.html).
+
+The chapter continues in [Chapter 29a — Errors as
+interfaces](29a-errors-as-interfaces.html).

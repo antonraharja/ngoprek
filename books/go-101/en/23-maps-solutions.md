@@ -139,18 +139,18 @@ func main() {
 
 - Testing the value instead of `ok`:
 
-```go
-func lookup(player map[string]string, key string) string {
-	if player[key] == "" {
-		return "(not found)"
-	}
-	return player[key]
-}
-```
+  ```go
+  func lookup(player map[string]string, key string) string {
+  	if player[key] == "" {
+  		return "(not found)"
+  	}
+  	return player[key]
+  }
+  ```
 
-A missing key gives `""`, so this seems to work. But a key that is there and
-really holds `""` is reported as not found. `ok` is the only thing that tells
-them apart.
+  A missing key gives `""`, so this seems to work. But a key that is there and
+  really holds `""` is reported as not found. `ok` is the only thing that tells
+  them apart.
 
 ## Challenge — Word frequency
 

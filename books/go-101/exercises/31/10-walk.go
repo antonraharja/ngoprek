@@ -1,4 +1,4 @@
-// Chapter 31 example: visiting every file under a folder with filepath.WalkDir.
+// Chapter 31a example: visiting every file under a folder with filepath.WalkDir.
 // Run with: go run exercises/31/10-walk.go
 
 package main

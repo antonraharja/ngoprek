@@ -4,7 +4,10 @@
 // own line. Then add one comment line explaining how floor and ceil
 // differ.
 //
-// You need the math package. Change the import line to:
+// You need the math package.
+// Write the code that uses it first. When you save, VS Code adds the
+// import for you. An import added by hand before any code uses it is
+// removed again when you save. The import block should end up as:
 //   import (
 //       "fmt"
 //       "math"

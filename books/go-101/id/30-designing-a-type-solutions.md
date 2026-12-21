@@ -3,8 +3,10 @@
 File solusi `.go` ada di `exercises/30/homework/solutions/`. Tantangannya berupa module,
 jadi masuk ke foldernya untuk menjalankannya:
 
-    cd exercises/30/homework/solutions/04-stack
-    go run .
+```bash
+cd exercises/30/homework/solutions/04-stack
+go run .
+```
 
 ## Soal 1 — Penghitung
 
@@ -188,7 +190,7 @@ baris.
 **Kesalahan umum.**
 
 - Menulis `type switch struct`. Go berhenti dengan
-  `syntax error: unexpected switch, expected name`.
+  `syntax error: unexpected keyword switch, expected name`.
 - Memakai receiver nilai pada `toggle`. Yang dibalik adalah salinan, dan saklarnya tetap
   mati.
 
@@ -196,8 +198,8 @@ baris.
 
 **Soal.** `Pop()` pada stack kosong mengembalikan error, bukan crash.
 
-**Cara berpikir.** Tanpa penjaga, membaca puncak slice kosong membuat crash, seperti yang
-kamu lihat di Bab 26. Penjaganya memeriksa panjang lebih dulu, dan itulah aturan yang
+**Cara berpikir.** Tanpa penjaga, membaca puncak slice kosong membuat crash, karena itulah
+stack di Bab 27 memeriksa panjangnya sebelum setiap pembacaan. Penjaganya memeriksa panjang lebih dulu, dan itulah aturan yang
 dilindungi method ini. `items` berhuruf kecil, jadi `main` tidak bisa menyentuh slice-nya.
 `Pop` punya item atau masalah untuk dilaporkan, jadi method ini mengembalikan
 `(string, error)`, dan `""` mengisi tempat item saat gagal.

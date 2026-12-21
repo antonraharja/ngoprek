@@ -1,4 +1,4 @@
-// Homework 34, challenge: Visit counter.
+// Homework 34a, challenge: Visit counter.
 //
 // Write tests for Next. Every test makes its file inside t.TempDir(), never in
 // this folder. Suggested tests:

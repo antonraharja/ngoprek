@@ -1,4 +1,4 @@
-// Homework 33, problem 2: Double from the path.
+// Homework 42, problem 2: Double from the path.
 //
 // GET /double/21 replies with "21 doubled is 42". Use r.PathValue and
 // strconv.Atoi. A value that is not a whole number, or that is not from

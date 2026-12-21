@@ -1,4 +1,4 @@
-// Chapter 33 example: an error type that carries the file and line, and
+// Chapter 33a example: an error type that carries the file and line, and
 // errors.As to get it back.
 // Run with: go run exercises/33/04-custom-type.go
 

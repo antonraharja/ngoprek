@@ -98,7 +98,9 @@ func main() {
 }
 ```
 
-Satu kali jalan mencetak:
+Salah satu kemungkinan hasil jalannya.
+
+Output:
 
     Sender: sending
     Main: receiving
@@ -133,13 +135,15 @@ func main() {
 }
 ```
 
-Menjalankannya berhenti dengan:
+Menjalankannya berhenti dengan error.
+
+Output:
 
     fatal error: all goroutines are asleep - deadlock!
 
     goroutine 1 [chan send]:
     main.main()
-        C:/go-work/exercises/37/03-deadlock.go:11 +0x36
+        C:/Workspace/Go/exercises/37/03-deadlock.go:11 +0x36
     exit status 2
 
 `main` menunggu di pengiriman sampai ada yang menerima. Penerimaannya juga ada di `main`,
@@ -151,7 +155,7 @@ selamanya.
 Baca pesannya seperti di Bab 10. `goroutine 1` adalah `main`. `[chan send]` mengatakan dia
 macet saat mengirim ke channel, dan baris-baris berikutnya memberikan file dan nomor
 barisnya: baris 11, pengirimannya. (`+0x36` di akhir adalah detail untuk Go sendiri, dan
-mungkin berbeda di komputermu.)
+mungkin berbeda di komputermu. Di Ubuntu, path-nya diawali `/home/` dan nama penggunamu, sebagai ganti `C:/`.)
 
 ::: warn
 Go hanya melaporkan deadlock ketika **setiap** goroutine macet. Kalau ada goroutine lain
@@ -212,7 +216,7 @@ akan dikirim.
 
 ## Menutup channel, dan `for range`
 
-Penerima sering tidak tahu berapa banyak nilai yang akan datang. Pengirim memberitahunya
+Penerima sering tidak tahu berapa banyak nilai yang akan datang. Pengirim memberi tahunya
 dengan `close`, yang berarti: *tidak akan ada nilai lagi yang dikirim di channel ini*.
 Loop `for range` pada sebuah channel menerima nilai sampai channel itu ditutup dan
 kosong, lalu berakhir. Ini `exercises/37/05-close-and-range.go`:
@@ -311,7 +315,9 @@ func main() {
 }
 ```
 
-Satu kali jalan mencetak:
+Salah satu kemungkinan hasil jalannya.
+
+Output:
 
     a.txt       5000 bytes
     song.mp3    8000 bytes
@@ -373,7 +379,9 @@ func main() {
 }
 ```
 
-Satu kali jalan mencetak:
+Salah satu kemungkinan hasil jalannya.
+
+Output:
 
     2 11 3 5 7 13 17 19
     8 primes up to 20
@@ -400,7 +408,9 @@ Fungsi yang hanya mengirim ke sebuah channel bisa menyatakannya di tipe paramete
 | `<-chan int` | hanya terima: panahnya menunjuk keluar dari `chan` |
 
 Kamu memberikan `chan int` biasa, dan di dalam fungsi channel itu hanya bisa dipakai satu
-arah. Kalau fungsinya mencoba arah yang lain, Go berhenti sebelum program berjalan:
+arah. Kalau fungsinya mencoba arah yang lain, Go berhenti sebelum program berjalan.
+
+Output:
 
     invalid operation: cannot send to receive-only channel <-chan int in (variable of type <-chan int)
 
@@ -492,7 +502,7 @@ membuat worker pool.
 
 ## PR
 
-Starter PR ada di `exercises/37/homework/`. Jalankan semuanya dari folder `go-work`.
+Starter PR ada di `exercises/37/homework/`. Jalankan semuanya dari folder `Go`-mu.
 Masing-masing bisa langsung dijalankan, kecuali Soal 3, yang sengaja crash sampai kamu
 memperbaikinya.
 
@@ -525,4 +535,4 @@ mencetak masing-masing (`send 4`) lalu kata yang terpanjang. Pakai `chan<-` dan 
 parameter `words` dan `lengths`.
 :::
 
-Stuck atau sudah selesai? Buka [halaman solusi PR](37-channels-solutions.html).
+Buntu atau sudah selesai? Buka [halaman solusi PR](37-channels-solutions.html).

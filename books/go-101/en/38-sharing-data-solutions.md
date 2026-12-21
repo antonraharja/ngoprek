@@ -1,7 +1,7 @@
 # 38. Sharing data safely — Homework solutions
 
-The `.go` solution files are in `exercises/38/homework/solutions/`. Run each one from the
-`go-work` folder. Where a program prints from several goroutines, or measures time, the
+The `.go` solution files are in `exercises/38/homework/solutions/`. Run each one from
+your `Go` folder. Where a program prints from several goroutines, or measures time, the
 output shown is one possible run.
 
 ## Problem 1 — Fix the balance
@@ -53,7 +53,9 @@ func main() {
 }
 ```
 
-Output, on every run:
+The output is the same on every run.
+
+Output:
 
     Balance: 1000
 

@@ -8,13 +8,14 @@ predict it, and find the bug — without ever pressing run.
 
 ## Being the computer, slowly
 
-Back in Chapter 01 you learned that a computer does exactly what it is
+Back in Chapter 1 you learned that a computer does exactly what it is
 told, in order, top to bottom. Tracing is that same job by hand. Line by
 line. Never skip ahead. Never assume. When a line changes a value, cross
 out the old value and write the new one.
 
 What makes this reliable is a **trace table**: a grid with one column
-per variable and one row for each change. You fill it in as you read.
+per **variable** (a name the program uses to hold a value, such as a
+score) and one row for each change. You fill it in as you read.
 
 ## A worked trace
 
@@ -42,7 +43,9 @@ already exists. The table, one line at a time:
 | `a = a + 1`       | 6 | 3 | 8     |
 
 At `fmt.Println(total)`, the table says `total` is 8. At
-`fmt.Println(a)`, it says `a` is 6. So the output is:
+`fmt.Println(a)`, it says `a` is 6. So the program prints two lines.
+
+Output:
 
     8
     6
@@ -69,7 +72,8 @@ fmt.Println(result)
 The `for` line has three parts separated by semicolons: `i := 1` runs
 once at the start, `i <= n` is the question asked before each round, and
 `i++` adds 1 to `i` after each round. So the loop runs with `i` as 1,
-then 2, 3, 4. Each time, the body multiplies `result` by the current `i`:
+then 2, 3, 4. Each time, the body multiplies `result` by the current `i`
+(`*` is the multiplication sign):
 
 | Round (`i`) | result before | result after |
 |-------------|---------------|--------------|
@@ -98,7 +102,8 @@ if score >= 90 {
 }
 ```
 
-Read it aloud: *is 72 at least 90? No, skip. Is 72 at least 70? Yes —
+`>=` means "is greater than or equal to", so `score >= 90` asks whether
+`score` is at least 90. Read it aloud: *is 72 at least 90? No, skip. Is 72 at least 70? Yes —
 print `B`, skip the rest.* The output is `B`. Only the first true branch
 runs; the rest are never looked at.
 

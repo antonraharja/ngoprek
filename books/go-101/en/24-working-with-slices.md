@@ -6,7 +6,7 @@ sorting, reversing, searching. Learn these and you rarely need to write the loop
 yourself.
 
 Add `"slices"` to your imports. This package needs Go 1.21 or newer, which the
-setup in Chapter 06 gives you. Most of the tools in this chapter are also in
+setup in Chapter 6 gives you. Most of the tools in this chapter are also in
 `exercises/24/02-slice-tools.go`.
 
 ## Sorting a slice: `slices.Sort`
@@ -35,6 +35,8 @@ scores := []int{30, 12, 7, 24}
 sorted := slices.Sort(scores)
 fmt.Println(sorted)
 ```
+
+Output:
 
     slices.Sort(scores) (no value) used as value
 
@@ -138,7 +140,9 @@ for _, score := range scores {
 fmt.Println(strings.Join(parts, " ")) // 7 12 24 30
 ```
 
-Passing the numbers directly does not compile:
+Passing the numbers directly does not compile.
+
+Output:
 
     cannot use scores (variable of type []int) as []string value in argument to strings.Join
 
@@ -227,7 +231,9 @@ fmt.Println(fruits) // [apple cherry]
 ```
 
 The `if` matters. Without it, `slices.Index` gives `-1` for a missing item,
-`fruits[:i]` is asked to stop at position `-1`, and the program crashes:
+`fruits[:i]` is asked to stop at position `-1`, and the program crashes.
+
+Output:
 
     panic: runtime error: slice bounds out of range [:-1]
 
@@ -244,6 +250,9 @@ fmt.Println(fruits) // [apple banana cherry]
 fruits = slices.Delete(fruits, 0, 1)
 fmt.Println(fruits) // [banana cherry]
 ```
+
+`slices.Delete(fruits, 0, 1)` removes the positions from `0` up to, but not
+including, `1`, the same rule as `fruits[0:1]`.
 
 ## Building a new slice with a loop
 

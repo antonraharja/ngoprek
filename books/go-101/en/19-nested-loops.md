@@ -71,7 +71,9 @@ for row := 1; row <= 3; row++ {
 }
 ```
 
-Output (a 3×3 multiplication grid):
+The result is a 3×3 multiplication grid.
+
+Output:
 
     1       2       3
     2       4       6
@@ -144,17 +146,26 @@ rectangle of `#` 5 wide and 3 tall:
 Open `exercises/19/homework/02-coords.go`. Print every `(x, y)` pair for `x`
 and `y` from 1 to 3, one per line: `(1, 1)`, `(1, 2)`, and so on. Nine lines.
 
-### Problem 3 — Times table
+### Problem 3 — Half a times table
 
-Open `exercises/19/homework/03-times-table.go`. Print the full multiplication
-grid from `1×1` to `5×5`: five rows of five numbers each, with a tab after each
-number.
+Open `exercises/19/homework/03-times-table.go`. Print the multiplication grid
+from `1×1` to `5×5`, but only on and below the diagonal: row 1 has one number,
+row 2 has two, and row 5 has five. Put a tab after each number.
 
-### Challenge — Right triangle
+### Challenge — Right-aligned triangle
 
-Open `exercises/19/homework/04-triangle.go`. Print a right-angled triangle of
-`*` 6 rows tall, where row `n` has `n` stars. For a stretch, flip it upside down
-(6 stars on the first row, 1 on the last).
+Open `exercises/19/homework/04-triangle.go`. Print a triangle of `*` 6 rows
+tall, where row `n` has `n` stars, lined up on the **right**:
+
+         *
+        **
+       ***
+      ****
+     *****
+    ******
+
+Each row starts with spaces: 5 on the first row, none on the last. Work out
+how many spaces row `n` needs before you write the loops.
 :::
 
 Stuck or finished? Open the

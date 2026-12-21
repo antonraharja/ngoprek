@@ -19,10 +19,14 @@ Almost every Go compile error has the same shape:
 
 Three parts, and you read them in this order:
 
-1. **The file name and line number** (`.\hello.go:6`). Look there first.
-   Always. A `.\` at the front means "in this folder".
-2. **The column** (`18`), how far along the line Go noticed the problem,
-   counting characters from the left. A tab counts as one character.
+1. **The file name and line number**, such as `.\hello.go:6` in the first
+   example below. Look there first. Always. A `.\` at the front means "in
+   this folder". On Ubuntu Go writes paths with forward slashes, so this
+   is `./hello.go:6`, and `exercises\10\01-three-bugs.go` is
+   `exercises/10/01-three-bugs.go`.
+2. **The column**, such as `18` in the same example: how far along the line
+   Go noticed the problem, counting characters from the left. A tab counts
+   as one character.
 3. **The message** — a short description of what went wrong.
 
 The line `# command-line-arguments` at the top only says Go was compiling
@@ -32,7 +36,7 @@ code, so open the file and go to that line.
 ## Four errors you will actually hit
 
 These four cover most early mistakes. Learn to recognise them by sight.
-For each one, imagine this is `hello.go` in your `go-work` folder, run
+For each one, imagine this is `hello.go` in your working folder, run
 with `go run hello.go`.
 
 ### newline in string
@@ -48,6 +52,10 @@ func main() {
 	fmt.Println("hi)
 }
 ```
+
+Running it gives this error.
+
+Output:
 
     # command-line-arguments
     .\hello.go:6:18: newline in string
@@ -72,6 +80,10 @@ func main() {
 }
 ```
 
+Running it gives this error.
+
+Output:
+
     # command-line-arguments
     .\hello.go:6:6: undefined: fmt.Prinln
 
@@ -92,6 +104,10 @@ func main() {
 }
 ```
 
+Running it gives this error.
+
+Output:
+
     # command-line-arguments
     .\hello.go:3:8: "fmt" imported and not used
     .\hello.go:6:2: undefined: prnt
@@ -103,7 +119,7 @@ again and both errors go away.
 ### imported and not used, declared and not used
 
 You brought something into the program and never used it. Many languages
-let this pass. In Go it is an error. Chapter 08 showed the import version:
+let this pass. In Go it is an error. Chapter 8 showed the import version:
 
 ```go
 package main
@@ -114,6 +130,10 @@ func main() {
 	// fmt.Println("hi")
 }
 ```
+
+Running it gives this error.
+
+Output:
 
     # command-line-arguments
     .\hello.go:3:8: "fmt" imported and not used
@@ -133,8 +153,12 @@ func main() {
 }
 ```
 
+Running it gives this error.
+
+Output:
+
     # command-line-arguments
-    .\hello.go:6:2: name declared and not used
+    .\hello.go:6:2: declared and not used: name
 
 Go is saying: *you made `name` and never read it.* Fix: use it, or delete
 the line. The rule catches real bugs, such as making a value and then
@@ -154,6 +178,10 @@ func main()
 	fmt.Println("hi")
 }
 ```
+
+Running it gives this error.
+
+Output:
 
     # command-line-arguments
     .\hello.go:6:1: syntax error: unexpected semicolon or newline before {
@@ -192,14 +220,16 @@ the end of the line above.
 :::
 
 ::: note
-The messages in this book were copied from Go 1.22. A newer Go may word
-some of them a little differently, but the `file:line:column: message`
+The messages in this book were copied from Go 1.26. Another Go version may
+word some of them a little differently, but the `file:line:column: message`
 shape is the same, and you read it the same way.
 :::
 
 ::: try-this
 Open `exercises/10/01-three-bugs.go`. It does not run. The first run
-prints:
+prints two errors.
+
+Output:
 
     # command-line-arguments
     exercises\10\01-three-bugs.go:10:1: syntax error: unexpected semicolon or newline before {
@@ -245,7 +275,9 @@ misspelled, giving an `undefined:` error. Fix it.
 Open `exercises/10/homework/04-three-in-a-row.go`. It has three
 separate mistakes, one of each: an opening brace on the wrong line, an
 unfinished string, and a misspelled `Println`. Fix them one at a time,
-running after each fix, until the file prints:
+running after each fix, until the file prints three lines.
+
+Output:
 
     Starting up
     Working

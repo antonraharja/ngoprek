@@ -1,4 +1,4 @@
-// Chapter 31 example: listing what is in one folder with os.ReadDir.
+// Chapter 31a example: listing what is in one folder with os.ReadDir.
 // Run with: go run exercises/31/09-list-folder.go
 
 package main

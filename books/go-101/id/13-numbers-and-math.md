@@ -127,32 +127,39 @@ komputer hanya menyimpan desimal secara mendekati. `%.2f` menampilkannya sebagai
 
 ## Angka acak
 
-Angka acak ada di package `math/rand`. Impor di samping `fmt`, dan panggil dengan
-bagian terakhir namanya, `rand`:
+Angka acak ada di package `math/rand/v2`. Impor di samping `fmt`. `/v2` adalah
+bagian dari nama package-nya, tapi di kode kamu tetap memanggilnya `rand`:
 
 ```go
 import (
 	"fmt"
-	"math/rand"
+	"math/rand/v2"
 )
 ```
 
 - `rand.Float64()` memberikan float64 dari `0.0` sampai, tapi tidak termasuk, `1.0`.
-- `rand.Intn(n)` memberikan bilangan bulat dari `0` sampai `n-1`. Untuk dadu enam
-  sisi, tambahkan satu: `rand.Intn(6) + 1`.
+- `rand.IntN(n)` memberikan bilangan bulat dari `0` sampai `n-1`. Untuk dadu enam
+  sisi, tambahkan satu: `rand.IntN(6) + 1`.
 
 ```go
-fmt.Println(rand.Float64())     // misalnya 0.6238...
-fmt.Println(rand.Intn(6) + 1)   // misalnya 4
-fmt.Println(rand.Intn(100) + 1) // misalnya 73
+fmt.Println(rand.Float64())     // for example 0.6238...
+fmt.Println(rand.IntN(6) + 1)   // for example 4
+fmt.Println(rand.IntN(100) + 1) // for example 73
 ```
 
 Baris-baris ini ada di `exercises/13/03-random.go`.
 
 ::: note
-`rand.Intn(6)` tidak pernah memberikan `6`. Hasilnya `0`, `1`, `2`, `3`, `4`, dan `5`,
+`rand.IntN(6)` tidak pernah memberikan `6`. Hasilnya `0`, `1`, `2`, `3`, `4`, dan `5`,
 jadi `+ 1` itulah yang membuatnya menjadi dadu. Lupa menambahkannya adalah bug yang
 umum, dan mudah terlewat, karena hasilnya tetap terlihat acak.
+:::
+
+::: note
+Go juga punya package yang lebih lama, `math/rand`, yang fungsi serupanya ditulis
+`rand.Intn`. Sejak Go 1.22, `math/rand/v2` adalah yang disarankan, dan buku ini
+memakainya. Tutorial lama juga memanggil `rand.Seed` lebih dulu; `math/rand/v2`
+tidak punya `Seed`, dan tanpa itu pun angkanya berbeda di setiap run.
 :::
 
 ## Mencampur int dan float64
@@ -161,10 +168,15 @@ Di sini Go lebih ketat daripada matematika. Dua variabel dengan tipe angka yang
 berbeda tidak bisa digabungkan.
 
 ::: try-this
-Buka `exercises/13/05-mixed-types.go`. File ini tidak bisa dikompilasi:
+Buka `exercises/13/05-mixed-types.go` dan jalankan. File ini tidak bisa dikompilasi.
+
+Output:
 
     # command-line-arguments
     exercises\13\05-mixed-types.go:12:14: invalid operation: level * bonus (mismatched types int and float64)
+
+Ini bentuk di Windows. Di Ubuntu, path-nya memakai garis miring biasa:
+`exercises/13/05-mixed-types.go`.
 
 `level` adalah int dan `bonus` adalah float64. Perbaiki baris itu dengan konversi yang
 dijelaskan di bawah.
@@ -193,18 +205,23 @@ Nilainya tidak dibulatkan, jadi `3.99` menjadi `3`. Baris-baris ini ada di
 `exercises/13/04-conversions.go`.
 
 Angka yang ditulis langsung di dalam kode, seperti `2` atau `1.5`, lebih fleksibel
-daripada variabel. Go menyebutnya **konstanta**, dan konstanta mengambil tipe angka
-apa pun yang dibutuhkan perhitungan selama nilainya muat. Jadi `bonus * 2` bisa
-berjalan meskipun `bonus` adalah float64 dan `2` terlihat seperti int. `level * 1.5`
-tidak bisa, karena `1.5` tidak muat dalam int:
+daripada variabel. Go menyebutnya **konstanta tanpa tipe** (*untyped constant*):
+konstanta seperti nilai `const` di Bab 11, yang belum punya tipe tetap. Itulah
+"untyped" yang kamu lihat di pesan error. Konstanta ini mengambil tipe angka apa pun
+yang dibutuhkan perhitungan selama nilainya muat. Jadi `bonus * 2` bisa berjalan
+meskipun `bonus` adalah float64 dan `2` terlihat seperti int. `level * 1.5` tidak
+bisa, karena `1.5` tidak muat dalam int.
+
+Output:
 
     1.5 (untyped float constant) truncated to int
 
 ## PR
 
-Starter PR yang membutuhkan package lain menyebutkannya di komentar paling atas. Ingat
-bahwa ekstensi Go untuk VS Code mungkin menambahkan baris import untukmu saat kamu
-menyimpan file.
+Starter PR yang membutuhkan package lain menyebutkannya di komentar paling atas.
+Tulis dulu kode yang memakai package itu. Saat kamu menyimpan file, ekstensi Go untuk
+VS Code menambahkan baris import untukmu. Baris import yang kamu tambahkan sendiri
+sebelum ada kode yang memakainya akan dihapus lagi saat kamu menyimpan.
 
 ::: homework
 ### Soal 1 — Luas persegi panjang
@@ -228,7 +245,7 @@ cetak hasilnya seperti ini:
     Die 2: 6
     Total: 10
 
-Gunakan `rand.Intn` untuk lemparannya. Lempar setiap dadu secara terpisah supaya kedua
+Gunakan `rand.IntN` untuk lemparannya. Lempar setiap dadu secara terpisah supaya kedua
 nilainya tidak saling bergantung.
 
 ### Tantangan — Hipotenusa
@@ -241,5 +258,5 @@ Pythagoras: `c` adalah akar kuadrat dari `a*a + b*b`.
 label. Tampilkan hipotenusa dengan dua angka desimal menggunakan `%.2f`.
 :::
 
-Stuck atau sudah selesai? Buka
+Buntu atau sudah selesai? Buka
 [halaman solusi PR](13-numbers-and-math-solutions.html).

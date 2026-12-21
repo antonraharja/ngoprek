@@ -1,4 +1,4 @@
-// Homework 34, challenge: Visit counter. Solution.
+// Homework 34a, challenge: Visit counter. Solution.
 
 package counter
 

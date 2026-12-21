@@ -11,9 +11,14 @@ jalankan lagi.
 **Cara berpikir.** Jalankan file, baca pesannya, dan cocokkan dengan salah satu
 dari empat error: newline in string, undefined, not used, atau error kurung kurawal.
 
-**Solusi yang dikerjakan.** Starter-nya adalah:
+**Solusi yang dikerjakan.** Starter-nya ada di bawah. Nomor baris yang
+dilaporkan Go ikut menghitung baris komentar di bagian atas.
 
 ```go
+// Homework 10, problem 1.
+// Run it, read the error, write which error it is in a comment at the
+// bottom, then fix it so it greets Keiko.
+
 package main
 
 import "fmt"
@@ -23,10 +28,15 @@ func main() {
 }
 ```
 
-Saat dijalankan, hasilnya:
+Saat dijalankan, file ini mencetak error.
+
+Output:
 
     # command-line-arguments
     exercises\10\homework\01-name-the-error.go:10:24: undefined: Keiko
+
+Path di halaman ini ditampilkan seperti yang dicetak Windows. Di Ubuntu path-nya
+memakai garis miring biasa: `exercises/10/homework/01-name-the-error.go`.
 
 Tanpa tanda kutip, `Keiko` adalah sebuah nama, dan tidak ada yang bernama itu.
 Maksudnya adalah teks. Sebuah perbaikan:
@@ -45,7 +55,9 @@ func main() {
 
 ## Soal 2 — Perbaiki tanda kutipnya
 
-**Soal.** Perbaiki string yang tidak ditutup. Go melaporkan:
+**Soal.** Perbaiki string yang tidak ditutup. Go melaporkan dua baris error.
+
+Output:
 
     # command-line-arguments
     exercises\10\homework\02-fix-the-quote.go:8:39: newline in string
@@ -77,7 +89,9 @@ Satu-satunya perubahan adalah penutup `"` yang hilang sebelum `)`.
 **Soal.** Nama fungsi yang salah eja menyebabkan error `undefined:`.
 
 **Solusi yang dikerjakan.** Starter-nya punya `fmt.Prinln("Fixed!")`. Pesannya
-menyebut pelakunya:
+menyebut pelakunya.
+
+Output:
 
     # command-line-arguments
     exercises\10\homework\03-fix-the-typo.go:8:6: undefined: fmt.Prinln
@@ -108,6 +122,10 @@ func main() {
 Starter-nya adalah:
 
 ```go
+// Homework 10, challenge. Three bugs: an opening brace on the wrong
+// line, an unfinished string, and a misspelled Println. Fix them one
+// at a time until the last line the file prints is: done
+
 package main
 
 import "fmt"
@@ -120,20 +138,26 @@ func main()
 }
 ```
 
-Saat pertama dijalankan, dua dari tiga kesalahan terlihat:
+Saat pertama dijalankan, dua dari tiga kesalahan terlihat.
+
+Output:
 
     # command-line-arguments
     exercises\10\homework\04-three-in-a-row.go:10:1: syntax error: unexpected semicolon or newline before {
     exercises\10\homework\04-three-in-a-row.go:11:27: newline in string
 
 Pindahkan `{` ke atas dan jalankan lagi. File sekarang lebih pendek satu baris, jadi
-nomor barisnya berubah:
+nomor barisnya berubah.
+
+Output:
 
     # command-line-arguments
     exercises\10\homework\04-three-in-a-row.go:10:27: newline in string
     exercises\10\homework\04-three-in-a-row.go:10:27: syntax error: unexpected newline in argument list; possibly missing comma or )
 
-Tambahkan penutup `"` dan jalankan lagi. Baru sekarang Go bisa memeriksa nama:
+Tambahkan penutup `"` dan jalankan lagi. Baru sekarang Go bisa memeriksa nama.
+
+Output:
 
     # command-line-arguments
     exercises\10\homework\04-three-in-a-row.go:11:6: undefined: fmt.Prinln
@@ -154,7 +178,9 @@ func main() {
 }
 ```
 
-Program mencetak:
+Program mencetak tiga baris.
+
+Output:
 
     Starting up
     Working

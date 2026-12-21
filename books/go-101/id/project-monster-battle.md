@@ -19,7 +19,9 @@ Program yang, ketika dijalankan:
 5. Mencetak keadaan akhir setiap monster dan total kerusakan yang diberikannya.
 
 Awal sebuah game, dari satu kali jalan yang sebenarnya. Punyamu akan berbeda, karena
-kerusakannya acak:
+kerusakannya acak.
+
+Output:
 
     -- Round 1 --
     Hero hits Goblin for 3. Goblin has 22 HP left.
@@ -28,7 +30,9 @@ kerusakannya acak:
     Hero hits Goblin for 8. Goblin has 14 HP left.
     Goblin hits Hero for 1. Hero has 28 HP left.
 
-Akhir sebuah game yang dimenangkan Hero:
+Akhir sebuah game yang dimenangkan Hero.
+
+Output:
 
     -- Round 7 --
     Hero hits Goblin for 3. Goblin has 0 HP left.
@@ -36,7 +40,9 @@ Akhir sebuah game yang dimenangkan Hero:
     Hero: 13/30 HP, dealt 25 damage
     Goblin: 0/25 HP, dealt 17 damage
 
-Dan akhir sebuah game yang dimenangkan Goblin:
+Dan akhir sebuah game yang dimenangkan Goblin.
+
+Output:
 
     -- Round 7 --
     Hero hits Goblin for 4. Goblin has 4 HP left.
@@ -52,7 +58,7 @@ Tipe `monster` membutuhkan:
 - `newMonster(name, hp, attack)` mengembalikan `*monster` dan error. Terjadi error kalau
   `hp` atau `attack` di bawah 1.
 - `isAlive()` mengembalikan `true` selama `hp` di atas 0.
-- `hit(other)` memberikan kerusakan `rand.Intn(m.attack) + 1` kepada monster *lain*, tidak
+- `hit(other)` memberikan kerusakan `rand.IntN(m.attack) + 1` kepada monster *lain*, tidak
   pernah di bawah `0`, mencetak hasilnya, dan mengembalikan kerusakannya.
 - `String()` mengembalikan teks seperti `Hero: 19/30 HP`, yang membuat `*monster` memenuhi
   `fmt.Stringer`.
@@ -61,6 +67,8 @@ Pertempurannya adalah loop dengan syarat `hero.isAlive() && goblin.isAlive()`, d
 pemeriksaan kemenangannya satu `if`. Total kerusakan disimpan dalam `map[string]int`
 dengan nama monster sebagai key-nya. Di akhir, taruh kedua monster dalam `[]*monster`,
 ulangi slice itu, dan cetak masing-masing dengan `%v` dan kerusakan yang diberikannya.
+Total itu menjumlahkan setiap pukulan penuh, jadi bisa lebih besar dari HP monster lawan,
+seperti angka `34` milik Goblin di atas.
 
 ## File
 
@@ -72,13 +80,15 @@ Kedua versi ada di `projects/monster-battle/`:
 
 Jalankan dengan:
 
-    go run projects/monster-battle/starter.go
+```bash
+go run projects/monster-battle/starter.go
+```
 
 ## Petunjuk
 
-- Tambahkan `"math/rand"` ke import. `rand.Intn` adalah fungsi yang sama seperti di
+- Tambahkan `"math/rand/v2"` ke import. `rand.IntN` adalah fungsi yang sama seperti di
   Bab 13.
-- `rand.Intn` membuat program crash kalau argumennya di bawah 1, dan itu salah satu alasan
+- `rand.IntN` membuat program crash kalau argumennya di bawah 1, dan itu salah satu alasan
   `newMonster` memeriksa `attack`.
 - Kerusakan acak berarti setiap kali jalan berlangsung berbeda, tetapi selalu berakhir,
   karena setiap serangan menurunkan HP minimal 1, dan HP tidak pernah naik lagi.
@@ -96,7 +106,7 @@ Jalankan dengan:
 
 - **Regu.** Taruh tiga monster dalam slice dan buat masing-masing menyerang yang
   berikutnya, memakai pola dari Bab 28.
-- **Serangan kritis.** Satu dari lima kali (`rand.Intn(5) == 0`), gandakan kerusakannya
+- **Serangan kritis.** Satu dari lima kali (`rand.IntN(5) == 0`), gandakan kerusakannya
   dan cetak `Critical!`.
 - **Interface petarung.** Buat tipe kedua, `boss` yang meng-embed `monster` dan menyerang
   dua kali. Deklarasikan interface untuk apa yang dibutuhkan loop, seperti di

@@ -1,4 +1,4 @@
-// Homework 34, challenge: Players from a template file.
+// Homework 43, challenge: Players from a template file.
 //
 // Finish the template in templates/players.html, then finish handleHome.
 //

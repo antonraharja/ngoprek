@@ -46,11 +46,37 @@ func main() {
 
 Hasilnya:
 
-    curl.exe -i "http://localhost:8080/greet?name=Keiko"
+Windows:
+
+```bash
+curl.exe -i "http://localhost:8080/greet?name=Keiko"
+```
+
+Ubuntu:
+
+```bash
+curl -i "http://localhost:8080/greet?name=Keiko"
+```
+
+Output:
+
     HTTP/1.1 200 OK
     Good morning, Keiko.
 
-    curl.exe -i http://localhost:8080/greet
+Windows:
+
+```bash
+curl.exe -i http://localhost:8080/greet
+```
+
+Ubuntu:
+
+```bash
+curl -i http://localhost:8080/greet
+```
+
+Output:
+
     HTTP/1.1 400 Bad Request
     Please give a name.
 
@@ -108,15 +134,54 @@ func main() {
 
 Hasilnya:
 
-    curl.exe -i http://localhost:8080/double/21
+Windows:
+
+```bash
+curl.exe -i http://localhost:8080/double/21
+```
+
+Ubuntu:
+
+```bash
+curl -i http://localhost:8080/double/21
+```
+
+Output:
+
     HTTP/1.1 200 OK
     21 doubled is 42
 
-    curl.exe -i http://localhost:8080/double/abc
+Windows:
+
+```bash
+curl.exe -i http://localhost:8080/double/abc
+```
+
+Ubuntu:
+
+```bash
+curl -i http://localhost:8080/double/abc
+```
+
+Output:
+
     HTTP/1.1 400 Bad Request
     The path must end in a whole number.
 
-    curl.exe -i http://localhost:8080/double/2000000
+Windows:
+
+```bash
+curl.exe -i http://localhost:8080/double/2000000
+```
+
+Ubuntu:
+
+```bash
+curl -i http://localhost:8080/double/2000000
+```
+
+Output:
+
     HTTP/1.1 400 Bad Request
     The number must be from -1000000 to 1000000.
 
@@ -203,19 +268,71 @@ func main() {
 
 Hasilnya:
 
-    curl.exe -i -d "rating=4" http://localhost:8080/rating
+Windows:
+
+```bash
+curl.exe -i -d "rating=4" http://localhost:8080/rating
+```
+
+Ubuntu:
+
+```bash
+curl -i -d "rating=4" http://localhost:8080/rating
+```
+
+Output:
+
     HTTP/1.1 303 See Other
     Location: /thanks
 
-    curl.exe -i -d "rating=9" http://localhost:8080/rating
+Windows:
+
+```bash
+curl.exe -i -d "rating=9" http://localhost:8080/rating
+```
+
+Ubuntu:
+
+```bash
+curl -i -d "rating=9" http://localhost:8080/rating
+```
+
+Output:
+
     HTTP/1.1 400 Bad Request
     The rating must be from 1 to 5.
 
-    curl.exe -i -d "rating=abc" http://localhost:8080/rating
+Windows:
+
+```bash
+curl.exe -i -d "rating=abc" http://localhost:8080/rating
+```
+
+Ubuntu:
+
+```bash
+curl -i -d "rating=abc" http://localhost:8080/rating
+```
+
+Output:
+
     HTTP/1.1 400 Bad Request
     The rating must be a whole number.
 
-    curl.exe -i http://localhost:8080/rating
+Windows:
+
+```bash
+curl.exe -i http://localhost:8080/rating
+```
+
+Ubuntu:
+
+```bash
+curl -i http://localhost:8080/rating
+```
+
+Output:
+
     HTTP/1.1 405 Method Not Allowed
     Allow: POST
 
@@ -223,7 +340,7 @@ Hasilnya:
 
 **Kesalahan umum.**
 
-- Memercayai form. Form bisa saja bertuliskan `min="1"`, dan request dari `curl.exe` tetap bisa datang
+- Memercayai form. Form bisa saja bertuliskan `min="1"`, dan request dari curl tetap bisa datang
   dengan `9`. Hanya pemeriksaan di handler yang berarti.
 - Memakai `http.StatusMovedPermanently` untuk redirect. Browser mengingat redirect jenis itu, dan mungkin tidak
   pernah bertanya lagi ke servermu. Pakai 303.
@@ -234,7 +351,7 @@ Hasilnya:
 
 **Soal.** Form, empat operasi, dan error yang berguna.
 
-**Cara berpikir.** Pecah menjadi potongan yang bisa dibaca sendiri, seperti di Bab 05. `readNumber` mengubah
+**Cara berpikir.** Pecah menjadi potongan yang bisa dibaca sendiri, seperti di Bab 5. `readNumber` mengubah
 satu nilai dan memeriksa rentangnya, dan dipanggil dua kali. `calculate` mengetahui keempat operasi, dan
 mengembalikan error untuk operasi yang tidak dikenal atau pembagian dengan nol. Handler hanya
 menghubungkannya, dan mengubah setiap error menjadi status 400.
@@ -356,19 +473,71 @@ func main() {
 
 Hasilnya:
 
-    curl.exe -i "http://localhost:8080/calc?a=6&op=div&b=3"
+Windows:
+
+```bash
+curl.exe -i "http://localhost:8080/calc?a=6&op=div&b=3"
+```
+
+Ubuntu:
+
+```bash
+curl -i "http://localhost:8080/calc?a=6&op=div&b=3"
+```
+
+Output:
+
     HTTP/1.1 200 OK
     6 div 3 = 2
 
-    curl.exe -i "http://localhost:8080/calc?a=6&op=div&b=0"
+Windows:
+
+```bash
+curl.exe -i "http://localhost:8080/calc?a=6&op=div&b=0"
+```
+
+Ubuntu:
+
+```bash
+curl -i "http://localhost:8080/calc?a=6&op=div&b=0"
+```
+
+Output:
+
     HTTP/1.1 400 Bad Request
     cannot divide by zero
 
-    curl.exe -i "http://localhost:8080/calc?a=1&op=pow&b=1"
+Windows:
+
+```bash
+curl.exe -i "http://localhost:8080/calc?a=1&op=pow&b=1"
+```
+
+Ubuntu:
+
+```bash
+curl -i "http://localhost:8080/calc?a=1&op=pow&b=1"
+```
+
+Output:
+
     HTTP/1.1 400 Bad Request
     op must be add, sub, mul or div
 
-    curl.exe -i "http://localhost:8080/calc?a=2000000&op=mul&b=2"
+Windows:
+
+```bash
+curl.exe -i "http://localhost:8080/calc?a=2000000&op=mul&b=2"
+```
+
+Ubuntu:
+
+```bash
+curl -i "http://localhost:8080/calc?a=2000000&op=mul&b=2"
+```
+
+Output:
+
     HTTP/1.1 400 Bad Request
     a must be from -1000000 to 1000000
 

@@ -4,7 +4,13 @@
 // See the chapter page (project-02-character-sheet.html) for the full spec.
 //
 // As it is, the file reads a name and prints one placeholder line. When
-// you start reading numbers, add "strconv" to the import list.
+// you start reading numbers, you need "strconv". Write the strconv.Atoi
+// line first and save: VS Code adds the import. An import added by hand
+// before any code uses it is removed again when you save.
+//
+// Go refuses to run a file with a variable nobody reads. If you run the
+// file after each step, add each new variable to the placeholder
+// fmt.Println line until the sheet prints it.
 //
 // Run with: go run projects/02-character-sheet/starter.go
 

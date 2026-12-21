@@ -1,6 +1,6 @@
 # 09. The print toolkit
 
-Since Chapter 07, `fmt.Println` has been your window into a running
+Since Chapter 7, `fmt.Println` has been your window into a running
 program. It does more than show one string, and it has two relatives,
 `fmt.Print` and `fmt.Printf`. This chapter collects the tricks you use
 from here on: several values at once, controlling what goes between them,
@@ -45,7 +45,9 @@ Output:
 
 `+` only glues strings to strings, which is why the numbers are written
 `"7"` and `"95"` here, with quotes. Without the quotes, as in
-`"Keiko" + 7`, Go stops with this error:
+`"Keiko" + 7`, Go stops with this error.
+
+Output:
 
     invalid operation: "Keiko" + 7 (mismatched types untyped string and untyped int)
 
@@ -56,7 +58,8 @@ the strings.
 Open `exercises/09/01-comma-vs-glue.go`. It prints three values twice:
 once with commas, once glued with `+`. Run it and compare the two
 outputs. They match, but only because the glued version spells out each
-`" "`. Remove one of those and run it again.
+`" "`. Remove one `+ " "` (the plus sign and the space string after it)
+and run it again.
 :::
 
 ## Controlling the ending
@@ -181,7 +184,9 @@ the number `7`, and the number `95`. Run it and notice the spaces between.
 
 ### Problem 2 — A polished line
 
-Open `exercises/09/homework/02-polished-line.go`. Print this exact line:
+Open `exercises/09/homework/02-polished-line.go`. Print this exact line.
+
+Output:
 
     Keiko has 95 HP at level 7
 

@@ -43,13 +43,16 @@ func main() {
   single quotes, and Go stops with a `cannot use` error on the double-quoted
   form.
 
-## Problem 2 — Sum of two
+## Problem 2 — Sum and average of two
 
-**Problem.** Read two numbers; print `a + b = c`.
+**Problem.** Read two numbers; print `a + b = c`, then their average with one
+decimal place.
 
 **How to think about it.** Two prompts, two reads, each one trimmed and
 converted with `strconv.Atoi`. The first read declares `text` with `:=` and
-the second one reuses it with `=`. Build the output with `fmt.Printf`.
+the second one reuses it with `=`. The sum is an int. The average is the sum
+divided by 2, but `7 / 2` between two ints is `3`, as Chapter 13 showed. So
+convert the sum to float64 before dividing, and print it with `%.1f`.
 
 **Worked solution.**
 
@@ -77,25 +80,39 @@ func main() {
 
 	c := a + b
 	fmt.Printf("%d + %d = %d\n", a, b, c)
+
+	average := float64(c) / 2
+	fmt.Printf("Average: %.1f\n", average)
 }
 ```
 
-Typing `3` and `4`, the output is:
+This run types `3` and `4`.
+
+Input:
+
+```text
+3
+4
+```
+
+Output:
 
     First number:  3
     Second number: 4
     3 + 4 = 7
+    Average: 3.5
 
 **Common mistakes.**
 
-- Skipping the conversion. The values stay strings, so `a + b` joins them
-  instead of adding: `"3" + "4"` is `"34"`, not `7`.
+- Writing `average := c / 2`. Both are ints, so the decimal part is dropped
+  and `3` and `4` give `3`. With `%.1f` Go then prints `%!f(int=3)`, because
+  `%.1f` needs a float64.
+- Writing `float64(c / 2)`. The division still runs first, between ints, so
+  the result is `3.0`. Convert before dividing: `float64(c) / 2`.
 - Skipping `strings.TrimSpace`. Each `strconv.Atoi` then sees the line
   ending and gives `0`, so the output is `0 + 0 = 0`.
 - Writing `text, _ := reader.ReadString('\n')` for the second read. Go
   stops with `no new variables on left side of :=`.
-- Writing `a := strconv.Atoi(...)` with one name. Go stops with
-  `assignment mismatch: 1 variable but strconv.Atoi returns 2 values`.
 
 ## Problem 3 — Years to retirement
 
@@ -176,7 +193,16 @@ func main() {
 }
 ```
 
-Typing `1.78` and `72.5`, the output is:
+This run types `1.78` and `72.5`.
+
+Input:
+
+```text
+1.78
+72.5
+```
+
+Output:
 
     Height in metres (e.g. 1.78): 1.78
     Weight in kg (e.g. 72.5):     72.5

@@ -1,4 +1,4 @@
-// Chapter 34 example: testing a function that returns an error.
+// Chapter 34a example: testing a function that returns an error.
 //
 // Run its tests from this folder:
 //   cd exercises/34/examples/03-testing-errors

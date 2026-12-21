@@ -1,6 +1,7 @@
-// Chapter 33 example: main calls run, and turns its error into a message and
+// Chapter 33a example: main calls run, and turns its error into a message and
 // an exit code. Every deferred call in run has finished before os.Exit.
-// Build with: go build -o scores.exe exercises/33/06-run.go
+// Build with: go build -o scores.exe exercises/33/06-run.go  (Windows)
+//         or: go build -o scores exercises/33/06-run.go      (Ubuntu)
 // Run with:   go run exercises/33/06-run.go exercises/33/scores.txt
 
 package main

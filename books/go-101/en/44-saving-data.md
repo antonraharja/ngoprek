@@ -31,10 +31,10 @@ visits = visits + 1
 
 has the lost update from Chapter 38. Two requests both read 10, both store 11, and one
 visit is gone. With one visitor clicking, you will never see it. A test with the
-protection below removed, sending 300 requests with 16 at a time, gave
-`You are visitor number 297.` when the right answer was 301, and the number differs from
-run to run. A slice is worse than a counter: two `append` calls can lose a message, or the
-result can be something that neither one wrote.
+protection below removed, sending 300 requests with 16 at a time and then one more to
+read the count, gave `You are visitor number 297.` when the right answer was 301, and
+the number differs from run to run. A slice is worse than a counter: two `append` calls
+can lose a message, or the result can be something that neither one wrote.
 
 The earlier chapters of this part did not need any of this, because their handlers only
 *read* values that never change. Sharing is safe when nothing changes. From this chapter
@@ -113,20 +113,72 @@ The handlers look like those in Chapter 42 and Chapter 43: `POST /notes` reads, 
 calls `addNote`, and redirects. `GET /` passes `allNotes()` to the template. Text from
 visitors is shown by `html/template`, so it is escaped. Try it:
 
-    curl.exe -i -d "text=Buy rice" http://localhost:8080/notes
+Windows:
+
+```bash
+curl.exe -i -d "text=Buy rice" http://localhost:8080/notes
+```
+
+Ubuntu:
+
+```bash
+curl -i -d "text=Buy rice" http://localhost:8080/notes
+```
+
+Output:
+
     HTTP/1.1 303 See Other
     Location: /
 
-    curl.exe http://localhost:8080/
+Windows:
+
+```bash
+curl.exe http://localhost:8080/
+```
+
+Ubuntu:
+
+```bash
+curl http://localhost:8080/
+```
+
+Output:
+
     <li>Buy rice</li>
 
-    curl.exe -i -d "text=" http://localhost:8080/notes
+Windows:
+
+```bash
+curl.exe -i -d "text=" http://localhost:8080/notes
+```
+
+Ubuntu:
+
+```bash
+curl -i -d "text=" http://localhost:8080/notes
+```
+
+Output:
+
     HTTP/1.1 400 Bad Request
     The note is empty.
 
 Now stop the server with **Ctrl + C**, start it again, and reload:
 
-    curl.exe http://localhost:8080/
+Windows:
+
+```bash
+curl.exe http://localhost:8080/
+```
+
+Ubuntu:
+
+```bash
+curl http://localhost:8080/
+```
+
+Output:
+
     <li>No notes yet.</li>
 
 The notes have gone. A variable lives in the memory of a running program, and when the
@@ -287,14 +339,25 @@ func main() {
 }
 ```
 
-It reads and writes `notes.json` **in the folder you run it from**, which is `go-work` if
-you follow the usual command. Two runs:
+It reads and writes `notes.json` **in the folder you run it from**, which is your `Go`
+folder (`C:\Workspace\Go` on Windows, `~/Workspace/Go` on Ubuntu) if you follow the
+usual command. Two runs:
 
-    go run exercises/44/03-notes-file.go
+```bash
+go run exercises/44/03-notes-file.go
+```
+
+Output:
+
     Notes found: 0
     Notes saved: 1
 
-    go run exercises/44/03-notes-file.go
+```bash
+go run exercises/44/03-notes-file.go
+```
+
+Output:
+
     Notes found: 1
     Notes saved: 2
 
@@ -305,10 +368,12 @@ failure. As in Chapters 31 and 33, `errors.Is(err, os.ErrNotExist)` treats that 
 as an empty list. Any other error, such as no permission to read the file, is still
 reported.
 
-**A broken file is not normal.** If the file is damaged, the program must not carry on
-with an empty list, because the next save would replace all your data with nothing. So it
-reports the problem and stops. `%w` wraps the JSON error with the file name, as in
-Chapter 33:
+**A broken file is not normal.** If the file is damaged, for example if it holds only
+the word `oops`, the program must not carry on with an empty list, because the next save
+would replace all your data with nothing. So it reports the problem and stops. `%w`
+wraps the JSON error with the file name, as in Chapter 33.
+
+Output:
 
     Error: notes.json is not valid: invalid character 'o' looking for beginning of value
 
@@ -319,10 +384,12 @@ moves it over the real name, in one step. At any moment, the real file is the wh
 version or the whole new version.
 
 To be plain about what this does not do: it protects against a crash of your program in
-the middle of a save. It is not a full guarantee against a power cut, and it does not stop
-another program from writing the same file. It rewrites the whole file on every save, which
-gets slow with a lot of data. Real systems use a database for this. For a small program with
-one server, it is enough.
+the middle of a save. It is not a full guarantee against a power cut, and it does not
+stop another program from writing the same file. On Windows, the rename can also fail
+with `Access is denied` while another program, such as a virus scanner, has the file
+open. The save then returns an error, and the handler replies with status 500. It
+rewrites the whole file on every save, which gets slow with a lot of data. Real systems
+use a database for this. For a small program with one server, it is enough.
 
 The number `0644` is the file permission from Chapter 31.
 
@@ -375,8 +442,9 @@ func main() {
 	notes = loaded
 ```
 
-Run it from `go-work`, and add two notes. Stop it, and start it again. The notes are still
-there, and `notes.json` is in your `go-work` folder:
+It uses the same `notes.json` as `03-notes-file.go`, so delete that file first if you
+want to start with an empty list. Run it from your `Go` folder, and add two notes. Stop it, and
+start it again. The notes are still there, and `notes.json` is in your `Go` folder:
 
     [
       {
@@ -387,7 +455,9 @@ there, and `notes.json` is in your `go-work` folder:
       }
     ]
 
-The results when the file is damaged, with `this is not JSON` in it, and when it is empty:
+The results when the file is damaged, with `this is not JSON` in it, and when it is empty.
+
+Output:
 
     Could not load the notes: notes.json is not valid: invalid character 'h' in literal true (expecting 'r')
     Fix or remove the file, then start the server again.
@@ -402,11 +472,12 @@ page only through the template. `encoding/json` also writes `<` in the file as `
 reads it back correctly, so do not be surprised if you open the file and see that.
 
 ::: note
-Chapter 38 mentioned the race detector, `go run -race <file>`, which prints
-`WARNING: DATA RACE` when two requests touch the same data with no lock. On Windows it needs
-a C compiler, which this book does not install, so you may not be able to use it. Follow the
-rule above instead. Every program in this part that shares changing data was tested with the
-detector on Linux, with many requests at once, and it reported no races.
+Chapter 38 mentioned the race detector, `go run -race <file>`, which prints `WARNING:
+DATA RACE` when two requests touch the same data with no lock. It needs a C compiler. On
+Ubuntu, `sudo apt install gcc` gives you one. On Windows, this book does not install
+one, so you may not be able to use it there. Either way, follow the rule above. Every
+program in this part that shares changing data was tested with the detector on Ubuntu,
+with many requests at once, and it reported no races.
 :::
 
 ::: try-this
@@ -418,7 +489,7 @@ again.
 ## Homework
 
 Homework starters are in `exercises/44/homework/`. Each one runs as it is, with a placeholder.
-Any data file is created in the folder you run from, which is `go-work`. Delete it to start
+Any data file is created in the folder you run from, which is your `Go` folder. Delete it to start
 again.
 
 ::: homework
@@ -451,11 +522,12 @@ Open `exercises/44/homework/04-todo-list.go`. Write these routes:
 | `POST /tasks` | Adds a task from the form value `name`. |
 | `POST /delete/{n}` | Removes the task at index `n`, counting from 0. |
 
-Both POST routes redirect to `/` with status 303. An empty or long name replies with status
-400. An `n` that is not a whole number replies with 400, and an `n` with no matching task
+Both POST routes redirect to `/` with status 303. An empty or long name replies with
+status 400. An `n` that is not a whole number replies with 400, and an `n` with no matching task
 replies with 404. Save the list to `todo.json`, load it at the start, and protect it with a
 mutex. Each task on the page has a small form of its own, with its own `action`, to delete it.
-In a template, `{{range $i, $task := .}}` gives you the index as well as the item.
+In the template, `{{range $i, $task := .}}` gives you the index as well as the item,
+as in "The index in a range" in Chapter 43.
 :::
 
 Stuck or finished? Open the [homework solutions

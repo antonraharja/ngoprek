@@ -4,11 +4,15 @@ File solusi `.go` ada di `exercises/27/homework/solutions/`.
 
 ## Soal 1 — Titik dengan move
 
-**Soal.** `point` dengan `distance` dan `move`.
+**Soal.** Jalankan sebuah titik menuju titik lain selangkah demi selangkah, sambil
+mencetak posisinya, sampai tiba.
 
-**Cara berpikir.** Mulai dari `point` di bab tadi. `move` mengubah field, jadi butuh
-receiver pointer, dan `distance` juga memakainya supaya seragam. `a.move(1, 1)` berhasil
-karena `a` adalah variabel, dan Go mengambil lokasinya untukmu.
+**Cara berpikir.** `move` mengubah field, jadi butuh receiver pointer, dan `distance` juga
+diberi receiver pointer supaya sama. Perjalanannya adalah `for` dengan kondisi, dari Bab
+18, dan kondisinya memanggil method: `a.distance(b) > 0`. Setiap `a.move(1, 1)` mengubah
+`a`, jadi pemeriksaan berikutnya melihat posisi baru, dan loop berhenti saat `a` tepat di
+`b`. Penghitung `steps` bertambah satu setiap ronde. `%.3f` mencetak jarak dengan tiga
+desimal.
 
 **Solusi yang dikerjakan.**
 
@@ -38,28 +42,48 @@ func (p *point) move(dx float64, dy float64) {
 
 func main() {
 	a := point{x: 0, y: 0}
-	b := point{x: 3, y: 4}
-	fmt.Println(a.distance(b)) // 5
+	b := point{x: 5, y: 5}
 
-	a.move(1, 1)
-	fmt.Println(a.x, a.y)               // 1 1
-	fmt.Printf("%.3f\n", a.distance(b)) // 3.606
+	steps := 0
+	for a.distance(b) > 0 {
+		a.move(1, 1)
+		steps++
+		fmt.Printf("step %d: (%v, %v), distance %.3f\n", steps, a.x, a.y, a.distance(b))
+	}
+	fmt.Printf("Reached b in %d steps.\n", steps)
 }
 ```
+
+Output:
+
+    step 1: (1, 1), distance 5.657
+    step 2: (2, 2), distance 4.243
+    step 3: (3, 3), distance 2.828
+    step 4: (4, 4), distance 1.414
+    step 5: (5, 5), distance 0.000
+    Reached b in 5 steps.
 
 **Kesalahan umum.**
 
 - Menulis `func (p point) move(...)` tanpa `*`. Kode ini bisa dikompilasi, tetapi
-  perpindahannya mengubah salinan, dan `a` tetap di tempatnya.
+  perpindahannya mengubah salinan, `a` tidak pernah mendekat, dan loop-nya tidak pernah
+  berhenti. Hentikan dengan Ctrl + C.
+- Melangkah dengan jarak yang tidak pernah tepat mendarat di `b`, misalnya `(1, 2)`.
+  Jaraknya turun, lalu naik lagi, tetapi tidak pernah tepat 0, jadi loop-nya berjalan
+  terus. Perjalanan ke target lain butuh aturan berhenti lain, misalnya `distance < 1`.
 - Lupa menambahkan `"math"` ke import. Go berhenti dengan `undefined: math`.
 
 ## Soal 2 — Karakter
 
-**Soal.** Karakter dengan serangan, penyembuhan, dan baris laporan.
+**Soal.** Dua karakter, method yang membuat satu melukai yang lain, dan pertarungan yang
+berjalan sampai salah satunya tumbang.
 
-**Cara berpikir.** Ada dua aturan untuk `hp`: tidak pernah di bawah 0, dan tidak pernah di
-atas `maxHP`. Masing-masing punya satu tempat, yaitu sebuah `if` di akhir method yang
-mengubah `hp`. `report` memanggil `isAlive` pada receiver yang sama.
+**Cara berpikir.** `attack` mengubah target, bukan penyerangnya, jadi target masuk sebagai
+`*character`. `keiko` dan `ogre` sudah berupa pointer, karena `newCharacter` mengembalikan
+pointer, jadi `keiko.attack(ogre, 25)` memberikan ogre itu sendiri. Di dalamnya,
+`target.takeDamage(amount)` memakai lagi aturan yang menjaga `hp` tetap 0 atau lebih.
+Pertarungannya adalah `for` dengan kondisi `keiko.isAlive() && ogre.isAlive()`, dan `if`
+mencegah ogre yang sudah kalah membalas di ronde yang sama.
 
 **Solusi yang dikerjakan.**
 
@@ -100,42 +124,59 @@ func (c *character) report() {
 	fmt.Printf("%s: %d / %d HP (alive: %v)\n", c.name, c.hp, c.maxHP, c.isAlive())
 }
 
+func (c *character) attack(target *character, amount int) {
+	fmt.Printf("%s hits %s for %d.\n", c.name, target.name, amount)
+	target.takeDamage(amount)
+}
+
 func main() {
 	keiko := newCharacter("Keiko", 100)
-	keiko.report()
+	ogre := newCharacter("Ogre", 60)
 
-	keiko.takeDamage(30)
-	keiko.report()
+	for keiko.isAlive() && ogre.isAlive() {
+		keiko.attack(ogre, 25)
+		if ogre.isAlive() {
+			ogre.attack(keiko, 15)
+		}
+	}
 
-	keiko.takeDamage(80)
-	keiko.report()
-
-	keiko.heal(20)
-	keiko.report()
+	keiko.report() // Keiko: 70 / 100 HP (alive: true)
+	ogre.report()  // Ogre: 0 / 60 HP (alive: false)
 }
 ```
 
 Output:
 
-    Keiko: 100 / 100 HP (alive: true)
+    Keiko hits Ogre for 25.
+    Ogre hits Keiko for 15.
+    Keiko hits Ogre for 25.
+    Ogre hits Keiko for 15.
+    Keiko hits Ogre for 25.
     Keiko: 70 / 100 HP (alive: true)
-    Keiko: 0 / 100 HP (alive: false)
-    Keiko: 20 / 100 HP (alive: true)
+    Ogre: 0 / 60 HP (alive: false)
 
 **Kesalahan umum.**
 
-- Membiarkan `hp` turun di bawah 0 atau naik di atas `maxHP`. Dua pemeriksaan `if` di
-  `takeDamage` dan `heal` menjaga nilainya dalam rentang.
-- Mengisi `hp` di `newCharacter` dan melupakan `maxHP`. Nilai nolnya `0`, jadi `heal`
-  pertama menjatuhkan `hp` ke `0`.
+- Menulis `attack(target character, amount int)`, tanpa `*`. `ogre` dan `keiko` adalah
+  pointer, jadi Go berhenti di pemanggilan dengan
+  `cannot use keiko (variable of type *character) as character value in argument to ogre.attack`.
+  Menulis `*ogre` dan `*keiko` di pemanggilan memang bisa dikompilasi, tetapi method-nya
+  lalu melukai salinan, dan pertarungannya tidak pernah selesai. Pertahankan `*` di
+  parameternya.
+- Tidak menulis `if ogre.isAlive()`. Ogre dengan 0 HP tetap membalas sekali, dan Keiko
+  berakhir dengan 55 HP.
 
-## Soal 3 — Persegi panjang
+## Soal 3 — Stack
 
-**Soal.** Persegi panjang dengan `area` dan `perimeter`.
+**Soal.** Stack berisi string dengan `push`, `pop`, `peek`, dan `size`, di mana
+`pop` dan `peek` memberi tahu kalau stack kosong, bukan crash.
 
-**Cara berpikir.** Tidak ada method yang mengubah persegi panjangnya, dan field-nya hanya
-dua dan kecil. Aturan 3 dari bab tadi berlaku, jadi receiver nilai cocok. Receiver pointer
-juga bisa, dan output-nya akan sama.
+**Cara berpikir.** `push` dan `pop` mengubah `items`, jadi menurut aturan 1
+keduanya butuh receiver pointer, dan menurut aturan 2 `peek` dan `size` juga. Puncaknya
+adalah item terakhir, di indeks `len(s.items) - 1`. Untuk pop, simpan item itu, lalu
+potong dengan `s.items[:last]`, yaitu semua yang sebelum indeks terakhir. Periksa
+panjangnya lebih dulu: tanpa item, `last` bernilai `-1`, dan `s.items[-1]` menghentikan
+program. `bool`-nya memberi tahu pemanggil apakah memang ada item.
 
 **Solusi yang dikerjakan.**
 
@@ -144,34 +185,77 @@ package main
 
 import "fmt"
 
-type rectangle struct {
-	w int
-	h int
+type stack struct {
+	items []string
 }
 
-func (r rectangle) area() int {
-	return r.w * r.h
+func (s *stack) push(v string) {
+	s.items = append(s.items, v)
 }
 
-func (r rectangle) perimeter() int {
-	return 2 * (r.w + r.h)
+func (s *stack) pop() (string, bool) {
+	if len(s.items) == 0 {
+		return "", false
+	}
+	last := len(s.items) - 1
+	top := s.items[last]
+	s.items = s.items[:last]
+	return top, true
+}
+
+func (s *stack) peek() (string, bool) {
+	if len(s.items) == 0 {
+		return "", false
+	}
+	return s.items[len(s.items)-1], true
+}
+
+func (s *stack) size() int {
+	return len(s.items)
 }
 
 func main() {
-	r1 := rectangle{w: 3, h: 4}
-	r2 := rectangle{w: 10, h: 2}
+	s := stack{}
+	s.push("a")
+	s.push("b")
+	s.push("c")
 
-	fmt.Println(r1.area())      // 12
-	fmt.Println(r1.perimeter()) // 14
-	fmt.Println(r2.area())      // 20
-	fmt.Println(r2.perimeter()) // 24
+	fmt.Println("size:", s.size()) // size: 3
+	top, _ := s.peek()
+	fmt.Println("top:", top) // top: c
+
+	v, _ := s.pop()
+	fmt.Println("popped:", v) // popped: c
+	v, _ = s.pop()
+	fmt.Println("popped:", v) // popped: b
+
+	for s.size() > 0 {
+		v, _ := s.pop()
+		fmt.Println("popped:", v) // popped: a
+	}
+
+	v, ok := s.pop()
+	fmt.Printf("empty pop: %q %v\n", v, ok) // empty pop: "" false
 }
 ```
 
+Output:
+
+    size: 3
+    top: c
+    popped: c
+    popped: b
+    popped: a
+    empty pop: "" false
+
 **Kesalahan umum.**
 
-- Menyimpan `w` dan `h` di variabel di luar fungsi. Dengan dua persegi panjang, yang kedua
-  akan menimpa yang pertama. Field itu milik setiap nilai.
+- Memberi `push` receiver nilai, `func (s stack) push(v string)`. Ia menambah ke
+  salinan, dan `s.size()` di `main` tetap `0`.
+- Menulis `s.items[:last-1]`. Ujung rentang slice tidak ikut, jadi `[:last]` sudah
+  membuang item puncak; `last-1` membuang dua.
+- Membaca `s.items[len(s.items)-1]` sebelum memeriksa panjangnya. Pada stack kosong itu
+  indeks `-1`, dan program berhenti dengan `index out of range [-1]`.
 
 ## Tantangan — Anjing dan temannya
 

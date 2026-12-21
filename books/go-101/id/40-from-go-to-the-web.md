@@ -49,8 +49,7 @@ pernah keluar dari mesinmu, jadi ini tempat yang baik untuk belajar.
 
 Sebuah komputer bisa menjalankan banyak server sekaligus, jadi masing-masing mendengarkan di
 **port** yang bernomor. Port seperti nomor pintu di sebuah gedung: `localhost` adalah gedungnya, dan
-`8080` adalah pintunya. Situs web biasa memakai port 80 atau 443, dan browser tidak menampilkannya
-di alamat. Untuk latihan, programmer biasanya memilih angka seperti 8080.
+`8080` adalah pintunya. Situs web biasa memakai port 80 untuk `http://` atau 443 untuk `https://`, yaitu HTTP dengan enkripsi, dan browser tidak menampilkannya di alamat. Untuk latihan, programmer biasanya memilih angka seperti 8080.
 
 ## Status code
 
@@ -103,11 +102,15 @@ func main() {
 }
 ```
 
-Jalankan dari folder `go-work`, seperti biasa:
+Jalankan dari folder `Go`-mu, seperti biasa:
 
-    go run exercises/40/01-smallest-server.go
+```bash
+go run exercises/40/01-smallest-server.go
+```
 
-Program itu mencetak:
+Program itu mencetak dua baris.
+
+Output:
 
     Server running at http://localhost:8080
     Press Ctrl+C to stop it.
@@ -124,14 +127,13 @@ Halamannya berbunyi `Hello from Go!`.
 ::: note
 Saat pertama kali kamu menjalankan server, Windows mungkin menampilkan jendela firewall yang
 menanyakan apakah server boleh diizinkan. Server ini hanya mendengarkan di `localhost`, jadi tidak
-butuh akses lewat firewall. Kamu boleh memilih untuk tidak mengizinkannya, dan halamannya tetap
-berjalan di browsermu.
+butuh akses lewat firewall. Kamu boleh memilih untuk tidak mengizinkannya, dan halamannya tetap berjalan di browsermu. Ubuntu tidak menyalakan firewall secara bawaan, jadi tidak ada jendela seperti itu.
 :::
 
 ## Menghentikannya
 
 Klik di terminal tempat server berjalan, lalu tekan **Ctrl + C**. Prompt kembali, dan `go run`
-mungkin mencetak satu baris pendek tentang bagaimana program berakhir. Baris itu normal. Muat ulang
+mungkin mencetak satu baris pendek tentang bagaimana program berakhir. Di Ubuntu, barisnya `signal: interrupt`. Baris itu normal. Muat ulang
 halaman di browser sekarang, dan browser mengatakan tidak bisa terhubung, karena tidak ada lagi yang
 menjawab.
 
@@ -178,14 +180,15 @@ jadi simpan di tempat yang hanya bisa kamu capai. Semua program di buku ini mema
 
 Hanya satu program dalam satu waktu yang bisa mendengarkan di sebuah port. Jalankan server di terminal
 kedua selagi yang pertama masih berjalan, dan server itu langsung berhenti. Kamu bisa membuka terminal
-kedua dengan tombol **+** di panel terminal VS Code. Output-nya:
+kedua dengan tombol **+** di panel terminal VS Code.
+
+Output:
 
     Server running at http://localhost:8080
     Press Ctrl+C to stop it.
-    Server stopped: listen tcp 127.0.0.1:8080: bind: address already in use
+    Server stopped: listen tcp 127.0.0.1:8080: bind: Only one usage of each socket address (protocol/network address/port) is normally permitted.
 
-Di Windows, akhir pesannya berbeda susunan katanya, sesudah `bind:`. Pesan itu mengatakan bahwa setiap
-alamat socket normalnya hanya boleh dipakai satu kali. Artinya sama.
+Di Ubuntu, akhir pesan sesudah `bind:` adalah `address already in use`. Artinya sama.
 
 Dua baris pertama tercetak sebelum server mencoba dimulai. Baris ketiga adalah error dari
 `ListenAndServe`, itulah sebabnya error ini layak diperiksa: tanpa pemeriksaan itu, program akan
@@ -213,11 +216,15 @@ func handleAll(w http.ResponseWriter, r *http.Request) {
 
 `fmt.Printf` ditujukan ke terminal, untukmu. `fmt.Fprintf` ditujukan ke `w`, untuk pengunjung.
 `r.Method` dan `r.URL.Path` adalah field dari request. Buka `http://localhost:8080/some/page`, dan
-browser menampilkan:
+browser menampilkan baris ini.
+
+Output:
 
     You sent GET for the path /some/page
 
-Terminalnya mungkin menampilkan lebih banyak dari yang kamu kira:
+Terminalnya mungkin menampilkan lebih banyak dari yang kamu kira.
+
+Output:
 
     Request: GET "/some/page"
     Request: GET "/favicon.ico"
@@ -233,13 +240,23 @@ Selagi `02-see-the-request.go` berjalan, buka tiga path berbeda di browser, sepe
 
 ## Bertanya tanpa browser
 
-Browser menyembunyikan status code dan header. Windows 10 dan 11 menyertakan perintah bernama
-`curl.exe` yang mengirim satu request dan mencetak seluruh response. Selagi server berjalan, buka
-terminal kedua dan ketik:
+Browser menyembunyikan status code dan **header**, baris-baris tambahan berisi fakta tentang response yang dijelaskan di bawah. Perintah bernama `curl` mengirim satu request dan mencetak seluruh response. Windows 11 menyertakannya sebagai `curl.exe`. Di Ubuntu namanya `curl`, dan kalau terminal mengatakan perintahnya tidak ditemukan, pasang dengan `sudo apt install curl`. Selagi server berjalan, buka terminal kedua dan ketik baris untuk sistemmu.
 
-    curl.exe -i http://localhost:8080/
+Windows:
 
-`-i` menyertakan status dan header. Dengan `01-smallest-server.go`, outputnya:
+```bash
+curl.exe -i http://localhost:8080/
+```
+
+Ubuntu:
+
+```bash
+curl -i http://localhost:8080/
+```
+
+`-i` menyertakan status dan header. Dengan `01-smallest-server.go`, response-nya seperti ini.
+
+Output:
 
     HTTP/1.1 200 OK
     Date: Wed, 04 Nov 2026 18:24:43 GMT
@@ -254,7 +271,7 @@ header itu tanpa diminta.
 
 ::: warn
 Di PowerShell, ketik `curl.exe` secara lengkap. Nama pendek `curl` mungkin menjalankan perintah lain,
-dengan opsi yang berbeda.
+dengan opsi yang berbeda. Di Ubuntu, `curl` adalah perintah yang sebenarnya, jadi ketik tanpa `.exe`.
 :::
 
 ## Bagaimana yang kamu ketahui dipakai di server
@@ -265,9 +282,9 @@ tempat:
 | Yang kamu pelajari | Di server |
 |--------------------|-----------|
 | Fungsi (Bab 21) | Setiap path dijawab oleh fungsi handler. |
-| Error (Bab 21) | Error menentukan status yang diterima pengunjung. |
+| Error (Bab 21a) | Error menentukan status yang diterima pengunjung. |
 | `if` dan `switch` (Bab 16) | Periksa request, lalu pilih response. |
-| Atoi (Bab 21) | Semua isi request datang sebagai teks. |
+| Atoi (Bab 21a) | Semua isi request datang sebagai teks. |
 | Slice dan map (Bab 22, 23) | Daftar pesan, atau daftar pemain. |
 | Struct (Bab 26) | Satu pesan, satu pemain, satu halaman data. |
 | Pointer (Bab 27) | `r` adalah pointer, dan dia membagi satu request. |
@@ -275,7 +292,7 @@ tempat:
 | Package (Bab 25) | `net/http`, dan package-mu sendiri untuk aturannya. |
 | Tipe kecil (Bab 30) | Tipe yang melindungi datanya, dan handler yang memakainya. |
 | File (Bab 31) | Data yang bertahan setelah server dimulai ulang. |
-| Error lebih dalam (Bab 33) | Membungkus error, dan memilih status darinya. |
+| Error secara mendalam (Bab 33) | Membungkus error, dan memilih status darinya. |
 | Goroutine (Bab 36) | Setiap request berjalan di goroutine-nya sendiri. |
 | Mutex (Bab 38) | Data yang dipakai bersama dan diubah oleh banyak request. |
 
@@ -300,7 +317,7 @@ terjadi pada `http://localhost:8080` sekarang.
 ### Soal 3 — Menggemakan path
 
 Buka `exercises/40/homework/03-echo-the-path.go`. Jawab dengan method dan path dari request, dalam
-baris seperti `GET /some/page`. Coba tiga path berbeda di browser, dan satu dengan `curl.exe -i`.
+baris seperti `GET /some/page`. Coba tiga path berbeda di browser, dan satu dengan `curl.exe -i` (`curl -i` di Ubuntu).
 
 ### Tantangan — Error awal yang jelas
 
@@ -314,4 +331,4 @@ ini lalu error-nya sendiri:
 Test dengan menjalankan program di dua terminal pada waktu yang sama.
 :::
 
-Stuck atau sudah selesai? Buka [halaman solusi PR](40-from-go-to-the-web-solutions.html).
+Buntu atau sudah selesai? Buka [halaman solusi PR](40-from-go-to-the-web-solutions.html).

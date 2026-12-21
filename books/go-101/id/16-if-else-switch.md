@@ -22,7 +22,7 @@ memberikan sebuah bool.
 ```go
 fmt.Println(7 == 7)     // true
 fmt.Println(7 == 8)     // false
-fmt.Println("a" == "A") // false (huruf besar-kecil berpengaruh)
+fmt.Println("a" == "A") // false (case matters)
 fmt.Println(7 != 8)     // true
 fmt.Println(3 < 5)      // true
 fmt.Println(3 >= 3)     // true
@@ -30,7 +30,9 @@ fmt.Println(3 >= 3)     // true
 
 ::: warn
 Operator kesamaan adalah `==` (dua tanda sama dengan). Satu `=` adalah **penugasan**, yang
-mengubah variabel. Jadi `if x = 7 {` berhenti dengan:
+mengubah variabel. Jadi `if x = 7 {` berhenti dengan error.
+
+Output:
 
     syntax error: cannot use assignment x = 7 as value
 
@@ -102,11 +104,16 @@ tetapi `}` di akhir barisnya menyelesaikan seluruh pernyataan `if`, sehingga Go 
 menemukan `else` yang tidak punya pasangan.
 
 ::: try-this
-Buka `exercises/16/02-else-on-new-line.go`. File ini tidak bisa dikompilasi. Saat pertama
-dijalankan, ia mencetak:
+Buka `exercises/16/02-else-on-new-line.go`. File ini tidak bisa dikompilasi, jadi saat
+pertama dijalankan ia berhenti dengan error.
+
+Output:
 
     # command-line-arguments
-    exercises\16\02-else-on-new-line.go:15:2: syntax error: unexpected else, expected }
+    exercises\16\02-else-on-new-line.go:15:2: syntax error: unexpected keyword else, expected }
+
+Ini bentuk di Windows. Di Ubuntu, path-nya memakai garis miring biasa:
+`exercises/16/02-else-on-new-line.go`.
 
 Baris 15, kolom 2 adalah `else`. Pindahkan ke atas supaya barisnya menjadi `} else {`,
 lalu jalankan file itu lagi.
@@ -140,7 +147,7 @@ Buka `exercises/16/01-grade.go`. Ubah `score` lalu jalankan. Coba nilai tepat di
 (60, 70, 80, 90) untuk memastikan `>=` menyertakannya.
 :::
 
-## Variabel yang dibuat di dalam blok
+## Cakupan blok: variabel yang dibuat di dalam blok
 
 Variabel yang dideklarasikan dengan `:=` di dalam blok hanya ada sampai `}` penutup blok
 itu. Kode ini terlihat baik-baik saja, tetapi tidak bisa dikompilasi:
@@ -155,8 +162,10 @@ if score >= 60 {
 fmt.Println(result)
 ```
 
-    result declared and not used
-    result declared and not used
+Output:
+
+    declared and not used: result
+    declared and not used: result
     undefined: result
 
 Di sini ada dua variabel terpisah bernama `result`, satu di setiap blok, dan tidak ada
@@ -260,39 +269,10 @@ case score >= 90:
 }
 ```
 
-    cannot convert score >= 90 (untyped bool value) to type int
-:::
-
-## Menggabungkan kondisi dengan `&&`, `||`, `!`
-
-Terkadang satu perbandingan saja tidak cukup. Go punya tiga operator logika yang
-menggabungkan bool:
-
-| Operator | Arti                                              |
-|----------|---------------------------------------------------|
-| `&&`     | benar kalau **kedua** sisi benar                  |
-| `\|\|`   | benar kalau **salah satu** sisi benar             |
-| `!`      | membalik benar menjadi salah dan salah menjadi benar |
-
-```go
-level := 12
-hasKey := true
-
-if level >= 10 && hasKey {
-	fmt.Println("You can enter the dungeon.")
-}
-
-if level < 10 || !hasKey {
-	fmt.Println("You are blocked.")
-}
-```
-
 Output:
 
-    You can enter the dungeon.
-
-Ini adalah `exercises/16/05-and-or-not.go`. Baca `&&` sebagai "dan", `||` sebagai "atau",
-dan `!hasKey` sebagai "tidak punya kunci".
+    cannot convert score >= 90 (untyped bool value) to type int
+:::
 
 ## Mengambil keputusan dari teks
 
@@ -328,7 +308,7 @@ Output:
 
 Untuk memeriksa apakah pengguna mengetik sesuatu, bandingkan dengan string kosong. Hanya
 bool yang boleh masuk ke `if`, aturan yang akan dibahas lebih dekat di Bab 17, jadi
-perbandingannya harus ditulis lengkap. Kalau pengguna menekan Enter tanpa mengetik nama:
+perbandingannya harus ditulis lengkap:
 
 ```go
 reader := bufio.NewReader(os.Stdin)
@@ -344,6 +324,8 @@ if name != "" {
 }
 ```
 
+Run ini menekan Enter tanpa mengetik nama.
+
 Output:
 
     What is your name?
@@ -353,6 +335,12 @@ Output:
 Buka `exercises/16/07-empty-answer.go` dan jalankan dua kali: sekali dengan nama, dan
 sekali langsung menekan Enter. Lalu buka `exercises/16/06-contains.go` dan ubah kata di
 dalam `message` supaya cabang yang lain berjalan.
+:::
+
+::: note
+PR di bawah butuh satu alat lagi. `&&` menggabungkan dua kondisi:
+`level >= 10 && hasKey` benar hanya kalau keduanya benar, dan `!hasKey` benar kalau
+`hasKey` salah. Bab 17 menjelaskan keduanya, bersama `||`.
 :::
 
 ## PR
@@ -386,9 +374,9 @@ nilai A, B, C, D, atau F dengan batas yang sama seperti contoh di bab ini. Gunak
 ### Tantangan — Terbesar dari tiga
 
 Buka `exercises/16/homework/04-largest-of-three.go`. Tiga variabel berisi tiga angka.
-Cetak yang terbesar, dengan `if` dan operator perbandingan. Go punya `max` bawaan, tetapi
+Cetak yang terbesar, dengan `if`, operator perbandingan, dan `&&`. Go punya `max` bawaan, tetapi
 jangan memakainya di sini; menyusun perbandingannya itulah intinya. Tambahannya: tangani
 nilai seri dengan rapi (kalau dua angka sama-sama terbesar, cetak nilai itu sekali).
 :::
 
-Stuck atau sudah selesai? Buka [halaman solusi PR](16-if-else-switch-solutions.html).
+Buntu atau sudah selesai? Buka [halaman solusi PR](16-if-else-switch-solutions.html).

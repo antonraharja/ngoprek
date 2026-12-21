@@ -176,22 +176,22 @@ The loop above is for understanding how it works.
   its caller's items, so the original changes too, and the problem says it must
   not:
 
-```go
-func reverseWrong(items []string) []string {
-	for i := 0; i < len(items)/2; i++ {
-		last := len(items) - 1 - i
-		items[i], items[last] = items[last], items[i]
-	}
-	return items
-}
+  ```go
+  func reverseWrong(items []string) []string {
+  	for i := 0; i < len(items)/2; i++ {
+  		last := len(items) - 1 - i
+  		items[i], items[last] = items[last], items[i]
+  	}
+  	return items
+  }
 
-func main() {
-	fruits := []string{"apple", "banana", "cherry"}
-	backwards := reverseWrong(fruits)
-	fmt.Println(backwards) // [cherry banana apple]
-	fmt.Println(fruits)    // [cherry banana apple]
-}
-```
+  func main() {
+  	fruits := []string{"apple", "banana", "cherry"}
+  	backwards := reverseWrong(fruits)
+  	fmt.Println(backwards) // [cherry banana apple]
+  	fmt.Println(fruits)    // [cherry banana apple]
+  }
+  ```
 
 - Starting the loop at `len(items)`. That position does not exist, and the
   program crashes with

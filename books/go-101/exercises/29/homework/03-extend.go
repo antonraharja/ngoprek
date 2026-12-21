@@ -1,8 +1,16 @@
-// Homework 29, problem 3: Extend the embedded method.
+// Homework 29, problem 3: Extend String.
 //
-// Give car its own describe method. It first calls the describe of its
-// embedded vehicle, then prints "  It has four wheels.". Both lines should
-// appear.
+// The vehicle and car types are provided. car embeds vehicle and adds a
+// seats field.
+//
+//  1. Give vehicle a String() string method that returns "<name>, a vehicle".
+//     Print a vehicle and a car with fmt.Println. The car prints with the
+//     vehicle's text, because String is promoted.
+//  2. Give car its own String() string method. It returns the text of its
+//     embedded vehicle's String, followed by " with <seats> seats".
+//
+// Print the bike and the beetle again with fmt.Println. Both lines should use
+// their own text.
 //
 // Run with: go run exercises/29/homework/03-extend.go
 
@@ -14,17 +22,18 @@ type vehicle struct {
 	name string
 }
 
-func (v vehicle) describe() {
-	fmt.Printf("%s is a vehicle.\n", v.name)
-}
-
 type car struct {
 	vehicle
+	seats int
 }
 
-// TODO: define car's own describe method here, outside main.
+// TODO: define the two String methods here, outside main.
 
 func main() {
-	// TODO: write your code here, in place of this placeholder line:
-	fmt.Println("TODO: replace this line")
+	bike := vehicle{name: "Bike"}
+	beetle := car{vehicle: vehicle{name: "Beetle"}, seats: 4}
+
+	// TODO: print bike and beetle with fmt.Println, in place of this
+	// placeholder line:
+	fmt.Println("TODO: replace this line", bike.name, beetle.seats)
 }

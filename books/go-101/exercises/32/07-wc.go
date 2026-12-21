@@ -1,7 +1,9 @@
 // Chapter 32 example: a word counter that reads files, or standard input in a pipe.
 // Run with: go run exercises/32/07-wc.go exercises/31/poem.txt
-//  Or pipe: Get-Content exercises/31/poem.txt | go run exercises/32/07-wc.go
-//  Build:   go build -o wc.exe exercises/32/07-wc.go
+//  Or pipe: Get-Content exercises/31/poem.txt | go run exercises/32/07-wc.go  (Windows)
+//           cat exercises/31/poem.txt | go run exercises/32/07-wc.go          (Ubuntu)
+//  Build:   go build -o wc.exe exercises/32/07-wc.go  (Windows)
+//           go build -o wc exercises/32/07-wc.go      (Ubuntu)
 
 package main
 

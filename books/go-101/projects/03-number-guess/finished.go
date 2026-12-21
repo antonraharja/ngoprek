@@ -7,7 +7,7 @@ package main
 import (
 	"bufio"
 	"fmt"
-	"math/rand"
+	"math/rand/v2"
 	"os"
 	"strconv"
 	"strings"
@@ -16,7 +16,7 @@ import (
 func main() {
 	reader := bufio.NewReader(os.Stdin)
 
-	target := rand.Intn(100) + 1
+	target := rand.IntN(100) + 1
 	attempts := 0
 
 	fmt.Println("I am thinking of a number between 1 and 100.")

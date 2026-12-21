@@ -9,8 +9,8 @@ Sebuah **test** adalah potongan kode kecil yang memeriksa untukmu. Dia memanggil
 fungsimu dengan sebuah input, membandingkan jawabannya dengan jawaban yang kamu harapkan, dan
 mengeluh kalau keduanya berbeda. Go sudah membawa test di dalamnya: package `testing`
 untuk menulis test, dan perintah `go test` untuk menjalankannya. Bab ini menunjukkan
-cara menulis test, cara menjalankannya, dan cara mengetes kasus-kasus yang paling
-penting: tepi, error, dan kode yang menulis file.
+cara menulis test, cara menjalankannya, dan cara memeriksa banyak kasus dengan satu tabel.
+Bab 34a lalu men-test kasus-kasus yang paling penting: error, dan kode yang menulis file.
 
 ## Test pertama
 
@@ -92,11 +92,15 @@ supaya spasi nyasar atau string kosong mudah terlihat.
 
 ## Menjalankan test
 
-`go test` bekerja pada sebuah module, seperti `go run .` di Bab 25, jadi masuk dulu ke
-foldernya. Dari `go-work`:
+`go test` bekerja pada package di folder saat ini, yang harus berada di dalam sebuah module,
+seperti `go run .` di Bab 25. Jadi masuk dulu ke foldernya. Setiap contoh adalah folder
+dengan beberapa file dan sebuah `go.mod`, jadi cara termudah untuk mendapatkannya adalah
+file zip dari Bab 6. Dari folder `Go`-mu:
 
-    cd exercises/34/examples/01-first-test
-    go test
+```bash
+cd exercises/34/examples/01-first-test
+go test
+```
 
 Output:
 
@@ -109,7 +113,11 @@ berapa lama prosesnya. Waktu itu berbeda di setiap kali jalan, dan di komputermu
 Ketika semuanya lulus, `go test` hanya bicara sedikit. Untuk melihat setiap test,
 tambahkan `-v` ("verbose"):
 
-    go test -v
+```bash
+go test -v
+```
+
+Output:
 
     === RUN   TestCount
     --- PASS: TestCount (0.00s)
@@ -122,15 +130,19 @@ tambahkan `-v` ("verbose"):
 menemukan test dari namanya: setiap fungsi `Test` di setiap file `_test.go` dalam
 folder itu. Kamu tidak pernah memanggilnya sendiri.
 
-Kalau sudah selesai di folder ini, kembali ke `go-work`. Folder ini berada empat tingkat di
+Kalau sudah selesai di folder ini, kembali ke folder `Go`-mu. Folder ini berada empat tingkat di
 bawah:
 
-    cd ../../../..
+```bash
+cd ../../../..
+```
 
 ## Test yang gagal
 
 Test hanya berguna kalau dia gagal ketika kodenya salah. Buat kodenya salah dengan
-sengaja. Di `words.go`, ubah `"!"` menjadi `"?"` di `Shout`, lalu jalankan `go test` lagi:
+sengaja. Di `words.go`, ubah `"!"` menjadi `"?"` di `Shout`, lalu jalankan `go test` lagi.
+
+Output:
 
     --- FAIL: TestShout (0.00s)
         words_test.go:22: Shout("hello") = "HELLO?", want "HELLO!"
@@ -180,7 +192,7 @@ func Letter(score int) string {
 }
 ```
 
-Dan `grade_test.go` mengetesnya dengan tabel:
+Dan `grade_test.go` men-test-nya dengan tabel:
 
 ```go
 func TestLetter(t *testing.T) {
@@ -222,8 +234,12 @@ adalah function literal, seperti di Bab 31. Parameternya juga dinamai `t`: di da
 berarti subtest itu. Setiap baris lulus atau gagal sendiri-sendiri, dan namanya muncul di
 output:
 
-    cd exercises/34/examples/02-table-test
-    go test -v
+```bash
+cd exercises/34/examples/02-table-test
+go test -v
+```
+
+Output:
 
     === RUN   TestLetter
     === RUN   TestLetter/top_score
@@ -249,7 +265,7 @@ spasi diganti `_`.
 
 Menambah kasus sekarang cukup satu baris. Lihat kasus apa saja yang ada di tabel: `90` dan
 `89`, `60` dan `59`. Kesalahan bersembunyi di **tepi**, tempat jawabannya berubah. Menulis
-`>` padahal maksudnya `>=` membuat `85` benar tetapi `90` salah. Tabel yang baik mengetes
+`>` padahal maksudnya `>=` membuat `85` benar tetapi `90` salah. Tabel yang baik men-test
 setiap tepi dari kedua sisinya, ditambah nilai paling atas dan paling bawah.
 
 ## Menjalankan sebagian test
@@ -258,7 +274,11 @@ setiap tepi dari kedua sisinya, ditambah nilai paling atas dan paling bawah.
 menjalankan test yang namanya mengandung bagian itu. Untuk subtest, tulis nama
 test-nya, sebuah `/`, dan sebagian nama barisnya:
 
-    go test -v -run TestLetter/lowest
+```bash
+go test -v -run TestLetter/lowest
+```
+
+Output:
 
     === RUN   TestLetter
     === RUN   TestLetter/lowest_A
@@ -281,260 +301,7 @@ tetap bilang `ok`. Pakai `-v` bersama `-run`, supaya kamu bisa melihat apa yang 
 dijalankan.
 :::
 
-Kembali ke `go-work` dengan `cd ../../../..` sebelum contoh berikutnya.
-
-## Errorf dan Fatalf
-
-`t.Errorf` menandai test sebagai gagal lalu **melanjutkan**. Biasanya memang itu yang
-kamu mau: kalau beberapa pemeriksaan salah, kamu melihat semuanya dalam sekali jalan.
-
-Kadang melanjutkan tidak masuk akal. `exercises/34/examples/03-testing-errors/` punya fungsi
-yang membaca persentase, seperti `"85"` atau `"85%"`, dan mengembalikan error untuk teks yang
-buruk. Di `percent.go`:
-
-```go
-// ErrOutOfRange means the number was not from 0 to 100.
-var ErrOutOfRange = errors.New("percent must be from 0 to 100")
-
-// Parse turns text such as "85" or "85%" into a number from 0 to 100.
-func Parse(text string) (int, error) {
-	text = strings.TrimSpace(text)
-	text = strings.TrimSuffix(text, "%")
-
-	number, err := strconv.Atoi(text)
-	if err != nil {
-		return 0, fmt.Errorf("%q is not a number", text)
-	}
-	if number < 0 || number > 100 {
-		return 0, fmt.Errorf("%d: %w", number, ErrOutOfRange)
-	}
-	return number, nil
-}
-```
-
-`ErrOutOfRange` adalah error sentinel, dan `%w` membungkusnya, seperti yang ditunjukkan
-Bab 33. `strings.TrimSuffix` membuang `%` dari ujung, kalau ada.
-
-Test untuk input yang baik, di `percent_test.go`:
-
-```go
-	for _, tc := range tests {
-		t.Run(tc.text, func(t *testing.T) {
-			got, err := Parse(tc.text)
-			if err != nil {
-				t.Fatalf("Parse(%q) gave the error %v", tc.text, err)
-			}
-			if got != tc.want {
-				t.Errorf("Parse(%q) = %d, want %d", tc.text, got, tc.want)
-			}
-		})
-	}
-```
-
-Kalau `Parse` mengembalikan error, angka di sebelahnya tidak berarti apa-apa, seperti kata
-Bab 21. Membandingkannya dengan `want` hanya menambah pesan kedua yang membingungkan.
-`t.Fatalf` menandai test sebagai gagal dan **menghentikannya** saat itu juga. Di dalam
-subtest, hanya subtest itu yang berhenti: baris-baris lainnya tetap dijalankan.
-
-Pegangannya:
-
-- **`t.Errorf`** kalau pemeriksaan berikutnya masih masuk akal.
-- **`t.Fatalf`** kalau tidak: error yang tidak kamu duga, file yang gagal ditulis, slice yang
-  terlalu pendek untuk diambil indeksnya.
-
-`t.Error` dan `t.Fatal`, tanpa `f`, bekerja sama dengan pesan biasa, seperti `fmt.Println`
-dibandingkan dengan `fmt.Printf`.
-
-## Mengetes error
-
-Test yang baik juga memeriksa kasus-kasus buruk. Fungsi yang seharusnya menolak input
-buruk, tetapi diam-diam menerimanya, adalah bug. Ada tiga hal yang bisa diinginkan sebuah
-test dari error, dan `percent_test.go` punya satu dari masing-masing.
-
-**Tidak ada error.** Itu `TestParseGood` di atas: `err != nil` adalah kegagalan.
-
-**Ada error, jenis apa saja.** Teks yang bukan angka harus memberi error. Pesan yang mana
-tidak penting di sini:
-
-```go
-func TestParseNotANumber(t *testing.T) {
-	_, err := Parse("abc")
-	if err == nil {
-		t.Fatal("Parse(\"abc\") gave no error")
-	}
-}
-```
-
-**Error tertentu.** Angka di luar 0 sampai 100 harus memberi `ErrOutOfRange`, bukan yang
-lain. `errors.Is` dari Bab 33 memeriksanya, dan dia melihat menembus bungkusnya:
-
-```go
-func TestParseOutOfRange(t *testing.T) {
-	for _, text := range []string{"-1", "101", "150%"} {
-		t.Run(text, func(t *testing.T) {
-			_, err := Parse(text)
-			if !errors.Is(err, ErrOutOfRange) {
-				t.Errorf("Parse(%q) error = %v, want ErrOutOfRange", text, err)
-			}
-		})
-	}
-}
-```
-
-Tabel di sini hanya slice berisi string, karena setiap baris tidak butuh apa-apa lagi. Untuk
-`"150%"`, teks error-nya `150: percent must be from 0 to 100`, tetapi `errors.Is` tetap
-menemukan `ErrOutOfRange` di dalamnya. Kamu bisa saja membandingkan teks error-nya, tetapi
-test-nya lalu rusak setiap kali ada yang mengubah kata-kata pesannya. Sentinel itulah yang
-diperiksa pemanggil, jadi itu juga yang diperiksa test.
-
-Sekarang rusak `Parse`: hapus baris dengan `strings.TrimSuffix`, lalu jalankan `go test` dari
-foldernya:
-
-    --- FAIL: TestParseGood (0.00s)
-        --- FAIL: TestParseGood/85% (0.00s)
-            percent_test.go:25: Parse("85%") gave the error "85%" is not a number
-    --- FAIL: TestParseOutOfRange (0.00s)
-        --- FAIL: TestParseOutOfRange/150% (0.00s)
-            percent_test.go:46: Parse("150%") error = "150%" is not a number, want ErrOutOfRange
-    FAIL
-    exit status 1
-    FAIL	percent	0.226s
-
-Dua baris gagal, masing-masing dengan satu baris yang jelas. `t.Fatalf` menghentikan baris
-`85%` sebelum sempat menambahkan `Parse("85%") = 0, want 85`. Baris `150%` menunjukkan kenapa
-memeriksa jenis error itu penting: dia tetap mendapat *sebuah* error, hanya saja error yang
-salah. Kembalikan baris tadi sebelum lanjut.
-
-## Test yang memakai file
-
-Kode yang membaca dan menulis file butuh file untuk di-test. Menulisnya di foldermu sendiri
-bukan ide yang baik: test bisa menimpa sesuatu yang penting bagimu, dan file sisa dari
-jalan sebelumnya bisa membuat jalan berikutnya lulus padahal seharusnya tidak.
-
-`t.TempDir()` memberi test sebuah folder baru yang kosong miliknya sendiri, di suatu
-tempat di folder sementara komputermu. Go menghapusnya, beserta seluruh isinya, ketika
-test selesai. Setiap pemanggilan memberi folder yang berbeda, jadi test tidak
-pernah melihat file milik test lain.
-
-`exercises/34/examples/04-temp-dir/notes.go` menyimpan catatan ke file dan memuatnya kembali:
-
-```go
-// Save writes the notes to a file, one per line.
-func Save(filename string, notes []string) error {
-	text := strings.Join(notes, "\n") + "\n"
-	return os.WriteFile(filename, []byte(text), 0644)
-}
-
-// Load reads the notes back. Empty lines are skipped.
-func Load(filename string) ([]string, error) {
-	data, err := os.ReadFile(filename)
-	if err != nil {
-		return nil, err
-	}
-
-	notes := []string{}
-	for _, line := range strings.Split(string(data), "\n") {
-		line = strings.TrimSpace(line)
-		if line != "" {
-			notes = append(notes, line)
-		}
-	}
-	return notes, nil
-}
-```
-
-Test-nya di `notes_test.go`:
-
-```go
-func TestSaveThenLoad(t *testing.T) {
-	filename := filepath.Join(t.TempDir(), "notes.txt")
-	want := []string{"buy milk", "call Arif"}
-
-	err := Save(filename, want)
-	if err != nil {
-		t.Fatalf("Save: %v", err)
-	}
-
-	got, err := Load(filename)
-	if err != nil {
-		t.Fatalf("Load: %v", err)
-	}
-	if !slices.Equal(got, want) {
-		t.Errorf("Load gave %q, want %q", got, want)
-	}
-}
-
-func TestLoadMissingFile(t *testing.T) {
-	filename := filepath.Join(t.TempDir(), "missing.txt")
-
-	_, err := Load(filename)
-	if !errors.Is(err, os.ErrNotExist) {
-		t.Errorf("Load of a missing file: error = %v, want os.ErrNotExist", err)
-	}
-}
-```
-
-- `filepath.Join` dari Bab 31 menyusun path di dalam folder sementara itu.
-- `TestSaveThenLoad` memeriksa kedua fungsi bersama-sama: apa yang ditulis `Save` harus dibaca
-  kembali sama persis oleh `Load`. **Perjalanan pulang-pergi** (round trip) ini adalah
-  test yang wajar untuk setiap pasangan fungsi yang menulis dan membaca sebuah format.
-- Slice tidak bisa dibandingkan dengan `==`. `slices.Equal` dari package `slices` (Bab 24)
-  memberi tahu apakah dua slice punya panjang yang sama dan isi yang sama dengan urutan yang
-  sama. `%q` pada slice berisi string mencetak masing-masing dalam tanda kutip:
-  `["buy milk" "call Arif"]`.
-- `TestLoadMissingFile` memakai nama di dalam folder kosong, jadi filenya pasti tidak ada.
-  Pemeriksaan `os.ErrNotExist` sama dengan yang di Bab 31.
-
-Jalankan dari foldernya:
-
-    cd exercises/34/examples/04-temp-dir
-    go test -v
-
-    === RUN   TestSaveThenLoad
-    --- PASS: TestSaveThenLoad (0.00s)
-    === RUN   TestLoadMissingFile
-    --- PASS: TestLoadMissingFile (0.00s)
-    PASS
-    ok  	notes	0.241s
-
-Lihat foldernya sesudah itu: tidak ada `notes.txt` yang tertinggal.
-
-## Seberapa banyak yang di-test?
-
-`-cover` menambahkan satu angka lagi ke hasilnya: seberapa banyak kode yang dijalankan oleh
-test.
-
-    go test -cover
-
-    PASS
-    coverage: 100.0% of statements
-    ok  	notes	0.219s	coverage: 100.0% of statements
-
-100% berarti setiap baris `Save` dan `Load` dijalankan setidaknya sekali selama test.
-Angka yang lebih rendah menunjuk ke kode yang tidak dicapai test mana pun, sering kali
-bagian penanganan error. Tetapi baris yang dijalankan belum tentu baris yang diperiksa:
-test tanpa satu `if` pun bisa mencapai 100%. Pakai angka itu untuk menemukan apa yang
-terlupa, bukan sebagai nilai rapor.
-
-## Menulis kode yang mudah di-test
-
-Sebagian kode mudah di-test, sebagian tidak. Bandingkan dua versi penghitung kata:
-
-- Yang pertama membaca nama file dari `os.Args`, membuka filenya, menghitung katanya, lalu
-  mencetak hitungannya.
-- Yang kedua adalah fungsi `Count(s string) int`.
-
-Yang kedua mudah: beri dia string, periksa angkanya. Untuk mengetes yang pertama, kamu harus
-menjalankan seluruh program dan membaca output-nya. Jadi kebiasaannya: **taruh pekerjaannya
-di fungsi yang menerima nilai dan mengembalikan nilai**, dan buat `main` tetap tipis. `main`
-membaca argumen, memanggil fungsi, dan mencetak. Fungsi-fungsinya yang berpikir, dan
-test-nya memeriksa fungsi-fungsi itu. Package membantu, seperti di bab ini: pekerjaannya
-tinggal di package yang punya test, dan `package main` hanya memakainya.
-
-Mini-proyek Bagian 7 dibangun dengan cara ini. Package `tasks`-nya mengerjakan semua
-pekerjaan dan punya test-nya, dan `main.go`-nya hanya mengurus baris perintah. Kalau
-sebuah module punya package di beberapa folder, jalankan `go test ./...` dari folder teratasnya
-untuk mengetes semuanya, sama seperti `go vet ./...` memeriksa semuanya di Bab 25.
+Kembali ke folder `Go`-mu dengan `cd ../../../..` sebelum contoh berikutnya.
 
 ## PR
 
@@ -559,22 +326,8 @@ tunggal di `leap_test.go` menjadi test berbentuk tabel dengan `t.Run`. Setiap ba
 punya nama, tahun, dan jawabannya. Cakup setidaknya 2024 (kabisat), 2023 (bukan), 1900
 (bukan, habis dibagi 100) dan 2000 (kabisat, habis dibagi 400). Lalu pakai `-run` untuk
 menjalankan baris 1900 saja.
-
-### Soal 3 — Rata-rata
-
-Folder: `exercises/34/homework/03-average/`. Jalankan `go test`: satu baris tabel gagal.
-Baca pesannya, temukan bug di `average.go`, dan perbaiki. Lalu tulis `TestOfEmpty`, yang
-memanggil `Of` dengan slice kosong dan memakai `errors.Is` untuk memeriksa bahwa error-nya
-adalah `ErrEmpty`.
-
-### Tantangan — Penghitung kunjungan
-
-Folder: `exercises/34/homework/04-visit-counter/`. `counter.go` sudah selesai: `Next` membaca
-angka dari sebuah file, menambahkan 1, menulisnya kembali, dan mengembalikannya. File yang
-tidak ada dihitung 0. Tulis test-nya di `counter_test.go`, dengan setiap file di dalam
-`t.TempDir()`: pemanggilan pertama mengembalikan 1 dan berikutnya terus naik, dua file
-dihitung terpisah, dan file yang berisi `abc` memberi error. Lalu jalankan `go test -cover`,
-dan cari tahu baris mana yang tidak dicapai test mana pun.
 :::
 
-Stuck atau sudah selesai? Buka [halaman solusi PR](34-testing-solutions.html).
+Buntu atau sudah selesai? Buka [halaman solusi PR](34-testing-solutions.html).
+
+Bab ini berlanjut di [34a. Men-test error dan file](34a-testing-errors-and-files.html).

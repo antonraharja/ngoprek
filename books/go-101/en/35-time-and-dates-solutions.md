@@ -1,10 +1,7 @@
 # 35. Time and dates — Homework solutions
 
-The solutions are in `exercises/35/homework/solutions/`. Run the first three from
-`go-work`, as usual. The challenge is a module: go into its folder to run its tests.
-
-    cd exercises/35/homework/solutions/04-due-label
-    go test -v
+The solutions are in `exercises/35/homework/solutions/`. Run them from your `Go` folder,
+as usual.
 
 ## Problem 1 — Date formats
 
@@ -46,61 +43,7 @@ Output:
   American order. The layout's order is the order of the output.
 - `03:04 PM` for the last line. That gives `02:05 PM`, with a zero. `3` has none.
 
-## Problem 2 — Countdown
-
-**Problem.** A duration flag, a check, and a countdown one second at a time.
-
-**How to think about it.** `flag.Duration` from `08-timer.go` gives the flag. Check it
-straight after `flag.Parse()`, before any work, and exit as Chapter 32 showed. The loop
-counts a *duration* down: start at `*from`, take away `time.Second` each round, and stop
-when nothing is left. A duration prints itself as `3s`, so the loop variable is also
-what to print. Sleep one second after each line.
-
-**Worked solution.**
-
-```go
-func main() {
-	from := flag.Duration("from", 5*time.Second, "where to count down from, such as 10s")
-	flag.Parse()
-
-	if *from <= 0 {
-		fmt.Fprintln(os.Stderr, "countdown: -from must be more than 0")
-		os.Exit(1)
-	}
-
-	for left := *from; left > 0; left -= time.Second {
-		fmt.Println(left)
-		time.Sleep(time.Second)
-	}
-	fmt.Println("Go!")
-}
-```
-
-Two runs:
-
-    go run exercises/35/homework/solutions/02-countdown.go -from 3s
-    3s
-    2s
-    1s
-    Go!
-
-    go run exercises/35/homework/solutions/02-countdown.go -from 0s
-    countdown: -from must be more than 0
-    exit status 1
-
-`left -= time.Second` is `left = left - time.Second`, as with numbers. With `-from 2.5s`
-it prints `2.5s`, `1.5s` and `500ms`: the countdown still works, just not on whole seconds.
-
-**Common mistakes.**
-
-- `time.Sleep(1)`. A bare `1` is one *nanosecond*, so the countdown flashes past at once.
-  Always multiply by a unit: `time.Sleep(time.Second)`.
-- Counting with an `int`, as `for i := 3; i > 0; i--`, and then
-  `time.Sleep(i * time.Second)`. Go stops with `mismatched types int and time.Duration`.
-  It would also sleep 3, 2 and 1 seconds, six in all.
-- Writing `left >= 0` in the loop. That prints an extra `0s` before `Go!`.
-
-## Problem 3 — Days between
+## Problem 2 — Days between
 
 **Problem.** Parse two dates from the command line and print the days between them.
 
@@ -127,7 +70,7 @@ func parseDate(text string) (time.Time, error) {
 func main() {
 	if len(os.Args) != 3 {
 		fmt.Fprintln(os.Stderr, "usage: days-between FIRST-DATE SECOND-DATE")
-		os.Exit(1)
+		os.Exit(2)
 	}
 
 	first, err := parseDate(os.Args[1])
@@ -154,13 +97,28 @@ func main() {
 
 Some runs:
 
-    go run exercises/35/homework/solutions/03-days-between.go 2025-08-17 2025-12-25
+```bash
+go run exercises/35/homework/solutions/03-days-between.go 2025-08-17 2025-12-25
+```
+
+Output:
+
     From Sunday 2025-08-17 to Thursday 2025-12-25: 130 days
 
-    go run exercises/35/homework/solutions/03-days-between.go 2025-12-25 2025-08-17
+```bash
+go run exercises/35/homework/solutions/03-days-between.go 2025-12-25 2025-08-17
+```
+
+Output:
+
     From Sunday 2025-08-17 to Thursday 2025-12-25: 130 days
 
-    go run exercises/35/homework/solutions/03-days-between.go 2025-08-17 25-12-2025
+```bash
+go run exercises/35/homework/solutions/03-days-between.go 2025-08-17 25-12-2025
+```
+
+Output:
+
     days-between: "25-12-2025" is not a date like 2025-08-17
     exit status 1
 
@@ -177,97 +135,8 @@ values on the right before it changes either variable.
   `Before`.
 - Forgetting the swap. Reversed dates give a negative duration, and `-130 days`.
 
-## Challenge — Due label
-
-**Problem.** Describe a due date in words, counting calendar days.
-
-**How to think about it.** Run the tests first. Both rows fail, because the starter
-returns `"TODO"`:
-
-    --- FAIL: TestLabel (0.00s)
-        --- FAIL: TestLabel/tomorrow (0.00s)
-            due_test.go:34: Label(Aug 18 09:00) = "TODO", want "due tomorrow"
-        --- FAIL: TestLabel/in_five_days (0.00s)
-            due_test.go:34: Label(Aug 22 12:00) = "TODO", want "due in 5 days"
-
-The work is in two parts. First, a number: how many calendar days from `now` to `due`.
-The chapter's last warning gives the method: copy each time to midnight UTC on its own
-date, subtract, and divide the hours by 24. That copy is useful twice, so it gets a small
-helper, `calendarDay`. Second, turn the number into words: a `switch` with one case per
-label. The number is negative for overdue dates, so `-days` gives the positive count.
-
-Then add the rows. Each new row tests something the first two do not: the same day at a
-later and an earlier hour, one day and several days overdue, a date in the next month,
-and the late-night case in a test of its own, since it needs a different `now`.
-
-**Worked solution.** `due.go`:
-
-```go
-// calendarDay keeps only the year, month and day of t, at midnight UTC. A day
-// in UTC is always exactly 24 hours long.
-func calendarDay(t time.Time) time.Time {
-	return time.Date(t.Year(), t.Month(), t.Day(), 0, 0, 0, 0, time.UTC)
-}
-
-func Label(due time.Time, now time.Time) string {
-	days := int(calendarDay(due).Sub(calendarDay(now)).Hours() / 24)
-
-	switch {
-	case days == 0:
-		return "due today"
-	case days == 1:
-		return "due tomorrow"
-	case days > 1:
-		return fmt.Sprintf("due in %d days", days)
-	case days == -1:
-		return "overdue by 1 day"
-	default:
-		return fmt.Sprintf("overdue by %d days", -days)
-	}
-}
-```
-
-The new rows in `due_test.go`, and the late-night test:
-
-```go
-		{"today, later", day(17, 23), "due today"},
-		{"today, earlier", day(17, 1), "due today"},
-		{"yesterday", day(16, 12), "overdue by 1 day"},
-		{"three days ago", day(14, 8), "overdue by 3 days"},
-		{"next month", time.Date(2025, time.September, 1, 0, 0, 0, 0, time.UTC), "due in 15 days"},
-```
-
-```go
-func TestLabelLateAtNight(t *testing.T) {
-	now := day(17, 23)
-	due := day(18, 1)
-
-	got := Label(due, now)
-	if got != "due tomorrow" {
-		t.Errorf("two hours later, after midnight: got %q, want %q", got, "due tomorrow")
-	}
-}
-```
-
-`go test -v` now shows `TestLabel` with seven subtests, and `TestLabelLateAtNight`, all
-passing. `"due in 15 days"` checks that counting works across the end of a month: August
-has 31 days, so from August 17 to September 1 is 15.
-
-The To-do Tool in the mini-project uses this same `calendarDay` to show how old each task
-is.
-
-**Common mistakes.**
-
-- Subtracting the times as they are, without `calendarDay`. The late-night test fails with
-  `due today`, since two hours divided by 24 is 0. Other rows where the clock times do not
-  line up are one day off too: `"tomorrow"`, at 09:00 against 10:00, gives `due today`.
-- Writing the `switch` cases in another order, with `days > 0` before `days == 1`. The
-  first case that is true wins, so tomorrow would print `due in 1 days`.
-- Writing `overdue by %d days` with `days`. That prints `overdue by -3 days`.
-
 ## Done?
 
-You can now read the clock, write and read dates, count days, wait, measure, and test
-code that depends on the time. That is everything the Part 7 mini-project needs: on to
-the [To-do Tool](project-06-todo-cli.html), a command-line tool with subcommands, a file,
-dates, and tests.
+You can now read the clock, write and read dates, work with amounts of time, and count
+days. The chapter continues in [35a. Waiting, measuring and testing the clock](35a-waiting-measuring-testing.html),
+which uses the clock while the program runs.

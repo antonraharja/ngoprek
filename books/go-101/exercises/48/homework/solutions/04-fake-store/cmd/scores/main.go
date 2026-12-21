@@ -1,4 +1,4 @@
-// Homework 48, challenge: A fake store. (solution)
+// Homework 48a, challenge: A fake store. (solution)
 //
 // main did not change: *store.File has the methods of web.Store, so it can
 // still be passed to web.New.

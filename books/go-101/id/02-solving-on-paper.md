@@ -175,7 +175,7 @@ pas. Mulai dari *ambil sikat gigi* dan akhiri dengan *kembalikan sikat gigi*.
 ### Soal 2 — Mau menonton apa
 
 Gambar diagram alir untuk *memilih tontonan*. Sertakan tepat satu belah ketupat
-dengan pertanyaan *apakah aku sudah pernah menonton episode ini?*. Kalau ya,
+dengan pertanyaan *apakah aku sudah pernah menonton acara ini?*. Kalau ya,
 kembali dan pilih lagi. Kalau tidak, akhiri dengan *tekan putar*.
 
 ### Soal 3 — Mau pakai baju apa

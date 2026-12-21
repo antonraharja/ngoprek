@@ -1,6 +1,6 @@
-// Homework 46, challenge: One item, tested.
+// Homework 46a, challenge: One item, tested.
 //
-// This is the chapter's items client. Add a get command that shows one item:
+// This is the items client from Chapter 46a. Add a get command that shows one item:
 //   go run . get 4
 //   4: Soap, quantity 3
 // Write the client's Get method in client.go, then the get case in run here,

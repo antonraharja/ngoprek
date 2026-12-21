@@ -1,7 +1,7 @@
 # 31. Files and defer — Homework solutions
 
 The `.go` solution files are in `exercises/31/homework/solutions/`. Run each one from
-`go-work`, as usual.
+your `Go` folder, as usual.
 
 ## Problem 1 — A shopping list file
 
@@ -155,9 +155,15 @@ func appendLine(name string, line string) error {
 }
 ```
 
-Two runs:
+The first run.
+
+Output:
 
     This is run 1.
+
+The second run.
+
+Output:
 
     This is run 2.
 
@@ -167,7 +173,7 @@ Two runs:
     Run 2
 
 `return count, scanner.Err()` returns the count with the error. If the error is not
-`nil`, the caller does not use the count, as Chapter 21 explained.
+`nil`, the caller does not use the count, as Chapter 21a explained.
 
 **Common mistakes.**
 
@@ -175,83 +181,13 @@ Two runs:
   over the first line. The file never has more than one line, so every run after the
   first says `This is run 2.`
 - Leaving out `os.O_CREATE`. The first run fails, because there is no file yet:
-  `open runs.txt: The system cannot find the file specified.`
+  `open runs.txt: The system cannot find the file specified.` on Windows, or
+  `open runs.txt: no such file or directory` on Ubuntu.
 - Using `os.ReadFile` and `strings.Split(text, "\n")` to count. A file that ends
   with a line ending gives one extra, empty part, so the count is one too high.
 
-## Challenge — A folder report
-
-**Problem.** Walk a folder tree, count the files, add up their sizes, and find the
-largest one.
-
-**How to think about it.** Start from `exercises/31/10-walk.go`, which already counts
-and adds up. The largest file is another "best so far" pair: its path and its size.
-Those variables live in `main`, and the function literal changes them, which is why
-it is a literal and not a named function. Folders are skipped with `return nil`
-before anything is counted.
-
-**Worked solution.**
-
-```go
-root := filepath.Join("exercises", "31", "sample")
-files := 0
-var total int64
-largestPath := ""
-var largestSize int64
-
-err := filepath.WalkDir(root, func(path string, d fs.DirEntry, err error) error {
-	if err != nil {
-		return err
-	}
-	if d.IsDir() {
-		return nil
-	}
-
-	info, err := d.Info()
-	if err != nil {
-		return err
-	}
-	files++
-	total += info.Size()
-	if largestPath == "" || info.Size() > largestSize {
-		largestPath = path
-		largestSize = info.Size()
-	}
-	return nil
-})
-if err != nil {
-	fmt.Println("Error:", err)
-	return
-}
-
-fmt.Println("Files:  ", files)
-fmt.Println("Total:  ", total, "bytes")
-if files > 0 {
-	fmt.Printf("Largest: %s (%d bytes)\n", largestPath, largestSize)
-}
-```
-
-Output on Windows:
-
-    Files:   4
-    Total:   218 bytes
-    Largest: exercises\31\sample\readme.txt (85 bytes)
-
-`largestPath == ""` makes the first file the largest so far, even if it is empty.
-The last `if` avoids printing a nonsense line for a folder with no files in it.
-
-**Common mistakes.**
-
-- Writing `largestSize := 0`. That makes it an `int`, and comparing it with
-  `info.Size()` stops with `mismatched types int64 and int`. Declare it with
-  `var largestSize int64`.
-- Returning `fs.SkipDir` or an error for folders. That stops the walk going into
-  them. Return `nil` to carry on.
-- Forgetting `return nil` at the end of the function literal. Go stops with
-  `missing return`, as for any function with a return type.
-
 ## Done?
 
-You can now read, write and walk files. The next chapter gives your programs
-instructions from the command line, so that the same program can work on any file
-you name, and builds your first `.exe`.
+You can now read, write and add to files, and treat a missing file as a default.
+[Chapter 31a](31a-paths-and-folders.html) shows where Go finds the files you name, and how
+to list and walk folders.

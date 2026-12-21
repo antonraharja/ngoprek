@@ -1,4 +1,4 @@
-// Chapter 46 example: a command-line client for the Chapter 45 items API.
+// Chapter 46a example: a command-line client for the Chapter 45 items API.
 // Start the Chapter 45 server first, in another terminal.
 //
 // Run from this folder:

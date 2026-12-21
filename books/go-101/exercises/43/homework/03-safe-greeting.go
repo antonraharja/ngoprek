@@ -1,4 +1,4 @@
-// Homework 34, problem 3: A safe greeting.
+// Homework 43, problem 3: A safe greeting.
 //
 // GET /greet?name=Keiko shows "Hello, Keiko!" on an HTML page. Use a template,
 // so that a name such as <b>Keiko</b> shows up as text and not as bold. Check it

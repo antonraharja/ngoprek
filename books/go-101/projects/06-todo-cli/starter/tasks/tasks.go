@@ -3,6 +3,8 @@
 //
 // The tests in tasks_test.go describe what every function must do. Run them
 // from the project folder with: go test ./...
+//
+// You will need to add "bufio", "fmt", "slices" and "strings" to the imports.
 
 package tasks
 

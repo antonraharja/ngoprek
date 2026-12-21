@@ -1,4 +1,4 @@
-// Homework 39, challenge: A pool with a progress line.
+// Homework 39a, challenge: A pool with a progress line.
 //
 // Twelve jobs, four workers. Job n takes n times 100 milliseconds. While the
 // workers run, main prints a progress line every 500 milliseconds, such as

@@ -1,6 +1,7 @@
 // Homework 32, problem 3: An upper-case filter. Solution.
 //
-// Run with: Get-Content exercises/31/poem.txt | go run exercises/32/homework/solutions/03-upper.go -n
+// Run with: Get-Content exercises/31/poem.txt | go run exercises/32/homework/solutions/03-upper.go -n  (Windows)
+//       or: cat exercises/31/poem.txt | go run exercises/32/homework/solutions/03-upper.go -n          (Ubuntu)
 
 package main
 

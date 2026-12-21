@@ -2,13 +2,16 @@
 
 The `.go` solution files are in `exercises/26/homework/solutions/`.
 
-## Problem 1 — Counter
+## Problem 1 — Rectangle
 
-**Problem.** A `counter` struct with `inc`, `get` and `reset` methods.
+**Problem.** A `rectangle` with `area`, `perimeter`, `isSquare` and a
+`show` method that uses the other three.
 
-**How to think about it.** The struct holds the state in `count`. A value
-receiver gets a copy, so `inc` and `reset` change their copy and return it.
-`get` only reads, so it returns the int.
+**How to think about it.** Each of the first three methods answers one question
+about the fields and returns the answer. None of them changes the rectangle, so
+value receivers fit. `show` is a method too, so inside it `r` is the
+rectangle, and `r.area()` calls another method on the same value. That keeps
+each formula in one place.
 
 **Worked solution.**
 
@@ -17,57 +20,57 @@ package main
 
 import "fmt"
 
-type counter struct {
-	count int
+type rectangle struct {
+	w int
+	h int
 }
 
-func (c counter) inc() counter {
-	c.count = c.count + 1
-	return c
+func (r rectangle) area() int {
+	return r.w * r.h
 }
 
-func (c counter) get() int {
-	return c.count
+func (r rectangle) perimeter() int {
+	return 2 * (r.w + r.h)
 }
 
-func (c counter) reset() counter {
-	c.count = 0
-	return c
+func (r rectangle) isSquare() bool {
+	return r.w == r.h
+}
+
+func (r rectangle) show() {
+	fmt.Printf("%dx%d: area %d, perimeter %d, square %v\n", r.w, r.h, r.area(), r.perimeter(), r.isSquare())
 }
 
 func main() {
-	c := counter{}
-	fmt.Println(c.get()) // 0
+	r1 := rectangle{w: 3, h: 4}
+	r2 := rectangle{w: 5, h: 5}
 
-	c = c.inc()
-	fmt.Println(c.get()) // 1
-
-	c = c.inc()
-	c = c.inc()
-	fmt.Println(c.get()) // 3
-
-	c = c.reset()
-	fmt.Println(c.get()) // 0
+	r1.show() // 3x4: area 12, perimeter 14, square false
+	r2.show() // 5x5: area 25, perimeter 20, square true
 }
 ```
 
+Output:
+
+    3x4: area 12, perimeter 14, square false
+    5x5: area 25, perimeter 20, square true
+
 **Common mistakes.**
 
-- Writing `c.inc()` on a line by itself. It compiles, and `c` does not change.
-  Assign the result: `c = c.inc()`.
-- Leaving out the receiver. Go then stops with
-  `c.inc undefined (type counter has no field or method inc)`.
-- Writing `c.get` with no parentheses inside `fmt.Println`. It compiles, and
-  `go vet` warns about it, but it prints an address and not the count.
+- Writing `area()` with no `r.` inside `show`. A method is not a plain
+  function, so Go stops with `undefined: area`. Call it on the receiver:
+  `r.area()`.
+- Writing `r.area` without the parentheses in the `Printf` arguments. That
+  is the method itself, not its result, and `go vet` warns about it.
 
 ## Problem 2 — Dog with bark
 
-**Problem.** Two `dog` values with their own names, each calling its own
-`bark()`.
+**Problem.** Two dogs that bark with their own names, and a `greet` method
+that takes another dog.
 
-**How to think about it.** Each literal makes a separate value with its own
-`name`. The same method code runs for both, and the receiver is a different dog
-each time. `bark` changes nothing, so it returns nothing.
+**How to think about it.** The receiver is the dog in front of the dot, and the
+parameter is the other one. In `rex.greet(lassie)`, `d` is Rex and `other`
+is Lassie, so the method reads one name from each.
 
 **Worked solution.**
 
@@ -84,165 +87,175 @@ func (d dog) bark() {
 	fmt.Printf("%s: Woof!\n", d.name)
 }
 
+func (d dog) greet(other dog) {
+	fmt.Printf("%s sniffs %s.\n", d.name, other.name)
+}
+
 func main() {
 	rex := dog{name: "Rex"}
 	lassie := dog{name: "Lassie"}
 
 	rex.bark()    // Rex: Woof!
 	lassie.bark() // Lassie: Woof!
-}
-```
 
-**Common mistakes.**
-
-- Using a variable `name` outside the functions instead of `d.name`. Both dogs
-  would then print the same name.
-
-## Problem 3 — Calculator
-
-**Problem.** A `calc` struct with arithmetic methods that update a value.
-
-**How to think about it.** The three arithmetic methods have the same shape:
-change the copy, return it. The name `total` keeps the variable from looking
-like the type.
-
-**Worked solution.**
-
-```go
-package main
-
-import "fmt"
-
-type calc struct {
-	value int
-}
-
-func (c calc) add(n int) calc {
-	c.value = c.value + n
-	return c
-}
-
-func (c calc) sub(n int) calc {
-	c.value = c.value - n
-	return c
-}
-
-func (c calc) mul(n int) calc {
-	c.value = c.value * n
-	return c
-}
-
-func (c calc) show() {
-	fmt.Printf("Value: %d\n", c.value)
-}
-
-func main() {
-	total := calc{}
-
-	total = total.add(10)
-	total.show() // Value: 10
-
-	total = total.mul(3)
-	total.show() // Value: 30
-
-	total = total.sub(5)
-	total.show() // Value: 25
-}
-```
-
-Each method returns a `calc`, so calls can also follow one another on one line:
-`total = total.add(10).mul(3)` gives `30`.
-
-**Common mistakes.**
-
-- Forgetting `return c` in a method that promises a `calc`. Go stops with
-  `missing return`.
-- Naming the variable `calc` too. The variable then hides the type for the rest
-  of the function, so a second `calc{}` stops with
-  `calc (variable of type calc) is not a type`.
-
-## Challenge — Stack
-
-**Problem.** A stack of strings with `push`, `pop`, `peek` and `size`.
-
-**How to think about it.** The top is the end of the slice. `append` adds there,
-and `s.items[:last]` drops it. `pop` has two things to give back, the shorter
-stack and the item, so it returns two values, as Chapter 21 showed.
-
-**Worked solution.**
-
-```go
-package main
-
-import "fmt"
-
-type stack struct {
-	items []string
-}
-
-func (s stack) push(v string) stack {
-	s.items = append(s.items, v)
-	return s
-}
-
-func (s stack) pop() (stack, string) {
-	last := len(s.items) - 1
-	top := s.items[last]
-	s.items = s.items[:last]
-	return s, top
-}
-
-func (s stack) peek() (string, bool) {
-	if len(s.items) == 0 {
-		return "", false
-	}
-	return s.items[len(s.items)-1], true
-}
-
-func (s stack) size() int {
-	return len(s.items)
-}
-
-func main() {
-	s := stack{}
-	s = s.push("a")
-	s = s.push("b")
-	s = s.push("c")
-
-	fmt.Println(s.size()) // 3
-
-	top, ok := s.peek()
-	fmt.Println(top, ok) // c true
-
-	s, top = s.pop()
-	fmt.Println(top) // c
-
-	s, top = s.pop()
-	fmt.Println(top) // b
-
-	fmt.Println(s.size()) // 1
+	rex.greet(lassie) // Rex sniffs Lassie.
+	lassie.greet(rex) // Lassie sniffs Rex.
 }
 ```
 
 Output:
 
-    3
-    c true
-    c
-    b
-    1
+    Rex: Woof!
+    Lassie: Woof!
+    Rex sniffs Lassie.
+    Lassie sniffs Rex.
 
 **Common mistakes.**
 
-- Not guarding `peek`. On an empty stack, `s.items[len(s.items)-1]` crashes with
-  `panic: runtime error: index out of range [-1]`.
-- Calling this `pop` on an empty stack, which crashes in the same way.
-  Chapter 30 designs a stack that refuses safely.
-- Taking the item from the front with `s.items[0]`. That makes a queue, where
-  the first item in is the first out.
+- Writing `d.name` twice in `greet`. Then `rex.greet(lassie)` prints
+  `Rex sniffs Rex.` The other dog's name is `other.name`.
+- Using a variable `name` outside the functions instead of the fields. Both
+  dogs would then print the same name.
+
+## Problem 3 — Price tag
+
+**Problem.** `label` describes an item, and `withDiscount` gives back a
+cheaper copy while the original keeps its price.
+
+**How to think about it.** A value receiver is a copy, and here that is what
+you want. `withDiscount` lowers the price of its copy and returns it. The
+caller keeps the result in a new variable, `sale`, so there are now two items.
+The discount is `price * percent / 100`. Multiply first: `percent / 100` on
+its own is `0` in whole numbers, as Chapter 13 showed.
+
+**Worked solution.**
+
+```go
+package main
+
+import "fmt"
+
+type item struct {
+	name  string
+	price int
+}
+
+func (it item) label() string {
+	return fmt.Sprintf("%s: %d gold", it.name, it.price)
+}
+
+func (it item) withDiscount(percent int) item {
+	it.price = it.price - it.price*percent/100
+	return it
+}
+
+func main() {
+	sword := item{name: "sword", price: 50}
+	sale := sword.withDiscount(20)
+
+	fmt.Println(sword.label()) // sword: 50 gold
+	fmt.Println(sale.label())  // sword: 40 gold
+}
+```
+
+Output:
+
+    sword: 50 gold
+    sword: 40 gold
+
+**Common mistakes.**
+
+- Writing `it.price * (percent / 100)`. `20 / 100` is `0`, so nothing is
+  taken off.
+- Calling `sword.withDiscount(20)` on a line by itself and printing
+  `sword.label()`. The result was dropped, and the sword still costs 50.
+
+## Challenge — Room
+
+**Problem.** A room that can list its exits in order and describe itself.
+
+**How to think about it.** `exitNames` is the collect, sort and return
+pattern from Chapter 23, with `r.exits` as the map. `describe` prints line by
+line, and only prints the items when `len(r.items)` is above 0. It calls
+`r.exitNames()` and joins the result. A value receiver is enough, because
+nothing changes. A method can be called on a struct read straight out of a map,
+as in `rooms[1].describe()`.
+
+**Worked solution.**
+
+```go
+package main
+
+import (
+	"fmt"
+	"slices"
+	"strings"
+)
+
+type room struct {
+	name        string
+	description string
+	exits       map[string]int
+	items       []string
+}
+
+func (r room) exitNames() []string {
+	names := []string{}
+	for direction := range r.exits {
+		names = append(names, direction)
+	}
+	slices.Sort(names)
+	return names
+}
+
+func (r room) describe() {
+	fmt.Printf("-- %s --\n", r.name)
+	fmt.Println(r.description)
+	if len(r.items) > 0 {
+		fmt.Println("Items here: " + strings.Join(r.items, ", "))
+	}
+	fmt.Println("Exits: " + strings.Join(r.exitNames(), ", "))
+}
+
+func main() {
+	rooms := map[int]room{
+		1: {
+			name:        "Forest Path",
+			description: "You are on a moss covered forest path. Birdsong drifts on the air.",
+			exits:       map[string]int{"north": 2},
+		},
+		2: {
+			name:        "Clearing",
+			description: "A small clearing of wildflowers.",
+			exits:       map[string]int{"south": 1, "east": 3},
+			items:       []string{"torch"},
+		},
+	}
+
+	rooms[1].describe()
+	rooms[2].describe()
+}
+```
+
+Output:
+
+    -- Forest Path --
+    You are on a moss covered forest path. Birdsong drifts on the air.
+    Exits: north
+    -- Clearing --
+    A small clearing of wildflowers.
+    Items here: torch
+    Exits: east, south
+
+**Common mistakes.**
+
+- Ranging over `r.exits` and printing as you go, without sorting. The order of
+  `east` and `south` then changes from run to run.
+- Printing `Items here:` with nothing after it for the Forest Path. Check
+  `len(r.items) > 0` first.
 
 ## Done?
 
-You can group data in a struct and give it methods. Assigning back after every
-change is clumsy, though. The next chapter, **Pointers**, lets a method change
-the original.
+You can group data in a struct and give it methods that read it. A method that
+changes the original needs more: with a value receiver, the change goes to a
+copy. The next chapter, **Pointers**, lets a method change the original.

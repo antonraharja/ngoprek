@@ -1,4 +1,4 @@
-// Chapter 31 example: the working directory, and building paths.
+// Chapter 31a example: the working directory, and building paths.
 // Run with: go run exercises/31/08-paths.go
 
 package main

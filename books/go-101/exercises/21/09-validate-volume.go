@@ -1,4 +1,4 @@
-// Chapter 21 example: a validation loop where 0 is a good answer, and which
+// Chapter 21a example: a validation loop where 0 is a good answer, and which
 // stops when the input runs out.
 // Run with: go run exercises/21/09-validate-volume.go
 

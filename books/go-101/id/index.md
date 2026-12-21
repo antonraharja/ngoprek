@@ -2,13 +2,15 @@
 
 Buku ini mengajarkan Go, yang juga dikenal sebagai Golang, sebagai bahasa
 pemrograman pertama untuk pemula. Go kecil dan aturannya sedikit, dan
-compiler-nya menunjukkan banyak kesalahan sebelum program dijalankan. Pelajaran
+compiler-nya (alat yang mengubah kodemu menjadi program yang bisa dijalankan
+komputer) menunjukkan banyak kesalahan sebelum program dijalankan. Pelajaran
 dibangun dari awal sehingga tidak ada pengetahuan sebelumnya yang dibutuhkan.
 Di akhir buku, kamu bisa menulis program kecil yang berguna buatanmu sendiri:
-alat baris perintah yang bekerja dengan file, program yang mengerjakan beberapa
-hal sekaligus, serta aplikasi web dan layanan JSON, lengkap dengan test dan
-dibangun menjadi program yang bisa kamu berikan ke orang lain. Semuanya hanya
-memakai standard library.
+alat yang dijalankan dengan mengetik perintah dan bekerja dengan file, program
+yang mengerjakan beberapa hal sekaligus, serta aplikasi web kecil dan layanan
+yang bisa diajak bicara oleh program lain, lengkap dengan test dan dibangun
+menjadi program yang bisa kamu berikan ke orang lain. Semuanya hanya memakai
+apa yang sudah ada di dalam Go, tanpa perlu menginstal tambahan apa pun.
 
 ## Struktur buku ini
 
@@ -37,7 +39,8 @@ itu, sehingga pembaca tidak pernah diminta menggunakan fitur yang belum dipelaja
 - **Bagian 9.** Web: server, route, form, template HTML, menyimpan data,
   dan dua proyek web kecil.
 - **Bagian 10.** Aplikasi sungguhan: membangun dan memanggil API JSON,
-  logging, konfigurasi, release program sebagai `.exe`, menyusun program yang
+  logging, konfigurasi, release program sebagai satu file (`.exe` di Windows),
+  menyusun program yang
   lebih besar, dan proyek akhir yang menggabungkan semuanya.
 
 ## Struktur setiap bab
@@ -57,7 +60,7 @@ Setiap bab memiliki struktur yang sama:
 ## Yang kamu butuhkan
 
 - Untuk Bagian 1: hanya selembar kertas dan pensil.
-- Untuk Bagian 2 dan seterusnya: komputer dengan Windows 10 atau 11,
+- Untuk Bagian 2 dan seterusnya: komputer dengan Windows 11 atau Ubuntu,
   koneksi internet untuk menginstal Go dan editor teks, dan keyboard.
 
 Bab berikutnya memulai Bagian 1 dengan menanyakan apa sebenarnya sebuah program.

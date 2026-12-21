@@ -1,4 +1,4 @@
-// Homework 33, challenge: A score file checker.
+// Homework 33a, challenge: A score file checker.
 //
 // usage: check FILE...
 //

@@ -74,12 +74,15 @@ Output:
   out as `(1, 1)`, `(2, 2)`, `(3, 3)`, three times over. Each loop needs its own
   name.
 
-## Problem 3 — Times table
+## Problem 3 — Half a times table
 
-**Problem.** A 5×5 multiplication grid.
+**Problem.** The 5×5 multiplication grid, only on and below the diagonal.
 
-**How to think about it.** The same shape as the grid in the chapter, with both
-loops ending at 5.
+**How to think about it.** Start from the grid in the chapter: the outer loop
+handles rows, and the inner loop builds one row as a string. Then look at how
+long each row is. Row 1 has one number and row 5 has five, so row `row` has
+`row` numbers. That is the triangle trick from the chapter: the inner loop
+stops at `row` instead of at 5.
 
 **Worked solution.**
 
@@ -94,7 +97,7 @@ import (
 func main() {
 	for row := 1; row <= 5; row++ {
 		line := ""
-		for col := 1; col <= 5; col++ {
+		for col := 1; col <= row; col++ {
 			line += strconv.Itoa(row*col) + "\t"
 		}
 		fmt.Println(line)
@@ -104,25 +107,31 @@ func main() {
 
 Output:
 
-    1       2       3       4       5
-    2       4       6       8       10
-    3       6       9       12      15
-    4       8       12      16      20
+    1
+    2       4
+    3       6       9
+    4       8       12      16
     5       10      15      20      25
 
 **Common mistakes.**
 
+- Keeping `col <= 5` in the inner loop. That prints the full grid.
+- Writing `col < row`. Row 1 then has no numbers at all, and each row misses
+  its last one, the number on the diagonal.
 - Writing `line += row * col`. A string and an int cannot be joined, so Go stops
   with a `mismatched types` error. Convert with `strconv.Itoa`.
-- Writing `string(row * col)`. As Chapter 14 warned, that gives the character
-  stored under that number, not the digits.
 
-## Challenge — Right triangle
+## Challenge — Right-aligned triangle
 
-**Problem.** A 6-row triangle where row `n` has `n` stars, then upside down.
+**Problem.** A 6-row triangle where row `n` has `n` stars, lined up on the
+right.
 
-**How to think about it.** The inner loop runs `row` times in both triangles.
-Only the outer loop changes: up from 1 to 6, then down from 6 to 1.
+**How to think about it.** Each row is two pieces joined together: some spaces,
+then some stars. Count them on paper first. Row 1 has 5 spaces and 1 star, row
+2 has 4 and 2, row 6 has 0 and 6. Spaces and stars always add up to 6, so row
+`row` has `6 - row` spaces. Inside the outer loop, use two inner loops one
+after the other: the first adds the spaces to `line`, the second adds the
+stars. Keeping the height in a variable means the `6` is written once.
 
 **Worked solution.**
 
@@ -132,18 +141,13 @@ package main
 import "fmt"
 
 func main() {
-	// growing
-	for row := 1; row <= 6; row++ {
-		line := ""
-		for star := 1; star <= row; star++ {
-			line += "*"
-		}
-		fmt.Println(line)
-	}
+	height := 6
 
-	// shrinking
-	for row := 6; row >= 1; row-- {
+	for row := 1; row <= height; row++ {
 		line := ""
+		for space := 1; space <= height-row; space++ {
+			line += " "
+		}
 		for star := 1; star <= row; star++ {
 			line += "*"
 		}
@@ -154,28 +158,24 @@ func main() {
 
 Output:
 
-    *
-    **
-    ***
-    ****
-    *****
+         *
+        **
+       ***
+      ****
+     *****
     ******
-    ******
-    *****
-    ****
-    ***
-    **
-    *
 
-The two differ only in the outer loop's direction:
-`for row := 1; row <= 6; row++` up, `for row := 6; row >= 1; row--` down. The
-inner loop is identical.
+Change `height` to `3` and the triangle shrinks with it, still lined up on the
+right.
 
 **Common mistakes.**
 
-- Using a fixed end for the inner loop, like `star <= 6`, instead of
-  `star <= row`. A fixed end gives a rectangle; the triangle comes from tying
-  the inner count to the current row.
+- Putting the space loop *inside* the star loop. It then runs once per star,
+  and the rows come out with spaces between the stars.
+- Starting the spaces at `row` instead of `height - row`. The spaces then grow
+  as the stars grow, and the right edge is not straight.
+- Forgetting that the space before the stars is a real character. A line of
+  `"*"` with no spaces always lines up on the left.
 
 ## Done?
 

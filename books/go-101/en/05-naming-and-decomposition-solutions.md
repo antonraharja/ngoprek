@@ -42,7 +42,7 @@ It prints `850` — the cost of 3 items at 250 each, plus a flat fee of 100.
 3. Get dressed.
 4. Eat breakfast.
 5. Pack the school bag.
-6. Put on shoes and coat.
+6. Put on shoes.
 7. Leave the house.
 
 **What makes it good.** You can picture every line in one second. None is
@@ -56,7 +56,7 @@ It prints `850` — the cost of 3 items at 250 each, plus a flat fee of 100.
 
 - *Eat breakfast* → `eatBreakfast`
 - *Pack the school bag* → `packBag`
-- *Put on shoes and coat* → `putOnShoes`
+- *Put on shoes* → `putOnShoes`
 
 **What makes it good.** Each name is a short verb-plus-thing. If a step
 needs many more words than that to name, it was probably more than one

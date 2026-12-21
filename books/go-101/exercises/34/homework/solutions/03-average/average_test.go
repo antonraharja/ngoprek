@@ -1,4 +1,4 @@
-// Homework 34, problem 3: Average. Solution.
+// Homework 34a, problem 1: Average. Solution.
 
 package average
 

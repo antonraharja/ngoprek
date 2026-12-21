@@ -18,7 +18,19 @@ Sebuah program yang, saat dijalankan:
     - Mencetak `Too low.`, `Too high.`, atau `Correct!` berdasarkan perbandingan tebakan dengan target.
 3. Ketika tebakan cocok, mencetak berapa percobaan yang dibutuhkan, lalu berhenti.
 
-Contoh sesi:
+Contoh sesi.
+
+Input:
+
+```text
+50
+25
+37
+31
+34
+```
+
+Output:
 
     I am thinking of a number between 1 and 100.
     Guess: 50
@@ -42,12 +54,15 @@ Starter dan versi jadi ada di `projects/03-number-guess/`:
 
 Jalankan dengan:
 
-    go run projects/03-number-guess/starter.go
+```bash
+go run projects/03-number-guess/starter.go
+```
 
 ## Petunjuk
 
-- Tambahkan `"math/rand"` ke import, lalu `rand.Intn(100) + 1` memilih target. Panggil
-  **sekali**, sebelum loop. Di dalam loop, targetnya tetap sama.
+- `rand.IntN(100) + 1` dari `"math/rand/v2"` memilih target. Tulis dulu barisnya lalu
+  simpan, dan VS Code menambahkan import-nya. Panggil **sekali**, sebelum loop. Di dalam
+  loop, targetnya tetap sama.
 - `for` kosong dengan `break` cocok di sini: isi loop bertanya sekali, lalu rantai
   `if` keluar ketika pemain menang. Mini-proyek Bagian 1 menunjukkan bentuk yang persis
   seperti ini.
@@ -64,8 +79,17 @@ Jalankan dengan:
 ## Bagaimana dengan input yang salah?
 
 `strconv.Atoi` memberikan `0` untuk teks yang bukan angka, seperti kata Bab 15, dan `0`
-berada di bawah semua target. Jadi `abc` dihitung sebagai percobaan dan mendapat `Too
-low.`:
+berada di bawah semua target. Jadi `abc` dihitung sebagai percobaan dan mendapat
+`Too low.`
+
+Input:
+
+```text
+abc
+34
+```
+
+Output:
 
     I am thinking of a number between 1 and 100.
     Guess: abc
@@ -74,7 +98,7 @@ low.`:
     Correct! You got it in 2 attempts.
 
 Untuk sekarang itu bisa diterima. Tantangan pertama di bawah menanganinya dengan memeriksa
-rentang, dan Bab 21 menunjukkan pemeriksaan error yang sebenarnya.
+rentang, dan Bab 21a menunjukkan pemeriksaan error yang sebenarnya.
 
 ## Apa yang belum boleh kamu gunakan
 

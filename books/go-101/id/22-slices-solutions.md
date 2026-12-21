@@ -171,22 +171,22 @@ Loop di atas gunanya untuk memahami cara kerjanya.
 - Mengubah `items` langsung alih-alih membuat slice baru. Fungsi berbagi item dengan
   pemanggilnya, jadi aslinya ikut berubah, dan soalnya mengatakan tidak boleh:
 
-```go
-func reverseWrong(items []string) []string {
-	for i := 0; i < len(items)/2; i++ {
-		last := len(items) - 1 - i
-		items[i], items[last] = items[last], items[i]
-	}
-	return items
-}
+  ```go
+  func reverseWrong(items []string) []string {
+  	for i := 0; i < len(items)/2; i++ {
+  		last := len(items) - 1 - i
+  		items[i], items[last] = items[last], items[i]
+  	}
+  	return items
+  }
 
-func main() {
-	fruits := []string{"apple", "banana", "cherry"}
-	backwards := reverseWrong(fruits)
-	fmt.Println(backwards) // [cherry banana apple]
-	fmt.Println(fruits)    // [cherry banana apple]
-}
-```
+  func main() {
+  	fruits := []string{"apple", "banana", "cherry"}
+  	backwards := reverseWrong(fruits)
+  	fmt.Println(backwards) // [cherry banana apple]
+  	fmt.Println(fruits)    // [cherry banana apple]
+  }
+  ```
 
 - Memulai loop dari `len(items)`. Posisi itu tidak ada, dan program crash dengan
   `panic: runtime error: index out of range [3] with length 3`. Mulai dari

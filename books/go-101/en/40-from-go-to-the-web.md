@@ -49,11 +49,11 @@ You type a **URL** in the browser's address bar. Here is one, in parts:
 **`localhost`** is a special name that always means *this computer*. A request to
 `localhost` never leaves your machine, which makes it a good place to learn.
 
-A computer can run many servers at once, so each one listens on a numbered
-**port**. A port is like a door number in a building: `localhost` is the building,
-and `8080` is the door. Normal websites use port 80 or 443, and browsers leave
-those out of the address. For practice, programmers usually choose a number such
-as 8080.
+A computer can run many servers at once, so each one listens on a numbered **port**. A
+port is like a door number in a building: `localhost` is the building, and `8080` is the
+door. Normal websites use port 80 for `http://` or 443 for `https://`, which is HTTP
+with encryption, and browsers leave those out of the address. For practice, programmers
+usually choose a number such as 8080.
 
 ## Status codes
 
@@ -107,11 +107,15 @@ func main() {
 }
 ```
 
-Run it from your `go-work` folder, as usual:
+Run it from your `Go` folder, as usual:
 
-    go run exercises/40/01-smallest-server.go
+```bash
+go run exercises/40/01-smallest-server.go
+```
 
-It prints:
+It prints two lines.
+
+Output:
 
     Server running at http://localhost:8080
     Press Ctrl+C to stop it.
@@ -127,18 +131,18 @@ Now open a browser, and type this in the address bar:
 The page says `Hello from Go!`.
 
 ::: note
-The first time you run a server, Windows may show a firewall window asking whether
-to allow it. This server listens only on `localhost`, so it does not need any
-access through the firewall. You can choose not to allow it, and the page will
-still work in your browser.
+The first time you run a server, Windows may show a firewall window asking whether to
+allow it. This server listens only on `localhost`, so it does not need any access
+through the firewall. You can choose not to allow it, and the page will still work in
+your browser. Ubuntu has no firewall switched on by default, so it shows no such window.
 :::
 
 ## Stopping it
 
-Click in the terminal where the server is running, and press **Ctrl + C**. The
-prompt comes back, and `go run` may print a short line about how the program ended.
-That line is normal. Reload the page in the browser now, and it says that it cannot
-connect, because nothing is answering any more.
+Click in the terminal where the server is running, and press **Ctrl + C**. The prompt
+comes back, and `go run` may print a short line about how the program ended. On Ubuntu,
+it is `signal: interrupt`. That line is normal. Reload the page in the browser now, and
+it says that it cannot connect, because nothing is answering any more.
 
 Every time you change the code, stop the server and run it again. The running
 program does not notice that the file has changed.
@@ -187,15 +191,15 @@ can reach it. Every program in this book uses `localhost`.
 
 Only one program at a time can listen on a port. Start the server in a second
 terminal while the first is still running, and it stops at once. You can open a
-second terminal with the **+** button in VS Code's terminal panel. The output is:
+second terminal with the **+** button in VS Code's terminal panel.
+
+Output:
 
     Server running at http://localhost:8080
     Press Ctrl+C to stop it.
-    Server stopped: listen tcp 127.0.0.1:8080: bind: address already in use
+    Server stopped: listen tcp 127.0.0.1:8080: bind: Only one usage of each socket address (protocol/network address/port) is normally permitted.
 
-On Windows, the end of the message is worded differently, after `bind:`. It says
-that only one usage of each socket address is normally permitted. It means the same
-thing.
+On Ubuntu, the end of the message after `bind:` is `address already in use`. It means the same thing.
 
 The first two lines print before the server tries to start. The third is the error
 from `ListenAndServe`, which is why that error is worth checking: without the check,
@@ -225,11 +229,15 @@ func handleAll(w http.ResponseWriter, r *http.Request) {
 
 `fmt.Printf` goes to the terminal, for you. `fmt.Fprintf` goes to `w`, for the
 visitor. `r.Method` and `r.URL.Path` are fields of the request. Open
-`http://localhost:8080/some/page`, and the browser shows:
+`http://localhost:8080/some/page`, and the browser shows this line.
+
+Output:
 
     You sent GET for the path /some/page
 
-The terminal may show more than you expected:
+The terminal may show more than you expected.
+
+Output:
 
     Request: GET "/some/page"
     Request: GET "/favicon.ico"
@@ -247,14 +255,28 @@ see what the browser says.
 
 ## Asking without a browser
 
-A browser hides the status code and the headers. Windows 10 and 11 include a
-command called `curl.exe` that sends one request and prints the whole response.
-While the server runs, open a second terminal and type:
+A browser hides the status code and the **headers**, extra lines of facts about the
+response that are explained below. A command called `curl` sends one request and prints
+the whole response. Windows 11 includes it as `curl.exe`. On Ubuntu it is `curl`, and if
+the terminal says the command is not found, install it with `sudo apt install curl`.
+While the server runs, open a second terminal and type the line for your system.
 
-    curl.exe -i http://localhost:8080/
+Windows:
+
+```bash
+curl.exe -i http://localhost:8080/
+```
+
+Ubuntu:
+
+```bash
+curl -i http://localhost:8080/
+```
 
 The `-i` includes the status and the headers. With `01-smallest-server.go`, the
-output is:
+response looks like this.
+
+Output:
 
     HTTP/1.1 200 OK
     Date: Wed, 04 Nov 2026 18:24:43 GMT
@@ -269,7 +291,8 @@ date will differ. Go filled in the headers without being asked.
 
 ::: warn
 In PowerShell, type `curl.exe` in full. The short name `curl` may run a different
-command, with different options.
+command, with different options. On Ubuntu, `curl` is the real command, so type it
+without `.exe`.
 :::
 
 ## How what you know maps to a server
@@ -280,9 +303,9 @@ place:
 | You learned | On a server |
 |-------------|-------------|
 | Functions (Chapter 21) | Each path is answered by a handler function. |
-| Errors (Chapter 21) | An error decides which status the visitor gets. |
+| Errors (Chapter 21a) | An error decides which status the visitor gets. |
 | `if` and `switch` (Chapter 16) | Check the request, and choose a response. |
-| Atoi (Chapter 21) | Everything in a request arrives as text. |
+| Atoi (Chapter 21a) | Everything in a request arrives as text. |
 | Slices and maps (Chapters 22, 23) | The list of messages, or of players. |
 | Structs (Chapter 26) | One message, one player, one page of data. |
 | Pointers (Chapter 27) | `r` is a pointer, and it shares one request. |
@@ -317,7 +340,7 @@ Open `exercises/40/homework/02-another-port.go`. Make the server listen on port
 
 Open `exercises/40/homework/03-echo-the-path.go`. Reply with the method and the path
 of the request, in a line like `GET /some/page`. Try three different paths in the
-browser, and one with `curl.exe -i`.
+browser, and one with `curl.exe -i` (`curl -i` on Ubuntu).
 
 ### Challenge — A clear start error
 

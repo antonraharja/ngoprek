@@ -139,18 +139,18 @@ func main() {
 
 - Memeriksa nilainya, bukan `ok`:
 
-```go
-func lookup(player map[string]string, key string) string {
-	if player[key] == "" {
-		return "(not found)"
-	}
-	return player[key]
-}
-```
+  ```go
+  func lookup(player map[string]string, key string) string {
+  	if player[key] == "" {
+  		return "(not found)"
+  	}
+  	return player[key]
+  }
+  ```
 
-Key yang tidak ada memberikan `""`, jadi ini terlihat berjalan. Tetapi key yang ada
-dan memang berisi `""` dilaporkan tidak ditemukan. Hanya `ok` yang bisa membedakan
-keduanya.
+  Key yang tidak ada memberikan `""`, jadi ini terlihat berjalan. Tetapi key yang ada
+  dan memang berisi `""` dilaporkan tidak ditemukan. Hanya `ok` yang bisa membedakan
+  keduanya.
 
 ## Tantangan — Frekuensi kata
 

@@ -1,12 +1,12 @@
 # 11. Variabel dan tipe
 
-Bab 07 menulis teks langsung di dalam panggilan `fmt.Println`. Cara itu bisa
+Bab 7 menulis teks langsung di dalam panggilan `fmt.Println`. Cara itu bisa
 dipakai, tapi informasi yang dibutuhkan di lebih dari satu tempat harus diketik
 ulang setiap kali. Variabel mengatasi hal itu. **Variabel** adalah nama yang
 mewakili sebuah nilai, jadi kamu menulis nilainya sekali dan memakainya berulang
 kali.
 
-Bab 04 dan Bab 10 sudah menampilkan `:=` dan `=` secara singkat. Bab ini
+Bab 4 dan Bab 10 sudah menampilkan `:=` dan `=` secara singkat. Bab ini
 menjelaskannya dengan lengkap. Seperti sebelumnya, contoh pendek hanya menampilkan
 baris yang masuk ke dalam `main`.
 
@@ -54,18 +54,22 @@ Nilai variabel bisa berubah. Gunakan `=` biasa, yang disebut **assignment**
 
 ```go
 score := 0
-fmt.Println(score) // mencetak 0
+fmt.Println(score) // prints 0
 score = 50
-fmt.Println(score) // mencetak 50
+fmt.Println(score) // prints 50
 ```
 
 `:=` membuat variabel baru dan `=` mengubah variabel yang sudah ada. Kalau
 tertukar, masing-masing menghasilkan error. Menulis `score := 50` ketika `score`
-sudah ada menghasilkan:
+sudah ada berhenti dengan error.
+
+Output:
 
     no new variables on left side of :=
 
-Menulis `score = 50` ketika `score` belum ada menghasilkan:
+Menulis `score = 50` ketika `score` belum ada berhenti dengan error lain.
+
+Output:
 
     undefined: score
 
@@ -103,7 +107,8 @@ Ini adalah `exercises/11/02-types.go`.
 
 ::: note
 Nama `float64` berasal dari "floating point", cara komputer menyimpan bilangan
-desimal, dan 64 adalah jumlah bit yang dipakai setiap nilainya. Go punya tipe angka
+desimal, dan 64 adalah jumlah bit yang dipakai setiap nilainya (bit adalah satu
+angka 0 atau 1, bagian terkecil memori komputer). Go punya tipe angka
 lain, tapi untuk sekarang buku ini hanya butuh `int` dan `float64`.
 :::
 
@@ -128,7 +133,7 @@ var name string
 fmt.Println(score)
 fmt.Println(price)
 fmt.Println(alive)
-fmt.Println("[" + name + "]") // kurung siku memperlihatkan string kosong
+fmt.Println("[" + name + "]") // the brackets show the empty string
 ```
 
 Output:
@@ -149,11 +154,16 @@ dijalankan, dan pemeriksaan inilah yang membuat Go disebut **bertipe statis**
 (*statically typed*).
 
 ::: try-this
-Buka `exercises/11/05-wrong-type.go`. File ini tidak bisa dikompilasi. Saat pertama
-dijalankan, hasilnya:
+Buka `exercises/11/05-wrong-type.go`. File ini tidak bisa dikompilasi, jadi saat
+pertama dijalankan ia berhenti dengan error.
+
+Output:
 
     # command-line-arguments
     exercises\11\05-wrong-type.go:11:10: cannot use "fifty" (untyped string constant) as int value in assignment
+
+Ini bentuk di Windows. Di Ubuntu, path-nya memakai garis miring biasa:
+`exercises/11/05-wrong-type.go`.
 
 Baca dengan urutan biasa: baris 11, kolom 10. `score` adalah int, dan `"fifty"`
 adalah string. *Untyped string constant* adalah sebutan Go untuk string yang
@@ -170,7 +180,9 @@ name := "Keiko"
 fmt.Println("hi")
 ```
 
-    name declared and not used
+Output:
+
+    declared and not used: name
 
 Memberi nilai ke variabel tidak dihitung sebagai memakainya. Hanya membaca nilainya
 yang dihitung, misalnya dengan mencetaknya. Kalau kamu melihat error ini, pakai
@@ -193,6 +205,8 @@ const maxLevel = 99
 maxLevel = 100
 ```
 
+Output:
+
     cannot assign to maxLevel (neither addressable nor a map index expression)
 
 Kata-katanya tidak biasa, tapi baris yang disebut adalah baris yang mencoba mengubah
@@ -214,7 +228,7 @@ dipakai:
   `return`, `select`, `struct`, `switch`, `type`, `var`. Kamu akan bertemu
   sebagian besar kata ini nanti.
 
-Di luar aturan itu, ikuti kebiasaan dari Bab 05:
+Di luar aturan itu, ikuti kebiasaan dari Bab 5:
 
 - **Pilih nama yang bermakna.** `playerName` lebih baik daripada `n`. `hitPoints`
   lebih baik daripada `hp` kalau kodenya sudah panjang, meskipun `hp` boleh saja
@@ -226,7 +240,7 @@ Di luar aturan itu, ikuti kebiasaan dari Bab 05:
 
 `fmt.Println` tidak butuh tanda kutip di sekitar nama variabel. Tanda kutip hanya
 untuk teks yang kamu ketik langsung. Untuk menggabungkan label dengan variabel,
-berikan sebagai argument terpisah atau gunakan `fmt.Printf` dari Bab 09:
+berikan sebagai argumen terpisah atau gunakan `fmt.Printf` dari Bab 9:
 
 ```go
 level := 7
@@ -243,7 +257,7 @@ fmt.Printf("Alive: %v\n", alive) // Alive: true
 ```
 
 ::: note
-`fmt.Println("Level:", level)` mencetak spasi di antara setiap argument secara
+`fmt.Println("Level:", level)` mencetak spasi di antara setiap argumen secara
 otomatis. `fmt.Printf` mencetak persis apa yang kamu tulis, jadi kamu mengontrol
 setiap karakter. Keduanya benar; `fmt.Printf` memberi kontrol lebih. Bab 14 membahas
 penanda-penanda ini secara lengkap.
@@ -318,5 +332,5 @@ pendek (beberapa baris yang diawali `//`) yang menjelaskan, dengan kata-katamu
 sendiri, apa itu nilai nol.
 :::
 
-Stuck atau sudah selesai? Buka
+Buntu atau sudah selesai? Buka
 [halaman solusi PR](11-variables-and-types-solutions.html).

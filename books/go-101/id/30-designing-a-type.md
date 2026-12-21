@@ -13,7 +13,7 @@ untuk mengacak field-nya.
 
 Ini sebuah rekening bank. Saldonya tidak boleh negatif, dan kamu tidak bisa menyetor
 jumlah negatif. *Method-nya* menegakkan aturan itu, dan melaporkan penolakan dengan
-`error`, seperti di Bab 21. Ini `exercises/30/01-account.go`:
+`error`, seperti di Bab 21a. Ini `exercises/30/01-account.go`:
 
 ```go
 type account struct {
@@ -182,10 +182,14 @@ func (a *Account) Balance() int {
 
 Sekarang tipenya `bank.Account`, dan `main` hanya bisa memakai yang berhuruf kapital.
 Kalau `main.go` mencoba trik yang sama dengan menambahkan `acc.balance = -500` setelah
-`fmt.Println` pertama, Go berhenti:
+`fmt.Println` pertama, Go berhenti.
+
+Output:
 
     # accountpackage
-    .\main.go:60:6: acc.balance undefined (type *bank.Account has no field or method balance, but does have Balance)
+    .\main.go:60:6: acc.balance undefined (type *bank.Account has no field or method balance, but does have method Balance)
+
+Di Ubuntu, path-nya diawali `./`, bukan `.\`.
 
 Setiap aturan tentang rekening sekarang tinggal di `bank.go`. Kalau saldonya pernah salah,
 hanya ada satu file yang perlu dibaca.
@@ -199,7 +203,9 @@ Perhatikan apa lagi yang berubah:
 - `checkAmount` berhuruf kecil. Ini fungsi pembantu, seperti di Bab 25, dan package lain
   tidak bisa memanggilnya.
 - Field bisa dibaca lewat `Owner()` dan `Balance()`. Sesuai kebiasaan, method yang membaca
-  field dinamai `Balance`, bukan `GetBalance`.
+  field dinamai `Balance`, bukan `GetBalance`. Versi pertama memakai `getBalance` hanya
+  karena method tidak boleh bernama sama dengan field `balance`, dan huruf `B` kapital
+  menghindari bentrokan itu di sini.
 
 ::: note
 Package lain masih bisa menulis `var acc bank.Account` atau `bank.Account{}`, karena
@@ -209,7 +215,7 @@ memeriksa. Saat merancang tipe, pastikan nilai nolnya aman, atau katakan di kome
 nilainya harus dibuat dengan `New`.
 :::
 
-Ini program yang memakainya. `main.go` membaca perintah dengan `readLine` dari Bab 21:
+Ini program yang memakainya. `main.go` membaca perintah dengan `readLine` dari Bab 21a:
 
 ```go
 // Chapter 30 example: a small command loop that uses package bank.
@@ -300,10 +306,12 @@ func main() {
 
 Jalankan dari foldernya:
 
-    cd exercises/30/02-account-package
-    go run .
+```bash
+cd exercises/30/02-account-package
+go run .
+```
 
-Contoh sesi:
+Contoh sesi.
 
 Input:
 
@@ -418,4 +426,4 @@ boleh crash, dan mengembalikan error sebagai gantinya. Field yang menyimpan item
 berhuruf kecil, supaya `main` tidak bisa mencapainya.
 :::
 
-Stuck atau sudah selesai? Buka [halaman solusi PR](30-designing-a-type-solutions.html).
+Buntu atau sudah selesai? Buka [halaman solusi PR](30-designing-a-type-solutions.html).

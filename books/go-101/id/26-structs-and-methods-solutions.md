@@ -2,13 +2,16 @@
 
 File solusi `.go` ada di `exercises/26/homework/solutions/`.
 
-## Soal 1 — Penghitung
+## Soal 1 — Persegi panjang
 
-**Soal.** Struct `counter` dengan method `inc`, `get`, dan `reset`.
+**Soal.** Struct `rectangle` dengan `area`, `perimeter`, `isSquare`, dan method
+`show` yang memakai tiga method lainnya.
 
-**Cara berpikir.** Struct menyimpan keadaannya di `count`. Receiver nilai mendapat
-salinan, jadi `inc` dan `reset` mengubah salinannya lalu mengembalikannya. `get` hanya
-membaca, jadi method ini mengembalikan int.
+**Cara berpikir.** Tiga method pertama masing-masing menjawab satu pertanyaan tentang
+field-nya dan mengembalikan jawabannya. Tidak ada yang mengubah persegi panjangnya, jadi
+receiver nilai cocok. `show` juga method, jadi di dalamnya `r` adalah persegi panjang
+itu, dan `r.area()` memanggil method lain pada nilai yang sama. Dengan begitu setiap
+rumus hanya ada di satu tempat.
 
 **Solusi yang dikerjakan.**
 
@@ -17,57 +20,56 @@ package main
 
 import "fmt"
 
-type counter struct {
-	count int
+type rectangle struct {
+	w int
+	h int
 }
 
-func (c counter) inc() counter {
-	c.count = c.count + 1
-	return c
+func (r rectangle) area() int {
+	return r.w * r.h
 }
 
-func (c counter) get() int {
-	return c.count
+func (r rectangle) perimeter() int {
+	return 2 * (r.w + r.h)
 }
 
-func (c counter) reset() counter {
-	c.count = 0
-	return c
+func (r rectangle) isSquare() bool {
+	return r.w == r.h
+}
+
+func (r rectangle) show() {
+	fmt.Printf("%dx%d: area %d, perimeter %d, square %v\n", r.w, r.h, r.area(), r.perimeter(), r.isSquare())
 }
 
 func main() {
-	c := counter{}
-	fmt.Println(c.get()) // 0
+	r1 := rectangle{w: 3, h: 4}
+	r2 := rectangle{w: 5, h: 5}
 
-	c = c.inc()
-	fmt.Println(c.get()) // 1
-
-	c = c.inc()
-	c = c.inc()
-	fmt.Println(c.get()) // 3
-
-	c = c.reset()
-	fmt.Println(c.get()) // 0
+	r1.show() // 3x4: area 12, perimeter 14, square false
+	r2.show() // 5x5: area 25, perimeter 20, square true
 }
 ```
 
+Output:
+
+    3x4: area 12, perimeter 14, square false
+    5x5: area 25, perimeter 20, square true
+
 **Kesalahan umum.**
 
-- Menulis `c.inc()` di satu baris tersendiri. Kode ini bisa dikompilasi, dan `c` tidak
-  berubah. Tugaskan hasilnya: `c = c.inc()`.
-- Tidak menulis receiver. Go lalu berhenti dengan
-  `c.inc undefined (type counter has no field or method inc)`.
-- Menulis `c.get` tanpa tanda kurung di dalam `fmt.Println`. Kode ini bisa dikompilasi,
-  dan `go vet` memberi peringatan, tetapi yang tercetak adalah sebuah alamat, bukan
-  hitungannya.
+- Menulis `area()` tanpa `r.` di dalam `show`. Method bukan fungsi biasa, jadi Go
+  berhenti dengan `undefined: area`. Panggil pada receiver-nya: `r.area()`.
+- Menulis `r.area` tanpa tanda kurung di argumen `Printf`. Itu method-nya sendiri,
+  bukan hasilnya, dan `go vet` memberi peringatan.
 
 ## Soal 2 — Anjing yang menggonggong
 
-**Soal.** Dua nilai `dog` dengan namanya sendiri, masing-masing memanggil `bark()`-nya.
+**Soal.** Dua anjing yang menggonggong dengan namanya sendiri, dan method `greet` yang
+menerima anjing lain.
 
-**Cara berpikir.** Setiap literal membuat nilai terpisah dengan `name`-nya sendiri. Kode
-method yang sama berjalan untuk keduanya, dan receiver-nya anjing yang berbeda setiap
-kali. `bark` tidak mengubah apa pun, jadi method ini tidak mengembalikan apa-apa.
+**Cara berpikir.** Receiver adalah anjing di depan titik, dan parameternya anjing yang
+lain. Pada `rex.greet(lassie)`, `d` adalah Rex dan `other` adalah Lassie, jadi
+method-nya membaca satu nama dari masing-masing.
 
 **Solusi yang dikerjakan.**
 
@@ -84,164 +86,175 @@ func (d dog) bark() {
 	fmt.Printf("%s: Woof!\n", d.name)
 }
 
+func (d dog) greet(other dog) {
+	fmt.Printf("%s sniffs %s.\n", d.name, other.name)
+}
+
 func main() {
 	rex := dog{name: "Rex"}
 	lassie := dog{name: "Lassie"}
 
 	rex.bark()    // Rex: Woof!
 	lassie.bark() // Lassie: Woof!
-}
-```
 
-**Kesalahan umum.**
-
-- Memakai variabel `name` di luar fungsi, bukan `d.name`. Kedua anjing lalu mencetak nama
-  yang sama.
-
-## Soal 3 — Kalkulator
-
-**Soal.** Struct `calc` dengan method aritmetika yang memperbarui sebuah nilai.
-
-**Cara berpikir.** Ketiga method aritmetika punya bentuk yang sama: ubah salinannya, lalu
-kembalikan. Nama `total` membuat variabelnya tidak tampak seperti tipenya.
-
-**Solusi yang dikerjakan.**
-
-```go
-package main
-
-import "fmt"
-
-type calc struct {
-	value int
-}
-
-func (c calc) add(n int) calc {
-	c.value = c.value + n
-	return c
-}
-
-func (c calc) sub(n int) calc {
-	c.value = c.value - n
-	return c
-}
-
-func (c calc) mul(n int) calc {
-	c.value = c.value * n
-	return c
-}
-
-func (c calc) show() {
-	fmt.Printf("Value: %d\n", c.value)
-}
-
-func main() {
-	total := calc{}
-
-	total = total.add(10)
-	total.show() // Value: 10
-
-	total = total.mul(3)
-	total.show() // Value: 30
-
-	total = total.sub(5)
-	total.show() // Value: 25
-}
-```
-
-Setiap method mengembalikan `calc`, jadi pemanggilannya juga bisa berurutan dalam satu
-baris: `total = total.add(10).mul(3)` memberikan `30`.
-
-**Kesalahan umum.**
-
-- Lupa menulis `return c` pada method yang menjanjikan `calc`. Go berhenti dengan
-  `missing return`.
-- Menamai variabelnya `calc` juga. Variabel itu lalu menutupi tipenya sampai akhir fungsi,
-  jadi `calc{}` berikutnya berhenti dengan `calc (variable of type calc) is not a type`.
-
-## Tantangan — Stack
-
-**Soal.** Stack berisi string dengan `push`, `pop`, `peek`, dan `size`.
-
-**Cara berpikir.** Puncaknya adalah ujung slice. `append` menambah di sana, dan
-`s.items[:last]` membuangnya. `pop` punya dua hal untuk dikembalikan, stack yang lebih
-pendek dan item-nya, jadi method ini mengembalikan dua nilai, seperti yang ditunjukkan
-Bab 21.
-
-**Solusi yang dikerjakan.**
-
-```go
-package main
-
-import "fmt"
-
-type stack struct {
-	items []string
-}
-
-func (s stack) push(v string) stack {
-	s.items = append(s.items, v)
-	return s
-}
-
-func (s stack) pop() (stack, string) {
-	last := len(s.items) - 1
-	top := s.items[last]
-	s.items = s.items[:last]
-	return s, top
-}
-
-func (s stack) peek() (string, bool) {
-	if len(s.items) == 0 {
-		return "", false
-	}
-	return s.items[len(s.items)-1], true
-}
-
-func (s stack) size() int {
-	return len(s.items)
-}
-
-func main() {
-	s := stack{}
-	s = s.push("a")
-	s = s.push("b")
-	s = s.push("c")
-
-	fmt.Println(s.size()) // 3
-
-	top, ok := s.peek()
-	fmt.Println(top, ok) // c true
-
-	s, top = s.pop()
-	fmt.Println(top) // c
-
-	s, top = s.pop()
-	fmt.Println(top) // b
-
-	fmt.Println(s.size()) // 1
+	rex.greet(lassie) // Rex sniffs Lassie.
+	lassie.greet(rex) // Lassie sniffs Rex.
 }
 ```
 
 Output:
 
-    3
-    c true
-    c
-    b
-    1
+    Rex: Woof!
+    Lassie: Woof!
+    Rex sniffs Lassie.
+    Lassie sniffs Rex.
 
 **Kesalahan umum.**
 
-- Tidak menjaga `peek`. Pada stack kosong, `s.items[len(s.items)-1]` crash dengan
-  `panic: runtime error: index out of range [-1]`.
-- Memanggil `pop` ini pada stack kosong, yang crash dengan cara yang sama. Bab 30
-  merancang stack yang menolak dengan aman.
-- Mengambil item dari depan dengan `s.items[0]`. Itu membuat antrean, yaitu item pertama
-  yang masuk menjadi yang pertama keluar.
+- Menulis `d.name` dua kali di `greet`. Maka `rex.greet(lassie)` mencetak
+  `Rex sniffs Rex.` Nama anjing yang lain adalah `other.name`.
+- Memakai variabel `name` di luar fungsi, bukan field-nya. Kedua anjing lalu mencetak
+  nama yang sama.
+
+## Soal 3 — Label harga
+
+**Soal.** `label` menjelaskan sebuah item, dan `withDiscount` mengembalikan salinan
+yang lebih murah sementara aslinya tetap dengan harganya.
+
+**Cara berpikir.** Receiver nilai adalah salinan, dan di sini itulah yang kamu mau.
+`withDiscount` menurunkan harga salinannya lalu mengembalikannya. Pemanggil menyimpan
+hasilnya di variabel baru, `sale`, jadi sekarang ada dua item. Potongannya adalah
+`price * percent / 100`. Kalikan dulu: `percent / 100` saja hasilnya `0` pada bilangan
+bulat, seperti yang ditunjukkan Bab 13.
+
+**Solusi yang dikerjakan.**
+
+```go
+package main
+
+import "fmt"
+
+type item struct {
+	name  string
+	price int
+}
+
+func (it item) label() string {
+	return fmt.Sprintf("%s: %d gold", it.name, it.price)
+}
+
+func (it item) withDiscount(percent int) item {
+	it.price = it.price - it.price*percent/100
+	return it
+}
+
+func main() {
+	sword := item{name: "sword", price: 50}
+	sale := sword.withDiscount(20)
+
+	fmt.Println(sword.label()) // sword: 50 gold
+	fmt.Println(sale.label())  // sword: 40 gold
+}
+```
+
+Output:
+
+    sword: 50 gold
+    sword: 40 gold
+
+**Kesalahan umum.**
+
+- Menulis `it.price * (percent / 100)`. `20 / 100` adalah `0`, jadi tidak ada yang
+  dipotong.
+- Memanggil `sword.withDiscount(20)` di barisnya sendiri lalu mencetak `sword.label()`.
+  Hasilnya dibuang, dan pedangnya tetap seharga 50.
+
+## Tantangan — Ruangan
+
+**Soal.** Ruangan yang bisa mendaftar pintu keluarnya secara terurut dan menjelaskan
+dirinya sendiri.
+
+**Cara berpikir.** `exitNames` adalah pola kumpulkan, urutkan, dan kembalikan dari Bab
+23, dengan `r.exits` sebagai map-nya. `describe` mencetak baris demi baris, dan hanya
+mencetak item kalau `len(r.items)` lebih dari 0. Method ini memanggil `r.exitNames()` dan
+menggabungkan hasilnya. Receiver nilai sudah cukup, karena tidak ada yang berubah. Method
+bisa dipanggil pada struct yang dibaca langsung dari map, seperti `rooms[1].describe()`.
+
+**Solusi yang dikerjakan.**
+
+```go
+package main
+
+import (
+	"fmt"
+	"slices"
+	"strings"
+)
+
+type room struct {
+	name        string
+	description string
+	exits       map[string]int
+	items       []string
+}
+
+func (r room) exitNames() []string {
+	names := []string{}
+	for direction := range r.exits {
+		names = append(names, direction)
+	}
+	slices.Sort(names)
+	return names
+}
+
+func (r room) describe() {
+	fmt.Printf("-- %s --\n", r.name)
+	fmt.Println(r.description)
+	if len(r.items) > 0 {
+		fmt.Println("Items here: " + strings.Join(r.items, ", "))
+	}
+	fmt.Println("Exits: " + strings.Join(r.exitNames(), ", "))
+}
+
+func main() {
+	rooms := map[int]room{
+		1: {
+			name:        "Forest Path",
+			description: "You are on a moss covered forest path. Birdsong drifts on the air.",
+			exits:       map[string]int{"north": 2},
+		},
+		2: {
+			name:        "Clearing",
+			description: "A small clearing of wildflowers.",
+			exits:       map[string]int{"south": 1, "east": 3},
+			items:       []string{"torch"},
+		},
+	}
+
+	rooms[1].describe()
+	rooms[2].describe()
+}
+```
+
+Output:
+
+    -- Forest Path --
+    You are on a moss covered forest path. Birdsong drifts on the air.
+    Exits: north
+    -- Clearing --
+    A small clearing of wildflowers.
+    Items here: torch
+    Exits: east, south
+
+**Kesalahan umum.**
+
+- Melakukan range atas `r.exits` dan langsung mencetak, tanpa mengurutkan. Urutan
+  `east` dan `south` lalu berubah dari satu run ke run berikutnya.
+- Mencetak `Items here:` tanpa apa pun di belakangnya untuk Forest Path. Periksa
+  `len(r.items) > 0` lebih dulu.
 
 ## Selesai?
 
-Kamu bisa mengelompokkan data dalam struct dan memberinya method. Tetapi menugaskan
-kembali setelah setiap perubahan itu merepotkan. Bab berikutnya, **Pointer**, memungkinkan
-method mengubah aslinya.
+Kamu bisa mengelompokkan data dalam struct dan memberinya method yang membacanya. Method
+yang mengubah aslinya butuh lebih dari itu: dengan receiver nilai, perubahannya jatuh ke
+salinan. Bab berikutnya, **Pointer**, memungkinkan method mengubah aslinya.

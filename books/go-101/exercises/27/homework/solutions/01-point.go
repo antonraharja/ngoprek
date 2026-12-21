@@ -23,10 +23,13 @@ func (p *point) move(dx float64, dy float64) {
 
 func main() {
 	a := point{x: 0, y: 0}
-	b := point{x: 3, y: 4}
-	fmt.Println(a.distance(b)) // 5
+	b := point{x: 5, y: 5}
 
-	a.move(1, 1)
-	fmt.Println(a.x, a.y)               // 1 1
-	fmt.Printf("%.3f\n", a.distance(b)) // 3.606
+	steps := 0
+	for a.distance(b) > 0 {
+		a.move(1, 1)
+		steps++
+		fmt.Printf("step %d: (%v, %v), distance %.3f\n", steps, a.x, a.y, a.distance(b))
+	}
+	fmt.Printf("Reached b in %d steps.\n", steps)
 }

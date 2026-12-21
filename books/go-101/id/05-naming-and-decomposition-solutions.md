@@ -41,7 +41,7 @@ Program ini mencetak `850`: harga 3 barang masing-masing 250, ditambah biaya tet
 3. Berpakaian.
 4. Sarapan.
 5. Kemas tas sekolah.
-6. Pakai sepatu dan jaket.
+6. Pakai sepatu.
 7. Keluar rumah.
 
 **Apa yang membuatnya baik.** Kamu bisa membayangkan setiap baris dalam satu detik. Tidak
@@ -55,7 +55,7 @@ ada yang berbunyi "urus kegiatan pagi", yang terlalu besar untuk dipercaya.
 
 - *Sarapan* → `eatBreakfast`
 - *Kemas tas sekolah* → `packBag`
-- *Pakai sepatu dan jaket* → `putOnShoes`
+- *Pakai sepatu* → `putOnShoes`
 
 **Apa yang membuatnya baik.** Setiap nama adalah kata kerja dan benda yang pendek. Kalau
 sebuah langkah butuh jauh lebih banyak kata untuk dinamai, kemungkinan itu lebih dari satu

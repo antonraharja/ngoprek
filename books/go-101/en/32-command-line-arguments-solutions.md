@@ -1,7 +1,7 @@
 # 32. Command-line arguments — Homework solutions
 
 The `.go` solution files are in `exercises/32/homework/solutions/`. Run each one from
-`go-work`, with arguments after the file name.
+your `Go` folder, with arguments after the file name.
 
 ## Problem 1 — Repeat
 
@@ -38,16 +38,31 @@ func main() {
 
 Some runs:
 
-    go run exercises/32/homework/solutions/01-repeat.go -n 3 hello world
+```bash
+go run exercises/32/homework/solutions/01-repeat.go -n 3 hello world
+```
+
+Output:
+
     hello world
     hello world
     hello world
 
-    go run exercises/32/homework/solutions/01-repeat.go hi
+```bash
+go run exercises/32/homework/solutions/01-repeat.go hi
+```
+
+Output:
+
     hi
     hi
 
-    go run exercises/32/homework/solutions/01-repeat.go -n 0 hi
+```bash
+go run exercises/32/homework/solutions/01-repeat.go -n 0 hi
+```
+
+Output:
+
     repeat: -n must be 1 or more, not 0
     exit status 2
 
@@ -95,10 +110,20 @@ func main() {
 
 Some runs:
 
-    go run exercises/32/homework/solutions/02-sum.go 3 4 5
+```bash
+go run exercises/32/homework/solutions/02-sum.go 3 4 5
+```
+
+Output:
+
     12
 
-    go run exercises/32/homework/solutions/02-sum.go 3 abc 5
+```bash
+go run exercises/32/homework/solutions/02-sum.go 3 abc 5
+```
+
+Output:
+
     sum: "abc" is not a whole number
     exit status 1
 
@@ -146,9 +171,22 @@ func main() {
 }
 ```
 
+Run it in a pipe.
+
+Windows:
+
+```bash
+Get-Content exercises/31/poem.txt | go run exercises/32/homework/solutions/03-upper.go -n
+```
+
+Ubuntu:
+
+```bash
+cat exercises/31/poem.txt | go run exercises/32/homework/solutions/03-upper.go -n
+```
+
 Output:
 
-    Get-Content exercises/31/poem.txt | go run exercises/32/homework/solutions/03-upper.go -n
       1  THE KETTLE SINGS BEFORE THE SUN,
       2  THE CAT IS WAITING BY THE DOOR.
       3  A PROGRAM STARTS WHEN IT IS RUN,
@@ -164,14 +202,15 @@ Output:
   "show what you would do, but run nothing", so you see a strange path and no poem.
   Flags for your program go after the file name.
 - Running it with no pipe and thinking it is stuck. It is waiting for the keyboard.
-  Type some lines, then **Ctrl + Z** and **Enter**.
+  Type some lines, then **Ctrl + Z** and **Enter** on Windows, or **Ctrl + D** on
+  Ubuntu.
 
 ## Challenge — A search tool
 
 **Problem.** A real tool: one flag, a required word, optional files, standard input,
 and three exit codes.
 
-**How to think about it.** Split it into small jobs, as in Chapter 05:
+**How to think about it.** Split it into small jobs, as in Chapter 5:
 
 1. Does one line match? That depends on `-i`, so it gets its own function, `matches`.
 2. Search one open file, print its matches, and say how many there were. Like `count`
@@ -273,24 +312,94 @@ func main() {
 }
 ```
 
-Built and run:
+Built and run.
 
-    go build -o search.exe exercises/32/homework/solutions/04-search.go
+Windows:
 
-    .\search.exe -i SAVE exercises\31\poem.txt
+```bash
+go build -o search.exe exercises/32/homework/solutions/04-search.go
+.\search.exe -i SAVE exercises\31\poem.txt
+```
+
+Output:
+
     exercises\31\poem.txt:6: Save your work before you go:
 
-    .\search.exe SAVE exercises\31\poem.txt
-    $LASTEXITCODE
+Ubuntu:
+
+```bash
+go build -o search exercises/32/homework/solutions/04-search.go
+./search -i SAVE exercises/31/poem.txt
+```
+
+Output:
+
+    exercises/31/poem.txt:6: Save your work before you go:
+
+Without `-i`, nothing matches.
+
+Windows:
+
+```bash
+.\search.exe SAVE exercises\31\poem.txt
+$LASTEXITCODE
+```
+
+Ubuntu:
+
+```bash
+./search SAVE exercises/31/poem.txt
+echo $?
+```
+
+Output:
+
     1
 
-    .\search.exe is nothing.txt exercises\31\poem.txt
+With a missing file first.
+
+Windows:
+
+```bash
+.\search.exe is nothing.txt exercises\31\poem.txt
+```
+
+Output:
+
     search: open nothing.txt: The system cannot find the file specified.
     exercises\31\poem.txt:2: the cat is waiting by the door.
     exercises\31\poem.txt:3: A program starts when it is run,
     exercises\31\poem.txt:4: and stops when there is nothing more.
 
-    Get-Content exercises\31\poem.txt | .\search.exe run
+Ubuntu:
+
+```bash
+./search is nothing.txt exercises/31/poem.txt
+```
+
+Output:
+
+    search: open nothing.txt: no such file or directory
+    exercises/31/poem.txt:2: the cat is waiting by the door.
+    exercises/31/poem.txt:3: A program starts when it is run,
+    exercises/31/poem.txt:4: and stops when there is nothing more.
+
+In a pipe.
+
+Windows:
+
+```bash
+Get-Content exercises\31\poem.txt | .\search.exe run
+```
+
+Ubuntu:
+
+```bash
+cat exercises/31/poem.txt | ./search run
+```
+
+Output:
+
     3: A program starts when it is run,
 
 The third run still searches the poem after the missing file, and its exit code is 2.

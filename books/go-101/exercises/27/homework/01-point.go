@@ -5,10 +5,16 @@
 //   distance(other point) float64
 //   move(dx float64, dy float64)
 //
-// Make two points, print the distance, move one of them, print its position,
-// and print the distance again.
+// Then walk point a from (0, 0) to point b at (5, 5). Each step moves a by
+// (1, 1). Keep stepping as long as the distance to b is above 0, and after
+// each step print the step number, the position and the distance, as:
+//   step 1: (1, 1), distance 5.657
+// At the end print "Reached b in <n> steps."
 //
-// When you need it, change the import line to:
+// You need the math package.
+// Write the code that uses it first. When you save, VS Code adds the
+// import for you. An import added by hand before any code uses it is
+// removed again when you save. The import block should end up as:
 //   import (
 //       "fmt"
 //       "math"

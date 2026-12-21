@@ -50,11 +50,37 @@ func main() {
 
 The results:
 
-    curl.exe -i http://localhost:8080/contact/extra
+Windows:
+
+```bash
+curl.exe -i http://localhost:8080/contact/extra
+```
+
+Ubuntu:
+
+```bash
+curl -i http://localhost:8080/contact/extra
+```
+
+Output:
+
     HTTP/1.1 404 Not Found
     404 page not found
 
-    curl.exe -i -X POST http://localhost:8080/about
+Windows:
+
+```bash
+curl.exe -i -X POST http://localhost:8080/about
+```
+
+Ubuntu:
+
+```bash
+curl -i -X POST http://localhost:8080/about
+```
+
+Output:
+
     HTTP/1.1 405 Method Not Allowed
     Allow: GET, HEAD
 
@@ -182,15 +208,54 @@ func main() {
 
 The results:
 
-    curl.exe -i http://localhost:8080/ok
+Windows:
+
+```bash
+curl.exe -i http://localhost:8080/ok
+```
+
+Ubuntu:
+
+```bash
+curl -i http://localhost:8080/ok
+```
+
+Output:
+
     HTTP/1.1 200 OK
     All good.
 
-    curl.exe -i http://localhost:8080/gone
+Windows:
+
+```bash
+curl.exe -i http://localhost:8080/gone
+```
+
+Ubuntu:
+
+```bash
+curl -i http://localhost:8080/gone
+```
+
+Output:
+
     HTTP/1.1 404 Not Found
     404 page not found
 
-    curl.exe -i http://localhost:8080/locked
+Windows:
+
+```bash
+curl.exe -i http://localhost:8080/locked
+```
+
+Ubuntu:
+
+```bash
+curl -i http://localhost:8080/locked
+```
+
+Output:
+
     HTTP/1.1 403 Forbidden
     Locked.
 

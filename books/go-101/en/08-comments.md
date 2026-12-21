@@ -1,11 +1,11 @@
 # 08. Comments and notes to yourself
 
-You met comments briefly in Chapter 07: text Go ignores when it compiles
+You met comments briefly in Chapter 7: text Go ignores when it compiles
 the file. They let you leave notes for the most forgetful programmer
 you will ever work with — yourself, next week. Good comments turn a
 wall of code back into something you can read.
 
-As in Chapter 07, short examples show only the lines that go inside
+As in Chapter 7, short examples show only the lines that go inside
 `main`.
 
 ## The two kinds of comment
@@ -106,7 +106,7 @@ This is a rule many other languages do not have: **Go
 refuses to compile a file that imports a package and does not use it.**
 
 So commenting out code can itself cause an error. Say `hello.go` in your
-`go-work` folder has one `fmt.Println` and you comment it out:
+working folder has one `fmt.Println` and you comment it out:
 
 ```go
 package main
@@ -118,12 +118,21 @@ func main() {
 }
 ```
 
-Run `go run hello.go` and you get:
+Run it:
+
+```bash
+go run hello.go
+```
+
+Go stops with an error.
+
+Output:
 
     # command-line-arguments
     .\hello.go:3:8: "fmt" imported and not used
 
-The error points at line 3, the `import`, not at the comment. Commenting
+On Ubuntu the path starts with `./` instead of `.\`; the rest is the
+same. The error points at line 3, the `import`, not at the comment. Commenting
 out the last line that uses `fmt` left nothing using it. There are two
 ways out: keep at least one line that uses `fmt`, or comment out the
 import as well:
@@ -187,7 +196,9 @@ a line is there (not *what* it does). The output must not change.
 
 Open `exercises/08/homework/02-comment-out.go`. One of its `fmt.Println`
 lines produces output that should not be there. Comment out exactly one
-line so the program prints only:
+line so the program prints only two lines.
+
+Output:
 
     start
     end

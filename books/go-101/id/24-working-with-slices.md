@@ -5,7 +5,7 @@ Go juga punya package **`slices`**, dengan fungsi untuk pekerjaan umum: mengurut
 membalik, mencari. Pelajari ini, dan kamu jarang perlu menulis loop-nya sendiri.
 
 Tambahkan `"slices"` ke import-mu. Package ini butuh Go 1.21 atau lebih baru, yang sudah
-kamu dapatkan dari Bab 06. Sebagian besar alat di bab ini juga ada di
+kamu dapatkan dari Bab 6. Sebagian besar alat di bab ini juga ada di
 `exercises/24/02-slice-tools.go`.
 
 ## Mengurutkan slice: `slices.Sort`
@@ -34,6 +34,8 @@ scores := []int{30, 12, 7, 24}
 sorted := slices.Sort(scores)
 fmt.Println(sorted)
 ```
+
+Output:
 
     slices.Sort(scores) (no value) used as value
 
@@ -134,7 +136,9 @@ for _, score := range scores {
 fmt.Println(strings.Join(parts, " ")) // 7 12 24 30
 ```
 
-Memberikan angkanya langsung tidak bisa dikompilasi:
+Memberikan angkanya langsung tidak bisa dikompilasi.
+
+Output:
 
     cannot use scores (variable of type []int) as []string value in argument to strings.Join
 
@@ -222,7 +226,9 @@ fmt.Println(fruits) // [apple cherry]
 ```
 
 `if` itu penting. Tanpanya, `slices.Index` memberikan `-1` untuk item yang tidak ada,
-`fruits[:i]` diminta berhenti di posisi `-1`, dan program crash:
+`fruits[:i]` diminta berhenti di posisi `-1`, dan program crash.
+
+Output:
 
     panic: runtime error: slice bounds out of range [:-1]
 
@@ -239,6 +245,9 @@ fmt.Println(fruits) // [apple banana cherry]
 fruits = slices.Delete(fruits, 0, 1)
 fmt.Println(fruits) // [banana cherry]
 ```
+
+`slices.Delete(fruits, 0, 1)` menghapus posisi dari `0` sampai sebelum `1`, aturan yang
+sama dengan `fruits[0:1]`.
 
 ## Membuat slice baru dengan loop
 
@@ -302,4 +311,4 @@ dari tertinggi, lalu cetak tiga teratas saja dalam satu baris yang dipisahkan sp
 tiga yang pertama.
 :::
 
-Stuck atau sudah selesai? Buka [halaman solusi PR](24-working-with-slices-solutions.html).
+Buntu atau sudah selesai? Buka [halaman solusi PR](24-working-with-slices-solutions.html).

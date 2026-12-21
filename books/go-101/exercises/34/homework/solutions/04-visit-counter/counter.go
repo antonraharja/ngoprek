@@ -1,4 +1,4 @@
-// Homework 34, challenge: Visit counter. Solution.
+// Homework 34a, challenge: Visit counter. Solution.
 //
 // Run the tests from this folder:
 //   cd exercises/34/homework/solutions/04-visit-counter

@@ -1,4 +1,4 @@
-// Homework 32, problem 3: Status codes.
+// Homework 41, problem 3: Status codes.
 //
 // Add three routes:
 //   GET  /ok     replies with 200 and the text "All good."

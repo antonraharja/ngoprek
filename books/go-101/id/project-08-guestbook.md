@@ -1,6 +1,6 @@
 # Mini-proyek Bagian 9: Buku Tamu
 
-Bab 01 menjanjikan tiga program: game menebak angka, petualangan teks, dan halaman web buku tamu kecil. Kamu sudah membuat dua yang pertama. Inilah yang ketiga: pengunjung
+Bab 1 menjanjikan tiga program: game menebak angka, petualangan teks, dan halaman web buku tamu kecil. Kamu sudah membuat dua yang pertama. Inilah yang ketiga: pengunjung
 meninggalkan pesan, programmu menyimpannya, dan menampilkannya kepada pengunjung berikutnya. Ini proyek pertama yang kamu buka di browser.
 
 ## Apa yang harus dibuat
@@ -21,7 +21,9 @@ Aturannya:
 - Pesan disimpan ke `messages.json`, dan masih ada setelah server dimulai ulang.
 - `<script>` di dalam pesan tampil sebagai teks.
 
-Server yang sudah selesai, dari jalan yang sebenarnya. Baris-baris ini dari halaman sesudah tiga pesan, dan yang terakhir adalah percobaan menyerangnya:
+Server yang sudah selesai, dari jalan yang sebenarnya. Baris-baris ini dari halaman sesudah tiga pesan, dan yang terakhir adalah percobaan menyerangnya.
+
+Output:
 
     <p><strong>Keiko</strong> wrote:</p>
     <p class="text">Hello there</p>
@@ -32,30 +34,86 @@ Server yang sudah selesai, dari jalan yang sebenarnya. Baris-baris ini dari hala
 
 Response untuk form yang baik dan beberapa yang buruk:
 
-    curl.exe -i -d "name=Keiko&text=Hello there" http://localhost:8080/messages
+Windows:
+
+```bash
+curl.exe -i -d "name=Keiko&text=Hello there" http://localhost:8080/messages
+```
+
+Ubuntu:
+
+```bash
+curl -i -d "name=Keiko&text=Hello there" http://localhost:8080/messages
+```
+
+Output:
+
     HTTP/1.1 303 See Other
     Location: /
 
-    curl.exe -i -d "name=&text=x" http://localhost:8080/messages
+Windows:
+
+```bash
+curl.exe -i -d "name=&text=x" http://localhost:8080/messages
+```
+
+Ubuntu:
+
+```bash
+curl -i -d "name=&text=x" http://localhost:8080/messages
+```
+
+Output:
+
     HTTP/1.1 400 Bad Request
     <p class="error">Please enter your name.</p>
 
-    curl.exe -i -d "name=Keiko&text=" http://localhost:8080/messages
+Windows:
+
+```bash
+curl.exe -i -d "name=Keiko&text=" http://localhost:8080/messages
+```
+
+Ubuntu:
+
+```bash
+curl -i -d "name=Keiko&text=" http://localhost:8080/messages
+```
+
+Output:
+
     HTTP/1.1 400 Bad Request
     <p class="error">Please enter a message.</p>
 
-    curl.exe -i http://localhost:8080/messages
+Windows:
+
+```bash
+curl.exe -i http://localhost:8080/messages
+```
+
+Ubuntu:
+
+```bash
+curl -i http://localhost:8080/messages
+```
+
+Output:
+
     HTTP/1.1 405 Method Not Allowed
     Allow: POST
 
     Method Not Allowed
 
-Teks sepanjang 501 karakter dan nama sepanjang 41 karakter memberikan baris-baris ini:
+Dua request lagi, satu dengan teks sepanjang 501 karakter dan satu dengan nama sepanjang 41 karakter, memberikan baris-baris ini.
+
+Output:
 
     <p class="error">The message can have at most 500 characters.</p>
     <p class="error">The name can have at most 40 characters.</p>
 
-`messages.json` yang rusak menghentikan server di awal:
+`messages.json` yang rusak menghentikan server di awal.
+
+Output:
 
     Could not load the messages: messages.json is not valid: invalid character 'o' looking for beginning of object key string
     Fix or remove the file, then start the server again.
@@ -81,25 +139,34 @@ Proyek ini berupa module dengan satu package buatanmu sendiri, seperti di Bagian
 
 Untuk mengerjakan starter, masuk ke foldernya dan pakai `go run .`:
 
-    cd projects/08-guestbook/starter
-    go run .
+```bash
+cd projects/08-guestbook/starter
+go run .
+```
 
 Untuk menjalankan versi yang sudah selesai:
 
-    cd projects/08-guestbook/finished
-    go run .
+```bash
+cd projects/08-guestbook/finished
+go run .
+```
 
-Untuk kembali ke `go-work` sesudahnya:
+Untuk kembali ke folder `Go`-mu sesudahnya:
 
-    cd ../../..
+```bash
+cd ../../..
+```
 
 Kedua path di program ini relatif terhadap folder tempat dia berjalan: dia membaca `templates/home.html`, serta membaca dan menulis `messages.json`. File data muncul di sebelah
-`main.go` saat pesan pertama disimpan. Hapus untuk memulai dengan buku kosong. Menjalankan dari folder lain memberikan ini:
+`main.go` saat pesan pertama disimpan. Hapus untuk memulai dengan buku kosong. Menjalankan dari folder lain memberikan ini.
 
-    Could not read the template: open templates/home.html: no such file or directory
-    Run this program from its own folder, and check the template.
+Output:
 
-Menyebut nama file dari `go-work` gagal lebih awal, karena alasan di Bab 25. Program berhenti dengan error yang memuat `package guestbookapp/guestbook is not in std`.
+    Could not read the template: open templates/home.html: The system cannot find the path specified.    Run this program from its own folder, and check the template.
+
+Di Ubuntu, baris pertama diakhiri dengan `no such file or directory`.
+
+Menyebut nama file dari folder `Go`-mu gagal lebih awal, karena alasan di Bab 25. Program berhenti dengan error yang memuat `package guestbookapp/guestbook is not in std`.
 
 Starter bisa langsung dijalankan. `main.go` sudah selesai, jadi baca dulu. Halamannya menampilkan form dan baris `TODO` di tempat pesan-pesan seharusnya berada. Mengirim
 form mendapat status 400, dengan baris `TODO: NewMessage is not written yet.` di halaman. TODO-nya ada di `guestbook/guestbook.go` dan `templates/home.html`. Jalankan
@@ -233,6 +300,8 @@ Package `guestbook` membutuhkan:
   lain. `Book` menjaga field-nya tetap privat, jadi slice hanya bisa dicapai lewat method-nya, dan di sanalah aturannya berada.
 - `NewMessage` tidak menyentuh buku, jadi tidak butuh lock. `main.go` memanggilnya lebih dulu, dan begitulah dia bisa membedakan kesalahan pengunjung (400) dari masalah disk (500).
 - Hitung karakter dengan `utf8.RuneCountInString`, supaya nama dalam alfabet lain tidak diukur dalam byte.
+- Error dari `NewMessage` diawali huruf kapital dan diakhiri titik, yang sengaja melanggar aturan di Bab 33: error itu
+  ditampilkan di halaman sebagai kalimat untuk pengunjung.
 - Di template, `{{range .Messages}}` punya `{{else}}` untuk kasus kosong. Pesan di dalam `<p>` akan kehilangan akhir barisnya, jadi blok `<style>` kecil di template mengatur
   `white-space: pre-wrap` pada kelas `text`, yang mempertahankannya. Semuanya ada di halaman itu sendiri, tanpa stylesheet dari luar.
 - Nilai form kembali ke halaman saat ada error. Itu aman, karena template juga meng-escape-nya di sana.
@@ -242,7 +311,7 @@ Package `guestbook` membutuhkan:
 - **Terbaru lebih dulu.** Pakai `slices.Reverse` pada salinan di `Messages`.
 - **Batas.** Tolak pesan baru begitu buku memuat 1000, karena seluruh file ditulis ulang setiap kali menyimpan.
 - **Hitungan.** Tampilkan `3 messages` di atas, memakai `{{len .Messages}}` di template.
-- **Testing.** Tulis `guestbook/guestbook_test.go`, seperti di Bab 34: test berbentuk tabel untuk `NewMessage`, dan test yang membuka buku di `t.TempDir()`,
+- **Testing.** Tulis `guestbook/guestbook_test.go`, seperti di Bab 34 dan 34a: test berbentuk tabel untuk `NewMessage`, dan test yang membuka buku di `t.TempDir()`,
   menambah satu pesan, lalu membukanya lagi. Jalankan `go test` di folder `guestbook`. Test-nya tidak butuh web, begitu juga package-nya.
 
 Tidak ada yang wajib supaya proyek ini selesai.
@@ -250,5 +319,5 @@ Tidak ada yang wajib supaya proyek ini selesai.
 ## Selesai?
 
 Ketika sebuah pesan bertahan setelah server dimulai ulang, form kosong mendapat error yang berguna, memuat ulang halaman sesudah mengirim tidak mengirim pesan dua kali, dan
-`<script>` tampil sebagai teks, buku tamumu selesai. Itu yang terakhir dari tiga program yang dijanjikan Bab 01. Proyek berikutnya adalah [Papan Skor
+`<script>` tampil sebagai teks, buku tamumu selesai. Itu yang terakhir dari tiga program yang dijanjikan Bab 1. Proyek berikutnya adalah [Papan Skor
 Web](project-web-scoreboard.html), yang menyatukan bagian ini.

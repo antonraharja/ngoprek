@@ -58,42 +58,55 @@ The third file, `go.mod`, is explained below. Three things to notice:
 
 Up to now you have run one file at a time. To run a whole package, **go into its
 folder** and use `go run .`, where the dot means "the package in this folder".
-From your `go-work` folder:
+From your working folder (`C:\Workspace\Go` on Windows, `~/Workspace/Go` on
+Ubuntu):
 
-    cd exercises/25/examples/01-one-package
-    go run .
+```bash
+cd exercises/25/examples/01-one-package
+go run .
+```
 
 Output:
 
     Hello, Keiko!
     Goodbye, Keiko.
 
-The rule from Chapter 06 about running everything from `go-work` does not apply
-here. To go back up to `go-work` afterwards, this folder is four levels down:
+The rule from Chapter 6 about running everything from the working folder does
+not apply here. To go back up to your `Go` folder afterwards, this folder is
+four levels down:
 
-    cd ../../../..
+```bash
+cd ../../../..
+```
 
 ::: warn
 `go run main.go` compiles only the file you name, so it cannot see `greet.go`.
-Inside that folder, it stops with:
+Inside that folder, it stops.
+
+Output:
 
     # command-line-arguments
     .\main.go:10:2: undefined: hello
     .\main.go:11:2: undefined: bye
+
+On Ubuntu, the path starts with `./` instead of `.\`.
 
 The functions exist, but Go was not told about their file. Use `go run .`.
 :::
 
 ## What `package main` really means
 
-Chapter 07 said that `package main` marks a file as a program you can run. Now
+Chapter 7 said that `package main` marks a file as a program you can run. Now
 the rest of that sentence makes sense. Go has two kinds of package:
 
 - **`package main`** makes a program. It must have a `func main()`, and that is
   where the program starts.
 - **Any other package name** makes a library: a collection of code for other
   packages to import. `fmt` and `strings` are libraries. A library has no
-  `func main`, and you cannot run it. Trying gives:
+  `func main`, and you cannot run it. Trying, with `go run ./greet` in the
+  module's folder, gives an error.
+
+  Output:
 
       package twopackages/greet is not a main package
 
@@ -150,8 +163,10 @@ func main() {
 
 Run it from its folder:
 
-    cd exercises/25/examples/02-two-packages
-    go run .
+```bash
+cd exercises/25/examples/02-two-packages
+go run .
+```
 
 Output:
 
@@ -166,23 +181,28 @@ Output:
    `import "fmt"` gives you `fmt.Println`.
 
 The name to use comes from the `package` line, which by convention matches the
-folder. That is also why `import "math/rand"` gives you `rand.Intn`: the path
-has two parts, and the package is called `rand`.
+folder. That is also why `import "math/rand/v2"` gives you `rand.IntN`: the
+package is called `rand`, and the `/v2` at the end only marks its version, as
+Chapter 13 said.
 
 ::: note
 A package is compiled once, however many files import it. If two files both
 import `greet`, they share the same package, and any variable in it. Importing
-does not run the package's functions. Only calling them does.
+does not run the package's functions. Only calling them does. (A package can
+also have setup code that runs when it is imported, but this book does not use
+it.)
 :::
 
-An import you do not use stops the program, as Chapter 10 showed for `fmt`:
+An import you do not use stops the program, as Chapter 10 showed for `fmt`.
+
+Output:
 
     # twopackages
     .\main.go:9:8: "twopackages/greet" imported and not used
 
 ## Why a capital letter is special
 
-Chapters 05 and 11 told you to start your names with a lower case letter, and
+Chapters 5 and 11 told you to start your names with a lower case letter, and
 promised an explanation. Here it is. **A name that starts with a capital letter
 is exported**: other packages can use it. A name that starts with a lower case
 letter is private to its package.
@@ -193,10 +213,12 @@ in `01-one-package` can be lower case: they are only used inside their own
 package.
 
 This is a rule of the language and not a habit. If `main.go` calls
-`greet.hello`, Go stops:
+`greet.hello`, Go stops.
+
+Output:
 
     # twopackages
-    .\main.go:12:8: undefined: greet.hello
+    .\main.go:12:8: undefined: greet.hello (but have Hello)
 
 Inside `package main`, nothing imports your names, so lower case is the right
 choice. That is why this book has used it all along. The first letter also
@@ -234,21 +256,24 @@ inside it. Here is `exercises/25/examples/02-two-packages/go.mod`:
 
     module twopackages
 
-    go 1.22
+    go 1.25
 
-The last line says which version of Go the code was written for.
+The last line says the oldest version of Go that can build the module, and
+which version of the language the code is written for.
 
-A single file run with `go run <file>` needs no module, as Chapter 06 said,
+A single file run with `go run <file>` needs no module, as Chapter 6 said,
 because it imports only the standard library. As soon as you import a package of
 your own, Go needs a `go.mod` to work out what the path means. The folders in
 this chapter already have one. To start your own program, make a folder, go into
 it, and run `go mod init` with a name of your choice:
 
-    mkdir mygame
-    cd mygame
-    go mod init mygame
+```bash
+mkdir mygame
+cd mygame
+go mod init mygame
+```
 
-It prints:
+Output:
 
     go: creating new go.mod: module mygame
 
@@ -258,12 +283,14 @@ this once per program.
 Where you run things matters:
 
 - `go run .` must run in the folder that holds `package main`. In a folder with
-  no `go.mod` above it, it stops with:
+  no `go.mod` above it, it stops.
+
+  Output:
 
       go: go.mod file not found in current directory or any parent directory; see 'go help modules'
 
-- Running `go run exercises/25/examples/02-two-packages/main.go` from `go-work`
-  fails too. Go looks for `go.mod` in the folder you are standing in, finds
+- Running `go run exercises/25/examples/02-two-packages/main.go` from your `Go`
+  folder fails too. Go looks for `go.mod` in the folder you are standing in, finds
   none, and stops with an error containing
   `package twopackages/greet is not in std`. So `cd` first.
 - `go vet ./...` checks every package in the module, when you run it from the
@@ -297,10 +324,12 @@ func Double(x int) int {
 
 `Double` is for everyone, and `clamp` is a helper for this package only. Files
 in the same package can call it, and other packages cannot. Go enforces this:
-calling `mathhelpers.clamp` from `main.go` stops the program:
+calling `mathhelpers.clamp` from `main.go` stops the program.
+
+Output:
 
     # privatehelper
-    .\main.go:20:26: clamp not exported by package mathhelpers
+    .\main.go:20:26: name clamp not exported by package mathhelpers
 
 Keeping helpers private means you can change them later without breaking any
 other package.
@@ -313,7 +342,7 @@ again to see the error above.
 
 ## Homework
 
-The Part 5 homework has its own module for each problem: a `go.mod`, a finished
+Each Chapter 25 homework problem has its own module: a `go.mod`, a finished
 `main.go`, and a package in a folder for you to complete. Open a terminal, `cd`
 into the problem's folder, then run `go run .`. Each one runs as it is, but
 prints placeholders or wrong answers until you finish the package. Run

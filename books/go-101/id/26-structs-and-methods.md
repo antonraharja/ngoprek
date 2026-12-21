@@ -59,6 +59,8 @@ errand := quest{name: "Healer's Errand", rewrd: 50}
 fmt.Println(errand)
 ```
 
+Output:
+
     unknown field rewrd in struct literal of type quest
 
 ### Nilai nol
@@ -270,6 +272,13 @@ func main() {
 Program ini bisa dikompilasi dan berjalan, dan jawabannya `0`. Setiap pemanggilan
 menambahkan 1 ke salinannya sendiri, dan salinan itu hilang ketika pemanggilan berakhir.
 
+::: note
+Salinan dibuat field demi field. Field slice pada salinan tetap mengarah ke item yang sama
+dengan aslinya, seperti slice di Bab 22. Jadi struct dengan field slice, seperti `room` dengan
+`items`-nya, tidak sepenuhnya terpisah dari salinannya: mengubah item lewat salah satunya
+bisa mengubah apa yang dilihat yang lain. Bab 27 menunjukkan hal ini dengan contoh.
+:::
+
 Pada tahap ini, jalan keluarnya sama dengan versi panjang tadi: kembalikan salinan yang
 sudah diubah, dan tugaskan ke variabel yang sama. Ini kebiasaan yang sama dengan `append`
 di Bab 22:
@@ -325,7 +334,8 @@ method mengubah aslinya.
 
 Sejak Bab 15 kamu sudah memanggil `reader.ReadString('\n')`. `reader` adalah sebuah nilai,
 dan `ReadString` adalah method padanya. Itulah sebabnya dia ingat sudah membaca sampai
-mana dari satu pemanggilan ke pemanggilan berikutnya.
+mana dari satu pemanggilan ke pemanggilan berikutnya. (`reader` sebenarnya adalah pointer,
+yang dijelaskan Bab 27, jadi method ini tidak bekerja pada salinan.)
 
 Tidak semua yang memakai titik adalah method. Pada `strings.ToUpper(name)`, bagian di
 depan titik adalah package, dan `ToUpper` adalah fungsi biasa di dalamnya. String-nya
@@ -336,6 +346,8 @@ dikompilasi:
 name := "keiko"
 fmt.Println(name.ToUpper())
 ```
+
+Output:
 
     name.ToUpper undefined (type string has no field or method ToUpper)
 
@@ -353,7 +365,7 @@ err := errors.New("out of arrows")
 fmt.Println(err.Error()) // out of arrows
 ```
 
-Bab 29 menunjukkan mengapa `fmt.Println(err)` mencetak pesan yang sama.
+Bab 29a menunjukkan mengapa `fmt.Println(err)` mencetak pesan yang sama.
 
 ## Nilai kecil untuk game
 
@@ -431,12 +443,17 @@ func main() {
 }
 ```
 
-Menjalankannya berhenti dengan:
+Menjalankannya akan berhenti.
+
+Output:
 
     # command-line-arguments
     exercises\26\06-missing-receiver.go:17:2: undefined: c
     exercises\26\06-missing-receiver.go:18:9: undefined: c
     exercises\26\06-missing-receiver.go:23:8: c.step undefined (type counter has no field or method step)
+
+Ini bentuk path di Windows. Di Ubuntu, Go menulisnya dengan `/`, seperti
+`exercises/26/06-missing-receiver.go:17:2:`.
 
 Dua error pertama mengatakan bahwa `step` tidak punya `c`. Yang terakhir mengatakan bahwa
 `counter` tidak punya method `step`, karena `step` tidak terhubung dengannya. Perbaikannya
@@ -446,54 +463,57 @@ adalah menambahkan receiver: `func (c counter) step() counter {`.
 
 Starter PR ada di `exercises/26/homework/`. Setiap starter bisa langsung dijalankan dan
 mencetak satu baris pengganti. Definisikan tipe dan method-mu di luar `main`. Semua method
-di PR ini memakai receiver nilai, jadi method yang mengubah sesuatu mengembalikan salinan
-yang sudah diubah.
+di PR ini memakai receiver nilai. Method-method itu membaca field, atau mengembalikan nilai
+baru, dan tidak ada yang mengubah aslinya.
 
 ::: homework
-### Soal 1 — Penghitung
+### Soal 1 — Persegi panjang
 
-Buka `exercises/26/homework/01-counter-object.go`. Buat struct `counter` dengan satu field
-dan tiga method:
+Buka `exercises/26/homework/01-rectangle.go`. Buat struct `rectangle` dengan field `w` dan
+`h`, keduanya int, dan empat method:
 
-- `count`: field int, yang dimulai dari nilai nolnya.
-- `inc()`: mengembalikan penghitung dengan `count` bertambah 1.
-- `get()`: mengembalikan hitungan saat ini.
-- `reset()`: mengembalikan penghitung dengan `count` bernilai `0`.
+- `area()`: mengembalikan `w` dikali `h`.
+- `perimeter()`: mengembalikan panjang kelilingnya.
+- `isSquare()`: mengembalikan `true` kalau `w` dan `h` sama.
+- `show()`: mencetak baris seperti `3x4: area 12, perimeter 14, square false`. Angkanya
+  didapat dengan memanggil tiga method lainnya pada receiver-nya.
 
-Panggil secara berurutan, dan cetak nilainya di setiap langkah.
+Buat dua persegi panjang, salah satunya persegi, lalu panggil `show()` pada keduanya.
 
 ### Soal 2 — Anjing yang menggonggong
 
-Buka `exercises/26/homework/02-dog.go`. Buat struct `dog` dengan field `name` dan method
-`bark()` yang mencetak `<name>: Woof!`. Buat anjing kedua dengan nama yang berbeda.
-Panggil `bark()` pada keduanya, dan pastikan masing-masing mencetak namanya sendiri.
+Buka `exercises/26/homework/02-dog.go`. Buat struct `dog` dengan field `name` dan dua
+method:
 
-### Soal 3 — Kalkulator
+- `bark()`: mencetak `<name>: Woof!`.
+- `greet(other dog)`: mencetak `<name> sniffs <nama anjing lain>.`
 
-Buka `exercises/26/homework/03-calculator.go`. Buat struct `calc` dengan:
+Buat dua anjing dengan nama yang berbeda. Panggil `bark()` pada keduanya, lalu biarkan
+masing-masing menyapa yang lain.
 
-- `value`: field int, yang dimulai dari nilai nolnya.
-- `add(n)`: mengembalikan calc yang sudah ditambah `n`.
-- `sub(n)`: mengembalikan calc yang sudah dikurangi `n`.
-- `mul(n)`: mengembalikan calc yang sudah dikali `n`.
-- `show()`: mencetak nilai saat ini dengan label, seperti `Value: 10`.
+### Soal 3 — Label harga
 
-Lakukan beberapa pemanggilan, dan pastikan nilainya berubah sesuai harapan.
+Buka `exercises/26/homework/03-price-tag.go`. Buat struct `item` dengan `name` dan `price`
+dalam gold, dan dua method:
 
-### Tantangan — Stack
+- `label()`: mengembalikan string seperti `sword: 50 gold`.
+- `withDiscount(percent)`: mengembalikan item **baru** yang harganya turun sebesar persen
+  itu. Item yang dipanggil tetap seperti semula.
 
-Buka `exercises/26/homework/04-stack.go`. Buat struct `stack` yang menyimpan string dan
-berperilaku seperti tumpukan, yaitu item terakhir yang masuk menjadi yang pertama keluar:
+Buat pedang seharga 50 gold, buat versi diskon 20 persen, lalu cetak label keduanya.
 
-- `items`: field `[]string`.
-- `push(v)`: mengembalikan stack dengan `v` di puncak.
-- `pop()`: mengembalikan dua nilai, stack tanpa item puncak, dan item puncak itu.
-- `peek()`: mengembalikan item puncak dan `true`, atau `""` dan `false` kalau stack
-  kosong, seperti bentuk `v, ok` dari Bab 23.
-- `size()`: mengembalikan jumlah item yang tersimpan.
+### Tantangan — Ruangan
 
-Puncak stack adalah ujung slice. Pakai `append` untuk push, dan pemotongan slice dari
-Bab 22 untuk pop.
+Buka `exercises/26/homework/04-room.go`. Struct `room` dari bab ini dan dua ruangan sudah
+disediakan. Beri `room` dua method:
+
+- `exitNames()`: mengembalikan arah pintu keluarnya sebagai `[]string` yang terurut, seperti
+  di Bab 23.
+- `describe()`: mencetak nama ruangan di antara tanda `--`, deskripsinya, `Items here:`
+  dengan item-itemnya (hanya kalau ada), dan `Exits:` dengan nama dari `exitNames()`.
+
+Panggil `describe()` pada ruangan 1 dan ruangan 2. Ini fungsi `describe` dari Petualangan
+Teks, dalam bentuk method.
 :::
 
-Stuck atau sudah selesai? Buka [halaman solusi PR](26-structs-and-methods-solutions.html).
+Buntu atau sudah selesai? Buka [halaman solusi PR](26-structs-and-methods-solutions.html).

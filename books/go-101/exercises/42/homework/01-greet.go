@@ -1,4 +1,4 @@
-// Homework 33, problem 1: Greet from the query string.
+// Homework 42, problem 1: Greet from the query string.
 //
 // GET /greet?name=Keiko replies with the plain text "Good morning, Keiko."
 // A missing or empty name replies with status 400 and a short message.

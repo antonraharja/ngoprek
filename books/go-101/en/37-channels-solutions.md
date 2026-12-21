@@ -1,7 +1,6 @@
 # 37. Channels — Homework solutions
 
-The `.go` solution files are in `exercises/37/homework/solutions/`. Run each one from the
-`go-work` folder.
+The `.go` solution files are in `exercises/37/homework/solutions/`. Run each one from your `Go` folder.
 
 ## Problem 1 — Hand back a sum
 
@@ -126,7 +125,7 @@ There is only one sender, so the items arrive in the order they were sent.
 **Problem.** The program sends three scores on an unbuffered channel, then receives
 them, all in `main`.
 
-**How to think about it.** Trace it as in Chapter 04. `main` reaches `scores <- 70`.
+**How to think about it.** Trace it as in Chapter 4. `main` reaches `scores <- 70`.
 The channel is unbuffered, so the send waits for a receiver. The receiver is the loop
 below, in `main` too, and `main` is stuck at the send, so the loop is never reached.
 No other goroutine exists. That is a deadlock.
@@ -153,7 +152,9 @@ Fix 2, the sends in a goroutine, with the channel left unbuffered:
 	}()
 ```
 
-The solution file runs both fixes, one after the other. Each prints:
+The solution file runs both fixes, one after the other, and each prints these lines.
+
+Output:
 
     Score: 70
     Score: 80
@@ -161,9 +162,10 @@ The solution file runs both fixes, one after the other. Each prints:
     Total: 225
 
 Fix 1 works only because exactly three values are sent and the buffer holds three. With
-a fourth score, it deadlocks again. Fix 2 works for any number of sends, because the
-receiver is running at the same time. That is why the chapter says a buffer is not a
-fix in general: it only moves the limit.
+a fourth score, it deadlocks again. Fix 2 needs no buffer of the right size, because the
+receiver is running at the same time. It works as long as the receiver takes as many
+values as are sent. That is why the chapter says a buffer is not a fix in general: it
+only moves the limit.
 
 **Common mistakes.**
 

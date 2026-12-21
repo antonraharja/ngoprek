@@ -13,7 +13,7 @@ scramble the fields.
 
 Here is a bank account. The balance should never go negative, and you cannot
 deposit a negative amount. The *methods* enforce those rules, and report a
-refusal with an `error`, as in Chapter 21. This is `exercises/30/01-account.go`:
+refusal with an `error`, as in Chapter 21a. This is `exercises/30/01-account.go`:
 
 ```go
 type account struct {
@@ -182,10 +182,14 @@ func (a *Account) Balance() int {
 
 Now the type is `bank.Account`, and `main` can only use what has a capital
 letter. If `main.go` tries the same trick by adding `acc.balance = -500` after
-the first `fmt.Println`, Go stops:
+the first `fmt.Println`, Go stops.
+
+Output:
 
     # accountpackage
-    .\main.go:60:6: acc.balance undefined (type *bank.Account has no field or method balance, but does have Balance)
+    .\main.go:60:6: acc.balance undefined (type *bank.Account has no field or method balance, but does have method Balance)
+
+On Ubuntu, the path starts with `./` instead of `.\`.
 
 Every rule about an account now lives in `bank.go`. If the balance is ever
 wrong, there is only one file to read.
@@ -199,7 +203,9 @@ Look at what else changed:
 - `checkAmount` is lower case. It is a helper, as in Chapter 25, and other
   packages cannot call it.
 - The fields can be read through `Owner()` and `Balance()`. By convention, a
-  method that reads a field is called `Balance`, not `GetBalance`.
+  method that reads a field is called `Balance`, not `GetBalance`. The first
+  version used `getBalance` only because a method cannot have the same name as
+  the field `balance`, and the capital `B` avoids that clash here.
 
 ::: note
 Another package can still write `var acc bank.Account` or `bank.Account{}`,
@@ -210,7 +216,7 @@ its zero value is safe, or say in a comment that it must be made with `New`.
 :::
 
 Here is the program that uses it. `main.go` reads commands with `readLine` from
-Chapter 21:
+Chapter 21a:
 
 ```go
 // Chapter 30 example: a small command loop that uses package bank.
@@ -301,10 +307,12 @@ func main() {
 
 Run it from its folder:
 
-    cd exercises/30/02-account-package
-    go run .
+```bash
+cd exercises/30/02-account-package
+go run .
+```
 
-A session:
+A session.
 
 Input:
 

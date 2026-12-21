@@ -1,7 +1,7 @@
 # 04. Menelusuri program secara manual — Solusi PR
 
 Ini soal-soal di atas kertas, jadi "solusinya" adalah penelusuran yang sudah
-selesai beserta outputnya. Bandingkan tabelmu dengan yang ini. Output yang
+selesai beserta output-nya. Bandingkan tabelmu dengan yang ini. Output yang
 salah hampir selalu berasal dari satu baris dengan nilai baru di kolom yang salah,
 atau satu putaran loop yang terlewat.
 

@@ -28,18 +28,20 @@ func main() {
 }
 ```
 
-With `fav := ""` it prints:
+This run uses `fav := ""`.
+
+Output:
 
     Your colour is blue
 
-With `fav := "red"` it prints:
+This run uses `fav := "red"`.
+
+Output:
 
     Your colour is red
 
 **Common mistakes.**
 
-- Writing `colour := fav || "blue"`. `||` only works on bools, so Go stops
-  with an `operator || not defined` error.
 - Writing `if fav {`. A string is not a bool. The test is `fav == ""`.
 - Declaring `colour` with `:=` inside the `if`. It then disappears at the
   closing `}`, as Chapter 16 showed.
@@ -117,12 +119,15 @@ func main() {
 }
 ```
 
-With `count := 0`, the `count > 0` test is false, so Go skips the division and
-prints:
+With `count := 0`, the `count > 0` test is false, so Go skips the division.
+
+Output:
 
     no high average
 
-With `count := 3` it prints:
+This run uses `count := 3`.
+
+Output:
 
     High average: 30.00
 

@@ -6,7 +6,9 @@ welcomes a player by name.
 
 ## What to build
 
-A program that prints a rectangular banner like this:
+A program that prints a rectangular banner like this one.
+
+Output:
 
     +----------------------------------+
     |                                  |
@@ -17,6 +19,9 @@ A program that prints a rectangular banner like this:
     |      Press ENTER to begin        |
     |                                  |
     +----------------------------------+
+
+The *Press ENTER to begin* line is only decoration: the program prints it
+and ends. Reading keys from the keyboard comes in Chapter 15.
 
 Requirements:
 
@@ -39,7 +44,9 @@ Starter and finished versions live in `projects/01-name-banner/`:
 
 Run your version with:
 
-    go run projects/01-name-banner/starter.go
+```bash
+go run projects/01-name-banner/starter.go
+```
 
 ## Hints
 

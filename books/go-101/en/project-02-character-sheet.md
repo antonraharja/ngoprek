@@ -50,14 +50,21 @@ The starter and finished versions are in
 
 Run with:
 
-    go run projects/02-character-sheet/starter.go
+```bash
+go run projects/02-character-sheet/starter.go
+```
 
 ## Hints
 
 - Each prompt is a `fmt.Print("Label: ")` followed by a read. The
   first read declares `text` with `:=`, and later reads reuse it with `=`.
 - Trim every line with `strings.TrimSpace`. Convert any value you will do
-  maths on with `strconv.Atoi`, and add `"strconv"` to the imports.
+  maths on with `strconv.Atoi`. Write the `strconv.Atoi` line first and save:
+  VS Code adds `"strconv"` to the imports. An import added by hand before any
+  code uses it is removed again when you save.
+- Go refuses to run a file with a variable nobody reads. If you run the file
+  after each prompt you add, put each new variable into the placeholder
+  `fmt.Println` line until the sheet prints it.
 - Use `fmt.Printf` like `fmt.Printf("| Name : %s\n", name)` for the labelled
   lines — cleaner than joining strings with `+`.
 - For the borders, `strings.Repeat("-", 38)` or similar saves you typing

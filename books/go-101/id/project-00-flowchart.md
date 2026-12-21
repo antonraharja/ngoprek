@@ -2,7 +2,7 @@
 
 Mini-proyek pertama tidak punya kode. Isinya diagram alir, digambar di atas kertas, untuk
 program nyata. Ini bukti bahwa kamu bisa merencanakan seluruh program sebelum menulisnya,
-dengan memakai tiga pola dari Bab 03.
+dengan memakai tiga pola dari Bab 3.
 
 ## Apa yang dibuat
 
@@ -14,7 +14,7 @@ Pilih salah satu:
   anjing di rumah berjalan-jalan, menyiram setiap tanaman di rak).
 
 Gambar diagram alirnya di selembar kertas. Diagram itu harus berisi **ketiga** pola dari
-Bab 03:
+Bab 3:
 
 - **Urutan:** setidaknya dua aksi berturut-turut.
 - **Keputusan:** setidaknya satu belah ketupat dengan cabang ya dan cabang tidak.
@@ -96,7 +96,7 @@ terlewat, jarimu akan tersendat tepat di sana.
 
 Periksa juga:
 
-- Apakah setiap panah akhirnya sampai ke ujung (kotak `( Selesai )`)?
+- Apakah setiap panah akhirnya sampai ke ujung (oval seperti *Selesai*)?
 - Apakah setiap belah ketupat punya **dua** panah yang keluar (satu ya, satu tidak)?
 - Apakah pertanyaan loop memuat sesuatu yang berubah di dalam isi loop? Kalau
   pertanyaannya tidak pernah mendapat jawaban baru, loop itu tidak pernah berakhir.
@@ -105,7 +105,7 @@ Periksa juga:
 
 Kalau diagram alirmu lulus test *baca dengan suara keras* dan punya ketiga pola, kamu selesai.
 Tunjukkan kepada seseorang kalau mau; menjelaskan diagram alirmu sendiri adalah cara yang baik
-untuk mengetes apakah kamu memahaminya.
+untuk men-test apakah kamu memahaminya.
 
-Bab berikutnya, [Bab 06 — Persiapan](06-setup.html), menginstal Go dan editor kode di komputer
-Windows-mu. Setelah itu, kamu mulai mengubah diagram alir menjadi kode sungguhan.
+Bab berikutnya, [Bab 6 — Persiapan](06-setup.html), menginstal Go dan editor kode di komputermu, Windows 11 atau
+Ubuntu. Setelah itu, kamu mulai mengubah diagram alir menjadi kode sungguhan.

@@ -1,7 +1,7 @@
 # 32. Argumen baris perintah — Solusi PR
 
 File solusi `.go` ada di `exercises/32/homework/solutions/`. Jalankan masing-masing dari
-`go-work`, dengan argumen setelah nama file.
+folder `Go`-mu, dengan argumen setelah nama file.
 
 ## Soal 1 — Ulangi
 
@@ -38,16 +38,31 @@ func main() {
 
 Beberapa kali jalan:
 
-    go run exercises/32/homework/solutions/01-repeat.go -n 3 hello world
+```bash
+go run exercises/32/homework/solutions/01-repeat.go -n 3 hello world
+```
+
+Output:
+
     hello world
     hello world
     hello world
 
-    go run exercises/32/homework/solutions/01-repeat.go hi
+```bash
+go run exercises/32/homework/solutions/01-repeat.go hi
+```
+
+Output:
+
     hi
     hi
 
-    go run exercises/32/homework/solutions/01-repeat.go -n 0 hi
+```bash
+go run exercises/32/homework/solutions/01-repeat.go -n 0 hi
+```
+
+Output:
+
     repeat: -n must be 1 or more, not 0
     exit status 2
 
@@ -67,9 +82,9 @@ yang bukan angka.
 
 **Cara berpikir.** Tidak ada flag, jadi `os.Args[1:]` biasa sudah cukup. Loop-nya
 adalah total berjalan, seperti di Bab 20, dengan pemeriksaan `strconv.Atoi` di dalamnya.
-Angka yang buruk bukan kesalahan cara pakai melainkan input yang buruk, jadi keluar dengan
-1. `%q` menaruh tanda kutip di sekitar argumen, supaya argumen yang kosong, atau yang
-berisi spasi, tetap terlihat di pesannya.
+Angka yang buruk bukan kesalahan cara pakai melainkan input yang buruk, jadi
+keluar dengan kode 1. `%q` menaruh tanda kutip di sekitar argumen, supaya argumen yang
+kosong, atau yang berisi spasi, tetap terlihat di pesannya.
 
 **Solusi yang dikerjakan.**
 
@@ -95,10 +110,20 @@ func main() {
 
 Beberapa kali jalan:
 
-    go run exercises/32/homework/solutions/02-sum.go 3 4 5
+```bash
+go run exercises/32/homework/solutions/02-sum.go 3 4 5
+```
+
+Output:
+
     12
 
-    go run exercises/32/homework/solutions/02-sum.go 3 abc 5
+```bash
+go run exercises/32/homework/solutions/02-sum.go 3 abc 5
+```
+
+Output:
+
     sum: "abc" is not a whole number
     exit status 1
 
@@ -146,9 +171,22 @@ func main() {
 }
 ```
 
+Jalankan dalam pipe.
+
+Windows:
+
+```bash
+Get-Content exercises/31/poem.txt | go run exercises/32/homework/solutions/03-upper.go -n
+```
+
+Ubuntu:
+
+```bash
+cat exercises/31/poem.txt | go run exercises/32/homework/solutions/03-upper.go -n
+```
+
 Output:
 
-    Get-Content exercises/31/poem.txt | go run exercises/32/homework/solutions/03-upper.go -n
       1  THE KETTLE SINGS BEFORE THE SUN,
       2  THE CAT IS WAITING BY THE DOOR.
       3  A PROGRAM STARTS WHEN IT IS RUN,
@@ -164,7 +202,8 @@ Output:
   apa yang akan kamu lakukan, tetapi jangan jalankan apa pun", jadi kamu melihat path yang
   aneh dan tidak ada puisi. Flag untuk programmu datang setelah nama file.
 - Menjalankannya tanpa pipe dan mengira program macet. Program sedang menunggu keyboard.
-  Ketik beberapa baris, lalu **Ctrl + Z** dan **Enter**.
+  Ketik beberapa baris, lalu **Ctrl + Z** dan **Enter** di Windows, atau **Ctrl + D** di
+  Ubuntu.
 
 ## Tantangan — Alat pencari
 
@@ -275,24 +314,94 @@ func main() {
 }
 ```
 
-Dibangun dan dijalankan:
+Dibangun dan dijalankan.
 
-    go build -o search.exe exercises/32/homework/solutions/04-search.go
+Windows:
 
-    .\search.exe -i SAVE exercises\31\poem.txt
+```bash
+go build -o search.exe exercises/32/homework/solutions/04-search.go
+.\search.exe -i SAVE exercises\31\poem.txt
+```
+
+Output:
+
     exercises\31\poem.txt:6: Save your work before you go:
 
-    .\search.exe SAVE exercises\31\poem.txt
-    $LASTEXITCODE
+Ubuntu:
+
+```bash
+go build -o search exercises/32/homework/solutions/04-search.go
+./search -i SAVE exercises/31/poem.txt
+```
+
+Output:
+
+    exercises/31/poem.txt:6: Save your work before you go:
+
+Tanpa `-i`, tidak ada yang cocok.
+
+Windows:
+
+```bash
+.\search.exe SAVE exercises\31\poem.txt
+$LASTEXITCODE
+```
+
+Ubuntu:
+
+```bash
+./search SAVE exercises/31/poem.txt
+echo $?
+```
+
+Output:
+
     1
 
-    .\search.exe is nothing.txt exercises\31\poem.txt
+Dengan file yang tidak ada di depan.
+
+Windows:
+
+```bash
+.\search.exe is nothing.txt exercises\31\poem.txt
+```
+
+Output:
+
     search: open nothing.txt: The system cannot find the file specified.
     exercises\31\poem.txt:2: the cat is waiting by the door.
     exercises\31\poem.txt:3: A program starts when it is run,
     exercises\31\poem.txt:4: and stops when there is nothing more.
 
-    Get-Content exercises\31\poem.txt | .\search.exe run
+Ubuntu:
+
+```bash
+./search is nothing.txt exercises/31/poem.txt
+```
+
+Output:
+
+    search: open nothing.txt: no such file or directory
+    exercises/31/poem.txt:2: the cat is waiting by the door.
+    exercises/31/poem.txt:3: A program starts when it is run,
+    exercises/31/poem.txt:4: and stops when there is nothing more.
+
+Dalam pipe.
+
+Windows:
+
+```bash
+Get-Content exercises\31\poem.txt | .\search.exe run
+```
+
+Ubuntu:
+
+```bash
+cat exercises/31/poem.txt | ./search run
+```
+
+Output:
+
     3: A program starts when it is run,
 
 Jalan ketiga tetap mencari di puisi setelah file yang tidak ada, dan kode keluarnya 2.

@@ -1,4 +1,4 @@
-// Chapter 34 example: code that writes files, tested in a temporary folder.
+// Chapter 34a example: code that writes files, tested in a temporary folder.
 //
 // Run its tests from this folder:
 //   cd exercises/34/examples/04-temp-dir

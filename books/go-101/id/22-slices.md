@@ -2,8 +2,10 @@
 
 **Slice** menampung deretan nilai yang berurutan, dan bisa bertambah panjang atau
 memendek. Kamu sudah bertemu dengannya di Bab 14, ketika `strings.Fields` dan
-`strings.Split` memberimu daftar kata. Bab ini menunjukkan cara membuat, mengubah, dan
-menelusurinya.
+`strings.Split` memberimu daftar kata. Ini tidak sama dengan slicing string di Bab 12,
+yang memberimu string yang lebih pendek, walaupun slice memakai kurung `[start:stop]`
+yang sama, seperti yang akan kamu lihat nanti. Bab ini menunjukkan cara membuat,
+mengubah, dan menelusurinya.
 
 ## Membuat slice
 
@@ -24,6 +26,8 @@ dikompilasi:
 mixed := []int{1, "two", 3}
 fmt.Println(mixed)
 ```
+
+Output:
 
     cannot use "two" (untyped string constant) as int value in array or slice literal
 
@@ -53,6 +57,8 @@ position := 3
 fmt.Println(fruits[position])
 ```
 
+Output:
+
     panic: runtime error: index out of range [3] with length 3
 
 Ini jenis crash yang sama dengan di Bab 12 dan 17: program berhasil dikompilasi, lalu
@@ -69,7 +75,9 @@ fmt.Println(fruits[len(fruits)-1]) // cherry
 ```
 
 Posisi sah terakhir selalu `len(fruits)-1`. Go tidak punya posisi negatif, jadi begitulah
-cara mencapai item terakhir. `fruits[-1]` tidak bisa dikompilasi:
+cara mencapai item terakhir. `fruits[-1]` tidak bisa dikompilasi.
+
+Output:
 
     invalid argument: index -1 (constant of type int) must not be negative
 
@@ -108,7 +116,15 @@ Loop berhenti sendiri setelah item terakhir, dan pada slice kosong isinya tidak
 pernah berjalan. Kamu tidak bisa membiarkan posisi tidak terpakai begitu saja, karena
 setiap variabel yang kamu deklarasikan harus dipakai:
 
-    i declared and not used
+```go
+for i, fruit := range fruits {
+	fmt.Println(fruit)
+}
+```
+
+Output:
+
+    declared and not used: i
 
 ### Posisi dan nilai bersama-sama
 
@@ -194,7 +210,9 @@ for i, part := range parts {
 }
 ```
 
-Ini adalah `exercises/22/05-from-text.go`. Program ini mencetak:
+Ini adalah `exercises/22/05-from-text.go`.
+
+Output:
 
     3
     go
@@ -208,7 +226,9 @@ Ini adalah `exercises/22/05-from-text.go`. Program ini mencetak:
 
 Slice tidak bertambah panjang kalau kamu menugaskan nilai melewati ujungnya. Coba di
 `exercises/22/04-past-the-end.go`, yang menugaskan ke `fruits[3]` pada slice berisi tiga
-item. Program ini berhasil dikompilasi, lalu crash:
+item. Program ini berhasil dikompilasi, lalu crash.
+
+Output:
 
     3
     panic: runtime error: index out of range [3] with length 3
@@ -233,10 +253,12 @@ append(fruits, "cherry")
 fmt.Println(fruits)
 ```
 
+Output:
+
     append(fruits, "cherry") (value of type []string) is not used
 
-Menugaskan hasilnya ke variabel lain bisa dikompilasi, dan slice aslinya tetap seperti
-semula:
+Menugaskan hasilnya ke variabel lain bisa dikompilasi, dan di sini slice aslinya tetap
+seperti semula:
 
 ```go
 fruits := []string{"apple", "banana"}
@@ -244,6 +266,10 @@ more := append(fruits, "cherry")
 fmt.Println(fruits) // [apple banana]
 fmt.Println(more)   // [apple banana cherry]
 ```
+
+Hal itu tidak selalu begitu. "Panjang dan kapasitas" di bawah menunjukkan kapan dua
+variabel seperti ini akhirnya berbagi item. Kebiasaan yang aman adalah menugaskan hasil
+`append` kembali ke variabel yang sama.
 
 Menambah di depan butuh satu langkah lagi. Buat slice baru berisi satu item, lalu
 tambahkan slice lama kepadanya. `...` setelah slice memberikan item-itemnya satu per satu,
@@ -302,7 +328,12 @@ b[0] = 99
 fmt.Println(a[0]) // 99
 ```
 
-`a` dan `b` menamai item yang sama. Untuk salinan sungguhan, buat slice baru dengan
+`a` dan `b` menamai item yang sama. Gambar berikut menunjukkan kedua variabel itu
+mengarah ke satu deretan item:
+
+<div class="flowchart"><svg class="fc" width="400" height="130" viewBox="0 0 400 130" role="img" aria-label="Variables a and b both lead to the same three items 99, 2, 3" xmlns="http://www.w3.org/2000/svg"><defs><marker id="dg22-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fc-arrowhead" d="M0,0 L10,5 L0,10 z"/></marker></defs><rect class="fc-term" x="20" y="16" width="64" height="36" rx="6"/><text class="fc-text" x="52" y="34" text-anchor="middle" dominant-baseline="middle">a</text><rect class="fc-term" x="20" y="78" width="64" height="36" rx="6"/><text class="fc-text" x="52" y="96" text-anchor="middle" dominant-baseline="middle">b</text><rect class="fc-action" x="200" y="47" width="60" height="36" rx="6"/><text class="fc-text" x="230" y="65" text-anchor="middle" dominant-baseline="middle">99</text><rect class="fc-action" x="260" y="47" width="60" height="36" rx="6"/><text class="fc-text" x="290" y="65" text-anchor="middle" dominant-baseline="middle">2</text><rect class="fc-action" x="320" y="47" width="60" height="36" rx="6"/><text class="fc-text" x="350" y="65" text-anchor="middle" dominant-baseline="middle">3</text><line class="fc-edge" x1="84" y1="34" x2="198" y2="58" marker-end="url(#dg22-arrow)"/><line class="fc-edge" x1="84" y1="96" x2="198" y2="72" marker-end="url(#dg22-arrow)"/></svg></div>
+
+Untuk salinan sungguhan, buat slice baru dengan
 panjang yang tepat memakai `make`, lalu isi dengan `copy`:
 
 ```go
@@ -377,6 +408,52 @@ fmt.Println(other)  // [apple cherry cherry]
 Kalau kamu masih butuh versi lamanya, buat salinan lebih dulu. Contoh-contoh ini ada di
 `exercises/22/03-sharing.go`.
 
+## Panjang dan kapasitas
+
+Slice menyimpan item-itemnya dalam satu deretan penyimpanan. Deretan itu bisa lebih
+panjang daripada slice-nya. `len` memberikan jumlah item yang dipakai slice, dan `cap`,
+yaitu **kapasitas**-nya, memberikan berapa banyak item yang muat di deretan itu sebelum
+Go butuh deretan baru. Tempat di antara keduanya adalah ruang sisa.
+
+Literal slice tidak punya ruang sisa. Memotong item terakhir menyisakan satu tempat:
+
+```go
+fruits := []string{"apple", "banana", "cherry"}
+fmt.Println(len(fruits), cap(fruits)) // 3 3
+
+fruits = fruits[:2]
+fmt.Println(len(fruits), cap(fruits)) // 2 3
+```
+
+`append` memakai ruang sisa kalau ada. Item baru ditulis ke deretan yang sama, dan
+hasilnya berbagi item dengan slice awalnya. Kalau tidak ada ruang sisa, `append` membuat
+deretan baru yang lebih panjang, menyalin item-itemnya, dan hasilnya tidak berbagi apa pun.
+Itu sebabnya `more` di "Menambah dan menghapus item" tidak mengubah `fruits`: literalnya
+tidak punya ruang sisa.
+
+::: warn
+Dua `append` dari slice yang sama bisa menulis ke tempat yang sama:
+
+```go
+fruits := []string{"apple", "banana", "cherry"}
+fruits = fruits[:2]
+
+more := append(fruits, "kiwi")
+other := append(fruits, "lime")
+fmt.Println(more)  // [apple banana lime]
+fmt.Println(other) // [apple banana lime]
+```
+
+Keduanya memakai satu tempat sisa yang sama, dan `"lime"` menimpa `"kiwi"`. Selalu
+tugaskan hasil `append` kembali ke variabel yang sama, seperti
+`fruits = append(fruits, "kiwi")`. Dengan begitu hanya ada satu slice, dan tidak ada yang
+lain untuk ditimpa.
+:::
+
+Kalau deretannya penuh, Go yang memilih ukuran deretan baru, jadi `cap` bisa melompat
+lebih dari satu. Kamu jarang perlu melihat `cap` sendiri. Kebiasaan di atas itulah yang
+menjagamu tetap aman. Contoh-contoh ini ada di `exercises/22/06-capacity.go`.
+
 ## PR
 
 Starter PR ada di `exercises/22/homework/`. Setiap starter bisa langsung dijalankan dan
@@ -411,4 +488,4 @@ Buka `exercises/22/homework/04-reverse.go`. Definisikan fungsi
 tanpa mengubah aslinya. Test pada slice berisi string, dan cetak sebelum dan sesudahnya.
 :::
 
-Stuck atau sudah selesai? Buka [halaman solusi PR](22-slices-solutions.html).
+Buntu atau sudah selesai? Buka [halaman solusi PR](22-slices-solutions.html).

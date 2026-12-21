@@ -1,4 +1,4 @@
-// Chapter 34 example: tests for both the good and the bad cases.
+// Chapter 34a example: tests for both the good and the bad cases.
 
 package percent
 

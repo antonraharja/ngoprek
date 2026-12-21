@@ -13,7 +13,8 @@ Dua tipe dalam satu package, `inventory`.
   dan berat serta nilai tidak boleh di bawah 0.
 - Field yang tidak diekspor: `name` (string), `weight` (float64), `value` (int).
 - `Name()` mengembalikan namanya.
-- `Describe()` mengembalikan ringkasan satu baris, seperti `sword (3.5kg, 50g)`.
+- `Describe()` mengembalikan ringkasan satu baris, seperti `sword (3.5kg, 50g)`. Huruf
+  `g` berarti koin emas (gold), yaitu nilai item.
 
 **`Inventory`**, wadah berisi item:
 
@@ -38,7 +39,9 @@ Dua tipe dalam satu package, `inventory`.
    dan menambahkan ramuan kedua.
 6. Mencetak jumlahnya, dengan nama yang diurutkan.
 
-Program yang sudah selesai mencetak:
+Program yang sudah selesai mencetak berikut ini.
+
+Output:
 
     Inventory (3 items):
       - sword (3.5kg, 50g)
@@ -78,13 +81,17 @@ Proyek ini adalah module dengan dua package, seperti di Bagian 5. Kedua versi ad
 
 Untuk mengerjakan starter, masuk ke foldernya dan pakai `go run .`:
 
-    cd projects/05-inventory/starter
-    go run .
+```bash
+cd projects/05-inventory/starter
+go run .
+```
 
 Untuk menjalankan versi yang sudah selesai:
 
-    cd projects/05-inventory/finished
-    go run .
+```bash
+cd projects/05-inventory/finished
+go run .
+```
 
 Starter bisa langsung dijalankan. Starter mencetak baris-baris pengganti. `main.go` sudah
 selesai, dan semua TODO ada di `inventory/inventory.go`. Jalankan `go vet ./...` di folder

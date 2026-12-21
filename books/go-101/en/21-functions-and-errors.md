@@ -1,11 +1,12 @@
-# 21. Functions and errors
+# 21. Functions
 
-You have called functions since Chapter 07: `fmt.Println`, `strings.ToUpper`,
-`strconv.Atoi`, `rand.Intn`. Now you write your own. A function names a chunk of
-work you can reuse, which is the named step from Chapter 05 turned into code.
+You have called functions since Chapter 7: `fmt.Println`, `strings.ToUpper`,
+`strconv.Atoi`, `rand.IntN`. Now you write your own. A function names a chunk of
+work you can reuse, which is the named step from Chapter 5 turned into code.
 
-This chapter also keeps a promise from Part 3. It explains the second value from
-`strconv.Atoi` and `ReadString`, the one you have been throwing away with `_`.
+This chapter covers defining and calling functions, parameters, `return`,
+multiple return values, guard checks, and where variables live. Chapter 21a
+continues with errors and reading input.
 
 ## Defining and calling
 
@@ -26,7 +27,7 @@ Read it as: *define a function `greet` that takes nothing and runs its body when
 called*. `func` starts the definition, the `()` holds what it takes, and the
 body sits between `{` and `}`. Call it by writing its name with `()`.
 
-Now you can see what the frame from Chapter 07 was. `func main() { ... }` is an
+Now you can see what the frame from Chapter 7 was. `func main() { ... }` is an
 ordinary function definition, and `main` is the one Go calls for you when the
 program starts. Every other function runs only when something calls it.
 
@@ -47,7 +48,9 @@ func main() {
 }
 ```
 
-    syntax error: unexpected greet, expected (
+Output:
+
+    syntax error: unexpected name greet, expected (
     syntax error: non-declaration statement outside function body
 
 The second line is only a result of the first. Move `greet` out of `main`, and
@@ -102,6 +105,8 @@ func main() {
 }
 ```
 
+Output:
+
     cannot use "four" (untyped string constant) as int value in argument to add
 
 ## Every argument is required
@@ -119,12 +124,16 @@ func main() {
 }
 ```
 
+Output:
+
     not enough arguments in call to greet
     	have ()
     	want (string)
 
 Too many stops in the same way, and the message says `too many arguments`, with
-the same `have` and `want` lines to compare:
+the same `have` and `want` lines to compare.
+
+Output:
 
     too many arguments in call to greet
     	have (string, string)
@@ -185,6 +194,8 @@ func main() {
 }
 ```
 
+Output:
+
     missing return
 
 Go reports it at the closing `}`, because that is where the function could end
@@ -203,6 +214,8 @@ func main() {
 	fmt.Println(result)
 }
 ```
+
+Output:
 
     greet("Keiko") (no value) used as value
 
@@ -241,6 +254,8 @@ func main() {
 	fmt.Println(result)
 }
 ```
+
+Output:
 
     assignment mismatch: 1 variable but divide returns 2 values
 
@@ -316,6 +331,8 @@ func main() {
 }
 ```
 
+Output:
+
     undefined: count
 
 To keep a value between calls, declare it *outside* every function. All the
@@ -339,361 +356,21 @@ func main() {
 Chapter 11 said that `:=` only works inside a function, and this is where that
 matters. Outside a function, you must write `var`.
 `exercises/21/04-outside-function.go` has this mistake on purpose, and running
-it stops with:
+it stops.
+
+Output:
 
     # command-line-arguments
     exercises\21\04-outside-function.go:11:1: syntax error: non-declaration statement outside function body
+
+This is the Windows form of the path. On Ubuntu, Go writes it with `/`, as
+in `exercises/21/04-outside-function.go:11:1:`.
 
 Use a variable outside the functions when you need to. Most data is better
 passed in as parameters and handed back with `return`, because then you can see
 from the call what a function reads and changes. Chapter 26 shows a cleaner way
 to keep related data together. These examples are in
 `exercises/21/03-counter-scope.go`.
-
-## Errors: the second value
-
-`strconv.Atoi` gives back two values: the number, and a report of whether the
-conversion worked. That report has the type **`error`**. It holds one of two
-things: **`nil`**, a Go word meaning "nothing here", when all went well, or a
-description of the problem. Keep it in a variable, usually called `err`, and
-check it on the very next line:
-
-```go
-number, err := strconv.Atoi(text)
-if err != nil {
-	fmt.Println("That is not a whole number.")
-	return
-}
-```
-
-Read `err != nil` as "there is an error". This is
-`exercises/21/05-check-atoi.go`, inside `main`:
-
-```go
-reader := bufio.NewReader(os.Stdin)
-
-fmt.Print("Enter a whole number: ")
-text, _ := reader.ReadString('\n')
-
-number, err := strconv.Atoi(strings.TrimSpace(text))
-if err != nil {
-	fmt.Println("That is not a whole number.")
-	fmt.Println("The error says:", err)
-	return
-}
-
-fmt.Println("You typed the number", number)
-```
-
-A `return` inside `main` ends the program. Three runs, typing `0`, then `abc`,
-then only Enter:
-
-    Enter a whole number: 0
-    You typed the number 0
-
-    Enter a whole number: abc
-    That is not a whole number.
-    The error says: strconv.Atoi: parsing "abc": invalid syntax
-
-    Enter a whole number:
-    That is not a whole number.
-    The error says: strconv.Atoi: parsing "": invalid syntax
-
-This fixes the problem from Chapters 14 and 17: a real `0` and bad text no
-longer look the same, because you ask `err` and not the number. When `err` is
-not `nil`, the number is not an answer, so do not use it.
-
-`strconv.ParseFloat` works the same way:
-
-```go
-x, err := strconv.ParseFloat("abc", 64)
-fmt.Println(x)   // 0
-fmt.Println(err) // strconv.ParseFloat: parsing "abc": invalid syntax
-```
-
-The `err` also catches the exception Chapter 15 mentioned, a whole number too
-large for an int:
-
-```go
-n, err := strconv.Atoi("99999999999999999999")
-fmt.Println(n)   // 9223372036854775807
-fmt.Println(err) // strconv.Atoi: parsing "99999999999999999999": value out of range
-```
-
-Go will not let you forget about `err` by accident. A variable you never use
-stops the program from compiling, as Chapter 10 showed, so you either check
-`err` or throw it away on purpose with `_`:
-
-```go
-number, err := strconv.Atoi("42")
-fmt.Println(number)
-```
-
-    err declared and not used
-
-## Returning your own errors
-
-Your own functions can report a problem in the same way. Add `error` as the last
-return type. On failure, return an error made with `errors.New`, from the
-`errors` package. On success, return `nil`:
-
-```go
-func safeDivide(a int, b int) (int, error) {
-	if b == 0 {
-		return 0, errors.New("cannot divide by zero")
-	}
-	return a / b, nil
-}
-```
-
-When a value must go first, `0` fills its place on failure. To put values into
-the message, use `fmt.Errorf`, which takes the same verbs as `fmt.Sprintf`. A
-function that has only a problem to report returns just the `error`:
-
-```go
-func checkLevel(level int) error {
-	if level < 1 || level > 99 {
-		return fmt.Errorf("level %d is not from 1 to 99", level)
-	}
-	return nil
-}
-```
-
-The caller checks at once, as it does with `strconv.Atoi`.
-`exercises/21/06-your-own-errors.go` calls both, and prints:
-
-    Result: 3
-    Error: cannot divide by zero
-    <nil>
-    level 150 is not from 1 to 99
-
-The last two lines show the two things an `error` can hold. `nil` prints as
-`<nil>`.
-
-::: try-this
-Open `exercises/21/06-your-own-errors.go`. Add a function `checkAge` that
-returns an error when its argument is below 0, and `nil` otherwise. Call it from
-`main` with both kinds of value.
-:::
-
-## Noticing that the input has run out
-
-Chapter 20 warned that a validation loop prints its message forever when the
-input runs out. This happens when input comes from a file instead of the
-keyboard. At the keyboard, on Windows, pressing **Ctrl + Z** and then **Enter**
-ends the input in the same way.
-
-The second value from `ReadString` reports this. It is an `error` that is not
-`nil` when there is no more to read:
-
-```go
-text, err := reader.ReadString('\n')
-line := strings.TrimSpace(text)
-if err != nil && line == "" {
-	fmt.Println("No more input.")
-	break
-}
-```
-
-The check has two parts because the last line of a file may have no line ending.
-`ReadString` then gives you that text *and* an error together, and the text is
-still good. Only an error with no text means that the input has run out.
-
-This is `exercises/21/07-read-until-end.go`, inside `main`:
-
-```go
-reader := bufio.NewReader(os.Stdin)
-
-total := 0
-for {
-	fmt.Print("Number: ")
-	text, err := reader.ReadString('\n')
-	line := strings.TrimSpace(text)
-	if err != nil && line == "" {
-		fmt.Println("No more input.")
-		break
-	}
-
-	number, err := strconv.Atoi(line)
-	if err != nil {
-		fmt.Println("Skipped:", line)
-		continue
-	}
-	total += number
-}
-
-fmt.Println("Total:", total)
-```
-
-A session, where the input runs out after the `7`:
-
-    Number: 5
-    Number: abc
-    Skipped: abc
-    Number: 7
-    Number: No more input.
-    Total: 12
-
-Look at `number, err := strconv.Atoi(line)`. `err` already exists in this round,
-but `number` is new, so `:=` is allowed, and `err` is simply reused. It is the
-same rule as in Chapter 15.
-
-Now the validation loop can be finished. Chapter 20 said its range check could
-not accept `0` as a good answer. With `err`, it can, and the loop stops when the
-input runs out. This is `exercises/21/09-validate-volume.go`, inside `main`:
-
-```go
-reader := bufio.NewReader(os.Stdin)
-
-var volume int
-for {
-	fmt.Print("Volume (0 to 10): ")
-	text, err := reader.ReadString('\n')
-	line := strings.TrimSpace(text)
-	if err != nil && line == "" {
-		fmt.Println("No more input.")
-		return
-	}
-
-	volume, err = strconv.Atoi(line)
-	if err == nil && volume >= 0 && volume <= 10 {
-		break
-	}
-	fmt.Println("That is not a volume from 0 to 10.")
-}
-
-fmt.Println("Volume set to", volume)
-```
-
-A session:
-
-    Volume (0 to 10): abc
-    That is not a volume from 0 to 10.
-    Volume (0 to 10): 150
-    That is not a volume from 0 to 10.
-    Volume (0 to 10): 0
-    Volume set to 0
-
-## Putting the reading lines in a function
-
-Chapter 15 repeated the reading lines for each value, and promised a better way.
-Here it is, in `exercises/21/08-read-functions.go`:
-
-```go
-// Chapter 21 example: the input-reading lines, in functions of their own.
-// Run with: go run exercises/21/08-read-functions.go
-
-package main
-
-import (
-	"bufio"
-	"fmt"
-	"os"
-	"strconv"
-	"strings"
-)
-
-var reader = bufio.NewReader(os.Stdin)
-
-// readLine prints the prompt and gives back one trimmed line. The error is
-// not nil when there is no more input.
-func readLine(prompt string) (string, error) {
-	fmt.Print(prompt)
-	text, err := reader.ReadString('\n')
-	line := strings.TrimSpace(text)
-	if err != nil && line == "" {
-		return "", err
-	}
-	return line, nil
-}
-
-// readInt asks until it gets a whole number. The error is not nil when
-// there is no more input.
-func readInt(prompt string) (int, error) {
-	for {
-		line, err := readLine(prompt)
-		if err != nil {
-			return 0, err
-		}
-
-		number, err := strconv.Atoi(line)
-		if err == nil {
-			return number, nil
-		}
-		fmt.Println("That is not a whole number.")
-	}
-}
-
-func main() {
-	a, err := readInt("First number:  ")
-	if err != nil {
-		fmt.Println("No more input.")
-		return
-	}
-
-	b, err := readInt("Second number: ")
-	if err != nil {
-		fmt.Println("No more input.")
-		return
-	}
-
-	fmt.Printf("Sum: %d\n", a+b)
-}
-```
-
-Several things from this chapter meet here:
-
-- `reader` moved outside `main`, using `var`, because `readLine` needs it too. A
-  program should still make only one.
-- `readLine` does the prompt, the read, the trim and the check. It returns the
-  line and an error.
-- `readInt` calls `readLine`, and asks again until it gets a whole number. When
-  `err` is not `nil`, it passes the error on to its caller.
-- `main` now says what it wants, and checks for the input running out.
-
-A session, and a run with no input at all:
-
-    First number:  3
-    Second number: abc
-    That is not a whole number.
-    Second number: 4
-    Sum: 7
-
-    First number:  No more input.
-
-The Part 1 mini-project showed a function that was not part of Go:
-
-```go
-guess := readGuess()
-```
-
-Now you can write it. It is one line, because a `return` can pass on all the
-values from another call:
-
-```go
-func readGuess() (int, error) {
-	return readInt("Guess: ")
-}
-```
-
-Because reading can fail, the real call has two values to receive, and it checks
-the error:
-
-```go
-guess, err := readGuess()
-if err != nil {
-	fmt.Println("No more input. The number was", target)
-	return
-}
-```
-
-`exercises/21/10-read-guess.go` is the whole Number Guessing Game written this
-way. Unlike the version in Part 4, `abc` is no longer counted as a guess.
-
-::: try-this
-Open `exercises/21/08-read-functions.go`. Add a function `readFloat` that works
-like `readInt` but uses `strconv.ParseFloat`, and use it to ask for a price.
-:::
 
 ## Homework
 
@@ -718,17 +395,10 @@ Open `exercises/21/homework/03-clamp.go`. Write
 `clamp(x int, lo int, hi int) int`, which returns `lo` if `x` is below `lo`,
 `hi` if above `hi`, and `x` otherwise. Test it with three calls covering each
 case.
-
-### Challenge — Percent
-
-Open `exercises/21/homework/04-percent.go`. Write
-`parsePercent(text string) (int, error)`. It converts `text` to an int and
-returns that number with a `nil` error. If the text is not a number, it returns
-the error from `strconv.Atoi`. If the number is below `0` or above `100`, it
-returns your own error from `errors.New`. Write a second function `report` that
-calls it, checks the error at once, and prints the result. Call `report` with
-`"85"`, `"abc"` and `"150"`.
 :::
 
 Stuck or finished? Open the [homework solutions
 page](21-functions-and-errors-solutions.html).
+
+The chapter continues in [Chapter 21a — Errors and
+input](21a-errors-and-input.html).

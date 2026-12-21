@@ -6,7 +6,7 @@ package main
 
 import (
 	"fmt"
-	"math/rand"
+	"math/rand/v2"
 )
 
 type monster struct {
@@ -16,7 +16,7 @@ type monster struct {
 	attack int
 }
 
-// newMonster checks the numbers first. rand.Intn crashes the program if it is
+// newMonster checks the numbers first. rand.IntN crashes the program if it is
 // given a number below 1, so attack must be at least 1.
 func newMonster(name string, hp int, attack int) (*monster, error) {
 	if hp < 1 {
@@ -34,7 +34,7 @@ func (m *monster) isAlive() bool {
 
 // hit deals random damage to other, prints the result and returns the damage.
 func (m *monster) hit(other *monster) int {
-	damage := rand.Intn(m.attack) + 1
+	damage := rand.IntN(m.attack) + 1
 	other.hp = other.hp - damage
 	if other.hp < 0 {
 		other.hp = 0

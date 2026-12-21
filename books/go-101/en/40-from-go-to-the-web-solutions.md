@@ -125,7 +125,9 @@ func main() {
 }
 ```
 
-With `curl.exe -i http://localhost:8080/some/page`, the body is:
+With `curl.exe -i http://localhost:8080/some/page` (`curl -i` on Ubuntu), the body is this line.
+
+Output:
 
     GET /some/page
 
@@ -178,15 +180,16 @@ func main() {
 }
 ```
 
-With another copy running, the second one prints:
+With another copy running, the second one prints these lines.
+
+Output:
 
     Server running at http://localhost:8080
     Press Ctrl+C to stop it.
     Could not start the server on localhost:8080.
-    Is another copy still running?
-    listen tcp 127.0.0.1:8080: bind: address already in use
+    Is another copy still running?    listen tcp 127.0.0.1:8080: bind: Only one usage of each socket address (protocol/network address/port) is normally permitted.
 
-On Windows, the last line is worded differently after `bind:`.
+On Ubuntu, the last line ends in `bind: address already in use`.
 
 **Common mistakes.**
 

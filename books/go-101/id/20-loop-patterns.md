@@ -62,7 +62,7 @@ Jawabannya 8, karena 8 × 8 = 64 adalah kuadrat pertama di atas 50.
 `first` butuh nilai awal, dan int di Go selalu berisi angka. Jadi pilih angka yang tidak
 mungkin menjadi jawaban sungguhan. `-1` bisa dipakai di sini karena pencarian mulai dari
 1, dan itu jawaban "tidak ditemukan" yang sama dengan yang diberikan `strings.Index` di
-Bab 14. Kalau tidak ada yang cocok, `first` tetap `-1`, dan kamu bisa mengetesnya dengan
+Bab 14. Kalau tidak ada yang cocok, `first` tetap `-1`, dan kamu bisa men-test-nya dengan
 `if first == -1`.
 
 ## 4. Tanda: apakah ada putaran yang cocok?
@@ -113,7 +113,17 @@ for {
 fmt.Println("Level set to", level)
 ```
 
-Contoh sesi:
+Contoh sesi yang mengetik `abc`, `150`, dan `12`.
+
+Input:
+
+```text
+abc
+150
+12
+```
+
+Output:
 
     Level (1 to 99): abc
     That is not a level from 1 to 99.
@@ -131,14 +141,15 @@ Ada tiga hal di sini:
 - `abc` tertangkap, tetapi bukan karena Go melaporkannya. `strconv.Atoi` memberikan `0`,
   seperti peringatan Bab 15, dan `0` berada di luar rentang. Jadi rentanglah yang
   menangkap teks yang salah. Kalau `0` adalah jawaban yang sah, pemeriksaan ini tidak bisa
-  membedakannya dari teks yang salah. Bab 21 menunjukkan cara membaca laporan error dari
+  membedakannya dari teks yang salah. Bab 21a menunjukkan cara membaca laporan error dari
   `Atoi`, dan itu memperbaikinya.
 
 ::: warn
 Loop validasi hanya berakhir dengan jawaban yang baik. Kalau input habis, misalnya
-ketika input datang dari file dan bukan dari keyboard, setiap pembacaan berikutnya
+ketika input datang dari file dan bukan dari keyboard, atau ketika kamu menekan tombol
+akhir input (Ctrl + Z lalu Enter di Windows, Ctrl + D di Ubuntu), setiap pembacaan berikutnya
 memberikan `""`, angkanya `0`, dan loop mencetak pesannya selamanya. Hentikan dengan
-**Ctrl + C**. Membaca nilai kedua dari `ReadString`, yang dijelaskan Bab 21, adalah cara
+**Ctrl + C**. Membaca nilai kedua dari `ReadString`, yang dijelaskan Bab 21a, adalah cara
 program mengetahui hal ini.
 :::
 
@@ -180,7 +191,20 @@ if count > 0 {
 }
 ```
 
-Contoh sesi:
+Contoh sesi yang mengetik lima jawaban, lalu `done`.
+
+Input:
+
+```text
+80
+abc
+91
+150
+74
+done
+```
+
+Output:
 
     Score from 1 to 100, or done: 80
     Score from 1 to 100, or done: abc
@@ -225,12 +249,12 @@ evens := 0
 hasMultipleOf5 := false
 
 for i := 1; i <= 10; i++ {
-	total += i // akumulasi
+	total += i // accumulate
 	if i%2 == 0 {
-		evens++ // hitung
+		evens++ // count
 	}
 	if i%5 == 0 {
-		hasMultipleOf5 = true // tanda
+		hasMultipleOf5 = true // flag
 	}
 }
 
@@ -256,7 +280,8 @@ mencetak satu baris pengganti.
 ### Soal 1 — Faktorial
 
 Buka `exercises/20/homework/01-product.go`. Dengan pola akumulasi, kalikan angka 1 sampai
-5 dan cetak hasilnya. (Petunjuk: hasil kali mulai dari `1`, bukan `0`, karena apa pun
+5 dan cetak hasilnya. Ini disebut faktorial 5, ditulis `5!`: `1 × 2 × 3 × 4 × 5`.
+(Petunjuk: hasil kali mulai dari `1`, bukan `0`, karena apa pun
 dikali nol adalah nol.)
 
 ### Soal 2 — Hitung kelipatan
@@ -264,17 +289,23 @@ dikali nol adalah nol.)
 Buka `exercises/20/homework/02-count-multiples.go`. Dengan pola hitung, cetak berapa angka
 dari 1 sampai 50 yang habis dibagi 7.
 
-### Soal 3 — Kuadrat besar pertama
+### Soal 3 — Pangkat tiga besar pertama
 
-Buka `exercises/20/homework/03-first-big.go`. Gunakan pola cari untuk menemukan dan
-mencetak angka pertama yang kuadratnya di atas 200, dengan memeriksa dari 1 ke atas dan
-berhenti dengan `break`.
+Buka `exercises/20/homework/03-first-big.go`. Variabel `limit` menyimpan sebuah angka.
+Gunakan pola cari untuk memeriksa angka 1 sampai 20 secara berurutan, dan berhenti dengan
+`break` di angka pertama yang pangkat tiganya (`n * n * n`) di atas `limit`. Setelah loop,
+cetak angka itu dan pangkat tiganya, seperti `11 cubed is 1331`. Kalau tidak ada angka
+sampai 20 yang cukup besar, cetak `No number up to 20 has a cube over 10000` (dengan
+limit sebenarnya). Coba `limit := 1000`, lalu `limit := 10000`.
 
-### Tantangan — Statistik rentang dalam satu jalan
+### Tantangan — Bilangan genap terbesar
 
-Buka `exercises/20/homework/04-stats.go`. Dalam satu loop atas 1 sampai 20, hitung
-dan cetak tiga hal: total (akumulasi), berapa yang genap (hitung), dan apakah ada angka
-yang habis dibagi 9 (tanda).
+Buka `exercises/20/homework/04-stats.go`. Baca bilangan bulat, satu per baris, sampai
+pengguna mengetik `done`, seperti pada pola sentinel. Lalu cetak berapa angka yang
+dimasukkan dan bilangan genap terbesarnya, atau `No even numbers.` kalau tidak ada. Ini
+pekerjaan "mencari nilai terbesar" dari pola akumulasi. Sebagian angka bisa negatif, jadi
+bilangan genap terbesarnya bisa di bawah `0`: jangan mulai dari `0`, tapi simpan sebuah
+bool yang menyatakan apakah kamu sudah melihat bilangan genap.
 :::
 
-Stuck atau sudah selesai? Buka [halaman solusi PR](20-loop-patterns-solutions.html).
+Buntu atau sudah selesai? Buka [halaman solusi PR](20-loop-patterns-solutions.html).

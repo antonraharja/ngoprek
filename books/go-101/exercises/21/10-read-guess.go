@@ -1,4 +1,4 @@
-// Chapter 21 example: the Number Guessing Game with readGuess, the function
+// Chapter 21a example: the Number Guessing Game with readGuess, the function
 // the Part 1 mini-project imagined.
 // Run with: go run exercises/21/10-read-guess.go
 
@@ -7,7 +7,7 @@ package main
 import (
 	"bufio"
 	"fmt"
-	"math/rand"
+	"math/rand/v2"
 	"os"
 	"strconv"
 	"strings"
@@ -45,7 +45,7 @@ func readGuess() (int, error) {
 }
 
 func main() {
-	target := rand.Intn(100) + 1
+	target := rand.IntN(100) + 1
 	attempts := 0
 
 	fmt.Println("I am thinking of a number between 1 and 100.")

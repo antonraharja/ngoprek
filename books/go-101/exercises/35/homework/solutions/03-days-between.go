@@ -1,4 +1,4 @@
-// Homework 35, problem 3: Days between. Solution.
+// Homework 35, problem 2: Days between. Solution.
 //
 // Run with: go run exercises/35/homework/solutions/03-days-between.go 2025-08-17 2025-12-25
 
@@ -24,7 +24,7 @@ func parseDate(text string) (time.Time, error) {
 func main() {
 	if len(os.Args) != 3 {
 		fmt.Fprintln(os.Stderr, "usage: days-between FIRST-DATE SECOND-DATE")
-		os.Exit(1)
+		os.Exit(2)
 	}
 
 	first, err := parseDate(os.Args[1])

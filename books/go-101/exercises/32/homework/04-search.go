@@ -15,7 +15,8 @@
 // A file that cannot be read prints an error to standard error, and the tool
 // goes on with the next file. Build it with:
 //
-//	go build -o search.exe exercises/32/homework/04-search.go
+//	go build -o search.exe exercises/32/homework/04-search.go  (Windows)
+//	go build -o search exercises/32/homework/04-search.go      (Ubuntu)
 //
 // Run with: go run exercises/32/homework/04-search.go -i the exercises/31/poem.txt
 

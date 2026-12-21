@@ -1,4 +1,4 @@
-# 21. Fungsi dan error — Solusi PR
+# 21. Fungsi — Solusi PR
 
 File solusi `.go` ada di `exercises/21/homework/solutions/`.
 
@@ -42,8 +42,8 @@ Output:
 
 ## Soal 2 — isEven
 
-**Soal.** Kembalikan `true` atau `false` dari `n%2 == 0`. Tidak ada pencetakan di dalam
-fungsi.
+**Soal.** Kembalikan `true` atau `false` sesuai genap atau tidaknya sebuah bilangan.
+Tidak ada pencetakan di dalam fungsi.
 
 **Cara berpikir.** `n%2 == 0` sudah berupa bool. Langsung `return`, dan biarkan pemanggil
 yang mencetaknya.
@@ -74,17 +74,17 @@ Satu baris itu adalah seluruh isi fungsinya: Go menghitung `n%2`, membandingkann
 
 - Menulis fungsinya seperti ini:
 
-```go
-func isEven(n int) bool {
-	if n%2 == 0 {
-		return true
-	} else {
-		return false
-	}
-}
-```
+  ```go
+  func isEven(n int) bool {
+  	if n%2 == 0 {
+  		return true
+  	} else {
+  		return false
+  	}
+  }
+  ```
 
-Lima baris untuk hal yang dikerjakan satu baris di atas. `n%2 == 0` sudah berupa bool.
+  Lima baris untuk hal yang dikerjakan satu baris di atas. `n%2 == 0` sudah berupa bool.
 
 ## Soal 3 — Clamp
 
@@ -125,76 +125,8 @@ berjalan mengakhiri fungsi. Kalau tidak ada, `return x` yang berjalan.
 - Mengira `clamp(99, 0, 10)` menghasilkan `99`. Hasilnya dipaksa masuk ke dalam rentang,
   jadi nilainya `10`.
 
-## Tantangan — Persen
-
-**Soal.** Fungsi yang mengembalikan angka dan error, dengan dua cara untuk gagal,
-dan pemanggil yang memeriksa error-nya.
-
-**Cara berpikir.** Ada tiga hasil, jadi ada tiga baris `return`. Periksa teks yang
-salah lebih dulu, karena pemeriksaan rentang membutuhkan angka yang sungguhan.
-Kalau berhasil, error-nya `nil`. Kalau gagal, angkanya tidak penting, jadi
-kembalikan `0`.
-
-**Solusi yang dikerjakan.**
-
-```go
-package main
-
-import (
-	"errors"
-	"fmt"
-	"strconv"
-)
-
-func parsePercent(text string) (int, error) {
-	number, err := strconv.Atoi(text)
-	if err != nil {
-		return 0, err
-	}
-	if number < 0 || number > 100 {
-		return 0, errors.New("percent must be 0 to 100")
-	}
-	return number, nil
-}
-
-func report(text string) {
-	percent, err := parsePercent(text)
-	if err != nil {
-		fmt.Println("Error:", err)
-		return
-	}
-	fmt.Println("Percent:", percent)
-}
-
-func main() {
-	report("85")
-	report("abc")
-	report("150")
-}
-```
-
-Output:
-
-    Percent: 85
-    Error: strconv.Atoi: parsing "abc": invalid syntax
-    Error: percent must be 0 to 100
-
-Error pertama berasal dari `strconv.Atoi`, dan `parsePercent` hanya meneruskannya.
-Error kedua buatanmu sendiri. `report` menangani keduanya dengan cara yang sama,
-karena bagi pemanggil keduanya hanyalah sebuah `error`.
-
-**Kesalahan umum.**
-
-- Memakai `number` sebelum memeriksa `err`. Kalau `err` bukan `nil`, `number` bernilai
-  `0`, yang terlihat seperti persen yang sah.
-- Menulis `percent := parsePercent(text)`. Fungsinya memberikan dua nilai, jadi Go
-  berhenti dengan
-  `assignment mismatch: 1 variable but parsePercent returns 2 values`.
-- Mencetak error di dalam `parsePercent`. Kembalikan error-nya, dan biarkan pemanggil
-  yang memutuskan apa yang harus dilakukan.
-
 ## Selesai?
 
-Dua bab berikutnya membahas **slice** dan **map**, cara bawaan Go untuk menampung banyak
-nilai. Lalu **package** untuk memecah kode ke beberapa file, dan mini-proyek Bagian 5:
-petualangan teks.
+Sekarang kamu bisa menulis fungsi yang menerima nilai dan mengembalikan hasil. Bab ini
+berlanjut di [Bab 21a — Error dan input](21a-errors-and-input.html), yang menjelaskan nilai
+kedua dari `strconv.Atoi` dan `ReadString`.

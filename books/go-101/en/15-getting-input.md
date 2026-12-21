@@ -3,8 +3,9 @@
 So far you have written every value yourself: predictable, but not
 interactive. This chapter reads what the user types into the terminal.
 
-Go needs a few more lines for this than for printing, and three more
-packages. This chapter goes through them one at a time.
+Go needs a few more lines for this than for printing, and two more
+packages, `bufio` and `os`, next to `strings` and `strconv` from Chapter 14.
+This chapter goes through them one at a time.
 
 ## Reading one line
 
@@ -45,7 +46,7 @@ the greeting, then exits. Three lines do the new work:
   everything up to and including the end of the line. `'\n'` means "stop at
   the newline". It has single quotes because it is one character and not a
   string. Like `strconv.Atoi` in Chapter 14, it gives back two values, and
-  `_` throws away the second. Chapter 21 explains it.
+  `_` throws away the second. Chapter 21a explains it.
 - **`name := strings.TrimSpace(text)`** removes the line ending. The next
   section explains why you cannot skip this.
 
@@ -58,14 +59,33 @@ names. Watch the greeting change to match.
 
 `ReadString` keeps the line ending as part of the text. On Windows, pressing
 Enter puts two characters at the end of the line: `\r` and `\n`. So when you
-type `Keiko`, `text` holds seven bytes, not five.
+type `Keiko`, `text` holds seven bytes, not five. On Ubuntu, Enter adds only
+`\n`, so `text` holds six bytes; the line ending is still there.
 
 The marker `%q` prints a string with quotes around it and its special
 characters visible. `exercises/15/05-line-ending.go` uses it to show what
-arrives. On Windows, typing `7` and pressing Enter prints:
+arrives. This run is on Windows, typing `7` and pressing Enter.
+
+Input:
+
+```text
+7
+```
+
+Output:
 
     Type a number: 7
     "7\r\n"
+    "7"
+    Without TrimSpace: 0
+    With TrimSpace: 7
+
+The same input on Ubuntu shows only `\n` on the second line.
+
+Output:
+
+    Type a number: 7
+    "7\n"
     "7"
     Without TrimSpace: 0
     With TrimSpace: 7
@@ -95,6 +115,12 @@ text, _ := reader.ReadString('\n')
 name := strings.TrimSpace(text)
 
 fmt.Println("Hello, " + name)
+```
+
+Input:
+
+```text
+Keiko
 ```
 
 Output:
@@ -142,7 +168,7 @@ If the user types something that is not a whole number, such as `abc`,
 crash and prints no message; it carries on with `0`, as though the user had
 typed it. `strconv.ParseFloat` does the same. The second value that `_`
 throws away is the only thing that reports the problem. You will check it in
-Chapter 21. For now, type numbers when the program asks for them, and if an
+Chapter 21a. For now, type numbers when the program asks for them, and if an
 answer comes out wrong, look at what you typed. (One exception: a whole
 number too large for an int gives the largest int, not `0`.)
 :::
@@ -175,14 +201,15 @@ Look closely at the second read. `text` already exists, so it uses `=`, and
 with `no new variables on left side of :=`. On the line below, `b, _ :=` is
 fine, because `b` is new.
 
-You repeat these lines for each value. Chapter 21 shows how to put them in
+You repeat these lines for each value. Chapter 21a shows how to put them in
 a function of your own and write them once.
 
 ## Homework
 
 Homework starters import only `fmt`, and their top comment shows the imports
-you need. Remember that the Go extension for VS Code may add them for you
-when you save.
+you need. Write the code that uses them first. When you save, the Go
+extension for VS Code adds the imports for you. An import line you add by
+hand before any code uses it is removed again when you save.
 
 ::: homework
 ### Problem 1 — Greet by name
@@ -191,15 +218,17 @@ Open `exercises/15/homework/01-greet-by-name.go`. Prompt for a first
 name with `fmt.Print`, read it, trim it, then print `Hello, <name>!`. The
 exclamation mark is part of the output.
 
-### Problem 2 — Sum of two
+### Problem 2 — Sum and average of two
 
-Open `exercises/15/homework/02-sum-of-two.go`. Prompt for two numbers
-(separate prompts), convert each with `strconv.Atoi`, then print the sum
-like this:
+Open `exercises/15/homework/02-sum-of-two.go`. Prompt for two whole numbers
+(separate prompts), convert each with `strconv.Atoi`, then print the sum and
+the average like this:
 
     a + b = c
+    Average: x
 
-where `a`, `b`, `c` are the actual values.
+where `a`, `b`, `c` and `x` are the actual values. The average keeps its
+decimal part: for `3` and `4` it is `3.5`. Show it with one decimal place.
 
 ### Problem 3 — Years to retirement
 

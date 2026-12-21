@@ -1,4 +1,4 @@
-// Homework 48, problem 2: A thin main. (solution)
+// Homework 48a, problem 1: A thin main. (solution)
 //
 // Run from the module folder:
 //   cd exercises/48/homework/solutions/02-thin-main

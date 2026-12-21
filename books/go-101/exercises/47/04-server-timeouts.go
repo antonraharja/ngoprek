@@ -1,4 +1,4 @@
-// Chapter 47 example: an http.Server of your own, with time limits.
+// Chapter 47a example: an http.Server of your own, with time limits.
 // Run with: go run exercises/47/04-server-timeouts.go
 // Then open http://localhost:8080 in a browser. Press Ctrl+C to stop it.
 

@@ -7,7 +7,7 @@ package main
 import (
 	"bufio"
 	"fmt"
-	"math/rand"
+	"math/rand/v2"
 	"os"
 	"strings"
 )
@@ -20,7 +20,7 @@ func main() {
 	player := strings.TrimSpace(text)
 
 	// The computer picks one of three at random, without a list.
-	roll := rand.Intn(3) + 1
+	roll := rand.IntN(3) + 1
 	var computer string
 	switch roll {
 	case 1:

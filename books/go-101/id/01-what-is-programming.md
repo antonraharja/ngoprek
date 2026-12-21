@@ -14,11 +14,11 @@ satu per satu.
 Kamu sudah tahu cara menulis daftar langkah. Resep adalah daftar langkah
 untuk manusia:
 
-    1. Masukkan dua lembar roti ke dalam pemanggang.
-    2. Tekan tuasnya ke bawah.
-    3. Tunggu dua menit.
-    4. Keluarkan rotinya.
-    5. Oleskan mentega di atas roti panggang.
+1. Masukkan dua lembar roti ke dalam pemanggang.
+2. Tekan tuasnya ke bawah.
+3. Tunggu dua menit.
+4. Keluarkan rotinya.
+5. Oleskan mentega di atas roti panggang.
 
 Program memakai ide yang sama, tetapi instruksinya untuk komputer, bukan
 untuk manusia.
@@ -107,14 +107,14 @@ menulis kode.
 
 Seseorang menulis langkah-langkah ini untuk "membuat secangkir teh":
 
-    1. Didihkan sedikit air.
-    2. Ambil kantong teh.
-    3. Masukkan ke dalam cangkir.
-    4. Buat sampai kekuatannya pas.
-    5. Tambahkan susu kalau mau.
+1. Didihkan sedikit air.
+2. Ambil kantong teh.
+3. Masukkan ke dalam cangkir.
+4. Buat sampai kekuatannya pas.
+5. Tambahkan susu kalau mau.
 
-Tiga dari langkah itu terlalu kabur untuk diikuti komputer apa adanya.
-Tuliskan tiga nomor langkah tersebut dan, untuk masing-masing, jelaskan
+Setidaknya tiga dari langkah itu terlalu kabur untuk diikuti komputer apa
+adanya. Tuliskan tiga nomor langkah tersebut dan, untuk masing-masing, jelaskan
 dalam satu kalimat apa yang *tidak* diketahui komputer.
 
 ### Soal 2 — Jadilah komputer
@@ -128,7 +128,7 @@ bisa mengerjakannya tanpa bertanya.
 
 Program untuk "membuat pancake" berisi langkah ini:
 
-    Tuangkan setengah isi mangkuk ke dalam wajan.
+> Tuangkan setengah isi mangkuk ke dalam wajan.
 
 Kalau seorang teman menggandakan resepnya (sehingga mangkuk dua kali lebih
 penuh), apakah langkah ini masih menghasilkan jumlah adonan yang tepat?

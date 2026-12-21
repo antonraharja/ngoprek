@@ -17,7 +17,9 @@ stats := map[string]int{
 
 Baca `map[string]int` sebagai "map dari string ke int". Semua key-nya string, dan semua
 nilainya int. Kalau ditulis dalam beberapa baris, setiap pasangan butuh koma di
-belakangnya, termasuk yang terakhir. Tanpa koma terakhir itu, Go berhenti:
+belakangnya, termasuk yang terakhir. Tanpa koma terakhir itu, Go berhenti.
+
+Output:
 
     syntax error: unexpected newline in composite literal; possibly missing comma or }
 
@@ -45,6 +47,8 @@ player := map[string]int{
 fmt.Println(player)
 ```
 
+Output:
+
     cannot use "Keiko" (untyped string constant) as int value in map literal
 
 Untuk sekarang, simpan nilai dengan tipe berbeda di variabel atau map yang berbeda. Bab 26
@@ -60,7 +64,9 @@ fmt.Println(len(stats)) // 1
 ```
 
 Map tidak punya penulisan dengan titik. `stats.level` tidak bisa dikompilasi, dan kamu
-selalu menulis `stats["level"]`:
+selalu menulis `stats["level"]`.
+
+Output:
 
     stats.level undefined (type map[string]int has no field or method level)
 
@@ -102,17 +108,20 @@ for key, value := range stats {
 ```
 
 ::: warn
-**Map tidak punya urutan.** Go mengunjungi key dalam urutan acak, dan urutannya berubah
-dari satu loop ke loop berikutnya. `exercises/23/04-random-order.go` mengulang
-map yang sama tiga kali, lalu mencetak nama yang sudah diurutkan. Tiga baris pertama pada
-output berikut berasal dari satu kali jalan yang sebenarnya, dan punyamu akan berbeda:
+**Map tidak punya urutan.** Go mengunjungi key dalam urutan acak, dan urutannya bisa
+berubah dari satu loop, atau satu kali jalan, ke berikutnya.
+`exercises/23/04-random-order.go` mengulang map yang sama tiga kali, lalu mencetak nama
+yang sudah diurutkan. Tiga baris pertama pada output berikut berasal dari satu kali jalan
+yang sebenarnya, dan punyamu akan berbeda.
+
+Output:
 
     Ada Ben Cara Dan Eve
     Eve Ada Ben Cara Dan
     Dan Eve Ada Ben Cara
     [Ada Ben Cara Dan Eve]
 
-Jangan pernah menulis program yang outputnya bergantung pada urutan ini.
+Jangan pernah menulis program yang output-nya bergantung pada urutan ini.
 :::
 
 Kalau kamu butuh urutan yang tetap, kumpulkan key-nya ke dalam slice, urutkan, lalu
@@ -133,7 +142,9 @@ for _, key := range keys {
 }
 ```
 
-Output, yang sama di setiap kali jalan:
+Output ini sama di setiap kali jalan.
+
+Output:
 
     hp 100
     level 7
@@ -162,7 +173,7 @@ fmt.Println(stats["hp"])    // 0
 fmt.Println(stats["email"]) // 0
 ```
 
-Ini masalah yang sama dengan teks yang salah dan `strconv.Atoi` di Bab 21, dan jawabannya
+Ini masalah yang sama dengan teks yang salah dan `strconv.Atoi` di Bab 21a, dan jawabannya
 punya bentuk yang sama. Minta dua nilai. Yang kedua adalah bool, biasanya bernama `ok`,
 yang menyatakan apakah key-nya ada:
 
@@ -307,4 +318,4 @@ berulang), buat map dari setiap kata unik ke jumlahnya. Cetak satu pasangan per 
 dengan urutan kata yang terurut.
 :::
 
-Stuck atau sudah selesai? Buka [halaman solusi PR](23-maps-solutions.html).
+Buntu atau sudah selesai? Buka [halaman solusi PR](23-maps-solutions.html).

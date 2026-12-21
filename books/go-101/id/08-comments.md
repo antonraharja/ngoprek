@@ -1,12 +1,12 @@
 # 08. Komentar dan catatan untuk dirimu sendiri
 
-Kamu sudah mengenal komentar sebentar di Bab 07: teks yang diabaikan Go saat
+Kamu sudah mengenal komentar sebentar di Bab 7: teks yang diabaikan Go saat
 mengompilasi file. Komentar memungkinkanmu meninggalkan catatan untuk programmer
 yang paling pelupa yang pernah kamu kenal — dirimu sendiri, minggu depan.
 Komentar yang baik mengubah dinding kode menjadi sesuatu yang bisa kamu baca
 kembali.
 
-Seperti di Bab 07, contoh pendek hanya menampilkan baris yang masuk ke dalam
+Seperti di Bab 7, contoh pendek hanya menampilkan baris yang masuk ke dalam
 `main`.
 
 ## Dua jenis komentar
@@ -15,8 +15,8 @@ Sebuah **komentar satu baris** dimulai dengan `//`. Semua dari sana hingga
 akhir baris diabaikan:
 
 ```go
-// Seluruh baris ini adalah catatan untuk manusia.
-fmt.Println("Hi") // Catatan juga bisa berada setelah kode.
+// This whole line is a note for a human.
+fmt.Println("Hi") // A note can also sit after some code.
 ```
 
 Untuk **blok catatan multi-baris**, gunakan beberapa baris `//` berturut-turut,
@@ -39,7 +39,7 @@ panjang.
 Buka `exercises/08/01-comment-styles.go`. File ini punya tiga panggilan
 `fmt.Println`. Tambahkan komentar `//` satu baris di atas yang pertama, komentar
 di akhir baris setelah yang kedua, dan blok `/* */` di bagian atas yang menjelaskan
-file ini. Jalankan — outputnya tidak boleh berubah.
+file ini. Jalankan — output-nya tidak boleh berubah.
 :::
 
 ## Komentar *mengapa*, bukan *apa*
@@ -48,8 +48,8 @@ Kesalahan paling umum pada pemula adalah komentar yang hanya mengulang
 kode:
 
 ```go
-fmt.Println("Score:", 0)  // cetak skor, 0
-fmt.Println("Bonus:", 10) // cetak bonus, 10
+fmt.Println("Score:", 0)  // print the score, 0
+fmt.Println("Bonus:", 10) // print the bonus, 10
 ```
 
 Komentar itu tidak menambahkan apa pun — kodenya sudah mengatakan *apa* yang
@@ -57,8 +57,8 @@ dilakukannya. Komentar yang berguna menjelaskan *mengapa*, atau memperingatkan
 tentang sesuatu yang mengejutkan:
 
 ```go
-fmt.Println("Score:", 0)  // pemain selalu memulai ronde dari nol
-fmt.Println("Bonus:", 10) // bonus karena selesai di bawah par
+fmt.Println("Score:", 0)  // players always start a round on zero
+fmt.Println("Bonus:", 10) // bonus for finishing under par
 ```
 
 Aturan yang bagus: kalau komentar dan kode mengatakan hal yang sama, hapus
@@ -108,7 +108,7 @@ Ini aturan yang tidak dimiliki banyak bahasa lain: **Go menolak
 mengompilasi file yang meng-import sebuah package tapi tidak memakainya.**
 
 Jadi mengomentari kode bisa menimbulkan error. Misalkan `hello.go` di folder
-`go-work` kamu punya satu `fmt.Println` dan kamu mengomentarinya:
+kerjamu punya satu `fmt.Println` dan kamu mengomentarinya:
 
 ```go
 package main
@@ -120,12 +120,21 @@ func main() {
 }
 ```
 
-Jalankan `go run hello.go` dan kamu mendapat:
+Jalankan:
+
+```bash
+go run hello.go
+```
+
+Go berhenti dengan error.
+
+Output:
 
     # command-line-arguments
     .\hello.go:3:8: "fmt" imported and not used
 
-Error-nya menunjuk ke baris 3, yaitu `import`, bukan ke komentarnya. Mengomentari
+Di Ubuntu path-nya diawali `./`, bukan `.\`; sisanya sama. Error-nya menunjuk
+ke baris 3, yaitu `import`, bukan ke komentarnya. Mengomentari
 baris terakhir yang memakai `fmt` membuat tidak ada lagi yang memakainya. Ada dua
 cara keluar: pertahankan setidaknya satu baris yang memakai `fmt`, atau komentari
 juga import-nya:
@@ -191,7 +200,9 @@ Output tidak boleh berubah.
 
 Buka `exercises/08/homework/02-comment-out.go`. Salah satu baris `fmt.Println`-nya
 menghasilkan output yang seharusnya tidak ada. Komentari tepat satu baris
-sehingga program hanya mencetak:
+sehingga program hanya mencetak dua baris.
+
+Output:
 
     start
     end
@@ -212,5 +223,5 @@ agar menjelaskan *mengapa* baris itu ada, atau hapus kalau tidak ada yang
 berguna untuk dikatakan. Targetkan komentar yang lebih sedikit tapi lebih baik.
 :::
 
-Stuck atau sudah selesai? Buka
+Buntu atau sudah selesai? Buka
 [halaman solusi PR](08-comments-solutions.html).

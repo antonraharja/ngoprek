@@ -1,4 +1,4 @@
-// Chapter 48 example: the notes server from Chapter 47, split into packages.
+// Chapter 48 example: the notes server from Chapter 47b, split into packages.
 // main only reads the settings and connects the parts.
 //
 // Run from the module folder:
@@ -8,6 +8,7 @@
 //
 // Build it:
 //   go build -ldflags "-X main.version=1.0.0" -o notes.exe ./cmd/notes
+//   (on Ubuntu: -o notes)
 
 package main
 

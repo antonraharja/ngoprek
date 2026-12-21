@@ -72,7 +72,9 @@ for row := 1; row <= 3; row++ {
 }
 ```
 
-Output (kisi perkalian 3×3):
+Hasilnya kisi perkalian 3×3.
+
+Output:
 
     1       2       3
     2       4       6
@@ -145,16 +147,26 @@ panjang dari `#` selebar 5 dan setinggi 3:
 Buka `exercises/19/homework/02-coords.go`. Cetak setiap pasangan `(x, y)` untuk `x` dan
 `y` dari 1 sampai 3, satu per baris: `(1, 1)`, `(1, 2)`, dan seterusnya. Sembilan baris.
 
-### Soal 3 — Tabel perkalian
+### Soal 3 — Setengah tabel perkalian
 
-Buka `exercises/19/homework/03-times-table.go`. Cetak kisi perkalian lengkap dari `1×1`
-sampai `5×5`: lima baris berisi masing-masing lima angka, dengan tab setelah setiap angka.
+Buka `exercises/19/homework/03-times-table.go`. Cetak kisi perkalian dari `1×1` sampai
+`5×5`, tapi hanya pada diagonal dan di bawahnya: baris 1 berisi satu angka, baris 2 berisi
+dua, dan baris 5 berisi lima. Taruh tab setelah setiap angka.
 
-### Tantangan — Segitiga siku-siku
+### Tantangan — Segitiga rata kanan
 
-Buka `exercises/19/homework/04-triangle.go`. Cetak segitiga siku-siku dari `*` setinggi 6
-baris, dengan baris `n` berisi `n` bintang. Sebagai tambahan, balik segitiganya (6 bintang
-di baris pertama, 1 di baris terakhir).
+Buka `exercises/19/homework/04-triangle.go`. Cetak segitiga dari `*` setinggi 6 baris,
+dengan baris `n` berisi `n` bintang, yang berjajar rata di **kanan**:
+
+         *
+        **
+       ***
+      ****
+     *****
+    ******
+
+Setiap baris dimulai dengan spasi: 5 di baris pertama, tidak ada di baris terakhir.
+Hitung dulu berapa spasi yang dibutuhkan baris `n` sebelum kamu menulis loop-nya.
 :::
 
-Stuck atau sudah selesai? Buka [halaman solusi PR](19-nested-loops-solutions.html).
+Buntu atau sudah selesai? Buka [halaman solusi PR](19-nested-loops-solutions.html).

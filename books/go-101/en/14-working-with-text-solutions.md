@@ -87,7 +87,12 @@ Chapter 16 uses a bool like this one to choose what the program does next.
 
 ## Problem 3 — Censor
 
-**Problem.** Replace every space with a dash.
+**Problem.** Replace each copy of a banned word with one `*` per letter.
+
+**How to think about it.** Two steps. First build the replacement: a row of
+`*` as long as the banned word, which is `strings.Repeat("*", len(banned))`.
+Then swap every copy of the word for that row with `strings.ReplaceAll`.
+Both functions give back new strings, so store each result in a variable.
 
 **Worked solution.**
 
@@ -100,19 +105,29 @@ import (
 )
 
 func main() {
-	message := "meet me at noon"
+	message := "this level is darn hard and darn long"
+	banned := "darn"
 
-	dashed := strings.ReplaceAll(message, " ", "-")
-	fmt.Println(dashed)
+	stars := strings.Repeat("*", len(banned))
+	censored := strings.ReplaceAll(message, banned, stars)
+	fmt.Println(censored)
 }
 ```
 
 Output:
 
-    meet-me-at-noon
+    this level is **** hard and **** long
+
+Change `banned` to `"hard"` and the output becomes
+`this level is darn **** and darn long`, with no other line changed.
 
 **Common mistakes.**
 
+- Typing `"****"` by hand. It works for `darn`, but a banned word of another
+  length gets the wrong number of stars.
+- Swapping the arguments, as in `strings.ReplaceAll(message, stars, banned)`.
+  That looks for `****` in the message, finds none, and prints the message
+  unchanged.
 - Expecting `strings.ReplaceAll` to change `message`. Strings in Go cannot
   be changed; the function gives a new string. Store the result in a
   variable to use it.
@@ -151,7 +166,9 @@ func main() {
 }
 ```
 
-The output for `title := "INVENTORY"`:
+This run uses `title := "INVENTORY"`.
+
+Output:
 
     ---------------
     -- INVENTORY --

@@ -1,7 +1,7 @@
 // Homework 16, challenge: Largest of three.
 //
 // Three numbers are declared below. Print the largest using only if,
-// else if, else, and the comparison operators. Handle ties: when two
+// else if, else, the comparison operators and &&. Handle ties: when two
 // numbers tie for largest, print that value once.
 //
 // Run with: go run exercises/16/homework/04-largest-of-three.go

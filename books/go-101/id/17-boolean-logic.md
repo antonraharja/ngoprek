@@ -1,8 +1,7 @@
 # 17. Logika boolean secara mendalam
 
-Bab 16 memakai `&&`, `||`, dan `!` untuk menggabungkan kondisi. Bab ini melihat lebih
-dekat apa yang dilakukan operator-operator itu, dan aturan Go yang paling ketat tentang
-kondisi.
+Bab 16 mengambil setiap keputusan dari satu kondisi. Bab ini menggabungkan kondisi
+dengan `&&`, `||`, dan `!`, dan melihat aturan Go yang paling ketat tentang kondisi.
 
 ## Hanya bool yang boleh masuk ke `if`
 
@@ -12,11 +11,16 @@ atau salah di Go.
 
 ::: try-this
 Buka `exercises/17/01-not-a-bool.go`. File ini punya dua pernyataan `if`, satu dengan
-string dan satu dengan angka `1`. File ini tidak bisa dikompilasi:
+string dan satu dengan angka `1`. Jalankan. File ini tidak bisa dikompilasi.
+
+Output:
 
     # command-line-arguments
     exercises\17\01-not-a-bool.go:13:5: non-boolean condition in if statement
     exercises\17\01-not-a-bool.go:17:5: non-boolean condition in if statement
+
+Ini bentuk di Windows. Di Ubuntu, path-nya memakai garis miring biasa:
+`exercises/17/01-not-a-bool.go`.
 
 *Non-boolean* berarti "bukan bool". Kolom 5 adalah tempat kondisi dimulai. Ganti
 kondisinya dengan perbandingan sungguhan, dengan contoh berikutnya sebagai panduan.
@@ -53,6 +57,8 @@ if level {
 }
 ```
 
+Output:
+
     non-boolean condition in if statement
 
 ## Perbandingan, sekali lagi
@@ -78,9 +84,39 @@ if score == "73" {
 }
 ```
 
+Output:
+
     invalid operation: score == "73" (mismatched types int and untyped string)
 
 Konversi dulu dengan `strconv` dari Bab 14, atau bandingkan dengan angka `73`.
+
+## Menggabungkan kondisi dengan `&&`, `||`, `!`
+
+Terkadang satu perbandingan saja tidak cukup: pintu hanya terbuka kalau pemain minimal
+level 10 **dan** punya kunci. Go punya tiga operator logika yang menggabungkan bool.
+`&&` ("dan") benar kalau kedua sisi benar. `||` ("atau") benar kalau salah satu sisi
+benar. `!` ("tidak") membalik benar menjadi salah dan salah menjadi benar.
+
+```go
+level := 12
+hasKey := true
+
+if level >= 10 && hasKey {
+	fmt.Println("You can enter the dungeon.")
+}
+
+if level < 10 || !hasKey {
+	fmt.Println("You are blocked.")
+}
+```
+
+Output:
+
+    You can enter the dungeon.
+
+Pesan kedua tidak tercetak: `level < 10` salah, dan `!hasKey` juga salah, karena
+`hasKey` benar. Ini adalah `exercises/17/05-and-or-not.go`. Baca `!hasKey` sebagai
+"tidak punya kunci".
 
 ## `&&` dan `||` memberikan bool
 
@@ -94,7 +130,21 @@ memberikan satu bool. Lengkapnya:
 | `false` | `true`  | `false`  | `true`     | `true`  |
 | `false` | `false` | `false`  | `false`    | `true`  |
 
-Output `exercises/17/02-bools.go` mencoba beberapa di antaranya:
+Bagian pertama `exercises/17/02-bools.go` mencoba beberapa di antaranya:
+
+```go
+yes := true
+no := false
+
+fmt.Println(yes && no)
+fmt.Println(no && yes)
+fmt.Println(yes || no)
+fmt.Println(no || yes)
+fmt.Println(!yes)
+fmt.Println(!no)
+```
+
+Output:
 
     false
     false
@@ -102,7 +152,6 @@ Output `exercises/17/02-bools.go` mencoba beberapa di antaranya:
     true
     false
     true
-    Can enter: true
 
 Karena jawabannya bool, kamu bisa menyimpannya dalam variabel dengan nama yang baik, lalu
 memakai variabel itu sebagai kondisi. Variabel bool boleh berdiri sendiri di dalam
@@ -136,22 +185,12 @@ fmt.Println((true || false) && false) // false
 ## Nilai default
 
 Pekerjaan yang umum: pakai sebuah nilai kalau ada, dan kalau tidak ada, pakai nilai
-cadangan. `||` tidak bisa melakukan ini, karena hanya bekerja pada bool:
-
-```go
-chosen := ""
-move := chosen || "rock"
-fmt.Println(move)
-```
-
-    invalid operation: operator || not defined on chosen (variable of type string)
-
-Bab 11 menunjukkan bahwa variabel kosong sebenarnya tidak kosong. Ia berisi nilai nol dari
+cadangan. Bab 11 menunjukkan bahwa variabel kosong sebenarnya tidak kosong. Ia berisi nilai nol dari
 tipenya, dan untuk string nilai itu adalah `""`. Jadi "tidak ada yang dimasukkan" berarti
 stringnya sama dengan `""`, dan sebuah `if` memberikan nilai cadangannya:
 
 ```go
-typedName := "" // tidak ada yang dimasukkan
+typedName := "" // nothing was entered
 
 name := typedName
 if name == "" {
@@ -167,7 +206,7 @@ melihatnya.
 ::: note
 Ini bekerja kalau `""` tidak mungkin menjadi jawaban sungguhan. Angka lebih sulit, karena
 `0` bisa berupa nilai sungguhan atau bisa juga hasil `strconv.Atoi` untuk teks yang salah.
-Bab 21 menunjukkan cara membedakannya.
+Bab 21a menunjukkan cara membedakannya.
 :::
 
 ::: try-this
@@ -189,8 +228,8 @@ pemeriksaan kedua, yang hanya berjalan setelah yang pertama lolos:
 total := 90
 count := 0
 
-// Rata-rata hanya perlu dihitung kalau count bukan nol,
-// jadi pemeriksaan count menjaga pembagian.
+// The average is only worth working out when count is not zero,
+// so the count check guards the division.
 if count > 0 && total/count > 20 {
 	fmt.Println("high average")
 } else {
@@ -215,7 +254,9 @@ if total/count > 20 && count > 0 {
 }
 ```
 
-Sekarang pembagian berjalan lebih dulu, dan program crash dengan:
+Sekarang pembagian berjalan lebih dulu, dan program crash.
+
+Output:
 
     panic: runtime error: integer divide by zero
 
@@ -264,7 +305,7 @@ Output:
     true
     You need a key.
 
-Seperti `||`, ia hanya bekerja pada bool. Untuk menanyakan hal yang sama tentang string,
+Seperti `&&` dan `||`, ia hanya bekerja pada bool. Untuk menanyakan hal yang sama tentang string,
 bandingkan dengan `""`:
 
 ```go
@@ -273,6 +314,8 @@ if !key {
 	fmt.Println("You need a key.")
 }
 ```
+
+Output:
 
     invalid operation: operator ! not defined on key (variable of type string)
 
@@ -321,4 +364,4 @@ berisi string atau `""`. Dengan `switch` tanpa nilai, cetak yang pertama tidak k
 atau `none` kalau ketiganya kosong. Coba berbagai kombinasi.
 :::
 
-Stuck atau sudah selesai? Buka [halaman solusi PR](17-boolean-logic-solutions.html).
+Buntu atau sudah selesai? Buka [halaman solusi PR](17-boolean-logic-solutions.html).

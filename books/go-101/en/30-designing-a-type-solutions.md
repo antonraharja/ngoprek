@@ -3,8 +3,10 @@
 The `.go` solution files are in `exercises/30/homework/solutions/`. The
 challenge is a module, so go into its folder to run it:
 
-    cd exercises/30/homework/solutions/04-stack
-    go run .
+```bash
+cd exercises/30/homework/solutions/04-stack
+go run .
+```
 
 ## Problem 1 — Counter
 
@@ -188,7 +190,7 @@ line.
 **Common mistakes.**
 
 - Writing `type switch struct`. Go stops with
-  `syntax error: unexpected switch, expected name`.
+  `syntax error: unexpected keyword switch, expected name`.
 - Using a value receiver on `toggle`. It flips a copy, and the switch stays off.
 
 ## Challenge — Stack with a guard
@@ -196,7 +198,8 @@ line.
 **Problem.** `Pop()` on an empty stack returns an error instead of crashing.
 
 **How to think about it.** Without a guard, reading the top of an empty slice
-crashes, as you saw in Chapter 26. The guard checks the length first, and that
+crashes, which is why the Chapter 27 stack checked the length before every
+read. The guard checks the length first, and that
 is the rule the method protects. `items` is lower case, so `main` cannot touch
 the slice. `Pop` has an item or a problem to report, so it returns
 `(string, error)`, and `""` fills the place of the item on failure.

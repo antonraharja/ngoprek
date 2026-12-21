@@ -1,7 +1,7 @@
 # 14. Bekerja dengan teks
 
 Bab 12 membahas apa yang disediakan Go secara langsung untuk string: menggabungkan
-dengan `+`, panjang dengan `len`, indeks, dan slice. Bab ini menambahkan alat untuk
+dengan `+`, panjang dengan `len`, indeks, dan memotong string. Bab ini menambahkan alat untuk
 mengubah huruf besar-kecil, mengulang, mencari, dan mengganti, yang ada di package
 **`strings`**. Bab ini juga membahas `fmt.Sprintf` dan penanda-penanda `fmt`, serta
 package **`strconv`**, yang berpindah antara teks dan angka.
@@ -17,7 +17,7 @@ import (
 )
 ```
 
-Fungsi di dalamnya menerima string yang akan diolah sebagai argument. Fungsi yang
+Fungsi di dalamnya menerima string yang akan diolah sebagai argumen. Fungsi yang
 menghasilkan teks mengembalikan string *baru*. Aslinya tidak pernah berubah, karena di Go string tidak
 bisa diubah.
 
@@ -30,7 +30,7 @@ huruf kecil:
 name := "Keiko"
 fmt.Println(strings.ToUpper(name)) // KEIKO
 fmt.Println(strings.ToLower(name)) // keiko
-fmt.Println(name)                  // Keiko  (masih yang asli)
+fmt.Println(name)                  // Keiko  (still the original)
 ```
 
 ## Mengulang string
@@ -98,7 +98,7 @@ fmt.Println(dashed) // meet-me-at-noon
 
 Contoh mencari dan mengganti ini ada di `exercises/14/03-search-and-replace.go`.
 
-`strings.Replace` melakukan hal yang sama tapi menerima jumlah sebagai argument
+`strings.Replace` melakukan hal yang sama tapi menerima jumlah sebagai argumen
 keempat, yaitu batas penggantian. `strings.Replace("hello", "l", "L", 1)` memberikan
 `heLlo`.
 
@@ -125,8 +125,9 @@ parts := strings.Split("a,b,c", ",")
 fmt.Println(parts) // [a b c]
 ```
 
-`strings.Fields` dan `strings.Split` mengembalikan daftar nilai, yang juga disebut
-**slice**, dan dibahas di Bab 22. Untuk sekarang, cetak saja.
+`strings.Fields` dan `strings.Split` mengembalikan daftar nilai, jenis nilai yang
+disebut **slice**, dan dibahas di Bab 22. Nilai ini bukan string, dan tidak sama
+dengan memotong string di Bab 12. Untuk sekarang, cetak saja.
 
 ## Memformat dengan `fmt.Printf` dan `fmt.Sprintf`
 
@@ -154,7 +155,7 @@ Output:
 
     Keiko (Lv 7) HP 95
 
-**`fmt.Sprintf`** menerima argument yang sama tapi tidak mencetak. Fungsi ini
+**`fmt.Sprintf`** menerima argumen yang sama tapi tidak mencetak. Fungsi ini
 memberimu string yang sudah jadi, untuk disimpan atau disambung (`S` berarti
 "string"):
 
@@ -173,7 +174,7 @@ nilai-nilai sesudahnya.
 :::
 
 ::: try-this
-Buka `exercises/14/01-format.go`. Ubah `fmt.Printf` yang pertama supaya outputnya
+Buka `exercises/14/01-format.go`. Ubah `fmt.Printf` yang pertama supaya output-nya
 menjadi `Keiko has 95 HP at level 7`.
 :::
 
@@ -189,7 +190,7 @@ fmt.Println("Level " + strconv.Itoa(level) + " complete") // Level 7 complete
 
 `strconv.Atoi` melakukan sebaliknya, dan mengembalikan **dua** nilai: angkanya, dan
 laporan apakah konversinya berhasil. Kamu sudah bertemu dua nilai dalam satu baris di
-Bab 11. Bab 21 menjelaskan laporan itu, yang disebut error. Sampai saat itu, buang
+Bab 11. Bab 21a menjelaskan laporan itu, yang disebut error. Sampai saat itu, buang
 laporannya dengan menulis `_`, yaitu **blank identifier**, di tempatnya. Berbeda dengan
 variabel, `_` tidak pernah harus dipakai:
 
@@ -214,7 +215,7 @@ fmt.Println(n) // 0
 ```
 
 Dengan membuang laporannya, programmu tidak bisa membedakan `0` ini dengan `0` yang
-sungguhan. Untuk sekarang itu bisa diterima, dan Bab 21 memperbaikinya.
+sungguhan. Untuk sekarang itu bisa diterima, dan Bab 21a memperbaikinya.
 
 Kamu akan sering memakai konversi ini di bab berikutnya, saat program membaca input
 keyboard. Apa pun yang diketik pengguna tiba sebagai string, meskipun yang diketik
@@ -244,9 +245,11 @@ apakah berisi kata `cake`.
 
 ### Soal 3 — Sensor
 
-Buka `exercises/14/homework/03-censor.go`. Sebuah variabel menyimpan pesan pendek.
-Gunakan `strings.ReplaceAll` untuk mengganti setiap spasi dengan tanda hubung `-`, lalu
-cetak.
+Buka `exercises/14/homework/03-censor.go`. Sebuah variabel menyimpan pesan pendek, dan
+variabel lain menyimpan kata terlarang. Ganti setiap salinan kata terlarang itu dengan
+`*` sebanyak jumlah hurufnya, lalu cetak hasilnya. Buat bintangnya dengan
+`strings.Repeat` dan `len`, supaya program tetap bekerja kalau kata terlarangnya kamu
+ganti.
 
 ### Tantangan — Blok judul
 
@@ -264,5 +267,5 @@ Gunakan `strings.Repeat` dan `len` untuk menentukan ukuran border tanpa menghitu
 manual. Mengubah judul harus mengubah panjang border secara otomatis.
 :::
 
-Stuck atau sudah selesai? Buka
+Buntu atau sudah selesai? Buka
 [halaman solusi PR](14-working-with-text-solutions.html).

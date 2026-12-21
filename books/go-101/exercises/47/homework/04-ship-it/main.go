@@ -1,4 +1,4 @@
-// Homework 47, challenge: Ship it.
+// Homework 47b, challenge: Ship it.
 //
 // This server reads its template from the disk, so it works only when run from
 // this folder, and its address is fixed. Change it so that:
@@ -6,8 +6,8 @@
 //   - the address comes from -addr, or HELLO_ADDR, or "localhost:8080"
 //   - a version variable, "dev" unless set with -ldflags, is shown on the page
 //   - -version prints "hello <version>" and stops
-// Then build hello.exe with version 1.0.0, run it from go-work, and build a
-// Linux version too.
+// Then build the program with version 1.0.0, run it from your Go folder, and
+// build a version for the other system too.
 //
 // Run from this folder:
 //   cd exercises/47/homework/04-ship-it

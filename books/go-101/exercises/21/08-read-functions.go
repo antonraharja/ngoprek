@@ -1,4 +1,4 @@
-// Chapter 21 example: the input-reading lines, in functions of their own.
+// Chapter 21a example: the input-reading lines, in functions of their own.
 // Run with: go run exercises/21/08-read-functions.go
 
 package main

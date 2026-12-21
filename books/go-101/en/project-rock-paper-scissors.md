@@ -20,17 +20,43 @@ The winning rules are the usual ones:
 - paper beats rock,
 - scissors beats paper.
 
-A typical session:
+A typical session.
+
+Input:
+
+```text
+rock
+```
+
+Output:
 
     Choose rock, paper, or scissors: rock
     The computer chose scissors.
     You win!
 
-A tie, and a move the program does not know:
+A tie.
+
+Input:
+
+```text
+paper
+```
+
+Output:
 
     Choose rock, paper, or scissors: paper
     The computer chose paper.
     It is a tie!
+
+A move the program does not know.
+
+Input:
+
+```text
+banana
+```
+
+Output:
 
     Choose rock, paper, or scissors: banana
     The computer chose rock.
@@ -46,17 +72,23 @@ Starter and finished versions are in `projects/rock-paper-scissors/`:
 
 Run with:
 
-    go run projects/rock-paper-scissors/starter.go
+```bash
+go run projects/rock-paper-scissors/starter.go
+```
 
 ## Hints
 
-- Add `"math/rand"` to the imports. `rand.Intn(3) + 1` gives `1`, `2`, or `3`.
-  Turn it into a word with a `switch`.
+- `rand.IntN(3) + 1` from `"math/rand/v2"` gives `1`, `2`, or `3`. Write the line
+  first and save, and VS Code adds the import. Turn the number into a word with
+  a `switch`.
 - Declare the word before the `switch` with `var computer string`, and assign it
   with `=` inside each case. A variable declared with `:=` inside a case would be
-  gone by the end of the case, as Chapter 16 showed.
+  gone by the end of the case: the block rule Chapter 16 showed for `if` and
+  `else` applies to each `case` too.
 - Trim what the player types with `strings.TrimSpace`, as always. Without it,
-  the line ending stays in `player` and no move ever matches.
+  the line ending stays in `player` and no move ever matches. Typing `Rock`
+  with a capital also matches nothing; `strings.ToLower` from Chapter 14 turns
+  it into `rock`.
 - Check for an invalid choice first: if the typed word is none of the three, say
   so. `player != "rock" && player != "paper" && player != "scissors"` is true only
   when none match.
@@ -90,5 +122,5 @@ Neither is required to finish the project.
 
 When the game takes your move, picks its own, and announces the right result for
 ties, wins, losses, and invalid input, you are done. On to
-[Chapter 21 — Functions and errors](21-functions-and-errors.html), the start of
+[Chapter 21 — Functions](21-functions-and-errors.html), the start of
 Part 5.

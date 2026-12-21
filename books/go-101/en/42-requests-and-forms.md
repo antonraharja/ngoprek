@@ -8,7 +8,7 @@ right status. It also shows the one mistake that a web programmer must never mak
 
 Everything in a request comes from outside your program. A visitor can type anything
 into a form, change the address by hand, or send a request with no browser at all,
-as you have done with `curl.exe`. A limit in your HTML, such as a drop-down list, does
+as you have done with curl. A limit in your HTML, such as a drop-down list, does
 not limit what can arrive.
 
 So every handler follows the same steps:
@@ -86,28 +86,81 @@ func main() {
 
 `Get` returns an empty string for a name that is missing, the same as for an empty
 value, so the check on `name` covers both. Numbers need `strconv.Atoi` and its error
-check, as in Chapter 21, and bad text becomes a status 400. The visitor made the
+check, as in Chapter 21a, and bad text becomes a status 400. The visitor made the
 mistake, so it is a 4xx code. The results:
 
-    curl.exe -i "http://localhost:8080/hello?name=Keiko"
+Windows:
+
+```bash
+curl.exe -i "http://localhost:8080/hello?name=Keiko"
+```
+
+Ubuntu:
+
+```bash
+curl -i "http://localhost:8080/hello?name=Keiko"
+```
+
+Output:
+
     HTTP/1.1 200 OK
     Hello, Keiko!
 
-    curl.exe -i http://localhost:8080/hello
+Windows:
+
+```bash
+curl.exe -i http://localhost:8080/hello
+```
+
+Ubuntu:
+
+```bash
+curl -i http://localhost:8080/hello
+```
+
+Output:
+
     HTTP/1.1 400 Bad Request
     Please give a name, as in /hello?name=Keiko
 
-    curl.exe -i "http://localhost:8080/add?a=2&b=3"
+Windows:
+
+```bash
+curl.exe -i "http://localhost:8080/add?a=2&b=3"
+```
+
+Ubuntu:
+
+```bash
+curl -i "http://localhost:8080/add?a=2&b=3"
+```
+
+Output:
+
     HTTP/1.1 200 OK
     2 + 3 = 5
 
-    curl.exe -i "http://localhost:8080/add?a=abc&b=3"
+Windows:
+
+```bash
+curl.exe -i "http://localhost:8080/add?a=abc&b=3"
+```
+
+Ubuntu:
+
+```bash
+curl -i "http://localhost:8080/add?a=abc&b=3"
+```
+
+Output:
+
     HTTP/1.1 400 Bad Request
     a must be a whole number.
 
 ::: warn
-In PowerShell, put double quotes around a URL that contains `&`. Without them,
-PowerShell stops with an error about `&`, before `curl.exe` even runs.
+Put double quotes around a URL that contains `&`. Without them, PowerShell stops with an
+error about `&`, before `curl.exe` even runs. On Ubuntu, bash reads `&` as "run in the
+background", and curl gets only part of the URL.
 :::
 
 A space cannot appear in a URL as it is, so it is written as `%20` or `+`:
@@ -160,23 +213,88 @@ func main() {
 
 The results:
 
-    curl.exe -i http://localhost:8080/players/Keiko
+Windows:
+
+```bash
+curl.exe -i http://localhost:8080/players/Keiko
+```
+
+Ubuntu:
+
+```bash
+curl -i http://localhost:8080/players/Keiko
+```
+
+Output:
+
     HTTP/1.1 200 OK
     This is the page of Keiko.
 
-    curl.exe -i http://localhost:8080/players/a/b
+Windows:
+
+```bash
+curl.exe -i http://localhost:8080/players/a/b
+```
+
+Ubuntu:
+
+```bash
+curl -i http://localhost:8080/players/a/b
+```
+
+Output:
+
     HTTP/1.1 404 Not Found
     404 page not found
 
-    curl.exe -i http://localhost:8080/square/12
+Windows:
+
+```bash
+curl.exe -i http://localhost:8080/square/12
+```
+
+Ubuntu:
+
+```bash
+curl -i http://localhost:8080/square/12
+```
+
+Output:
+
     HTTP/1.1 200 OK
     12 squared is 144
 
-    curl.exe -i http://localhost:8080/square/abc
+Windows:
+
+```bash
+curl.exe -i http://localhost:8080/square/abc
+```
+
+Ubuntu:
+
+```bash
+curl -i http://localhost:8080/square/abc
+```
+
+Output:
+
     HTTP/1.1 400 Bad Request
     The path must end in a whole number.
 
-    curl.exe -i http://localhost:8080/square/99999
+Windows:
+
+```bash
+curl.exe -i http://localhost:8080/square/99999
+```
+
+Ubuntu:
+
+```bash
+curl -i http://localhost:8080/square/99999
+```
+
+Output:
+
     HTTP/1.1 400 Bad Request
     The number must be from -1000 to 1000.
 
@@ -200,6 +318,19 @@ An HTML **form** lets a visitor type values, and turns them into a request:
 - `method` is `get` or `post`.
 - `name` on each input is the name of the value. The visitor never sees it, and your
   handler asks for it by this name.
+
+These are all the form elements that this part of the book uses:
+
+| Element | What it does | Used in |
+|---|---|---|
+| `<form action="..." method="...">` | Holds the fields, and sends them to `action` with `method` when the visitor submits | This chapter onward |
+| `<label>` | The text next to a field. Clicking it puts the cursor in the field | This chapter onward |
+| `<input type="text" name="...">` | A one-line text box. `size="6"` makes it 6 characters wide | This chapter onward |
+| `<input type="number" name="...">` | A text box that takes only a number in the browser. Your handler must still check the value, because a request does not have to come from the form | Not used; you may use it in your own forms |
+| `<input type="hidden" name="..." value="...">` | A value the visitor does not see, sent with the others | The Web Scoreboard mini-project, to send the player's name with the points |
+| `<button type="submit">` | The button that sends the form | This chapter onward |
+| `<select name="...">` with `<option>` | A list to pick one item from. The `value` of the chosen `<option>` is sent | The Challenge at the end of this chapter |
+| `<textarea name="...">` | A text box with several lines | The Guestbook mini-project |
 
 ## GET or POST
 
@@ -308,7 +439,9 @@ func main() {
 ```
 
 Run it, and open `http://localhost:8080`. Type a message and send it. The browser ends
-up on the thanks page, and the terminal shows:
+up on the thanks page, and the terminal shows this line.
+
+Output:
 
     Received: "Hello there"
 
@@ -320,33 +453,91 @@ only spaces counts as empty. Then the two checks, each ending in `return`. To co
 characters and not bytes, it uses `utf8.RuneCountInString` from Chapter 12. Only then
 does it do the work, which here is one line of printing.
 
-`curl.exe -d` sends a POST with the values you give. Here are the three paths through
-the handler. The long message below is a real run with 101 characters, shortened here:
+`curl.exe -d` (`curl -d` on Ubuntu) sends a POST with the values you give. Here are
+the three paths through the handler:
 
-    curl.exe -i -d "message=Hello there" http://localhost:8080/message
+Windows:
+
+```bash
+curl.exe -i -d "message=Hello there" http://localhost:8080/message
+```
+
+Ubuntu:
+
+```bash
+curl -i -d "message=Hello there" http://localhost:8080/message
+```
+
+Output:
+
     HTTP/1.1 303 See Other
     Location: /thanks
 
-    curl.exe -i -d "message=" http://localhost:8080/message
+Windows:
+
+```bash
+curl.exe -i -d "message=" http://localhost:8080/message
+```
+
+Ubuntu:
+
+```bash
+curl -i -d "message=" http://localhost:8080/message
+```
+
+Output:
+
     HTTP/1.1 400 Bad Request
     The message is empty.
 
-    curl.exe -i -d "message=xxxxx...xxxxx" http://localhost:8080/message
+For a message that is too long, nobody wants to type 101 characters. Each shell can
+repeat one for you. In PowerShell, `"x" * 101` is the text `x` 101 times. In the
+Ubuntu terminal, `$(printf 'x%.0s' {1..101})` prints `x` once for each number from 1
+to 101, and puts the result into the command:
+
+Windows:
+
+```bash
+curl.exe -i -d ("message=" + "x" * 101) http://localhost:8080/message
+```
+
+Ubuntu:
+
+```bash
+curl -i -d "message=$(printf 'x%.0s' {1..101})" http://localhost:8080/message
+```
+
+Output:
+
     HTTP/1.1 400 Bad Request
     The message is too long.
 
 And the wrong method:
 
-    curl.exe -i http://localhost:8080/message
+Windows:
+
+```bash
+curl.exe -i http://localhost:8080/message
+```
+
+Ubuntu:
+
+```bash
+curl -i http://localhost:8080/message
+```
+
+Output:
+
     HTTP/1.1 405 Method Not Allowed
     Allow: POST
 
     Method Not Allowed
 
 ::: note
-Go also limits how much it reads. `r.FormValue` reads at most 10 MB from the body of
-a normal form. A larger body is refused: `r.FormValue` returns an empty string, so this
-handler replies `The message is empty.` That is enough for these examples. The limit in your own check is the one that the visitor sees.
+Go also limits how much it reads. `r.FormValue` reads at most 10 MB from the body of a
+normal form. A larger body is refused: `r.FormValue` returns an empty string, so this
+handler replies `The message is empty.` That is enough for these examples. The limit in
+your own check is the one that the visitor sees.
 :::
 
 ## Redirect after POST
@@ -377,7 +568,9 @@ second time. Put the redirect back afterwards.
 ## Forgetting `return`
 
 `http.Error` writes the response, but it does not end your function. Leave out the
-`return` from `handleHello`, and the code carries on. A request with no name gets this:
+`return` from `handleHello`, and the code carries on. A request with no name gets this body.
+
+Output:
 
     Please give a name, as in /hello?name=Keiko
     Hello, !
@@ -403,9 +596,21 @@ With `?text=hello`, the page says `You said: hello`. Now ask for this, with a pi
 HTML as the text. `-G` puts the value in the query string, and `--data-urlencode`
 encodes it:
 
-    curl.exe -i -G --data-urlencode "text=<script>alert('hello')</script>" http://localhost:8080/echo
+Windows:
 
-The response body is:
+```bash
+curl.exe -i -G --data-urlencode "text=<script>alert('hello')</script>" http://localhost:8080/echo
+```
+
+Ubuntu:
+
+```bash
+curl -i -G --data-urlencode "text=<script>alert('hello')</script>" http://localhost:8080/echo
+```
+
+The response body is this line.
+
+Output:
 
     <p>You said: <script>alert('hello')</script></p>
 

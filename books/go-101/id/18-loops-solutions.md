@@ -32,31 +32,72 @@ func main() {
   Tekan **Ctrl + C** untuk menghentikannya.
 - Memakai `i < 20`, lalu kehilangan 20. `<=` menyertakan titik akhirnya.
 
-## Soal 2 — Tabel perkalian 7
+## Soal 2 — Tabel perkalian apa saja
 
-**Soal.** Cetak `7 * i = result` untuk `i` dari 1 sampai 12.
+**Soal.** Baca sebuah angka, lalu cetak tabelnya dari `n * 1` sampai `n * 12`.
 
-**Cara berpikir.** `for` tiga bagian dari 1 sampai 12. Setiap putaran mencetak satu baris
-dari `i` dan `7*i`.
+**Cara berpikir.** Dua pekerjaan, berurutan. Pertama, baca angkanya sekali, dengan baris
+pembacaan dari Bab 15. Lalu loop: `for` tiga bagian dari 1 sampai 12, dengan setiap
+putaran mencetak satu baris dari `n`, `i`, dan `n*i`. Pembacaan ada sebelum loop, karena
+tabelnya hanya butuh satu angka.
 
 **Solusi yang dikerjakan.**
 
 ```go
 package main
 
-import "fmt"
+import (
+	"bufio"
+	"fmt"
+	"os"
+	"strconv"
+	"strings"
+)
 
 func main() {
+	reader := bufio.NewReader(os.Stdin)
+
+	fmt.Print("Which table? ")
+	text, _ := reader.ReadString('\n')
+	n, _ := strconv.Atoi(strings.TrimSpace(text))
+
 	for i := 1; i <= 12; i++ {
-		fmt.Printf("7 * %d = %d\n", i, 7*i)
+		fmt.Printf("%d * %d = %d\n", n, i, n*i)
 	}
 }
 ```
 
+Run ini mengetik `9`.
+
+Input:
+
+```text
+9
+```
+
+Output:
+
+    Which table? 9
+    9 * 1 = 9
+    9 * 2 = 18
+    9 * 3 = 27
+    9 * 4 = 36
+    9 * 5 = 45
+    9 * 6 = 54
+    9 * 7 = 63
+    9 * 8 = 72
+    9 * 9 = 81
+    9 * 10 = 90
+    9 * 11 = 99
+    9 * 12 = 108
+
 **Kesalahan umum.**
 
+- Menaruh pembacaan di dalam loop. Program lalu meminta angka dua belas kali, sekali untuk
+  setiap baris.
 - Menulis `i < 12`. Itu berhenti di 11 dan kehilangan baris terakhir.
-- Tertukar antara `7*i` (yang dicetak) dan `i` (penghitung).
+- Mencetak `7` sebagai ganti `n`. Tabelnya lalu selalu tabel 7, apa pun yang diketik
+  pengguna.
 
 ## Soal 3 — Berhenti di ambang batas
 
@@ -91,7 +132,9 @@ func main() {
 }
 ```
 
-Jumlah `1+2+...+14 = 105` adalah total pertama di atas 100, jadi outputnya:
+Jumlah `1+2+...+14 = 105` adalah total pertama di atas 100.
+
+Output:
 
     Stopped at i = 14 with total = 105
 
@@ -99,8 +142,8 @@ Jumlah `1+2+...+14 = 105` adalah total pertama di atas 100, jadi outputnya:
 
 - Menulis `i++` *sebelum* menambah ke `total`. Itu menambahkan `i` *berikutnya*, bukan
   yang sekarang. Urutkan dengan sengaja.
-- Menaruh `break` setelah `i++`. Maka `i` yang tercetak satu lebih besar dari nilai yang
-  membuat total melewati 100. Keduanya bisa jalan; yang penting disengaja.
+- Menaruh `break` setelah `i++`. Maka `i` yang tercetak adalah `15`, satu lebih besar
+  dari `14` yang membuat total melewati 100, padahal soalnya meminta `14`.
 - Menulis `for i := 1; ; i++` lalu mencetak `i` setelah loop. Variabel yang
   dideklarasikan di baris `for` tidak ada setelah loop, dan Go berhenti dengan
   `undefined: i`.
@@ -144,7 +187,15 @@ func main() {
 }
 ```
 
-Output, dengan mengetik `10`:
+Run ini mengetik `10`.
+
+Input:
+
+```text
+10
+```
+
+Output:
 
     Enter a positive whole number n: 10
     Sum from 1 to 10 is 55
@@ -152,7 +203,15 @@ Output, dengan mengetik `10`:
 
 Kedua angka adalah int, jadi `/` adalah pembagian bilangan bulat. Di sini itu aman, karena
 `n * (n + 1)` selalu genap. Mengetik teks memberikan `0`, seperti peringatan Bab 15, dan
-loop-nya sama sekali tidak berjalan:
+loop-nya sama sekali tidak berjalan.
+
+Input:
+
+```text
+abc
+```
+
+Output:
 
     Enter a positive whole number n: abc
     Sum from 1 to 0 is 0
