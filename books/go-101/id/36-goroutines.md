@@ -59,9 +59,8 @@ Output:
     Done  c.txt
     Took 1.5s
 
-`time.Since(start)` mengukur waktunya, seperti di Bab 35a.
-`.Round(100*time.Millisecond)` membulatkan durasinya ke sepersepuluh detik terdekat,
-supaya yang tercetak `1.5s`, bukan sesuatu seperti `1.502113s`.
+`time.Since(start)` dan `.Round` mengukur waktunya dan membulatkannya ke sepersepuluh
+detik, seperti di Bab 35a.
 
 Tiga pekerjaan masing-masing setengah detik memakan waktu satu setengah detik. Selama
 program menunggu `a.txt`, dia sama sekali tidak mengerjakan hal lain, padahal `b.txt` dan

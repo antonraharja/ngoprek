@@ -58,9 +58,8 @@ Output:
     Done  c.txt
     Took 1.5s
 
-`time.Since(start)` measures the time, as in Chapter 35a. `.Round(100*time.Millisecond)`
-rounds the duration to the nearest tenth of a second, so that it prints `1.5s`
-instead of something like `1.502113s`.
+`time.Since(start)` and `.Round` measure the time and round it to a tenth of a second,
+as in Chapter 35a.
 
 Three jobs of half a second each take one and a half seconds. While the program waits
 for `a.txt`, it does nothing else at all, although `b.txt` and `c.txt` could already
