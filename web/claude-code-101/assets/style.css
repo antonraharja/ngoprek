@@ -34,6 +34,7 @@
   --warn-label: #b3261e;
 
   --measure: 50rem;
+  --sidebar-w: 300px;
   --radius: 8px;
 }
 
@@ -57,7 +58,8 @@ html, body {
 ::selection { background: var(--accent-soft); }
 
 a:focus-visible,
-button:focus-visible {
+button:focus-visible,
+label[role="button"]:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
   border-radius: 3px;
@@ -65,15 +67,26 @@ button:focus-visible {
 
 .layout {
   display: grid;
-  grid-template-columns: 350px 1fr;
+  grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
   min-height: 100vh;
 }
 
 /* ---------- Sidebar ---------- */
 
-/* Burger + backdrop are mobile-only; hidden on desktop. */
+/* Burger + backdrop are mobile-only. The collapse and expand buttons are
+   desktop-only and shown by the min-width query below. */
 .nav-burger,
-.nav-backdrop { display: none; }
+.nav-backdrop,
+.nav-collapse,
+.nav-expand { display: none; }
+
+.sidebar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
 
 aside.sidebar {
   background: var(--sidebar-bg);
@@ -88,7 +101,6 @@ aside.sidebar {
 aside.sidebar a.home-link {
   font-size: 0.78rem;
   color: var(--muted);
-  margin-bottom: 0.5rem;
 }
 
 aside.sidebar a.home-link::before { content: "\2190\00a0"; }
@@ -188,9 +200,10 @@ aside.sidebar a:hover {
 }
 
 aside.sidebar a.current {
-  background: var(--accent);
-  color: #fff;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
   font-weight: 600;
+  box-shadow: inset 3px 0 0 var(--accent);
 }
 
 aside.sidebar ul ul {
@@ -205,7 +218,87 @@ aside.sidebar ul ul a {
 }
 
 aside.sidebar ul ul a:hover { color: var(--accent-strong); }
-aside.sidebar ul ul a.current { color: #fff; }
+aside.sidebar ul ul a.current { color: var(--accent-strong); }
+
+/* Desktop: the sidebar slides out to the left and the content column takes
+   the full width, centered. State is the #nav-collapse checkbox, restored
+   from localStorage before first paint. */
+@media (min-width: 941px) {
+  .layout { transition: grid-template-columns 0.25s ease; }
+
+  aside.sidebar {
+    width: var(--sidebar-w);
+    z-index: 5;
+    transition: transform 0.25s ease, visibility 0.25s;
+  }
+
+  .nav-collapse {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 2rem;
+    height: 2rem;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--bg);
+    cursor: pointer;
+    transition: background 0.12s ease, color 0.12s ease;
+  }
+  .nav-collapse:hover {
+    background: var(--accent-tint);
+    color: var(--accent-strong);
+  }
+
+  .nav-expand {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    position: fixed;
+    top: 0.7rem;
+    left: 0.7rem;
+    z-index: 30;
+    width: 2.6rem;
+    height: 2.6rem;
+    padding: 0.6rem;
+    background: var(--sidebar-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.2s ease, visibility 0.2s;
+  }
+  .nav-expand span {
+    display: block;
+    height: 2px;
+    width: 100%;
+    background: var(--fg-strong);
+    border-radius: 2px;
+  }
+  .nav-expand:hover { background: var(--accent-tint); }
+
+  #nav-collapse:checked ~ .layout {
+    grid-template-columns: 0 minmax(0, 1fr);
+  }
+  #nav-collapse:checked ~ .layout aside.sidebar {
+    transform: translateX(-100%);
+    visibility: hidden;
+  }
+  #nav-collapse:checked ~ .layout .nav-expand {
+    opacity: 1;
+    visibility: visible;
+  }
+}
+
+@media (min-width: 941px) and (prefers-reduced-motion: reduce) {
+  .layout,
+  aside.sidebar,
+  .nav-expand { transition: none; }
+}
 
 /* ---------- Main column ---------- */
 
@@ -216,7 +309,7 @@ main {
   width: 100%;
 }
 
-article { max-width: var(--measure); }
+article { max-width: var(--measure); margin: 0 auto; }
 
 main h1, main h2, main h3 {
   color: var(--fg-strong);
@@ -560,7 +653,7 @@ tbody tr:nth-child(even) { background: #fafcfb; }
     border-bottom: 1px solid var(--border);
   }
 
-  aside.sidebar a.home-link { margin-top: 0.5rem; }
+  .sidebar-head { margin-top: 0.5rem; }
 
   /* Touch target of at least 44px for the link back to the landing page. */
   aside.sidebar a.home-link {
