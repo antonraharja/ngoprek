@@ -70,8 +70,13 @@ The first program to check is the off-by-one loop of Chapter 22,
 array. Compiled normally, it printed `Total: 410` and looked fine.
 With AddressSanitizer:
 
-    $ gcc -std=c17 -Wall -Wextra -pedantic -g -fsanitize=address -o off-by-one exercises/22/04-off-by-one.c
-    $ ./off-by-one
+```bash
+gcc -std=c17 -Wall -Wextra -pedantic -g -fsanitize=address -o off-by-one exercises/22/04-off-by-one.c
+./off-by-one
+```
+
+Output:
+
     =================================================================
     ==195205==ERROR: AddressSanitizer: stack-buffer-overflow on address 0x74e2347f0034 at pc 0x5fa1b27ae481 bp 0x7fff0c0338b0 sp 0x7fff0c0338a0
     READ of size 4 at 0x74e2347f0034 thread T0
@@ -693,7 +698,12 @@ for it. In the GCC of this book's Ubuntu it is on by default. Run
 options go in the environment variable `ASAN_OPTIONS`, and
 `help=1` lists them all with their current values:
 
-    $ ASAN_OPTIONS=help=1 ./return-local
+```bash
+ASAN_OPTIONS=help=1 ./return-local
+```
+
+Output:
+
     ...
     	detect_stack_use_after_return
     		- Enables stack-use-after-return checking at run-time. (Current Value: true)
@@ -742,7 +752,12 @@ answer is 340), and neither run has a report: `total` is a real
 variable inside `sum`'s memory, so every access to it is allowed. With
 `-O2`, GCC finds it:
 
-    $ gcc -std=c17 -Wall -Wextra -pedantic -O2 -o uninitialised exercises/30/06-uninitialised.c
+```bash
+gcc -std=c17 -Wall -Wextra -pedantic -O2 -o uninitialised exercises/30/06-uninitialised.c
+```
+
+Output:
+
     exercises/30/06-uninitialised.c: In function 'sum':
     exercises/30/06-uninitialised.c:12:15: warning: 'total' may be used uninitialized [-Wmaybe-uninitialized]
        12 |         total += values[i];
@@ -792,8 +807,13 @@ compile line, and you can add `-g -fsanitize=address` whenever you test.
 A clean run under ASan prints nothing extra. Chapter 29's
 `read_line`, with input that makes the buffer grow five times:
 
-    $ gcc -std=c17 -Wall -Wextra -pedantic -g -fsanitize=address -o read-line exercises/29/07-read-line.c
-    $ (echo short; printf '%0300d\n' 0; echo; printf 'no newline at end') | ./read-line
+```bash
+gcc -std=c17 -Wall -Wextra -pedantic -g -fsanitize=address -o read-line exercises/29/07-read-line.c
+(echo short; printf '%0300d\n' 0; echo; printf 'no newline at end') | ./read-line
+```
+
+Output:
+
     1: 5 characters, starts "short"
     2: 300 characters, starts "0000000000"
     3: 0 characters, starts ""
@@ -897,7 +917,12 @@ four memory bugs. Run it with the test input from its header comment,
 fix the bug in the first report, run again, and repeat until the run
 ends with no report. Write down the kind of each bug as you go:
 
-    $ printf 'pear\napple\n\nwatermelon juice\npear\nfig\n' | ./sorted-lines
+```bash
+printf 'pear\napple\n\nwatermelon juice\npear\nfig\n' | ./sorted-lines
+```
+
+Output:
+
     apple
     fig
     pear

@@ -247,8 +247,13 @@ the bytes where `next` was. The loop read that bookkeeping as an
 address and passed it to `free`. With a different allocator, or a different node
 layout, the same bug could run without any sign. With AddressSanitizer:
 
-    $ gcc -std=c17 -Wall -Wextra -pedantic -g -fsanitize=address -o free-bug exercises/34/02-free-bug.c
-    $ ./free-bug
+```bash
+gcc -std=c17 -Wall -Wextra -pedantic -g -fsanitize=address -o free-bug exercises/34/02-free-bug.c
+./free-bug
+```
+
+Output:
+
     10 -> 20 -> 30 -> NULL
     =================================================================
     ==264568==ERROR: AddressSanitizer: heap-use-after-free on address 0x7bf945be0058 at pc 0x582588e1e4b8 bp 0x7ffeebc4dec0 sp 0x7ffeebc4deb0
@@ -382,7 +387,12 @@ int main(void) {
 }
 ```
 
-    $ printf '4\n8\nx\n15\n16\n' | ./append
+```bash
+printf '4\n8\nx\n15\n16\n' | ./append
+```
+
+Output:
+
     4 -> 8 -> 15 -> 16 -> NULL
 
 - **`struct list`** keeps the two pointers together, the way Chapter
@@ -617,8 +627,13 @@ The removals in `main` cover all four: the first node (3), a middle one
 (25), the last (42), and a value that is not there (8). A clean run
 under AddressSanitizer, no report and no leaks:
 
-    $ gcc -std=c17 -Wall -Wextra -pedantic -g -fsanitize=address -o find-remove exercises/34/05-find-remove.c
-    $ ./find-remove
+```bash
+gcc -std=c17 -Wall -Wextra -pedantic -g -fsanitize=address -o find-remove exercises/34/05-find-remove.c
+./find-remove
+```
+
+Output:
+
     3 -> 7 -> 19 -> 25 -> 42 -> NULL
     find 19: found, next is 25
     find 8: not found
@@ -749,7 +764,12 @@ non-empty one in a list, in the order typed, with a tail pointer. Each
 node owns a copy of its word (`copy_string`). Print the words with
 numbers, then free each word and each node:
 
-    $ printf 'apple\nbanana\n\ncherry tree\n' | ./word-list
+```bash
+printf 'apple\nbanana\n\ncherry tree\n' | ./word-list
+```
+
+Output:
+
     1. apple
     2. banana
     3. cherry tree
@@ -787,7 +807,12 @@ head, a tail and a count: `enqueue` adds at the tail, `dequeue` takes
 from the head, and neither walks the list. A number on a line joins the
 queue; `next` serves the one in front:
 
-    $ printf '5\n9\nnext\n2\nnext\nnext\nnext\n7\n4\nnext\n8\n' | ./queue
+```bash
+printf '5\n9\nnext\n2\nnext\nnext\nnext\n7\n4\nnext\n8\n' | ./queue
+```
+
+Output:
+
     Serving 5
     Serving 9
     Serving 2

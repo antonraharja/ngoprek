@@ -26,6 +26,18 @@ A program that, when run:
 A room description is the name, the description, the items lying there
 (only if there are any), and the exits:
 
+Input:
+
+```text
+go north
+take torch
+go east
+inv
+quit
+```
+
+Output:
+
     -- Forest Path --
     You are on a moss covered forest path. Birdsong drifts on the air.
     Exits: north

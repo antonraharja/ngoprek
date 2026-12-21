@@ -44,7 +44,12 @@ Aturannya:
 
 Satu permainan lengkap:
 
-    $ ./monster-battle
+```bash
+./monster-battle
+```
+
+Output:
+
     Monster Battle
     Your name: Keiko
     A Goblin appears!

@@ -73,13 +73,16 @@ virtualization". Setelah dinyalakan, jalankan `wsl --install` lagi.
 Ubuntu menginstal software dengan `apt`, package manager-nya. Mulai dari
 sini, semuanya diketik di jendela Ubuntu, bukan di PowerShell.
 
-Di buku ini, baris yang diawali `$ ` adalah perintah yang kamu ketik di
-terminal Ubuntu. `$` mewakili prompt (`budi@LAPTOP:~$`); jangan ikut
-diketik. Baris tanpa `$` adalah yang dicetak terminal sebagai balasan.
+Di buku ini, perintah untuk terminal Ubuntu ada di blok yang bisa kamu
+salin dan tempel apa adanya. Yang dicetak terminal sebagai balasan ada di
+bawah **Output:**. Yang kamu ketik ke program yang sudah berjalan ada di
+bawah **Input:**.
 
 1. Perbarui daftar paket yang tersedia di Ubuntu:
 
-        $ sudo apt update
+    ```bash
+    sudo apt update
+    ```
 
     `sudo` menjalankan perintah sebagai administrator. Pertama kali, `sudo`
     bertanya `[sudo] password for budi:`. Ketik password Linux dari langkah
@@ -87,7 +90,9 @@ diketik. Baris tanpa `$` adalah yang dicetak terminal sebagai balasan.
 
 2. Instal GCC:
 
-        $ sudo apt install build-essential
+    ```bash
+    sudo apt install build-essential
+    ```
 
     `build-essential` adalah paket yang membawa GCC, `make`, dan file yang
     dibutuhkan program C untuk di-compile. `apt` menampilkan daftar yang
@@ -97,13 +102,17 @@ diketik. Baris tanpa `$` adalah yang dicetak terminal sebagai balasan.
 
 3. Verifikasi instalasi:
 
-        $ gcc --version
+    ```bash
+    gcc --version
+    ```
 
     Kamu harusnya melihat beberapa baris. Baris pertama dimulai dengan
     `gcc (Ubuntu`, diikuti nomor versi. Lalu cek `make`, yang dipakai di
     Bab 40:
 
-        $ make --version
+    ```bash
+    make --version
+    ```
 
     Baris pertamanya dimulai dengan `GNU Make`. Kalau keduanya muncul, GCC
     sudah terinstal.
@@ -132,8 +141,13 @@ path folder dengan garis miring biasa, `/`, sedangkan Windows memakai `\`.
 
 Coba:
 
-    $ cd ~
-    $ pwd
+```bash
+cd ~
+pwd
+```
+
+Output:
+
     /home/budi
 
 Di terminal inilah kamu meng-compile program dengan `gcc` lalu
@@ -144,9 +158,14 @@ menjalankannya; output-nya muncul di jendela yang sama.
 Semua pekerjaan C di buku ini dilakukan di satu folder, `c-work`, di dalam
 home folder-mu. Buat folder itu lalu masuk ke dalamnya:
 
-    $ mkdir ~/c-work
-    $ cd ~/c-work
-    $ pwd
+```bash
+mkdir ~/c-work
+cd ~/c-work
+pwd
+```
+
+Output:
+
     /home/budi/c-work
 
 `mkdir` cukup sekali. Mulai sekarang, awali setiap sesi dengan
@@ -156,7 +175,9 @@ Folder ini ada di dalam sistem file Linux, bukan di drive `C:`. Untuk
 melihatnya dari Windows, buka File Explorer di `\\wsl$\Ubuntu\home\budi`,
 atau ketik ini di terminal Ubuntu saat berada di dalam folder itu:
 
-    $ explorer.exe .
+```bash
+explorer.exe .
+```
 
 `.` artinya "folder saat ini". Windows bisa membaca dan menyalin file di
 sana seperti di folder lain.
@@ -192,8 +213,10 @@ dan mengedit file di Ubuntu.
    perintah `code` dikenali.
 5. Di jendela Ubuntu yang baru, buka folder kerjamu di VS Code:
 
-        $ cd ~/c-work
-        $ code .
+    ```bash
+    cd ~/c-work
+    code .
+    ```
 
     Pertama kali, Ubuntu mengunduh bagian server kecil dari VS Code, yang
     makan waktu sebentar. Lalu VS Code terbuka dengan `c-work` di daftar
@@ -249,17 +272,29 @@ bisa kamu pakai sebagai ganti jendela Ubuntu yang terpisah.
    di `/home/budi/c-work`).
 4. Buka terminal (**Ctrl + `**) dan ketik:
 
-        $ gcc -std=c17 -Wall -Wextra -pedantic -o hello hello.c
+    ```bash
+    gcc -std=c17 -Wall -Wextra -pedantic -o hello hello.c
+    ```
 
     Kalau GCC tidak menemukan kesalahan, GCC tidak mencetak apa pun dan prompt
     muncul lagi. Sebuah file baru, `hello`, muncul di folder:
 
-        $ ls
+    ```bash
+    ls
+    ```
+
+    Output:
+
         hello  hello.c
 
 5. Jalankan program barunya:
 
-        $ ./hello
+    ```bash
+    ./hello
+    ```
+
+    Output:
+
         Hello, world!
 
 Kalau `Hello, world!` sudah muncul, seluruh persiapan berfungsi. `./` artinya
@@ -278,10 +313,12 @@ di browser Windows. File itu masuk ke folder Downloads Windows-mu. Salin ke
 `c-work` lalu ekstrak di sana. `unzip` belum terinstal di Ubuntu secara
 bawaan, jadi instal dulu (sekali saja):
 
-    $ sudo apt install unzip
-    $ cd ~/c-work
-    $ cp /mnt/c/Users/<nama>/Downloads/c-101-files.zip .
-    $ unzip c-101-files.zip
+```bash
+sudo apt install unzip
+cd ~/c-work
+cp /mnt/c/Users/<nama>/Downloads/c-101-files.zip .
+unzip c-101-files.zip
+```
 
 Ganti `<nama>` dengan nama user Windows-mu. Sekarang folder `c-work` berisi
 `exercises/` dan `projects/`.
@@ -307,8 +344,10 @@ sudah ada kalau kamu mengekstrak zip-nya. Untuk mengambil satu file saja,
 temukan file tersebut di bagian Exercises, unduh, lalu salin dari Downloads
 ke path yang sama di dalam `c-work`, buat dulu folder-nya kalau perlu:
 
-    $ mkdir -p ~/c-work/exercises/08/homework
-    $ cp /mnt/c/Users/<nama>/Downloads/01-annotate.c ~/c-work/exercises/08/homework/
+```bash
+mkdir -p ~/c-work/exercises/08/homework
+cp /mnt/c/Users/<nama>/Downloads/01-annotate.c ~/c-work/exercises/08/homework/
+```
 
 (`-p` membuat `mkdir` membuat setiap folder yang belum ada di path itu, dan
 diam saja kalau folder-nya sudah ada.) Jalankan setiap perintah dari folder
@@ -317,8 +356,10 @@ diam saja kalau folder-nya sudah ada.) Jalankan setiap perintah dari folder
 Komentar di bagian atas setiap file memberikan perintah untuk meng-compile-nya,
 misalnya:
 
-    $ gcc -std=c17 -Wall -Wextra -pedantic -o hello exercises/07/01-hello.c
-    $ ./hello
+```bash
+gcc -std=c17 -Wall -Wextra -pedantic -o hello exercises/07/01-hello.c
+./hello
+```
 
 ::: note
 Setiap file adalah program lengkap dengan `main`-nya sendiri. `gcc` hanya

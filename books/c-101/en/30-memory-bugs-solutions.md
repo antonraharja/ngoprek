@@ -399,7 +399,12 @@ right, so `count_vowels` works and the problem is in how the total is
 added up. ASan is silent because nothing is read outside a variable.
 With `-O2`:
 
-    $ gcc -std=c17 -Wall -Wextra -pedantic -O2 -o quiet-bug exercises/30/homework/04-quiet-bug.c
+```bash
+gcc -std=c17 -Wall -Wextra -pedantic -O2 -o quiet-bug exercises/30/homework/04-quiet-bug.c
+```
+
+Output:
+
     exercises/30/homework/04-quiet-bug.c: In function 'main':
     exercises/30/homework/04-quiet-bug.c:35:15: warning: 'total' is used uninitialized [-Wuninitialized]
        35 |         total += vowels;
@@ -675,7 +680,12 @@ int main(void) {
 }
 ```
 
-    $ printf 'pear\napple\n\nwatermelon juice\npear\nfig\n' | ./sorted-lines
+```bash
+printf 'pear\napple\n\nwatermelon juice\npear\nfig\n' | ./sorted-lines
+```
+
+Output:
+
     apple
     fig
     pear

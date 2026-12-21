@@ -119,7 +119,12 @@ int main(void) {
 }
 ```
 
-    $ printf '(a[1] + b) * c\n{[}]\nf(x))\nif (a[i] {\n' | ./brackets
+```bash
+printf '(a[1] + b) * c\n{[}]\nf(x))\nif (a[i] {\n' | ./brackets
+```
+
+Output:
+
     (a[1] + b) * c: balanced
     {[}]: '}' at column 3 does not match '['
     f(x)): ')' at column 5 has no opening bracket
@@ -547,7 +552,12 @@ int main(void) {
 }
 ```
 
-    $ ./test-queue
+```bash
+./test-queue
+```
+
+Output:
+
     All queue tests passed.
 
 **Common mistakes.**
@@ -777,12 +787,23 @@ read-only (`t->entries` cannot be changed), but not the entries that
 `t->entries` points to. `const` does not reach through a pointer
 member. Because `find_entry` is `static`, this stays inside the module.
 
-    $ printf 'Ana\nBudi\nAna\nKeiko\n\nBudi\nAna\n' | ./votes
+```bash
+printf 'Ana\nBudi\nAna\nKeiko\n\nBudi\nAna\n' | ./votes
+```
+
+Output:
+
     Ana      3
     Budi     2
     Keiko    1
     6 votes for 3 names
-    $ ./test-tally
+
+```bash
+./test-tally
+```
+
+Output:
+
     All tally tests passed.
 
 **Common mistakes.**

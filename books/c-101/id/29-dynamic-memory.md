@@ -765,7 +765,12 @@ Satu kali jalan dengan input dari `printf`, di mana `%0300d` mencetak
 angka 0 yang diisi nol sampai 300 karakter, dan baris terakhir tidak
 punya `\n`:
 
-    $ (echo short; printf '%0300d\n' 0; echo; printf 'no newline at end') | ./read-line
+```bash
+(echo short; printf '%0300d\n' 0; echo; printf 'no newline at end') | ./read-line
+```
+
+Output:
+
     1: 5 characters, starts "short"
     2: 300 characters, starts "0000000000"
     3: 0 characters, starts ""

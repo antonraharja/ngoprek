@@ -71,8 +71,13 @@ Program pertama yang diperiksa adalah loop off-by-one dari Bab 22,
 berisi lima elemen. Di-compile biasa, program itu mencetak
 `Total: 410` dan terlihat baik-baik saja. Dengan AddressSanitizer:
 
-    $ gcc -std=c17 -Wall -Wextra -pedantic -g -fsanitize=address -o off-by-one exercises/22/04-off-by-one.c
-    $ ./off-by-one
+```bash
+gcc -std=c17 -Wall -Wextra -pedantic -g -fsanitize=address -o off-by-one exercises/22/04-off-by-one.c
+./off-by-one
+```
+
+Output:
+
     =================================================================
     ==195205==ERROR: AddressSanitizer: stack-buffer-overflow on address 0x74e2347f0034 at pc 0x5fa1b27ae481 bp 0x7fff0c0338b0 sp 0x7fff0c0338a0
     READ of size 4 at 0x74e2347f0034 thread T0
@@ -708,7 +713,12 @@ run-time untuknya. Di GCC pada Ubuntu buku ini, opsi itu menyala secara
 default. Opsi run-time ditaruh di environment variable `ASAN_OPTIONS`,
 dan `help=1` menampilkan semuanya beserta nilainya saat ini:
 
-    $ ASAN_OPTIONS=help=1 ./return-local
+```bash
+ASAN_OPTIONS=help=1 ./return-local
+```
+
+Output:
+
     ...
     	detect_stack_use_after_return
     		- Enables stack-use-after-return checking at run-time. (Current Value: true)
@@ -758,7 +768,12 @@ Keduanya salah (jawabannya 340), dan tidak satu pun punya laporan:
 `total` adalah variabel sungguhan di dalam memori `sum`, jadi setiap
 akses ke sana diizinkan. Dengan `-O2`, GCC menemukannya:
 
-    $ gcc -std=c17 -Wall -Wextra -pedantic -O2 -o uninitialised exercises/30/06-uninitialised.c
+```bash
+gcc -std=c17 -Wall -Wextra -pedantic -O2 -o uninitialised exercises/30/06-uninitialised.c
+```
+
+Output:
+
     exercises/30/06-uninitialised.c: In function 'sum':
     exercises/30/06-uninitialised.c:12:15: warning: 'total' may be used uninitialized [-Wmaybe-uninitialized]
        12 |         total += values[i];
@@ -810,8 +825,13 @@ Jalan yang bersih di bawah ASan tidak mencetak apa pun tambahan.
 `read_line` dari Bab 29, dengan input yang membuat buffer-nya membesar
 lima kali:
 
-    $ gcc -std=c17 -Wall -Wextra -pedantic -g -fsanitize=address -o read-line exercises/29/07-read-line.c
-    $ (echo short; printf '%0300d\n' 0; echo; printf 'no newline at end') | ./read-line
+```bash
+gcc -std=c17 -Wall -Wextra -pedantic -g -fsanitize=address -o read-line exercises/29/07-read-line.c
+(echo short; printf '%0300d\n' 0; echo; printf 'no newline at end') | ./read-line
+```
+
+Output:
+
     1: 5 characters, starts "short"
     2: 300 characters, starts "0000000000"
     3: 0 characters, starts ""
@@ -920,7 +940,12 @@ Jalankan dengan input test dari komentar header-nya, perbaiki bug di
 laporan pertama, jalankan lagi, dan ulangi sampai jalannya berakhir
 tanpa laporan. Catat jenis setiap bug sambil jalan:
 
-    $ printf 'pear\napple\n\nwatermelon juice\npear\nfig\n' | ./sorted-lines
+```bash
+printf 'pear\napple\n\nwatermelon juice\npear\nfig\n' | ./sorted-lines
+```
+
+Output:
+
     apple
     fig
     pear

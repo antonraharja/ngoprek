@@ -450,6 +450,24 @@ int main(void) {
 
 A session, ended with a blank line:
 
+Input:
+
+```text
+pop
+push 3
+push 8
+push 1
+show
+pop
+push 4
+push 9
+push 2
+show
+hello
+```
+
+Output:
+
     A stack of up to 4 numbers.
     > pop
     Stack is empty.

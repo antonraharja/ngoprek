@@ -44,37 +44,72 @@ Aturannya:
 
 Sebuah sesi dengan alat yang sudah jadi, di folder-nya:
 
-    $ make
+```bash
+make
+```
+
+Output:
+
     gcc -std=c17 -Wall -Wextra -pedantic -MMD -MP -g -fsanitize=address -c -o main.o main.c
     gcc -std=c17 -Wall -Wextra -pedantic -MMD -MP -g -fsanitize=address -c -o task_list.o task_list.c
     gcc -std=c17 -Wall -Wextra -pedantic -MMD -MP -g -fsanitize=address -c -o storage.o storage.c
     gcc -std=c17 -Wall -Wextra -pedantic -MMD -MP -g -fsanitize=address -c -o read_line.o read_line.c
     gcc -std=c17 -Wall -Wextra -pedantic -MMD -MP -g -fsanitize=address -c -o parse.o parse.c
     gcc -g -fsanitize=address -o todo main.o task_list.o storage.o read_line.o parse.o 
-    $ ./todo add "buy milk"
-    $ ./todo add "call Arif"
-    $ ./todo add "water the plants"
-    $ ./todo list
+
+```bash
+./todo add "buy milk"
+./todo add "call Arif"
+./todo add "water the plants"
+./todo list
+```
+
+Output:
+
       1 [ ] buy milk
       2 [ ] call Arif
       3 [ ] water the plants
-    $ ./todo done 2
-    $ ./todo list
+
+```bash
+./todo done 2
+./todo list
+```
+
+Output:
+
       1 [ ] buy milk
       2 [x] call Arif
       3 [ ] water the plants
-    $ cat todo.txt
+
+```bash
+cat todo.txt
+```
+
+Output:
+
     todo|buy milk
     done|call Arif
     todo|water the plants
-    $ ./todo remove 1
-    $ ./todo list
+
+```bash
+./todo remove 1
+./todo list
+```
+
+Output:
+
       1 [x] call Arif
       2 [ ] water the plants
-    $ ./todo add "pay the electricity bill"
-    $ ./todo done 2
-    $ ./todo clear-done
-    $ ./todo list
+
+```bash
+./todo add "pay the electricity bill"
+./todo done 2
+./todo clear-done
+./todo list
+```
+
+Output:
+
       1 [ ] pay the electricity bill
 
 Setiap kali dijalankan, ia adalah program yang terpisah: ia memuat
@@ -84,19 +119,54 @@ satu jalannya program ke berikutnya hanya karena ada di file.
 
 Dan kesalahan-kesalahannya:
 
-    $ ./todo done 5
+```bash
+./todo done 5
+```
+
+Output:
+
     todo: task 5: no such task
-    $ echo $?
+
+```bash
+echo $?
+```
+
+Output:
+
     1
-    $ ./todo done two
+
+```bash
+./todo done two
+```
+
+Output:
+
     todo: two: not a task number
-    $ ./todo add buy bread
+
+```bash
+./todo add buy bread
+```
+
+Output:
+
     todo: add: needs one argument, the text in quotes
     usage: ./todo [-f FILE] COMMAND [ARGUMENT]
-    $ ./todo fly
+
+```bash
+./todo fly
+```
+
+Output:
+
     todo: fly: unknown command
     usage: ./todo [-f FILE] COMMAND [ARGUMENT]
-    $ ./todo
+
+```bash
+./todo
+```
+
+Output:
+
     usage: ./todo [-f FILE] COMMAND [ARGUMENT]
 
 `add buy bread` tanpa tanda kutip sampai ke program sebagai dua
@@ -105,7 +175,12 @@ apakah maksudmu satu tugas atau dua.
 
 Bantuannya, dan daftar kedua di file lain:
 
-    $ ./todo --help
+```bash
+./todo --help
+```
+
+Output:
+
     usage: ./todo [-f FILE] COMMAND [ARGUMENT]
     Keeps a to-do list in a text file.
     Commands:
@@ -117,10 +192,22 @@ Bantuannya, dan daftar kedua di file lain:
     Options:
       -f FILE      the task file (default: todo.txt in the current folder)
       --help       show this help
-    $ ./todo -f work.txt add "send the report"
-    $ ./todo -f work.txt list
+
+```bash
+./todo -f work.txt add "send the report"
+./todo -f work.txt list
+```
+
+Output:
+
       1 [ ] send the report
-    $ ./todo list
+
+```bash
+./todo list
+```
+
+Output:
+
       1 [ ] pay the electricity bill
 
 ## File tugas
@@ -142,7 +229,12 @@ Kamu bisa membuka file-nya di VS Code dan mengubahnya. Kalau kamu
 merusak sebuah baris, `todo` menolak bekerja dengan file itu dan
 menyebutkan letak masalahnya, sebagai `path:line:` dari Bab 36:
 
-    $ ./todo -f bad.txt list
+```bash
+./todo -f bad.txt list
+```
+
+Output:
+
     todo: bad.txt:2: state is not todo or done
 
 ## Susunan file
@@ -206,14 +298,24 @@ header, `main.c`, `read_line.c`, `parse.c`, modul check, test-test dan
 Setiap fungsi yang belum selesai mengembalikan nilai gagal: `false`,
 `0`, atau `NULL` dengan pesan `TODO`. Jadi alatnya langsung berhenti:
 
-    $ ./todo list
+```bash
+./todo list
+```
+
+Output:
+
     todo: todo.txt: TODO: storage_load is not written yet
 
 Dan `make test` menunjukkan sejauh mana kamu sudah sampai. Di starter,
 program test pertama gagal di 48 dari 66 pemeriksaannya, dan `make`
 berhenti di situ, karena sebuah perintah di recipe-nya gagal (Bab 40):
 
-    $ make test
+```bash
+make test
+```
+
+Output:
+
     ...
     ./test-task-list
     test_task_list.c:24: check failed: task_text_is_valid("buy milk")
@@ -335,7 +437,12 @@ file ke disk lain.
 
 Salah satu cara membuat penyimpanan gagal adalah folder yang tidak ada:
 
-    $ ./todo -f no-such-folder/todo.txt add "x"
+```bash
+./todo -f no-such-folder/todo.txt add "x"
+```
+
+Output:
+
     todo: no-such-folder/todo.txt.tmp: No such file or directory
 
 ## Langkah demi langkah
@@ -446,7 +553,12 @@ rentangnya. `parse_int` menerima `" 1"`, dengan spasi di depan
 `make test` menjalankan tiga hal, berurutan, dan berhenti di yang
 pertama gagal:
 
-    $ make test
+```bash
+make test
+```
+
+Output:
+
     ...
     ./test-task-list
     All 66 checks passed.
@@ -542,7 +654,12 @@ Karena semuanya di-build dengan AddressSanitizer, setiap test juga
 memeriksa memori. Hilangkan `free` untuk teks di `task_list_remove_at`,
 dan setiap pemeriksaan tetap lulus, tapi jalannya tidak:
 
-    $ make test
+```bash
+make test
+```
+
+Output:
+
     ...
     ./test-task-list
     All 66 checks passed.

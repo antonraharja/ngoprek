@@ -42,37 +42,72 @@ The rules:
 
 A session with the finished tool, in its folder:
 
-    $ make
+```bash
+make
+```
+
+Output:
+
     gcc -std=c17 -Wall -Wextra -pedantic -MMD -MP -g -fsanitize=address -c -o main.o main.c
     gcc -std=c17 -Wall -Wextra -pedantic -MMD -MP -g -fsanitize=address -c -o task_list.o task_list.c
     gcc -std=c17 -Wall -Wextra -pedantic -MMD -MP -g -fsanitize=address -c -o storage.o storage.c
     gcc -std=c17 -Wall -Wextra -pedantic -MMD -MP -g -fsanitize=address -c -o read_line.o read_line.c
     gcc -std=c17 -Wall -Wextra -pedantic -MMD -MP -g -fsanitize=address -c -o parse.o parse.c
     gcc -g -fsanitize=address -o todo main.o task_list.o storage.o read_line.o parse.o 
-    $ ./todo add "buy milk"
-    $ ./todo add "call Arif"
-    $ ./todo add "water the plants"
-    $ ./todo list
+
+```bash
+./todo add "buy milk"
+./todo add "call Arif"
+./todo add "water the plants"
+./todo list
+```
+
+Output:
+
       1 [ ] buy milk
       2 [ ] call Arif
       3 [ ] water the plants
-    $ ./todo done 2
-    $ ./todo list
+
+```bash
+./todo done 2
+./todo list
+```
+
+Output:
+
       1 [ ] buy milk
       2 [x] call Arif
       3 [ ] water the plants
-    $ cat todo.txt
+
+```bash
+cat todo.txt
+```
+
+Output:
+
     todo|buy milk
     done|call Arif
     todo|water the plants
-    $ ./todo remove 1
-    $ ./todo list
+
+```bash
+./todo remove 1
+./todo list
+```
+
+Output:
+
       1 [x] call Arif
       2 [ ] water the plants
-    $ ./todo add "pay the electricity bill"
-    $ ./todo done 2
-    $ ./todo clear-done
-    $ ./todo list
+
+```bash
+./todo add "pay the electricity bill"
+./todo done 2
+./todo clear-done
+./todo list
+```
+
+Output:
+
       1 [ ] pay the electricity bill
 
 Each run is a separate program: it loads `todo.txt`, does one command,
@@ -81,19 +116,54 @@ survives between runs only because it is in the file.
 
 And the mistakes:
 
-    $ ./todo done 5
+```bash
+./todo done 5
+```
+
+Output:
+
     todo: task 5: no such task
-    $ echo $?
+
+```bash
+echo $?
+```
+
+Output:
+
     1
-    $ ./todo done two
+
+```bash
+./todo done two
+```
+
+Output:
+
     todo: two: not a task number
-    $ ./todo add buy bread
+
+```bash
+./todo add buy bread
+```
+
+Output:
+
     todo: add: needs one argument, the text in quotes
     usage: ./todo [-f FILE] COMMAND [ARGUMENT]
-    $ ./todo fly
+
+```bash
+./todo fly
+```
+
+Output:
+
     todo: fly: unknown command
     usage: ./todo [-f FILE] COMMAND [ARGUMENT]
-    $ ./todo
+
+```bash
+./todo
+```
+
+Output:
+
     usage: ./todo [-f FILE] COMMAND [ARGUMENT]
 
 `add buy bread` without quotes reaches the program as two arguments,
@@ -102,7 +172,12 @@ whether you meant one task or two.
 
 The help, and a second list in another file:
 
-    $ ./todo --help
+```bash
+./todo --help
+```
+
+Output:
+
     usage: ./todo [-f FILE] COMMAND [ARGUMENT]
     Keeps a to-do list in a text file.
     Commands:
@@ -114,10 +189,22 @@ The help, and a second list in another file:
     Options:
       -f FILE      the task file (default: todo.txt in the current folder)
       --help       show this help
-    $ ./todo -f work.txt add "send the report"
-    $ ./todo -f work.txt list
+
+```bash
+./todo -f work.txt add "send the report"
+./todo -f work.txt list
+```
+
+Output:
+
       1 [ ] send the report
-    $ ./todo list
+
+```bash
+./todo list
+```
+
+Output:
+
       1 [ ] pay the electricity bill
 
 ## The task file
@@ -138,7 +225,12 @@ You can open the file in VS Code and change it. If you break a line,
 `todo` refuses to work with the file and says where the problem is,
 as `path:line:` from Chapter 36:
 
-    $ ./todo -f bad.txt list
+```bash
+./todo -f bad.txt list
+```
+
+Output:
+
     todo: bad.txt:2: state is not todo or done
 
 ## File layout
@@ -201,14 +293,24 @@ The starter compiles without warnings and runs. All headers, `main.c`,
 Each unfinished function returns a failure value: `false`, `0`, or
 `NULL` with a `TODO` message. So the tool stops at once:
 
-    $ ./todo list
+```bash
+./todo list
+```
+
+Output:
+
     todo: todo.txt: TODO: storage_load is not written yet
 
 And `make test` shows how far you are. In the starter, the first test
 program fails 48 of its 66 checks, and `make` stops there, because a
 command in the recipe failed (Chapter 40):
 
-    $ make test
+```bash
+make test
+```
+
+Output:
+
     ...
     ./test-task-list
     test_task_list.c:24: check failed: task_text_is_valid("buy milk")
@@ -325,7 +427,12 @@ is untouched. Both files are in the same folder, which matters:
 
 One way to make a save fail is a folder that does not exist:
 
-    $ ./todo -f no-such-folder/todo.txt add "x"
+```bash
+./todo -f no-such-folder/todo.txt add "x"
+```
+
+Output:
+
     todo: no-such-folder/todo.txt.tmp: No such file or directory
 
 ## Step by step
@@ -431,7 +538,12 @@ an `int`. A number below 1 or above the count is `no such task`.
 `make test` runs three things, in order, and stops at the first that
 fails:
 
-    $ make test
+```bash
+make test
+```
+
+Output:
+
     ...
     ./test-task-list
     All 66 checks passed.
@@ -524,7 +636,12 @@ Since everything is built with AddressSanitizer, every test also checks
 memory. Leave out the `free` of the text in `task_list_remove_at`, and
 every check still passes, but the run does not:
 
-    $ make test
+```bash
+make test
+```
+
+Output:
+
     ...
     ./test-task-list
     All 66 checks passed.

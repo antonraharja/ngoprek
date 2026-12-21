@@ -381,7 +381,12 @@ byte b = 200;
 Selama ini kamu sudah memakai dua typedef dari library C. Output
 preprocessor dari Bab 25 menunjukkannya:
 
-    $ gcc -std=c17 -E -P exercises/33/01-enum.c | grep -E ' (size_t|FILE);$'
+```bash
+gcc -std=c17 -E -P exercises/33/01-enum.c | grep -E ' (size_t|FILE);$'
+```
+
+Output:
+
     typedef long unsigned int size_t;
     typedef struct _IO_FILE FILE;
 
@@ -860,7 +865,12 @@ simbol-simbolnya, dan fungsi-fungsinya sebagai
 `typedef int (*operation_fn)(int a, int b);`. `main` tidak boleh berisi
 switch atau if-chain atas simbol:
 
-    $ printf '7 * 6\n10 / 4\n5 ^ 2\n8 / 0\nhello\n3 - 9\n' | ./calculator
+```bash
+printf '7 * 6\n10 / 4\n5 ^ 2\n8 / 0\nhello\n3 - 9\n' | ./calculator
+```
+
+Output:
+
     7 * 6 = 42
     10 / 4 = 2
     Unknown operator '^'.

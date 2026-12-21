@@ -45,8 +45,13 @@ dengan `Makefile`-nya sendiri.
 Sampai sekarang setiap perintah di buku ini dijalankan dari
 `~/c-work`. Di bab ini, masuk dulu ke folder contohnya:
 
-    $ cd exercises/40/01-first-makefile
-    $ ls
+```bash
+cd exercises/40/01-first-makefile
+ls
+```
+
+Output:
+
     Makefile  main.c  parse.c  parse.h
 
 Program dan object file yang di-build `make` muncul di folder itu, di
@@ -100,16 +105,32 @@ sum: main.c parse.c parse.h
 
 Jalankan:
 
-    $ make
+```bash
+make
+```
+
+Output:
+
     gcc -std=c17 -Wall -Wextra -pedantic -o sum main.c parse.c
-    $ printf '5\n7\n' | ./sum
+
+```bash
+printf '5\n7\n' | ./sum
+```
+
+Output:
+
     12
 
 `make` tanpa nama mem-build target dari rule pertama di file, dan
 mencetak setiap baris recipe sebelum menjalankannya. Jalankan sekali
 lagi:
 
-    $ make
+```bash
+make
+```
+
+Output:
+
     make: 'sum' is up to date.
 
 Tidak ada yang di-compile. Inilah inti `make`: setiap file punya waktu
@@ -120,8 +141,13 @@ source, jadi ia up to date. Simpan `main.c` di editor, atau ubah
 waktunya dengan `touch`, yang mengatur waktu perubahan file menjadi
 sekarang tanpa mengubah isinya:
 
-    $ touch main.c
-    $ make
+```bash
+touch main.c
+make
+```
+
+Output:
+
     gcc -std=c17 -Wall -Wextra -pedantic -o sum main.c parse.c
 
 `main.c` sekarang lebih baru daripada `sum`, jadi `make` menjalankan
@@ -133,7 +159,12 @@ recipe-nya lagi.
 38). Hapus `;` sesudah `sum += number` di `main.c` lalu jalankan
 `make`:
 
-    $ make
+```bash
+make
+```
+
+Output:
+
     gcc -std=c17 -Wall -Wextra -pedantic -o sum main.c parse.c
     main.c: In function 'main':
     main.c:30:22: error: expected ';' before '}' token
@@ -143,7 +174,13 @@ recipe-nya lagi.
        31 |     }
           |     ~
     make: *** [Makefile:5: sum] Error 1
-    $ echo $?
+
+```bash
+echo $?
+```
+
+Output:
+
     2
 
 Error-nya dari GCC, seperti di Bab 10. Path-nya sekarang `main.c`,
@@ -159,7 +196,12 @@ Baris recipe harus diawali karakter tab, bukan spasi. Ini aturan `make`
 yang pernah menjebak semua orang. Ganti tab sebelum `gcc` dengan empat
 spasi lalu jalankan `make`:
 
-    $ make
+```bash
+make
+```
+
+Output:
+
     Makefile:5: *** missing separator.  Stop.
 
 `make` membaca baris yang diawali spasi sebagai rule atau variabel
@@ -195,7 +237,12 @@ sum: main.c parse.c parse.h
 teksnya sebelum perintah dijalankan. `make` mencetak perintah setelah
 penggantian, jadi output-nya sama seperti sebelumnya:
 
-    $ make
+```bash
+make
+```
+
+Output:
+
     gcc -std=c17 -Wall -Wextra -pedantic -o sum main.c parse.c
 
 Nama-nama ini adalah konvensi yang diikuti hampir setiap `Makefile` C,
@@ -209,7 +256,12 @@ dan rule bawaan `make` sendiri juga memakainya:
 
 Variabel bisa diatur di command line, yang menang atas `Makefile`:
 
-    $ make -B CFLAGS=-O2
+```bash
+make -B CFLAGS=-O2
+```
+
+Output:
+
     gcc -O2 -o sum main.c parse.c
 
 `-B` mem-build semuanya, juga yang sudah up to date. Tanpanya, `make`
@@ -243,12 +295,23 @@ Rule-rule itu membentuk rantai. Untuk mem-build `sum`, `make` butuh
 memeriksa keduanya lebih dulu, beserta prerequisite-nya, lalu bekerja
 naik kembali:
 
-    $ make
+```bash
+make
+```
+
+Output:
+
     gcc -std=c17 -Wall -Wextra -pedantic -c -o main.o main.c
     gcc -std=c17 -Wall -Wextra -pedantic -c -o parse.o parse.c
     gcc -o sum main.o parse.o
-    $ touch main.c
-    $ make
+
+```bash
+touch main.c
+make
+```
+
+Output:
+
     gcc -std=c17 -Wall -Wextra -pedantic -c -o main.o main.c
     gcc -o sum main.o parse.o
 
@@ -354,15 +417,38 @@ mendaftar keduanya: `all: sum other`.
 semua yang di-build `make`, supaya `make` berikutnya mulai dari nol.
 `rm -f` tidak protes soal file yang tidak ada.
 
-    $ make
+```bash
+make
+```
+
+Output:
+
     gcc -std=c17 -Wall -Wextra -pedantic -c -o main.o main.c
     gcc -std=c17 -Wall -Wextra -pedantic -c -o parse.o parse.c
     gcc -o sum main.o parse.o
-    $ make
+
+```bash
+make
+```
+
+Output:
+
     make: Nothing to be done for 'all'.
-    $ make clean
+
+```bash
+make clean
+```
+
+Output:
+
     rm -f sum *.o
-    $ ls
+
+```bash
+ls
+```
+
+Output:
+
     Makefile  main.c  parse.c  parse.h
 
 `make clean` menyebut sebuah target. `make sum` atau `make parse.o`
@@ -392,8 +478,13 @@ file-nya.
 menjalankan satu pun. Ia menunjukkan biaya sebuah perubahan sebelum
 kamu membayarnya:
 
-    $ touch main.c
-    $ make -n
+```bash
+touch main.c
+make -n
+```
+
+Output:
+
     gcc -std=c17 -Wall -Wextra -pedantic -c -o main.o main.c
     gcc -o sum main.o parse.o
 
@@ -413,8 +504,13 @@ Setiap perubahan membuat kumpulan file yang berbeda menjadi usang. Di
 | `parse.h` | `main.o` dan `parse.o` | `sum` |
 | tidak ada | tidak ada | tidak ada |
 
-    $ touch parse.h
-    $ make
+```bash
+touch parse.h
+make
+```
+
+Output:
+
     gcc -std=c17 -Wall -Wextra -pedantic -c -o main.o main.c
     gcc -std=c17 -Wall -Wextra -pedantic -c -o parse.o parse.c
     gcc -o sum main.o parse.o
@@ -466,10 +562,21 @@ di depannya membuatnya diam kalau file-nya tidak ada, yang terjadi
 sebelum build pertama. Setelah `make`, folder itu punya `main.d` dan
 `parse.d`:
 
-    $ cat main.d
+```bash
+cat main.d
+```
+
+Output:
+
     main.o: main.c parse.h
     parse.h:
-    $ cat parse.d
+
+```bash
+cat parse.d
+```
+
+Output:
+
     parse.o: parse.c parse.h
     parse.h:
 
@@ -535,7 +642,12 @@ file-nya sendiri. `parse.o` ada di kedua daftar, dan di-compile sekali.
 Target `test` bergantung pada kedua program, jadi keduanya di-build
 lebih dulu, dan recipe-nya menjalankan test:
 
-    $ make test
+```bash
+make test
+```
+
+Output:
+
     gcc -std=c17 -Wall -Wextra -pedantic -MMD -MP -g -fsanitize=address -c -o main.o main.c
     gcc -std=c17 -Wall -Wextra -pedantic -MMD -MP -g -fsanitize=address -c -o parse.o parse.c
     gcc -g -fsanitize=address -o sum main.o parse.o
@@ -565,7 +677,12 @@ dan `run-tests.sh` berakhir dengan `exit 1`. Untuk itulah Bab 39
 membuat exit status. Hapus pemeriksaan `if (*end != '\0')` dari
 `parse.c`, seperti di Bab 39, lalu jalankan test-nya:
 
-    $ make test
+```bash
+make test
+```
+
+Output:
+
     gcc -std=c17 -Wall -Wextra -pedantic -MMD -MP -g -fsanitize=address -c -o parse.o parse.c
     gcc -g -fsanitize=address -o sum main.o parse.o
     gcc -g -fsanitize=address -o test-parse test_parse.o parse.o check.o
@@ -586,7 +703,12 @@ sisanya tidak layak dijalankan. Kembalikan pemeriksaan itu. Lalu,
 seperti di Bab 39, jadikan `sum` sebuah `int` di `main.c` dan cetak
 dengan `%d`:
 
-    $ make test
+```bash
+make test
+```
+
+Output:
+
     gcc -std=c17 -Wall -Wextra -pedantic -MMD -MP -g -fsanitize=address -c -o main.o main.c
     gcc -std=c17 -Wall -Wextra -pedantic -MMD -MP -g -fsanitize=address -c -o parse.o parse.c
     gcc -g -fsanitize=address -o sum main.o parse.o
@@ -636,11 +758,28 @@ Untuk build tanpa AddressSanitizer, untuk program yang berjalan dengan
 kecepatan penuh, atur variabel itu menjadi kosong di command line. Tapi
 `make clean` dulu, dan lihat alasannya:
 
-    $ make SANITIZE=
+```bash
+make SANITIZE=
+```
+
+Output:
+
     make: Nothing to be done for 'all'.
-    $ make clean
+
+```bash
+make clean
+```
+
+Output:
+
     rm -f sum test-parse *.o *.d
-    $ make SANITIZE=
+
+```bash
+make SANITIZE=
+```
+
+Output:
+
     gcc -std=c17 -Wall -Wextra -pedantic -MMD -MP  -c -o main.o main.c
     gcc -std=c17 -Wall -Wextra -pedantic -MMD -MP  -c -o parse.o parse.c
     gcc  -o sum main.o parse.o
@@ -662,9 +801,20 @@ Kedua object file `sum` tidak saling bergantung, jadi keduanya bisa
 di-compile bersamaan. `make -j4` menjalankan sampai empat recipe
 sekaligus, di beberapa core prosesor:
 
-    $ make clean
+```bash
+make clean
+```
+
+Output:
+
     rm -f sum test-parse *.o *.d
-    $ make -j4 test
+
+```bash
+make -j4 test
+```
+
+Output:
+
     gcc -std=c17 -Wall -Wextra -pedantic -MMD -MP -g -fsanitize=address -c -o main.o main.c
     gcc -std=c17 -Wall -Wextra -pedantic -MMD -MP -g -fsanitize=address -c -o parse.o parse.c
     gcc -std=c17 -Wall -Wextra -pedantic -MMD -MP -g -fsanitize=address -c -o test_parse.o test_parse.c

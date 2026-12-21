@@ -73,13 +73,16 @@ again.
 Ubuntu installs software with `apt`, its package manager. Everything
 from here on is typed in the Ubuntu window, not in PowerShell.
 
-In this book, a line that starts with `$ ` is a command you type in the
-Ubuntu terminal. The `$` stands for the prompt (`budi@LAPTOP:~$`); do not
-type it. Lines without `$` are what the terminal prints back.
+In this book, commands for the Ubuntu terminal are in blocks that you
+can copy and paste as they are. What the terminal prints back follows
+under **Output:**. What you type into a program that is already running
+is under **Input:**.
 
 1. Update Ubuntu's list of available packages:
 
-        $ sudo apt update
+    ```bash
+    sudo apt update
+    ```
 
     `sudo` runs a command as administrator. The first time, it asks
     `[sudo] password for budi:`. Type the Linux password from step 1
@@ -87,7 +90,9 @@ type it. Lines without `$` are what the terminal prints back.
 
 2. Install GCC:
 
-        $ sudo apt install build-essential
+    ```bash
+    sudo apt install build-essential
+    ```
 
     `build-essential` is a package that brings GCC, `make`, and the
     files C programs need to compile. `apt` lists what it is about to
@@ -97,13 +102,17 @@ type it. Lines without `$` are what the terminal prints back.
 
 3. Verify the install:
 
-        $ gcc --version
+    ```bash
+    gcc --version
+    ```
 
     You should see a few lines. The first starts with `gcc (Ubuntu`,
     followed by the version number. Then check `make`, which Chapter 40
     uses:
 
-        $ make --version
+    ```bash
+    make --version
+    ```
 
     The first line starts with `GNU Make`. If you see both, GCC is
     installed.
@@ -132,8 +141,13 @@ folder paths with forward slashes, `/`, where Windows uses `\`.
 
 Try them:
 
-    $ cd ~
-    $ pwd
+```bash
+cd ~
+pwd
+```
+
+Output:
+
     /home/budi
 
 The terminal is where you compile a program with `gcc` and then run it;
@@ -144,9 +158,14 @@ its output appears in the same window.
 All the C work in this book happens in one folder, `c-work`, in your
 home folder. Create it and move into it:
 
-    $ mkdir ~/c-work
-    $ cd ~/c-work
-    $ pwd
+```bash
+mkdir ~/c-work
+cd ~/c-work
+pwd
+```
+
+Output:
+
     /home/budi/c-work
 
 `mkdir` is needed only once. From now on, start each session with
@@ -156,7 +175,9 @@ This folder is inside the Linux file system, not on drive `C:`. To see
 it from Windows, open File Explorer at `\\wsl$\Ubuntu\home\budi`, or type
 this in the Ubuntu terminal while inside the folder:
 
-    $ explorer.exe .
+```bash
+explorer.exe .
+```
 
 The `.` means "the current folder". Windows can read and copy files
 there like in any other folder.
@@ -195,8 +216,10 @@ in Ubuntu.
    that it sees the `code` command.
 5. In the new Ubuntu window, open your working folder in VS Code:
 
-        $ cd ~/c-work
-        $ code .
+    ```bash
+    cd ~/c-work
+    code .
+    ```
 
     The first time, Ubuntu downloads a small server part of VS Code,
     which takes a moment. VS Code then opens with `c-work` in the file
@@ -251,17 +274,29 @@ it instead of the separate Ubuntu window.
    starts in `/home/budi/c-work`).
 4. Open the terminal (**Ctrl + `**) and type:
 
-        $ gcc -std=c17 -Wall -Wextra -pedantic -o hello hello.c
+    ```bash
+    gcc -std=c17 -Wall -Wextra -pedantic -o hello hello.c
+    ```
 
     If GCC finds nothing wrong, it prints nothing and the prompt comes
     back. A new file, `hello`, appears in the folder:
 
-        $ ls
+    ```bash
+    ls
+    ```
+
+    Output:
+
         hello  hello.c
 
 5. Run the new program:
 
-        $ ./hello
+    ```bash
+    ./hello
+    ```
+
+    Output:
+
         Hello, world!
 
 If you see `Hello, world!`, the whole setup is working. `./` means "the
@@ -279,10 +314,12 @@ in your Windows browser. It lands in your Windows Downloads folder.
 Copy it into `c-work` and unpack it there. `unzip` is not installed in
 Ubuntu by default, so install it first (once):
 
-    $ sudo apt install unzip
-    $ cd ~/c-work
-    $ cp /mnt/c/Users/<name>/Downloads/c-101-files.zip .
-    $ unzip c-101-files.zip
+```bash
+sudo apt install unzip
+cd ~/c-work
+cp /mnt/c/Users/<name>/Downloads/c-101-files.zip .
+unzip c-101-files.zip
+```
 
 Replace `<name>` with your Windows user name. Your `c-work` folder now
 holds `exercises/` and `projects/`.
@@ -310,8 +347,10 @@ instead, find it in the Exercises section, download it, and copy it from
 Downloads into the same path inside `c-work`, creating the folders
 first if needed:
 
-    $ mkdir -p ~/c-work/exercises/08/homework
-    $ cp /mnt/c/Users/<name>/Downloads/01-annotate.c ~/c-work/exercises/08/homework/
+```bash
+mkdir -p ~/c-work/exercises/08/homework
+cp /mnt/c/Users/<name>/Downloads/01-annotate.c ~/c-work/exercises/08/homework/
+```
 
 (`-p` makes `mkdir` create every missing folder on the path, and say
 nothing if they already exist.) Run every command from the `c-work`
@@ -320,8 +359,10 @@ folder, which is where the VS Code terminal starts.
 The comment at the top of each file gives the command that compiles it,
 for example:
 
-    $ gcc -std=c17 -Wall -Wextra -pedantic -o hello exercises/07/01-hello.c
-    $ ./hello
+```bash
+gcc -std=c17 -Wall -Wextra -pedantic -o hello exercises/07/01-hello.c
+./hello
+```
 
 ::: note
 Each file is a complete program with its own `main`. `gcc` compiles only

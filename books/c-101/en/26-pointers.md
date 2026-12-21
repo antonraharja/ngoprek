@@ -857,6 +857,18 @@ end and takes them off from the end. Write
 and `bool pop(int values[], size_t *count, int *value)`, then handle the
 commands `push N`, `pop` and `show`:
 
+Input:
+
+```text
+pop
+push 3
+push 8
+show
+pop
+```
+
+Output:
+
     A stack of up to 4 numbers.
     > pop
     Stack is empty.

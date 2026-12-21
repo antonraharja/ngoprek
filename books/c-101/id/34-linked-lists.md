@@ -251,8 +251,13 @@ catatan itu sebagai alamat dan mengirimkannya ke `free`. Dengan
 allocator lain, atau susunan node yang lain, bug yang sama bisa
 berjalan tanpa tanda apa pun. Dengan AddressSanitizer:
 
-    $ gcc -std=c17 -Wall -Wextra -pedantic -g -fsanitize=address -o free-bug exercises/34/02-free-bug.c
-    $ ./free-bug
+```bash
+gcc -std=c17 -Wall -Wextra -pedantic -g -fsanitize=address -o free-bug exercises/34/02-free-bug.c
+./free-bug
+```
+
+Output:
+
     10 -> 20 -> 30 -> NULL
     =================================================================
     ==264568==ERROR: AddressSanitizer: heap-use-after-free on address 0x7bf945be0058 at pc 0x582588e1e4b8 bp 0x7ffeebc4dec0 sp 0x7ffeebc4deb0
@@ -386,7 +391,12 @@ int main(void) {
 }
 ```
 
-    $ printf '4\n8\nx\n15\n16\n' | ./append
+```bash
+printf '4\n8\nx\n15\n16\n' | ./append
+```
+
+Output:
+
     4 -> 8 -> 15 -> 16 -> NULL
 
 - **`struct list`** menyatukan kedua pointer, seperti `struct int_list`
@@ -623,8 +633,13 @@ Penghapusan di `main` mencakup keempatnya: node pertama (3), node di
 tengah (25), node terakhir (42), dan nilai yang tidak ada (8). Jalan
 yang bersih di bawah AddressSanitizer, tanpa laporan dan tanpa leak:
 
-    $ gcc -std=c17 -Wall -Wextra -pedantic -g -fsanitize=address -o find-remove exercises/34/05-find-remove.c
-    $ ./find-remove
+```bash
+gcc -std=c17 -Wall -Wextra -pedantic -g -fsanitize=address -o find-remove exercises/34/05-find-remove.c
+./find-remove
+```
+
+Output:
+
     3 -> 7 -> 19 -> 25 -> 42 -> NULL
     find 19: found, next is 25
     find 8: not found
@@ -759,7 +774,12 @@ pointer tail. Setiap node memiliki salinan kata-nya sendiri
 (`copy_string`). Cetak kata-katanya dengan nomor, lalu bebaskan setiap
 kata dan setiap node:
 
-    $ printf 'apple\nbanana\n\ncherry tree\n' | ./word-list
+```bash
+printf 'apple\nbanana\n\ncherry tree\n' | ./word-list
+```
+
+Output:
+
     1. apple
     2. banana
     3. cherry tree
@@ -797,7 +817,12 @@ dengan head, tail dan count: `enqueue` menambah di tail, `dequeue`
 mengambil dari head, dan keduanya tidak menelusuri list. Angka di
 sebuah baris masuk antrean; `next` melayani yang paling depan:
 
-    $ printf '5\n9\nnext\n2\nnext\nnext\nnext\n7\n4\nnext\n8\n' | ./queue
+```bash
+printf '5\n9\nnext\n2\nnext\nnext\nnext\n7\n4\nnext\n8\n' | ./queue
+```
+
+Output:
+
     Serving 5
     Serving 9
     Serving 2

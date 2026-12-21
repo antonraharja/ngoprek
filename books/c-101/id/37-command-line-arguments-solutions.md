@@ -60,14 +60,37 @@ int main(int argc, char *argv[]) {
 }
 ```
 
-    $ ./sum 3 4 5
+```bash
+./sum 3 4 5
+```
+
+Output:
+
     12
-    $ ./sum 10 -2.5 x
+
+```bash
+./sum 10 -2.5 x
+```
+
+Output:
+
     sum: not a whole number: -2.5
-    $ ./sum; echo $?
+
+```bash
+./sum; echo $?
+```
+
+Output:
+
     usage: ./sum NUMBER...
     1
-    $ ./sum 2147483647 1
+
+```bash
+./sum 2147483647 1
+```
+
+Output:
+
     2147483648
 
 Yang dilaporkan `-2.5`, bukan `x`, karena program berhenti di argumen
@@ -181,13 +204,30 @@ int main(int argc, char *argv[]) {
 }
 ```
 
-    $ ./wc exercises/36/poem.txt exercises/36/stock.txt
+```bash
+./wc exercises/36/poem.txt exercises/36/stock.txt
+```
+
+Output:
+
           9      43     208 exercises/36/poem.txt
           6      10      91 exercises/36/stock.txt
          15      53     299 total
-    $ printf 'a b\nc\n' | ./wc
+
+```bash
+printf 'a b\nc\n' | ./wc
+```
+
+Output:
+
           2       3       6
-    $ ./wc exercises/36/poem.txt nothing.txt; echo $?
+
+```bash
+./wc exercises/36/poem.txt nothing.txt; echo $?
+```
+
+Output:
+
           9      43     208 exercises/36/poem.txt
     wc: nothing.txt: No such file or directory
           9      43     208 total
@@ -309,12 +349,29 @@ int main(int argc, char *argv[]) {
 }
 ```
 
-    $ ./find-text -i RAIN exercises/36/poem.txt exercises/36/stock.txt
+```bash
+./find-text -i RAIN exercises/36/poem.txt exercises/36/stock.txt
+```
+
+Output:
+
     exercises/36/poem.txt:1: Rain on the tin roof,
-    $ ./find-text small exercises/36/poem.txt exercises/36/stock.txt
+
+```bash
+./find-text small exercises/36/poem.txt exercises/36/stock.txt
+```
+
+Output:
+
     exercises/36/poem.txt:5: small rivers down the glass.
     exercises/36/poem.txt:9: a small piece of the sky.
-    $ ./find-text the; echo $?
+
+```bash
+./find-text the; echo $?
+```
+
+Output:
+
     usage: ./find-text [-i] TEXT FILE...
     1
 
@@ -391,9 +448,20 @@ int main(int argc, char *argv[]) {
 }
 ```
 
-    $ ./shout hello "big world"
+```bash
+./shout hello "big world"
+```
+
+Output:
+
     HELLO BIG WORLD
-    $ ./shout; echo $?
+
+```bash
+./shout; echo $?
+```
+
+Output:
+
     usage: ./shout WORD...
     1
 
@@ -484,21 +552,44 @@ int main(int argc, char *argv[]) {
 Program lengkapnya ada di
 `exercises/37/homework/solutions/05-word-freq.c`.
 
-    $ ./word-freq -n 5 projects/05-word-frequency/sample.txt
+```bash
+./word-freq -n 5 projects/05-word-frequency/sample.txt
+```
+
+Output:
+
     182 words, 105 different
      1. the          29
      2. and          9
      3. in           5
      4. river        5
      5. a            4
-    $ printf "The cat and the dog\n" | ./word-freq -n 2
+
+```bash
+printf "The cat and the dog\n" | ./word-freq -n 2
+```
+
+Output:
+
     5 words, 4 different
      1. the          2
      2. and          1
-    $ ./word-freq -n 3 nothing.txt; echo $?
+
+```bash
+./word-freq -n 3 nothing.txt; echo $?
+```
+
+Output:
+
     word-freq: nothing.txt: No such file or directory
     1
-    $ ./word-freq -n 3 a b
+
+```bash
+./word-freq -n 3 a b
+```
+
+Output:
+
     usage: ./word-freq [-n COUNT] [FILE]
 
 Tanpa argumen, `./word-freq < projects/05-word-frequency/sample.txt`

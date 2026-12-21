@@ -367,24 +367,53 @@ int main(void) {
 
 Tiga kali jalan, lalu file yang berisi sebuah kata:
 
-    $ ./scores
+```bash
+./scores
+```
+
+Output:
+
     New score: 80
     Scores: [80] (1 used, capacity 4)
     Average: 80.0
-    $ ./scores
+
+```bash
+./scores
+```
+
+Output:
+
     New score: 92
     Scores: [80, 92] (2 used, capacity 4)
     Average: 86.0
-    $ ./scores
+
+```bash
+./scores
+```
+
+Output:
+
     New score: 71
     Scores: [80, 92, 71] (3 used, capacity 4)
     Average: 81.0
-    $ cat score-list.txt
+
+```bash
+cat score-list.txt
+```
+
+Output:
+
     80
     92
     71
-    $ echo abc > score-list.txt
-    $ ./scores
+
+```bash
+echo abc > score-list.txt
+./scores
+```
+
+Output:
+
     score-list.txt:1: not a number: abc
 
 `echo abc > score-list.txt` mengganti file-nya dengan satu baris,
@@ -490,7 +519,12 @@ Di terminal:
 
 Dan dengan `stderr` dibuang:
 
-    $ ./grades 2> /dev/null
+```bash
+./grades 2> /dev/null
+```
+
+Output:
+
     Ana       82
     Budi      75
     Rina      68
@@ -629,9 +663,16 @@ int main(void) {
 }
 ```
 
+Output:
+
     Wrote 9 lines to poem-numbered.txt.
 
-    $ cat poem-numbered.txt
+```bash
+cat poem-numbered.txt
+```
+
+Output:
+
       1  Rain on the tin roof,
       2  a kettle starts to sing,
       3  the cat goes to the window

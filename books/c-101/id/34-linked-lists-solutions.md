@@ -256,7 +256,12 @@ int main(void) {
 }
 ```
 
-    $ printf 'apple\nbanana\n\ncherry tree\n' | ./word-list
+```bash
+printf 'apple\nbanana\n\ncherry tree\n' | ./word-list
+```
+
+Output:
+
     1. apple
     2. banana
     3. cherry tree
@@ -784,7 +789,12 @@ int main(void) {
 }
 ```
 
-    $ printf '5\n9\nnext\n2\nnext\nnext\nnext\n7\n4\nnext\n8\n' | ./queue
+```bash
+printf '5\n9\nnext\n2\nnext\nnext\nnext\n7\n4\nnext\n8\n' | ./queue
+```
+
+Output:
+
     Serving 5
     Serving 9
     Serving 2

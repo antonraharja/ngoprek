@@ -22,13 +22,23 @@ what the compiler would get; `-P` leaves out GCC's line markers. From
 your `c-work` folder, count the lines that `exercises/07/01-hello.c`
 becomes:
 
-    $ gcc -E -P exercises/07/01-hello.c | wc -l
+```bash
+gcc -E -P exercises/07/01-hello.c | wc -l
+```
+
+Output:
+
     311
 
 The file has 10 lines. The other 300 or so come from `stdio.h`. `tail`
 shows the end, where your own code is:
 
-    $ gcc -E -P exercises/07/01-hello.c | tail -n 6
+```bash
+gcc -E -P exercises/07/01-hello.c | tail -n 6
+```
+
+Output:
+
     extern int __overflow (FILE *, int);
 
     int main(void) {
@@ -41,7 +51,12 @@ The comments are gone too: the preprocessor removes them. Most of those
 the parameters and the return type of a function, without its body. This
 is the one for `printf`:
 
-    $ gcc -E -P exercises/07/01-hello.c | grep "int printf ("
+```bash
+gcc -E -P exercises/07/01-hello.c | grep "int printf ("
+```
+
+Output:
+
     extern int printf (const char *__restrict __format, ...);
 
 It is a prototype, the same kind you wrote in Chapter 21, only harder to
@@ -352,12 +367,23 @@ them separately. `-c` means "compile only, do not link". It writes an
 **object file** with the same name and `.o` at the end, in the folder
 you are in:
 
-    $ gcc -std=c17 -Wall -Wextra -pedantic -c exercises/25/02-dice/dice.c
-    $ gcc -std=c17 -Wall -Wextra -pedantic -c exercises/25/02-dice/main.c
-    $ ls *.o
+```bash
+gcc -std=c17 -Wall -Wextra -pedantic -c exercises/25/02-dice/dice.c
+gcc -std=c17 -Wall -Wextra -pedantic -c exercises/25/02-dice/main.c
+ls *.o
+```
+
+Output:
+
     dice.o  main.o
-    $ gcc -o dice main.o dice.o
-    $ ./dice
+
+```bash
+gcc -o dice main.o dice.o
+./dice
+```
+
+Output:
+
     One six-sided die: 6
     Two six-sided dice: 12
     One twenty-sided die: 15

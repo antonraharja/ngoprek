@@ -98,7 +98,12 @@ Output:
 Nilai-nilainya tidak ada di layar. Mereka ada di file baru,
 `scores.txt`, di folder tempat kamu menjalankan program:
 
-    $ cat scores.txt
+```bash
+cat scores.txt
+```
+
+Output:
+
     Name   Score
     Ana       82
     Budi      75
@@ -224,7 +229,12 @@ jendela yang sama, jadi terlihat mirip. Bedanya terlihat saat output
 dikirim ke tempat lain. `>` mengirim `stdout` ke sebuah file, dan
 `stderr` tetap sampai ke layar:
 
-    $ ./open-error > /dev/null
+```bash
+./open-error > /dev/null
+```
+
+Output:
+
     fopen("missing.txt", "r"): errno 2, No such file or directory
     fopen("no-such-folder/notes.txt", "w"): errno 2, No such file or directory
     fopen("/etc/shadow", "r"): errno 13, Permission denied
@@ -233,7 +243,12 @@ dikirim ke tempat lain. `>` mengirim `stdout` ke sebuah file, dan
 `/dev/null` adalah file yang membuang semua yang ditulis ke sana, jadi
 satu baris di `stdout` hilang. `2>` justru mengirim `stderr` ke file:
 
-    $ ./open-error 2> errors.txt
+```bash
+./open-error 2> errors.txt
+```
+
+Output:
+
     fopen("exercises/36/poem.txt", "r"): opened
 
 Saat seseorang menyimpan hasil program dengan `>`, pesan error yang
@@ -385,7 +400,12 @@ bedanya, dan pencarian `Ana` gagal tanpa alasan yang terlihat. `cat -A`
 menunjukkan karakter yang tersembunyi: `^M` adalah `'\r'`, dan `$`
 menandai akhir baris.
 
-    $ cat -A crlf.txt
+```bash
+cat -A crlf.txt
+```
+
+Output:
+
     Ana^M$
     Budi^M$
 
@@ -554,13 +574,36 @@ int main(void) {
 
 Tiga kali jalan:
 
-    $ ./append
+```bash
+./append
+```
+
+Output:
+
     This is run 1.
-    $ ./append
+
+```bash
+./append
+```
+
+Output:
+
     This is run 2.
-    $ ./append
+
+```bash
+./append
+```
+
+Output:
+
     This is run 3.
-    $ cat runs.txt
+
+```bash
+cat runs.txt
+```
+
+Output:
+
     Run 1
     Run 2
     Run 3
@@ -585,8 +628,13 @@ program, dan bukan folder file `.c`-nya. Semua contoh dijalankan dari
 `~/c-work`, jadi `exercises/36/poem.txt` ditemukan. Jalankan program
 yang sama dari folder lain dan file itu tidak ditemukan:
 
-    $ cd exercises
-    $ ../read-lines
+```bash
+cd exercises
+../read-lines
+```
+
+Output:
+
     exercises/36/poem.txt: No such file or directory
 
 `../read-lines` menjalankan program di folder di atas, tapi working
@@ -611,8 +659,13 @@ Shell membuka file-nya dan menghubungkannya ke `stdin` program;
 program tidak tahu bahwa ada file yang terlibat. `>` melakukan hal
 yang sama untuk `stdout`:
 
-    $ ./read-lines > lines.txt
-    $ head -n 3 lines.txt
+```bash
+./read-lines > lines.txt
+head -n 3 lines.txt
+```
+
+Output:
+
      1: Rain on the tin roof,
      2: a kettle starts to sing,
      3: the cat goes to the window
@@ -631,8 +684,13 @@ versi kecilnya.
 `>>` menambah di akhir, seperti mode `"a"`. `>` mengosongkan file
 sebelum program mulai, bahkan kalau programnya lalu gagal:
 
-    $ cd exercises
-    $ ../read-lines > lines.txt
+```bash
+cd exercises
+../read-lines > lines.txt
+```
+
+Output:
+
     exercises/36/poem.txt: No such file or directory
 
 Sesudahnya ada `lines.txt` kosong di folder `exercises`.
@@ -882,7 +940,12 @@ Output:
 
 Dan file yang ditulisnya, dengan beras 10 lebih banyak:
 
-    $ cat stock-saved.txt
+```bash
+cat stock-saved.txt
+```
+
+Output:
+
     rice|22|1.25
     cooking oil|4|2.80
     eggs (box of 10)|7|1.90
@@ -1003,11 +1066,22 @@ Buka `exercises/36/homework/03-scores.c`. Tulis `list_load` dan
 baris. File yang belum ada adalah daftar kosong, bukan error. Setiap
 kali jalan menambah satu nilai:
 
-    $ ./scores
+```bash
+./scores
+```
+
+Output:
+
     New score: 80
     Scores: [80] (1 used, capacity 4)
     Average: 80.0
-    $ ./scores
+
+```bash
+./scores
+```
+
+Output:
+
     New score: 92
     Scores: [80, 92] (2 used, capacity 4)
     Average: 86.0

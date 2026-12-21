@@ -49,7 +49,12 @@ int main(int argc, char *argv[]) {
 
 Dijalankan dengan tiga argumen:
 
-    $ ./args hello "two words" 42
+```bash
+./args hello "two words" 42
+```
+
+Output:
+
     argc = 4
     argv[0] = "./args"
     argv[1] = "hello"
@@ -59,7 +64,12 @@ Dijalankan dengan tiga argumen:
 
 Dan tanpa argumen:
 
-    $ ./args
+```bash
+./args
+```
+
+Output:
+
     argc = 1
     argv[0] = "./args"
     argv[1] = NULL
@@ -91,7 +101,12 @@ Program yang tidak menerima argumen tetap memakai `int main(void)`.
 Shell, bukan programmu, yang memotong baris perintah menjadi argumen.
 Spasi memisahkannya, dan tanda kutip menyatukan kata-kata:
 
-    $ ./args "it's" '$HOME' "$HOME" exercises/36/*.txt
+```bash
+./args "it's" '$HOME' "$HOME" exercises/36/*.txt
+```
+
+Output:
+
     argc = 6
     argv[0] = "./args"
     argv[1] = "it's"
@@ -112,7 +127,12 @@ Spasi memisahkannya, dan tanda kutip menyatukan kata-kata:
   Program tidak pernah melihat `*`-nya. Kalau dikutip, ia tetap apa
   adanya:
 
-      $ ./args 'exercises/36/*.txt'
+  ```bash
+  ./args 'exercises/36/*.txt'
+  ```
+
+  Output:
+
       argc = 2
       argv[0] = "./args"
       argv[1] = "exercises/36/*.txt"
@@ -153,10 +173,21 @@ int main(int argc, char *argv[]) {
 
 Dua kali jalan:
 
-    $ ./greet Ana "Budi Santoso"
+```bash
+./greet Ana "Budi Santoso"
+```
+
+Output:
+
     Hello, Ana!
     Hello, Budi Santoso!
-    $ ./greet
+
+```bash
+./greet
+```
+
+Output:
+
     usage: ./greet NAME...
 
 - **Baris usage** mengikuti bentuk alat-alat lain: kata dalam huruf
@@ -177,20 +208,42 @@ mengatakan bahwa nilai selain 0 memberi tahu siapa pun yang menjalankan
 program bahwa program itu tidak menyelesaikan tugasnya. Di shell, `$?`
 berisi status perintah terakhir:
 
-    $ ./greet; echo $?
+```bash
+./greet; echo $?
+```
+
+Output:
+
     usage: ./greet NAME...
     1
-    $ ./greet Ana > /dev/null; echo $?
+
+```bash
+./greet Ana > /dev/null; echo $?
+```
+
+Output:
+
     0
 
 `;` menjalankan dua perintah satu sesudah yang lain. `&&` menjalankan
 yang kedua hanya kalau yang pertama berhasil, dan begitulah script
 memakai status:
 
-    $ ./greet Ana && echo "greet worked"
+```bash
+./greet Ana && echo "greet worked"
+```
+
+Output:
+
     Hello, Ana!
     greet worked
-    $ ./greet && echo "greet worked"
+
+```bash
+./greet && echo "greet worked"
+```
+
+Output:
+
     usage: ./greet NAME...
 
 Bab 38 melanjutkan tentang exit status: nilai apa yang dipakai alat,
@@ -242,9 +295,12 @@ int main(int argc, char *argv[]) {
 }
 ```
 
+```bash
+./numbers 42 -7 abc 12abc 3.5 " 8 " ""
+```
+
 Output:
 
-    $ ./numbers 42 -7 abc 12abc 3.5 " 8 " ""
     42       atoi:  42   parse_int: 42
     -7       atoi:  -7   parse_int: -7
     abc      atoi:   0   parse_int: not a whole number
@@ -381,24 +437,53 @@ int main(int argc, char *argv[]) {
 
 Beberapa kali jalan:
 
-    $ ./repeat hello
+```bash
+./repeat hello
+```
+
+Output:
+
     hello
     hello
-    $ ./repeat -n 3 -u hello world
+
+```bash
+./repeat -n 3 -u hello world
+```
+
+Output:
+
     HELLO WORLD
     HELLO WORLD
     HELLO WORLD
-    $ ./repeat --help
+
+```bash
+./repeat --help
+```
+
+Output:
+
     usage: ./repeat [-n COUNT] [-u] WORD...
     Prints the words COUNT times (default 2).
       -n COUNT  how many times, 1 to 100
       -u        in upper case
       --help    show this help
-    $ ./repeat -x hi; echo $?
+
+```bash
+./repeat -x hi; echo $?
+```
+
+Output:
+
     ./repeat: unknown option: -x
     usage: ./repeat [-n COUNT] [-u] WORD...
     1
-    $ ./repeat -n abc hi
+
+```bash
+./repeat -n abc hi
+```
+
+Output:
+
     ./repeat: -n: not a number from 1 to 100: abc
 
 - **Loop-nya membaca opsi selama argumennya diawali `-`.**
@@ -423,7 +508,12 @@ Beberapa kali jalan:
 Dua hal yang tidak dilakukan pengurai buatan sendiri ini. Kata yang
 diawali `-`, seperti `-5`, dianggap opsi:
 
-    $ ./repeat -n 2 -5 degrees
+```bash
+./repeat -n 2 -5 degrees
+```
+
+Output:
+
     ./repeat: unknown option: -5
     usage: ./repeat [-n COUNT] [-u] WORD...
 
@@ -511,18 +601,41 @@ int main(int argc, char *argv[]) {
 
 Beberapa kali jalan:
 
-    $ ./count-lines exercises/36/poem.txt exercises/36/stock.txt
+```bash
+./count-lines exercises/36/poem.txt exercises/36/stock.txt
+```
+
+Output:
+
          9 exercises/36/poem.txt
          6 exercises/36/stock.txt
         15 total
-    $ ./count-lines exercises/36/poem.txt nothing.txt; echo $?
+
+```bash
+./count-lines exercises/36/poem.txt nothing.txt; echo $?
+```
+
+Output:
+
          9 exercises/36/poem.txt
     count-lines: nothing.txt: No such file or directory
          9 total
     1
-    $ ./count-lines < exercises/36/poem.txt
+
+```bash
+./count-lines < exercises/36/poem.txt
+```
+
+Output:
+
     9
-    $ printf 'one\ntwo\nthree' | ./count-lines
+
+```bash
+printf 'one\ntwo\nthree' | ./count-lines
+```
+
+Output:
+
     3
 
 - **Tanpa nama file berarti `stdin`.** `count_lines` menerima
@@ -631,7 +744,12 @@ int main(int argc, char *argv[]) {
 
 Beberapa kali jalan:
 
-    $ ./head -n 3 exercises/36/poem.txt exercises/36/stock.txt
+```bash
+./head -n 3 exercises/36/poem.txt exercises/36/stock.txt
+```
+
+Output:
+
     ==> exercises/36/poem.txt <==
     Rain on the tin roof,
     a kettle starts to sing,
@@ -641,10 +759,22 @@ Beberapa kali jalan:
     rice|12|1.25
     cooking oil|4|2.80
     eggs (box of 10)|7|1.90
-    $ ./head -n 2 < exercises/36/stock.txt
+
+```bash
+./head -n 2 < exercises/36/stock.txt
+```
+
+Output:
+
     rice|12|1.25
     cooking oil|4|2.80
-    $ ./head -n x; echo $?
+
+```bash
+./head -n x; echo $?
+```
+
+Output:
+
     usage: ./head [-n COUNT] [FILE...]
     1
 
@@ -682,7 +812,12 @@ ada:
 
 Tantangan bab ini menyatukannya:
 
-    $ ./word-freq -n 5 projects/05-word-frequency/sample.txt
+```bash
+./word-freq -n 5 projects/05-word-frequency/sample.txt
+```
+
+Output:
+
     182 words, 105 different
      1. the          29
      2. and          9
@@ -704,9 +839,20 @@ Buka `exercises/37/homework/01-sum.c`. Jumlahkan bilangan bulat yang
 diberikan sebagai argumen. Baris usage kalau tidak ada argumen, dan
 pesan yang menyebut argumen yang salah:
 
-    $ ./sum 3 4 5
+```bash
+./sum 3 4 5
+```
+
+Output:
+
     12
-    $ ./sum 10 -2.5 x
+
+```bash
+./sum 10 -2.5 x
+```
+
+Output:
+
     sum: not a whole number: -2.5
 
 ### Soal 2 — Menghitung baris, kata dan byte
@@ -715,7 +861,12 @@ Buka `exercises/37/homework/02-wc.c`. Tulis `wc` kecil: baris, kata dan
 byte untuk setiap file, total untuk beberapa file, dan `stdin` kalau
 tidak ada file:
 
-    $ ./wc exercises/36/poem.txt exercises/36/stock.txt
+```bash
+./wc exercises/36/poem.txt exercises/36/stock.txt
+```
+
+Output:
+
           9      43     208 exercises/36/poem.txt
           6      10      91 exercises/36/stock.txt
          15      53     299 total
@@ -727,7 +878,12 @@ Buka `exercises/37/homework/03-find-text.c`. Tulis
 mengandung `TEXT` sebagai `NAME:NUMBER: LINE`. `-i` mengabaikan huruf
 besar dan kecil:
 
-    $ ./find-text -i RAIN exercises/36/poem.txt exercises/36/stock.txt
+```bash
+./find-text -i RAIN exercises/36/poem.txt exercises/36/stock.txt
+```
+
+Output:
+
     exercises/36/poem.txt:1: Rain on the tin roof,
 
 ### Soal 4 — Perbaiki shout
@@ -738,9 +894,20 @@ di pengecekan yang tidak pernah terpicu, dan dua ada di mana dan
 bagaimana ia melaporkan penggunaan yang salah. Perbaiki supaya ia
 mencetak:
 
-    $ ./shout hello "big world"
+```bash
+./shout hello "big world"
+```
+
+Output:
+
     HELLO BIG WORLD
-    $ ./shout; echo $?
+
+```bash
+./shout; echo $?
+```
+
+Output:
+
     usage: ./shout WORD...
     1
 

@@ -369,7 +369,12 @@ byte b = 200;
 You have used two typedefs from the C library all along. The
 preprocessor output of Chapter 25 shows them:
 
-    $ gcc -std=c17 -E -P exercises/33/01-enum.c | grep -E ' (size_t|FILE);$'
+```bash
+gcc -std=c17 -E -P exercises/33/01-enum.c | grep -E ' (size_t|FILE);$'
+```
+
+Output:
+
     typedef long unsigned int size_t;
     typedef struct _IO_FILE FILE;
 
@@ -843,7 +848,12 @@ a function each, and two tables indexed by the enum: the symbols, and
 the functions as `typedef int (*operation_fn)(int a, int b);`. `main`
 must not contain a switch or an if-chain over the symbols:
 
-    $ printf '7 * 6\n10 / 4\n5 ^ 2\n8 / 0\nhello\n3 - 9\n' | ./calculator
+```bash
+printf '7 * 6\n10 / 4\n5 ^ 2\n8 / 0\nhello\n3 - 9\n' | ./calculator
+```
+
+Output:
+
     7 * 6 = 42
     10 / 4 = 2
     Unknown operator '^'.
