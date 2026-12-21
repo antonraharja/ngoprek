@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.2.1] - 2026-12-21
+
+### Changed
+
+- Terminal examples are split into copyable blocks: commands in `bash`
+  blocks without the `$ ` prompt, so they can be pasted and run as they
+  are, and what they print in a separate block under "Output:".
+
 ## [1.2.0] - 2026-12-20
 
 ### Added

@@ -53,8 +53,13 @@ walks through this setup, tab by tab.
 A branch can be checked out in only one worktree at a time. In the main
 folder:
 
+```bash
+git switch utc-note
+```
+
+Output:
+
 ```text
-$ git switch utc-note
 fatal: 'utc-note' is already used by worktree at '/home/ana/snipbox-utc'
 ```
 
@@ -63,14 +68,35 @@ fatal: 'utc-note' is already used by worktree at '/home/ana/snipbox-utc'
 A worktree gets the committed files of its branch, nothing else. Files
 that `.gitignore` excludes stay where they were:
 
+```bash
+git status --short --ignored
+```
+
+Output:
+
 ```text
-$ git status --short --ignored
 !! .env
 !! snipbox.db
-$ git worktree add ../snipbox-feature -b feature
+```
+
+```bash
+git worktree add ../snipbox-feature -b feature
+```
+
+Output:
+
+```text
 Preparing worktree (new branch 'feature')
 HEAD is now at 0612eea Merge branch 'password-bytes'
-$ ls -a ../snipbox-feature
+```
+
+```bash
+ls -a ../snipbox-feature
+```
+
+Output:
+
+```text
 . .. .git .gitignore app.go auth.go go.mod go.sum handlers.go handlers_test.go main.go static store.go store_test.go templates
 ```
 
@@ -192,8 +218,13 @@ them.
 - **The tasks touch the same lines.** Two sessions renamed the same
   link. The merge:
 
+  ```bash
+  git merge raw-link-text
+  ```
+
+  Output:
+
   ```text
-  $ git merge raw-link-text
   Auto-merging templates/view.html
   CONFLICT (content): Merge conflict in templates/view.html
   Automatic merge failed; fix conflicts and then commit the result.
@@ -225,8 +256,13 @@ are off by default; see the documentation before using them.
 
 Each worktree ended with a commit on its own branch:
 
+```bash
+git log --oneline --all --graph
+```
+
+Output:
+
 ```text
-$ git log --oneline --all --graph
 * b62ffb8 Say bytes in the password label
 | * 8b724c6 Show UTC after snippet times
 |/
@@ -237,34 +273,65 @@ Merge one branch at a time, in the main folder, and run the tests after
 each merge. The two changes were each tested alone; together they have
 never run:
 
+```bash
+git merge utc-note
+```
+
+Output:
+
 ```text
-$ git merge utc-note
 Updating b602fae..8b724c6
 Fast-forward
  app.go | 2 +-
  1 file changed, 1 insertion(+), 1 deletion(-)
-$ git merge password-bytes
+```
+
+```bash
+git merge password-bytes
+```
+
+Output:
+
+```text
 Merge made by the 'ort' strategy.
  templates/register.html | 2 +-
  1 file changed, 1 insertion(+), 1 deletion(-)
-$ go test ./...
+```
+
+```bash
+go test ./...
+```
+
+Output:
+
+```text
 ok  	example.com/snipbox	0.176s
 ```
 
 Then clean up. `git worktree remove` deletes the folder and the
 worktree's record; the branch stays until you delete it:
 
+```bash
+git worktree remove ../snipbox-utc
+git branch -d utc-note
+```
+
+Output:
+
 ```text
-$ git worktree remove ../snipbox-utc
-$ git branch -d utc-note
 Deleted branch utc-note (was 8b724c6).
 ```
 
 Git refuses to remove a worktree with uncommitted changes, which
 protects work you forgot about:
 
+```bash
+git worktree remove ../snipbox-password
+```
+
+Output:
+
 ```text
-$ git worktree remove ../snipbox-password
 fatal: '../snipbox-password' contains modified or untracked files, use --force to delete it
 ```
 

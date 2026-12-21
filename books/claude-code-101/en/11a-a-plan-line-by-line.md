@@ -64,11 +64,24 @@ it starts. On a new database, the new column is there. On the database
 that already holds your snippets, the table exists, so the statement
 does nothing. You can see it with `sqlite3`:
 
+```bash
+sqlite3 old.db "CREATE TABLE IF NOT EXISTS snippets (id INTEGER PRIMARY KEY, title TEXT NOT NULL);"
+sqlite3 old.db "CREATE TABLE IF NOT EXISTS snippets (id INTEGER PRIMARY KEY, title TEXT NOT NULL, expires TEXT);" ; echo "exit $?"
+```
+
+Output:
+
 ```text
-$ sqlite3 old.db "CREATE TABLE IF NOT EXISTS snippets (id INTEGER PRIMARY KEY, title TEXT NOT NULL);"
-$ sqlite3 old.db "CREATE TABLE IF NOT EXISTS snippets (id INTEGER PRIMARY KEY, title TEXT NOT NULL, expires TEXT);" ; echo "exit $?"
 exit 0
-$ sqlite3 old.db "SELECT id FROM snippets WHERE expires IS NULL OR expires > datetime('now');"
+```
+
+```bash
+sqlite3 old.db "SELECT id FROM snippets WHERE expires IS NULL OR expires > datetime('now');"
+```
+
+Output:
+
+```text
 Error: in prepare, no such column: expires
   SELECT id FROM snippets WHERE expires IS NULL OR expires > datetime('now');
                   error here ---^
@@ -88,10 +101,23 @@ Line 3 writes `2026-12-16T10:00:00+07:00`. Line 6 compares it with
 `datetime('now')`, which SQLite writes as `2026-12-16 05:50:57`. SQLite
 compares these as text:
 
+```bash
+sqlite3 old.db "SELECT datetime('now');"
+```
+
+Output:
+
 ```text
-$ sqlite3 old.db "SELECT datetime('now');"
 2026-12-16 05:50:57
-$ sqlite3 old.db "SELECT '2026-12-16T10:00:00+07:00' > '2026-12-16 09:00:00';"
+```
+
+```bash
+sqlite3 old.db "SELECT '2026-12-16T10:00:00+07:00' > '2026-12-16 09:00:00';"
+```
+
+Output:
+
+```text
 1
 ```
 

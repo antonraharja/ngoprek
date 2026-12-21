@@ -90,11 +90,24 @@ Kalau kedua session mengedit, perubahannya bercampur di satu working
 tree. Di sini satu session mengubah judul halaman dan session lain
 mengubah footer. Session pertama melakukan commit:
 
+```bash
+git commit -am "Change the heading"
+```
+
+Output:
+
 ```text
-$ git commit -am "Change the heading"
 [main 642b823] Change the heading
  1 file changed, 2 insertions(+), 2 deletions(-)
-$ git show --format= HEAD
+```
+
+```bash
+git show --format= HEAD
+```
+
+Output:
+
+```text
 -<h1>Snippets</h1>
 +<h1>Your snippets</h1>
  <p>No snippets.</p>
@@ -109,8 +122,13 @@ semua file terlacak yang berubah.
 Dua perintah Git pada saat yang sama di satu folder juga bisa
 bertabrakan:
 
+```bash
+git add page.html
+```
+
+Output:
+
 ```text
-$ git add page.html
 fatal: Unable to create '/home/ana/practice/app/.git/index.lock': File exists.
 
 Another git process seems to be running in this repository, e.g.
@@ -277,8 +295,13 @@ Sementara tab 1 bekerja, kamu me-merge hasil tab 2 ke `main`. Branch di
 tab 1 tidak berubah dengan sendirinya. Masukkan `main` yang baru saat
 session-nya sudah melakukan commit dan sedang menunggu:
 
+```bash
+git merge main
+```
+
+Output:
+
 ```text
-$ git merge main
 Updating c76f8d3..642b823
 Fast-forward
  page.html | 4 ++--
@@ -398,16 +421,45 @@ Di akhir hari, sebelum menutup tab:
 Kalau kamu menghapus folder worktree secara manual, Git masih menyimpan
 catatannya, dan branch-nya tetap terkunci:
 
+```bash
+git worktree list
+```
+
+Output:
+
 ```text
-$ git worktree list
 /home/ana/practice/app        642b823 [main]
 /home/ana/practice/app-footer c76f8d3 [footer] prunable
 /home/ana/practice/app-title  642b823 [title]
-$ git branch -d footer
+```
+
+```bash
+git branch -d footer
+```
+
+Output:
+
+```text
 error: cannot delete branch 'footer' used by worktree at '/home/ana/practice/app-footer'
-$ git worktree prune -v
+```
+
+```bash
+git worktree prune -v
+```
+
+Output:
+
+```text
 Removing worktrees/app-footer: gitdir file points to non-existent location
-$ git branch -d footer
+```
+
+```bash
+git branch -d footer
+```
+
+Output:
+
+```text
 Deleted branch footer (was c76f8d3).
 ```
 

@@ -88,11 +88,24 @@ When both sessions edit, their changes end up in one working tree. Here
 one session changed the heading of a page and another changed the footer.
 The first one commits:
 
+```bash
+git commit -am "Change the heading"
+```
+
+Output:
+
 ```text
-$ git commit -am "Change the heading"
 [main 642b823] Change the heading
  1 file changed, 2 insertions(+), 2 deletions(-)
-$ git show --format= HEAD
+```
+
+```bash
+git show --format= HEAD
+```
+
+Output:
+
+```text
 -<h1>Snippets</h1>
 +<h1>Your snippets</h1>
  <p>No snippets.</p>
@@ -106,8 +119,13 @@ every changed tracked file.
 
 Two Git commands at the same moment in one folder can also collide:
 
+```bash
+git add page.html
+```
+
+Output:
+
 ```text
-$ git add page.html
 fatal: Unable to create '/home/ana/practice/app/.git/index.lock': File exists.
 
 Another git process seems to be running in this repository, e.g.
@@ -271,8 +289,13 @@ While tab 1 works, you merge the work of tab 2 into `main`. The branch in
 tab 1 does not change by itself. Bring the new `main` in when the
 session has committed and is waiting:
 
+```bash
+git merge main
+```
+
+Output:
+
 ```text
-$ git merge main
 Updating c76f8d3..642b823
 Fast-forward
  page.html | 4 ++--
@@ -390,16 +413,45 @@ At the end of the day, before closing tabs:
 If you deleted a worktree folder by hand, Git still has a record of it,
 and the branch stays blocked:
 
+```bash
+git worktree list
+```
+
+Output:
+
 ```text
-$ git worktree list
 /home/ana/practice/app        642b823 [main]
 /home/ana/practice/app-footer c76f8d3 [footer] prunable
 /home/ana/practice/app-title  642b823 [title]
-$ git branch -d footer
+```
+
+```bash
+git branch -d footer
+```
+
+Output:
+
+```text
 error: cannot delete branch 'footer' used by worktree at '/home/ana/practice/app-footer'
-$ git worktree prune -v
+```
+
+```bash
+git worktree prune -v
+```
+
+Output:
+
+```text
 Removing worktrees/app-footer: gitdir file points to non-existent location
-$ git branch -d footer
+```
+
+```bash
+git branch -d footer
+```
+
+Output:
+
+```text
 Deleted branch footer (was c76f8d3).
 ```
 
