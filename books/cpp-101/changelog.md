@@ -5,6 +5,34 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.2] - 2026-12-21
+
+### Fixed
+
+- Chapter 02: the `ls` output after the first compile lists `hello`.
+- Chapter 05: `constexpr` is for numbers, `char` and `bool`; a fixed
+  text is a `const std::string`, because `constexpr std::string` does
+  not compile.
+- Chapter 12 solutions: the move count for 64 Hanoi disks does not fit
+  in a `long long`; the text gives the range of `int` and `long long`.
+- Chapter 20 and its solutions: a source file that includes its own
+  header catches a different return type, not different parameter
+  types, which become an overload and fail at link time.
+- Chapter 28 solutions: `mkdir -p wrong-notes` before `cd wrong-notes`.
+- Chapter 29: the tested and test-first walk-throughs change to the
+  example folder, back up `score.cpp`, copy the stub over it, configure
+  and build before `ctest`, and restore the finished version.
+- Grade Book project: the input of the missing-score session has the
+  second `list` that the output shows.
+- Expense Tracker project: the finished version is configured and built
+  before it is run.
+
+### Changed
+
+- Chapter 23 names the three ideas needed later and marks the section
+  on `std::move` with `const` and the paragraph on copy elision as
+  detail that can be skipped on a first reading.
+
 ## [1.1.1] - 2026-12-21
 
 ### Changed

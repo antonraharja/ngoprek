@@ -298,6 +298,13 @@ itself `constexpr` fixes the error, and so does changing `max_lives` to
 | `const` | the value is decided once while the program runs, then must not change |
 | neither | the value changes: a score, a counter, a total |
 
+`constexpr` is for numbers, `char` and `bool`. A fixed piece of text,
+such as a hero's name, is a `const std::string`. `constexpr
+std::string hero = "Arif";` does not compile: g++ prints a long error
+that ends in "is not a constant expression", because a `std::string`
+cannot be kept from compile time into the running program. This book
+writes `const std::string` for every text that does not change.
+
 ## auto
 
 With `auto`, the compiler takes the type from the starting value. `auto

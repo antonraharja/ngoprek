@@ -308,7 +308,10 @@ dan hanya di-compile sekali. Program sungguhan akan mendapat
 `add_executable` kedua dengan `main.cpp`-nya sendiri, yang di-link ke
 library yang sama. Proyek akhir di-build persis seperti itu.
 
+Contohnya ada di folder sendiri, jadi pindah ke sana dulu:
+
 ```bash
+cd exercises/29/tested
 cmake -S . -B build
 cmake --build build
 ctest --test-dir build --output-on-failure
@@ -324,7 +327,12 @@ Output:
 
     Total Test time (real) =   0.00 sec
 
-(Output kedua perintah `cmake` tidak ditampilkan di sini.)
+(Output kedua perintah `cmake` tidak ditampilkan di sini.) Setelah itu
+kembali ke `cpp-work`:
+
+```bash
+cd ../../..
+```
 
 `--test-dir build` memberi tahu CTest di mana build-nya.
 `--output-on-failure` menampilkan apa yang dicetak test yang gagal, dan
@@ -443,12 +451,22 @@ int parse_score(std::string_view) {
 }
 ```
 
-Dengan file ini sebagai pengganti `score.cpp`, test-nya berjalan dan
-gagal:
+Stub ini adalah `score-stub.cpp`. `CMakeLists.txt` di folder itu
+mem-build `score.cpp`, jadi simpan salinan `score.cpp` yang sudah jadi
+dengan nama lain, salin stub-nya menimpa `score.cpp`, lalu build dan
+jalankan test-nya:
 
 ```bash
+cd exercises/29/test-first
+cp score.cpp score-done.cpp
+cp score-stub.cpp score.cpp
+cmake -S . -B build
+cmake --build build
 ctest --test-dir build --output-on-failure
 ```
+
+Test-nya berjalan dan gagal (output kedua perintah `cmake` tidak
+ditampilkan):
 
 Output:
 
@@ -497,7 +515,12 @@ int parse_score(std::string_view text) {
 }
 ```
 
+Itulah versi yang ada di `score-done.cpp`. Kembalikan versi itu, build
+lagi, dan jalankan test-nya (output build-nya tidak ditampilkan):
+
 ```bash
+cp score-done.cpp score.cpp
+cmake --build build
 ctest --test-dir build --output-on-failure
 ```
 
@@ -511,6 +534,10 @@ Output:
 
     Total Test time (real) =   0.00 sec
 
+```bash
+cd ../../..
+```
+
 Urutan kerjanya: putuskan, uji, tulis, sampai semua pemeriksaan lulus.
 Kalau nanti kamu mengubah `parse_score`, misalnya supaya menerima spasi di
 akhir, pemeriksaan yang lama menjaga semua yang sudah berfungsi.
@@ -522,8 +549,9 @@ itu kembalikan seperti semula.
 :::
 
 ::: try-this
-Salin `score-stub.cpp` menimpa `score.cpp` di `exercises/29/test-first/`.
-Lalu buat pemeriksaannya lulus satu per satu: pertama `"88"`, lalu
+Salin lagi `score-stub.cpp` menimpa `score.cpp` di
+`exercises/29/test-first/`; `score-done.cpp` menyimpan versi yang sudah
+jadi. Lalu buat pemeriksaannya lulus satu per satu: pertama `"88"`, lalu
 batas-batasnya, lalu yang harus ditolak. Build dan jalankan `ctest`
 setelah setiap langkah.
 :::

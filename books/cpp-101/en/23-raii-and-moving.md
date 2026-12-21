@@ -4,6 +4,14 @@ You have seen that a destructor runs by itself at the closing brace.
 This chapter uses that for every kind of cleaning up, and explains what
 happens when objects are copied or moved.
 
+The chapter has three ideas you need for the rest of the book: a
+destructor that cleans up (RAII), the difference between a copy and a
+move, and the rule of zero, which says that most classes need none of
+the special functions shown here. Two parts only add detail: the
+section "std::move does not always move" and the paragraph on copy
+elision. Both are marked; skip them on a first reading if the chapter
+feels like a lot. The homework does not need them.
+
 ## RAII
 
 Many things must be given back after use: memory, files, network
@@ -294,6 +302,8 @@ promise not to.
 
 ### std::move does not always move
 
+*Detail; you can skip this section on a first reading.*
+
 The last row of that table surprises people. A move changes the source:
 it takes the contents away. A `const` object may not be changed, so it
 cannot be moved from. `std::move` still compiles, and the copy
@@ -339,7 +349,8 @@ std::vector<std::string> make_names() {
           |            ~~~~~~~~~^~~~~~~
     exercises/23/09-return-move.cpp:13:21: note: remove ‘std::move’ call
 
-**Copy elision** means that the compiler builds the result directly in
+*Detail; you can skip this paragraph on a first reading.* **Copy
+elision** means that the compiler builds the result directly in
 the place where the caller wants it, so there is nothing to copy or
 move. `std::move(names)` turns the name into "something that may be
 taken apart", which is no longer the plain local variable that elision

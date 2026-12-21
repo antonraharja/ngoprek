@@ -72,9 +72,14 @@ int main() {
 the one that includes it. `<iostream>` with angle brackets is for the
 library.
 
-`temperature.cpp` includes its own header too. That lets the compiler
-compare each definition with its declaration. If the two do not match,
-you find out in this file, not later from the linker.
+`temperature.cpp` includes its own header too. Then the compiler sees
+each declaration before its definition, and some mismatches are caught
+in this file. A definition with the same parameters but a different
+return type, such as `int to_fahrenheit(double celsius)`, is an error
+here: `ambiguating new declaration`. A definition with different
+parameter types is not: the compiler takes it for an overload
+(Chapter 12), and only the linker notices that the declared function
+was never defined. Homework 2 shows that case.
 
 Name all `.cpp` files when you compile, and never the headers:
 

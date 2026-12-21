@@ -305,6 +305,14 @@ dijalankan, jadi compiler menolak menganggapnya tetap. Menjadikan
 | `const` | nilainya ditentukan sekali saat program berjalan, lalu tidak boleh berubah |
 | tidak keduanya | nilainya berubah: skor, penghitung, total |
 
+`constexpr` dipakai untuk angka, `char` dan `bool`. Teks yang tetap,
+misalnya nama tokoh, ditulis sebagai `const std::string`. `constexpr
+std::string hero = "Arif";` tidak bisa di-compile: g++ mencetak error
+panjang yang diakhiri "is not a constant expression", karena sebuah
+`std::string` tidak bisa dibawa dari waktu compile ke program yang
+sedang berjalan. Buku ini menulis `const std::string` untuk setiap teks
+yang tidak berubah.
+
 ## auto
 
 Dengan `auto`, compiler mengambil tipe dari nilai awalnya. `auto

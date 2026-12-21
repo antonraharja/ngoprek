@@ -12,8 +12,13 @@ ini. Baca sekali sampai selesai sebelum kamu mulai.
 
 ## Apa yang harus dibuat
 
+Versi jadinya belum di-build, jadi konfigurasikan dan build sekali dulu
+(output kedua perintah `cmake` tidak ditampilkan):
+
 ```bash
 cd projects/06-expense-tracker/finished
+cmake -S . -B build
+cmake --build build
 ./build/expenses add 2026-03-09 25000 food "lunch with Arif"
 ./build/expenses add 2026-03-08 15000 transport bus
 ./build/expenses add 2026-03-11 18000 food
@@ -395,7 +400,8 @@ untuk mencobanya:
 
 Pakai `cat expenses.txt` setelah setiap perintah yang mengubah sesuatu,
 dan `echo $?` setelah setiap perintah yang seharusnya gagal. Kalau
-semuanya sudah bekerja, versi jadinya lolos test yang sama:
+semuanya sudah bekerja, versi jadinya, yang sudah di-build di awal
+halaman ini, lolos test yang sama:
 
 ```bash
 cd ../finished

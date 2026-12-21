@@ -12,8 +12,13 @@ before you start.
 
 ## What to build
 
+The finished version comes without a build, so configure and build it
+once first (the output of the two `cmake` commands is left out):
+
 ```bash
 cd projects/06-expense-tracker/finished
+cmake -S . -B build
+cmake --build build
 ./build/expenses add 2026-03-09 25000 food "lunch with Arif"
 ./build/expenses add 2026-03-08 15000 transport bus
 ./build/expenses add 2026-03-11 18000 food
@@ -382,7 +387,7 @@ before writing the next. A plan for trying them:
 
 Use `cat expenses.txt` after each command that changes something, and
 `echo $?` after each one that should fail. When everything works, the
-finished version passes the same tests:
+finished version, built at the top of this page, passes the same tests:
 
 ```bash
 cd ../finished

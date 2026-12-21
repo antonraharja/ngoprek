@@ -72,8 +72,10 @@ menyertakannya dengan urutan lain.
 **Kesalahan umum.**
 
 - Lupa menulis `#include "text.h"` di `text.cpp`. File itu
-  mendapat `<string>` dari sana, dan dengan include itu compiler juga bisa
-  membandingkan deklarasi dengan definisinya.
+  mendapat `<string>` dari sana, dan dengan include itu compiler
+  menangkap sebagian ketidakcocokan antara deklarasi dan definisi,
+  misalnya tipe kembalian yang berbeda. Soal 2 menunjukkan
+  ketidakcocokan yang tidak tertangkap.
 - Menuliskan `text.h` di baris perintah. g++ 15 menerimanya tanpa pesan,
   tetapi itu tidak perlu: header-nya sudah menjadi bagian dari setiap
   file `.cpp` yang menyertakannya. Sebutkan file `.cpp` saja.

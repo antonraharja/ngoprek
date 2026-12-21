@@ -453,7 +453,7 @@ ls
 
 Output:
 
-    exercises  projects
+    exercises  hello  projects
 
 If you compile from the wrong folder, the relative path does not lead
 to the file, and g++ says so:

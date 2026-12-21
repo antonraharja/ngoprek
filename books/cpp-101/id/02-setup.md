@@ -464,7 +464,7 @@ ls
 
 Output:
 
-    exercises  projects
+    exercises  hello  projects
 
 Kalau kamu meng-compile dari folder yang salah, path relatifnya tidak
 menuju ke file itu, dan g++ memberitahukannya:

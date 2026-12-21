@@ -283,9 +283,13 @@ long long hanoi_moves(int disks) {
     disks 4: 15 moves
     disks 5: 31 moves
 
-The number of moves for `n` disks is 2 to the power `n`, minus one. For
-64 disks that is more than 18 billion billion moves, which is why the
-function returns a `long long`.
+The number of moves for `n` disks is 2 to the power `n`, minus one. An
+`int` holds that count only up to 31 disks, so the function returns a
+`long long`, which holds it up to 63 disks. For 64 disks the count is
+more than 18 billion billion, too large even for a `long long`; it
+needs an `unsigned long long`. Counting that many moves this way would
+also never finish, because the function calls itself about twice for
+every move.
 
 **Common mistakes.**
 

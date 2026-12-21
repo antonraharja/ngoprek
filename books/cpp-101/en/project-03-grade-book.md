@@ -237,6 +237,7 @@ Input:
 ```text
 add Keiko
 list
+list
 quit
 ```
 
